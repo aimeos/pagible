@@ -23,7 +23,7 @@ composer require aimeos/pagible
 
 | Library | Purpose |
 |---------|---------|
-| **Vue 3** | UI framework (Composition API) |
+| **Vue 3** | UI framework (Options API) |
 | **Vite** | Build tool and dev server |
 | **Vuetify** | Material Design component library |
 | **Pinia** | State management |
@@ -156,21 +156,23 @@ Route guards enforce permissions and redirect unauthenticated users to the login
 
 ### State Management
 
-The Pinia stores are defined in `js/stores.js`:
+The Pinia stores are defined in `js/stores/`:
 
 | Store | Purpose |
 |-------|---------|
-| `useUserStore` | Authentication, user info, permission checks, per-user settings |
+| `useUserStore` | User info and permission checks |
+| `useSessionStore` | Login, logout and session lifetime |
+| `useSettingStore` | Per-user settings |
 | `useAppStore` | URL configuration |
 | `useSchemaStore` | Element and content schemas |
 | `useLanguageStore` | Available languages |
 | `useMessageStore` | Snackbar notification queue |
 | `useDrawerStore` / `useSideStore` | UI panel state |
 | `useClipboardStore` | Copy/paste storage |
-| `useDirtyStore` | Unsaved changes tracking |
-| `useChangeStore` | Saved items pending update in the lists |
-| `useViewStack` | Stack of opened detail views |
+| `useViewStack` | Stack of opened detail views and their unsaved changes |
 | `usePluginStore` | Registered extension panels |
+| `useTranslationStore` | Running page translations |
+| `useChatStore` | AI chat conversations |
 
 ### View Stack Navigation
 
@@ -180,7 +182,7 @@ Instead of route-based dialogs, detail views are opened on a stack using `openVi
 
 Field components in `js/fields/` (String, Select, Html, Table, Images, etc.) are registered automatically via `import.meta.glob()`. They are rendered based on the schema configuration, so pages and elements can define their own field layouts. All fields share a common interface:
 
-- **Props**: `modelValue`, `config`, `assets`, `readonly`, `context`
+- **Props**: `modelValue`, `config`, `readonly`, `context`
 - **Emits**: `update:modelValue`, `error`
 
 ### AI Features

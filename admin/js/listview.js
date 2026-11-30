@@ -4,153 +4,186 @@
 
 import {
   mdiAccount,
+  mdiClockAlertOutline,
   mdiClockOutline,
   mdiDelete,
   mdiDeleteOff,
+  mdiEye,
+  mdiEyeOff,
+  mdiEyeOffOutline,
+  mdiFileTree,
+  mdiFormatListBulletedSquare,
   mdiPencil,
   mdiPlaylistCheck,
+  mdiPlusCircleOutline,
   mdiPublish,
+  mdiRobotOutline,
+  mdiSync,
   mdiTranslate
 } from '@mdi/js'
-import AiPrompt from './components/AiPrompt.vue'
-import AsideList from './components/AsideList.vue'
-import ChatDialog from './components/ChatDialog.vue'
-import ListAppBar from './components/ListAppBar.vue'
-import Navigation from './components/Navigation.vue'
-import { useDrawerStore, useMessageStore, useSettingStore, useUserStore } from './stores'
 import { languageFilter } from './options'
 
 /**
- * Returns the setup bindings of the page, element and file list views
+ * Definitions of the page, element and file list views, the methods are called with the view as "this":
+ * - list: registered name of the list component
+ * - defaults: default filter
+ * - context: instructions for the AI assistant (not translated)
+ * - texts(): title, label, AI info and optional send title
+ * - aside(sections): filter sections, the shared ones are passed
+ * - route(item): detail view route of the item
  */
-export function useListView(type) {
-  return {
-    type,
-    drawer: useDrawerStore(),
-    messages: useMessageStore(),
-    settings: useSettingStore(),
-    user: useUserStore()
+export const LIST_VIEWS = {
+  page: {
+    list: 'PageListItems',
+    defaults: { view: 'tree', trashed: 'WITHOUT', publish: null, status: null, editor: null, cache: null, translation: null },
+    context:
+      'The user is viewing the page tree. Focus on finding, creating and managing pages using the page tools unless the user explicitly asks for another task.',
+
+    texts() {
+      return {
+        title: this.$gettext('Pages'),
+        label: this.$gettext('Pages'),
+        info: this.$gettext('AI can create a page and content based on your input and add it to the page tree'),
+        send: this.$gettext('Generate page based on prompt')
+      }
+    },
+
+    aside(aside) {
+      return [
+        {
+          key: 'view',
+          title: this.$gettext('view'),
+          items: [
+            { title: this.$gettext('Tree'), icon: mdiFileTree, value: { view: 'tree' } },
+            { title: this.$gettext('List'), icon: mdiFormatListBulletedSquare, value: { view: 'list' } }
+          ]
+        },
+        aside.publish,
+        aside.trashed,
+        {
+          key: 'status',
+          title: this.$gettext('status'),
+          items: [
+            { title: this.$gettext('All'), icon: mdiPlaylistCheck, value: { status: null } },
+            { title: this.$gettext('Enabled'), icon: mdiEye, value: { status: 1 } },
+            { title: this.$gettext('Hidden'), icon: mdiEyeOffOutline, value: { status: 2 } },
+            { title: this.$gettext('Disabled'), icon: mdiEyeOff, value: { status: 0 } }
+          ]
+        },
+        {
+          key: 'cache',
+          title: this.$gettext('cache'),
+          items: [
+            { title: this.$gettext('All'), icon: mdiPlaylistCheck, value: { cache: null } },
+            { title: this.$gettext('No cache'), icon: mdiClockAlertOutline, value: { cache: 0 } }
+          ]
+        },
+        aside.editor,
+        ...(this.languages.available.length > 1
+          ? [
+              {
+                key: 'translation',
+                title: this.$gettext('translation'),
+                items: [
+                  { title: this.$gettext('All'), icon: mdiPlaylistCheck, value: { translation: null } },
+                  {
+                    title: this.$gettext('Needs update'),
+                    icon: mdiSync,
+                    count: this.counts.translations?.stale,
+                    value: { translation: 'stale' }
+                  },
+                  {
+                    title: this.$gettext('Missing'),
+                    icon: mdiPlusCircleOutline,
+                    count: this.counts.translations?.missing,
+                    value: { translation: 'missing' }
+                  },
+                  {
+                    title: this.$gettext('AI draft'),
+                    icon: mdiRobotOutline,
+                    count: this.counts.translations?.ai,
+                    value: { translation: 'ai' }
+                  }
+                ]
+              }
+            ]
+          : [])
+      ]
+    },
+
+    // opens the page in the shown language, missing variants open the source language and the editor offers to create them
+    route(item) {
+      return { name: 'page:detail', params: { id: item.id }, query: item.lang ? { lang: item.lang } : {} }
+    }
+  },
+
+  element: {
+    list: 'ElementListItems',
+    defaults: { trashed: 'WITHOUT', publish: null, editor: null, lang: null },
+    context:
+      'The user is viewing the shared element list. Focus on finding and managing shared elements using the element tools unless the user explicitly asks for another task.',
+
+    texts() {
+      return {
+        title: this.$gettext('Shared elements'),
+        label: this.$gettext('Elements'),
+        info: this.$gettext('AI can find and manage shared elements based on your input')
+      }
+    }
+  },
+
+  file: {
+    list: 'FileListItems',
+    defaults: { trashed: 'WITHOUT', publish: null, editor: null, lang: null },
+    context:
+      'The user is viewing the media file list. Focus on finding and managing files using the file tools unless the user explicitly asks for another task.',
+
+    texts() {
+      return {
+        title: this.$gettext('Media'),
+        label: this.$gettext('Media'),
+        info: this.$gettext('AI can find and manage media files based on your input')
+      }
+    }
   }
 }
 
 /**
- * Shared options of the page, element and file list views, used with "extends"
- * The views return useListView() from setup(), add "defaults" and "filter" to data()
- * and use "{type}list" as ref name for the list component
+ * Returns the filter sections shared by all list views
  */
-export const listViewBase = {
-  components: {
-    AiPrompt,
-    AsideList,
-    ChatDialog,
-    ListAppBar,
-    Navigation
-  },
-
-  data() {
-    return {
-      chat: '',
-      chatOpen: false,
-      chatPending: false,
-      scrollTop: 0
-    }
-  },
-
-  activated() {
-    this.$nextTick(() => {
-      this.$refs.scroll.$el.scrollTop = this.scrollTop
-    })
-  },
-
-  // referenced by the views because vue-router ignores guards in "extends"
-  beforeRouteLeave() {
-    this.scrollTop = this.$refs.scroll.$el.scrollTop
-  },
-
-  beforeUnmount() {
-    this.settings.flush()
-  },
-
-  computed: {
-    asideContent() {
-      const aside = this.aside()
-      return [aside.publish, aside.trashed, aside.editor, aside.lang]
-    }
-  },
-
-  methods: {
-    // filter sections shared by all lists, the views arrange them in asideContent
-    aside() {
-      return {
-        publish: {
-          key: 'publish',
-          title: this.$gettext('publish'),
-          items: [
-            { title: this.$gettext('All'), icon: mdiPlaylistCheck, value: { publish: null } },
-            { title: this.$gettext('Published'), icon: mdiPublish, value: { publish: 'PUBLISHED' } },
-            { title: this.$gettext('Scheduled'), icon: mdiClockOutline, value: { publish: 'SCHEDULED' } },
-            { title: this.$gettext('Drafts'), icon: mdiPencil, value: { publish: 'DRAFT' } }
-          ]
-        },
-        trashed: {
-          key: 'trashed',
-          title: this.$gettext('trashed'),
-          items: [
-            { title: this.$gettext('All'), icon: mdiPlaylistCheck, value: { trashed: 'WITH' } },
-            { title: this.$gettext('Available only'), icon: mdiDeleteOff, value: { trashed: 'WITHOUT' } },
-            { title: this.$gettext('Only trashed'), icon: mdiDelete, value: { trashed: 'ONLY' } }
-          ]
-        },
-        editor: {
-          key: 'editor',
-          title: this.$gettext('editor'),
-          items: [
-            { title: this.$gettext('All'), icon: mdiPlaylistCheck, value: { editor: null } },
-            { title: this.$gettext('Edited by me'), icon: mdiAccount, value: { editor: this.user.me?.email } }
-          ]
-        },
-        lang: {
-          key: 'lang',
-          title: this.$gettext('languages'),
-          items: languageFilter(mdiPlaylistCheck, mdiTranslate)
-        }
-      }
+export function listAside(vm) {
+  return {
+    publish: {
+      key: 'publish',
+      title: vm.$gettext('publish'),
+      items: [
+        { title: vm.$gettext('All'), icon: mdiPlaylistCheck, value: { publish: null } },
+        { title: vm.$gettext('Published'), icon: mdiPublish, value: { publish: 'PUBLISHED' } },
+        { title: vm.$gettext('Scheduled'), icon: mdiClockOutline, value: { publish: 'SCHEDULED' } },
+        { title: vm.$gettext('Drafts'), icon: mdiPencil, value: { publish: 'DRAFT' } }
+      ]
     },
-
-    chatDone() {
-      if (this.chatOpen) {
-        this.chatPending = true // a turn completed; reload the list when the dialog closes
-      } else {
-        // a stopped stream can finish after the dialog has already closed
-        this.$refs[this.type + 'list']?.reload()
-      }
+    trashed: {
+      key: 'trashed',
+      title: vm.$gettext('trashed'),
+      items: [
+        { title: vm.$gettext('All'), icon: mdiPlaylistCheck, value: { trashed: 'WITH' } },
+        { title: vm.$gettext('Available only'), icon: mdiDeleteOff, value: { trashed: 'WITHOUT' } },
+        { title: vm.$gettext('Only trashed'), icon: mdiDelete, value: { trashed: 'ONLY' } }
+      ]
     },
-
-    open(item) {
-      this.$router.push({ name: this.type + ':detail', params: { id: item.id } })
+    editor: {
+      key: 'editor',
+      title: vm.$gettext('editor'),
+      items: [
+        { title: vm.$gettext('All'), icon: mdiPlaylistCheck, value: { editor: null } },
+        { title: vm.$gettext('Edited by me'), icon: mdiAccount, value: { editor: vm.user.me?.email } }
+      ]
     },
-
-    openChat() {
-      if (!this.user.can(this.type + ':chat')) return this.messages.denied()
-
-      const prompt = (this.chat || '').trim()
-      this.chatOpen = true
-
-      if (prompt) {
-        this.chat = ''
-        this.$nextTick(() => this.$refs.chat?.send(prompt))
-      }
-    }
-  },
-
-  watch: {
-    // refresh the list once when the chat closes after a turn (it may have changed items) and
-    // reload the current filter rather than overwriting the editor's saved filter
-    chatOpen(val) {
-      if (!val && this.chatPending) {
-        this.chatPending = false
-        this.$refs[this.type + 'list']?.reload()
-      }
+    lang: {
+      key: 'lang',
+      title: vm.$gettext('languages'),
+      items: languageFilter(mdiPlaylistCheck, mdiTranslate)
     }
   }
 }

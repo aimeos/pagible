@@ -1,5 +1,6 @@
 import FileDetailItemVideo from '../../../js/components/FileDetailItemVideo.vue'
-import { useConfirmStore, useMessageStore, useUserStore } from '../../../js/stores'
+import { confirm } from '../../../js/modal'
+import { useMessageStore, useUserStore } from '../../../js/stores'
 
 const item = {
   id: '1',
@@ -9,6 +10,8 @@ const item = {
   previews: {},
   updated_at: '2024-01-01T00:00:00Z',
 }
+// runs the requests directly like an empty save queue of the detail view
+const edit = { queue: (send) => send() }
 
 function mountVideo(props = {}, perms = {}) {
   return cy.mount(FileDetailItemVideo, {
@@ -19,7 +22,7 @@ function mountVideo(props = {}, perms = {}) {
     },
     global: {
       provide: {
-        url: (path) => path,
+        edit,
       },
     },
   }).then(() => {
@@ -85,9 +88,8 @@ describe('FileDetailItemVideo', () => {
 
     cy.mount(FileDetailItemVideo, {
       props: { item: { ...item, previews: { 500: 'files/clip.png' } } },
-      global: { mocks: { $apollo: { mutate } }, provide: { url: (path) => path } }
+      global: { mocks: { $apollo: { mutate } }, provide: { edit } }
     }).then(() => {
-      const confirm = useConfirmStore()
       const ask = cy.stub(confirm, 'ask').resolves(false)
 
       cy.get('button.btn-cover-remove').click()
@@ -102,9 +104,9 @@ describe('FileDetailItemVideo', () => {
 
   it('has hidden file input for cover upload', () => {
     mountVideo({}, { 'file:save': true })
-    cy.get('.cover-input').should('exist')
-    cy.get('.cover-input').should('not.be.visible')
-    cy.get('.cover-input').should('have.attr', 'accept', 'image/*')
+    cy.get('input[type=file]').should('exist')
+    cy.get('input[type=file]').should('not.be.visible')
+    cy.get('input[type=file]').should('have.attr', 'accept', 'image/*')
   })
 
   it('emits the saved cover previews without changing the item', () => {
@@ -115,13 +117,34 @@ describe('FileDetailItemVideo', () => {
 
     cy.mount(FileDetailItemVideo, {
       props: { item: { ...item, previews } },
-      global: { mocks: { $apollo: { mutate } }, provide: { url: (path) => path } }
+      global: { mocks: { $apollo: { mutate } }, provide: { edit } }
     }).then(({ wrapper }) => {
       wrapper = wrapper.findComponent(FileDetailItemVideo)
 
       return wrapper.vm.cover(new File([''], 'clip.png'), 'error').then(() => {
         expect(wrapper.emitted('sync')).to.deep.equal([[{ previews: { 500: 'files/clip.png' }, latestId: 'v2', published: false, updated_at: '2026-01-02' }]])
         expect(previews).to.deep.equal({})
+      })
+    })
+  })
+
+  it('saves the cover through the save queue of the detail view', () => {
+    const mutate = cy.stub().resolves({
+      data: { saveFile: { latest: { id: 'v2', published: false, data: JSON.stringify({ previews: {} }), created_at: '2026-01-02' } } }
+    })
+    const queue = cy.spy((fcn) => fcn())
+
+    cy.mount(FileDetailItemVideo, {
+      props: { item: { ...item } },
+      global: { mocks: { $apollo: { mutate } }, provide: { edit: { queue } } }
+    }).then(({ wrapper }) => {
+      wrapper = wrapper.findComponent(FileDetailItemVideo)
+
+      return wrapper.vm.cover(new File([''], 'clip.png'), 'error').then(() => {
+        expect(queue).to.have.been.calledOnce
+        expect(mutate).to.have.been.calledOnce
+        // the new version is known before the next queued save runs
+        expect(wrapper.emitted('sync')[0][0].latestId).to.equal('v2')
       })
     })
   })
@@ -133,10 +156,10 @@ describe('FileDetailItemVideo', () => {
 
     cy.mount(FileDetailItemVideo, {
       props: { item: { ...item, previews: { 500: 'files/clip.png' } } },
-      global: { mocks: { $apollo: { mutate } }, provide: { url: (path) => path } }
+      global: { mocks: { $apollo: { mutate } }, provide: { edit } }
     }).then(({ wrapper }) => {
       wrapper = wrapper.findComponent(FileDetailItemVideo)
-      cy.stub(useConfirmStore(), 'ask').resolves(true)
+      cy.stub(confirm, 'ask').resolves(true)
       const promise = wrapper.vm.removeCover()
 
       // not synced before the cover is removed on the server
@@ -155,7 +178,7 @@ describe('FileDetailItemVideo', () => {
 
     cy.mount(FileDetailItemVideo, {
       props: { item: { ...item, previews: { 500: 'files/clip.png' } } },
-      global: { mocks: { $apollo: { mutate } }, provide: { url: (path) => path } }
+      global: { mocks: { $apollo: { mutate } }, provide: { edit } }
     }).then(({ wrapper }) => {
       wrapper = wrapper.findComponent(FileDetailItemVideo)
 
@@ -170,7 +193,7 @@ describe('FileDetailItemVideo', () => {
 
     cy.mount(FileDetailItemVideo, {
       props: { item: { ...item } },
-      global: { mocks: { $apollo: { mutate } }, provide: { url: (path) => path } }
+      global: { mocks: { $apollo: { mutate } }, provide: { edit } }
     }).then(({ wrapper }) => {
       wrapper = wrapper.findComponent(FileDetailItemVideo)
       const drawImage = cy.spy(CanvasRenderingContext2D.prototype, 'drawImage')
@@ -197,7 +220,7 @@ describe('FileDetailItemVideo', () => {
 
     cy.mount(FileDetailItemVideo, {
       props: { item: { ...item } },
-      global: { mocks: { $apollo: { mutate } }, provide: { url: (path) => path } }
+      global: { mocks: { $apollo: { mutate } }, provide: { edit } }
     }).then(({ wrapper }) => {
       wrapper = wrapper.findComponent(FileDetailItemVideo)
 
@@ -230,16 +253,16 @@ describe('FileDetailItemVideo', () => {
 
     cy.mount(FileDetailItemVideo, {
       props: { item: { ...item } },
-      global: { mocks: { $apollo: { mutate } }, provide: { url: (path) => path } }
+      global: { mocks: { $apollo: { mutate } }, provide: { edit } }
     }).then(({ wrapper }) => {
       wrapper = wrapper.findComponent(FileDetailItemVideo)
       const error = cy.stub(useMessageStore(), 'error')
 
       wrapper.vm.addCover()
 
-      expect(error).to.have.been.calledOnce
-      expect(wrapper.vm.loading.cover).to.be.false
-      expect(mutate).not.to.have.been.called
+      cy.wrap(error).should('have.been.calledOnce')
+      cy.wrap(wrapper.vm).its('loading.cover').should('be.false')
+      cy.then(() => expect(mutate).not.to.have.been.called)
     })
   })
 
@@ -254,7 +277,7 @@ describe('FileDetailItemVideo', () => {
 
     cy.mount(FileDetailItemVideo, {
       props: { item: { ...item } },
-      global: { mocks: { $apollo: { mutate } }, provide: { url: (path) => path } }
+      global: { mocks: { $apollo: { mutate } }, provide: { edit } }
     }).then(({ wrapper }) => {
       wrapper = wrapper.findComponent(FileDetailItemVideo)
       const error = cy.stub(useMessageStore(), 'error')
@@ -272,7 +295,7 @@ describe('FileDetailItemVideo', () => {
 
     cy.mount(FileDetailItemVideo, {
       props: { item: { ...item } },
-      global: { mocks: { $apollo: { mutate } }, provide: { url: (path) => path } }
+      global: { mocks: { $apollo: { mutate } }, provide: { edit } }
     }).then(({ wrapper }) => {
       wrapper = wrapper.findComponent(FileDetailItemVideo)
       const target = { files: [new File(['x'], 'cover.png', { type: 'image/png' })], value: 'C:\\fakepath\\cover.png' }

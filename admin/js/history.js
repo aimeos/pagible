@@ -6,6 +6,8 @@ import { UNSAFE_KEYS as SKIP } from './json'
 import { empty } from './utils'
 
 const SECTIONS = ['meta', 'config', 'content']
+// Changed blocks up to which all are expanded, otherwise only the first one
+const MAX_EXPANDED = 5
 const METADATA = ['previews', 'editor']
 // Milliseconds until a diff is given up and both values are shown as removed and added
 const DIFF_TIMEOUT = 50
@@ -265,7 +267,6 @@ function content(current, target, selected, checked) {
           set(item, field.path, value)
         }
       }
-      if (item.data !== entry.item.data && ('files' in item || references(item.data).length)) item.files = references(item.data)
       replacements.set(entry.key, { ...entry, item })
     }
     if (position.has(entry.key) || !targetMap.has(entry.key)) return []
@@ -312,15 +313,52 @@ export function restore(current, target, diffs, checked) {
     roots.add('previews')
   }
 
-  for (const section of ['meta', 'config']) {
-    if (!roots.has(section)) continue
-    for (const [key, entry] of Object.entries(merged[section] || {})) {
-      if (entry?.data && entry.type) merged[section][key] = { ...entry, files: references(entry.data) }
-    }
-  }
-
   // Root nulls survive JSON serialization; nested removed properties are deleted by set().
   return Object.fromEntries([...roots].map(key => [key, merged[key] ?? null]))
+}
+
+// One card per version with its changes compared to the previous version, the unsaved state first
+export function cards(versions, current = null) {
+  const snapshots = current && versions.length ? [current, ...versions] : versions
+
+  return snapshots.slice(0, -1).map((after, index) => {
+    const before = snapshots[index + 1]
+    const unsaved = index === 0 && !!current
+    const diffs = sections(before.data || {}, after.data || {})
+    const files = filechanges(before, after, diffs)
+    const keys = Object.entries(diffs).flatMap(([section, entries]) => section === 'content' ? entries.flatMap(block => block.keys) : entries.map(entry => entry.key))
+    const blocks = diffs.content || []
+    return {
+      key: unsaved ? 'current' : 'version:' + (after.id || index), before, after, unsaved, diffs, fileCount: files.count, keys,
+      selection: Object.fromEntries(keys.map(key => [key, true])),
+      remaining: files.remaining,
+      expanded: (blocks.length > MAX_EXPANDED ? blocks.slice(0, 1) : blocks).map(block => block.key)
+    }
+  }).filter(card => !card.unsaved || card.keys.length || card.fileCount)
+}
+
+// Schema definition of the changed field of the card and the optional content block
+export function definition(schemas, card, field, block) {
+  if (!field.path) return {}
+  let path = [...field.path], definitions
+  if (block && path[0] === 'data') {
+    definitions = schemas.content?.[(block.after || block.before).type]?.fields
+    path.shift()
+  } else if (['meta', 'config'].includes(path[0])) {
+    const [section, key] = path.splice(0, 2)
+    const item = card.after.data?.[section]?.[key] || card.before.data?.[section]?.[key]
+    definitions = schemas[section]?.[item?.type || key]?.fields
+    if (path[0] === 'data') path.shift()
+  } else if (path[0] === 'data') {
+    definitions = schemas.content?.[card.after.data?.type || card.before.data?.type]?.fields
+    path.shift()
+  }
+  let result
+  for (const key of path) {
+    result = definitions?.[key]
+    definitions = result?.item || result?.fields
+  }
+  return result || {}
 }
 
 export function plaintext(value) {

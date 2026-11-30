@@ -4,6 +4,7 @@
 
 import { createGettext } from 'vue3-gettext'
 import { plugins } from './config'
+import { itemTitle } from './utils'
 
 const gettext = createGettext({
   defaultLanguage: 'en',
@@ -69,9 +70,14 @@ export function typeLabel(type, translator = gettext) {
 
 /**
  * Mixin adding a typeLabel(type) method translating with the component
+ * and a title(el) method returning the element title or its type label
  */
 export const typeLabelMixin = {
   methods: {
+    title(el) {
+      return itemTitle(el.data) || this.typeLabel(el.type) || ''
+    },
+
     typeLabel(type) {
       return typeLabel(type, this)
     }
@@ -192,7 +198,8 @@ export const ready = import(`../i18n/LINGUAS?raw`).then((content) => {
 
   gettext.available = Object.fromEntries(supported.map((value) => [value, value]))
 
-  return load(locale)
+  // keep the untranslated texts if the catalog fails so later language switches still work
+  return load(locale).catch((error) => console.warn('Loading translations failed', error))
 })
 
 export default gettext

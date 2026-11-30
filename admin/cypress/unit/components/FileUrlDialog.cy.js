@@ -1,9 +1,11 @@
 import FileUrlDialog from '../../../js/components/FileUrlDialog.vue'
+import { apolloClient } from '../../../js/graphql'
+import { useMessageStore, useUserStore } from '../../../js/stores'
 
 const stubs = {
 }
 
-function mountDialog(props = {}, apollo = {}) {
+function mountDialog(props = {}, permission = { 'file:add': true }) {
   return cy.mount(FileUrlDialog, {
     props: {
       modelValue: true,
@@ -11,13 +13,11 @@ function mountDialog(props = {}, apollo = {}) {
     },
     global: {
       stubs,
-      mocks: {
-        $apollo: {
-          mutate: () => Promise.resolve({ data: {} }),
-          provider: { defaultClient: { cache: { evict() {}, gc() {} } } },
-          ...apollo,
-        },
-      },
+      plugins: [{
+        install() {
+          useUserStore().me = { permission }
+        }
+      }]
     },
   })
 }
@@ -48,9 +48,28 @@ describe('FileUrlDialog', () => {
     cy.get('.v-dialog').should('exist')
   })
 
-  it('shows "Add files from URLs" as the title', () => {
-    mountDialog()
+  it('shows "Add files from URLs" as the title for multiple files', () => {
+    mountDialog({ multiple: true })
     cy.contains('Add files from URLs').should('exist')
+  })
+
+  it('shows "Add file from URL" as the title for a single file', () => {
+    mountDialog()
+    cy.contains('Add file from URL').should('exist')
+    cy.contains('Add files from URLs').should('not.exist')
+  })
+
+  it('denies adding files without permission', () => {
+    mountDialog({}, {}).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileUrlDialog).vm
+      const denied = cy.stub(useMessageStore(), 'denied')
+
+      vm.items = { 'https://example.com/a.jpg': { path: 'https://example.com/a.jpg', name: 'a.jpg' } }
+      vm.add()
+
+      expect(denied).to.have.been.calledOnce
+      expect(vm.loading).to.equal(false)
+    })
   })
 
   it('renders a close button', () => {
@@ -58,14 +77,33 @@ describe('FileUrlDialog', () => {
     cy.get('button[aria-label="Close"]').should('exist')
   })
 
-  it('emits update:modelValue when close is clicked', () => {
-    const onUpdate = cy.spy().as('update')
-    cy.mount(FileUrlDialog, {
-      props: { modelValue: true, 'onUpdate:modelValue': onUpdate },
-      global: { stubs },
-    })
+  it('emits close without files when close is clicked', () => {
+    const onClose = cy.spy().as('close')
+    mountDialog({ onClose })
     cy.get('button[aria-label="Close"]').click({ force: true })
-    cy.get('@update').should('have.been.calledWith', false)
+    cy.get('@close').should('have.been.calledOnceWith', false)
+  })
+
+  it('closes with the pending files if dismissed while they are created', () => {
+    let resolve
+    cy.stub(apolloClient, 'mutate').returns(new Promise((done) => (resolve = done)))
+
+    mountDialog().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileUrlDialog).vm
+      vm.items = { file: { name: 'document.pdf', path: 'https://example.com/document.pdf' } }
+      vm.add()
+    })
+
+    cy.get('button[aria-label="Close"]').click({ force: true }).then(() => {
+      const emitted = Cypress.vueWrapper.findComponent(FileUrlDialog).emitted('close')
+      const [pending] = emitted[0]
+
+      expect(pending).to.be.instanceOf(Promise)
+      resolve({ data: { addFile: { id: '1', disk: 'public', name: 'document.pdf', path: 'cms/test/file/document.pdf', previews: '{}' } } })
+      return pending
+    }).then((items) => {
+      expect(items.map((item) => item.id)).to.deep.equal(['1'])
+    })
   })
 
   it('renders a text field for single URL input by default', () => {
@@ -95,8 +133,8 @@ describe('FileUrlDialog', () => {
   })
 
   it('creates URL files directly on the selected disk', () => {
-    const onAdd = cy.spy()
-    const mutate = cy.stub().resolves({
+    const onClose = cy.spy()
+    const mutate = cy.stub(apolloClient, 'mutate').resolves({
       data: {
         addFile: {
           id: '1',
@@ -108,7 +146,7 @@ describe('FileUrlDialog', () => {
       },
     })
 
-    mountDialog({ disk: 'private', onAdd }, { mutate }).then(({ wrapper }) => {
+    mountDialog({ disk: 'private', onClose }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileUrlDialog).vm
       vm.items = {
         file: {
@@ -118,8 +156,8 @@ describe('FileUrlDialog', () => {
       }
 
       return vm.add().then(() => {
-        expect(onAdd).to.have.been.calledOnce
-        expect(onAdd.firstCall.args[0][0]).to.include({
+        expect(onClose).to.have.been.calledOnce
+        expect(onClose.firstCall.args[0][0]).to.include({
           id: '1',
           path: 'cms/test/file/document.pdf',
         })
@@ -139,13 +177,13 @@ describe('FileUrlDialog', () => {
   })
 
   it('ignores further adds while the files are created', () => {
-    const onAdd = cy.spy()
-    const mutate = cy.stub()
+    const onClose = cy.spy()
+    const mutate = cy.stub(apolloClient, 'mutate')
     let resolve
 
     mutate.onFirstCall().returns(new Promise((done) => (resolve = done)))
 
-    mountDialog({ onAdd }, { mutate }).then(({ wrapper }) => {
+    mountDialog({ onClose }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileUrlDialog).vm
       vm.items = {
         file: { name: 'document.pdf', path: 'https://example.com/document.pdf' },
@@ -163,7 +201,7 @@ describe('FileUrlDialog', () => {
 
       return promise.then(() => {
         expect(mutate).to.have.been.calledOnce
-        expect(onAdd).to.have.been.calledOnce
+        expect(onClose).to.have.been.calledOnce
       })
     })
   })
@@ -179,14 +217,14 @@ describe('FileUrlDialog', () => {
   })
 
   it('keeps loading until all requests settle and excludes failed imports', () => {
-    const onAdd = cy.spy()
-    const mutate = cy.stub()
+    const onClose = cy.spy()
+    const mutate = cy.stub(apolloClient, 'mutate')
     let resolve
 
     mutate.onFirstCall().returns(new Promise((done) => (resolve = done)))
     mutate.onSecondCall().rejects(new Error('Import failed'))
 
-    mountDialog({ multiple: true, onAdd }, { mutate }).then(({ wrapper }) => {
+    mountDialog({ multiple: true, onClose }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileUrlDialog).vm
       vm.items = {
         first: { name: 'first.jpg', path: 'https://example.com/first.jpg' },
@@ -210,8 +248,8 @@ describe('FileUrlDialog', () => {
 
       return promise.then(() => {
         expect(vm.loading).to.equal(false)
-        expect(onAdd).to.have.been.calledOnce
-        expect(onAdd.firstCall.args[0].map((item) => item.id)).to.deep.equal(['1'])
+        expect(onClose).to.have.been.calledOnce
+        expect(onClose.firstCall.args[0].map((item) => item.id)).to.deep.equal(['1'])
       })
     })
   })
@@ -228,5 +266,56 @@ describe('FileUrlDialog', () => {
       vm.update()
       expect(vm.errors).to.have.length(0)
     })
+  })
+
+  it('names the ignored lines and checks the valid URLs nevertheless', () => {
+    mountDialog({ multiple: true }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileUrlDialog).vm
+      const fetch = cy.stub(window, 'fetch').resolves(new Response(null, { status: 404 }))
+
+      vm.app.urlproxy = '/proxy?url=_url_'
+      vm.input = 'example.com/a.jpg\n\nhttps://example.com/b.jpg\nftp://example.com/c.jpg'
+      vm.update()
+
+      expect(vm.errors).to.deep.equal(['Ignored invalid URLs: example.com/a.jpg, ftp://example.com/c.jpg'])
+      expect(fetch).to.have.been.calledOnceWith('/proxy?url=' + encodeURIComponent('https://example.com/b.jpg'))
+    })
+  })
+
+  it('only shows the ignored lines if there is no valid URL', () => {
+    mountDialog({ multiple: true }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileUrlDialog).vm
+      const fetch = cy.stub(window, 'fetch')
+
+      vm.input = 'example.com/a.jpg'
+      vm.update()
+
+      expect(vm.errors).to.deep.equal(['Ignored invalid URLs: example.com/a.jpg'])
+      expect(fetch).not.to.have.been.called
+    })
+  })
+
+  it('keeps the ignored lines when a file type error follows', () => {
+    mountDialog({ multiple: true, mime: 'image/' }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileUrlDialog).vm
+      cy.stub(window, 'fetch').resolves(new Response(null, { headers: { 'Content-Type': 'text/html' } }))
+
+      vm.app.urlproxy = '/proxy?url=_url_'
+      vm.input = 'invalid\nhttps://example.com/b.jpg'
+      vm.update()
+    })
+
+    cy.get('.v-messages').should('contain', 'Ignored invalid URLs: invalid')
+    cy.get('.v-messages').should('contain', 'At least one file is not of type "image/*"')
+  })
+
+  it('loads the image preview without referrer', () => {
+    mountDialog().then(({ wrapper }) => {
+      wrapper.findComponent(FileUrlDialog).vm.items = {
+        'https://example.com/a.jpg': { path: 'https://example.com/a.jpg', mime: 'image/jpeg', name: 'a.jpg', size: 1 }
+      }
+    })
+
+    cy.get('.item-preview img').should('have.attr', 'referrerpolicy', 'no-referrer')
   })
 })

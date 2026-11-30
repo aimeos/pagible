@@ -24,9 +24,7 @@ export default {
   }),
 
   setup() {
-    const session = useSessionStore()
-    const user = useUserStore()
-    return { session, user, mdiAlertOctagon, mdiOpenInNew }
+    return { session: useSessionStore(), user: useUserStore(), mdiAlertOctagon, mdiOpenInNew }
   },
 
   mounted() {
@@ -138,9 +136,7 @@ export default {
     :close-label="$gettext('Logout')"
     :card-loading="loading"
     :max-width="440"
-    toolbar-color="warning"
-    content-class="relogin-body"
-    role="alertdialog"
+    warning
     aria-describedby="relogin-description"
     persistent
     @update:model-value="logout()"

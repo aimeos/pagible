@@ -3,11 +3,13 @@
  */
 
 import { watch } from 'vue'
+import { mdiFileTree, mdiFolderMultipleImage, mdiKeyVariant, mdiShareVariant } from '@mdi/js'
 import { createRouter, createWebHistory } from 'vue-router'
-import { useClipboardStore, useDirtyStore, useSessionStore, useUserStore, useMessageStore, usePluginStore, useViewStack } from './stores'
+import { useClipboardStore, useSessionStore, useUserStore, useMessageStore, usePluginStore, useViewStack } from './stores'
 import { urladmin } from './config'
 import { connectionError, unreachable } from './graphql'
 import gettext, { pluginLabel } from './i18n'
+import { close, dismiss, modal } from './modal'
 
 function itemProps() {
   return route => ({ initial: { id: route.params.id } })
@@ -28,9 +30,11 @@ const router = createRouter({
       path: '/pages',
       name: 'page:view',
       component: () => import('./views/PageList.vue'),
+      props: { type: 'page' },
       meta: {
         auth: true,
-        title: 'Pages'
+        title: 'Pages',
+        nav: { icon: mdiFileTree, key: 'p', label: 'Go to pages' }
       }
     },
     {
@@ -47,10 +51,12 @@ const router = createRouter({
     {
       path: '/files',
       name: 'file:view',
-      component: () => import('./views/FileList.vue'),
+      component: () => import('./views/ListView.vue'),
+      props: { type: 'file' },
       meta: {
         auth: true,
-        title: 'Media'
+        title: 'Media',
+        nav: { icon: mdiFolderMultipleImage, key: 'm', label: 'Go to media' }
       }
     },
     {
@@ -67,10 +73,12 @@ const router = createRouter({
     {
       path: '/elements',
       name: 'element:view',
-      component: () => import('./views/ElementList.vue'),
+      component: () => import('./views/ListView.vue'),
+      props: { type: 'element' },
       meta: {
         auth: true,
-        title: 'Shared elements'
+        title: 'Shared elements',
+        nav: { icon: mdiShareVariant, key: 'e', label: 'Go to shared elements' }
       }
     },
     {
@@ -91,7 +99,8 @@ const router = createRouter({
       meta: {
         auth: true,
         permission: ['access:view', 'user:access', 'user:permission', 'user:create'],
-        title: 'Users'
+        title: 'Users',
+        nav: { icon: mdiKeyVariant, key: 'u', label: 'Go to users' }
       }
     }
   ]
@@ -130,6 +139,13 @@ async function access(to, from) {
 }
 
 export async function guard(to, from) {
+  // the browser's Back/Forward buttons close the dialog in front instead of leaving the view; Vuetify does that
+  // too but not for history entries added by router.replace(), e.g. the list view opened after the login
+  if (modal.show && from?.matched.length && window.history.state?.current === to.fullPath) {
+    close()
+    return false
+  }
+
   // checked first, discarded changes would be lost even if the navigation is cancelled afterwards
   if (to.matched.some((record) => record.meta.auth)) {
     const result = await access(to, from)
@@ -139,10 +155,8 @@ export async function guard(to, from) {
     }
   }
 
-  const dirty = useDirtyStore()
-
   // the redirect to the login page asks for the unsaved changes in its own navigation
-  if (dirty.dirty && !(await dirty.confirm())) {
+  if (!(await useViewStack().confirm())) {
     return false
   }
 }
@@ -156,8 +170,14 @@ function title(route) {
   document.title = value + ' — PagibleAI CMS'
 }
 
-router.afterEach((to, from) => {
+router.afterEach((to, from, failure) => {
+  // a cancelled or failed navigation stays on the current view with its dialogs, views and clipboard
+  if (failure) return
+
   title(to)
+
+  // dialogs opened by ask() for the previous view resolve with false, so their result isn't applied to the new one
+  dismiss()
 
   useViewStack().stack = []
 
@@ -189,10 +209,29 @@ export function addPluginRoutes() {
         auth: true,
         permission: panel.permission,
         title: panel.label,
-        i18n: panel.i18n
+        i18n: panel.i18n,
+        nav: { svg: panel.icon }
       }
     })
   }
+}
+
+/**
+ * Returns the navigation panels the user may access, the built-in ones first
+ * "key" is the second key after "g" navigating to the panel, plugin panels have none
+ */
+export function panels(user = useUserStore()) {
+  // static paths have the same rank, so the routes are kept in the order they are added
+  return router.getRoutes()
+    .filter((route) => route.meta.nav && user.can(route.meta.permission || route.name))
+    .map(({ name, path, meta }) => ({
+      ...meta.nav,
+      name,
+      path,
+      keys: meta.nav.key ? ['G', meta.nav.key.toUpperCase()] : null,
+      label: meta.nav.label ? gettext.$gettext(meta.nav.label) : '',
+      title: pluginLabel({ label: meta.title, i18n: meta.i18n })
+    }))
 }
 
 watch(

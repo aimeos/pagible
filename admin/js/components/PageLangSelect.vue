@@ -1,19 +1,11 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import gql from 'graphql-tag'
+import { TRANSLATION_STATES } from '../pages'
 import { useLanguageStore, useMessageStore, useUserStore } from '../stores'
+import { latest } from '../utils'
 
-const FETCH_STATES = gql`
-  query {
-    pageTranslationStates(cached: true) {
-      lang
-      stale
-      missing
-      ai
-    }
-  }
-`
+const STATES_TTL = 60000
 
 /**
  * Selector for the language of the page tree which shows the translation state of each language.
@@ -26,28 +18,25 @@ export default {
   emits: ['update:modelValue'],
 
   setup() {
-    const languages = useLanguageStore()
-    const messages = useMessageStore()
-    const user = useUserStore()
-
-    return { languages, messages, user }
+    return { languages: useLanguageStore(), messages: useMessageStore(), user: useUserStore() }
   },
 
   data() {
     return {
       // translation state counts per language
-      states: {},
-      // number of the latest request, older responses are ignored
-      seq: 0
+      states: {}
     }
   },
 
   created() {
-    this.destroyed = false
+    // older responses are ignored
+    this.latest = latest()
+    // time of the last fetch, the states are fetched at most once a minute
+    this.fetched = 0
   },
 
   beforeUnmount() {
-    this.destroyed = true
+    this.latest.cancel()
   },
 
   computed: {
@@ -71,26 +60,29 @@ export default {
         [this.$gettext('AI draft'), state.ai]
       ].filter(([, num]) => num > 0)
 
-      return parts.length ? parts.map(([label, num]) => `${label}: ${num}`).join(' · ') : this.$gettext('Up to date')
+      return parts.length ? parts.map(([label, value]) => this.$gettext('%{label}: %{value}', { label, value })).join(' · ') : this.$gettext('Up to date')
     },
 
     // loads the translation state counts of all languages when the selector opens, up to a minute old
     fetchStates() {
-      if (!this.user.can('page:view')) return
+      if (!this.user.can('page:view') || Date.now() - this.fetched < STATES_TTL) return
 
-      const seq = ++this.seq
+      this.fetched = Date.now()
 
-      return this.$apollo
-        .query({ query: FETCH_STATES, fetchPolicy: 'no-cache' })
+      const request = this.$apollo.query({
+        query: TRANSLATION_STATES,
+        variables: { cached: true },
+        fetchPolicy: 'no-cache'
+      })
+
+      return this.latest(request)
         .then((result) => {
-          if (result.errors) throw result
-          if (this.destroyed || seq !== this.seq) return
-
           this.states = Object.fromEntries(
             (result.data?.pageTranslationStates || []).map((state) => [state.lang, state])
           )
         })
         .catch((error) => {
+          this.fetched = 0
           this.messages.error(this.$gettext('Error fetching translation states'), error)
         })
     }

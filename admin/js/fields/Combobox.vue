@@ -7,13 +7,11 @@ import Autocomplete from './Autocomplete.vue'
 export default {
   extends: Autocomplete,
 
+  tag: VCombobox,
+
   computed: {
     returnObject() {
       return false
-    },
-
-    tag() {
-      return VCombobox
     }
   }
 }

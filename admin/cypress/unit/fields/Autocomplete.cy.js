@@ -1,4 +1,5 @@
 import Autocomplete from '../../../js/fields/Autocomplete.vue'
+import { REQUEST_DELAY } from '../../../js/utils'
 
 const staticOptions = [
   { label: 'Paris', value: 'paris' },
@@ -114,7 +115,7 @@ describe('Autocomplete', () => {
       global: { mocks: { $apollo: { query: () => Promise.reject(new Error('failed')) } } }
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(Autocomplete).vm
-      vm.graphql('a')
+      vm.load('a')
       expect(vm.loading).to.equal(true)
       cy.wrap(vm).its('loading').should('equal', false)
     })
@@ -129,7 +130,7 @@ describe('Autocomplete', () => {
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(Autocomplete).vm
 
-      expect(() => vm.graphql('a')).not.to.throw()
+      expect(() => vm.load('a')).not.to.throw()
       cy.wrap(vm).its('loading').should('equal', false)
       cy.get('@log').should('have.been.called').then(() => {
         expect(query).not.to.have.been.called
@@ -146,8 +147,8 @@ describe('Autocomplete', () => {
       }
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(Autocomplete).vm
-      vm.graphql('a')
-      vm.graphql('ab')
+      vm.load('a')
+      vm.load('ab')
 
       cy.wrap(resolvers).should('have.length', 2).then(() => resolvers[1]({ data: { access: ['new'] } }))
       cy.wrap(vm).its('list').should('deep.equal', ['new']).then(() => {
@@ -155,6 +156,46 @@ describe('Autocomplete', () => {
       })
       cy.wrap(vm).its('loading').should('equal', false)
       cy.wrap(vm).its('list').should('deep.equal', ['new'])
+    })
+  })
+
+  it('maps REST results to the entries', () => {
+    cy.window().then((win) => {
+      cy.stub(win, 'fetch').resolves({ ok: true, json: () => Promise.resolve({ result: [{ name: 'Rome' }] }) }).as('fetch')
+    })
+    cy.mount(Autocomplete, {
+      props: { config: { 'api-type': 'REST', url: '/search?q=_term_', 'list-key': 'result', 'item-value': 'name' } }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Autocomplete).vm
+      vm.load('r o')
+      cy.get('@fetch').should('have.been.calledWith', '/search?q=r%20o')
+      cy.wrap(vm).its('list').should('deep.equal', ['Rome'])
+      cy.wrap(vm).its('loading').should('equal', false)
+    })
+  })
+
+  it('reuses the loaded entries for the same term until a request fails', () => {
+    const query = cy.stub().resolves({ data: { access: ['member'] } })
+
+    cy.mount(Autocomplete, {
+      props: { config: { 'api-type': 'GQL', query: 'query{access}', 'list-key': 'access' } },
+      global: { mocks: { $apollo: { query } } }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Autocomplete).vm
+
+      vm.load('')
+      cy.wrap(vm).its('list').should('deep.equal', ['member']).then(() => {
+        vm.load('')
+        expect(query).to.have.been.calledOnce
+
+        query.rejects(new Error('failed'))
+        vm.load('m')
+      })
+      cy.wrap(vm).its('loading').should('equal', false).then(() => {
+        vm.load('')
+      })
+      // the request is sent asynchronously
+      cy.wrap(query).should('have.been.calledThrice')
     })
   })
 
@@ -176,7 +217,7 @@ describe('Autocomplete', () => {
       const vm = wrapper.findComponent(Autocomplete).vm
       const spy = cy.spy().as('search')
       spy.cancel = () => {}
-      vm.debouncedGraphql = spy
+      vm.debouncedLoad = spy
 
       const field = wrapper.findComponent({ name: 'VAutocomplete' })
       field.vm.$emit('update:menu', false)
@@ -184,6 +225,31 @@ describe('Autocomplete', () => {
       field.vm.$emit('update:menu', true)
       expect(spy).to.have.been.calledOnceWith('')
     })
+  })
+
+  it('loads entries for a set value only after typing', () => {
+    const query = cy.stub().resolves({ data: { access: ['member'] } }).as('query')
+
+    cy.mount(Autocomplete, {
+      props: { modelValue: 'member', config: { 'api-type': 'GQL', query: 'query{access(term:_term_)}', 'list-key': 'access' } },
+      global: { mocks: { $apollo: { query } } }
+    })
+    cy.wait(REQUEST_DELAY + 100)
+    cy.get('@query').should('not.have.been.called')
+
+    cy.get('input[role="combobox"]').type('m')
+    cy.get('@query').should('have.been.called')
+  })
+
+  it('does not load entries when the value changes externally', () => {
+    const query = cy.stub().resolves({ data: { access: [] } }).as('query')
+
+    cy.mount(Autocomplete, {
+      props: { modelValue: 'member', config: { 'api-type': 'GQL', query: 'query{access}', 'list-key': 'access' } },
+      global: { mocks: { $apollo: { query } } }
+    }).then(({ wrapper }) => wrapper.setProps({ modelValue: 'premium' }))
+    cy.wait(REQUEST_DELAY + 100)
+    cy.get('@query').should('not.have.been.called')
   })
 
   it('uses config.default only when no value is set', () => {

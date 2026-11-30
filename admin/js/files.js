@@ -3,10 +3,13 @@
  */
 
 import gql from 'graphql-tag'
-import { invalidateList } from './graphql'
-import { useUserStore } from './stores'
+import { apolloClient, invalidateList, PAGE_LIMIT } from './graphql'
+import { useMessageStore, useUserStore } from './stores'
+import gettext from './i18n'
 import { fileurl } from './urls'
-import { safeParse, sanitize } from './json'
+import { parseJson } from './json'
+import { chunked } from './utils'
+import { LATEST_FIELDS } from './lists'
 
 export const FILE_FIELDS = gql`
   fragment CmsFileFields on File {
@@ -30,6 +33,13 @@ export const FILE_FIELDS = gql`
   }
 `
 
+// fields of the file list rows
+export const FILE_LIST_FIELDS = `...CmsFileFields
+        latest {
+          ${LATEST_FIELDS}
+        }
+        byversions_count`
+
 const ADD_FILE = gql`
   ${FILE_FIELDS}
   mutation ($input: FileInput, $file: Upload, $disk: FileDisk) {
@@ -39,7 +49,7 @@ const ADD_FILE = gql`
   }
 `
 
-export async function createFile(apollo, variables, lang = null) {
+export async function createFile(variables, lang = null) {
   // restricted users can only add files in their languages
   const addLang = variables.input?.lang ? null : useUserStore().addLang(lang)
 
@@ -53,9 +63,34 @@ export async function createFile(apollo, variables, lang = null) {
     options.context = { hasUpload: true }
   }
 
-  const response = await apollo.mutate(options)
+  const response = await apolloClient.mutate(options)
 
-  return normalizeFile(response.data?.addFile)
+  // a file without ID would be treated as added by the callers
+  if (!response.data?.addFile) {
+    throw new Error(gettext.$gettext('No data available'))
+  }
+
+  return normalizeFile(response.data.addFile)
+}
+
+/**
+ * Creates the file, invalidates the files lists and shows an error message if adding failed
+ *
+ * @param {Object} variables Mutation variables with disk, input and/or file
+ * @param {string|null} lang Language of the page the file is added for
+ * @param {string} name File name or URL shown in the error message
+ * @returns {Promise<Object|null>} Created file or null if adding failed
+ */
+export function addFile(variables, lang = null, name = variables.file?.name ?? variables.input?.path) {
+  return createFile(variables, lang)
+    .then((item) => {
+      invalidateList('files')
+      return item
+    })
+    .catch((error) => {
+      useMessageStore().error(gettext.$gettext('Error adding file %{path}', { path: name }), error, variables)
+      return null
+    })
 }
 
 const RELOCATE_FILE = gql`
@@ -85,21 +120,14 @@ const FETCH_FILE_DISKS = gql`
 /**
  * Fetches the current disk of the files in batches to stay below the query complexity limit
  *
- * @param {Object} apollo $apollo of a component or an Apollo client
  * @param {Array<string>} ids File IDs
  * @returns {Promise<Array>} Files with disk, id, editor and updated_at
  */
-export async function fetchFileDisks(apollo, ids) {
-  const size = 100
-  const batches = []
-
-  for (let i = 0; i < ids.length; i += size) {
-    const id = ids.slice(i, i + size)
-    batches.push(apollo.query({ query: FETCH_FILE_DISKS, variables: { id, first: id.length }, fetchPolicy: 'no-cache' }))
-  }
-
-  const responses = await Promise.all(batches)
-  return responses.flatMap((response) => response.data?.files?.data || [])
+export function fetchFileDisks(ids) {
+  return chunked(ids, PAGE_LIMIT, (id) =>
+    apolloClient.query({ query: FETCH_FILE_DISKS, variables: { id, first: id.length }, fetchPolicy: 'no-cache' })
+      .then((response) => response.data?.files?.data || [])
+  )
 }
 
 export function fileMap(entries) {
@@ -109,17 +137,16 @@ export function fileMap(entries) {
 }
 
 export function normalizeFile(data = {}) {
-  const parse = (value) => typeof value === 'string' ? safeParse(value) : sanitize(value || {})
   const item = {
     ...data,
-    ...parse(data.latest?.data),
-    ...parse(data.latest?.aux),
+    ...parseJson(data.latest?.data),
+    ...parseJson(data.latest?.aux),
     disk: data.disk,
     id: data.id
   }
 
   for (const field of ['previews', 'description', 'transcription']) {
-    item[field] = Object.freeze(parse(item[field]))
+    item[field] = Object.freeze(parseJson(item[field]))
   }
 
   delete item.__typename
@@ -132,11 +159,23 @@ export function previewUrl(file) {
   return fileurl(file, Object.values(file.previews || {})[0] ?? file.path)
 }
 
-export async function relocateFiles(apollo, ids, disk) {
-  const response = await apollo.mutate({ mutation: RELOCATE_FILE, variables: { id: ids, disk } })
-  // the files lists of the client which executed the mutation, $apollo of components or an Apollo client
-  invalidateList('files', apollo.getClient?.().cache ?? apollo.cache)
-  return response.data?.relocateFile || []
+/**
+ * Moves the files to the disk in batches to stay below the ID limit of the mutation
+ *
+ * @param {Array<string>} ids File IDs
+ * @param {string} disk Target disk
+ * @returns {Promise<Array>} Relocated files
+ */
+export async function relocateFiles(ids, disk) {
+  try {
+    return await chunked(ids, PAGE_LIMIT, (id) =>
+      apolloClient.mutate({ mutation: RELOCATE_FILE, variables: { id, disk } })
+        .then((response) => response.data?.relocateFile || [])
+    )
+  } finally {
+    // other batches may have been relocated if one fails
+    invalidateList('files')
+  }
 }
 
 export function revokeBlob(item) {
@@ -144,14 +183,6 @@ export function revokeBlob(item) {
     URL.revokeObjectURL(item.path)
   }
 }
-
-export const IMAGE_MIME_FILTER = { mime: ['image/gif', 'image/jpeg', 'image/png', 'image/svg+xml', 'image/webp'] }
-
-export const AUDIO_MIME_FILTER = { mime: ['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg', 'audio/webm', 'audio/wav', 'audio/wave', 'audio/x-wav', 'audio/vnd.wave', 'audio/flac', 'audio/x-flac'] }
-
-export const VIDEO_MIME_FILTER = { mime: ['video/mp4', 'video/webm', 'video/ogg'] }
-
-export const MEDIA_MIME_FILTER = { mime: [...IMAGE_MIME_FILTER.mime, ...VIDEO_MIME_FILTER.mime] }
 
 /**
  * Encodes the canvas content as Blob. canvas.toBlob() passes null if the canvas can't be
@@ -163,7 +194,7 @@ export const MEDIA_MIME_FILTER = { mime: [...IMAGE_MIME_FILTER.mime, ...VIDEO_MI
  */
 export function canvasBlob(canvas, ...args) {
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Canvas can not be encoded')), ...args)
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(gettext.$gettext('Canvas can not be encoded'))), ...args)
   })
 }
 

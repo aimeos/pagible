@@ -3,89 +3,169 @@
  */
 
 import gql from 'graphql-tag'
-import { getCurrentInstance } from 'vue'
-import { mdiPlus, mdiClockOutline } from '@mdi/js'
-import { setupEcho } from './echo'
+import { mdiDelete, mdiDeleteForever, mdiDeleteRestore, mdiPencil, mdiPlus, mdiPublish } from '@mdi/js'
+import { CHANGED, on } from './echo'
 import { listEcho } from './livesync'
-import { invalidateList, listFetchPolicy } from './graphql'
+import gettext from './i18n'
+import { ask, confirm } from './modal'
+import EditBulkDialog from './components/EditBulkDialog.vue'
+import { invalidateList, listFetchPolicy, mutation, PAGE_LIMIT } from './graphql'
 import { command, useShortcuts } from './shortcuts'
 import {
-  useChangeStore,
-  useConfirmStore,
   useDrawerStore,
   useMessageStore,
   useSettingStore,
   useUserStore
 } from './stores'
-import { debounce, REQUEST_DELAY, ucfirst } from './utils'
+import { debounce, latest, REQUEST_DELAY, scheduled, ucfirst } from './utils'
+
+// fields of the latest version shared by the page, element and file lists
+export const LATEST_FIELDS = `id
+            published
+            publish_at
+            data
+            editor
+            created_at`
+
+// sort options shared by the lists, extended by their own ones
+export const SORT_BASE = Object.freeze([
+  { column: 'ID', order: 'DESC', label: 'Latest' },
+  { column: 'ID', order: 'ASC', label: 'Oldest' },
+  { column: 'LATEST_ID', order: 'DESC', label: 'Latest edit' },
+  { column: 'LATEST_ID', order: 'ASC', label: 'Oldest edit' },
+  { column: 'NAME', order: 'ASC', label: 'Name' }
+])
 
 /**
- * Returns the number of items in total and those affected by publishing, deleting and restoring
+ * Returns the menu entries of the actions applying to the item or, if no item is passed, of the
+ * actions applying to at least one of the items with their number as "count".
+ * Actions are { key, group, icon, label, run(target) } with these optional properties:
+ * - "applies(item)": the action applies to all items without it
+ * - "always": shown without item and selected items too, e.g. pasting
+ * - "badge(item)": returns the text shown in brackets instead of the count or null
+ * - "bulk": false for item menus only
+ * - "counted": false shows no count of the items
+ * - "disabled": shown but not usable
+ * - "hide": true doesn't show the action
+ * - "slot": the menu renders the entry by the slot of the same name
+ * Entries starting a new group have "divider" set.
  */
-export function tally(items) {
-  const counts = { all: 0, draft: 0, live: 0, trashed: 0 }
+export function applicable(actions, item = null, items = []) {
+  const list = []
 
-  for (const item of items) {
-    counts.all++
-    counts.draft += item.published ? 0 : 1
-    counts[item.deleted_at ? 'trashed' : 'live']++
+  for (const action of actions) {
+    if (action.hide) continue
+
+    const target = item || (action.always ? {} : null)
+    const applies = action.applies || (() => true)
+    const count = target ? +applies(target) : action.bulk === false ? 0 : items.filter(applies).length
+
+    if (count) {
+      const badge = action.badge?.(item) ?? (target ? null : count)
+      const text = badge === null || action.counted === false ? action.label : `${action.label} (${badge})`
+
+      list.push({ ...action, count, text, divider: list.length > 0 && action.group !== list.at(-1).group })
+    }
   }
 
-  return counts
+  return list
 }
 
 /**
- * Registers the list view actions unless the list is embedded, e.g. in a dialog
- * "create" gets the component instance and adds a new item of the given type if the user is allowed to
+ * Returns the paginated list query for the "page", "element" or "file" type with the fields of each item
+ * "fragment" is the GraphQL fragment document used by the fields, "vars" are additional variable
+ * definitions like "$lang: String", "args" additional arguments of the list field like "lang: $lang"
+ * and "info" the fields of the paginator info
  */
-export function useListShortcuts(type, create) {
-  useShortcuts((vm) =>
-    vm.embed
-      ? null
-      : {
-          aside: () => useDrawerStore().toggle('aside'),
-          ...(vm.user.can(`${type}:add`) && { create: () => create(vm) }),
-          search: () => vm.$refs.search?.focus()
+export function listQuery(type, fields, fragment = '', vars = '', args = '', info = 'lastPage') {
+  const model = ucfirst(type)
+
+  return gql`
+    ${fragment}
+    query (
+      $filter: ${model}Filter
+      $sort: [Query${model}sSortOrderByClause!]
+      $limit: Int!
+      $page: Int!
+      $trashed: Trashed
+      $publish: Publish
+      ${vars}
+    ) {
+      ${type}s(filter: $filter, sort: $sort, first: $limit, page: $page, trashed: $trashed, publish: $publish${args ? ', ' + args : ''}) {
+        data {
+          ${fields}
         }
-  )
+        paginatorInfo {
+          ${info}
+        }
+      }
+    }
+  `
 }
 
 /**
- * Returns a keydown handler for lists whose items have a data-id attribute:
- * Space toggles the selection of the focused item and Delete drops it
- * Uses the "items", "toggleCheck" and "drop" members of the component
+ * Returns the error messages of the list actions for the "page", "element" or "file" type:
+ * drop, keep, pub, purge, save and search
  */
-function useListKeys() {
-  const vm = getCurrentInstance().proxy
-
-  return function listKey(ev) {
-    const name = command(ev, 'list')
-    const id = name && ev.target.closest?.('[data-id]')?.dataset.id
-    const item = id && vm.items.find((item) => String(item.id) === id)
-
-    if (!item) {
-      return
-    }
-
-    ev.preventDefault() // don't scroll the page or navigate back
-
-    if (name === 'select') {
-      vm.toggleCheck(item)
-    } else if (!item.deleted_at && !vm.embed) {
-      vm.drop(item)
-    }
+export function listTexts(type) {
+  switch (type) {
+    case 'page':
+      return {
+        drop: gettext.$gettext('Error trashing page'),
+        keep: gettext.$gettext('Error restoring page'),
+        pub: gettext.$gettext('Error publishing page'),
+        purge: gettext.$gettext('Error purging page'),
+        save: gettext.$gettext('Error saving page'),
+        search: gettext.$gettext('Error searching pages')
+      }
+    case 'element':
+      return {
+        drop: gettext.$gettext('Error trashing shared element'),
+        keep: gettext.$gettext('Error restoring shared element'),
+        pub: gettext.$gettext('Error publishing shared element'),
+        purge: gettext.$gettext('Error purging shared element'),
+        save: gettext.$gettext('Error saving shared element'),
+        search: gettext.$gettext('Error fetching shared elements')
+      }
+    case 'file':
+      return {
+        drop: gettext.$gettext('Error trashing file'),
+        keep: gettext.$gettext('Error restoring file'),
+        pub: gettext.$gettext('Error publishing file'),
+        purge: gettext.$gettext('Error purging file'),
+        save: gettext.$gettext('Error saving file'),
+        search: gettext.$gettext('Error fetching files')
+      }
   }
+
+  return {}
 }
 
-// copies the values of the item to the properties that already exist in the node
-function assign(node, item) {
-  for (const key in item) {
-    if (key in node) node[key] = item[key]
-  }
+// unpublished items which aren't trashed
+function publishable(item) {
+  return !!item.id && !item.deleted_at && !item.published
+}
+
+/**
+ * Patches the rows with the items of the same ID for which ok(row, item) is true in a single pass
+ * Copies the values of the item to the keys already set in the row or listed in "extra"
+ */
+export function patchRows(rows, items, extra = null, ok = () => true) {
+  const byId = new Map(items.map((item) => [item.id, item]))
+
+  rows?.forEach((row) => {
+    const item = byId.get(row?.id)
+    if (!item || !ok(row, item)) return
+
+    for (const key in item) {
+      if (key in row || extra?.has(key)) row[key] = item[key]
+    }
+  })
 }
 
 /**
  * Shows the "Moved to trash" message for the number of items with an undo action if "undo" is passed
+ * Uses vm.messages, vm.$gettext and vm.$ngettext
  */
 export function trashMessage(vm, count, undo = null) {
   vm.messages.add(
@@ -96,59 +176,88 @@ export function trashMessage(vm, count, undo = null) {
   )
 }
 
-const mutations = new Map()
-
 /**
- * Returns the cached mutation document for an action like "drop" or "bulk" of the given type
- * "lang" adds a $lang variable for actions applied to the page variants of one language
- * "at" adds an $at variable for scheduled publishing
+ * Runs the mutation of the action for the IDs, calls done() and resolves true on success
+ * Otherwise, it shows the error message "msg", logs "context" and resolves false
+ * "lang" applies the action to the variants of the type in that language, e.g. "pageVariant"
+ * Uses vm.$apollo and vm.messages
  */
-export function mutation(action, type, lang = false, at = false) {
-  const model = ucfirst(type)
-  const name = action + model
-  const key = name + (lang ? ':lang' : '') + (at ? ':at' : '')
-
-  if (!mutations.has(key)) {
-    if (action === 'bulk') {
-      mutations.set(key, gql`mutation ($id: [ID!]!, $input: ${model}Input!) { ${name}(id: $id, input: $input) { ids } }`)
-    } else {
-      // the language is required by the variant mutations, e.g. "dropPageVariant"
-      const vars = ['$id: [ID!]!', at && '$at: DateTime', lang && (model.endsWith('Variant') ? '$lang: String!' : '$lang: String')].filter(Boolean)
-      const args = ['id: $id', at && 'at: $at', lang && 'lang: $lang'].filter(Boolean)
-
-      mutations.set(key, gql`mutation (${vars.join(', ')}) { ${name}(${args.join(', ')}) { id } }`)
-    }
-  }
-
-  return mutations.get(key)
+export function mutateList(vm, action, type, ids, msg, context, done, lang = null) {
+  return vm.$apollo
+    .mutate({
+      mutation: mutation(action, type, !!lang),
+      variables: lang ? { id: ids, lang } : { id: ids }
+    })
+    .then(() => {
+      done()
+      return true
+    })
+    .catch((error) => {
+      vm.messages.error(msg, error, context)
+      return false
+    })
 }
 
 /**
- * Returns the setup bindings of the flat file and element lists
+ * Returns the setup bindings of the page, file and element lists and registers their shortcuts
+ * unless the list is embedded, e.g. in a dialog
  * "create" gets the component instance and adds a new item when the user presses the shortcut
+ * The component needs the "embed" prop, the "user" property (returned here) and the "search" ref
  */
 export function useList(type, query, create) {
-  useListShortcuts(type, create)
+  useShortcuts((vm) =>
+    vm.embed
+      ? null
+      : {
+          aside: () => useDrawerStore().toggle('aside'),
+          // checked when the shortcut is looked up, so it follows permission and language changes
+          get create() {
+            return vm.user.canAdd(`${type}:add`) ? () => create(vm) : undefined
+          },
+          search: () => vm.$refs.search?.focus()
+        }
+  )
 
   return {
     type,
     query,
-    listKey: useListKeys(),
     settings: useSettingStore(),
     user: useUserStore(),
-    changes: useChangeStore(),
-    confirm: useConfirmStore(),
-    messages: useMessageStore(),
-    mdiPlus,
-    mdiClockOutline
+    confirm,
+    messages: useMessageStore()
   }
 }
 
 /**
- * Shared options of the flat file and element lists, used with "extends"
- * The components return useList() from setup() and implement add(), hydrate(entry) and failed(action)
+ * Returns the version related fields of an item, taken from its latest version if available
+ *
+ * @param {Object} entry Page, element or file returned by the GraphQL API incl. its latest version
+ * @returns {Object} ID, creation, deletion and modification dates, editor, publish state and ID of the latest version
  */
-export const listBase = {
+export function versionMeta(entry) {
+  const latest = entry.latest
+
+  return {
+    id: entry.id,
+    deleted_at: entry.deleted_at,
+    created_at: entry.created_at,
+    updated_at: latest?.created_at || entry.updated_at,
+    editor: latest?.editor || entry.editor,
+    published: latest?.published ?? true,
+    publish_at: latest?.publish_at || null,
+    latest_id: latest?.id || null
+  }
+}
+
+/**
+ * Options shared by the page tree and the flat lists, used with "extends"
+ * The components return useList() from setup() and implement patchItems(items) and
+ * refresh(), which loads the items by track()
+ * Also requires the actionTable, allChecked and isChecked computed properties and the
+ * selected() and toggleCheck(item) methods (flatList below or the pageTree/pageActions mixins)
+ * and sortOptions, which the components return from setup()
+ */
+export const listCore = {
   props: {
     embed: { type: Boolean, default: false },
     defaults: { type: Object, default: null },
@@ -160,49 +269,54 @@ export const listBase = {
   data() {
     return {
       items: [],
-      checked: new Set(),
-      term: '',
-      sort: this.settings.setting(this.type, 'sort', { column: 'ID', order: 'DESC' }),
-      page: 1,
-      last: 1,
-      limit: 100,
-      editDialog: false,
-      editIds: [],
-      editSelected: false,
       loading: true,
       outdated: false,
-      // sequence number which discards responses of outdated searches
-      searchSeq: 0
+      // items saved or published in this tab, unlike "outdated" not shown but loaded again
+      // when the list is shown
+      edited: false,
+      term: ''
     }
   },
 
   created() {
-    this.debouncedSearch = debounce(this.search, REQUEST_DELAY)
-    this.unsubscribe = null
-    this.search()
-    this.$watch(() => this.changes.changed[this.type], () => this.sync())
+    // non-reactive runner discarding the responses of outdated loads
+    this.loads = latest()
 
-    if (!this.embed) {
-      // patch the matching row when another user changes an item; subscribe for the whole
-      // lifetime (not per activation) so the list keeps patching in the background while the
-      // editor is in a detail or another view and is up to date when they return
-      this.unsubscribe = setupEcho(this.type, (event, name) => listEcho(this, event, name))
-    }
+    // patch the matching row when the item is saved in a detail view or another user changes it;
+    // listen for the whole lifetime (not per activation) so the list keeps patching in the
+    // background while the editor is in a detail or another view and is up to date when they
+    // return. The tab that made the change is excluded server-side via toOthers()
+    this.unsubscribe = on(this.type, (event, name) => {
+      if (!this.embed || name === CHANGED) listEcho(this, event, name)
+    })
   },
 
   beforeUnmount() {
-    this.debouncedSearch.cancel()
-    this.unsubscribe?.()
-    // responses of running searches are discarded
-    this.searchSeq++
+    this.unsubscribe()
+    // responses of running loads are discarded
+    this.loads.cancel()
   },
 
+  // kept-alive lists load their items again when shown if they expired in the meantime
   activated() {
-    this.sync()
-    this.revalidate()
+    if (!this.loading && this.expired()) {
+      return this.revalidate()
+    }
   },
 
   computed: {
+    // props of the add buttons in the header and below the list
+    addProps() {
+      return { disabled: this.loading, icon: mdiPlus, class: 'btn-add', color: 'primary', variant: 'tonal' }
+    },
+
+    // actions of the item and bulk menus the user is allowed to use, run by runAction()
+    actions() {
+      return this.actionTable
+        .filter((action) => action.allow)
+        .map((action) => ({ ...action, run: (target) => this.runAction(action.key, target) }))
+    },
+
     filtered() {
       if (this.term || !this.defaults) {
         return true
@@ -216,16 +330,28 @@ export const listBase = {
       })
     },
 
-    counts() {
-      return tally(this.selected())
+    // props of the ListHeader component
+    headerProps() {
+      return {
+        actions: this.actions,
+        all: this.allChecked,
+        some: this.isChecked,
+        disabled: !this.isChecked || this.embed,
+        items: () => this.selected().map((item) => this.entry(item)),
+        loading: this.loading,
+        outdated: this.outdated,
+        sortOptions: this.sortOptions
+      }
     },
 
-    isChecked() {
-      return this.checked.size > 0
-    },
-
-    allChecked() {
-      return this.items.length > 0 && this.items.every((item) => this.checked.has(item.id))
+    // props of the ListStatus component
+    statusProps() {
+      return {
+        empty: !this.items?.length,
+        filtered: this.filtered,
+        loading: this.loading,
+        resettable: !!(this.term || this.defaults)
+      }
     }
   },
 
@@ -241,134 +367,91 @@ export const listBase = {
       return this.messages.denied()
     },
 
-    drop(item) {
-      const list = this.allowed('drop') ? this.targets(item) : []
-
-      if (list.length) {
-        this.mutate('drop', list).then((ok) => {
-          ok && trashMessage(this, list.length, this.user.can(`${this.type}:keep`) ? () => this.keep(list) : null)
-        })
-      }
+    // the item the actions are applied to, e.g. the page of a tree node
+    entry(target) {
+      return target
     },
 
-    edit(item = null) {
-      this.editIds = item ? [item.id] : [...this.checked]
-      this.editSelected = !item
-      this.editDialog = this.editIds.length > 0
+    // returns if the items were changed in this tab or by others, or aren't kept up to date
+    // because realtime updates are not available
+    expired() {
+      return this.edited || this.outdated || listFetchPolicy() === 'network-only'
     },
 
+    // error message of the action, e.g. "drop" or "search"
+    failed(action) {
+      return listTexts(this.type)[action]
+    },
+
+    // clears the cached lists of the type
     invalidate() {
-      invalidateList(this.type + 's')
+      invalidateList(this.type + 's', this.$apollo?.cache)
     },
 
-    keep(item) {
-      const list = this.allowed('keep') ? this.targets(item) : []
+    // runs the action bound to the shortcut of the key event for the item, "select" toggles its selection
+    keyAction(ev, target, ...scopes) {
+      const name = target && command(ev, ...scopes)
+      const action = name && this.actionTable.find((action) => action.command === name)
 
-      if (list.length) {
-        this.mutate('keep', list)
-      }
-    },
-
-    // runs the mutation for the items and reloads the list; resolves true on success
-    mutate(action, list) {
-      return this.$apollo
-        .mutate({
-          mutation: mutation(action, this.type),
-          variables: { id: list.map((item) => item.id) }
-        })
-        .then(() => {
-          this.invalidate()
-          this.search()
-          return true
-        })
-        .catch((error) => {
-          this.messages.error(this.failed(action), error, list)
-          return false
-        })
-    },
-
-    options() {
-      const publish = this.filter.publish || null
-      const trashed = this.filter.trashed || 'WITHOUT'
-      const filter = { ...this.filter }
-
-      delete filter.publish
-      delete filter.trashed
-
-      for (const key in filter) {
-        if (filter[key] === null) {
-          delete filter[key]
-        }
-      }
-
-      if (this.term) {
-        filter.any = this.term
-      }
-
-      return {
-        query: this.query,
-        fetchPolicy: listFetchPolicy(),
-        variables: {
-          filter: filter,
-          page: this.page,
-          limit: this.limit,
-          sort: [this.sort],
-          trashed: trashed,
-          publish: publish
-        }
-      }
-    },
-
-    patch(item) {
-      const node = this.items?.find((node) => node.id === item.id)
-      if (node) assign(node, item)
-      return !!node
-    },
-
-    patchItems(items) {
-      // index the patches by id so the bulk update is a single pass over the loaded rows
-      const byId = new Map(items.map((item) => [item.id, item]))
-
-      this.items?.forEach((node) => byId.has(node.id) && assign(node, byId.get(node.id)))
-    },
-
-    publish(item) {
-      const list = this.allowed('publish') ? this.targets(item, (item) => item.id && !item.published) : []
-
-      if (list.length) {
-        this.mutate('pub', list)
-      }
-    },
-
-    async purge(item) {
-      const list = this.allowed('purge') ? this.targets(item) : []
-
-      if (
-        list.length &&
-        (await this.confirm.purge(list.map((item) => ({ name: item.name, info: item.mime ?? item.type }))))
-      ) {
-        this.mutate('purge', list)
-      }
-    },
-
-    reload() {
-      this.outdated = false
-      this.items = []
-      // only the cached results of this list are dropped, not the whole cache
-      invalidateList(this.type + 's', this.$apollo.provider.defaultClient.cache)
-      return this.search()
-    },
-
-    // starts at the first page again after the filter, term or sort order changed
-    research(debounced = false) {
-      if (this.page !== 1) {
-        // the page watcher runs the search
-        this.debouncedSearch.cancel()
-        this.page = 1
+      if (name !== 'select' && !action) {
         return
       }
 
-      debounced ? this.debouncedSearch() : this.search()
+      ev.preventDefault() // don't scroll the page or navigate back
+
+      if (name === 'select') {
+        this.toggleCheck(target)
+      } else if (!this.embed) {
+        return this.runAction(action.key, target)
+      }
+    },
+
+    // options of the list query for the filter values merged into the list filter; filter keys
+    // passed as own variables by queryVars(), e.g. the language, aren't filter values. Results
+    // of search terms aren't cached because each term would keep its own rows in the cache
+    queryOptions(values, page, limit, sort, trashed = null) {
+      const vars = this.queryVars()
+      const filter = {}
+
+      for (const key in this.filter) {
+        if (!['publish', 'trashed', 'view'].includes(key) && !(key in vars) && this.filter[key] !== null) {
+          filter[key] = this.filter[key]
+        }
+      }
+
+      Object.assign(filter, values)
+
+      return {
+        query: this.query,
+        fetchPolicy: filter.any ? 'no-cache' : listFetchPolicy(),
+        variables: {
+          filter,
+          sort,
+          page,
+          limit,
+          trashed: trashed || this.filter.trashed || 'WITHOUT',
+          publish: this.filter.publish || null,
+          ...vars
+        }
+      }
+    },
+
+    // additional variables of the list query
+    queryVars() {
+      return {}
+    },
+
+    // reloads the list, "cache" drops the cached results of the list first but not the whole cache
+    reload(cache = true, keep = false) {
+      this.outdated = false
+      cache && this.invalidate()
+      return this.refresh(keep)
+    },
+
+    // returns if the list must be loaded again when shown after the passed item was saved in this
+    // tab, because patching its row may not be enough, e.g. if it doesn't match the sort order anymore
+    reloads() {
+      return true
     },
 
     resetFilter() {
@@ -387,57 +470,281 @@ export const listBase = {
       }
     },
 
+    // loads the expired items again while showing the current ones, see expired()
     revalidate() {
-      if (this.loading) return
+      return this.reload(false, true)
+    },
 
-      const options = this.options()
-      const cache = this.$apollo.provider.defaultClient.cache
+    /**
+     * Runs the action of the table for the item or, without item, for the selected items
+     * The action gets the items it applies to and the passed item. If it applies to none of them,
+     * the message returned by its optional "empty(items)" function is shown
+     */
+    runAction(key, target = null) {
+      const action = this.actionTable.find((action) => action.key === key)
 
-      if (
-        options.fetchPolicy === 'network-only' ||
-        !cache.diff({
-          query: options.query,
-          variables: options.variables,
-          returnPartialData: true
-        }).complete
-      ) {
-        return this.search()
+      if (!action?.allow) {
+        return this.messages.denied()
+      }
+
+      const all = this.targets(target)
+      const list = all.filter((item) => action.applies?.(this.entry(item)) ?? true)
+
+      if (!list.length) {
+        const msg = all.length && action.empty?.(all.map((item) => this.entry(item)))
+        msg && this.messages.add(msg, 'info')
+        return
+      }
+
+      return action.run(list, target)
+    },
+
+    // returns the passed item or items, otherwise the selected ones
+    targets(item = null) {
+      return item ? [item] : this.selected()
+    },
+
+    // runs the request and applies its result by apply(result) and errors are shown, resolves the
+    // applied result; outdated loads never settle once a later load started or the list was removed
+    track(request, apply) {
+      this.loading = true
+      this.edited = false
+
+      return this.loads(request)
+        .then(apply)
+        .catch((error) => this.messages.error(this.failed('search'), error))
+        .finally(() => {
+          this.loading = false
+        })
+    }
+  }
+}
+
+/**
+ * Options of the flat file and element lists, used with "extends"
+ * The components return useList() from setup() and implement add() and hydrate(entry)
+ * and may add actions after editing by extras()
+ */
+export const flatList = {
+  extends: listCore,
+
+  data() {
+    return {
+      checked: new Set(),
+      sort: this.settings.setting(this.type, 'sort', { column: 'ID', order: 'DESC' }),
+      page: 1,
+      last: 1,
+      limit: PAGE_LIMIT
+    }
+  },
+
+  created() {
+    this.debouncedSearch = debounce(this.search, REQUEST_DELAY)
+    this.search()
+  },
+
+  beforeUnmount() {
+    this.debouncedSearch.cancel()
+  },
+
+  computed: {
+    // actions of the item and bulk menus, see runAction()
+    actionTable() {
+      const can = (action) => this.user.can(`${this.type}:${action}`)
+
+      return [
+        {
+          key: 'publish',
+          group: 'publish',
+          icon: mdiPublish,
+          label: this.$gettext('Publish'),
+          allow: can('publish'),
+          applies: publishable,
+          run: this.publish
+        },
+        {
+          key: 'edit',
+          group: 'edit',
+          icon: mdiPencil,
+          label: this.$gettext('Edit properties'),
+          allow: can('save'),
+          run: this.edit
+        },
+        ...this.extras(),
+        {
+          key: 'drop',
+          group: 'trash',
+          command: 'drop',
+          icon: mdiDelete,
+          label: this.$gettext('Delete'),
+          allow: can('drop'),
+          applies: (item) => !item.deleted_at,
+          run: this.drop
+        },
+        {
+          key: 'keep',
+          group: 'trash',
+          icon: mdiDeleteRestore,
+          label: this.$gettext('Restore'),
+          allow: can('keep'),
+          applies: (item) => !!item.deleted_at,
+          run: this.keep
+        },
+        {
+          key: 'purge',
+          group: 'trash',
+          icon: mdiDeleteForever,
+          label: this.$gettext('Purge'),
+          allow: can('purge'),
+          run: this.purge
+        }
+      ]
+    },
+
+    isChecked() {
+      return this.checked.size > 0
+    },
+
+    allChecked() {
+      return this.items.length > 0 && this.items.every((item) => this.checked.has(item.id))
+    }
+  },
+
+  methods: {
+    drop(list) {
+      return this.mutate('drop', list).then((ok) => {
+        const undo = () => {
+          // the message may be undone after the list was left or the permissions changed
+          if (this.$?.isUnmounted) return
+          if (!this.user.can(`${this.type}:keep`)) return this.messages.denied()
+          this.keep(list)
+        }
+
+        ok && trashMessage(this, list.length, this.user.can(`${this.type}:keep`) ? undo : null)
+      })
+    },
+
+    // asks for the properties of the item or, without item, of the selected items, which are unchecked after saving
+    async edit(list, item = null) {
+      if (!this.user.can(`${this.type}:save`)) return this.messages.denied()
+
+      const ids = list.map((item) => item.id)
+      const lang = await ask(EditBulkDialog, { count: ids.length })
+
+      if (lang) return this.save(lang, ids, !item)
+    },
+
+    // the cached result is also evicted by changes made elsewhere, e.g. by uploading files in a field;
+    // uncached search results are loaded again whenever the list is shown
+    expired() {
+      const { query, variables, fetchPolicy } = this.options()
+
+      if (listCore.methods.expired.call(this) || fetchPolicy === 'no-cache') {
+        return true
+      }
+
+      return !this.$apollo.cache.diff({ query, variables, returnPartialData: true }).complete
+    },
+
+    // actions added to the item and bulk menus after editing
+    extras() {
+      return []
+    },
+
+    keep(list) {
+      return this.mutate('keep', list)
+    },
+
+    // runs the action of the shortcut for the focused item, see keyAction()
+    listKey(ev) {
+      const id = ev.target.closest?.('[data-id]')?.dataset.id
+      return this.keyAction(ev, id && this.items.find((item) => String(item.id) === id), 'list')
+    },
+
+    // runs the mutation for the items and reloads the list; resolves true on success
+    mutate(action, list) {
+      return mutateList(this, action, this.type, list.map((item) => item.id), this.failed(action), list, () => {
+        this.invalidate()
+        this.search()
+      })
+    },
+
+    options() {
+      return this.queryOptions(this.term ? { any: this.term } : {}, this.page, this.limit, [this.sort])
+    },
+
+    patchItems(items) {
+      patchRows(this.items, items)
+    },
+
+    // marks the items as published, only the list filtered by the publish state is loaded again
+    publish(list) {
+      return mutateList(this, 'pub', this.type, list.map((item) => item.id), this.failed('pub'), list, () => {
+        this.invalidate()
+
+        if (this.filter.publish) {
+          return this.search()
+        }
+
+        for (const item of list) {
+          item.published = true
+          item.publish_at = null
+        }
+
+        this.checked = new Set([...this.checked].filter((id) => !list.some((item) => item.id === id)))
+      })
+    },
+
+    async purge(list) {
+      if (await this.confirm.purge(list.map((item) => ({ name: item.name, info: item.mime ?? item.type })))) {
+        // the permissions may have changed while the dialog was open
+        if (!this.user.can(`${this.type}:purge`)) return this.messages.denied()
+        return this.mutate('purge', list)
       }
     },
 
-    save(lang) {
-      if (!this.allowed('save')) {
+    refresh() {
+      this.items = []
+      return this.search()
+    },
+
+    // starts at the first page again after the filter, term or sort order changed
+    research(debounced = false) {
+      if (this.page !== 1) {
+        // the page watcher runs the search
+        this.debouncedSearch.cancel()
+        this.page = 1
         return
       }
 
-      const ids = this.editIds
-      const selected = this.editSelected ? null : new Set(this.checked)
+      debounced ? this.debouncedSearch() : this.search()
+    },
 
-      if (!ids.length || lang === null) {
-        return
-      }
+    // the shown items and the selection stay until the new ones are loaded
+    revalidate() {
+      return this.search(true)
+    },
+
+    // saves the language of the items, "uncheck" unchecks all items afterwards, otherwise the checked ones stay checked
+    save(lang, ids, uncheck = false) {
+      if (!this.user.can(`${this.type}:save`)) return this.messages.denied()
+
+      const selected = uncheck ? null : new Set(this.checked)
 
       return this.$apollo
         .mutate({
           mutation: mutation('bulk', this.type),
           variables: {
             id: ids,
-            input: { lang: lang }
+            input: { lang }
           }
         })
         .then(() => {
-          this.editIds = []
-          if (this.editSelected) {
-            this.checked = new Set()
-          }
-          this.editSelected = false
           this.invalidate()
 
           return this.search().then(() => {
             // the edited item may have re-ordered the list, keep only the selected items still shown
-            if (selected) {
-              this.checked = new Set(this.items.filter((item) => selected.has(item.id)).map((item) => item.id))
-            }
+            this.checked = new Set(selected ? this.items.filter((item) => selected.has(item.id)).map((item) => item.id) : [])
           })
         })
         .catch((error) => {
@@ -445,74 +752,37 @@ export const listBase = {
         })
     },
 
-    search() {
+    // "keep" keeps the selected items which are still shown, e.g. when the list is shown again
+    search(keep = false) {
       // the list stays empty without showing a message for each search
       if (!this.user.can(this.type + ':view')) {
         this.loading = false
         return Promise.resolve([])
       }
 
-      // only the response of the latest request is applied
-      const seq = ++this.searchSeq
-      this.loading = true
+      return this.track(this.$apollo.query(this.options()), (result) => {
+        const list = result.data[this.type + 's'] || {}
 
-      return this.$apollo
-        .query(this.options())
-        .then((result) => {
-          if (seq !== this.searchSeq) return this.items
+        this.last = list.paginatorInfo?.lastPage || 1
+        this.items = (list.data || []).map((entry) => this.hydrate(entry))
 
-          const list = result.data[this.type + 's'] || {}
+        // the page watcher fetches the new last page if the items of the last page were removed
+        if (this.page > this.last) {
+          this.page = this.last
+        }
+        this.checked = new Set(keep ? this.items.filter((item) => this.checked.has(item.id)).map((item) => item.id) : [])
+        this.outdated = false
 
-          this.last = list.paginatorInfo?.lastPage || 1
-          this.items = (list.data || []).map((entry) => this.hydrate(entry))
-
-          // the page watcher fetches the new last page if the items of the last page were removed
-          if (this.page > this.last) {
-            this.page = this.last
-          }
-          this.checked = new Set()
-          this.outdated = false
-
-          return this.items
-        })
-        .catch((error) => {
-          if (seq === this.searchSeq) {
-            this.messages.error(this.failed('search'), error)
-          }
-        })
-        .finally(() => {
-          if (seq === this.searchSeq) {
-            this.loading = false
-          }
-        })
+        return this.items
+      })
     },
 
-    selected(fn = () => true) {
-      return this.items.filter((item) => this.checked.has(item.id) && fn(item))
-    },
-
-    // returns the passed item or items, otherwise the selected ones matching the filter
-    targets(item = null, fn = () => true) {
-      if (Array.isArray(item)) {
-        return item
-      }
-
-      return item ? [item] : this.selected(fn)
-    },
-
-    sync() {
-      const ids = this.changes
-        .get(this.type)
-        .filter((item) => this.patch(item))
-        .map((item) => item.id)
-
-      this.changes.patched(this.type, ids)
+    selected() {
+      return this.items.filter((item) => this.checked.has(item.id))
     },
 
     title(item) {
-      return item.publish_at
-        ? this.$gettext('Scheduled for %{date}', { date: new Date(item.publish_at).toLocaleDateString() })
-        : ''
+      return item.publish_at ? scheduled(item, this.$gettext, this.$vuetify.locale.current) : ''
     },
 
     // checks all items if one is unchecked, otherwise unchecks all

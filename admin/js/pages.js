@@ -4,52 +4,41 @@
 
 import gql from 'graphql-tag'
 import { safeParse } from './json'
+import { LATEST_FIELDS, listQuery, versionMeta } from './lists'
 
 // editor name of AI translated drafts, same as Aimeos\Cms\Sync::EDITOR
 export const AI_EDITOR = 'AI draft'
 
 // maximum number of pages changed by one bulk mutation
-export const PAGE_BULK_LIMIT = 1000
-
-// fields of the page tree rows, event patches only update these or already set ones
-const PAGE_TREE_FIELDS = new Set([
-  'access',
-  'cache',
-  'created_at',
-  'deleted_at',
-  'domain',
-  'editor',
-  'has',
-  'id',
-  'lang',
-  'latest_id',
-  'name',
-  'parent_id',
-  'path',
-  'publish_at',
-  'published',
-  'restricted',
-  'source',
-  'stale',
-  'status',
-  'tag',
-  'theme',
-  'title',
-  'to',
-  'type',
-  'updated_at',
-  'variant_deleted_at'
-])
+const PAGE_BULK_LIMIT = 1000
 
 /**
- * Copies the fields of an event patch to the data of a tree row
+ * Bulk limit of the page dialogs, the components define the "bulkCount" and "descendants" values
  */
-export function patchData(data, item) {
-  for (const key in item) {
-    if (key in data || PAGE_TREE_FIELDS.has(key)) {
-      data[key] = item[key]
+export const pageBulk = {
+  computed: {
+    // hint shown if the changes exceed the bulk limit
+    bulkHint() {
+      const count = PAGE_BULK_LIMIT.toLocaleString(this.$vuetify.locale.current)
+      return this.$gettext('Page bulk changes are limited to %{count} pages', { count })
+    },
+
+    limited() {
+      return this.bulkCount > PAGE_BULK_LIMIT
+    },
+
+    recurseLimited() {
+      return this.bulkCount + this.descendants > PAGE_BULK_LIMIT
     }
   }
+}
+
+/**
+ * Sets the access rules of the page data, NULL removes the restrictions
+ */
+export function setAccess(data, access) {
+  data.access = Array.isArray(access) ? [...access] : null
+  data.restricted = access !== null
 }
 
 export const CLEAR_CACHE = gql`
@@ -98,18 +87,25 @@ const PAGE_FIELDS = `id
           has
           restricted
           latest {
-            id
-            published
-            publish_at
-            data
-            editor
-            created_at
+            ${LATEST_FIELDS}
           }`
 
 export const ADD_PAGE_VARIANT = gql`
   mutation ($id: ID!, $lang: String!, $access: Boolean!) {
     addPageVariant(id: $id, lang: $lang) {
       ${PAGE_FIELDS}
+    }
+  }
+`
+
+// translation state counts of the passed or all languages, up to a minute old if cached
+export const TRANSLATION_STATES = gql`
+  query ($langs: [String!], $cached: Boolean) {
+    pageTranslationStates(langs: $langs, cached: $cached) {
+      lang
+      stale
+      missing
+      ai
     }
   }
 `
@@ -122,57 +118,17 @@ export const COPY_PAGE = gql`
   }
 `
 
-export const FETCH_PAGES = gql`
-  query(
-    $filter: PageFilter,
-    $sort: [QueryPagesSortOrderByClause!],
-    $limit: Int!,
-    $page: Int!,
-    $trashed: Trashed,
-    $publish: Publish,
-    $lang: String,
-    $access: Boolean!
-  ) {
-    pages(
-      filter: $filter,
-      sort: $sort,
-      first: $limit,
-      page: $page,
-      trashed: $trashed,
-      publish: $publish,
-      lang: $lang
-    ) {
-      data {
-        ${PAGE_FIELDS}
+export const FETCH_PAGES = listQuery(
+  'page',
+  `${PAGE_FIELDS}
         variants(lang: $lang) {
           state
-        }
-      }
-      paginatorInfo {
-        currentPage
-        lastPage
-      }
-    }
-  }
-`
-
-/**
- * Returns the version related fields of an item, taken from its latest version if available
- *
- * @param {Object} entry Page, element or file returned by the GraphQL API incl. its latest version
- * @returns {Object} Modification date, editor, publish state and ID of the latest version
- */
-export function versionMeta(entry) {
-  const latest = entry.latest
-
-  return {
-    updated_at: latest?.created_at || entry.updated_at,
-    editor: latest?.editor || entry.editor,
-    published: latest?.published ?? true,
-    publish_at: latest?.publish_at || null,
-    latest_id: latest?.id || null
-  }
-}
+        }`,
+  '',
+  '$lang: String $access: Boolean!',
+  'lang: $lang',
+  'currentPage lastPage'
+)
 
 /**
  * Returns the data of a tree row from a page returned by the GraphQL API
@@ -185,12 +141,9 @@ export function hydrate(entry) {
 
   return Object.assign(item, {
     access: entry.access,
-    id: entry.id,
     has: entry.has,
     restricted: entry.restricted,
     parent_id: entry.parent_id,
-    deleted_at: entry.deleted_at,
-    created_at: entry.created_at,
     ...versionMeta(entry),
     lang: entry.lang ?? item.lang ?? null,
     source: entry.source ?? null,

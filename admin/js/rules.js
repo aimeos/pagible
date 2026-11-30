@@ -11,6 +11,9 @@
  * Character limits aren't checked for empty values, use required() for fields which must have a value.
  */
 
+// maximum length of the string columns in the database, e.g. names, paths, domains and URLs
+export const MAX_FIELD_LENGTH = 255
+
 // 0 and false are values, empty lists are not
 const empty = (v) => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)
 

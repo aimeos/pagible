@@ -1,7 +1,6 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { required } from '../rules'
 import { fieldBase } from '../field'
 
 const pad = (num) => String(num).padStart(2, '0')
@@ -35,10 +34,6 @@ export default {
     dates() {
       const value = this.modelValue ?? this.config.default ?? null
       return Array.isArray(value) ? value.map(toDate).filter(Boolean) : toDate(value)
-    },
-
-    rules() {
-      return [required(this.$gettext, this.config.required)]
     }
   },
 
@@ -54,21 +49,15 @@ export default {
 
 <template>
   <v-date-input
-    :hint="config.hint && $pgettext('fh', config.hint)"
-    :error="hasError"
-    :rules="rules"
-    :readonly="readonly"
+    v-bind="input"
     :allowed-dates="config.allowed"
     :clearable="!readonly && !config.required"
     :max="config.max"
     :min="config.min"
     :multiple="config.multiple"
-    :placeholder="config.placeholder || null"
+    :placeholder="(config.placeholder && $pgettext('fh', config.placeholder)) || null"
     :modelValue="dates"
     @update:modelValue="update($event)"
-    density="comfortable"
-    hide-details="auto"
-    variant="outlined"
     show-adjacent-months
   ></v-date-input>
 </template>

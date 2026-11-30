@@ -1,5 +1,5 @@
-import { RECONNECT, resync } from '../../../js/echo'
-import { bulkPatch, eventPatch, listEcho } from '../../../js/livesync'
+import { CHANGED, RECONNECT, emit, on, resync } from '../../../js/echo'
+import { bulkPatch, eventPatch, listEcho, setupReload } from '../../../js/livesync'
 
 describe('eventPatch()', () => {
   it('maps a list event to the row update fields', () => {
@@ -41,6 +41,18 @@ describe('bulkPatch()', () => {
       latest_id: 'v2',
     })
   })
+
+  it('takes the variant language of the id from the event', () => {
+    const event = { editor: 'a@b', latest: { p1: 'v1' }, langs: { p1: 'de' } }
+
+    expect(bulkPatch({ published: true }, event, 'p1')).to.deep.equal({
+      published: true,
+      lang: 'de',
+      id: 'p1',
+      editor: 'a@b',
+      latest_id: 'v1',
+    })
+  })
 })
 
 describe('listEcho()', () => {
@@ -48,8 +60,8 @@ describe('listEcho()', () => {
     return {
       outdated: false,
       patched: [],
-      patch(p) { this.patched.push(p) },
-      patchItems(items) { this.patched.push(...items) }
+      patchItems(items) { this.patched.push(...items) },
+      reloads: () => true
     }
   }
 
@@ -88,11 +100,97 @@ describe('listEcho()', () => {
     expect(m.patched).to.be.empty
   })
 
-  it('drives a list view to a reload on reconnect via listEcho', () => {
-    const m = { outdated: false, patch() {} }
+  it('patches the row with the item saved in this tab and marks the list as edited', () => {
+    const m = vm()
+    listEcho(m, { id: 'p1', name: 'Home' }, CHANGED)
+    expect(m.outdated).to.be.false
+    expect(m.edited).to.be.true
+    expect(m.patched).to.deep.equal([{ id: 'p1', name: 'Home' }])
+  })
 
-    resync([(event, name) => listEcho(m, event, name)])
+  it('keeps the patch only if the list trusts it', () => {
+    const m = { ...vm(), edited: false, reloads: () => false }
+    listEcho(m, { id: 'p1', name: 'Home' }, CHANGED)
+    expect(m.edited).to.be.false
+    expect(m.patched).to.deep.equal([{ id: 'p1', name: 'Home' }])
+  })
+
+  it('lets a list view refetch its rows after translations', () => {
+    const m = { outdated: false, refetchIds: cy.stub(), patchItems: cy.stub() }
+
+    listEcho(m, { ids: ['p1', 'p2'], langs: ['de'] }, 'translated')
+    listEcho({ ...m, refetchIds: undefined }, { ids: ['p1'] }, 'translated')
+
+    expect(m.refetchIds).to.have.been.calledOnceWith(['p1', 'p2'])
+    expect(m.patchItems).to.have.been.calledOnce
+  })
+
+  it('drives a list view to a reload on reconnect via listEcho', () => {
+    const m = { outdated: false, patchItems() {} }
+    const off = on('page', (event, name) => listEcho(m, event, name))
+
+    resync(['page'])
+    off()
 
     expect(m.outdated).to.be.true
+  })
+})
+
+describe('setupReload()', () => {
+  it('reloads a detail view debounced and cancels it on dispose', () => {
+    const wait = () => new Promise((done) => setTimeout(done, 400))
+    const reload = cy.stub()
+    const dispose = setupReload('page', 'page-1', reload, () => true)
+
+    emit('page', 'saved', { id: 'other' })
+    emit('page', CHANGED, { id: 'page-1' })
+    emit('page', 'saved', { id: 'page-1' })
+    emit('page', 'translated', { ids: ['page-1'] })
+
+    return wait().then(() => {
+      expect(reload).to.have.been.calledOnce
+
+      emit('page', RECONNECT)
+      dispose()
+      return wait()
+    }).then(() => {
+      expect(reload).to.have.been.calledOnce
+    })
+  })
+
+  it('reloads after translations only into the language of the detail view', () => {
+    const wait = () => new Promise((done) => setTimeout(done, 400))
+    const reload = cy.stub()
+    const dispose = setupReload('page', 'page-1', reload, () => true, () => 'de')
+
+    emit('page', 'translated', { ids: ['page-1'], langs: ['fr'] })
+    emit('page', 'translated', { ids: ['page-1'], langs: { 'page-1': 'fr' } })
+
+    return wait().then(() => {
+      expect(reload).not.to.have.been.called
+
+      emit('page', 'translated', { ids: ['page-1'], langs: { 'page-1': 'de' } })
+      return wait()
+    }).then(() => {
+      expect(reload).to.have.been.calledOnce
+
+      emit('page', 'translated', { ids: ['page-1'], langs: ['fr', 'de'] })
+      return wait()
+    }).then(() => {
+      dispose()
+      expect(reload).to.have.been.calledTwice
+    })
+  })
+
+  it('does not reload when disabled', () => {
+    const reload = cy.stub()
+    const dispose = setupReload('page', 'page-1', reload, () => false)
+
+    emit('page', 'saved', { id: 'page-1' })
+
+    return new Promise((done) => setTimeout(done, 400)).then(() => {
+      dispose()
+      expect(reload).not.to.have.been.called
+    })
   })
 })

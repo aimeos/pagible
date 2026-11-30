@@ -50,12 +50,16 @@ export const contentRefine = {
   }),
 
   beforeUnmount() {
+    // the response of a running refinement is discarded
+    this.destroyed = true
     clearTimeout(this.refinedTimer)
   },
 
   methods: {
     refine() {
-      if (!this.user.can('page:refine')) return this.messages.denied()
+      if (!this.user.can('page:refine') || !this.user.canLang('page:save', this.item.lang)) {
+        return this.messages.denied()
+      }
 
       const prompt = this.chat.trim()
 
@@ -83,6 +87,8 @@ export const contentRefine = {
           }
         })
         .then((result) => {
+          if (this.destroyed) return
+
           const refined = safeParse(result.data?.refine || '[]', [])
 
           if (refined.length) {
@@ -112,10 +118,22 @@ export const contentRefine = {
               return [item]
             })
 
+            const ids = new Set(refined.map((item) => item.id))
+            // position after the last element of the current content which is still available
+            let pos = 0
+
             for (const [id, item] of current) {
               if (!sent.has(id)) {
                 kept = true
                 content.push(item)
+              } else if (!ids.has(id)) {
+                // elements removed by the AI but edited during the request stay at their position
+                if (stable(item) !== sent.get(id)) {
+                  kept = true
+                  content.splice(pos++, 0, item)
+                }
+              } else {
+                pos = content.findIndex((el) => el.id === id) + 1
               }
             }
 
@@ -128,7 +146,10 @@ export const contentRefine = {
 
           this.refined = true
           this.refinedTimer = setTimeout(() => (this.refined = false), REFINED_DELAY)
-          this.chat = ''
+          // text entered during the refinement is kept
+          if (this.chat.trim() === prompt) {
+            this.chat = ''
+          }
         })
         .catch((error) => {
           this.messages.error(this.$gettext('Error refining content'), error)

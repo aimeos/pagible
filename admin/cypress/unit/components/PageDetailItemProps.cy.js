@@ -34,11 +34,6 @@ function mountProps(props = {}, perms = {}, apollo = {}) {
         },
       },
       stubs,
-      provide: {
-        debounce: (fn) => fn,
-        locales: () => ['en', 'de'],
-        slugify: (val) => val?.toLowerCase().replace(/\s+/g, '-') || '',
-      },
     },
   }).then(() => {
     const user = useUserStore()
@@ -59,7 +54,6 @@ function mountLangs(available, props = {}, perms = { 'page:save': true }) {
     props: { ...props, item: value, onPatch: (patch) => Object.assign(value, patch) },
     global: {
       mocks: { $apollo: { query: () => Promise.resolve({ data: { pages: { data: [] } } }) } },
-      provide: { debounce: (fn) => fn },
       plugins: [{
         install() {
           useUserStore().me = { permission: perms }
@@ -137,6 +131,16 @@ describe('PageDetailItemProps', () => {
     cy.get('.v-text-field').should('exist')
   })
 
+  it('accepts redirect URLs with upper-case scheme and host', () => {
+    mountProps().then(({ wrapper }) => {
+      const [rule] = wrapper.findComponent(PageDetailItemProps).vm.redirectRules
+
+      expect(rule('HTTPS://Example.COM/Path')).to.equal(true)
+      expect(rule('//WWW.Example.com')).to.equal(true)
+      expect(rule('ftp://example.com')).to.equal('URL is not valid')
+    })
+  })
+
   it('makes fields readonly without page:save permission', () => {
     mountProps()
     cy.get('input.v-field__input').first().should('have.attr', 'readonly')
@@ -145,6 +149,22 @@ describe('PageDetailItemProps', () => {
   it('makes fields editable with page:save permission', () => {
     mountProps({}, { 'page:save': true })
     cy.get('input.v-field__input').first().should('not.have.attr', 'readonly')
+  })
+
+  it('ignores changes without page:save permission', () => {
+    const onPatch = cy.spy()
+
+    mountProps({ onPatch, item: { ...item, path: '_temp' } }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageDetailItemProps).vm
+      const denied = cy.stub(vm.messages, 'denied')
+
+      vm.setPath(false)
+      expect(denied).not.to.have.been.called
+
+      vm.update('title', 'Changed')
+      expect(denied).to.have.been.calledOnce
+      expect(onPatch).not.to.have.been.called
+    })
   })
 
   it('does not show domain field when multidomain is false', () => {

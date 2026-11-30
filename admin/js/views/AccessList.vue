@@ -2,15 +2,11 @@
 
 <script>
 import gql from 'graphql-tag'
-import { mdiDeleteForever, mdiKeyPlus, mdiMagnify } from '@mdi/js'
 import ListAppBar from '../components/ListAppBar.vue'
 import Navigation from '../components/Navigation.vue'
+import AccessRoles from '../components/AccessRoles.vue'
 import AccessUsers from '../components/AccessUsers.vue'
-import CmsDialog from '../components/Dialog.vue'
-import { useConfirmStore, useMessageStore, useUserStore } from '../stores'
-import { composing } from '../utils'
-
-const MAX_LENGTH = 100 // maximum length of an access value
+import { useMessageStore, useUserStore } from '../stores'
 
 const FETCH_ACCESS = gql`
   query {
@@ -18,60 +14,34 @@ const FETCH_ACCESS = gql`
   }
 `
 
-const ADD_ACCESS = gql`
-  mutation ($value: String!) {
-    addAccess(value: $value)
-  }
-`
-
-const DELETE_ACCESS = gql`
-  mutation ($values: [String!]!) {
-    deleteAccess(values: $values)
-  }
-`
-
 export default {
   name: 'AccessList',
 
   components: {
+    AccessRoles,
     AccessUsers,
-    CmsDialog,
     ListAppBar,
     Navigation
   },
 
   setup() {
-    const confirm = useConfirmStore()
-    const messages = useMessageStore()
-    const user = useUserStore()
-
     return {
-      composing,
-      confirm,
-      messages,
-      user,
-      mdiDeleteForever,
-      mdiKeyPlus,
-      mdiMagnify,
-      MAX_LENGTH
+      messages: useMessageStore(),
+      user: useUserStore()
     }
   },
 
   data() {
     return {
       items: [],
-      checked: new Set(),
-      term: '',
-      value: '',
-      loading: true,
-      saving: false,
-      addDialog: false
+      loading: true
     }
   },
 
   computed: {
-    tabNames() {
-      return this.canAccess && this.canManageUsers ? ['users', 'roles'] : []
+    // both tabs are only shown to users who can manage the roles and the users
+    hasTabs() {
+      return this.canAccess && this.canManageUsers
     },
 
     activeTab: {
@@ -80,36 +50,16 @@ export default {
         return this.canManageUsers && (!this.canAccess || this.$route.query?.tab !== 'roles') ? 'users' : 'roles'
       },
       set(value) {
-        const query = value === 'roles' ? { ...this.$route.query, tab: 'roles' } : { ...this.$route.query }
-        if (value !== 'roles') {
-          delete query.tab
+        const { tab, ...query } = this.$route.query
+
+        if (value === 'roles') {
+          query.tab = 'roles'
         }
 
-        if (this.$route.query?.tab === query.tab) return
-
-        this.$router.replace({ name: this.$route.name, query })
+        if (tab !== query.tab) {
+          this.$router.replace({ name: this.$route.name, query })
+        }
       }
-    },
-
-    selection() {
-      return this.filtered.filter((value) => this.checked.has(value))
-    },
-
-    filtered() {
-      const term = this.term?.trim().toLocaleLowerCase()
-
-      return term
-        ? this.items.filter((value) => value.toLocaleLowerCase().includes(term))
-        : this.items
-    },
-
-    addDisabled() {
-      const value = this.value.trim()
-      return this.saving || !value || value.length > MAX_LENGTH || this.items.includes(value)
-    },
-
-    allSelected() {
-      return this.filtered.length > 0 && this.filtered.every((value) => this.checked.has(value))
     },
 
     canAccess() {
@@ -144,86 +94,6 @@ export default {
       } finally {
         this.loading = false
       }
-    },
-
-    openAdd() {
-      this.value = ''
-      this.addDialog = true
-
-      this.$nextTick(() => this.$refs.value?.focus())
-    },
-
-    async add() {
-      if (this.addDisabled) return
-
-      this.saving = true
-
-      try {
-        const response = await this.$apollo.mutate({
-          mutation: ADD_ACCESS,
-          variables: { value: this.value.trim() }
-        })
-
-        this.items = response.data.addAccess
-        this.addDialog = false
-        this.value = ''
-      } catch (error) {
-        this.messages.error(this.$gettext('Error adding access value'), error)
-      } finally {
-        this.saving = false
-      }
-    },
-
-    // only the checked values shown for the current search term are purged
-    async remove() {
-      const values = this.selection
-
-      if (
-        !values.length ||
-        this.saving ||
-        !(await this.confirm.purge(
-          values.map((name) => ({ name })),
-          this.$gettext(
-            'Existing restrictions are not changed and will continue to reference the purged access values.'
-          )
-        ))
-      ) {
-        return
-      }
-
-      this.saving = true
-
-      try {
-        const response = await this.$apollo.mutate({
-          mutation: DELETE_ACCESS,
-          variables: { values }
-        })
-
-        this.items = response.data.deleteAccess
-        this.checked = new Set([...this.checked].filter((value) => !values.includes(value)))
-      } catch (error) {
-        this.messages.error(this.$gettext('Error purging access values'), error)
-      } finally {
-        this.saving = false
-      }
-    },
-
-    toggle(value) {
-      const checked = new Set(this.checked)
-      checked.has(value) ? checked.delete(value) : checked.add(value)
-      this.checked = checked
-    },
-
-    toggleAll() {
-      const checked = new Set(this.checked)
-
-      if (this.allSelected) {
-        this.filtered.forEach((value) => checked.delete(value))
-      } else {
-        this.filtered.forEach((value) => checked.add(value))
-      }
-
-      this.checked = checked
     }
   }
 }
@@ -237,12 +107,12 @@ export default {
   <v-main class="access-list" :aria-label="$gettext('Access')">
     <v-container>
       <v-sheet class="box scroll">
-        <v-tabs v-if="tabNames.length" fixed-tabs v-model="activeTab" class="subtabs">
+        <v-tabs v-if="hasTabs" fixed-tabs v-model="activeTab" class="subtabs">
           <v-tab value="users">{{ $gettext('Users') }}</v-tab>
           <v-tab value="roles">{{ $gettext('Roles') }}</v-tab>
         </v-tabs>
 
-        <v-window v-model="activeTab" :touch="false" :disabled="!tabNames.length">
+        <v-window v-model="activeTab" :touch="false" :disabled="!hasTabs">
           <v-window-item v-if="canManageUsers" value="users">
             <AccessUsers
               :roles="items"
@@ -251,122 +121,20 @@ export default {
           </v-window-item>
 
           <v-window-item v-if="canAccess" value="roles">
-            <div class="access-roles">
-              <div class="header">
-                <div class="bulk">
-                  <v-checkbox-btn
-                    :style="{ visibility: user.can('access:delete') ? undefined : 'hidden' }"
-                    :model-value="allSelected"
-                    :disabled="loading || !filtered.length"
-                    @click.stop="toggleAll()"
-                    :aria-label="$gettext('Toggle selection')"
-                  />
-                  <v-btn
-                    v-if="selection.length"
-                    @click="remove()"
-                    :title="$gettext('Purge')"
-                    :icon="mdiDeleteForever"
-                    color="error"
-                    variant="text"
-                    class="btn-delete"
-                  />
-
-                  <v-btn
-                    v-if="user.can('access:add')"
-                    @click="openAdd()"
-                    :title="$gettext('Add access value')"
-                    :disabled="loading"
-                    :icon="mdiKeyPlus"
-                    color="primary"
-                    variant="tonal"
-                    class="btn-add"
-                  />
-                </div>
-
-                <div class="search">
-                  <v-text-field
-                    v-model="term"
-                    :prepend-inner-icon="mdiMagnify"
-                    variant="underlined"
-                    :label="$gettext('Search for')"
-                    hide-details
-                    clearable
-                  />
-                </div>
-              </div>
-
-              <v-progress-linear v-if="loading" indeterminate color="primary" />
-
-              <v-list v-else-if="filtered.length" class="items">
-                <v-list-item v-for="item in filtered" :key="item">
-                  <template v-if="user.can('access:delete')" #prepend>
-                    <v-checkbox-btn
-                      :model-value="checked.has(item)"
-                      @click.stop="toggle(item)"
-                      :aria-label="$gettext('Toggle selection')"
-                    />
-                  </template>
-                  <v-list-item-title class="item-title">{{ item }}</v-list-item-title>
-                </v-list-item>
-              </v-list>
-
-              <p v-else class="notfound">{{ $gettext('No entries found') }}</p>
-            </div>
+            <AccessRoles
+              v-model:items="items"
+              :loading="loading"
+            />
           </v-window-item>
         </v-window>
       </v-sheet>
     </v-container>
   </v-main>
-
-  <Teleport to="body">
-    <CmsDialog v-model="addDialog" :title="$gettext('Add access value')" max-width="480">
-      <v-text-field
-        ref="value"
-        v-model="value"
-        :label="$gettext('Access value') + ' ‒ ' + $gettext('Role name which can be assigned to pages and users')"
-        :maxlength="MAX_LENGTH"
-        counter
-        autofocus
-        @keydown.enter="composing($event) || add()"
-      />
-
-      <template #actions="{ close }">
-        <v-btn @click="close" variant="text">{{ $gettext('Cancel') }}</v-btn>
-        <v-btn
-          @click="add()"
-          :disabled="addDisabled"
-          :loading="saving"
-          color="primary"
-          variant="tonal"
-        >
-          {{ $gettext('Add') }}
-        </v-btn>
-      </template>
-    </CmsDialog>
-  </Teleport>
 </template>
 
 <style scoped>
 .v-main {
   overflow-y: auto;
-}
-
-.items {
-  margin: 0;
-  padding: 0;
-}
-
-.items .v-list-item {
-  padding: 4px 0;
-}
-
-.item-title {
-  font-family: monospace;
-}
-
-.notfound {
-  padding: 32px;
-  text-align: center;
 }
 
 .subtabs {

@@ -12,7 +12,8 @@ export default {
 
   props: {
     field: { type: Object, required: true },
-    type: { type: String, default: '' }
+    type: { type: String, default: '' },
+    unselected: { type: Boolean, default: false }
   },
 
   setup() { return { fileurl, filesrcset, previewUrl } },
@@ -77,9 +78,9 @@ export default {
 </script>
 
 <template>
-  <div class="field-comparison">
+  <div class="field-comparison" :class="{ 'is-unselected': unselected }">
     <div v-if="rows.length" class="media-list">
-      <div v-for="row in rows" :key="row.key" class="media-row" :aria-label="name(row.after || row.before)">
+      <div v-for="row in rows" :key="row.key" class="media-row" role="group" :aria-label="name(row.after || row.before)">
         <div class="media-pair" :class="{ 'single-media': positions(row).length === 1 }">
           <div v-for="position in positions(row)" :key="position" class="media-side">
             <div v-if="row.kind !== 'unchanged' || row.moved" class="media-label">
@@ -119,7 +120,12 @@ export default {
       >
         <template v-if="preview">
           <p class="media-label">
-            {{ preview.position === 'before' ? $gettext('Previous value') : $gettext('New value') }} · {{ name(preview.file) }}
+            {{
+              $gettext('%{label} · %{name}', {
+                label: preview.position === 'before' ? $gettext('Previous value') : $gettext('New value'),
+                name: name(preview.file)
+              })
+            }}
           </p>
           <v-img v-if="fileurl(preview.file)" :src="fileurl(preview.file)" :alt="name(preview.file)" height="60vh" class="checkered">
             <template #placeholder><div class="media-loading" role="status"><LoadingSpinner width="24" height="24" />{{ $gettext('Loading preview') }}</div></template>
@@ -139,7 +145,7 @@ export default {
                 <td v-if="row.skip" :colspan="table.cols" class="table-gap">
                   … {{ $ngettext('%{num} row omitted', '%{num} rows omitted', row.skip, { num: row.skip }) }} …
                 </td>
-                <td v-for="column in row.skip ? 0 : table.cols" v-else :key="column" class="table-cell"
+                <td v-for="column in table.cols" v-else :key="column" class="table-cell"
                   :class="{ highlight: changed(row, column - 1) }" :title="cell(row, position, column - 1)"
                 >{{ cell(row, position, column - 1) }}</td>
               </tr>
@@ -317,6 +323,14 @@ export default {
 .change-new .highlight {
   background: rgba(var(--v-theme-success), 0.2);
   text-decoration: underline;
+}
+
+.field-comparison.is-unselected {
+  filter: grayscale(1);
+}
+
+.is-unselected .highlight {
+  text-decoration: none;
 }
 
 pre {

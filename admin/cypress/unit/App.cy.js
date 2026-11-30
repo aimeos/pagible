@@ -1,12 +1,13 @@
 import App from '../../js/App.vue'
-import { createPinia, setActivePinia } from 'pinia'
 import { isReactive } from 'vue'
 import { localeItems, txLocaleItems } from '../../js/options'
 import { url } from '../../js/urls'
 import { toBlob } from '../../js/files'
 import { slugify, debounce } from '../../js/utils'
 import { write, translate, transcribe } from '../../js/ai'
-import { useAppStore, useUserStore, useMessageStore, useLanguageStore, useViewStack } from '../../js/stores'
+import { CHANGED, emit } from '../../js/echo'
+import { apolloClient } from '../../js/graphql'
+import { useUserStore, useMessageStore, useViewStack } from '../../js/stores'
 
 describe('App', () => {
   it('renders v-application', () => {
@@ -31,6 +32,22 @@ describe('App', () => {
       return vm.$nextTick().then(() => {
         expect(vm.theme.global.name.value).to.equal('dark')
       })
+    })
+  })
+
+  it('evicts the cached lists on changes made in this tab too', () => {
+    const evict = cy.stub(apolloClient.cache, 'evict')
+
+    cy.mount(App, {
+      global: {
+        mocks: { $route: { path: '/' } },
+      },
+    }).then(() => {
+      emit('page', CHANGED, { id: 'page-1' })
+      emit('file', 'saved', { id: 'file-1' })
+
+      expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'pages' })
+      expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'files' })
     })
   })
 })
@@ -61,10 +78,6 @@ describe('slugify()', () => {
 })
 
 describe('url()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('returns empty string for falsy path', () => {
     expect(url('')).to.equal('')
     expect(url(null)).to.equal('')
@@ -130,10 +143,6 @@ describe('debounce()', () => {
 })
 
 describe('viewStack', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('pushes a view onto the stack', () => {
     const viewStack = useViewStack()
     const before = viewStack.stack.length
@@ -169,10 +178,6 @@ describe('viewStack', () => {
 })
 
 describe('localeItems()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('returns an array of locale entries', () => {
     const list = localeItems()
     expect(list).to.be.an('array')
@@ -189,10 +194,6 @@ describe('localeItems()', () => {
 })
 
 describe('txLocaleItems()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('returns an array', () => {
     expect(txLocaleItems()).to.be.an('array')
   })
@@ -204,10 +205,6 @@ describe('txLocaleItems()', () => {
 })
 
 describe('write()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('denies without text:write permission', () => {
     const user = useUserStore()
     user.me = { permission: {} }
@@ -226,10 +223,6 @@ describe('write()', () => {
 })
 
 describe('translate()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('denies without text:translate permission', () => {
     const user = useUserStore()
     user.me = { permission: {} }
@@ -257,10 +250,6 @@ describe('translate()', () => {
 })
 
 describe('transcribe()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('denies without audio:transcribe permission', () => {
     const user = useUserStore()
     user.me = { permission: {} }

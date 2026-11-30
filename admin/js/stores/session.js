@@ -3,25 +3,16 @@
  */
 
 import gql from 'graphql-tag'
-import { defineStore } from 'pinia'
+import { defineStore, resetStores } from './define'
 import { AUTH_STATUS, apolloClient, clearUploadLink, unreachable } from '../graphql'
 import { disconnect, resubscribe } from '../echo'
 import gettext from '../i18n'
 import { safeParse } from '../json'
+import { dismiss } from '../modal'
 import { urlproxy, urlcsrf, sessionlifetime } from '../config'
 import { useAppStore } from './app'
-import { useChangeStore } from './change'
-import { useClipboardStore } from './clipboard'
-import { useConfirmStore } from './confirm'
-import { useDirtyStore } from './dirty'
-import { useMessageStore } from './message'
-import { useDrawerStore } from './drawer'
-import { useSchemaStore } from './schema'
 import { useSettingStore } from './setting'
-import { useSideStore } from './side'
-import { useTranslationStore } from './translation'
 import { useUserStore } from './user'
-import { useViewStack } from './viewstack'
 
 const FETCH_ME = gql`
   query {
@@ -53,6 +44,15 @@ const LOGOUT = gql`
   }
 `
 
+// Delays in milliseconds: first and maximum retry after refreshing the proxy token failed,
+// refresh before the token expires, minimum delay of the refresh and the session check after it expired
+const RETRY_FIRST = 30000
+const RETRY_MAX = 300000
+const REFRESH_AHEAD = 60000
+const REFRESH_MIN = 10000
+const CHECK_AFTER = 5000
+const MINUTE = 60000
+
 // Tells the other admin tabs that the user signed in so they can continue with the new session
 const authChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('cms-auth') : null
 
@@ -64,7 +64,7 @@ let sessionTimer = null
 // Refreshes the media proxy token before it expires
 let tokenTimer = null
 // Delay until the next try after refreshing the proxy token failed
-let tokenRetry = 30000
+let tokenRetry = RETRY_FIRST
 
 function reauthListen(fn) {
   if (reauthListener) {
@@ -91,7 +91,7 @@ function reauthSettle(ok) {
 
   const waiting = reauthWaiting
   reauthWaiting = []
-  waiting.forEach(({ resolve, reject }) => (ok ? resolve() : reject(new Error('Unauthenticated'))))
+  waiting.forEach(({ resolve, reject }) => (ok ? resolve() : reject(new Error(gettext.$gettext('Session expired')))))
 }
 
 function fetchMe(relogin = true, force = true) {
@@ -114,29 +114,18 @@ function csrf() {
     credentials: 'same-origin'
   }).then((response) => {
     if (!response.ok) {
-      throw new Error(`CSRF endpoint returned ${response.status}`)
+      // the message reaches the login form, see loginError()
+      throw new Error(gettext.$gettext('Login failed'))
     }
     return response.json()
   })
 }
 
 // Resets the data of the signed-in user kept by the other stores and the GraphQL client
-async function resetStores() {
-  useAppStore().urlproxy = urlproxy
-  useClipboardStore().$reset()
-  useChangeStore().$reset()
-  useConfirmStore().close(false)
-  const dirty = useDirtyStore()
-  dirty.unregister()
-  dirty.$reset()
-  useDrawerStore().$reset()
-  useMessageStore().clear()
-  useSchemaStore().clear()
-  useSettingStore().clear()
-  useSideStore().$reset()
-  // stops polling the translation batches of the previous user
-  useTranslationStore().clear()
-  useViewStack().$reset()
+async function reset() {
+  // open dialogs like the unsaved changes confirmation are dismissed
+  dismiss()
+  await resetStores()
   clearUploadLink()
 
   await disconnect()
@@ -147,6 +136,8 @@ async function resetStores() {
  * Session of the signed-in user: login, logout, re-authentication after the session expired and the media proxy token
  */
 export const useSessionStore = defineStore('session', {
+  keep: true,
+
   state: () => ({
     expired: false,
     // incremented on each login to invalidate the kept-alive views of the previous user
@@ -164,9 +155,9 @@ export const useSessionStore = defineStore('session', {
 
       clearTimeout(tokenTimer)
       tokenTimer = null
-      tokenRetry = 30000
+      tokenRetry = RETRY_FIRST
 
-      await resetStores()
+      await reset()
     },
 
     intended(url) {
@@ -198,7 +189,7 @@ export const useSessionStore = defineStore('session', {
         return
       }
 
-      const delay = Math.min(Math.max(expires - Date.now() - 60000, 10000), 0x7fffffff)
+      const delay = Math.min(Math.max(expires - Date.now() - REFRESH_AHEAD, REFRESH_MIN), 0x7fffffff)
       tokenTimer = setTimeout(() => this.refreshToken(), delay)
     },
 
@@ -208,7 +199,7 @@ export const useSessionStore = defineStore('session', {
       if (!user.me) return
 
       fetchMe(false).then((response) => {
-        tokenRetry = 30000
+        tokenRetry = RETRY_FIRST
 
         // the user may have signed out meanwhile
         if (user.me && response.data?.me?.token) {
@@ -223,7 +214,7 @@ export const useSessionStore = defineStore('session', {
         if (user.me && !AUTH_STATUS.includes(error?.networkError?.statusCode)) {
           clearTimeout(tokenTimer)
           tokenTimer = setTimeout(() => this.refreshToken(), tokenRetry)
-          tokenRetry = Math.min(tokenRetry * 2, 300000)
+          tokenRetry = Math.min(tokenRetry * 2, RETRY_MAX)
         }
       })
     },
@@ -415,7 +406,7 @@ export const useSessionStore = defineStore('session', {
 
       clearTimeout(sessionTimer)
       // a bit later so the server has surely expired the session before it's checked
-      sessionTimer = setTimeout(() => this.check(), sessionlifetime * 60000 + 5000)
+      sessionTimer = setTimeout(() => this.check(), sessionlifetime * MINUTE + CHECK_AFTER)
     },
 
     /**

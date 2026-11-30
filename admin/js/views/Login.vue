@@ -29,7 +29,6 @@ export default {
       password: ''
     },
     autofilled: false,
-    form: null,
     error: null,
     loading: false,
     login: false
@@ -43,9 +42,14 @@ export default {
     return { session, user, messages, mdiAlertOctagon }
   },
 
-  watch: {
-    'creds.email': function () { this.$refs.form?.validate() },
-    'creds.password': function () { this.$refs.form?.validate() }
+  computed: {
+    // enables the login button without validating the fields on every keystroke
+    valid() {
+      return [
+        ...this.emailRules.map((rule) => rule(this.creds.email)),
+        ...this.passwordRules.map((rule) => rule(this.creds.password))
+      ].every((result) => result === true)
+    }
   },
 
   mounted() {
@@ -53,6 +57,8 @@ export default {
   },
 
   beforeUnmount() {
+    // the session check may finish after the view has been left
+    this.destroyed = true
     this.$el.removeEventListener('animationstart', this.detectAutofill)
   },
 
@@ -80,8 +86,20 @@ export default {
         return false
       })
       .then((result) => {
+        if (this.destroyed) {
+          return
+        }
+
         if (result) {
-          return router.replace(this.next())
+          const url = this.next()
+
+          if (url) {
+            return router.replace(url)
+          }
+
+          // signed in without any permitted view, single sign-on wouldn't change that
+          this.login = true
+          return
         }
 
         // the single sign-on page can't be reached while offline either
@@ -127,8 +145,14 @@ export default {
         .login(this.creds.email, this.creds.password)
         .then((user) => {
           if (Object.values(user.permission || {}).some((perm) => perm === true)) {
-            router.replace(this.next())
+            const url = this.next()
+
+            if (url) {
+              router.replace(url)
+            }
           } else {
+            // don't keep a session without CMS access
+            this.session.logout().catch(() => {})
             this.error = this.$gettext('Not a CMS editor')
           }
         })
@@ -181,14 +205,15 @@ export default {
       const url =
         this.session.intended() ||
         router.getRoutes().find((route) => {
-          return this.user.can(route.name)
+          // navigation panels without route parameters, checked like in the route guard
+          return route.meta.nav && this.user.can(route.meta.permission || route.name)
         })?.path
 
       if (!url) {
         this.messages.add(this.$gettext('Access denied'), 'error')
       }
 
-      return url || '/'
+      return url || null
     }
   }
 }
@@ -196,10 +221,8 @@ export default {
 
 <template>
   <v-form
-    ref="form"
     class="login"
     :class="{ show: login }"
-    v-model="form"
     @submit.prevent="urllogin ? sso() : cmslogin()"
   >
     <v-card :loading="loading" :elevation="2" :class="{ error: error }">
@@ -235,7 +258,7 @@ export default {
         <v-btn v-if="urllogin" type="submit" variant="tonal">
           {{ $gettext('Sign in') }}
         </v-btn>
-        <v-btn v-else type="submit" variant="tonal" :disabled="form != true && !autofilled" :loading="loading">
+        <v-btn v-else type="submit" variant="tonal" :disabled="!valid && !autofilled" :loading="loading">
           {{ $gettext('Login') }}
         </v-btn>
       </v-card-actions>
@@ -244,6 +267,7 @@ export default {
 </template>
 
 <style>
+/* unscoped: detectAutofill() checks the unhashed "autofill-detect" keyframe name and most rules style Vuetify internals */
 .login {
   display: flex;
   align-items: center;

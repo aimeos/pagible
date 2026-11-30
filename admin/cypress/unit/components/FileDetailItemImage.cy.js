@@ -1,4 +1,6 @@
+import { h } from 'vue'
 import FileDetailItemImage from '../../../js/components/FileDetailItemImage.vue'
+import CmsModal from '../../../js/components/Modal.vue'
 import { useUserStore } from '../../../js/stores'
 import '../../../js/assets/base.css'
 
@@ -10,20 +12,11 @@ const item = {
   previews: {},
 }
 
+// the dialogs of the toolbar are rendered by the modal host
 function mountImage(props = {}, perms = {}) {
-  return cy.mount(FileDetailItemImage, {
-    props: {
-      item: { ...item },
-      readonly: false,
-      ...props,
-    },
-    global: {
-      provide: {
-        base64ToBlob: () => new Blob(),
-        url: (path) => path,
-      },
-    },
-  }).then(() => {
+  props = { item: { ...item }, readonly: false, ...props }
+
+  return cy.mount({ render: () => [h(FileDetailItemImage, props), h(CmsModal)] }).then(() => {
     const user = useUserStore()
     user.me = { permission: perms }
   })
@@ -99,7 +92,6 @@ describe('FileDetailItemImage', () => {
 
     cy.mount(FileDetailItemImage, {
       props: { item: { ...item }, readonly: false },
-      global: { provide: { base64ToBlob: () => new Blob(), url: (path) => path } }
     }).then(({ wrapper }) => {
       useUserStore().me = { permission: perms }
       wrapper.findComponent(FileDetailItemImage).vm.loading = { 'image:isolate': true }
@@ -115,7 +107,6 @@ describe('FileDetailItemImage', () => {
 
     cy.mount(FileDetailItemImage, {
       props: { item: { ...item }, readonly: false },
-      global: { provide: { base64ToBlob: () => new Blob(), url: (path) => path } }
     }).then(({ wrapper }) => {
       useUserStore().me = { permission: { 'file:save': true } }
 
@@ -139,7 +130,6 @@ describe('FileDetailItemImage', () => {
 
     cy.mount(FileDetailItemImage, {
       props: { item: { ...item }, readonly: false },
-      global: { provide: { base64ToBlob: () => new Blob(), url: (path) => path } }
     }).then(({ wrapper }) => {
       useUserStore().me = { permission: perms }
 
@@ -149,8 +139,8 @@ describe('FileDetailItemImage', () => {
 
       vm.crop()
       vm.rotate(90)
-      vm.flipX()
-      vm.flipY()
+      vm.flip('X')
+      vm.flip('Y')
       vm.monochrome()
 
       expect(cropper.rotate).not.to.have.been.called
@@ -169,7 +159,6 @@ describe('FileDetailItemImage', () => {
 
     cy.mount(FileDetailItemImage, {
       props: { item: { ...item }, readonly: false },
-      global: { provide: { base64ToBlob: () => new Blob(), url: (path) => path } }
     }).then(({ wrapper }) => {
       useUserStore().me = { permission: perms }
       wrapper.findComponent(FileDetailItemImage).vm.preparing = true
@@ -310,8 +299,7 @@ describe('FileDetailItemImage', () => {
     context.putImageData(new ImageData(new Uint8ClampedArray([255, 0, 0, 128]), 1, 1), 0, 0)
 
     cy.mount(FileDetailItemImage, {
-      props: { item: { ...item }, readonly: true },
-      global: { provide: { base64ToBlob: () => new Blob(), url: (path) => path } }
+      props: { item: { ...item }, readonly: false },
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileDetailItemImage).vm
       vm.cropper = { getCroppedCanvas: () => canvas, destroy: cy.stub() }
@@ -331,7 +319,6 @@ describe('FileDetailItemImage', () => {
 
     cy.mount(FileDetailItemImage, {
       props: { item: { ...item }, readonly: true, onUse },
-      global: { provide: { base64ToBlob: () => new Blob(), url: (path) => path } }
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileDetailItemImage).vm
       expect(() => vm.use([{ ...item }])).not.to.throw()
@@ -346,16 +333,6 @@ describe('FileDetailItemImage', () => {
 
       expect(file.name).to.equal('photo.png')
       expect(file.type).to.equal('image/png')
-    })
-  })
-
-  it('does not report a ratio before the image dimensions are known', () => {
-    mountImage().then(({ wrapper }) => {
-      const vm = wrapper.findComponent(FileDetailItemImage).vm
-
-      vm.width = 0
-      vm.height = 0
-      expect(Number.isNaN(vm.ratio)).to.equal(true)
     })
   })
 
@@ -398,6 +375,9 @@ describe('FileDetailItemImage', () => {
       vm.remember(edited)
       cy.stub(vm, 'replace').as('replace')
       cy.stub(vm, 'use').as('use')
+
+      // the toolbar listeners are bound at render time, so they must see the stubs
+      vm.$forceUpdate()
     })
 
     cy.get('.toolbar .v-btn.btn-undo').click()

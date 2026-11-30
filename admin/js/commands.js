@@ -15,14 +15,10 @@ import {
   mdiContentPaste,
   mdiContentSave,
   mdiDockRight,
-  mdiFileTree,
-  mdiFolderMultipleImage,
   mdiKeyboardOutline,
-  mdiKeyVariant,
   mdiMagnify,
   mdiPlus,
-  mdiPublish,
-  mdiShareVariant
+  mdiPublish
 } from '@mdi/js'
 import gettext from './i18n'
 
@@ -168,43 +164,8 @@ for (const cmd of Object.values(commands)) {
 }
 
 /**
- * Routes reachable by "g" followed by the key
- * "title" is the name of the panel, "label" describes the shortcut
- */
-export const routes = {
-  'page:view': {
-    icon: mdiFileTree,
-    key: ['p'],
-    title: () => gettext.$gettext('Pages'),
-    label: () => gettext.$gettext('Go to pages')
-  },
-  'file:view': {
-    icon: mdiFolderMultipleImage,
-    key: ['m'],
-    title: () => gettext.$gettext('Media'),
-    label: () => gettext.$gettext('Go to media')
-  },
-  'element:view': {
-    icon: mdiShareVariant,
-    key: ['e'],
-    title: () => gettext.$gettext('Shared elements'),
-    label: () => gettext.$gettext('Go to shared elements')
-  },
-  'access:view': {
-    icon: mdiKeyVariant,
-    key: ['u'],
-    title: () => gettext.$gettext('Users'),
-    label: () => gettext.$gettext('Go to users')
-  }
-}
-
-for (const route of Object.values(routes)) {
-  route.keys = ['G', display(route.key[0])]
-}
-
-/**
- * Returns the displayed keys of a command or route, e.g. "Ctrl+S" or "G P" for key sequences
+ * Returns the displayed keys of a command, e.g. "Ctrl+S"
  */
 export function hint(name) {
-  return commands[name]?.keys.join('+') || routes[name]?.keys.join(' ') || ''
+  return commands[name]?.keys.join('+') || ''
 }

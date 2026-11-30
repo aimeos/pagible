@@ -1,28 +1,54 @@
-import { createPinia, setActivePinia } from 'pinia'
-import { canvasBlob, createFile, fetchFileDisks, relocateFiles } from '../../../js/files'
-import { useUserStore } from '../../../js/stores'
+import { addFile, canvasBlob, createFile, fetchFileDisks, relocateFiles } from '../../../js/files'
+import { apolloClient } from '../../../js/graphql'
+import { useMessageStore, useUserStore } from '../../../js/stores'
 
 describe('relocateFiles()', () => {
   const response = { data: { relocateFile: [{ id: '1', disk: 'private' }] } }
 
-  it('invalidates the files lists of the client of the component', () => {
-    const cache = { evict: cy.stub(), gc: cy.stub() }
-    const apollo = { mutate: cy.stub().resolves(response), getClient: () => ({ cache }) }
+  it('invalidates the files lists', () => {
+    const evict = cy.stub(apolloClient.cache, 'evict')
+    const gc = cy.stub(apolloClient.cache, 'gc')
+    const mutate = cy.stub(apolloClient, 'mutate').resolves(response)
 
-    return relocateFiles(apollo, ['1'], 'private').then((items) => {
+    return relocateFiles(['1'], 'public').then((items) => {
       expect(items).to.deep.equal(response.data.relocateFile)
-      expect(apollo.mutate.firstCall.args[0].variables).to.deep.equal({ id: ['1'], disk: 'private' })
-      expect(cache.evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'files' })
-      expect(cache.gc).to.have.been.calledOnce
+      expect(mutate.firstCall.args[0].variables).to.deep.equal({ id: ['1'], disk: 'public' })
+      expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'files' })
+      expect(gc).to.have.been.calledOnce
+    })
+  })
+})
+
+describe('addFile()', () => {
+  it('resolves to the created file', () => {
+    cy.stub(apolloClient, 'mutate').resolves({ data: { addFile: { id: '1', disk: 'public' } } })
+    cy.stub(apolloClient.cache, 'evict')
+    cy.stub(apolloClient.cache, 'gc')
+
+    return addFile({ disk: 'public', input: { path: 'https://example.com/a.png' } }).then((item) => {
+      expect(item.id).to.equal('1')
     })
   })
 
-  it('invalidates the files lists of a passed Apollo client', () => {
-    const cache = { evict: cy.stub(), gc: cy.stub() }
-    const apollo = { mutate: cy.stub().resolves(response), cache }
+  it('shows an error and resolves to null if adding failed', () => {
+    cy.stub(apolloClient, 'mutate').rejects(new Error('failed'))
+    const error = cy.stub(console, 'error')
 
-    return relocateFiles(apollo, ['1'], 'public').then(() => {
-      expect(cache.evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'files' })
+    return addFile({ disk: 'public', input: { path: 'https://example.com/a.png' } }).then((item) => {
+      error.restore()
+      expect(item).to.equal(null)
+      expect(useMessageStore().queue[0].text).to.contain('https://example.com/a.png')
+    })
+  })
+
+  it('treats an empty response as failure', () => {
+    cy.stub(apolloClient, 'mutate').resolves({ data: { addFile: null } })
+    const error = cy.stub(console, 'error')
+
+    return addFile({ disk: 'public', input: { path: 'https://example.com/b.png' } }).then((item) => {
+      error.restore()
+      expect(item).to.equal(null)
+      expect(useMessageStore().queue.some((msg) => msg.text.includes('https://example.com/b.png'))).to.be.true
     })
   })
 })
@@ -30,11 +56,11 @@ describe('relocateFiles()', () => {
 describe('fetchFileDisks()', () => {
   it('fetches all files in batches of 100', () => {
     const ids = Array.from({ length: 250 }, (_, i) => 'file-' + i)
-    const query = cy.stub().callsFake(({ variables }) => Promise.resolve({
+    const query = cy.stub(apolloClient, 'query').callsFake(({ variables }) => Promise.resolve({
       data: { files: { data: variables.id.map((id) => ({ id, disk: 'public' })) } }
     }))
 
-    return fetchFileDisks({ query }, ids).then((items) => {
+    return fetchFileDisks(ids).then((items) => {
       expect(query).to.have.been.calledThrice
       expect(query.getCalls().map((call) => call.args[0].variables.first)).to.deep.equal([100, 100, 50])
       expect(query.firstCall.args[0].fetchPolicy).to.equal('no-cache')
@@ -43,9 +69,9 @@ describe('fetchFileDisks()', () => {
   })
 
   it('fetches nothing without IDs', () => {
-    const query = cy.stub()
+    const query = cy.stub(apolloClient, 'query')
 
-    return fetchFileDisks({ query }, []).then((items) => {
+    return fetchFileDisks([]).then((items) => {
       expect(query).not.to.have.been.called
       expect(items).to.deep.equal([])
     })
@@ -82,13 +108,10 @@ describe('canvasBlob()', () => {
 
 describe('createFile()', () => {
   const create = (input, lang) => {
-    const apollo = { mutate: cy.stub().resolves({ data: { addFile: { id: '1' } } }) }
-    return createFile(apollo, { disk: 'public', input }, lang).then(() => apollo.mutate.firstCall.args[0].variables)
+    const mutate = apolloClient.mutate.restore ? apolloClient.mutate : cy.stub(apolloClient, 'mutate')
+    mutate.resolves({ data: { addFile: { id: '1' } } })
+    return createFile({ disk: 'public', input }, lang).then(() => mutate.lastCall.args[0].variables)
   }
-
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
 
   it('adds language-neutral files for unrestricted users', () => {
     useUserStore().me = { permission: {} }

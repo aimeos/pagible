@@ -1,12 +1,7 @@
-import { createPinia, setActivePinia } from 'pinia'
 import { chat } from '../../../js/chat'
 import { useSessionStore, useUserStore } from '../../../js/stores'
 
 describe('chat()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('sends the prompt again after the user signed in again', () => {
     const fetch = cy.stub(window, 'fetch')
     fetch.onFirstCall().resolves(new Response('', { status: 419 }))
@@ -23,6 +18,23 @@ describe('chat()', () => {
       expect(reauth).to.have.been.calledOnce
       expect(fetch).to.have.been.calledTwice
     })
+  })
+
+  it('shows the expired session if signing in again fails', () => {
+    const fetch = cy.stub(window, 'fetch').resolves(new Response('', { status: 419 }))
+    cy.stub(console, 'error')
+
+    useUserStore().me = { email: 'editor@example.com', permission: {}, settings: {} }
+    cy.stub(useSessionStore(), 'reauth').rejects(new Error('Session expired'))
+
+    return chat('Create a page').then(
+      () => expect.fail('chat() should reject'),
+      (error) => {
+        expect(error.message).to.equal('Session expired')
+        expect(error.shown).to.equal(true)
+        expect(fetch).to.have.been.calledOnce
+      }
+    )
   })
 
   it('fails without retry if nobody is signed in', () => {

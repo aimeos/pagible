@@ -2,7 +2,7 @@
 
 <template>
   <div class="list-skeleton" role="status">
-    <span class="v-sr-only">{{ $gettext('Loading') }}</span>
+    <span class="d-sr-only">{{ $gettext('Loading') }}</span>
     <div v-for="i in 6" :key="i" class="skeleton-row" :style="{ '--i': i }" aria-hidden="true">
       <span class="skeleton-box"></span>
       <span class="skeleton-lines">

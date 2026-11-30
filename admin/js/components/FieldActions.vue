@@ -6,14 +6,13 @@
  * Emits "update" with the new value if an action succeeded
  */
 import ActionMenu from './ActionMenu.vue'
-import { useUserStore } from '../stores'
-import { aiContext } from '../fieldtypes'
-import { useDictation } from '../dictation'
+import DictateButton from './DictateButton.vue'
+import { useDrawerStore, useUserStore } from '../stores'
 import { txLocaleItems } from '../options'
-import { mdiTranslate, mdiArrowRightThin, mdiCreation, mdiMicrophoneOutline, mdiMicrophone } from '@mdi/js'
+import { mdiTranslate, mdiArrowRightThin, mdiCreation } from '@mdi/js'
 
 export default {
-  components: { ActionMenu },
+  components: { ActionMenu, DictateButton },
 
   props: {
     code: { type: String, required: true },
@@ -27,12 +26,17 @@ export default {
 
   emits: ['update'],
 
-  inject: ['write', 'translate'],
+  // provided by the detail views, the actions are hidden without them,
+  // "aside" by the side panel which is hidden by the drawer state without being unmounted
+  inject: {
+    aside: { default: false },
+    write: { default: null },
+    translate: { default: null }
+  },
 
   data() {
     return {
       composing: false,
-      dictation: useDictation(),
       translating: false
     }
   },
@@ -41,29 +45,42 @@ export default {
     const user = useUserStore()
 
     return {
+      drawer: useDrawerStore(),
       user,
       mdiTranslate,
       mdiArrowRightThin,
       mdiCreation,
-      mdiMicrophoneOutline,
-      mdiMicrophone,
       txLocaleItems
     }
   },
 
-  beforeUnmount() {
-    this.dictation.stop()
+  computed: {
+    // stops a running recording if the side panel containing the field is closed
+    active() {
+      return !this.aside || !!this.drawer.aside
+    }
   },
 
   methods: {
     generate() {
-      const context = aiContext(this.field, this.code, this.context)
+      if (!this.write) return
+
+      const field = this.field
+      const context = [
+        'generate for field "' + (field.label || this.code) + '"',
+        'required output format is "' + field.type + '"',
+        field.min ? 'minimum characters: ' + field.min : null,
+        field.max ? 'maximum characters: ' + field.max : null,
+        field.placeholder ? 'hint text: ' + field.placeholder : null,
+        field.hint ? 'field description: ' + field.hint : null,
+        'context information as JSON: ' + JSON.stringify(this.context)
+      ]
 
       this.composing = true
 
       return this.write(this.value || this.prompt, context)
         .then((result) => {
-          // false if denied, undefined on errors
+          // null if denied, invalid or on error
           if (typeof result === 'string') {
             this.$emit('update', result)
           }
@@ -73,17 +90,14 @@ export default {
         })
     },
 
-    record() {
-      // dictated text is appended so the existing content isn't lost
-      this.dictation.toggle((text) => this.$emit('update', (this.value ? this.value + ' ' : '') + text))
-    },
-
     translateTo(lang) {
+      if (!this.translate) return
+
       this.translating = true
 
       return this.translate([this.value], lang)
         .then((result) => {
-          // false if denied, undefined on errors
+          // null if denied, invalid or on error
           if (Array.isArray(result)) {
             this.$emit('update', result[0] || '')
           }
@@ -97,8 +111,8 @@ export default {
 </script>
 
 <template>
-  <span class="btn-translate">
-    <ActionMenu v-if="user.can('text:translate')" :title="$gettext('Translate')" location="end center">
+  <span v-if="translate && user.can('text:translate')" class="btn-translate">
+    <ActionMenu :title="$gettext('Translate')" location="end center">
       <template #activator="{ props }">
         <v-btn
           v-bind="props"
@@ -117,7 +131,7 @@ export default {
     </ActionMenu>
   </span>
   <v-btn
-    v-if="user.can('text:write')"
+    v-if="write && user.can('text:write')"
     :title="$gettext('Generate text')"
     :loading="composing"
     @click="generate()"
@@ -125,14 +139,5 @@ export default {
     class="btn-generate"
     variant="text"
   />
-  <v-btn
-    v-if="user.can('audio:transcribe')"
-    @click="record()"
-    :class="['btn-dictate', { dictating: dictation.active() }]"
-    :aria-pressed="String(dictation.active())"
-    :icon="dictation.active() ? mdiMicrophoneOutline : mdiMicrophone"
-    :title="$gettext('Dictate')"
-    :loading="dictation.busy()"
-    variant="text"
-  />
+  <DictateButton :active="active" :value="value" @text="$emit('update', $event)" variant="text" />
 </template>

@@ -2,6 +2,7 @@
 
 <script>
 import CmsDialog from './Dialog.vue'
+import { useUserStore } from '../stores'
 import { localeItems } from '../options'
 
 export default {
@@ -10,11 +11,13 @@ export default {
   },
 
   props: {
-    modelValue: { type: Boolean, required: true },
-    count: { type: Number, default: 0 }
+    count: { type: Number, default: 0 },
+    // save permission(s) of the edited items, any of them is sufficient
+    permission: { type: [String, Array], default: () => ['element:save', 'file:save'] }
   },
 
-  emits: ['apply', 'update:modelValue'],
+  // opened by ask(), "close" passes the chosen language or false if dismissed
+  emits: ['close'],
 
   data() {
     return {
@@ -23,25 +26,13 @@ export default {
   },
 
   setup() {
-    return { localeItems }
+    return { user: useUserStore() }
   },
 
-  methods: {
-    apply() {
-      if (this.lang === null) {
-        return
-      }
-
-      this.$emit('apply', this.lang)
-      this.$emit('update:modelValue', false)
-    }
-  },
-
-  watch: {
-    modelValue(open) {
-      if (open) {
-        this.lang = null
-      }
+  computed: {
+    // restricted users can only choose their assigned languages
+    langItems() {
+      return localeItems().filter((entry) => this.user.canLang(this.permission, entry.value))
     }
   }
 }
@@ -49,9 +40,7 @@ export default {
 
 <template>
   <CmsDialog
-    :model-value="modelValue"
     :title="$gettext('Edit properties')"
-    @update:model-value="$emit('update:modelValue', $event)"
     max-width="600"
   >
     <p class="hint">
@@ -66,15 +55,15 @@ export default {
     </p>
 
     <v-select
-      :items="localeItems()"
+      :items="langItems"
       v-model="lang"
-      :label="$gettext('Language') + ' ‒ ' + $gettext('Language of the content')"
+      :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Language'), hint: $gettext('Language of the content') })"
       variant="underlined"
       hide-details="auto"
     />
 
     <template #actions>
-      <v-btn @click="apply()" :disabled="lang === null" data-confirm class="btn-apply" variant="tonal" color="primary">{{
+      <v-btn @click="$emit('close', lang)" :disabled="lang === null" data-confirm class="btn-apply" variant="tonal" color="primary">{{
         $gettext('Apply')
       }}</v-btn>
     </template>

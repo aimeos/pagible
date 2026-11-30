@@ -34,6 +34,11 @@ const changedNoConflicts = {
   },
 }
 
+// the derived change of the overwritten entry with the "section.key" id
+function change(vm, id) {
+  return vm.sections.flatMap((section) => section.entries).find((entry) => entry.id === id)?.change
+}
+
 function mountDialog(props = {}) {
   return cy.mount(ChangesDialog, {
     props: {
@@ -69,17 +74,20 @@ describe('ChangesDialog', () => {
     cy.get('button[aria-label="Close"]').should('exist')
   })
 
-  it('emits update:modelValue when close is clicked', () => {
+  it('reports the dismissal to the modal host when close is clicked', () => {
     const onUpdate = cy.spy().as('update')
-    cy.mount(ChangesDialog, {
-      props: {
-        modelValue: true,
-        changed: changedWithConflicts,
-          'onUpdate:modelValue': onUpdate,
-      },
-    })
+    mountDialog({ 'onUpdate:modelValue': onUpdate })
     cy.get('button[aria-label="Close"]').click({ force: true })
-    cy.get('@update').should('have.been.calledWith', false)
+    cy.get('@update').should('have.been.calledOnceWith', false)
+  })
+
+  it('emits close when all conflicts are resolved', () => {
+    const onClose = cy.spy().as('close')
+    mountDialog({ onClose })
+    cy.contains('.v-btn', 'Keep mine').click({ force: true })
+    cy.get('@close').should('not.have.been.called')
+    cy.contains('.v-btn', 'Keep mine').click({ force: true })
+    cy.get('@close').should('have.been.calledOnceWith', true)
   })
 
   it('shows only entries with overwritten key', () => {
@@ -118,31 +126,40 @@ describe('ChangesDialog', () => {
     cy.get('.conflict-diff[role="group"]').should('exist')
   })
 
+  it('renders both changes since the common version through the history field', () => {
+    mountDialog()
+    cy.get('.conflict-card').first().find('.field-comparison').should('have.length', 2)
+    cy.get('.conflict-card').first().should('contain', 'My Title').and('contain', 'Their Title')
+    // content blocks are compared per field
+    cy.get('.conflict-card').eq(1).find('.diff-label').first().should('contain', 'text')
+  })
+
   it('has aria-live on toolbar counter', () => {
     mountDialog()
     cy.get('.toolbar-counter[aria-live="polite"]').should('exist')
   })
 
-  describe('conflicts computed', () => {
+  describe('sections computed', () => {
     it('returns empty when changed is null', () => {
       mountDialog({ changed: null }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.conflicts).to.deep.equal({})
+        expect(vm.sections).to.deep.equal([])
       })
     })
 
     it('filters to only overwritten entries', () => {
       mountDialog().then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.conflicts.data).to.have.property('title')
-        expect(vm.conflicts.data).to.not.have.property('name')
+        const keys = vm.sections.find((section) => section.name === 'data').entries.map((entry) => entry.key)
+        expect(keys).to.include('title')
+        expect(keys).to.not.include('name')
       })
     })
 
     it('omits sections with no conflicts', () => {
       mountDialog({ changed: changedNoConflicts }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.conflicts).to.deep.equal({})
+        expect(vm.sections).to.deep.equal([])
       })
     })
   })
@@ -194,29 +211,6 @@ describe('ChangesDialog', () => {
         vm.unresolve('data', 'title')
         expect(vm.resolved.has('data.title')).to.be.false
         expect(onUnresolve).to.have.been.calledOnceWith({ section: 'data', key: 'title' })
-      })
-    })
-  })
-
-  describe('stringify()', () => {
-    it('returns empty string for null', () => {
-      mountDialog().then(() => {
-        const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.stringify(null)).to.equal('')
-      })
-    })
-
-    it('stringifies objects as JSON', () => {
-      mountDialog().then(() => {
-        const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.stringify({ a: 1 })).to.contain('"a": 1')
-      })
-    })
-
-    it('converts primitives to string', () => {
-      mountDialog().then(() => {
-        const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.stringify(42)).to.equal('42')
       })
     })
   })
@@ -287,7 +281,7 @@ describe('ChangesDialog', () => {
       }
       mountDialog({ changed: mergeableChanged }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        const merged = vm.changes['data.description'].merge
+        const merged = change(vm, 'data.description').merge
         expect(merged).to.be.a('string')
         expect(merged).to.contain('Line one changed')
         expect(merged).to.contain('Line seven changed')
@@ -308,7 +302,7 @@ describe('ChangesDialog', () => {
       }
       mountDialog({ changed: objectMergeChanged }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        const merged = vm.changes['content.abc'].merge
+        const merged = change(vm, 'content.abc').merge
         expect(merged).to.be.an('object')
         expect(merged.data.text).to.equal('new test 3')
         expect(merged.data.title).to.equal('World')
@@ -329,7 +323,7 @@ describe('ChangesDialog', () => {
       }
       mountDialog({ changed: wordMergeChanged }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        const merged = vm.changes['content.abc'].merge
+        const merged = change(vm, 'content.abc').merge
         expect(merged).to.be.an('object')
         expect(merged.data.text).to.equal('test 2')
       })
@@ -348,7 +342,7 @@ describe('ChangesDialog', () => {
       }
       mountDialog({ changed: bothChangedChanged }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.changes['content.abc'].merge).to.be.null
+        expect(change(vm, 'content.abc').merge).to.be.null
       })
     })
 
@@ -366,7 +360,7 @@ describe('ChangesDialog', () => {
       }
       mountDialog({ changed: wordMergeChanged }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.changes['data.title'].merge).to.equal('Hi Earth')
+        expect(change(vm, 'data.title').merge).to.equal('Hi Earth')
       })
     })
 
@@ -383,7 +377,7 @@ describe('ChangesDialog', () => {
       }
       mountDialog({ changed: nonMergeableChanged }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.changes['data.title'].merge).to.be.null
+        expect(change(vm, 'data.title').merge).to.be.null
       })
     })
 
@@ -400,7 +394,7 @@ describe('ChangesDialog', () => {
       }
       mountDialog({ changed: noPreviousChanged }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        expect(vm.changes['data.title'].merge).to.be.null
+        expect(change(vm, 'data.title').merge).to.be.null
       })
     })
   })
@@ -425,16 +419,17 @@ describe('ChangesDialog', () => {
           changed: mergeableChanged,
               onResolve,
         },
-      }).then(() => {
+      })
+      cy.contains('.option', 'Merge both').click({ force: true })
+      cy.then(() => {
         const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        vm.merge('data', 'description')
         expect(vm.resolved.has('data.description')).to.be.true
         expect(onResolve.lastCall.args[0].value).to.contain('Line one changed')
         expect(onResolve.lastCall.args[0].value).to.contain('Line seven changed')
       })
     })
 
-    it('does nothing when merge is not possible', () => {
+    it('offers no merge when it is not possible', () => {
       const nonMergeableChanged = {
         editor: 'other@example.com',
         data: {
@@ -445,11 +440,9 @@ describe('ChangesDialog', () => {
           },
         },
       }
-      mountDialog({ changed: nonMergeableChanged }).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(ChangesDialog).vm
-        vm.merge('data', 'title')
-        expect(vm.resolved.has('data.title')).to.be.false
-      })
+      mountDialog({ changed: nonMergeableChanged })
+      cy.get('.option').should('have.length', 2)
+      cy.contains('.option', 'Merge both').should('not.exist')
     })
   })
 

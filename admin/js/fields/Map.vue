@@ -40,6 +40,9 @@ const markerIcon = () => L.divIcon({
 export default {
   extends: fieldBase,
 
+  // the aria-label is passed to the map instead of the wrapper
+  inheritAttrs: false,
+
   props: {
     modelValue: { type: Object }
   },
@@ -66,6 +69,19 @@ export default {
     hasPoint() {
       return ![null, undefined, ''].includes(this.current.latitude)
         || ![null, undefined, ''].includes(this.current.longitude)
+    },
+
+    // accessible name of the map including the field label passed by the field row
+    label() {
+      const label = this.$attrs['aria-label']
+
+      if (this.readonly) {
+        return label || this.$gettext('Map location')
+      }
+
+      return label
+        ? this.$gettext('%{label}: Click the map to set the location', { label })
+        : this.$gettext('Click the map to set the location')
     },
 
     latitude() {
@@ -100,8 +116,12 @@ export default {
       zoom,
       maxZoom: MAX_ZOOM,
       scrollWheelZoom: false,
-      worldCopyJump: true
+      worldCopyJump: true,
+      zoomControl: false
     }))
+
+    // the default control has English titles
+    L.control.zoom({ zoomInTitle: this.$gettext('Zoom in'), zoomOutTitle: this.$gettext('Zoom out') }).addTo(this.map)
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -120,6 +140,13 @@ export default {
   },
 
   methods: {
+    // sets the location by keyboard at the center of the map moved with the arrow keys
+    center() {
+      if (this.map) {
+        this.select({ latlng: this.map.getCenter() })
+      }
+    },
+
     clear() {
       if (this.readonly) return
 
@@ -207,12 +234,15 @@ export default {
 </script>
 
 <template>
-  <div class="map-field" :class="{ invalid: hasError }">
+  <div class="map-field" :class="{ invalid: hasError }" v-bind="{ ...$attrs, 'aria-label': undefined }">
     <div
       ref="map"
       class="map"
-      :aria-label="readonly ? $gettext('Map location') : $gettext('Click the map to set the location')"
+      role="application"
+      :aria-label="label"
+      :aria-keyshortcuts="readonly ? undefined : 'Enter'"
       :aria-invalid="hasError"
+      @keydown.enter.self="center()"
     ></div>
     <v-btn
       v-if="!readonly && hasPoint"

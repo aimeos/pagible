@@ -57,6 +57,9 @@ class CheckSchemaTest extends ThemeTestAbstract
             $this->markTestSkipped( 'Admin sources not available' );
         }
 
+        // the media fields are aliases of the file field (admin/js/fieldtypes.js)
+        $types = array_merge( $types, ['audio', 'image', 'media', 'video'] );
+
         $this->assertEqualsCanonicalizing( $types, CheckSchema::TYPES );
     }
 }

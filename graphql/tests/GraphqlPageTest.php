@@ -552,6 +552,7 @@ class GraphqlPageTest extends GraphqlTestAbstract
 
         // Decode JSON fields to arrays
         $expectedData = [
+            'lang' => 'en',
             'name' => 'Home',
             'title' => 'Home | Laravel CMS',
             'path' => '',

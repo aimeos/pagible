@@ -4,10 +4,8 @@
 import gql from 'graphql-tag'
 import { mdiLock } from '@mdi/js'
 import { useMessageStore, useUserStore, useViewStack } from '../stores'
-import { formatDate } from '../utils'
-
-// indexes of the panels which are expanded initially
-const OPEN_PANELS = [0, 1, 2]
+import { formatDate, latest } from '../utils'
+import { typeLabel } from '../i18n'
 
 const queries = new Map()
 const views = {
@@ -52,22 +50,56 @@ export default {
   },
 
   data: () => ({
-    panel: [...OPEN_PANELS],
+    panel: [0, 1, 2], // indexes of the panels which are expanded initially
     versions: [],
-    references: {},
-    // number of the latest request, older responses are ignored; set up here because the
-    // immediate item watcher runs before created()
-    seq: 0
+    references: {}
   }),
 
   setup() {
     const messages = useMessageStore()
     const viewStack = useViewStack()
     const user = useUserStore()
-    return { messages, mdiLock, user, viewStack }
+    // older responses are ignored; set up here because the immediate item watcher runs before created()
+    return { latest: latest(), messages, mdiLock, user, viewStack }
+  },
+
+  computed: {
+    // the non-empty tables of referencing pages, elements and versions; rows without type open versions
+    tables() {
+      const id = this.$gettext('ID')
+      const name = this.$gettext('Name')
+      const type = this.$gettext('Type')
+
+      return [{
+        key: 'pages', type: 'Page', title: this.$gettext('Pages'),
+        rows: this.user.can('page:view') && this.references.bypages,
+        cols: { id, path: this.$gettext('URL'), name }
+      }, {
+        key: 'elements', type: 'Element', title: this.$gettext('Elements'),
+        rows: this.user.can('element:view') && this.references.byelements,
+        cols: { id, type, name }
+      }, {
+        key: 'versions', title: this.$gettext('Versions'),
+        rows: this.versions,
+        cols: { id, type, published: this.$gettext('Published') }
+      }].filter((table) => table.rows?.length)
+    }
   },
 
   methods: {
+    // cell content with translated page/element/file and element type names
+    cell(table, row, col) {
+      if (col === 'path') return '/' + row.path
+      if (col !== 'type') return row[col]
+      if (table.key === 'elements') return typeLabel(row.type, this)
+
+      return {
+        Element: this.$gettext('Element'),
+        File: this.$gettext('File'),
+        Page: this.$gettext('Page')
+      }[row.type] || row.type
+    },
+
     mapVersion(item) {
       const type = item.versionable_type.slice(item.versionable_type.lastIndexOf('\\') + 1)
       return {
@@ -84,7 +116,14 @@ export default {
 
     // opens the detail view of the referenced element, file or page
     async open(type, item) {
-      const { default: view } = await views[type]()
+      let view
+
+      try {
+        view = (await views[type]()).default
+      } catch (error) {
+        return this.messages.error(this.$gettext('Error loading details'), error)
+      }
+
       this.viewStack.openView(view, { initial: item, stacked: true })
     }
   },
@@ -94,45 +133,27 @@ export default {
     'item.id': {
       immediate: true,
       handler(id) {
-        const seq = ++this.seq
-
         this.references = {}
         this.versions = []
 
         if (!id || !this.user.can(this.type + ':view')) {
+          this.latest.cancel()
           return
         }
 
-        this.$apollo
-          .query({
-            query: query(this.type),
-            fetchPolicy: 'no-cache',
-            variables: {
-              id
-            }
-          })
+        this.latest(this.$apollo.query({ query: query(this.type), fetchPolicy: 'no-cache', variables: { id } }))
           .then((result) => {
-            if (seq !== this.seq) {
-              return
-            }
-
-            const refs = result.data?.[this.type] || {}
-            this.references = Object.freeze({
-              ...refs,
-              bypages: Object.freeze((refs.bypages || []).map(p => Object.freeze(p))),
-              byelements: Object.freeze((refs.byelements || []).map(e => Object.freeze(e)))
-            })
-            this.versions = Object.freeze((refs.byversions || [])
-              .map((item) => Object.freeze(this.mapVersion(item)))
+            // frozen objects aren't made reactive and their nested objects are returned as they are
+            this.references = Object.freeze(result.data?.[this.type] || {})
+            this.versions = Object.freeze((this.references.byversions || [])
+              .map(this.mapVersion)
               .filter((item) => {
                 return this.user.can(item.type.toLowerCase() + ':view')
               })
             )
           })
           .catch((error) => {
-            if (seq === this.seq) {
-              this.messages.error(this.$gettext('Error fetching references'), error, this.item)
-            }
+            this.messages.error(this.$gettext('Error fetching references'), error, this.item)
           })
       }
     }
@@ -144,74 +165,32 @@ export default {
   <v-container>
     <v-sheet class="scroll refs">
       <v-expansion-panels v-model="panel" elevation="0" multiple>
-        <v-expansion-panel v-if="references.bypages?.length && user.can('page:view')">
-          <v-expansion-panel-title>{{ $gettext('Pages') }}</v-expansion-panel-title>
+        <v-expansion-panel v-for="t in tables" :key="t.key">
+          <v-expansion-panel-title>{{ t.title }}</v-expansion-panel-title>
           <v-expansion-panel-text>
-            <v-table class="pages" density="comfortable" hover>
+            <v-table :class="t.key" density="comfortable" hover>
               <thead>
                 <tr>
-                  <th>{{ $gettext('ID') }}</th>
-                  <th>{{ $gettext('URL') }}</th>
-                  <th>{{ $gettext('Name') }}</th>
+                  <th v-for="(label, col) in t.cols" :key="col">{{ label }}</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="v in references.bypages" :key="v.id" tabindex="0" @click="open('Page', v)" @keydown.enter="open('Page', v)">
-                  <td>{{ v.id }}</td>
-                  <td>{{ '/' + v.path }}</td>
-                  <td>
+                <tr v-for="v in t.rows" :key="v.key || v.id" tabindex="0" role="link"
+                  @click="open(t.type || v.type, t.type ? v : { id: v.id })"
+                  @keydown.enter="open(t.type || v.type, t.type ? v : { id: v.id })"
+                >
+                  <td v-for="(label, col) in t.cols" :key="col">
                     <v-icon
-                      v-if="v.restricted"
+                      v-if="col === 'name' && v.restricted"
                       class="item-access"
                       :icon="mdiLock"
                       :title="$gettext('Restricted')"
+                      :aria-label="$gettext('Restricted')"
+                      role="img"
+                      aria-hidden="false"
                     />
-                    {{ v.name }}
+                    {{ cell(t, v, col) }}
                   </td>
-                </tr>
-              </tbody>
-            </v-table>
-          </v-expansion-panel-text>
-        </v-expansion-panel>
-
-        <v-expansion-panel v-if="references.byelements?.length && user.can('element:view')">
-          <v-expansion-panel-title>{{ $gettext('Elements') }}</v-expansion-panel-title>
-          <v-expansion-panel-text>
-            <v-table class="elements" density="comfortable" hover>
-              <thead>
-                <tr>
-                  <th>{{ $gettext('ID') }}</th>
-                  <th>{{ $gettext('Type') }}</th>
-                  <th>{{ $gettext('Name') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="v in references.byelements" :key="v.id" tabindex="0" @click="open('Element', v)" @keydown.enter="open('Element', v)">
-                  <td>{{ v.id }}</td>
-                  <td>{{ v.type }}</td>
-                  <td>{{ v.name }}</td>
-                </tr>
-              </tbody>
-            </v-table>
-          </v-expansion-panel-text>
-        </v-expansion-panel>
-
-        <v-expansion-panel v-if="versions?.length">
-          <v-expansion-panel-title>{{ $gettext('Versions') }}</v-expansion-panel-title>
-          <v-expansion-panel-text>
-            <v-table class="versions" density="comfortable" hover>
-              <thead>
-                <tr>
-                  <th>{{ $gettext('ID') }}</th>
-                  <th>{{ $gettext('Type') }}</th>
-                  <th>{{ $gettext('Published') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="v in versions" :key="v.key" tabindex="0" @click="open(v.type, { id: v.id })" @keydown.enter="open(v.type, { id: v.id })">
-                  <td>{{ v.id }}</td>
-                  <td>{{ v.type }}</td>
-                  <td>{{ v.published }}</td>
                 </tr>
               </tbody>
             </v-table>
@@ -221,9 +200,3 @@ export default {
     </v-sheet>
   </v-container>
 </template>
-
-<style scoped>
-.v-sheet.scroll {
-  height: var(--cms-detail-height);
-}
-</style>

@@ -108,6 +108,9 @@ function graphqlResult() {
 let _restorePrevious = null
 
 beforeEach(() => {
+  // plain-JS specs use the stores without mounting, cy.mount() installs its own pinia
+  setActivePinia(createPinia())
+
   // translation batches tracked by the previous test mustn't show up in the next one
   try {
     sessionStorage.removeItem('cms-translations')
@@ -242,13 +245,8 @@ Cypress.Commands.add('mount', (Component, options = {}) => {
         ...restOptions.global?.mocks,
       },
       provide: {
-        debounce: (fn) => fn,
         write: () => Promise.resolve(''),
         translate: () => Promise.resolve(''),
-        transcribe: () => Promise.resolve(''),
-        txlocales: [],
-        url: (path) => path,
-        openView: () => {},
         ...restOptions.global?.provide,
       },
       stubs: {

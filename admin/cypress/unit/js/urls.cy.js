@@ -1,4 +1,3 @@
-import { createPinia, setActivePinia } from 'pinia'
 import { useAppStore } from '../../../js/stores'
 import { pageUrl, url } from '../../../js/urls'
 
@@ -6,7 +5,6 @@ describe('pageUrl()', () => {
   let app
 
   beforeEach(() => {
-    setActivePinia(createPinia())
     app = useAppStore()
   })
 
@@ -69,7 +67,6 @@ describe('url()', () => {
   let app
 
   beforeEach(() => {
-    setActivePinia(createPinia())
     app = useAppStore()
     app.urlfile = '/storage/'
     app.urlproxy = '/proxy?url=_url_'

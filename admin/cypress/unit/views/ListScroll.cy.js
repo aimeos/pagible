@@ -1,19 +1,21 @@
-import PageList from '../../../js/views/PageList.vue'
-import ElementList from '../../../js/views/ElementList.vue'
-import FileList from '../../../js/views/FileList.vue'
+import ListView from '../../../js/views/ListView.vue'
 import { h, KeepAlive } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import '../../../js/assets/base.css'
 
-for (const [type, View] of [['page', PageList], ['element', ElementList], ['file', FileList]]) {
-  describe(`${View.name} scroll`, () => {
+const ITEMS = { page: 'PageListItems', element: 'ElementListItems', file: 'FileListItems' }
+
+for (const type of ['page', 'element', 'file']) {
+  const View = ListView
+
+  describe(`${type} list scroll`, () => {
     it('restores the list scroll position after returning from a detail view', () => {
       const list = {
         ...View,
         components: {
           ...View.components,
-          ...Object.fromEntries(['Navigation', 'AsideList', 'User'].map(name => [name, { render: () => h('div') }])),
-          [`${View.name}Items`]: {
+          ...Object.fromEntries(['Navigation', 'AsideList', 'AppBarControls'].map(name => [name, { render: () => h('div') }])),
+          [ITEMS[type]]: {
             emits: ['select'],
             render() {
               return h('div', Array.from({ length: 100 }, (_, id) => h('button', {
@@ -27,7 +29,7 @@ for (const [type, View] of [['page', PageList], ['element', ElementList], ['file
       const router = createRouter({
         history: createMemoryHistory(),
         routes: [
-          { path: `/${type}s`, component: list },
+          { path: `/${type}s`, component: list, props: { type } },
           { path: `/${type}s/:id`, name: `${type}:detail`, component: {
             render: () => h('button', { class: 'back', onClick: () => router.back() }, 'Back')
           } }
@@ -44,7 +46,6 @@ for (const [type, View] of [['page', PageList], ['element', ElementList], ['file
         global: {
           plugins: [router],
           stubs: { RouterView: false },
-          provide: { locales: () => [] }
         }
       })
       cy.get(`.${type}-list .scroll`).scrollTo(0, 1200)

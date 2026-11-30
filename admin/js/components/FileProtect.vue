@@ -6,7 +6,6 @@ import { useUserStore } from '../stores'
 
 export default {
   props: {
-    disabled: { type: Boolean, default: false },
     labelled: { type: Boolean, default: false },
     loading: { type: Boolean, default: false },
     modelValue: { type: Boolean, default: false },
@@ -43,16 +42,10 @@ export default {
     </div>
     <label v-if="!readonly && user.can('file:relocate')" :aria-busy="loading" class="protect">
       <span class="protect-label">{{ $gettext('Protect access') }}</span>
-      <v-progress-circular v-if="loading"
-        aria-hidden="true"
-        class="protect-control"
-        color="primary"
-        indeterminate
-        size="40"
-        width="2"
-      />
-      <v-switch v-else
-        :disabled="disabled"
+      <!-- stays mounted while loading so it keeps the focus, toggling waits for the running move -->
+      <v-switch
+        :loading="loading"
+        :readonly="loading"
         :model-value="modelValue"
         @update:model-value="$emit('update:modelValue', $event)"
         class="protect-control"

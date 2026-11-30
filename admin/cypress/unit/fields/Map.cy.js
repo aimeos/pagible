@@ -38,6 +38,25 @@ describe('Map', () => {
     })
   })
 
+  it('sets the location at the map center with Enter', () => {
+    const onUpdate = cy.spy().as('update')
+
+    cy.mount(Map, {
+      props: {
+        modelValue: null,
+        config: { zoom: 14 },
+        'onUpdate:modelValue': onUpdate
+      }
+    })
+
+    cy.get('.leaflet-container').should('have.attr', 'role', 'application').focus().trigger('keydown', { key: 'Enter' })
+    cy.get('@update').should('have.been.calledOnce')
+    cy.get('@update').then((spy) => {
+      expect(spy.lastCall.args[0].latitude).to.be.closeTo(0, 0.000001)
+      expect(spy.lastCall.args[0].zoom).to.equal(14)
+    })
+  })
+
   it('zooms to the configured level when setting the first location', () => {
     const onUpdate = cy.spy().as('update')
 

@@ -1,5 +1,9 @@
 import ElementListItems from '../../../js/components/ElementListItems.vue'
 import { useUserStore } from '../../../js/stores'
+import { applicable, listCore } from '../../../js/lists'
+import { close, modal } from '../../../js/modal'
+import SchemaDialog from '../../../js/components/SchemaDialog.vue'
+import EditBulkDialog from '../../../js/components/EditBulkDialog.vue'
 import { trigger } from '../../../js/shortcuts'
 
 const stubs = {
@@ -15,21 +19,14 @@ function mountList(props = {}, perms = {}, apollo = {}, early = false) {
     global: {
       stubs,
       plugins: early ? [{ install: () => (useUserStore().me = { permission: perms }) }] : [],
-      provide: {
-        debounce: (fn) => fn,
-      },
       mocks: {
         $apollo: {
           query: () => Promise.resolve({
             data: { elements: { data: [], paginatorInfo: { lastPage: 1 } } },
           }),
           mutate: () => Promise.resolve({ data: {} }),
-          provider: {
-            defaultClient: {
-              cache: { diff: () => ({ complete: true }), evict() {}, gc() {} },
-              clearStore: () => Promise.resolve(),
-            },
-          },
+          cache: { diff: () => ({ complete: true }), evict() {}, gc() {} },
+          clearStore: () => Promise.resolve(),
           ...apollo,
         },
       },
@@ -124,9 +121,44 @@ describe('ElementListItems', () => {
     cy.get('.search input').should('exist')
     cy.then(() => expect(trigger('search')).to.equal(true))
     cy.get('.search input').should('have.focus')
-    cy.get('.v-dialog.v-overlay--active').should('not.exist')
-    cy.then(() => trigger('create'))
-    cy.contains('.v-dialog:visible', 'Content elements').should('exist')
+    cy.then(() => {
+      expect(modal.show).to.equal(false)
+      trigger('create')
+      expect(modal.component).to.equal(SchemaDialog)
+      expect(modal.props).to.deep.equal({ elements: false })
+      expect(modal.show).to.equal(true)
+      close(false)
+    })
+  })
+
+  it('adds an element of the chosen type', () => {
+    const mutate = cy.stub().resolves({ data: { addElement: { id: 'element-1', type: 'text', data: '{}' } } })
+
+    mountList({ embed: false }, { 'element:view': true, 'element:add': true }, { mutate }).then(({ wrapper }) => {
+      cy.get('button.btn-add').first().click()
+      cy.then(() => close({ type: 'text' }))
+      cy.wrap(mutate).should('have.been.calledOnce').then(() => {
+        expect(mutate.firstCall.args[0].variables.input.type).to.equal('text')
+      })
+      cy.wrap(wrapper).should(() => {
+        // the mount root is the Cypress wrapper, not the list
+        const list = wrapper.findComponent(ElementListItems)
+        const item = list.vm.items[0]
+        expect(item).to.include({ id: 'element-1', type: 'text', published: true })
+        expect(item.data).to.deep.equal({})
+        expect(list.emitted('select')[0][0]).to.include({ id: 'element-1', published: true })
+      })
+    })
+  })
+
+  it('adds nothing if the type picker is dismissed', () => {
+    const mutate = cy.stub().resolves({ data: {} })
+
+    mountList({ embed: false }, { 'element:view': true, 'element:add': true }, { mutate }).then(() => {
+      cy.get('button.btn-add').first().click()
+      cy.then(() => close(false))
+      cy.then(() => expect(mutate).not.to.have.been.called)
+    })
   })
 
   it('registers no shortcuts when embedded', () => {
@@ -172,18 +204,14 @@ describe('ElementListItems', () => {
 
     mountList({ embed: true }, { 'element:view': true }, {
       query,
-      provider: {
-        defaultClient: {
-          cache: { diff, evict() {}, gc() {} },
-          clearStore: () => Promise.resolve(),
-        },
-      },
+      cache: { diff, evict() {}, gc() {} },
+      clearStore: () => Promise.resolve(),
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(ElementListItems).vm
       const calls = query.callCount
       vm.loading = false
 
-      return vm.revalidate().then(() => {
+      return listCore.activated.call(vm).then(() => {
         expect(diff).to.have.been.calledOnce
         expect(query.callCount).to.equal(calls + 1)
       })
@@ -205,12 +233,8 @@ describe('ElementListItems', () => {
 
     mountList({}, { 'element:view': true }, {
       query,
-      provider: {
-        defaultClient: {
-          cache: { diff: () => ({ complete: true }), evict: (opts) => calls.push('evict:' + opts.fieldName), gc() {} },
-          clearStore,
-        },
-      },
+      cache: { diff: () => ({ complete: true }), evict: (opts) => calls.push('evict:' + opts.fieldName), gc() {} },
+      clearStore,
     }).then(({ wrapper }) => {
       return wrapper.findComponent(ElementListItems).vm.reload().then(() => {
         expect(calls).to.deep.equal(['evict:elements', 'query'])
@@ -271,11 +295,12 @@ describe('ElementListItems', () => {
       // the reloaded list still contains both items
       cy.stub(vm, 'search').resolves(vm.items)
 
-      vm.edit(item)
-      expect(vm.editIds).to.deep.equal(['element-1'])
-      expect(vm.editDialog).to.equal(true)
+      const editing = vm.runAction('edit', item)
+      expect(modal.component).to.equal(EditBulkDialog)
+      expect(modal.props).to.deep.equal({ count: 1 })
+      close('de')
 
-      return vm.save('de').then(() => {
+      return editing.then(() => {
         expect(mutate).to.have.been.calledOnce
         expect(mutate.firstCall.args[0].variables).to.deep.equal({
           id: ['element-1'],
@@ -287,7 +312,9 @@ describe('ElementListItems', () => {
   })
 
   it('counts the selected items affected by the bulk actions', () => {
-    mountList({}, { 'element:publish': true }).then(({ wrapper }) => {
+    const perms = Object.fromEntries(['publish', 'save', 'drop', 'keep', 'purge'].map((action) => ['element:' + action, true]))
+
+    mountList({}, perms).then(({ wrapper }) => {
       const vm = wrapper.findComponent(ElementListItems).vm
       vm.items = [
         { id: 'element-1', published: true },
@@ -295,11 +322,14 @@ describe('ElementListItems', () => {
         { id: 'element-3', published: false },
       ]
 
-      vm.checked = new Set(['element-1'])
-      expect(vm.counts).to.deep.equal({ all: 1, draft: 0, live: 1, trashed: 0 })
+      const counts = () => Object.fromEntries(applicable(vm.actions, null, vm.selected()).map((action) => [action.key, action.count]))
 
+      vm.checked = new Set(['element-1'])
+      expect(counts()).to.deep.equal({ edit: 1, drop: 1, purge: 1 })
+
+      // trashed drafts can't be published
       vm.checked = new Set(['element-1', 'element-2', 'element-3'])
-      expect(vm.counts).to.deep.equal({ all: 3, draft: 2, live: 2, trashed: 1 })
+      expect(counts()).to.deep.equal({ publish: 1, edit: 3, drop: 2, keep: 1, purge: 3 })
     })
   })
 
@@ -329,7 +359,7 @@ describe('ElementListItems', () => {
       mountList({}, { 'element:view': true }, { query: query() }).then(load)
 
       press('element-2', ' ')
-      cy.get('.items [data-id="element-2"] .item-check input').should('be.checked').and('have.attr', 'aria-label', 'Toggle selection')
+      cy.get('.items [data-id="element-2"] .item-check input').should('be.checked').and('have.attr', 'aria-label', 'Select element-2')
       cy.get('.items [data-id="element-1"] .item-check input').should('not.be.checked')
       press('element-2', ' ')
       cy.get('.items [data-id="element-2"] .item-check input').should('not.be.checked')

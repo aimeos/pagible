@@ -3,120 +3,69 @@
 <script>
 import { markRaw } from 'vue'
 import gql from 'graphql-tag'
-import ListBulkMenu from './ListBulkMenu.vue'
-import ListItemMenu from './ListItemMenu.vue'
-import ListReload from './ListReload.vue'
-import ListSearch from './ListSearch.vue'
+import ListActions from './ListActions.vue'
+import ListHeader from './ListHeader.vue'
+import ListItemContent from './ListItemContent.vue'
 import ListStatus from './ListStatus.vue'
 import SchemaDialog from './SchemaDialog.vue'
-import EditBulkDialog from './EditBulkDialog.vue'
-import ListSort from './ListSort.vue'
 import { FILE_FIELDS, normalizeFile } from '../files'
-import { listBase, useList } from '../lists'
-import { frozenParse, safeParse } from '../json'
-import { formatDate } from '../utils'
-import { versionMeta } from '../pages'
+import { flatList, LATEST_FIELDS, listQuery, SORT_BASE, useList, versionMeta } from '../lists'
+import { typeLabel } from '../i18n'
+import { safeParse } from '../json'
+import { ask } from '../modal'
+
+const ELEMENT_FIELDS = `id
+  lang
+  name
+  type
+  data
+  editor
+  created_at
+  updated_at
+  deleted_at`
 
 const ADD_ELEMENT = gql`
   mutation ($input: ElementInput!) {
     addElement(input: $input) {
-      id
-      lang
-      name
-      type
-      data
-      editor
-      created_at
-      updated_at
-      deleted_at
+      ${ELEMENT_FIELDS}
     }
   }
 `
 
-const FETCH_ELEMENTS = gql`
-  ${FILE_FIELDS}
-  query (
-    $filter: ElementFilter
-    $sort: [QueryElementsSortOrderByClause!]
-    $limit: Int!
-    $page: Int!
-    $trashed: Trashed
-    $publish: Publish
-  ) {
-    elements(
-      filter: $filter
-      sort: $sort
-      first: $limit
-      page: $page
-      trashed: $trashed
-      publish: $publish
-    ) {
-      data {
-        id
-        lang
-        name
-        type
-        data
-        editor
-        created_at
-        updated_at
-        deleted_at
-        files {
-          ...CmsFileFields
-        }
-        latest {
-          id
-          published
-          publish_at
-          data
-          editor
-          created_at
-          files {
-            ...CmsFileFields
-          }
-        }
-      }
-      paginatorInfo {
-        lastPage
-      }
-    }
+const FETCH_ELEMENTS = listQuery(
+  'element',
+  `${ELEMENT_FIELDS}
+  files {
+    ...CmsFileFields
   }
-`
+  latest {
+    ${LATEST_FIELDS}
+    files {
+      ...CmsFileFields
+    }
+  }`,
+  FILE_FIELDS
+)
 
 const SORT_OPTIONS = Object.freeze([
-  { column: 'ID', order: 'DESC', label: 'Latest' },
-  { column: 'ID', order: 'ASC', label: 'Oldest' },
-  { column: 'LATEST_ID', order: 'DESC', label: 'Latest edit' },
-  { column: 'LATEST_ID', order: 'ASC', label: 'Oldest edit' },
-  { column: 'NAME', order: 'ASC', label: 'Name' },
+  ...SORT_BASE,
   { column: 'TYPE', order: 'ASC', label: 'Type' },
   { column: 'EDITOR', order: 'ASC', label: 'Editor' }
 ])
 
 export default {
-  extends: listBase,
+  extends: flatList,
 
   components: {
-    ListBulkMenu,
-    ListItemMenu,
-    ListReload,
-    ListSearch,
-    ListStatus,
-    SchemaDialog,
-    EditBulkDialog,
-    ListSort
-  },
-
-  data() {
-    return {
-      vschemas: false
-    }
+    ListActions,
+    ListHeader,
+    ListItemContent,
+    ListStatus
   },
 
   setup() {
     return {
-      ...useList('element', FETCH_ELEMENTS, (vm) => (vm.vschemas = true)),
-      formatDate,
+      ...useList('element', FETCH_ELEMENTS, (vm) => vm.create()),
       sortOptions: SORT_OPTIONS
     }
   },
@@ -136,16 +85,17 @@ export default {
               type: item.type,
               name: '',
               data: '{}',
-              ...(lang ? { lang } : {})
+              ...(lang && { lang })
             }
           }
         })
         .then((response) => {
-          const data = response.data?.addElement || {}
-          data.data = frozenParse(data.data)
-          data.published = true
+          if (!response.data?.addElement) {
+            throw new Error('No data in addElement mutation result')
+          }
 
-          this.vschemas = false
+          const data = this.hydrate(response.data.addElement)
+
           this.items.unshift(data)
 
           this.$emit('select', data)
@@ -158,15 +108,13 @@ export default {
         })
     },
 
-    failed(action) {
-      return {
-        drop: this.$gettext('Error trashing shared element'),
-        keep: this.$gettext('Error restoring shared element'),
-        pub: this.$gettext('Error publishing shared element'),
-        purge: this.$gettext('Error purging shared element'),
-        save: this.$gettext('Error saving shared element'),
-        search: this.$gettext('Error fetching shared elements')
-      }[action]
+    // asks for the type of the new shared element
+    async create() {
+      if (this.embed || !this.user.canAdd('element:add')) return this.messages.denied()
+
+      const item = await ask(SchemaDialog, { elements: false })
+      if (this.$.isUnmounted) return
+      if (item) return this.add(item)
     },
 
     hydrate(entry) {
@@ -183,135 +131,68 @@ export default {
       }
 
       return Object.assign(item, {
-        id: entry.id,
-        deleted_at: entry.deleted_at,
-        created_at: entry.created_at,
         ...versionMeta(entry),
         files: Object.freeze((latest?.files || entry.files || []).map(normalizeFile))
       })
+    },
+
+    // not as mixin, its title() would replace the one of the list
+    typeLabel(type) {
+      return typeLabel(type, this)
     }
   }
 }
 </script>
 
 <template>
-  <div class="header">
-    <div class="bulk">
-      <v-checkbox-btn
-        :model-value="allChecked"
-        :indeterminate="isChecked && !allChecked"
-        @click.stop="toggle()"
-        :aria-label="$gettext('Toggle selection')"
-      />
-
-      <ListBulkMenu
-        type="element"
-        :counts="counts"
-        :selected="isChecked"
-        :disabled="!isChecked || embed"
-        @publish="publish()"
-        @edit="edit()"
-        @drop="drop()"
-        @keep="keep()"
-        @purge="purge()"
-      />
-
+  <ListHeader
+    ref="search"
+    v-model:term="term"
+    v-model:sort="sort"
+    @toggle="toggle()"
+    @reload="reload()"
+    v-bind="headerProps"
+    :title="$gettext('Reload elements')"
+  >
+    <template #add>
       <v-btn
         v-if="!embed && user.canAdd('element:add')"
-        @click="vschemas = true"
+        v-bind="addProps"
+        @click="create()"
         :title="$gettext('Add element')"
-        :disabled="loading"
-        :icon="mdiPlus"
-        class="btn-add"
-        color="primary"
-        variant="tonal"
       />
-    </div>
+    </template>
+  </ListHeader>
 
-    <ListSearch ref="search" v-model="term" />
-
-    <div class="layout">
-      <ListReload :loading="loading" :outdated="outdated" :title="$gettext('Reload elements')" @reload="reload()" />
-
-      <ListSort v-model="sort" :options="sortOptions" />
-    </div>
-  </div>
-
-  <v-list class="items" @keydown="listKey">
+  <v-list class="items list" @keydown="listKey">
     <v-list-item v-for="item in items" :key="item.id" :data-id="item.id">
       <div class="actions">
         <v-checkbox-btn
           :model-value="checked.has(item.id)"
           @update:model-value="toggleCheck(item)"
-          :aria-label="$gettext('Toggle selection')"
+          :aria-label="$gettext('Select %{name}', { name: item.name || $gettext('New') })"
           :class="{ draft: !item.published }"
           class="item-check"
         />
 
         <span class="btn-actions">
-          <ListItemMenu
-            type="element"
-            :item="item"
-            @publish="publish(item)"
-            @edit="edit(item)"
-            @drop="drop(item)"
-            @keep="keep(item)"
-            @purge="purge(item)"
-          />
+          <ListActions :actions="actions" :item="item" />
         </span>
       </div>
 
-      <a
-        href="#"
-        class="item-content"
-        @click.prevent="$emit('select', item)"
-        :class="{ trashed: item.deleted_at }"
-        :title="title(item)"
-      >
-        <div class="item-text">
-          <div class="item-head">
-            <span class="item-lang" v-if="item.lang">{{ item.lang }}</span>
-            <v-icon v-if="item.publish_at" class="publish-at" :icon="mdiClockOutline" />
-            <span class="item-title">{{ item.name || $gettext('New') }}</span>
-          </div>
-          <div class="item-type item-subtitle">{{ item.type?.replace('::', ' ') }}</div>
-        </div>
-
-        <div class="item-aux">
-          <div class="item-editor">{{ item.editor }}</div>
-          <div class="item-modified item-subtitle">
-            {{ formatDate(item.updated_at, $vuetify.locale.current) }}
-          </div>
-        </div>
-      </a>
+      <ListItemContent :item="item" :title="title(item)" @select="$emit('select', $event)">
+        <div class="item-type item-subtitle">{{ typeLabel(item.type) }}</div>
+      </ListItemContent>
     </v-list-item>
   </v-list>
 
-  <ListStatus
-    :empty="!items?.length"
-    :filtered="filtered"
-    :loading="loading"
-    :resettable="!!(term || defaults)"
-    @reset="resetFilter()"
-  />
+  <ListStatus v-bind="statusProps" @reset="resetFilter()" />
 
   <v-pagination v-if="last > 1" v-model="page" :length="last"></v-pagination>
 
   <div v-if="!embed && user.canAdd('element:add')" class="btn-group">
-    <v-btn
-      @click="vschemas = true"
-      :title="$gettext('Add element')"
-      :disabled="loading"
-      :icon="mdiPlus"
-      class="btn-add"
-      color="primary"
-      variant="tonal"
-    />
+    <v-btn v-bind="addProps" @click="create()" :title="$gettext('Add element')" />
   </div>
-
-  <SchemaDialog v-model="vschemas" :elements="false" @add="add($event)" />
-
-  <EditBulkDialog v-model="editDialog" :count="editIds.length" @apply="save" />
 </template>
 
 <style scoped>
@@ -319,38 +200,13 @@ export default {
   margin: 0;
 }
 
-.items .v-list-item {
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 0;
-  contain-intrinsic-size: auto 56px;
-  content-visibility: auto;
-  padding: 4px 0;
-}
-
-.items .v-list-item > * {
-  display: flex;
-  align-items: center;
-}
-
-.items .actions {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: 48px;
-  flex-shrink: 0;
-  margin-inline-end: 8px;
-}
-
-.items .item-aux {
+.items :deep(.item-aux) {
   text-align: end;
   width: 100%;
 }
 
 @media (min-width: 360px) {
-  .items .actions {
-    max-width: 33%;
-  }
-
-  .items .item-aux {
+  .items :deep(.item-aux) {
     width: unset;
   }
 }

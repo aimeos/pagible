@@ -1,5 +1,7 @@
 import { h } from 'vue'
+import DictateButton from '../../../js/components/DictateButton.vue'
 import FileAiDialog from '../../../js/components/FileAiDialog.vue'
+import { apolloClient } from '../../../js/graphql'
 import { useUserStore } from '../../../js/stores'
 
 const stubs = {
@@ -50,14 +52,40 @@ describe('FileAiDialog', () => {
     cy.get('button[aria-label="Close"]').should('exist')
   })
 
-  it('emits update:modelValue when close is clicked', () => {
-    const onUpdate = cy.spy().as('update')
+  it('emits close without files when close is clicked', () => {
+    const onClose = cy.spy().as('close')
     cy.mount(FileAiDialog, {
-      props: { modelValue: true, 'onUpdate:modelValue': onUpdate },
+      props: { modelValue: true, onClose },
       global: { stubs },
     })
     cy.get('button[aria-label="Close"]').click()
-    cy.get('@update').should('have.been.calledWith', false)
+    cy.get('@close').should('have.been.calledOnceWith', false)
+  })
+
+  it('closes with the pending upload if dismissed while uploading', () => {
+    let resolve
+    cy.stub(apolloClient, 'mutate').returns(new Promise((res) => (resolve = res)))
+
+    mountDialog({}, { 'file:add': true }).then(({ wrapper }) => {
+      const dialog = wrapper.findComponent(FileAiDialog)
+      const item = { blob: new Blob(['image'], { type: 'image/png' }), mime: 'image/png', name: 'Image', path: 'blob:generated' }
+
+      // only images still in the list are used after uploading
+      dialog.vm.items.push(item)
+      dialog.vm.add(item)
+    })
+
+    // the image list and loading card can cover the toolbar in the small test viewport
+    cy.get('button[aria-label="Close"]').click({ force: true }).then(() => {
+      const dialog = Cypress.vueWrapper.findComponent(FileAiDialog)
+      const [pending] = dialog.emitted('close')[0]
+
+      expect(pending).to.be.instanceOf(Promise)
+      resolve({ data: { addFile: { id: '1', path: 'cms/test/file/a.png', previews: '{}' } } })
+      return pending
+    }).then((items) => {
+      expect(items.map((item) => item.id)).to.deep.equal(['1'])
+    })
   })
 
   it('renders a textarea for image description', () => {
@@ -97,7 +125,7 @@ describe('FileAiDialog', () => {
   })
 
   it('stores generated images directly on the selected disk', () => {
-    const mutate = cy.stub().resolves({
+    const mutate = cy.stub(apolloClient, 'mutate').resolves({
       data: {
         addFile: {
           id: '1',
@@ -109,7 +137,7 @@ describe('FileAiDialog', () => {
       },
     })
 
-    mountDialog({ disk: 'private' }, {}, { mutate }).then(({ wrapper }) => {
+    mountDialog({ disk: 'private' }, { 'file:add': true }).then(({ wrapper }) => {
       wrapper.findComponent(FileAiDialog).vm.add({
         blob: new Blob(['image'], { type: 'image/png' }),
         mime: 'image/png',
@@ -126,9 +154,9 @@ describe('FileAiDialog', () => {
   })
 
   it('uploads a generated image only once on double clicks', () => {
-    const mutate = cy.stub().returns(new Promise(() => {}))
+    const mutate = cy.stub(apolloClient, 'mutate').returns(new Promise(() => {}))
 
-    mountDialog({}, {}, { mutate }).then(({ wrapper }) => {
+    mountDialog({}, { 'file:add': true }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileAiDialog).vm
       const item = { blob: new Blob(['image'], { type: 'image/png' }), mime: 'image/png', name: 'Image', path: 'blob:generated' }
 
@@ -139,7 +167,22 @@ describe('FileAiDialog', () => {
     })
   })
 
-  it('drops image responses arriving after the dialog was closed', () => {
+  it('denies uploading a generated image without file:add permission', () => {
+    const mutate = cy.stub(apolloClient, 'mutate').resolves({ data: {} })
+
+    mountDialog().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileAiDialog).vm
+      const denied = cy.stub(vm.messages, 'denied')
+
+      vm.add({ blob: new Blob(['image'], { type: 'image/png' }), mime: 'image/png', name: 'Image', path: 'blob:generated' })
+
+      expect(denied).to.have.been.calledOnce
+      expect(mutate).not.to.have.been.called
+      expect(vm.uploading).to.equal(false)
+    })
+  })
+
+  it('drops image responses arriving after the dialog was removed', () => {
     let resolve
     const mutate = cy.stub().returns(new Promise((res) => (resolve = res)))
 
@@ -150,56 +193,43 @@ describe('FileAiDialog', () => {
       vm.create()
       expect(vm.loading).to.equal(true)
 
-      // the props of the wrapped component can't be changed, so the close handler is called directly
-      vm.$options.watch.modelValue.handler.call(vm, false)
-      expect(vm.loading).to.equal(false)
+      Cypress.vueWrapper.unmount()
       resolve({ data: { imagine: btoa('png') } })
 
       return new Promise((res) => setTimeout(res, 0)).then(() => {
         expect(vm.items).to.have.length(0)
-        expect(vm.loading).to.equal(false)
       })
     })
   })
 
   it('reports an upload finished after closing the dialog as success', () => {
-    const mutate = cy.stub().resolves({ data: { addFile: { id: '1', path: 'cms/test/file/a.png', previews: '{}' } } })
+    cy.stub(apolloClient, 'mutate').resolves({ data: { addFile: { id: '1', path: 'cms/test/file/a.png', previews: '{}' } } })
 
-    mountDialog({}, {}, { mutate }).then(({ wrapper }) => {
+    mountDialog({}, { 'file:add': true }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileAiDialog).vm
       const error = cy.stub(vm.messages, 'error')
       const item = { blob: new Blob(['image'], { type: 'image/png' }), mime: 'image/png', name: 'Image', path: 'blob:generated' }
 
+      vm.items.push(item)
       vm.add(item)
       expect(vm.uploading).to.equal(true)
-      // the list isn't rendered after closing the dialog
-      vm.$refs.filelist = undefined
 
       cy.wrap(vm).its('uploading').should('equal', false).then(() => {
         expect(error).not.to.have.been.called
-        expect(wrapper.findComponent(FileAiDialog).emitted('add')).to.have.length(1)
+        expect(wrapper.findComponent(FileAiDialog).emitted('close')).to.have.length(1)
       })
-    })
-  })
-
-  it('stops the dictation when the dialog is closed', () => {
-    mountDialog().then(({ wrapper }) => {
-      const vm = wrapper.findComponent(FileAiDialog).vm
-      const stop = cy.stub(vm.dictation, 'stop')
-
-      vm.$options.watch.modelValue.handler.call(vm, false)
-      expect(stop).to.have.been.calledOnce
     })
   })
 
   it('appends dictated text to the prompt', () => {
     mountDialog().then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileAiDialog).vm
-      cy.stub(vm.dictation, 'toggle').callsFake((done) => done('blue sky'))
-
       vm.chat = 'a red ball'
-      vm.record()
-      expect(vm.chat).to.equal('a red ball blue sky')
+      // the button gets the new prompt as prop after rendering
+      return vm.$nextTick().then(() => {
+        wrapper.findComponent(DictateButton).vm.record('blue sky')
+        expect(vm.chat).to.equal('a red ball blue sky')
+      })
     })
   })
 

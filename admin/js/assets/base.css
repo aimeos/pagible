@@ -14,23 +14,15 @@ input:-webkit-autofill:focus {
     color 0s 600000s !important;
 }
 
-.spin1 {
-  animation: spinner_a1 1s linear infinite;
-}
-.spin2 {
-  animation-delay: -0.75s;
-}
-.spin3 {
-  animation-delay: -0.5s;
-}
-@keyframes spinner_a1 {
-  90%,
-  100% {
-    r: 3px;
-  }
-  50% {
-    r: 0.25px;
-  }
+/* keyboard shortcut keys, the components set the size */
+kbd {
+  display: inline-block;
+  border: 1px solid rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: transparent;
+  font-family: inherit;
+  text-align: center;
 }
 
 .ltr,
@@ -303,8 +295,7 @@ input:-webkit-autofill:focus {
   padding: 0 8px;
 }
 
-.v-menu .v-card,
-.v-dialog.menu .v-card {
+.v-menu .v-card {
   max-height: 90vh;
 }
 
@@ -478,12 +469,6 @@ input:-webkit-autofill:focus {
   box-shadow: none !important;
 }
 
-@media (min-height: 440px) {
-  .v-dialog.menu .v-card {
-    min-height: 400px;
-  }
-}
-
 .v-list .v-btn:not(.v-btn--icon) {
   justify-content: start;
   width: 100%;
@@ -582,8 +567,9 @@ input:-webkit-autofill:focus {
   color: rgb(var(--v-theme-on-background));
 }
 
-/* Plugin load errors are shown on the dark background: blend the error color with its text color */
-.plugin-error {
+/* Plugin load errors and conflicting detail tabs are shown on the dark background: blend the error color with its text color */
+.plugin-error,
+.detail-tabs .v-tab.conflict {
   color: color-mix(in srgb, rgb(var(--v-theme-error)) 50%, rgb(var(--v-theme-on-background)));
 }
 
@@ -660,6 +646,38 @@ input:-webkit-autofill:focus {
 .item-status {
   margin-inline-end: 4px;
   font-size: 125% !important;
+}
+
+/* rows of the element and file lists */
+.items.list .v-list-item {
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 0;
+  contain-intrinsic-size: auto 56px;
+  content-visibility: auto;
+  padding: 4px 0;
+}
+
+.items.list .v-list-item > * {
+  display: flex;
+  align-items: center;
+}
+
+/* checkbox and menu (and toggle) of the list and page tree rows */
+.items.list .actions,
+.tree-node-inner .actions {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 48px;
+  flex-shrink: 0;
+  justify-content: end;
+  margin-inline-end: 8px;
+}
+
+@media (min-width: 360px) {
+  .items.list .actions,
+  .tree-node-inner .actions {
+    max-width: 33%;
+  }
 }
 
 .item-content {
@@ -828,7 +846,7 @@ textarea[readonly],
   color: rgb(var(--v-theme-on-background));
 }
 
-.editor-container > .toolbar .v-btn {
+.toolbar .v-btn {
   color: rgb(var(--v-theme-on-surface));
 }
 
@@ -877,28 +895,4 @@ textarea[readonly],
   .v-dialog .v-card-actions .v-btn--variant-tonal.text-primary:hover {
     transform: none !important;
   }
-
-  .spin1 {
-    animation: none;
-  }
-}
-
-/* Drop targets of the file fields, the fields set the layout and border style */
-.dropzone {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  cursor: copy;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-}
-
-.dropzone.dragover {
-  border-color: rgb(var(--v-theme-primary)) !important;
-  background-color: rgba(var(--v-theme-primary), 0.06);
-  color: rgb(var(--v-theme-primary));
-}
-
-.dropzone * {
-  pointer-events: none;
 }

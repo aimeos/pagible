@@ -1,4 +1,4 @@
-import { h } from 'vue'
+import { h, reactive } from 'vue'
 import PageDetailItem from '../../../js/components/PageDetailItem.vue'
 import { useUserStore } from '../../../js/stores'
 
@@ -21,7 +21,6 @@ function mountDetail(props = {}) {
   return cy.mount(PageDetailItem, {
     props: {
       item: { ...item },
-      assets: {},
       ...props,
     },
     global: { stubs },
@@ -70,7 +69,6 @@ describe('PageDetailItem', () => {
     cy.mount(PageDetailItem, {
       props: {
         item: { ...item },
-        assets: {},
         'onUpdate:aside': onUpdateAside,
       },
       global: { stubs },
@@ -84,7 +82,6 @@ describe('PageDetailItem', () => {
     cy.mount(PageDetailItem, {
       props: {
         item: { ...item },
-        assets: {},
         'onUpdate:aside': onUpdateAside,
       },
       global: { stubs },
@@ -102,31 +99,31 @@ describe('PageDetailItem', () => {
     cy.get('.access-stub').should('exist')
   })
 
-  it('resets the details form and opens the failed section', () => {
-    const reset = cy.stub()
+  it('derives the section errors from the entries and opens the failed section', () => {
+    const page = reactive({ ...item })
     const showError = cy.stub()
     const stub = (cls, methods) => ({ render: () => h('div', { class: cls }), methods })
 
     cy.mount(PageDetailItem, {
-      props: { item: { ...item }, assets: {} },
+      props: { item: page },
       global: {
         stubs: {
           PageAccess: stub('access-stub', {}),
-          PageDetailItemProps: stub('props-stub', { reset }),
-          PageDetailItemSection: stub('section-stub', { reset() {}, showError }),
+          PageDetailItemProps: stub('props-stub', {}),
+          PageDetailItemSection: stub('section-stub', { showError }),
         },
       },
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageDetailItem).vm
 
-      vm.reset()
-      expect(reset).to.have.been.calledOnce
-
       // render the lazy meta window item once before switching back
       vm.tab = 'meta'
       return vm.$nextTick().then(() => {
         vm.tab = 'details'
-        vm.error('meta', true)
+        page.meta = { desc: { type: 'meta', _error: true } }
+        return vm.$nextTick()
+      }).then(() => {
+        expect(vm.errors.meta).to.equal(true)
         return vm.showError()
       }).then(() => {
         expect(vm.tab).to.equal('meta')

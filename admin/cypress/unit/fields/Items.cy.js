@@ -1,4 +1,4 @@
-import { h } from 'vue'
+import { h, isReactive } from 'vue'
 import VirtualList from 'vue-virtual-sortable'
 import ItemsField from '../../../js/fields/Items.vue'
 import { useUserStore, useClipboardStore } from '../../../js/stores'
@@ -27,7 +27,7 @@ const identityConfig = {
 function mountItems(props = {}, perms = {}, stubs = {}) {
   return cy
     .mount(ItemsField, {
-      props: { config: {}, assets: {}, ...props },
+      props: { config: {}, ...props },
       global: { stubs }
     })
     .then((mounted) => {
@@ -41,7 +41,7 @@ function mountScrollable(items, style = {}) {
   const Host = {
     render() {
       return h('div', { class: 'scroll', style }, [
-        h(ItemsField, { modelValue: items, config: itemConfig, assets: {} })
+        h(ItemsField, { modelValue: items, config: itemConfig })
       ])
     }
   }
@@ -107,6 +107,33 @@ describe('Items', () => {
 
     cy.get('@update').should((spy) => {
       expect(spy.lastCall.args[0].map((item) => item.title)).to.deep.equal(['Second', 'First'])
+    })
+  })
+
+  it('passes a raw copy to the virtual list which changes only if items are added or removed', () => {
+    mountItems({ modelValue: [{ title: 'First' }, { title: 'Second' }], config: itemConfig }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ItemsField).vm.$.proxy
+      const list = () => wrapper.findComponent(VirtualList).props('modelValue')
+      const first = list()
+
+      expect(isReactive(first)).to.equal(false)
+      expect(isReactive(first[0])).to.equal(true)
+
+      vm.items[0].title = 'Changed'
+
+      return vm.$nextTick().then(() => {
+        expect(list()).to.equal(first)
+        expect(wrapper.text()).to.contain('Changed')
+        vm.add()
+        return vm.$nextTick()
+      }).then(() => {
+        expect(list()).not.to.equal(first)
+        expect(list()).to.have.length(3)
+        vm.remove(0)
+        return vm.$nextTick()
+      }).then(() => {
+        expect(list().map((item) => item.title)).to.deep.equal(['Second', undefined])
+      })
     })
   })
 
@@ -256,6 +283,139 @@ describe('Items', () => {
     })
   })
 
+  it('adds missing identities to pasted items and opens their panels', () => {
+    mountItems({
+      modelValue: [{ id: 'package-1', title: 'First' }],
+      config: identityConfig
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ItemsField).vm
+      useClipboardStore().set('items-content', { title: 'Pasted', prices: [{ amount: '5.00' }] })
+
+      vm.paste()
+
+      expect(vm.items[1].id).to.match(/^[A-Za-z][A-Za-z0-9_-]{5}$/)
+      expect(vm.items[1].prices[0].id).to.match(/^[A-Za-z][A-Za-z0-9_-]{5}$/)
+      expect(vm.panel).to.include(vm.items[1].id)
+    })
+    cy.contains('.v-expansion-panel--active', 'Pasted').should('exist')
+  })
+
+  it('ignores updates of nested fields in readonly mode', () => {
+    const onUpdate = cy.spy().as('update')
+
+    mountItems({
+      modelValue: [{ title: 'First' }],
+      config: itemConfig,
+      readonly: true,
+      'onUpdate:modelValue': onUpdate
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ItemsField).vm
+
+      vm.update(vm.items[0], 'title', 'Changed')
+
+      expect(vm.items[0].title).to.equal('First')
+      expect(onUpdate).not.to.have.been.called
+    })
+  })
+
+  it('updates the changed item even if its position changed', () => {
+    const onUpdate = cy.spy()
+
+    mountItems({
+      modelValue: [{ title: 'First' }, { title: 'Second' }],
+      config: itemConfig,
+      'onUpdate:modelValue': onUpdate
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ItemsField).vm
+      const item = vm.items[1]
+
+      vm.move({ altKey: true, key: 'ArrowUp', preventDefault() {}, stopPropagation() {}, currentTarget: { focus() {} } }, 1)
+      // the same rendered item changes twice before the next render
+      vm.update(item, 'title', 'Changed')
+      vm.update(item, 'text', 'Text')
+
+      expect(onUpdate.lastCall.args[0]).to.deep.equal([{ title: 'Changed', text: 'Text' }, { title: 'First' }])
+    })
+  })
+
+  it('ignores values flushed by the fields of a removed item', () => {
+    const onUpdate = cy.spy()
+    const flushing = {
+      props: ['modelValue'],
+      emits: ['update:modelValue'],
+      beforeUnmount() { this.$emit('update:modelValue', 'Flushed') },
+      render() { return h('div', { class: 'flushing' }, this.modelValue) }
+    }
+
+    let vm
+
+    mountItems({
+      modelValue: [{ title: 'First' }, { title: 'Second' }],
+      config: { item: { title: { type: 'string', label: 'Title' } } },
+      'onUpdate:modelValue': onUpdate
+    }, {}, { String: flushing }).then(({ wrapper }) => {
+      vm = wrapper.findComponent(ItemsField).vm
+      vm.panel = [vm.itemKey(vm.items[0])]
+    })
+
+    cy.contains('.flushing', 'First').then(() => vm.remove(0))
+    cy.contains('.element-title', 'First').should('not.exist').then(() => {
+      expect(vm.items).to.deep.equal([{ title: 'Second' }])
+      expect(onUpdate.lastCall.args[0]).to.deep.equal([{ title: 'Second' }])
+    })
+  })
+
+  it('uses a separate drag group for each items field', () => {
+    const Host = {
+      render() {
+        return h('div', { class: 'scroll' }, [
+          h(ItemsField, { modelValue: [{ title: 'A' }], config: itemConfig }),
+          h(ItemsField, { modelValue: [{ title: 'B' }], config: itemConfig })
+        ])
+      }
+    }
+
+    cy.mount(Host).as('host')
+    cy.get('.v-expansion-panel').should('have.length', 2)
+    cy.get('@host').then(({ wrapper }) => {
+      const groups = wrapper.findAllComponents(VirtualList).map((list) => list.props('group'))
+
+      expect(groups).to.have.length(2)
+      expect(groups[0]).to.be.a('string').and.not.equal(groups[1])
+    })
+  })
+
+  it('keeps a cut item if it is too large for the clipboard', () => {
+    mountItems({
+      modelValue: [{ title: 'First' }],
+      config: itemConfig
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ItemsField).vm
+      const put = cy.stub(useClipboardStore(), 'put').returns(false)
+
+      vm.cut(0)
+
+      expect(vm.items).to.have.length(1)
+      expect(put).to.have.been.calledWith('items-content')
+    })
+  })
+
+  it('neither inserts nor pastes items at config.max', () => {
+    mountItems({
+      modelValue: [{ title: 'A' }, { title: 'B' }],
+      config: { ...itemConfig, max: 2 }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ItemsField).vm
+      useClipboardStore().set('items-content', { title: 'C' })
+
+      vm.insert(0)
+      vm.paste()
+
+      expect(vm.items).to.have.length(2)
+      expect(vm.actions.some((action) => action.group === 'add')).to.equal(false)
+    })
+  })
+
   it('emits error:false for no items if not required', () => {
     const onError = cy.spy().as('error')
     mountItems({ modelValue: [], config: {}, onError })
@@ -326,6 +486,28 @@ describe('Items', () => {
     cy.get('.v-expansion-panel .btn-actions button').should('exist')
   })
 
+  it('runs the actions of the item menu and offers pasting after copying', () => {
+    const onUpdate = cy.spy()
+
+    mountItems({
+      modelValue: [{ title: 'First' }, { title: 'Second' }],
+      config: itemConfig,
+      'onUpdate:modelValue': onUpdate
+    })
+    cy.then(() => useClipboardStore().set('items-content', null))
+
+    cy.get('.v-expansion-panel .btn-actions button').eq(1).click()
+    cy.get('.v-overlay--active .action-paste-before').should('not.exist')
+    cy.get('.v-overlay--active .v-divider').should('have.length', 1)
+    cy.get('.v-overlay--active .action-copy').click()
+
+    cy.get('.v-expansion-panel .btn-actions button').eq(0).click()
+    cy.get('.v-overlay--active .action-paste-before').click()
+    cy.then(() => {
+      expect(onUpdate.lastCall.args[0].map((item) => item.title)).to.deep.equal(['Second', 'First', 'Second'])
+    })
+  })
+
   it('hides action menu buttons in readonly mode', () => {
     mountItems({
       modelValue: [{ title: 'Item' }],
@@ -388,27 +570,26 @@ describe('Items', () => {
     })
   })
 
-  it('forwards batched file updates from nested fields', () => {
-    const onAddFile = cy.spy()
-    const Images = {
-      emits: ['addFile'],
-      render() {
-        return h('button', {
-          class: 'field-images',
-          onClick: () => this.$emit('addFile', [{ id: '1' }, { id: '2' }])
-        })
-      }
-    }
+  it('emits the file references of removed and pasted items in the value', () => {
+    const onUpdate = cy.spy()
+    const image = { id: 'file-1', type: 'file' }
 
     mountItems({
-      modelValue: [{ gallery: [] }],
-      config: { item: { gallery: { type: 'images' } } },
-      onAddFile
-    }, {}, { Images })
+      modelValue: [{ title: 'First', image }, { title: 'Second' }],
+      config: { item: { title: { type: 'string' }, image: { type: 'image' } } },
+      'onUpdate:modelValue': onUpdate
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ItemsField).vm
 
-    cy.get('.v-expansion-panel-title').click()
-    cy.get('.field-images').click()
-    cy.wrap(onAddFile).should('have.been.calledOnceWith', [{ id: '1' }, { id: '2' }])
+      vm.cut(0)
+      expect(onUpdate.lastCall.args[0]).to.deep.equal([{ title: 'Second' }])
+
+      vm.paste()
+      expect(onUpdate.lastCall.args[0]).to.deep.equal([{ title: 'Second' }, { title: 'First', image }])
+
+      vm.remove(1)
+      expect(onUpdate.lastCall.args[0]).to.deep.equal([{ title: 'Second' }])
+    })
   })
 
   it('includes errors of nested fields and drops them for removed items', () => {

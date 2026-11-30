@@ -3,7 +3,7 @@
 <script>
 import { mdiChevronLeft, mdiChevronRight, mdiClose, mdiMenu } from '@mdi/js'
 import { useDrawerStore } from '../stores'
-import User from './User.vue'
+import AppBarControls from './AppBarControls.vue'
 
 /**
  * App bar of the list views with the navigation and the optional side menu toggle
@@ -12,7 +12,7 @@ export default {
   name: 'ListAppBar',
 
   components: {
-    User
+    AppBarControls
   },
 
   props: {
@@ -27,7 +27,7 @@ export default {
 </script>
 
 <template>
-  <v-app-bar :elevation="0" density="compact" role="sectionheader" :aria-label="$gettext('Menu')">
+  <v-app-bar :elevation="0" density="compact" :aria-label="$gettext('Menu')">
     <template #prepend>
       <v-btn
         @click="drawer.toggle('nav')"
@@ -41,7 +41,7 @@ export default {
     >
 
     <template #append>
-      <User />
+      <AppBarControls />
 
       <v-btn
         v-if="aside"

@@ -44,7 +44,7 @@ The storage migration copies and verifies legacy objects before changing their d
 and leaves remote hot-link URLs unchanged. Run upgrades from the CLI during a maintenance window
 with CMS file writes stopped; remote object stores may require several requests per managed path.
 
-Relocation requires `file:relocate`, is synchronous, and accepts at most 100 unique File IDs per request. Use smaller batches
+Relocation of existing files requires `file:relocate` (uploading a new file to the private disk only needs `file:add`), is synchronous, and accepts at most 100 unique File IDs per request. Use smaller batches
 for large originals or deep File histories. Remote private disks that provide temporary URLs let
 clients download large protected media directly; local private files are streamed by the application.
 

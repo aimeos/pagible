@@ -2,38 +2,17 @@
 
 <script>
 import { markRaw } from 'vue'
-import ActionItem from './ActionItem.vue'
-import ActionMenu from './ActionMenu.vue'
-import CmsDialog from './Dialog.vue'
+import FileImageToolbar from './FileImageToolbar.vue'
 import { useUserStore, useMessageStore } from '../stores'
 import { canvasBlob } from '../files'
 import { fileurl } from '../urls'
 import { imageAi } from '../imageai'
-import {
-  mdiClose,
-  mdiCropFree,
-  mdiCrop,
-  mdiEraser,
-  mdiImageEdit,
-  mdiImageFilterBlackWhite,
-  mdiInvertColors,
-  mdiArrowExpandAll,
-  mdiMagnifyExpand,
-  mdiRotateLeft,
-  mdiRotateRight,
-  mdiFlipHorizontal,
-  mdiFlipVertical,
-  mdiDownload,
-  mdiHistory
-} from '@mdi/js'
 
 // number of image versions kept for undo
 const HISTORY_SIZE = 10
-// maximum width and height upscaled images can have
-const MAX_UPSCALE_SIZE = 4096
 
 export default {
-  components: { ActionItem, ActionMenu, CmsDialog },
+  components: { FileImageToolbar },
 
   mixins: [imageAi],
 
@@ -46,7 +25,6 @@ export default {
 
   data() {
     return {
-      destroyed: false,
       selected: false,
       cropLabel: null,
       cropper: null,
@@ -59,77 +37,41 @@ export default {
   },
 
   setup() {
-    const messages = useMessageStore()
-    const user = useUserStore()
-
-    return {
-      user,
-      messages,
-      fileurl,
-      maxUpscaleSize: MAX_UPSCALE_SIZE,
-      mdiClose,
-      mdiCropFree,
-      mdiCrop,
-      mdiEraser,
-      mdiImageEdit,
-      mdiImageFilterBlackWhite,
-      mdiInvertColors,
-      mdiArrowExpandAll,
-      mdiMagnifyExpand,
-      mdiRotateLeft,
-      mdiRotateRight,
-      mdiFlipHorizontal,
-      mdiFlipVertical,
-      mdiDownload,
-      mdiHistory
-    }
+    return { user: useUserStore(), messages: useMessageStore(), fileurl }
   },
 
   created() {
     // cropper.js class, loaded on demand
     this.Cropper = null
+    // not reactive, only checked after loading cropper.js
+    this.destroyed = false
+    // not reactive, prevents loading cropper.js twice
+    this.loadingCropper = false
   },
 
   mounted() {
-    if (!this.readonly && !this.svg) {
-      Promise.all([
-        import('cropperjs'),
-        import('cropperjs/dist/cropper.css')
-      ]).then(([mod]) => {
-        if (!this.destroyed) {
-          this.Cropper = markRaw(mod.default)
-          this.cropper = markRaw(this.init())
-        }
-      })
-    }
+    this.load()
   },
 
   beforeUnmount() {
     this.destroyed = true
     this.images.forEach((img) => URL.revokeObjectURL(img.url))
     this.cropper?.destroy()
+    // pending callbacks check for the cropper
+    this.cropper = null
   },
 
   computed: {
-    aspects() {
-      return [
-        [this.$gettext('Original ratio'), this.ratio],
-        [this.$gettext('No ratio'), NaN],
-        [this.$gettext('Square'), 1],
-        ['3:2', 3 / 2],
-        ['4:3', 4 / 3],
-        ['5:3', 5 / 3],
-        ['16:9', 16 / 9]
-      ]
-    },
-
-    // updated by the cropper's ready() handler whenever an image is loaded
-    ratio() {
-      return this.width && this.height ? this.width / this.height : NaN
-    },
-
     svg() {
       return this.item.mime?.startsWith('image/svg')
+    }
+  },
+
+  watch: {
+    readonly(value) {
+      // the editor is created when the image becomes editable later
+      // and an existing crop box is removed when it becomes read-only
+      value ? this.clear() : this.load()
     }
   },
 
@@ -142,7 +84,7 @@ export default {
     },
 
     clear() {
-      if (this.destroyed || !this.cropper) return
+      if (!this.cropper) return
 
       this.cropper.setDragMode('none')
       this.cropper.clear()
@@ -166,25 +108,20 @@ export default {
         const link = document.createElement('a')
 
         link.href = url
-        link.download = this.item.name || 'download'
+        link.download = this.pngName()
         link.click()
 
-        URL.revokeObjectURL(url)
+        setTimeout(() => URL.revokeObjectURL(url))
       }).catch(() => {
         // the canvas was too large to encode
         this.messages.add(this.$gettext('Error downloading image'), 'error')
       })
     },
 
-    flipX() {
-      if (!this.cropper || this.aiBusy) return
-      this.cropper.scaleX(-1)
-      this.updateFile()
-    },
-
-    flipY() {
-      if (!this.cropper || this.aiBusy) return
-      this.cropper.scaleY(-1)
+    // mirrors the image along the "X" or "Y" axis
+    flip(axis) {
+      if (this.readonly || !this.cropper || this.aiBusy) return
+      this.cropper['scale' + axis](-1)
       this.updateFile()
     },
 
@@ -204,7 +141,7 @@ export default {
     },
 
     init() {
-      if (this.readonly || this.destroyed || !this.Cropper) {
+      if (this.readonly || !this.Cropper) {
         return null
       }
 
@@ -253,8 +190,35 @@ export default {
       })
     },
 
+    // loads cropper.js on demand and creates the editor once
+    load() {
+      if (this.readonly || this.svg || this.cropper || this.loadingCropper) return
+
+      this.loadingCropper = true
+
+      Promise.all([
+        import('cropperjs'),
+        import('cropperjs/dist/cropper.css')
+      ]).then(([mod]) => {
+        if (!this.destroyed && !this.cropper) {
+          this.Cropper = markRaw(mod.default)
+
+          // init() returns null if the image became read-only meanwhile
+          const cropper = this.init()
+
+          if (cropper) {
+            this.cropper = markRaw(cropper)
+          }
+        }
+      }).catch((error) => {
+        this.messages.error(this.$gettext('Error loading image editor'), error)
+      }).finally(() => {
+        this.loadingCropper = false
+      })
+    },
+
     monochrome() {
-      if (!this.cropper || this.aiBusy) return
+      if (this.readonly || !this.cropper || this.aiBusy) return
 
       this.clear()
 
@@ -280,7 +244,7 @@ export default {
 
     replace(blob, idx = null) {
       // restoring an earlier edit while an AI operation is running would be overwritten by its result
-      if (this.destroyed || !this.cropper || (idx !== null && this.aiBusy)) return
+      if (this.readonly || !this.cropper || (idx !== null && this.aiBusy)) return
 
       let file = null
 
@@ -302,14 +266,14 @@ export default {
       const url = URL.createObjectURL(blob)
 
       this.source = null
-      this.images.unshift({ blob: blob, url: url })
+      this.images.unshift({ blob, url })
       this.images.splice(HISTORY_SIZE).forEach((img) => URL.revokeObjectURL(img.url))
 
       return url
     },
 
     reset() {
-      if (this.destroyed || !this.cropper) return
+      if (!this.cropper) return
 
       this.selected = false
       this.cropper.reset()
@@ -317,55 +281,41 @@ export default {
     },
 
     rotate(deg) {
-      if (!this.cropper || this.aiBusy) return
+      if (this.readonly || !this.cropper || this.aiBusy) return
 
       this.cropper.rotate(deg)
       this.updateFile()
-
-      this.$nextTick(() => {
-        if (this.destroyed || !this.cropper) return
-
-        const container = this.cropper.getContainerData()
-        const image = this.cropper.getImageData()
-        let scaleX, scaleY
-
-        if (Math.abs(Math.abs(image.rotate) - 180) === 90) {
-          scaleX = container.width / image.naturalHeight
-          scaleY = container.height / image.naturalWidth
-        } else {
-          scaleX = container.width / image.naturalWidth
-          scaleY = container.height / image.naturalHeight
-        }
-
-        this.cropper.zoomTo(Math.min(scaleX, scaleY))
-      })
     },
 
     // edited images are always encoded as PNG, so the file name must have the matching extension
     pngFile(blob) {
+      return new File([blob], this.pngName(), { type: 'image/png' })
+    },
+
+    pngName() {
       const name = this.item.path.split('/').pop().replace(/\.[^.]*$/, '')
-      return new File([blob], (name || 'image') + '.png', { type: 'image/png' })
+      return (name || 'image') + '.png'
     },
 
     updateFile() {
-      if (this.readonly || this.destroyed || !this.cropper) return
+      if (this.readonly || !this.cropper) return
 
       canvasBlob(this.cropper.getCroppedCanvas()).then((blob) => {
         // unmounted while encoding
-        if (this.destroyed || !this.cropper) return
+        if (!this.cropper) return
 
         this.cropper.replace(this.remember(blob))
         this.$emit('update:file', this.pngFile(blob))
       }).catch(() => {
-        // the canvas was too large to encode
-        if (!this.destroyed) {
+        // the canvas was too large to encode, nothing to report if unmounted while encoding
+        if (this.cropper) {
           this.messages.add(this.$gettext('Error editing image'), 'error')
         }
       })
     },
 
     use(items) {
-      if (!items?.length || !this.cropper || this.aiBusy) {
+      if (this.readonly || !items?.length || !this.cropper || this.aiBusy) {
         return
       }
 
@@ -389,223 +339,31 @@ export default {
       :crossorigin="svg ? undefined : 'anonymous'"
     />
 
-    <div v-if="!readonly && !svg" class="toolbar">
-      <v-btn
-        v-if="selected"
-        @click="clear()"
-        :title="$gettext('Cancel')"
-        :icon="mdiClose"
-        class="no-rtl"
-      />
-      <ActionMenu
-        v-else
-        :title="$gettext('Select area')"
-      >
-        <template #activator="{ props }">
-          <v-btn
-            v-bind="props"
-            :title="$gettext('Select area')"
-            :icon="mdiCropFree"
-            class="no-rtl"
-          />
-        </template>
-
-        <ActionItem
-          v-for="[label, value] in aspects"
-          :key="label"
-          :prepend-icon="mdiCropFree"
-          class="no-rtl"
-          @click="aspect(value)"
-          >{{ label }}</ActionItem
-        >
-      </ActionMenu>
-
-      <v-btn
-        @click="crop()"
-        :disabled="!selected || aiBusy"
-        :title="$gettext('Crop selected area')"
-        :icon="mdiCrop"
-        class="btn-crop no-rtl"
-      />
-
-      <v-btn
-        v-if="user.can('image:erase')"
-        @click="erase()"
-        :disabled="!selected || aiBusy"
-        :loading="loading['image:erase']"
-        :title="$gettext('Erase selected area')"
-        :icon="mdiEraser"
-        class="btn-erase no-rtl"
-      />
-
-      <template
-        v-if="(selected && user.can('image:inpaint')) || (!selected && user.can('image:repaint'))"
-      >
-        <v-btn
-          @click="menu['paint'] = true"
-          :disabled="aiBusy"
-          :loading="loading['image:inpaint'] || loading['image:repaint']"
-          :title="$gettext('Edit image')"
-          :icon="mdiImageEdit"
-          class="no-rtl"
-        />
-
-        <CmsDialog
-          v-model="menu['paint']"
-          :title="$gettext('Edit image')"
-          transition="scale-transition"
-          max-width="600"
-        >
-          <v-textarea
-            v-model="edittext"
-            :label="$gettext('Describe the changes') + ' ‒ ' + $gettext('Describe what should be changed in the image, e.g. make the sky blue')"
-            variant="underlined"
-            autofocus
-            clearable
-            auto-grow
-          ></v-textarea>
-
-          <template #actions>
-            <v-btn variant="tonal" color="primary" :disabled="!edittext" @click="painted">{{
-              $gettext('Edit image')
-            }}</v-btn>
-          </template>
-        </CmsDialog>
-      </template>
-
-      <v-btn
-        v-if="user.can('image:isolate')"
-        @click="isolate()"
-        :disabled="aiBusy"
-        :title="$gettext('Remove background')"
-        :loading="loading['image:isolate']"
-        :icon="mdiImageFilterBlackWhite"
-        class="btn-remove-bg no-rtl"
-      />
-
-      <template v-if="user.can('image:uncrop')">
-        <v-btn
-          @click="menu['uncrop'] = true"
-          :disabled="aiBusy"
-          :loading="loading['image:uncrop']"
-          :title="$gettext('Expand image')"
-          :icon="mdiArrowExpandAll"
-          class="btn-expand no-rtl"
-        />
-
-        <CmsDialog
-          v-model="menu['uncrop']"
-          :title="$gettext('Expand image')"
-          content-class="uncrop"
-          transition="scale-transition"
-          max-width="300"
-        >
-          <v-row v-for="(row, idx) in edges" :key="idx" :class="{ single: row.length === 1 }">
-            <v-col v-for="[key, label] in row" :key="key" cols="6">
-              <v-number-input
-                v-model="extend[key]"
-                variant="outlined"
-                controlVariant="hidden"
-                :label="label"
-                :max="2000"
-                :min="0"
-              />
-            </v-col>
-          </v-row>
-
-          <template #actions>
-            <v-btn variant="tonal" color="primary" @click="uncropped">{{
-              $gettext('Expand image')
-            }}</v-btn>
-          </template>
-        </CmsDialog>
-      </template>
-
-      <ActionMenu
-        v-if="user.can('image:upscale')"
-        :title="$gettext('Upscale image')"
-      >
-        <template #activator="{ props }">
-          <v-btn
-            v-bind="props"
-            :loading="loading['image:upscale']"
-            :disabled="aiBusy || (width >= maxUpscaleSize && height >= maxUpscaleSize)"
-            :title="$gettext('Upscale image')"
-            :icon="mdiMagnifyExpand"
-            class="btn-upscale no-rtl"
-          />
-        </template>
-
-        <ActionItem
-          v-for="factor in factors"
-          :key="factor"
-          :prepend-icon="mdiMagnifyExpand"
-          class="no-rtl"
-          @click="upscale(factor)"
-        >
-          {{ $gettext('Scale %{factor}', { factor: factor + 'x' }) }}
-        </ActionItem>
-      </ActionMenu>
-
-      <v-btn
-        :icon="mdiRotateLeft"
-        class="btn-rotate-ccw no-rtl"
-        :disabled="aiBusy"
-        @click="rotate(-90)"
-        :title="$gettext('Rotate counter-clockwise')"
-      />
-      <v-btn
-        :icon="mdiRotateRight"
-        class="btn-rotate-cw no-rtl"
-        :disabled="aiBusy"
-        @click="rotate(90)"
-        :title="$gettext('Rotate clockwise')"
-      />
-
-      <v-btn
-        :icon="mdiFlipHorizontal"
-        class="btn-flip-h no-rtl"
-        :disabled="aiBusy"
-        @click="flipX"
-        :title="$gettext('Flip horizontally')"
-      />
-      <v-btn
-        :icon="mdiFlipVertical"
-        class="btn-flip-v no-rtl"
-        :disabled="aiBusy"
-        @click="flipY"
-        :title="$gettext('Flip vertically')"
-      />
-
-      <v-btn
-        :icon="mdiInvertColors"
-        class="btn-monochrome no-rtl"
-        :disabled="aiBusy"
-        @click="monochrome()"
-        :title="$gettext('Convert to monochrome')"
-      />
-
-      <v-btn :icon="mdiDownload" class="btn-download no-rtl" @click="download()" :title="$gettext('Download')" />
-
-      <ActionMenu :title="$gettext('Undo')">
-        <template #activator="{ props }">
-          <v-btn
-            v-bind="props"
-            :disabled="!images.length || aiBusy"
-            :title="$gettext('Undo')"
-            :icon="mdiHistory"
-            class="btn-undo no-rtl"
-          />
-        </template>
-
-        <v-list-item v-for="(img, idx) in images" :key="img.url" @click="replace(img.blob, idx)">
-          <v-img :src="img.url" :alt="$gettext('Previous edit')" />
-        </v-list-item>
-        <v-list-item @click="use([item])">
-          <v-img :src="fileurl(item)" :alt="$gettext('Original')" />
-        </v-list-item>
-      </ActionMenu>
-    </div>
+    <FileImageToolbar
+      v-if="!readonly && !svg"
+      :busy="aiBusy"
+      :height="height"
+      :images="images"
+      :item="item"
+      :loading="loading"
+      :selected="selected"
+      :width="width"
+      @aspect="aspect"
+      @clear="clear"
+      @crop="crop"
+      @download="download"
+      @erase="erase"
+      @flip="flip"
+      @inpaint="inpaint"
+      @isolate="isolate"
+      @monochrome="monochrome"
+      @repaint="repaint"
+      @replace="replace"
+      @rotate="rotate"
+      @uncrop="uncrop"
+      @upscale="upscale"
+      @use="use"
+    />
   </div>
 </template>
 
@@ -615,10 +373,10 @@ export default {
 }
 
 .element {
-  max-width: 100%;
-  max-height: 100%;
   display: block;
   margin: auto;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 .element.checkered {
@@ -641,13 +399,5 @@ export default {
   transform: translate(-50%, -50%);
   background: rgba(var(--v-theme-background), 0.72);
   backdrop-filter: blur(8px);
-}
-
-.uncrop .single {
-  justify-content: center;
-}
-
-.uncrop .v-number-input :deep(.v-field__input) {
-  text-align: center;
 }
 </style>

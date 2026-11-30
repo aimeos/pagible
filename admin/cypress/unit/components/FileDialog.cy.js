@@ -44,6 +44,17 @@ describe('FileDialog', () => {
     cy.get('@update').should('have.been.calledWith', false)
   })
 
+  it('also emits close with the chosen files for the modal host', () => {
+    const onAdd = cy.spy()
+    const onClose = cy.spy()
+
+    mountDialog({ onAdd, onClose }).then(({ wrapper }) => {
+      wrapper.findComponent(FileDialog).vm.add([{ id: '1' }])
+      expect(onAdd).to.have.been.calledOnceWith([{ id: '1' }])
+      expect(onClose).to.have.been.calledOnceWith([{ id: '1' }])
+    })
+  })
+
   it('renders the FileListItems stub', () => {
     mountDialog()
     cy.get('.file-list-stub').should('exist')

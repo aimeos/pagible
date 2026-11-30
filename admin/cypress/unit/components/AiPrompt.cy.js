@@ -1,5 +1,6 @@
 import { h } from 'vue'
 import AiPrompt from '../../../js/components/AiPrompt.vue'
+import DictateButton from '../../../js/components/DictateButton.vue'
 
 function mountPrompt(props = {}) {
   const onSubmit = cy.spy().as('submit')
@@ -66,10 +67,7 @@ describe('AiPrompt', () => {
     const onUpdate = cy.spy().as('update')
 
     mountPrompt({ 'onUpdate:modelValue': onUpdate }).then(({ wrapper }) => {
-      const vm = wrapper.findComponent(AiPrompt).vm
-      cy.stub(vm.dictation, 'toggle').callsFake((done) => done('now'))
-
-      vm.record()
+      wrapper.findComponent(DictateButton).vm.record('now')
       expect(onUpdate).to.have.been.calledWith('Do it now')
     })
   })

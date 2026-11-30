@@ -1,8 +1,8 @@
 import { computed } from 'vue'
-import { createPinia, setActivePinia } from 'pinia'
 import { useUserStore } from '../../../js/stores'
-import { commands, hint, routes } from '../../../js/commands'
+import { commands, hint } from '../../../js/commands'
 import { available, command, execute, has, keydown, register, run, setNavigate, shortcuts, trigger } from '../../../js/shortcuts'
+import { panels } from '../../../js/routes'
 
 describe('shortcuts', () => {
   const key = (key, opts = {}) => {
@@ -20,11 +20,10 @@ describe('shortcuts', () => {
   }
 
   const all = Object.fromEntries(
-    [...Object.values(commands).flatMap((cmd) => cmd.permission || []), ...Object.keys(routes)].map((perm) => [perm, true])
+    [...Object.values(commands).flatMap((cmd) => cmd.permission || []), 'page:view', 'file:view', 'element:view', 'access:view'].map((perm) => [perm, true])
   )
 
   beforeEach(() => {
-    setActivePinia(createPinia())
     useUserStore().me = { permission: all }
     shortcuts.palette = false
     shortcuts.sheet = false
@@ -49,7 +48,7 @@ describe('shortcuts', () => {
 
   it('navigates only to the routes the user has access to', () => {
     const navigate = cy.stub()
-    setNavigate(navigate)
+    setNavigate(navigate, panels)
     useUserStore().me = { permission: { 'file:view': true } }
 
     key('g')
@@ -192,7 +191,7 @@ describe('shortcuts', () => {
 
   it('navigates with g followed by p, m, e or u', () => {
     const navigate = cy.stub()
-    setNavigate(navigate)
+    setNavigate(navigate, panels)
 
     key('g')
     expect(key('p').defaultPrevented).to.equal(true)
@@ -216,7 +215,7 @@ describe('shortcuts', () => {
     const navigate = cy.stub()
     const create = cy.stub()
     const off = register({ create })
-    setNavigate(navigate)
+    setNavigate(navigate, panels)
 
     key('N')
     key('G')
@@ -232,7 +231,7 @@ describe('shortcuts', () => {
     const navigate = cy.stub()
     const create = cy.stub()
     const off = register({ create })
-    setNavigate(navigate)
+    setNavigate(navigate, panels)
 
     key('g')
     key('n') // consumed as second key of the sequence
@@ -252,7 +251,7 @@ describe('shortcuts', () => {
 
   it('does not navigate while a menu is open', () => {
     const navigate = cy.stub()
-    setNavigate(navigate)
+    setNavigate(navigate, panels)
 
     overlay('v-overlay v-menu v-overlay--active', () => {
       key('g')
@@ -385,10 +384,9 @@ describe('shortcuts', () => {
     expect(saving.value).to.equal(false)
   })
 
-  it('formats the key hints of commands and routes', () => {
+  it('formats the key hints of commands', () => {
     expect(hint('save')).to.equal(commands.save.keys.join('+'))
     expect(hint('back')).to.equal('Esc')
-    expect(hint('page:view')).to.equal('G P')
     expect(hint('unknown')).to.equal('')
   })
 

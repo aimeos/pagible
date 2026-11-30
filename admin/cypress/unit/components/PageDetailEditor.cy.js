@@ -1,9 +1,6 @@
 import PageDetailEditor from '../../../js/components/PageDetailEditor.vue'
 import { useAppStore, useUserStore } from '../../../js/stores'
-
-const stubs = {
-  SchemaDialog: { template: '<div class="schema-dialog-stub" />' },
-}
+import { close, dismiss, modal } from '../../../js/modal'
 
 const item = {
   id: '1',
@@ -12,16 +9,29 @@ const item = {
   content: [],
 }
 
-function mountEditor(props = {}, perms = {}) {
+// edit context of the page, which appends the new entries to the content
+function context() {
+  return {
+    insert: cy.spy(function (schema, near, pos, group) {
+      const entry = { id: 'new-' + this.count++, group, type: schema.type, _changed: true }
+      this.item.content = [...this.item.content, entry]
+      return entry
+    }),
+    count: 0,
+    item: null,
+  }
+}
+
+function mountEditor(props = {}, perms = {}, edit = context()) {
+  edit.item = props.item || { ...item }
+
   return cy.mount(PageDetailEditor, {
     props: {
-      item: { ...item },
-      elements: {},
-      save: { fcn: () => Promise.resolve(), count: 0 },
       ...props,
+      item: edit.item,
     },
     global: {
-      stubs,
+      provide: { edit },
       directives: {
         visible: {
           mounted(el, binding) {
@@ -148,8 +158,6 @@ describe('PageDetailEditor', () => {
         data: { id: 'element-1', section: 'main' },
       })
 
-      expect(editor.vm.element).to.equal(content[0])
-      expect(editor.vm.index).to.equal(0)
       expect(editor.emitted('edit')).to.deep.equal([[content[0], true]])
     })
   })
@@ -164,8 +172,10 @@ describe('PageDetailEditor', () => {
       })
 
       expect(editor.vm.section).to.equal('footer')
-      expect(editor.vm.pos).to.equal(1)
-      expect(editor.vm.vschemas).to.equal(true)
+      expect(modal.show).to.equal(true)
+      expect(modal.props).to.deep.equal({ attach: editor.vm.$refs.preview, lang: undefined })
+      expect(editor.emitted('edit')).to.deep.equal([[null]])
+      dismiss()
     })
   })
 
@@ -176,61 +186,75 @@ describe('PageDetailEditor', () => {
 
       message(null)
       message({ section: 'footer' })
+      message(42)
 
-      expect(editor.vm.index).to.equal(null)
-      expect(editor.vm.section).to.equal('footer')
-      expect(editor.vm.vschemas).to.equal(false)
+      expect(editor.vm.section).to.equal('main')
+      expect(modal.show).to.equal(false)
       expect(editor.emitted('edit')).to.equal(undefined)
     })
   })
 
-  it('inserts a chosen element and keeps it open for sidebar editing', () => {
-    const save = cy.stub().resolves(true)
+  it('inserts a chosen element by the edit context and keeps it open for sidebar editing', () => {
+    const edit = context()
 
-    mountEditor({ item: { ...item, content: [] }, save: { fcn: save, count: 0 } }, { 'page:save': true }).then(({ wrapper }) => {
+    mountEditor({ item: { ...item, content: [] } }, { 'page:save': true }, edit).then(({ wrapper }) => {
       const editor = wrapper.findComponent(PageDetailEditor)
-      editor.vm.index = -1
       editor.vm.section = 'footer'
-      editor.vm.addAfter()
       editor.vm.add({ type: 'heading' })
 
-      const [list] = editor.emitted('update:content')[0]
+      const entry = edit.item.content[0]
 
-      expect(editor.vm.item.content).to.have.length(0)
-      expect(list).to.have.length(1)
-      expect(list[0]).to.include({ type: 'heading', group: 'footer' })
-      expect(editor.vm.index).to.equal(0)
-      expect(editor.emitted('change')).to.deep.equal([['content']])
-      expect(editor.emitted('edit').at(-1)).to.deep.equal([list[0], true])
-      expect(save).not.to.have.been.called
+      expect(edit.insert).to.have.been.calledOnceWith({ type: 'heading' }, null, 0, 'footer')
+      expect(entry).to.include({ type: 'heading', group: 'footer' })
+      expect(editor.emitted('edit').at(-1)).to.deep.equal([entry, true])
     })
   })
 
-  it('adds elements for unknown preview elements at the end of their section', () => {
-    const content = [
-      { id: 'a', group: 'main', type: 'text' },
-      { id: 'b', group: 'footer', type: 'text' },
-      { id: 'c', group: 'main', type: 'text' },
-    ]
+  it('inserts the element chosen in the dialog and closes it on unmount', () => {
+    const edit = context()
 
-    mountEditor({ item: { ...item, content } }, { 'page:save': true }).then(({ wrapper }) => {
+    mountEditor({ item: { ...item, content: [] } }, { 'page:save': true }, edit).then(({ wrapper }) => {
       const editor = wrapper.findComponent(PageDetailEditor)
       const message = (data) => editor.vm.message({ source: editor.vm.$refs.iframe.contentWindow, origin: editor.vm.origin, data })
 
       message({ id: 'unknown', section: 'footer' })
-      editor.vm.add({ type: 'heading' })
+      expect(modal.show).to.equal(true)
+      close({ type: 'heading' })
 
-      let [list] = editor.emitted('update:content').at(-1)
-      expect(list.map((entry) => entry.id).slice(0, 2)).to.deep.equal(['a', 'b'])
-      expect(list[2]).to.include({ type: 'heading', group: 'footer' })
-      expect(editor.vm.index).to.equal(2)
+      cy.wrap(null).should(() => expect(edit.insert).to.have.been.called).then(() => {
+        expect(edit.insert).to.have.been.calledOnceWith({ type: 'heading' }, null, 0, 'footer')
+        expect(editor.emitted('edit').at(-1)).to.deep.equal([edit.item.content[0], true])
+
+        message({ id: 'unknown', section: 'main' })
+        expect(modal.show).to.equal(true)
+        wrapper.unmount()
+        expect(modal.show).to.equal(false)
+      })
+    })
+  })
+
+  it('adds elements for unknown preview elements to their section', () => {
+    const content = [
+      { id: 'a', group: 'main', type: 'text' },
+      { id: 'b', group: 'footer', type: 'text' },
+    ]
+    const edit = context()
+
+    mountEditor({ item: { ...item, content } }, { 'page:save': true }, edit).then(({ wrapper }) => {
+      const editor = wrapper.findComponent(PageDetailEditor)
+      const message = (data) => editor.vm.message({ source: editor.vm.$refs.iframe.contentWindow, origin: editor.vm.origin, data })
+
+      message({ id: 'a', section: 'main' })
+      message({ id: 'unknown', section: 'footer' })
+      expect(editor.emitted('edit').at(-1)).to.deep.equal([null])
+
+      editor.vm.add({ type: 'heading' })
+      expect(edit.insert.lastCall.args[3]).to.equal('footer')
+      expect(editor.emitted('edit').at(-1)).to.deep.equal([edit.item.content[2], true])
 
       message({ id: 'unknown', section: 'header' })
-      editor.vm.add({ type: 'heading' })
-
-      list = editor.emitted('update:content').at(-1)[0]
-      expect(list).to.have.length(4)
-      expect(list[3]).to.include({ type: 'heading', group: 'header' })
+      editor.vm.add({ id: 'shared-1' })
+      expect(edit.insert.lastCall.args).to.deep.equal([{ id: 'shared-1' }, null, 0, 'header'])
     })
   })
 
@@ -242,21 +266,24 @@ describe('PageDetailEditor', () => {
     cy.get('button[title="Remove element"]').should('not.exist')
   })
 
-  it('removes the selected element and closes the sidebar selection', () => {
-    const content = [{ id: 'element-1', type: 'heading', data: { title: 'Selected' } }]
-    const save = cy.stub().resolves(true)
-
-    mountEditor({ item: { ...item, content }, save: { fcn: save, count: 0 } }, { 'page:save': true }).then(({ wrapper }) => {
+  it('reloads the saved page path in the preview after saving', () => {
+    mountEditor().then(({ wrapper }) => {
       const editor = wrapper.findComponent(PageDetailEditor)
-      editor.vm.index = 0
-      editor.vm.element = content[0]
-      editor.vm.remove()
+      const reload = cy.spy(editor.vm, 'reload')
 
-      expect(editor.vm.item.content).to.have.length(1)
-      expect(editor.emitted('update:content')).to.deep.equal([[[]]])
-      expect(editor.emitted('edit')).to.deep.equal([[null]])
-      expect(editor.emitted('change')).to.deep.equal([['content']])
-      expect(save).to.have.been.calledOnceWith(true)
+      // an unchanged path reloads the preview
+      editor.vm.$options.watch.saveCount.call(editor.vm, 1)
+      expect(editor.vm.saved).to.deep.equal({ domain: '', path: 'test-page' })
+      expect(reload).to.have.been.calledOnce
+
+      // a changed path changes the URL, which remounts the iframe without reloading
+      editor.vm.item.path = 'renamed'
+      expect(editor.vm.saved.path).to.equal('test-page')
+
+      editor.vm.$options.watch.saveCount.call(editor.vm, 2)
+
+      expect(editor.vm.saved).to.deep.equal({ domain: '', path: 'renamed' })
+      expect(reload).to.have.been.calledOnce
     })
   })
 
@@ -274,6 +301,41 @@ describe('PageDetailEditor', () => {
         vm.saved = { domain: '', path: 'other-page' }
         return vm.$nextTick()
       }).then(() => expect(vm.loading).to.be.true)
+    })
+  })
+
+  it('uses a new iframe for every preview URL so its loads add no browser history entries', () => {
+    mountEditor().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageDetailEditor).vm
+      const iframe = vm.$refs.iframe
+
+      vm.saved = { domain: '', path: 'other-page' }
+
+      return vm.$nextTick().then(() => {
+        expect(vm.$refs.iframe).to.not.equal(iframe)
+        expect(vm.$refs.iframe.getAttribute('src')).to.equal('/other-page')
+      })
+    })
+  })
+
+  it('removes the preview iframe while the editor is hidden', () => {
+    mountEditor().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageDetailEditor).vm
+
+      vm.load(false)
+      return vm.$nextTick().then(() => expect(vm.$refs.iframe).to.not.exist)
+    })
+  })
+
+  it('unloads the preview on unmount without adding a browser history entry', () => {
+    mountEditor().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageDetailEditor).vm
+      const replace = cy.stub()
+
+      cy.stub(vm.$refs.iframe, 'contentWindow').value({ location: { replace } })
+      wrapper.unmount()
+
+      expect(replace).to.have.been.calledOnceWith('about:blank')
     })
   })
 

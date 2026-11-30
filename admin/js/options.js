@@ -39,6 +39,9 @@ function langs() {
   return langCache
 }
 
+// default cache lifetime of new pages in minutes
+export const CACHE_MINUTES = 5
+
 /**
  * Returns the translated cache duration options of pages in minutes
  */

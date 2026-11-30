@@ -1,6 +1,11 @@
 import { reactive } from 'vue'
+import { CHANGED, emit } from '../../../js/echo'
 import FileListItems from '../../../js/components/FileListItems.vue'
+import EditBulkDialog from '../../../js/components/EditBulkDialog.vue'
+import { apolloClient } from '../../../js/graphql'
+import { close, modal } from '../../../js/modal'
 import { useLanguageStore, useMessageStore, useUserStore } from '../../../js/stores'
+import { applicable, listCore } from '../../../js/lists'
 
 const stubs = {
 }
@@ -14,23 +19,14 @@ function mountList(props = {}, perms = {}, apollo = {}, early = false) {
     global: {
       stubs,
       plugins: early ? [{ install: () => (useUserStore().me = { permission: perms }) }] : [],
-      provide: {
-        debounce: (fn) => fn,
-        url: (path) => path,
-        srcset: () => '',
-      },
       mocks: {
         $apollo: {
           query: () => Promise.resolve({
             data: { files: { data: [], paginatorInfo: { lastPage: 1 } } },
           }),
           mutate: () => Promise.resolve({ data: {} }),
-          provider: {
-            defaultClient: {
-              cache: { diff: () => ({ complete: true }), evict() {}, gc() {} },
-              clearStore: () => Promise.resolve(),
-            },
-          },
+          cache: { diff: () => ({ complete: true }), evict() {}, gc() {} },
+          clearStore: () => Promise.resolve(),
           ...apollo,
         },
       },
@@ -138,7 +134,7 @@ describe('FileListItems', () => {
   })
 
   it('uploads protected files directly to the private disk', () => {
-    const mutate = cy.stub().resolves({
+    const mutate = cy.stub(apolloClient, 'mutate').resolves({
       data: {
         addFile: {
           disk: 'private',
@@ -154,7 +150,6 @@ describe('FileListItems', () => {
     mountList(
       { embed: false },
       { 'file:view': true, 'file:add': true, 'file:relocate': true },
-      { mutate },
     ).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileListItems).vm
       const file = new File(['private'], 'private.pdf', { type: 'application/pdf' })
@@ -264,20 +259,46 @@ describe('FileListItems', () => {
 
     mountList({ embed: true }, { 'file:view': true }, {
       query,
-      provider: {
-        defaultClient: {
-          cache: { diff, evict() {}, gc() {} },
-          clearStore: () => Promise.resolve(),
-        },
-      },
+      cache: { diff, evict() {}, gc() {} },
+      clearStore: () => Promise.resolve(),
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileListItems).vm
       const calls = query.callCount
       vm.loading = false
 
-      return vm.revalidate().then(() => {
+      return listCore.activated.call(vm).then(() => {
         expect(diff).to.have.been.calledOnce
         expect(query.callCount).to.equal(calls + 1)
+      })
+    })
+  })
+
+  it('requeries a file list saved in this tab when reactivated', () => {
+    document.querySelector('#app').dataset.reverb = '{}'
+    const query = cy.stub().resolves({
+      data: { files: { data: [], paginatorInfo: { lastPage: 1 } } },
+    })
+    const diff = cy.stub().returns({ complete: true })
+
+    mountList({ embed: true }, { 'file:view': true }, {
+      query,
+      cache: { diff, evict() {}, gc() {} },
+      clearStore: () => Promise.resolve(),
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileListItems).vm
+      const calls = query.callCount
+      vm.loading = false
+
+      // complete cached lists aren't loaded again
+      expect(listCore.activated.call(vm)).to.be.undefined
+      expect(query.callCount).to.equal(calls)
+
+      emit('file', CHANGED, { id: 'file-1' })
+      expect(vm.edited).to.be.true
+
+      return listCore.activated.call(vm).then(() => {
+        expect(query.callCount).to.equal(calls + 1)
+        expect(vm.edited).to.be.false
       })
     })
   })
@@ -297,12 +318,8 @@ describe('FileListItems', () => {
 
     mountList({}, { 'file:view': true }, {
       query,
-      provider: {
-        defaultClient: {
-          cache: { diff: () => ({ complete: true }), evict: (opts) => calls.push('evict:' + opts.fieldName), gc() {} },
-          clearStore,
-        },
-      },
+      cache: { diff: () => ({ complete: true }), evict: (opts) => calls.push('evict:' + opts.fieldName), gc() {} },
+      clearStore,
     }).then(({ wrapper }) => {
       return wrapper.findComponent(FileListItems).vm.reload().then(() => {
         expect(calls).to.deep.equal(['evict:files', 'query'])
@@ -346,11 +363,12 @@ describe('FileListItems', () => {
       // the reloaded list still contains both items
       cy.stub(vm, 'search').resolves(vm.items)
 
-      vm.edit(item)
-      expect(vm.editIds).to.deep.equal(['file-1'])
-      expect(vm.editDialog).to.equal(true)
+      const editing = vm.runAction('edit', item)
+      expect(modal.component).to.equal(EditBulkDialog)
+      expect(modal.props).to.deep.equal({ count: 1 })
+      close('de')
 
-      return vm.save('de').then(() => {
+      return editing.then(() => {
         expect(mutate).to.have.been.calledOnce
         expect(mutate.firstCall.args[0].variables).to.deep.equal({
           id: ['file-1'],
@@ -375,7 +393,7 @@ describe('FileListItems', () => {
     })
 
     press('.items [data-id="file-1"] .item-content', ' ').should('equal', true)
-    cy.get('.items [data-id="file-1"] .item-check input').should('be.checked').and('have.attr', 'aria-label', 'Toggle selection')
+    cy.get('.items [data-id="file-1"] .item-check input').should('be.checked').and('have.attr', 'aria-label', 'Select file-1')
 
     press('.items [data-id="file-1"] .item-check input', ' ').should('equal', false) // the checkbox toggles itself
     cy.get('.items [data-id="file-1"] .item-check input').should('be.checked')
@@ -394,7 +412,7 @@ describe('FileListItems', () => {
       const messages = useMessageStore()
       messages.queue = []
 
-      wrapper.findComponent(FileListItems).vm.drop({ id: 'file-1' })
+      wrapper.findComponent(FileListItems).vm.runAction('drop', { id: 'file-1' })
 
       cy.wrap(messages).its('queue.length').should('equal', 1).then(() => {
         const item = messages.queue[0]
@@ -460,7 +478,7 @@ describe('FileListItems', () => {
         vm.items = [file('file-1'), file('file-2'), file('file-3', { deleted_at: '2026-01-01 00:00:00' })]
         vm.checked = new Set(['file-1', 'file-2', 'file-3'])
 
-        return vm.translate().then(() => {
+        return Promise.resolve(vm.runAction('translate')).then(() => {
           expect(mutate).to.have.been.calledOnce
           expect(mutate.firstCall.args[0].variables).to.deep.equal({ id: ['file-1', 'file-2'], lang: ['en', 'de'] })
           expect(vm.items[0].description).to.deep.equal({ en: 'A cat', de: 'Eine Katze' })
@@ -484,18 +502,19 @@ describe('FileListItems', () => {
         ]
         vm.checked = new Set(['file-1', 'file-2'])
 
-        expect(vm.untranslated(vm.items[0])).to.equal(false)
-        expect(vm.untranslated(vm.items[1])).to.equal(false)
-        expect(vm.untranslated(vm.items[2])).to.equal(true)
-        expect(vm.untranslatedCount).to.equal(0)
+        expect(vm.missingDescriptions(vm.items[0])).to.equal(false)
+        expect(vm.missingDescriptions(vm.items[1])).to.equal(false)
+        expect(vm.missingDescriptions(vm.items[2])).to.equal(true)
+        const translate = () => applicable(vm.actions, null, vm.selected()).find((action) => action.key === 'translate')
+        expect(translate()).to.be.undefined
 
-        return vm.translate().then(() => {
+        return Promise.resolve(vm.runAction('translate')).then(() => {
           expect(mutate).not.to.have.been.called
 
           vm.checked = new Set(['file-1', 'file-2', 'file-3'])
-          expect(vm.untranslatedCount).to.equal(1)
+          expect(translate().text).to.equal('Translate descriptions (1)')
 
-          return vm.translate()
+          return vm.runAction('translate')
         }).then(() => {
           expect(mutate).to.have.been.calledOnce
           expect(mutate.firstCall.args[0].variables.id).to.deep.equal(['file-3'])
@@ -518,7 +537,7 @@ describe('FileListItems', () => {
         vm.items = Array.from({ length: 25 }, (_, i) => file('file-' + i))
         vm.checked = new Set(vm.items.map((item) => item.id))
 
-        return vm.translate().then(() => {
+        return Promise.resolve(vm.runAction('translate')).then(() => {
           expect(mutate).to.have.been.calledThrice
           expect(mutate.firstCall.args[0].variables.id).to.have.length(10)
           expect(mutate.secondCall.args[0].variables.id).to.have.length(10)
@@ -547,7 +566,7 @@ describe('FileListItems', () => {
         vm.items = Array.from({ length: 7 }, (_, i) => file('file-' + i))
         vm.checked = new Set(vm.items.map((item) => item.id))
 
-        return vm.translate().then(() => {
+        return Promise.resolve(vm.runAction('translate')).then(() => {
           expect(mutate).to.have.been.calledThrice
           expect(mutate.firstCall.args[0].variables.id).to.have.length(7)
           expect(mutate.firstCall.args[0].variables.lang).to.have.length(5)
@@ -571,7 +590,7 @@ describe('FileListItems', () => {
         vm.items = Array.from({ length: 25 }, (_, i) => file('file-' + i))
         vm.checked = new Set(vm.items.map((item) => item.id))
 
-        return vm.translate().then(() => {
+        return Promise.resolve(vm.runAction('translate')).then(() => {
           expect(mutate).to.have.been.calledTwice
           expect(vm.items[0].description).to.deep.equal({ en: 'A cat', de: 'Eine Katze' })
           expect(add).to.have.been.calledOnce
@@ -591,13 +610,13 @@ describe('FileListItems', () => {
         const vm = wrapper.findComponent(FileListItems).vm
         vm.items = [file('file-1')]
 
-        expect(vm.canTranslate()).to.equal(false)
+        expect(vm.extras()).to.have.length(0)
         useUserStore().me.permission['text:translate'] = true
-        expect(vm.canTranslate()).to.equal(true)
+        expect(vm.extras()).to.have.length(1)
         useLanguageStore().available = ['en']
-        expect(vm.canTranslate()).to.equal(false)
+        expect(vm.extras()).to.have.length(0)
 
-        return vm.translate(vm.items[0]).then(() => {
+        return Promise.resolve(vm.runAction('translate', vm.items[0])).then(() => {
           expect(mutate).not.to.have.been.called
         })
       })

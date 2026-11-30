@@ -2,41 +2,10 @@
 
 <script>
 import { mdiFileOutline } from '@mdi/js'
-import { AUDIO_MIME_FILTER, IMAGE_MIME_FILTER, MEDIA_MIME_FILTER, revokeBlob, VIDEO_MIME_FILTER } from '../files'
+import { revokeBlob } from '../files'
 import { fileurl } from '../urls'
 import { formatDate } from '../utils'
-import FileField, { components, useFileField } from '../filefield'
-
-const profiles = {
-  audio: {
-    accept: 'audio/*',
-    filter: AUDIO_MIME_FILTER,
-    mime: 'audio/'
-  },
-  file: {
-    accept: '*',
-    filter: {}
-  },
-  image: {
-    accept: 'image/*',
-    filter: IMAGE_MIME_FILTER,
-    grid: true,
-    imagine: true,
-    mime: 'image/'
-  },
-  media: {
-    accept: 'image/*,video/*',
-    dropzone: false,
-    filter: MEDIA_MIME_FILTER,
-    grid: true,
-    imagine: true
-  },
-  video: {
-    accept: 'video/*',
-    filter: VIDEO_MIME_FILTER,
-    mime: 'video/'
-  }
-}
+import FileField, { components, profiles, useFileField } from '../filefield'
 
 export default {
   extends: FileField,
@@ -50,8 +19,7 @@ export default {
   data() {
     return {
       file: {},
-      protectSet: false,
-      selected: null
+      protectSet: false
     }
   },
 
@@ -59,30 +27,33 @@ export default {
     return { ...useFileField(), fileurl, mdiFileOutline }
   },
 
-  unmounted() {
+  beforeUnmount() {
     revokeBlob(this.file)
   },
 
   computed: {
-    description() {
-      return Object.values(this.file.description || {}).shift() || ''
-    },
-
+    // the image, audio, media and video fields are aliases of the file field
     kind() {
-      return 'file'
+      return profiles[this.config.type] ? this.config.type : 'file'
     },
 
     profile() {
-      return profiles[this.kind] || profiles.file
+      return profiles[this.kind]
+    },
+
+    // the loaded file is validated, not the reference in the value
+    hasError() {
+      return !this.rules.every((rule) => rule(this.file) === true)
     },
 
     rules() {
-      return [(v) => !this.config.required || !!v?.path || this.$gettext(`File is required`)]
+      return [(v) => !this.config.required || !!v?.path || this.$gettext('File is required')]
     }
   },
 
   methods: {
     add(file) {
+      if (this.readonly) return
       if (!this.user.canAdd('file:add')) return this.messages.denied()
 
       // only one upload at a time, a second one would race the first
@@ -97,7 +68,6 @@ export default {
         if (this.file.path === pending.path) {
           this.file = {}
         }
-        this.selected = null
 
         // shows the previous file again if the upload failed
         return item ? this.select([item]) : this.load()
@@ -119,16 +89,12 @@ export default {
         this.protect = this.file.disk === 'private'
         this.protectSet = false
       }
-
-      this.$emit('error', !this.rules.every((rule) => rule(this.file) === true))
     },
 
     remove() {
-      revokeBlob(this.file)
+      if (this.readonly) return
 
-      if (this.file.id) {
-        this.$emit('removeFile', this.file.id)
-      }
+      revokeBlob(this.file)
 
       this.$emit('update:modelValue', null)
       this.file = {}
@@ -137,6 +103,8 @@ export default {
     },
 
     select(items) {
+      if (this.readonly) return
+
       const protect = this.protectSet ? this.protect : null
       const item = [].concat(items)[0]
 
@@ -148,7 +116,7 @@ export default {
       this.file = { ...item }
       this.protect = item.disk === 'private'
       this.protectSet = false
-      this.$emit('addFile', item)
+      this.addAssets(item)
       this.$emit('update:modelValue', { id: item.id, type: 'file' })
 
       if (protect !== null && protect !== this.protect) {
@@ -159,6 +127,9 @@ export default {
     },
 
     async setProtect(value) {
+      if (this.readonly) return
+      if (!this.user.can('file:relocate')) return this.messages.denied()
+
       this.protect = Boolean(value)
 
       if (!this.file.id) {
@@ -172,11 +143,15 @@ export default {
         return
       }
 
+      const id = this.file.id
       const { items } = await this.relocate([this.file], this.protect)
 
-      if (items[0]) {
+      // another file may have been selected while the file was moved
+      if (this.file?.id !== id) return
+
+      if (items[0]?.id === id) {
         this.file = { ...this.file, ...items[0] }
-        this.$emit('addFile', this.file)
+        this.addAssets(this.file)
       }
 
       this.protect = this.file.disk === 'private'
@@ -197,7 +172,6 @@ export default {
 
 <template>
   <FileProtect
-    :disabled="protecting"
     :labelled="!!label || !!$slots.label"
     :loading="protecting"
     :model-value="protect"
@@ -220,19 +194,8 @@ export default {
             indeterminate
             rounded
           />
-          <button
-            v-if="kind === 'file'"
-            type="button"
-            class="file-preview"
-            :aria-label="$gettext('Edit')"
-            :title="$gettext('Edit')"
-            @click="open(file)"
-          >
-            <v-icon :icon="mdiFileOutline" />
-            {{ file.name }}
-          </button>
           <audio
-            v-else-if="kind === 'audio' && file.path"
+            v-if="kind === 'audio' && file.path"
             :src="fileurl(file)"
             :draggable="false"
             controls
@@ -246,14 +209,20 @@ export default {
             controls
           />
           <button
-            v-else-if="file.path"
+            v-else-if="kind === 'file' || file.path"
             type="button"
             class="file-preview"
-            :aria-label="$gettext('Edit')"
+            :aria-label="$gettext('Edit %{name}', { name: file.name || $gettext('New') })"
             :title="$gettext('Edit')"
+            :disabled="!user.can('file:view')"
             @click="open(file)"
           >
+            <template v-if="kind === 'file'">
+              <v-icon :icon="mdiFileOutline" />
+              {{ file.name }}
+            </template>
             <v-img
+              v-else
               :srcset="filesrcset(file)"
               :src="previewUrl(file)"
               :alt="file.name"
@@ -270,67 +239,22 @@ export default {
           />
         </div>
 
-        <div v-else-if="!readonly" class="file file-empty">
-          <div class="actions">
-            <v-btn
-              v-if="user.can('file:view')"
-              @click="vfiles = true"
-              :title="$gettext('Add file')"
-              :icon="mdiButtonCursor"
-              class="btn-add"
-              variant="text"
-            />
-            <v-btn
-              @click="vurls = true"
-              :title="$gettext('Add file from URL')"
-              :icon="mdiLinkVariantPlus"
-              class="btn-add-url"
-              variant="text"
-            />
-            <v-btn
-              v-if="profile.imagine && user.can('image:imagine')"
-              @click="vcreate = true"
-              :title="$gettext('Create file')"
-              :icon="mdiCreation"
-              class="btn-create"
-              variant="text"
-            />
-            <v-btn
-              :title="$gettext('Upload file')"
-              :icon="mdiUpload"
-              class="btn-upload"
-              variant="text"
-            >
-              <v-file-input
-                v-model="selected"
-                @update:modelValue="add($event)"
-                :accept="config.accept || profile.accept"
-                :hide-input="true"
-                :prepend-icon="mdiUpload"
-              />
-            </v-btn>
-          </div>
-
-          <div
-            v-if="profile.dropzone !== false"
-            class="dropzone"
-            :class="{ dragover: dragging }"
-            @dragenter.prevent="dragging = true"
-            @dragover.prevent="dragging = true"
-            @dragleave.prevent="dragging = false"
-            @drop.prevent="drop($event)"
-          >
-            <v-icon :icon="mdiTrayArrowDown" />
-            <span>{{ $gettext('Drop file here to upload') }}</span>
-          </div>
-        </div>
+        <FileAdd
+          v-else-if="!readonly"
+          v-bind="profile"
+          :accept="config.accept || profile.accept"
+          :context="context"
+          :disk="protect ? 'private' : 'public'"
+          @select="select($event)"
+          @upload="add($event)"
+        />
       </div>
     </v-col>
     <v-col cols="12" md="6" v-if="file.path && !file.uploading" class="meta">
       <v-row
         v-for="row in [
           [$gettext('name'), file.name],
-          [$gettext('description'), description],
+          [$gettext('description'), description(file)],
           [$gettext('MIME'), file.mime],
           [$gettext('editor'), file.editor],
           [$gettext('updated'), formatDate(file.updated_at)]
@@ -343,30 +267,9 @@ export default {
     </v-col>
   </v-row>
 
-  <Teleport to="body">
-    <FileDialog
-      v-model="vfiles"
-      :filter="profile.filter"
-      :grid="profile.grid"
-      @add="select($event); vfiles = false"
-    />
-    <FileAiDialog
-      v-if="profile.imagine"
-      v-model="vcreate"
-      :context="context"
-      :disk="protect ? 'private' : 'public'"
-      @add="select($event); vcreate = false"
-    />
-    <FileUrlDialog
-      v-model="vurls"
-      :disk="protect ? 'private' : 'public'"
-      :mime="profile.mime"
-      @add="select($event)"
-    />
-  </Teleport>
 </template>
 
-<style>
+<style scoped>
 .files {
   border: 1px dashed rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
   border-radius: 8px;
@@ -400,6 +303,10 @@ export default {
   width: 100%;
 }
 
+.files .file-preview:disabled {
+  cursor: default;
+}
+
 .files .file-preview .v-responsive.v-img {
   max-width: 100%;
   height: 180px;
@@ -410,42 +317,6 @@ export default {
 .files video {
   max-height: 200px;
   max-width: 100%;
-}
-
-.files .file.file-empty {
-  flex-direction: column;
-  max-height: none;
-  cursor: default;
-  gap: 8px;
-  padding: 8px;
-}
-
-.files .file-empty .actions {
-  justify-content: center;
-  align-items: center;
-  display: flex;
-}
-
-.files .file-empty .dropzone {
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  display: flex;
-  gap: 4px;
-  width: 100%;
-  padding: 16px;
-  border-radius: 8px;
-  border: 1px dashed rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
-}
-
-.files .v-input__prepend > .v-icon {
-  opacity: 1;
-}
-
-.files .v-file-input {
-  height: 48px;
-  width: 48px;
 }
 
 .files .file .v-progress-linear {

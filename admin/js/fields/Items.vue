@@ -9,35 +9,32 @@
  * - `min`: int, minimum number of entries required
  * - `required`: boolean, if true, at least one entry is required
  */
-import {
-  mdiDotsVertical,
-  mdiDragVertical,
-  mdiContentCopy,
-  mdiContentCut,
-  mdiDelete,
-  mdiArrowUp,
-  mdiArrowDown,
-  mdiViewGridPlus
-} from '@mdi/js'
+import { markRaw } from 'vue'
+import { mdiDragVertical, mdiViewGridPlus } from '@mdi/js'
 import VirtualList from 'vue-virtual-sortable'
-import { required, minEntries, maxEntries } from '../rules'
-import ActionItem from '../components/ActionItem.vue'
-import ActionMenu from '../components/ActionMenu.vue'
 import FieldRow from '../components/FieldRow.vue'
+import ListActions from '../components/ListActions.vue'
 import { useClipboardStore } from '../stores'
 import { fieldBase, fieldLabel } from '../field'
-import { DRAG_ANIMATION, clone, itemTitle, uid } from '../utils'
-import { key, rekey, reveal, scrollParent } from '../virtual'
+import { DRAG_ANIMATION, clone, itemTitle, moveStep, uid } from '../utils'
+import { panelList } from '../panellist'
+import { key, rekey } from '../virtual'
 
 export default {
   extends: fieldBase,
 
+  mixins: [panelList],
+
+  clip: 'items-content',
+
+  limits: 'entries',
+
+  // the root is a fragment, the attributes like the aria-label of the field row go to the panel group
   inheritAttrs: false,
 
   components: {
-    ActionItem,
-    ActionMenu,
     FieldRow,
+    ListActions,
     VirtualList
   },
 
@@ -45,31 +42,18 @@ export default {
     modelValue: { type: Array }
   },
 
-  emits: ['addFile', 'removeFile'],
-
   data() {
     return {
       // errors of the nested fields by item key and field code
       errors: {},
-      items: this.init(this.modelValue),
-      itemKey: (item) => item?.[this.config.identity] || key(item),
-      panel: [],
-      scroller: null
+      items: this.init(this.modelValue)
     }
   },
 
   setup() {
-    const clipboard = useClipboardStore()
-
     return {
-      clipboard,
-      mdiDotsVertical,
+      clipboard: useClipboardStore(),
       mdiDragVertical,
-      mdiContentCopy,
-      mdiContentCut,
-      mdiDelete,
-      mdiArrowUp,
-      mdiArrowDown,
       mdiViewGridPlus,
       DRAG_ANIMATION,
       itemTitle
@@ -81,11 +65,19 @@ export default {
     this.emitted = null
   },
 
-  mounted() {
-    this.scroller = scrollParent(this.$refs.panels.$el)
-  },
-
   computed: {
+    // actions of the menu of each item
+    actions() {
+      // the rows may hold outdated copies of the items, so they are found by their key
+      const actions = this.actionsFor((item) => this.index(item))
+      // no entries can be inserted or pasted at the maximum
+      return this.full ? actions.filter((action) => action.group !== 'add') : actions
+    },
+
+    full() {
+      return !!this.config.max && this.items.length >= this.config.max
+    },
+
     hasError() {
       const keys = new Set(this.items.map((item) => this.itemKey(item)))
       const nested = Object.entries(this.errors).some(([key, codes]) => keys.has(key) && Object.values(codes).some(Boolean))
@@ -93,12 +85,13 @@ export default {
       return nested || !this.rules.every((rule) => rule(this.items) === true)
     },
 
-    rules() {
-      return [
-        required(this.$gettext, this.config.required),
-        minEntries(this.$ngettext, this.config.min),
-        maxEntries(this.$ngettext, this.config.max)
-      ]
+    // items for the virtual list, which watches its value deeply; the raw copy changes only if
+    // items are added, removed or moved and not if they are replaced by changed copies, so the
+    // rows may hold outdated items and the current ones must be read from the items by index;
+    // option computeds get the component instance first and the previous value second
+    rows(vm, prev) {
+      const same = prev?.length === this.items.length && this.items.every((item, idx) => this.itemKey(item) === this.itemKey(prev[idx]))
+      return same ? prev : markRaw([...this.items])
     }
   },
 
@@ -107,22 +100,38 @@ export default {
       this.insert(this.items.length, 'bottom')
     },
 
+    // the virtual list emits its rows in the new order, which may hold outdated items
+    reorder(rows) {
+      const items = new Map(this.items.map((item) => [this.itemKey(item), item]))
+      this.change(rows.map((row) => items.get(this.itemKey(row)) ?? row))
+    },
+
     // emits a new array, so the parent's value and the working copy are never the same array
     change(items = this.items) {
+      if (this.readonly) return
+
       this.items = items
       this.prune()
       this.emitted = [...this.items]
       this.$emit('update:modelValue', this.emitted)
     },
 
+    // stores the item in the clipboard, returns false and shows an error if it's too large
+    clip(item) {
+      return this.clipboard.put(this.$options.clip, item)
+    },
+
     copy(idx) {
       const item = clone(this.items[idx])
-      this.clipboard.set('items-content', this.identity(item, this.config, true))
+      this.clip(this.identity(item, this.config, true))
     },
 
     cut(idx) {
-      this.clipboard.set('items-content', clone(this.items[idx]))
-      this.remove(idx)
+      if (this.readonly) return
+
+      if (this.clip(clone(this.items[idx]))) {
+        this.remove(idx)
+      }
     },
 
     /**
@@ -160,39 +169,76 @@ export default {
       this.errors[key] = { ...this.errors[key], [code]: value }
     },
 
+    // index of the item by its key, the passed item may be an outdated copy
+    index(item) {
+      const key = this.itemKey(item)
+      return this.items.findIndex((entry) => this.itemKey(entry) === key)
+    },
+
     init(val) {
       const items = Array.isArray(val) ? val : clone(this.config.default ?? [])
       return items.map((item) => this.identity(item, this.config))
     },
 
     insert(idx, align = 'auto') {
+      if (this.readonly || this.full) return
+
       const item = this.identity({}, this.config)
       const key = this.itemKey(item)
 
+      // the panel opens and the list is updated before the item is revealed on the next tick
       this.items.splice(idx, 0, item)
-      this.panel.push(key)
+      this.expand(key, align)
       this.change()
-      reveal(this.$refs.items, key, align)
     },
 
-    paste(idx = null) {
-      const item = this.clipboard.get('items-content')
+    // unique key of each item, the identity field if configured
+    itemKey(item) {
+      return item?.[this.config.identity] || key(item)
+    },
+
+    // moves the item by keyboard, the handle keeps the focus
+    move(ev, idx) {
+      if (this.readonly) return
+
+      const step = moveStep(ev)
+
+      if (!step) return
+
+      // the content list would move the whole element otherwise
+      ev.preventDefault()
+      ev.stopPropagation()
+
+      const pos = idx + step
+      const target = ev.currentTarget
+
+      if (pos < 0 || pos >= this.items.length) return
+
+      this.items.splice(pos, 0, this.items.splice(idx, 1)[0])
+
+      this.change()
+      this.$nextTick(() => target.focus())
+    },
+
+    paste(idx = this.items.length) {
+      if (this.readonly || this.full) return
+
+      const item = this.clipboard.get(this.$options.clip)
 
       if (!item) {
         return
       }
 
-      if (idx === null) {
-        idx = this.items.length
-      }
+      const entry = this.identity(clone(item), this.config)
 
-      this.items.splice(idx, 0, clone(item))
-      this.clipboard.set('items-content', null)
+      this.items.splice(idx, 0, entry)
+      this.clipboard.set(this.$options.clip, null)
+      this.expand(this.itemKey(entry))
       this.change()
     },
 
     label(field, code) {
-      return fieldLabel(this, field, code)
+      return fieldLabel(field, code)
     },
 
     // AI prompt used if the field is empty
@@ -212,16 +258,26 @@ export default {
     },
 
     remove(idx) {
+      if (this.readonly) return
+
       const key = this.itemKey(this.items[idx])
 
       this.items.splice(idx, 1)
-      this.panel = this.panel.filter((value) => value !== key)
+      this.collapse([key])
       this.change()
     },
 
     // replaces the changed item, the item objects are shared with the parent's value;
-    // the copy keeps the key so the panel stays open and the inputs aren't rendered again
-    update(idx, code, value) {
+    // the copy keeps the key so the panel stays open and the inputs aren't rendered again;
+    // the item is found by its key because the position may have changed or the item been
+    // removed or replaced before, e.g. if the inputs of a removed panel flush while unmounting
+    update(item, code, value) {
+      if (this.readonly) return
+
+      const idx = this.index(item)
+
+      if (idx === -1) return
+
       this.items[idx] = rekey(this.items[idx], { ...this.items[idx], [code]: value })
       this.change()
     }
@@ -241,6 +297,7 @@ export default {
   <v-expansion-panels
     ref="panels"
     v-bind="$attrs"
+    role="group"
     class="items"
     v-model="panel"
     elevation="0"
@@ -248,14 +305,14 @@ export default {
   >
     <VirtualList
       v-if="scroller"
-      ref="items"
-      :modelValue="items"
-      @update:modelValue="change"
+      ref="list"
+      :modelValue="rows"
+      @update:modelValue="reorder"
       :dataKey="itemKey"
       :scroller="scroller"
       :disabled="readonly || $vuetify.display.smAndDown"
       handle=".item-handle"
-      group="items"
+      :group="'items-' + $.uid"
       :animation="DRAG_ANIMATION"
       lockAxis="x"
     >
@@ -267,35 +324,16 @@ export default {
             variant="text"
             class="item-handle"
             :aria-label="$gettext('Move element')"
+            aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+            @keydown="move($event, idx)"
             :icon="mdiDragVertical"
           />
 
           <span class="btn-actions" v-if="!readonly">
-            <ActionMenu>
-              <template #activator="{ props, label }">
-                <v-btn v-bind="props" :title="label" :icon="mdiDotsVertical" variant="text" />
-              </template>
-
-              <template
-                v-for="(action, i) in [
-                  { icon: mdiContentCopy, label: $pgettext('clipboard', 'Copy'), fn: () => copy(idx) },
-                  { icon: mdiContentCut, label: $pgettext('clipboard', 'Cut'), fn: () => cut(idx) },
-                  { icon: mdiDelete, label: $gettext('Remove'), fn: () => remove(idx) },
-                  { divider: true },
-                  { icon: mdiArrowUp, label: $gettext('Paste before'), fn: () => paste(idx), hide: !clipboard.get('items-content') },
-                  { icon: mdiArrowDown, label: $gettext('Paste after'), fn: () => paste(idx + 1), hide: !clipboard.get('items-content') },
-                  { icon: mdiArrowUp, label: $gettext('Insert before'), fn: () => insert(idx) },
-                  { icon: mdiArrowDown, label: $gettext('Insert after'), fn: () => insert(idx + 1) }
-                ].filter((action) => !action.hide)"
-                :key="i"
-              >
-                <v-divider v-if="action.divider" />
-                <ActionItem v-else :prepend-icon="action.icon" @click="action.fn()">{{ action.label }}</ActionItem>
-              </template>
-            </ActionMenu>
+            <ListActions :actions="actions" :item="items[idx] || item" />
           </span>
 
-          <div class="element-title">{{ itemTitle(item) }}</div>
+          <div class="element-title">{{ itemTitle(items[idx]) }}</div>
         </v-expansion-panel-title>
 
         <v-expansion-panel-text>
@@ -307,14 +345,11 @@ export default {
               :modelValue="items[idx]?.[code]"
               :rel="items[idx]?.[code + '-rel']"
               :context="items[idx]"
-              :assets="assets"
               :readonly="readonly"
-              :prompt="prompt(item)"
-              @update:modelValue="update(idx, code, $event)"
-              @update:rel="update(idx, code + '-rel', $event)"
+              :prompt="prompt(items[idx])"
+              @update:modelValue="update(item, code, $event)"
+              @update:rel="update(item, code + '-rel', $event)"
               @error="error(item, code, $event)"
-              @addFile="$emit('addFile', $event)"
-              @removeFile="$emit('removeFile', $event)"
             />
           </div>
         </v-expansion-panel-text>
@@ -325,7 +360,7 @@ export default {
 
   <div class="btn-group">
     <v-btn
-      v-if="!readonly && (!config.max || (config.max && +items.length < +config.max))"
+      v-if="!readonly && !full"
       :title="$gettext('Add element')"
       :icon="mdiViewGridPlus"
       class="btn-add"

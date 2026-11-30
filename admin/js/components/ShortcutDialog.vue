@@ -2,9 +2,13 @@
 
 <script>
 import CmsDialog from './Dialog.vue'
-import { commands, routes } from '../commands'
+import { commands, isMac } from '../commands'
+import { panels } from '../routes'
 import { allowed, shortcuts } from '../shortcuts'
 import { useUserStore } from '../stores'
+
+// Mac keyboards label Alt as Option, shown as symbol like the Cmd key of the commands
+const ALT = isMac ? '⌥' : 'Alt'
 
 export default {
   components: {
@@ -12,8 +16,7 @@ export default {
   },
 
   setup() {
-    const user = useUserStore()
-    return { shortcuts, user }
+    return { shortcuts, user: useUserStore() }
   },
 
   computed: {
@@ -21,9 +24,9 @@ export default {
       const can = (perms) => this.user.can(perms)
       const pick = (...names) =>
         names.filter((name) => allowed(name)).map((name) => ({ keys: commands[name].keys, label: commands[name].label() }))
-      const go = Object.entries(routes)
-        .filter(([name]) => can(name))
-        .map(([, route]) => ({ keys: route.keys, then: true, label: route.label() }))
+      const go = panels()
+        .filter((panel) => panel.key)
+        .map((panel) => ({ keys: panel.keys, then: true, label: panel.label }))
 
       return [
         {
@@ -53,7 +56,7 @@ export default {
         },
         {
           title: this.$gettext('Page content'),
-          items: can('page:save') ? [{ keys: ['Alt', '↑ ↓'], label: this.$gettext('Move content element up or down') }] : []
+          items: can('page:save') ? [{ keys: [ALT, '↑ ↓'], label: this.$gettext('Move content element up or down') }] : []
         },
         {
           title: this.$gettext('Page tree'),
@@ -62,7 +65,7 @@ export default {
                 { keys: ['↑', '↓'], label: this.$gettext('Move between pages') },
                 { keys: ['→'], label: this.$gettext('Expand page') },
                 ...(can('page:add') ? [{ keys: ['N'], label: this.$gettext('Add subpage to focused page') }] : []),
-                ...(can('page:move') ? [{ keys: ['Alt', '↑ ↓ ← →'], label: this.$gettext('Reorder or re-nest page') }] : []),
+                ...(can('page:move') ? [{ keys: [ALT, '↑ ↓ ← →'], label: this.$gettext('Reorder or re-nest page') }] : []),
                 ...pick('copy', 'cut', 'paste')
               ]
             : []
@@ -144,15 +147,8 @@ export default {
 }
 
 kbd {
-  display: inline-block;
   min-width: 1.75em;
   padding: 2px 6px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  background: transparent;
-  font-family: inherit;
   font-size: 0.8125rem;
-  text-align: center;
 }
 </style>

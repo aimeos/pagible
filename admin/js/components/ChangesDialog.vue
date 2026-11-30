@@ -1,59 +1,39 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { diffLines } from 'diff'
 import { mdiUndoVariant } from '@mdi/js'
 import CmsDialog from './Dialog.vue'
-import { fields, words } from '../history'
-import { itemTitle, stringify } from '../utils'
+import HistoryField from './HistoryField.vue'
+import { fields } from '../history'
+import { stringify } from '../utils'
 import { typeLabelMixin } from '../i18n'
 
 export default {
   mixins: [typeLabelMixin],
 
   components: {
-    CmsDialog
+    CmsDialog,
+    HistoryField
   },
 
   props: {
-    modelValue: { type: Boolean, default: false },
     changed: { type: Object, default: null }
   },
 
-  emits: ['update:modelValue', 'resolve', 'unresolve'],
+  // "close" is for the modal host of ask(), resolve and unresolve are handled by the listeners of its props
+  emits: ['close', 'resolve', 'unresolve'],
 
   setup() {
-    return { mdiUndoVariant, stringify }
+    return { mdiUndoVariant }
   },
 
-  data: () => ({
-    resolved: new Set()
-  }),
+  data() {
+    return {
+      resolved: this.seed()
+    }
+  },
 
   computed: {
-    conflicts() {
-      if (!this.changed) return {}
-
-      const { editor, latest, ...sections } = this.changed
-      const result = {}
-
-      for (const [name, section] of Object.entries(sections)) {
-        const filtered = {}
-
-        for (const [key, info] of Object.entries(section)) {
-          if (info.overwritten) {
-            filtered[key] = info
-          }
-        }
-
-        if (Object.keys(filtered).length) {
-          result[name] = filtered
-        }
-      }
-
-      return result
-    },
-
     labels() {
       return {
         aux: this.$gettext('Fields'),
@@ -64,162 +44,91 @@ export default {
       }
     },
 
-    changes() {
-      const map = {}
-
-      for (const [name, section] of Object.entries(this.conflicts)) {
-        for (const [key, info] of Object.entries(section)) {
-          const isObj = typeof info.overwritten === 'object' && typeof (info.current ?? info.overwritten) === 'object'
-          const prev = info.previous != null
-          const theirsDiff = prev ? this.diff(info.previous, info.overwritten, isObj) : this.diff(info.overwritten, info.current, isObj)
-          const mineDiff = prev ? this.diff(info.previous, info.current, isObj) : null
-          const merge = info.merged ?? null
-          let merged = []
-
-          if (isObj && merge && typeof merge === 'object' && typeof info.current === 'object') {
-            const data = info.current?.data && merge.data
-            merged = this.getChangedFields(data ? info.previous?.data : info.previous, data ? merge.data : merge)
-              .map(f => ({ label: f.label, value: f.new }))
-          } else if (!isObj && merge != null) {
-            merged = [{ value: stringify(merge) }]
-          }
-
-          const sides = [
-            { symbol: '−', css: 'change-theirs', diff: theirsDiff },
-            { symbol: '+', css: 'change-mine', diff: mineDiff }
-          ].filter((side) => side.diff)
-
-          map[`${name}.${key}`] = { theirsDiff, mineDiff, merge, merged, isObj, sides }
-        }
-      }
-      return map
-    },
-
-    // conflicts by section with their changes, so the template doesn't look them up repeatedly
+    // overwritten entries by section with their changes, so the template doesn't derive them repeatedly
     sections() {
-      return Object.entries(this.conflicts).map(([name, section]) => ({
+      const { editor, latest, ...sections } = this.changed || {}
+
+      return Object.entries(sections).map(([name, section]) => ({
         name,
-        entries: Object.entries(section).map(([key, info]) => {
-          const id = `${name}.${key}`
-          return { id, key, info, change: this.changes[id] || {} }
-        })
-      }))
+        entries: Object.entries(section)
+          .filter(([, info]) => info && 'overwritten' in info)
+          .map(([key, info]) => ({ id: `${name}.${key}`, key, info, change: this.change(info) }))
+      })).filter((section) => section.entries.length)
     },
 
     totalConflicts() {
-      return Object.values(this.conflicts).reduce((sum, s) => sum + Object.keys(s).length, 0)
-    },
-
-    show: {
-      get() {
-        return this.modelValue
-      },
-      set(v) {
-        this.$emit('update:modelValue', v)
-      }
+      return this.sections.reduce((sum, section) => sum + section.entries.length, 0)
     }
   },
 
   watch: {
     changed() {
-      this.resolved = new Set()
-    },
-
-    modelValue(val) {
-      if (!val) {
-        this.resolved = new Set()
-      }
-    },
-
-    resolved: {
-      deep: true,
-      handler(val) {
-        if (val.size > 0 && val.size >= this.totalConflicts) {
-          this.show = false
-        }
-      }
+      this.resolved = this.seed()
     }
   },
 
   methods: {
-    // field word diffs for objects, line diffs with word highlights for other values
-    diff(a, b, isObj) {
-      if (isObj) {
-        return this.getChangedFields(a?.data ?? a, b?.data ?? b).map(({ label, old, new: next }) => ({
-          label,
-          words: words(old || '', next || '').map(this.wordDiff)
-        }))
+    // their changes and mine since the common version (or theirs against mine without one) and the merged value
+    change(info) {
+      const isObj = typeof info.overwritten === 'object' && typeof (info.current ?? info.overwritten) === 'object'
+      const prev = info.previous != null
+      const merge = info.merged ?? null
+      let merged = []
+
+      if (isObj && merge && typeof merge === 'object' && typeof info.current === 'object') {
+        merged = this.rows(info.previous, merge, true).map(row => ({ label: row.label, value: stringify(row.field.after) }))
+      } else if (!isObj && merge != null) {
+        merged = [{ value: stringify(merge) }]
       }
 
-      const lines = diffLines(stringify(a), stringify(b))
-      const diff = []
+      const sides = [
+        { symbol: '−', rows: prev ? this.rows(info.previous, info.overwritten, isObj) : this.rows(info.overwritten, info.current, isObj) },
+        { symbol: '+', rows: prev ? this.rows(info.previous, info.current, isObj) : [] }
+      ].filter(side => side.rows.length)
 
-      for (let i = 0; i < lines.length; i++) {
-        const part = lines[i]
-        const next = lines[i + 1]
-
-        if (part.removed && next?.added) {
-          const parts = words(part.value, next.value)
-
-          diff.push({
-            removed: parts.filter(w => !w.added).map(w => ({ value: w.value, highlight: !!w.removed })),
-            added: parts.filter(w => !w.removed).map(w => ({ value: w.value, highlight: !!w.added })),
-            words: parts.map(this.wordDiff),
-          })
-          i++
-        } else if (part.removed) {
-          diff.push({ removed: [{ value: part.value, highlight: true }], added: null })
-        } else if (part.added) {
-          diff.push({ removed: null, added: [{ value: part.value, highlight: true }] })
-        }
-      }
-
-      return diff
-    },
-
-    // changed (nested) fields of both objects with their translated labels
-    getChangedFields(a, b) {
-      return fields(a || {}, b || {}).map((field) => ({
-        label: field.path.map((key) => this.$pgettext('fn', key)).join(' › '),
-        old: stringify(field.before),
-        new: stringify(field.after)
-      }))
+      return { merge, merged, sides }
     },
 
     label(key, info) {
       const block = info.current || info.overwritten
 
       return block?.type
-        ? this.typeLabel(block.type) + ': ' + this.title(block)
+        ? this.$gettext('%{label}: %{value}', { label: this.typeLabel(block.type), value: this.title(block) })
         : this.$pgettext('fn', key)
     },
 
-    merge(section, key) {
-      const merged = this.changes[`${section}.${key}`]?.merge
-
-      if (merged == null) return
-
-      this.resolve(section, key, merged)
-    },
-
-    // the owner applies the value to its item and marks the conflict as resolved
+    // the owner applies the value to its item and marks the conflict as resolved, closes if all are resolved
     resolve(section, key, value) {
       this.$emit('resolve', { section, key, value })
       this.resolved.add(`${section}.${key}`)
+
+      if (this.resolved.size >= this.totalConflicts) {
+        this.$emit('close', true)
+      }
     },
 
-    title(block) {
-      if (!block || typeof block !== 'object' || !block.type) return null
-      return itemTitle(block.data) || this.typeLabel(block.type) || ''
+    // changed (nested) fields of objects with their translated labels or the whole value
+    rows(a, b, isObj) {
+      if (!isObj) return stringify(a) !== stringify(b) ? [{ label: '', field: { before: a, after: b } }] : []
+
+      return fields(a?.data ?? a ?? {}, b?.data ?? b ?? {}).map(field => ({
+        label: field.path.map(key => this.$pgettext('fn', key)).join(' › '),
+        field: { before: field.before, after: field.after }
+      }))
+    },
+
+    // conflicts resolved before the dialog was (re)opened
+    seed() {
+      const { editor, latest, ...sections } = this.changed || {}
+
+      return new Set(Object.entries(sections).flatMap(([name, section]) => Object.entries(section || {})
+        .filter(([, info]) => info && 'overwritten' in info && info.resolved)
+        .map(([key]) => `${name}.${key}`)))
     },
 
     unresolve(section, key) {
       this.$emit('unresolve', { section, key })
       this.resolved.delete(`${section}.${key}`)
-    },
-
-    wordDiff(w) {
-      return { value: w.value, removed: !!w.removed, added: !!w.added }
     }
   }
 }
@@ -227,7 +136,6 @@ export default {
 
 <template>
   <CmsDialog
-    v-model="show"
     :title="$gettext('Conflicts from %{editor}', { editor: changed?.editor || '' })"
     toolbar-color="error"
     max-width="800"
@@ -259,66 +167,32 @@ export default {
           >{{ $gettext('Revert') }}</v-btn>
         </v-card-title>
         <v-card-text class="pt-0">
-          <div class="conflict-diff" :class="{ 'field-diff': change.isObj }" role="group" :aria-label="$gettext('Changes')">
-            <template v-if="change.mineDiff || change.isObj">
-              <template v-for="side in change.sides" :key="side.css">
-                <template v-for="(entry, idx) in side.diff" :key="idx">
-                  <span class="diff-symbol">{{ side.symbol }}</span>
-                  <span v-if="change.isObj" class="diff-label">{{ entry.label }}</span>
-                  <div v-if="entry.words" :class="side.css"><span
-                    v-for="(word, wi) in entry.words" :key="wi"
-                    :class="{ 'highlight-removed': word.removed, 'highlight-added': word.added }"
-                  >{{ word.value }}</span></div>
-                  <div v-else :class="[side.css, entry.removed ? 'highlight-removed' : 'highlight-added']"
-                  >{{ (entry.removed || entry.added)[0].value }}</div>
-                </template>
-              </template>
+          <div class="conflict-diff" role="group" :aria-label="$gettext('Changes')">
+            <template v-for="side in change.sides" :key="side.symbol">
+              <div v-for="(row, idx) in side.rows" :key="idx" class="diff-row">
+                <div class="diff-label"><span class="diff-symbol">{{ side.symbol }}</span> {{ row.label }}</div>
+                <HistoryField :field="row.field" />
+              </div>
             </template>
-            <template v-else>
-              <template v-for="(entry, idx) in change.theirsDiff" :key="idx">
-                <template v-if="entry.removed">
-                  <span class="diff-symbol">−</span>
-                  <div class="removed" :aria-label="$gettext('Removed')"><span
-                    v-for="(word, wi) in entry.removed" :key="wi"
-                    :class="{ highlight: word.highlight }"
-                  >{{ word.value }}</span></div>
-                </template>
-                <template v-if="entry.added">
-                  <span class="diff-symbol">+</span>
-                  <div class="added" :aria-label="$gettext('Added')"><span
-                    v-for="(word, wi) in entry.added" :key="wi"
-                    :class="{ highlight: word.highlight }"
-                  >{{ word.value }}</span></div>
-                </template>
-              </template>
-            </template>
-            <template v-for="(field, idx) in change.merged" :key="'g' + idx">
-              <span class="diff-symbol">⇒</span>
-              <span v-if="change.isObj" class="diff-label">{{ field.label }}</span>
+            <div v-for="(field, idx) in change.merged" :key="'g' + idx" class="diff-row">
+              <div class="diff-label"><span class="diff-symbol">⇒</span> {{ field.label }}</div>
               <div class="merged">{{ field.value }}</div>
-            </template>
+            </div>
           </div>
         </v-card-text>
         <v-card-actions v-if="!resolved.has(id)" class="justify-center">
           <v-btn
-            color="error"
+            v-for="[color, label, value] in [
+              ['error', $gettext('Use theirs'), info.overwritten],
+              ['success', $gettext('Keep mine'), info.current],
+              ...(change.merge != null ? [['primary', $gettext('Merge both'), change.merge]] : [])
+            ]"
+            :key="color"
+            :color="color"
             class="option"
             variant="tonal"
-            @click="resolve(name, key, info.overwritten)"
-          >{{ $gettext('Use theirs') }}</v-btn>
-          <v-btn
-            color="success"
-            class="option"
-            variant="tonal"
-            @click="resolve(name, key, info.current)"
-          >{{ $gettext('Keep mine') }}</v-btn>
-          <v-btn
-            v-if="change.merge != null"
-            color="primary"
-            class="option"
-            variant="tonal"
-            @click="merge(name, key)"
-          >{{ $gettext('Merge both') }}</v-btn>
+            @click="resolve(name, key, value)"
+          >{{ label }}</v-btn>
         </v-card-actions>
       </v-card>
     </template>
@@ -362,26 +236,15 @@ h3.section-header:first-child {
 }
 
 .conflict-diff {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 2px 8px;
-  align-items: baseline;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  border-radius: 6px;
-  padding: 6px 12px;
-  white-space: pre-wrap;
-  word-break: break-word;
-  line-height: 1.5;
-}
-
-.conflict-diff.field-diff {
-  grid-template-columns: auto auto 1fr;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .diff-label {
   font-weight: 500;
+  margin-bottom: 4px;
   opacity: var(--v-medium-emphasis-opacity);
-  white-space: nowrap;
 }
 
 .diff-symbol {
@@ -389,44 +252,12 @@ h3.section-header:first-child {
   user-select: none;
 }
 
-.conflict-diff .added,
-.conflict-diff .removed,
-.conflict-diff .change-theirs,
-.conflict-diff .change-mine,
-.conflict-diff .merged {
-  border-radius: 4px;
-  padding: 4px 6px;
-  min-width: 0;
-}
-
-.conflict-diff .added {
-  background-color: rgba(var(--v-theme-success), 0.2);
-}
-
-.conflict-diff .removed {
-  background-color: rgba(var(--v-theme-error), 0.2);
-}
-
-.conflict-diff .change-theirs {
-  background-color: rgba(var(--v-theme-warning), 0.08);
-}
-
-.conflict-diff .change-mine {
-  background-color: rgba(var(--v-theme-info), 0.08);
-}
-
-.conflict-diff .merged {
+.merged {
   background-color: rgba(var(--v-theme-primary), 0.2);
+  border-radius: 4px;
+  line-height: 1.5;
+  padding: 4px 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
-
-.removed .highlight,
-:is(.change-theirs, .change-mine) .highlight-removed {
-  background-color: rgba(var(--v-theme-error), 0.4);
-}
-
-.added .highlight,
-:is(.change-theirs, .change-mine) .highlight-added {
-  background-color: rgba(var(--v-theme-success), 0.4);
-}
-
 </style>

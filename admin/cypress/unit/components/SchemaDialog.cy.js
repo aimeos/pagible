@@ -44,7 +44,7 @@ describe('SchemaDialog', () => {
     cy.get('button[aria-label="Close"]').should('exist')
   })
 
-  it('emits update:modelValue when close is clicked', () => {
+  it('reports the dismissal to the modal host when close is clicked', () => {
     const onUpdate = cy.spy().as('update')
     cy.mount(SchemaDialog, {
       props: { modelValue: true, 'onUpdate:modelValue': onUpdate },
@@ -52,6 +52,17 @@ describe('SchemaDialog', () => {
     })
     cy.get('button[aria-label="Close"]').click()
     cy.get('@update').should('have.been.calledWith', false)
+  })
+
+  it('emits close with the chosen element', () => {
+    const onClose = cy.spy()
+    cy.mount(SchemaDialog, {
+      props: { modelValue: true, onClose },
+      global: { stubs },
+    }).then(({ wrapper }) => {
+      wrapper.findComponent(stubs.SchemaItems).vm.$emit('add', { type: 'text' })
+      expect(onClose).to.have.been.calledOnceWith({ type: 'text' })
+    })
   })
 
   it('renders the SchemaItems stub', () => {
@@ -98,6 +109,12 @@ describe('SchemaDialog', () => {
     mountDialog({ lang: 'de' })
     cy.contains('.v-tab', 'Shared elements').click()
     cy.get('.element-list-stub').should('have.attr', 'data-filter', JSON.stringify({ lang: 'de' }))
+  })
+
+  it('names the language of the language filter', () => {
+    mountDialog({ lang: 'de' })
+    cy.contains('.v-tab', 'Shared elements').click()
+    cy.get('.filter-lang').should('contain', 'Only elements in Deutsch')
   })
 
   it('lists the shared elements of all languages when the language filter is switched off', () => {

@@ -3,7 +3,7 @@
  */
 
 import { getCurrentInstance, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, shallowReactive } from 'vue'
-import { commands, isMac, routes } from './commands'
+import { commands, isMac } from './commands'
 import { useUserStore } from './stores'
 import { composing } from './utils'
 
@@ -23,11 +23,6 @@ const modKeys = Object.fromEntries(
     .flatMap(([name, cmd]) => cmd.key.map((key) => [(cmd.shift ? 'Shift+' : '') + key, name]))
 )
 
-// second key after "g" and the route it navigates to
-const routeKeys = Object.fromEntries(
-  Object.entries(routes).flatMap(([name, route]) => route.key.map((key) => [key, name]))
-)
-
 // action maps of the mounted views, the last one is the topmost view
 const views = shallowReactive([])
 
@@ -36,12 +31,15 @@ let leader = 0
 const LEADER_TIMEOUT = 1500
 
 let navigate = null
+let panels = () => []
 
 /**
- * Sets the function which navigates to a named route, e.g. (name) => router.push({ name })
+ * Sets the function which navigates to a named route, e.g. (name) => router.push({ name }), and
+ * the one returning the permitted panels with the "key" pressed after "g", e.g. panels() of routes.js
  */
-export function setNavigate(fn) {
+export function setNavigate(fn, list = () => []) {
   navigate = fn
+  panels = list
 }
 
 /**
@@ -262,11 +260,15 @@ export function keydown(e) {
   if (Date.now() - leader < LEADER_TIMEOUT) {
     leader = 0
 
-    if (routeKeys[key] && useUserStore().can(routeKeys[key]) && !overlay() && navigate) {
+    // second key after "g" navigates to the permitted panel
+    const panel = panels().find((item) => item.key === key)
+
+    if (panel && !overlay() && navigate) {
       e.preventDefault()
-      navigate(routeKeys[key])
+      navigate(panel.name)
+      return
     }
-    return
+    // other keys are handled as single key shortcuts
   }
 
   if (key === 'g' && !e.repeat && !overlay()) {

@@ -1,12 +1,12 @@
+import { h } from 'vue'
 import FileDetail from '../../../js/views/FileDetail.vue'
-import { apolloClient } from '../../../js/graphql'
 import { sections } from '../../../js/history'
+import { dialogs } from '../../../js/modal'
 import { useUserStore, useMessageStore } from '../../../js/stores'
 import '../../../js/assets/base.css'
 
 const stubs = {
-  AsideMeta: { template: '<div class="aside-meta-stub" />' },
-  HistoryDialog: { template: '<div class="history-dialog-stub" />' },
+  AsideMeta: { render: () => h('div', { class: 'aside-meta-stub' }) },
   FileDetailItem: { template: '<div class="file-detail-item-stub" />' },
   DetailRefs: { template: '<div class="file-detail-refs-stub" />' },
 }
@@ -28,14 +28,11 @@ function mountDetail(perms = {}, item = {}, apollo = {}) {
     props: { initial: { ...baseItem, ...item } },
     global: {
       stubs,
-      provide: {
-        closeView: () => {},
-      },
       mocks: {
         $apollo: {
           query: () => Promise.resolve({ data: {} }),
           mutate: () => Promise.resolve({ data: {} }),
-          provider: { defaultClient: { cache: { evict() {}, gc() {} } } },
+          cache: { evict() {}, gc() {} },
           ...apollo,
         },
       },
@@ -59,13 +56,13 @@ describe('FileDetail', () => {
   })
 
   it('compares the history with the state of the time the dialog was opened', () => {
-    mountDetail().then(async () => {
+    mountDetail().then(() => {
       const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-      vm.vhistory = true
-      await vm.$nextTick()
+      vm.history()
+      const entry = dialogs.at(-1)
 
-      vm.itemUpdated({ name: 'renamed.jpg' })
-      expect(vm.historyData.data.name).to.equal('photo.jpg')
+      vm.apply({ name: 'renamed.jpg' })
+      expect(entry.props.current.data.name).to.equal('photo.jpg')
     })
   })
 
@@ -184,7 +181,7 @@ describe('FileDetail', () => {
       return vm.replace(event).then(() => {
         expect(event.target.value).to.equal('')
         expect(vm.file).to.equal(null)
-        expect(vm.dirty).to.equal(false)
+        expect(vm.hasChanged).to.equal(false)
       })
     })
   })
@@ -215,7 +212,7 @@ describe('FileDetail', () => {
           expect(files[0]).to.equal(cropped)
           expect(files).to.have.length(2)
           expect(vm.file).to.equal(null)
-          expect(vm.dirty).to.equal(false)
+          expect(vm.hasChanged).to.equal(false)
         })
       })
     })
@@ -231,18 +228,6 @@ describe('FileDetail', () => {
     cy.get('button.btn-history').should('exist')
   })
 
-  it('invalidates file lists', () => {
-    const evict = cy.stub(apolloClient.cache, 'evict')
-    const gc = cy.stub(apolloClient.cache, 'gc')
-
-    mountDetail().then(() => {
-      Cypress.vueWrapper.findComponent(FileDetail).vm.invalidate()
-
-      expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'files' })
-      expect(gc).to.have.been.calledOnce
-    })
-  })
-
   it('renders the aside toggle button', () => {
     mountDetail()
     cy.get('button.btn-sidemenu').should('exist')
@@ -252,23 +237,25 @@ describe('FileDetail', () => {
     it('clears changed and error flags', () => {
       mountDetail().then(() => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.dirty = true
+        vm.dirty = { file: true }
         vm.error = true
         vm.reset()
-        expect(vm.dirty).to.be.false
+        expect(vm.hasChanged).to.be.false
         expect(vm.error).to.be.false
       })
     })
   })
 
   describe('use()', () => {
-    it('assigns version data to item and sets changed to true', () => {
+    it('assigns version data to item, sets changed to true and closes the history', () => {
       mountDetail().then(() => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.use({ data: { name: 'updated.jpg', path: 'new/path.jpg' } })
+        vm.history()
+        const entry = dialogs.at(-1)
+        entry.props.onUse({ data: { name: 'updated.jpg', path: 'new/path.jpg' } })
         expect(vm.item.name).to.equal('updated.jpg')
-        expect(vm.dirty).to.be.true
-        expect(vm.vhistory).to.be.false
+        expect(vm.hasChanged).to.be.true
+        expect(entry.show).to.be.false
       })
     })
 
@@ -278,7 +265,7 @@ describe('FileDetail', () => {
         vm.fileUpdated(new File([''], 'new.jpg'))
         vm.use({ data: { name: 'photo.jpg' } }, true)
         expect(vm.file).to.equal(null)
-        expect(vm.dirty).to.be.false
+        expect(vm.hasChanged).to.be.false
       })
     })
   })
@@ -292,10 +279,10 @@ describe('FileDetail', () => {
         global: { stubs, mocks: { $apollo: { query: () => Promise.resolve({ data: {} }) } } },
       }).then(({ wrapper }) => {
         const vm = wrapper.findComponent(FileDetail).vm
-        vm.itemUpdated({ name: 'renamed.jpg' })
+        vm.apply({ name: 'renamed.jpg' })
 
         expect(vm.item.name).to.equal('renamed.jpg')
-        expect(vm.dirty).to.be.true
+        expect(vm.hasChanged).to.be.true
         expect(initial.name).to.equal('photo.jpg')
       })
     })
@@ -306,7 +293,7 @@ describe('FileDetail', () => {
         vm.itemSynced({ disk: 'private' })
 
         expect(vm.item.disk).to.equal('private')
-        expect(vm.dirty).to.be.false
+        expect(vm.hasChanged).to.be.false
       })
     })
 
@@ -318,7 +305,7 @@ describe('FileDetail', () => {
         expect(vm.item.latestId).to.equal('v9')
         expect(vm.item.published).to.be.false
         expect(vm.savedPreviews).to.equal(JSON.stringify({ 500: 'files/clip.png' }))
-        expect(vm.dirty).to.be.false
+        expect(vm.hasChanged).to.be.false
       })
     })
   })
@@ -337,7 +324,7 @@ describe('FileDetail', () => {
       mountDetail({ 'file:save': true }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
         vm.error = true
-        vm.dirty = true
+        vm.dirty = { file: true }
         vm.save().then(result => {
           expect(result).to.be.false
         })
@@ -363,13 +350,13 @@ describe('FileDetail', () => {
       mountDetail({ 'file:save': true }, { previews: { 480: 'a_480.webp' } }, { mutate }).then(() => {
         // the previews are taken when created, as reload() isn't called without file:view
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.dirty = true
+        vm.dirty = { file: true }
 
         return vm.save().then(() => {
           expect(inputs[0]).to.not.have.property('previews')
 
           vm.item.previews = {}
-          vm.dirty = true
+          vm.dirty = { file: true }
 
           return vm.save()
         }).then(() => {
@@ -396,7 +383,7 @@ describe('FileDetail', () => {
           expect(vm.file).to.equal(null)
 
           vm.item.name = 'renamed.jpg'
-          vm.dirty = true
+          vm.dirty = { file: true }
 
           return vm.save()
         }).then(() => {
@@ -411,7 +398,7 @@ describe('FileDetail', () => {
 
       mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.itemUpdated({ name: 'renamed.jpg' })
+        vm.apply({ name: 'renamed.jpg' })
 
         const first = vm.save()
         const second = vm.save(true)
@@ -432,13 +419,13 @@ describe('FileDetail', () => {
 
       mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         const first = vm.save()
         await new Promise((res) => setTimeout(res, 0))
         expect(mutate).to.have.been.calledOnce
 
-        vm.itemUpdated({ name: 'second.jpg' })
+        vm.apply({ name: 'second.jpg' })
         const second = vm.save(true)
         const third = vm.save(true)
         expect(third).to.equal(second)
@@ -455,7 +442,36 @@ describe('FileDetail', () => {
         expect(await second).to.be.true
         expect(mutate).to.have.been.calledTwice
         expect(vm.item.latestId).to.equal('v3')
-        expect(vm.dirty).to.be.false
+        expect(vm.hasChanged).to.be.false
+      })
+    })
+
+    it('runs a queued request between saves and bases the next save on its version', () => {
+      const resolves = []
+      const mutate = Cypress.sinon.stub().callsFake(() => new Promise((res) => { resolves.push(res) }))
+
+      mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
+        const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
+        const cover = Cypress.sinon.spy(() => vm.itemSynced({ latestId: 'cover' }))
+        vm.apply({ name: 'first.jpg' })
+
+        const first = vm.save()
+        const queued = vm.saveNext(cover)
+        await new Promise((res) => setTimeout(res, 0))
+        expect(cover).not.to.have.been.called
+
+        resolves[0]({ data: { saveFile: { latest: { id: 'v2', data: '{"name":"first.jpg"}' } } } })
+        expect(await first).to.be.true
+        await queued
+        expect(cover).to.have.been.calledOnce
+
+        vm.apply({ name: 'second.jpg' })
+        const second = vm.save()
+        await new Promise((res) => setTimeout(res, 0))
+        expect(mutate.secondCall.args[0].variables.latestId).to.equal('cover')
+
+        resolves[1]({ data: { saveFile: { latest: { id: 'v3', data: '{"name":"second.jpg"}' } } } })
+        expect(await second).to.be.true
       })
     })
 
@@ -466,12 +482,12 @@ describe('FileDetail', () => {
       mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
         const add = Cypress.sinon.spy(useMessageStore(), 'add')
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         const first = vm.save(true)
         await new Promise((res) => setTimeout(res, 0))
 
-        vm.itemUpdated({ name: 'second.jpg' })
+        vm.apply({ name: 'second.jpg' })
         const second = vm.save()
         expect(vm.save(true)).to.equal(second)
 
@@ -493,12 +509,12 @@ describe('FileDetail', () => {
       mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
         const add = Cypress.sinon.spy(useMessageStore(), 'add')
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         const first = vm.save(true)
         await new Promise((res) => setTimeout(res, 0))
 
-        vm.itemUpdated({ name: 'second.jpg' })
+        vm.apply({ name: 'second.jpg' })
         const second = vm.save(true)
         vm.save(true)
 
@@ -519,13 +535,13 @@ describe('FileDetail', () => {
 
       mountDetail({ 'file:save': true, 'file:publish': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         vm.publish()
         await new Promise((res) => setTimeout(res, 0))
         expect(mutate).to.have.been.calledOnce
 
-        vm.itemUpdated({ name: 'second.jpg' })
+        vm.apply({ name: 'second.jpg' })
         resolve({ data: { saveFile: { latest: { id: 'v2', data: '{"name":"first.jpg"}' } } } })
 
         await new Promise((res) => setTimeout(res, 0))
@@ -541,12 +557,12 @@ describe('FileDetail', () => {
 
       mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         const saving = vm.save(true)
         await new Promise((res) => setTimeout(res, 0))
 
-        vm.itemUpdated({ name: 'second.jpg' })
+        vm.apply({ name: 'second.jpg' })
         resolve({ data: { saveFile: {
           latest: { id: 'v2', data: '{"name":"first.jpg"}' },
           changed: JSON.stringify({ latest: { id: 'v3', data: { name: 'first.jpg', path: 'images/other.jpg' } } }),
@@ -555,7 +571,7 @@ describe('FileDetail', () => {
 
         expect(vm.item.name).to.equal('second.jpg')
         expect(vm.item.path).to.equal('images/other.jpg')
-        expect(vm.dirty).to.be.true
+        expect(vm.hasChanged).to.be.true
       })
     })
 
@@ -566,13 +582,13 @@ describe('FileDetail', () => {
       mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
         const file = new File(['png'], 'photo.png', { type: 'image/png' })
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         const saving = vm.save()
         await new Promise((res) => setTimeout(res, 0))
         expect(mutate).to.have.been.calledOnce
 
-        vm.itemUpdated({ name: 'second.jpg' })
+        vm.apply({ name: 'second.jpg' })
         vm.fileUpdated(file)
         resolve({ data: { saveFile: { latest: { id: 'v2', data: '{"name":"first.jpg","path":"images/new.jpg"}' } } } })
         await saving
@@ -581,7 +597,7 @@ describe('FileDetail', () => {
         expect(vm.item.path).to.equal('images/new.jpg')
         expect(vm.item.latestId).to.equal('v2')
         expect(vm.file).to.equal(file)
-        expect(vm.dirty).to.be.true
+        expect(vm.hasChanged).to.be.true
       })
     })
 
@@ -595,7 +611,7 @@ describe('FileDetail', () => {
 
       mountDetail({ 'file:save': true, 'file:publish': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         vm.publish()
         await new Promise((res) => setTimeout(res, 10))
@@ -616,7 +632,7 @@ describe('FileDetail', () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
         const messages = useMessageStore()
         messages.queue = []
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         vm.publish()
         await new Promise((res) => setTimeout(res, 10))
@@ -632,10 +648,10 @@ describe('FileDetail', () => {
 
       mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         expect(await vm.save(true)).to.be.false
-        expect(vm.dirty).to.be.true
+        expect(vm.hasChanged).to.be.true
       })
     })
 
@@ -645,7 +661,7 @@ describe('FileDetail', () => {
 
       mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         const first = vm.save(true)
         await new Promise((res) => setTimeout(res, 0))
@@ -668,7 +684,7 @@ describe('FileDetail', () => {
 
         const first = vm.save(true)
         // the fields apply their changes in the next tick, before the item is saved
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
         const second = vm.save(true)
 
         await new Promise((res) => setTimeout(res, 0))
@@ -689,11 +705,11 @@ describe('FileDetail', () => {
 
       mountDetail({ 'file:save': true }, {}, { mutate }).then(async () => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-        vm.itemUpdated({ name: 'first.jpg' })
+        vm.apply({ name: 'first.jpg' })
 
         const first = vm.save(true)
         await new Promise((res) => setTimeout(res, 0))
-        vm.itemUpdated({ name: 'second.jpg' })
+        vm.apply({ name: 'second.jpg' })
         vm.save(true)
 
         rejects[0](new Error('invalid'))
@@ -807,7 +823,7 @@ describe('FileDetail', () => {
       mountDetail({ 'file:save': true }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
         vm.changed = { editor: 'x', data: { name: { previous: 'a', current: 'b', overwritten: 'c' } } }
-        vm.dirty = true
+        vm.dirty = { file: true }
         cy.get('.menu-save').should('have.class', 'text-warning')
       })
     })

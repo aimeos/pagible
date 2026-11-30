@@ -2,7 +2,7 @@
  * @license MIT, https://opensource.org/license/mit
  */
 
-import { defineStore } from 'pinia'
+import { defineStore } from './define'
 
 export const useDrawerStore = defineStore('drawer', {
   state: () => ({

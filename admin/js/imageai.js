@@ -46,21 +46,13 @@ const UPSCALE_IMAGE = gql`
  * AI operations on the image shown in the image editor: erasing, inpainting, repainting,
  * isolating, uncropping and upscaling the image or the selected area
  *
- * Requires the item and readonly props, the cropper, selected, width, height, user and messages
- * properties and the clear(), image() and replace() methods.
+ * Requires the item and readonly props, the cropper, destroyed, user and messages properties and the
+ * clear(), image() and replace() methods. Prompts and uncrop sizes come from FileImageToolbar.
  */
 export const imageAi = {
   data() {
     return {
-      edittext: null,
-      extend: {
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0
-      },
       loading: {},
-      menu: {},
       preparing: false
     }
   },
@@ -69,56 +61,30 @@ export const imageAi = {
     // only one AI operation at a time, the last result would replace the others otherwise
     aiBusy() {
       return this.preparing || hasTrue(this.loading)
-    },
-
-    edges() {
-      const hint = ' ‒ ' + this.$gettext('Number of pixels added at this side of the image')
-
-      return [
-        [['top', this.$pgettext('image edge', 'Top') + hint]],
-        [
-          ['left', this.$pgettext('image edge', 'Left') + hint],
-          ['right', this.$pgettext('image edge', 'Right') + hint]
-        ],
-        [['bottom', this.$pgettext('image edge', 'Bottom') + hint]]
-      ]
-    },
-
-    factors() {
-      return [16, 8, 4, 2].filter((f) => this.width * f <= 4096 && this.height * f <= 4096)
     }
   },
 
   methods: {
     erase() {
-      if (!this.cropper || this.aiBusy) return
       return this.run('image:erase', ERASE_IMAGE, this.$gettext('Error erasing image part'), () => this.masked())
     },
 
-    inpaint() {
-      if (!this.cropper || this.aiBusy || !this.edittext?.trim()) {
-        return
-      }
+    inpaint(prompt) {
+      if (!prompt?.trim()) return
 
       return this.run('image:inpaint', INPAINT_IMAGE, this.$gettext('Error editing image part'), () =>
-        this.masked().then((files) => ({ ...files, prompt: this.edittext }))
+        this.masked().then((files) => ({ ...files, prompt }))
       )
     },
 
     isolate() {
-      if (!this.cropper || this.aiBusy) return
-
-      // without a crop box, the whole image is used
-      this.clear()
-
       return this.run('image:isolate', ISOLATE_IMAGE, this.$gettext('Error removing background'), () =>
-        this.croppedFile().then((file) => ({ file }))
+        this.croppedFile().then((file) => ({ file })), true
       )
     },
 
+    // returns the canvas with the selected area in white on black
     mask() {
-      if (!this.cropper) return null
-
       const canvas = document.createElement('canvas')
       const context = canvas.getContext('2d')
 
@@ -134,23 +100,17 @@ export const imageAi = {
       context.fillStyle = 'white'
       context.fillRect(crop.x, crop.y, crop.width, crop.height)
 
-      const origToBlob = canvas.toBlob.bind(canvas)
-      canvas.toBlob = (callback, ...args) => {
-        origToBlob((blob) => {
-          canvas.width = 0
-          canvas.height = 0
-          callback(blob)
-        }, ...args)
-      }
-
       return canvas
     },
 
     // returns the cropped area or the whole image as PNG upload file
     croppedFile() {
-      return canvasBlob(this.cropper.getCroppedCanvas()).then((blob) =>
-        new File([blob], 'image.png', { type: 'image/png' })
-      )
+      const canvas = this.cropper.getCroppedCanvas()
+
+      // the canvas memory is freed after encoding
+      return canvasBlob(canvas)
+        .finally(() => (canvas.width = canvas.height = 0))
+        .then((blob) => new File([blob], 'image.png', { type: 'image/png' }))
     },
 
     // edited images are PNG files while the original keeps its own type
@@ -160,23 +120,23 @@ export const imageAi = {
 
     // returns the image and the mask of the selected area as upload files
     masked() {
-      return this.image().then((blob) =>
-        canvasBlob(this.mask()).then((mask) => ({
-          file: this.imageFile(blob),
-          mask: new File([mask], 'mask', { type: 'image/png' })
-        }))
-      )
+      return this.image().then((blob) => {
+        const canvas = this.mask()
+
+        // the canvas memory is freed after encoding
+        return canvasBlob(canvas)
+          .finally(() => (canvas.width = canvas.height = 0))
+          .then((mask) => ({
+            file: this.imageFile(blob),
+            mask: new File([mask], 'mask', { type: 'image/png' })
+          }))
+      })
     },
 
     // runs the AI image mutation and replaces the image by the result
     mutate(action, mutation, variables, msg) {
-      if (this.readonly || !this.user.can(action)) {
-        this.messages.denied()
-        return this.clear()
-      }
-
-      // only one operation at a time, run() resets the preparing state before calling this method
-      if (this.aiBusy) {
+      // no paid request if the editor was closed while preparing the image
+      if (this.destroyed) {
         return Promise.resolve()
       }
 
@@ -192,31 +152,32 @@ export const imageAi = {
           context: { hasUpload: true }
         })
         .then((response) => {
-          if (this.item.path === path) {
-            this.replace(toBlob(response.data?.[action.split(':')[1]]))
+          // nothing to show if the editor was closed meanwhile
+          if (!this.destroyed && this.item.path === path) {
+            const blob = toBlob(response.data?.[action.split(':')[1]])
+
+            // keep the pending crop if the result is empty
+            if (!blob) {
+              throw new Error(`No data in ${action} mutation result`, { cause: response })
+            }
+
+            this.replace(blob)
           }
         })
-        .catch((error) => this.messages.error(msg, error))
+        .catch((error) => this.destroyed || this.messages.error(msg, error))
         .finally(() => {
           this.loading[action] = false
-          this.clear()
+          if (!this.destroyed) this.clear()
         })
     },
 
-    painted() {
-      this.selected ? this.inpaint() : this.repaint()
-      this.menu['paint'] = false
-    },
-
-    repaint() {
-      if (this.aiBusy || !this.edittext?.trim()) {
-        return
-      }
+    repaint(prompt) {
+      if (!prompt?.trim()) return
 
       return this.run('image:repaint', REPAINT_IMAGE, this.$gettext('Error editing image'), () =>
         this.image().then((blob) => ({
           file: this.imageFile(blob),
-          prompt: this.edittext
+          prompt
         }))
       )
     },
@@ -230,9 +191,21 @@ export const imageAi = {
      * @param {object} mutation GraphQL mutation document
      * @param {string} msg Translated, user-facing error message
      * @param {() => Promise<object>} prepare Returns the mutation variables
-     * @returns {Promise<void>} Resolves when the operation finished, errors are reported
+     * @param {boolean} whole Removes the crop box first, so the whole image is used
+     * @returns {Promise<void>|undefined} Resolves when the operation finished, errors are reported
      */
-    run(action, mutation, msg, prepare) {
+    run(action, mutation, msg, prepare, whole = false) {
+      if (!this.cropper || this.aiBusy) return
+
+      // checked before preparing, which encodes the image and removes the crop box
+      if (this.readonly || !this.user.can(action)) {
+        this.messages.denied()
+        this.clear()
+        return
+      }
+
+      if (whole) this.clear()
+
       this.preparing = true
 
       // a synchronous error in prepare() must reset the preparing state too
@@ -242,44 +215,29 @@ export const imageAi = {
           this.preparing = false
           return this.mutate(action, mutation, variables, msg)
         })
-        .catch((error) => this.messages.error(msg, error))
+        .catch((error) => this.destroyed || this.messages.error(msg, error))
         .finally(() => {
           this.preparing = false
         })
     },
 
-    uncrop() {
-      if (!this.cropper || this.aiBusy || (!this.extend.top && !this.extend.right && !this.extend.bottom && !this.extend.left)) {
-        return
-      }
-
-      // without a crop box, the whole image is used
-      this.clear()
+    uncrop(extend) {
+      if (!extend.top && !extend.right && !extend.bottom && !extend.left) return
 
       return this.run('image:uncrop', UNCROP_IMAGE, this.$gettext('Error uncropping image'), () =>
         this.croppedFile().then((file) => ({
           file,
-          top: this.extend.top ?? 0,
-          right: this.extend.right ?? 0,
-          bottom: this.extend.bottom ?? 0,
-          left: this.extend.left ?? 0
-        }))
+          top: extend.top ?? 0,
+          right: extend.right ?? 0,
+          bottom: extend.bottom ?? 0,
+          left: extend.left ?? 0
+        })), true
       )
     },
 
-    uncropped() {
-      this.uncrop()
-      this.menu['uncrop'] = false
-    },
-
     upscale(factor) {
-      if (!this.cropper || this.aiBusy) return
-
-      // without a crop box, the whole image is used
-      this.clear()
-
       return this.run('image:upscale', UPSCALE_IMAGE, this.$gettext('Error upscaling image'), () =>
-        this.croppedFile().then((file) => ({ file, factor }))
+        this.croppedFile().then((file) => ({ file, factor })), true
       )
     }
   }

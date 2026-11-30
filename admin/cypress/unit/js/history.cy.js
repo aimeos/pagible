@@ -1,4 +1,4 @@
-import { blocks, filechanges, filepairs, lineRows, plaintext, restore, sections, tableRows, words } from '../../../js/history'
+import { blocks, cards, definition, filechanges, filepairs, lineRows, plaintext, restore, sections, tableRows, words } from '../../../js/history'
 import { detailBase } from '../../../js/detail'
 
 const block = (id, text = id) => ({ id, type: 'text', group: 'main', data: { text } })
@@ -10,8 +10,10 @@ const context = () => ({
   messages: { add: cy.spy(), denied: cy.spy() },
   $gettext: value => value,
 })
-const load = (vm, key = 'page', id = 'id', convert = value => value) =>
-  detailBase.methods.loadVersions.call({ ...vm, type: key }, 'query', id, convert)
+const load = (vm, key = 'page', id = 'id', files = () => []) => {
+  const ctx = { ...vm, type: key, queries: { versions: 'query' }, variables: () => ({}), versionFiles: files }
+  return detailBase.methods.versions.call(ctx, id)
+}
 
 describe('History comparisons and restoration', () => {
   it('ignores metadata and object key order without ignoring real scalar changes', () => {
@@ -165,7 +167,7 @@ describe('History comparisons and restoration', () => {
     expect(restore(current, target, diffs, key => key === moveKey(entry)).content).to.deep.equal([current.content[1], a, c])
   })
 
-  it('updates derived media references when restoring a single image field', () => {
+  it('restores a single image field and leaves the derived file lists to saving', () => {
     const image = id => ({ id, type: 'file' })
     const current = { content: [{ ...a, data: { image: image('new'), other: image('keep') }, files: ['new', 'keep'] }] }
     const target = { content: [{ ...a, data: { image: image('old'), other: image('different') }, files: ['old', 'different'] }] }
@@ -173,21 +175,21 @@ describe('History comparisons and restoration', () => {
     expect(diffs.content[0].fields).to.have.length(2)
     const field = diffs.content[0].fields.find(field => field.path.at(-1) === 'image')
     const result = restore(current, target, diffs, key => key === field.key)
-    expect(result.content[0].files).to.deep.equal(['old', 'keep'])
+    expect(result.content[0].data.image).to.deep.equal(image('old'))
     expect(result.content[0].data.other).to.deep.equal(image('keep'))
-    expect(current.content[0].files).to.deep.equal(['new', 'keep'])
+    expect(current.content[0].data.image).to.deep.equal(image('new'))
   })
 
-  it('keeps meta and configuration media references consistent with partially restored data', () => {
+  it('partially restores the media of meta and configuration entries', () => {
     for (const section of ['meta', 'config']) {
       const current = { [section]: { seo: { type: 'seo', data: { image: { type: 'file', id: 'new' }, title: 'Keep' }, files: ['new'] } } }
       const target = { [section]: { seo: { type: 'seo', data: { image: { type: 'file', id: 'old' }, title: 'Old' }, files: ['old'] } } }
       const diffs = sections(current, target)
       const field = diffs[section].find(field => field.path.at(-1) === 'image')
       const result = restore(current, target, diffs, key => key === field.key)
-      expect(result[section].seo.files).to.deep.equal(['old'])
+      expect(result[section].seo.data.image).to.deep.equal({ type: 'file', id: 'old' })
       expect(result[section].seo.data.title).to.equal('Keep')
-      expect(current[section].seo.files).to.deep.equal(['new'])
+      expect(current[section].seo.data.image).to.deep.equal({ type: 'file', id: 'new' })
     }
   })
 
@@ -235,13 +237,93 @@ describe('History text presentation', () => {
 
 })
 
+describe('History cards', () => {
+  it('compares each version with the previous one and the unsaved state with the latest version', () => {
+    const current = { data: { title: 'Current', content: [a] } }
+    const versions = [
+      { id: 'v2', data: { title: 'Saved', content: [a] } },
+      { id: 'v1', data: { title: 'Saved', content: [b] } }
+    ]
+    const result = cards(versions, current)
+
+    expect(result.map(card => card.key)).to.deep.equal(['current', 'version:v2'])
+    expect(result[0]).to.include({ before: versions[0], after: current, unsaved: true, fileCount: 0 })
+    expect(result[0].keys).to.deep.equal(['["title"]'])
+    expect(result[0].selection).to.deep.equal({ '["title"]': true })
+    expect(result[1]).to.include({ before: versions[1], after: versions[0], unsaved: false })
+    expect(result[1].keys).to.deep.equal(result[1].diffs.content.flatMap(block => block.keys))
+    expect(result[1].expanded).to.deep.equal(result[1].diffs.content.map(block => block.key))
+    expect(result[1].remaining).to.deep.equal({ before: [], after: [] })
+  })
+
+  it('drops unchanged unsaved states but keeps unchanged versions', () => {
+    const saved = { id: 'v2', data: { title: 'Saved' } }
+    const result = cards([saved, { data: { title: 'Saved' } }], { data: { title: 'Saved' } })
+
+    expect(result.map(card => card.key)).to.deep.equal(['version:v2'])
+    expect(result[0].keys).to.deep.equal([])
+    expect(cards([saved], { data: { title: 'Saved' } })).to.deep.equal([])
+    expect(cards([], { data: { title: 'Current' } })).to.deep.equal([])
+  })
+
+  it('expands only the first changed block if many blocks changed', () => {
+    const list = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => block(id))
+    const many = cards([{ data: { content: list } }, { data: { content: [] } }])[0]
+    const few = cards([{ data: { content: list.slice(0, 5) } }, { data: { content: [] } }])[0]
+
+    expect(many.expanded).to.deep.equal([many.diffs.content[0].key])
+    expect(few.expanded).to.have.length(5)
+  })
+
+  it('counts the changed files of a version', () => {
+    const file = { id: 'f1', name: 'A.jpg', path: 'a.jpg', mime: 'image/jpeg' }
+    const result = cards([{ data: {}, files: { f1: { ...file, name: 'B.jpg' } } }, { data: {}, files: { f1: file } }])
+
+    expect(result[0]).to.include({ fileCount: 1 })
+    expect(result[0].remaining.after.map(entry => entry.name)).to.deep.equal(['B.jpg'])
+  })
+})
+
+describe('History field definitions', () => {
+  const schemas = {
+    content: {
+      text: { fields: { text: { type: 'markdown' } } },
+      cards: { fields: { items: { type: 'items', item: { title: { type: 'string' } } } } }
+    },
+    meta: { seo: { fields: { title: { type: 'string', label: 'SEO title' } } } },
+    config: { theme: { fields: { color: { type: 'color' } } } }
+  }
+
+  it('resolves the definitions of content block fields', () => {
+    const card = { before: { data: {} }, after: { data: {} } }
+    expect(definition(schemas, card, { path: ['data', 'text'] }, { after: a })).to.deep.equal({ type: 'markdown' })
+    expect(definition(schemas, card, { path: ['data', 'items'] }, { before: { type: 'cards' } }).type).to.equal('items')
+    expect(definition(schemas, card, { path: ['data', 'items', 'title'] }, { before: { type: 'cards' } })).to.deep.equal({ type: 'string' })
+  })
+
+  it('resolves the definitions of meta, config and element fields', () => {
+    const card = { before: { data: { config: { theme: { type: 'theme' } } } }, after: { data: { type: 'text', meta: { seo: { type: 'seo' } } } } }
+    expect(definition(schemas, card, { path: ['meta', 'seo', 'data', 'title'] })).to.include({ label: 'SEO title' })
+    expect(definition(schemas, card, { path: ['config', 'theme', 'data', 'color'] })).to.deep.equal({ type: 'color' })
+    expect(definition(schemas, card, { path: ['data', 'text'] })).to.deep.equal({ type: 'markdown' })
+  })
+
+  it('returns an empty definition for unknown fields and positions', () => {
+    const card = { before: { data: {} }, after: { data: {} } }
+    expect(definition(schemas, card, { position: true })).to.deep.equal({})
+    expect(definition(schemas, card, { path: ['title'] })).to.deep.equal({})
+    expect(definition({}, card, { path: ['meta', 'seo', 'data', 'title'] })).to.deep.equal({})
+  })
+})
+
 describe('History version loading', () => {
   for (const key of ['page', 'element', 'file']) {
     it(`loads and converts ${key} snapshots without caching`, async () => {
       const vm = context()
-      vm.$apollo.query.resolves({ data: { [key]: { versions: [{ data: '{"title":"Saved"}' }] } } })
-      const result = await load(vm, key, 'saved-id', version => ({ data: JSON.parse(version.data) }))
-      expect(result).to.deep.equal([{ data: { title: 'Saved' } }])
+      vm.$apollo.query.resolves({ data: { [key]: { versions: [{ id: 'v1', data: '{"title":"Saved"}', aux: '{"meta":{}}' }] } } })
+      const result = await load(vm, key, 'saved-id', (version, data) => [data.title])
+      expect(result).to.deep.equal([{ id: 'v1', data: { title: 'Saved', meta: {} }, files: ['Saved'] }])
+      expect(Object.isFrozen(result[0].data)).to.equal(true)
       expect(vm.user.can).to.have.been.calledWith(key + ':view')
       expect(vm.$apollo.query).to.have.been.calledOnceWithExactly({ query: 'query', variables: { id: 'saved-id' }, fetchPolicy: 'no-cache' })
     })

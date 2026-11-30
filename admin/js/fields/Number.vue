@@ -1,7 +1,6 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { required } from '../rules'
 import { fieldBase } from '../field'
 
 /**
@@ -22,8 +21,9 @@ export default {
   },
 
   computed: {
-    rules() {
-      return [required(this.$gettext, this.config.required)]
+    // the default only applies to new values, a cleared field stays empty and is validated as such
+    value() {
+      return this.modelValue === undefined ? (this.config.default ?? null) : this.modelValue
     }
   }
 }
@@ -31,20 +31,13 @@ export default {
 
 <template>
   <v-number-input
-    :hint="config.hint && $pgettext('fh', config.hint)"
-    :error="hasError"
-    :rules="rules"
-    :readonly="readonly"
+    v-bind="input"
     :clearable="!readonly && !config.required"
     :max="config.max"
     :min="config.min"
     :precision="config.precision"
     :step="config.step ?? 1"
-    :placeholder="config.placeholder || ''"
-    :modelValue="modelValue ?? config.default"
+    :modelValue="value"
     @update:modelValue="$emit('update:modelValue', $event)"
-    density="comfortable"
-    hide-details="auto"
-    variant="outlined"
   ></v-number-input>
 </template>

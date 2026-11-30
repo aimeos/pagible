@@ -12,6 +12,25 @@ export const browser = {
 }
 
 /**
+ * Calls the function for the chunks of the IDs in parallel and merges the returned lists,
+ * e.g. to stay below the GraphQL complexity limit
+ *
+ * @param {Array} ids List of IDs or other items
+ * @param {number} size Maximum number of items per chunk
+ * @param {Function} fn Called with each chunk, returns a list or a promise resolving to a list
+ * @returns {Promise<Array>} Merged results of all chunks
+ */
+export async function chunked(ids, size, fn) {
+  const chunks = []
+
+  for (let i = 0; i < ids.length; i += size) {
+    chunks.push(ids.slice(i, i + size))
+  }
+
+  return (await Promise.all(chunks.map((chunk) => fn(chunk)))).flat()
+}
+
+/**
  * Deep clones a value, unwrapping reactive proxies at every level. structuredClone()
  * alone fails on nested proxies (e.g. from spreading reactive objects).
  *
@@ -52,16 +71,6 @@ export const INPUT_DELAY = 300
 export const DRAG_ANIMATION = 300
 
 /**
- * Creates a debounced version of a function that returns a Promise. All calls of one burst
- * share the result of the final invocation and the returned function exposes a cancel()
- * method that clears any pending invocation and resolves the waiting calls with undefined
- * and a flush() method that runs a pending invocation immediately.
- *
- * @param {Function} func Function to debounce
- * @param {number} delay Delay in milliseconds
- * @returns {Function} Debounced function (with cancel() and flush() methods) that returns a Promise
- */
-/**
  * Checks if the key event belongs to the input of an input method editor, e.g. Enter confirming a CJK word
  *
  * Safari sends the confirming keydown after the composition ended, only recognizable by its key code.
@@ -90,6 +99,16 @@ export function moveStep(ev, horizontal = false, rtl = false) {
   return horizontal && rtl ? -step : step
 }
 
+/**
+ * Creates a debounced version of a function that returns a Promise. All calls of one burst
+ * share the result of the final invocation and the returned function exposes a cancel()
+ * method that clears any pending invocation and resolves the waiting calls with undefined
+ * and a flush() method that runs a pending invocation immediately.
+ *
+ * @param {Function} func Function to debounce
+ * @param {number} delay Delay in milliseconds
+ * @returns {Function} Debounced function (with cancel() and flush() methods) that returns a Promise
+ */
 export function debounce(func, delay) {
   let timer
   let invoke = null // runs the pending invocation
@@ -136,6 +155,34 @@ export function debounce(func, delay) {
 }
 
 /**
+ * Creates a runner for requests where only the latest one counts, e.g. searches while typing.
+ * Promises of older requests and those pending when cancel() is called never settle,
+ * so their results, errors and finally() callbacks are ignored.
+ *
+ * @returns {Function} run(promise) returning a Promise, with a cancel() method
+ */
+export function latest() {
+  let seq = 0
+
+  function run(promise) {
+    const id = ++seq
+
+    return new Promise((resolve, reject) => {
+      Promise.resolve(promise).then(
+        (value) => id === seq && resolve(value),
+        (error) => id === seq && reject(error)
+      )
+    })
+  }
+
+  run.cancel = () => {
+    seq++
+  }
+
+  return run
+}
+
+/**
  * Returns the string with the first character in upper case
  *
  * @param {string} str String to convert
@@ -169,6 +216,16 @@ export function hasTrue(obj) {
 }
 
 /**
+ * Checks if any entry of the object or list is flagged as invalid by its "_error" property
+ *
+ * @param {Object|Array|null} entries Entries to check
+ * @returns {boolean} True if any entry has an error
+ */
+export function invalid(entries) {
+  return Object.values(entries || {}).some((el) => el?._error)
+}
+
+/**
  * Returns the date in the "YYYY-MM-DD HH:MM:SS" UTC format used by the server
  *
  * @param {Date} date Date to format, now by default
@@ -187,8 +244,22 @@ export function dbDate(date = new Date()) {
  * @returns {string} Localized date
  */
 export function formatDate(value, locale, time = true) {
-  const date = new Date(value)
+  // server dates without time zone are UTC, see dbDate()
+  const utc = typeof value === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)
+  const date = new Date(utc ? value.replace(' ', 'T') + 'Z' : value)
   return time ? date.toLocaleString(locale) : date.toLocaleDateString(locale)
+}
+
+/**
+ * Returns the label of the scheduled publication date of an item
+ *
+ * @param {Object} item Item with "publish_at" date
+ * @param {Function} $gettext Translation function
+ * @param {string} locale UI locale, e.g. $vuetify.locale.current
+ * @returns {string} Translated label, e.g. "Scheduled for 1/2/2026"
+ */
+export function scheduled(item, $gettext, locale) {
+  return $gettext('Scheduled for %{date}', { date: formatDate(item.publish_at, locale, false) })
 }
 
 /**
@@ -209,7 +280,7 @@ export function itemTitle(data) {
         : []
 
   return (
-    (
+    String(
       data?.title ||
       data?.text ||
       Object.values(data || {})

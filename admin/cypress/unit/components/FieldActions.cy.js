@@ -1,3 +1,4 @@
+import DictateButton from '../../../js/components/DictateButton.vue'
 import FieldActions from '../../../js/components/FieldActions.vue'
 import { useUserStore } from '../../../js/stores'
 
@@ -38,9 +39,7 @@ describe('FieldActions', () => {
 
   it('appends dictated text to the field value', () => {
     mountActions().then((wrapper) => {
-      cy.stub(wrapper.vm.dictation, 'toggle').callsFake((done) => done('world'))
-
-      wrapper.vm.record()
+      wrapper.findComponent(DictateButton).vm.record('world')
       expect(wrapper.emitted('update')).to.deep.equal([['Hello world']])
     })
   })

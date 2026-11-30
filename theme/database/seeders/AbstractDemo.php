@@ -385,6 +385,7 @@ abstract class AbstractDemo
         ] )->view;
 
         $data = [
+            'lang' => 'en',
             'name' => 'Home',
             'title' => $title,
             'path' => '',
