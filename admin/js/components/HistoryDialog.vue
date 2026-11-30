@@ -72,7 +72,7 @@ export default {
       const element = Object.values((block.after ? card.after : card.before).elements || {}).find(element => element.id === item?.refid)
       const title = plaintext(element?.name || item?.data?.title || item?.data?.text || '').replace(/\s+/g, ' ').slice(0, MAX_TITLE_LENGTH)
       const type = item?.type === 'reference' ? this.$gettext('Shared element')
-        : item?.type ? this.typeLabel(item.type) : this.$gettext('Content block')
+        : item?.type ? this.typeLabel(this.schemas.content?.[item.type]?.label || item.type) : this.$gettext('Content block')
       return title ? this.$gettext('%{label}: %{value}', { label: type, value: title }) : type
     },
 
