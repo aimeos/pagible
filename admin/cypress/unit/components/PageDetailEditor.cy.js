@@ -271,10 +271,16 @@ describe('PageDetailEditor', () => {
       const editor = wrapper.findComponent(PageDetailEditor)
       const reload = cy.spy(editor.vm, 'reload')
 
+      // an unchanged path reloads the preview
+      editor.vm.$options.watch.saveCount.call(editor.vm, 1)
+      expect(editor.vm.saved).to.deep.equal({ domain: '', path: 'test-page' })
+      expect(reload).to.have.been.calledOnce
+
+      // a changed path changes the URL, which remounts the iframe without reloading
       editor.vm.item.path = 'renamed'
       expect(editor.vm.saved.path).to.equal('test-page')
 
-      editor.vm.$options.watch.saveCount.call(editor.vm, 1)
+      editor.vm.$options.watch.saveCount.call(editor.vm, 2)
 
       expect(editor.vm.saved).to.deep.equal({ domain: '', path: 'renamed' })
       expect(reload).to.have.been.calledOnce

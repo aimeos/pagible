@@ -70,10 +70,13 @@ describe('FileAiDialog', () => {
       const dialog = wrapper.findComponent(FileAiDialog)
       const item = { blob: new Blob(['image'], { type: 'image/png' }), mime: 'image/png', name: 'Image', path: 'blob:generated' }
 
+      // only images still in the list are used after uploading
+      dialog.vm.items.push(item)
       dialog.vm.add(item)
     })
 
-    cy.get('button[aria-label="Close"]').click().then(() => {
+    // the image list and loading card can cover the toolbar in the small test viewport
+    cy.get('button[aria-label="Close"]').click({ force: true }).then(() => {
       const dialog = Cypress.vueWrapper.findComponent(FileAiDialog)
       const [pending] = dialog.emitted('close')[0]
 
@@ -207,6 +210,7 @@ describe('FileAiDialog', () => {
       const error = cy.stub(vm.messages, 'error')
       const item = { blob: new Blob(['image'], { type: 'image/png' }), mime: 'image/png', name: 'Image', path: 'blob:generated' }
 
+      vm.items.push(item)
       vm.add(item)
       expect(vm.uploading).to.equal(true)
 

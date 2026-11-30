@@ -124,8 +124,9 @@ describe('AccessUsers', () => {
     const query = cy.stub().resolves({ data: { permissions: { roles: ['editor', 'publisher'], permissions: [] } } })
 
     mountUsers({ $apollo: { query } }).then(async (vm) => {
+      // the drafts are synced with the found user like after searching
       vm.result = { ...vm.result, langs: ['de'] }
-      vm.langsMode = 'some'
+      vm.sync()
       vm.langsDraft = ['de', 'fr']
 
       await vm.loadPermissions()

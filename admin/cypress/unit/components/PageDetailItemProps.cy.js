@@ -133,7 +133,7 @@ describe('PageDetailItemProps', () => {
 
   it('accepts redirect URLs with upper-case scheme and host', () => {
     mountProps().then(({ wrapper }) => {
-      const [rule] = wrapper.vm.redirectRules
+      const [rule] = wrapper.findComponent(PageDetailItemProps).vm.redirectRules
 
       expect(rule('HTTPS://Example.COM/Path')).to.equal(true)
       expect(rule('//WWW.Example.com')).to.equal(true)

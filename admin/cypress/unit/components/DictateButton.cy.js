@@ -110,7 +110,9 @@ describe('DictateButton', () => {
       wrapper.vm.audio = Promise.resolve({ stop: () => new Promise((res) => (resolve = res)) })
       wrapper.vm.toggle()
 
-      cy.wrap(wrapper.vm).its('busy').should('equal', true)
+      expect(wrapper.vm.busy).to.equal(true)
+      // the recording is stopped asynchronously, Cypress commands may run before
+      cy.wrap(null).should(() => expect(resolve).to.be.a('function'))
       cy.then(() => {
         wrapper.vm.stop()
         // without the permission, transcribe() resolves to an empty transcription without a request

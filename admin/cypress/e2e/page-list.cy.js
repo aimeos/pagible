@@ -541,7 +541,7 @@ describe('Page List', () => {
     cy.contains('.page-action-menu .v-btn', 'Copy').then(($copy) => {
       const copy = getComputedStyle($copy[0])
 
-      cy.contains('.page-action-menu .v-btn', 'Insert').should(($insert) => {
+      cy.contains('.page-action-menu .v-list-group__header', 'Insert').should(($insert) => {
         const insert = getComputedStyle($insert[0])
 
         expect(insert.color).to.equal(copy.color)
@@ -555,7 +555,7 @@ describe('Page List', () => {
     cy.contains('.page-action-menu .v-btn', 'Cut').then(($cut) => {
       const cut = getComputedStyle($cut[0])
 
-      cy.contains('.page-action-menu .v-btn', 'Paste').should(($paste) => {
+      cy.contains('.page-action-menu .v-list-group__header', 'Paste').should(($paste) => {
         const paste = getComputedStyle($paste[0])
 
         expect(paste.color).to.equal(cut.color)
@@ -634,10 +634,14 @@ describe('Page List', () => {
   })
 
   it('bulk actions menu shows Publish, Access, Enable, Disable, Delete, Purge', () => {
+    // status actions are only offered if they apply to a selected page
     const page = makePage()
+    const disabled = makePage({ id: '2', latest: { ...page.latest, id: '20', data: JSON.stringify({
+      ...JSON.parse(page.latest.data), name: 'About', path: '/about', status: 0,
+    }) } })
     page.latest.published = false
-    visitPages([page])
-    cy.get('.tree-node-inner .v-checkbox-btn').first().click()
+    visitPages([page, disabled])
+    cy.get('.header .bulk .v-checkbox-btn').click()
     // Open bulk actions menu, then check items in the teleported overlay
     cy.get('.header .bulk .btn-actions .v-btn').click()
     cy.get('.v-card .v-list').should('contain', 'Publish')
@@ -944,7 +948,8 @@ describe('Page List', () => {
     }).as('chat')
 
     cy.get('.prompt textarea').first().type('Create a landing page')
-    cy.get('.prompt .v-input__append .v-btn').click()
+    // the dictate button is only hidden while text is entered
+    cy.get('.prompt .v-input__append .v-btn:visible').click()
     cy.contains('AI Assistant').should('be.visible') // the launcher expands into the chat modal
 
     cy.wait('@chat').its('request.body').should((body) => {

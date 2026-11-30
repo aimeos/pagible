@@ -141,10 +141,12 @@ describe('ElementListItems', () => {
         expect(mutate.firstCall.args[0].variables.input.type).to.equal('text')
       })
       cy.wrap(wrapper).should(() => {
-        const item = wrapper.vm.items[0]
+        // the mount root is the Cypress wrapper, not the list
+        const list = wrapper.findComponent(ElementListItems)
+        const item = list.vm.items[0]
         expect(item).to.include({ id: 'element-1', type: 'text', published: true })
         expect(item.data).to.deep.equal({})
-        expect(wrapper.emitted('select')[0][0]).to.include({ id: 'element-1', published: true })
+        expect(list.emitted('select')[0][0]).to.include({ id: 'element-1', published: true })
       })
     })
   })

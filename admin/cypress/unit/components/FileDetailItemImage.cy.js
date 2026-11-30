@@ -299,7 +299,7 @@ describe('FileDetailItemImage', () => {
     context.putImageData(new ImageData(new Uint8ClampedArray([255, 0, 0, 128]), 1, 1), 0, 0)
 
     cy.mount(FileDetailItemImage, {
-      props: { item: { ...item }, readonly: true },
+      props: { item: { ...item }, readonly: false },
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileDetailItemImage).vm
       vm.cropper = { getCroppedCanvas: () => canvas, destroy: cy.stub() }
