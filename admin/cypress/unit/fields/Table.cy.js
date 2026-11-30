@@ -1,4 +1,7 @@
+import { h, nextTick, reactive } from 'vue'
+import ListActions from '../../../js/components/ListActions.vue'
 import TableField from '../../../js/fields/Table.vue'
+import TableRow from '../../../js/components/TableRow.vue'
 
 describe('Table', () => {
   it('renders a table', () => {
@@ -72,6 +75,14 @@ describe('Table', () => {
     cy.get('@update').should('have.been.calledWith', [['x', 'y']])
   })
 
+  it('renders an empty table if the value is null', () => {
+    cy.mount(TableField, {
+      props: { modelValue: null, config: {}, readonly: true },
+    })
+    cy.get('table').should('exist')
+    cy.get('tbody tr').should('have.length', 0)
+  })
+
   it('renders row drag handles', () => {
     cy.mount(TableField, {
       props: { modelValue: [['a']], config: {} },
@@ -92,7 +103,49 @@ describe('Table', () => {
       props: { modelValue: [['a']], config: {}, 'onUpdate:modelValue': onUpdate },
     })
     cy.get('tbody textarea').first().type('x')
-    cy.get('@update').should('have.been.called')
+    cy.get('@update').should('have.been.calledWith', [['ax']])
+  })
+
+  it('renders one row component per row', () => {
+    cy.mount(TableField, {
+      props: { modelValue: [['a', 'b'], ['c', 'd'], ['e', 'f']], config: {} },
+    }).then(({ wrapper }) => {
+      const rows = wrapper.findAllComponents(TableRow)
+
+      expect(rows).to.have.length(3)
+      expect(rows.map((row) => row.props('rowidx'))).to.deep.equal([0, 1, 2])
+      expect(rows[1].props('row')).to.deep.equal(['c', 'd'])
+    })
+    cy.get('tbody tr').eq(2).find('textarea:not(.v-textarea__sizer)').last().should('have.value', 'f')
+  })
+
+  it('renders only the row of the changed cell', () => {
+    // counts the updates of each row component, global mixins are only passed by plugins
+    const counts = [0, 0, 0]
+    const counter = {
+      install: (app) => app.mixin({
+        updated() {
+          if (this.$.type === TableRow) counts[this.rowidx]++
+        }
+      })
+    }
+    // the host passes the value reactively like the parent passing back the emitted value
+    const state = reactive({ value: [['a'], ['b'], ['c']] })
+    const Host = {
+      render: () => h(TableField, { modelValue: state.value, config: {}, 'onUpdate:modelValue': (val) => { state.value = val } })
+    }
+    let before
+
+    cy.mount(Host, { global: { plugins: [counter] } })
+    cy.get('tbody textarea:not(.v-textarea__sizer)').eq(2).should('have.value', 'c').then(() => {
+      before = [...counts]
+    })
+    cy.get('tbody textarea:not(.v-textarea__sizer)').eq(1).type('xy')
+    cy.wrap(state).its('value').should('deep.equal', [['a'], ['bxy'], ['c']]).then(() => {
+      expect(counts[0]).to.equal(before[0])
+      expect(counts[1]).to.be.greaterThan(before[1])
+      expect(counts[2]).to.equal(before[2])
+    })
   })
 
   it('renders row action menus when not readonly', () => {
@@ -115,6 +168,29 @@ describe('Table', () => {
       props: { modelValue: [['a', 'b']], config: {} },
     })
     cy.get('thead .btn-actions button').should('have.length', 2)
+  })
+
+  it('runs the row and column actions and hides remove for the last row and column', () => {
+    const onUpdate = cy.spy().as('update')
+    cy.mount(TableField, {
+      props: { modelValue: [['a']], config: {}, 'onUpdate:modelValue': onUpdate },
+    })
+
+    cy.get('tbody .btn-actions button').click()
+    cy.contains('.v-overlay--active .v-toolbar-title', 'Row actions').should('exist')
+    cy.get('.v-overlay--active .action-remove').should('not.exist')
+    cy.get('.v-overlay--active .action-insert-after').click()
+    cy.get('tbody tr').should('have.length', 2)
+
+    cy.get('thead .btn-actions button').click()
+    cy.contains('.v-overlay--active .v-toolbar-title', 'Column actions').should('exist')
+    cy.get('.v-overlay--active .action-remove').should('not.exist')
+    cy.get('.v-overlay--active .action-insert-before').click()
+    cy.get('.col-handle').should('have.length', 2)
+
+    cy.get('tbody tr').eq(1).find('.btn-actions button').click()
+    cy.get('.v-overlay--active .action-remove').click()
+    cy.get('tbody tr').should('have.length', 1)
   })
 
   it('hides column action menus in readonly mode', () => {
@@ -263,5 +339,51 @@ describe('Table', () => {
 
     cy.get('.col-handle').first().trigger('keydown', { key: 'ArrowLeft', altKey: true })
     cy.get('@update').should('have.been.calledOnce')
+  })
+
+  it('keeps the columns and action items when a changed cell value is passed back', () => {
+    // the host passes the value reactively like the parent passing back the emitted value
+    const state = reactive({ value: [['a', 'b'], ['c', 'd']] })
+    const Host = {
+      render: () => h(TableField, { modelValue: state.value, config: {}, 'onUpdate:modelValue': (val) => { state.value = val } })
+    }
+
+    cy.mount(Host).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(TableField).vm.$.proxy
+      const columns = [...vm.columns]
+      const cols = vm.cols
+      const items = wrapper.findAllComponents(ListActions).map((c) => c.props('item'))
+
+      vm.table[0][1] = 'x'
+      vm.update()
+
+      return nextTick().then(() => {
+        expect(state.value).to.deep.equal([['a', 'x'], ['c', 'd']])
+        expect(vm.columns).to.deep.equal(columns)
+        // the computed columns aren't re-evaluated if the column IDs are unchanged
+        expect(vm.cols).to.equal(cols)
+        wrapper.findAllComponents(ListActions).forEach((c, idx) => expect(c.props('item')).to.equal(items[idx]))
+      })
+    })
+  })
+
+  it('updates the columns if the passed value has a different column count', () => {
+    const state = reactive({ value: [['a', 'b']] })
+    const Host = { render: () => h(TableField, { modelValue: state.value, config: {} }) }
+
+    cy.mount(Host).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(TableField).vm.$.proxy
+      const [first, second] = vm.cols
+
+      state.value = [['a', 'b', 'c']]
+
+      return nextTick().then(() => {
+        expect(vm.cols).to.have.length(3)
+        expect(vm.cols.slice(0, 2)).to.deep.equal([first, second])
+        expect(vm.columns[0]).to.equal(null)
+        expect(vm.columns[vm.columns.length - 1]).to.equal(null)
+      })
+    })
+    cy.get('.col-handle').should('have.length', 3)
   })
 })

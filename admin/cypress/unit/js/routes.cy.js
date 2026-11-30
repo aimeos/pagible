@@ -1,14 +1,10 @@
-import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
-import router, { guard } from '../../../js/routes'
+import router, { guard, panels } from '../../../js/routes'
 import gettext, { ready } from '../../../js/i18n'
-import { useDirtyStore, useMessageStore, useSessionStore, useUserStore } from '../../../js/stores'
+import { useMessageStore, useSessionStore, useUserStore, useViewStack } from '../../../js/stores'
+import { ask, close, modal } from '../../../js/modal'
 
 describe('guard()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   afterEach(() => {
     gettext.translations = {}
     gettext.current = 'en'
@@ -26,6 +22,55 @@ describe('guard()', () => {
     await nextTick()
 
     expect(document.title).to.equal('Neue Anmeldung — PagibleAI CMS')
+  })
+
+  it('dismisses all open dialogs after navigating', async () => {
+    const results = [ask({}, {}), ask({}, {})]
+
+    await router.push({ path: '/', query: { test: 'dismiss-dialog' } })
+    expect(await Promise.all(results)).to.deep.equal([false, false])
+    expect(modal.show).to.equal(false)
+  })
+
+  it('keeps the views and dialogs if the navigation is cancelled', async () => {
+    const stack = useViewStack()
+    const view = { dirty: true }
+    const result = ask({}, {})
+    document.title = 'Unchanged'
+    cy.stub(stack, 'confirm').resolves(false)
+    stack.stack = [view]
+
+    try {
+      await router.push({ path: '/', query: { test: 'cancelled' } })
+
+      expect(stack.stack).to.deep.equal([view])
+      expect(document.title).to.equal('Unchanged')
+      expect(modal.show).to.equal(true)
+    } finally {
+      stack.stack = []
+      close()
+    }
+
+    expect(await result).to.equal(false)
+  })
+
+  it('closes the dialog in front instead of navigating back', async () => {
+    const state = window.history.state
+    const results = [ask({}, {}), ask({}, {})]
+
+    // the browser already changed the history entry when the guard runs for Back/Forward
+    window.history.replaceState({ ...state, current: '/pages' }, '')
+
+    try {
+      const result = await guard({ fullPath: '/pages', matched: [], meta: {} }, { matched: [{}] })
+
+      expect(result).to.equal(false)
+      expect(await results[1]).to.equal(false)
+      expect(modal.show).to.equal(true)
+    } finally {
+      window.history.replaceState(state, '')
+      close()
+    }
   })
 
   it('allows public routes without authentication or permission checks', async () => {
@@ -86,9 +131,7 @@ describe('guard()', () => {
   })
 
   it('cancels the navigation when unsaved changes are kept', async () => {
-    const dirty = useDirtyStore()
-    dirty.dirty = true
-    const confirm = cy.stub(dirty, 'confirm').resolves(false)
+    const confirm = cy.stub(useViewStack(), 'confirm').resolves(false)
     cy.stub(useSessionStore(), 'isAuthenticated').resolves(true)
     cy.stub(useUserStore(), 'can').returns(true)
 
@@ -99,9 +142,7 @@ describe('guard()', () => {
   })
 
   it('keeps unsaved changes if the target page is not permitted', async () => {
-    const dirty = useDirtyStore()
-    dirty.dirty = true
-    const confirm = cy.stub(dirty, 'confirm').resolves(true)
+    const confirm = cy.stub(useViewStack(), 'confirm').resolves(true)
     cy.stub(useSessionStore(), 'isAuthenticated').resolves(true)
     const can = cy.stub(useUserStore(), 'can').returns(false)
 
@@ -113,9 +154,7 @@ describe('guard()', () => {
   })
 
   it('keeps unsaved changes if the server is not reachable', async () => {
-    const dirty = useDirtyStore()
-    dirty.dirty = true
-    const confirm = cy.stub(dirty, 'confirm').resolves(true)
+    const confirm = cy.stub(useViewStack(), 'confirm').resolves(true)
     cy.stub(useSessionStore(), 'isAuthenticated').rejects(new TypeError('Failed to fetch'))
 
     const result = await guard({ fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' }, { matched: [{ meta: {} }] })
@@ -125,11 +164,27 @@ describe('guard()', () => {
   })
 
   it('asks for unsaved changes before leaving to public routes', async () => {
-    const dirty = useDirtyStore()
-    dirty.dirty = true
-    const confirm = cy.stub(dirty, 'confirm').resolves(false)
+    const confirm = cy.stub(useViewStack(), 'confirm').resolves(false)
 
     expect(await guard({ fullPath: '/login', matched: [{ meta: {} }], meta: {}, name: 'login' })).to.equal(false)
     expect(confirm).to.have.been.calledOnce
+  })
+})
+
+describe('panels()', () => {
+  it('returns the permitted panels in declaration order with plugin panels last', () => {
+    const remove = router.addRoute({ path: '/shop', name: 'shop', component: {}, meta: { permission: 'shop:view', title: 'Shop', nav: { svg: '<svg/>' } } })
+    useUserStore().me = { permission: { 'page:view': true, 'element:view': true, 'access:view': true, 'shop:view': true } }
+
+    try {
+      const list = panels()
+
+      expect(list.map((panel) => panel.name)).to.deep.equal(['page:view', 'element:view', 'access:view', 'shop'])
+      expect(list[0]).to.include({ key: 'p', path: '/pages', title: 'Pages', label: 'Go to pages' })
+      expect(list[0].keys).to.deep.equal(['G', 'P'])
+      expect(list[3]).to.include({ svg: '<svg/>', title: 'Shop', keys: null })
+    } finally {
+      remove()
+    }
   })
 })

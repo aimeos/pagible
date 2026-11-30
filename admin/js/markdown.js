@@ -1,56 +1,37 @@
 /** @license MIT, https://opensource.org/license/mit */
 
-// content element types which can be converted to Markdown and back
-export const MARKDOWN_TYPES = ['text', 'code', 'heading']
+import { Marked } from 'marked'
+import DOMPurify from 'dompurify'
 
-/**
- * Converts a text, code or heading content element to Markdown.
- *
- * @param {Object} el Content element
- * @returns {String} Markdown text, empty for other element types
- */
-export function toMarkdown(el) {
-  if (el.type === 'text') {
-    return el.data.text || ''
-  } else if (el.type === 'code') {
-    return `\`\`\`${el.data.lang || ''}\n${el.data.text || ''}\n\`\`\``
-  } else if (el.type === 'heading') {
-    return `${'#'.repeat(Number(el.data.level) || 1)} ${el.data.title || ''}`
+// GFM (tables, task lists, strikethrough) with single newlines as <br> to match chat expectations.
+// A dedicated instance avoids mutating marked's global options; DOMPurify sanitizes the output.
+const md = new Marked({ gfm: true, breaks: true })
+const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+// images would load URLs chosen by the model without a click, e.g. to leak content injected
+// into its context, so they are shown as links and tags or attributes loading resources are removed,
+// as well as forms and buttons
+md.use({ renderer: { image: ({ href, text }) => `<a href="${esc(href)}">${esc(text || href)}</a>` } })
+// own DOMPurify instance, so the hook opening links in a new tab doesn't affect other users
+const purify = DOMPurify(window)
+purify.addHook('afterSanitizeAttributes', (node) => {
+  if (node.tagName === 'A') {
+    node.setAttribute('target', '_blank')
+    node.setAttribute('rel', 'noopener noreferrer')
   }
-  return ''
+})
+const PURIFY = {
+  USE_PROFILES: { html: true },
+  FORBID_TAGS: ['audio', 'button', 'form', 'img', 'input', 'picture', 'source', 'style', 'track', 'video'],
+  FORBID_ATTR: ['background', 'poster', 'srcset', 'style'],
 }
 
 /**
- * Splits Markdown text into the types and data of code, heading, table and text elements.
+ * Converts Markdown text to sanitized HTML
  *
  * @param {String} text Markdown text
- * @returns {Promise<Array<Object>>} List of { type, data } objects
+ * @returns {String} Sanitized HTML
  */
-export async function fromMarkdown(text) {
-  const [{ fromMarkdown: parse }, { toString }, { toMarkdown: serialize }] = await Promise.all([
-    import('mdast-util-from-markdown'),
-    import('mdast-util-to-string'),
-    import('mdast-util-to-markdown')
-  ])
-
-  return parse(text || '').children.map((node) => {
-    switch (node.type) {
-      case 'code':
-        return { type: 'code', data: { lang: node.lang || null, text: node.value.trim() } }
-      case 'heading':
-        return { type: 'heading', data: { title: toString(node).trim(), level: String(node.depth) } }
-      case 'table': {
-        const rows = node.children
-          .map((row) =>
-            row.children
-              .map((cell) => cell.children.map((c) => c.value || '').join(''))
-              .join(';')
-          )
-          .join('\n')
-        return { type: 'table', data: { text: rows.trim() } }
-      }
-      default:
-        return { type: 'text', data: { text: serialize(node).trim() } }
-    }
-  })
+export function render(text) {
+  return purify.sanitize(md.parse(text || ''), PURIFY)
 }
+

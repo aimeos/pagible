@@ -1,6 +1,7 @@
 import { h, ref } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import ImagesField from '../../../js/fields/Images.vue'
+import { apolloClient } from '../../../js/graphql'
 import { useUserStore } from '../../../js/stores'
 
 const imageAssets = {
@@ -8,31 +9,23 @@ const imageAssets = {
   '2': { disk: 'public', id: '2', name: 'b.jpg', path: '/files/b.jpg', mime: 'image/jpeg', previews: { '500': '/files/b-500.jpg' } },
 }
 
-const stubs = {
-  FileDialog: { template: '<div />' },
-  FileUrlDialog: { template: '<div />' },
-  FileAiDialog: { template: '<div />' },
-  FileListItems: { template: '<div />' },
-  FileDetail: { template: '<div />' },
-}
+function mountImages(props = {}, perms = {}, apollo = {}, edit = null) {
+  const { assets, ...rest } = props
 
-function mountImages(props = {}, perms = {}, apollo = {}) {
+  // the file helpers use the shared Apollo client
+  cy.stub(apolloClient, 'query').callsFake(apollo.query ?? (() => Promise.resolve({ data: {} })))
+  cy.stub(apolloClient, 'mutate').callsFake(apollo.mutate ?? (() => Promise.resolve({ data: {} })))
+  cy.stub(apolloClient.cache, 'evict')
+  cy.stub(apolloClient.cache, 'gc')
+
   return cy.mount(ImagesField, {
-    props: { config: {}, assets: {}, ...props },
+    props: { config: {}, ...rest },
     global: {
-      stubs,
-      mocks: {
-        $apollo: {
-          query: () => Promise.resolve({ data: {} }),
-          mutate: () => Promise.resolve({ data: {} }),
-          provider: { defaultClient: { cache: { evict() {}, gc() {} } } },
-          ...apollo,
-        },
-      },
+      provide: { edit: assets ? { assets, addAssets: cy.stub(), ...edit } : edit },
     },
   }).then(() => {
     const user = useUserStore()
-    user.me = { permission: perms }
+    user.me = { permission: { 'file:add': true, ...perms } }
   })
 }
 
@@ -77,7 +70,7 @@ describe('Images', () => {
       '1': { ...imageAssets['1'] },
       '2': { ...imageAssets['2'] },
     }
-    const onAddFile = cy.spy()
+    const addAssets = cy.spy()
     const mutate = cy.stub().callsFake(({ variables }) =>
       Promise.resolve({
         data: {
@@ -95,10 +88,10 @@ describe('Images', () => {
       {
         modelValue: [{ id: '1', type: 'file' }, { id: '2', type: 'file' }],
         assets,
-        onAddFile,
       },
       { 'file:relocate': true },
       { mutate },
+      { addAssets },
     ).then(({ wrapper }) => {
       const vm = wrapper.findComponent(ImagesField).vm
 
@@ -111,8 +104,8 @@ describe('Images', () => {
         expect(vm.images.every((item) => item.disk === 'private')).to.equal(true)
         expect(vm.images.map((item) => item.path)).to.deep.equal(['/files/a.jpg', '/files/b.jpg'])
         expect(vm.images[0].previews).to.deep.equal(imageAssets['1'].previews)
-        expect(onAddFile).to.have.been.calledOnce
-        expect(onAddFile.firstCall.args[0].map((item) => item.id)).to.deep.equal(['1', '2'])
+        expect(addAssets).to.have.been.calledOnce
+        expect(addAssets.firstCall.args[0].map((item) => item.id)).to.deep.equal(['1', '2'])
       })
     })
   })
@@ -185,7 +178,7 @@ describe('Images', () => {
       '1': { ...imageAssets['1'] },
       '2': { ...imageAssets['2'] },
     }
-    const onAddFile = cy.spy()
+    const addAssets = cy.spy()
     const mutate = cy.stub().rejects(new Error('Unable to relocate every file'))
     const query = cy.stub().resolves({
       data: {
@@ -202,10 +195,10 @@ describe('Images', () => {
       {
         modelValue: [{ id: '1', type: 'file' }, { id: '2', type: 'file' }],
         assets,
-        onAddFile,
       },
       { 'file:relocate': true },
       { mutate, query },
+      { addAssets },
     ).then(({ wrapper }) => {
       const vm = wrapper.findComponent(ImagesField).vm
 
@@ -215,7 +208,7 @@ describe('Images', () => {
         expect(vm.images.map((item) => item.disk)).to.deep.equal(['private', 'public'])
         expect(vm.images.map((item) => item.path)).to.deep.equal(['/files/a.jpg', '/files/b.jpg'])
         expect(vm.protect).to.equal(false)
-        expect(onAddFile).to.have.been.calledOnce
+        expect(addAssets).to.have.been.calledOnce
       })
     })
 
@@ -223,8 +216,8 @@ describe('Images', () => {
   })
 
   it('shows "Add files from URLs" button', () => {
-    mountImages()
-    cy.get('button.btn-add-urls').should('exist')
+    mountImages({}, { 'file:view': true })
+    cy.get('button.btn-add-url').should('exist')
   })
 
   it('shows "Add files" select button with file:view permission', () => {
@@ -254,10 +247,10 @@ describe('Images', () => {
     const value = ref([{ id: '1', type: 'file' }])
     const onUpdate = cy.spy().as('update')
     const Host = {
-      render: () => h(ImagesField, { modelValue: value.value, config: {}, assets: imageAssets, 'onUpdate:modelValue': onUpdate })
+      render: () => h(ImagesField, { modelValue: value.value, config: {}, 'onUpdate:modelValue': onUpdate })
     }
 
-    cy.mount(Host)
+    cy.mount(Host, { global: { provide: { edit: { assets: imageAssets, addAssets: cy.stub() } } } })
     cy.get('.image').should('have.length', 1)
     cy.then(() => { value.value = [{ id: '2', type: 'file' }, { id: '1', type: 'file' }] })
     cy.get('.image').should('have.length', 2)
@@ -268,33 +261,30 @@ describe('Images', () => {
 
   it('persists images dragged from another images field', () => {
     const onUpdate = cy.spy().as('update')
-    const onAddFile = cy.spy().as('addFile')
+    const addAssets = cy.spy().as('addAssets')
 
     mountImages({
       modelValue: [{ id: '1', type: 'file' }],
       assets: imageAssets,
       'onUpdate:modelValue': onUpdate,
-      onAddFile
-    }).then(({ wrapper }) => {
+    }, {}, {}, { addAssets }).then(({ wrapper }) => {
       const field = wrapper.findComponent(ImagesField)
 
       // vue-draggable-plus updates the list before the add event is emitted
       field.vm.images.push(imageAssets['2'])
       field.findComponent(VueDraggable).vm.$emit('add', { newDraggableIndex: 1 })
     })
-    cy.get('@addFile').should('have.been.calledWith', imageAssets['2'])
+    cy.get('@addAssets').should('have.been.calledWith', imageAssets['2'])
     cy.get('@update').should('have.been.calledWith', [{ id: '1', type: 'file' }, { id: '2', type: 'file' }])
   })
 
   it('persists images dragged to another images field', () => {
     const onUpdate = cy.spy().as('update')
-    const onRemoveFile = cy.spy().as('removeFile')
 
     mountImages({
       modelValue: [{ id: '1', type: 'file' }, { id: '2', type: 'file' }],
       assets: imageAssets,
       'onUpdate:modelValue': onUpdate,
-      onRemoveFile
     }).then(({ wrapper }) => {
       const field = wrapper.findComponent(ImagesField)
 
@@ -302,8 +292,6 @@ describe('Images', () => {
       field.findComponent(VueDraggable).vm.$emit('remove', { oldDraggableIndex: 0 })
     })
     cy.get('@update').should('have.been.calledWith', [{ id: '2', type: 'file' }])
-    // the file may still be used by the other field
-    cy.get('@removeFile').should('not.have.been.called')
   })
 
   it('renders v-img for each loaded image', () => {
@@ -314,6 +302,23 @@ describe('Images', () => {
     cy.get('.image .v-img').should('have.length', 1)
   })
 
+  it('opens the image from the preview with file:view permission only', () => {
+    mountImages({
+      modelValue: [{ id: '1', type: 'file' }],
+      assets: imageAssets,
+    }).then(({ wrapper }) => {
+      cy.stub(wrapper.findComponent(ImagesField).vm, 'open').as('open')
+    })
+
+    cy.get('.image > button.image-preview').should('have.class', 'static').click()
+    cy.get('@open').should('not.have.been.called')
+    cy.then(() => {
+      useUserStore().me = { permission: { 'file:add': true, 'file:view': true } }
+    })
+    cy.get('.image > button.image-preview').should('not.have.class', 'static').click()
+    cy.get('@open').should('have.been.calledOnce')
+  })
+
   it('uses a native button for each editable image preview', () => {
     mountImages({
       modelValue: [{ id: '1', type: 'file' }],
@@ -321,7 +326,7 @@ describe('Images', () => {
     })
 
     cy.get('.image').should('not.have.attr', 'role')
-    cy.get('.image > button.image-preview').should('have.attr', 'aria-label', 'Edit')
+    cy.get('.image > button.image-preview').should('have.attr', 'aria-label', 'Edit a.jpg')
     cy.get('.image .btn-overlay').parents('button.image-preview').should('not.exist')
   })
 
@@ -337,6 +342,28 @@ describe('Images', () => {
       return vm.add([file]).then(() => {
         expect(revokeObjectURL).to.have.been.calledOnceWith('blob:upload')
         expect(vm.images).to.deep.equal([])
+      })
+    })
+  })
+
+  it('does not emit uploads finished after unmounting', () => {
+    let finish
+    const mutate = () => new Promise((resolve) => { finish = resolve })
+
+    cy.stub(URL, 'createObjectURL').returns('blob:upload')
+    cy.stub(URL, 'revokeObjectURL')
+
+    mountImages({ modelValue: [{ id: '1', type: 'file' }], assets: imageAssets }, {}, { mutate }).then(({ wrapper }) => {
+      const comp = wrapper.findComponent(ImagesField)
+      const vm = comp.vm
+      const file = new File(['image'], 'image.jpg', { type: 'image/jpeg' })
+      const done = vm.add([file])
+
+      wrapper.unmount()
+      finish({ data: { addFile: { id: '3', disk: 'public', path: '/files/c.jpg', mime: 'image/jpeg', previews: {} } } })
+
+      return done.then(() => {
+        expect(comp.emitted('update:modelValue')).to.equal(undefined)
       })
     })
   })
@@ -410,6 +437,19 @@ describe('Images', () => {
     cy.get('@error').should('have.been.calledWith', true)
   })
 
+  it('hides the add tile and ignores uploads at config.max', () => {
+    mountImages({
+      config: { max: 2 },
+      modelValue: [{ id: '1', type: 'file' }, { id: '2', type: 'file' }],
+      assets: imageAssets,
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ImagesField).vm
+      expect(vm.add([new File(['x'], 'c.jpg', { type: 'image/jpeg' })])).to.equal(undefined)
+      expect(vm.images).to.have.length(2)
+    })
+    cy.get('.add').should('not.exist')
+  })
+
   it('emits error:false when within config.max', () => {
     const onError = cy.spy().as('error')
     mountImages({
@@ -457,10 +497,10 @@ describe('Images', () => {
     const onUpdate = cy.spy().as('update')
     const value = [{ id: '1', type: 'file' }, { id: '2', type: 'file' }]
     const Host = {
-      render: () => h(ImagesField, { modelValue: value, config: {}, assets: assets.value, 'onUpdate:modelValue': onUpdate })
+      render: () => h(ImagesField, { modelValue: value, config: {}, 'onUpdate:modelValue': onUpdate })
     }
 
-    cy.mount(Host)
+    cy.mount(Host, { global: { provide: { edit: { get assets() { return assets.value }, addAssets: cy.stub() } } } })
     cy.get('.image').should('have.length', 1)
     cy.then(() => { assets.value = imageAssets })
     cy.get('.image').should('have.length', 2)
@@ -469,7 +509,6 @@ describe('Images', () => {
 
   it('moves images with Alt and the arrow keys', () => {
     const onUpdate = cy.spy().as('update')
-
     mountImages({
       modelValue: [{ id: '1', type: 'file' }, { id: '2', type: 'file' }],
       assets: imageAssets,

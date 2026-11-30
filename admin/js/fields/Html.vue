@@ -1,7 +1,6 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { minChars, maxChars, required } from '../rules'
 import { fieldBase } from '../field'
 
 /**
@@ -15,31 +14,15 @@ import { fieldBase } from '../field'
 export default {
   extends: fieldBase,
 
-  computed: {
-    rules() {
-      return [
-        required(this.$gettext, this.config.required),
-        minChars(this.$ngettext, this.config.min),
-        maxChars(this.$ngettext, this.config.max)
-      ]
-    }
-  }
+  limits: 'chars'
 }
 </script>
 
 <template>
   <v-textarea
-    :hint="config.hint && $pgettext('fh', config.hint)"
-    :rules="rules"
-    :error="hasError"
-    :readonly="readonly"
-    :placeholder="config.placeholder || ''"
-    :modelValue="modelValue ?? config.default ?? ''"
+    v-bind="input"
+    :modelValue="value"
     @update:modelValue="$emit('update:modelValue', $event ?? '')"
-    density="comfortable"
-    hide-details="auto"
-    variant="outlined"
     class="ltr"
-    :clearable="!readonly"
   ></v-textarea>
 </template>

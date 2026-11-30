@@ -2,12 +2,12 @@
 
 <script>
 import gql from 'graphql-tag'
-import { domain } from '../rules'
-import { useAppStore, useUserStore, useSchemaStore } from '../stores'
+import { domain, MAX_FIELD_LENGTH } from '../rules'
+import { useAppStore, useMessageStore, useUserStore, useSchemaStore } from '../stores'
 import { cacheItems, localeItems, statusItems } from '../options'
-import { debounce, INPUT_DELAY, REQUEST_DELAY, slugify } from '../utils'
+import { debounce, INPUT_DELAY, latest, REQUEST_DELAY, slugify } from '../utils'
 
-const REDIRECT_REGEX = /^((https?:)?\/\/([^\s/:@]+(:[^\s/:@]+)?@)?([0-9a-z]+(\.|-))*[0-9a-z]+\.[a-z]{2,}(:[0-9]{1,5})?)?(\/[^\s]*)?$/
+const REDIRECT_REGEX = /^((https?:)?\/\/([^\s/:@]+(:[^\s/:@]+)?@)?([0-9a-z]+(\.|-))*[0-9a-z]+\.[a-z]{2,}(:[0-9]{1,5})?)?(\/[^\s]*)?$/i
 
 const CHECK_PATH = gql`
   query ($filter: PageFilter) {
@@ -27,22 +27,22 @@ export default {
   emits: ['patch', 'error'],
 
   data: () => ({
-    errors: {},
     fieldMessages: {},
-    // sequence numbers of the latest path check and validation
-    pathSeq: 0,
-    validateSeq: 0
+    // sequence number of the latest path check
+    pathSeq: 0
   }),
 
   setup() {
     const schemas = useSchemaStore()
     const user = useUserStore()
     const app = useAppStore()
+    const messages = useMessageStore()
 
-    return { app, user, schemas, slugify, localeItems, cacheItems: cacheItems(), statusItems: statusItems() }
+    return { app, messages, user, schemas, slugify, localeItems, cacheItems: cacheItems(), statusItems: statusItems(), MAX_FIELD_LENGTH }
   },
 
   created() {
+    this.latest = latest()
     this.debouncedCheckPath = debounce(this.checkPath, REQUEST_DELAY)
     this.validated = debounce(() => this.validate(true), INPUT_DELAY)
     this.defaultLanguage()
@@ -56,6 +56,7 @@ export default {
   beforeUnmount() {
     this.debouncedCheckPath.cancel()
     this.validated.cancel()
+    this.latest.cancel()
   },
 
   computed: {
@@ -71,7 +72,7 @@ export default {
 
     pathRules() {
       return [
-        (v) => !v || (v && v[0] !== '/') || this.$gettext('Path must not start with a slash (/)')
+        (v) => !v || v[0] !== '/' || this.$gettext('Path must not start with a slash (/)')
       ]
     },
 
@@ -142,11 +143,10 @@ export default {
       }
     },
 
-    reset() {
-      this.errors = {}
-    },
-
+    // derives the path from the title on blur, silently skipped for readonly pages
     setPath(focused) {
+      if (this.readonly) return
+
       if (!focused && this.item.path?.at(0) === '_') {
         this.updatePath(this.item.title)
       }
@@ -163,6 +163,8 @@ export default {
     },
 
     update(what, value) {
+      if (this.readonly) return this.messages.denied()
+
       this.$emit('patch', { [what]: typeof value === 'string' ? value.trim() : value })
     },
 
@@ -173,21 +175,13 @@ export default {
 
     // emits the combined error state of the latest validation
     async validate(lazy = false) {
-      const seq = ++this.validateSeq
       await this.$nextTick()
       const list = [lazy ? this.debouncedCheckPath() : this.checkPath()]
 
-      Object.values(this.$refs).filter(field => field).forEach((field) => {
-        list.push(field.validate())
-      })
+      list.push(...Object.values(this.$refs).filter(Boolean).map((f) => f.validate()))
 
-      return Promise.all(list).then((result) => {
-        const res = result.reduce((sum, r) => sum + (r?.length || 0), 0)
-
-        if (seq === this.validateSeq) {
-          this.$emit('error', !!res)
-        }
-        return res || true
+      this.latest(Promise.all(list)).then((result) => {
+        this.$emit('error', result.some(r => r?.length))
       })
     }
   },
@@ -215,7 +209,7 @@ export default {
             :items="statusItems"
             :readonly="readonly"
             :modelValue="item.status"
-            :label="$gettext('Status') + ' ‒ ' + $gettext('Disabled pages are offline, hidden pages are online but not shown in the navigation')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Status'), hint: $gettext('Disabled pages are offline, hidden pages are online but not shown in the navigation') })"
             @update:modelValue="update('status', $event)"
             variant="underlined"
             item-title="val"
@@ -229,7 +223,7 @@ export default {
             :rules="requiredRules"
             :readonly="readonly || item.variants?.some((v) => v.id && v.lang !== item.lang)"
             :modelValue="item.lang"
-            :label="$gettext('Language') + ' ‒ ' + $gettext('Language of the page content')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Language'), hint: $gettext('Language of the page content') })"
             @update:modelValue="update('lang', $event)"
             variant="underlined"
           ></v-select>
@@ -243,7 +237,7 @@ export default {
             :rules="requiredRules"
             :readonly="readonly"
             :modelValue="item.title"
-            :label="$gettext('Page title') + ' ‒ ' + $gettext('Shown in the browser tab and search results')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Page title'), hint: $gettext('Shown in the browser tab and search results') })"
             @update:modelValue="update('title', $event)"
             @update:focused="setPath($event)"
             variant="underlined"
@@ -254,7 +248,7 @@ export default {
             ref="name"
             :readonly="readonly"
             :modelValue="item.name"
-            :label="$gettext('Page name') + ' ‒ ' + $gettext('Short name shown in the navigation menus')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Page name'), hint: $gettext('Short name shown in the navigation menus') })"
             @update:modelValue="update('name', $event)"
             variant="underlined"
             counter="30"
@@ -270,12 +264,12 @@ export default {
             :error-messages="fieldMessages.path"
             :readonly="readonly"
             :modelValue="item.path"
-            :label="$gettext('URL path') + ' ‒ ' + $gettext('Part of the page URL after the domain, e.g. about-us')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('URL path'), hint: $gettext('Part of the page URL after the domain, e.g. about-us') })"
             @update:modelValue="update('path', $event)"
             @change="updatePath($event.target.value)"
             variant="underlined"
-            maxlength="255"
-            counter="255"
+            :maxlength="MAX_FIELD_LENGTH"
+            :counter="MAX_FIELD_LENGTH"
           >
             <template #prepend-inner>
               <span class="path-prefix">/</span>
@@ -287,11 +281,11 @@ export default {
             :rules="domainRules"
             :readonly="readonly || !user.unrestricted()"
             :modelValue="item.domain"
-            :label="$gettext('Domain') + ' ‒ ' + $gettext('Domain the page is available at, e.g. example.com')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Domain'), hint: $gettext('Domain the page is available at, e.g. example.com') })"
             @update:modelValue="update('domain', $event)"
             variant="underlined"
-            maxlength="255"
-            counter="255"
+            :maxlength="MAX_FIELD_LENGTH"
+            :counter="MAX_FIELD_LENGTH"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -302,7 +296,7 @@ export default {
             ref="theme"
             :readonly="readonly"
             :modelValue="item.theme"
-            :label="$gettext('Theme') + ' ‒ ' + $gettext('Design used to display the page')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Theme'), hint: $gettext('Design used to display the page') })"
             :items="themeItems"
             @update:modelValue="themeUpdated"
             variant="underlined"
@@ -311,7 +305,7 @@ export default {
             ref="type"
             :readonly="readonly"
             :modelValue="item.type"
-            :label="$gettext('Page type') + ' ‒ ' + $gettext('Template of the theme which defines the page layout')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Page type'), hint: $gettext('Template of the theme which defines the page layout') })"
             :items="Object.keys(schemas.themes[item.theme || 'cms']?.types || { page: '' })"
             @update:modelValue="update('type', $event)"
             variant="underlined"
@@ -322,7 +316,7 @@ export default {
             ref="tag"
             :modelValue="item.tag"
             :readonly="readonly"
-            :label="$gettext('Page tag') + ' ‒ ' + $gettext('Internal identifier to find the page in templates, e.g. blog')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Page tag'), hint: $gettext('Internal identifier to find the page in templates, e.g. blog') })"
             @update:modelValue="update('tag', $event)"
             variant="underlined"
             maxlength="30"
@@ -333,7 +327,7 @@ export default {
             :items="cacheItems"
             :readonly="readonly"
             :modelValue="item.cache"
-            :label="$gettext('Cache time') + ' ‒ ' + $gettext('How long the generated page is cached before it is created again')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Cache time'), hint: $gettext('How long the generated page is cached before it is created again') })"
             @update:modelValue="update('cache', $event)"
             variant="underlined"
             item-title="val"
@@ -349,11 +343,11 @@ export default {
             :rules="redirectRules"
             :readonly="readonly"
             :modelValue="item.to"
-            :label="$gettext('Redirect URL') + ' ‒ ' + $gettext('Visitors are forwarded to this URL instead of seeing the page')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Redirect URL'), hint: $gettext('Visitors are forwarded to this URL instead of seeing the page') })"
             @update:modelValue="update('to', $event)"
             variant="underlined"
-            maxlength="255"
-            counter="255"
+            :maxlength="MAX_FIELD_LENGTH"
+            :counter="MAX_FIELD_LENGTH"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -362,20 +356,6 @@ export default {
 </template>
 
 <style scoped>
-:deep(.v-field__prefix) {
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  border-inline-end: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding-inline: 8px;
-  margin-inline-end: 4px;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-}
-
-:deep(.v-text-field--prefixed.v-text-field .v-field:not(.v-field--reverse) .v-field__input) {
-  --v-field-padding-start: 0;
-}
-
 .path :deep(.v-field__input) {
   padding-inline: 0;
 }

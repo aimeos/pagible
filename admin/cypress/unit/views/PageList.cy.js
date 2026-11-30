@@ -1,24 +1,20 @@
-import { h } from 'vue'
+import { h, KeepAlive, ref } from 'vue'
 import PageList from '../../../js/views/PageList.vue'
-import { useChangeStore, useDrawerStore, useLanguageStore, useSettingStore, useUserStore } from '../../../js/stores'
+import { CHANGED, emit } from '../../../js/echo'
+import { useDrawerStore, useLanguageStore, useSettingStore, useUserStore } from '../../../js/stores'
 
 const stubs = {
   PageListItems: { template: '<div class="page-list-items-stub" />' },
-  PageDetail: { template: '<div class="page-detail-stub" />' },
   Navigation: { template: '<div class="navigation-stub" />' },
   AsideList: { template: '<div class="aside-list-stub" />' },
-  User: { render: () => h('div', { class: 'user-stub' }) },
+  AppBarControls: { render: () => h('div', { class: 'controls-stub' }) },
 }
 
 function mountPageList(perms = {}) {
   return cy.mount(PageList, {
+    props: { type: 'page' },
     global: {
       stubs,
-      provide: {
-        locales: () => [
-          { value: 'en', title: 'English (EN)' },
-        ],
-      },
       plugins: [{
         install() {
           const user = useUserStore()
@@ -45,9 +41,9 @@ describe('PageList', () => {
     cy.get('.v-app-bar button').first().should('exist')
   })
 
-  it('renders the User stub', () => {
+  it('renders the AppBarControls stub', () => {
     mountPageList()
-    cy.get('.user-stub').should('exist')
+    cy.get('.controls-stub').should('exist')
   })
 
   it('renders the PageListItems stub', () => {
@@ -67,11 +63,9 @@ describe('PageList', () => {
 
   it('initializes filter from settings', () => {
     cy.mount(PageList, {
+      props: { type: 'page' },
       global: {
         stubs,
-        provide: {
-          locales: () => [{ value: 'en', title: 'English (EN)' }],
-        },
         plugins: [{
           install() {
             const user = useUserStore()
@@ -101,8 +95,14 @@ describe('PageList', () => {
   })
 
   describe('translation filter', () => {
+    // the view is cached by keep-alive, toggling "show" deactivates and activates it
     function mountLangs(query, aside = true) {
-      return cy.mount(PageList, {
+      const show = ref(true)
+      const host = {
+        render: () => h(KeepAlive, null, [show.value ? h(PageList, { type: 'page' }) : h('div')])
+      }
+
+      return cy.mount(host, {
         global: {
           stubs,
           mocks: { $apollo: { query } },
@@ -115,6 +115,10 @@ describe('PageList', () => {
             }
           }],
         },
+      }).then(() => {
+        const vm = Cypress.vueWrapper.findComponent(PageList).vm
+        const toggle = (val) => { show.value = val }
+        return { counts: vm.counts, changed: (frequent) => vm.changed(frequent), toggle }
       })
     }
 
@@ -147,13 +151,11 @@ describe('PageList', () => {
     it('fetches the counts only when the aside is opened', () => {
       const query = cy.stub().resolves({ data: { pageTranslationStates: [{ stale: 0, missing: 0, ai: 0 }] } })
 
-      mountLangs(query, false).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageList).vm
-
+      mountLangs(query, false).then(({ counts, changed }) => {
         useSettingStore().saveData('page', 'lang', 'en')
         cy.wait(600).then(() => {
           expect(query).not.to.have.been.called
-          expect(vm.outdated).to.equal(true)
+          expect(counts.outdated).to.equal(true)
           useDrawerStore().aside = true
         })
         cy.wrap(null).should(() => {
@@ -166,40 +168,31 @@ describe('PageList', () => {
     it('collapses bursts of changes into one query', () => {
       const query = cy.stub().resolves({ data: { pageTranslationStates: [{ stale: 0, missing: 0, ai: 0 }] } })
 
-      mountLangs(query).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageList).vm
-
-        vm.changed()
-        vm.changed()
-        vm.changed()
+      mountLangs(query).then(({ counts, changed }) => {
+        changed()
+        changed()
+        changed()
         cy.wait(600).then(() => {
           expect(query).to.have.been.calledOnce
         })
       })
     })
 
-    it('throttles the counts refreshed due to frequent changes', () => {
+    it('refreshes the counts on page changes at most every 15 seconds', () => {
       const query = cy.stub().resolves({ data: { pageTranslationStates: [{ stale: 0, missing: 0, ai: 0 }] } })
 
-      mountLangs(query).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageList).vm
-
-        cy.wrap(null).should(() => expect(query).to.have.been.calledOnce)
-        cy.then(() => {
-          // the counts have just been fetched, so frequent changes wait
-          vm.changed(true)
-          vm.changed(true)
-        })
-        cy.wait(600).then(() => {
+      cy.clock(Date.now(), ['setTimeout', 'clearTimeout', 'Date'])
+      mountLangs(query).then(({ counts, changed }) => {
+        cy.tick(500).then(() => {
           expect(query).to.have.been.calledOnce
-          // fetched long enough ago, the pending refresh runs soon using cached counts
-          clearTimeout(vm.throttled)
-          vm.throttled = null
-          vm.fetchedAt = Date.now() - 20000
-          vm.changed(true)
-          vm.changed(true)
+          // the counts have just been fetched, so frequent changes wait
+          emit('page', CHANGED, { id: 'page-1' })
+          changed(true)
         })
-        cy.wrap(null).should(() => {
+        cy.tick(10000).then(() => {
+          expect(query).to.have.been.calledOnce
+        })
+        cy.tick(5000).then(() => {
           expect(query).to.have.been.calledTwice
           expect(query.secondCall).to.have.been.calledWithMatch({ variables: { langs: ['de'], cached: true } })
         })
@@ -209,18 +202,19 @@ describe('PageList', () => {
     it('refreshes the counts at once after other changes while throttled', () => {
       const query = cy.stub().resolves({ data: { pageTranslationStates: [{ stale: 0, missing: 0, ai: 0 }] } })
 
-      mountLangs(query).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageList).vm
-
-        cy.wrap(null).should(() => expect(query).to.have.been.calledOnce)
-        cy.then(() => {
-          vm.changed(true)
-          vm.changed()
-          expect(vm.throttled).to.equal(null)
+      cy.clock(Date.now(), ['setTimeout', 'clearTimeout', 'Date'])
+      mountLangs(query).then(({ counts, changed }) => {
+        cy.tick(500).then(() => {
+          expect(query).to.have.been.calledOnce
+          changed(true)
+          changed()
         })
-        cy.wrap(null).should(() => {
+        cy.tick(500).then(() => {
           expect(query).to.have.been.calledTwice
           expect(query.secondCall).to.have.been.calledWithMatch({ variables: { cached: false } })
+        })
+        cy.tick(20000).then(() => {
+          expect(query).to.have.been.calledTwice
         })
       })
     })
@@ -228,17 +222,13 @@ describe('PageList', () => {
     it('does not refetch the counts after returning without changed pages', () => {
       const query = cy.stub().resolves({ data: { pageTranslationStates: [{ stale: 0, missing: 0, ai: 0 }] } })
 
-      mountLangs(query).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageList).vm
-
+      mountLangs(query).then(({ counts, changed, toggle }) => {
         cy.wrap(null).should(() => expect(query).to.have.been.calledOnce)
-        cy.then(() => {
-          PageList.deactivated.call(vm)
-          PageList.activated.call(vm)
-        })
+        cy.then(() => toggle(false))
+        cy.then(() => toggle(true))
         cy.wait(600).then(() => {
           expect(query).to.have.been.calledOnce
-          expect(vm.outdated).to.equal(false)
+          expect(counts.outdated).to.equal(false)
         })
       })
     })
@@ -246,18 +236,14 @@ describe('PageList', () => {
     it('refetches the counts after returning when pages changed while inactive', () => {
       const query = cy.stub().resolves({ data: { pageTranslationStates: [{ stale: 0, missing: 0, ai: 0 }] } })
 
-      mountLangs(query).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageList).vm
-
+      mountLangs(query).then(({ counts, changed, toggle }) => {
         cy.wrap(null).should(() => expect(query).to.have.been.calledOnce)
-        cy.then(() => {
-          PageList.deactivated.call(vm)
-          useChangeStore().notify('page', { id: 'page-1' })
-        })
+        cy.then(() => toggle(false))
+        cy.then(() => emit('page', CHANGED, { id: 'page-1' }))
         cy.wait(600).then(() => {
           expect(query).to.have.been.calledOnce
-          expect(vm.outdated).to.equal(true)
-          PageList.activated.call(vm)
+          expect(counts.outdated).to.equal(true)
+          toggle(true)
         })
         cy.wrap(null).should(() => expect(query).to.have.been.calledTwice)
       })
@@ -266,19 +252,27 @@ describe('PageList', () => {
     it('cancels a pending query when deactivated and repeats it after returning', () => {
       const query = cy.stub().resolves({ data: { pageTranslationStates: [{ stale: 0, missing: 0, ai: 0 }] } })
 
-      mountLangs(query).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageList).vm
-
+      mountLangs(query).then(({ counts, changed, toggle }) => {
         cy.wrap(null).should(() => expect(query).to.have.been.calledOnce)
         cy.then(() => {
-          vm.changed()
-          PageList.deactivated.call(vm)
+          changed()
+          toggle(false)
         })
         cy.wait(600).then(() => {
           expect(query).to.have.been.calledOnce
-          expect(vm.outdated).to.equal(true)
-          PageList.activated.call(vm)
+          expect(counts.outdated).to.equal(true)
+          toggle(true)
         })
+        cy.wrap(null).should(() => expect(query).to.have.been.calledTwice)
+      })
+    })
+
+    it('refreshes the counts when the list reports changed pages', () => {
+      const query = cy.stub().resolves({ data: { pageTranslationStates: [{ stale: 0, missing: 0, ai: 0 }] } })
+
+      mountLangs(query).then(() => {
+        cy.wrap(null).should(() => expect(query).to.have.been.calledOnce)
+        cy.then(() => Cypress.vueWrapper.findComponent(stubs.PageListItems).vm.$emit('changed'))
         cy.wrap(null).should(() => expect(query).to.have.been.calledTwice)
       })
     })
@@ -287,8 +281,25 @@ describe('PageList', () => {
       mountPageList().then(() => {
         const vm = Cypress.vueWrapper.findComponent(PageList).vm
         expect(vm.asideContent.find((group) => group.key === 'translation')).to.equal(undefined)
-        expect(vm.defaults.translation).to.equal(null)
+        expect(vm.view.defaults.translation).to.equal(null)
       })
+    })
+  })
+
+  it('opens pages in their shown language', () => {
+    const push = cy.stub()
+
+    cy.mount(PageList, {
+      props: { type: 'page' },
+      global: { stubs, mocks: { $router: { push } } }
+    }).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(PageList).vm
+
+      vm.open({ id: 'p1', lang: 'de' })
+      vm.open({ id: 'p2' })
+
+      expect(push.firstCall).to.have.been.calledWith({ name: 'page:detail', params: { id: 'p1' }, query: { lang: 'de' } })
+      expect(push.secondCall).to.have.been.calledWith({ name: 'page:detail', params: { id: 'p2' }, query: {} })
     })
   })
 })

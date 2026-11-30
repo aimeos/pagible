@@ -1,5 +1,6 @@
 import { h, ref } from 'vue'
 import FileField from '../../../js/fields/File.vue'
+import { apolloClient } from '../../../js/graphql'
 import { useUserStore } from '../../../js/stores'
 
 const fileAsset = {
@@ -14,32 +15,25 @@ const fileAsset = {
   previews: {}
 }
 
-const stubs = {
-  FileDialog: { template: '<div />' },
-  FileUrlDialog: { template: '<div />' },
-  FileListItems: { template: '<div />' },
-  FileDetail: { template: '<div />' }
-}
+function mountFile(props = {}, perms = {}, apollo = {}, edit = null) {
+  const { assets, ...rest } = props
 
-function mountFile(props = {}, perms = {}, apollo = {}) {
+  // the file helpers use the shared Apollo client
+  cy.stub(apolloClient, 'query').callsFake(apollo.query ?? (() => Promise.resolve({ data: {} })))
+  cy.stub(apolloClient, 'mutate').callsFake(apollo.mutate ?? (() => Promise.resolve({ data: {} })))
+  cy.stub(apolloClient.cache, 'evict')
+  cy.stub(apolloClient.cache, 'gc')
+
   return cy
     .mount(FileField, {
-      props: { config: {}, assets: {}, ...props },
+      props: { config: {}, ...rest },
       global: {
-        stubs,
-        mocks: {
-          $apollo: {
-            query: () => Promise.resolve({ data: {} }),
-            mutate: () => Promise.resolve({ data: {} }),
-            provider: { defaultClient: { cache: { evict() {}, gc() {} } } },
-            ...apollo
-          }
-        }
+        provide: { edit: assets ? { assets, addAssets: cy.stub(), ...edit } : edit },
       }
     })
     .then(() => {
       const user = useUserStore()
-      user.me = { permission: perms }
+      user.me = { permission: { 'file:add': true, ...perms } }
     })
 }
 
@@ -50,7 +44,8 @@ describe('File', () => {
   })
 
   it('shows upload and URL buttons when no file is loaded', () => {
-    mountFile()
+    // adding files from URLs needs file:view to show the added files
+    mountFile({}, { 'file:view': true })
     cy.get('button.btn-upload').should('exist')
     cy.get('button.btn-add-url').should('exist')
   })
@@ -92,21 +87,16 @@ describe('File', () => {
     cy.get('.field-label > .field-lock + span').should('contain', 'Download')
   })
 
-  it('replaces the protection switch with a spinner while loading', () => {
-    let width
-
+  it('keeps the protection switch mounted and shows its loader while loading', () => {
     mountFile({}, { 'file:relocate': true }).then(({ wrapper }) => {
-      cy.get('.protect .v-switch').then(($switch) => {
-        width = $switch[0].getBoundingClientRect().width
+      cy.get('.protect .v-switch input').focus().then(() => {
         wrapper.findComponent(FileField).vm.protecting = true
       })
     })
 
     cy.get('.protect').should('contain', 'Protect access')
-    cy.get('.protect .v-progress-circular').should(($spinner) => {
-      expect($spinner[0].getBoundingClientRect().width).to.equal(width)
-    })
-    cy.get('.protect .v-switch').should('not.exist')
+    cy.get('.protect .v-switch .v-progress-circular').should('exist')
+    cy.get('.protect .v-switch input').should('be.focused')
   })
 
   it('relocates an existing file when protection is enabled', () => {
@@ -169,10 +159,11 @@ describe('File', () => {
     const value = ref({ id: '1', type: 'file' })
     const onUpdate = cy.spy().as('update')
     const Host = {
-      render: () => h(FileField, { modelValue: value.value, config: {}, assets: { 1: fileAsset, 2: other }, 'onUpdate:modelValue': onUpdate })
+      render: () => h(FileField, { modelValue: value.value, config: {}, 'onUpdate:modelValue': onUpdate })
     }
 
-    cy.mount(Host)
+    cy.mount(Host, { global: { provide: { edit: { assets: { 1: fileAsset, 2: other }, addAssets: cy.stub() } } } })
+    cy.then(() => { useUserStore().me = { permission: { 'file:add': true } } })
     cy.contains('document.pdf').should('exist')
     cy.then(() => { value.value = { id: '2', type: 'file' } })
     cy.contains('other.pdf').should('exist')
@@ -190,7 +181,45 @@ describe('File', () => {
     })
 
     cy.get('.file').should('not.have.attr', 'role')
-    cy.get('button.file-preview').should('have.attr', 'aria-label', 'Edit')
+    cy.get('button.file-preview').should('have.attr', 'aria-label', 'Edit document.pdf')
+  })
+
+  it('opens the file from the preview with file:view permission only', () => {
+    mountFile({
+      modelValue: { id: '1', type: 'file' },
+      assets: { 1: fileAsset }
+    }).then(({ wrapper }) => {
+      cy.stub(wrapper.findComponent(FileField).vm.$.proxy, 'open').as('open')
+    })
+
+    cy.get('button.file-preview').should('be.disabled')
+    cy.then(() => {
+      useUserStore().me = { permission: { 'file:add': true, 'file:view': true } }
+    })
+    cy.get('button.file-preview').should('not.be.disabled').click()
+    cy.get('@open').should('have.been.calledOnce')
+  })
+
+  it('registers the selected file in the assets of the detail view', () => {
+    const addAssets = cy.spy()
+    const onUpdate = cy.spy()
+
+    mountFile({ 'onUpdate:modelValue': onUpdate }, {}, {}, { addAssets }).then(({ wrapper }) => {
+      wrapper.findComponent(FileField).vm.select([fileAsset])
+
+      expect(addAssets).to.have.been.calledOnceWith(fileAsset)
+      expect(onUpdate).to.have.been.calledOnceWith({ id: fileAsset.id, type: 'file' })
+    })
+  })
+
+  it('selects files without the edit context of a detail view', () => {
+    const onUpdate = cy.spy()
+
+    mountFile({ 'onUpdate:modelValue': onUpdate }, {}, {}, {}).then(({ wrapper }) => {
+      wrapper.findComponent(FileField).vm.select([fileAsset])
+
+      expect(onUpdate).to.have.been.calledOnceWith({ id: fileAsset.id, type: 'file' })
+    })
   })
 
   it('does not mutate the selected files array', () => {
@@ -351,5 +380,69 @@ describe('File', () => {
       assets: { 1: fileAsset }
     })
     cy.get('.file-preview .v-icon').should('exist')
+  })
+})
+
+describe('File aliases', () => {
+  const image = { ...fileAsset, id: '1', name: 'photo.jpg', path: 'files/photo.jpg', mime: 'image/jpeg', previews: { 500: 'files/photo-500.jpg' } }
+  const audio = { ...fileAsset, id: '2', name: 'recording.mp3', path: 'files/recording.mp3', mime: 'audio/mpeg' }
+  const video = { ...fileAsset, id: '3', name: 'clip.mp4', path: 'files/clip.mp4', mime: 'video/mp4' }
+  const assets = { 1: image, 2: audio, 3: video }
+
+  const mountKind = (type, id = null, perms = {}) =>
+    mountFile({ config: { type }, assets, modelValue: id ? { id, type: 'file' } : null }, perms)
+
+  it('uses the file profile for unknown types', () => {
+    mountKind('unknown').then(({ wrapper }) => {
+      expect(wrapper.findComponent(FileField).vm.kind).to.equal('file')
+    })
+  })
+
+  it('shows the create button of images with image:imagine permission', () => {
+    mountKind('image', null, { 'image:imagine': true })
+    cy.get('button.btn-create').should('exist')
+  })
+
+  it('hides the create button of images without image:imagine permission', () => {
+    mountKind('image')
+    cy.get('button.btn-create').should('not.exist')
+  })
+
+  it('renders image previews', () => {
+    mountKind('image', '1')
+    cy.get('button.file-preview .v-img img').should('have.attr', 'src', '/storage/files/photo-500.jpg')
+    cy.contains('image/jpeg').should('exist')
+  })
+
+  it('renders audio controls outside button-like containers', () => {
+    mountKind('audio', '2')
+    cy.get('audio').should('have.attr', 'controls')
+    cy.get('audio').should('have.attr', 'src', '/storage/files/recording.mp3')
+    cy.get('audio').parents('button').should('not.exist')
+  })
+
+  it('renders video controls', () => {
+    mountKind('video', '3')
+    cy.get('video').should('have.attr', 'controls')
+    cy.get('video').should('have.attr', 'src', '/storage/files/clip.mp4')
+  })
+
+  it('uses the compact media actions without a dropzone', () => {
+    mountKind('media', null, { 'file:view': true, 'image:imagine': true })
+    cy.get('button.btn-add').should('exist')
+    cy.get('button.btn-create').should('exist')
+    cy.get('button.btn-upload').should('exist')
+    cy.get('.dropzone').should('not.exist')
+  })
+
+  it('renders media images as previews', () => {
+    mountKind('media', '1')
+    cy.get('button.file-preview .v-img').should('exist')
+  })
+
+  it('renders media videos with controls outside buttons', () => {
+    mountKind('media', '3')
+    cy.get('video').should('have.attr', 'controls')
+    cy.get('video').parents('button').should('not.exist')
   })
 })

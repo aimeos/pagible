@@ -4,14 +4,17 @@
 
 import { createPinia } from 'pinia'
 import { createApp, defineAsyncComponent } from 'vue'
+import { plugins } from './config'
 import { fieldComponents } from './fieldtypes'
 import visible from './directives/visible'
 import apollo, { apolloClient } from './graphql'
 import i18n from './i18n'
 import logger from './log'
+import { confirm } from './modal'
 import router, { addPluginRoutes } from './routes'
-import './session'
-import { useConfirmStore, useMessageStore } from './stores'
+import { connect } from './session'
+import { useMessageStore } from './stores'
+import { flushOnHide } from './stores/setting'
 import { pageUrl } from './urls'
 import vuetify from './vuetify'
 import App from './App.vue'
@@ -25,11 +28,13 @@ let purify = null
 let purifyLoading = null
 
 app.directive('safe-svg', (el, binding) => {
-  if (binding.value === binding.oldValue) return
+  // unchanged values are rendered again until they were sanitized, e.g. after a failed load
+  if (purify && el._svg === binding.value) return
   if (purify) {
     el.innerHTML = purify.sanitize(binding.value, {
       USE_PROFILES: { svg: true, svgFilters: true }
     })
+    el._svg = binding.value
     return
   }
   if (!purifyLoading) {
@@ -45,6 +50,7 @@ app.directive('safe-svg', (el, binding) => {
     el.innerHTML = purify.sanitize(binding.value, {
       USE_PROFILES: { svg: true, svgFilters: true }
     })
+    el._svg = binding.value
   }).catch(error => {
     console.error('Loading DOMPurify failed', error)
   })
@@ -66,12 +72,16 @@ app
 
 // Expose host services to plugin panels and sub-panels.
 app.provide('apollo', apolloClient)
-app.provide('confirm', useConfirmStore(pinia))
+app.provide('confirm', confirm)
 app.provide('messages', useMessageStore(pinia))
 app.provide('pageUrl', pageUrl)
 
 // Pinia is active now, so usePluginStore() is safe; register a route per plugin panel.
 addPluginRoutes()
+connect()
+flushOnHide()
+
+const ready = []
 
 // In dev the SPA is served by Vite, so the page never passes through Laravel's `web` middleware
 // that starts a session and sets the XSRF-TOKEN cookie (production gets it from the /cmsadmin page
@@ -79,7 +89,12 @@ addPluginRoutes()
 // POST (GraphQL or chat) carries a valid token. import.meta.env.DEV is statically false in builds,
 // so this branch is stripped from production bundles.
 if (import.meta.env.DEV) {
-  fetch('/cmsadmin', { credentials: 'include' }).finally(() => app.mount('#app'))
-} else {
-  app.mount('#app')
+  ready.push(fetch('/cmsadmin', { credentials: 'include' }))
 }
+
+// Plugin panels and their child components use the host UI components, so they are registered globally before mounting
+if (Object.keys(plugins.panels || {}).length || Object.keys(plugins.subpanels || {}).length) {
+  ready.push(import('./plugin').then((mod) => app.use(mod.default)))
+}
+
+Promise.allSettled(ready).then(() => app.mount('#app'))

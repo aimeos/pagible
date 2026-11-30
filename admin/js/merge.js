@@ -24,7 +24,7 @@ export function applyResult(vm, changed, successMsg, quiet, edited = false, sent
   if (changed) {
     assignMerged(vm.item, changed.latest?.data ?? {}, edited ? sent : null)
     vm.changed = changed
-    vm.vchanged = vm.hasConflict
+    vm.changes(vm.hasConflict)
     vm.messages.add(
       vm.$gettext('Merged with changes from %{editor}', { editor: changed.editor || '' }),
       vm.hasConflict ? 'warning' : 'info'
@@ -53,6 +53,11 @@ export function assignMerged(item, data, sent = null) {
   }
 }
 
+// conflicts contain the other editor's value in "overwritten", which can be falsy like 0 or ''
+function isConflict(info) {
+  return !!info && typeof info === 'object' && 'overwritten' in info
+}
+
 /**
  * Returns merged/conflict CSS class state for a changed entry
  *
@@ -62,9 +67,10 @@ export function assignMerged(item, data, sent = null) {
  */
 export function changedState(changed, key) {
   const info = changed?.[key]
+  const conflict = isConflict(info)
   return {
-    merged: info && (!info.overwritten || info.resolved),
-    conflict: !!info?.overwritten && !info?.resolved
+    merged: info && (!conflict || info.resolved),
+    conflict: conflict && !info.resolved
   }
 }
 
@@ -77,7 +83,7 @@ export function changedState(changed, key) {
  */
 export function hasUnresolved(changed, sections = ['data']) {
   return sections.some((s) =>
-    Object.values(changed?.[s] || {}).some((v) => v.overwritten && !v.resolved)
+    Object.values(changed?.[s] || {}).some((v) => isConflict(v) && !v.resolved)
   )
 }
 

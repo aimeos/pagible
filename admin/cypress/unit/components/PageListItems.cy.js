@@ -1,9 +1,26 @@
-import PageBulkMenu from '../../../js/components/PageBulkMenu.vue'
+import ListActions from '../../../js/components/ListActions.vue'
+import { applicable, listCore } from '../../../js/lists'
 import PageLangSelect from '../../../js/components/PageLangSelect.vue'
 import PageListItems from '../../../js/components/PageListItems.vue'
+import PageBulkDialog from '../../../js/components/PageBulkDialog.vue'
+import TranslateDialog from '../../../js/components/TranslateDialog.vue'
+import { close, modal } from '../../../js/modal'
+import { AI_EDITOR } from '../../../js/pages'
 import { apolloClient } from '../../../js/graphql'
+import { CHANGED, emit } from '../../../js/echo'
 import { isMac } from '../../../js/commands'
 import { useLanguageStore, useTranslationStore, useUserStore } from '../../../js/stores'
+import { toRaw } from 'vue'
+
+// number of selected pages each bulk action applies to, 0 if not offered
+function count(vm, key) {
+  return applicable(vm.actions, null, vm.selected().map((stat) => stat.data)).find((action) => action.key === key)?.count || 0
+}
+
+// keys of the actions offered for the page in the item menu
+function keys(vm, page, group = null) {
+  return applicable(vm.actions, page).filter((action) => !group || action.group === group).map((action) => action.key)
+}
 
 const stubs = {
   Draggable: {
@@ -15,10 +32,12 @@ const stubs = {
 }
 
 function mountList(props = {}, perms = {}, apollo = {}, lang = null) {
-  if (apollo.query) {
-    // the translation store polls the progress with the default client
-    const stub = apolloClient.query.restore ? apolloClient.query : cy.stub(apolloClient, 'query')
-    stub.callsFake((...args) => apollo.query(...args))
+  // the translation helpers and store use the default client
+  for (const name of ['query', 'mutate']) {
+    if (apollo[name]) {
+      const stub = apolloClient[name].restore ? apolloClient[name] : cy.stub(apolloClient, name)
+      stub.callsFake((...args) => apollo[name](...args))
+    }
   }
 
   return cy.mount(PageListItems, {
@@ -27,20 +46,13 @@ function mountList(props = {}, perms = {}, apollo = {}, lang = null) {
     },
     global: {
       stubs,
-      provide: {
-        debounce: (fn) => fn,
-      },
       mocks: {
         $apollo: {
           query: () => Promise.resolve({
             data: { pages: { data: [], paginatorInfo: { currentPage: 1, lastPage: 1 } } }
           }),
           mutate: () => Promise.resolve({ data: {} }),
-          provider: {
-            defaultClient: {
-              cache: { evict() {}, gc() {} },
-            },
-          },
+          cache: { evict() {}, gc() {} },
           ...apollo,
         },
       },
@@ -218,11 +230,12 @@ describe('PageListItems', () => {
     const query = cy.stub()
     query.onFirstCall().returns(new Promise((resolve) => { finishInitial = resolve }))
     query.onSecondCall().resolves(response)
-    const evict = cy.stub(apolloClient.cache, 'evict')
-    const gc = cy.stub(apolloClient.cache, 'gc')
+    const evict = cy.stub()
+    const gc = cy.stub()
 
     mountList({ filter: { view: 'list' } }, { 'page:view': true }, {
       query,
+      cache: { evict, gc },
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
 
@@ -250,11 +263,7 @@ describe('PageListItems', () => {
 
     mountList({ filter: { view: 'list' } }, { 'page:view': true }, {
       query,
-      provider: {
-        defaultClient: {
-          cache: { evict() {}, gc() {} },
-        },
-      },
+      cache: { evict() {}, gc() {} },
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
 
@@ -282,14 +291,81 @@ describe('PageListItems', () => {
     mountList({ embed: true, filter: { view: 'list' } }, { 'page:view': true }, { query }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
 
-      return vm.$options.activated.call(vm).then(() => {
+      return listCore.activated.call(vm).then(() => {
         expect(query).to.have.been.calledTwice
         expect(query.lastCall.args[0].fetchPolicy).to.equal('network-only')
       })
     })
   })
 
-  it('clears the complete Apollo cache before a manual reload', () => {
+  it('reloads when reactivated after a page was saved in this tab', () => {
+    document.querySelector('#app').dataset.reverb = '{}'
+    const query = cy.stub().resolves({
+      data: { pages: { data: [], paginatorInfo: { currentPage: 1, lastPage: 1 } } }
+    })
+
+    mountList({ embed: true, filter: { view: 'list' } }, { 'page:view': true }, { query }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageListItems).vm
+
+      // lists kept up to date by the change events aren't loaded again
+      expect(listCore.activated.call(vm)).to.be.undefined
+      expect(query).to.have.been.calledOnce
+
+      emit('page', CHANGED, { id: 'page-1' })
+      expect(vm.edited).to.be.true
+      expect(vm.outdated).to.be.false
+
+      return listCore.activated.call(vm).then(() => {
+        expect(query).to.have.been.calledTwice
+        expect(query.lastCall.args[0].fetchPolicy).to.equal('cache-first')
+        expect(vm.edited).to.be.false
+      })
+    })
+  })
+
+  it('keeps the patched tree rows of a page saved in this tab', () => {
+    mountList({ defaults: { view: 'tree' }, filter: { view: 'tree' } }, { 'page:view': true }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageListItems).vm
+
+      // rows not loaded yet are fetched when their parent is opened
+      emit('page', CHANGED, { id: 'page-1', lang: 'de' })
+      expect(vm.edited).to.be.false
+
+      vm.$refs.tree.statsFlat = [{ data: { id: 'page-1', lang: 'en', source: 'en' } }]
+
+      emit('page', CHANGED, { id: 'page-1', lang: 'en' })
+      expect(vm.edited).to.be.false
+
+      // saving another variant changes the translation states of the shown one
+      emit('page', CHANGED, { id: 'page-1', lang: 'de' })
+      expect(vm.edited).to.be.true
+    })
+  })
+
+  it('reloads the tree when a variant replaces the shown source variant', () => {
+    mountList({ defaults: { view: 'tree' }, filter: { view: 'tree' } }, { 'page:view': true }, {}, 'de').then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageListItems).vm
+      vm.$refs.tree.statsFlat = [{ data: { id: 'page-1', lang: 'en', source: 'en' } }]
+
+      // the added German variant can't be patched into the row showing the English source
+      emit('page', CHANGED, { id: 'page-1', lang: 'de' })
+      expect(vm.edited).to.be.true
+    })
+  })
+
+  it('reloads only the list view for search terms', () => {
+    mountList({ filter: { view: 'tree' } }, { 'page:view': true }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageListItems).vm
+      const reload = cy.stub(vm, 'debouncedReload')
+
+      vm.term = 'home'
+      return vm.$nextTick().then(() => {
+        expect(reload).not.to.have.been.called
+      })
+    })
+  })
+
+  it('drops only the cached page lists before a manual reload', () => {
     const calls = []
     const query = cy.stub().callsFake(() => {
       calls.push('query')
@@ -297,48 +373,45 @@ describe('PageListItems', () => {
         data: { pages: { data: [], paginatorInfo: { currentPage: 1, lastPage: 1 } } }
       })
     })
-    const evict = cy.stub(apolloClient.cache, 'evict')
-    const gc = cy.stub(apolloClient.cache, 'gc')
-    const clearStore = cy.stub().callsFake(() => {
-      calls.push('clearStore')
-      return Promise.resolve()
-    })
+    const clearStore = cy.stub().resolves()
 
     mountList({ filter: { view: 'list' } }, { 'page:view': true }, {
       query,
-      provider: {
-        defaultClient: {
-          clearStore,
-        },
-      },
+      clearStore,
+      cache: { evict: (opts) => calls.push('evict:' + opts.fieldName), gc() {} },
     })
 
     cy.get('button.btn-reload').click()
-    cy.then(() => {
-      expect(clearStore).to.have.been.calledOnce
-      expect(evict).not.to.have.been.called
-      expect(gc).not.to.have.been.called
+    cy.wrap(null).should(() => {
+      expect(clearStore).not.to.have.been.called
       expect(query).to.have.been.calledTwice
-      expect(calls).to.deep.equal(['query', 'clearStore', 'query'])
+      expect(calls).to.deep.equal(['query', 'evict:pages', 'query'])
     })
   })
 
-  it('reloads the pages if clearing the cache fails', () => {
-    const query = cy.stub().resolves({
-      data: { pages: { data: [], paginatorInfo: { currentPage: 1, lastPage: 1 } } }
-    })
-    const clearStore = cy.stub().rejects(new Error('busy'))
+  it('applies only the latest load of the pages', () => {
+    let resolveFirst
+    const page = (id) => ({ data: { pages: { data: [{ id, lang: 'en', source: 'en' }], paginatorInfo: { currentPage: 1, lastPage: 1 } } } })
+    const query = cy.stub()
+    query.onFirstCall().resolves(page('init'))
+    query.onSecondCall().returns(new Promise((resolve) => (resolveFirst = resolve)))
+    query.onThirdCall().resolves(page('new'))
 
-    mountList({ filter: { view: 'list' } }, { 'page:view': true }, {
-      query,
-      provider: { defaultClient: { clearStore } },
-    }).then(({ wrapper }) => {
+    mountList({ filter: { view: 'list' } }, { 'page:view': true }, { query }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
-      vm.$log = cy.stub()
 
-      return vm.reload().then(() => {
-        expect(vm.$log).to.have.been.calledOnce
-        expect(query).to.have.been.calledTwice
+      cy.wrap(null).should(() => expect(vm.loading).to.equal(false))
+      cy.then(() => {
+        const first = cy.stub()
+        vm.reload(false).then(first)
+        const second = vm.reload(false)
+        resolveFirst(page('old'))
+
+        return second.then(() => {
+          expect(first).not.to.have.been.called
+          expect(vm.items.map((item) => item.id)).to.deep.equal(['new'])
+          expect(vm.loading).to.equal(false)
+        })
       })
     })
   })
@@ -351,10 +424,10 @@ describe('PageListItems', () => {
   })
 
   it('removes every page list query', () => {
-    const evict = cy.stub(apolloClient.cache, 'evict')
-    const gc = cy.stub(apolloClient.cache, 'gc')
+    const evict = cy.stub()
+    const gc = cy.stub()
 
-    mountList({}, { 'page:view': true }).then(({ wrapper }) => {
+    mountList({}, { 'page:view': true }, { cache: { evict, gc } }).then(({ wrapper }) => {
       wrapper.findComponent(PageListItems).vm.invalidate()
 
       expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'pages' })
@@ -458,18 +531,18 @@ describe('PageListItems', () => {
   it('updates the bulk menu after toggling the selection', () => {
     mountList({}, { 'page:view': true }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
-      const menu = () => wrapper.findComponent(PageBulkMenu)
+      const menu = () => wrapper.findComponent(ListActions)
 
       vm.$refs.tree.statsFlat = [{ _checked: false, data: { id: 'page-1' } }]
 
       return vm.$nextTick().then(() => {
-        expect(menu().props('selected')).to.equal(false)
+        expect(menu().props('disabled')).to.equal(true)
 
         vm.toggle()
         return vm.$nextTick()
       }).then(() => {
         expect(vm.$refs.tree.statsFlat[0]._checked).to.equal(true)
-        expect(menu().props('selected')).to.equal(true)
+        expect(menu().props('disabled')).to.equal(false)
       })
     })
   })
@@ -477,12 +550,19 @@ describe('PageListItems', () => {
   it('opens access editing for selected pages', () => {
     mountList({}, { 'page:access': true, 'page:view': true }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
-      vm.$refs.tree.statsFlat = [{ _checked: true, data: { id: 'page-1', has: 2 } }]
-      vm.editAccess()
+      const page = { _checked: true, data: { id: 'page-1', has: 2, access: ['staff'] } }
+      vm.$refs.tree.statsFlat = [page]
+      vm.runAction('access')
 
-      expect(vm.accessIds).to.deep.equal(['page-1'])
-      expect(vm.accessDescendants).to.equal(2)
-      expect(vm.accessDialog).to.equal(true)
+      expect(modal.props).to.deep.equal({ ids: ['page-1'], access: ['staff'], descendants: 2 })
+      close(false)
+
+      // the access is only preselected if all pages share it
+      vm.$refs.tree.statsFlat = [page, { _checked: true, data: { id: 'page-2', has: 0, access: null } }]
+      vm.runAction('access')
+
+      expect(modal.props).to.deep.equal({ ids: ['page-1', 'page-2'], access: undefined, descendants: 0 })
+      close(false)
     })
   })
 
@@ -493,17 +573,15 @@ describe('PageListItems', () => {
       const selected = { _checked: true, data: { id: 'page-2', has: 0 } }
       vm.$refs.tree.statsFlat = [node, selected]
 
-      vm.editProps(node)
-      expect(vm.propsCount).to.equal(1)
-      expect(vm.propsDescendants).to.equal(2)
-      expect(vm.propsIds).to.deep.equal(['page-1'])
-      expect(vm.propsDialog).to.equal(true)
+      vm.runAction('props', node)
+      expect(modal.component).to.equal(PageBulkDialog)
+      expect(modal.props).to.deep.equal({ count: 1, descendants: 2 })
+      close(false)
 
-      vm.editAccess(node)
-      expect(vm.accessIds).to.deep.equal(['page-1'])
-      expect(vm.accessDescendants).to.equal(2)
-      expect(vm.accessDialog).to.equal(true)
+      vm.runAction('access', node)
+      expect(modal.props).to.deep.equal({ ids: ['page-1'], access: undefined, descendants: 2 })
       expect(selected._checked).to.equal(true)
+      close(false)
     })
   })
 
@@ -515,26 +593,19 @@ describe('PageListItems', () => {
       const other = { _checked: true, data: { id: 'page-3', access: null, restricted: false } }
       vm.$refs.tree.statsFlat = [root, child, other]
 
-      vm.editAccess(root)
-      vm.accessApplied([], true)
+      const done = vm.runAction('access', root)
+      close({ access: [], descendants: true })
 
-      expect(root.data.access).to.deep.equal([])
-      expect(root.data.restricted).to.equal(true)
-      expect(child.data.access).to.deep.equal([])
-      expect(child.data.restricted).to.equal(true)
-      expect(other.data.access).to.equal(null)
-      expect(other.data.restricted).to.equal(false)
-      expect(other._checked).to.equal(true)
-    })
-  })
-
-  it('describes page access in lock titles', () => {
-    mountList({}, { 'page:view': true }).then(({ wrapper }) => {
-      const vm = wrapper.findComponent(PageListItems).vm
-
-      expect(vm.accessTitle([])).to.equal('Authenticated users')
-      expect(vm.accessTitle(['member', 'staff'])).to.equal('Access: member, staff')
-      expect(vm.accessTitle(undefined)).to.equal('Restricted')
+      // the dialog result is applied after its promise resolved
+      cy.wrap(done).then(() => {
+        expect(root.data.access).to.deep.equal([])
+        expect(root.data.restricted).to.equal(true)
+        expect(child.data.access).to.deep.equal([])
+        expect(child.data.restricted).to.equal(true)
+        expect(other.data.access).to.equal(null)
+        expect(other.data.restricted).to.equal(false)
+        expect(other._checked).to.equal(true)
+      })
     })
   })
 
@@ -557,12 +628,11 @@ describe('PageListItems', () => {
       }
       vm.$refs.tree.statsFlat = [stat]
 
-      vm.changes.notify('page', { id: 'page-1', ...data, content: [{ type: 'text' }] })
+      emit('page', CHANGED, { id: 'page-1', ...data, content: [{ type: 'text' }] })
 
       return vm.$nextTick().then(() => {
         expect(stat.data).to.include(data)
         expect(stat.data).not.to.have.property('content')
-        expect(vm.changes.get('page')).to.be.empty
       })
     })
   })
@@ -660,7 +730,9 @@ describe('PageListItems', () => {
       const add = cy.stub()
       vm.$refs.tree.getSiblings = () => [target]
       vm.$refs.tree.add = add
-      vm.clip = { type: 'copy', node: { id: 'page-source' } }
+      vm.clip = { type: 'copy', stat: { data: { id: 'page-source' } } }
+      // the clipboard page must still be in the tree
+      vm.$refs.tree.statsFlat = [vm.clip.stat, target]
 
       return vm.paste(target, 1).then(() => {
         expect(mutate).to.have.been.calledOnce
@@ -676,6 +748,27 @@ describe('PageListItems', () => {
         expect(add.firstCall.args[0]).to.include({ id: 'page-copy', name: 'Source page' })
         expect(add.firstCall.args[2]).to.equal(1)
         expect(parent.data.has).to.equal(4)
+      })
+    })
+  })
+
+  it('loads the children of a collapsed page incl. the copy without fetching the copy', () => {
+    const mutate = cy.stub().resolves({ data: { copyPage: { id: 'page-copy' } } })
+
+    mountList({}, { 'page:add': true, 'page:view': true }, { mutate }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageListItems).vm
+      const target = { open: false, children: [], data: { id: 'page-target', has: 0 }, parent: null }
+      const load = cy.stub(vm, 'load')
+      const pages = cy.spy(vm, 'pages')
+      vm.$refs.tree.getSiblings = () => [target]
+      vm.clip = { type: 'copy', stat: { data: { id: 'page-source', has: 2 } } }
+      // the clipboard page must still be in the tree
+      vm.$refs.tree.statsFlat = [vm.clip.stat, target]
+
+      return vm.paste(target, null).then(() => {
+        expect(pages).not.to.have.been.called
+        expect(load).to.have.been.calledOnceWith(target)
+        expect(target.data.has).to.equal(3)
       })
     })
   })
@@ -699,16 +792,19 @@ describe('PageListItems', () => {
   })
 
   it('selects and deletes the focused page with Space and Delete', () => {
-    mountList({}, { 'page:view': true, 'page:drop': true }).then(({ wrapper }) => {
+    // pending, so the page isn't marked as trashed
+    const mutate = cy.stub().returns(new Promise(() => {}))
+
+    mountList({}, { 'page:view': true, 'page:drop': true }, { mutate }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
-      const stat = { data: { id: 'p1' } }
+      const stat = { data: { id: 'p1', lang: 'en', source: 'en' } }
       const press = (key, opts = {}) => {
         const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...opts })
         wrapper.find('.draggable-stub').element.dispatchEvent(ev)
         return ev.defaultPrevented
       }
 
-      vm.drop = cy.stub()
+      const run = cy.spy(vm, 'runAction')
       vm.$refs.tree.activeDescendant = stat
 
       expect(press(' ')).to.equal(true)
@@ -716,17 +812,18 @@ describe('PageListItems', () => {
       expect(press(' ', { repeat: true })).to.equal(false) // holding Space doesn't toggle repeatedly
       expect(stat._checked).to.equal(true)
       expect(press('Delete')).to.equal(true)
-      expect(vm.drop).to.have.been.calledOnceWith(stat)
+      expect(run).to.have.been.calledOnceWith('drop', stat)
+      expect(mutate).to.have.been.calledOnce
 
       // Backspace only deletes on macOS like in the file and element lists
       press('Backspace')
-      expect(vm.drop.callCount).to.equal(isMac ? 2 : 1)
+      expect(mutate.callCount).to.equal(isMac ? 2 : 1)
 
       // pages already in the trash aren't trashed again
-      vm.drop.resetHistory()
+      mutate.resetHistory()
       stat.data.deleted_at = '2026-01-01 00:00:00'
       press('Delete')
-      expect(vm.drop).not.to.have.been.called
+      expect(mutate).not.to.have.been.called
     })
   })
 
@@ -743,7 +840,7 @@ describe('PageListItems', () => {
       vm.$refs.tree.getSiblings = () => vm.$refs.tree.statsFlat
       vm.$refs.tree.move = move
 
-      vm.cut(sourceStat, sourceStat.data)
+      vm.cut(sourceStat)
 
       return vm.move(targetStat, 1).then((success) => {
         expect(success).to.equal(true)
@@ -772,12 +869,12 @@ describe('PageListItems', () => {
       vm.$refs.tree.getSiblings = () => vm.$refs.tree.statsFlat
       vm.$refs.tree.move = move
 
-      vm.cut(sourceStat, sourceStat.data)
+      vm.cut(sourceStat)
 
       return vm.move(targetStat, 1).then((success) => {
         expect(success).to.equal(false)
         expect(sourceStat.cut).to.equal(true)
-        expect(vm.clip?.stat).to.equal(sourceStat)
+        expect(toRaw(vm.clip?.stat)).to.equal(toRaw(sourceStat))
         expect(move).not.to.have.been.called
       })
     })
@@ -791,15 +888,15 @@ describe('PageListItems', () => {
       vm.paste = cy.stub()
       vm.move = cy.stub()
 
-      vm.clip = { type: 'copy', node: { id: 'page-2' }, stat: {} }
+      vm.clip = { type: 'copy', stat: { data: { id: 'page-2' } } }
       expect(vm.menus.map((menu) => menu.label)).to.deep.equal(['Paste', 'Insert'])
-      vm.pasteKey(stat)
+      vm.pasteAction?.(stat, 1)
       expect(vm.paste).to.have.been.calledOnceWith(stat, 1)
 
-      vm.clip = { type: 'cut', node: { id: 'page-2' }, stat: {} }
+      vm.clip = { type: 'cut', stat: { data: { id: 'page-2' } } }
       expect(vm.pasteAction).to.equal(null)
       expect(vm.menus.map((menu) => menu.label)).to.deep.equal(['Insert'])
-      vm.pasteKey(stat)
+      vm.pasteAction?.(stat, 1)
       expect(vm.move).not.to.have.been.called
     })
   })
@@ -853,7 +950,7 @@ describe('PageListItems', () => {
     mountList({}, { 'cache:clear': true, 'page:view': true }, { mutate }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
 
-      return vm.clear({ data: { id: 'page-1' } }).then(() => {
+      return vm.runAction('clear', { data: { id: 'page-1' } }).then(() => {
         expect(mutate).to.have.been.calledOnce
         expect(mutate.firstCall.args[0].variables).to.deep.equal({ ids: ['page-1'] })
       })
@@ -866,7 +963,7 @@ describe('PageListItems', () => {
     mountList({}, { 'page:view': true }, { mutate }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
 
-      vm.clear({ data: { id: 'page-1' } })
+      vm.runAction('clear', { data: { id: 'page-1' } })
       expect(mutate).not.to.have.been.called
     })
   })
@@ -875,8 +972,8 @@ describe('PageListItems', () => {
     const mutate = cy.stub().resolves({
       data: {
         bulkPage: {
-          ids: ['page-1'],
-          latest: '{}',
+          ids: ['page-1', 'page-3'],
+          latest: '{"page-1":"v2","page-3":"v4"}',
           data: '{"status":0}',
           failed: 0,
         },
@@ -885,12 +982,15 @@ describe('PageListItems', () => {
 
     mountList({}, { 'page:save': true, 'page:view': true }, { mutate }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageListItems).vm
-      const node = { _checked: false, data: { id: 'page-1', status: 1, has: 2 } }
+      const node = { _checked: false, data: { id: 'page-1', lang: 'en', status: 1, has: 2, latest_id: 'v1', editor: 'me' } }
       const selected = { _checked: true, data: { id: 'page-2', status: 1, has: 0 } }
-      vm.$refs.tree.statsFlat = [node, selected]
-      vm.editProps(node)
+      // descendant without a variant in the saved language, which shows its source variant
+      const missing = { _checked: false, data: { id: 'page-3', lang: 'de', source: 'de', status: 1, latest_id: 'v3' } }
+      vm.$refs.tree.statsFlat = [node, selected, missing]
+      const saving = vm.runAction('props', node)
+      close({ input: { status: 0 }, descendants: true })
 
-      return vm.saveProps({ input: { status: 0 }, descendants: true }).then(() => {
+      return saving.then(() => {
         expect(mutate).to.have.been.calledOnce
         expect(mutate.firstCall.args[0].variables).to.deep.equal({
           id: ['page-1'],
@@ -898,8 +998,29 @@ describe('PageListItems', () => {
           descendants: true,
           lang: 'en',
         })
-        expect(node.data.status).to.equal(0)
+        expect(node.data).to.include({ status: 0, latest_id: 'v2', editor: 'me' })
+        expect(missing.data).to.include({ status: 1, latest_id: 'v3', lang: 'de' })
         expect(selected._checked).to.equal(true)
+      })
+    })
+  })
+
+  it('refreshes the translation counts after replacing an AI draft', () => {
+    const mutate = cy.stub().resolves({
+      data: { bulkPage: { ids: ['page-1'], latest: '{"page-1":"v2"}', data: '{"status":0}', failed: 0 } },
+    })
+
+    mountList({}, { 'page:save': true, 'page:view': true }, { mutate }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageListItems).vm
+      const node = { _checked: true, data: { id: 'page-1', lang: 'en', status: 1, editor: AI_EDITOR } }
+      vm.$refs.tree.statsFlat = [node]
+      const saving = vm.runAction('props')
+      close({ input: { status: 0 }, descendants: false })
+
+      return saving.then(() => {
+        expect(node.data.status).to.equal(0)
+        expect(node._checked).to.equal(false)
+        expect(wrapper.findComponent(PageListItems).emitted('changed')).to.have.length(1)
       })
     })
   })
@@ -914,9 +1035,10 @@ describe('PageListItems', () => {
       const node = { _checked: false, data: { id: 'page-1', status: 1, has: 0 } }
       const add = cy.stub(vm.messages, 'add')
       vm.$refs.tree.statsFlat = [node]
-      vm.editProps(node)
+      const saving = vm.runAction('props', node)
+      close({ input: { status: 0, lang: 'de' }, descendants: false })
 
-      return vm.saveProps({ input: { status: 0, lang: 'de' }, descendants: false }).then(() => {
+      return saving.then(() => {
         expect(mutate).to.have.been.calledTwice
         expect(mutate.firstCall.args[0].variables).to.deep.equal({
           id: ['page-1'],
@@ -935,6 +1057,34 @@ describe('PageListItems', () => {
     })
   })
 
+  it('refetches the rows after changing only the source language', () => {
+    const mutate = cy.stub().resolves({
+      data: { bulkPage: { ids: ['page-1'], latest: '{}', data: '{}', failed: 0 } },
+    })
+    const query = cy.stub().callsFake(({ variables }) => Promise.resolve({
+      data: { pages: { data: (variables.filter?.id || []).map((id) => ({
+        id, parent_id: null, lang: 'de', source: 'de', has: false, editor: 'me', created_at: '2026-01-01 00:00:00',
+        updated_at: '2026-01-01 00:00:00', latest: null
+      })), paginatorInfo: { currentPage: 1, lastPage: 1 } } }
+    }))
+
+    mountList({}, { 'page:save': true, 'page:view': true }, { mutate, query }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageListItems).vm
+      const node = { _checked: false, data: { id: 'page-1', lang: 'en', source: 'en', has: 0 } }
+      vm.$refs.tree.statsFlat = [node]
+      query.resetHistory()
+      const saving = vm.runAction('props', node)
+      close({ input: { lang: 'de' }, descendants: false })
+
+      return saving.then(() => {
+        expect(mutate).to.have.been.calledOnce
+        expect(query).to.have.been.calledOnce
+        expect(query.firstCall.args[0].variables.filter.id).to.deep.equal(['page-1'])
+        expect(node.data).to.include({ source: 'de' })
+      })
+    })
+  })
+
   it('marks the whole subtree as trashed when dropping a page', () => {
     const mutate = cy.stub().resolves({ data: { dropPage: [{ id: 'page-1' }] } })
 
@@ -944,7 +1094,7 @@ describe('PageListItems', () => {
       const child = { data: { id: 'page-2' }, children: [grandchild] }
       const root = { data: { id: 'page-1', lang: 'en', source: 'en' }, children: [child] }
 
-      vm.drop(root)
+      vm.runAction('drop', root)
 
       cy.wrap(null).should(() => {
         expect(mutate.firstCall.args[0].variables).to.deep.equal({ id: ['page-1'] })
@@ -964,11 +1114,12 @@ describe('PageListItems', () => {
       ]
       vm.$refs.tree.statsFlat = stats
 
-      return vm.status(null, 0).then(() => {
+      return vm.runAction('disable').then(() => {
         expect(mutate).to.have.been.calledOnce
         expect(mutate.firstCall.args[0].variables).to.deep.equal({
           id: ['page-1', 'page-2'],
           input: { status: 0 },
+          descendants: undefined,
           lang: 'en',
         })
         expect(stats.map((stat) => stat.data.status)).to.deep.equal([0, 0])
@@ -1021,10 +1172,11 @@ describe('PageListItems', () => {
         expect(vm.missing(french.data)).to.equal(false)
         expect(vm.missing(missing.data)).to.equal(true)
 
-        return vm.publish().then(() => {
+        return vm.runAction('publish').then(() => {
           expect(mutate).to.have.been.calledOnce
           expect(mutate.firstCall.args[0].variables).to.deep.equal({ id: ['page-1'], lang: 'fr' })
           expect(french.data.published).to.equal(true)
+          expect(french.data.publish_at).to.equal(null)
           expect(missing.data.published).to.equal(false)
           expect(missing._checked).to.equal(true)
         })
@@ -1104,10 +1256,9 @@ describe('PageListItems', () => {
           expect(vm.restorable(stat.data)).to.equal(true)
 
           vm.$refs.tree.statsFlat = [stat]
-          vm.count()
-          expect(vm.counts.langTrashed).to.equal(1)
+          expect(count(vm, 'keep-lang')).to.equal(1)
 
-          vm.keepLang(stat)
+          vm.runAction('keep-lang', stat)
           expect(mutate.firstCall.args[0].variables).to.deep.equal({ id: ['page-1'], lang: 'fr' })
           expect(mutate.firstCall.args[0].mutation.loc.source.body).to.contain('keepPageVariant(id: $id, lang: $lang)')
         })
@@ -1176,7 +1327,7 @@ describe('PageListItems', () => {
         vm.confirm.ask = ask
         vm.$refs.tree.statsFlat = [german, source, missing]
 
-        return vm.dropLang().then(() => {
+        return Promise.resolve(vm.runAction('drop-lang')).then(() => {
           expect(ask).to.have.been.calledOnce
           expect(ask.firstCall.args[1]).to.contain('1 page')
           expect(ask.firstCall.args[3]).to.contain('1 page in its source language is skipped')
@@ -1197,11 +1348,27 @@ describe('PageListItems', () => {
           variant('page-4', 'en', 'en', { deleted_at: '2026-01-01 00:00:00' })
         ]
 
-        vm.count()
 
         // source pages can be translated into other languages, the server skips the source language
-        expect(vm.counts.translate).to.equal(3)
-        expect(vm.counts.stale).to.equal(1)
+        expect(count(vm, 'translate')).to.equal(3)
+        expect(count(vm, 'ignore-changes')).to.equal(1)
+      })
+    })
+
+    it('offers publishing a page only with the permission for the shown language', () => {
+      mountList({}, { 'page:view': true, 'page:publish': true }, {}, 'de').then(({ wrapper }) => {
+        const vm = wrapper.findComponent(PageListItems).vm
+        const german = variant('page-1', 'de')
+        vm.$refs.tree.statsFlat = [german]
+
+        expect(keys(vm, german.data)).to.include('publish')
+        expect(count(vm, 'publish')).to.equal(1)
+
+        // the item menu used the permission without the language before
+        vm.user.me.langs = ['en']
+
+        expect(keys(vm, german.data)).not.to.include('publish')
+        expect(count(vm, 'publish')).to.equal(0)
       })
     })
 
@@ -1211,20 +1378,18 @@ describe('PageListItems', () => {
         const german = variant('page-1', 'de', 'en', { stale: true })
         vm.$refs.tree.statsFlat = [german]
 
-        vm.count()
 
-        expect(vm.counts.stale).to.equal(0)
-        expect(vm.counts.langLive).to.equal(0)
-        expect(vm.counts.langPurge).to.equal(0)
-        expect(vm.langActions(german.data)).to.equal(false)
+        expect(count(vm, 'ignore-changes')).to.equal(0)
+        expect(count(vm, 'drop-lang')).to.equal(0)
+        expect(count(vm, 'purge-lang')).to.equal(0)
+        expect(keys(vm, german.data, 'lang')).to.be.empty
 
         vm.user.me.permission = { 'page:view': true, 'page:drop': true }
-        vm.count()
 
-        expect(vm.counts.langLive).to.equal(1)
-        expect(vm.langActions(german.data)).to.equal(true)
-        expect(vm.langActions({ ...german.data, variant_deleted_at: '2026-01-01 00:00:00' })).to.equal(false)
-        expect(vm.langActions(variant('page-2', 'de', 'de').data)).to.equal(false)
+        expect(count(vm, 'drop-lang')).to.equal(1)
+        expect(keys(vm, german.data, 'lang')).to.not.be.empty
+        expect(keys(vm, { ...german.data, variant_deleted_at: '2026-01-01 00:00:00' }, 'lang')).to.be.empty
+        expect(keys(vm, variant('page-2', 'de', 'de').data, 'lang')).to.be.empty
       })
     })
 
@@ -1237,12 +1402,11 @@ describe('PageListItems', () => {
         const missing = variant('page-4', 'en')
         vm.$refs.tree.statsFlat = [german, source, trashed, missing]
 
-        vm.count()
 
-        expect(vm.counts.purge).to.equal(1)
-        expect(vm.counts.langPurge).to.equal(2)
-        expect(vm.langActions(trashed.data)).to.equal(true)
-        expect(vm.langActions(missing.data)).to.equal(false)
+        expect(count(vm, 'purge')).to.equal(1)
+        expect(count(vm, 'purge-lang')).to.equal(2)
+        expect(keys(vm, trashed.data, 'lang')).to.not.be.empty
+        expect(keys(vm, missing.data, 'lang')).to.be.empty
       })
     })
 
@@ -1256,19 +1420,18 @@ describe('PageListItems', () => {
         const source = variant('page-1', 'de', 'de')
         const translated = variant('page-2', 'de')
         vm.$refs.tree.statsFlat = [source, translated]
-        vm.count()
 
-        expect(vm.counts.live).to.equal(1)
-        expect(vm.counts.purge).to.equal(1)
+        expect(count(vm, 'drop')).to.equal(1)
+        expect(count(vm, 'purge')).to.equal(1)
 
-        vm.drop(translated)
+        vm.runAction('drop', translated)
         expect(mutate).not.to.have.been.called
-        expect(add).to.have.been.calledWithMatch(/source language only/, 'info')
+        expect(add).to.have.been.calledOnce.and.calledWithMatch(/source language only/, 'info')
 
-        return vm.purge(translated).then(() => {
+        return Promise.resolve(vm.runAction('purge', translated)).then(() => {
           expect(mutate).not.to.have.been.called
 
-          return vm.drop()
+          return vm.runAction('drop')
         }).then(() => {
           expect(mutate).to.have.been.calledOnce
           expect(mutate.firstCall.args[0].variables).to.deep.equal({ id: ['page-1'] })
@@ -1282,13 +1445,12 @@ describe('PageListItems', () => {
       mountList({}, perms, {}, 'de').then(({ wrapper }) => {
         const vm = wrapper.findComponent(PageListItems).vm
         vm.$refs.tree.statsFlat = [variant('page-1', 'de'), variant('page-2', 'de', 'de')]
-        vm.translate()
+        vm.runAction('translate')
 
-        expect(vm.translateDialog).to.equal(true)
-        expect(vm.translateItems).to.have.length(2)
-        expect(vm.translateLangs).to.deep.equal(['de'])
+        expect(modal.component).to.equal(TranslateDialog)
         // pages with different source languages can be translated into all languages
-        expect(vm.translateSources).to.deep.equal([])
+        expect(modal.props).to.deep.include({ count: 2, langs: ['de'], sources: [] })
+        close(false)
       })
     })
 
@@ -1310,12 +1472,13 @@ describe('PageListItems', () => {
       mountList({}, perms, { query }, 'de').then(({ wrapper }) => {
         const vm = wrapper.findComponent(PageListItems).vm
         vm.$refs.tree.statsFlat = [variant('page-1', 'de'), variant('page-2', 'de', 'de')]
-        vm.translate()
+        vm.runAction('translate')
 
-        expect(vm.translatePending).to.equal(null)
+        expect(modal.props.pending).to.equal(null)
 
-        cy.wrap(vm).its('translatePending').should('deep.equal', ['fr']).then(() => {
+        cy.wrap(modal).its('props.pending').should('deep.equal', ['fr']).then(() => {
           expect(query).to.have.been.calledWithMatch({ variables: { filter: { id: ['page-1', 'page-2'] } } })
+          close(false)
         })
       })
     })
@@ -1332,9 +1495,9 @@ describe('PageListItems', () => {
 
       mountList({}, perms, { query }, 'de').then(({ wrapper }) => {
         const vm = wrapper.findComponent(PageListItems).vm
-        vm.translate(variant('page-1', 'de'))
+        vm.runAction('translate', variant('page-1', 'de'))
 
-        cy.wrap(vm).its('translatePending').should('deep.equal', ['de'])
+        cy.wrap(modal).its('props.pending').should('deep.equal', ['de']).then(() => close(false))
       })
     })
 
@@ -1344,9 +1507,9 @@ describe('PageListItems', () => {
 
       mountList({}, perms, { query }, 'de').then(({ wrapper }) => {
         const vm = wrapper.findComponent(PageListItems).vm
-        vm.translate(variant('page-1', 'de'))
+        vm.runAction('translate', variant('page-1', 'de'))
 
-        cy.wrap(vm).its('translatePending').should('deep.equal', ['en', 'de', 'fr'])
+        cy.wrap(modal).its('props.pending').should('deep.equal', ['en', 'de', 'fr']).then(() => close(false))
       })
     })
 
@@ -1355,11 +1518,11 @@ describe('PageListItems', () => {
 
       mountList({}, perms, {}, 'de').then(({ wrapper }) => {
         const vm = wrapper.findComponent(PageListItems).vm
-        vm.translate(variant('page-1', 'de', 'de'))
+        vm.runAction('translate', variant('page-1', 'de', 'de'))
 
-        expect(vm.translateDialog).to.equal(true)
-        expect(vm.translateLangs).to.deep.equal([])
-        expect(vm.translateSources).to.deep.equal(['de'])
+        expect(modal.component).to.equal(TranslateDialog)
+        expect(modal.props).to.deep.include({ count: 1, langs: [], sources: ['de'] })
+        close(false)
       })
     })
 
@@ -1376,9 +1539,10 @@ describe('PageListItems', () => {
         const vm = wrapper.findComponent(PageListItems).vm
         const add = cy.spy(vm.messages, 'add')
         vm.$refs.tree.statsFlat = [variant('page-1', 'de'), variant('page-2', 'de', 'de'), variant('page-3', 'en')]
-        vm.translate()
+        const translating = vm.runAction('translate')
+        close(['de'])
 
-        return vm.translateApply({ langs: ['de'] }).then(() => {
+        return translating.then(() => {
           expect(mutate.firstCall.args[0].variables).to.deep.equal({ id: ['page-1', 'page-2', 'page-3'], lang: ['de'] })
           expect(query).to.have.been.calledWithMatch({ variables: { batch: 'batch-1' }, fetchPolicy: 'no-cache' })
           expect(vm.progress).to.equal(null)
@@ -1399,9 +1563,10 @@ describe('PageListItems', () => {
         const vm = wrapper.findComponent(PageListItems).vm
         const add = cy.spy(vm.messages, 'add')
         vm.$refs.tree.statsFlat = [variant('page-1', 'en')]
-        vm.translate()
+        const translating = vm.runAction('translate')
+        close(['de'])
 
-        return vm.translateApply({ langs: ['de'] }).then(() => {
+        return translating.then(() => {
           expect(query).not.to.have.been.calledWithMatch({ variables: { batch: 'batch-1' } })
           expect(vm.progress).to.equal(null)
           expect(add).to.have.been.calledWithMatch(/Nothing to translate/, 'info')
@@ -1496,18 +1661,24 @@ describe('PageListItems', () => {
         const reload = cy.spy(vm, 'reload')
         vm.$refs.tree.statsFlat = [translated, other]
 
-        vm.translate(translated)
+        const translating = vm.runAction('translate', translated)
         query.resetHistory()
 
-        return vm.translateApply({ langs: ['de'] }).then(() => {
-          const fetches = query.getCalls().filter((call) => !call.args[0].variables.batch)
+        // the translation store emits the "translated" event without websockets
+        close(['de'])
 
-          expect(reload).not.to.have.been.called
-          expect(fetches).to.have.length(1)
-          expect(fetches[0].args[0].variables.filter.id).to.deep.equal(['page-1'])
-          expect(translated.data).to.deep.include({ name: 'page-1-de', lang: 'de' })
-          expect(other.data.name).to.equal('page-2')
-          expect(wrapper.findComponent(PageListItems).emitted('changed')).to.have.length.of.at.least(1)
+        return translating.then(() => {
+          cy.wrap(null).should(() => {
+            const fetches = query.getCalls().filter((call) => !call.args[0].variables.batch)
+
+            expect(reload).not.to.have.been.called
+            expect(fetches).to.have.length(1)
+            expect(fetches[0].args[0].variables.filter.id).to.deep.equal(['page-1'])
+            expect(translated.data).to.deep.include({ name: 'page-1-de', lang: 'de' })
+            expect(other.data.name).to.equal('page-2')
+            // the page counts refresh themselves throttled on the "translated" event
+            expect(wrapper.findComponent(PageListItems).emitted('changed')).to.be.undefined
+          })
         })
       })
     })
@@ -1524,20 +1695,18 @@ describe('PageListItems', () => {
 
       mountList({}, perms, { query, mutate }, 'de').then(({ wrapper }) => {
         const vm = wrapper.findComponent(PageListItems).vm
-        vm.translate(variant('page-1', 'de'))
-        vm.translateApply({ langs: ['de', 'fr'] })
+        vm.runAction('translate', variant('page-1', 'de'))
+        close(['de', 'fr'])
         cy.wrap(vm).its('translationStore.batches').should('have.length', 1)
 
         // another batch translating the same page again is allowed and merged into the marker
         cy.then(() => {
-          vm.translate(variant('page-1', 'de'))
-          vm.translateApply({ langs: ['fr', 'it'] })
+          vm.runAction('translate', variant('page-1', 'de'))
+          close(['fr', 'it'])
         })
         cy.wrap(vm).its('translationStore.batches').should('have.length', 2)
         cy.then(() => {
-          expect(vm.translatingLabel({ id: 'page-1' })).to.equal('Translating into DE, FR, IT')
-          expect(vm.title({ id: 'page-1', theme: 'cms' })).to.equal('Translating into DE, FR, IT\nTheme: cms')
-          expect(vm.title({ id: 'page-2', theme: 'cms' })).to.equal('Theme: cms')
+          expect(vm.translationStore.langsOf('page-1')).to.deep.equal(['de', 'fr', 'it'])
           expect(vm.translationStore.has('page-2')).to.equal(false)
         })
       })
@@ -1554,8 +1723,8 @@ describe('PageListItems', () => {
       mountList({}, perms, { query, mutate }, 'de').then(({ wrapper }) => {
         const vm = wrapper.findComponent(PageListItems).vm
         // polling continues until the batch is removed from the store, so the promise isn't awaited
-        vm.translate(variant('page-1', 'de'))
-        vm.translateApply({ langs: ['de'] })
+        vm.runAction('translate', variant('page-1', 'de'))
+        close(['de'])
         cy.wrap(vm).its('progress').should('deep.include', { total: 3, done: 1, failed: 0 })
       })
       cy.get('.translate-progress').should('contain', 'Translating 1 of 3')
@@ -1573,10 +1742,10 @@ describe('PageListItems', () => {
 
       mountList({}, perms, { query, mutate }, 'de').then(({ wrapper }) => {
         const vm = wrapper.findComponent(PageListItems).vm
-        vm.translate(variant('page-1', 'de'))
-        vm.translateApply({ langs: ['de'] })
-        vm.translate(variant('page-2', 'de'))
-        vm.translateApply({ langs: ['fr'] })
+        vm.runAction('translate', variant('page-1', 'de'))
+        close(['de'])
+        vm.runAction('translate', variant('page-2', 'de'))
+        close(['fr'])
 
         cy.wrap(vm).its('progress').should('deep.equal', { total: 5, done: 1, failed: 1 })
         cy.then(() => {
@@ -1597,8 +1766,8 @@ describe('PageListItems', () => {
 
       mountList({}, perms, { query, mutate }, 'de').then(({ wrapper }) => {
         const vm = wrapper.findComponent(PageListItems).vm
-        vm.translate(variant('page-1', 'de'))
-        vm.translateApply({ langs: ['de'] })
+        vm.runAction('translate', variant('page-1', 'de'))
+        close(['de'])
         cy.wrap(vm).its('progress').should('deep.include', { done: 2 })
       })
       cy.then(() => {
@@ -1636,7 +1805,9 @@ describe('PageListItems', () => {
         cy.get('.v-overlay .v-list-item').eq(1).should('contain', 'Needs update: 3 · Missing: 1')
         cy.get('.v-overlay .v-list-item').eq(2).should('contain', 'AI draft: 2')
         cy.then(() => {
-          expect(query.getCalls().filter((call) => call.args[0].fetchPolicy === 'no-cache' && !call.args[0].variables)).to.have.length(1)
+          // the selector loads all languages, the page counts only the current one
+          const all = (call) => call.args[0].fetchPolicy === 'no-cache' && call.args[0].variables?.cached && !call.args[0].variables.langs
+          expect(query.getCalls().filter(all)).to.have.length(1)
           expect(vm.states.de).to.deep.include({ stale: 3, missing: 1 })
         })
       })
@@ -1664,9 +1835,10 @@ describe('PageListItems', () => {
         const vm = wrapper.findComponent(PageListItems).vm
         const add = cy.spy(vm.messages, 'add')
         vm.$refs.tree.statsFlat = [variant('page-1', 'de'), variant('page-3', 'en')]
-        vm.translate()
+        const translating = vm.runAction('translate')
+        close(['de'])
 
-        return vm.translateApply({ langs: ['de'] }).then(() => {
+        return translating.then(() => {
           expect(mutate.firstCall.args[0].variables.id).to.deep.equal(['page-1', 'page-3'])
           expect(add).to.have.been.calledWithMatch(/1 translation failed/, 'error')
         })
@@ -1680,10 +1852,10 @@ describe('PageListItems', () => {
         const vm = wrapper.findComponent(PageListItems).vm
         vm.$refs.tree.statsFlat = [variant('page-1', 'de')]
 
-        vm.translate()
+        close(false)
 
-        return Promise.resolve(vm.translateApply({ langs: ['de'] })).then(() => {
-          expect(vm.translateDialog).to.equal(false)
+        return Promise.resolve(vm.runAction('translate')).then(() => {
+          expect(modal.show).to.equal(false)
           expect(mutate).not.to.have.been.called
         })
       })
@@ -1697,7 +1869,7 @@ describe('PageListItems', () => {
         const stale = variant('page-1', 'de', 'en', { stale: true })
         vm.$refs.tree.statsFlat = [stale, variant('page-2', 'de'), variant('page-3', 'en', 'en', { stale: true })]
 
-        return vm.ignore().then(() => {
+        return vm.runAction('ignore-changes').then(() => {
           expect(mutate.firstCall.args[0].variables).to.deep.equal({ id: ['page-1'], lang: 'de' })
           expect(stale.data.stale).to.equal(false)
           expect(stale._checked).to.equal(false)
@@ -1713,7 +1885,7 @@ describe('PageListItems', () => {
         const add = cy.spy(vm.messages, 'add')
         vm.$refs.tree.statsFlat = [variant('page-1', 'de', 'de')]
 
-        return vm.dropLang().then(() => {
+        return Promise.resolve(vm.runAction('drop-lang')).then(() => {
           expect(mutate).not.to.have.been.called
           expect(add).to.have.been.calledWithMatch(/source language/, 'info')
         })

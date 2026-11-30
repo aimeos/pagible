@@ -15,14 +15,28 @@
  */
 
 import gql from 'graphql-tag'
-import { required } from '../rules'
-import { debounce, REQUEST_DELAY } from '../utils'
+import { debounce, latest, REQUEST_DELAY } from '../utils'
 import { fieldBase } from '../field'
 
 const DEFAULT_SCHEMES = ['http', 'https']
+// maximum number of suggested page paths
+const SEARCH_LIMIT = 10
+
+const SEARCH_PAGES = gql`
+  query pages($filter: PageFilter, $lang: String) {
+    pages(first: ${SEARCH_LIMIT}, filter: $filter, lang: $lang) {
+      data {
+        path
+      }
+    }
+  }
+`
 
 export default {
   extends: fieldBase,
+
+  // the aria-label is passed to the URL input instead of the wrapper
+  inheritAttrs: false,
 
   // language of the page being edited, provided by the page editor
   inject: {
@@ -37,26 +51,20 @@ export default {
 
   data() {
     return {
-      relItems: [],
       loading: false,
-      pages: [],
-      // number of the latest search, older responses are ignored
-      searchSeq: 0
+      pages: []
     }
   },
 
   created() {
     this.debouncedSearch = debounce(this.search, REQUEST_DELAY)
-    this.relItems = [
-      { key: '', val: this.$gettext('None') },
-      { key: 'sponsored', val: this.$gettext('Sponsored') },
-      { key: 'nofollow', val: this.$gettext('Nofollow') }
-    ]
+    // older responses can't overwrite newer results
+    this.latest = latest()
   },
 
   beforeUnmount() {
     this.debouncedSearch.cancel()
-    this.searchSeq++
+    this.latest.cancel()
   },
 
   computed: {
@@ -71,7 +79,7 @@ export default {
     },
 
     external() {
-      return this.config.rel && /^(?:https?:)?\/\//i.test(this.modelValue ?? this.config.default ?? '')
+      return this.config.rel && /^(?:https?:)?\/\//i.test(this.value)
     },
 
     // Dot-separated labels keep this linear (no nested, ambiguous quantifiers)
@@ -80,17 +88,24 @@ export default {
     regex() {
       const allowed = this.allowedValid ? this.allowed : DEFAULT_SCHEMES
       const host = '(?:(?:[0-9a-z]+(?:-[0-9a-z]+)*\\.)+[a-z]{2,}|localhost|(?:[0-9]{1,3}\\.){3}[0-9]{1,3})'
+      const userinfo = '(?:[^/@: ]+(?::[^/@: ]+)?@)?'
 
+      // the host is required after "scheme://" but optional for relative values like "/path"
       return new RegExp(
-        `^(?:(?:${allowed.join('|')})://)?(?:[^/@: ]+(?::[^/@: ]+)?@)?(?:${host}(?::[0-9]{1,5})?)?(?:/.*)?$`,
+        `^(?:(?:${allowed.join('|')})://${userinfo}${host}(?::[0-9]{1,5})?|${userinfo}(?:${host}(?::[0-9]{1,5})?)?)(?:/.*)?$`,
         'i'
       )
     },
 
-    rules() {
+    extraRules() {
+      return [(v) => this.check(v) || this.$gettext('Not a valid URL')]
+    },
+
+    relItems() {
       return [
-        required(this.$gettext, this.config.required),
-        (v) => this.check(v) || this.$gettext(`Not a valid URL`)
+        { key: '', val: this.$gettext('None') },
+        { key: 'sponsored', val: this.$gettext('Sponsored') },
+        { key: 'nofollow', val: this.$gettext('Nofollow') }
       ]
     }
   },
@@ -116,34 +131,25 @@ export default {
     },
 
     search(value) {
-      // invalidates pending requests so older responses can't overwrite newer results
-      const seq = ++this.searchSeq
-
-      if (!value || this.config.absolute) {
+      // external URLs, anchors and query strings can never match a page path
+      if (!value || this.config.absolute || /^([a-z][a-z0-9+.-]*:|\/\/|[#?])/i.test(value)) {
+        this.latest.cancel()
         this.pages = []
         this.loading = false
         return
       }
 
+      const request = this.$apollo.query({
+        query: SEARCH_PAGES,
+        variables: {
+          filter: { any: value },
+          lang: this.pageLang?.() || null
+        }
+      })
+
       this.loading = true
-      this.$apollo
-        .query({
-          query: gql`
-            query pages($filter: PageFilter, $lang: String) {
-              pages(first: 10, filter: $filter, lang: $lang) {
-                data {
-                  path
-                }
-              }
-            }
-          `,
-          variables: {
-            filter: { any: value },
-            lang: this.pageLang?.() || null
-          }
-        })
+      this.latest(request)
         .then((result) => {
-          if (seq !== this.searchSeq) return
           this.pages = (result.data?.pages?.data || []).map((page) => '/' + (page.path || ''))
         })
         .catch((error) => {
@@ -151,7 +157,7 @@ export default {
           this.$log('Url::search(): Error fetching pages', error)
         })
         .finally(() => {
-          if (seq === this.searchSeq) this.loading = false
+          this.loading = false
         })
     }
   }
@@ -159,27 +165,22 @@ export default {
 </script>
 
 <template>
-  <div class="url-field" :class="{ external }">
+  <div class="url-field" :class="{ external }" v-bind="{ ...$attrs, 'aria-label': undefined }">
     <div class="url-row">
       <!-- clearing emits an empty string so the default value isn't shown again -->
+      <!-- external value changes update the search too, only typing searches pages -->
       <v-combobox
-        :hint="config.hint && $pgettext('fh', config.hint)"
-        :error="hasError"
-        :rules="rules"
+        ref="field"
+        v-bind="input"
+        :aria-label="$attrs['aria-label']"
         :items="pages"
         :loading="loading"
-        :readonly="readonly"
         no-filter
-        :placeholder="config.placeholder || ''"
-        :no-data-text="!loading ? $gettext('No pages found') : $gettext('Loading') + ' ...'"
-        :modelValue="modelValue ?? config.default ?? ''"
+        :no-data-text="!loading ? $gettext('No pages found') : $gettext('Loading')"
+        :modelValue="value"
         @update:modelValue="$emit('update:modelValue', $event ?? '')"
-        @update:search="debouncedSearch($event)"
-        density="comfortable"
-        hide-details="auto"
-        variant="outlined"
+        @update:search="$refs.field?.isFocused && debouncedSearch($event)"
         class="url-input ltr"
-        :clearable="!readonly"
       ></v-combobox>
       <v-select
         v-if="external"

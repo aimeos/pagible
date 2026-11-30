@@ -14,9 +14,6 @@ function mountRefs(type, props = {}, perms = {}) {
     },
     global: {
       stubs,
-      provide: {
-        openView: () => {},
-      },
     },
   }).then(({ wrapper }) => {
     const user = useUserStore()
@@ -149,6 +146,17 @@ for (const type of ['element', 'file']) {
 
         cy.get('.v-table.elements tbody tr').should('have.attr', 'tabindex', '0').focus().type('{enter}')
         cy.get('@open').should('have.been.calledOnceWith', 'Element', element)
+      })
+    })
+
+    it('shows translated version types in rows acting as links', () => {
+      mountRefs(type).then(({ wrapper }) => {
+        const vm = wrapper.findComponent(DetailRefs).vm
+
+        vm.versions = [vm.mapVersion({ id: 'ver-1', versionable_id: 'page-1', versionable_type: 'Aimeos\\Cms\\Models\\Page', published: true })]
+
+        cy.get('.v-table.versions tbody tr').should('have.attr', 'role', 'link')
+          .find('td').eq(1).should('contain', 'Page')
       })
     })
 

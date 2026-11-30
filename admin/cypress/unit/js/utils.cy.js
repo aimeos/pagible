@@ -1,5 +1,5 @@
 import { isProxy, reactive } from 'vue'
-import { clone, composing, debounce, uid } from '../../../js/utils'
+import { chunked, clone, composing, debounce, formatDate, invalid, latest, stringify, uid } from '../../../js/utils'
 
 describe('uid()', () => {
   it('returns a string of length 6', () => {
@@ -110,6 +110,61 @@ describe('debounce()', () => {
   })
 })
 
+describe('latest()', () => {
+  const settled = (promise, log, name) => promise.then(
+    (value) => log.push(`${name}:${value}`),
+    (error) => log.push(`${name}!${error.message}`)
+  )
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+  it('settles only the latest request', () => {
+    const run = latest()
+    const log = []
+    let first, second
+
+    settled(run(new Promise((resolve) => { first = resolve })), log, 'a')
+    settled(run(new Promise((resolve) => { second = resolve })), log, 'b')
+    second('new')
+    first('old')
+
+    return tick().then(() => expect(log).to.deep.equal(['b:new']))
+  })
+
+  it('ignores errors of older requests and passes the latest one', () => {
+    const run = latest()
+    const log = []
+
+    settled(run(Promise.reject(new Error('old'))), log, 'a')
+    settled(run(Promise.reject(new Error('new'))), log, 'b')
+
+    return tick().then(() => expect(log).to.deep.equal(['b!new']))
+  })
+
+  it('cancel() makes all pending requests stale', () => {
+    const run = latest()
+    const log = []
+
+    settled(run(Promise.resolve('x')).finally(() => log.push('finally')), log, 'a')
+    run.cancel()
+
+    return tick().then(() => {
+      expect(log).to.deep.equal([])
+      return settled(run(Promise.resolve('y')), log, 'b')
+    }).then(() => expect(log).to.deep.equal(['b:y']))
+  })
+
+  it('keeps the requests of separate runners apart', () => {
+    const one = latest()
+    const two = latest()
+    const log = []
+
+    settled(one(Promise.resolve('x')), log, 'a')
+    settled(two(Promise.resolve('y')), log, 'b')
+
+    return tick().then(() => expect(log).to.deep.equal(['a:x', 'b:y']))
+  })
+})
+
 describe('clone()', () => {
   it('deep copies plain values', () => {
     const date = new Date(0)
@@ -135,3 +190,61 @@ describe('clone()', () => {
   })
 })
 
+
+describe('invalid()', () => {
+  it('detects entries flagged with _error', () => {
+    expect(invalid({ a: {}, b: { _error: true } })).to.equal(true)
+    expect(invalid([{}, { _error: true }])).to.equal(true)
+  })
+
+  it('returns false without flagged entries', () => {
+    expect(invalid({ a: {}, b: null })).to.equal(false)
+    expect(invalid(null)).to.equal(false)
+  })
+})
+
+describe('chunked()', () => {
+  it('calls the function per chunk and merges the results in order', () => {
+    const fn = cy.stub().callsFake((chunk) => Promise.resolve(chunk.map((id) => id * 2)))
+
+    return chunked([1, 2, 3, 4, 5], 2, fn).then((result) => {
+      expect(fn.getCalls().map((call) => call.args[0])).to.deep.equal([[1, 2], [3, 4], [5]])
+      expect(result).to.deep.equal([2, 4, 6, 8, 10])
+    })
+  })
+
+  it('calls nothing without IDs', () => {
+    const fn = cy.stub()
+
+    return chunked([], 2, fn).then((result) => {
+      expect(fn).not.to.have.been.called
+      expect(result).to.deep.equal([])
+    })
+  })
+})
+
+describe('stringify()', () => {
+  it('returns an empty string for null and undefined', () => {
+    expect(stringify(null)).to.equal('')
+    expect(stringify(undefined)).to.equal('')
+  })
+
+  it('stringifies objects as JSON', () => {
+    expect(stringify({ a: 1 })).to.equal('{\n  "a": 1\n}')
+  })
+
+  it('converts primitives to strings', () => {
+    expect(stringify(42)).to.equal('42')
+  })
+})
+
+describe('formatDate()', () => {
+  it('parses the dates of the server as UTC', () => {
+    const utc = new Date(Date.UTC(2026, 0, 2, 3, 4, 5))
+
+    expect(formatDate('2026-01-02 03:04:05', 'en')).to.equal(utc.toLocaleString('en'))
+    expect(formatDate('2026-01-02 03:04:05', 'en', false)).to.equal(utc.toLocaleDateString('en'))
+    expect(formatDate(utc, 'en')).to.equal(utc.toLocaleString('en'))
+    expect(formatDate('2026-01-02T03:04:05+00:00', 'en')).to.equal(utc.toLocaleString('en'))
+  })
+})

@@ -2,17 +2,21 @@
  * @license MIT, https://opensource.org/license/mit
  */
 
+import gql from 'graphql-tag'
 import { onError } from '@apollo/client/link/error'
 import { RetryLink } from '@apollo/client/link/retry'
 import { BatchHttpLink } from 'apollo-link-batch-http'
-import { createApolloProvider } from '@vue/apollo-option'
 import { ApolloClient, ApolloLink, InMemoryCache, Observable } from '@apollo/client/core'
 import { realtime, socketId } from './echo'
 import { urlgraphql } from './config'
 import { xsrfHeaders } from './http'
 import gettext from './i18n'
+import { ucfirst } from './utils'
 
 const MESSAGE_HEADERS = ['x-error-message', 'x-status-message', 'x-message']
+
+// maximum number of items per request, the server's default page size and below its query complexity limit
+export const PAGE_LIMIT = 100
 
 // HTTP status codes of requests rejected because the session expired
 export const AUTH_STATUS = Object.freeze([401, 419])
@@ -22,7 +26,7 @@ const session = {
   // returns TRUE if a user is signed in
   active: () => false,
   // resolves after the user signed in again, rejects if the user gave up
-  reauth: () => Promise.reject(new Error('Unauthenticated')),
+  reauth: () => Promise.reject(new Error(gettext.$gettext('Session expired'))),
   // called when the session ended and the user must sign in again
   ended: () => {},
   // called for each successful request, which extends the session
@@ -96,7 +100,7 @@ export function handleError({ graphQLErrors, networkError, operation, forward })
 
       session.reauth()
         .then(() => { sub = forward(operation).subscribe(observer) })
-        .catch(() => observer.error(networkError || new Error(graphQLErrors?.[0]?.message || 'Unauthenticated')))
+        .catch(() => observer.error(networkError || new Error(graphQLErrors?.[0]?.message || gettext.$gettext('Session expired'))))
 
       return () => sub?.unsubscribe()
     })
@@ -115,6 +119,33 @@ export function invalidateList(field, cache = apolloClient.cache) {
 /** Uses cached lists only when remote invalidation is configured. */
 export function listFetchPolicy() {
   return realtime() ? 'cache-first' : 'network-only'
+}
+
+const mutations = new Map()
+
+/**
+ * Returns the cached mutation document for an action like "drop" or "bulk" of the given type
+ * "lang" adds a $lang variable for actions applied to the page variants of one language
+ * "at" adds an $at variable for scheduled publishing
+ */
+export function mutation(action, type, lang = false, at = false) {
+  const model = ucfirst(type)
+  const name = action + model
+  const key = name + (lang ? ':lang' : '') + (at ? ':at' : '')
+
+  if (!mutations.has(key)) {
+    if (action === 'bulk') {
+      mutations.set(key, gql`mutation ($id: [ID!]!, $input: ${model}Input!) { ${name}(id: $id, input: $input) { ids } }`)
+    } else {
+      // the language is required by the variant mutations, e.g. "dropPageVariant"
+      const vars = ['$id: [ID!]!', at && '$at: DateTime', lang && (model.endsWith('Variant') ? '$lang: String!' : '$lang: String')].filter(Boolean)
+      const args = ['id: $id', at && 'at: $at', lang && 'lang: $lang'].filter(Boolean)
+
+      mutations.set(key, gql`mutation (${vars.join(', ')}) { ${name}(${args.join(', ')}) { id } }`)
+    }
+  }
+
+  return mutations.get(key)
 }
 
 // TRUE if the server wasn't reachable at all, e.g. offline, instead of responding with an error
@@ -193,16 +224,19 @@ const apolloClient = new ApolloClient({
   link: ApolloLink.from([retryLink, errorLink, headersLink, httpLink]),
   queryDeduplication: true
 })
-const apollo = createApolloProvider({ defaultClient: apolloClient })
+// Makes the client available as this.$apollo in components
+const apollo = {
+  install(app) {
+    app.config.globalProperties.$apollo = apolloClient
+  }
+}
 
 export default apollo
 export { apolloClient }
 
-
 function clean(value) {
   return String(value || '').replace(/[\r\n]+/g, ' ').trim()
 }
-
 
 function graphqlError(response) {
   const error = new Error(graphqlMessage(response))
@@ -213,7 +247,6 @@ function graphqlError(response) {
 
   return error
 }
-
 
 function graphqlMessage(response) {
   const message = MESSAGE_HEADERS

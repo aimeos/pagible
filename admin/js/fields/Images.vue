@@ -2,10 +2,9 @@
 
 <script>
 import { VueDraggable } from 'vue-draggable-plus'
-import { IMAGE_MIME_FILTER, revokeBlob } from '../files'
-import { required, minEntries, maxEntries } from '../rules'
+import { revokeBlob } from '../files'
 import { moveStep, DRAG_ANIMATION } from '../utils'
-import FileField, { components, useFileField } from '../filefield'
+import FileField, { components, profiles, useFileField } from '../filefield'
 
 /**
  * Configuration:
@@ -18,6 +17,8 @@ import FileField, { components, useFileField } from '../filefield'
 export default {
   extends: FileField,
 
+  limits: 'entries',
+
   components: {
     ...components,
     VueDraggable
@@ -28,7 +29,7 @@ export default {
   },
 
   setup() {
-    return { ...useFileField(), DRAG_ANIMATION, IMAGE_MIME_FILTER }
+    return { ...useFileField(), DRAG_ANIMATION, profiles }
   },
 
   data() {
@@ -46,16 +47,18 @@ export default {
       return this.images.length > 0 && this.images.every((item) => item.disk === 'private')
     },
 
-    isPrivate() {
-      return this.images.some((item) => item.disk === 'private')
+    // shown, pending and not yet loaded images count towards the maximum
+    full() {
+      return !!this.config.max && this.images.length + this.missing.length >= this.config.max
     },
 
-    rules() {
-      return [
-        required(this.$gettext, this.config.required),
-        minEntries(this.$ngettext, this.config.min),
-        maxEntries(this.$ngettext, this.config.max)
-      ]
+    // images from other fields can't be dropped if the maximum is reached or the image is already shown
+    group() {
+      return { name: 'images', put: (to, from, el) => !this.full && !this.ids().includes(el.dataset.id) }
+    },
+
+    isPrivate() {
+      return this.images.some((item) => item.disk === 'private')
     }
   },
 
@@ -71,13 +74,21 @@ export default {
 
   methods: {
     add(files) {
+      if (this.readonly || this.full) return
       if (!this.user.canAdd('file:add')) return this.messages.denied()
 
       if (!files?.length) {
         return
       }
 
-      const promises = Array.from(files, (file) => {
+      const added = []
+      const free = this.config.max ? this.config.max - this.images.length - this.missing.length : files.length
+
+      if (files.length > free) {
+        this.messages.add(this.$gettext('Maximum number of images reached'), 'error')
+      }
+
+      const promises = Array.from(files).slice(0, free).map((file) => {
         const { pending, promise } = this.upload(file)
         this.images.push(pending)
 
@@ -90,14 +101,21 @@ export default {
 
           if (item) {
             this.images[idx] = item
-            this.$emit('addFile', item)
+            added.push(item)
           } else {
             this.images.splice(idx, 1)
           }
         })
       })
 
-      return Promise.all(promises).then(() => this.change())
+      // the assets are added at once and also if an upload failed
+      return Promise.allSettled(promises).then(() => {
+        // the images are cleared when unmounting, the value would only contain the missing files then
+        if (this.$.isUnmounted) return
+
+        this.addAssets(added)
+        this.change()
+      })
     },
 
     change() {
@@ -120,12 +138,15 @@ export default {
 
     // moves the image by keyboard, the image keeps the focus
     move(ev, idx) {
-      const step = this.readonly ? 0 : moveStep(ev, true, this.$vuetify.locale.isRtl) || moveStep(ev) * this.perRow(ev.currentTarget)
+      const step = moveStep(ev, true, this.$vuetify.locale.isRtl) || moveStep(ev) * this.perRow(ev.currentTarget)
 
       if (!step) return
 
-      // Alt+ArrowLeft would navigate back in the browser history otherwise
+      // Alt+ArrowLeft would navigate back in the browser history and the content list would move the whole element otherwise
       ev.preventDefault()
+      ev.stopPropagation()
+
+      if (this.readonly) return
 
       const pos = idx + step
       const target = ev.currentTarget
@@ -146,17 +167,13 @@ export default {
 
     // moved here from another images field, the file may not be known by this element yet
     dropped(event) {
+      if (this.readonly) return
+
       const item = this.images[event.newDraggableIndex ?? event.newIndex]
 
-      if (item?.id) {
-        this.$emit('addFile', item)
-      }
+      this.addAssets(item)
 
       this.change()
-    },
-
-    description(file) {
-      return Object.values(file.description || {}).shift()
     },
 
     // shows the images of the value if it was replaced from outside, e.g. by reverting or restoring a version,
@@ -189,32 +206,37 @@ export default {
     },
 
     remove(idx) {
-      const item = this.images[idx]
+      if (this.readonly) return
 
-      revokeBlob(item)
-
-      if (item?.id) {
-        this.$emit('removeFile', item.id)
-      }
+      revokeBlob(this.images[idx])
 
       this.images.splice(idx, 1)
       this.change()
     },
 
     select(items) {
-      if (!Array.isArray(items)) {
-        items = [items]
+      if (this.readonly) return
+
+      // already shown images would be listed twice
+      const ids = new Set(this.images.map((item) => item.id))
+      items = [].concat(items).filter((item) => !ids.has(item.id))
+
+      // shown, pending and not yet loaded images count towards the maximum like in add()
+      const free = this.config.max ? Math.max(this.config.max - this.images.length - this.missing.length, 0) : items.length
+
+      if (items.length > free) {
+        items = items.slice(0, free)
+        this.messages.add(this.$gettext('Maximum number of images reached'), 'error')
       }
 
-      items.forEach((item) => {
-        this.images.push(item)
-        this.$emit('addFile', item)
-      })
+      if (!items.length) return
+
+      this.images.push(...items)
+      this.addAssets(items)
 
       this.change()
-      this.vfiles = false
 
-      if (this.protect) {
+      if (this.protect && this.user.can('file:relocate')) {
         this.setProtect(true)
       } else if (!this.protecting) {
         // a running move to public keeps its target state, the moved files aren't private anymore
@@ -223,6 +245,9 @@ export default {
     },
 
     async setProtect(value) {
+      if (this.readonly) return
+      if (!this.user.can('file:relocate')) return this.messages.denied()
+
       const protect = Boolean(value)
 
       this.protect = protect
@@ -270,9 +295,7 @@ export default {
         return copy
       })
 
-      if (updated.length) {
-        this.$emit('addFile', updated)
-      }
+      this.addAssets(updated)
     }
   },
 
@@ -287,13 +310,6 @@ export default {
       immediate: true,
       handler(list) {
         this.load(list)
-
-        this.$emit(
-          'error',
-          !this.rules.every((rule) => {
-            return rule(this.modelValue) === true
-          })
-        )
       }
     }
   }
@@ -302,7 +318,6 @@ export default {
 
 <template>
   <FileProtect
-    :disabled="protecting"
     :labelled="!!label || !!$slots.label"
     :loading="protecting"
     :model-value="protect"
@@ -321,13 +336,14 @@ export default {
     @add="dropped($event)"
     @remove="change()"
     draggable=".image"
-    group="images"
+    :group="group"
     class="images"
     :animation="DRAG_ANIMATION"
   >
     <div
       v-for="(item, idx) in images"
       :key="item.id || item.path"
+      :data-id="item.id"
       :class="{ readonly: readonly }"
       class="image checkered"
       :title="description(item)"
@@ -337,10 +353,11 @@ export default {
         v-if="item.path"
         type="button"
         class="image-preview"
-        :aria-label="$gettext('Edit')"
+        :class="{ static: !user.can('file:view') }"
+        :aria-label="$gettext('Edit %{name}', { name: item.name || $gettext('New') })"
         :aria-keyshortcuts="readonly ? undefined : 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown'"
         :disabled="!item.id"
-        @click="open(item)"
+        @click="user.can('file:view') && open(item)"
         @keydown="move($event, idx)"
       >
         <v-img
@@ -359,86 +376,18 @@ export default {
       />
     </div>
 
-    <div v-if="!readonly" class="add">
-      <div class="actions">
-        <div class="icon-group">
-          <v-btn
-            v-if="user.can('file:view')"
-            @click="vfiles = true"
-            :title="$gettext('Add files')"
-            :icon="mdiButtonCursor"
-            class="btn-add"
-            variant="text"
-          />
-          <v-btn
-            @click="vurls = true"
-            :title="$gettext('Add files from URLs')"
-            :icon="mdiLinkVariantPlus"
-            class="btn-add-urls"
-            variant="text"
-          />
-        </div>
-        <div class="icon-group">
-          <v-btn
-            v-if="user.can('image:imagine')"
-            @click="vcreate = true"
-            :title="$gettext('Create file')"
-            :icon="mdiCreation"
-            class="btn-create"
-            variant="text"
-          />
-          <v-btn
-            @click="$refs.upload.click()"
-            :title="$gettext('Add files')"
-            :icon="mdiUpload"
-            class="btn-upload"
-            variant="text"
-          />
-        </div>
-      </div>
-
-      <div
-        class="dropzone"
-        :class="{ dragover: dragging }"
-        @dragenter.prevent="dragging = true"
-        @dragover.prevent="dragging = true"
-        @dragleave.prevent="dragging = false"
-        @drop.prevent="drop($event)"
-      >
-        <v-icon :icon="mdiTrayArrowDown" />
-        <span>{{ $gettext('Drop files here') }}</span>
-      </div>
-    </div>
-  </VueDraggable>
-
-  <!-- Kept outside <VueDraggable> on purpose: a Vuetify input nested in the
-       draggable's persistent "add" tile loses its ref owner context when
-       vue-draggable-plus re-patches the tile on model changes. -->
-  <input
-    ref="upload"
-    type="file"
-    :accept="config.accept || 'image/*'"
-    multiple
-    hidden
-    @change="add($event.target.files); $event.target.value = null"
-  />
-
-  <Teleport to="body">
-    <FileDialog v-model="vfiles" @add="select($event)" :filter="IMAGE_MIME_FILTER" grid />
-    <FileAiDialog
-      v-model="vcreate"
+    <FileAdd
+      v-if="!readonly && !full"
+      v-bind="profiles.image"
+      :accept="config.accept || profiles.image.accept"
       :context="context"
       :disk="protect ? 'private' : 'public'"
-      @add="select($event); vcreate = false"
-    />
-    <FileUrlDialog
-      v-model="vurls"
-      :disk="protect ? 'private' : 'public'"
-      @add="select($event)"
-      mime="image/"
+      @select="select($event)"
+      @upload="add($event)"
+      class="add"
       multiple
     />
-  </Teleport>
+  </VueDraggable>
 </template>
 
 <style scoped>
@@ -470,7 +419,8 @@ export default {
   width: 100%;
 }
 
-.images .image-preview:disabled {
+.images .image-preview:disabled,
+.images .image-preview.static {
   cursor: default;
 }
 
@@ -480,38 +430,7 @@ export default {
 }
 
 .images .add {
-  border: 1px dashed rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
-  flex-flow: column;
-  padding: 0;
-  overflow: hidden;
-}
-
-/* Upper half: the add/url/create/upload buttons. */
-.images .add .actions {
-  flex: 1 1 50%;
-  display: flex;
-  flex-flow: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-/* Lower half: the drop target, filling the remaining 50% of the tile. */
-.images .add .dropzone {
-  flex: 1 1 50%;
-  display: flex;
-  flex-flow: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 4px;
-  width: 100%;
-  font-size: 0.75rem;
-  border-top: 1px dashed rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
-}
-
-.images .add :deep(.v-icon) {
-  --v-medium-emphasis-opacity: 1;
+  border-style: dashed;
 }
 
 .v-progress-linear {

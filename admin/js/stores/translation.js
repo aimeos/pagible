@@ -2,21 +2,21 @@
  * @license MIT, https://opensource.org/license/mit
  */
 
-import { defineStore } from 'pinia'
-import { apolloClient } from '../graphql'
+import { defineStore } from './define'
 import gettext from '../i18n'
 import { safeParse } from '../json'
-import { awaitTranslation } from '../translate'
+import { awaitTranslation, translatePages } from '../translate'
+import { emit, realtime } from '../echo'
 import { useMessageStore } from './message'
 
 /**
  * Queued page translations of the browser tab, polled independently of the views
  *
  * The batches are kept in the session storage, so their progress is shown again and the
- * views are notified when they are finished even after navigating away or reloading the tab.
+ * views are notified by the "translated" page event when they are finished even after navigating
+ * away or reloading the tab. With websockets, the server broadcasts the event itself.
  */
 const TRANSLATIONS_KEY = 'cms-translations'
-const translationListeners = new Set()
 const translationPolls = new Map()
 
 function storedTranslations() {
@@ -64,17 +64,18 @@ export const useTranslationStore = defineStore('translation', {
      * Tracks a queued batch until all of its translations are finished
      *
      * @param {Object} batch Batch with ID and number of queued translations
-     * @param {Object} info Translated page IDs ("ids"), languages ("langs") and the message shown when finished ("success")
-     * @param {Object} apollo Apollo client
+     * @param {Array<String>} ids Translated page IDs
+     * @param {Array<String>} langs Language codes
+     * @param {String} success Message shown when finished
      * @returns {Promise<Object|null>} Final progress like awaitTranslation()
      */
-    add(batch, { ids = [], langs = [], success = '' } = {}, apollo = apolloClient) {
+    add(batch, ids = [], langs = [], success = '') {
       if (!this.batches.some((entry) => entry.id === batch.id)) {
         this.batches.push({ id: batch.id, total: batch.total || 0, done: 0, failed: 0, ids, langs, success })
         this.save()
       }
 
-      return this.poll(batch.id, apollo)
+      return this.poll(batch.id)
     },
 
     // languages the page is translated into right now
@@ -95,44 +96,36 @@ export const useTranslationStore = defineStore('translation', {
       return this.batches.some((batch) => batch.ids.includes(id) && (!lang || batch.langs.includes(lang)))
     },
 
-    /**
-     * Registers a function called with the batch and its final progress when a batch is finished
-     *
-     * @param {Function} fn Callback which may return a promise awaited before the batch is reported finished
-     * @returns {Function} Function removing the callback again
-     */
-    listen(fn) {
-      translationListeners.add(fn)
-      return () => translationListeners.delete(fn)
-    },
-
-    poll(id, apollo = apolloClient) {
+    // waits before the first poll of the batch unless "wait" is false
+    poll(id, wait = true) {
       if (translationPolls.has(id)) {
         return translationPolls.get(id)
       }
 
       const messages = useMessageStore()
       // after clear(), the poll of a re-added batch with the same ID owns the batch
-      // (the first check runs synchronously before the promise is assigned and registered)
+      // (without waiting, the first check runs synchronously before the promise is assigned and registered)
       let promise = null
       const owner = () => !promise || translationPolls.get(id) === promise
-      promise = awaitTranslation(apollo, id, {
-        // batches removed from the store aren't tracked anymore
-        cancelled: () => !owner() || !this.batches.some((entry) => entry.id === id),
-        onProgress: (progress) => {
+      promise = awaitTranslation(
+        id,
+        (progress) => {
           const batch = owner() && this.batches.find((entry) => entry.id === id)
 
           if (batch) {
             Object.assign(batch, { total: progress.total, done: progress.done, failed: progress.failed })
             this.save()
           }
-        }
-      })
+        },
+        // batches removed from the store aren't tracked anymore
+        () => !owner() || !this.batches.some((entry) => entry.id === id),
+        wait
+      )
         .catch((error) => {
           messages.error(gettext.$gettext('Error fetching translation progress'), error)
           return null
         })
-        .then(async (progress) => {
+        .then((progress) => {
           // after clear(), a newer poll of a re-added batch owns the batch and its entry
           if (translationPolls.get(id) !== promise) {
             return progress
@@ -149,13 +142,10 @@ export const useTranslationStore = defineStore('translation', {
             return progress
           }
 
-          await Promise.all(
-            [...translationListeners].map((fn) =>
-              Promise.resolve()
-                .then(() => fn(batch, progress))
-                .catch((error) => console.warn('Translation listener failed:', error))
-            )
-          )
+          // the views refresh the translated pages
+          if (progress.done > 0 && !realtime()) {
+            emit('page', 'translated', { ids: batch.ids, langs: batch.langs })
+          }
 
           if (progress.running) {
             messages.add(gettext.$gettext('Translation is still running in the background'), 'info')
@@ -177,9 +167,32 @@ export const useTranslationStore = defineStore('translation', {
       return promise
     },
 
+    /**
+     * Queues the translations of the pages into the languages and tracks the batch
+     *
+     * Translations which are up to date or already queued are skipped by the server.
+     *
+     * @param {Array<String>} ids Page IDs
+     * @param {Array<String>} langs Language codes
+     * @param {String} success Message shown when the translation is finished
+     * @param {String} empty Message shown if there's nothing to translate, none if empty
+     * @returns {Promise<Object|null>} Batch or NULL if nothing was queued
+     */
+    queue(ids, langs, success = '', empty = '') {
+      return translatePages(ids, langs).then((batch) => {
+        if (!batch.total) {
+          empty && useMessageStore().add(empty, 'info')
+          return null
+        }
+
+        this.add(batch, ids, langs, success)
+        return batch
+      })
+    },
+
     // continues polling the batches of the tab, e.g. after reloading the page
-    resume(apollo = apolloClient) {
-      this.batches.forEach((batch) => this.poll(batch.id, apollo))
+    resume() {
+      this.batches.forEach((batch) => this.poll(batch.id, false))
     },
 
     save() {

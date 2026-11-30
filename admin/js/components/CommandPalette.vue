@@ -3,66 +3,30 @@
 <script>
 import gql from 'graphql-tag'
 import CmsDialog from './Dialog.vue'
-import { pluginLabel } from '../i18n'
-import { commands, routes } from '../commands'
+import { commands } from '../commands'
+import { panels } from '../routes'
 import { available, execute, shortcuts } from '../shortcuts'
-import { usePluginStore, useUserStore } from '../stores'
+import { useUserStore } from '../stores'
 import { safeParse } from '../json'
-import { composing } from '../utils'
+import { composing, debounce, INPUT_DELAY, latest } from '../utils'
 import { mdiFileDocumentOutline, mdiFileImageOutline, mdiPuzzleOutline, mdiShareVariant } from '@mdi/js'
 
 const LIMIT = 5
 // minimum number of characters before searching
 const MIN_TERM_LENGTH = 2
-// milliseconds to wait after the last key stroke before searching
-const SEARCH_DELAY = 250
 
-// searchable content types, their icon and the additional info shown for each result
+// searchable content types, their extra queried fields, icon and the additional info shown for each result
 const TYPES = {
-  page: { icon: mdiFileDocumentOutline, info: (data) => (data.path ? '/' + data.path : '') },
-  file: { icon: mdiFileImageOutline, info: (data) => data.mime || '' },
-  element: { icon: mdiShareVariant, info: (data) => data.type || '' }
+  page: { fields: 'title path', icon: mdiFileDocumentOutline, info: (data) => (data.path ? '/' + data.path : '') },
+  file: { fields: 'mime', icon: mdiFileImageOutline, info: (data) => data.mime || '' },
+  element: { fields: 'type', icon: mdiShareVariant, info: (data) => data.type || '' }
 }
 
 const SEARCH = gql`
   query ($term: String!, $limit: Int!, $page: Boolean!, $file: Boolean!, $element: Boolean!) {
-    pages(filter: { any: $term }, first: $limit) @include(if: $page) {
-      data {
-        id
-        lang
-        name
-        title
-        path
-        latest {
-          id
-          data
-        }
-      }
-    }
-    files(filter: { any: $term }, first: $limit) @include(if: $file) {
-      data {
-        id
-        lang
-        name
-        mime
-        latest {
-          id
-          data
-        }
-      }
-    }
-    elements(filter: { any: $term }, first: $limit) @include(if: $element) {
-      data {
-        id
-        lang
-        name
-        type
-        latest {
-          id
-          data
-        }
-      }
-    }
+    ${Object.entries(TYPES).map(([type, { fields }]) => `${type}s(filter: { any: $term }, first: $limit) @include(if: $${type}) {
+      data { id lang name ${fields} latest { id data } }
+    }`).join('\n')}
   }
 `
 
@@ -78,20 +42,25 @@ export default {
     failed: false,
     found: empty(),
     searching: false,
-    seq: 0,
-    term: '',
-    timer: null
+    term: ''
   }),
 
   setup() {
-    const plugin = usePluginStore()
-    const user = useUserStore()
+    return { shortcuts, user: useUserStore() }
+  },
 
-    return { plugin, shortcuts, user }
+  created() {
+    // only the results of the latest search are shown
+    this.latest = latest()
+    // searches after the last key stroke only
+    this.debouncedSearch = debounce(this.search, INPUT_DELAY)
+    // last searched term, e.g. adding a space doesn't search again
+    this.searched = null
   },
 
   beforeUnmount() {
-    clearTimeout(this.timer)
+    this.debouncedSearch.cancel()
+    this.latest.cancel()
   },
 
   computed: {
@@ -102,8 +71,8 @@ export default {
     },
 
     groups() {
-      const words = this.term.toLowerCase().split(/\s+/).filter(Boolean)
-      const match = (item) => words.every((word) => item.label.toLowerCase().includes(word))
+      const words = this.term.toLocaleLowerCase().split(/\s+/).filter(Boolean)
+      const match = (item) => words.every((word) => item.label.toLocaleLowerCase().includes(word))
       let idx = 0
 
       return [
@@ -122,46 +91,39 @@ export default {
     },
 
     panels() {
-      const go = (name) => () => this.$router?.push({ name })
-      const list = Object.entries(routes)
-        .filter(([name]) => this.user.can(name))
-        .map(([name, route]) => ({
-          id: name,
-          icon: route.icon,
-          label: route.title(),
-          keys: route.keys,
-          then: true,
-          run: go(name)
-        }))
-
-      for (const [key, panel] of Object.entries(this.plugin.panels)) {
-        if (this.user.can(panel.permission)) {
-          list.push({ id: 'plugin:' + key, icon: mdiPuzzleOutline, label: pluginLabel(panel, this), run: go(key) })
-        }
-      }
-
-      return list
+      return panels().map((panel) => ({
+        id: panel.name,
+        icon: panel.icon || mdiPuzzleOutline,
+        label: panel.title,
+        keys: panel.keys,
+        then: true,
+        run: () => this.$router?.push({ name: panel.name })
+      }))
     }
   },
 
   watch: {
     'shortcuts.palette'(open) {
       // keep the results while the palette fades out but don't search afterwards
-      open ? this.reset() : clearTimeout(this.timer)
+      open ? this.reset() : this.debouncedSearch.cancel()
     },
 
     term(value) {
-      this.active = 0
-      clearTimeout(this.timer)
-
       const term = value.trim()
+
+      if (term === this.searched) return
+
+      this.active = 0
 
       if (term.length < MIN_TERM_LENGTH) {
         this.clear()
         return
       }
 
-      this.timer = setTimeout(() => this.search(term), SEARCH_DELAY)
+      this.searched = term
+      // no "No results" message while waiting for the debounced search
+      this.searching = true
+      this.debouncedSearch(term)
     },
 
     items(list) {
@@ -173,11 +135,16 @@ export default {
 
   methods: {
     clear() {
-      clearTimeout(this.timer)
-      this.seq++ // ignore running searches
+      this.debouncedSearch.cancel()
+      this.latest.cancel() // ignore running searches
+      this.searched = null
       this.failed = false
       this.searching = false
       this.found = empty()
+    },
+
+    groupId(idx) {
+      return `command-palette-group-${idx}`
     },
 
     keydown(ev) {
@@ -208,10 +175,6 @@ export default {
       })
     },
 
-    open(type, id) {
-      return () => this.$router?.push({ name: `${type}:detail`, params: { id } })
-    },
-
     optionId(idx) {
       return `command-palette-option-${idx}`
     },
@@ -224,14 +187,14 @@ export default {
 
     result(type, entry) {
       const data = { ...entry, ...safeParse(entry.latest?.data) }
-      const lang = data.lang ? ` (${data.lang})` : ''
+      const name = data.name || data.title || this.$gettext('New')
 
       return {
         id: `${type}:${entry.id}`,
         icon: TYPES[type].icon,
-        label: (data.name || data.title || this.$gettext('New')) + lang,
+        label: data.lang ? this.$gettext('%{name} (%{lang})', { name, lang: data.lang }) : name,
         info: TYPES[type].info(data),
-        run: this.open(type, entry.id)
+        run: () => this.$router?.push({ name: `${type}:detail`, params: { id: entry.id }, query: data.lang ? { lang: data.lang } : {} })
       }
     },
 
@@ -240,34 +203,28 @@ export default {
       const allowed = Object.fromEntries(types.map((type) => [type, this.user.can(`${type}:view`)]))
 
       if (!Object.values(allowed).some(Boolean) || !this.$apollo) {
+        this.searching = false
         return Promise.resolve()
       }
 
-      const seq = ++this.seq
       this.failed = false
       this.searching = true
 
-      return this.$apollo
-        .query({ query: SEARCH, variables: { term, limit: LIMIT, ...allowed }, fetchPolicy: 'no-cache' })
+      return this.latest(this.$apollo.query({ query: SEARCH, variables: { term, limit: LIMIT, ...allowed }, fetchPolicy: 'no-cache' }))
         .then((result) => {
-          if (seq === this.seq) {
-            this.found = Object.fromEntries(
-              types.map((type) => [type, (result.data?.[type + 's']?.data || []).map((entry) => this.result(type, entry))])
-            )
-          }
+          this.found = Object.fromEntries(
+            types.map((type) => [type, (result.data?.[type + 's']?.data || []).map((entry) => this.result(type, entry))])
+          )
         })
         .catch((error) => {
           // the palette shows its own error message instead of a global one
-          if (seq === this.seq) {
-            this.$log?.(`CommandPalette::search(): Error searching`, error)
-            this.failed = true
-            this.found = empty()
-          }
+          this.$log?.(`CommandPalette::search(): Error searching`, error)
+          this.failed = true
+          this.found = empty()
+          this.searched = null // retried on the next input
         })
         .finally(() => {
-          if (seq === this.seq) {
-            this.searching = false
-          }
+          this.searching = false
         })
     },
 
@@ -285,10 +242,11 @@ export default {
     :model-value="shortcuts.palette"
     @update:model-value="shortcuts.palette = $event"
     :title="$gettext('Commands')"
-    :card-loading="searching ? 'primary' : false"
-    content-class="command-palette-body"
+    :card-loading="searching"
     class="command-palette"
+    padding="12px"
     max-width="640"
+    top
   >
     <v-text-field
       v-model="term"
@@ -308,8 +266,8 @@ export default {
     />
 
     <div id="command-palette-list" class="palette-list" role="listbox" :aria-label="$gettext('Commands')">
-      <template v-for="group in groups" :key="group.title">
-        <div class="palette-group" role="presentation">{{ group.title }}</div>
+      <div v-for="(group, gidx) in groups" :key="group.title" role="group" :aria-labelledby="groupId(gidx)">
+        <div :id="groupId(gidx)" class="palette-group">{{ group.title }}</div>
         <div
           v-for="item in group.items"
           :key="item.id"
@@ -322,33 +280,23 @@ export default {
           role="option"
         >
           <v-icon :icon="item.icon" class="icon" size="small" />
-          <span class="label">{{ item.label }}</span>
+          <span class="palette-label">{{ item.label }}</span>
           <span v-if="item.info" class="info">{{ item.info }}</span>
           <span v-if="item.keys" class="keys" aria-hidden="true">
             <template v-for="(key, idx) in item.keys" :key="idx">
               <span v-if="idx && item.then" class="sep">{{ $gettext('then') }}</span>
+              <span v-else-if="idx" class="sep">+</span>
               <kbd>{{ key }}</kbd>
             </template>
           </span>
         </div>
-      </template>
+      </div>
 
       <p v-if="failed" class="palette-error" role="alert">{{ $gettext('Search failed, please try again') }}</p>
       <p v-else-if="!items.length && !searching" class="palette-empty">{{ $gettext('No results') }}</p>
     </div>
   </CmsDialog>
 </template>
-
-<style>
-.command-palette .v-overlay__content {
-  align-self: flex-start;
-  margin-top: 10vh;
-}
-
-.command-palette-body {
-  padding: 12px !important;
-}
-</style>
 
 <style scoped>
 .palette-list {
@@ -379,7 +327,7 @@ export default {
   background: rgba(var(--v-theme-primary), 0.12);
 }
 
-.palette-item .label {
+.palette-item .palette-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -406,17 +354,10 @@ export default {
 }
 
 .palette-item kbd {
-  display: inline-block;
   min-width: 1.5em;
   margin-inline-start: 2px;
   padding: 0 5px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  background: transparent;
-  font-family: inherit;
   font-size: 0.75rem;
-  text-align: center;
 }
 
 .palette-empty {

@@ -2,29 +2,23 @@
  * @license MIT, https://opensource.org/license/mit
  */
 
-import { defineStore } from 'pinia'
+import { defineStore } from './define'
 
 /**
  * Signed-in user and its permissions
  */
 export const useUserStore = defineStore('user', {
+  keep: true,
+
   state: () => ({
     me: null
   }),
 
   actions: {
     can(action) {
-      if (!Array.isArray(action)) {
-        action = [action]
-      }
-
-      for (const act of action) {
-        // page actions include the same actions for language variants like on the server
-        if (this.me?.permission?.[act] || (act.startsWith('variant:') && this.me?.permission?.['page:' + act.slice(8)])) {
-          return true
-        }
-      }
-      return false
+      // page actions include the same actions for language variants like on the server
+      return [].concat(action).some((act) => !!(this.me?.permission?.[act]
+        || (act.startsWith('variant:') && this.me?.permission?.['page:' + act.slice(8)])))
     },
 
     /**

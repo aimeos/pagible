@@ -1,11 +1,11 @@
 import ShortcutDialog from '../../../js/components/ShortcutDialog.vue'
 import { useUserStore } from '../../../js/stores'
-import { commands, routes } from '../../../js/commands'
+import { commands } from '../../../js/commands'
 import { shortcuts } from '../../../js/shortcuts'
 
 describe('ShortcutDialog', () => {
   const all = Object.fromEntries(
-    [...Object.values(commands).flatMap((cmd) => cmd.permission || []), ...Object.keys(routes), 'page:chat']
+    [...Object.values(commands).flatMap((cmd) => cmd.permission || []), 'page:view', 'file:view', 'element:view', 'access:view', 'page:chat']
       .map((perm) => [perm, true])
   )
 
@@ -34,7 +34,10 @@ describe('ShortcutDialog', () => {
   it('lists every command and route of the catalog with its keys', () => {
     mount()
 
-    for (const entry of [...Object.values(commands), ...Object.values(routes)]) {
+    const go = [['Go to pages', 'P'], ['Go to media', 'M'], ['Go to shared elements', 'E'], ['Go to users', 'U']]
+      .map(([label, key]) => ({ label: () => label, keys: ['G', key] }))
+
+    for (const entry of [...Object.values(commands), ...go]) {
       cy.contains('.v-dialog:visible .shortcut dd', entry.label()).parent().find('kbd').should(($kbd) => {
         expect([...$kbd].map((el) => el.textContent)).to.deep.equal(entry.keys)
       })
@@ -45,13 +48,13 @@ describe('ShortcutDialog', () => {
     mount({ 'page:view': true })
 
     cy.contains('.v-dialog:visible .shortcut dd', commands.back.label()).should('exist')
-    cy.contains('.v-dialog:visible .shortcut dd', routes['page:view'].label()).should('exist')
+    cy.contains('.v-dialog:visible .shortcut dd', 'Go to pages').should('exist')
     cy.contains('.v-dialog:visible h2', 'Page tree').should('exist')
 
     for (const name of ['save', 'publish', 'create', 'drop', 'copy', 'cut', 'paste']) {
       cy.contains('.v-dialog:visible .shortcut dd', commands[name].label()).should('not.exist')
     }
-    cy.contains('.v-dialog:visible .shortcut dd', routes['file:view'].label()).should('not.exist')
+    cy.contains('.v-dialog:visible .shortcut dd', 'Go to media').should('not.exist')
     cy.contains('.v-dialog:visible .shortcut dd', 'Add subpage to focused page').should('not.exist')
     cy.contains('.v-dialog:visible h2', 'Page content').should('not.exist')
     cy.contains('.v-dialog:visible h2', 'AI chat').should('not.exist')

@@ -1,26 +1,45 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { mdiAlertCircleOutline } from '@mdi/js'
 import CmsDialog from './Dialog.vue'
-import { useDirtyStore } from '../stores'
 
 export default {
   components: {
     CmsDialog
   },
 
-  setup() {
-    const dirtyStore = useDirtyStore()
-    return { dirtyStore, mdiAlertCircleOutline }
+  props: {
+    // saves the changes and returns true on success
+    save: { type: Function, required: true }
   },
 
-  watch: {
-    'dirtyStore.show'(visible) {
-      if (visible) {
-        this.$nextTick(() => {
-          this.$refs.saveBtn?.$el?.focus({ focusVisible: true })
-        })
+  emits: ['close'],
+
+  data() {
+    return {
+      saving: false
+    }
+  },
+
+  mounted() {
+    this.$nextTick(() => {
+      this.$refs.saveBtn?.$el?.focus({ focusVisible: true })
+    })
+  },
+
+  methods: {
+    // the dialog stays open if saving fails
+    async saveAndLeave() {
+      if (this.saving) return
+
+      this.saving = true
+
+      try {
+        if (await this.save()) {
+          this.$emit('close', true)
+        }
+      } finally {
+        this.saving = false
       }
     }
   }
@@ -29,33 +48,30 @@ export default {
 
 <template>
   <CmsDialog
-    :model-value="dirtyStore.show"
     :title="$gettext('Unsaved changes')"
-    @update:model-value="!$event && dirtyStore.cancel()"
-    toolbar-color="warning"
     max-width="440"
+    :close-disabled="saving"
     persistent
-    role="alertdialog"
+    warning
     aria-describedby="unsaved-description"
   >
-    <div class="unsaved-body">
-      <v-icon :icon="mdiAlertCircleOutline" color="warning" size="40" aria-hidden="true" />
+    <template #warning>
       <p id="unsaved-description" class="unsaved-text">
         {{ $gettext('You have unsaved changes that will be lost if you leave.') }}
       </p>
-    </div>
+    </template>
 
     <template #actions-start>
-      <v-btn @click="dirtyStore.finalize()" variant="tonal" color="error">
+      <v-btn :disabled="saving" @click="$emit('close', true)" variant="tonal" color="error">
         {{ $gettext('Discard') }}
       </v-btn>
     </template>
 
     <template #actions>
-      <v-btn @click="dirtyStore.cancel()" variant="text">
+      <v-btn :disabled="saving" @click="$emit('close', false)" variant="text">
         {{ $gettext('Cancel') }}
       </v-btn>
-      <v-btn ref="saveBtn" @click="dirtyStore.saveAndLeave()" variant="tonal" color="primary">
+      <v-btn ref="saveBtn" :loading="saving" @click="saveAndLeave()" variant="tonal" color="primary">
         {{ $gettext('Save & leave') }}
       </v-btn>
     </template>
@@ -63,17 +79,7 @@ export default {
 </template>
 
 <style scoped>
-.unsaved-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-}
-
-/* the text wraps below the icon only if the dialog is too narrow */
 .unsaved-text {
-  flex: 1 1 12rem;
-  margin: 0;
   line-height: 1.5;
 }
 </style>

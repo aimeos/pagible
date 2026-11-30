@@ -79,20 +79,20 @@ export default {
     },
 
     matches() {
-      const term = (this.term || '').trim().toLowerCase()
+      const term = (this.term || '').trim().toLocaleLowerCase()
 
       if (!term) {
         return null
       }
 
       return Object.entries(this.groups).flatMap(([name, list]) => {
-        if (this.group(name).toLowerCase().includes(term)) {
+        if (this.group(name).toLocaleLowerCase().includes(term)) {
           return list
         }
 
         return list.filter((item) =>
           [item.type, this.label(item), this.description(item)].some((str) =>
-            str.toLowerCase().includes(term)
+            str.toLocaleLowerCase().includes(term)
           )
         )
       })

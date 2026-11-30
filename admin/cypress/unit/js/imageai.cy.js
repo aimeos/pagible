@@ -4,10 +4,11 @@ function editor(props = {}) {
   const vm = {
     cropper: {},
     clear: cy.stub(),
-    edittext: 'a cat',
     item: { mime: 'image/jpeg' },
-    messages: { error: cy.stub() },
+    messages: { denied: cy.stub(), error: cy.stub() },
     mutate: cy.stub(),
+    readonly: false,
+    user: { can: () => true },
     $gettext: (msg) => msg,
     ...props
   }
@@ -33,7 +34,7 @@ describe('imageAi', () => {
   it('reports failures while preparing the image to inpaint', () => {
     const vm = editor({ masked: cy.stub().rejects(new Error('404')) })
 
-    vm.inpaint()
+    vm.inpaint('a cat')
 
     cy.wrap(vm.messages.error).should('have.been.calledWith', 'Error editing image part')
   })
@@ -41,7 +42,7 @@ describe('imageAi', () => {
   it('reports failures while preparing the image to repaint', () => {
     const vm = editor({ image: cy.stub().rejects(new Error('404')) })
 
-    vm.repaint()
+    vm.repaint('a cat')
 
     cy.wrap(vm.messages.error).should('have.been.calledWith', 'Error editing image')
   })
@@ -49,7 +50,7 @@ describe('imageAi', () => {
   it('uploads edited images with their own type instead of the original one', () => {
     const vm = editor({ image: cy.stub().resolves(new Blob(['png'], { type: 'image/png' })) })
 
-    vm.repaint()
+    vm.repaint('a cat')
 
     cy.wrap(vm.mutate).should('have.been.called').then(() => {
       expect(vm.mutate.firstCall.args[2].file.type).to.equal('image/png')
@@ -65,26 +66,6 @@ describe('imageAi', () => {
 
     expect(vm.masked).not.to.have.been.called
     expect(vm.mutate).not.to.have.been.called
-  })
-
-  it('refuses a mutation if another one started while the image was prepared', () => {
-    const vm = {
-      readonly: false,
-      loading: { 'image:erase': true },
-      user: { can: () => true },
-      messages: { denied: cy.stub(), error: cy.stub() },
-      $apollo: { mutate: cy.stub().resolves({ data: {} }) },
-      clear: cy.stub(),
-      get aiBusy() {
-        return imageAi.computed.aiBusy.call(this)
-      }
-    }
-
-    return imageAi.methods.mutate.call(vm, 'image:isolate', null, {}, 'Error').then(() => {
-      expect(vm.$apollo.mutate).not.to.have.been.called
-      expect(vm.loading['image:isolate']).to.be.undefined
-      expect(vm.clear).not.to.have.been.called
-    })
   })
 
   it('counts preparing the image as running operation', () => {
@@ -110,7 +91,7 @@ describe('imageAi', () => {
   it('resets the preparing state if preparing the image fails', () => {
     const vm = editor({ image: cy.stub().rejects(new Error('404')), preparing: false })
 
-    return vm.repaint().then(() => {
+    return vm.repaint('a cat').then(() => {
       expect(vm.preparing).to.be.false
       expect(vm.mutate).not.to.have.been.called
       expect(vm.messages.error).to.have.been.calledWith('Error editing image')
@@ -122,8 +103,8 @@ describe('imageAi', () => {
     vm.mutate = cy.stub().resolves()
 
     return vm.erase().then(() => {
-      expect(vm.inpaint()?.then).to.be.a('function')
-    }).then(() => vm.repaint())
+      expect(vm.inpaint('a cat')?.then).to.be.a('function')
+    }).then(() => vm.repaint('a cat'))
   })
 
   it('reports images that can not be encoded instead of uploading them', () => {
@@ -138,11 +119,11 @@ describe('imageAi', () => {
 
   it('uploads the cropped area as PNG file for isolating, uncropping and upscaling', () => {
     const canvas = { toBlob: (callback) => callback(new Blob(['png'], { type: 'image/png' })) }
-    const vm = editor({ cropper: { getCroppedCanvas: () => canvas }, extend: { top: 10 } })
+    const vm = editor({ cropper: { getCroppedCanvas: () => canvas } })
     vm.mutate = cy.stub().resolves()
 
     return vm.isolate()
-      .then(() => vm.uncrop())
+      .then(() => vm.uncrop({ top: 10 }))
       .then(() => vm.upscale(2))
       .then(() => {
         expect(vm.mutate).to.have.been.calledThrice
@@ -187,6 +168,57 @@ describe('imageAi', () => {
     return running.then(() => {
       expect(vm.replace).not.to.have.been.called
       expect(vm.loading['image:upscale']).to.be.false
+    })
+  })
+
+  it('neither shows the result nor reports errors after the editor was closed', () => {
+    let resolve, reject
+    const vm = editor({
+      aiBusy: false,
+      loading: {},
+      readonly: false,
+      replace: cy.stub(),
+      item: { mime: 'image/png', path: 'files/a.png' },
+      user: { can: () => true },
+      $apollo: { mutate: cy.stub().callsFake(() => new Promise((res, rej) => { resolve = res; reject = rej })) }
+    })
+    vm.mutate = imageAi.methods.mutate.bind(vm)
+
+    const done = vm.mutate('image:upscale', {}, {}, 'Error upscaling image')
+    vm.destroyed = true
+    resolve({ data: { upscale: 'aW1n' } })
+
+    return done.then(() => {
+      vm.destroyed = false
+      const failed = vm.mutate('image:upscale', {}, {}, 'Error upscaling image')
+      vm.destroyed = true
+      reject(new Error('500'))
+      return failed
+    }).then(() => {
+      expect(vm.replace).not.to.have.been.called
+      expect(vm.clear).not.to.have.been.called
+      expect(vm.messages.error).not.to.have.been.called
+      expect(vm.loading['image:upscale']).to.be.false
+    })
+  })
+
+  it('checks the permission before preparing the image', () => {
+    const vm = editor({ masked: cy.stub().resolves({}), user: { can: () => false } })
+
+    expect(vm.erase()).to.be.undefined
+    expect(vm.messages.denied).to.have.been.calledOnce
+    expect(vm.clear).to.have.been.calledOnce
+    expect(vm.masked).not.to.have.been.called
+    expect(vm.mutate).not.to.have.been.called
+  })
+
+  it('sends no request if the editor was closed while preparing the image', () => {
+    const vm = editor({ destroyed: true, loading: {}, $apollo: { mutate: cy.stub() } })
+    vm.mutate = imageAi.methods.mutate.bind(vm)
+
+    return vm.mutate('image:upscale', {}, {}, 'Error upscaling image').then(() => {
+      expect(vm.$apollo.mutate).not.to.have.been.called
+      expect(vm.loading['image:upscale']).to.be.undefined
     })
   })
 })

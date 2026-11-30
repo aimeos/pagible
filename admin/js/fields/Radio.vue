@@ -1,7 +1,6 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { required } from '../rules'
 import { fieldBase } from '../field'
 
 /**
@@ -16,34 +15,21 @@ export default {
 
   props: {
     modelValue: { type: [String, Number] }
-  },
-
-  computed: {
-    items() {
-      return (this.config.options || []).map((item) => ({
-        ...item,
-        label: this.$pgettext('op', item.label)
-      }))
-    },
-
-    rules() {
-      return [required(this.$gettext, this.config.required)]
-    }
   }
 }
 </script>
 
 <template>
   <v-radio-group
-    :hint="config.hint && $pgettext('fh', config.hint)"
+    :hint="hint"
     :error="hasError"
     :rules="rules"
     :readonly="readonly"
-    :modelValue="modelValue ?? config.default ?? ''"
+    :modelValue="value"
     @update:modelValue="$emit('update:modelValue', $event)"
     hide-details="auto"
     ><v-radio
-      v-for="(option, idx) in items"
+      v-for="(option, idx) in options"
       :key="idx"
       :label="option.label"
       :value="option.value"

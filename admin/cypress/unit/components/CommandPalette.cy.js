@@ -1,6 +1,7 @@
 import CommandPalette from '../../../js/components/CommandPalette.vue'
 import { useUserStore } from '../../../js/stores'
 import { keydown, register, shortcuts } from '../../../js/shortcuts'
+import { INPUT_DELAY } from '../../../js/utils'
 
 describe('CommandPalette', () => {
   const pages = [
@@ -118,7 +119,7 @@ describe('CommandPalette', () => {
 
     cy.get('.command-palette .palette-input input').type('{enter}')
     cy.get('.command-palette.v-overlay--active').should('not.exist')
-    cy.get('@push').should('have.been.calledOnceWith', { name: 'page:detail', params: { id: 'p2' } })
+    cy.get('@push').should('have.been.calledOnceWith', { name: 'page:detail', params: { id: 'p2' }, query: { lang: 'en' } })
   })
 
   it('reads the name and path of the latest version', () => {
@@ -141,12 +142,85 @@ describe('CommandPalette', () => {
     cy.get('.palette-error').should('not.exist')
   })
 
+  it('searches once after the last key stroke', () => {
+    const { query } = mount({ 'page:view': true })
+    open()
+
+    cy.get('.command-palette .palette-input input').should('have.focus')
+    cy.clock()
+    cy.get('.command-palette .palette-input input').type('blo')
+    cy.tick(INPUT_DELAY - 1)
+    cy.then(() => expect(query).not.to.have.been.called)
+    cy.tick(1)
+    cy.then(() => {
+      expect(query).to.have.been.calledOnce
+      expect(query.firstCall.args[0].variables.term).to.equal('blo')
+    })
+  })
+
+  it('does not search again if only spaces are added', () => {
+    const { query } = mount({ 'page:view': true })
+    open()
+
+    cy.get('.command-palette .palette-input input').should('have.focus')
+    cy.clock()
+    cy.get('.command-palette .palette-input input').type('blo')
+    cy.tick(INPUT_DELAY)
+    cy.get('.command-palette .palette-input input').type(' ')
+    cy.tick(INPUT_DELAY)
+    cy.then(() => expect(query).to.have.been.calledOnce)
+  })
+
+  it('drops the pending search when the palette is closed', () => {
+    const { query } = mount({ 'page:view': true })
+    open()
+
+    cy.get('.command-palette .palette-input input').should('have.focus')
+    cy.clock()
+    cy.get('.command-palette .palette-input input').type('blo')
+    cy.then(() => {
+      const vm = Cypress.vueWrapper.findComponent(CommandPalette).vm
+      cy.spy(vm.debouncedSearch, 'cancel').as('cancel')
+      shortcuts.palette = false
+    })
+    // the watcher runs asynchronously
+    cy.get('@cancel').should('have.been.called')
+    cy.tick(INPUT_DELAY)
+    cy.then(() => expect(query).not.to.have.been.called)
+  })
+
+  it('does not show "No results" while waiting for the search', () => {
+    mount({ 'page:view': true })
+    open()
+
+    cy.get('.command-palette .palette-input input').should('have.focus')
+    cy.clock()
+    cy.get('.command-palette .palette-input input').type('xyz')
+    cy.get('.palette-item').should('not.exist')
+    cy.get('.palette-empty').should('not.exist')
+    cy.tick(INPUT_DELAY)
+    cy.get('.palette-empty').should('exist')
+  })
+
+  it('labels each result group by its header', () => {
+    mount({ 'page:view': true })
+    open()
+
+    cy.get('.palette-list [role="group"]').first().then(($group) => {
+      const id = $group.attr('aria-labelledby')
+
+      expect(id).to.be.a('string').and.not.be.empty
+      cy.get(`#${id}`).should('have.class', 'palette-group').and('contain', 'Actions')
+      cy.wrap($group).find('[role="option"]').should('exist')
+    })
+  })
+
   it('does not search for a single character', () => {
     const { query } = mount({ 'page:view': true })
     open()
 
     cy.get('.command-palette .palette-input input').type('q')
-    cy.wait(400)
+    cy.wait(INPUT_DELAY + 100)
     cy.then(() => expect(query).not.to.have.been.called)
     cy.get('.palette-empty').should('exist')
   })

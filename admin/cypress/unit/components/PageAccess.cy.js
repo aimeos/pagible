@@ -1,8 +1,9 @@
 import { h, ref } from 'vue'
 import PageAccess from '../../../js/components/PageAccess.vue'
 import { apolloClient } from '../../../js/graphql'
+import { useUserStore } from '../../../js/stores'
 
-function mountAccess(access, props = {}) {
+function mountAccess(access, props = {}, permission = { 'page:access': true }) {
   const query = cy
     .stub()
     .resolves({ data: { access: ['alpha', 'member'] } })
@@ -29,6 +30,9 @@ function mountAccess(access, props = {}) {
         }
       }
     }
+  }).then((result) => {
+    useUserStore().me = { permission }
+    return result
   })
 }
 
@@ -107,12 +111,13 @@ describe('PageAccess', () => {
       vm.$apollo.query.onFirstCall().returns(new Promise((resolve) => (resolveOld = resolve)))
       vm.$apollo.query.onSecondCall().resolves({ data: { access: ['admin'] } })
 
-      const older = vm.load('ad')
+      vm.load('ad')
       const newer = vm.load('admin')
 
+      // the older request never settles, so wait for the queued microtasks only
       return newer.then(() => {
         resolveOld({ data: { access: ['adviser'] } })
-        return older
+        return new Promise(resolve => setTimeout(resolve))
       }).then(() => {
         expect(vm.items).to.deep.equal(['admin'])
         expect(vm.loading).to.equal(false)
@@ -153,6 +158,20 @@ describe('PageAccess', () => {
       expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'pages' })
     })
     cy.get('@gc').should('have.been.calledOnce')
+  })
+
+  it('denies changing the access without page:access permission', () => {
+    mountAccess(null, {}, {}).then(async ({ wrapper }) => {
+      const component = wrapper.findComponent(PageAccess)
+      const denied = cy.stub(component.vm.messages, 'denied')
+
+      await component.vm.apply()
+
+      expect(denied).to.have.been.calledOnce
+      expect(component.emitted('applied')).to.equal(undefined)
+    })
+
+    cy.get('@mutate').should('not.have.been.called')
   })
 
   it('supports descendants only for one selected root', () => {

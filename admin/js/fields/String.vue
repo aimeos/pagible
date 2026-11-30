@@ -1,7 +1,6 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { minChars, maxChars, required } from '../rules'
 import { fieldBase } from '../field'
 
 /**
@@ -18,18 +17,20 @@ import { fieldBase } from '../field'
 export default {
   extends: fieldBase,
 
+  limits: 'chars',
+
   computed: {
-    rules() {
-      return [
-        required(this.$gettext, this.config.required),
-        minChars(this.$ngettext, this.config.min),
-        maxChars(this.$ngettext, this.config.max),
-        (v) =>
-          !this.config.pattern ||
-          !v ||
-          new RegExp(this.config.pattern).test(v) ||
-          this.$gettext(`Value has invalid format`)
-      ]
+    extraRules() {
+      return [(v) => !this.regex || !v || this.regex.test(v) || this.$gettext('Value has invalid format')]
+    },
+
+    // compiled once instead of on every keystroke, an invalid pattern disables the check
+    regex() {
+      try {
+        return this.config.pattern ? new RegExp(this.config.pattern) : null
+      } catch {
+        return null
+      }
     }
   },
 
@@ -45,20 +46,12 @@ export default {
 
 <template>
   <v-textarea
-    :hint="config.hint && $pgettext('fh', config.hint)"
-    :error="hasError"
-    :rules="rules"
-    :readonly="readonly"
+    v-bind="input"
     :class="config.class"
     :counter="config.max"
     :persistent-counter="!!config.max"
-    :clearable="!readonly"
-    :placeholder="config.placeholder || ''"
-    :modelValue="modelValue ?? config.default ?? ''"
+    :modelValue="value"
     @update:modelValue="update"
-    density="comfortable"
-    hide-details="auto"
-    variant="outlined"
     auto-grow
     rows="1"
   ></v-textarea>

@@ -1,17 +1,17 @@
-import { h, reactive, ref } from 'vue'
-import { VLayout, VTab, VTabs } from 'vuetify/components'
+import { h, reactive } from 'vue'
+import { VLayout } from 'vuetify/components'
 import DetailAppBar from '../../../js/components/DetailAppBar.vue'
 import { useDrawerStore, useUserStore, useViewStack } from '../../../js/stores'
 import { keydown } from '../../../js/shortcuts'
 import '../../../js/assets/base.css'
 
 describe('DetailAppBar', () => {
-  function mount(props = {}, children = () => []) {
+  function mount(props = {}) {
     const onSave = cy.stub().as('save')
     const attrs = { type: 'page', label: 'Page', name: 'Home', stacked: true, onSave, ...props }
 
     cy.mount(
-      { render: () => h(VLayout, () => [h(DetailAppBar, attrs), ...children()]) },
+      { render: () => h(VLayout, () => h(DetailAppBar, attrs)) },
       {
         global: {
           plugins: [{
@@ -72,27 +72,17 @@ describe('DetailAppBar', () => {
     cy.get('@close').should('have.been.calledOnce')
   })
 
-  it('switches to the previous and next tab with [ and ]', () => {
-    const tab = ref('a')
-    const tabs = () => [
-      h(
-        VTabs,
-        { class: 'detail-tabs', modelValue: tab.value, 'onUpdate:modelValue': (v) => (tab.value = v) },
-        () => ['a', 'b', 'c'].map((v) => h(VTab, { value: v }, () => v))
-      )
-    ]
+  it('requests the previous and next tab with [ and ]', () => {
+    const onTab = cy.stub().as('tab')
 
-    mount({}, tabs)
-    cy.get('.detail-tabs .v-tab--selected').should('contain', 'a')
+    mount({ onTab })
+    cy.get('.btn-back').should('exist')
 
     press(']')
-    cy.get('.detail-tabs .v-tab--selected').should('contain', 'b')
-    press(']')
-    press(']') // stays at the last tab
-    cy.get('.detail-tabs .v-tab--selected').should('contain', 'c')
     press('[')
-    cy.get('.detail-tabs .v-tab--selected').should('contain', 'b').then(() => {
-      expect(tab.value).to.equal('b')
+    cy.get('@tab').should('have.been.calledTwice').then((stub) => {
+      expect(stub.firstCall.args[0]).to.equal(1)
+      expect(stub.secondCall.args[0]).to.equal(-1)
     })
   })
 

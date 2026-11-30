@@ -1,4 +1,4 @@
-import { transcription } from '../../../js/audio'
+import { recording, toMp3, transcription } from '../../../js/audio'
 
 describe('transcription()', () => {
   describe('asText()', () => {
@@ -74,6 +74,136 @@ describe('transcription()', () => {
       const list = [{ start: 0.5, end: 0.75, text: 'Quick' }]
       const vtt = transcription(list).asVTT()
       expect(vtt).to.contain('00:00:00.500 --> 00:00:00.750')
+    })
+  })
+})
+
+describe('recording()', () => {
+  it('releases the audio resources and can be started again after a failed start', () => {
+    const getUserMedia = cy.stub(navigator.mediaDevices, 'getUserMedia').rejects(new Error('denied'))
+    const revoke = cy.spy(URL, 'revokeObjectURL')
+    const rec = recording()
+
+    cy.wrap(rec.start().then(() => 'started', (error) => error.message)).should('equal', 'denied')
+    cy.then(() => {
+      expect(revoke).to.have.been.calledOnce
+      return rec.start().catch(() => null)
+    })
+    cy.then(() => {
+      expect(getUserMedia).to.have.been.calledTwice
+    })
+  })
+
+  it('returns null when stopping a recording that was not started', () => {
+    cy.wrap(recording().stop()).should('equal', null)
+  })
+})
+
+describe('toMp3()', () => {
+  it('rejects empty input instead of fetching the current page', () => {
+    const fetch = cy.spy(window, 'fetch')
+
+    cy.wrap(toMp3('').then(() => 'converted', (error) => error.message)).should('contain', 'No audio input')
+    cy.then(() => expect(fetch).not.to.have.been.called)
+  })
+
+  it('rejects failed audio downloads with the status', () => {
+    cy.stub(window, 'fetch').resolves(new Response('missing', { status: 404 }))
+
+    cy.wrap(toMp3('/audio.mp3').then(() => 'converted', (error) => error.message)).should('contain', '404')
+  })
+
+  it('rejects and terminates the worker if encoding fails', () => {
+    const terminate = cy.stub()
+
+    cy.stub(window, 'Worker').callsFake(function () {
+      this.terminate = terminate
+      this.postMessage = () => setTimeout(() => this.onmessage({ data: { error: 'encoding failed' } }))
+    })
+
+    const buffer = new AudioBuffer({ length: 100, numberOfChannels: 1, sampleRate: 16000 })
+
+    cy.wrap(toMp3(buffer).then(() => 'converted', (error) => error.message)).should('equal', 'encoding failed')
+    cy.then(() => expect(terminate).to.have.been.calledOnce)
+  })
+
+  it('resolves the encoded MP3 posted by the worker', () => {
+    const mp3 = new Blob(['mp3'], { type: 'audio/mpeg' })
+
+    cy.stub(window, 'Worker').callsFake(function () {
+      this.terminate = cy.stub()
+      this.postMessage = () => setTimeout(() => this.onmessage({ data: { mp3 } }))
+    })
+
+    const buffer = new AudioBuffer({ length: 100, numberOfChannels: 1, sampleRate: 16000 })
+
+    cy.wrap(toMp3(buffer)).should('equal', mp3)
+  })
+  it('decodes media into 16 kHz audio with an offline context', () => {
+    const decoded = new AudioBuffer({ length: 160, numberOfChannels: 2, sampleRate: 16000 })
+    const decode = cy.stub().resolves(decoded)
+    const mp3 = new Blob(['mp3'], { type: 'audio/mpeg' })
+    let message
+
+    cy.stub(window, 'OfflineAudioContext').callsFake(function () {
+      this.decodeAudioData = decode
+    })
+    cy.stub(window, 'Worker').callsFake(function () {
+      this.terminate = cy.stub()
+      this.postMessage = (data) => {
+        message = data
+        setTimeout(() => this.onmessage({ data: { mp3 } }))
+      }
+    })
+
+    const data = new ArrayBuffer(8)
+
+    cy.wrap(toMp3(data)).should('equal', mp3)
+    cy.then(() => {
+      expect(window.OfflineAudioContext).to.have.been.calledWithNew
+      expect(window.OfflineAudioContext).to.have.been.calledWith(1, 1, 16000)
+      expect(decode).to.have.been.calledOnceWith(data)
+      expect(message.sampleRate).to.equal(16000)
+      expect(message.length).to.equal(160)
+      expect(message.channels).to.have.length(2)
+    })
+  })
+
+  it('resamples decoded audio to 16 kHz', () => {
+    let message
+
+    cy.stub(window, 'Worker').callsFake(function () {
+      this.terminate = cy.stub()
+      this.postMessage = (data) => {
+        message = data
+        setTimeout(() => this.onmessage({ data: { mp3: new Blob(['mp3']) } }))
+      }
+    })
+
+    // 0.5s of 48 kHz stereo silence as 16-bit PCM WAV
+    const rate = 48000
+    const frames = rate / 2
+    const view = new DataView(new ArrayBuffer(44 + frames * 4))
+    const text = (offset, str) => [...str].forEach((ch, i) => view.setUint8(offset + i, ch.charCodeAt(0)))
+
+    text(0, 'RIFF')
+    view.setUint32(4, 36 + frames * 4, true)
+    text(8, 'WAVEfmt ')
+    view.setUint32(16, 16, true)
+    view.setUint16(20, 1, true)
+    view.setUint16(22, 2, true)
+    view.setUint32(24, rate, true)
+    view.setUint32(28, rate * 4, true)
+    view.setUint16(32, 4, true)
+    view.setUint16(34, 16, true)
+    text(36, 'data')
+    view.setUint32(40, frames * 4, true)
+
+    cy.wrap(toMp3(new Blob([view.buffer], { type: 'audio/wav' })))
+    cy.then(() => {
+      expect(message.sampleRate).to.equal(16000)
+      expect(message.length).to.equal(8000)
+      expect(message.channels).to.have.length(2)
     })
   })
 })

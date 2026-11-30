@@ -32,6 +32,18 @@
  * New contexts should use descriptive words like the last ones, not abbreviations.
  */
 
+if ($gettext) {
+  // navigation panels and their "g" shortcuts declared in the route meta
+  $gettext('Pages')
+  $gettext('Media')
+  $gettext('Shared elements')
+  $gettext('Users')
+  $gettext('Go to pages')
+  $gettext('Go to media')
+  $gettext('Go to shared elements')
+  $gettext('Go to users')
+}
+
 if ($pgettext) {
   // content sections
   $pgettext('cs', 'main')

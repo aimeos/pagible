@@ -8,15 +8,14 @@ export const UNSAFE_KEYS = ['__proto__', 'constructor', 'prototype']
  * Parses a JSON string, strips prototype-polluting keys and freezes the result.
  */
 export function frozenParse(str) {
-  try {
-    return Object.freeze(
-      JSON.parse(str || '{}', (key, value) =>
-        UNSAFE_KEYS.includes(key) ? undefined : value
-      ) || {}
-    )
-  } catch {
-    return Object.freeze({})
-  }
+  return Object.freeze(safeParse(str) || {})
+}
+
+/**
+ * Parses a JSON string or sanitizes an already parsed value, e.g. GraphQL JSON scalars
+ */
+export function parseJson(value) {
+  return typeof value === 'string' ? safeParse(value) : sanitize(value || {})
 }
 
 /**

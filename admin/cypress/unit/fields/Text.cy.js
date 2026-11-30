@@ -11,18 +11,10 @@ const stubs = {
   },
 }
 
-const directives = {
-  'observe-visibility': (el, binding) => {
-    if (typeof binding.value === 'function') {
-      binding.value(true)
-    }
-  },
-}
-
 function mountText(props = {}) {
   return cy.mount(TextField, {
     props: { config: {}, ...props },
-    global: { stubs, directives },
+    global: { stubs },
   })
 }
 

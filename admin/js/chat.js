@@ -61,7 +61,12 @@ export async function chat(prompt, history = [], onDelta = null, signal = null, 
     // Session expired: the request was rejected before streaming, so it's safe to send it again
     // (with the renewed XSRF token) after the user signed in again in the re-login dialog
     if (AUTH_STATUS.includes(response.status) && user.me) {
-      await useSessionStore().reauth()
+      // the re-login dialog was cancelled or the session ended, so the reason is shown instead of a generic error
+      await useSessionStore().reauth().catch(() => {
+        const error = new Error($gettext('Session expired'))
+        error.shown = true
+        throw error
+      })
       response = await send()
     }
 

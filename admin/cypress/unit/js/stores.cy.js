@@ -1,12 +1,10 @@
-import { createPinia, setActivePinia } from 'pinia'
-import { effectScope, isReactive, nextTick, reactive } from 'vue'
+import { effectScope, nextTick } from 'vue'
 import {
   useAppStore,
-  useChangeStore,
+  useChatStore,
   useSessionStore,
   useUserStore,
   useClipboardStore,
-  useDirtyStore,
   useDrawerStore,
   useLanguageStore,
   useMessageStore,
@@ -16,13 +14,12 @@ import {
   useTranslationStore,
   useViewStack,
 } from '../../../js/stores'
+import { flushOnHide } from '../../../js/stores/setting'
 import { apolloClient } from '../../../js/graphql'
+import { on } from '../../../js/echo'
+import { ask, close, dialogs, dismiss, modal, remove } from '../../../js/modal'
 
 describe('useUserStore', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   describe('can()', () => {
     it('returns false when me is null', () => {
       const user = useUserStore()
@@ -259,10 +256,54 @@ describe('useUserStore', () => {
       settings.flush()
       expect(settings.saveTimer).to.be.null
     })
+
+    it('does not save settings changed back to their loaded values', () => {
+      const mutate = cy.stub(apolloClient, 'mutate').resolves({})
+      const user = useUserStore()
+      const settings = useSettingStore()
+      user.me = { settings: { page: { sort: 'id' } } }
+      settings.saveData('page', 'sort', 'name')
+      settings.saveData('page', 'sort', 'id')
+      settings.flush()
+      expect(settings.saveTimer).to.be.null
+      expect(mutate).not.to.have.been.called
+    })
+
+    it('does not save the same settings twice', () => {
+      const mutate = cy.stub(apolloClient, 'mutate').resolves({})
+      const user = useUserStore()
+      const settings = useSettingStore()
+      user.me = { settings: {} }
+      settings.saveData('page', 'sort', 'name')
+      settings.flush()
+      settings.saveData('page', 'sort', 'name')
+      settings.flush()
+      expect(mutate).to.have.been.calledOnce
+    })
+
+    it('saves the settings again after a failed request', () => {
+      const mutate = cy.stub(apolloClient, 'mutate').rejects(new Error('Server error'))
+      cy.stub(useMessageStore(), 'error')
+      const user = useUserStore()
+      const settings = useSettingStore()
+      user.me = { settings: {} }
+      settings.saveData('page', 'sort', 'name')
+      settings.flush()
+
+      cy.wrap(mutate.firstCall.returnValue.catch(() => {})).then(() => {
+        mutate.resolves({})
+        // reactive filters change the settings before saveData() is called
+        user.me.settings.page.sort = 'id'
+        settings.saveData('page', 'sort', 'id')
+        settings.flush()
+        expect(mutate).to.have.been.calledTwice
+        expect(JSON.parse(mutate.secondCall.args[0].variables.settings)).to.deep.equal({ page: { sort: 'id' } })
+      })
+    })
   })
 
   describe('clear()', () => {
-    it('saves the pending changes while the user is loaded', () => {
+    it('discards the pending changes, logout() saves them before', () => {
       const mutate = cy.stub(apolloClient, 'mutate').resolves({})
       const user = useUserStore()
       const settings = useSettingStore()
@@ -270,8 +311,8 @@ describe('useUserStore', () => {
       settings.saveData('page', 'sort', 'name')
       settings.clear()
       expect(settings.saveTimer).to.be.null
-      expect(mutate).to.have.been.calledOnce
-      expect(JSON.parse(mutate.firstCall.args[0].variables.settings)).to.deep.equal({ page: { sort: 'name' } })
+      expect(settings.saved).to.be.null
+      expect(mutate).not.to.have.been.called
     })
 
     it('discards the pending changes without a user', () => {
@@ -288,6 +329,8 @@ describe('useUserStore', () => {
   })
 
   describe('pagehide', () => {
+    before(() => flushOnHide())
+
     it('saves the pending changes with a request outliving the closed page', () => {
       const fetch = cy.stub(window, 'fetch').resolves(new Response('{}'))
       const mutate = cy.stub(apolloClient, 'mutate').resolves({})
@@ -386,9 +429,6 @@ describe('useUserStore', () => {
 })
 
 describe('useSessionStore', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
   describe('clear()', () => {
     it('clears all session caches', () => {
       const clearStore = cy.stub(apolloClient, 'clearStore').resolves()
@@ -396,8 +436,6 @@ describe('useSessionStore', () => {
       const settings = useSettingStore()
       const app = useAppStore()
       const clip = useClipboardStore()
-      const changes = useChangeStore()
-      const dirty = useDirtyStore()
       const drawer = useDrawerStore()
       const schema = useSchemaStore()
       const side = useSideStore()
@@ -406,9 +444,7 @@ describe('useSessionStore', () => {
       app.urlproxy = '/cmsproxy?token=old'
       translations.batches = [{ id: 'b1', total: 1, done: 0, failed: 0 }]
       clip.set('page', { id: 'page-1' })
-      changes.changed = { page: [{ id: 'page-1' }] }
-      dirty.dirty = true
-      dirty.saveFn = () => {}
+      views.base.dirty = true
       drawer.nav = true
       schema.content = { text: {} }
       side.store = { text: 1 }
@@ -420,9 +456,7 @@ describe('useSessionStore', () => {
         expect(app.urlproxy).to.include('url=')
         expect(app.urlproxy).not.to.include('token=old')
         expect(clip.get('page')).to.be.null
-        expect(changes.changed).to.deep.equal({})
-        expect(dirty.dirty).to.be.false
-        expect(dirty.saveFn).to.be.null
+        expect(views.dirty).to.be.false
         expect(drawer.nav).to.be.null
         expect(schema.content).to.deep.equal({})
         expect(side.store).to.deep.equal({})
@@ -550,6 +584,18 @@ describe('useSessionStore', () => {
         expect(mutate.firstCall.args[0].variables.settings).to.equal(JSON.stringify({ page: { sort: 'name' } }))
       })
     })
+
+    it('dismisses all open dialogs', () => {
+      cy.stub(apolloClient, 'mutate').resolves({ data: { cmsLogout: { email: 'a@b.c' } } })
+      cy.stub(apolloClient, 'clearStore').resolves()
+      useUserStore().me = { settings: {} }
+      const dialogs = [ask({ name: 'A' }), ask({ name: 'B' })]
+
+      return useSessionStore().logout().then(() => Promise.all(dialogs)).then((values) => {
+        expect(values).to.deep.equal([false, false])
+        expect(modal.show).to.be.false
+      })
+    })
   })
 
   describe('login()', () => {
@@ -589,6 +635,18 @@ describe('useSessionStore', () => {
       }, (error) => {
         expect(error.message).to.equal('Failed to fetch')
         expect(user.me).to.be.null
+      })
+    })
+
+    it('rejects with the translated message if fetching the CSRF cookie fails', () => {
+      cy.stub(window, 'fetch').resolves({ ok: false, status: 500 })
+      const mutate = cy.stub(apolloClient, 'mutate')
+
+      return useSessionStore().login('editor@example.com', 'secret').then(() => {
+        throw new Error('not rejected')
+      }, (error) => {
+        expect(error.message).to.equal('Login failed')
+        expect(mutate).not.to.have.been.called
       })
     })
 
@@ -826,8 +884,12 @@ describe('useSessionStore', () => {
 
 
 describe('useClipboardStore', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
+  it('returns if the value has been stored', () => {
+    const clip = useClipboardStore()
+    expect(clip.set('content', [{ text: 'a' }])).to.equal(true)
+    expect(clip.set('content', [{ text: 'a'.repeat(256 * 1024) }])).to.equal(false)
+    expect(clip.set(123, 'value')).to.equal(false)
+    expect(clip.get('content')).to.deep.equal([{ text: 'a' }])
   })
 
   it('returns defval when key is not set', () => {
@@ -872,7 +934,6 @@ describe('useClipboardStore', () => {
 
 describe('useSchemaStore', () => {
   beforeEach(() => {
-    setActivePinia(createPinia())
     useSchemaStore().clear()
   })
 
@@ -895,15 +956,21 @@ describe('useSchemaStore', () => {
       expect(schema.content).to.deep.equal({})
     })
   })
+
+  it('resolves to true when loaded and when already loaded', () => {
+    cy.stub(apolloClient, 'query').resolves({ data: { schemas: [] } })
+    const schema = useSchemaStore()
+
+    return schema.load().then((first) => {
+      expect(first).to.equal(true)
+      return schema.load()
+    }).then((second) => expect(second).to.equal(true))
+  })
 })
 
 
 
 describe('useLanguageStore', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('returns the first available locale as default', () => {
     const languages = useLanguageStore()
     languages.available = ['de', 'en']
@@ -915,13 +982,23 @@ describe('useLanguageStore', () => {
     languages.available = []
     expect(languages.default()).to.equal('en')
   })
+
+  it('returns native language names', () => {
+    const languages = useLanguageStore()
+    expect(languages.translate('de')).to.equal('Deutsch')
+    expect(languages.translate('fr')).to.equal('Français')
+    expect(languages.translate('zg')).to.equal('ⵜⴰⵎⴰⵣⵉⵖⵜ')
+  })
+
+  it('returns unknown or invalid codes unchanged', () => {
+    const languages = useLanguageStore()
+    expect(languages.translate('l0')).to.equal('l0')
+    expect(languages.translate('__proto__')).to.equal('__proto__')
+    expect(languages.translate('')).to.equal('')
+  })
 })
 
 describe('useDrawerStore', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('starts with nav and aside as null', () => {
     const drawer = useDrawerStore()
     expect(drawer.nav).to.be.null
@@ -951,10 +1028,6 @@ describe('useDrawerStore', () => {
 
 
 describe('useMessageStore', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('starts with an empty queue', () => {
     const msg = useMessageStore()
     expect(msg.queue).to.have.length(0)
@@ -1040,203 +1113,201 @@ describe('useMessageStore', () => {
 })
 
 
-describe('useDirtyStore', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
+describe('modal', () => {
+  afterEach(() => {
+    dismiss()
   })
 
-  it('dismisses the previous confirmation', () => {
-    const dirty = useDirtyStore()
-    const first = dirty.confirm(() => {})
-    const second = dirty.confirm(() => {})
+  it('stacks a nested dialog on top of the open one', () => {
+    const first = ask({ name: 'A' }, { text: 'a' })
+    const second = ask({ name: 'B' }, { text: 'b' })
+    let firstValue = null
+
+    first.then((value) => (firstValue = value))
+
+    expect(modal.component.name).to.equal('B')
+    expect(modal.props).to.deep.equal({ text: 'b' })
+    close(true)
+
+    return second.then((value) => {
+      expect(value).to.be.true
+      expect(firstValue).to.equal(null)
+      expect(modal.show).to.be.true
+      expect(modal.component.name).to.equal('A')
+      close('done')
+      return first
+    }).then((value) => {
+      expect(value).to.equal('done')
+      expect(modal.show).to.be.false
+    })
+  })
+
+  it('closes the passed dialog only', () => {
+    const first = ask({ name: 'A' })
+    ask({ name: 'B' })
+
+    close(1, first)
+    close(2, first)
 
     return first.then((value) => {
-      expect(value).to.be.false
-      expect(dirty.show).to.be.true
-      expect(dirty.pendingResolve).to.be.a('function')
-      dirty.cancel()
-      return second
-    }).then((value) => {
-      expect(value).to.be.false
+      expect(value).to.equal(1)
+      expect(modal.component.name).to.equal('B')
     })
   })
 
-  it('runs the action and resolves true when finalized', () => {
-    const dirty = useDirtyStore()
-    const action = cy.stub().resolves()
-    const confirmed = dirty.confirm(action)
+  it('dismisses all open dialogs', () => {
+    const first = ask({ name: 'A' })
+    const second = ask({ name: 'B' })
 
-    return dirty.finalize().then(() => confirmed).then((value) => {
-      expect(action).to.have.been.calledOnce
-      expect(value).to.be.true
-      expect(dirty.pendingAction).to.be.null
+    dismiss()
+
+    return Promise.all([first, second]).then((values) => {
+      expect(values).to.deep.equal([false, false])
+      expect(modal.show).to.be.false
     })
   })
 
-  it('resolves false if the action fails', () => {
-    const dirty = useDirtyStore()
-    const confirmed = dirty.confirm(() => Promise.reject(new Error('failed')))
-    const log = cy.stub(console, 'error')
+  it('keeps closed dialogs until they faded out', () => {
+    const first = ask({ name: 'A' })
+    close(true, first)
 
-    return dirty.finalize().then(() => {
-      expect(log).to.have.been.calledWith('Pending action failed')
-      return confirmed
-    }).then((value) => {
-      expect(value).to.be.false
-      expect(dirty.pendingResolve).to.be.null
-    })
+    expect(dialogs.map((entry) => entry.component.name)).to.deep.equal(['A'])
+    expect(dialogs[0].show).to.be.false
+
+    remove(dialogs[0])
+    expect(dialogs).to.have.length(0)
   })
 
-  it('restores the state of the view below when a stacked view unregisters', () => {
-    const dirty = useDirtyStore()
-    const parent = () => {}
-    const child = () => {}
+  it('removes faded out dialogs when opening a new one', () => {
+    close(true, ask({ name: 'A' }))
+    ask({ name: 'B' })
 
-    dirty.register(parent)
-    dirty.set(true, parent)
-    dirty.register(child)
-    expect(dirty.saveFn).to.equal(child)
-    expect(dirty.dirty).to.be.true
-
-    dirty.set(true, child)
-    dirty.set(false, child)
-    expect(dirty.dirty).to.be.true
-
-    dirty.unregister(child)
-    dirty.unregister(child)
-    expect(dirty.saveFn).to.equal(parent)
-    expect(dirty.entries).to.have.length(1)
-    expect(dirty.dirty).to.be.true
-  })
-
-  it('resolves true if the action unregisters the view', () => {
-    const dirty = useDirtyStore()
-    const save = () => {}
-    dirty.register(save)
-    dirty.set(true, save)
-
-    const confirmed = dirty.confirm(() => dirty.unregister(save))
-
-    return dirty.finalize().then(() => confirmed).then((value) => {
-      expect(value).to.be.true
-      expect(dirty.dirty).to.be.false
-      expect(dirty.saveFn).to.be.null
-    })
-  })
-
-  it('saves only the view in front for a top confirmation', () => {
-    const dirty = useDirtyStore()
-    const parent = cy.stub().resolves(true)
-    const child = cy.stub().resolves(true)
-    dirty.register(parent)
-    dirty.set(true, parent)
-    dirty.register(child)
-    dirty.set(true, child)
-
-    const confirmed = dirty.confirm(null, true)
-
-    return dirty.saveAndLeave().then(() => confirmed).then((value) => {
-      expect(value).to.be.true
-      expect(child).to.have.been.calledOnce
-      expect(parent).not.to.have.been.called
-      expect(dirty.entries[0].dirty).to.be.true
-      expect(dirty.dirty).to.be.true
-    })
-  })
-
-  it('keeps the confirmation open if saving fails', () => {
-    const dirty = useDirtyStore()
-    const save = cy.stub().resolves(false)
-    dirty.register(save)
-    dirty.set(true, save)
-    dirty.confirm()
-
-    return dirty.saveAndLeave().then(() => {
-      expect(dirty.show).to.be.true
-      expect(dirty.dirty).to.be.true
-    })
-  })
-  it('keeps the confirmation open if saving fails without a result', () => {
-    const dirty = useDirtyStore()
-    const save = cy.stub().resolves(undefined)
-    dirty.register(save)
-    dirty.set(true, save)
-    dirty.confirm()
-
-    return dirty.saveAndLeave().then(() => {
-      expect(dirty.show).to.be.true
-      expect(dirty.dirty).to.be.true
-    })
-  })
-})
-
-describe('useChangeStore', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
-  it('keeps the notified item reactive and stores a copy', () => {
-    const changes = useChangeStore()
-    const state = reactive({ item: { id: '1', name: 'old' } })
-
-    changes.notify('page', state.item)
-    state.item.name = 'new'
-
-    // nested objects are wrapped again on access, which marking them raw would prevent
-    expect(isReactive(state.item)).to.be.true
-    expect(changes.get('page')).to.have.length(1)
-    expect(changes.get('page')[0].name).to.equal('old')
+    expect(dialogs.map((entry) => entry.component.name)).to.deep.equal(['B'])
   })
 })
 
 describe('useViewStack', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
+  afterEach(() => {
+    close(false)
   })
 
   it('closes clean views without confirmation', () => {
     const views = useViewStack()
-    const dirty = useDirtyStore()
-    const confirm = cy.spy(dirty, 'confirm')
-    const parent = () => {}
-    dirty.register(parent)
-    dirty.set(true, parent)
-    dirty.register(() => {})
+    views.base.dirty = true
     views.openView({ name: 'A' })
 
     return views.closeView().then((value) => {
       expect(value).to.be.true
-      expect(confirm).not.to.have.been.called
+      expect(modal.show).to.be.false
       expect(views.stack).to.have.length(0)
     })
   })
 
   it('asks before closing a view with unsaved changes', () => {
     const views = useViewStack()
-    const dirty = useDirtyStore()
-    const child = () => {}
-    dirty.register(() => {})
-    dirty.register(child)
-    dirty.set(true, child)
     views.openView({ name: 'A' })
+    views.stack[0].dirty = true
 
     const closed = views.closeView()
-    expect(dirty.show).to.be.true
-    expect(dirty.pendingTop).to.be.true
+    expect(views.dirty).to.be.true
+    expect(modal.show).to.be.true
+    close(true)
 
-    return dirty.finalize().then(() => closed).then((value) => {
+    return closed.then((value) => {
       expect(value).to.be.true
       expect(views.stack).to.have.length(0)
+      expect(views.dirty).to.be.false
+    })
+  })
+
+  it('keeps the view if closing is cancelled', () => {
+    const views = useViewStack()
+    views.openView({ name: 'A' })
+    views.stack[0].dirty = true
+
+    const closed = views.closeView()
+    close(false)
+
+    return closed.then((value) => {
+      expect(value).to.be.false
+      expect(views.stack).to.have.length(1)
+      expect(views.stack[0].dirty).to.be.true
+    })
+  })
+
+  it('confirms without asking if nothing is unsaved', () => {
+    const views = useViewStack()
+    views.openView({ name: 'A' })
+
+    return views.confirm().then((value) => {
+      expect(value).to.be.true
+      expect(modal.show).to.be.false
+    })
+  })
+
+  it('saves the view in front first and resets the unsaved state', () => {
+    const views = useViewStack()
+    const order = []
+    views.base.save = cy.stub().callsFake(() => order.push('base') && true)
+    views.base.dirty = true
+    views.openView({ name: 'A' })
+    Object.assign(views.stack[0], { dirty: true, save: () => order.push('A') && true })
+
+    const confirmed = views.confirm()
+
+    return modal.props.save().then((saved) => {
+      expect(saved).to.be.true
+      expect(order).to.deep.equal(['A', 'base'])
+      close(true)
+      return confirmed
+    }).then((value) => {
+      expect(value).to.be.true
+      expect(views.dirty).to.be.false
+    })
+  })
+
+  it('saves only the view in front for a top confirmation', () => {
+    const views = useViewStack()
+    const base = cy.stub().resolves(true)
+    const child = cy.stub().resolves(true)
+    Object.assign(views.base, { dirty: true, save: base })
+    views.openView({ name: 'A' })
+    Object.assign(views.stack[0], { dirty: true, save: child })
+
+    const confirmed = views.confirm(true)
+
+    return modal.props.save().then(() => {
+      close(true)
+      return confirmed
+    }).then((value) => {
+      expect(value).to.be.true
+      expect(child).to.have.been.calledOnce
+      expect(base).not.to.have.been.called
+      expect(views.base.dirty).to.be.true
+      expect(views.stack[0].dirty).to.be.false
+    })
+  })
+
+  it('stops saving if a view fails to save', () => {
+    const views = useViewStack()
+    const base = cy.stub().resolves(true)
+    Object.assign(views.base, { dirty: true, save: base })
+    views.openView({ name: 'A' })
+    Object.assign(views.stack[0], { dirty: true, save: cy.stub().resolves(undefined) })
+
+    views.confirm()
+
+    return modal.props.save().then((saved) => {
+      expect(saved).to.be.false
+      expect(base).not.to.have.been.called
+      expect(modal.show).to.be.true
     })
   })
 
   it('removes only the oldest views without unsaved changes', () => {
     const views = useViewStack()
-    const dirty = useDirtyStore()
-    const saves = [() => {}, () => {}, () => {}, () => {}]
-    saves.forEach((save) => dirty.register(save))
     ;['A', 'B', 'C'].forEach((name) => views.openView({ name }))
-    dirty.set(true, saves[1])
+    views.stack[0].dirty = true
 
     views.openView({ name: 'D' })
 
@@ -1248,12 +1319,13 @@ describe('useViewStack', () => {
     ;['A', 'B', 'C', 'D'].forEach((name) => views.openView({ name }))
 
     expect(views.stack.map((view) => view.component.name)).to.deep.equal(['B', 'C', 'D'])
+    expect(new Set(views.stack.map((view) => view.id)).size).to.equal(3)
   })
 
-  it('keeps all views if their unsaved state is unknown', () => {
+  it('keeps all views with unsaved changes', () => {
     const views = useViewStack()
-    useDirtyStore().set(true)
     ;['A', 'B', 'C'].forEach((name) => views.openView({ name }))
+    views.stack.forEach((view) => (view.dirty = true))
 
     views.openView({ name: 'D' })
 
@@ -1262,10 +1334,6 @@ describe('useViewStack', () => {
 })
 
 describe('useSideStore', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   describe('shown()', () => {
     it('returns true by default for a new key/what pair', () => {
       const side = useSideStore()
@@ -1311,12 +1379,11 @@ describe('useSideStore', () => {
 
 describe('useTranslationStore', () => {
   const progressApollo = (progress) => ({
-    query: cy.stub().callsFake(({ variables }) => Promise.resolve({ data: { translateProgress: progress[variables.batch] } }))
+    query: cy.stub(apolloClient, 'query').callsFake(({ variables }) => Promise.resolve({ data: { translateProgress: progress[variables.batch] } }))
   })
 
   beforeEach(() => {
     sessionStorage.removeItem('cms-translations')
-    setActivePinia(createPinia())
   })
 
   afterEach(() => {
@@ -1330,23 +1397,24 @@ describe('useTranslationStore', () => {
     ]))
 
     const store = useTranslationStore()
-    const apollo = progressApollo({ b1: { total: 2, done: 2, failed: 0 }, b2: { total: 1, done: 0, failed: 1 } })
+    progressApollo({ b1: { total: 2, done: 2, failed: 0 }, b2: { total: 1, done: 0, failed: 1 } })
     const add = cy.spy(useMessageStore(), 'add')
     const listener = cy.stub()
-    store.listen(listener)
+    const off = on('page', listener)
 
     expect(store.progress).to.deep.equal({ total: 3, done: 0, failed: 0 })
     expect(store.has('p1', 'de')).to.be.true
     expect(store.has('p1')).to.be.true
     expect(store.has('p1', 'fr')).to.be.false
 
-    store.resume(apollo)
+    store.resume()
 
     cy.wrap(store).its('batches').should('have.length', 0)
     cy.then(() => {
+      off()
       expect(store.progress).to.equal(null)
-      expect(listener).to.have.been.calledTwice
-      expect(listener).to.have.been.calledWithMatch({ id: 'b1', ids: ['p1'] }, { done: 2 })
+      // batches without translated pages aren't announced
+      expect(listener).to.have.been.calledOnceWith({ ids: ['p1'], langs: ['de'] }, 'translated')
       expect(add).to.have.been.calledWith('Done', 'success')
       expect(add).to.have.been.calledWithMatch(/1 translation failed/, 'error')
       expect(JSON.parse(sessionStorage.getItem('cms-translations'))).to.deep.equal([])
@@ -1356,14 +1424,15 @@ describe('useTranslationStore', () => {
   it('retries failed progress requests without dropping the batch', () => {
     const store = useTranslationStore()
     const warn = cy.stub(console, 'warn')
-    const query = cy.stub()
+    const query = cy.stub(apolloClient, 'query')
     query.onFirstCall().rejects(new Error('offline'))
     query.resolves({ data: { translateProgress: { total: 1, done: 1, failed: 0 } } })
     let polling
 
     cy.clock().then(() => {
-      polling = store.add({ id: 'b1', total: 1 }, { ids: ['p1'], langs: ['de'] }, { query })
+      polling = store.add({ id: 'b1', total: 1 }, ['p1'], ['de'])
     })
+    cy.tick(2000)
     cy.wrap(query).should('have.been.calledOnce')
     cy.wrap(warn).should('have.been.calledWithMatch', 'translation progress')
     cy.then(() => {
@@ -1380,48 +1449,62 @@ describe('useTranslationStore', () => {
   it('keeps a batch re-added after clearing while the old poll finishes', () => {
     const store = useTranslationStore()
     let resolve
-    const stale = { query: cy.stub().returns(new Promise((r) => { resolve = r })) }
-    const fresh = { query: cy.stub().returns(new Promise(() => {})) }
+    const query = cy.stub(apolloClient, 'query')
+    query.onFirstCall().returns(new Promise((r) => { resolve = r }))
+    query.returns(new Promise(() => {}))
 
-    const old = store.add({ id: 'b1', total: 1 }, { ids: ['p1'], langs: ['de'] }, stale)
+    let old
 
-    cy.wrap(stale.query).should('have.been.calledOnce').then(() => {
+    cy.clock().then(() => {
+      old = store.add({ id: 'b1', total: 1 }, ['p1'], ['de'])
+    })
+    cy.tick(2000)
+    cy.wrap(query).should('have.been.calledOnce').then(() => {
       store.clear()
-      store.add({ id: 'b1', total: 1 }, { ids: ['p1'], langs: ['de'] }, fresh)
+      store.add({ id: 'b1', total: 1 }, ['p1'], ['de'])
 
       resolve({ data: { translateProgress: { total: 1, done: 1, failed: 0 } } })
 
-      return old.then((progress) => {
-        // the old poll stops without updating or reporting the re-added batch
-        expect(progress).to.be.null
-        expect(store.batches[0].done).to.equal(0)
-        expect(store.batches).to.have.length(1)
-        // the poll of the re-added batch is still registered, so no new query is started
-        store.poll('b1', fresh)
-        expect(fresh.query).to.have.been.calledOnce
-      })
+      return old
+    }).then((progress) => {
+      // the old poll stops without updating or reporting the re-added batch
+      expect(progress).to.be.null
+      expect(store.batches[0].done).to.equal(0)
+      expect(store.batches).to.have.length(1)
+    })
+    cy.tick(2000)
+    cy.wrap(query).should('have.been.calledTwice').then(() => {
+      // the poll of the re-added batch is still registered, so no new query is started
+      store.poll('b1')
+      expect(query).to.have.been.calledTwice
     })
   })
 
   it('drops unknown batches', () => {
     const store = useTranslationStore()
-    const apollo = { query: cy.stub().resolves({ data: { translateProgress: null } }) }
+    const apollo = { query: cy.stub(apolloClient, 'query').resolves({ data: { translateProgress: null } }) }
 
-    return store.add({ id: 'b1', total: 1 }, { ids: ['p1'], langs: ['de'] }, apollo).then((progress) => {
+    return store.add({ id: 'b1', total: 1 }, ['p1'], ['de']).then((progress) => {
       expect(progress).to.be.null
       expect(apollo.query).to.have.been.calledOnce
       expect(store.batches).to.have.length(0)
     })
   })
 
-  it('logs failing listeners and still reports the batch', () => {
+  it('leaves announcing the translated pages to the server with websockets', () => {
     const store = useTranslationStore()
-    const warn = cy.stub(console, 'warn')
     const add = cy.spy(useMessageStore(), 'add')
-    store.listen(() => { throw new Error('broken') })
+    const listener = cy.stub()
+    const off = on('page', listener)
 
-    return store.add({ id: 'b1', total: 1 }, { ids: ['p1'], langs: ['de'], success: 'Done' }, progressApollo({ b1: { total: 1, done: 1, failed: 0 } })).then(() => {
-      expect(warn).to.have.been.calledWithMatch('Translation listener failed')
+    progressApollo({ b1: { total: 1, done: 1, failed: 0 } })
+    document.querySelector('[data-cy-root]').id = 'app'
+    document.querySelector('#app').dataset.reverb = '{"key":"test"}'
+
+    return store.add({ id: 'b1', total: 1 }, ['p1'], ['de'], 'Done').then(() => {
+      off()
+      document.querySelector('#app').removeAttribute('data-reverb')
+      expect(listener).not.to.have.been.called
       expect(add).to.have.been.calledWith('Done', 'success')
     })
   })
@@ -1430,8 +1513,8 @@ describe('useTranslationStore', () => {
     const store = useTranslationStore()
     const apollo = progressApollo({ b1: { total: 1, done: 1, failed: 0 } })
 
-    const first = store.add({ id: 'b1', total: 1 }, { ids: ['p1'], langs: ['de'] }, apollo)
-    const second = store.add({ id: 'b1', total: 1 }, { ids: ['p1'], langs: ['de'] }, apollo)
+    const first = store.add({ id: 'b1', total: 1 }, ['p1'], ['de'])
+    const second = store.add({ id: 'b1', total: 1 }, ['p1'], ['de'])
 
     expect(store.batches).to.have.length(1)
 
@@ -1454,17 +1537,144 @@ describe('useTranslationStore', () => {
 
   it('stops polling the batches when cleared', () => {
     const store = useTranslationStore()
-    const apollo = progressApollo({ b1: { total: 2, done: 0, failed: 0 } })
+    progressApollo({ b1: { total: 2, done: 0, failed: 0 } })
     const listener = cy.stub()
-    store.listen(listener)
+    const off = on('page', listener)
 
-    const polling = store.add({ id: 'b1', total: 2 }, { ids: ['p1'], langs: ['de'] }, apollo)
+    const polling = store.add({ id: 'b1', total: 2 }, ['p1'], ['de'])
     store.clear()
 
     return polling.then((progress) => {
+      off()
       expect(progress).to.equal(null)
       expect(store.batches).to.have.length(0)
       expect(listener).not.to.have.been.called
     })
+  })
+})
+
+describe('useChatStore', () => {
+  const reply = (body, delay = 0) => cy.intercept('POST', '**/cmsapi/chat', {
+    headers: { 'content-type': 'text/plain' },
+    body,
+    delay,
+  }).as('chat')
+
+  it('get() returns the same reactive conversation per key', () => {
+    const store = useChatStore()
+    const chat = store.get('page')
+
+    expect(store.get('page')).to.equal(chat)
+    expect(store.get('file')).not.to.equal(chat)
+    expect(chat).to.include({ busy: false, input: '', index: null })
+    expect(chat.messages).to.deep.equal([])
+  })
+
+  it('send() streams the answer with the prior turns and skips done for read-only answers', () => {
+    const store = useChatStore()
+    const done = cy.spy()
+
+    reply('First answer\u001E')
+    cy.then(() => store.send('page', '  First  ', 'Context', done))
+    cy.wait('@chat').its('request.body').should('deep.include', { prompt: 'First', messages: [], context: 'Context' })
+    cy.wrap(store.get('page')).its('busy').should('be.false')
+    cy.then(() => {
+      expect(done).not.to.have.been.called
+      expect(store.get('page').messages.map((m) => m.content)).to.deep.equal(['First', 'First answer'])
+      store.send('page', 'Second')
+    })
+    cy.wait('@chat').its('request.body.messages').should('deep.equal', [
+      { role: 'user', content: 'First' },
+      { role: 'assistant', content: 'First answer' },
+    ])
+  })
+
+  it('send() calls done for answers of writing tools', () => {
+    const store = useChatStore()
+    const done = cy.spy()
+
+    reply('* **save-page** (/home)\nSaved\u001E')
+    cy.then(() => store.send('page', 'First', '', done))
+    cy.wait('@chat')
+    cy.wrap(store.get('page')).its('busy').should('be.false')
+    cy.then(() => expect(done).to.have.been.calledOnceWith('* **save-page** (/home)\nSaved'))
+  })
+
+  it('send() ignores empty prompts and prompts while a turn is running', () => {
+    const store = useChatStore()
+
+    reply('Answer\u001E', 500)
+    cy.then(() => {
+      store.send('page', '   ')
+      expect(store.get('page').messages).to.have.length(0)
+
+      store.send('page', 'First')
+      store.send('page', 'Second')
+      expect(store.get('page').messages).to.have.length(2)
+      expect(store.get('page').busy).to.be.true
+    })
+    cy.wait('@chat')
+  })
+
+  it('stop() aborts the turn and drops the empty answer without calling done', () => {
+    const store = useChatStore()
+    const done = cy.spy()
+
+    reply('Answer\u001E', 2000)
+    cy.then(() => {
+      store.send('page', 'First', '', done)
+      store.stop('page')
+      expect(store.get('page').busy).to.be.false
+    })
+    cy.wrap(store.get('page')).its('messages').should('have.length', 1)
+    cy.then(() => expect(done).not.to.have.been.called)
+  })
+
+  it('send() leaves out answers of stopped turns still streaming', () => {
+    const store = useChatStore()
+    const chat = store.get('page')
+    chat.messages.push({ id: 1, role: 'user', content: 'First' }, { id: 2, role: 'assistant', content: 'Partial', streaming: true })
+
+    reply('Answer\u001E')
+    cy.then(() => store.send('page', 'Second'))
+    cy.wait('@chat').its('request.body.messages').should('deep.equal', [{ role: 'user', content: 'First' }])
+  })
+
+  it('clear() empties an idle conversation only', () => {
+    const store = useChatStore()
+
+    reply('Answer\u001E', 500)
+    cy.then(() => {
+      store.send('page', 'First')
+      store.clear('page')
+      expect(store.get('page').messages).to.have.length(2)
+    })
+    cy.wrap(store.get('page')).its('busy').should('be.false')
+    cy.then(() => {
+      store.clear('page')
+      expect(store.get('page').messages).to.have.length(0)
+    })
+  })
+
+  it('drop() and clear() without key abort the turns and remove the conversations without calling done', () => {
+    const store = useChatStore()
+    const done = cy.spy()
+
+    reply('Answer\u001E', 2000)
+    cy.then(() => {
+      store.send('page', 'First', '', done)
+      store.send('file', 'First', '', done)
+      const page = store.get('page').controller
+      const file = store.get('file').controller
+
+      store.drop('page')
+      expect(page.signal.aborted).to.be.true
+      expect(store.chats).not.to.have.property('page')
+
+      store.clear()
+      expect(file.signal.aborted).to.be.true
+      expect(store.chats).to.deep.equal({})
+    })
+    cy.wait(100).then(() => expect(done).not.to.have.been.called)
   })
 })

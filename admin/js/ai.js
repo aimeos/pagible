@@ -7,7 +7,6 @@ import gettext from './i18n'
 import { apolloClient } from './graphql'
 import { toMp3, transcription } from './audio'
 import { useUserStore, useMessageStore } from './stores'
-import { url } from './urls'
 import { safeParse } from './json'
 
 const TRANSCRIBE = gql`
@@ -33,7 +32,7 @@ const WRITE_TEXT = gql`
  *
  * Requires `audio:transcribe` permission. Converts the media to MP3 before uploading.
  *
- * @param {string} input Media file path or URL
+ * @param {string|AudioBuffer} input Resolved media URL (e.g. from fileurl()) or audio buffer
  * @returns {Promise<object>} Transcription object (empty on permission denial or error)
  */
 export function transcribe(input) {
@@ -46,7 +45,7 @@ export function transcribe(input) {
     return Promise.resolve(transcription())
   }
 
-  return toMp3(url(input, true))
+  return toMp3(input)
     .then((blob) => {
       return apolloClient.mutate({
         mutation: TRANSCRIBE,
@@ -76,14 +75,17 @@ export function transcribe(input) {
  * @param {string} to Target language code (e.g. 'DE', 'FR')
  * @param {string|null} from Source language code or null for auto-detection
  * @param {string|null} context Additional context to improve translation quality
- * @returns {Promise<string[]|false|undefined>} Translated texts, false if permission denied or undefined on error
+ * @returns {Promise<string[]|null>} Translated texts or null if denied, invalid or on error
  */
 export function translate(texts, to, from = null, context = null) {
   const user = useUserStore()
   const messages = useMessageStore()
   const { $gettext } = gettext
 
-  if (!user.can('text:translate')) return Promise.resolve(messages.denied())
+  if (!user.can('text:translate')) {
+    messages.denied()
+    return Promise.resolve(null)
+  }
 
   if (!Array.isArray(texts)) {
     texts = [texts].filter((v) => !!v)
@@ -94,7 +96,8 @@ export function translate(texts, to, from = null, context = null) {
   }
 
   if (!to) {
-    return Promise.reject(new Error('Target language is required'))
+    messages.add($gettext('Target language is required'), 'error')
+    return Promise.resolve(null)
   }
 
   return apolloClient
@@ -112,6 +115,7 @@ export function translate(texts, to, from = null, context = null) {
     })
     .catch((error) => {
       messages.error($gettext('Error translating texts'), error)
+      return null
     })
 }
 
@@ -123,27 +127,26 @@ export function translate(texts, to, from = null, context = null) {
  * @param {string} prompt Instructions for text generation
  * @param {string|string[]} context Additional context strings joined with newlines
  * @param {string[]} files File URLs to include as context for the AI
- * @returns {Promise<string|false|undefined>} Generated text, false if permission denied or undefined on error
+ * @returns {Promise<string|null>} Generated text or null if denied, invalid or on error
  */
 export function write(prompt, context = [], files = []) {
   const user = useUserStore()
   const messages = useMessageStore()
   const { $gettext } = gettext
 
-  if (!user.can('text:write')) return Promise.resolve(messages.denied())
+  if (!user.can('text:write')) {
+    messages.denied()
+    return Promise.resolve(null)
+  }
 
-  prompt = String(prompt).trim()
+  prompt = String(prompt ?? '').trim()
 
   if (!prompt) {
     messages.add($gettext('Prompt is required for generating text'), 'error')
-    return Promise.resolve('')
+    return Promise.resolve(null)
   }
 
-  if (!Array.isArray(context)) {
-    context = [context]
-  }
-
-  context.push('Only return the requested data without any additional information')
+  context = [].concat(context, 'Only return the requested data without any additional information')
 
   return apolloClient
     .mutate({
@@ -155,9 +158,11 @@ export function write(prompt, context = [], files = []) {
       }
     })
     .then((result) => {
-      return result.data?.write?.replace(/^"(.*)"$/, '$1') || ''
+      // multi-line answers can be quoted too, empty answers are failures like errors
+      return result.data?.write?.replace(/^"([\s\S]*)"$/, '$1') || null
     })
     .catch((error) => {
       messages.error($gettext('Error generating text'), error)
+      return null
     })
 }

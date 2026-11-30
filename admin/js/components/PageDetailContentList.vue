@@ -2,27 +2,28 @@
 
 <script>
 import Fields from './Fields.vue'
-import ActionItem from './ActionItem.vue'
-import ActionMenu from './ActionMenu.vue'
 import AiPrompt from './AiPrompt.vue'
-import { defineAsyncComponent } from 'vue'
+import ListActions from './ListActions.vue'
+import { defineAsyncComponent, markRaw } from 'vue'
 import VirtualList from 'vue-virtual-sortable'
 import {
   useUserStore,
   useClipboardStore,
   useMessageStore,
-  useSchemaStore,
   useSideStore
 } from '../stores'
 import { changedState } from '../merge'
+import { ask } from '../modal'
 import { editable } from '../shortcuts'
 import { contentRefine } from '../contentrefine'
 import { contentShare } from '../contentshare'
-import { MARKDOWN_TYPES, fromMarkdown, toMarkdown } from '../markdown'
-import { clone, debounce, itemTitle, uid } from '../utils'
-import { reveal, scrollParent } from '../virtual'
+import { contentClipboard } from '../contentclipboard'
+import { contentMarkdown } from '../contentmarkdown'
+import { contentSelection } from '../contentselection'
+import { debounce, moveStep, uid, INPUT_DELAY } from '../utils'
+import { panelList } from '../panellist'
+import { sideCount } from '../sidecount'
 import { typeLabelMixin } from '../i18n'
-import { schemaFields } from '../field'
 import {
   mdiMenuDown,
   mdiContentCopy,
@@ -32,9 +33,6 @@ import {
   mdiDelete,
   mdiDragVertical,
   mdiMagnify,
-  mdiDotsVertical,
-  mdiArrowUp,
-  mdiArrowDown,
   mdiLink,
   mdiLinkOff,
   mdiSwapHorizontal,
@@ -43,210 +41,178 @@ import {
 } from '@mdi/js'
 
 const SchemaDialog = defineAsyncComponent(() => import('./SchemaDialog.vue'))
-const VIRTUAL_KEEPS = 30 // number of entries the virtual list renders at least
+const VIRTUAL_KEEPS = 30 // number of entries the virtual list renders
 const MAX_PANELS = 3 // number of element panels open at the same time
 
 export default {
   components: {
-    ActionItem,
-    ActionMenu,
     AiPrompt,
     Fields,
-    SchemaDialog,
+    ListActions,
     VirtualList
   },
 
-  mixins: [contentRefine, contentShare, typeLabelMixin],
+  mixins: [contentSelection, contentClipboard, contentMarkdown, contentRefine, contentShare, panelList, sideCount, typeLabelMixin],
+
+  clip: 'page-content',
+  countDelay: 200,
 
   props: {
     item: { type: Object, required: true },
-    assets: { type: Object, required: true },
     changed: { type: Object, default: null },
     content: { type: Array, required: true },
-    elements: { type: Object, required: true },
     section: { type: String, default: 'main' }
   },
 
-  emits: ['change', 'error', 'update:content', 'patch-entry', 'add-assets', 'add-elements'],
+  emits: ['update:content'],
+
+  // the page owns the entries and the maps of the used files and shared elements
+  inject: {
+    edit: { default: null }
+  },
 
   data: () => ({
-    lastError: false,
-    panel: [],
-    index: null,
-    scroller: null,
     hidden: new Set(),
-    selected: new Set(),
-    term: '',
-    vchange: false,
-    vschemas: false
+    term: ''
   }),
 
   setup() {
-    const clipboard = useClipboardStore()
-    const messages = useMessageStore()
-    const schemas = useSchemaStore()
-    const side = useSideStore()
-    const user = useUserStore()
-
     return {
-      user,
-      clipboard,
-      side,
-      messages,
-      schemas,
+      user: useUserStore(),
+      clipboard: useClipboardStore(),
+      side: useSideStore(),
+      messages: useMessageStore(),
       changedState,
       mdiMenuDown,
-      mdiContentCopy,
-      mdiContentCut,
-      mdiContentPaste,
-      mdiSetMerge,
-      mdiDelete,
       mdiDragVertical,
       mdiMagnify,
-      mdiDotsVertical,
-      mdiArrowUp,
-      mdiArrowDown,
       mdiLink,
-      mdiLinkOff,
-      mdiSwapHorizontal,
-      mdiSetSplit,
-      mdiViewGridPlus
+      mdiViewGridPlus,
+      VIRTUAL_KEEPS
     }
   },
 
+  created() {
+    // filtering scans all entries, so it waits until typing pauses
+    this.debouncedSearch = debounce(this.search, INPUT_DELAY)
+    // first index rendered by the virtual list
+    this.start = 0
+  },
+
+  beforeUnmount() {
+    this.debouncedSearch.cancel()
+  },
+
   computed: {
+    // actions of the menu of each entry, run with the entry
+    actions() {
+      const at = (el) => this.content.indexOf(el)
+      const count = { applies: (el) => !el._error, badge: (el) => (this.selected.has(el) ? this.checkedCount : null) }
+
+      const list = [
+        ...this.actionsFor(at, { copy: count, cut: count, paste: { badge: () => this.clipCount } }),
+        { key: 'share', group: 'type', icon: mdiLink, label: this.$gettext('Make shared'), applies: (el) => !el._error && el.type !== 'reference' && this.user.can('element:add'), run: (el) => this.share(at(el)) },
+        { key: 'unshare', group: 'type', icon: mdiLinkOff, label: this.$gettext('Replace with local copy'), applies: (el) => el.type === 'reference', run: (el) => this.unshare(at(el)) },
+        { key: 'change', group: 'type', icon: mdiSwapHorizontal, label: this.$gettext('Change to'), applies: (el) => el.type !== 'reference', run: (el) => this.change(at(el)) },
+        { key: 'split', group: 'type', icon: mdiSetSplit, label: this.$pgettext('text element', 'Split'), applies: (el) => el.type === 'text', run: (el) => this.split(at(el)) },
+        { key: 'merge', group: 'type', icon: mdiSetMerge, label: this.$gettext('Merge'), applies: (el) => this.selected.has(el) && this.checkedCount > 1, run: () => this.merge() }
+      ]
+
+      // only copying leaves the content unchanged
+      return this.canSave ? list : list.filter((action) => action.key === 'copy')
+    },
+
+    // actions of the bulk menu, run for the selected entries
+    bulkActions() {
+      return [
+        { key: 'copy', icon: mdiContentCopy, label: this.$pgettext('clipboard', 'Copy'), run: () => this.copy() },
+        { key: 'cut', icon: mdiContentCut, label: this.$pgettext('clipboard', 'Cut'), run: () => this.cut() },
+        { key: 'paste', icon: mdiContentPaste, label: this.$gettext('Paste'), always: true, badge: () => this.clipCount, hide: !this.clipboard.get(this.$options.clip), run: () => this.paste() },
+        { key: 'merge', icon: mdiSetMerge, label: this.$gettext('Merge'), counted: false, hide: this.checkedCount < 2, run: () => this.merge() },
+        { key: 'purge', icon: mdiDelete, label: this.$gettext('Remove'), counted: false, run: () => this.purge() }
+      ]
+    },
+
     canSave() {
       return this.user.canLang('page:save', this.item.lang)
     },
 
-    // all shown entries are selected
-    allSelected() {
-      const shown = this.content.filter((el) => this.shown(el))
-      return shown.length > 0 && shown.every((el) => this.selected.has(el))
+    elements() {
+      return this.edit?.elements || {}
     },
 
-    checkedCount() {
-      return this.content.filter((el) => this.selected.has(el)).length
+    // entries counted in the side panel
+    counted() {
+      return this.content
     },
 
-    clipCount() {
-      return this.clipboard.get('page-content')?.length || 0
-    },
-
-    keeps() {
-      return this.content.some((el) => !this.shown(el))
-        ? Math.max(this.content.length, VIRTUAL_KEEPS)
-        : VIRTUAL_KEEPS
+    // shown entries for the virtual list, which watches its value deeply; the raw copy changes only
+    // if entries are added, removed, moved or filtered and not on every change of their data or state
+    rows(vm, prev) {
+      const rows = this.content.filter((el) => this.shown(el))
+      return prev?.length === rows.length && rows.every((el, idx) => el === prev[idx]) ? prev : markRaw(rows)
     }
   },
 
   methods: {
-    add(item, idx) {
-      const entry = item.id
-        ? this.entry('reference', { refid: item.id })
-        : this.entry(item.type, { data: {} })
+    // adds the element at the index of the section or at its end
+    add(item, idx = null) {
+      const at = idx ?? this.content.length
+      const near = this.content[at] || this.content[at - 1] || null
+      const entry = this.edit?.insert(item, near, this.content[at] ? 0 : 1, this.section)
 
-      if (item.id) {
-        this.$emit('add-assets', Object.fromEntries((item.files || []).map((file) => [file.id, file])))
-        this.$emit('add-elements', { [item.id]: item })
+      if (entry) {
+        this.expand(entry.id, idx === null ? 'bottom' : 'auto')
       }
-
-      const list = [...this.content]
-      list.splice(idx !== null ? idx : list.length, 0, entry)
-      this.$emit('update:content', list)
-
-      this.panel.push(entry.id)
-      this.vschemas = false
-      reveal(this.$refs.list, entry.id, idx === null ? 'bottom' : 'auto')
     },
 
-    change(idx) {
-      if (!this.content[idx]) {
+    // asks for the new type, the element may have moved while the dialog was open
+    async change(idx) {
+      if (!this.canSave) return this.messages.denied()
+
+      const id = this.content[idx]?.id
+      const item = id && (await ask(SchemaDialog, { elements: false, lang: this.item.lang }))
+      if (this.$.isUnmounted || !this.canSave) return
+
+      const el = this.content.find((entry) => entry.id === id)
+
+      if (item && el) {
+        this.edit?.retype(el, item.type)
+      } else if (!id || item) {
         this.messages.add(this.$gettext('Content element not found'), 'error')
-        return
+      }
+    },
+
+    // moves the dropped entry next to its new neighbours in the shown entries, so entries hidden by
+    // the search or the side panel filters keep their positions; dragged from or to another section
+    // if the old or new index is -1
+    drop({ changed, item, list, newIndex }) {
+      if (!changed) return
+
+      const content = this.content.filter((el) => el !== item)
+
+      if (newIndex !== -1) {
+        const next = content.indexOf(list[newIndex + 1])
+        content.splice(next !== -1 ? next : content.indexOf(list[newIndex - 1]) + 1 || content.length, 0, item)
       }
 
-      this.index = idx
-      this.vchange = true
+      this.$emit('update:content', content)
     },
 
-    changeTo(item, idx) {
-      if (!this.content[idx]) {
-        this.messages.add(this.$gettext('Content element not found'), 'error')
-        return
-      }
+    // asks for the new or shared element added at the index or at the end
+    async insert(idx = null) {
+      if (!this.canSave) return this.messages.denied()
 
-      this.vchange = false
-      this.$emit('patch-entry', this.content[idx], { type: item.type, _changed: true })
-      this.$emit('change')
-    },
+      const item = await ask(SchemaDialog, { lang: this.item.lang })
+      if (this.$.isUnmounted || !this.canSave) return
 
-    copy(idx) {
-      const list = this.selection(idx).map((el) => ({ ...clone(el), id: null }))
-      this.clipboard.set('page-content', list)
-    },
-
-    cut(idx) {
-      const list = this.selection(idx)
-
-      this.$emit('update:content', this.without(list))
-      this.clipboard.set('page-content', list.map((el) => ({ ...clone(el), id: null })))
-    },
-
-    error(el, value) {
-      if (el) {
-        this.$emit('patch-entry', el, { _error: value })
-      }
-
-      const has = this.content.some((el) => el._error)
-      if (has !== this.lastError) {
-        this.lastError = has
-        this.$emit('error', has)
-      }
-      this.stored()
-    },
-
-    entry(type, props = {}) {
-      return { id: uid(), group: this.section, type, ...props }
-    },
-
-    fields(type) {
-      return schemaFields(this, this.schemas, 'content', type)
-    },
-
-    insert(idx) {
-      this.index = idx
-      this.vschemas = true
-    },
-
-    merge() {
-      const entries = this.selection().filter((el) => MARKDOWN_TYPES.includes(el.type))
-
-      if (entries.length === 0) {
-        return
-      }
-
-      // the first merged entry is the topmost one, so its index is the same without the entries
-      const idx = this.content.indexOf(entries[0])
-      const text = entries.map((el) => toMarkdown(el) + '\n\n').join('')
-      const list = this.without(entries)
-
-      list.splice(idx, 0, this.entry('text', { data: { text }, _changed: true }))
-      this.$emit('update:content', list)
+      if (item) this.add(item, idx)
     },
 
     move(ev, el) {
-      const dir = { ArrowUp: -1, ArrowDown: 1 }[ev.key]
+      const dir = moveStep(ev)
 
-      if (
-        !dir ||
-        !ev.altKey ||
-        ev.ctrlKey ||
-        ev.metaKey ||
-        ev.shiftKey ||
-        !this.canSave ||
-        editable(ev.target)
-      ) {
+      if (!dir || !this.canSave || editable(ev.target)) {
         return
       }
 
@@ -278,205 +244,61 @@ export default {
       })
     },
 
-    openSchemas() {
-      this.index = null
-      this.vschemas = true
-    },
-
-    paste(idx = null) {
-      if (idx === null) {
-        idx = this.content.length
-      }
-
-      const entries = (this.clipboard.get('page-content') || []).map((el) => {
-        return { ...el, group: this.section, id: uid(), _changed: true }
-      })
-
-      const list = [...this.content]
-      list.splice(idx, 0, ...entries)
-      this.$emit('update:content', list)
-    },
-
-    purge() {
-      this.$emit('update:content', this.without(this.selection()))
-    },
-
     remove(idx) {
-      this.$emit('update:content', this.without([this.content[idx]]))
-    },
+      if (!this.canSave) return this.messages.denied()
 
-    // the owner clears the state flags of the entries, only the local state needs an update
-    reset() {
-      this.lastError = false
-      this.store()
+      const el = this.content[idx]
+
+      // the panel stays open if the entry couldn't be removed
+      if (this.edit?.remove(el)) {
+        this.without([el])
+      }
     },
 
     search(term) {
       this.term = term?.toLocaleLowerCase().trim() || ''
 
-      const hidden = new Set()
+      const found = (el) => Object.values((el.type === 'reference' ? this.elements[el.refid] : el)?.data || {}).some((value) =>
+        value &&
+        typeof value !== 'object' &&
+        typeof value !== 'boolean' &&
+        String(value).toLocaleLowerCase().includes(this.term)
+      )
 
-      this.content.forEach((el) => {
-        const data = (el.type === 'reference' ? this.elements[el.refid] : el)?.data || {}
-        const found = Object.values(data).some((value) =>
-          value &&
-          typeof value !== 'object' &&
-          typeof value !== 'boolean' &&
-          String(value).toLocaleLowerCase().includes(this.term)
-        )
-
-        if (this.term && !found) {
-          hidden.add(el)
-        }
-      })
-
-      this.hidden = hidden
-    },
-
-    select(el) {
-      this.selected.has(el) ? this.selected.delete(el) : this.selected.add(el)
-    },
-
-    selection(idx) {
-      return idx === undefined || this.selected.has(this.content[idx])
-        ? this.content.filter((el) => this.selected.has(el))
-        : [this.content[idx]]
+      this.hidden = new Set(this.term ? this.content.filter((el) => !found(el)) : [])
     },
 
     async showError() {
       const el = this.content.find((el) => el._error && this.shown(el))
-
-      if (!el) {
-        return
-      }
-
-      if (!this.panel.includes(el.id)) {
-        this.panel.push(el.id)
-      }
-
-      await reveal(this.$refs.list, el.id, 'auto')
+      if (el) await this.expand(el.id)
     },
 
     shown(el) {
-      const valid = this.side.shown('state', 'valid')
-      const error = this.side.shown('state', 'error')
-      const changed = this.side.shown('state', 'changed')
-
-      return (
-        !this.hidden.has(el) &&
-        this.side.shown('type', el.type) &&
-        ((error && el._error) || (changed && el._changed) || (valid && !el._error && !el._changed))
-      )
-    },
-
-    async split(idx) {
-      if (!this.content[idx]) {
-        this.messages.add(this.$gettext('Not available for this content element'), 'error')
-        return
-      }
-
-      const el = this.content[idx]
-      let list
-
-      try {
-        list = (await fromMarkdown(el.data?.text || '')).map(({ type, data }) => this.entry(type, { data }))
-      } catch (error) {
-        this.messages.error(this.$gettext('Error splitting text'), error)
-        return
-      }
-
-      // the content may have changed while converting, so replace the element where it is now
-      const pos = this.content.findIndex((entry) => entry === el || (el.id && entry.id === el.id))
-
-      if (pos === -1) {
-        return
-      }
-
-      const content = [...this.content]
-
-      content.splice(pos, 1, ...list)
-      this.$emit('update:content', content)
-    },
-
-    store(isVisible = true) {
-      if (!isVisible) {
-        return
-      }
-
-      const types = {}
-      const state = {}
-      const inc = (map, key) => (map[key] = (map[key] || 0) + 1)
-
-      this.content.forEach((el) => {
-        el.type && inc(types, el.type)
-        !el._changed && !el._error && inc(state, 'valid')
-        el._changed && inc(state, 'changed')
-        el._error && inc(state, 'error')
-      })
-
-      return (this.side.store = Object.freeze({ type: Object.freeze(types), state: Object.freeze(state) }))
-    },
-
-    title(el) {
-      return itemTitle(el.data) || this.typeLabel(el.type) || ''
-    },
-
-    // selects all shown entries if one is unselected, otherwise clears their selection
-    toggle() {
-      const all = this.allSelected
-
-      this.content.forEach((el) => {
-        if (this.shown(el)) {
-          all ? this.selected.delete(el) : this.selected.add(el)
-        }
-      })
+      return !this.hidden.has(el) && this.side.matches(el)
     },
 
     update(el, values) {
-      this.$emit('patch-entry', el, { ...values, _changed: true, group: this.section, ...(el.id ? {} : { id: uid() }) })
-      this.$emit('change')
-      this.stored()
-    },
+      if (!this.canSave) return
 
-    // returns the list without the entries and closes their panels
-    without(entries) {
-      const removed = new Set(entries)
-
-      this.panel = this.panel.filter((id) => !entries.some((el) => el.id === id))
-      entries.forEach((el) => this.selected.delete(el))
-
-      return this.content.filter((el) => !removed.has(el))
+      this.edit?.update(el, { ...values, group: this.section, ...(el.id ? {} : { id: uid() }) })
     }
-  },
-
-  created() {
-    this.stored = debounce(() => this.store(), 200)
-  },
-
-  mounted() {
-    this.scroller = scrollParent(this.$refs.root)
-  },
-
-  beforeUnmount() {
-    this.stored.cancel()
   },
 
   watch: {
     content: {
       immediate: true,
-      handler(list) {
-        const current = new Set(list)
-
-        this.selected.forEach((el) => !current.has(el) && this.selected.delete(el))
-
+      handler() {
         if (this.term) {
           this.search(this.term)
         }
+      }
+    },
 
-        // updates the error state and the counts after entries have been added or removed
-        if (this.stored) {
-          this.error()
-        }
+    // the virtual list keeps its range if the shown entries shrink and would render nothing if it
+    // starts behind the last one, scrolling to the top makes it calculate the range again
+    rows(list) {
+      if (this.start > 0 && this.start >= list.length) {
+        this.$nextTick(() => this.$refs.list?.scrollToTop())
       }
     },
 
@@ -490,9 +312,9 @@ export default {
 </script>
 
 <template>
-  <div ref="root" v-visible="store">
+  <div v-visible="store">
     <AiPrompt
-      v-if="user.can('page:refine')"
+      v-if="canSave && user.can('page:refine')"
       v-model="chat"
       :busy="refining"
       :done="refined"
@@ -513,38 +335,23 @@ export default {
           @click.stop="toggle()"
           :aria-label="$gettext('Toggle selection')"
         />
-        <ActionMenu>
+        <ListActions :actions="bulkActions" :items="selection">
           <template #activator="{ props, label }">
             <v-btn
               v-bind="props"
-              :disabled="!checkedCount && !clipboard.get('page-content')"
+              :disabled="!checkedCount && !clipboard.get($options.clip)"
               :title="label"
               :append-icon="mdiMenuDown"
               variant="text"
               >{{ label }}</v-btn
             >
           </template>
-          <ActionItem v-if="checkedCount" :prepend-icon="mdiContentCopy" @click="copy()">
-            {{ $pgettext('clipboard', 'Copy') }} ({{ checkedCount }})
-          </ActionItem>
-          <ActionItem v-if="checkedCount" :prepend-icon="mdiContentCut" @click="cut()">
-            {{ $pgettext('clipboard', 'Cut') }} ({{ checkedCount }})
-          </ActionItem>
-          <ActionItem v-if="clipboard.get('page-content')" :prepend-icon="mdiContentPaste" @click="paste()">
-            {{ $gettext('Paste') }} ({{ clipCount }})
-          </ActionItem>
-          <ActionItem v-if="checkedCount > 1" :prepend-icon="mdiSetMerge" @click="merge()">
-            {{ $gettext('Merge') }}
-          </ActionItem>
-          <ActionItem v-if="checkedCount" :prepend-icon="mdiDelete" @click="purge()">
-            {{ $gettext('Remove') }}
-          </ActionItem>
-        </ActionMenu>
+        </ListActions>
       </div>
 
       <v-text-field
-        @click:clear="search('')"
-        @input="search($event.target.value)"
+        @click:clear="debouncedSearch.cancel(); search('')"
+        @input="debouncedSearch($event.target.value)"
         :label="$gettext('Search for')"
         :prepend-inner-icon="mdiMagnify"
         variant="underlined"
@@ -554,29 +361,28 @@ export default {
       />
     </div>
 
-    <v-expansion-panels class="list" v-model="panel" elevation="0" multiple>
+    <v-expansion-panels ref="panels" class="list" v-model="panel" elevation="0" multiple>
       <VirtualList
         v-if="scroller"
-        :key="keeps"
         ref="list"
-        :modelValue="content"
-        @update:modelValue="$emit('update:content', $event)"
+        :modelValue="rows"
+        @drop="drop"
+        @rangeChange="start = $event.start"
         dataKey="id"
         :scroller="scroller"
         :disabled="$vuetify.display.smAndDown || !canSave"
         handle=".item-handle"
         group="content"
         :animation="0"
-        :keeps="keeps"
-        :size="80"
+        :keeps="VIRTUAL_KEEPS"
+        :size="48"
         lockAxis="x"
       >
-        <template #item="{ item: el, index: idx, key }">
+        <template #item="{ item: el, key }">
           <v-expansion-panel
             :key="key"
             :value="key"
             :data-key="key"
-            v-show="shown(el)"
             @keydown="move($event, el)"
             class="content"
             :class="{
@@ -602,66 +408,19 @@ export default {
               v-if="canSave"
               :model-value="selected.has(el)"
               @click.stop="select(el)"
-              :aria-label="$gettext('Toggle selection')"
+              :aria-label="$gettext('Select %{name}', { name: (el.type === 'reference' ? elements[el.refid]?.name : title(el)) || $gettext('New') })"
             />
 
             <span class="btn-actions">
-              <ActionMenu>
-                <template #activator="{ props, label }">
-                  <v-btn v-bind="props" :title="label" :icon="mdiDotsVertical" variant="text" />
-                </template>
-
-                <ActionItem v-if="!el._error" :prepend-icon="mdiContentCopy" @click="copy(idx)">
-                  {{ $pgettext('clipboard', 'Copy') }}{{ selected.has(el) ? ` (${checkedCount})` : '' }}
-                </ActionItem>
-                <ActionItem v-if="!el._error" :prepend-icon="mdiContentCut" @click="cut(idx)">
-                  {{ $pgettext('clipboard', 'Cut') }}{{ selected.has(el) ? ` (${checkedCount})` : '' }}
-                </ActionItem>
-                <ActionItem :prepend-icon="mdiDelete" @click="remove(idx)">
-                  {{ $gettext('Remove') }}
-                </ActionItem>
-
-                <v-divider></v-divider>
-
-                <ActionItem v-if="clipboard.get('page-content')" :prepend-icon="mdiArrowUp" @click="paste(idx)">
-                  {{ $gettext('Paste before') }} ({{ clipCount }})
-                </ActionItem>
-                <ActionItem v-if="clipboard.get('page-content')" :prepend-icon="mdiArrowDown" @click="paste(idx + 1)">
-                  {{ $gettext('Paste after') }} ({{ clipCount }})
-                </ActionItem>
-                <ActionItem :prepend-icon="mdiArrowUp" @click="insert(idx)">
-                  {{ $gettext('Insert before') }}
-                </ActionItem>
-                <ActionItem :prepend-icon="mdiArrowDown" @click="insert(idx + 1)">
-                  {{ $gettext('Insert after') }}
-                </ActionItem>
-
-                <v-divider></v-divider>
-
-                <ActionItem
-                  v-if="!el._error && el.type !== 'reference' && user.can('element:add')"
-                  :prepend-icon="mdiLink"
-                  @click="share(idx)"
-                  >{{ $gettext('Make shared') }}</ActionItem
-                >
-                <ActionItem v-if="el.type === 'reference'" :prepend-icon="mdiLinkOff" @click="unshare(idx)">
-                  {{ $gettext('Replace with local copy') }}
-                </ActionItem>
-                <ActionItem v-if="el.type !== 'reference'" :prepend-icon="mdiSwapHorizontal" @click="change(idx)">
-                  {{ $gettext('Change to') }}
-                </ActionItem>
-                <ActionItem v-if="el.type === 'text'" :prepend-icon="mdiSetSplit" @click="split(idx)">
-                  {{ $pgettext('text element', 'Split') }}
-                </ActionItem>
-                <ActionItem v-if="selected.has(el) && checkedCount > 1" :prepend-icon="mdiSetMerge" @click="merge()">
-                  {{ $gettext('Merge') }}
-                </ActionItem>
-              </ActionMenu>
+              <ListActions :actions="actions" :item="el" />
             </span>
 
             <v-icon
               v-if="el.type === 'reference'"
               :title="$gettext('Shared element')"
+              :aria-label="$gettext('Shared element')"
+              role="img"
+              aria-hidden="false"
               class="icon-shared"
               :icon="mdiLink"
             />
@@ -675,23 +434,16 @@ export default {
             <Fields
               v-if="el.type === 'reference'"
               :data="elements[el.refid]?.data || {}"
-              :fields="fields(elements[el.refid]?.type)"
-              :assets="assets"
               :readonly="true"
-              :type="el.type"
+              :type="elements[el.refid]?.type"
             />
             <Fields
               v-else
               :data="el.data"
-              :files="el.files"
               :readonly="!canSave"
-              :fields="fields(el.type)"
-              :assets="assets"
               :type="el.type"
               @update:data="update(el, { data: $event })"
-              @update:files="update(el, { files: $event })"
-              @add-assets="$emit('add-assets', $event)"
-              @error="error(el, $event)"
+              @error="edit?.patch(el, { _error: $event })"
             />
           </v-expansion-panel-text>
           </v-expansion-panel>
@@ -701,7 +453,7 @@ export default {
 
     <div v-if="canSave" class="btn-group">
       <v-btn
-        @click="openSchemas"
+        @click="insert()"
         :title="$gettext('Add element')"
         :icon="mdiViewGridPlus"
         class="btn-add"
@@ -711,13 +463,6 @@ export default {
     </div>
   </div>
 
-  <Teleport to="body">
-    <SchemaDialog v-model="vschemas" :lang="item.lang" @add="add($event, index)" />
-  </Teleport>
-
-  <Teleport to="body">
-    <SchemaDialog v-model="vchange" :elements="false" @add="changeTo($event, index)" />
-  </Teleport>
 </template>
 
 <style scoped>
@@ -728,12 +473,15 @@ export default {
   margin: auto;
 }
 
-.v-input.search > * {
+.v-input.search > :deep(*) {
   width: 100%;
 }
 
+/* the virtual list measures the offset height without margins, Vuetify's animated gaps
+   around open panels would change the scroll height while scrolling */
 .v-expansion-panel {
   border-inline-start: 3px solid transparent;
+  margin-top: 0;
 }
 
 .item-handle {

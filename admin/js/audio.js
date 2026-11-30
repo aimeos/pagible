@@ -1,5 +1,10 @@
+import { cueText } from './vtt'
+
 // Maximum recording length in seconds, further audio data is dropped
 const MAX_SECONDS = 180
+
+// Speech-to-text models work on 16 kHz audio, higher rates only cost memory and upload size
+const SAMPLE_RATE = 16000
 
 /**
  * Provides audio recording functionality using the MediaRecorder API.
@@ -9,24 +14,31 @@ const MAX_SECONDS = 180
 export function recording() {
   let audioContext
   let source
+  let stream
   let node
   let active = false
+  // stop() was called while start() was still initializing
+  let cancelled = false
   let chunks = []
   let samples = 0
   let blobUrl
 
   // releases the audio context, the worklet and the microphone
   async function release() {
-    source?.mediaStream.getTracks().forEach((t) => t.stop())
+    // a restart while closing must not lose its new context and blob URL
+    const context = audioContext
+    const url = blobUrl
+
+    stream?.getTracks().forEach((t) => t.stop())
     source?.disconnect()
     node?.disconnect()
-    await audioContext?.close().catch(() => {})
+    audioContext = source = stream = node = blobUrl = null
 
-    if (blobUrl) {
-      URL.revokeObjectURL(blobUrl)
+    if (url) {
+      URL.revokeObjectURL(url)
     }
 
-    audioContext = source = node = blobUrl = null
+    await context?.close().catch(() => {})
   }
 
   // sets up the audio worklet and connects the microphone
@@ -63,7 +75,8 @@ export function recording() {
       }
     }
 
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    // kept separately, so the microphone is released even if creating the source fails
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true })
 
     source = audioContext.createMediaStreamSource(stream)
     source.connect(node)
@@ -71,17 +84,29 @@ export function recording() {
 
   return {
     async start() {
-      if (active) return this
+      if (active) {
+        // a start() while the initialization is pending continues that recording
+        cancelled = false
+        return this
+      }
       active = true
 
       try {
         await init()
       } catch (error) {
-        active = false
+        active = cancelled = false
         chunks = []
         samples = 0
         await release()
         throw error
+      }
+
+      // stopped while waiting for the microphone permission
+      if (cancelled) {
+        active = cancelled = false
+        chunks = []
+        samples = 0
+        await release()
       }
 
       return this
@@ -93,7 +118,12 @@ export function recording() {
      * @returns {Promise<AudioBuffer|null>} Recorded audio or null if nothing was recorded
      */
     async stop() {
-      if (!active || !node || !source) return null
+      if (active && (!node || !source)) {
+        // start() releases everything once the initialization is finished
+        cancelled = true
+        return null
+      }
+      if (!active) return null
       active = false
 
       const sampleRate = audioContext.sampleRate
@@ -135,32 +165,35 @@ export async function toMp3(input) {
   }
 
   if (input instanceof AudioBuffer) {
+    // recordings are short (MAX_SECONDS), so they are encoded at their own sample rate
     audioBuffer = input
   } else {
-    const context = new AudioContext()
-    try {
-      if (input instanceof ArrayBuffer) {
-        audioBuffer = await context.decodeAudioData(input)
-      } else if (typeof input === 'string' || input instanceof URL) {
-        const response = await fetch(input)
+    let data
 
-        if (!response.ok) {
-          throw new Error(`toMp3(): Fetching audio failed with status ${response.status}`)
-        }
+    if (input instanceof ArrayBuffer) {
+      data = input
+    } else if (typeof input === 'string' || input instanceof URL) {
+      const response = await fetch(input)
 
-        audioBuffer = await context.decodeAudioData(await response.arrayBuffer())
-      } else if (input instanceof Blob) {
-        audioBuffer = await context.decodeAudioData(await input.arrayBuffer())
-      } else {
-        throw new Error(
-          'toMp3(): Unsupported input type. Expected URL, Blob, ArrayBuffer, or AudioBuffer.'
-        )
+      if (!response.ok) {
+        throw new Error(`toMp3(): Fetching audio failed with status ${response.status}`)
       }
-    } finally {
-      await context.close()
+
+      data = await response.arrayBuffer()
+    } else if (input instanceof Blob) {
+      data = await input.arrayBuffer()
+    } else {
+      throw new Error(
+        'toMp3(): Unsupported input type. Expected URL, Blob, ArrayBuffer, or AudioBuffer.'
+      )
     }
+
+    // decodeAudioData() resamples to the context rate, the offline context itself never renders
+    audioBuffer = await new OfflineAudioContext(1, 1, SAMPLE_RATE).decodeAudioData(data)
+    data = null // decoding detaches the buffer in most browsers, don't keep it otherwise
   }
 
+  // channels are mixed to mono block-wise in the worker to avoid another full copy
   for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
     channels.push(audioBuffer.getChannelData(i))
   }
@@ -174,7 +207,7 @@ export async function toMp3(input) {
     }
     worker.onerror = (e) => {
       worker.terminate()
-      reject(e)
+      reject(new Error(e.message || 'Audio conversion failed'))
     }
     worker.postMessage(
       {
@@ -209,8 +242,7 @@ export function transcription(list = []) {
         list
           .map((item, i) => {
             const { start = 0, end = 0 } = item
-            // blank lines end a cue and "-->" starts its timing line, so both are not allowed in the text
-            const text = String(item.text ?? '').replace(/-->/g, '->').replace(/\n\s*\n/g, '\n').trim()
+            const text = cueText(item.text)
 
             const formatTime = (s) => {
               const ms = Math.floor((s % 1) * 1000)

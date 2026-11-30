@@ -23,7 +23,7 @@ export function url(path, proxy = false) {
   const absolute = /^https?:\/\//i.test(path)
 
   if (proxy && absolute) {
-    return app.urlproxy.replace(/_url_/, encodeURIComponent(path))
+    return app.urlproxy.replace(/_url_/, () => encodeURIComponent(path))
   }
 
   if (absolute || path.startsWith('blob:')) {
@@ -82,7 +82,8 @@ export function pageUrl(page, absolute = false) {
 export function fileurl(file, path = null, proxy = false) {
   path ??= file?.path
 
-  if (!file || file.disk !== 'private') {
+  // upload placeholders have no ID yet and use a local blob URL
+  if (!file || file.disk !== 'private' || !file.id || (typeof path === 'string' && path.startsWith('blob:'))) {
     return url(path, proxy)
   }
 
@@ -90,8 +91,8 @@ export function fileurl(file, path = null, proxy = false) {
   const variant = preview?.[0] || ''
 
   return useAppStore()
-    .urlasset.replace(/_file_/, encodeURIComponent(file.id))
-    .replace(/_variant_/, encodeURIComponent(variant))
+    .urlasset.replace(/_file_/, () => encodeURIComponent(file.id))
+    .replace(/_variant_/, () => encodeURIComponent(variant))
     .replace(/\/+$/g, '')
 }
 
@@ -115,5 +116,5 @@ export function filesrcset(file) {
  * @returns {String} Login page URL
  */
 export function loginUrl(template, back = window.location.href) {
-  return template.replace('_url_', encodeURIComponent(back))
+  return template.replace('_url_', () => encodeURIComponent(back))
 }

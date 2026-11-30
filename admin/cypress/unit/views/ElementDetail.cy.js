@@ -1,12 +1,12 @@
+import { h } from 'vue'
 import ElementDetail from '../../../js/views/ElementDetail.vue'
-import { apolloClient } from '../../../js/graphql'
 import { sections } from '../../../js/history'
+import { dialogs } from '../../../js/modal'
 import { useSchemaStore, useUserStore } from '../../../js/stores'
 import '../../../js/assets/base.css'
 
 const stubs = {
-  AsideMeta: { template: '<div class="aside-meta-stub" />' },
-  HistoryDialog: { template: '<div class="history-dialog-stub" />' },
+  AsideMeta: { render: () => h('div', { class: 'aside-meta-stub' }) },
   DetailRefs: { template: '<div class="element-detail-refs-stub" />' },
   ElementDetailItem: { template: '<div class="element-detail-item-stub" />' },
 }
@@ -32,12 +32,9 @@ function mountDetail(perms = {}, item = {}, apollo = {}) {
         $apollo: {
           query: () => Promise.resolve({ data: {} }),
           mutate: () => Promise.resolve({ data: {} }),
-          provider: { defaultClient: { cache: { evict() {}, gc() {} } } },
+          cache: { evict() {}, gc() {} },
           ...apollo,
         },
-      },
-      provide: {
-        closeView: () => {},
       },
       plugins: [{
         install() {
@@ -65,21 +62,24 @@ describe('ElementDetail', () => {
       const image = { type: 'file', id: file.id }
       vm.apply({ data: { ...data, image } }, { files: { [file.id]: file } })
       expect(vm.item.data.image).to.deep.equal(image)
-      expect(vm.item.files).to.deep.equal([file.id])
       expect(vm.assets[file.id]).to.deep.equal(file)
+      expect(vm.historyCurrent().files).to.deep.equal({ [file.id]: file })
       vm.apply({ data })
-      expect(vm.item.files).to.deep.equal([])
+      expect(vm.historyCurrent().files).to.deep.equal({})
     })
   })
 
-  it('keeps the history snapshot from the time the dialog was opened', () => {
-    mountDetail().then(async () => {
+  it('keeps the history snapshot from the time the dialog was opened and closes it when unmounted', () => {
+    mountDetail().then(() => {
       const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
-      vm.vhistory = true
-      await vm.$nextTick()
+      vm.history()
+      const entry = dialogs.at(-1)
 
       vm.item.name = 'Renamed'
-      expect(vm.historyData.data.name).to.equal('Test Element')
+      expect(entry.props.current.data.name).to.equal('Test Element')
+
+      Cypress.vueWrapper.unmount()
+      expect(entry.show).to.be.false
     })
   })
 
@@ -128,7 +128,7 @@ describe('ElementDetail', () => {
         expect(mutate.firstCall.args[0].variables.input.name).to.equal('A heading')
         expect(vm.item.latestId).to.equal('v2')
         expect(vm.saving).to.equal(false)
-        expect(vm.dirty).to.equal(false)
+        expect(vm.hasChanged).to.equal(false)
       })
     })
   })
@@ -158,7 +158,7 @@ describe('ElementDetail', () => {
         expect(ok).to.equal(false)
         expect(error).to.have.been.calledWith('Error saving element')
         expect(vm.saving).to.equal(false)
-        expect(vm.dirty).to.equal(true)
+        expect(vm.hasChanged).to.equal(true)
       })
     })
   })
@@ -224,18 +224,6 @@ describe('ElementDetail', () => {
     cy.get('button.btn-history').should('exist')
   })
 
-  it('invalidates element lists', () => {
-    const evict = cy.stub(apolloClient.cache, 'evict')
-    const gc = cy.stub(apolloClient.cache, 'gc')
-
-    mountDetail().then(() => {
-      Cypress.vueWrapper.findComponent(ElementDetail).vm.invalidate()
-
-      expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'elements' })
-      expect(gc).to.have.been.calledOnce
-    })
-  })
-
   it('renders the aside toggle button', () => {
     mountDetail()
     cy.get('button.btn-sidemenu').should('exist')
@@ -249,7 +237,7 @@ describe('ElementDetail', () => {
   it('uses latest attached file data with published fields as fallback', () => {
     mountDetail().then(() => {
       const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
-      const result = vm.files([{
+      const result = vm.versionFiles({ files: [{
         disk: 'private',
         id: 'file-1',
         name: 'published.jpg',
@@ -259,7 +247,7 @@ describe('ElementDetail', () => {
           data: '{"name":"draft.jpg","path":"draft.jpg","previews":{"500":"draft-500.webp"}}',
           aux: '{}',
         },
-      }])
+      }] })
 
       expect(result['file-1'].disk).to.equal('private')
       expect(result['file-1'].path).to.equal('draft.jpg')
@@ -348,7 +336,7 @@ describe('ElementDetail', () => {
       mountDetail({ 'element:save': true }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
         vm.changed = { editor: 'x', data: { name: { previous: 'a', current: 'b', overwritten: 'c' } } }
-        vm.dirty = true
+        vm.dirty = { element: true }
         cy.get('.menu-save').should('have.class', 'text-warning')
       })
     })

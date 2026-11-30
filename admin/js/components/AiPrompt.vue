@@ -1,10 +1,9 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { mdiArrowRightCircle, mdiCheckBold, mdiHelpCircleOutline, mdiMicrophone, mdiMicrophoneOutline } from '@mdi/js'
-import { useUserStore } from '../stores'
-import { useDictation } from '../dictation'
+import { mdiArrowRightCircle, mdiCheckBold, mdiHelpCircleOutline } from '@mdi/js'
 import { composing } from '../utils'
+import DictateButton from './DictateButton.vue'
 
 /**
  * AI prompt with help, dictation and send button which emits "submit" on Enter or the arrow.
@@ -12,6 +11,8 @@ import { composing } from '../utils'
  */
 export default {
   name: 'AiPrompt',
+
+  components: { DictateButton },
 
   props: {
     // the prompt is processed, submitting again is ignored
@@ -28,24 +29,16 @@ export default {
 
   data() {
     return {
-      dictation: useDictation(),
       help: false
     }
   },
 
   setup() {
     return {
-      user: useUserStore(),
       mdiArrowRightCircle,
       mdiCheckBold,
-      mdiHelpCircleOutline,
-      mdiMicrophone,
-      mdiMicrophoneOutline
+      mdiHelpCircleOutline
     }
-  },
-
-  beforeUnmount() {
-    this.dictation.stop()
   },
 
   computed: {
@@ -72,11 +65,6 @@ export default {
       if (!this.busy) {
         this.$emit('submit')
       }
-    },
-
-    record() {
-      // dictated text is appended so the existing prompt isn't lost
-      this.dictation.toggle((text) => (this.text = (this.text ? this.text + ' ' : '') + text))
     }
   }
 }
@@ -85,7 +73,7 @@ export default {
 <template>
   <v-textarea
     v-model="text"
-    :placeholder="placeholder || $gettext('What shall I do for you?') + ' ' + $gettext('Press Enter to open the chat')"
+    :placeholder="placeholder || $gettext('%{question} %{hint}', { question: $gettext('What shall I do for you?'), hint: $gettext('Press Enter to open the chat') })"
     :aria-label="placeholder || $gettext('What shall I do for you?')"
     :loading="busy"
     @keydown.enter="keydown"
@@ -117,16 +105,8 @@ export default {
         :loading="busy"
         variant="text"
       />
-      <v-btn
-        v-else-if="user.can('audio:transcribe')"
-        @click="record()"
-        :icon="dictation.active() ? mdiMicrophoneOutline : mdiMicrophone"
-        :title="$gettext('Dictate')"
-        :class="{ dictating: dictation.active() }"
-        :aria-pressed="String(dictation.active())"
-        :loading="dictation.busy()"
-        variant="text"
-      />
+      <!-- hidden only, a recording continues while text is entered -->
+      <DictateButton v-show="!text && !done" :value="text" @text="text = $event" variant="text" />
     </template>
   </v-textarea>
   <div v-if="help" :id="type + '-help'" class="help">

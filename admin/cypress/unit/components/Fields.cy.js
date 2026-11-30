@@ -1,6 +1,6 @@
-import { h, ref, nextTick } from 'vue'
+import { h, nextTick, reactive, ref } from 'vue'
 import Fields from '../../../js/components/Fields.vue'
-import { useUserStore } from '../../../js/stores'
+import { useSchemaStore, useUserStore } from '../../../js/stores'
 
 const stubs = {
   String: { render() { return h('div', { class: 'field-string' }) } },
@@ -26,11 +26,12 @@ const fields = {
   body: { type: 'text', label: 'Body text' },
 }
 
-function mountFields(props = {}, perms = {}) {
+// the fields are resolved from the schemas of the "test" type
+function mountFields({ fields: defs = fields, ...props } = {}, perms = {}, edit = null) {
   return cy.mount(Fields, {
     props: {
-      fields,
       data: { title: 'Hello', body: 'World' },
+      type: 'test',
       ...props,
     },
     global: {
@@ -38,13 +39,13 @@ function mountFields(props = {}, perms = {}) {
       provide: {
         write: () => Promise.resolve(''),
         translate: () => Promise.resolve(['']),
-        transcribe: () => Promise.resolve({ asText: () => '' }),
-        txLocaleItems: () => [],
+        edit,
       },
       plugins: [{
         install() {
           const user = useUserStore()
           user.me = { permission: perms }
+          useSchemaStore().content = { test: { fields: defs } }
         }
       }],
     },
@@ -88,6 +89,7 @@ describe('Fields', () => {
           { id: 'private-image', type: 'file' },
         ],
       },
+    }, {}, {
       assets: {
         'public-file': { id: 'public-file', disk: 'public' },
         'private-file': { id: 'private-file', disk: 'private' },
@@ -106,37 +108,20 @@ describe('Fields', () => {
     cy.contains('.item:not(.protected)', 'Public').should('exist')
   })
 
-  it('updates relocated files without duplicating their attachments', () => {
-    const assets = {
-      '1': { id: '1', disk: 'public' },
-      '2': { id: '2', disk: 'public' },
-    }
+  it('emits changed file references only in the data', () => {
     const onUpdate = cy.spy()
-    const onAssets = cy.spy()
 
     mountFields({
       fields: { gallery: { type: 'images', label: 'Gallery' } },
-      data: {
-        gallery: [{ id: '1', type: 'file' }, { id: '2', type: 'file' }],
-      },
-      files: ['1', '2'],
-      assets,
-      'onUpdate:files': onUpdate,
-      onAddAssets: onAssets,
+      data: { gallery: [{ id: '1', type: 'file' }, { id: '2', type: 'file' }] },
+      'onUpdate:data': onUpdate,
     }).then(({ wrapper }) => {
-      wrapper.findComponent(Fields).vm.addFile([
-        { id: '1', disk: 'private' },
-        { id: '2', disk: 'private' },
-      ])
+      const fields = wrapper.findComponent(Fields)
 
-      expect(onUpdate).to.have.been.calledOnceWith(['1', '2'])
-      expect(onAssets).to.have.been.calledOnceWith({
-        '1': { id: '1', disk: 'private' },
-        '2': { id: '2', disk: 'private' },
-      })
-      // the assets prop is left to the owner
-      expect(assets['1'].disk).to.equal('public')
-      expect(assets['2'].disk).to.equal('public')
+      fields.vm.update('gallery', [{ id: '2', type: 'file' }])
+
+      expect(onUpdate).to.have.been.calledOnceWith({ gallery: [{ id: '2', type: 'file' }] })
+      expect(fields.emitted()).not.to.have.property('update:files')
     })
   })
 
@@ -196,43 +181,56 @@ describe('Fields', () => {
     cy.get('.item.error').should('not.exist')
   })
 
-  function mountTyped(onError, fieldsRef, type, extra = {}) {
+  function mountTyped(onError, types, type, extra = {}) {
     const Host = {
-      render: () => h(Fields, { fields: fieldsRef.value, data: { title: 'Hello', body: 'World' }, type: type.value, onError })
+      render: () => h(Fields, { data: { title: 'Hello', body: 'World' }, type: type.value, onError })
     }
 
     return cy.mount(Host, {
       global: {
         stubs: { ...stubs, ...extra },
+        plugins: [{ install() { useSchemaStore().content = types } }],
         provide: {
           write: () => Promise.resolve(''),
           translate: () => Promise.resolve(['']),
-          transcribe: () => Promise.resolve({ asText: () => '' }),
-          txLocaleItems: () => [],
         },
       },
-    }).then(({ wrapper }) => wrapper.findComponent(Fields).vm)
+    }).then(({ wrapper }) => wrapper.findComponent(Fields).vm.$.proxy)
+  }
+
+  // the host passes the data reactively, so the tests can replace it like a parent does
+  function mountHost(state, onUpdate) {
+    const Host = {
+      render: () => h(Fields, { data: state.data, type: 'test', 'onUpdate:data': onUpdate })
+    }
+
+    return cy.mount(Host, {
+      global: {
+        stubs,
+        provide: { write: () => Promise.resolve(''), translate: () => Promise.resolve(['']) },
+        plugins: [{ install() { useSchemaStore().content = { test: { fields } } } }],
+      },
+    }).then(({ wrapper }) => wrapper.findComponent(Fields).vm.$.proxy)
   }
 
   it('drops the errors and changes of fields not used by the new type', () => {
     const onError = cy.spy().as('error')
-    const fieldsRef = ref(fields)
+    const types = { heading: { fields }, text: { fields: { body: fields.body } } }
     const type = ref('heading')
 
-    mountTyped(onError, fieldsRef, type).then((vm) => {
-      vm.error('title', true)
+    mountTyped(onError, types, type).then((vm) => {
+      vm.errors.title = true
       vm.update('title', 'Changed')
       expect(onError.lastCall.args[0]).to.equal(true)
-      expect(vm.isDirty('title')).to.equal(true)
+      expect(('title' in vm.original)).to.equal(true)
 
-      fieldsRef.value = { body: fields.body }
       type.value = 'text'
 
       return nextTick().then(() => {
         expect(onError.lastCall.args[0]).to.equal(false)
-        expect(vm.lastError).to.equal(false)
+        expect(vm.failed).to.equal(false)
         expect(vm.errors).to.deep.equal({})
-        expect(vm.isDirty('title')).to.equal(false)
+        expect(('title' in vm.original)).to.equal(false)
         expect(vm.original).to.deep.equal({})
       })
     })
@@ -240,29 +238,28 @@ describe('Fields', () => {
 
   it('keeps the error of a field used unchanged by the new type', () => {
     const onError = cy.spy().as('error')
-    const fieldsRef = ref(fields)
+    const types = { heading: { fields }, text: { fields: { title: fields.title } } }
     const type = ref('heading')
 
-    mountTyped(onError, fieldsRef, type).then((vm) => {
-      vm.error('title', true)
+    mountTyped(onError, types, type).then((vm) => {
+      vm.errors.title = true
       vm.update('title', 'Changed')
       const calls = onError.callCount
 
-      fieldsRef.value = { title: fields.title }
       type.value = 'text'
 
       return nextTick().then(() => {
         expect(onError.callCount).to.equal(calls)
-        expect(vm.lastError).to.equal(true)
+        expect(vm.failed).to.equal(true)
         expect(vm.errors).to.deep.equal({ title: true })
-        expect(vm.isDirty('title')).to.equal(false)
+        expect(('title' in vm.original)).to.equal(false)
       })
     })
   })
 
   it('uses the state reported by fields remounted for the new type', () => {
     const onError = cy.spy().as('error')
-    const fieldsRef = ref(fields)
+    const types = { heading: { fields }, text: { fields: { title: { type: 'number', label: 'Title' } } } }
     const type = ref('heading')
     const remounted = {
       emits: ['error'],
@@ -270,39 +267,17 @@ describe('Fields', () => {
       render: () => h('div', { class: 'field-number' })
     }
 
-    mountTyped(onError, fieldsRef, type, { Number: remounted }).then((vm) => {
-      vm.error('title', true)
+    mountTyped(onError, types, type, { Number: remounted }).then((vm) => {
+      vm.errors.title = true
 
-      fieldsRef.value = { title: { type: 'number', label: 'Title' } }
       type.value = 'text'
 
       return nextTick().then(() => {
         expect(onError.lastCall.args[0]).to.equal(false)
-        expect(vm.lastError).to.equal(false)
+        expect(vm.failed).to.equal(false)
         expect(vm.errors).to.deep.equal({ title: false })
       })
     })
-  })
-
-  it('emits change when field value is updated', () => {
-    const onChange = cy.spy().as('change')
-    cy.mount(Fields, {
-      props: {
-        fields: { title: { type: 'string', label: 'Title' } },
-        data: { title: 'Hello' },
-        onChange,
-      },
-      global: {
-        stubs,
-        provide: {
-          write: () => Promise.resolve(''),
-          translate: () => Promise.resolve(['']),
-          transcribe: () => Promise.resolve({ asText: () => '' }),
-          txLocaleItems: () => [],
-        },
-      },
-    })
-    cy.get('.item').should('exist')
   })
 
   it('immutably updates an items field when the data object is frozen', () => {
@@ -324,6 +299,125 @@ describe('Fields', () => {
       })
       expect(onUpdate.firstCall.args[0]).not.to.equal(data)
       expect(data.cards).to.deep.equal([{ position: 'start' }])
+    })
+  })
+
+  it('keeps changes emitted in the same tick before the data is passed back', () => {
+    const onUpdate = cy.spy().as('updateData')
+    const state = reactive({ data: { title: 'Hello', body: 'World' } })
+
+    mountHost(state, onUpdate).then((vm) => {
+      vm.update('title', 'New')
+      vm.update('body', 'Text')
+
+      expect(onUpdate.secondCall.args[0]).to.deep.equal({ title: 'New', body: 'Text' })
+      expect(vm.original).to.deep.equal({ title: 'Hello', body: 'World' })
+
+      state.data = { title: 'Other', body: 'Text' }
+
+      return nextTick().then(() => {
+        vm.update('body', 'Last')
+        expect(onUpdate.thirdCall.args[0]).to.deep.equal({ title: 'Other', body: 'Last' })
+      })
+    })
+  })
+
+  it('ignores late changes of the fields after unmounting', () => {
+    const onUpdate = cy.spy().as('updateData')
+
+    mountFields({ 'onUpdate:data': onUpdate }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Fields).vm
+
+      vm.update('title', 'New')
+      onUpdate.resetHistory()
+      wrapper.unmount()
+
+      vm.update('body', 'Late')
+      vm.resetField('title')
+
+      expect(onUpdate).not.to.have.been.called
+    })
+  })
+
+  it('applies the values flushed by the fields while unmounting', () => {
+    const onUpdate = cy.spy().as('updateData')
+    const Text = {
+      emits: ['update:modelValue'],
+      beforeUnmount() { this.$emit('update:modelValue', 'Flushed') },
+      render() { return h('input', { class: 'field-text' }) }
+    }
+
+    cy.mount(Fields, {
+      props: { data: { title: 'Hello', body: 'World' }, type: 'test', 'onUpdate:data': onUpdate },
+      global: {
+        stubs: { ...stubs, Text },
+        provide: { write: () => Promise.resolve(''), translate: () => Promise.resolve(['']) },
+        plugins: [{ install() { useSchemaStore().content = { test: { fields } } } }],
+      },
+    }).then(({ wrapper }) => {
+      wrapper.unmount()
+      expect(onUpdate).to.have.been.calledOnceWith({ title: 'Hello', body: 'Flushed' })
+    })
+  })
+
+  it('resets the values to revert to if the data is replaced', () => {
+    const onUpdate = cy.spy().as('updateData')
+    const state = reactive({ data: { title: 'Hello', body: 'World' } })
+
+    mountHost(state, onUpdate).then((vm) => {
+      vm.update('title', 'New')
+
+      // the emitted data passed back keeps the changes
+      state.data = onUpdate.lastCall.args[0]
+
+      return nextTick().then(() => {
+        expect(vm.original).to.deep.equal({ title: 'Hello' })
+
+        // e.g. reloaded or saved data
+        state.data = { title: 'Saved', body: 'World' }
+        return nextTick()
+      }).then(() => {
+        expect(vm.original).to.deep.equal({})
+
+        vm.resetField('title')
+        expect(onUpdate).to.have.been.calledOnce
+      })
+    })
+  })
+
+  it('passes a stable context with the current data, so other fields are not rendered again', () => {
+    let renders = 0
+    const Title = {
+      props: ['context', 'modelValue'],
+      render() {
+        renders++
+        return h('div', { class: 'field-string' })
+      }
+    }
+    const state = reactive({ data: { title: 'Hello', body: 'World' } })
+    const Host = { render: () => h(Fields, { data: state.data, type: 'test' }) }
+
+    cy.mount(Host, {
+      global: {
+        stubs: { ...stubs, String: Title },
+        provide: { write: () => Promise.resolve(''), translate: () => Promise.resolve(['']) },
+        plugins: [{ install() { useSchemaStore().content = { test: { fields } } } }],
+      },
+    }).then(({ wrapper }) => {
+      const field = wrapper.findComponent(Title)
+      const context = field.props('context')
+      const count = renders
+
+      expect(JSON.stringify(context)).to.equal('{"title":"Hello","body":"World"}')
+
+      state.data = { title: 'Hello', body: 'Changed' }
+
+      return nextTick().then(() => {
+        expect(renders).to.equal(count)
+        expect(field.props('context')).to.equal(context)
+        expect(context.body).to.equal('Changed')
+        expect({ ...context }).to.deep.equal({ title: 'Hello', body: 'Changed' })
+      })
     })
   })
 

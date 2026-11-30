@@ -73,7 +73,9 @@ export default {
           v-for="(value, code) in items"
           :key="code"
           :active="isActive(key, code)"
+          :aria-pressed="String(isActive(key, code))"
           @click="toggle(key, code)"
+          role="button"
           rounded="lg"
         >
           <span class="name">{{ typeLabel(code) }}</span>

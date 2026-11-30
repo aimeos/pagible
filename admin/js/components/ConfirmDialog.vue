@@ -1,76 +1,64 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { mdiAlertCircleOutline } from '@mdi/js'
 import CmsDialog from './Dialog.vue'
-import { useConfirmStore } from '../stores'
 
 export default {
   components: {
     CmsDialog
   },
 
-  setup() {
-    const confirm = useConfirmStore()
-    return { confirm, mdiAlertCircleOutline }
-  }
+  props: {
+    action: { type: String, default: '' },
+    hint: { type: String, default: '' },
+    items: { type: Array, default: () => [] },
+    text: { type: String, default: '' }
+  },
+
+  emits: ['close']
 }
 </script>
 
 <template>
   <CmsDialog
-    :model-value="confirm.show"
-    :title="confirm.action || $gettext('Purge')"
-    @update:model-value="!$event && confirm.close(false)"
-    toolbar-color="warning"
-    role="alertdialog"
+    :title="action || $gettext('Purge')"
     max-width="600"
+    warning
   >
-    <div class="warning">
-      <v-icon :icon="mdiAlertCircleOutline" color="warning" size="40" aria-hidden="true" />
+    <template #warning>
       <p>
         {{
-          confirm.text || $ngettext(
+          text || $ngettext(
             'The following entry will be permanently deleted and cannot be restored:',
             'The following %{num} entries will be permanently deleted and cannot be restored:',
-            confirm.items.length,
-            { num: confirm.items.length }
+            items.length,
+            { num: items.length }
           )
         }}
       </p>
-    </div>
+    </template>
 
-    <v-list v-if="confirm.items.length" class="confirm-list" density="compact">
+    <v-list v-if="items.length" class="confirm-list" density="compact">
       <v-list-item
-        v-for="(item, idx) in confirm.items"
+        v-for="(item, idx) in items"
         :key="idx"
         :title="item.name || $gettext('New')"
         :subtitle="item.info"
       />
     </v-list>
 
-    <p v-if="confirm.hint" class="confirm-hint">{{ confirm.hint }}</p>
+    <p v-if="hint" class="confirm-hint">{{ hint }}</p>
 
     <template #actions>
-      <v-btn @click="confirm.close(false)" variant="text">{{ $gettext('Cancel') }}</v-btn>
-      <v-btn @click="confirm.close(true)" class="btn-confirm" color="error" variant="tonal">{{
-        confirm.action || $gettext('Purge')
+      <v-btn @click="$emit('close', false)" variant="text">{{ $gettext('Cancel') }}</v-btn>
+      <v-btn @click="$emit('close', true)" class="btn-confirm" color="error" variant="tonal">{{
+        action || $gettext('Purge')
       }}</v-btn>
     </template>
   </CmsDialog>
 </template>
 
 <style scoped>
-.warning {
-  align-items: center;
-  display: flex;
-  gap: 16px;
-}
-
-.warning p {
-  margin: 0;
-}
-
 .confirm-list {
   margin-top: 16px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

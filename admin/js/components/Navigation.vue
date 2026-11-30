@@ -2,45 +2,33 @@
 
 <script>
 import { useDisplay } from 'vuetify'
-import { pluginLabel } from '../i18n'
-import { useUserStore, useDrawerStore, usePluginStore } from '../stores'
+import { useDrawerStore, useUserStore } from '../stores'
 import { commands, hint } from '../commands'
+import { panels } from '../routes'
 import { shortcuts } from '../shortcuts'
-import {
-  mdiConsoleLine,
-  mdiFileTree,
-  mdiShareVariant,
-  mdiFolderMultipleImage,
-  mdiKeyboardOutline,
-  mdiKeyVariant
-} from '@mdi/js'
+import { mdiConsoleLine, mdiKeyboardOutline } from '@mdi/js'
 
 export default {
   setup() {
-    const { mobile } = useDisplay()
-    const drawer = useDrawerStore()
-    const user = useUserStore()
-    const plugin = usePluginStore()
-
-    return { user, drawer, plugin, mobile, commands, hint, shortcuts, mdiConsoleLine, mdiKeyboardOutline }
+    return {
+      user: useUserStore(),
+      drawer: useDrawerStore(),
+      mobile: useDisplay().mobile,
+      commands,
+      hint,
+      shortcuts,
+      mdiConsoleLine,
+      mdiKeyboardOutline
+    }
   },
 
   computed: {
-    builtins() {
-      return [
-        { permission: 'page:view', path: '/pages', icon: mdiFileTree, label: this.$gettext('Pages') },
-        { permission: 'file:view', path: '/files', icon: mdiFolderMultipleImage, label: this.$gettext('Media') },
-        { permission: 'element:view', path: '/elements', icon: mdiShareVariant, label: this.$gettext('Shared elements') },
-        { permission: 'access:view', path: '/access', icon: mdiKeyVariant, label: this.$gettext('Users') }
-      ]
+    panels() {
+      return panels(this.user)
     }
   },
 
   methods: {
-    label(panel) {
-      return pluginLabel(panel, this)
-    },
-
     toggle() {
       if (this.mobile) {
         this.drawer.nav = !this.drawer.nav
@@ -53,22 +41,13 @@ export default {
 <template>
   <v-navigation-drawer v-model="drawer.nav" class="nav" location="start" mobile-breakpoint="lg" :aria-label="$gettext('Panels')">
     <v-list>
-      <template v-for="panel in builtins" :key="panel.permission">
-        <v-list-item v-if="user.can(panel.permission)" rounded="lg">
-          <router-link :to="panel.path" class="router-link" @click="toggle()">
-            <v-icon :icon="panel.icon" class="icon" />
-            {{ panel.label }}
-          </router-link>
-        </v-list-item>
-      </template>
-      <template v-for="(panel, key) in plugin.panels" :key="key">
-        <v-list-item v-if="user.can(panel.permission)" rounded="lg">
-          <router-link :to="'/' + key" class="router-link" @click="toggle()">
-            <span v-if="panel.icon" class="icon" v-safe-svg="panel.icon"></span>
-            {{ label(panel) }}
-          </router-link>
-        </v-list-item>
-      </template>
+      <v-list-item v-for="panel in panels" :key="panel.name" rounded="lg">
+        <router-link :to="panel.path" class="router-link" @click="toggle()">
+          <v-icon v-if="panel.icon" :icon="panel.icon" class="icon" />
+          <span v-else-if="panel.svg" class="icon" v-safe-svg="panel.svg"></span>
+          {{ panel.title }}
+        </router-link>
+      </v-list-item>
     </v-list>
 
     <template #append>
@@ -127,10 +106,7 @@ button.router-link {
 .hint {
   margin-inline-start: auto;
   padding: 0 6px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
-  border-radius: 4px;
-  background: transparent;
-  font-family: inherit;
+  border-bottom-width: 1px;
   font-size: 0.75rem;
   color: rgba(var(--v-theme-on-background), var(--v-medium-emphasis-opacity));
 }

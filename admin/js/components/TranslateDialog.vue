@@ -10,7 +10,6 @@ export default {
   },
 
   props: {
-    modelValue: { type: Boolean, required: true },
     // number of selected pages
     count: { type: Number, default: 0 },
     // languages checked when the dialog opens
@@ -21,7 +20,8 @@ export default {
     sources: { type: Array, default: () => [] }
   },
 
-  emits: ['apply', 'update:modelValue'],
+  // opened by ask(), "close" passes the chosen languages or false if dismissed
+  emits: ['close'],
 
   data() {
     return {
@@ -30,8 +30,11 @@ export default {
   },
 
   setup() {
-    const languages = useLanguageStore()
-    return { languages }
+    return { languages: useLanguageStore() }
+  },
+
+  created() {
+    this.checked = this.langs.filter((code) => this.items.some((item) => item.code === code && !item.disabled))
   },
 
   computed: {
@@ -53,28 +56,10 @@ export default {
   methods: {
     needed(code) {
       return this.pending === null || this.pending.includes(code)
-    },
-
-    apply() {
-      if (!this.checked.length) {
-        return
-      }
-
-      this.$emit('apply', { langs: [...this.checked] })
-      this.$emit('update:modelValue', false)
     }
   },
 
   watch: {
-    modelValue: {
-      immediate: true,
-      handler(open) {
-        if (open) {
-          this.checked = this.langs.filter((code) => this.items.some((item) => item.code === code && !item.disabled))
-        }
-      }
-    },
-
     pending() {
       this.checked = this.checked.filter((code) => this.needed(code))
     }
@@ -84,9 +69,7 @@ export default {
 
 <template>
   <CmsDialog
-    :model-value="modelValue"
     :title="$gettext('Translate')"
-    @update:model-value="$emit('update:modelValue', $event)"
     max-width="600"
   >
     <p class="hint">{{ $gettext('Translate into') }}</p>
@@ -123,8 +106,8 @@ export default {
     </p>
 
     <template #actions>
-      <v-btn @click="$emit('update:modelValue', false)" variant="text">{{ $gettext('Cancel') }}</v-btn>
-      <v-btn @click="apply()" :disabled="!checked.length || nothing" class="btn-translate" color="primary" variant="tonal">
+      <v-btn @click="$emit('close', false)" variant="text">{{ $gettext('Cancel') }}</v-btn>
+      <v-btn @click="$emit('close', [...checked])" :disabled="!checked.length || nothing" class="btn-translate" color="primary" variant="tonal">
         {{ $gettext('Translate') }}
       </v-btn>
     </template>

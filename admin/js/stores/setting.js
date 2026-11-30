@@ -4,7 +4,7 @@
 
 import gql from 'graphql-tag'
 import { reactive, ref, watch } from 'vue'
-import { defineStore } from 'pinia'
+import { defineStore } from './define'
 import { apolloClient } from '../graphql'
 import { urlgraphql } from '../config'
 import { postHeaders } from '../http'
@@ -29,15 +29,18 @@ const SAVE_DELAY = 60000
  */
 export const useSettingStore = defineStore('setting', {
   state: () => ({
-    saveTimer: null
+    saveTimer: null,
+    // JSON of the settings last saved or loaded, nothing is saved if they are unchanged
+    saved: null
   }),
 
   actions: {
     clear() {
-      // saves the pending changes while the user is still loaded
-      this.flush()
+      // pending changes are discarded: logout() saves them while the session is still valid,
+      // after an expired session or a login they would be saved for the wrong or no session
       clearTimeout(this.saveTimer)
       this.saveTimer = null
+      this.saved = null
     },
 
     /**
@@ -78,15 +81,12 @@ export const useSettingStore = defineStore('setting', {
 
       if (!me) return
 
-      if (!me.settings) {
-        me.settings = {}
+      // filters are reactive objects that are already changed, so values can't be compared here
+      if (this.saved === null) {
+        this.saved = JSON.stringify(me.settings ?? {})
       }
 
-      if (!me.settings[panel]) {
-        me.settings[panel] = {}
-      }
-
-      me.settings[panel][key] = value
+      ((me.settings ??= {})[panel] ??= {})[key] = value
 
       clearTimeout(this.saveTimer)
       this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY)
@@ -106,8 +106,15 @@ export const useSettingStore = defineStore('setting', {
       this.saveTimer = null
 
       const variables = { settings: JSON.stringify(settings) }
+
+      if (variables.settings === this.saved) return
+
+      this.saved = variables.settings
       const save = () => {
-        apolloClient.mutate({ mutation: SAVE_SETTINGS, variables }).catch((error) => {
+        return apolloClient.mutate({ mutation: SAVE_SETTINGS, variables }).catch((error) => {
+          // never equal to the settings JSON, so the next flush saves them again; null would
+          // snapshot the settings already changed by reactive filters and skip that save
+          if (this.saved === variables.settings) this.saved = ''
           useMessageStore().error(gettext.$gettext('Failed to save user settings'), error)
         })
       }
@@ -139,11 +146,14 @@ export const useSettingStore = defineStore('setting', {
 })
 
 // saves the pending changes before the page is closed or hidden (may not be shown again)
-if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  window.addEventListener('pagehide', () => useSettingStore().flush(true))
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      useSettingStore().flush(true)
-    }
-  })
+const flushHidden = (e) => {
+  if (e.type === 'pagehide' || document.visibilityState === 'hidden') {
+    useSettingStore().flush(true)
+  }
+}
+
+// registers flushHidden(), the same listener is only added once if called again
+export function flushOnHide() {
+  window.addEventListener('pagehide', flushHidden)
+  document.addEventListener('visibilitychange', flushHidden)
 }

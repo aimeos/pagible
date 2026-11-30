@@ -2,7 +2,7 @@
  * @license MIT, https://opensource.org/license/mit
  */
 
-import { defineStore } from 'pinia'
+import { defineStore } from './define'
 import gettext from '../i18n'
 
 // Maximum number of queued messages, further ones are dropped

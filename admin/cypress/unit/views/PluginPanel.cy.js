@@ -36,7 +36,7 @@ describe('PluginPanel', () => {
           }
         }],
         stubs: {
-          User: { render: () => h('div', { class: 'user-stub' }) }
+          AppBarControls: { render: () => h('div', { class: 'controls-stub' }) }
         }
       }
     })
@@ -50,7 +50,7 @@ describe('PluginPanel', () => {
     cy.get('.v-navigation-drawer .icon svg').should('exist')
     cy.get('.plugin-body').should('contain', 'Webhooks body')
     cy.get('.plugin-body').should('have.attr', 'data-messages', 'yes')
-    cy.get('.user-stub').should('exist')
+    cy.get('.controls-stub').should('exist')
   })
 
   it('filters the plugin navigation entry by permission', () => {

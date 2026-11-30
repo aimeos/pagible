@@ -4,7 +4,8 @@
 import gql from 'graphql-tag'
 import { invalidateList } from '../graphql'
 import { canvasBlob, previewUrl } from '../files'
-import { useConfirmStore, useMessageStore } from '../stores'
+import { confirm } from '../modal'
+import { useMessageStore } from '../stores'
 import { fileurl } from '../urls'
 import { safeParse } from '../json'
 import { mdiTooltipImage, mdiImagePlus } from '@mdi/js'
@@ -46,6 +47,11 @@ export default {
   // the cover is saved immediately, so the changes don't make the item dirty
   emits: ['sync'],
 
+  // edit context of the detail view, whose save queue runs the cover requests; sent directly without it
+  inject: {
+    edit: { default: null }
+  },
+
   data() {
     return {
       loading: {}
@@ -53,10 +59,7 @@ export default {
   },
 
   setup() {
-    const confirm = useConfirmStore()
-    const messages = useMessageStore()
-
-    return { confirm, messages, fileurl, previewUrl, mdiTooltipImage, mdiImagePlus }
+    return { confirm, messages: useMessageStore(), fileurl, previewUrl, mdiTooltipImage, mdiImagePlus }
   },
 
   beforeUnmount() {
@@ -76,22 +79,13 @@ export default {
 
       const video = this.$refs.video
 
-      if (!video) {
-        return this.messages.add(this.$gettext('No video element found'), 'error')
-      }
-
       // no frame available before the video metadata is loaded
       if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth || !video.videoHeight) {
         return this.messages.add(this.$gettext('Video not loaded yet'), 'info')
       }
 
-      const filename = this.item.path
-        .replace(/\.[A-Za-z0-9]+$/, '.png')
-        .split('/')
-        .pop()
+      const filename = this.item.path.replace(/\.[A-Za-z0-9]+$/, '.png').split('/').pop()
       const canvas = document.createElement('canvas')
-      const context = canvas.getContext('2d')
-
       const msg = this.$gettext('Error saving video cover')
 
       canvas.width = video.videoWidth
@@ -100,32 +94,26 @@ export default {
       // blocks further clicks while the frame is converted, before cover() saves it
       this.loading.cover = true
 
-      try {
-        context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight)
-
-        canvasBlob(canvas, 'image/png', 1).then((blob) => {
-          this.cover(new File([blob], filename, { type: 'image/png' }), msg)
-        }).catch((error) => {
-          // the canvas is tainted by a cross-origin video or too large to encode
-          this.loading.cover = false
-          this.messages.error(msg, error)
-        }).finally(() => {
-          canvas.width = 0
-          canvas.height = 0
-        })
-      } catch (error) {
-        canvas.width = 0
-        canvas.height = 0
+      Promise.resolve().then(() => {
+        canvas.getContext('2d').drawImage(video, 0, 0, video.videoWidth, video.videoHeight)
+        return canvasBlob(canvas, 'image/png', 1)
+      }).then((blob) => {
+        this.cover(new File([blob], filename, { type: 'image/png' }), msg)
+      }).catch((error) => {
+        // the canvas is tainted by a cross-origin video or too large to encode
         this.loading.cover = false
         this.messages.error(msg, error)
-      }
+      }).finally(() => {
+        canvas.width = canvas.height = 0
+      })
     },
 
     // saves the uploaded cover image or removes the cover if "preview" is false
     cover(preview, msg) {
       this.loading.cover = true
 
-      return this.$apollo
+      // the cover creates a new version, which must be synced before the next save starts
+      const send = () => this.$apollo
         .mutate({
           mutation: preview === false ? REMOVE_FILE_PREVIEW : SAVE_FILE_PREVIEW,
           variables: { id: this.item.id, preview },
@@ -145,6 +133,8 @@ export default {
             })
           }
         })
+
+      return (this.edit?.queue(send) ?? send())
         .catch((error) => this.messages.error(msg, error))
         .finally(() => {
           this.loading.cover = false
@@ -159,8 +149,9 @@ export default {
         return
       }
 
-      // another cover change may have started while the dialog was open
-      if (this.loading.cover) return
+      // another cover change may have started or the item became read-only
+      // or was closed while the dialog was open
+      if (this.readonly || this.$.isUnmounted || this.loading.cover) return
 
       // the previews are synced from the response after the cover is removed
       return this.cover(false, this.$gettext('Error removing video cover'))
@@ -224,7 +215,7 @@ export default {
           @click="$refs.coverInput.click()"
         >
           <v-icon :icon="mdiImagePlus" />
-          <input ref="coverInput" type="file" accept="image/*" class="cover-input" @change="uploadCover($event)" />
+          <input ref="coverInput" type="file" accept="image/*" hidden @change="uploadCover($event)" />
         </v-btn>
       </div>
     </div>
@@ -258,9 +249,5 @@ export default {
 img.video-preview {
   width: 100px;
   border-radius: 8px;
-}
-
-.cover-input {
-  display: none;
 }
 </style>

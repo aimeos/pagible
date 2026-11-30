@@ -1,4 +1,5 @@
 import Select from '../../../js/fields/Select.vue'
+import { fieldBase } from '../../../js/field'
 
 const options = [
   { label: 'Apple', value: 'apple' },
@@ -13,7 +14,7 @@ describe('Select', () => {
 
   it('translates configured option labels', () => {
     const translate = cy.stub().returns('Abonnement')
-    const items = Select.computed.items.call({
+    const items = fieldBase.computed.options.call({
       config: { options: [{ label: 'Subscription', value: 'subscription' }] },
       $pgettext: translate
     })

@@ -1,15 +1,12 @@
-import { createPinia, setActivePinia } from 'pinia'
 import router from '../../../js/routes'
 import { useSessionStore, useUserStore } from '../../../js/stores'
 import { Observable, gql } from '@apollo/client/core'
 import { AUTH_STATUS, apolloClient, graphqlFetch, handleError, invalidateList, listFetchPolicy, retry } from '../../../js/graphql'
-import '../../../js/session'
+import { connect } from '../../../js/session'
+
+connect()
 
 describe('handleError()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('redirects to login on an HTTP 419 error', () => {
     const user = useUserStore()
     user.me = { id: 'user-1' }
@@ -98,7 +95,6 @@ describe('AUTH_STATUS', () => {
   })
 
   it('treats HTTP 401 errors as expired sessions', () => {
-    setActivePinia(createPinia())
     const user = useUserStore()
     user.me = { id: 'user-1' }
 

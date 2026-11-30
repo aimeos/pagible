@@ -47,6 +47,14 @@ describe('Color', () => {
     cy.get('@error').should('have.been.calledWith', true)
   })
 
+  it('emits error:true for 5 and 7 digit hex values', () => {
+    for (const modelValue of ['#FF573', '#FF57338']) {
+      const onError = cy.spy()
+      cy.mount(Color, { props: { modelValue, config: {}, onError } })
+      cy.wrap(onError).should('have.been.calledWith', true)
+    }
+  })
+
   it('emits error:false for an empty value when not required', () => {
     const onError = cy.spy().as('error')
     cy.mount(Color, {

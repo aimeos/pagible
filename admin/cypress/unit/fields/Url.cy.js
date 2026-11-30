@@ -1,5 +1,6 @@
 import { h, ref } from 'vue'
 import Url from '../../../js/fields/Url.vue'
+import { REQUEST_DELAY } from '../../../js/utils'
 
 describe('Url', () => {
   it('renders a combobox with ltr class', () => {
@@ -215,6 +216,22 @@ describe('Url', () => {
     })
   })
 
+  it('does not search pages for external, anchor and query values', () => {
+    const query = cy.stub().resolves({ data: { pages: { data: [] } } })
+
+    cy.mount(Url, {
+      props: { config: {} },
+      global: { mocks: { $apollo: { query } } }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Url).vm
+
+      for (const value of ['https://x.com', 'mailto:a@b.c', '//cdn.com', '#top', '?a=1']) {
+        vm.search(value)
+      }
+      expect(query).not.to.have.been.called
+    })
+  })
+
   it('shows all suggestions returned by the server', () => {
     cy.mount(Url, { props: { config: {} } }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(Url).vm
@@ -305,6 +322,20 @@ describe('Url', () => {
       expect(vm.check('https://example.com')).to.equal(true)
       expect(vm.check('http://example.com')).to.equal(false)
     })
+  })
+
+  it('searches pages for a set value only after typing', () => {
+    const query = cy.stub().resolves({ data: { pages: { data: [] } } }).as('query')
+
+    cy.mount(Url, {
+      props: { modelValue: '/home', config: {} },
+      global: { mocks: { $apollo: { query } } }
+    }).then(({ wrapper }) => wrapper.setProps({ modelValue: '/about' }))
+    cy.wait(REQUEST_DELAY + 100)
+    cy.get('@query').should('not.have.been.called')
+
+    cy.get('input[role="combobox"]').type('x')
+    cy.get('@query').should('have.been.called')
   })
 
   it('emits an empty string on clear so the default is not shown again', () => {

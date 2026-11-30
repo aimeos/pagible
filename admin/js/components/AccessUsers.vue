@@ -3,8 +3,8 @@
 <script>
 import gql from 'graphql-tag'
 import { mdiAccountPlus, mdiDatabaseArrowDown, mdiMagnify } from '@mdi/js'
-import { apolloClient } from '../graphql'
-import { localeItems } from '../options'
+import { CUSTOM_ROLE, roleDrafts } from '../roledrafts'
+import { MAX_FIELD_LENGTH } from '../rules'
 import { useMessageStore, useUserStore } from '../stores'
 
 const USER_DATA = gql`
@@ -26,32 +26,6 @@ const FETCH_USER = gql`
   }
 `
 
-const FETCH_PERMISSIONS = gql`
-  query {
-    permissions {
-      roles
-      permissions
-    }
-  }
-`
-
-const SET_USER_ACCESS = gql`
-  mutation ($id: ID!, $access: [String!]!) {
-    assignments: setUserAccess(id: $id, access: $access)
-  }
-`
-
-const SET_USER_PERMISSIONS = gql`
-  mutation ($id: ID!, $permissions: [String!]!, $langs: [String!]) {
-    assignments: setUserPermissions(id: $id, permissions: $permissions, langs: $langs)
-  }
-`
-
-// modes of the writable languages control
-const LANGS_ALL = 'all'
-const LANGS_SOME = 'some'
-const LANGS_NONE = 'none'
-
 const CREATE_USER = gql`
   ${USER_DATA}
   mutation ($email: String!, $withAccess: Boolean!, $withPermissions: Boolean!) {
@@ -62,7 +36,7 @@ const CREATE_USER = gql`
 `
 
 export default {
-  name: 'AccessUsers',
+  mixins: [roleDrafts],
 
   props: {
     roles: { type: Array, default: () => [] },
@@ -70,12 +44,11 @@ export default {
   },
 
   setup() {
-    const messages = useMessageStore()
-    const user = useUserStore()
-
     return {
-      messages,
-      user,
+      messages: useMessageStore(),
+      user: useUserStore(),
+      CUSTOM_ROLE,
+      MAX_FIELD_LENGTH,
       mdiAccountPlus,
       mdiDatabaseArrowDown,
       mdiMagnify
@@ -86,29 +59,12 @@ export default {
     return {
       creating: false,
       email: '',
-      loadingPermissions: false,
       loadingUser: false,
-      customRoleValue: '__cms_role_custom__',
-      backendRoleDraft: [],
-      frontendRoleDraft: [],
-      langsMode: LANGS_ALL,
-      langsDraft: [],
-      permissionOptions: { roles: [], permissions: [] },
-      result: undefined,
-      savingAccess: false,
-      savingPermissions: false
+      result: undefined
     }
   },
 
   computed: {
-    accessItems() {
-      return [...new Set([...(this.result?.access || []), ...this.roles])].sort()
-    },
-
-    canAccess() {
-      return this.user.can('user:access')
-    },
-
     canCreate() {
       return this.user.can('user:create')
     },
@@ -117,322 +73,60 @@ export default {
       return this.canAccess || this.canPermission
     },
 
-    // restricted users can't change the writable languages of others
-    canLangs() {
-      return this.canPermission && this.user.unrestricted()
-    },
-
-    canPermission() {
-      return this.user.can('user:permission')
-    },
-
-    // restricted users can't change the roles of users who may write other languages
-    canRoles() {
-      const langs = this.result?.langs
-
-      return this.canPermission && (this.user.unrestricted()
-        || Array.isArray(langs) && langs.every((lang) => this.user.me.langs.includes(lang)))
-    },
-
     emailValid() {
       return (
-        this.searchEmail.length <= 255 && /^[^\s@]+@[^\s@]+$/.test(this.searchEmail)
+        this.searchEmail.length <= MAX_FIELD_LENGTH && /^[^\s@]+@[^\s@]+$/.test(this.searchEmail)
       )
-    },
-
-    assignedPermissionRoles() {
-      return [...new Set((this.result?.permissions || []).filter((entry) => this.isRole(entry)))]
-    },
-
-    isBackendPermissionCustom() {
-      return (this.result?.permissions || []).some((entry) => !this.isRole(entry))
-    },
-
-    permissionRoleItems() {
-      const options = [...this.permissionOptions.roles].sort()
-      const items = [...new Set([...options, ...this.assignedPermissionRoles])]
-
-      if (this.isBackendPermissionCustom) {
-        items.push(this.customRoleValue)
-      }
-
-      return items
-    },
-
-    // roles which aren't configured any more are shown too, so they can be removed
-    // the custom entry stands for the other permissions
-    permissionRole() {
-      const roles = this.assignedPermissionRoles
-      return this.isBackendPermissionCustom ? [...roles, this.customRoleValue] : roles
     },
 
     searchEmail() {
       return this.email?.trim().toLocaleLowerCase() || ''
-    },
-
-    hasFrontendRoleChanges() {
-      return !this.selectionEqual(this.frontendRoleDraft, this.result?.access || [])
-    },
-
-    hasBackendRoleChanges() {
-      return !this.selectionEqual(this.backendRoleDraft, this.permissionRole)
-    },
-
-    isCurrentUser() {
-      const userEmail = (this.user.me?.email || '').trim().toLocaleLowerCase()
-      const resultEmail = (this.result?.email || '').trim().toLocaleLowerCase()
-
-      return !!userEmail && !!resultEmail && userEmail === resultEmail
-    },
-
-    // writable languages resulting from the control, NULL for unrestricted
-    langsValue() {
-      switch (this.langsMode) {
-        case LANGS_ALL: return null
-        case LANGS_NONE: return []
-        default: return [...new Set(this.langsDraft)]
-      }
-    },
-
-    hasLangsChanges() {
-      const langs = this.result?.langs ?? null
-      return langs === null || this.langsValue === null
-        ? langs !== this.langsValue
-        : !this.selectionEqual(langs, this.langsValue)
-    },
-
-    langsItems() {
-      const codes = new Set(localeItems().map((entry) => entry.value))
-      // languages which aren't configured any more are shown too, so they can be removed
-      return [...localeItems(), ...(this.result?.langs || []).filter((code) => !codes.has(code)).map((code) => ({ value: code, title: code }))]
-    },
-
-    langsModes() {
-      return [
-        { value: LANGS_ALL, title: this.$gettext('All languages') },
-        { value: LANGS_SOME, title: this.$gettext('Selected languages') },
-        { value: LANGS_NONE, title: this.$gettext('No languages') }
-      ]
-    },
-
-    canSaveRoleChanges() {
-      return (
-        (this.canAccess && this.hasFrontendRoleChanges) ||
-        (this.canPermission && (this.hasBackendRoleChanges || this.hasLangsChanges))
-      )
-    },
-
-    savingRoleChanges() {
-      return this.savingAccess || this.savingPermissions
     }
   },
 
-  mounted() {
-    if (this.canPermission) this.loadPermissions()
-  },
-
   methods: {
-    async applyRoleChanges() {
-      const promises = []
-
-      if (this.canAccess && this.hasFrontendRoleChanges) {
-        promises.push(this.change('access', this.frontendRoleDraft, SET_USER_ACCESS))
-      }
-
-      if (this.canPermission && (this.hasBackendRoleChanges || this.hasLangsChanges)) {
-        promises.push(this.changePermissionRole(this.backendRoleDraft))
-      }
-
-      await Promise.all(promises)
-    },
-
-    /**
-     * Saves the frontend ("access") or backend ("permissions") roles
-     *
-     * @param {String} field "access" or "permissions"
-     * @param {Array<String>} values New roles and permissions
-     * @param {Object} mutation GraphQL mutation
-     * @param {Object} extra Additional variables, also stored in the result if saved successfully
-     */
-    async change(field, values, mutation, extra = {}) {
-      const saving = field === 'access' ? 'savingAccess' : 'savingPermissions'
-      if (!this.result || this[saving]) return
-
-      const id = this.result.id
-      const assignments = [...new Set(Array.isArray(values) ? values : [])]
-
-      // the writable languages are saved together with the backend roles
-      if (this.selectionEqual(assignments, this.result[field]) && (field !== 'permissions' || !this.hasLangsChanges)) {
-        return
-      }
-
-      this[saving] = true
-
-      try {
-        const response = await apolloClient.mutate({
-          mutation,
-          variables: { id, [field]: assignments, ...extra }
-        })
-
-        // the stored email may differ in case from the searched one, so the user is matched by id
-        if (this.result?.id === id) {
-          this.result = { ...this.result, ...extra, [field]: response.data.assignments }
-
-          this.messages.add(
-            field === 'access' ? this.$gettext('Access roles updated') : this.$gettext('Backend roles updated'),
-            'success'
-          )
-
-          this.sync(field)
-        }
-      } catch (error) {
-        if (this.result?.id === id) {
-          const message =
-            field === 'access'
-              ? this.$gettext('Error updating access roles')
-              : this.$gettext('Error updating CMS permissions')
-
-          this.messages.error(message, error)
-        }
-      } finally {
-        this[saving] = false
-      }
-    },
-
-    changePermissionRole(roles) {
-      if (!this.result || this.savingPermissions) return
-
-      const remaining = (this.result.permissions || []).filter((entry) => !this.isRole(entry))
-      const selected = (roles || []).filter((value) => value !== this.customRoleValue)
-
-      // only unrestricted users can change the writable languages, so they are only sent if changed
-      const extra = this.hasLangsChanges ? { langs: this.langsValue } : {}
-      return this.change('permissions', [...remaining, ...selected], SET_USER_PERMISSIONS, extra)
-    },
-
     async createUser() {
+      if (!this.canCreate) return this.messages.denied()
+
+      if (await this.request('creating', CREATE_USER, 'createUser', this.$gettext('Error creating user'))) {
+        this.messages.add(this.$gettext('User created'), 'success')
+      }
+    },
+
+    async request(flag, doc, key, msg, query = false) {
       const email = this.searchEmail
-      if (!this.canCreate || !this.emailValid || this.creating || this.loadingUser) return
+      if (!this.emailValid || this.creating || this.loadingUser) return false
 
-      this.creating = true
+      this[flag] = true
+
+      if (query) {
+        this.result = undefined
+      }
 
       try {
-        const response = await apolloClient.mutate({
-          mutation: CREATE_USER,
-          variables: {
-            email,
-            withAccess: this.canAccess,
-            withPermissions: this.canPermission
-          }
-        })
+        const variables = { email, withAccess: this.canAccess, withPermissions: this.canPermission }
+        const response = query
+          ? await this.$apollo.query({ query: doc, variables, fetchPolicy: 'no-cache' })
+          : await this.$apollo.mutate({ mutation: doc, variables })
 
         if (email === this.searchEmail) {
-          this.messages.add(this.$gettext('User created'), 'success')
-          this.result = response.data.createUser
+          this.result = response.data[key]
           this.sync()
+          return true
         }
       } catch (error) {
         if (email === this.searchEmail) {
-          this.messages.error(this.$gettext('Error creating user'), error)
+          this.messages.error(msg, error)
         }
       } finally {
-        this.creating = false
-      }
-    },
-
-    draft(key, values) {
-      const list = Array.isArray(values) ? [...values] : []
-
-      // the custom permissions can't be removed here, so the entry stays selected
-      if (key === 'backendRoleDraft' && this.isBackendPermissionCustom) {
-        list.push(this.customRoleValue)
+        this[flag] = false
       }
 
-      this[key] = [...new Set(list)]
+      return false
     },
 
-    emailChanged() {
-      this.result = undefined
-    },
-
-    isRole(entry) {
-      return typeof entry === 'string' && !entry.startsWith('!') && !entry.includes(':')
-    },
-
-    async loadPermissions() {
-      if (this.loadingPermissions) return
-
-      this.loadingPermissions = true
-
-      try {
-        const response = await apolloClient.query({
-          query: FETCH_PERMISSIONS,
-          fetchPolicy: 'network-only'
-        })
-
-        this.permissionOptions = response.data.permissions
-        // the roles depend on the catalog, unsaved language changes are kept
-        this.backendRoleDraft = this.permissionRole
-      } catch (error) {
-        this.messages.error(this.$gettext('Error fetching access roles'), error)
-      } finally {
-        this.loadingPermissions = false
-      }
-    },
-
-    async search() {
-      const email = this.searchEmail
-      if (!this.canManage || !this.emailValid || this.loadingUser || this.creating) return
-
-      this.loadingUser = true
-      this.result = undefined
-
-      try {
-        const response = await apolloClient.query({
-          query: FETCH_USER,
-          variables: {
-            email,
-            withAccess: this.canAccess,
-            withPermissions: this.canPermission
-          },
-          fetchPolicy: 'no-cache'
-        })
-
-        if (email === this.searchEmail) {
-          this.result = response.data.cmsUser
-          this.sync()
-        }
-      } catch (error) {
-        if (email === this.searchEmail) {
-          this.messages.error(this.$gettext('Error fetching user access roles'), error)
-        }
-      } finally {
-        this.loadingUser = false
-      }
-    },
-
-    selectionEqual(a, b) {
-      const left = [...new Set((a || []).filter((v) => v !== undefined))].sort()
-      const right = [...new Set((b || []).filter((v) => v !== undefined))].sort()
-
-      return left.length === right.length && left.every((value, index) => value === right[index])
-    },
-
-    /**
-     * Resets the frontend ("access"), backend ("permissions") or both role drafts to the saved roles
-     */
-    sync(field) {
-      if (field !== 'permissions') {
-        this.frontendRoleDraft = [...new Set(this.result?.access || [])]
-      }
-
-      if (field !== 'access') {
-        const langs = this.result?.langs ?? null
-
-        this.backendRoleDraft = this.permissionRole
-        this.langsMode = langs === null ? LANGS_ALL : langs.length ? LANGS_SOME : LANGS_NONE
-        this.langsDraft = [...(langs || [])]
-      }
+    search() {
+      return this.canManage && this.request('loadingUser', FETCH_USER, 'cmsUser', this.$gettext('Error fetching user access roles'), true)
     }
   }
 }
@@ -461,11 +155,11 @@ export default {
           v-model="email"
           :label="$gettext('Email address')"
           variant="underlined"
-          :maxlength="255"
+          :maxlength="MAX_FIELD_LENGTH"
           hide-details
-          :disabled="loadingUser || creating"
+          :readonly="loadingUser || creating"
           clearable
-          @update:model-value="emailChanged"
+          @update:model-value="result = undefined"
           @keydown.enter.prevent="search()"
           type="email"
           :aria-label="$gettext('Search user by email')"
@@ -488,7 +182,7 @@ export default {
 
       <div class="layout">
         <v-btn
-          v-if="canAccess || canPermission"
+          v-if="canManage"
           class="btn-save"
           color="primary"
           variant="tonal"
@@ -518,7 +212,7 @@ export default {
           :items="accessItems"
           :loading="rolesLoading || savingAccess"
           :disabled="savingAccess"
-          :label="$gettext('Assigned frontend roles') + ' ‒ ' + $gettext('Roles granting access to restricted pages')"
+          :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Assigned frontend roles'), hint: $gettext('Roles granting access to restricted pages') })"
           variant="underlined"
           multiple
           chips
@@ -535,13 +229,13 @@ export default {
 
         <v-autocomplete
           class="assigned"
-          :item-title="value => value === customRoleValue ? $gettext('Custom') : value"
+          :item-title="value => value === CUSTOM_ROLE ? $gettext('Custom') : value"
           :item-value="(value) => value"
           :model-value="backendRoleDraft"
           :items="permissionRoleItems"
           :loading="savingPermissions"
           :disabled="savingPermissions || isCurrentUser || !canRoles"
-          :label="$gettext('Available roles') + ' ‒ ' + $gettext('Roles defining what the user can do in the admin panel')"
+          :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Available roles'), hint: $gettext('Roles defining what the user can do in the admin panel') })"
           variant="underlined"
           multiple
           chips
@@ -560,7 +254,7 @@ export default {
           v-model="langsMode"
           :items="langsModes"
           :disabled="savingPermissions || isCurrentUser || !canLangs"
-          :label="$gettext('Writable languages') + ' ‒ ' + $gettext('Languages of the pages, elements and files the user can change')"
+          :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Writable languages'), hint: $gettext('Languages of the pages, elements and files the user can change') })"
           variant="underlined"
           hide-details="auto"
         />
@@ -627,12 +321,12 @@ export default {
   font-family: monospace;
 }
 
-:global(.assigned-permissions input[role='combobox']) {
+.assigned-permissions :deep(input[role='combobox']) {
   pointer-events: auto !important;
 }
 
 .assigned {
-  min-width: 20rem;
+  min-width: min(20rem, 100%);
 }
 
 .notfound {

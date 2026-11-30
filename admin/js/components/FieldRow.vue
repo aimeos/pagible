@@ -20,19 +20,16 @@ export default {
     modelValue: { default: undefined },
     rel: { default: undefined },
     context: { type: Object, default: () => ({}) },
-    assets: { type: Object, default: () => ({}) },
     readonly: { type: Boolean, default: false },
+    compact: { type: Boolean, default: false },
     dirty: { type: Boolean, default: false },
     prompt: { type: String, default: '' }
   },
 
-  emits: ['addFile', 'error', 'removeFile', 'revert', 'update:modelValue', 'update:rel'],
+  emits: ['error', 'revert', 'update:modelValue', 'update:rel'],
 
   setup() {
-    return {
-      mdiUndoVariant,
-      textTypes: TEXT_TYPES
-    }
+    return { mdiUndoVariant }
   },
 
   computed: {
@@ -54,14 +51,14 @@ export default {
     },
 
     textType() {
-      return this.textTypes.includes(this.field.type)
+      return TEXT_TYPES.includes(this.field.type)
     }
   }
 }
 </script>
 
 <template>
-  <div v-if="!hidden && !protect" class="label">
+  <div v-if="!hidden && !protect" class="label" :class="{ compact }">
     {{ label }}
     <div v-if="!readonly && (textType || dirty)" class="actions">
       <FieldActions
@@ -88,15 +85,12 @@ export default {
     :key="field.type"
     :aria-label="label"
     :context="context"
-    :assets="assets"
     :config="field"
     :label="protect ? label : null"
     :readonly="readonly"
     :modelValue="modelValue"
     v-bind="field.rel ? { rel } : {}"
     v-on="field.rel ? { 'update:rel': value => $emit('update:rel', value) } : {}"
-    @addFile="$emit('addFile', $event)"
-    @removeFile="$emit('removeFile', $event)"
     @update:modelValue="$emit('update:modelValue', $event)"
     @error="$emit('error', $event)"
   >
@@ -125,5 +119,12 @@ export default {
   text-transform: capitalize;
   font-weight: bold;
   margin-bottom: 4px;
+}
+
+@media (max-width: 959px) {
+  .label.compact {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
 }
 </style>

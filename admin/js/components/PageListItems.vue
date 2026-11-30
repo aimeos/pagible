@@ -1,99 +1,44 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import {
-  mdiDotsVertical,
-  mdiPublish,
-  mdiEye,
-  mdiEyeOff,
-  mdiDelete,
-  mdiDeleteRestore,
-  mdiDeleteForever,
-  mdiPlus,
-  mdiMenuRight,
-  mdiEyeOffOutline,
-  mdiContentCut,
-  mdiContentCopy,
-  mdiContentPaste,
-  mdiClockOutline,
-  mdiCached,
-  mdiLock,
-  mdiKeyVariant,
-  mdiPencil,
-  mdiCheckAll,
-  mdiSync,
-  mdiTranslate,
-  mdiTranslateOff
-} from '@mdi/js'
+import { mdiContentPaste } from '@mdi/js'
 import { Draggable } from '@he-tree/vue'
 import ActionItem from './ActionItem.vue'
-import ActionMenu from './ActionMenu.vue'
-import CmsDialog from './Dialog.vue'
-import ListReload from './ListReload.vue'
-import ListSearch from './ListSearch.vue'
+import ListActions from './ListActions.vue'
+import ListHeader from './ListHeader.vue'
 import ListStatus from './ListStatus.vue'
-import LoadingSpinner from './LoadingSpinner.vue'
-import PageAccess from './PageAccess.vue'
-import PageBulkDialog from './PageBulkDialog.vue'
-import PageBulkMenu from './PageBulkMenu.vue'
 import PageLangSelect from './PageLangSelect.vue'
-import TranslateDialog from './TranslateDialog.vue'
-import ListSort from './ListSort.vue'
-import {
-  useSettingStore,
-  useUserStore,
-  useConfirmStore,
-  useLanguageStore,
-  useMessageStore,
-  useChangeStore
-} from '../stores'
-import { listBase, useListShortcuts } from '../lists'
+import PageTreeNode from './PageTreeNode.vue'
+import { useLanguageStore, useTranslationStore } from '../stores'
+import { listCore, patchRows, SORT_BASE, useList } from '../lists'
 import { pageActions } from '../pageactions'
-import { ADD_PAGE_VARIANT, FETCH_PAGES, INSERT_PAGE, hydrate, patchData } from '../pages'
-import { pageTree } from '../pagetree'
+import { ADD_PAGE_VARIANT, FETCH_PAGES, INSERT_PAGE, hydrate } from '../pages'
+import { PAGE_TREE_FIELDS, pageTree } from '../pagetree'
 import { pageVariants, translateNew } from '../variants'
-import { debounce, formatDate, INPUT_DELAY, uid } from '../utils'
-import { pageUrl } from '../urls'
-import { setupEcho } from '../echo'
-import { listEcho } from '../livesync'
-import { invalidateList, listFetchPolicy } from '../graphql'
+import { CACHE_MINUTES } from '../options'
+import { PAGE_LIMIT } from '../graphql'
+import { chunked, debounce, INPUT_DELAY, uid } from '../utils'
 
 const SORT_OPTIONS = Object.freeze([
   { column: 'LFT', order: 'ASC', label: 'Tree' },
-  { column: 'ID', order: 'DESC', label: 'Latest' },
-  { column: 'ID', order: 'ASC', label: 'Oldest' },
-  { column: 'LATEST_ID', order: 'DESC', label: 'Latest edit' },
-  { column: 'LATEST_ID', order: 'ASC', label: 'Oldest edit' },
-  { column: 'NAME', order: 'ASC', label: 'Name' },
+  ...SORT_BASE,
   { column: 'EDITOR', order: 'ASC', label: 'Editor' }
 ])
 
-const CACHE_MINUTES = 5 // default cache lifetime of new pages
-const MAX_TO_LENGTH = 50 // characters of redirect targets shown in the list
-
 export default {
+  extends: listCore,
+
   components: {
     ActionItem,
-    ActionMenu,
-    CmsDialog,
     Draggable,
-    ListSort,
-    ListReload,
-    ListSearch,
+    ListActions,
+    ListHeader,
     ListStatus,
-    LoadingSpinner,
-    PageAccess,
-    PageBulkDialog,
-    PageBulkMenu,
     PageLangSelect,
-    TranslateDialog
+    PageTreeNode
   },
 
   mixins: [pageTree, pageActions, pageVariants],
-
-  props: listBase.props,
-
-  emits: listBase.emits,
 
   data() {
     // the list always shows the pages in a current language, the last one chosen or the default
@@ -104,59 +49,19 @@ export default {
     }
 
     return {
-      items: [],
+      // IDs of the pages whose variant in the current language is being created
+      creating: new Set(),
       lang,
-      loading: true,
-      treeRef: null,
-      sort: this.settings.setting('page', 'sort', { column: 'LFT', order: 'ASC' }),
-      term: '',
-      destroyed: false,
-      loadId: 0,
-      outdated: false
+      sort: this.settings.setting('page', 'sort', { column: 'LFT', order: 'ASC' })
     }
   },
 
   setup() {
-    useListShortcuts('page', (vm) => vm.newPage())
-
-    const languages = useLanguageStore()
-    const messages = useMessageStore()
-    const settings = useSettingStore()
-    const user = useUserStore()
-    const changes = useChangeStore()
-    const confirm = useConfirmStore()
-
     return {
-      type: 'page',
-      MAX_TO_LENGTH,
-      settings,
-      user,
-      changes,
-      confirm,
-      languages,
-      messages,
-      mdiDotsVertical,
-      mdiPublish,
-      mdiEye,
-      mdiEyeOff,
-      mdiDelete,
-      mdiDeleteRestore,
-      mdiDeleteForever,
-      mdiPlus,
-      mdiMenuRight,
-      mdiEyeOffOutline,
-      mdiContentCut,
-      mdiContentCopy,
+      ...useList('page', FETCH_PAGES, (vm) => vm.newPage()),
+      languages: useLanguageStore(),
+      translationStore: useTranslationStore(),
       mdiContentPaste,
-      mdiClockOutline,
-      mdiCached,
-      mdiLock,
-      mdiKeyVariant,
-      mdiPencil,
-      mdiCheckAll,
-      mdiSync,
-      mdiTranslate,
-      mdiTranslateOff,
       sortOptions: SORT_OPTIONS
     }
   },
@@ -167,71 +72,39 @@ export default {
     const initial = this.refresh()
 
     if (!this.embed) {
-      // patch the matching node when a page changes elsewhere; subscribe for
-      // the whole lifetime (not per activation) so the tree keeps patching in
-      // the background while the editor is in a detail or another view and is
-      // up to date when they return. The tab that made the change is excluded
-      // server-side via toOthers(), so no editor filter is needed here
-      this.unsubscribe = setupEcho('page', (event, name) => listEcho(this, event, name))
-
       // Reconcile once when a reconnect or structural event invalidates the tree while its
       // initial query is still in flight. Evict only the page lists so the follow-up cache-first
       // query reaches the server without discarding unrelated detail data.
       initial.finally(() => {
-        if (this.outdated && !this.destroyed) {
-          invalidateList('pages')
-          return this.reload(false)
+        if (this.outdated) {
+          return this.reload()
         }
       })
     }
   },
 
-  mounted() {
-    // $refs aren't reactive, the tree must be available as reactive property for isChecked
-    this.treeRef = this.$refs.tree
-  },
-
-  activated() {
-    this.sync()
-
-    if (!this.loading && listFetchPolicy() === 'network-only') {
-      return this.refresh()
-    }
-  },
-
   beforeUnmount() {
-    this.destroyed = true
     this.debouncedReload.cancel()
-    this.unsubscribe?.()
   },
 
   computed: {
-    filtered: listBase.computed.filtered,
-
-    allChecked() {
-      const stats = this.treeRef?.statsFlat || []
-      return stats.length > 0 && stats.every((stat) => stat._checked)
-    },
-
-    isChecked() {
-      return !!this.treeRef?.statsFlat.some((stat) => stat._checked)
+    // computed, a new object each render would re-render the tree, e.g. for each translation progress
+    treeI18n() {
+      return {
+        instructions: this.$gettext('Use arrow keys to navigate. Alt plus arrow keys to reorder.'),
+        movedToPosition: (position, total) =>
+          this.$gettext('Moved to position %{position} of %{total}', { position, total }),
+        outdentedToLevel: (level, position, total) =>
+          this.$gettext('Outdented to level %{level}, position %{position} of %{total}', { level, position, total }),
+        indentedToLevel: (level, position, total) =>
+          this.$gettext('Indented to level %{level}, position %{position} of %{total}', { level, position, total })
+      }
     }
   },
 
   methods: {
-    allowed: listBase.methods.allowed,
-    targets: listBase.methods.targets,
-
-    accessTitle(access) {
-      if (!Array.isArray(access)) return this.$gettext('Restricted')
-
-      return access.length
-        ? this.$gettext('Access') + ': ' + access.join(', ')
-        : this.$gettext('Authenticated users')
-    },
-
     add() {
-      if (this.embed || !this.allowed('add')) {
+      if (this.embed || !this.allowed('add', 'page', this.lang)) {
         return
       }
 
@@ -247,8 +120,8 @@ export default {
 
           const page = { ...result.data.addPage, lang: this.lang, source: this.lang }
 
-          this.$refs.tree.add(page)
-          this.invalidate(true)
+          this.attach(page)
+          this.invalidate()
           this.$emit('select', page)
         })
         .catch((error) => {
@@ -271,60 +144,60 @@ export default {
     // adds an untranslated copy of the source variant in the current language, which is
     // translated in the background if the user is allowed to translate pages
     createLang(stat) {
-      if (!this.allowed('add', 'variant', this.lang) || !this.missing(stat.data)) {
+      const id = stat.data.id
+      const lang = this.lang
+
+      if (this.creating.has(id) || !this.allowed('add', 'variant', lang) || !this.missing(stat.data)) {
         return
       }
+
+      this.creating.add(id)
 
       return this.$apollo
         .mutate({
           mutation: ADD_PAGE_VARIANT,
-          variables: { id: stat.data.id, lang: this.lang, access: this.user.can('page:access') }
+          variables: { id, lang, access: this.user.can('page:access') }
         })
         .then((result) => {
           if (!result.data.addPageVariant) {
             throw new Error('No data in addPageVariant mutation result')
           }
 
-          Object.assign(stat.data, hydrate(result.data.addPageVariant))
           this.invalidate(true)
 
+          // the row shows another language or is gone if the language was changed or the list was left
+          if (!this.$?.isUnmounted && this.lang === lang) {
+            Object.assign(stat.data, hydrate(result.data.addPageVariant))
+          }
+
           // the untranslated copy stays if queueing its translation fails
-          return translateNew(this.$apollo, this.user, [stat.data.id], this.lang).catch((error) => {
-            this.messages.error(this.$gettext('Error translating page'), error, stat.data.id)
+          return translateNew(this.user, [id], lang).catch((error) => {
+            this.messages.error(this.$gettext('Error translating page'), error, id)
           })
         })
         .catch((error) => {
-          this.messages.error(this.$gettext('Error adding language'), error, stat.data.id)
+          this.messages.error(this.$gettext('Error adding language'), error, id)
         })
-    },
-
-    fetch(parent = null, page = 1, limit = 100) {
-      return this.pages({ parent_id: parent }, page, limit, undefined, this.$gettext('Error fetching pages'))
+        .finally(() => {
+          this.creating.delete(id)
+        })
     },
 
     // clears the cached page lists, only actions altering translation states refresh their counts
     invalidate(changed = false) {
-      invalidateList('pages')
+      listCore.methods.invalidate.call(this)
       changed && this.$emit('changed')
     },
 
     newPage() {
-      const stat = this.$refs.tree?.activeDescendant
+      const stat = this.focused()
 
       // add a subpage to the focused page in the tree, otherwise a new root page
-      if (stat && this.filter.view !== 'list' && this.$refs.tree.$el?.contains(document.activeElement)) {
+      if (stat && this.filter.view !== 'list') {
         this.insert(stat)
       } else {
         this.add()
       }
-    },
-
-    // returns if the user can ignore, delete, restore or purge the variant of the page in the current language
-    langActions(node) {
-      if (!this.purgeable(node)) return false
-
-      const can = (action) => this.user.can('page:' + action)
-      return can('purge') || (can('save') && this.isStale(node)) || (node.variant_deleted_at ? can('keep') : !this.restorable(node) && can('drop'))
     },
 
     // returns if the page has no variant in the current language and the source variant is shown
@@ -339,90 +212,43 @@ export default {
       return item.lang ? data.lang === item.lang : !data.source || data.lang === data.source
     },
 
-    // list filters with the given filter values for the pages query
-    listFilter(values = {}) {
-      const filter = {}
-
-      for (const key in this.filter) {
-        if (!['lang', 'publish', 'trashed', 'view'].includes(key) && this.filter[key] !== null) {
-          filter[key] = this.filter[key]
-        }
-      }
-
-      return Object.assign(filter, values)
-    },
-
     // queries the pages matching the list filters and the given filter values
     pages(values, page, limit, sort, msg, trashed = null) {
       if (!this.allowed('view')) {
         return Promise.resolve({ data: [], currentPage: 1, lastPage: 1 })
       }
 
-      const filter = this.listFilter(values)
+      const options = this.queryOptions(values, page, limit, sort, trashed)
 
       return this.$apollo
-        .query({
-          query: FETCH_PAGES,
-          fetchPolicy: listFetchPolicy(),
-          variables: {
-            filter,
-            sort,
-            page,
-            limit,
-            trashed: trashed || this.filter.trashed || 'WITHOUT',
-            publish: this.filter.publish || null,
-            lang: this.lang,
-            access: this.user.can('page:access')
-          }
-        })
-        .then((result) => this.transform(result.data.pages))
+        .query(options)
+        .then(({ data: { pages } }) => ({
+          data: pages.data.map(hydrate),
+          currentPage: pages.paginatorInfo.currentPage,
+          lastPage: pages.paginatorInfo.lastPage
+        }))
         .catch((error) => {
-          this.messages.error(msg, error, filter, page, limit)
+          this.messages.error(msg, error, options.variables.filter, page, limit)
         })
     },
 
-    patch(item) {
-      const stat = this.$refs.tree?.statsFlat.find((stat) => stat.data?.id === item.id)
-
-      if (!stat || !this.matches(stat.data, item)) {
-        return false
-      }
-
-      patchData(stat.data, item)
-
-      return true
+    // the pages are shown in the current language
+    queryVars() {
+      return { lang: this.lang, access: this.user.can('page:access') }
     },
 
     patchItems(items) {
-      // index the patches by id so the bulk update is a single pass over the loaded rows
-      const byId = new Map(items.map((item) => [item.id, item]))
-
-      this.$refs.tree?.statsFlat.forEach((stat) => {
-        const item = byId.get(stat.data?.id)
-
-        if (item && this.matches(stat.data, item)) {
-          patchData(stat.data, item)
-        }
-      })
+      patchRows(this.nodes().map((stat) => stat.data), items, PAGE_TREE_FIELDS, this.matches)
     },
 
     // reloads the rows after their variant changed, e.g. the source variant is shown after
     // trashing the variant in the current language; rows not matching the filter anymore are removed.
-    // The rows are fetched in parallel chunks of 100 to stay below the GraphQL complexity limit
-    refetch(list, size = 100) {
-      const chunks = []
+    // The rows are fetched in parallel chunks to stay below the GraphQL complexity limit
+    refetch(list) {
+      return chunked(list, PAGE_LIMIT, (chunk) => {
+        const ids = chunk.map((stat) => stat.data.id)
 
-      for (let i = 0; i < list.length; i += size) {
-        chunks.push(list.slice(i, i + size))
-      }
-
-      return Promise.all(
-        chunks.map((chunk) => {
-          const ids = chunk.map((stat) => stat.data.id)
-          return this.pages({ id: ids }, 1, ids.length, undefined, this.$gettext('Error fetching pages'))
-        })
-      ).then((results) => {
-        results.forEach((result, idx) => {
+        return this.pages({ id: ids }, 1, ids.length, undefined, this.$gettext('Error fetching pages')).then((result) => {
           // rows of failed requests are left unchanged
           if (!result?.data) {
             return
@@ -430,72 +256,52 @@ export default {
 
           const byId = new Map(result.data.map((item) => [item.id, item]))
 
-          for (const stat of chunks[idx]) {
+          for (const stat of chunk) {
             const item = byId.get(stat.data.id)
 
             if (item) {
               Object.assign(stat.data, item, { has: stat.data.has })
               stat._checked = false
-            } else if (this.$refs.tree?.statsFlat.includes(stat)) {
-              this.$refs.tree.remove(stat)
+            } else if (this.nodes().includes(stat)) {
+              this.detach(stat)
             }
           }
         })
       })
     },
 
-    refresh() {
-      const id = ++this.loadId
-      const open = new Set(
-        this.filter.view === 'tree'
-          ? (this.$refs.tree?.statsFlat || [])
-              .filter((stat) => stat.open && stat.data?.id)
-              .map((stat) => stat.data.id)
-          : []
-      )
+    // the patched row of the tree is enough unless the list is filtered or sorted, or the saved
+    // variant isn't the shown one, e.g. saving the source changes the state of the translations
+    // or a new variant replaces the shown source; rows not loaded yet are fetched when opened
+    reloads(item) {
+      if (this.filter.view === 'list' || this.filtered) return true
 
-      this.items = []
-      this.loading = true
-
-      const promise = this.filter.view === 'list' ? this.search() : this.tree(open)
-
-      return promise
-        .then(async (result) => {
-          if (id === this.loadId) {
-            this.items = result?.data || []
-
-            await this.$nextTick()
-
-            if (id === this.loadId) {
-              this.$refs.tree?.statsFlat.forEach((stat) => {
-                stat.open = open.has(stat.data?.id)
-              })
-            }
-          }
-
-          return result
-        })
-        .finally(() => {
-          if (id === this.loadId) {
-            this.loading = false
-          }
-        })
+      const row = this.nodes([item.id])[0]?.data
+      return !!row && !!item.lang && (item.lang !== this.lang || !this.matches(item, row))
     },
 
-    reload(cache = true) {
-      this.outdated = false
+    refresh(keep = false) {
+      const open = this.filter.view === 'tree' ? this.opened() : new Set()
 
-      if (cache) {
-        return this.$apollo.provider.defaultClient
-          .clearStore()
-          .catch((error) => this.$log('PageListItems::reload: Error clearing cache', error))
-          .then(() => this.refresh())
+      if (!keep) {
+        this.items = []
+        this.generation++
       }
 
-      return this.refresh()
+      return this.track(this.filter.view === 'list' ? this.search() : this.tree(open), async (result) => {
+        this.items = result?.data || []
+        this.generation++
+
+        // nodes aren't reopened if a later load started meanwhile, the tick is awaited by loads()
+        // eslint-disable-next-line vue/valid-next-tick
+        await this.loads(this.$nextTick())
+        this.reopen(open)
+
+        return result
+      })
     },
 
-    search(page = 1, limit = 100) {
+    search(page = 1, limit = PAGE_LIMIT) {
       return this.pages(
         this.term ? { any: this.term } : {},
         page,
@@ -503,87 +309,10 @@ export default {
         this.sort ? [this.sort] : null,
         this.$gettext('Error searching pages')
       )
-    },
-
-    resetFilter: listBase.methods.resetFilter,
-
-    sync: listBase.methods.sync,
-
-    scheduled(item) {
-      return this.$gettext('Scheduled for %{date}', { date: formatDate(item.publish_at, this.$vuetify.locale.current, false) })
-    },
-
-    title(item) {
-      const list = []
-
-      if (this.translationStore.has(item.id)) {
-        list.push(this.translatingLabel(item))
-      }
-
-      if (item.publish_at) {
-        list.push(this.scheduled(item))
-      }
-
-      if (item.theme) {
-        list.push(this.$gettext('Theme') + ': ' + item.theme)
-      }
-
-      if (item.type) {
-        list.push(this.$gettext('Page type') + ': ' + item.type)
-      }
-
-      if (item.tag) {
-        list.push(this.$gettext('Page tag') + ': ' + item.tag)
-      }
-
-      if (item.cache) {
-        list.push(this.$gettext('Cache time') + ': ' + this.$ngettext('%{num} minute', '%{num} minutes', item.cache, { num: item.cache }))
-      }
-
-      return list.join('\n')
-    },
-
-    // describes the running translations of the page, e.g. "Translating into DE, FR"
-    translatingLabel(node) {
-      const langs = this.translationStore.langsOf(node.id).map((code) => code.toUpperCase())
-      return this.$gettext('Translating into %{langs}', { langs: langs.join(', ') })
-    },
-
-    transform(result) {
-      return {
-        data: result.data.map(hydrate),
-        currentPage: result.paginatorInfo.currentPage,
-        lastPage: result.paginatorInfo.lastPage
-      }
-    },
-
-    tree(open, parent = null) {
-      return this.fetch(parent).then(async (result) => {
-        const data = result?.data || []
-
-        await Promise.all(
-          data.map(async (item) => {
-            if (open.has(item.id)) {
-              const children = await this.tree(open, item.id)
-              item.children = children.data
-            }
-          })
-        )
-
-        return { ...result, data }
-      })
-    },
-
-    url(node) {
-      return pageUrl(node)
     }
   },
 
   watch: {
-    'changes.changed.page'() {
-      this.sync()
-    },
-
     filter: {
       deep: true,
       handler() {
@@ -599,65 +328,38 @@ export default {
       this.reload(false)
     },
 
+    // the tree ignores the search term
     term() {
-      this.debouncedReload()
+      this.filter.view === 'list' && this.debouncedReload()
     }
   }
 }
 </script>
 
 <template>
-  <div class="header">
-    <div class="bulk">
-      <v-checkbox-btn
-        :model-value="allChecked"
-        :indeterminate="isChecked && !allChecked"
-        @click.stop="toggle()"
-        :aria-label="$gettext('Toggle selection')"
-      />
-
-      <PageBulkMenu
-        :counts="counts"
-        :lang="lang"
-        :selected="isChecked"
-        :disabled="!isChecked || embed"
-        @open="count()"
-        @publish="publish()"
-        @enable="status(null, 1)"
-        @disable="status(null, 0)"
-        @edit-props="editProps()"
-        @edit-access="editAccess()"
-        @clear="clear()"
-        @drop="drop()"
-        @keep="keep()"
-        @purge="purge()"
-        @translate="translate()"
-        @ignore="ignore()"
-        @drop-lang="dropLang()"
-        @keep-lang="keepLang()"
-        @purge-lang="purgeLang()"
-      />
-
+  <ListHeader
+    ref="search"
+    v-model:term="term"
+    @toggle="toggle()"
+    @reload="reload()"
+    @update:sort="sort = $event"
+    v-bind="headerProps"
+    :sort="filter.view === 'list' ? sort : null"
+    :title="$gettext('Reload page tree')"
+  >
+    <template #add>
       <v-btn
-        v-if="!embed && user.can('page:add')"
+        v-if="!embed && user.canLang('page:add', lang)"
+        v-bind="addProps"
         @click="add()"
-        :disabled="loading"
         :title="$gettext('Add page')"
-        :icon="mdiPlus"
-        class="btn-add"
-        color="primary"
-        variant="tonal"
       />
-    </div>
+    </template>
 
-    <ListSearch ref="search" v-model="term">
+    <template #filter>
       <PageLangSelect v-model="lang" />
-    </ListSearch>
-
-    <ListReload :loading="loading" :outdated="outdated" :title="$gettext('Reload page tree')" @reload="reload()" />
-
-    <ListSort v-if="filter.view === 'list'" v-model="sort" :options="sortOptions" />
-  </div>
+    </template>
+  </ListHeader>
 
   <div v-if="progress" class="translate-progress" role="status">
     <v-progress-linear
@@ -682,342 +384,57 @@ export default {
     @keydown="treeKey"
     :defaultOpen="false"
     :disableDrag="$vuetify.display.smAndDown || !user.can('page:move')"
-    :i18n="{
-      instructions: $gettext('Use arrow keys to navigate. Alt plus arrow keys to reorder.'),
-      movedToPosition: (position, total) =>
-        $gettext('Moved to position %{position} of %{total}', { position, total }),
-      outdentedToLevel: (level, position, total) =>
-        $gettext('Outdented to level %{level}, position %{position} of %{total}', {
-          level,
-          position,
-          total
-        }),
-      indentedToLevel: (level, position, total) =>
-        $gettext('Indented to level %{level}, position %{position} of %{total}', {
-          level,
-          position,
-          total
-        })
-    }"
+    :i18n="treeI18n"
     :rtl="$vuetify.locale.isRtl"
     :watermark="false"
     virtualization
   >
     <template #default="{ node, stat }">
-      <div class="actions">
-        <LoadingSpinner v-if="stat.loading" />
-        <v-btn
-          v-else
-          @click="load(stat, node)"
-          @keydown.enter.prevent="load(stat, node)"
-          :icon="mdiMenuRight"
-          :class="{ hidden: !node.has && !stat.children.length, open: stat.open }"
-          class="btn-toggle"
-          :title="$gettext('Toggle child nodes')"
-          variant="text"
-        />
-
-        <v-checkbox-btn
-          v-model="stat._checked"
-          :class="{ draft: !node.published }"
-          :aria-label="$gettext('Toggle selection')"
-        />
-
-        <span class="btn-actions">
-          <ActionMenu list-class="page-action-menu">
-            <template #activator="{ props, label }">
-              <v-btn v-bind="props" :title="label" :icon="mdiDotsVertical" variant="text" />
-            </template>
-            <ActionItem
-              v-if="!missing(node) && !node.deleted_at && !node.published && user.can('page:publish')"
-              :prepend-icon="mdiPublish"
-              @click="publish(stat)"
-              >{{ $gettext('Publish') }}</ActionItem
-            >
-
-            <ActionItem
-              v-if="!missing(node) && !node.deleted_at && user.can('page:save') && !node.status"
-              :prepend-icon="mdiEye"
-              @click="status(stat, 1)"
-              >{{ $pgettext('page status', 'Enable') }}</ActionItem
-            >
-            <ActionItem
-              v-if="!missing(node) && !node.deleted_at && user.can('page:save') && node.status"
-              :prepend-icon="mdiEyeOff"
-              @click="status(stat, 0)"
-              >{{ $pgettext('page status', 'Disable') }}</ActionItem
-            >
-
-            <v-divider
-              v-if="!missing(node) && !node.deleted_at && !node.published && user.can('page:publish')"
-            ></v-divider>
-
-            <ActionItem v-if="!missing(node) && user.can('page:save')" :prepend-icon="mdiPencil" @click="editProps(stat)">
-              {{ $gettext('Edit properties') }}
-            </ActionItem>
-            <ActionItem v-if="user.can('page:access')" :prepend-icon="mdiKeyVariant" @click="editAccess(stat)">
-              {{ $gettext('Access') }}
-            </ActionItem>
-            <ActionItem v-if="user.can('cache:clear')" :prepend-icon="mdiCached" @click="clear(stat)">
-              {{ $gettext('Clear cache') }}
-            </ActionItem>
-
-            <v-divider></v-divider>
-
-            <ActionItem v-if="user.can('page:move')" :prepend-icon="mdiContentCut" @click="cut(stat, node)">
-              {{ $pgettext('clipboard', 'Cut') }}
-            </ActionItem>
-            <ActionItem v-if="!embed && user.can('page:add')" :prepend-icon="mdiContentCopy" @click="copy(stat, node)">
-              {{ $pgettext('clipboard', 'Copy') }}
-            </ActionItem>
-
-            <v-list-group v-for="(menu, i) in menus" :key="i">
-              <template v-slot:activator="{ props }">
-                <v-list-item v-bind="props" @click.stop>
-                  <v-btn :prepend-icon="mdiContentPaste" variant="text">{{ menu.label }}</v-btn>
-                </v-list-item>
-              </template>
-              <ActionItem v-for="place in places" :key="place.label" :prepend-icon="place.icon" @click="menu.fn(stat, place.idx)">
-                {{ place.label }}
-              </ActionItem>
-            </v-list-group>
-
-            <v-divider></v-divider>
-
-            <ActionItem
-              v-if="!node.deleted_at && node.source === lang && user.can('page:drop')"
-              :prepend-icon="mdiDelete"
-              class="action-drop"
-              @click="drop(stat)"
-            >
-              {{ $gettext('Delete') }}
-            </ActionItem>
-            <ActionItem
-              v-if="node.deleted_at && user.can('page:keep')"
-              :prepend-icon="mdiDeleteRestore"
-              @click="keep(stat)"
-              >{{ $gettext('Restore') }}</ActionItem
-            >
-            <ActionItem
-              v-if="node.source === lang && user.can('page:purge')"
-              :prepend-icon="mdiDeleteForever"
-              class="action-purge"
-              @click="purge(stat)"
-            >
-              {{ $gettext('Purge') }}
-            </ActionItem>
-
-            <template v-if="translatable(node)">
-              <v-divider></v-divider>
-
-              <ActionItem :prepend-icon="mdiTranslate" class="action-translate" @click="translate(stat)">
-                {{ $gettext('Translate') }}
-              </ActionItem>
-            </template>
-
-            <template v-if="langActions(node)">
-              <v-divider></v-divider>
-
-              <ActionItem
-                v-if="isStale(node) && user.canLang('page:save', lang)"
-                :prepend-icon="mdiCheckAll"
-                class="action-ignore-changes"
-                @click="ignore(stat)"
-              >
-                {{ $gettext('Ignore changes') }}
-              </ActionItem>
-
-              <ActionItem
-                v-if="!restorable(node) && user.canLang('variant:drop', lang)"
-                :prepend-icon="mdiTranslateOff"
-                class="action-drop-lang"
-                @click="dropLang(stat)"
-              >
-                {{ $gettext('Delete this language') }}
-              </ActionItem>
-              <ActionItem
-                v-if="node.variant_deleted_at && user.canLang('variant:keep', lang)"
-                :prepend-icon="mdiDeleteRestore"
-                class="action-keep-lang"
-                @click="keepLang(stat)"
-              >
-                {{ $gettext('Restore this language') }}
-              </ActionItem>
-              <ActionItem
-                v-if="user.canLang('variant:purge', lang)"
-                :prepend-icon="mdiDeleteForever"
-                class="action-purge-lang"
-                @click="purgeLang(stat)"
-              >
-                {{ $gettext('Purge language') }}
-              </ActionItem>
-            </template>
-          </ActionMenu>
-        </span>
-      </div>
-      <div
-        class="item-content"
-        :class="{
-          'status-hidden': node.status == 2,
-          'status-enabled': node.status == 1,
-          'status-disabled': !node.status,
-          trashed: node.deleted_at || node.variant_deleted_at,
-          missing: missing(node),
-          cut: stat.cut
-        }"
-        :title="title(node)"
+      <PageTreeNode
+        :node="node"
+        :stat="stat"
+        :lang="lang"
+        :embed="embed"
+        :missing="missing(node)"
+        :stale="isStale(node)"
+        :pending="creating.has(node.id)"
+        @check="toggleCheck(stat)"
+        @create="createLang(stat)"
+        @keep="runAction('keep-lang', stat)"
+        @select="$emit('select', node)"
+        @toggle="load(stat)"
       >
-        <a href="#" class="item-text" @click.prevent="$emit('select', node)">
-          <div class="item-head">
-            <span class="item-lang" v-if="node.lang">{{ node.lang }}</span>
-            <v-icon
-              v-if="isStale(node)"
-              class="item-stale"
-              :icon="mdiSync"
-              :aria-label="$gettext('Needs update')"
-            />
-            <v-icon
-              v-if="translationStore.has(node.id)"
-              class="item-translating"
-              :icon="mdiTranslate"
-              :aria-label="translatingLabel(node)"
-            />
-            <v-icon
-              v-if="node.publish_at"
-              class="publish-at"
-              :icon="mdiClockOutline"
-              :aria-label="scheduled(node)"
-            />
-            <v-icon
-              v-if="node.restricted"
-              class="item-access"
-              :icon="mdiLock"
-              :title="accessTitle(node.access)"
-            />
-            <v-icon
-              v-if="node.status > 1"
-              class="item-status"
-              :icon="mdiEyeOffOutline"
-              :aria-label="$gettext('Hidden in navigation')"
-            />
-            <span class="item-title">{{ node.name || $gettext('New') }}</span>
-          </div>
-          <div v-if="node.title" class="item-subtitle">{{ node.title }}</div>
-        </a>
-        <a
-          v-if="!missing(node)"
-          class="item-aux"
-          :href="url(node)"
-          target="_blank"
-          rel="noopener noreferrer"
-          draggable="false"
-        >
-          <div class="item-domain">{{ node.domain }}</div>
-          <span class="item-path item-subtitle">{{ '/' + (node.path || '') }}</span>
-          <span v-if="node.to" class="item-to item-subtitle">
-            ➔ {{ node.to.substring(0, MAX_TO_LENGTH) + (node.to.length > MAX_TO_LENGTH ? '...' : '') }}</span
-          >
-        </a>
-        <div v-else-if="!node.deleted_at && !embed && node.variant_trashed && user.canLang('variant:keep', lang)" class="item-create">
-          <v-btn
-            @click="keepLang(stat)"
-            :prepend-icon="mdiDeleteRestore"
-            class="btn-keep-lang"
-            variant="tonal"
-            size="small"
-          >
-            {{ $gettext('Restore') }}
-          </v-btn>
-        </div>
-        <div v-else-if="!node.deleted_at && !embed && !node.variant_trashed && user.canLang('variant:add', lang)" class="item-create">
-          <v-btn
-            @click="createLang(stat)"
-            :prepend-icon="mdiPlus"
-            class="btn-create-lang"
-            variant="tonal"
-            size="small"
-          >
-            {{ $gettext('Create') }}
-          </v-btn>
-        </div>
-      </div>
+        <template #actions>
+          <ListActions :actions="actions" :item="node" :target="stat" list-class="page-action-menu">
+            <template #paste>
+              <v-list-group v-for="(menu, i) in menus" :key="i">
+                <template v-slot:activator="{ props }">
+                  <v-list-item v-bind="props" :prepend-icon="mdiContentPaste" :title="menu.label" @click.stop />
+                </template>
+                <ActionItem
+                  v-for="place in places"
+                  :key="place.label"
+                  :prepend-icon="place.icon"
+                  @click="menu.fn(stat, place.idx)"
+                >
+                  {{ place.label }}
+                </ActionItem>
+              </v-list-group>
+            </template>
+          </ListActions>
+        </template>
+      </PageTreeNode>
     </template>
   </Draggable>
 
-  <ListStatus
-    :empty="!items?.length"
-    :filtered="filtered"
-    :loading="loading"
-    :resettable="!!(term || defaults)"
-    @reset="resetFilter()"
-  />
+  <ListStatus v-bind="statusProps" @reset="resetFilter()" />
 
-  <div v-if="!embed && user.can('page:add')" class="btn-group">
-    <v-btn
-      @click="add()"
-      :disabled="loading"
-      :title="$gettext('Add page')"
-      :icon="mdiPlus"
-      class="btn-add"
-      color="primary"
-      variant="tonal"
-    />
+  <div v-if="!embed && user.canLang('page:add', lang)" class="btn-group">
+    <v-btn v-bind="addProps" @click="add()" :title="$gettext('Add page')" />
   </div>
-
-  <TranslateDialog
-    v-model="translateDialog"
-    :count="translateItems.length"
-    :langs="translateLangs"
-    :pending="translatePending"
-    :sources="translateSources"
-    @apply="translateApply"
-  />
-
-  <PageBulkDialog
-    v-model="propsDialog"
-    :count="propsCount"
-    :descendants="propsDescendants"
-    @apply="saveProps"
-  />
-
-  <CmsDialog v-model="accessDialog" :title="$gettext('Access')" max-width="600">
-    <p class="hint">
-      {{
-        $ngettext(
-          'Apply access settings to %{num} page.',
-          'Apply access settings to %{num} pages.',
-          accessIds.length,
-          { num: accessIds.length }
-        )
-      }}
-    </p>
-    <PageAccess
-      v-if="accessDialog"
-      :ids="accessIds"
-      :descendants="accessDescendants"
-      @applied="accessApplied"
-    />
-  </CmsDialog>
 </template>
 
 <style scoped>
-.item-translating {
-  animation: item-translating 1.6s ease-in-out infinite;
-  color: rgb(var(--v-theme-primary));
-}
-
-@keyframes item-translating {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .item-translating {
-    animation: none;
-  }
-}
-
 .translate-progress {
   display: flex;
   align-items: center;
@@ -1065,97 +482,7 @@ export default {
 }
 
 .page-action-menu .v-list-group__header {
-  color: inherit;
   font-size: inherit;
-}
-
-.tree-node-inner .actions {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: 48px;
-  flex-shrink: 0;
-  justify-content: end;
-  margin-inline-end: 8px;
-}
-
-.tree-node-inner .btn-toggle .v-icon {
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.tree-node-inner .btn-toggle.open .v-icon {
-  transform: rotate(90deg);
-}
-
-.v-locale--is-rtl .tree-node-inner .btn-toggle.open .v-icon {
-  transform: scaleX(-1) rotate(90deg);
-}
-
-.tree-node-inner .spinner {
-  transform: rotate(90deg);
-  padding: 14px;
-  height: 48px;
-  width: 48px;
-}
-
-.tree-node-inner .item-content {
-  flex-wrap: wrap;
-  flex-direction: column;
-  justify-content: start;
-}
-
-.tree-node-inner .item-content.cut {
-  opacity: 0.7;
-}
-
-.tree-node-inner .item-content.missing .item-text {
-  opacity: 0.5;
-}
-
-.tree-node-inner .item-create {
-  padding-inline-start: 8px;
-  margin-inline-start: auto;
-  align-self: center;
-}
-
-.tree-node-inner .item-text {
-  color: rgba(var(--v-theme-on-surface), var(--v-high-emphasis-opacity));
-  outline: none;
-}
-
-.tree-node-inner .item-text:not(:focus) {
-  text-decoration: none;
-}
-
-.tree-node-inner .item-domain {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  display: block;
-}
-
-.tree-node-inner .item-domain,
-.tree-node-inner .item-to {
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
-
-.tree-node-inner .status-disabled .item-title {
-  text-decoration: line-through;
-}
-
-.tree-node-inner .item-aux {
-  min-height: 3rem;
-  min-width: 3rem;
-  text-align: end;
-  flex: auto;
-}
-
-@media (min-width: 360px) {
-  .tree-node-inner .actions {
-    max-width: 33%;
-  }
-
-  .tree-node-inner .item-content {
-    flex-direction: row;
-  }
 }
 
 /* screen reader texts rendered by he-tree */

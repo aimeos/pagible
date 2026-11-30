@@ -4,10 +4,10 @@
 import { defineAsyncComponent } from 'vue'
 import ActionMenu from './ActionMenu.vue'
 import Fields from './Fields.vue'
-import { useDrawerStore, useSchemaStore } from '../stores'
-import { clone } from '../utils'
+import { close, dialogOwner } from '../modal'
+import { useDrawerStore, useMessageStore, useSchemaStore } from '../stores'
+import { clone, debounce, INPUT_DELAY } from '../utils'
 import { typeLabelMixin } from '../i18n'
-import { schemaFields } from '../field'
 import {
   mdiCellphone,
   mdiClose,
@@ -23,33 +23,43 @@ import {
 const SchemaDialog = defineAsyncComponent(() => import('./SchemaDialog.vue'))
 
 export default {
-  mixins: [typeLabelMixin],
+  mixins: [dialogOwner, typeLabelMixin],
 
   components: {
     ActionMenu,
-    Fields,
-    SchemaDialog
+    Fields
   },
 
   props: {
     actions: { type: Boolean, default: false },
     readonly: { type: Boolean, default: false },
     element: { type: Object, required: true },
-    assets: { type: Object, default: () => ({}) },
+    // content entry of the page the actions apply to, the element itself or its reference
+    entry: { type: Object, default: null },
+    lang: { type: String, default: null },
     previewSize: { type: String, default: 'computer' },
-    saveCount: { type: Number, default: 0 },
-    type: { type: String, default: 'content' }
+    saveCount: { type: Number, default: 0 }
   },
 
-  emits: ['add-after', 'add-before', 'add-assets', 'change', 'patch-entry', 'remove', 'update:previewSize'],
+  // "edit" selects the added element or, with null, unselects the removed one,
+  // "close" asks the host to close the drawer
+  emits: ['close', 'edit', 'update:previewSize'],
+
+  // the page owns the edited element
+  inject: {
+    edit: { default: null }
+  },
+
+  // the field actions stop dictating if the drawer is closed
+  provide: {
+    aside: true
+  },
 
   setup() {
-    const drawer = useDrawerStore()
-    const schemas = useSchemaStore()
-
     return {
-      drawer,
-      schemas,
+      drawer: useDrawerStore(),
+      messages: useMessageStore(),
+      schemas: useSchemaStore(),
       mdiCellphone,
       mdiClose,
       mdiMonitor,
@@ -66,8 +76,17 @@ export default {
     return {
       modified: false,
       original: null,
-      vschemas: false
+      originalData: '' // JSON of the original data, compared after changes
     }
+  },
+
+  created() {
+    // compares the whole data after the last key stroke only, it's expensive for big elements
+    this.check = debounce(() => { this.modified = this.differs() }, INPUT_DELAY)
+  },
+
+  beforeUnmount() {
+    this.check.cancel()
   },
 
   computed: {
@@ -86,38 +105,73 @@ export default {
 
   methods: {
     // the owner applies the values to the element synchronously, so the changes are visible afterwards
-    change(values) {
-      this.$emit('patch-entry', this.element, { ...values, _changed: true })
-      this.modified = this.differs()
-      this.$emit('change', this.element)
+    // the element is passed by the handler because unmounting Fields flushes to the element it was rendered for,
+    // Fields checks its own readonly state, so the flush isn't dropped if the next element is readonly
+    change(element, values) {
+      this.edit?.update(element, values)
+
+      if (element === this.element) {
+        // an unchanged element is compared at once, a modified one after the last key stroke only
+        // because only changing the values back resets it and comparing big elements on each key is slow
+        if (this.modified) {
+          this.check()
+        } else {
+          this.modified = this.differs()
+        }
+      }
     },
 
-    changeTo(item) {
-      this.vschemas = false
+    // adds the chosen element before (0) or after (1) the entry or changes the type to the chosen one (null)
+    async choose(pos = null) {
+      // adding needs the save permission of the page, changing the type an editable element too
+      if (!this.actions || (pos === null && this.readonly)) return this.messages.denied()
 
-      if (this.readonly || !item?.type || item.type === this.element.type) return
+      const item = await this.own(SchemaDialog, { elements: pos !== null, lang: this.lang })
 
-      this.change({ type: item.type, _error: undefined })
-    },
-
-    close() {
-      if (this.element._changed) {
-        this.$emit('change', this.element)
+      if (!item) {
+        return
       }
 
-      this.drawer.aside = false
+      if (pos === null) {
+        return this.retype(item)
+      }
+
+      const near = this.entry || this.element
+      const entry = this.edit?.insert(item, near, pos, near.group || 'main')
+
+      if (entry) {
+        this.$emit('edit', entry)
+      }
     },
 
     differs() {
       return !!this.original && (
         this.element.type !== this.original.type ||
-        JSON.stringify(this.element.data || {}) !== JSON.stringify(this.original.data || {}) ||
-        JSON.stringify(this.element.files || []) !== JSON.stringify(this.original.files || [])
+        JSON.stringify(this.visible(this.element.data, this.element.type)) !== this.originalData
       )
     },
 
-    fields(type) {
-      return schemaFields(this, this.schemas, this.type, type)
+    // codes of the hidden fields, their values are set by the schema and not by the editor
+    hidden(type) {
+      const fields = this.schemas.content?.[type]?.fields || {}
+      return Object.keys(fields).filter((code) => fields[code]?.type === 'hidden')
+    },
+
+    remove() {
+      // removing needs the save permission of the page like adding
+      if (!this.actions) return this.messages.denied()
+
+      if (this.edit?.remove(this.entry || this.element)) {
+        this.$emit('edit', null)
+      }
+    },
+
+    retype(item) {
+      if (this.readonly || !item?.type || item.type === this.element.type) return
+
+      this.edit?.retype(this.element, item.type)
+      this.check.cancel()
+      this.modified = this.differs()
     },
 
     revert() {
@@ -126,32 +180,50 @@ export default {
       // keys added after the snapshot are cleared as well
       const cleared = Object.fromEntries(Object.keys(this.element).map((key) => [key, undefined]))
 
-      this.$emit('patch-entry', this.element, { ...cleared, ...clone(this.original) })
+      // hidden values are kept, otherwise the hidden fields set them again and the element is changed
+      const original = clone(this.original)
 
+      for (const code of this.hidden(original.type)) {
+        if (code in (this.element.data || {})) {
+          original.data = { ...original.data, [code]: this.element.data[code] }
+        }
+      }
+
+      // the mounted Fields component only reports changed fields, so its current error state is kept
+      this.edit?.patch(this.element, { ...cleared, ...original, _error: this.element._error })
+
+      this.check.cancel()
       this.modified = false
-      this.$nextTick(() => this.$refs.fields?.resetDirty?.())
-      this.$emit('change', this.element)
+      this.$nextTick(() => this.$refs.fields?.[0]?.resetDirty?.())
+      this.edit?.change('content')
     },
 
     snapshot() {
       this.original = clone(this.element)
+      this.originalData = JSON.stringify(this.visible(this.original.data, this.original.type))
+      // the immediate watcher runs before created()
+      this.check?.cancel()
       this.modified = false
-      this.vschemas = false
-      this.$nextTick(() => this.$refs.fields?.resetDirty?.())
+      // the schema dialog is closed when another element is edited or the page was saved
+      close(false, this.dialog)
+      this.$nextTick(() => this.$refs.fields?.[0]?.resetDirty?.())
+    },
+
+    // data without the hidden fields, which are set after the snapshot is taken
+    visible(data, type) {
+      const result = { ...data }
+
+      for (const code of this.hidden(type)) {
+        delete result[code]
+      }
+
+      return result
     }
   },
 
   watch: {
-    element: {
-      immediate: true,
-      handler() {
-        this.snapshot()
-      }
-    },
-
-    saveCount() {
-      this.snapshot()
-    }
+    element: { immediate: true, handler: 'snapshot' },
+    saveCount: 'snapshot'
   }
 }
 </script>
@@ -166,28 +238,25 @@ export default {
     width="480"
   >
     <v-toolbar class="element-toolbar" color="surface" density="compact">
-      <v-btn :icon="mdiClose" :aria-label="$gettext('Close')" @click="close" />
+      <v-btn :icon="mdiClose" :aria-label="$gettext('Close')" @click="$emit('close')" />
       <v-spacer />
-      <div class="element-actions">
+      <div v-if="actions" class="element-actions">
         <v-btn
-          v-if="actions"
-          @click="$emit('add-before')"
+          @click="choose(0)"
           :title="$gettext('Add element before')"
           :icon="mdiTableRowPlusBefore"
           class="btn-add-before"
           variant="text"
         />
         <v-btn
-          v-if="actions"
-          @click="$emit('add-after')"
+          @click="choose(1)"
           :title="$gettext('Add element after')"
           :icon="mdiTableRowPlusAfter"
           class="btn-add-after"
           variant="text"
         />
         <v-btn
-          v-if="actions"
-          @click="$emit('remove')"
+          @click="remove()"
           :title="$gettext('Remove element')"
           :icon="mdiTrashCanOutline"
           class="btn-remove"
@@ -227,7 +296,7 @@ export default {
       <v-spacer />
       <template v-if="actions && !readonly">
         <v-btn
-          @click="vschemas = true"
+          @click="choose()"
           :title="$gettext('Change to')"
           :icon="mdiSwapHorizontal"
           class="btn-change-type"
@@ -244,22 +313,20 @@ export default {
       </template>
     </div>
     <div class="fields">
-      <Fields
-        :key="`${element.id || ''}-${element.type}`"
-        ref="fields"
-        :data="element.data"
-        :files="element.files"
-        :fields="fields(element.type)"
-        :readonly="readonly"
-        :type="element.type"
-        :assets="assets"
-        @error="$emit('patch-entry', element, { _error: $event })"
-        @update:data="change({ data: $event })"
-        @update:files="change({ files: $event })"
-        @add-assets="$emit('add-assets', $event)"
-      />
+      <!-- single item loop so the handlers keep the element even if Fields emits while unmounting -->
+      <!-- refs inside v-for are arrays, so $refs.fields[0] is the mounted Fields -->
+      <template v-for="el in [element]" :key="`${el.id || ''}-${el.type}`">
+        <Fields
+          ref="fields"
+          :data="el.data"
+          :readonly="readonly"
+          :type="el.type"
+          compact
+          @error="edit?.patch(el, { _error: $event })"
+          @update:data="change(el, { data: $event })"
+        />
+      </template>
     </div>
-    <SchemaDialog v-model="vschemas" :elements="false" @add="changeTo" />
   </v-navigation-drawer>
 </template>
 
@@ -319,7 +386,8 @@ export default {
     padding-right: max(2px, env(safe-area-inset-right));
   }
 
-  .element-toolbar :deep(.v-btn) {
+  .element-toolbar :deep(.v-btn),
+  .element-info :deep(.v-btn) {
     min-height: 44px;
     min-width: 44px;
   }
@@ -329,23 +397,8 @@ export default {
     padding-right: max(4px, env(safe-area-inset-right));
   }
 
-  .element-info :deep(.v-btn) {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
   .fields {
     padding-inline: 12px;
-  }
-
-  .fields :deep(.item) {
-    margin-block: 16px;
-    padding-inline-start: 6px;
-  }
-
-  .fields :deep(.label) {
-    flex-wrap: wrap;
-    gap: 4px;
   }
 }
 </style>

@@ -2,18 +2,18 @@ import {
   backoff,
   bindReconnect,
   channelName,
+  connect,
   disconnect,
-  joinChannel,
+  emit,
+  on,
   realtime,
   resubscribe,
   resync,
-  setupEcho,
-  subscribe,
+  CHANGED,
   PATCH_ACTIONS,
   LIST_ACTIONS,
   RECONNECT,
 } from '../../../js/echo'
-import { setupReload } from '../../../js/livesync'
 
 describe('backoff()', () => {
   it('retries loading the Echo libraries with increasing delays', () => {
@@ -83,7 +83,7 @@ describe('realtime()', () => {
   })
 })
 
-describe('subscribe()', () => {
+describe('connect()', () => {
   beforeEach(() => {
     document.querySelector('[data-cy-root]').id = 'app'
     document.querySelector('#app').dataset.reverb = '{"key":"test","host":"127.0.0.1","port":1,"scheme":"http"}'
@@ -94,33 +94,30 @@ describe('subscribe()', () => {
     return disconnect()
   })
 
-  it('does not subscribe on a connection closed while the libraries were loading', () => {
-    const pending = subscribe('page', cy.stub())
+  it('does not join channels on a connection closed while the libraries were loading', () => {
+    const pending = connect(['page'])
+    const fn = cy.stub()
+    const off = on('page', fn)
 
-    return disconnect().then(() => pending).then((release) => {
-      expect(release).to.be.null
+    return disconnect().then(() => pending).then(() => {
+      resync()
+      off()
+      expect(fn).not.to.have.been.called
     })
   })
 
-  it('does not count releases of a closed connection for the current one', () => {
-    let stale
+  it('emits a reconnect for the joined types only', () => {
+    const page = cy.stub()
+    const file = cy.stub()
+    const offs = [on('page', page), on('file', file)]
 
-    return subscribe('page', cy.stub())
-      .then((release) => {
-        stale = release
-        return disconnect()
-      })
-      .then(() => subscribe('page', cy.stub()))
-      .then((current) => {
-        const timeout = cy.spy(window, 'setTimeout')
-        const idle = () => timeout.getCalls().filter((call) => call.args[1] === 5 * 60 * 1000)
+    return connect(['page']).then(() => {
+      resync()
+      offs.forEach((off) => off())
 
-        stale()
-        expect(idle()).to.have.length(0)
-
-        current()
-        expect(idle()).to.have.length(1)
-      })
+      expect(page).to.have.been.calledOnceWith(null, RECONNECT)
+      expect(file).not.to.have.been.called
+    })
   })
 })
 
@@ -151,28 +148,50 @@ describe('action vocabularies', () => {
   })
 })
 
-describe('resync()', () => {
-  it('notifies every subscriber with (null, RECONNECT)', () => {
-    const calls = []
-    const a = (event, name) => calls.push(['a', event, name])
-    const b = (event, name) => calls.push(['b', event, name])
+describe('on() and emit()', () => {
+  it('calls the listeners of the type until they are removed', () => {
+    const page = cy.stub()
+    const file = cy.stub()
+    const off = on('page', page)
+    const offFile = on('file', file)
 
-    resync([a, b])
+    emit('page', 'saved', { id: 'p1' })
+    off()
+    emit('page', 'saved', { id: 'p2' })
+    offFile()
 
-    expect(calls).to.deep.equal([
-      ['a', null, RECONNECT],
-      ['b', null, RECONNECT],
-    ])
+    expect(page).to.have.been.calledOnceWith({ id: 'p1' }, 'saved')
+    expect(file).not.to.have.been.called
   })
 
-  it('keeps notifying subscribers when one throws', () => {
+  it('keeps notifying listeners when one throws', () => {
+    const warning = cy.stub(console, 'warn')
+    const fn = cy.stub()
+    const offs = [on('page', () => { throw new Error('boom') }), on('page', fn)]
+
+    emit('page', CHANGED, { id: 'p1' })
+    offs.forEach((off) => off())
+
+    expect(fn).to.have.been.calledOnceWith({ id: 'p1' }, CHANGED)
+    expect(warning).to.have.been.calledOnce
+  })
+})
+
+describe('resync()', () => {
+  it('notifies the listeners of the passed types with (null, RECONNECT)', () => {
     const calls = []
-    const a = () => { throw new Error('boom') }
-    const b = (event, name) => calls.push(['b', event, name])
+    const offs = [
+      on('page', (event, name) => calls.push(['page', event, name])),
+      on('file', (event, name) => calls.push(['file', event, name])),
+    ]
 
-    resync([a, b])
+    resync(['page', 'file'])
+    offs.forEach((off) => off())
 
-    expect(calls).to.deep.equal([['b', null, RECONNECT]])
+    expect(calls).to.deep.equal([
+      ['page', null, RECONNECT],
+      ['file', null, RECONNECT],
+    ])
   })
 })
 
@@ -193,134 +212,5 @@ describe('resubscribe()', () => {
 
   it('does nothing without a connection', () => {
     expect(() => resubscribe(null)).not.to.throw()
-  })
-})
-
-describe('Echo lifecycle', () => {
-  const flush = () => new Promise((done) => setTimeout(done))
-
-  it('returns a disposer that runs the subscription cleanup once', () => {
-    const cleanup = cy.stub()
-    const dispose = setupEcho('page', () => {}, LIST_ACTIONS, () => Promise.resolve(cleanup))
-
-    return flush().then(() => {
-      expect(cleanup).not.to.have.been.called
-
-      dispose()
-      dispose()
-      expect(cleanup).to.have.been.calledOnce
-    })
-  })
-
-  it('owns several typed subscriptions as one lifecycle', () => {
-    const callbacks = {}
-    const cleanups = { element: cy.stub(), file: cy.stub() }
-    const connect = cy.stub().callsFake((type, callback) => {
-      callbacks[type] = callback
-      return Promise.resolve(cleanups[type])
-    })
-    const onEvent = cy.stub()
-    const dispose = setupEcho(['element', 'file'], onEvent, LIST_ACTIONS, connect)
-
-    return flush().then(() => {
-      callbacks.file({ id: 'file-1' }, 'saved')
-      expect(onEvent).to.have.been.calledWith({ id: 'file-1' }, 'saved', 'file')
-
-      dispose()
-      expect(cleanups.element).to.have.been.calledOnce
-      expect(cleanups.file).to.have.been.calledOnce
-    })
-  })
-
-  it('cleans successful typed subscriptions when another one fails', () => {
-    const cleanup = cy.stub()
-    const warning = cy.stub(console, 'warn')
-    const connect = cy.stub().callsFake((type) => type === 'element'
-      ? Promise.resolve(cleanup)
-      : Promise.reject(new Error('denied'))
-    )
-    const dispose = setupEcho(['element', 'file'], () => {}, LIST_ACTIONS, connect)
-
-    return flush().then(() => {
-      expect(cleanup).to.have.been.calledOnce
-      expect(warning).to.have.been.calledOnce
-
-      dispose()
-      expect(cleanup).to.have.been.calledOnce
-    })
-  })
-
-  it('cleans a pending subscription disposed before it resolves', () => {
-    const cleanup = cy.stub()
-    let resolve
-
-    const dispose = setupEcho('page', () => {}, LIST_ACTIONS, () => new Promise((done) => { resolve = done }))
-
-    dispose()
-    expect(cleanup).not.to.have.been.called
-    resolve(cleanup)
-
-    return flush().then(() => {
-      expect(cleanup).to.have.been.calledOnce
-
-      dispose()
-      expect(cleanup).to.have.been.calledOnce
-    })
-  })
-
-  it('reloads a detail view debounced and cancels it on dispose', () => {
-    const wait = () => new Promise((done) => setTimeout(done, 400))
-    const reload = cy.stub()
-    let callback
-
-    const connect = (type, cb) => { callback = cb; return Promise.resolve(null) }
-    const dispose = setupReload('page', 'page-1', reload, () => true, connect)
-
-    callback({ id: 'other' }, 'saved')
-    callback({ id: 'page-1' }, 'saved')
-    callback({ ids: ['page-1'] }, 'translated')
-
-    return wait().then(() => {
-      expect(reload).to.have.been.calledOnce
-
-      callback(null, RECONNECT)
-      dispose()
-      return wait()
-    }).then(() => {
-      expect(reload).to.have.been.calledOnce
-    })
-  })
-})
-
-describe('joinChannel()', () => {
-  it('leaves the channel when the last subscriber is released', () => {
-    const echo = { leave: cy.stub() }
-    const refs = new Map()
-    const first = joinChannel(echo, 'cms.page', refs)
-    const second = joinChannel(echo, 'cms.page', refs)
-
-    first()
-    first()
-    expect(echo.leave).not.to.have.been.called
-
-    second()
-    expect(echo.leave).to.have.been.calledOnceWith('cms.page')
-    expect(refs.size).to.equal(0)
-  })
-
-  it('ignores releases after the counts were cleared', () => {
-    const echo = { leave: cy.stub() }
-    const refs = new Map()
-    const old = joinChannel(echo, 'cms.page', refs)
-
-    refs.clear()
-    const current = joinChannel(echo, 'cms.page', refs)
-    old()
-
-    expect(echo.leave).not.to.have.been.called
-    expect(refs.get('cms.page').count).to.equal(1)
-
-    current()
-    expect(echo.leave).to.have.been.calledOnce
   })
 })

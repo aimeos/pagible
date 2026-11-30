@@ -9,17 +9,27 @@ import { ucfirst } from './utils'
 // and the allowlist below at module-evaluation time.
 const modules = import.meta.glob('@/fields/*.vue')
 
-/**
- * Map of registered field component name (e.g. "Text") to its async loader.
- *
- * Used by main.js to register the field components globally.
- */
-export const fieldComponents = Object.fromEntries(
+// Map of the field component names to their async loaders
+const loaders = Object.fromEntries(
   Object.entries(modules).map(([path, loader]) => [
     path.split('/').at(-1).replace(/\.vue$/, ''),
     loader
   ])
 )
+
+// media field types rendered by the File field
+const ALIASES = ['Audio', 'Image', 'Media', 'Video']
+
+/**
+ * Map of registered field component name (e.g. "Text") to its async loader.
+ *
+ * The media fields are aliases of the File field which uses the schema type as profile.
+ * Used by main.js to register the field components globally.
+ */
+export const fieldComponents = {
+  ...loaders,
+  ...Object.fromEntries(ALIASES.map((name) => [name, loaders.File]))
+}
 
 /**
  * Set of valid field component names, derived from the same glob that registers
@@ -29,24 +39,13 @@ export const fieldComponents = Object.fromEntries(
 const fieldTypes = new Set(Object.keys(fieldComponents))
 
 /** Field components supporting private file storage controlled by page access. */
-export const protectTypes = new Set(['Audio', 'File', 'Image', 'Images', 'Media', 'Video'])
+export const protectTypes = new Set(['File', 'Images', ...ALIASES])
 
 /** Field components rendering the `hint` config option themselves as Vuetify input hint. */
 export const hintTypes = new Set([
   'Autocomplete', 'Checkbox', 'Color', 'Combobox', 'Date', 'Html', 'Number', 'Plaintext',
   'Radio', 'Range', 'Select', 'Slider', 'String', 'Switch', 'Url'
 ])
-
-/** AI text generation context for the field config with the given code and the surrounding data. */
-export const aiContext = (field, code, data) => [
-  'generate for field "' + (field.label || code) + '"',
-  'required output format is "' + field.type + '"',
-  field.min ? 'minimum characters: ' + field.min : null,
-  field.max ? 'maximum characters: ' + field.max : null,
-  field.placeholder ? 'hint text: ' + field.placeholder : null,
-  field.hint ? 'field description: ' + field.hint : null,
-  'context information as JSON: ' + JSON.stringify(data)
-]
 
 /** Registered field component name for the schema field type, "Hidden" for unknown types. */
 export const toName = (type) => {

@@ -2,10 +2,10 @@ import TranslateDialog from '../../../js/components/TranslateDialog.vue'
 import { useLanguageStore } from '../../../js/stores'
 
 function mountDialog(props = {}) {
-  const onApply = cy.spy().as('apply')
+  const onClose = cy.spy().as('close')
 
   return cy.mount(TranslateDialog, {
-    props: { modelValue: true, count: 2, langs: ['de'], onApply, ...props },
+    props: { modelValue: true, count: 2, langs: ['de'], onClose, ...props },
     global: {
       plugins: [{
         install() {
@@ -25,7 +25,7 @@ describe('TranslateDialog', () => {
     cy.get('.translate-lang[data-lang="de"] input').should('be.checked')
     cy.get('.translate-lang[data-lang="fr"] input').should('not.be.checked').check()
     cy.get('.btn-translate').click()
-    cy.get('@apply').should('have.been.calledOnceWith', { langs: ['de', 'fr'] })
+    cy.get('@close').should('have.been.calledOnceWith', ['de', 'fr'])
   })
 
   it('hides the source languages of the pages', () => {
@@ -34,7 +34,7 @@ describe('TranslateDialog', () => {
     cy.get('.translate-lang[data-lang="en"]').should('not.exist')
     cy.get('.translate-lang[data-lang="fr"]').should('exist')
     cy.get('.btn-translate').click()
-    cy.get('@apply').should('have.been.calledOnceWith', { langs: ['de'] })
+    cy.get('@close').should('have.been.calledOnceWith', ['de'])
   })
 
   it('enables all languages while the needed ones are unknown', () => {
@@ -52,7 +52,7 @@ describe('TranslateDialog', () => {
     cy.get('.translate-lang[data-lang="de"] input').should('be.disabled').and('not.be.checked')
     cy.get('.translate-lang[data-lang="fr"] input').should('not.be.disabled').check()
     cy.get('.btn-translate').click()
-    cy.get('@apply').should('have.been.calledOnceWith', { langs: ['fr'] })
+    cy.get('@close').should('have.been.calledOnceWith', ['fr'])
   })
 
   it('reports if nothing needs to be translated', () => {
@@ -61,6 +61,13 @@ describe('TranslateDialog', () => {
     cy.get('.translate-lang input:disabled').should('have.length', 3)
     cy.get('.nothing').should('exist')
     cy.get('.btn-translate').should('be.disabled')
+  })
+
+  it('closes with false when cancelled', () => {
+    mountDialog()
+
+    cy.contains('.v-btn', 'Cancel').click()
+    cy.get('@close').should('have.been.calledOnceWith', false)
   })
 
   it('disables translating without a language', () => {

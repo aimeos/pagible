@@ -31,13 +31,10 @@ function setupSchemaPlugin() {
 
 function mountDetail(props = {}, perms = {}) {
   return cy.mount(ElementDetailItem, {
-    props: { item: { ...item }, assets: {}, ...props },
+    props: { item: { ...item }, ...props },
     global: {
       stubs,
       plugins: [setupSchemaPlugin()],
-      provide: {
-        locales: (all) => all ? ['', 'en', 'de'] : ['en', 'de'],
-      },
     },
   }).then(() => {
     const user = useUserStore()
@@ -83,15 +80,11 @@ describe('ElementDetailItem', () => {
     cy.mount(ElementDetailItem, {
       props: {
         item: original,
-        assets: {},
         onPatch: onUpdate,
       },
       global: {
         stubs,
         plugins: [setupSchemaPlugin()],
-        provide: {
-          locales: () => ['en', 'de'],
-        },
       },
     }).then(() => {
       const user = useUserStore()

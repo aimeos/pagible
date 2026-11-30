@@ -2,34 +2,35 @@
 
 <script>
 import gql from 'graphql-tag'
-import DetailRefs from '../components/DetailRefs.vue'
 import ElementDetailItem from '../components/ElementDetailItem.vue'
 import { useSchemaStore } from '../stores'
-import { applyResult } from '../merge'
 import { detailBase, useDetail } from '../detail'
 import { FILE_FIELDS, fileMap } from '../files'
 import { references } from '../history'
 import { markRaw } from 'vue'
-import { frozenParse, safeParse } from '../json'
+import { safeParse } from '../json'
 import { clone, itemTitle } from '../utils'
+
+// fields of the latest version and the history versions
+const ELEMENT_FIELDS = `
+  id
+  published
+  publish_at
+  data
+  editor
+  created_at
+  files {
+    ...CmsFileFields
+  }
+`
 
 const FETCH_ELEMENT = gql`
   ${FILE_FIELDS}
   query ($id: ID!) {
     element(id: $id) {
       id
-      files {
-        ...CmsFileFields
-      }
       latest {
-        id
-        published
-        data
-        editor
-        created_at
-        files {
-          ...CmsFileFields
-        }
+        ${ELEMENT_FIELDS}
       }
     }
   }
@@ -51,15 +52,7 @@ const FETCH_ELEMENT_VERSIONS = gql`
     element(id: $id) {
       id
       versions {
-        id
-        published
-        publish_at
-        data
-        editor
-        created_at
-        files {
-          ...CmsFileFields
-        }
+        ${ELEMENT_FIELDS}
       }
     }
   }
@@ -70,20 +63,18 @@ export default {
 
   components: {
     ...detailBase.components,
-    DetailRefs,
     ElementDetailItem
   },
 
-  data: () => ({
-    assets: {}
-  }),
-
   setup() {
-    return { ...useDetail('element'), schemas: useSchemaStore() }
+    return {
+      ...useDetail('element', { fetch: FETCH_ELEMENT, versions: FETCH_ELEMENT_VERSIONS }),
+      schemas: useSchemaStore()
+    }
   },
 
   created() {
-    this.schemas.load()
+    this.schemas.load().catch((error) => this.messages.error(this.$gettext('Error fetching content elements'), error))
   },
 
   computed: {
@@ -96,9 +87,6 @@ export default {
     // the state compared in the history dialog, taken when it opens like in the page view
     historyCurrent() {
       const item = this.item
-      const ids = new Set(item.files || [])
-      const files = Object.fromEntries(Object.entries(this.assets).filter(([id]) => ids.has(id)))
-
       return markRaw({
         data: Object.freeze({
           data: clone(item.data || {}),
@@ -107,37 +95,16 @@ export default {
           type: item.type,
           name: item.name,
         }),
-        files: markRaw(files)
+        files: this.used(references(item.data || {}))
       })
     },
 
-    // the assets map is raw, so replace it to make the added files visible
-    addAssets(map) {
-      this.assets = markRaw({ ...this.assets, ...map })
+    // applies the fetched element and its latest version
+    load(element) {
+      Object.assign(this.item, safeParse(element.latest?.data))
+      this.item.latestId = element.latest?.id
+      this.assets = markRaw(fileMap(element.latest?.files || []))
     },
-
-    // loads the latest version into the open editor; resolves true on success so the caller
-    // can defer the websocket subscription until the initial load completed
-    reload() {
-      return this.reloadVersion(FETCH_ELEMENT, this.$gettext('Error fetching element'), (element) => {
-        Object.assign(this.item, safeParse(element.latest?.data))
-        this.item.latestId = element.latest?.id
-
-        const files = element.latest?.files || element.files || []
-        this.assets = markRaw(fileMap(files))
-        this.item.files = files.map(file => file.id)
-      }, () => !this.dirty)
-    },
-
-    apply(changes, version) {
-      if (version) this.assets = markRaw({ ...version.files, ...this.assets })
-      Object.assign(this.item, changes)
-      if ('data' in changes) this.item.files = references(this.item.data)
-      this.markChanged()
-      this.vhistory = false
-    },
-
-    files: fileMap,
 
     saveItem(quiet) {
       return this.saveWith(() => {
@@ -160,81 +127,40 @@ export default {
         }
       }, (result, edited, sent) => {
         const el = result.data?.saveElement
-        const changed = el?.changed ? markRaw(safeParse(el.changed)) : null
 
-        if (changed?.latest?.id || el?.latest?.id) {
-          this.item.latestId = changed?.latest?.id ?? el.latest.id
-        }
-
-        applyResult(this, changed, this.$gettext('Element saved successfully'), quiet, edited, sent)
-
-        this.saved(el?.latest)
+        this.savedResult(el, this.$gettext('Element saved successfully'), quiet, edited, sent)
+        this.saved(el?.latest, sent)
       }, this.$gettext('Error saving element'))
     },
 
-    use(version, clean = false) {
-      Object.assign(this.item, version.data)
-
-      this.assets = markRaw({ ...(version.files || {}) })
-      this.item.files = Object.keys(version.files || {})
-
-      this.vhistory = false
-      this.markChanged()
-      if (clean) this.reset()
-    },
-
-    versions(id) {
-      return this.loadVersions(FETCH_ELEMENT_VERSIONS, id, v => {
-        return Object.freeze({
-          ...v,
-          data: frozenParse(v.data),
-          files: Object.freeze(this.files(v.files || []))
-        })
-      })
+    versionFiles(version) {
+      return fileMap(version.files || [])
     }
   }
 }
 </script>
 
 <template>
-  <DetailAppBar v-bind="bar" :label="$gettext('Element')" :has-latest="!!item.latestId" />
+  <DetailShell
+    ref="shell"
+    v-model:tab="tab"
+    :bar="bar"
+    :item="item"
+    :assets="assets"
+    :label="$gettext('Element')"
+    :loading="loading"
+    refs
+  >
+    <template #tabs>
+      <v-tab value="element" :class="{ changed: dirty.element, error: error }">{{
+        $gettext('Element')
+      }}</v-tab>
+    </template>
 
-  <v-main class="element-details" :aria-label="$gettext('Element')">
-    <v-progress-linear v-if="loading" indeterminate color="primary" />
-    <v-form v-else ref="form" @submit.prevent>
-      <v-tabs class="detail-tabs" fixed-tabs hide-slider v-model="tab">
-        <v-tab value="element" :class="{ changed: dirty, error: error }">{{
-          $gettext('Element')
-        }}</v-tab>
-        <v-tab value="refs">{{ $gettext('Used by') }}</v-tab>
-        <v-tab v-for="(sp, key) in subpanels" :key="key" :value="'ext-' + key">
-          {{ label(sp) }}
-        </v-tab>
-      </v-tabs>
-
-      <v-window v-model="tab" :touch="false">
-        <v-window-item value="element">
-          <ElementDetailItem
-            @patch="itemUpdated"
-            @add-assets="addAssets"
-            @error="error = $event"
-            :assets="assets"
-            :item="item"
-          />
-        </v-window-item>
-
-        <v-window-item value="refs">
-          <DetailRefs :item="item" type="element" />
-        </v-window-item>
-
-        <v-window-item v-for="(sp, key) in subpanels" :key="key" :value="'ext-' + key">
-          <component :is="sp.component" :item="item" :assets="assets" />
-        </v-window-item>
-      </v-window>
-    </v-form>
-  </v-main>
-
-  <AsideMeta :item="item" />
-
-  <DetailDialogs v-bind="dialogs" />
+    <template #windows>
+      <v-window-item value="element">
+        <ElementDetailItem @patch="apply" @error="error = $event" :item="item" />
+      </v-window-item>
+    </template>
+  </DetailShell>
 </template>

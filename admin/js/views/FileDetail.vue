@@ -2,9 +2,7 @@
 
 <script>
 import gql from 'graphql-tag'
-import DetailRefs from '../components/DetailRefs.vue'
 import FileDetailItem from '../components/FileDetailItem.vue'
-import { applyResult, hasUnresolved } from '../merge'
 import { detailBase, useDetail } from '../detail'
 import { markRaw } from 'vue'
 import { mdiUpload } from '@mdi/js'
@@ -14,18 +12,24 @@ import { clone } from '../utils'
 // fields the user edits, which are kept if they were changed while saving
 const EDITABLE = ['description', 'lang', 'name', 'transcription']
 
+// fields of the latest version and the history versions
+const FILE_VERSION_FIELDS = `
+  id
+  published
+  publish_at
+  aux
+  data
+  editor
+  created_at
+`
+
 const FETCH_FILE = gql`
   query ($id: ID!) {
     file(id: $id) {
       disk
       id
       latest {
-        id
-        published
-        aux
-        data
-        editor
-        created_at
+        ${FILE_VERSION_FIELDS}
       }
     }
   }
@@ -37,13 +41,7 @@ const SAVE_FILE = gql`
       disk
       id
       latest {
-        id
-        aux
-        data
-        published
-        publish_at
-        editor
-        created_at
+        ${FILE_VERSION_FIELDS}
       }
       changed
     }
@@ -56,13 +54,7 @@ const FETCH_FILE_VERSIONS = gql`
       disk
       id
       versions {
-        id
-        published
-        publish_at
-        aux
-        data
-        editor
-        created_at
+        ${FILE_VERSION_FIELDS}
       }
     }
   }
@@ -71,9 +63,11 @@ const FETCH_FILE_VERSIONS = gql`
 export default {
   extends: detailBase,
 
+  // sections checked for unresolved conflicts
+  changeSections: ['data', 'aux'],
+
   components: {
     ...detailBase.components,
-    DetailRefs,
     FileDetailItem
   },
 
@@ -87,7 +81,7 @@ export default {
   }),
 
   setup() {
-    return { ...useDetail('file'), mdiUpload }
+    return { ...useDetail('file', { fetch: FETCH_FILE, versions: FETCH_FILE_VERSIONS }), mdiUpload }
   },
 
   created() {
@@ -97,14 +91,16 @@ export default {
   computed: {
     changeTargets() {
       return markRaw({ data: this.item, aux: this.item })
-    },
-
-    hasConflict() {
-      return hasUnresolved(this.changed, ['data', 'aux'])
     }
   },
 
   methods: {
+    // a changed path replaces the file which would be uploaded by the next save
+    apply(changes, version = null, keys = this.type) {
+      if ('path' in changes) this.file = null
+      detailBase.methods.apply.call(this, changes, version, keys)
+    },
+
     // the state compared in the history dialog, taken when it opens like in the page view
     historyCurrent() {
       const item = this.item
@@ -123,25 +119,6 @@ export default {
       })
     },
 
-    // loads the latest version into the open editor; resolves true on success so the caller
-    // can defer the websocket subscription until the initial load completed
-    reload() {
-      return this.reloadVersion(FETCH_FILE, this.$gettext('Error fetching file'), (file) => {
-        const latest = file.latest
-
-        Object.assign(this.item, safeParse(latest?.data), safeParse(latest?.aux))
-        this.item.disk = file.disk
-        this.item.latestId = latest?.id
-        this.savedPreviews = this.previewsJson()
-      }, () => !this.dirty)
-    },
-
-    apply(changes) {
-      Object.assign(this.item, changes)
-      this.markChanged()
-      this.vhistory = false
-    },
-
     // applies changes that are already saved without making the item dirty
     itemSynced(patch) {
       Object.assign(this.item, patch)
@@ -152,6 +129,16 @@ export default {
     fileUpdated(event) {
       this.file = event
       this.markChanged()
+    },
+
+    // applies the fetched file and its latest version
+    load(file) {
+      const latest = file.latest
+
+      Object.assign(this.item, safeParse(latest?.data), safeParse(latest?.aux))
+      this.item.disk = file.disk
+      this.item.latestId = latest?.id
+      this.savedPreviews = this.previewsJson()
     },
 
     media(data) {
@@ -181,13 +168,16 @@ export default {
       event.target.value = ''
 
       if (!file) return
+      if (!this.canWrite('save')) return this.messages.denied()
 
       // running saves may upload the previous file, which mustn't be restored afterwards
       while (this.saveRunning) {
         await this.saveRunning.catch(() => false)
       }
 
-      const dirty = this.dirty
+      if (this.destroyed) return
+
+      const dirty = { ...this.dirty }
       const prev = this.file
 
       this.fileUpdated(file)
@@ -196,7 +186,8 @@ export default {
       // a rejected file mustn't be uploaded again by the next save
       if (!(await this.save()) && this.file === file) {
         this.file = prev
-        this.dirty = dirty || this.edits !== edits
+        // the previous state stays unless the item was edited meanwhile
+        if (this.edits === edits) this.dirty = dirty
       }
     },
 
@@ -221,12 +212,11 @@ export default {
           latestId: this.item.latestId
         },
         context: {
-          hasUpload: true
+          hasUpload: !!upload
         }
       }), (result, edited, sent) => {
         const file = result.data?.saveFile
         const latest = file?.latest
-        const changed = file?.changed ? markRaw(safeParse(file.changed)) : null
         const data = { ...safeParse(latest?.data), ...safeParse(latest?.aux) }
 
         // fields edited while saving are kept and sent by the next save
@@ -235,7 +225,6 @@ export default {
         }
 
         Object.assign(this.item, data)
-        this.item.latestId = latest?.id
         this.savedPreviews = this.previewsJson()
 
         // the uploaded image is saved now, later saves must not upload it again
@@ -243,40 +232,36 @@ export default {
           this.file = null
         }
 
-        applyResult(this, changed, this.$gettext('File saved successfully'), quiet, edited, sent)
+        this.savedResult(file, this.$gettext('File saved successfully'), quiet, edited, sent)
 
-        this.saved(latest)
+        this.saved(latest, sent)
         this.onSaved?.()
       }, this.$gettext('Error saving file'))
     },
 
+    // discarding the changes or restoring another path also drops the file which would be uploaded by the next save
     use(version, clean = false) {
-      Object.assign(this.item, version.data)
-      this.vhistory = false
-      this.markChanged()
-
-      // discarding the changes also drops the file which would be uploaded by the next save
-      if (clean) {
-        this.file = null
-        this.reset()
-      }
+      if (clean || (version.data?.path && version.data.path !== this.item.path)) this.file = null
+      detailBase.methods.use.call(this, version, clean)
     },
 
-    versions(id) {
-      return this.loadVersions(FETCH_FILE_VERSIONS, id, v => {
-        const data = Object.assign(safeParse(v.data), safeParse(v.aux))
-        const item = { ...v, data: Object.freeze(data) }
-        delete item.aux
-        item.files = this.media(item.data)
-        return Object.freeze(item)
-      })
+    versionFiles(version, data) {
+      return this.media(data)
     }
   }
 }
 </script>
 
 <template>
-  <DetailAppBar v-bind="bar" :label="$gettext('File')" :has-latest="!!item.latestId">
+  <DetailShell
+    ref="shell"
+    v-model:tab="tab"
+    :bar="bar"
+    :item="item"
+    :label="$gettext('File')"
+    :loading="loading"
+    refs
+  >
     <template #actions>
       <v-btn
         v-if="canWrite('save')"
@@ -288,43 +273,22 @@ export default {
       />
       <input @change="replace($event)" ref="upload" type="file" hidden />
     </template>
-  </DetailAppBar>
 
-  <v-main class="file-details" :aria-label="$gettext('File')">
-    <v-progress-linear v-if="loading" indeterminate color="primary" />
-    <v-form v-else ref="form" @submit.prevent>
-      <v-tabs class="detail-tabs" fixed-tabs hide-slider v-model="tab">
-        <v-tab value="file" :class="{ changed: dirty }">{{
-          $gettext('File')
-        }}</v-tab>
-        <v-tab value="refs">{{ $gettext('Used by') }}</v-tab>
-        <v-tab v-for="(sp, key) in subpanels" :key="key" :value="'ext-' + key">
-          {{ label(sp) }}
-        </v-tab>
-      </v-tabs>
+    <template #tabs>
+      <v-tab value="file" :class="{ changed: dirty.file }">{{
+        $gettext('File')
+      }}</v-tab>
+    </template>
 
-      <v-window v-model="tab" :touch="false">
-        <v-window-item value="file">
-          <FileDetailItem
-            @patch="itemUpdated"
-            @sync="itemSynced"
-            @update:file="fileUpdated"
-            :item="item"
-          />
-        </v-window-item>
-
-        <v-window-item value="refs">
-          <DetailRefs :item="item" type="file" />
-        </v-window-item>
-
-        <v-window-item v-for="(sp, key) in subpanels" :key="key" :value="'ext-' + key">
-          <component :is="sp.component" :item="item" />
-        </v-window-item>
-      </v-window>
-    </v-form>
-  </v-main>
-
-  <AsideMeta :item="item" />
-
-  <DetailDialogs v-bind="dialogs" />
+    <template #windows>
+      <v-window-item value="file">
+        <FileDetailItem
+          @patch="apply"
+          @sync="itemSynced"
+          @update:file="fileUpdated"
+          :item="item"
+        />
+      </v-window-item>
+    </template>
+  </DetailShell>
 </template>

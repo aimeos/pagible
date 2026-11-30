@@ -1,109 +1,45 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import gql from 'graphql-tag'
 import {
   mdiLock,
-  mdiMusic,
-  mdiTranslate,
-  mdiViewGridOutline,
-  mdiYoutube
+  mdiViewGridOutline
 } from '@mdi/js'
-import ActionItem from './ActionItem.vue'
-import EditBulkDialog from './EditBulkDialog.vue'
+import FileTypeIcon from './FileTypeIcon.vue'
 import FileUploadButtons from './FileUploadButtons.vue'
-import ListBulkMenu from './ListBulkMenu.vue'
-import ListItemMenu from './ListItemMenu.vue'
-import ListReload from './ListReload.vue'
-import ListSearch from './ListSearch.vue'
+import ListActions from './ListActions.vue'
+import ListHeader from './ListHeader.vue'
+import ListItemContent from './ListItemContent.vue'
 import ListStatus from './ListStatus.vue'
-import ListSort from './ListSort.vue'
-import { createFile, FILE_FIELDS, normalizeFile, previewUrl } from '../files'
-import { listBase, useList } from '../lists'
+import { addFile, FILE_FIELDS, FILE_LIST_FIELDS, normalizeFile, previewUrl } from '../files'
+import { flatList, listQuery, SORT_BASE, useList, versionMeta } from '../lists'
 import { useLanguageStore } from '../stores'
 import { filesrcset } from '../urls'
-import { formatDate } from '../utils'
-import { versionMeta } from '../pages'
+import { fileTranslateBatch } from '../filetranslatebatch'
 
-const FILE_LIST_FIELDS = `...CmsFileFields
-        latest {
-          id
-          published
-          publish_at
-          data
-          editor
-          created_at
-        }
-        byversions_count`
-
-const FETCH_FILES = gql`
-  ${FILE_FIELDS}
-  query (
-    $filter: FileFilter
-    $sort: [QueryFilesSortOrderByClause!]
-    $limit: Int!
-    $page: Int!
-    $trashed: Trashed
-    $publish: Publish
-  ) {
-    files(
-      filter: $filter
-      sort: $sort
-      first: $limit
-      page: $page
-      trashed: $trashed
-      publish: $publish
-    ) {
-      data {
-        ${FILE_LIST_FIELDS}
-      }
-      paginatorInfo {
-        lastPage
-      }
-    }
-  }
-`
-
-const TRANSLATE_FILES = gql`
-  ${FILE_FIELDS}
-  mutation ($id: [ID!]!, $lang: [String!]!) {
-    translateFiles(id: $id, lang: $lang) {
-      ${FILE_LIST_FIELDS}
-    }
-  }
-`
+const FETCH_FILES = listQuery('file', FILE_LIST_FIELDS, FILE_FIELDS)
 
 const SORT_OPTIONS = Object.freeze([
-  { column: 'ID', order: 'DESC', label: 'Latest' },
-  { column: 'ID', order: 'ASC', label: 'Oldest' },
-  { column: 'LATEST_ID', order: 'DESC', label: 'Latest edit' },
-  { column: 'LATEST_ID', order: 'ASC', label: 'Oldest edit' },
-  { column: 'NAME', order: 'ASC', label: 'Name' },
+  ...SORT_BASE,
   { column: 'MIME', order: 'ASC', label: 'MIME' },
   { column: 'LANG', order: 'ASC', label: 'Language' },
   { column: 'EDITOR', order: 'ASC', label: 'Editor' },
   { column: 'BYVERSIONS_COUNT', order: 'ASC', label: 'Usage' }
 ])
 
-// the server accepts at most 100 files and 10 languages per translation request,
-// smaller file chunks keep the requests short and show the progress more often
-const TRANSLATE_FILES_CHUNK = 10
-const TRANSLATE_LANGS_CHUNK = 5
-
 export default {
-  extends: listBase,
+  extends: flatList,
 
   components: {
-    ActionItem,
-    ListBulkMenu,
-    ListItemMenu,
-    EditBulkDialog,
+    ListActions,
+    FileTypeIcon,
     FileUploadButtons,
-    ListReload,
-    ListSearch,
-    ListStatus,
-    ListSort
+    ListHeader,
+    ListItemContent,
+    ListStatus
   },
+
+  mixins: [fileTranslateBatch],
 
   props: {
     grid: { type: Boolean, default: false }
@@ -111,198 +47,68 @@ export default {
 
   data() {
     return {
-      vgrid: this.settings.getData('file', 'grid') ?? this.grid,
-      // progress of the running translation as { done, total } or null
-      translating: null
+      vgrid: this.settings.getData('file', 'grid') ?? this.grid
     }
   },
 
   setup() {
     return {
-      ...useList('file', FETCH_FILES, (vm) => vm.$refs.upload?.click()),
+      ...useList('file', FETCH_FILES, (vm) => vm.upload('public')),
       languages: useLanguageStore(),
       mdiViewGridOutline,
       mdiLock,
-      mdiMusic,
-      mdiTranslate,
-      mdiYoutube,
       sortOptions: SORT_OPTIONS,
       filesrcset,
-      formatDate,
       previewUrl
     }
   },
 
   methods: {
-    upload(disk) {
-      this.$refs[disk === 'private' ? 'uploadPrivate' : 'upload']?.click()
-    },
-
     add(ev, disk = 'public') {
-      if (this.embed || !this.user.canAdd('file:add')) return this.messages.denied()
+      if (this.embed || !this.user.canAdd('file:add') || (disk === 'private' && !this.user.can('file:relocate'))) {
+        return this.messages.denied()
+      }
 
-      const promises = []
-      const files = [...(ev.target.files || ev.dataTransfer?.files || [])]
+      const files = [...(ev.target.files || [])]
 
       // allows selecting the same files again, e.g. after a failed upload
-      if (ev.target.files) {
-        ev.target.value = ''
-      }
+      ev.target.value = ''
 
       if (!files.length) {
         return
       }
 
-      for (const file of files) {
-        promises.push(
-          createFile(this.$apollo, { disk, file })
-            .then((item) => {
-              const data = {
-                ...item,
-                published: true
-              }
+      return Promise.all(
+        files.map((file) =>
+          addFile({ disk, file }).then((item) => {
+            if (!item) {
+              return
+            }
 
-              this.items.unshift(data)
+            const data = { ...item, published: true }
 
-              if (files.length === 1) {
-                this.$emit('select', data)
-              }
+            this.items.unshift(data)
 
-              return data
-            })
-            .catch((error) => {
-              this.messages.error(this.$gettext(`Error adding file %{path}`, { path: file.name }), error, file)
-            })
+            if (files.length === 1) {
+              this.$emit('select', data)
+            }
+
+            return data
+          })
         )
-      }
-
-      return Promise.all(promises).then(() => {
-        this.invalidate()
-      })
-    },
-
-    failed(action) {
-      return {
-        drop: this.$gettext('Error trashing file'),
-        keep: this.$gettext('Error restoring file'),
-        pub: this.$gettext('Error publishing file'),
-        purge: this.$gettext('Error purging file'),
-        save: this.$gettext('Error saving file'),
-        search: this.$gettext('Error fetching files')
-      }[action]
-    },
-
-    // the descriptions can be translated if there are several languages
-    canTranslate() {
-      return this.languages.available.length > 1 && this.user.can('file:save') && this.user.can('text:translate')
-    },
-
-    // same check as the server: a description to translate from and at least one language without it
-    untranslated(item) {
-      if (item.deleted_at) {
-        return false
-      }
-
-      const desc = item.description || {}
-      const has = (lang) => typeof desc[lang] === 'string' && desc[lang].trim() !== ''
-
-      return Object.keys(desc).some(has) && this.languages.available.some((lang) => !has(lang))
+      )
     },
 
     hydrate(entry) {
       return Object.assign(normalizeFile(entry), {
         disk: entry.disk,
-        id: entry.id,
-        deleted_at: entry.deleted_at,
-        created_at: entry.created_at,
         ...versionMeta(entry),
         usage: entry.byversions_count
       })
     },
 
-    // fills in the missing descriptions in all languages as file drafts; the server translates each
-    // language sequentially, so small chunks keep the requests short and the action label shows the progress
-    async translate(item = null) {
-      const list = this.canTranslate() ? this.targets(item).filter((item) => this.untranslated(item)) : []
-
-      if (!list.length || this.translating) {
-        return
-      }
-
-      const ids = list.map((item) => item.id)
-
-      this.translating = { done: 0, total: ids.length }
-
-      const { files, failure } = await this.translateChunks(ids, this.languages.available)
-      const done = this.translating.done
-
-      this.translating = null
-      this.translated(files, failure, ids, done)
-    },
-
-    // translates the descriptions chunk by chunk and resolves to the latest drafts and the error if one failed
-    async translateChunks(ids, langs) {
-      // the latest draft of each file, later language groups add to the drafts of the earlier ones
-      const files = new Map()
-
-      try {
-        for (let i = 0; i < ids.length; i += TRANSLATE_FILES_CHUNK) {
-          for (let j = 0; j < langs.length; j += TRANSLATE_LANGS_CHUNK) {
-            const result = await this.$apollo.mutate({
-              mutation: TRANSLATE_FILES,
-              variables: {
-                id: ids.slice(i, i + TRANSLATE_FILES_CHUNK),
-                lang: langs.slice(j, j + TRANSLATE_LANGS_CHUNK)
-              }
-            })
-
-            for (const entry of result.data?.translateFiles || []) {
-              files.set(entry.id, entry)
-            }
-          }
-          this.translating.done = Math.min(i + TRANSLATE_FILES_CHUNK, ids.length)
-        }
-      } catch (error) {
-        return { files, failure: error }
-      }
-
-      return { files, failure: null }
-    },
-
-    // updates the translated files and reports the result
-    translated(files, failure, ids, done) {
-      const total = ids.length
-
-      // results of the chunks processed before a failure are kept
-      if (files.size) {
-        this.patchItems([...files.values()].map((entry) => this.hydrate(entry)))
-        this.invalidate()
-        this.messages.add(
-          this.$ngettext('Descriptions of %{num} file translated', 'Descriptions of %{num} files translated', files.size, {
-            num: files.size
-          }),
-          'success'
-        )
-      }
-
-      if (failure) {
-        this.messages.error(
-          done
-            ? this.$gettext('Error translating descriptions after %{done} of %{total} files', { done, total })
-            : this.$gettext('Error translating descriptions'),
-          failure,
-          ids.slice(done)
-        )
-      } else if (!files.size) {
-        this.messages.add(this.$gettext('No missing descriptions to translate'), 'info')
-      }
-    }
-  },
-
-  computed: {
-    // number of selected files with missing descriptions, only evaluated if the user can translate
-    untranslatedCount() {
-      return this.canTranslate() ? this.selected().filter((item) => this.untranslated(item)).length : 0
+    upload(disk) {
+      this.$refs[disk === 'private' ? 'uploadPrivate' : 'upload']?.click()
     }
   },
 
@@ -315,50 +121,24 @@ export default {
 </script>
 
 <template>
-  <div class="header">
-    <div class="bulk">
-      <v-checkbox-btn
-        :model-value="allChecked"
-        :indeterminate="isChecked && !allChecked"
-        @click.stop="toggle()"
-        :aria-label="$gettext('Toggle selection')"
-      />
-
-      <ListBulkMenu
-        type="file"
-        :counts="counts"
-        :selected="isChecked"
-        :disabled="!isChecked || embed"
-        @publish="publish()"
-        @edit="edit()"
-        @drop="drop()"
-        @keep="keep()"
-        @purge="purge()"
-      >
-        <ActionItem
-          v-if="untranslatedCount || translating"
-          :prepend-icon="mdiTranslate"
-          :disabled="translating"
-          class="action-translate"
-          @click="translate()"
-        >
-          {{ $gettext('Translate descriptions') }}
-          ({{ translating ? translating.done + '/' + translating.total : untranslatedCount }})
-        </ActionItem>
-      </ListBulkMenu>
-
+  <ListHeader
+    ref="search"
+    v-model:term="term"
+    v-model:sort="sort"
+    @toggle="toggle()"
+    @reload="reload()"
+    v-bind="headerProps"
+    :title="$gettext('Reload files')"
+  >
+    <template #add>
       <template v-if="!embed && user.canAdd('file:add')">
         <input @change="add($event, 'public')" ref="upload" type="file" multiple hidden />
         <input @change="add($event, 'private')" ref="uploadPrivate" type="file" multiple hidden />
         <FileUploadButtons :disabled="loading" @upload="upload" />
       </template>
-    </div>
+    </template>
 
-    <ListSearch ref="search" v-model="term" />
-
-    <div class="layout">
-      <ListReload :loading="loading" :outdated="outdated" :title="$gettext('Reload files')" @reload="reload()" />
-
+    <template #layout>
       <!-- one button keeps the focus when switching the view -->
       <v-btn
         @click="vgrid = !vgrid"
@@ -369,10 +149,8 @@ export default {
         class="btn-grid"
         variant="text"
       />
-
-      <ListSort v-model="sort" :options="sortOptions" />
-    </div>
-  </div>
+    </template>
+  </ListHeader>
 
   <v-list
     class="items"
@@ -383,33 +161,17 @@ export default {
       <v-checkbox-btn
         :model-value="checked.has(item.id)"
         @update:model-value="toggleCheck(item)"
-        :aria-label="$gettext('Toggle selection')"
+        :aria-label="$gettext('Select %{name}', { name: item.name || $gettext('New') })"
         :class="{ draft: !item.published }"
         class="item-check"
       />
 
-      <ListItemMenu
-        type="file"
+      <ListActions
+        :actions="actions"
         :item="item"
         :location="vgrid ? 'start' : 'end center'"
         activator-class="btn-actions item-menu"
-        @publish="publish(item)"
-        @edit="edit(item)"
-        @drop="drop(item)"
-        @keep="keep(item)"
-        @purge="purge(item)"
-      >
-        <ActionItem
-          v-if="canTranslate() && (translating || untranslated(item))"
-          :prepend-icon="mdiTranslate"
-          :disabled="translating"
-          class="action-translate"
-          @click="translate(item)"
-        >
-          {{ $gettext('Translate descriptions') }}
-          <template v-if="translating">({{ translating.done }}/{{ translating.total }})</template>
-        </ActionItem>
-      </ListItemMenu>
+      />
 
       <a
         href="#"
@@ -417,11 +179,25 @@ export default {
         :class="{ notused: !item.usage }"
         @click.prevent="$emit('select', item)"
         :title="title(item)"
+        :aria-label="
+          $ngettext('%{name}: used %{num} time', '%{name}: used %{num} times', item.usage || 0, {
+            name: item.name || $gettext('New'),
+            num: item.usage || 0
+          })
+        "
       >
         {{ item.usage || 0 }}
       </a>
 
-      <div class="item-preview" @click="$emit('select', item)" :title="title(item)">
+      <div
+        class="item-preview"
+        role="button"
+        tabindex="0"
+        @click="$emit('select', item)"
+        @keydown.enter.prevent="$emit('select', item)"
+        @keydown.space.prevent="$emit('select', item)"
+        :title="title(item)"
+      >
         <v-img
           v-if="item.mime?.startsWith('image/') || (item.mime?.startsWith('video/') && Object.values(item.previews || {}).length)"
           :src="previewUrl(item)"
@@ -431,84 +207,34 @@ export default {
           class="checkered"
         ></v-img>
 
-        <svg
-          v-else-if="item.mime?.startsWith('video/') || item.mime?.startsWith('audio/')"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path :d="item.mime.startsWith('audio/') ? mdiMusic : mdiYoutube" />
-        </svg>
-
-        <svg
-          v-else
-          width="24"
-          height="24"
-          viewBox="0 0 16 16"
-          fill="currentColor"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M7.05 11.885c0 1.415-.548 2.206-1.524 2.206C4.548 14.09 4 13.3 4 11.885c0-1.412.548-2.203 1.526-2.203.976 0 1.524.79 1.524 2.203m-1.524-1.612c-.542 0-.832.563-.832 1.612q0 .133.006.252l1.559-1.143c-.126-.474-.375-.72-.733-.72zm-.732 2.508c.126.472.372.718.732.718.54 0 .83-.563.83-1.614q0-.129-.006-.25zm6.061.624V14h-3v-.595h1.181V10.5h-.05l-1.136.747v-.688l1.19-.786h.69v3.633z"
-          />
-          <path
-            d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"
-          />
-        </svg>
+        <FileTypeIcon v-else :mime="item.mime" />
       </div>
 
-      <a
-        href="#"
-        class="item-content"
-        @click.prevent="$emit('select', item)"
-        :class="{ trashed: item.deleted_at }"
-        :title="title(item)"
-      >
-        <div class="item-text">
-          <div class="item-head">
-            <span class="item-lang" v-if="item.lang">{{ item.lang }}</span>
-            <v-icon v-if="item.publish_at" class="publish-at" :icon="mdiClockOutline" />
-            <v-icon
-              v-if="item.disk === 'private'"
-              class="item-access"
-              :icon="mdiLock"
-              :title="$gettext('Protect access')"
-            />
-            <span class="item-title">{{ item.name }}</span>
-          </div>
-          <div class="item-mime item-subtitle">{{ item.mime }}</div>
-        </div>
-
-        <div class="item-aux">
-          <div class="item-editor">{{ item.editor }}</div>
-          <div class="item-modified item-subtitle">
-            {{ formatDate(item.updated_at, $vuetify.locale.current) }}
-          </div>
-        </div>
-      </a>
+      <ListItemContent :item="item" :title="title(item)" @select="$emit('select', $event)">
+        <template #head>
+          <v-icon
+            v-if="item.disk === 'private'"
+            class="item-access"
+            :icon="mdiLock"
+            :title="$gettext('Protect access')"
+            :aria-label="$gettext('Protect access')"
+            role="img"
+            aria-hidden="false"
+          />
+        </template>
+        <div class="item-mime item-subtitle">{{ item.mime }}</div>
+      </ListItemContent>
     </v-list-item>
   </v-list>
 
-  <ListStatus
-    :empty="!items?.length"
-    :filtered="filtered"
-    :loading="loading"
-    :resettable="!!(term || defaults)"
-    @reset="resetFilter()"
-  />
+  <ListStatus v-bind="statusProps" @reset="resetFilter()" />
 
   <v-pagination v-if="last > 1" v-model="page" :length="last"></v-pagination>
 
   <FileUploadButtons v-if="!embed && user.canAdd('file:add')" :disabled="loading" class="btn-group" @upload="upload" />
-
-  <EditBulkDialog v-model="editDialog" :count="editIds.length" @apply="save" />
 </template>
 
 <style scoped>
-.layout .v-list-item {
-  text-transform: uppercase;
-}
-
 .items {
   margin: 0;
 }
@@ -525,19 +251,6 @@ a.item-usage {
 
 .items .item-usage.notused {
   color: rgb(var(--v-theme-error));
-}
-
-.items.list .v-list-item {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 56px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 0;
-  padding: 4px 0;
-}
-
-.items.list .v-list-item > * {
-  display: flex;
-  align-items: center;
 }
 
 .items.list .item-usage {
@@ -564,12 +277,12 @@ a.item-usage {
   width: 72px;
 }
 
-.items.list .item-aux {
+.items.list :deep(.item-aux) {
   display: none;
 }
 
 @media (min-width: 480px) {
-  .items.list .item-aux {
+  .items.list :deep(.item-aux) {
     display: block;
   }
 }
@@ -588,7 +301,7 @@ a.item-usage {
 }
 
 .items.grid .v-list-item .item-check,
-.items.grid .v-list-item .item-menu {
+.items.grid .v-list-item :deep(.item-menu) {
   position: absolute;
   display: block;
   z-index: 2;
@@ -603,7 +316,7 @@ a.item-usage {
   margin-top: 8px;
 }
 
-.items.grid .v-list-item .item-menu {
+.items.grid .v-list-item :deep(.item-menu) {
   background: rgba(var(--v-theme-surface-variant), 0.8);
   color: rgb(var(--v-theme-on-surface-variant));
   border-radius: 50%;
@@ -621,13 +334,6 @@ a.item-usage {
 }
 
 .items.grid .item-content {
-  flex-direction: column;
-  margin-top: 16px;
   display: none;
-}
-
-.items.grid .item-aux {
-  text-align: end;
-  width: 100%;
 }
 </style>

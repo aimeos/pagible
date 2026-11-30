@@ -2,145 +2,257 @@
  * @license MIT, https://opensource.org/license/mit
  */
 
-import { mutation, tally, trashMessage } from './lists'
-import { AI_EDITOR, CLEAR_CACHE, SAVE_PAGES } from './pages'
-import { safeParse, sanitize } from './json'
+import {
+  mdiCached,
+  mdiCheckAll,
+  mdiContentCopy,
+  mdiContentCut,
+  mdiDelete,
+  mdiDeleteForever,
+  mdiDeleteRestore,
+  mdiEye,
+  mdiEyeOff,
+  mdiKeyVariant,
+  mdiPencil,
+  mdiPublish,
+  mdiTranslate,
+  mdiTranslateOff
+} from '@mdi/js'
+import { defineAsyncComponent } from 'vue'
+import PageBulkDialog from './components/PageBulkDialog.vue'
+import { mutateList, trashMessage } from './lists'
+import { ask } from './modal'
+import { AI_EDITOR, CLEAR_CACHE, SAVE_PAGES, setAccess } from './pages'
+import { safeParse } from './json'
 import { dbDate } from './utils'
+
+const PageAccessDialog = defineAsyncComponent(() => import('./components/PageAccessDialog.vue'))
+
+// returns the parsed value if it's an object, otherwise an empty one
+function record(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+}
 
 /**
  * Actions for single and selected pages: publish, status, trash, restore, purge,
  * clear cache, and the dialogs for editing the properties and the access rules
+ * The "actions" table is used by the item and the bulk menu, see applicable() in lists.js.
  *
- * Requires the embed prop, the filter, lang, user, messages and confirm properties, the tree ref
- * and the allowed(), invalidate(), missing(), reload() methods and those of the pageTree mixin.
+ * Requires the embed prop, the filter, lang, user, messages and confirm properties, the allowed(),
+ * invalidate(), missing(), patchItems(), refetch(), reload() methods, failed() of listCore and those
+ * of the pageTree mixin incl. its menus and pasteAction computed properties.
+ * The actionTable also uses translatable(), isStale(), droppable(), restorable(), purgeable(),
+ * translate(), ignore(), dropLang(), keepLang() and purgeLang() of the pageVariants mixin.
+ * missing() and refetch() are implemented by PageListItems.
  */
 export const pageActions = {
-  data() {
-    return {
-      accessDialog: false,
-      accessDescendants: 0,
-      accessIds: [],
-      accessSelected: false,
-      counts: tally([]),
-      propsDialog: false,
-      propsCount: 0,
-      propsDescendants: 0,
-      propsIds: [],
-      propsSelected: false
+  computed: {
+    // menu and shortcut actions for one page or the selected pages, see runAction() in lists.js;
+    // writes to the variants in the current language also require the language permission
+    actionTable() {
+      const canLang = (action) => this.user.canLang(action, this.lang)
+      const own = (page) => !this.missing(page)
+      const live = (page) => own(page) && !page.deleted_at
+
+      return [
+        {
+          key: 'publish',
+          group: 'status',
+          icon: mdiPublish,
+          label: this.$gettext('Publish'),
+          allow: canLang('page:publish'),
+          applies: (page) => live(page) && !page.published,
+          run: this.publish
+        },
+        {
+          key: 'enable',
+          group: 'status',
+          icon: mdiEye,
+          label: this.$pgettext('page status', 'Enable'),
+          allow: canLang('page:save'),
+          applies: (page) => live(page) && (page.status || 0) !== 1,
+          run: (list) => this.status(list, 1)
+        },
+        {
+          key: 'disable',
+          group: 'status',
+          icon: mdiEyeOff,
+          label: this.$pgettext('page status', 'Disable'),
+          allow: canLang('page:save'),
+          applies: (page) => live(page) && (page.status || 0) !== 0,
+          run: (list) => this.status(list, 0)
+        },
+        {
+          key: 'props',
+          group: 'edit',
+          icon: mdiPencil,
+          label: this.$gettext('Edit properties'),
+          allow: canLang('page:save'),
+          applies: own,
+          run: this.editProps
+        },
+        {
+          key: 'access',
+          group: 'edit',
+          icon: mdiKeyVariant,
+          label: this.$gettext('Access'),
+          allow: this.user.can('page:access'),
+          run: this.editAccess
+        },
+        {
+          key: 'clear',
+          group: 'edit',
+          icon: mdiCached,
+          label: this.$gettext('Clear cache'),
+          allow: this.user.can('cache:clear'),
+          run: this.clear
+        },
+        {
+          key: 'cut',
+          group: 'clip',
+          command: 'cut',
+          bulk: false,
+          icon: mdiContentCut,
+          label: this.$pgettext('clipboard', 'Cut'),
+          allow: this.user.can('page:move'),
+          run: ([stat]) => this.cut(stat)
+        },
+        {
+          key: 'copy',
+          group: 'clip',
+          command: 'copy',
+          bulk: false,
+          icon: mdiContentCopy,
+          label: this.$pgettext('clipboard', 'Copy'),
+          allow: !this.embed && this.user.can('page:add'),
+          run: ([stat]) => this.copy(stat)
+        },
+        {
+          key: 'paste',
+          group: 'clip',
+          bulk: false,
+          command: 'paste',
+          slot: true,
+          allow: true,
+          applies: () => this.menus.length > 0,
+          run: ([stat]) => this.pasteAction?.(stat, 1)
+        },
+        // whole pages are only deleted and purged while their source language is shown
+        {
+          key: 'drop',
+          group: 'trash',
+          command: 'drop',
+          icon: mdiDelete,
+          label: this.$gettext('Delete'),
+          allow: this.user.can('page:drop'),
+          applies: (page) => !page.deleted_at && page.source === this.lang,
+          empty: (pages) =>
+            pages.some((page) => page.source !== this.lang)
+              ? this.$gettext('Pages are deleted as whole pages in their source language only')
+              : null,
+          run: this.drop
+        },
+        {
+          key: 'keep',
+          group: 'trash',
+          icon: mdiDeleteRestore,
+          label: this.$gettext('Restore'),
+          allow: this.user.can('page:keep'),
+          applies: (page) => !!page.deleted_at,
+          run: this.keep
+        },
+        {
+          key: 'purge',
+          group: 'trash',
+          icon: mdiDeleteForever,
+          label: this.$gettext('Purge'),
+          allow: this.user.can('page:purge'),
+          applies: (page) => page.source === this.lang,
+          run: this.purge
+        },
+        {
+          key: 'translate',
+          group: 'translate',
+          icon: mdiTranslate,
+          label: this.$gettext('Translate'),
+          allow: true,
+          applies: (page) => this.translatable(page),
+          run: this.translate
+        },
+        // variant actions only apply to the pages which have a variant in the current language
+        {
+          key: 'ignore-changes',
+          group: 'lang',
+          icon: mdiCheckAll,
+          label: this.$gettext('Ignore changes'),
+          allow: canLang('page:save'),
+          applies: (page) => this.isStale(page),
+          run: this.ignore
+        },
+        {
+          key: 'drop-lang',
+          group: 'lang',
+          icon: mdiTranslateOff,
+          label: this.$gettext('Delete this language'),
+          allow: canLang('variant:drop'),
+          applies: (page) => this.droppable(page),
+          empty: (pages) =>
+            pages.some((page) => !this.missing(page) && page.lang === page.source)
+              ? this.$gettext('Pages in their source language are deleted as whole pages only')
+              : null,
+          run: this.dropLang
+        },
+        {
+          key: 'keep-lang',
+          group: 'lang',
+          icon: mdiDeleteRestore,
+          label: this.$gettext('Restore this language'),
+          allow: canLang('variant:keep'),
+          applies: (page) => this.restorable(page),
+          run: this.keepLang
+        },
+        {
+          key: 'purge-lang',
+          group: 'lang',
+          icon: mdiDeleteForever,
+          label: this.$gettext('Purge language'),
+          allow: canLang('variant:purge'),
+          applies: (page) => this.purgeable(page),
+          run: this.purgeLang
+        }
+      ]
     }
   },
 
   methods: {
-    count() {
-      const items = this.selected().map((stat) => stat.data)
-      const own = items.filter((item) => !this.missing(item))
-
-      const can = (action) => this.user.can('page:' + action)
-      // writes to the variants in the current language also require the language permission
-      const canLang = (action) => this.user.canLang(action, this.lang)
-
-      // variant actions only count the pages which have a variant in the current language
-      // and are zero without permission, so the language section is hidden if nothing is left
-      this.counts = Object.assign(tally(items), {
-        draft: canLang('page:publish') ? own.filter((item) => !item.published).length : 0,
-        own: own.length,
-        langLive: canLang('variant:drop') ? own.filter((item) => item.lang !== item.source && !item.variant_deleted_at).length : 0,
-        langPurge: canLang('variant:purge') ? items.filter((item) => this.purgeable(item)).length : 0,
-        // whole pages are only deleted and purged while their source language is shown
-        live: can('drop') ? items.filter((item) => !item.deleted_at && item.source === this.lang).length : 0,
-        purge: can('purge') ? items.filter((item) => item.source === this.lang).length : 0,
-        langTrashed: canLang('variant:keep') ? items.filter((item) => this.restorable(item)).length : 0,
-        stale: canLang('page:save') ? own.filter((item) => this.isStale(item)).length : 0,
-        translate: items.filter((item) => this.translatable(item)).length
-      })
-    },
-
     // runs the mutation for the page IDs (of the variants in the language) and resolves true on success
     // type is "page" or "pageVariant" for the mutations of the variants in the language
-    mutate(action, ids, msg, lang = null, type = 'page') {
-      return this.$apollo
-        .mutate({
-          mutation: mutation(action, type, !!lang),
-          variables: lang ? { id: ids, lang } : { id: ids }
-        })
-        .then(() => {
-          this.invalidate(action !== 'pub')
-          return true
-        })
-        .catch((error) => {
-          this.messages.error(msg, error, ids)
-          return false
-        })
+    mutate(action, ids, msg = this.failed(action), lang = null, type = 'page') {
+      return mutateList(this, action, type, ids, msg, ids, () => this.invalidate(action !== 'pub'), lang)
     },
 
-    publish(stat) {
-      const list = this.allowed('publish', 'page', this.lang) ? this.targets(stat, (page) => !page.published && !this.missing(page)) : []
-
-      if (!list.length) {
-        return
-      }
-
-      return this.mutate('pub', list.map((item) => item.data.id), this.$gettext('Error publishing page'), this.lang).then((ok) => {
+    publish(list) {
+      return this.mutate('pub', list.map((item) => item.data.id), this.failed('pub'), this.lang).then((ok) => {
         for (const item of ok ? list : []) {
           item.data.published = true
+          item.data.publish_at = null
           item._checked = false
         }
       })
     },
 
-    status(stat, val) {
-      if (!this.allowed('save', 'page', this.lang)) {
-        return
-      }
-
-      const list = this.targets(stat, (page) => !this.missing(page))
-
-      if (!list.length) {
-        return
-      }
-
-      return this.$apollo
-        .mutate({
-          mutation: SAVE_PAGES,
-          variables: {
-            id: list.map((stat) => stat.data.id),
-            input: {
-              status: val
-            },
-            lang: this.lang
-          }
-        })
-        .then((result) => {
-          const ids = new Set(result.data.bulkPage?.ids || [])
-
-          list.forEach((stat) => {
-            if (ids.has(stat.data.id)) {
-              stat.data.status = val
-            }
-          })
-
-          // new drafts replace AI drafts, which changes the translation counts too
-          this.invalidate(list.some((stat) => ids.has(stat.data.id) && stat.data.editor === AI_EDITOR))
-        })
-        .catch((error) => {
-          this.messages.error(this.$gettext('Error saving page'), error, list, val)
-        })
+    // the saved status is also set in rows the response data isn't patched into
+    status(list, val) {
+      return this.saveProps({ input: { status: val } }, list.map((stat) => stat.data.id)).then((saved) => {
+        list.forEach((stat) => saved?.has(stat.data.id) && (stat.data.status = val))
+      })
     },
 
     // trashes the pages incl. all variants, only while their source language is shown
-    drop(stat) {
-      const all = this.allowed('drop') ? this.targets(stat) : []
-      const list = all.filter((item) => item.data.source === this.lang)
+    drop(list) {
       const ids = list.map((item) => item.data.id)
 
-      if (!list.length) {
-        if (all.length) {
-          this.messages.add(this.$gettext('Pages are deleted as whole pages in their source language only'), 'info')
-        }
-        return
-      }
-
-      return this.mutate('drop', ids, this.$gettext('Error trashing page')).then((ok) => {
+      return this.mutate('drop', ids).then((ok) => {
         if (!ok) {
           return
         }
@@ -153,8 +265,8 @@ export const pageActions = {
             item._checked = false
           })
 
-          if (this.filter.trashed === 'WITHOUT') {
-            this.$refs.tree.remove(item)
+          if ((this.filter.trashed || 'WITHOUT') === 'WITHOUT') {
+            this.detach(item)
           }
         }
 
@@ -164,24 +276,26 @@ export const pageActions = {
 
     // shows the undo message for the trashed pages (or their variants in the language)
     trashed(ids, lang = null) {
+      const can = () => (lang ? this.user.canLang('variant:keep', lang) : this.user.can('page:keep'))
       const undo = () => {
-        const msg = lang ? this.$gettext('Error restoring language') : this.$gettext('Error restoring page')
+        // the message may be undone after the list was left or the permissions changed
+        if (this.$?.isUnmounted) return
+        if (!can()) return this.messages.denied()
+
+        const msg = lang ? this.$gettext('Error restoring language') : this.failed('keep')
         this.mutate('keep', ids, msg, lang, lang ? 'pageVariant' : 'page').then((ok) => {
-          ok && this.reload(false)
+          // the message may be undone after the list was left
+          ok && !this.$?.isUnmounted && this.reload(false)
         })
       }
 
-      trashMessage(this, ids.length, (lang ? this.user.canLang('variant:keep', lang) : this.user.can('page:keep')) ? undo : null)
+      trashMessage(this, ids.length, can() ? undo : null)
     },
 
-    keep(stat) {
-      const list = this.allowed('keep') ? this.tops(this.targets(stat, (page) => page.deleted_at)) : []
+    keep(list) {
+      list = this.tops(list)
 
-      if (!list.length) {
-        return
-      }
-
-      return this.mutate('keep', list.map((item) => item.data.id), this.$gettext('Error restoring page')).then((ok) => {
+      return this.mutate('keep', list.map((item) => item.data.id)).then((ok) => {
         for (const item of ok ? list : []) {
           const deleted_at = item.data.deleted_at || null
 
@@ -196,11 +310,8 @@ export const pageActions = {
     },
 
     // permanently removes the pages incl. all variants, only while their source language is shown
-    async purge(stat) {
-      const list = (this.allowed('purge') ? this.targets(stat) : []).filter((item) => item.data.source === this.lang)
-
+    async purge(list) {
       if (
-        !list.length ||
         !(await this.confirm.purge(
           list.map((stat) => ({
             name: stat.data.name,
@@ -214,30 +325,26 @@ export const pageActions = {
         return
       }
 
+      // the permissions may have changed while the dialog was open
+      if (!this.user.can('page:purge')) return this.messages.denied()
+
       const ids = list.map((item) => item.data.id).reverse()
 
-      return this.mutate('purge', ids, this.$gettext('Error purging page')).then((ok) => {
+      return this.mutate('purge', ids).then((ok) => {
         for (const item of ok ? this.tops(list) : []) {
           const parent = item.parent
           const removed = (item.data.has || 0) + 1
 
-          this.$refs.tree.remove(item)
+          this.detach(item)
           this.updateHas(parent, -removed)
         }
       })
     },
 
-    clear(stat = null) {
-      if (!this.allowed('clear', 'cache')) {
-        return
-      }
+    clear(list) {
+      if (!this.user.can('cache:clear')) return this.messages.denied()
 
-      const list = this.targets(stat)
       const ids = list.map((stat) => stat.data.id)
-
-      if (!list.length) {
-        return
-      }
 
       return this.$apollo
         .mutate({
@@ -247,7 +354,7 @@ export const pageActions = {
           }
         })
         .then((result) => {
-          const done = result.data?.clearCache || ids.length
+          const done = result.data?.clearCache ?? ids.length
           this.messages.add(
             done === 1
               ? this.$gettext('Cache cleared')
@@ -265,68 +372,27 @@ export const pageActions = {
         })
     },
 
-    editProps(stat = null) {
-      const list = this.targets(stat, (page) => !this.missing(page))
-      const set = new Set(list)
+    // asks for the properties of the pages, which are unchecked after saving if no page is passed
+    async editProps(list, stat = null) {
+      if (!this.user.canLang('page:save', this.lang)) return this.messages.denied()
 
-      this.propsCount = list.length
+      const ids = list.map((item) => item.data.id)
       // pages a recursive apply reaches beyond the selection (0 for leaf-only selections); skip
       // checked-ancestor-covered pages so overlapping selections aren't counted twice
-      const affected = list
-        .filter((item) => !this.checkedAncestor(item, set))
-        .reduce((sum, item) => sum + (item.data.has || 0) + 1, 0)
-      this.propsDescendants = affected - list.length
-      this.propsIds = list.map((item) => item.data.id)
-      this.propsSelected = !stat
-      this.propsDialog = this.propsCount > 0
+      const affected = this.tops(list).reduce((sum, item) => sum + (item.data.has || 0) + 1, 0)
+      const res = await ask(PageBulkDialog, { count: list.length, descendants: affected - list.length })
+
+      if (res) return this.saveProps(res, ids, !stat)
     },
 
-    // merges the saved values into the loaded tree nodes and unchecks them if the selection was saved
-    // returns true if one of the saved pages was an AI draft because that changes the translation counts
-    applyProps(res) {
-      const ids = new Set(res.ids || [])
-      // data/latest are JSON scalar strings; sanitize drops prototype-pollution keys
-      const data = sanitize(safeParse(res.data))
-      const latest = safeParse(res.latest)
-      let aiDraft = false
+    // saves the properties of the pages, "uncheck" unchecks all pages afterwards
+    // resolves the set of saved page IDs on success
+    saveProps({ input, descendants }, ids, uncheck = false) {
+      // the shown language may change while saving
+      const lang = this.lang
 
-      this.$refs.tree?.statsFlat.forEach((stat) => {
-        const id = stat.data?.id
-
-        if (ids.has(id)) {
-          // new drafts replace AI drafts
-          aiDraft ||= stat.data.editor === AI_EDITOR
-
-          if (!this.missing(stat.data)) {
-            for (const key in data) {
-              if (key in stat.data) {
-                stat.data[key] = data[key]
-              }
-            }
-
-            if (latest[id]) {
-              stat.data.latest_id = latest[id]
-            }
-          }
-        }
-
-        if (this.propsSelected) {
-          stat._checked = false
-        }
-      })
-
-      return aiDraft
-    },
-
-    saveProps({ input, descendants }) {
-      if (!this.allowed('save', 'page', this.lang)) {
-        return
-      }
-
-      const ids = this.propsIds
-
-      if (!ids.length || !Object.keys(input).length) {
-        return
+      if (!Object.keys(input).length) {
+        return Promise.resolve()
       }
 
       const { lang: source, ...props } = input
@@ -339,7 +405,11 @@ export const pageActions = {
           .then((result) => result.data.bulkPage || {})
 
       // the language is changed in the source variants, the other values in the shown variants
-      const saved = Object.keys(props).length ? save(props, this.lang) : Promise.resolve({})
+      const saved = Object.keys(props).length ? save(props, lang) : Promise.resolve({})
+      // pages whose source language changed, their rows are fetched again afterwards
+      let changed = []
+      // error of saving the source language after the other values have been saved
+      let failure = null
 
       return saved
         .then((res) => {
@@ -347,15 +417,35 @@ export const pageActions = {
             return res
           }
 
-          // the list is reloaded after language changes, so only the failures are counted
-          return save({ lang: source }, null).then((src) => ({ ...res, failed: (res.failed || 0) + (src.failed || 0) }))
+          // only the failures are counted, the rows of the changed source variants are refetched below
+          // the other saved values are still applied to the rows if saving the language fails
+          return save({ lang: source }, null).then((src) => {
+            changed = src.ids || []
+            return { ...res, failed: (res.failed || 0) + (src.failed || 0) }
+          }, (error) => {
+            if (!Object.keys(props).length) throw error
+            failure = error
+            return res
+          })
         })
         .then((res) => {
-          const aiDraft = this.applyProps(res)
+          const saved = new Set(res.ids || [])
+          // data/latest are JSON scalar strings, safeParse() drops prototype-pollution keys
+          const data = { ...record(safeParse(res.data)), lang }
+          const latest = record(safeParse(res.latest))
+          // new drafts replace AI drafts, which changes the translation counts too
+          const aiDraft = this.nodes(saved).some((stat) => stat.data.editor === AI_EDITOR)
 
-          this.propsIds = []
-          this.propsSelected = false
+          // patches the saved values into the rows of the variants in the saved language, the response
+          // has no editor, so the rows keep theirs unlike for the broadcast bulkPatch()
+          this.patchItems([...saved].map((id) => ({ ...data, id, ...(latest[id] && { latest_id: latest[id] }) })))
+          uncheck && this.uncheck()
+
           this.invalidate('lang' in input || aiDraft)
+
+          if (failure) {
+            this.messages.error(this.failed('save'), failure, ids, input)
+          }
 
           // best effort: the server reports how many attempted pages could not be saved
           if (res.failed > 0) {
@@ -369,40 +459,41 @@ export const pageActions = {
               'info'
             )
           }
+
+          // the pages have been saved even if fetching the changed rows fails
+          return Promise.resolve()
+            .then(() => this.refetch(this.nodes(changed)))
+            .catch((error) => this.messages.error(this.$gettext('Error fetching pages'), error, changed))
+            .then(() => saved)
         })
         .catch((error) => {
-          this.messages.error(this.$gettext('Error saving page'), error, ids, input)
+          this.messages.error(this.failed('save'), error, ids, input)
         })
     },
 
-    editAccess(stat = null) {
-      const list = this.targets(stat)
+    // opens the dialog for the pages, which unchecks them after saving if no page is passed
+    async editAccess(list, stat = null) {
+      if (!this.user.can('page:access')) return this.messages.denied()
 
-      this.accessIds = list.map((stat) => stat.data.id)
-      this.accessDescendants = list.length === 1 ? list[0].data.has || 0 : 0
-      this.accessSelected = !stat
-      this.accessDialog = this.accessIds.length > 0
-    },
+      const ids = list.map((stat) => stat.data.id)
 
-    accessApplied(access, descendants = false) {
-      const stats = this.$refs.tree?.statsFlat || []
-      const ids = new Set(this.accessIds)
-      const selected = new Set(stats.filter((stat) => ids.has(stat.data?.id)))
+      // preselects the access setting if all pages share it
+      const access = new Set(list.map((stat) => JSON.stringify(stat.data.access))).size === 1 ? list[0].data.access : undefined
+      const descendants = list.length === 1 ? list[0].data.has || 0 : 0
+      const res = await ask(PageAccessDialog, { ids, access, descendants })
 
-      stats.forEach((stat) => {
-        if (selected.has(stat) || (descendants && this.checkedAncestor(stat, selected))) {
-          stat.data.access = Array.isArray(access) ? [...access] : null
-          stat.data.restricted = access !== null
-        }
+      if (!res) return
 
-        if (this.accessSelected) {
-          stat._checked = false
+      // updates the access indicators of the pages and their descendants if applied recursively
+      const selected = new Set(this.nodes(ids))
+
+      this.nodes().forEach((stat) => {
+        if (selected.has(stat) || (res.descendants && this.checkedAncestor(stat, selected))) {
+          setAccess(stat.data, res.access)
         }
       })
 
-      this.accessDialog = false
-      this.accessIds = []
-      this.accessSelected = false
+      !stat && this.uncheck()
     }
   }
 }

@@ -1,4 +1,3 @@
-import { createPinia, setActivePinia } from 'pinia'
 import gettext from '../../../js/i18n'
 import { languageFilter } from '../../../js/options'
 import { useLanguageStore } from '../../../js/stores'
@@ -7,7 +6,6 @@ describe('languageFilter()', () => {
   let current, translations
 
   beforeEach(() => {
-    setActivePinia(createPinia())
     useLanguageStore().available = ['en', 'de']
     current = gettext.current
     translations = gettext.translations

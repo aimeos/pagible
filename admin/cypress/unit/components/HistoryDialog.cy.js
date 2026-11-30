@@ -1,4 +1,5 @@
 import HistoryDialog from '../../../js/components/HistoryDialog.vue'
+import { definition } from '../../../js/history'
 import HistoryField from '../../../js/components/HistoryField.vue'
 import { useSchemaStore } from '../../../js/stores'
 import '../../../js/assets/base.css'
@@ -56,11 +57,11 @@ describe('HistoryDialog', () => {
     })
   })
 
-  it('preserves unchanged nested fields and blocks when restoring without a current snapshot', () => {
+  it('preserves unchanged nested fields and blocks when restoring', () => {
     const content = [textBlock('keep', 'Keep this block')]
     const latest = { id: 'latest', data: { content, meta: { seo: { title: 'Latest title', description: 'Keep description' } } } }
     const older = { id: 'older', data: { content: [...content, { id: 'add', type: 'text', group: 'main', data: { text: 'Restore this block' } }], meta: { seo: { title: 'Older title', description: 'Keep description' } } } }
-    mountDialog({ current: null, versions: [latest, older], onApply: cy.spy().as('apply') })
+    mountDialog({ current: latest, versions: [latest, older], onApply: cy.spy().as('apply') })
     cy.contains('button', 'Revert selected changes').click()
     cy.get('@apply').should('have.been.calledOnce').then(spy => expect(spy.firstCall.args[0]).to.deep.equal(older.data))
   })
@@ -134,12 +135,9 @@ describe('HistoryDialog', () => {
     cy.get('.diff-group[aria-label="value"] .raw-value .change-old pre').should('have.text', '"1"')
   })
   it('resolves no field schema for sections without schemas', () => {
-    mountDialog({ schemas: { meta: undefined } }).then(({ wrapper }) => {
-      const vm = wrapper.findComponent(HistoryDialog).vm
-      const card = { after: { data: { meta: { seo: { type: 'seo', data: { title: 'A' } } } } }, before: { data: {} } }
+    const card = { after: { data: { meta: { seo: { type: 'seo', data: { title: 'A' } } } } }, before: { data: {} } }
 
-      expect(() => vm.schema(card, { path: ['meta', 'seo', 'data', 'title'] })).not.to.throw()
-    })
+    expect(() => definition({ meta: undefined }, card, { path: ['meta', 'seo', 'data', 'title'] })).not.to.throw()
   })
 
   it('shows only previews and filenames when file metadata changes', () => {
@@ -181,7 +179,7 @@ describe('HistoryDialog', () => {
       })
     })
   })
-  it('loads and renders the history dialog and closes it through v-model', () => {
+  it('loads and renders the history dialog and reports the dismissal to the modal host', () => {
     const load = cy.stub().returns(Promise.resolve([])).as('load')
     const onUpdate = cy.spy().as('update')
     cy.mount(HistoryDialog, {
@@ -197,7 +195,7 @@ describe('HistoryDialog', () => {
     cy.get('.v-dialog').should('contain', 'History').find('.v-timeline').should('exist')
     cy.get('@load').should('have.been.calledOnce')
     cy.get('button[aria-label="Close"]').click()
-    cy.get('@update').should('have.been.calledWith', false)
+    cy.get('@update').should('have.been.calledOnceWith', false)
   })
 
   it('uses the shared rounded dialog surface', () => {

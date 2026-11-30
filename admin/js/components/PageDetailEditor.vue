@@ -6,7 +6,7 @@ import LoadingSpinner from './LoadingSpinner.vue'
 import { useUserStore, useMessageStore } from '../stores'
 import { pageUrl } from '../urls'
 import { trigger } from '../shortcuts'
-import { uid } from '../utils'
+import { dialogOwner } from '../modal'
 
 const SchemaDialog = defineAsyncComponent(() => import('./SchemaDialog.vue'))
 const HINT_DURATION = 3000 // ms the preview hints are shown
@@ -20,55 +20,48 @@ const PREVIEW = Object.freeze({
 
 export default {
   components: {
-    LoadingSpinner,
-    SchemaDialog
+    LoadingSpinner
   },
 
+  mixins: [dialogOwner],
+
   props: {
-    save: { type: Object, required: true },
     item: { type: Object, required: true },
-    elements: { type: Object, required: true },
     asideVisible: { type: Boolean, default: false },
     previewSize: {
       type: String,
       default: 'computer',
       validator: (value) => ['mobile', 'tablet', 'computer'].includes(value)
-    }
+    },
+    saveCount: { type: Number, default: 0 }
   },
 
-  emits: ['change', 'edit', 'add-elements', 'update:content'],
+  emits: ['edit'],
 
-  provide() {
-    return {
-      // let descendant file fields refresh the preview after editing a file
-      update: this.reload
-    }
+  // the page owns the content entries
+  inject: {
+    edit: { default: null }
   },
 
   setup() {
-    const messages = useMessageStore()
-    const user = useUserStore()
-    return {
-      user,
-      messages
-    }
+    return { user: useUserStore(), messages: useMessageStore() }
   },
 
   data() {
     return {
-      pos: null,
-      index: null,
       // the preview shows the saved page, unsaved domain/path changes (e.g. by translating) would 404
       saved: { domain: this.item.domain, path: this.item.path },
-      element: null,
       section: 'main',
       loading: true,
       vcontent: false,
-      vschemas: false,
       vpreview: false,
-      visible: false,
-      timers: {}
+      visible: false
     }
+  },
+
+  created() {
+    // hint timeout IDs, not shown so they don't need to be reactive
+    this.timers = {}
   },
 
   mounted() {
@@ -82,29 +75,20 @@ export default {
   beforeUnmount() {
     window.removeEventListener('message', this.message)
 
-    if (this.$refs.iframe) {
-      this.$refs.iframe.src = 'about:blank'
-    }
+    // replace() doesn't add a browser history entry like setting src would
+    this.$refs.iframe?.contentWindow?.location.replace('about:blank')
 
     Object.values(this.timers).forEach((id) => clearTimeout(id))
   },
 
   computed: {
     url() {
-      if (!this.visible) {
-        return null
-      }
-
-      return pageUrl(this.saved)
+      return this.visible ? pageUrl(this.saved) : null
     },
 
     origin() {
-      if (!this.url) {
-        return null
-      }
-
       try {
-        return new URL(this.url, window.location.origin).origin
+        return this.url ? new URL(this.url, window.location.origin).origin : null
       } catch {
         return null
       }
@@ -112,33 +96,28 @@ export default {
   },
 
   methods: {
+    // elements unknown to the page (e.g. of empty or inherited sections) are added at the end of the section
     add(item) {
-      const group = this.section || 'main'
-      this.vschemas = false
+      if (!this.user.canLang('page:save', this.item.lang)) return this.messages.denied()
 
-      if (item.id) {
-        this.$emit('add-elements', { [item.id]: item })
-        this.element = { id: uid(), group: group, type: 'reference', refid: item.id }
-      } else {
-        this.element = { id: uid(), group: group, type: item.type, data: {} }
+      const entry = this.edit?.insert(item, null, 0, this.section)
+
+      if (entry) {
+        this.$emit('edit', entry, true)
       }
-
-      this.insert()
     },
 
-    addAfter() {
-      this.vschemas = true
-      this.pos = 1
-    },
+    // the element chooser is rendered inside the preview by the modal host
+    async choose() {
+      if (!this.user.canLang('page:save', this.item.lang)) return this.messages.denied()
 
-    addBefore() {
-      this.vschemas = true
-      this.pos = 0
-    },
+      const item = await this.own(SchemaDialog, { attach: this.$refs.preview, lang: this.item.lang })
 
-    edit() {
-      this.element = (this.item.content || [])[this.index] || null
-      this.$emit('edit', this.element, !!this.element)
+      if (this.$.isUnmounted || !this.user.canLang('page:save', this.item.lang)) return
+
+      if (item) {
+        this.add(item)
+      }
     },
 
     // shows the preview hint of the given data key for a few seconds
@@ -149,27 +128,6 @@ export default {
       this.timers[key] = setTimeout(() => (this[key] = false), HINT_DURATION)
     },
 
-    insert() {
-      if (!this.element || this.pos === null) return
-
-      const content = [...(this.item.content || [])]
-      let index = Math.max(0, (this.index ?? -1) + this.pos)
-
-      // elements unknown to the page (e.g. of empty or inherited sections) are added at the end of the section
-      if (this.index === -1) {
-        const last = content.findLastIndex((entry) => (entry.group || 'main') === this.element.group)
-        index = last === -1 ? content.length : last + 1
-      }
-
-      content.splice(index, 0, this.element)
-      this.$emit('update:content', content)
-      this.index = index
-      this.pos = null
-
-      this.$emit('change', 'content')
-      this.$emit('edit', this.element, true)
-    },
-
     load(isVisible) {
       this.visible = !!isVisible
     },
@@ -178,13 +136,7 @@ export default {
       // only accept messages coming from our own preview iframe and only from
       // the exact origin we navigated it to, not from arbitrary windows/frames
       // that may hold a reference to this window
-      const expected = this.origin
-
-      if (!expected) {
-        return
-      }
-
-      if (msg.source !== this.$refs.iframe?.contentWindow || msg.origin !== expected) {
+      if (!this.origin || msg.source !== this.$refs.iframe?.contentWindow || msg.origin !== this.origin) {
         return
       }
 
@@ -195,8 +147,6 @@ export default {
           trigger(msg.data)
           break
         case PREVIEW.UNSELECT:
-          this.index = null
-          this.element = null
           this.$emit('edit', null)
           break
         case PREVIEW.DENIED:
@@ -206,16 +156,20 @@ export default {
           this.hint('vcontent')
           break
         default: {
-          const data = msg.data && typeof msg.data === 'object' ? msg.data : {}
+          const data = msg.data
 
-          this.index = data.id ? (this.item.content || []).findIndex((c) => c.id === data.id) : null
+          // only double-clicked content sends an object with the element ID (-1 to add one)
+          if (!data || typeof data !== 'object' || !data.id) break
+
+          const element = (this.item.content || []).find((c) => c.id === data.id)
           this.section = data.section || 'main'
 
-          if (this.index === -1) {
+          if (element) {
+            // selects the content entry for editing in the sidebar
+            this.$emit('edit', element, true)
+          } else {
             this.$emit('edit', null)
-            this.addAfter()
-          } else if (this.index !== null) {
-            this.edit()
+            this.choose()
           }
         }
       }
@@ -223,29 +177,18 @@ export default {
 
     loaded() {
       this.loading = false
+      this.post('init')
+    },
 
+    // only posts to the exact origin the preview was navigated to
+    post(msg) {
       if (this.origin) {
-        this.$refs.iframe?.contentWindow?.postMessage('init', this.origin)
+        this.$refs.iframe?.contentWindow?.postMessage(msg, this.origin)
       }
     },
 
     reload() {
-      if (this.origin) {
-        this.$refs.iframe?.contentWindow?.postMessage('reload', this.origin)
-      }
-    },
-
-    remove() {
-      if (this.index === null || this.index < 0) return
-
-      this.$emit('update:content', (this.item.content || []).filter((entry, idx) => idx !== this.index))
-      this.element = null
-      this.index = null
-
-      this.$emit('edit', null)
-      this.$emit('change', 'content')
-      // saving increments save.count which reloads the preview
-      this.save.fcn(true)
+      this.post('reload')
     }
   },
 
@@ -256,11 +199,13 @@ export default {
       }
     },
 
-    'save.count': function () {
-      if (this.save.count > 0) {
-        this.saved = { domain: this.item.domain, path: this.item.path }
-        this.reload()
-      }
+    saveCount() {
+      const { domain, path } = this.item
+      const same = domain === this.saved.domain && path === this.saved.path
+
+      // a changed domain or path changes the URL, which remounts the iframe anyway
+      this.saved = { domain, path }
+      if (same) this.reload()
     }
   }
 }
@@ -286,15 +231,14 @@ export default {
         the element-selection bridge). A sandbox with allow-scripts + allow-same-origin
         is escapable and gives no real isolation, so it would only add a misleading
         warning. The actual trust boundary is the strict source/origin check in message().
+        A new iframe per URL keeps preview loads out of the browser history, so Back leaves the page.
       -->
-      <iframe ref="iframe" :src="url" @load="loaded()"></iframe>
-
-      <SchemaDialog v-model="vschemas" :attach="$refs.preview" :lang="item.lang" @add="add($event)" />
+      <iframe v-if="url" ref="iframe" :key="url" :src="url" :title="$gettext('Page preview')" @load="loaded()"></iframe>
     </div>
   </div>
 </template>
 
-<style>
+<style scoped>
 .page-preview-stage {
   box-sizing: border-box;
   height: var(--cms-detail-height);
@@ -324,10 +268,6 @@ export default {
 
 .page-preview.preview-tablet {
   width: 768px;
-}
-
-.page-preview.preview-computer {
-  width: 100%;
 }
 
 .page-preview iframe {

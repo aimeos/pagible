@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { VCheckboxBtn, VThemeProvider } from 'vuetify/components'
-import ConfirmDialog from '../../../js/components/ConfirmDialog.vue'
-import { useConfirmStore } from '../../../js/stores'
+import CmsModal from '../../../js/components/Modal.vue'
+import { confirm } from '../../../js/modal'
 import '../../../js/assets/base.css'
 
 describe('base.css', () => {
@@ -33,9 +33,9 @@ describe('base.css', () => {
 
   it('shows light header text in warning dialogs in dark mode', () => {
     cy.viewport(1000, 700)
-    cy.mount({ render: () => h(VThemeProvider, { theme: 'dark', withBackground: true }, () => h(ConfirmDialog)) })
+    cy.mount({ render: () => h(VThemeProvider, { theme: 'dark', withBackground: true }, () => h(CmsModal)) })
       .then(() => {
-        useConfirmStore().purge([{ name: 'Home', info: '/home' }]) // resolves only after answering
+        confirm.purge([{ name: 'Home', info: '/home' }]) // resolves only after answering
       })
 
     cy.get('.v-dialog:visible .v-toolbar.bg-warning').then(($bar) => {

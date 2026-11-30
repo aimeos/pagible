@@ -172,6 +172,7 @@ class TestSeeder extends Seeder
         $version = $page->versions()->forceCreate([
             'lang' => 'en',
             'data' => [
+                'lang' => 'en',
                 'name' => 'Home',
                 'title' => 'Home | Laravel CMS',
                 'path' => '',

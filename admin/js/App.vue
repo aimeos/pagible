@@ -2,18 +2,17 @@
 
 <script>
 import CommandPalette from './components/CommandPalette.vue'
-import ConfirmDialog from './components/ConfirmDialog.vue'
+import CmsModal from './components/Modal.vue'
 import ShortcutDialog from './components/ShortcutDialog.vue'
 import ReloginDialog from './components/ReloginDialog.vue'
-import UnsavedDialog from './components/UnsavedDialog.vue'
 import { useTheme } from 'vuetify'
-import { setupEcho } from './echo'
+import { connect, on } from './echo'
 import { invalidateList } from './graphql'
 import gettext from './i18n'
 import { switchLanguage } from './locale'
+import { panels } from './routes'
 import { keydown, setNavigate } from './shortcuts'
 import {
-  useDirtyStore,
   useMessageStore,
   useSessionStore,
   useSettingStore,
@@ -25,28 +24,29 @@ import {
 const CONTENT_TYPES = ['page', 'element', 'file']
 
 export default {
-  components: { CommandPalette, ConfirmDialog, ReloginDialog, ShortcutDialog, UnsavedDialog },
+  components: { CmsModal, CommandPalette, ReloginDialog, ShortcutDialog },
 
   setup() {
-    const dirtyStore = useDirtyStore()
-    const messages = useMessageStore()
-    const session = useSessionStore()
-    const settings = useSettingStore()
-    const user = useUserStore()
-    const viewStack = useViewStack()
-    const theme = useTheme()
-
-    return { dirtyStore, messages, session, settings, theme, user, viewStack }
+    return {
+      messages: useMessageStore(),
+      session: useSessionStore(),
+      settings: useSettingStore(),
+      theme: useTheme(),
+      user: useUserStore(),
+      viewStack: useViewStack()
+    }
   },
 
   created() {
+    // changes made in this tab or by others outdate the cached lists
+    this.unsubscribe = CONTENT_TYPES.map((type) => on(type, () => invalidateList(`${type}s`)))
     window.addEventListener('beforeunload', this.beforeUnload)
     window.addEventListener('keydown', keydown, true)
-    setNavigate((name) => this.$router.push({ name }))
+    setNavigate((name) => this.$router.push({ name }), panels)
   },
 
   beforeUnmount() {
-    this.unsubscribe?.()
+    this.unsubscribe.forEach((off) => off())
     window.removeEventListener('beforeunload', this.beforeUnload)
     window.removeEventListener('keydown', keydown, true)
     setNavigate(null)
@@ -55,13 +55,10 @@ export default {
   watch: {
     'user.me': {
       handler(user) {
-        this.unsubscribe?.()
-
         const types = user ? CONTENT_TYPES.filter((type) => this.user.can(`${type}:view`)) : []
 
-        this.unsubscribe = types.length ? setupEcho(types, (_event, _name, type) => {
-          invalidateList(`${type}s`)
-        }) : null
+        // joins the channels of the permitted types for the session
+        connect(types)
 
         if (user) {
           this.restore()
@@ -91,8 +88,9 @@ export default {
     },
 
     beforeUnload(e) {
-      if (this.dirtyStore.dirty) {
+      if (this.viewStack.dirty) {
         e.preventDefault()
+        e.returnValue = ''
       }
     }
   }
@@ -103,18 +101,17 @@ export default {
   <v-app>
     <main>
       <transition-group name="slide-stack">
-        <v-layout ref="baseview" key="list" class="view" style="z-index: 10">
+        <v-layout key="list" class="view" style="z-index: 10">
           <router-view v-slot="{ Component, route }">
-            <keep-alive :key="route.meta.auth ? session.id : 0" :include="['PageList', 'ElementList', 'FileList']">
+            <keep-alive :key="route.meta.auth ? session.id : 0" :include="['ListView']">
               <component :is="Component" :key="route.path" />
             </keep-alive>
           </router-view>
         </v-layout>
 
         <v-layout
-          ref="view"
           v-for="(view, i) in viewStack.stack"
-          :key="i"
+          :key="view.id"
           class="view"
           :style="{ zIndex: 11 + i }"
         >
@@ -124,9 +121,8 @@ export default {
     </main>
 
     <CommandPalette v-if="user.me" />
-    <ConfirmDialog />
     <ShortcutDialog />
-    <UnsavedDialog />
+    <CmsModal />
     <ReloginDialog v-if="user.me" />
     <v-snackbar-queue v-model="messages.queue">
       <template #actions="{ item, props }">
@@ -185,11 +181,7 @@ body {
     opacity 0.24s ease-in;
 }
 
-.slide-stack-enter-from {
-  transform: translateX(100%);
-  opacity: 0.6;
-}
-
+.slide-stack-enter-from,
 .slide-stack-leave-to {
   transform: translateX(100%);
   opacity: 0.6;
