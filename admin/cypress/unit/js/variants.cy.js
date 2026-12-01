@@ -10,7 +10,8 @@ describe('detailVariants', () => {
         variantLang: 'en',
         user: { canLang: () => true },
         messages: { denied: cy.stub() },
-        save: cy.stub().returns(new Promise((r) => (resolve = r)))
+        saveItem: cy.stub().returns(new Promise((r) => (resolve = r))),
+        saveOnce: (fcn, quiet) => fcn(quiet)
       }
       vm.switchLang = detailVariants.methods.switchLang.bind(vm)
 
@@ -18,7 +19,7 @@ describe('detailVariants', () => {
       vm.switchLang({ code: 'de', state: 'current' })
 
       expect(vm.switching).to.be.true
-      expect(vm.save).to.have.been.calledOnce
+      expect(vm.saveItem).to.have.been.calledOnce
       resolve(false)
 
       return first.then(() => {

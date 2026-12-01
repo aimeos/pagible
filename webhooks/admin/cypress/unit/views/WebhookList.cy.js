@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 import WebhookList from '../../../src/views/WebhookList.vue'
 import BuiltWebhookList from '../../../dist/index.js'
 import { validUrl } from '../../../src/webhooks'
-import { pluginUi } from '@/plugin'
+import pluginUi from '@/plugin'
 import '@/assets/base.css'
 
 // admin message store stub, error() adds the message like the real one
@@ -34,7 +34,7 @@ function mount(component, apollo, pluginAside = null) {
   const messages = messageStub()
   const confirm = { ask: cy.stub().resolves(true), purge: cy.stub().resolves(false) }
 
-  cy.mount(pluginUi(component), { global: { provide: { apollo, confirm, messages, pluginAside } } })
+  cy.mount(component, { global: { plugins: [pluginUi], provide: { apollo, confirm, messages, pluginAside } } })
 
   return messages
 }

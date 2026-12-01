@@ -248,7 +248,7 @@ describe('FileDetail', () => {
 
   describe('use()', () => {
     it('assigns version data to item, sets changed to true and closes the history', () => {
-      mountDetail().then(() => {
+      mountDetail({ 'file:save': true }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
         vm.history()
         const entry = dialogs.at(-1)

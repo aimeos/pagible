@@ -1,6 +1,8 @@
 import { h, nextTick } from 'vue'
 import PluginPanel from '../../../js/views/PluginPanel.vue'
 import { useDrawerStore, usePluginStore, useSettingStore, useUserStore } from '../../../js/stores'
+import router, { addPluginRoutes } from '../../../js/routes'
+import gettext from '../../../js/i18n'
 
 const Body = {
   props: ['panel'],
@@ -11,6 +13,10 @@ const Body = {
 }
 
 describe('PluginPanel', () => {
+  afterEach(() => {
+    if (router.hasRoute('webhooks')) router.removeRoute('webhooks')
+  })
+
   function mountPanel(perms = { 'config:webhook': true }, translate = (context, value) => value, component = Body, settings = {}) {
     const panel = {
       key: 'webhooks',
@@ -20,6 +26,9 @@ describe('PluginPanel', () => {
       permission: 'config:webhook',
       component
     }
+
+    // the navigation lists the panel routes translated by the shared gettext instance
+    cy.stub(gettext, '$pgettext').callsFake(translate)
 
     return cy.mount(PluginPanel, {
       props: { panel },
@@ -33,6 +42,7 @@ describe('PluginPanel', () => {
             app.config.globalProperties.$pgettext = translate
             useUserStore().me = { permission: perms, settings }
             usePluginStore().panels = { webhooks: panel }
+            addPluginRoutes()
           }
         }],
         stubs: {

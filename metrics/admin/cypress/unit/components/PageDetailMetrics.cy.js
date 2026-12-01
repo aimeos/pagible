@@ -1,9 +1,7 @@
-import Metrics from '../../../src/components/PageDetailMetrics.vue'
-import { pluginUi } from '@/plugin'
+import PageDetailMetrics from '../../../src/components/PageDetailMetrics.vue'
+import pluginUi from '@/plugin'
 import { useAppStore } from '@/stores'
 import { pageUrl } from '@/urls'
-
-const PageDetailMetrics = pluginUi(Metrics)
 
 const stubs = {
   Line: { template: '<div class="chart-stub" />' },
@@ -39,7 +37,7 @@ function mountMetrics(props = {}) {
         },
         pageUrl,
       },
-      plugins: [{
+      plugins: [pluginUi, {
         install() {
           const app = useAppStore()
           app.urlpage = 'http://_domain_:8000/_path_'

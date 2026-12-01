@@ -958,7 +958,8 @@ describe('useSchemaStore', () => {
   })
 
   it('resolves to true when loaded and when already loaded', () => {
-    cy.stub(apolloClient, 'query').resolves({ data: { schemas: [] } })
+    // native promise, the Bluebird one of resolves() would be proxied by the reactive store state
+    cy.stub(apolloClient, 'query').returns(Promise.resolve({ data: { schemas: [] } }))
     const schema = useSchemaStore()
 
     return schema.load().then((first) => {

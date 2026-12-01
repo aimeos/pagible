@@ -227,15 +227,15 @@ describe('shortcuts', () => {
     off()
   })
 
-  it('swallows the key after g and ignores late or unknown keys', () => {
+  it('handles unknown keys after g as single keys and ignores late keys', () => {
     const navigate = cy.stub()
     const create = cy.stub()
     const off = register({ create })
     setNavigate(navigate, panels)
 
     key('g')
-    key('n') // consumed as second key of the sequence
-    expect(create).not.to.have.been.called
+    key('n') // no panel key, so it's handled as single key shortcut
+    expect(create).to.have.been.calledOnce
     expect(navigate).not.to.have.been.called
 
     cy.clock(Date.now())

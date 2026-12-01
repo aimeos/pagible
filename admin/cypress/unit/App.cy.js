@@ -239,12 +239,12 @@ describe('translate()', () => {
     })
   })
 
-  it('rejects when target language is missing', (done) => {
+  it('shows an error and resolves null when target language is missing', () => {
     const user = useUserStore()
     user.me = { permission: { 'text:translate': true } }
-    translate(['hello'], '').catch(err => {
-      expect(err.message).to.include('Target language is required')
-      done()
+    return translate(['hello'], '').then(result => {
+      expect(result).to.be.null
+      expect(useMessageStore().queue.some(m => m.color === 'error' && m.text.includes('Target language is required'))).to.be.true
     })
   })
 })

@@ -217,9 +217,16 @@ describe('AccessList', () => {
 
   it('purges only the checked values matching the search term', () => {
     cy.mount(AccessRoles, {
-      props: { items: ['editor', 'admin'] }
+      props: { items: ['editor', 'admin'] },
+      global: {
+        plugins: [{
+          install() {
+            useUserStore().me = { permission: { 'access:delete': true } }
+          }
+        }]
+      }
     }).then(({ wrapper }) => {
-      const roles = wrapper.vm
+      const roles = wrapper.findComponent(AccessRoles).vm
 
       roles.checked = new Set(['editor', 'admin'])
       roles.term = 'edit'

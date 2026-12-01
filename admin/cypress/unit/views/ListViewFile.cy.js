@@ -116,9 +116,10 @@ describe('FileList', () => {
   })
 
   it('submits file chat turns and refreshes once on close while preserving filters', () => {
+    // the list is only reloaded after turns which ran a draft-writing tool
     cy.intercept('POST', '**/cmsapi/chat', {
       headers: { 'content-type': 'text/plain' },
-      body: 'Updated the file description\u001E',
+      body: '* **save-element** (/footer)\n\nUpdated the file description\u001E',
     }).as('chat')
 
     mountFileList({ 'file:chat': true }, { publish: 'DRAFT', lang: 'de' }).then(() => {
@@ -143,7 +144,7 @@ describe('FileList', () => {
       expect(body.prompt).to.equal('Translate it to German')
       expect(body.messages).to.deep.equal([
         { role: 'user', content: 'Describe the banner' },
-        { role: 'assistant', content: 'Updated the file description' },
+        { role: 'assistant', content: '* **save-element** (/footer)\n\nUpdated the file description' },
       ])
     })
     cy.get('.chat-bubble').should('have.length', 4)

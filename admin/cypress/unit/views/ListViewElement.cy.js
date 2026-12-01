@@ -116,9 +116,10 @@ describe('ElementList', () => {
   })
 
   it('submits element chat turns and refreshes once on close while preserving filters', () => {
+    // the list is only reloaded after turns which ran a draft-writing tool
     cy.intercept('POST', '**/cmsapi/chat', {
       headers: { 'content-type': 'text/plain' },
-      body: 'Updated the shared element content\u001E',
+      body: '* **save-element** (/footer)\n\nUpdated the shared element content\u001E',
     }).as('chat')
 
     mountElementList({ 'element:chat': true }, { publish: 'DRAFT', lang: 'de' }).then(() => {
@@ -143,7 +144,7 @@ describe('ElementList', () => {
       expect(body.prompt).to.equal('Translate it to German')
       expect(body.messages).to.deep.equal([
         { role: 'user', content: 'Update the footer' },
-        { role: 'assistant', content: 'Updated the shared element content' },
+        { role: 'assistant', content: '* **save-element** (/footer)\n\nUpdated the shared element content' },
       ])
     })
     cy.get('.chat-bubble').should('have.length', 4)
