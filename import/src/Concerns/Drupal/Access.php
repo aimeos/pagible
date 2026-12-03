@@ -117,6 +117,7 @@ trait Access
         // the pages in the languages of the variants are fetched at once, one query per language
         foreach( array_unique( array_merge( ...array_values( $langs ) ) ) as $lang )
         {
+            /** @var PageView $view */
             foreach( PageView::language( $lang, true )->whereKey( array_keys( $langs ) )->get() as $view ) {
                 $views[(string) $view->id][$lang] = $view;
             }

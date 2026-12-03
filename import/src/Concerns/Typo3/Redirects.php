@@ -44,7 +44,7 @@ trait Redirects
         $pending = [];
 
         // the pages using the URL paths are fetched at once per domain instead of one query per redirect
-        $flush = function() use ( &$pending, $roots, $tally )
+        $flush = function( array $pending ) use ( $roots, $tally )
         {
             foreach( array_unique( array_column( $pending, 0 ) ) as $name ) {
                 $this->prefetchPages( array_column( array_filter( $pending, fn( $item ) => $item[0] === $name ), 1 ), (string) $name );
@@ -56,8 +56,6 @@ trait Redirects
                 $data = ['to' => $to] + $this->pageData( $path, $path, Pages::STATUS_HIDDEN, Pages::TAG_PAGE, $language );
                 $this->importRedirectPage( $path, $data, $roots[$name]['page'], $tally, (string) $name );
             }
-
-            $pending = [];
         };
 
         $translations = array_map( fn( $root ) => $root['translation'] ?? null, $roots );
@@ -66,12 +64,14 @@ trait Redirects
         {
             $pending[] = [$name, $path, $to];
 
-            if( count( $pending ) >= static::PREFETCH_SIZE ) {
-                $flush();
+            if( count( $pending ) >= static::PREFETCH_SIZE )
+            {
+                $flush( $pending );
+                $pending = [];
             }
         }
 
-        $flush();
+        $flush( $pending );
 
         // redirects of previous imports which aren't in TYPO3 any more are disabled per domain
         $domains = array_map( fn( $root ) => [(string) $root['page']->id, $root['lang']], $roots );
@@ -287,7 +287,7 @@ trait Redirects
         $this->currentPage = null;
         // the URLs are created for the dry run only, prepare() creates them for the import
         $urls = new Typo3\Urls( $this->tree, $this->translated );
-        $rewriter = fn( ?array $translation ) => $this->dryRewriter( $urls, $translation );
+        $rewriter = fn( $translation ) => $this->dryRewriter( $urls, $translation );
 
         foreach( $this->redirectTargets( $translations, $rewriter, $seen ) as [$uid, $name, $path, , $target] ) {
             $this->line( "Redirect [{$uid}] /{$path} to {$target} ({$name})" );

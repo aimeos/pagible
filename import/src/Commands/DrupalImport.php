@@ -702,7 +702,7 @@ class DrupalImport extends Commands
     /**
      * Creates or updates the variants of the page from the node translations.
      *
-     * @param object{nid: int, type: string} $node
+     * @param object{nid: int} $node
      * @param bool $created TRUE if the page was created by this import, so it has no variants yet
      */
     protected function saveTranslations( object $node, PageView $page, bool $created = false ): void

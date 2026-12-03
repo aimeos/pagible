@@ -74,9 +74,9 @@ trait Translations
         $rows = $this->reader->withData( Collection::make( array_merge( ...array_values( array_map( 'array_values', $translations ) ) ) ) )
             ->keyBy( fn( $row ) => (string) $row->id );
         // the assets and files used by the translations are fetched at once
-        $data = $rows->map( fn( $row ) => $this->reader->data( $row ) );
+        $data = $rows->map( fn( $row ) => $this->reader->data( $row ) )->all();
         $this->prefetchAssets( array_merge( ...$rows->map( fn( $row, $id ) => $this->entryAssets( $row, $data[$id] ) )->values()->all() ) );
-        $this->prefetchTargets( $data->values()->all() );
+        $this->prefetchTargets( array_values( $data ) );
         $this->prefetchVariants( array_values( array_map( fn( $id ) => (string) $pages[$id]->id, array_map( 'strval', array_keys( $translations ) ) ) ) );
 
         foreach( $translations as $id => $sites )
