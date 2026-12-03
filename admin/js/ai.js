@@ -72,7 +72,7 @@ export function transcribe(input) {
  * Requires `text:translate` permission.
  *
  * @param {string|string[]} texts Text(s) to translate
- * @param {string} to Target language code (e.g. 'DE', 'FR')
+ * @param {string} to Target language code (e.g. 'de', 'fr')
  * @param {string|null} from Source language code or null for auto-detection
  * @param {string|null} context Additional context to improve translation quality
  * @returns {Promise<string[]|null>} Translated texts or null if denied, invalid or on error
@@ -105,8 +105,8 @@ export function translate(texts, to, from = null, context = null) {
       mutation: TRANSLATE,
       variables: {
         texts: texts,
-        to: to.toUpperCase(),
-        from: from?.toUpperCase(),
+        to: to,
+        from: from,
         context: context
       }
     })

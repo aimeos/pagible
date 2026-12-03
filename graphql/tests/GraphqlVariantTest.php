@@ -68,6 +68,20 @@ class GraphqlVariantTest extends GraphqlTestAbstract
     }
 
 
+    public function testPageLanguageNull()
+    {
+        $page = $this->page();
+
+        $this->actingAs( $this->user )->graphQL( '{
+            page(id: "' . $page->id . '", lang: null) { id lang }
+        }' )->assertGraphQLErrorFree()->assertJson( ['data' => ['page' => ['id' => $page->id, 'lang' => 'en']]] );
+
+        $this->actingAs( $this->user )->graphQL( 'mutation {
+            savePage(id: "' . $page->id . '", input: {title: "Source"}, lang: null) { id lang }
+        }' )->assertGraphQLErrorFree()->assertJson( ['data' => ['savePage' => ['id' => $page->id, 'lang' => 'en']]] );
+    }
+
+
     public function testPageLanguageOnlyTrashed()
     {
         $page = $this->page();

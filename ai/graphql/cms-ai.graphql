@@ -1,6 +1,6 @@
 extend type Mutation {
   "Summarize the content of the file passed by its file ID"
-  describe(file: String! @rules(apply: ["required", "max:36"]), lang: String @rules(apply: ["max:10", "cms_locale"])): String @guard @cmsPermission(action: "file:describe") @throttle(name: "cms-ai")
+  describe(file: String! @rules(apply: ["required", "max:36"]), lang: String @rules(apply: ["nullable", "max:10", "cms_locale"])): String @guard @cmsPermission(action: "file:describe") @throttle(name: "cms-ai")
 
   "Remove the part of the JPEG, PNG or WebP image covered by the mask (black: keep, white: erase), returns a base64 encoded image"
   erase(file: Upload!, mask: Upload!): String @guard @cmsPermission(action: "image:erase") @throttle(name: "cms-ai")
@@ -18,16 +18,16 @@ extend type Mutation {
   repaint(file: Upload!, prompt: String! @rules(apply: ["required", "max:2000"])): String @guard @cmsPermission(action: "image:repaint") @throttle(name: "cms-ai")
 
   "Refine existing page content"
-  refine(prompt: String! @rules(apply: ["required", "max:2000"]), content: JSON!, type: String @rules(apply: ["max:255"]), context: String @rules(apply: ["max:30000"]), lang: String @rules(apply: ["max:10", "cms_locale"]), pagetype: String @rules(apply: ["max:255"])): JSON @guard @cmsPermission(action: "page:refine") @throttle(name: "cms-ai")
+  refine(prompt: String! @rules(apply: ["required", "max:2000"]), content: JSON!, type: String @rules(apply: ["max:255"]), context: String @rules(apply: ["max:30000"]), lang: String @rules(apply: ["nullable", "max:10", "cms_locale"]), pagetype: String @rules(apply: ["max:255"])): JSON @guard @cmsPermission(action: "page:refine") @throttle(name: "cms-ai")
 
   "Transcribe an uploaded audio file (audio/* MIME type), optionally in the given language of the speech"
-  transcribe(file: Upload!, lang: String @rules(apply: ["max:10", "cms_lang"])): JSON @guard @cmsPermission(action: "audio:transcribe") @throttle(name: "cms-ai")
+  transcribe(file: Upload!, lang: String @rules(apply: ["nullable", "max:10", "cms_lang"])): JSON @guard @cmsPermission(action: "audio:transcribe") @throttle(name: "cms-ai")
 
   "Translate texts"
-  translate(texts: [String!]! @rules(apply: ["max:10000"]) @rulesForArray(apply: ["min:1", "max:50"]), to: String! @rules(apply: ["required", "max:10", "cms_lang"]), from: String @rules(apply: ["max:10", "cms_lang"]), context: String @rules(apply: ["max:30000"])): [String!]! @guard @cmsPermission(action: "text:translate") @throttle(name: "cms-ai")
+  translate(texts: [String!]! @rules(apply: ["max:10000"]) @rulesForArray(apply: ["min:1", "max:50"]), to: String! @rules(apply: ["required", "max:10", "cms_lang"]), from: String @rules(apply: ["nullable", "max:10", "cms_lang"]), context: String @rules(apply: ["max:30000"])): [String!]! @guard @cmsPermission(action: "text:translate") @throttle(name: "cms-ai")
 
   "Extend/outpaint a JPEG, PNG or WebP image, returns a base64 encoded image"
-  uncrop(file: Upload!, top: Int @rules(apply: ["integer", "min:0", "max:4096"]), right: Int @rules(apply: ["integer", "min:0", "max:4096"]), bottom: Int @rules(apply: ["integer", "min:0", "max:4096"]), left: Int @rules(apply: ["integer", "min:0", "max:4096"])): String @guard @cmsPermission(action: "image:uncrop") @throttle(name: "cms-ai")
+  uncrop(file: Upload!, top: Int @rules(apply: ["nullable", "integer", "min:0", "max:4096"]), right: Int @rules(apply: ["nullable", "integer", "min:0", "max:4096"]), bottom: Int @rules(apply: ["nullable", "integer", "min:0", "max:4096"]), left: Int @rules(apply: ["nullable", "integer", "min:0", "max:4096"])): String @guard @cmsPermission(action: "image:uncrop") @throttle(name: "cms-ai")
 
   "Upscale a JPEG, PNG or WebP image, returns a base64 encoded image"
   upscale(file: Upload!, factor: Int! @rules(apply: ["integer", "min:2", "max:4"])): String @guard @cmsPermission(action: "image:upscale") @throttle(name: "cms-ai")
