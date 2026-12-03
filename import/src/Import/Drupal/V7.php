@@ -8,7 +8,8 @@
 namespace Aimeos\Cms\Import\Drupal;
 
 use Aimeos\Cms\Import\Database;
-use Aimeos\Cms\Import\Embeds as BaseEmbeds;
+use Aimeos\Cms\Import\Html as BaseHtml;
+use Aimeos\Cms\Import\Tables;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -24,14 +25,12 @@ use Illuminate\Support\LazyCollection;
  */
 class V7 extends Reader
 {
-    /** Maximum number of cached file records, texts, node titles and schedules */
-    protected const CACHE_SIZE = 10000;
+    /** Maximum number of cached schedules */
+    protected const CACHE_SIZE = Data::MAX_CACHED;
     /** Columns of the node table used for the node records */
     protected const NODE_COLUMNS = ['nid', 'vid', 'type', 'title', 'uid', 'status', 'promote', 'sticky', 'created', 'changed'];
-    /** Drupal 8 entity types of the Drupal 7 entity types with fields */
-    protected const ENTITY_TYPES = ['node' => 'node', 'paragraphs_item' => 'paragraph', 'field_collection_item' => 'paragraph', 'bean' => 'block_content'];
     /** Language codes of Drupal 7 values without language */
-    protected const NEUTRAL = ['', 'und'];
+    protected const NO_LANGUAGE = ['', Languages::UNDEFINED];
 
     /** Number added to the IDs of the field collection items so they don't collide with the IDs of the paragraphs */
     protected ?int $offset = null;
@@ -43,9 +42,7 @@ class V7 extends Reader
     protected array $sets = [];
     /** @var array<int, array<int, int>> Drupal 7 node IDs by target node ID, only for target nodes with translation nodes */
     protected array $sources = [];
-    /** @var array<string, array{type: string, settings: array<int|string, mixed>}>|null Drupal 7 field types and settings by field name */
-    protected ?array $fields = null;
-    /** @var array<string, array{type: string, storage: array{type: string, settings: array<string, mixed>, columns: array<string, string>}, columns: array<string, string>, time: bool}> */
+    /** @var array<string, array{type: string, storage: array{type: string, settings: array<string, mixed>, columns: array<string, string>}, columns: array<string, string>, date: array{time: bool, length: int, handling: string}}> */
     protected array $infos = [];
     /** @var array<int, array<string, string>> Node titles of the Title module by Drupal 7 node ID and language */
     protected array $titles = [];
@@ -57,18 +54,12 @@ class V7 extends Reader
     protected ?array $termSources = null;
     /** @var array<string, Collection<int, \stdClass>> Menu links by menu name */
     protected array $menus = [];
-    /** @var array<string, array<int, string>> Alternative texts and titles of the File Entity module by field name and file ID */
-    protected array $fileTexts = [];
-    /** @var array<int|string, string>|null Vocabulary machine names by vocabulary ID */
-    protected ?array $vocabularies = null;
-    /** @var array<string, array<int|string, mixed>>|null Settings of the field instances by entity type, bundle and field name joined by dots */
-    protected ?array $instances = null;
-    /** @var array<string, array<string, mixed>> Configuration in the format of Drupal 8 by name */
-    protected array $configs = [];
-    /** TRUE if the configuration has been built */
-    protected bool $configured = false;
-    /** @var array<int, \stdClass|null> file_managed records by file ID */
-    protected array $files = [];
+    /** @var array<string, array<string, mixed>>|null Configuration in the format of Drupal 8 by name */
+    protected ?array $configs = null;
+    /** Builder for the configuration in the format of Drupal 8 */
+    protected ?V7Config $config = null;
+    /** Converter for the texts and the file tags of the Media module */
+    protected ?V7Text $texts = null;
     /** Reader for the custom blocks and the blocks of the Bean module */
     protected ?V7Blocks $blocks = null;
     /** Reader for the Panelizer displays and the custom content panes */
@@ -77,8 +68,8 @@ class V7 extends Reader
     protected ?V7Placements $placements = null;
     /** Tables, variables, locales and records of the Drupal 7 database */
     protected V7Db $d7;
-    /** @var array<string, true> Keys of the warnings which were shown */
-    protected array $warned = [];
+    /** URLs of the Drupal site to recognize absolute links to its nodes and terms, NULL if unknown */
+    protected ?Site $site = null;
 
 
     /**
@@ -86,21 +77,33 @@ class V7 extends Reader
      *
      * @param Connection $db Drupal database connection
      * @param \Closure(string): void $warn Shows a warning
+     * @param \Closure(string, string): void $warnOnce Shows the warning of the key only once
+     * @param Tables|null $tables Tables of the Drupal database if they are already listed
      */
-    public function __construct( Connection $db, \Closure $warn )
+    public function __construct( Connection $db, \Closure $warn, protected \Closure $warnOnce, ?Tables $tables = null )
     {
-        parent::__construct( $db, $warn );
-        $this->d7 = new V7Db( $db );
+        parent::__construct( $db, $warn, $tables );
+        $this->d7 = new V7Db( $db, $this->tables );
+    }
+
+
+    /**
+     * Sets the URLs of the Drupal site whose absolute links to nodes and terms in the texts are converted.
+     */
+    public function setSite( Site $site ): void
+    {
+        $this->site = $site;
     }
 
 
     /**
      * Tests if the database is a Drupal 7 database.
+     *
+     * @param Tables $tables Tables of the Drupal database
      */
-    public static function is( Connection $conn ): bool
+    public static function is( Tables $tables ): bool
     {
-        $schema = $conn->getSchemaBuilder();
-        return $schema->hasTable( 'node' ) && $schema->hasTable( 'field_config_instance' );
+        return $tables->has( 'node' ) && $tables->has( 'field_config_instance' );
     }
 
 
@@ -149,7 +152,7 @@ class V7 extends Reader
                 'id' => (int) $row->pid,
                 'path' => '/' . $this->path( trim( (string) $row->source, '/' ) ),
                 'alias' => '/' . trim( (string) $row->alias, '/' ),
-                'langcode' => (string) ( $row->language ?? '' ) ?: 'und',
+                'langcode' => (string) ( $row->language ?? '' ) ?: Languages::UNDEFINED,
             ] ) )
             ->sortByDesc( 'id' )
             ->groupBy( 'path' );
@@ -203,35 +206,32 @@ class V7 extends Reader
      */
     public function changed( array $nids ): array
     {
-        $changed = [];
-
-        foreach( Database::chunked( $this->ids( $nids ), fn( $chunk ) => $this->db->table( 'node' )->whereIn( 'nid', $chunk )->get( ['nid', 'changed'] ) ) as $row )
-        {
-            $nid = $this->nid( (int) $row->nid );
-            $changed[$nid] = max( $changed[$nid] ?? 0, (int) $row->changed );
-        }
+        $ids = $this->ids( $nids );
+        $queries = [fn( $chunk ) => $this->db->table( 'node' )->whereIn( 'nid', $chunk )->get( ['nid', 'changed'] )];
 
         // newer revisions are imported as drafts, older ones aren't relevant
         if( $this->d7->exists( 'node_revision' ) )
         {
-            $rows = Database::chunked( $this->ids( $nids ), fn( $chunk ) => $this->db->table( 'node_revision as r' )
+            $queries[] = fn( $chunk ) => $this->db->table( 'node_revision as r' )
                 ->join( 'node as n', 'n.nid', '=', 'r.nid' )->whereIn( 'r.nid', $chunk )->whereColumn( 'r.vid', '>', 'n.vid' )
-                ->groupBy( 'r.nid' )->select( 'r.nid', $this->db->raw( 'MAX(r.timestamp) AS changed' ) )->get() );
-
-            foreach( $rows as $row )
-            {
-                $nid = $this->nid( (int) $row->nid );
-                $changed[$nid] = max( $changed[$nid] ?? 0, (int) $row->changed );
-            }
+                ->groupBy( 'r.nid' )->select( 'r.nid', $this->db->raw( 'MAX(r.timestamp) AS changed' ) )->get();
         }
 
         if( $this->d7->exists( 'entity_translation' ) )
         {
-            $rows = Database::chunked( $nids, fn( $chunk ) => $this->db->table( 'entity_translation' )
-                ->where( 'entity_type', 'node' )->whereIn( 'entity_id', $chunk )->get( ['entity_id', 'changed'] ) );
+            $queries[] = fn( $chunk ) => $this->db->table( 'entity_translation' )
+                ->where( 'entity_type', 'node' )->whereIn( 'entity_id', $chunk )->select( 'entity_id as nid', 'changed' )->get();
+        }
 
-            foreach( $rows as $row ) {
-                $changed[(int) $row->entity_id] = max( $changed[(int) $row->entity_id] ?? 0, (int) $row->changed );
+        $changed = [];
+
+        // the timestamps of translation nodes count for their source nodes
+        foreach( $queries as $query )
+        {
+            foreach( Database::chunked( $ids, $query ) as $row )
+            {
+                $nid = $this->nid( (int) $row->nid );
+                $changed[$nid] = max( $changed[$nid] ?? 0, (int) $row->changed );
             }
         }
 
@@ -247,24 +247,7 @@ class V7 extends Reader
      */
     public function configs(): array
     {
-        if( $this->configured ) {
-            return $this->configs;
-        }
-
-        $this->configs = [];
-
-        $this->languages();
-        $this->site();
-        $this->fieldConfigs();
-        $this->configs = $this->placements()->configs( $this->blocks()->configs( $this->panels()->configs( $this->configs ) ) );
-        $this->metatagConfigs();
-        $this->formats();
-        $this->views();
-        $this->roles();
-        $this->domains();
-        $this->configured = true;
-
-        return $this->configs;
+        return $this->configs ??= $this->config()->configs( fn( array $configs ) => $this->placements()->configs( $this->blocks()->configs( $this->panels()->configs( $configs ) ) ) );
     }
 
 
@@ -277,12 +260,7 @@ class V7 extends Reader
      */
     public function contentAccessGids(): array
     {
-        if( !$this->d7->exists( 'role' ) ) {
-            return [];
-        }
-
-        return $this->db->table( 'role' )->get( ['rid', 'name'] )
-            ->mapWithKeys( fn( $row ) => [$this->d7->role( (int) $row->rid, (string) $row->name ) => (int) $row->rid] )->all();
+        return $this->config()->gids();
     }
 
 
@@ -292,6 +270,19 @@ class V7 extends Reader
     public function defaultMenu(): string
     {
         return 'main-menu';
+    }
+
+
+    /**
+     * Returns the directory of the public files from the "file_public_path" variable if it's not a default one.
+     *
+     * @return string Directory like "files" or empty string for the default ones
+     */
+    public function publicPath(): string
+    {
+        $path = trim( (string) ( $this->d7->variable( 'file_public_path' ) ?? '' ), '/' );
+
+        return preg_match( '#^' . Site::FILES_PATH . '$#i', $path ) ? '' : $path;
     }
 
 
@@ -368,7 +359,7 @@ class V7 extends Reader
             'file_managed' => $this->db->table( 'file_managed' )->whereIn( $column, $values )->get(),
             'users_field_data' => $this->d7->exists( 'users' )
                 ? $this->db->table( 'users' )->whereIn( 'uid', $ids )->get( ['uid', 'name'] )
-                    ->map( fn( $row ) => $this->d7->record( ['uid' => (int) $row->uid, 'name' => (string) $row->name, 'langcode' => 'und', 'default_langcode' => 1] ) )
+                    ->map( fn( $row ) => $this->d7->record( ['uid' => (int) $row->uid, 'name' => (string) $row->name, 'langcode' => Languages::UNDEFINED, 'default_langcode' => 1] ) )
                 : Collection::make(),
             default => Collection::make(),
         };
@@ -398,7 +389,7 @@ class V7 extends Reader
         // bodies of custom blocks and fields of blocks of the Bean module
         $bodies = $entityType === 'block_content' && $field === 'body' ? $this->blocks()->bodies( $ids ) : Collection::make();
 
-        if( $entityType === 'node' && $field === 'field_meta_tags' && !isset( $this->fields()[$field] ) ) {
+        if( $entityType === 'node' && $field === 'field_meta_tags' && !isset( $this->config()->fields()[$field] ) ) {
             return $this->metatags( $ids, $revision );
         }
 
@@ -431,8 +422,8 @@ class V7 extends Reader
 
         // files of the images and media tags of all rows are fetched at once instead of one by one
         match( $info['type'] ) {
-            'image', 'media' => $this->prefetchFiles( $rows->pluck( $field . '_fid' )->map( fn( $id ) => (int) $id )->all(), false ),
-            'text', 'text_long', 'text_with_summary' => $this->prefetchFiles( $rows->flatMap( fn( $row ) => $this->tagFids(
+            'image', 'media' => $this->texts()->prefetchTexts( $rows->pluck( $field . '_fid' )->map( fn( $id ) => (int) $id )->all() ),
+            'text', 'text_long', 'text_with_summary' => $this->texts()->prefetch( $rows->flatMap( fn( $row ) => $this->texts()->fids(
                 (string) ( $row->{$field . '_value'} ?? '' ) . (string) ( $row->{$field . '_summary'} ?? '' )
             ) )->all() ),
             default => null,
@@ -463,7 +454,9 @@ class V7 extends Reader
             $node = $this->mapping( (int) $row->nid );
             // the Domain Access module grants access to all visitors of the domains
             $realm = in_array( (string) $row->realm, ['domain_id', 'domain_site'], true ) ? 'all' : (string) $row->realm;
-            $grants[$node['nid']][] = $this->d7->record( ['nid' => $node['nid'], 'langcode' => $node['langcode'], 'gid' => (int) $row->gid, 'realm' => $realm] );
+            // the grants of the source node of a translation set are the fallback for languages without translation node
+            $grants[$node['nid']][] = $this->d7->record( ['nid' => $node['nid'], 'langcode' => $node['langcode'],
+                'fallback' => $node['nid'] === (int) $row->nid, 'gid' => (int) $row->gid, 'realm' => $realm] );
         }
 
         return $grants;
@@ -491,9 +484,9 @@ class V7 extends Reader
             $table === 'taxonomy_term_field_data' => $this->d7->exists( 'taxonomy_term_data' ),
             $table === 'book' => $this->d7->exists( 'book' ) && $this->d7->exists( 'menu_links' ),
             in_array( $table, ['file_managed', 'node_access', 'taxonomy_index', 'redirect'], true ) => $this->d7->exists( $table ),
-            in_array( $table, ['node__field_meta_tags', 'node_revision__field_meta_tags'], true ) && !isset( $this->fields()['field_meta_tags'] ) => $this->d7->exists( 'metatag' ),
-            (bool) preg_match( '/^(node|paragraph|block_content)__(\w+)$/', $table, $m ) => isset( $this->fields()[$m[2]] ) && $this->d7->exists( 'field_data_' . $m[2] ),
-            (bool) preg_match( '/^node_revision__(\w+)$/', $table, $m ) => isset( $this->fields()[$m[1]] ) && $this->d7->exists( 'field_revision_' . $m[1] ),
+            in_array( $table, ['node__field_meta_tags', 'node_revision__field_meta_tags'], true ) && !isset( $this->config()->fields()['field_meta_tags'] ) => $this->d7->exists( 'metatag' ),
+            (bool) preg_match( '/^(node|paragraph|block_content)__(\w+)$/', $table, $m ) => isset( $this->config()->fields()[$m[2]] ) && $this->d7->exists( 'field_data_' . $m[2] ),
+            (bool) preg_match( '/^node_revision__(\w+)$/', $table, $m ) => isset( $this->config()->fields()[$m[1]] ) && $this->d7->exists( 'field_revision_' . $m[1] ),
             default => false,
         };
     }
@@ -512,7 +505,9 @@ class V7 extends Reader
 
 
     /**
-     * Returns the enabled links of the menu in the default language and their translations.
+     * Returns the links of the menu in the default language and their translations.
+     *
+     * Hidden links are returned as disabled links because Drupal doesn't show the links below them either, see Tree.
      *
      * Links in translation sets of the i18n_menu module become translations of the link in the default
      * language, localized link titles translations of their link. Other links of other languages are skipped.
@@ -530,7 +525,7 @@ class V7 extends Reader
             return $this->menus[$name] = Collection::make();
         }
 
-        $rows = $this->db->table( 'menu_links' )->where( 'menu_name', $name )->where( 'hidden', 0 )
+        $rows = $this->db->table( 'menu_links' )->where( 'menu_name', $name )
             ->orderBy( 'weight' )->orderBy( 'link_title' )->get();
 
         // links of the i18n_menu module can have a language
@@ -540,7 +535,10 @@ class V7 extends Reader
         $other = $rows->diffKeys( $default );
         $translations = $other->filter( fn( $row ) => $sets->has( (int) ( $row->i18n_tsid ?? 0 ) ) );
 
-        if( $count = $other->count() - $translations->count() ) {
+        // hidden links and links below hidden ones aren't shown, so they aren't reported either
+        $byId = $rows->keyBy( fn( $row ) => (int) $row->mlid );
+
+        if( $count = $other->diffKeys( $translations )->filter( fn( $row ) => $this->menuShown( $row, $byId ) )->count() ) {
             ( $this->warn )( "Skipped {$count} menu links of other languages than \"{$this->d7->langcode()}\" which aren't translations of links in \"{$this->d7->langcode()}\"" );
         }
 
@@ -573,6 +571,32 @@ class V7 extends Reader
         }
 
         return $this->menus[$name] = Collection::make( $list );
+    }
+
+
+    /**
+     * Tests if the menu link and all its parent links are visible, like Tree::shown() for the imported links.
+     *
+     * @param \stdClass $row Menu link from the menu_links table
+     * @param Collection<int, \stdClass> $byId All links of the menu by link ID
+     * @return bool TRUE if the link is shown by Drupal, FALSE if it or one of its parents is hidden
+     */
+    protected function menuShown( \stdClass $row, Collection $byId ): bool
+    {
+        $seen = [];
+
+        // links pointing back to their descendants aren't hidden by the loop
+        while( $row && !isset( $seen[$mlid = (int) $row->mlid] ) )
+        {
+            if( (int) $row->hidden !== 0 ) {
+                return false;
+            }
+
+            $seen[$mlid] = true;
+            $row = $byId->get( (int) $row->plid );
+        }
+
+        return true;
     }
 
 
@@ -675,7 +699,7 @@ class V7 extends Reader
                 'rid' => (int) $row->rid,
                 'redirect_source__path' => trim( (string) $row->source, '/' ),
                 'redirect_redirect__uri' => $this->link( (string) $row->redirect ) . ( $query ? '?' . http_build_query( $query ) : '' ) . ( $fragment !== '' ? '#' . $fragment : '' ),
-                'language' => (string) $row->language ?: 'und',
+                'language' => (string) $row->language ?: Languages::UNDEFINED,
                 'status_code' => (int) $row->status_code ?: 301,
             ] );
         }
@@ -698,11 +722,11 @@ class V7 extends Reader
             return [];
         }
 
-        $vids = array_keys( array_intersect( $this->vocabularies(), $vocabularies ) );
+        $vids = array_keys( array_intersect( $this->config()->vocabularies(), $vocabularies ) );
         $map = $this->termMap();
 
         // translated terms of the i18n_taxonomy module are translations of the term in the default language
-        return $this->db->table( 'taxonomy_term_data' )->whereIn( 'vid', $vids )->orderBy( 'tid' )->pluck( 'tid' )
+        return $this->termIds[implode( "\0", $vocabularies )] ??= $this->db->table( 'taxonomy_term_data' )->whereIn( 'vid', $vids )->orderBy( 'tid' )->pluck( 'tid' )
             ->map( fn( $tid ) => (int) $tid )->reject( fn( $tid ) => isset( $map[$tid] ) )->values()->all();
     }
 
@@ -711,8 +735,8 @@ class V7 extends Reader
      * Streams the nodes tagged with the terms, sticky and newest first.
      *
      * The rows are streamed instead of fetched at once because terms can tag lots of nodes. If the rows
-     * are limited, each term is fetched together with its translated terms on its own, so not more rows
-     * than the limit are transferred per term.
+     * are limited, each term is fetched together with its translated terms, on its own if they tag more
+     * nodes than the limit so not more rows than the limit are transferred per term.
      *
      * @param array<int, int> $tids Term IDs
      * @param int|null $limit Maximum number of rows fetched per term or NULL for all
@@ -755,8 +779,11 @@ class V7 extends Reader
             return Collection::make();
         }
 
-        return Database::chunked( $tids, fn( $chunk ) => $this->db->table( 'taxonomy_term_data' )->whereIn( 'tid', $chunk )->orderBy( 'tid' )->get() )
-            ->map( fn( $row ) => $this->term( $row ) );
+        $rows = Database::chunked( $tids, fn( $chunk ) => $this->db->table( 'taxonomy_term_data' )->whereIn( 'tid', $chunk )->orderBy( 'tid' )->get() );
+        // the files of the descriptions are fetched at once
+        $this->texts()->prefetchTags( $rows->map( fn( $row ) => (string) $row->description ) );
+
+        return $rows->map( fn( $row ) => $this->term( $row ) );
     }
 
 
@@ -776,14 +803,31 @@ class V7 extends Reader
 
 
     /**
-     * Returns the tracker which treats all custom blocks as changed.
+     * Returns the UUIDs of all custom blocks.
      *
-     * @param string $menu Name of the menu used for the page hierarchy
-     * @param \Closure(\stdClass): ?int $nodeId Returns the node ID of a menu link
+     * Drupal 7 doesn't store when blocks were changed, so the custom blocks are always imported again.
+     *
+     * @param int $since Unix timestamp of the --since option, unused
+     * @return array<int, string> Block UUIDs
      */
-    public function tracker( string $menu, \Closure $nodeId ): Tracker
+    public function changedBlocks( int $since ): array
     {
-        return new V7Tracker( $this, $menu, $nodeId );
+        return $this->blockInfos()->pluck( 'uuid' )->map( strval( ... ) )->unique()->values()->all();
+    }
+
+
+    /**
+     * Returns no node IDs because Drupal 7 doesn't store when menu links or terms were changed.
+     *
+     * @param int $since Unix timestamp of the --since option, unused
+     * @param string $menu Name of the menu used for the page hierarchy, unused
+     * @param \Closure(\stdClass): ?int $nodeId Returns the node ID of a menu link, unused
+     * @param array<string, array{0: string, 1: string, 2: string}> $fields Unused because Drupal 7 stores media in the nodes
+     * @return array<int, int> Empty list
+     */
+    public function changedNodes( int $since, string $menu, \Closure $nodeId, array $fields ): array
+    {
+        return [];
     }
 
 
@@ -801,7 +845,7 @@ class V7 extends Reader
         // only nodes with translation nodes or translations of the Entity Translation module are translated
         $translated = $this->d7->exists( 'entity_translation' )
             ? Database::chunked( $nids, fn( $chunk ) => $this->db->table( 'entity_translation' )->where( 'entity_type', 'node' )->whereIn( 'entity_id', $chunk )
-                ->whereNotIn( 'language', self::NEUTRAL )->distinct()->get( ['entity_id'] ) )->pluck( 'entity_id' )->map( fn( $id ) => (int) $id )->flip()->all()
+                ->whereNotIn( 'language', self::NO_LANGUAGE )->distinct()->get( ['entity_id'] ) )->pluck( 'entity_id' )->map( fn( $id ) => (int) $id )->flip()->all()
             : [];
 
         return $this->nodeRows( array_values( array_filter( $nids, fn( $nid ) => isset( $this->sources[$nid] ) || isset( $translated[$nid] ) ) ) )
@@ -812,11 +856,20 @@ class V7 extends Reader
 
 
     /**
+     * Returns the builder for the configuration in the format of Drupal 8.
+     */
+    protected function config(): V7Config
+    {
+        return $this->config ??= new V7Config( $this->db, $this->d7, fn( string $path ) => $this->path( $path ) );
+    }
+
+
+    /**
      * Returns the reader for the custom blocks and the blocks of the Bean module.
      */
     protected function blocks(): V7Blocks
     {
-        return $this->blocks ??= new V7Blocks( $this->db, $this->d7, fn( string $text ) => $this->text( $text ) );
+        return $this->blocks ??= new V7Blocks( $this->db, $this->d7, fn( array $texts, array $formats ) => $this->texts()->convertAll( $texts, $formats ) );
     }
 
 
@@ -825,7 +878,7 @@ class V7 extends Reader
      */
     protected function panels(): V7Panels
     {
-        return $this->panels ??= new V7Panels( $this->db, $this->d7, fn( string $text ) => $this->text( $text ), fn( string $key, string $msg ) => $this->warnOnce( $key, $msg ) );
+        return $this->panels ??= new V7Panels( $this->db, $this->d7, fn( array $texts, array $formats ) => $this->texts()->convertAll( $texts, $formats ), $this->warnOnce );
     }
 
 
@@ -839,12 +892,27 @@ class V7 extends Reader
 
 
     /**
+     * Returns the converter for the texts and the file tags of the Media module.
+     */
+    protected function texts(): V7Text
+    {
+        return $this->texts ??= new V7Text( $this->db, $this->d7, $this->nid( ... ), $this->termMap( ... ), $this->warnOnce,
+            fn( string $host ) => $this->site?->host( $host ) ?? false, fn() => (string) parse_url( $this->site?->base() ?? '', PHP_URL_PATH ) );
+    }
+
+
+    /**
      * Returns a date of the Date module in the format of Drupal 8.
      *
+     * Dates without time zone handling are kept unchanged and shown in UTC by the formatter, see dateZone(),
+     * because converting them from the site time zone to UTC and back would shift the times in the gaps of
+     * the daylight saving time. Dates without day or month only keep the year and month, e.g. "2020" for
+     * "2020-00-00T00:00:00".
+     *
      * @param mixed $value Date like "2024-05-01 10:00:00", "2024-05-01T10:00:00" or Unix timestamp
-     * @param bool $time FALSE for dates without time
+     * @param array{time: bool, length: int, handling: string} $info Date information from dateInfo()
      */
-    protected function date( mixed $value, string $type, bool $time ): ?string
+    protected function date( mixed $value, string $type, array $info ): ?string
     {
         if( $value === null || $value === '' ) {
             return null;
@@ -852,37 +920,56 @@ class V7 extends Reader
 
         $value = $type === 'datestamp' ? gmdate( 'Y-m-d\TH:i:s', (int) $value ) : str_replace( ' ', 'T', (string) $value );
 
-        return $time ? $value : substr( $value, 0, 10 );
+        if( !$info['time'] ) {
+            return substr( $value, 0, $info['length'] );
+        }
+
+        return $value;
     }
 
 
     /**
-     * Adds the domains of the Domain Access module and their site settings of the Domain Conf module.
+     * Returns the information of a date field needed to convert its values.
      *
-     * The domains are available by their machine name and their ID.
+     * @param array<string, mixed> $granularity Granularity of the Date module, e.g. ["year" => "year", "month" => "month"]
+     * @param string $tzHandling Time zone handling of the Date module, "none" for dates stored in the site time zone
+     * @return array{time: bool, length: int, handling: string} If the dates have a time, the length of dates without time
+     *  and the time zone handling
      */
-    protected function domains(): void
+    protected static function dateInfo( array $granularity, string $tzHandling ): array
     {
-        if( !$this->d7->exists( 'domain' ) ) {
-            return;
-        }
+        return [
+            'time' => !empty( $granularity['hour'] ),
+            'length' => !$granularity || !empty( $granularity['day'] ) ? 10 : ( !empty( $granularity['month'] ) ? 7 : 4 ),
+            'handling' => $tzHandling,
+        ];
+    }
 
-        $settings = $this->d7->exists( 'domain_conf' ) ? $this->db->table( 'domain_conf' )->pluck( 'settings', 'domain_id' ) : Collection::make();
-        $machine = $this->d7->column( 'domain', 'machine_name' );
 
-        foreach( $this->db->table( 'domain' )->get() as $row )
-        {
-            $site = Database::unserializeArray( $settings->get( $row->domain_id ) );
-            $front = trim( (string) ( $site['site_frontpage'] ?? '' ), '/' );
+    /**
+     * Returns the time zone the Date module shows the dates in if it's not the site time zone.
+     *
+     * Dates with "utc" time zone handling are shown in UTC and dates with "date" handling in the time zone
+     * stored with each value, the site time zone is used for the others and invalid time zones. Dates without
+     * time zone handling ("none") are stored as shown, so they are shown in UTC without conversion.
+     *
+     * @param \stdClass $row Record of the Drupal 7 field_data_* table
+     * @param string $prefix Prefix of the field columns, e.g. "field_date_"
+     * @param string $tzHandling Time zone handling of the Date module
+     * @return string|null Time zone like "America/New_York" or NULL for the site time zone
+     */
+    protected static function dateZone( \stdClass $row, string $prefix, string $tzHandling ): ?string
+    {
+        $zone = match( $tzHandling ) {
+            'utc', 'none' => 'UTC',
+            'date' => trim( (string) ( $row->{$prefix . 'timezone'} ?? '' ) ),
+            default => '',
+        };
 
-            foreach( array_unique( array_filter( [$machine ? (string) $row->machine_name : '', (string) $row->domain_id] ) ) as $key )
-            {
-                $this->configs['domain.record.' . $key] = ['id' => $key, 'hostname' => (string) $row->subdomain, 'name' => (string) $row->sitename];
-
-                if( $site = array_filter( ['name' => $site['site_name'] ?? null, 'slogan' => $site['site_slogan'] ?? null, 'page' => $front !== '' ? ['front' => '/' . $this->path( $front )] : null] ) ) {
-                    $this->configs["domain.config.{$key}.system.site"] = $site;
-                }
-            }
+        try {
+            return $zone !== '' ? ( new \DateTimeZone( $zone ) )->getName() : null;
+        } catch( \Exception $e ) {
+            return null;
         }
     }
 
@@ -904,6 +991,11 @@ class V7 extends Reader
                 ->when( $this->d7->column( 'domain', 'machine_name' ), fn( $query ) => $query->orWhere( 'machine_name', $domain ) ) )
             ->value( 'domain_id' );
 
+        // unknown domains have no nodes instead of the ones of the default domain with ID 0
+        if( $id === null ) {
+            return $query->whereIn( 'nid', [] );
+        }
+
         // subquery instead of the node IDs to avoid too many query parameters
         return $query->whereIn( 'nid', $this->db->table( 'domain_access' )
             ->where( fn( $query ) => $query->where( fn( $query ) => $query->where( 'realm', 'domain_id' )->where( 'gid', (int) $id ) )
@@ -915,7 +1007,7 @@ class V7 extends Reader
     /**
      * Returns the Drupal 7 type, the Drupal 8 storage and the column mapping of the field.
      *
-     * @return array{type: string, storage: array{type: string, settings: array<string, mixed>, columns: array<string, string>}, columns: array<string, string>, time: bool}|null
+     * @return array{type: string, storage: array{type: string, settings: array<string, mixed>, columns: array<string, string>}, columns: array<string, string>, date: array{time: bool, length: int, handling: string}}|null
      */
     protected function field( string $field ): ?array
     {
@@ -923,15 +1015,15 @@ class V7 extends Reader
             return $this->infos[$field];
         }
 
-        if( !( $config = $this->fields()[$field] ?? null ) || !$this->d7->exists( 'field_data_' . $field ) ) {
+        if( !( $config = $this->config()->fields()[$field] ?? null ) || !$this->d7->exists( 'field_data_' . $field ) ) {
             return null;
         }
 
-        $storage = $this->storage( $config['type'], $config['settings'] );
+        $storage = $this->config()->storage( $config['type'], $config['settings'] );
         $prefix = $field . '_';
         $present = [];
 
-        foreach( $this->db->getSchemaBuilder()->getColumnListing( 'field_data_' . $field ) as $column )
+        foreach( $this->tables->columns( 'field_data_' . $field ) as $column )
         {
             if( str_starts_with( $column, $prefix ) ) {
                 $present[substr( $column, strlen( $prefix ) )] = substr( $column, strlen( $prefix ) );
@@ -943,330 +1035,8 @@ class V7 extends Reader
             'storage' => $storage,
             // Drupal 7 column suffix => Drupal 8 column suffix
             'columns' => $storage['columns'] ? array_intersect_key( $storage['columns'], $present ) : $present,
-            'time' => !empty( ( (array) ( $config['settings']['granularity'] ?? [] ) )['hour'] ),
+            'date' => self::dateInfo( (array) ( $config['settings']['granularity'] ?? [] ), (string) ( $config['settings']['tz_handling'] ?? '' ) ),
         ];
-    }
-
-
-    /**
-     * Adds the configuration of the fields of nodes, paragraphs, field collections and beans.
-     */
-    protected function fieldConfigs(): void
-    {
-        $instances = $this->db->table( 'field_config_instance' )->where( 'deleted', 0 )
-            ->whereIn( 'entity_type', array_keys( self::ENTITY_TYPES ) )->where( 'field_name', '!=', 'title_field' )->get();
-        $fields = $this->fields();
-        $layouts = $this->layouts();
-        $displays = $all = [];
-
-        foreach( $instances as $instance )
-        {
-            if( !( $config = $fields[(string) $instance->field_name] ?? null ) ) {
-                continue;
-            }
-
-            $entity = self::ENTITY_TYPES[(string) $instance->entity_type];
-            $field = (string) $instance->field_name;
-            $data = Database::unserializeArray( $instance->data );
-            $storage = $this->storage( $config['type'], $config['settings'] );
-            $display = (array) ( ( (array) ( $data['display'] ?? [] ) )['default'] ?? [] );
-            $settings = (array) ( $data['settings'] ?? [] );
-
-            if( $storage['type'] === 'boolean' ) {
-                $allowed = (array) ( $storage['settings']['allowed_values'] ?? [] );
-                $settings += ['on_label' => (string) ( $allowed[1] ?? 'On' ), 'off_label' => (string) ( $allowed[0] ?? 'Off' )];
-            }
-
-            $this->configs["field.storage.{$entity}.{$field}"] = ['type' => $storage['type'], 'settings' => $storage['settings']];
-            $this->configs["field.field.{$entity}.{$instance->bundle}.{$field}"] = ['label' => (string) ( $data['label'] ?? $field ), 'settings' => $settings];
-
-            if( ( $display['type'] ?? '' ) !== 'hidden' ) {
-                $displays[$entity][(string) $instance->bundle][$field] = ['weight' => (int) ( $display['weight'] ?? 0 ), 'label' => (string) ( $display['label'] ?? 'above' )];
-            }
-
-            if( $mode = $layouts[$entity][(string) $instance->bundle]['mode'] ?? null )
-            {
-                $display = (array) ( ( (array) ( $data['display'] ?? [] ) )[$mode] ?? [] ) ?: $display;
-                $all[$entity][(string) $instance->bundle][$field] = ['weight' => (int) ( $display['weight'] ?? 0 ), 'label' => (string) ( $display['label'] ?? 'above' )];
-            }
-        }
-
-        foreach( $displays as $entity => $bundles )
-        {
-            foreach( $bundles as $bundle => $content ) {
-                $this->configs["core.entity_view_display.{$entity}.{$bundle}.default"] = ['content' => $this->groups( $entity, $bundle, $content )];
-            }
-        }
-
-        // the Display Suite layouts replace the field order of the display
-        foreach( $layouts as $entity => $bundles )
-        {
-            foreach( $bundles as $bundle => $layout ) {
-                $this->configs["core.entity_view_display.{$entity}.{$bundle}.default"] = ['content' => $this->layout( $entity, $bundle, $layout, $all[$entity][$bundle] ?? [] )];
-            }
-        }
-    }
-
-
-    /**
-     * Returns the fields shown by the Display Suite layout in the order of its regions.
-     *
-     * Fields which are not in a region are hidden, the Display Suite fields like the title or
-     * the links are skipped because they are no fields.
-     *
-     * @param string $entity Drupal 8 entity type, "node" or "paragraph"
-     * @param string $bundle Bundle name, e.g. "article"
-     * @param array{mode: string, regions: array<string, array<int, string>>} $layout View mode and the field names by region
-     * @param array<string, array{weight: int, label: string}> $fields Fields of the bundle with the weights and labels of the view mode
-     * @return array<string, array{weight: int, label: string}> Displayed fields with weights in the order of the layout
-     */
-    protected function layout( string $entity, string $bundle, array $layout, array $fields ): array
-    {
-        $groups = $this->groupData( $entity, $bundle, $layout['mode'] );
-        $list = [];
-
-        foreach( $layout['regions'] as $names ) {
-            array_push( $list, ...$this->order( $names, $groups, $fields ) );
-        }
-
-        $content = [];
-
-        foreach( array_values( array_unique( $list ) ) as $idx => $field ) {
-            $content[$field] = ['weight' => $idx, 'label' => $fields[$field]['label']];
-        }
-
-        return $content;
-    }
-
-
-    /**
-     * Returns the Display Suite layouts of the full or default view mode.
-     *
-     * @return array<string, array<string, array{mode: string, regions: array<string, array<int, string>>}>> Layouts by Drupal 8 entity type and bundle
-     */
-    protected function layouts(): array
-    {
-        if( !$this->d7->exists( 'ds_layout_settings' ) ) {
-            return [];
-        }
-
-        // the regions in reading order, others between the content and the footer
-        $order = array_flip( ['header', 'top', 'ds_header', 'left', 'first', 'sidebar_first', 'ds_content', 'content', 'middle', 'main',
-            'right', 'second', 'sidebar_second', 'third', 'fourth', 'footer', 'bottom', 'ds_footer'] );
-        $rank = fn( string $region ) => $order[$region] ?? $order['fourth'] + 0.5;
-        $layouts = [];
-
-        // the full view mode is used for the pages if it has its own layout
-        $rows = $this->db->table( 'ds_layout_settings' )->whereIn( 'entity_type', array_keys( self::ENTITY_TYPES ) )
-            ->whereIn( 'view_mode', ['default', 'full'] )->orderBy( 'view_mode' )->get();
-
-        foreach( $rows as $row )
-        {
-            $regions = array_map( fn( $names ) => array_map( strval( ... ), array_values( (array) $names ) ), (array) ( Database::unserializeArray( $row->settings )['regions'] ?? [] ) );
-            uksort( $regions, fn( $a, $b ) => $rank( (string) $a ) <=> $rank( (string) $b ) );
-
-            $layouts[self::ENTITY_TYPES[(string) $row->entity_type]][(string) $row->bundle] = ['mode' => (string) $row->view_mode, 'regions' => $regions];
-        }
-
-        return $layouts;
-    }
-
-
-    /**
-     * Returns the displayed fields in the order of the groups of the Field Group module.
-     *
-     * Fields in groups are shown at the position of their group like in Drupal.
-     *
-     * @param string $entity Drupal 8 entity type, "node" or "paragraph"
-     * @param string $bundle Bundle name, e.g. "article"
-     * @param array<string, array{weight: int, label: string}> $content Displayed fields by field name
-     * @return array<string, array{weight: int, label: string}> Displayed fields with weights in the order of the groups
-     */
-    protected function groups( string $entity, string $bundle, array $content ): array
-    {
-        if( !( $groups = $this->groupData( $entity, $bundle, 'default' ) ) ) {
-            return $content;
-        }
-
-        $grouped = array_merge( ...array_values( array_column( $groups, 'children' ) ) );
-        $top = [...array_keys( array_filter( $groups, fn( $group ) => $group['parent'] === '' ) ), ...array_diff( array_keys( $content ), $grouped )];
-
-        foreach( $this->order( $top, $groups, $content ) as $idx => $field ) {
-            $content[$field] = ['weight' => $idx, 'label' => $content[$field]['label']];
-        }
-
-        return $content;
-    }
-
-
-    /**
-     * Returns the groups of the Field Group module.
-     *
-     * @param string $entity Drupal 8 entity type, "node" or "paragraph"
-     * @param string $bundle Bundle name, e.g. "article"
-     * @param string $mode View mode, e.g. "default"
-     * @return array<string, array{parent: string, weight: int, children: array<int, string>}> Groups by name
-     */
-    protected function groupData( string $entity, string $bundle, string $mode ): array
-    {
-        if( !$this->d7->exists( 'field_group' ) ) {
-            return [];
-        }
-
-        $groups = [];
-        $types = array_keys( self::ENTITY_TYPES, $entity, true );
-        $rows = $this->db->table( 'field_group' )->whereIn( 'entity_type', $types )
-            ->where( 'bundle', $bundle )->where( 'mode', $mode )->get();
-
-        foreach( $rows as $row )
-        {
-            $data = Database::unserializeArray( $row->data );
-            $groups[(string) $row->group_name] = [
-                'parent' => (string) $row->parent_name,
-                'weight' => (int) ( $data['weight'] ?? 0 ),
-                'children' => array_map( strval( ... ), array_values( (array) ( $data['children'] ?? [] ) ) ),
-            ];
-        }
-
-        return $groups;
-    }
-
-
-    /**
-     * Returns the types and settings of the Drupal 7 fields by field name.
-     *
-     * @return array<string, array{type: string, settings: array<int|string, mixed>}>
-     */
-    protected function fields(): array
-    {
-        if( $this->fields !== null ) {
-            return $this->fields;
-        }
-
-        $this->fields = [];
-
-        foreach( $this->db->table( 'field_config' )->where( 'deleted', 0 )->get() as $row ) {
-            $this->fields[(string) $row->field_name] = ['type' => (string) $row->type, 'settings' => (array) ( Database::unserializeArray( $row->data )['settings'] ?? [] )];
-        }
-
-        return $this->fields;
-    }
-
-
-    /**
-     * Returns the alternative text or title of the image of the File Entity module.
-     *
-     * @param int $fid File ID
-     * @param string $name "alt" or "title"
-     */
-    protected function fileText( int $fid, string $name ): string
-    {
-        $field = 'field_file_image_' . $name . '_text';
-
-        if( !$this->d7->exists( 'field_data_' . $field ) ) {
-            return '';
-        }
-
-        if( !isset( $this->fileTexts[$field][$fid] ) )
-        {
-            $this->fileTexts[$field][$fid] = (string) $this->db->table( 'field_data_' . $field )->where( 'entity_type', 'file' )
-                ->where( 'entity_id', $fid )->where( 'deleted', 0 )->orderBy( 'delta' )->value( $field . '_value' );
-            $this->fileTexts[$field] = Database::limit( $this->fileTexts[$field], static::CACHE_SIZE );
-        }
-
-        return $this->fileTexts[$field][$fid];
-    }
-
-
-    /**
-     * Fetches the file records and the alternative texts and titles of the File Entity module not fetched yet.
-     *
-     * @param array<int, int> $fids File IDs
-     * @param bool $records Fetch the file records too, not only the texts
-     */
-    protected function prefetchFiles( array $fids, bool $records = true ): void
-    {
-        $fids = array_values( array_unique( array_filter( $fids ) ) );
-
-        if( $records && ( $missing = array_values( array_filter( $fids, fn( $fid ) => !array_key_exists( $fid, $this->files ) ) ) ) )
-        {
-            $rows = $this->d7->exists( 'file_managed' )
-                ? Database::chunked( $missing, fn( $chunk ) => $this->db->table( 'file_managed' )->whereIn( 'fid', $chunk )->get( self::FILE_COLUMNS ) )->keyBy( fn( $row ) => (int) $row->fid )
-                : Collection::make();
-
-            foreach( $missing as $fid ) {
-                $this->files[$fid] = $rows->get( $fid );
-            }
-
-            $this->files = Database::limit( $this->files, static::CACHE_SIZE, count( $missing ) );
-        }
-
-        foreach( ['alt', 'title'] as $name )
-        {
-            $field = 'field_file_image_' . $name . '_text';
-
-            if( !$this->d7->exists( 'field_data_' . $field ) || !( $missing = array_values( array_filter( $fids, fn( $fid ) => !isset( $this->fileTexts[$field][$fid] ) ) ) ) ) {
-                continue;
-            }
-
-            // the text of the lowest delta wins like in fileText()
-            $texts = Database::chunked( $missing, fn( $chunk ) => $this->db->table( 'field_data_' . $field )->where( 'entity_type', 'file' )
-                ->whereIn( 'entity_id', $chunk )->where( 'deleted', 0 )->orderByDesc( 'delta' )->get( ['entity_id', $field . '_value'] ) )
-                ->mapWithKeys( fn( $row ) => [(int) $row->entity_id => (string) $row->{$field . '_value'}] );
-
-            foreach( $missing as $fid ) {
-                $this->fileTexts[$field][$fid] = (string) $texts->get( $fid, '' );
-            }
-
-            $this->fileTexts[$field] = Database::limit( $this->fileTexts[$field], static::CACHE_SIZE, count( $missing ) );
-        }
-    }
-
-
-    /**
-     * Returns the file IDs of the file tags of the Media module in the text.
-     *
-     * @param string $text Text like 'Photo: [[{"fid":"1","type":"media"}]]'
-     * @return array<int, int> File IDs
-     */
-    protected function tagFids( string $text ): array
-    {
-        preg_match_all( '/\[\[(\{.+?\})\]\]/s', $text, $matches );
-
-        return array_map( fn( $json ) => (int) ( ( (array) json_decode( $json, true ) )['fid'] ?? 0 ), $matches[1] );
-    }
-
-
-    /**
-     * Returns the file record of the file ID.
-     */
-    protected function file( int $fid ): ?\stdClass
-    {
-        if( !array_key_exists( $fid, $this->files ) )
-        {
-            $this->files[$fid] = $this->d7->exists( 'file_managed' ) ? $this->db->table( 'file_managed' )->where( 'fid', $fid )->first( self::FILE_COLUMNS ) : null;
-            $this->files = Database::limit( $this->files, static::CACHE_SIZE );
-        }
-
-        return $this->files[$fid];
-    }
-
-
-    /**
-     * Adds the filters of the text formats.
-     */
-    protected function formats(): void
-    {
-        if( !$this->d7->exists( 'filter' ) ) {
-            return;
-        }
-
-        foreach( $this->db->table( 'filter' )->get()->groupBy( 'format' ) as $format => $rows ) {
-            $this->configs['filter.format.' . $format] = ['filters' => $rows->mapWithKeys( fn( $row ) => [(string) $row->name => [
-                'status' => (int) $row->status,
-                'settings' => Database::unserializeArray( $row->settings ?? null ),
-            ]] )->all()];
-        }
     }
 
 
@@ -1295,27 +1065,6 @@ class V7 extends Reader
 
 
     /**
-     * Adds the language prefixes and domains of the Locale module.
-     */
-    protected function languages(): void
-    {
-        if( !$this->d7->exists( 'languages' ) ) {
-            return;
-        }
-
-        $rows = $this->db->table( 'languages' )->where( 'enabled', 1 )->get();
-        $providers = (array) ( $this->d7->variable( 'language_negotiation_language' ) ?? [] );
-        $source = isset( $providers['locale-url'] ) ? ( (int) ( $this->d7->variable( 'locale_language_negotiation_url_part' ) ?? 0 ) ? 'domain' : 'path_prefix' ) : 'none';
-
-        $this->configs['language.negotiation'] = ['url' => [
-            'source' => $source,
-            'prefixes' => $rows->mapWithKeys( fn( $row ) => [(string) $row->language => (string) $row->prefix] )->all(),
-            'domains' => $rows->mapWithKeys( fn( $row ) => [(string) $row->language => (string) $row->domain] )->all(),
-        ]];
-    }
-
-
-    /**
      * Returns the URI of a Drupal 7 link path like Drupal 8 stores it.
      *
      * @param string $path Link path, e.g. "node/1", "<front>", "about" or "https://example.com"
@@ -1323,11 +1072,11 @@ class V7 extends Reader
     protected function link( string $path ): string
     {
         return match( true ) {
-            $path === '<front>' => 'internal:/<front>',
-            $path === '<nolink>' || $path === '<separator>' => 'route:<nolink>',
-            (bool) preg_match( '/^[a-z][a-z0-9+.-]*:/i', $path ) => $path,
+            $path === '<front>' => Urls::FRONT,
+            $path === '<nolink>' || $path === '<separator>' => Urls::NOLINK,
+            (bool) preg_match( '/^' . BaseHtml::SCHEME . '/i', $path ) => $path,
             (bool) preg_match( '/^node\/(\d+)$/', $path, $m ) => 'entity:node/' . $this->nid( (int) $m[1] ),
-            default => 'internal:/' . $this->path( ltrim( $path, '/' ) ),
+            default => Urls::INTERNAL . $this->path( ltrim( $path, '/' ) ),
         };
     }
 
@@ -1409,8 +1158,11 @@ class V7 extends Reader
      */
     protected function mapping( int $nid ): array
     {
+        // map() collects the languages and translation set flags of the nodes, so it must be called first
+        $target = $this->nid( $nid );
+
         return [
-            'nid' => $this->map()[$nid] ?? $nid,
+            'nid' => $target,
             'langcode' => $this->langcodes[$nid] ?? $this->d7->langcode(),
             'set' => isset( $this->sets[$nid] ),
         ];
@@ -1452,29 +1204,11 @@ class V7 extends Reader
             'title' => $title,
             'link__uri' => $this->link( (string) $row->link_path ),
             'parent' => (int) $row->plid ? 'menu_link_content:d7-' . $row->plid : null,
-            'enabled' => 1,
+            'enabled' => (int) ( (int) $row->hidden === 0 ),
             'weight' => (int) $row->weight,
             'langcode' => $langcode,
             'default_langcode' => (int) ( $langcode === $this->d7->langcode() ),
         ] );
-    }
-
-
-    /**
-     * Adds the defaults of the Metatag module.
-     */
-    protected function metatagConfigs(): void
-    {
-        if( !$this->d7->exists( 'metatag_config' ) ) {
-            return;
-        }
-
-        foreach( $this->db->table( 'metatag_config' )->get() as $row )
-        {
-            if( preg_match( '/^(global|node)(?::(\w+))?$/', (string) $row->instance, $m ) && !( $m[1] === 'global' && isset( $m[2] ) ) ) {
-                $this->configs['metatag.metatag_defaults.' . $m[1] . ( isset( $m[2] ) ? '__' . $m[2] : '' )] = ['tags' => $this->tags( $row->config )];
-            }
-        }
     }
 
 
@@ -1511,7 +1245,7 @@ class V7 extends Reader
             'deleted' => 0,
             'langcode' => $this->rowLang( $this->mapping( (int) $row->entity_id ), (string) $row->language ),
             'delta' => 0,
-            'field_meta_tags_value' => serialize( $this->tags( $row->data ) ),
+            'field_meta_tags_value' => serialize( $this->config()->tags( $row->data ) ),
         ] ) );
     }
 
@@ -1542,7 +1276,7 @@ class V7 extends Reader
             'vid' => (int) $row->vid,
             'type' => (string) $row->type,
             'langcode' => $langcode,
-            'title' => $this->titles[(int) $row->nid][$langcode] ?? (string) $row->title,
+            'title' => $this->title( $row, $langcode ),
             'uid' => (int) $row->uid,
             'status' => (int) $row->status,
             'promote' => (int) $row->promote,
@@ -1552,6 +1286,18 @@ class V7 extends Reader
             'default_langcode' => (int) $default,
             'publish_on' => (int) ( $schedule->publish_on ?? 0 ) ?: null,
         ] );
+    }
+
+
+    /**
+     * Returns the title of the node in the language, the one of the Title module if available.
+     *
+     * @param \stdClass $row Record of the Drupal 7 node table
+     * @param string $langcode Language of the title
+     */
+    protected function title( \stdClass $row, string $langcode ): string
+    {
+        return $this->titles[(int) $row->nid][$langcode] ?? (string) $row->title;
     }
 
 
@@ -1588,7 +1334,7 @@ class V7 extends Reader
 
                 $list[] = (object) array_replace( (array) $data, [
                     'langcode' => $langcode,
-                    'title' => $this->titles[(int) $row->nid][$langcode] ?? (string) $row->title,
+                    'title' => $this->title( $row, $langcode ),
                     'status' => (int) $translation->status,
                     'created' => (int) $translation->created ?: (int) $row->created,
                     'changed' => (int) $translation->changed ?: (int) $row->changed,
@@ -1611,33 +1357,6 @@ class V7 extends Reader
 
 
     /**
-     * Returns the field names of the groups and fields in the order of their weights.
-     *
-     * @param array<int, string> $names Group and field names
-     * @param array<string, array{parent: string, weight: int, children: array<int, string>}> $groups Groups by name
-     * @param array<string, array{weight: int, label: string}> $content Displayed fields by field name
-     * @param int $depth Nesting level of the groups
-     * @return array<int, string> Field names
-     */
-    protected function order( array $names, array $groups, array $content, int $depth = 0 ): array
-    {
-        $list = [];
-        usort( $names, fn( $a, $b ) => ( $groups[$a]['weight'] ?? $content[$a]['weight'] ?? 0 ) <=> ( $groups[$b]['weight'] ?? $content[$b]['weight'] ?? 0 ) );
-
-        foreach( $names as $name )
-        {
-            if( isset( $groups[$name] ) && $depth < 10 ) {
-                array_push( $list, ...$this->order( $groups[$name]['children'], $groups, $content, $depth + 1 ) );
-            } elseif( isset( $content[$name] ) ) {
-                $list[] = $name;
-            }
-        }
-
-        return $list;
-    }
-
-
-    /**
      * Returns the Panelizer displays of the nodes as rows of the Layout Builder field.
      *
      * @param array<int, int> $ids Node IDs or revision IDs
@@ -1654,17 +1373,22 @@ class V7 extends Reader
         $this->configs();
 
         $map = $this->map();
+        // Panelizer 7.x-2.x has one display per node without view modes
+        $modes = $this->d7->column( 'panelizer_entity', 'view_mode' );
         $rows = Database::chunked( $revision ? $ids : $this->ids( $ids ), fn( $chunk ) => $this->db->table( 'panelizer_entity as p' )
             ->join( 'node as n', 'n.nid', '=', 'p.entity_id' )
-            ->where( 'p.entity_type', 'node' )->where( 'p.did', '>', 0 )->whereIn( 'p.view_mode', $this->panels()->modes() )
+            ->where( 'p.entity_type', 'node' )->where( 'p.did', '>', 0 )
+            ->when( $modes, fn( $query ) => $query->whereIn( 'p.view_mode', $this->panels()->modes() ) )
             ->whereIn( $revision ? 'p.revision_id' : 'p.entity_id', $chunk )
             ->when( !$revision, fn( $query ) => $query->whereColumn( 'p.revision_id', 'n.vid' ) )
-            ->get( ['p.entity_id', 'p.revision_id', 'p.view_mode', 'p.did', 'n.type'] ) );
+            ->get( ['p.entity_id', 'p.revision_id', 'p.did', 'n.type', ...( $modes ? ['p.view_mode'] : [] )] ) )
+            // like the defaults, displays of content types and view modes with disabled Panelizer aren't used
+            ->filter( fn( $row ) => $this->panels()->enabled( (string) $row->type, $modes ? (string) $row->view_mode : '' ) );
         $list = [];
 
         $this->panels()->prefetch( $rows->map( fn( $row ) => (int) $row->did )->all() );
 
-        foreach( $rows->sortBy( fn( $row ) => array_search( $row->view_mode, $this->panels()->modes(), true ) ) as $row )
+        foreach( $rows->sortBy( fn( $row ) => $modes ? array_search( $row->view_mode, $this->panels()->modes(), true ) : 0 ) as $row )
         {
             $node = isset( $map[(int) $row->entity_id] ) ? $this->mapping( (int) $row->entity_id ) : null;
 
@@ -1709,7 +1433,7 @@ class V7 extends Reader
                 $list[] = $this->d7->record( [
                     'id' => (int) $row->item_id + $add,
                     'type' => (string) $row->{$type},
-                    'langcode' => 'und',
+                    'langcode' => Languages::UNDEFINED,
                     'status' => (int) empty( $row->archived ),
                     'default_langcode' => 1,
                 ] );
@@ -1785,36 +1509,6 @@ class V7 extends Reader
 
 
     /**
-     * Adds the roles and the grant IDs of the Nodeaccess module.
-     */
-    protected function roles(): void
-    {
-        if( !$this->d7->exists( 'role' ) ) {
-            return;
-        }
-
-        $roles = array_flip( $gids = $this->contentAccessGids() );
-
-        $permissions = $this->d7->exists( 'role_permission' )
-            ? $this->db->table( 'role_permission' )->get( ['rid', 'permission'] )->groupBy( 'rid' )->map( fn( $rows ) => $rows->pluck( 'permission' )->map( strval( ... ) )->all() )->all()
-            : [];
-        $admin = (int) ( $this->d7->variable( 'user_admin_role' ) ?? 0 );
-
-        foreach( $roles as $rid => $role )
-        {
-            $this->configs['user.role.' . $role] = [
-                'id' => $role,
-                'is_admin' => $admin > 0 && $rid === $admin,
-                'permissions' => $permissions[$rid] ?? [],
-            ];
-        }
-
-        // the Content Access and Nodeaccess modules use the role IDs as grant IDs
-        $this->configs['nodeaccess.settings'] = ['role_map' => $gids];
-    }
-
-
-    /**
      * Tests if the language code is the one of values without language or one of the given language codes.
      *
      * @param string $langcode Drupal 7 language code
@@ -1822,7 +1516,7 @@ class V7 extends Reader
      */
     protected function neutral( string $langcode, string ...$others ): bool
     {
-        return in_array( $langcode, [...self::NEUTRAL, ...$others], true );
+        return in_array( $langcode, [...self::NO_LANGUAGE, ...$others], true );
     }
 
 
@@ -1835,7 +1529,7 @@ class V7 extends Reader
      */
     protected function rowLang( array $node, string $langcode ): string
     {
-        return $node['set'] && $this->neutral( $langcode ) ? $node['langcode'] : ( $langcode ?: 'und' );
+        return $node['set'] && $this->neutral( $langcode ) ? $node['langcode'] : ( $langcode ?: Languages::UNDEFINED );
     }
 
 
@@ -1852,99 +1546,6 @@ class V7 extends Reader
 
 
     /**
-     * Adds the site name, front page, theme and time zone.
-     */
-    protected function site(): void
-    {
-        $front = trim( (string) ( $this->d7->variable( 'site_frontpage' ) ?? 'node' ), '/' );
-
-        $this->configs['system.site'] = [
-            'name' => (string) ( $this->d7->variable( 'site_name' ) ?? '' ),
-            'slogan' => (string) ( $this->d7->variable( 'site_slogan' ) ?? '' ),
-            'page' => ['front' => '/' . $this->path( $front )],
-        ];
-        $this->configs['system.theme'] = ['default' => (string) ( $this->d7->variable( 'theme_default' ) ?? 'bartik' )];
-        $this->configs['system.date'] = ['timezone' => ['default' => (string) ( $this->d7->variable( 'date_default_timezone' ) ?? '' )]];
-    }
-
-
-    /**
-     * Returns the field type, settings and column names of Drupal 8 for a Drupal 7 field type.
-     *
-     * @param string $type Drupal 7 field type, e.g. "taxonomy_term_reference"
-     * @param array<int|string, mixed> $settings Drupal 7 field settings
-     * @return array{type: string, settings: array<string, mixed>, columns: array<string, string>}
-     */
-    protected function storage( string $type, array $settings ): array
-    {
-        $allowed = ['allowed_values' => (array) ( $settings['allowed_values'] ?? [] )];
-        $text = ['value' => 'value', 'summary' => 'summary', 'format' => 'format'];
-        $dates = ['value' => 'value', 'value2' => 'end_value'];
-        $target = (string) ( $settings['target_type'] ?? '' );
-
-        [$type, $settings, $columns] = match( $type ) {
-            'text', 'text_long', 'text_with_summary' => [$type, [], $text],
-            'number_integer' => ['integer', [], ['value' => 'value']],
-            'number_decimal' => ['decimal', [], ['value' => 'value']],
-            'number_float' => ['float', [], ['value' => 'value']],
-            'list_text' => ['list_string', $allowed, ['value' => 'value']],
-            'list_integer', 'list_float' => [$type, $allowed, ['value' => 'value']],
-            'list_boolean' => ['boolean', $allowed, ['value' => 'value']],
-            'email' => ['email', [], ['email' => 'value']],
-            'link_field' => ['link', [], ['url' => 'uri', 'title' => 'title', 'attributes' => 'options']],
-            'image' => ['image', [], ['fid' => 'target_id', 'alt' => 'alt', 'title' => 'title']],
-            'file' => ['file', ['display_field' => !empty( $settings['display_field'] )], ['fid' => 'target_id', 'display' => 'display', 'description' => 'description']],
-            'media' => ['media', [], ['fid' => 'target_id', 'title' => 'title']],
-            'taxonomy_term_reference' => ['entity_reference', ['target_type' => 'taxonomy_term'], ['tid' => 'target_id']],
-            'entityreference' => ['entity_reference', ['target_type' => $target === 'bean' ? 'block_content' : $target], ['target_id' => 'target_id']],
-            'node_reference' => ['entity_reference', ['target_type' => 'node'], ['nid' => 'target_id']],
-            'user_reference' => ['entity_reference', ['target_type' => 'user'], ['uid' => 'target_id']],
-            'paragraphs', 'field_collection' => ['entity_reference_revisions', ['target_type' => 'paragraph'], ['value' => 'target_id', 'revision_id' => 'target_revision_id']],
-            'date', 'datetime', 'datestamp' => [empty( $settings['todate'] ) ? 'datetime' : 'daterange', [], $dates],
-            'addressfield' => ['address', [], [
-                'country' => 'country_code', 'administrative_area' => 'administrative_area', 'locality' => 'locality', 'postal_code' => 'postal_code',
-                'thoroughfare' => 'address_line1', 'premise' => 'address_line2', 'organisation_name' => 'organization',
-                'first_name' => 'given_name', 'last_name' => 'family_name', 'name_line' => 'name_line',
-            ]],
-            'video_embed_field' => ['video_embed_field', [], ['video_url' => 'value']],
-            'youtube' => ['video_embed_field', [], ['input' => 'value', 'video_id' => 'video_id']],
-            'phone' => ['telephone', [], ['value' => 'value']],
-            'computed' => ['string_long', [], ['value' => 'value']],
-            default => [$type, $settings, []],
-        };
-
-        return ['type' => $type, 'settings' => array_filter( $settings, fn( $value, $key ) => is_string( $key ), ARRAY_FILTER_USE_BOTH ), 'columns' => $columns];
-    }
-
-
-    /**
-     * Returns the meta tags of the Metatag module in the format of Drupal 8.
-     *
-     * @param mixed $data Serialized meta tags like ['og:title' => ['value' => 'Title']]
-     * @return array<string, string> Meta tags like ['og_title' => 'Title']
-     */
-    protected function tags( mixed $data ): array
-    {
-        $tags = [];
-
-        foreach( Database::unserializeArray( $data ) as $name => $tag )
-        {
-            $value = ( (array) $tag )['value'] ?? '';
-            // e.g. robots: ['noindex' => 'noindex', 'nofollow' => 0]
-            $value = is_array( $value ) ? implode( ', ', array_filter( array_map( strval( ... ), array_filter( $value, 'is_scalar' ) ) ) ) : $value;
-            $name = str_replace( ':', '_', (string) $name );
-            $name = (string) preg_replace( ['/^canonical$/', '/^twitter_(?!cards_)/'], ['canonical_url', 'twitter_cards_'], $name );
-
-            if( is_scalar( $value ) && trim( (string) $value ) !== '' ) {
-                $tags[$name] = (string) $value;
-            }
-        }
-
-        return $tags;
-    }
-
-
-    /**
      * Returns a term in the format of the taxonomy_term_field_data table.
      *
      * @param \stdClass $row Record of the Drupal 7 taxonomy_term_data table
@@ -1953,10 +1554,10 @@ class V7 extends Reader
     {
         return $this->d7->record( [
             'tid' => (int) $row->tid,
-            'vid' => $this->vocabularies()[$row->vid] ?? (string) $row->vid,
-            'langcode' => (string) ( $row->language ?? '' ) ?: 'und',
+            'vid' => $this->config()->vocabularies()[$row->vid] ?? (string) $row->vid,
+            'langcode' => (string) ( $row->language ?? '' ) ?: Languages::UNDEFINED,
             'name' => (string) $row->name,
-            'description__value' => $this->text( (string) $row->description ),
+            'description__value' => $this->texts()->convert( (string) $row->description, '', (string) $row->format ),
             'description__format' => (string) $row->format,
             'weight' => (int) $row->weight,
             'status' => 1,
@@ -2023,6 +1624,9 @@ class V7 extends Reader
         $locales = $this->d7->locales( 'taxonomy', $contexts );
         $list = [];
 
+        // the files of the descriptions and their translations are fetched at once
+        $this->texts()->prefetchTags( $rows->map( fn( $row ) => (string) $row->description )->merge( Collection::make( $locales )->flatten()->map( strval( ... ) ) ) );
+
         foreach( $rows as $row )
         {
             $tid = (int) $row->tid;
@@ -2043,7 +1647,7 @@ class V7 extends Reader
                 $list[] = $this->d7->record( [
                     'langcode' => (string) $langcode,
                     'name' => $names[$langcode] ?? $term->name,
-                    'description__value' => isset( $descriptions[$langcode] ) ? $this->text( $descriptions[$langcode] ) : $term->description__value,
+                    'description__value' => isset( $descriptions[$langcode] ) ? $this->texts()->convert( $descriptions[$langcode], (string) $langcode, (string) $term->description__format ) : $term->description__value,
                     'default_langcode' => 0,
                 ] + (array) $term );
             }
@@ -2074,100 +1678,6 @@ class V7 extends Reader
 
 
     /**
-     * Replaces the file tags of the Media module in the text by images or links to the files.
-     *
-     * Links to translation nodes of the Content Translation module become links to their source nodes
-     * and links to translated terms of the i18n Taxonomy module links to their source terms.
-     *
-     * @param string $text Text like 'Photo: [[{"fid":"1","type":"media","attributes":{"alt":"Photo"}}]]'
-     */
-    protected function text( string $text ): string
-    {
-        $text = (string) preg_replace_callback( '/(\shref=(["\'])[^"\']*?\/node\/)(\d+)(?=[\/?#]|\2)/i', fn( $m ) => $m[1] . $this->nid( (int) $m[3] ), $text );
-        $text = (string) preg_replace_callback( '/(\shref=(["\'])[^"\']*?\/taxonomy\/term\/)(\d+)(?=[\/?#]|\2)/i', fn( $m ) => $m[1] . ( $this->termMap()[(int) $m[3]] ?? $m[3] ), $text );
-        $text = $this->videoFilter( $text );
-        $this->prefetchFiles( $this->tagFids( $text ) );
-
-        return (string) preg_replace_callback( '/\[\[(\{.+?\})\]\]/s', function( $m ) {
-            $data = json_decode( $m[1], true );
-
-            if( !is_array( $data ) || !( $file = $this->file( (int) ( $data['fid'] ?? 0 ) ) ) )
-            {
-                $this->warnOnce( 'media:tag', '  Removed file tags of the Media module with invalid data or missing files from the content' );
-                return '';
-            }
-
-            $uri = (string) $file->uri;
-            $url = Files::privatePath( $uri )
-                ?? '/' . trim( (string) ( $this->d7->variable( 'file_public_path' ) ?? 'sites/default/files' ), '/' ) . '/' . preg_replace( '/^public:\/\//', '', $uri );
-            $attrs = (array) ( $data['attributes'] ?? [] );
-            $fields = (array) ( $data['fields'] ?? [] );
-            // texts of the tag, overridden in the editor or of the file entity
-            $value = fn( string $name ) => trim( (string) ( $attrs[$name] ?? '' ) )
-                ?: trim( (string) ( array_values( array_filter( $fields, fn( $key ) => str_starts_with( (string) $key, "field_file_image_{$name}_text[" ), ARRAY_FILTER_USE_KEY ) )[0] ?? '' ) )
-                ?: $this->fileText( (int) $file->fid, $name );
-            $alt = $value( 'alt' );
-            $title = $value( 'title' );
-            $align = $this->align( $attrs, $fields );
-
-            // remote videos of the Media: YouTube, Media: Vimeo and Media: oEmbed modules, embedded by the importer
-            if( preg_match( '#^(?:youtube|vimeo|oembed)://#i', $uri ) ) {
-                return '<iframe src="' . e( $uri ) . '" title="' . e( $title ?: $alt ?: (string) $file->filename ) . '"></iframe>';
-            }
-
-            return str_starts_with( (string) $file->filemime, 'image/' )
-                ? '<img src="' . e( $url ) . '" alt="' . e( $alt ) . '"' . ( $title !== '' ? ' title="' . e( $title ) . '"' : '' ) . ( $align !== '' ? ' data-align="' . $align . '"' : '' ) . '>'
-                : '<a href="' . e( $url ) . '">' . e( $alt ?: (string) $file->filename ) . '</a>';
-        }, $text );
-    }
-
-
-    /**
-     * Returns the alignment of a file tag of the Media module.
-     *
-     * The alignment is set by the "alignment" field of Media 2.x, by CSS classes of the
-     * WYSIWYG editor or the theme and by the float style of the tag.
-     *
-     * @param array<int|string, mixed> $attrs Attributes of the file tag
-     * @param array<int|string, mixed> $fields Fields of the file tag
-     * @return string "left", "right", "center" or empty string for no alignment
-     */
-    protected function align( array $attrs, array $fields ): string
-    {
-        $value = strtolower( (string) ( $fields['alignment'] ?? '' ) . ' ' . (string) ( $attrs['class'] ?? '' ) . ' ' . (string) ( $attrs['style'] ?? '' ) );
-
-        return preg_match( '/(?:^|[\s-])(left|right|center)\b|float:\s*(left|right)/', $value, $m ) ? ( $m[1] ?: $m[2] ) : '';
-    }
-
-
-    /**
-     * Replaces the tags of the Video Filter module by iframes for YouTube and Vimeo videos and links for other videos.
-     *
-     * @param string $text Text like 'Video: [video:https://youtu.be/ID width:640 height:360]'
-     */
-    protected function videoFilter( string $text ): string
-    {
-        return (string) preg_replace_callback( '/\[video:\s*([^\]\s]+)([^\]]*)\]/i', function( $m ) {
-            $url = html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
-            $url = str_starts_with( $url, '//' ) ? 'https:' . $url : $url;
-
-            if( !preg_match( '#^https?://#i', $url ) ) {
-                return $m[0];
-            }
-
-            if( ( $player = BaseEmbeds::player( $url ) ) === '' ) {
-                return '<a href="' . e( $url ) . '">' . e( $url ) . '</a>';
-            }
-
-            preg_match_all( '/\b(width|height):\s*(\d+%?)/i', $m[2], $sizes, PREG_SET_ORDER );
-            $attrs = implode( '', array_map( fn( $size ) => ' ' . strtolower( $size[1] ) . '="' . $size[2] . '"', $sizes ) );
-
-            return '<iframe src="' . e( $player ) . '"' . $attrs . '></iframe>';
-        }, $text );
-    }
-
-
-    /**
      * Returns the target and title attributes of a value of the Link module.
      *
      * The target is set for all links of the field instance or selected per link if the instance allows it,
@@ -2180,17 +1690,9 @@ class V7 extends Reader
      */
     protected function linkAttributes( \stdClass $row, string $field, mixed $attributes ): array
     {
-        if( $this->instances === null )
-        {
-            $this->instances = [];
-
-            foreach( $this->db->table( 'field_config_instance' )->where( 'deleted', 0 )->get() as $instance ) {
-                $this->instances[$instance->entity_type . '.' . $instance->bundle . '.' . $instance->field_name] = (array) ( Database::unserializeArray( $instance->data )['settings'] ?? [] );
-            }
-        }
-
+        $instance = $this->config()->instances()[$row->entity_type . '.' . $row->bundle . '.' . $field] ?? null;
         $values = Database::unserializeArray( $attributes );
-        $settings = (array) ( $this->instances[$row->entity_type . '.' . $row->bundle . '.' . $field]['attributes'] ?? $this->fields()[$field]['settings']['attributes'] ?? [] );
+        $settings = (array) ( ( (array) ( $instance->data['settings'] ?? [] ) )['attributes'] ?? $this->config()->fields()[$field]['settings']['attributes'] ?? [] );
         $target = (string) ( $settings['target'] ?? 'default' );
 
         return array_filter( [
@@ -2205,12 +1707,12 @@ class V7 extends Reader
      *
      * @param \stdClass $row Record of the Drupal 7 field_data_* table
      * @param string $field Field name
-     * @param array{type: string, storage: array{type: string, settings: array<string, mixed>, columns: array<string, string>}, columns: array<string, string>, time: bool} $info Field information
+     * @param array{type: string, storage: array{type: string, settings: array<string, mixed>, columns: array<string, string>}, columns: array<string, string>, date: array{time: bool, length: int, handling: string}} $info Field information
      */
     protected function value( \stdClass $row, string $field, array $info ): \stdClass
     {
         $id = (int) $row->entity_id;
-        $langcode = (string) $row->language ?: 'und';
+        $langcode = (string) $row->language ?: Languages::UNDEFINED;
         $prefix = $field . '_';
 
         if( $row->entity_type === 'node' && isset( $this->map()[$id] ) )
@@ -2250,7 +1752,7 @@ class V7 extends Reader
      *
      * @param \stdClass $row Record of the Drupal 7 field_data_* table
      * @param string $field Field name
-     * @param array{type: string, storage: array{type: string, settings: array<string, mixed>, columns: array<string, string>}, columns: array<string, string>, time: bool} $info Field information
+     * @param array{type: string, storage: array{type: string, settings: array<string, mixed>, columns: array<string, string>}, columns: array<string, string>, date: array{time: bool, length: int, handling: string}} $info Field information
      * @param array<string, mixed> $data Field row in the format of Drupal 8
      * @return array<string, mixed> Converted field row
      */
@@ -2264,7 +1766,8 @@ class V7 extends Reader
         {
             case 'text': case 'text_long': case 'text_with_summary':
                 foreach( ['value', 'summary'] as $name ) {
-                    isset( $data[$prefix . $name] ) && $data[$prefix . $name] = $this->text( (string) $data[$prefix . $name] );
+                    isset( $data[$prefix . $name] ) && $data[$prefix . $name] = $this->texts()->convert( (string) $data[$prefix . $name], (string) $data['langcode'],
+                        isset( $data[$prefix . 'format'] ) ? (string) $data[$prefix . 'format'] : null );
                 }
                 break;
             case 'link_field':
@@ -2272,11 +1775,12 @@ class V7 extends Reader
                 $data[$prefix . 'options'] = serialize( ['attributes' => $this->linkAttributes( $row, $field, $value( 'options' ) )] );
                 break;
             case 'image':
-                $data[$prefix . 'alt'] = (string) $value( 'alt' ) ?: $this->fileText( (int) $value( 'target_id' ), 'alt' );
-                $data[$prefix . 'title'] = (string) $value( 'title' ) ?: $this->fileText( (int) $value( 'target_id' ), 'title' );
+                $data[$prefix . 'alt'] = (string) $value( 'alt' ) ?: $this->texts()->fileText( (int) $value( 'target_id' ), 'alt', (string) $data['langcode'] );
+                $data[$prefix . 'title'] = (string) $value( 'title' ) ?: $this->texts()->fileText( (int) $value( 'target_id' ), 'title', (string) $data['langcode'] );
                 break;
             case 'media':
-                $data[$prefix . 'title'] = (string) $value( 'title' ) ?: $this->fileText( (int) $value( 'target_id' ), 'alt' ) ?: $this->fileText( (int) $value( 'target_id' ), 'title' );
+                $data[$prefix . 'title'] = (string) $value( 'title' ) ?: $this->texts()->fileText( (int) $value( 'target_id' ), 'alt', (string) $data['langcode'] )
+                    ?: $this->texts()->fileText( (int) $value( 'target_id' ), 'title', (string) $data['langcode'] );
                 break;
             case 'taxonomy_term_reference':
                 $data[$prefix . 'target_id'] = $this->termMap()[(int) $value( 'target_id' )] ?? $value( 'target_id' );
@@ -2301,9 +1805,16 @@ class V7 extends Reader
                 $data[$prefix . 'target_id'] = (int) $value( 'target_id' ) + $this->offset();
                 break;
             case 'date': case 'datetime': case 'datestamp':
-                $data[$prefix . 'value'] = $this->date( $value( 'value' ), $type, $info['time'] );
+                $data[$prefix . 'value'] = $this->date( $value( 'value' ), $type, $info['date'] );
                 if( isset( $info['columns']['value2'] ) ) {
-                    $data[$prefix . 'end_value'] = $this->date( $value( 'end_value' ), $type, $info['time'] );
+                    $data[$prefix . 'end_value'] = $this->date( $value( 'end_value' ), $type, $info['date'] );
+                }
+                // the formatter shows the dates in this time zone instead of the site time zone like the Date module,
+                // timestamps are in UTC and shown in the site time zone also without time zone handling
+                $handling = $type === 'datestamp' && $info['date']['handling'] === 'none' ? '' : $info['date']['handling'];
+
+                if( $info['date']['time'] && ( $zone = self::dateZone( $row, $prefix, $handling ) ) !== null ) {
+                    $data[$prefix . 'timezone'] = $zone;
                 }
                 break;
         }
@@ -2312,54 +1823,4 @@ class V7 extends Reader
     }
 
 
-    /**
-     * Adds the page displays of the Views stored in the database.
-     */
-    protected function views(): void
-    {
-        if( !$this->d7->exists( 'views_view' ) || !$this->d7->exists( 'views_display' ) ) {
-            return;
-        }
-
-        $displays = $this->db->table( 'views_display' )->get()->groupBy( 'vid' );
-
-        foreach( $this->db->table( 'views_view' )->get() as $view )
-        {
-            $this->configs['views.view.' . $view->name] = [
-                'label' => (string) ( $view->human_name ?? '' ) ?: (string) $view->name,
-                'display' => Collection::make( $displays->get( $view->vid ) ?? [] )->mapWithKeys( fn( $display ) => [(string) $display->id => [
-                    'display_plugin' => (string) $display->display_plugin,
-                    'display_options' => Database::unserializeArray( $display->display_options ),
-                ]] )->all(),
-            ];
-        }
-    }
-
-
-    /**
-     * Returns the vocabulary machine names by vocabulary ID.
-     *
-     * @return array<int|string, string>
-     */
-    protected function vocabularies(): array
-    {
-        return $this->vocabularies ??= $this->d7->exists( 'taxonomy_vocabulary' )
-            ? $this->db->table( 'taxonomy_vocabulary' )->pluck( 'machine_name', 'vid' )->map( strval( ... ) )->all()
-            : [];
-    }
-
-
-    /**
-     * Shows the warning only once.
-     *
-     * @param string $key Key of the warning, warnings with the same key are only shown once
-     * @param string $message Warning message
-     */
-    protected function warnOnce( string $key, string $message ): void
-    {
-        if( !isset( $this->warned[$key] ) ) {
-            $this->warned[$key] = true;
-            ( $this->warn )( $message );
-        }
-    }
 }

@@ -9,7 +9,7 @@ namespace Aimeos\Cms\Import\Drupal;
 
 use Aimeos\Cms\Import\Elements;
 use Aimeos\Cms\Import\Embeds as BaseEmbeds;
-use Aimeos\Cms\Utils;
+use Aimeos\Cms\Import\Tags;
 
 
 /**
@@ -54,6 +54,7 @@ class Media
     {
         $uuids = $ids = ['media' => [], 'node' => [], 'file' => []];
         $uris = $tids = $images = [];
+        $site = $this->files->site();
 
         foreach( $rows as $list )
         {
@@ -62,10 +63,14 @@ class Media
                 $text = ( $row->{$field . '_value'} ?? '' ) . ( $row->{$field . '_summary'} ?? '' );
 
                 // the files of the Drupal site are linked by their URLs
-                if( preg_match_all( '#\shref=["\'][^"\']*/(sites/[^/"\']+/files|system/files)/([^"\'?\#]+)#i', $text, $matches, PREG_SET_ORDER ) )
+                if( preg_match_all( '#\shref=["\'][^"\']*(/' . $site->filesPath() . '/[^"\'?\#]+)#i', $text, $matches ) )
                 {
-                    foreach( $matches as $match ) {
-                        $uris[] = ( str_starts_with( strtolower( $match[1] ), 'system' ) ? 'private://' : 'public://' ) . rawurldecode( $match[2] );
+                    // paths which aren't files of the Drupal site aren't looked up instead of fetching files with an empty URI
+                    foreach( $matches[1] as $path )
+                    {
+                        if( ( $uri = $site->uri( $path ) ) !== null ) {
+                            $uris[] = $uri;
+                        }
                     }
                 }
 
@@ -85,15 +90,15 @@ class Media
 
                 foreach( $matches as $match )
                 {
-                    $type = strtolower( $match[1] ) === 'media' ? 'media' : Html::decodedAttribute( $match[0], 'data-entity-type' );
+                    $type = strtolower( $match[1] ) === 'media' ? 'media' : Tags::decodedAttribute( $match[0], 'data-entity-type' );
 
                     if( !isset( $uuids[$type] ) ) {
                         continue;
                     }
 
-                    if( ( $uuid = Html::decodedAttribute( $match[0], 'data-entity-uuid' ) ) !== '' ) {
+                    if( ( $uuid = Tags::decodedAttribute( $match[0], 'data-entity-uuid' ) ) !== '' ) {
                         $uuids[$type][] = $uuid;
-                    } elseif( ctype_digit( $id = Html::decodedAttribute( $match[0], 'data-entity-id' ) ) ) {
+                    } elseif( ctype_digit( $id = Tags::decodedAttribute( $match[0], 'data-entity-id' ) ) ) {
                         $ids[$type][] = (int) $id;
                     }
                 }
@@ -124,8 +129,8 @@ class Media
         {
             foreach( $list as $row )
             {
-                if( preg_match( '/^(?:entity:taxonomy_term\/|internal:\/taxonomy\/term\/)(\d+)(?:[?#]|$)/', (string) ( $row->{$field . '_uri'} ?? '' ), $match ) ) {
-                    $tids[] = (int) $match[1];
+                if( ( $tid = Urls::termUri( (string) ( $row->{$field . '_uri'} ?? '' ) ) ) !== null ) {
+                    $tids[] = $tid;
                 }
             }
         }
@@ -149,9 +154,10 @@ class Media
     public function render( ?\stdClass $media, string $langcode, string $alt = '', string $caption = '' ): ?array
     {
         $bundle = (string) ( $media->bundle ?? '' );
-        $type = $this->mediaType( $bundle );
+        // the media type isn't looked up if the media entity doesn't exist
+        $type = $media ? $this->mediaType( $bundle ) : null;
 
-        if( !$media || !$type || !$this->data->hasTable( $this->data->fieldTable( 'media', $type['source_field'] ) ) )
+        if( !$media || !$type || !$this->data->schema()->hasTable( $this->data->schema()->fieldTable( 'media', $type['source_field'] ) ) )
         {
             ( $this->warnOnce )( "media:{$bundle}", $media ? "  Unsupported Drupal media type \"{$bundle}\"" : '  Skipped embedded media (not found)' );
             return null;
@@ -160,7 +166,7 @@ class Media
         $field = $type['source_field'];
         $name = trim( (string) ( $this->data->entity( 'media_field_data', 'mid', (int) $media->mid, $langcode )->name ?? '' ) );
         $row = $this->data->fieldValues( 'media', $field, (int) $media->mid, $langcode, fallback: true )->first();
-        $this->data->prefetchTargets( $this->data->fieldTable( 'media', $field ), $field, 'file' );
+        $this->data->prefetchTargets( $this->data->schema()->fieldTable( 'media', $field ), $field, 'file' );
 
         if( !empty( $url = $row->{$field . '_value'} ?? null ) && filter_var( $url, FILTER_VALIDATE_URL ) )
         {
@@ -169,8 +175,7 @@ class Media
                 return $content;
             }
 
-            $link = '<a href="' . e( $url ) . '">' . e( $alt ?: $name ?: $url ) . '</a>';
-            return Elements::content( Elements::create( 'html', ['text' => Utils::html( '<p>' . $link . '</p>' )] ) );
+            return $this->converters->html( $langcode )->text( '<p><a href="' . e( $url ) . '">' . e( $alt ?: $name ?: $url ) . '</a></p>' );
         }
 
         // the media name is used for files without alternative text, e.g. documents
@@ -246,11 +251,11 @@ class Media
      */
     protected function mediaType( string $bundle ): ?array
     {
-        if( !$this->data->hasTable( 'config' ) ) {
+        if( !$this->data->schema()->hasTable( 'config' ) ) {
             return $this->mediaTypes[$bundle] ?? null;
         }
 
-        $config = $this->data->config( 'media.type.' . $bundle );
+        $config = $this->data->schema()->config( 'media.type.' . $bundle );
 
         if( empty( $field = $config['source_configuration']['source_field'] ?? null ) ) {
             return null;

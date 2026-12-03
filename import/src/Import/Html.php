@@ -17,14 +17,17 @@ use Aimeos\Cms\Utils;
  */
 class Html
 {
-    /** Regular expression fragment matching an image tag, usable with "/" and "#" as delimiters */
-    protected const IMAGE_TAG = '<img\b[^>]*>';
+    /** @var string Pattern of a URI scheme including the colon like "https:" or "mailto:" (RFC 3986) */
+    public const SCHEME = '[a-z][a-z0-9+.-]*:';
+
     /** Regular expression matching an iframe tag at the start of a block, see iframe() */
     protected const IFRAME_PATTERN = '/^<iframe\b[^>]*>/i';
     /** Regular expression matching image tags */
-    protected const IMAGE_PATTERN = '/' . self::IMAGE_TAG . '/i';
+    protected const IMAGE_PATTERN = '/' . Tags::IMAGE_TAG . '/i';
     /** Regular expression matching an image tag with the link around it if there's one, the opening link tag is the first group */
-    protected const LINKED_IMAGE_PATTERN = '/(?:(<a\b[^>]*>)\s*)?' . self::IMAGE_TAG . '(?(1)\s*<\/a>)/i';
+    protected const LINKED_IMAGE_PATTERN = '/(?:(' . Tags::LINK_TAG . ')\s*)?' . Tags::IMAGE_TAG . '(?(1)\s*<\/a>)/i';
+    /** Regular expression fragment matching an image tag or a link containing only an image tag, usable with "/" as delimiter */
+    protected const LINKED_IMAGE = '(?:' . Tags::LINK_TAG . '\s*' . Tags::IMAGE_TAG . '\s*<\/a>|' . Tags::IMAGE_TAG . ')';
     /**
      * Regular expression matching the tags of figures, which aren't part of the text next to an image, captions become paragraphs instead.
      *
@@ -51,8 +54,11 @@ class Html
      * Empty inline tags with attributes are kept because they may be icons like <i class="fa fa-check"></i> or links.
      */
     protected const EMPTY_TAGS = 'span|strong|em|b|i|u|s|small|a';
-    /** Attributes of image tags containing the source URL, the ones of lazy loaded images first because "src" is a placeholder then, "src" must be last, see source() */
-    protected const SOURCE_ATTRIBUTES = ['data-src', 'data-lazy-src', 'data-original', 'src'];
+    /** Maximum depth of nested figures unwrapped one by one, the figures nested deeper are unwrapped at once, see splitIntoBlocks() */
+    protected const FIGURE_DEPTH = 32;
+
+    /** @var int Depth of the figure currently split into blocks again, see splitIntoBlocks() */
+    protected int $figureDepth = 0;
 
 
     /**
@@ -67,115 +73,13 @@ class Html
 
 
     /**
-     * Returns the raw value of the attribute of the HTML tag.
-     *
-     * Only whole attribute names are matched, e.g. "src" doesn't match "data-src".
-     *
-     * @param string $tag HTML tag like <img src="a.jpg" alt="Image">
-     * @param string $name Name of the attribute like "alt"
-     * @return string Value of the attribute with its HTML entities or an empty string if there's none
-     */
-    public static function attribute( string $tag, string $name ): string
-    {
-        return preg_match( '/\s' . preg_quote( $name, '/' ) . '\s*=\s*(["\'])(.*?)\1/is', $tag, $match ) ? $match[2] : '';
-    }
-
-
-    /**
-     * Returns the value of the attribute of the HTML tag with its HTML entities decoded.
-     *
-     * @param string $tag HTML tag like <img src="a.jpg" alt="A &amp; B">
-     * @param string $name Name of the attribute like "alt"
-     * @return string Decoded value of the attribute like "A & B" or an empty string if there's none
-     */
-    public static function decodedAttribute( string $tag, string $name ): string
-    {
-        return self::decode( self::attribute( $tag, $name ) );
-    }
-
-
-    /**
-     * Decodes the HTML entities of a text like the value of an attribute.
-     *
-     * @param string $text Text with HTML entities like "A &amp; B"
-     * @return string Decoded text like "A & B"
-     */
-    public static function decode( string $text ): string
-    {
-        return html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-    }
-
-
-    /**
-     * Returns the raw source URL and alternative text of the HTML image tag.
-     *
-     * Lazy loaded images contain the real source in the "data-src", "data-lazy-src" or "data-original" attribute
-     * and a placeholder or nothing in "src", so these attributes are preferred if they aren't empty. Placeholders
-     * can be in the lazy load attributes too, so values with "data:" URIs are skipped unless "src" contains one
-     * as well. Then, the "data:" URI of "src" is returned, so the importers can report the inline image.
-     *
-     * The image closures get the image with the link, figure or block around it, so only the attributes of the first
-     * image tag are used. Otherwise, lazy load attributes of the link (e.g. data-src="#gallery" of lightboxes) or of
-     * tags in the caption would be preferred over the source of the image.
-     *
-     * @param string $tag HTML image tag, e.g. "<img src="photo.jpg" alt="Photo">" or "<img data-src="photo.jpg" src="placeholder.gif">",
-     *  or HTML containing it like "<a href="big.jpg" data-src="#gallery"><img src="photo.jpg"></a>"
-     * @return array{src: string, alt: string}|null Source and alternative text with their HTML entities or NULL if the tag has no source
-     */
-    public static function source( string $tag ): ?array
-    {
-        $src = '';
-        $tag = preg_match( self::IMAGE_PATTERN, $tag, $match ) ? $match[0] : $tag;
-
-        foreach( self::SOURCE_ATTRIBUTES as $name )
-        {
-            $src = self::attribute( $tag, $name );
-
-            if( ltrim( $src ) !== '' && !self::inline( $src ) ) {
-                return ['src' => $src, 'alt' => self::attribute( $tag, 'alt' )];
-            }
-        }
-
-        // "src" is the last attribute, so its "data:" URI is left as fallback for reporting the inline image
-        return trim( $src ) !== '' ? ['src' => $src, 'alt' => self::attribute( $tag, 'alt' )] : null;
-    }
-
-
-    /**
-     * Tests if the image source is a data URI containing the image instead of an URL.
-     *
-     * @param string $src Source of the image, leading whitespace is ignored
-     */
-    public static function inline( string $src ): bool
-    {
-        return strncasecmp( ltrim( $src ), 'data:', 5 ) === 0;
-    }
-
-
-    /**
-     * Returns the source URL and alternative text of the HTML image tag with their HTML entities decoded.
-     *
-     * @param string $tag HTML image tag, e.g. "<img src="photo.jpg?w=1&amp;h=2" alt="Photo">"
-     * @return array{src: string, alt: string}|null Decoded source and alternative text or NULL if the tag has no source
-     */
-    public static function decodedSource( string $tag ): ?array
-    {
-        if( !( $source = self::source( $tag ) ) ) {
-            return null;
-        }
-
-        return ['src' => self::decode( $source['src'] ), 'alt' => self::decode( $source['alt'] )];
-    }
-
-
-    /**
      * Converts HTML into Pagible content elements.
      *
      * @return array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>}
      */
     public function elements( string $html ): array
     {
-        $blocks = array_filter( array_map( 'trim', $this->splitIntoBlocks( str_replace( "\r\n", "\n", $html ) ) ) );
+        $blocks = array_filter( array_map( 'trim', $this->splitIntoBlocks( str_replace( "\r\n", "\n", $html ) ) ), fn( $block ) => $block !== '' );
 
         return Elements::merge( ...array_map( fn( $block ) => $this->parseBlock( $block ), $blocks ) );
     }
@@ -188,26 +92,128 @@ class Html
      */
     public function text( string $block ): ?array
     {
-        // empty tags left over from splitting paragraphs and containers around images or media, e.g. "<p>" of "<p>A</p><p><img></p>",
-        // removed until none is left because removing nested ones leaves their parents empty, e.g. "<div><p></p></div>"
-        $empty = '<(?|(' . self::EMPTY_BLOCK_TAGS . ')\b[^>]*|(' . self::EMPTY_TAGS . ')\s*)>\s*<\/\%d\s*>';
-        $patterns = [
-            // empty tags preceded by opening tags only, e.g. "<span>" in "<p><span></span>Text</p>"
-            '/^((?:\s*<[a-z][^>]*>)*?)\s*' . sprintf( $empty, 2 ) . '/i',
-            // empty tags followed by closing tags only, e.g. "<p>" in "<div>Text<p></p></div>"
-            '/' . sprintf( $empty, 1 ) . '((?:\s*<\/[a-z][a-z0-9]*\s*>)*)\s*$/i',
-        ];
-        $html = trim( Utils::html( trim( $block ) ) );
-
-        do {
-            $html = trim( $this->result( preg_replace( $patterns, ['$1', '$2'], $prev = $html ), $prev ) );
-        } while( $html !== $prev );
+        $html = $this->removeEmpty( trim( Utils::html( trim( $block ) ) ) );
 
         if( $html === '' ) {
             return null;
         }
 
         return Elements::content( Elements::create( 'html', ['text' => $html] ) );
+    }
+
+
+    /**
+     * Removes the empty tags at the start and the end of the block.
+     *
+     * They are left over from splitting paragraphs and containers around images or media, e.g. "<p>" of "<p>A</p><p><img></p>",
+     * and are removed until none is left because removing nested ones leaves their parents empty, e.g. "<div><p></p></div>".
+     * Removed are empty tags preceded by opening tags only including the whitespace before, e.g. "<span>" in
+     * "<p><span></span>Text</p>", and empty tags followed by closing tags only, e.g. "<p>" in "<div>Text<p></p></div>".
+     *
+     * In each round, the first empty tag at the start and the last one at the end is removed. The tags are kept in
+     * a linked list, so each round only checks the tags next to the removed ones instead of the whole block again.
+     *
+     * @param string $html Sanitized HTML block
+     * @return string HTML block without the empty tags at the start and the end
+     */
+    protected function removeEmpty( string $html ): string
+    {
+        $empty = '/^<(?|(' . self::EMPTY_BLOCK_TAGS . ')\b[^>]*|(' . self::EMPTY_TAGS . ')\s*)>$/i';
+        $pattern = '/(\s+)|(<[a-z][^>]*>)|(<\/([a-z][a-z0-9]*)\s*>)|[^<\s]+|</i';
+
+        if( !( $result = preg_match_all( $pattern, $html, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL ) ) )
+        {
+            if( $result === false ) {
+                $this->failed();
+            }
+
+            return trim( $html );
+        }
+
+        $tokens = $types = $names = $prev = $next = [];
+
+        // types: 0 = whitespace, 1 = opening tag, 2 = closing tag, 3 = other content
+        foreach( $matches as $idx => $m )
+        {
+            $tokens[$idx] = (string) $m[0];
+            $types[$idx] = isset( $m[1] ) ? 0 : ( isset( $m[2] ) ? 1 : ( isset( $m[3] ) ? 2 : 3 ) );
+            $names[$idx] = $types[$idx] === 2 ? strtolower( (string) $m[4] ) : ( $types[$idx] === 1 && preg_match( $empty, $tokens[$idx], $n ) ? strtolower( $n[1] ) : null );
+            $prev[$idx] = $idx - 1;
+            $next[$idx] = $idx + 1;
+        }
+
+        $count = count( $tokens );
+        $remove = function( int $from, int $to ) use ( &$tokens, &$prev, &$next, $count ) {
+            for( $idx = $from; $idx !== $next[$to]; $idx = $next[$idx] ) {
+                unset( $tokens[$idx] );
+            }
+
+            if( $prev[$from] >= 0 ) {
+                $next[$prev[$from]] = $next[$to];
+            }
+
+            if( $next[$to] < $count ) {
+                $prev[$next[$to]] = $prev[$from];
+            }
+        };
+
+        // first token which is no opening tag or whitespace and last token which is no closing tag or whitespace
+        $first = 0;
+        $last = $count - 1;
+
+        do
+        {
+            $removed = false;
+
+            while( $first < $count && ( !isset( $tokens[$first] ) || $types[$first] < 2 ) ) {
+                $first++;
+            }
+
+            // empty tag preceded by opening tags only, removed including the whitespace before
+            if( $first < $count && $types[$first] === 2 )
+            {
+                $open = $prev[$first];
+
+                while( $open >= 0 && $types[$open] === 0 ) {
+                    $open = $prev[$open];
+                }
+
+                if( $open >= 0 && $names[$open] !== null && $names[$open] === $names[$first] )
+                {
+                    $from = $open;
+
+                    while( $prev[$from] >= 0 && $types[$prev[$from]] === 0 ) {
+                        $from = $prev[$from];
+                    }
+
+                    $remove( $from, $first );
+                    $removed = true;
+                }
+            }
+
+            while( $last >= 0 && ( !isset( $tokens[$last] ) || $types[$last] % 2 === 0 ) ) {
+                $last--;
+            }
+
+            // empty tag followed by closing tags only
+            if( $last >= 0 && $types[$last] === 1 && $names[$last] !== null )
+            {
+                $close = $next[$last];
+
+                while( $close < $count && $types[$close] === 0 ) {
+                    $close = $next[$close];
+                }
+
+                if( $close < $count && $types[$close] === 2 && $names[$close] === $names[$last] )
+                {
+                    $remove( $last, $close );
+                    $removed = true;
+                }
+            }
+        }
+        while( $removed );
+
+        return trim( implode( '', $tokens ) );
     }
 
 
@@ -232,6 +238,18 @@ class Html
     protected function mediaTags(): array
     {
         return [];
+    }
+
+
+    /**
+     * Returns the regular expression matching the start tags of the embedded media, see mediaTags().
+     *
+     * @return string|null Regular expression or NULL if no embedded media are kept
+     */
+    protected function mediaPattern(): ?string
+    {
+        $media = $this->mediaTags();
+        return $media !== [] ? '/<(?:' . implode( '|', $media ) . ')\b/i' : null;
     }
 
 
@@ -270,8 +288,8 @@ class Html
         }
 
         // standalone images whose import failed are not imported again as images with text
-        if( $this->standaloneImage( $block ) ) {
-            return $this->parseStandaloneImageBlock( $block );
+        if( ( $result = $this->parseStandaloneImageBlock( $block ) ) !== null ) {
+            return $result;
         }
 
         if( preg_match( self::IMAGE_PATTERN, $block ) ) {
@@ -336,18 +354,29 @@ class Html
         }
 
         $language = '';
-        if( preg_match( '/class=["\'][^"\']*language-(\w+)/i', $block, $langMatch ) ) {
+        // "language-*" is a class of its own, not the end of another one like "no-language-*"
+        if( preg_match( '/\bclass=["\'](?:[^"\']*\s)?language-([\w+#.-]+)/i', $block, $langMatch ) ) {
             $language = strtolower( $langMatch[1] );
         }
 
-        $code = $this->result( preg_replace( '/<\/?code[^>]*>/i', '', $matches[1] ), $matches[1] );
-        $code = strip_tags( $code );
-        $code = self::decode( $code );
+        $code = Tags::decode( $this->codeText( $matches[1] ) );
 
         return Elements::content( Elements::create( 'code', [
             'language' => $language,
             'text' => trim( $code ),
         ] ) );
+    }
+
+
+    /**
+     * Returns the text of the code in a preformatted block, line breaks become new lines and the tags are removed.
+     *
+     * @param string $code HTML content of the preformatted block like "<code>a<br>b</code>"
+     * @return string Code with the HTML entities still encoded like "a\nb"
+     */
+    protected function codeText( string $code ): string
+    {
+        return strip_tags( $this->result( preg_replace( '/<br\s*\/?>/i', "\n", $code ), $code ) );
     }
 
 
@@ -362,9 +391,14 @@ class Html
             return null;
         }
 
+        // line breaks and indentation of the HTML aren't part of the title, <br> tags separate the words
+        $title = $this->result( preg_replace( '/<br\b[^>]*>/i', ' ', $matches[2] ), $matches[2] );
+        $title = Tags::decode( strip_tags( $title ) );
+        $title = trim( $this->result( preg_replace( '/[\t\n\r ]+/', ' ', $title ), $title ) );
+
         return Elements::content( Elements::create( 'heading', [
             'level' => (int) $matches[1],
-            'title' => self::decode( strip_tags( $matches[2] ) ),
+            'title' => $title,
         ] ) );
     }
 
@@ -479,10 +513,8 @@ class Html
      */
     protected function standaloneImage( string $block ): bool
     {
-        $image = '(?:<a\b[^>]*>\s*' . self::IMAGE_TAG . '\s*<\/a>|' . self::IMAGE_TAG . ')';
-
-        return preg_match( '/^' . $image . '$/is', $block )
-            || preg_match( '/^<figure\b[^>]*>\s*' . $image . '\s*(?:<figcaption\b[^>]*>(?:(?!<\/?figure\b|<img\b).)*?<\/figcaption>\s*)?<\/figure>$/is', $block );
+        return preg_match( '/^' . self::LINKED_IMAGE . '$/is', $block )
+            || preg_match( '/^<figure\b[^>]*>\s*' . self::LINKED_IMAGE . '\s*(?:<figcaption\b[^>]*>[^<]*+(?:<(?!\/?figure\b|img\b|\/figcaption>)[^<]*+)*+<\/figcaption>\s*)?<\/figure>$/is', $block );
     }
 
 
@@ -502,10 +534,11 @@ class Html
     {
         $text = '';
 
-        if( preg_match( '/^(<a\b[^>]*>)/i', $image, $link ) && preg_match( self::IMAGE_PATTERN, $image, $tag )
-            && ( $alt = trim( self::decodedAttribute( $tag[0], 'alt' ) ) ) !== ''
+        // line breaks of the alternative text would split the link into one link per paragraph
+        if( preg_match( '/^(' . Tags::LINK_TAG . ')/i', $image, $link ) && preg_match( self::IMAGE_PATTERN, $image, $tag )
+            && ( $alt = Tags::collapse( Tags::decodedAttribute( $tag[0], 'alt' ) ) ) !== ''
         ) {
-            $text = $link[1] . htmlspecialchars( $alt, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) . '</a>';
+            $text = $link[1] . Tags::encode( $alt ) . '</a>';
         }
 
         if( $text !== '' && ( $pos = strpos( $html, $image ) ) !== false && preg_match( '/^\s*<figure\b[^>]*>\s*$/i', substr( $html, 0, $pos ) ) ) {
@@ -579,10 +612,10 @@ class Html
             return false;
         }
 
-        $media = $this->mediaTags();
+        $media = $this->mediaPattern();
 
         return !preg_match( self::IMAGE_PATTERN, $block ) || preg_match( '/<figure\b/i', $match[1] )
-            || $media !== [] && preg_match( '/<(?:' . implode( '|', $media ) . ')\b/i', $block );
+            || $media !== null && preg_match( $media, $block );
     }
 
 
@@ -657,9 +690,18 @@ class Html
 
             foreach( $moved as $block )
             {
-                // unchanged if unwrapping failed, which would split the same figure again endlessly
-                if( $this->splitFigure( $block ) && ( $content = $this->unwrapFigure( $block ) ) !== $block ) {
-                    array_push( $blocks, ...$this->splitIntoBlocks( $content ) );
+                // unchanged if unwrapping failed, which would split the same figure again endlessly, deeply nested
+                // figures are unwrapped at once because each level would scan the remaining HTML again
+                if( $this->splitFigure( $block ) && ( $content = $this->figureDepth < static::FIGURE_DEPTH
+                    ? $this->unwrapFigure( $block ) : $this->unfigure( $block ) ) !== $block
+                ) {
+                    $this->figureDepth++;
+
+                    try {
+                        array_push( $blocks, ...$this->splitIntoBlocks( $content ) );
+                    } finally {
+                        $this->figureDepth--;
+                    }
                 } else {
                     $blocks[] = trim( $block );
                 }
@@ -684,6 +726,8 @@ class Html
      */
     protected function splitText( string $html ): array
     {
+        // control characters aren't text and would be mistaken for the placeholders of the lists and tables
+        $html = str_replace( ["\x01", "\x02"], '', $html );
         $containers = [];
         $text = '';
         $pos = 0;
@@ -699,8 +743,7 @@ class Html
         }
 
         $text .= substr( $html, $pos );
-        $image = '(?:<a\b[^>]*>\s*' . self::IMAGE_TAG . '\s*<\/a>|' . self::IMAGE_TAG . ')';
-        $parts = preg_split( '/(\n\s*\n|\x01\d+\x01|' . $image . ')/is', $text, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+        $parts = preg_split( '/(\n\s*\n|\x01\d+\x01|' . self::LINKED_IMAGE . ')/is', $text, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
 
         if( $parts === false ) {
             $this->failed();
@@ -718,7 +761,7 @@ class Html
                 $paragraph = '';
                 $afterImage = false;
             }
-            elseif( preg_match( '/^' . $image . '$/is', $part ) ) {
+            elseif( preg_match( '/^' . self::LINKED_IMAGE . '$/is', $part ) ) {
                 $afterImage = true;
             }
             else
@@ -728,7 +771,7 @@ class Html
                 $afterImage = false;
             }
 
-            $block = preg_replace_callback( '/[\x01\x02](\d+)[\x01\x02]/', fn( $match ) => $containers[(int) $match[1]], $part );
+            $block = preg_replace_callback( '/[\x01\x02](\d+)[\x01\x02]/', fn( $match ) => $containers[(int) $match[1]] ?? '', $part );
 
             if( ( $block = trim( $this->result( $block, $part ) ) ) !== '' ) {
                 $blocks[] = $block;
@@ -775,7 +818,7 @@ class Html
             $groups[$tag] = [$tag, false];
         }
 
-        $mediaPattern = $media !== [] ? '/<(?:' . implode( '|', $media ) . ')\b/i' : null;
+        $mediaPattern = $this->mediaPattern();
         $html = '';
         $moved = [];
         $pos = 0;
@@ -914,8 +957,19 @@ class Html
      */
     protected function failed(): void
     {
+        $this->warn( '  Processing HTML failed, content kept unchanged: ' . preg_last_error_msg() );
+    }
+
+
+    /**
+     * Shows the warning if a warning closure is available.
+     *
+     * @param string $message Warning message
+     */
+    protected function warn( string $message ): void
+    {
         if( $this->warn ) {
-            ( $this->warn )( '  Processing HTML failed, content kept unchanged: ' . preg_last_error_msg() );
+            ( $this->warn )( $message );
         }
     }
 }

@@ -7,6 +7,8 @@
 
 namespace Aimeos\Cms\Import\Drupal;
 
+use Aimeos\Cms\Import\Tags;
+
 
 /**
  * Renders the media and entities embedded into the formatted texts of the Drupal site.
@@ -51,7 +53,7 @@ class Embeds
             return $this->entity( $tag, $langcode );
         }
 
-        $uuid = Html::decodedAttribute( $tag, 'data-entity-uuid' );
+        $uuid = Tags::decodedAttribute( $tag, 'data-entity-uuid' );
         $media = $this->data->entity( 'media', 'uuid', $uuid );
 
         if( !$media ) {
@@ -59,7 +61,7 @@ class Embeds
             return null;
         }
 
-        return $this->media->render( $media, $langcode, Html::decodedAttribute( $tag, 'alt' ), Html::caption( $tag ) );
+        return $this->media->render( $media, $langcode, Tags::decodedAttribute( $tag, 'alt' ), Html::caption( $tag ) );
     }
 
 
@@ -76,9 +78,9 @@ class Embeds
      */
     protected function entity( string $tag, string $langcode ): ?array
     {
-        $type = Html::decodedAttribute( $tag, 'data-entity-type' );
-        $uuid = Html::decodedAttribute( $tag, 'data-entity-uuid' );
-        $id = Html::decodedAttribute( $tag, 'data-entity-id' );
+        $type = Tags::decodedAttribute( $tag, 'data-entity-type' );
+        $uuid = Tags::decodedAttribute( $tag, 'data-entity-uuid' );
+        $id = Tags::decodedAttribute( $tag, 'data-entity-id' );
 
         [$table, $key] = match( $type ) {
             'media' => ['media', 'mid'],
@@ -99,7 +101,7 @@ class Embeds
             return null;
         }
 
-        $alt = Html::decodedAttribute( $tag, 'alt' );
+        $alt = Tags::decodedAttribute( $tag, 'alt' );
 
         if( $type === 'media' ) {
             return $this->media->render( $entity, $langcode, $alt, Html::caption( $tag ) );
@@ -107,13 +109,15 @@ class Embeds
 
         if( $type === 'node' )
         {
-            if( ( $link = $this->formatter->nodeLink( (int) $entity->nid, $langcode ) ) === '' ) {
+            if( !( $node = $this->formatter->visibleNode( (int) $entity->nid, $langcode ) )
+                || ( $link = $this->formatter->nodeLink( (int) $entity->nid, $langcode ) ) === ''
+            ) {
                 return null;
             }
 
-            // nodes embedded with a view mode like "teaser" show their summary below the title
-            $display = Html::decodedAttribute( $tag, 'data-entity-embed-display' );
-            $summary = str_contains( $display, 'label' ) ? '' : $this->meta->summary( (int) $entity->nid, $langcode );
+            // nodes embedded with a view mode like "teaser" show the summary of the shown translation below the title
+            $display = Tags::decodedAttribute( $tag, 'data-entity-embed-display' );
+            $summary = str_contains( $display, 'label' ) ? '' : $this->meta->summary( (int) $entity->nid, (string) ( $node->langcode ?? $langcode ), false );
 
             return $this->converters->html( $langcode )->text( $summary !== '' ? '<h3>' . $link . '</h3><p>' . e( $summary ) . '</p>' : '<p>' . $link . '</p>' );
         }

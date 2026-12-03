@@ -9,6 +9,7 @@ namespace Aimeos\Cms\Import\WordPress;
 
 use Aimeos\Cms\Import\Database;
 use Aimeos\Cms\Import\Files;
+use Aimeos\Cms\Import\Tags;
 use Aimeos\Cms\Models\File;
 use Illuminate\Support\Str;
 
@@ -32,7 +33,9 @@ class Media
     protected array $bases = [];
     /** @var array<string> Base URLs of the WordPress uploads like from the "upload_url_path" option, see uploads() */
     protected array $uploads = [];
-    /** @var array<int, int> Position of the attachment basenames by their hash, the first matching one is used */
+    /** @var array<string> URLs of the WordPress site from the "siteurl" and "home" options, see sites() */
+    protected array $sites = [];
+    /** @var array<int, int> Position of the attachment basenames by their hash, the first one is used for basenames of the same length */
     protected array $basenames = [];
     /** @var array<int, int|string> Attachment IDs by position of their basename */
     protected array $ids = [];
@@ -42,31 +45,34 @@ class Media
     protected array $suffixLengths = [];
     /** @var array<string, int|string|null> Attachment IDs of the image URLs of the current posts, NULL if not found */
     protected array $found = [];
-    /** @var array<int|string, array{guid: string, title: string, mime: string, url?: string, alt?: string}|null> Attachments of the current posts by ID, NULL if not available */
+    /** @var array<int|string, array{guid: string, title: string, mime: string, url?: string, alt?: string, modified?: string}|null> Attachments of the current posts by ID, NULL if not available */
     protected array $attachments = [];
     /** @var array<int|string, int|string> Attachment IDs of the featured images by post ID */
     protected array $thumbnailIds = [];
     /** @var array<int, string> Source URLs of the files used by the current posts */
     protected array $paths = [];
-    /** @var array<int, bool> TRUE if the file of the source URL at the same position is downloaded */
-    protected array $managed = [];
     /** @var array<int|string, array<int, string>> Source URLs of the downloaded files by post ID */
     protected array $downloads = [];
     /** @var array<string, string> MIME types of the files by ID */
     protected array $mimes = [];
-    /** @var \Closure(array<int|string>): array<int|string, array{guid: string, title: string, mime: string, url?: string, alt?: string}> */
+    /** @var array<string, string> Modification dates of the attachments by source URL, see version() */
+    protected array $versions = [];
+    /** @var \Closure(array<int|string>): array<int|string, array{guid: string, title: string, mime: string, url?: string, alt?: string, modified?: string}> */
     protected \Closure $fetch;
     /** @var iterable<int|string, int|string>|null Attachment IDs by basename until the basenames are indexed */
     protected ?iterable $attachmentIds;
+    /** @var array<string, true> Other hosts with "wp-content/uploads" paths which have been reported already */
+    protected array $foreign = [];
 
 
     /**
      * @param array<mixed> $bases Media base URLs, the first one replaces wp-content/uploads paths
      * @param \Closure(string, string, string, bool): ?string $create Creates a file from MIME type, name, URL and download flag
      * @param iterable<int|string, int|string> $attachmentIds IDs of the WordPress image attachments by basename of their URL, later ones with the same basename replace the ID
-     * @param (\Closure(array<int|string>): array<int|string, array{guid: string, title: string, mime: string, url?: string, alt?: string}>)|null $fetch Fetches the image attachments by ID
+     * @param (\Closure(array<int|string>): array<int|string, array{guid: string, title: string, mime: string, url?: string, alt?: string, modified?: string}>)|null $fetch Fetches the image attachments by ID
+     * @param (\Closure(string): void)|null $warn Shows a warning once per other host with "wp-content/uploads" paths whose files are hotlinked
      */
-    public function __construct( array $bases, protected \Closure $create, iterable $attachmentIds = [], ?\Closure $fetch = null )
+    public function __construct( array $bases, protected \Closure $create, iterable $attachmentIds = [], ?\Closure $fetch = null, protected ?\Closure $warn = null )
     {
         foreach( $bases as $url )
         {
@@ -91,7 +97,7 @@ class Media
     {
         $ids = array_values( $thumbnailIds );
         // the attachments of the images of the next posts are looked up only once by prefetch() and image()
-        $this->found = $this->paths = $this->managed = $this->downloads = $postIds = [];
+        $this->found = $this->paths = $this->downloads = $postIds = [];
 
         foreach( $thumbnailIds as $postId => $id ) {
             $postIds[$id][] = $postId;
@@ -100,7 +106,7 @@ class Media
         foreach( $contents as $postId => $content )
         {
             // images with the attachment ID in their class and the images of gallery shortcodes are fetched by ID
-            preg_match_all( '/<img\b[^>]*>/i', $content, $tags );
+            preg_match_all( '/' . Tags::IMAGE_TAG . '/i', $content, $tags );
 
             foreach( [...array_filter( array_map( fn( $tag ) => $this->classId( $tag ), $tags[0] ) ), ...Shortcode::galleryIds( $content )] as $id ) {
                 $ids[] = $id;
@@ -109,11 +115,20 @@ class Media
 
             // all sources are used because the converter passes blocks and tags containing the images
             preg_match_all( '/src=["\']([^"\']+)["\']/i', $content, $matches );
+            // the background images of covers are in the style attributes, see Html::parseMediaTextBlock()
+            preg_match_all( '/\sstyle=(?|"([^"]*)"|\'([^\']*)\')/i', $content, $styles );
+
+            foreach( $styles[1] as $style )
+            {
+                if( preg_match_all( Html::BACKGROUND, $style, $bgs ) ) {
+                    array_push( $matches[1], ...array_map( 'trim', $bgs[1] ) );
+                }
+            }
 
             // the sources are decoded like by image() and the converter, the URLs of file blocks are JSON values without HTML entities
-            $sources = [...array_map( fn( $src ) => Html::decode( $src ), $matches[1] ), ...$this->fileUrls( $content )];
+            $sources = [...array_map( fn( $src ) => Tags::decode( $src ), $matches[1] ), ...$this->fileUrls( $content )];
 
-            foreach( array_filter( $sources, fn( $src ) => !$this->inline( $src ) ) as $src )
+            foreach( array_filter( $sources, fn( $src ) => !Tags::inline( $src ) ) as $src )
             {
                 if( ( $id = $this->find( $src ) ) !== null ) {
                     $ids[] = $id;
@@ -130,7 +145,7 @@ class Media
         foreach( $this->attachments as $id => $attachment )
         {
             if( $attachment ) {
-                $this->add( $attachment['url'] ?? $attachment['guid'], $postIds[$id] ?? [] );
+                $this->add( $attachment['url'] ?? $attachment['guid'], $postIds[$id] ?? [], $attachment['modified'] ?? null );
             }
         }
 
@@ -154,6 +169,27 @@ class Media
 
 
     /**
+     * Adds the URLs of the WordPress site, only "wp-content/uploads" paths at their hosts are WordPress-managed uploads.
+     *
+     * Images hotlinked from the uploads of other WordPress sites aren't rewritten and downloaded. If the URLs of the
+     * site aren't available, the "wp-content/uploads" paths at all hosts are uploads of the site.
+     *
+     * @param array<mixed> $urls URLs from the "siteurl" and "home" options
+     */
+    public function sites( array $urls ): static
+    {
+        foreach( $urls as $url )
+        {
+            if( is_string( $url ) && ( $url = rtrim( trim( $url ), '/' ) ) !== '' && !in_array( $url, $this->sites, true ) ) {
+                $this->sites[] = $url;
+            }
+        }
+
+        return $this;
+    }
+
+
+    /**
      * Returns the source URLs of the files used by the posts passed to prefetch().
      *
      * @return array<int, string> Rewritten URLs of the attachments and the images without attachment
@@ -167,16 +203,26 @@ class Media
     /**
      * Returns the source URLs of the files used by the posts passed to prefetch() which are downloaded.
      *
-     * @param array<int|string>|null $postIds IDs of the posts in the order of their import or NULL for all posts
+     * @param array<int|string> $postIds IDs of the posts in the order of their import
      * @return array<int, string> Rewritten URLs of the WordPress-managed uploads
      */
-    public function downloads( ?array $postIds = null ): array
+    public function downloads( array $postIds ): array
     {
-        if( $postIds === null ) {
-            return array_values( array_unique( array_intersect_key( $this->paths, array_filter( $this->managed ) ) ) );
-        }
-
         return array_values( array_unique( array_merge( ...array_map( fn( $postId ) => $this->downloads[$postId] ?? [], $postIds ) ) ) );
+    }
+
+
+    /**
+     * Returns the modification date of the attachment which identifies the content of the downloaded file besides its URL.
+     *
+     * Replaced files get a new ID, so they are downloaded again. Files without attachment are identified by their URL only.
+     *
+     * @param string $path Rewritten source URL of the file
+     * @return array<int, string> Modification date of the attachment or empty if unknown
+     */
+    public function version( string $path ): array
+    {
+        return isset( $this->versions[$path] ) ? [$this->versions[$path]] : [];
     }
 
 
@@ -208,7 +254,7 @@ class Media
             return null;
         }
 
-        return $this->url( $attachment['url'] ?? $attachment['guid'], ( $attachment['alt'] ?? '' ) ?: $attachment['title'], $attachment['mime'] );
+        return $this->url( $attachment['url'] ?? $attachment['guid'], ( $attachment['alt'] ?? '' ) ?: $attachment['title'], $attachment['mime'], $attachment['modified'] ?? null );
     }
 
 
@@ -222,10 +268,10 @@ class Media
     public function image( string $html ): ?string
     {
         // the HTML entities like "&amp;" in the source and the alternative text are decoded like by the browser
-        ['src' => $src, 'alt' => $alt] = Html::decodedSource( $html ) ?? ['src' => '', 'alt' => ''];
+        ['src' => $src, 'alt' => $alt] = Tags::decodedSource( $html ) ?? ['src' => '', 'alt' => ''];
 
         // inline images aren't files and aren't looked up as attachments because they can be very large
-        if( $this->inline( $src ) ) {
+        if( Tags::inline( $src ) ) {
             return null;
         }
 
@@ -233,7 +279,7 @@ class Media
 
         if( $id !== null && ( $attachment = $this->attachment( $id ) ) ) {
             // images without alternative text like the ones of gallery shortcodes use the one of the attachment like WordPress
-            return $this->url( $attachment['url'] ?? $attachment['guid'], $alt ?: ( $attachment['alt'] ?? '' ) ?: $attachment['title'], $attachment['mime'] );
+            return $this->url( $attachment['url'] ?? $attachment['guid'], $alt ?: ( $attachment['alt'] ?? '' ) ?: $attachment['title'], $attachment['mime'], $attachment['modified'] ?? null );
         }
 
         return $src !== '' ? $this->url( $src, $alt ) : null;
@@ -242,13 +288,14 @@ class Media
 
     /**
      * Tests whether a media URL belongs to WordPress-managed uploads.
+     *
+     * @param string $url Media URL with decoded HTML entities, so literal texts like "&amp;" aren't decoded twice
      */
     public function managed( string $url ): bool
     {
-        $url = html_entity_decode( trim( $url ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-        $path = parse_url( $url, PHP_URL_PATH );
+        $url = trim( $url );
 
-        if( is_string( $path ) && preg_match( '#(?:^|/)wp-content/uploads(?:/|$)#i', $path ) === 1 ) {
+        if( $this->uploadsFile( $url ) !== null ) {
             return true;
         }
 
@@ -257,6 +304,14 @@ class Media
             if( $this->matches( $url, $base ) ) {
                 return true;
             }
+        }
+
+        // uploads at other hosts may also be the ones of the site, e.g. if it was moved or uses a CDN
+        if( $this->warn && static::uploadsPath( parse_url( $url, PHP_URL_PATH ) ) !== null
+            && ( $host = strtolower( (string) parse_url( $url, PHP_URL_HOST ) ) ) !== '' && !isset( $this->foreign[$host] ) )
+        {
+            $this->foreign[$host] = true;
+            ( $this->warn )( "  Files at {$host}/wp-content/uploads are hotlinked, use --media-url if they are uploads of the site" );
         }
 
         return false;
@@ -274,7 +329,8 @@ class Media
         if( $missing = array_values( array_diff( array_unique( $fileIds ), array_keys( $this->mimes ) ) ) ) {
             // IDs of failed files aren't UUIDs and PostgreSQL rejects them in UUID columns
             $ids = array_values( array_filter( $missing, fn( $id ) => Str::isUuid( $id ) ) );
-            $this->mimes = ( $ids ? File::whereIn( 'id', $ids )->pluck( 'mime', 'id' )->all() : [] ) + array_fill_keys( $missing, '' ) + $this->mimes;
+            // the new MIME types are added last, so limiting the cache size doesn't remove them
+            $this->mimes = $this->mimes + ( $ids ? File::whereIn( 'id', $ids )->pluck( 'mime', 'id' )->all() : [] ) + array_fill_keys( $missing, '' );
         }
 
         $found = null;
@@ -295,6 +351,9 @@ class Media
 
     /**
      * Rewrites a WordPress media URL using the configured base URL.
+     *
+     * @param string $url Media URL with decoded HTML entities, so literal texts like "&amp;" aren't decoded twice
+     * @return string Rewritten or unchanged media URL
      */
     public function rewrite( string $url ): string
     {
@@ -304,10 +363,10 @@ class Media
             return $url;
         }
 
-        $path = parse_url( html_entity_decode( $url, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), PHP_URL_PATH );
+        $path = parse_url( $url, PHP_URL_PATH );
 
-        if( is_string( $path ) && preg_match( '#(?:^|/)wp-content/uploads/(.+)$#i', $path, $m ) ) {
-            return $base . '/' . $m[1];
+        if( ( $file = $this->uploadsFile( $url ) ) !== null && $file !== '' ) {
+            return $base . '/' . $file;
         }
 
         // uploads at other locations like the "files" URL of old multisite networks are replaced too
@@ -327,29 +386,31 @@ class Media
     /**
      * Creates a Pagible File record from a URL, e.g. the guid of a WordPress attachment.
      *
-     * @param string $url File URL
+     * @param string $url File URL with decoded HTML entities
      * @param string $name File name, the URL basename if empty
      * @param string $mime MIME type, detected from the URL if empty
+     * @param string|null $modified Modification date of the attachment or NULL if the file has no attachment
      */
-    public function url( string $url, string $name = '', string $mime = '' ): ?string
+    public function url( string $url, string $name = '', string $mime = '', ?string $modified = null ): ?string
     {
         $name = $name ?: basename( parse_url( $url, PHP_URL_PATH ) ?: 'image' );
 
-        return ( $this->create )( $mime ?: Files::mime( $url ), $name, $this->rewrite( $url ), $this->managed( $url ) );
+        return ( $this->create )( $mime ?: Files::mime( $url ), $name, $this->versioned( $this->rewrite( $url ), $modified ), $this->managed( $url ) );
     }
 
 
     /**
      * Adds the source URL of a file used by the posts.
      *
-     * @param string $url Source URL of the file
+     * @param string $url Source URL of the file with decoded HTML entities
      * @param array<int|string> $postIds IDs of the posts using the file
+     * @param string|null $modified Modification date of the attachment or NULL if the file has no attachment
      */
-    protected function add( string $url, array $postIds ): void
+    protected function add( string $url, array $postIds, ?string $modified = null ): void
     {
-        $this->paths[] = $path = $this->rewrite( $url );
+        $this->paths[] = $path = $this->versioned( $this->rewrite( $url ), $modified );
 
-        if( $this->managed[] = $this->managed( $url ) )
+        if( $this->managed( $url ) )
         {
             foreach( $postIds as $postId ) {
                 $this->downloads[$postId][] = $path;
@@ -359,11 +420,31 @@ class Media
 
 
     /**
+     * Remembers the modification date of the attachment of the file for version() and returns the source URL.
+     *
+     * Files without attachment keep the date of the attachment with the same URL.
+     *
+     * @param string $path Rewritten source URL of the file
+     * @param string|null $modified Modification date of the attachment or NULL if the file has no attachment
+     */
+    protected function versioned( string $path, ?string $modified ): string
+    {
+        if( $modified !== null )
+        {
+            $this->versions[$path] = $modified;
+            $this->versions = Database::limit( $this->versions, static::CACHE_SIZE );
+        }
+
+        return $path;
+    }
+
+
+    /**
      * Returns the WordPress image attachment with the given ID.
      *
      * Attachments which weren't fetched for the current posts are fetched one by one.
      *
-     * @return array{guid: string, title: string, mime: string, url?: string, alt?: string}|null
+     * @return array{guid: string, title: string, mime: string, url?: string, alt?: string, modified?: string}|null
      */
     protected function attachment( int|string $id ): ?array
     {
@@ -386,7 +467,7 @@ class Media
      */
     protected function attachmentId( string $html, string $src ): int|string|null
     {
-        $tag = preg_match( '/<img\b[^>]*>/i', $html, $match ) ? $match[0] : $html;
+        $tag = preg_match( '/' . Tags::IMAGE_TAG . '/i', $html, $match ) ? $match[0] : $html;
 
         if( ( $id = $this->classId( $tag ) ) === null || !( $attachment = $this->attachment( $id ) ) ) {
             return null;
@@ -399,10 +480,12 @@ class Media
 
     /**
      * Returns the file name of the URL without the size suffix of resized and scaled images.
+     *
+     * @param string $url URL with decoded HTML entities, so literal texts like "&amp;" aren't decoded twice
      */
     protected function basename( string $url ): string
     {
-        $path = parse_url( html_entity_decode( $url, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), PHP_URL_PATH );
+        $path = parse_url( $url, PHP_URL_PATH );
         return basename( $this->original( is_string( $path ) ? $path : $url ) );
     }
 
@@ -414,7 +497,7 @@ class Media
      */
     protected function classId( string $tag ): ?int
     {
-        return preg_match( '/(?:^|\s)wp-image-(\d+)(?:\s|$)/', Html::attribute( $tag, 'class' ), $match ) && (int) $match[1] > 0 ? (int) $match[1] : null;
+        return preg_match( '/(?:^|\s)wp-image-(\d+)(?:\s|$)/', Tags::attribute( $tag, 'class' ), $match ) && (int) $match[1] > 0 ? (int) $match[1] : null;
     }
 
 
@@ -425,7 +508,7 @@ class Media
      */
     protected function fileUrls( string $content ): array
     {
-        if( !str_contains( $content, 'wp:file' ) || !preg_match_all( '/<!--\s*wp:(?:core\/)?file\s+(\{(?:(?!-->).)*?\})\s*\/?-->/s', $content, $matches ) ) {
+        if( !str_contains( $content, 'wp:file' ) || !preg_match_all( '/<!--\s*wp:file\s+(' . Blocks::ATTRS . ')\s*\/?-->/s', $content, $matches ) ) {
             return [];
         }
 
@@ -444,15 +527,6 @@ class Media
 
 
     /**
-     * Tests if the image source is a data URI containing the image instead of an URL.
-     */
-    protected function inline( string $src ): bool
-    {
-        return strncasecmp( ltrim( $src ), 'data:', 5 ) === 0;
-    }
-
-
-    /**
      * Finds the ID of the WordPress attachment matching the given image URL.
      *
      * Sources of resized and scaled copies like "photo-300x200.jpg" are the attachment of the original image
@@ -467,6 +541,10 @@ class Media
 
     /**
      * Finds the ID of the WordPress attachment whose basename is part of the given image URL.
+     *
+     * The basename must start at the beginning of the URL or after a slash, so "photo.jpg" isn't found in "myphoto.jpg".
+     * It can be followed by anything like the query string or the path of CDN URLs. The longest matching basename is
+     * the most specific one and is used, the first attachment if several basenames have the same length.
      */
     protected function basenameId( string $src ): int|string|null
     {
@@ -476,14 +554,24 @@ class Media
 
         $this->build();
 
+        // positions in the URL where basenames can start
+        $starts = [0 => true];
+
+        for( $pos = strpos( $src, '/' ); $pos !== false; $pos = strpos( $src, '/', $pos + 1 ) ) {
+            $starts[$pos + 1] = true;
+        }
+
         // the parts of the URL with the length of a basename are looked up instead of searching each basename in the URL
         $found = null;
         $parts = [];
 
         foreach( $this->basenameLengths as $length => $true )
         {
-            for( $pos = 0, $max = strlen( $src ) - $length; $pos <= $max; $pos++ ) {
-                $parts[] = substr( $src, $pos, $length );
+            foreach( $starts as $pos => $true )
+            {
+                if( $pos + $length <= strlen( $src ) ) {
+                    $parts[] = substr( $src, $pos, $length );
+                }
             }
         }
 
@@ -492,16 +580,21 @@ class Media
         {
             foreach( $this->suffixLengths[substr( $src, $end - static::SUFFIX_SIZE, static::SUFFIX_SIZE )] ?? [] as $length => $true )
             {
-                if( $length <= $end ) {
+                if( $length <= $end && isset( $starts[$end - $length] ) ) {
                     $parts[] = substr( $src, $end - $length, $length );
                 }
             }
         }
 
+        $longest = 0;
+
         foreach( $parts as $part )
         {
-            if( ( $pos = $this->basenames[$this->hash( $part )] ?? null ) !== null && ( $found === null || $pos < $found ) ) {
+            if( ( $pos = $this->basenames[$this->hash( $part )] ?? null ) !== null
+                && ( strlen( $part ) > $longest || strlen( $part ) === $longest && $pos < $found )
+            ) {
                 $found = $pos;
+                $longest = strlen( $part );
             }
         }
 
@@ -561,9 +654,70 @@ class Media
 
 
     /**
+     * Returns the path of the file below the "wp-content/uploads" directory of WordPress.
+     *
+     * @param mixed $path URL path like "/wp-content/uploads/2026/01/a.jpg", values which aren't strings have no uploads path
+     * @return string|null Path below the uploads directory like "2026/01/a.jpg", empty for the directory itself or NULL if it's not below
+     */
+    protected static function uploadsPath( mixed $path ): ?string
+    {
+        return is_string( $path ) && preg_match( '#(?:^|/)wp-content/uploads(?:/(.*))?$#i', $path, $m ) === 1 ? $m[1] ?? '' : null;
+    }
+
+
+    /**
+     * Returns the path of the file below the "wp-content/uploads" directory of the WordPress site.
+     *
+     * Relative URLs are at the site itself, absolute ones only if their host is the one of the site, the uploads
+     * or a configured media base URL, see sites().
+     *
+     * @param string $url Decoded URL like "https://example.com/wp-content/uploads/2026/01/a.jpg"
+     * @return string|null Path below the uploads directory like "2026/01/a.jpg", empty for the directory itself or NULL if it's not below
+     */
+    protected function uploadsFile( string $url ): ?string
+    {
+        if( ( $file = static::uploadsPath( parse_url( $url, PHP_URL_PATH ) ) ) === null ) {
+            return null;
+        }
+
+        if( !$this->sites || !is_array( $parts = parse_url( $url ) ) || !isset( $parts['host'] ) ) {
+            return $file;
+        }
+
+        foreach( [...$this->sites, ...$this->bases, ...$this->uploads] as $base )
+        {
+            if( $this->host( $url, $base ) ) {
+                return $file;
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
      * Tests whether a URL is located at or below a configured media base URL.
      */
     protected function matches( string $url, string $base ): bool
+    {
+        if( !$this->host( $url, $base ) ) {
+            return false;
+        }
+
+        $path = '/' . ltrim( (string) parse_url( $url, PHP_URL_PATH ), '/' );
+        $basePath = rtrim( '/' . ltrim( (string) parse_url( $base, PHP_URL_PATH ), '/' ), '/' ) ?: '/';
+
+        return $basePath === '/' || $path === $basePath || str_starts_with( $path, $basePath . '/' );
+    }
+
+
+    /**
+     * Tests whether the URL is at the host of the base URL.
+     *
+     * HTTP and HTTPS URLs are at the same host because sites switching to HTTPS still contain HTTP links, the
+     * default port of the scheme of each URL is the same as no port. Hosts with and without "www." are the same too.
+     */
+    protected function host( string $url, string $base ): bool
     {
         $candidate = parse_url( $url );
         $configured = parse_url( $base );
@@ -574,23 +728,20 @@ class Media
 
         $scheme = strtolower( (string) ( $candidate['scheme'] ?? '' ) );
         $baseScheme = strtolower( (string) ( $configured['scheme'] ?? '' ) );
-        $host = strtolower( (string) ( $candidate['host'] ?? '' ) );
-        $baseHost = strtolower( (string) ( $configured['host'] ?? '' ) );
+        $host = (string) preg_replace( '/^www\./', '', strtolower( (string) ( $candidate['host'] ?? '' ) ) );
+        $baseHost = (string) preg_replace( '/^www\./', '', strtolower( (string) ( $configured['host'] ?? '' ) ) );
 
-        if( !in_array( $scheme, ['http', 'https'], true ) || $scheme !== $baseScheme || $host === '' || $host !== $baseHost ) {
+        // protocol-relative URLs like "//example.com/a.jpg" use the scheme of the site
+        if( $scheme === '' && $host !== '' ) {
+            $scheme = $baseScheme;
+        }
+
+        if( !in_array( $scheme, ['http', 'https'], true ) || !in_array( $baseScheme, ['http', 'https'], true ) || $host === '' || $host !== $baseHost ) {
             return false;
         }
 
-        $port = (int) ( $candidate['port'] ?? ( $scheme === 'https' ? 443 : 80 ) );
-        $basePort = (int) ( $configured['port'] ?? ( $baseScheme === 'https' ? 443 : 80 ) );
+        $port = fn( array $parts, string $scheme ) => ( $p = (int) ( $parts['port'] ?? 0 ) ) === ( $scheme === 'https' ? 443 : 80 ) ? 0 : $p;
 
-        if( $port !== $basePort ) {
-            return false;
-        }
-
-        $path = '/' . ltrim( (string) ( $candidate['path'] ?? '/' ), '/' );
-        $basePath = rtrim( '/' . ltrim( (string) ( $configured['path'] ?? '/' ), '/' ), '/' ) ?: '/';
-
-        return $basePath === '/' || $path === $basePath || str_starts_with( $path, $basePath . '/' );
+        return $port( $candidate, $scheme ) === $port( $configured, $baseScheme );
     }
 }

@@ -215,10 +215,8 @@ class ImportTest extends TestAbstract
     public function testFetchesPagesAtOnce(): void
     {
         $db = \Aimeos\Cms\DB::connection();
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'query' );
 
         // the pages using the URLs of the articles are fetched at once and the variants of the new pages not at all
         $this->assertSame( [], $queries->filter( fn( $query ) => preg_match( '/"path" in \(\?, \?\).* limit 1/', $query ) === 1 )->values()->all() );
@@ -289,6 +287,36 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testFailedCategoryMenuItemImportsArticlesBelowParentPage(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $db->table( 'categories' )->insert( ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'level' => 2] );
+        $db->table( 'content' )->where( 'id', 1 )->update( ['catid' => 2] );
+        $db->table( 'menu' )->insert( [
+            $this->menuItem( 101, 'Blog', 1, 1 ),
+            ['link' => 'index.php?option=com_content&view=category&layout=blog&id=2', 'type' => 'component'] + $this->menuItem( 102, 'Stories', 101, 2 ),
+        ] );
+
+        // the version of the category menu item fails
+        $fail = true;
+        \Illuminate\Support\Facades\Event::listen( 'eloquent.creating: ' . \Aimeos\Cms\Models\Version::class,
+            fn( \Aimeos\Cms\Models\Version $version ) => $fail && ( $version->data->name ?? null ) === 'Stories' ? throw new \RuntimeException( 'broken' ) : null );
+
+        try
+        {
+            $this->assertSame( 1, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) );
+        }
+        finally
+        {
+            $fail = false;
+        }
+
+        // the articles of the category are imported below the parent page of the menu item like its child items
+        $this->assertSame( 0, PageView::where( 'name', 'Stories' )->count() );
+        $this->assertSame( PageView::where( 'name', 'Blog' )->firstOrFail()->id, PageView::where( 'name', 'About' )->firstOrFail()->parent_id );
+    }
+
+
     public function testNestedCategoryConflictImportsArticlesBelowParentCategory(): void
     {
         $db = DB::connection( 'joomla' );
@@ -313,6 +341,25 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testCyclicCategoryParentsEndAtTheRootPage(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $db->table( 'categories' )->insert( [
+            ['id' => 2, 'extension' => 'com_content', 'title' => 'Company', 'alias' => 'company', 'parent_id' => 3, 'level' => 2, 'lft' => 1],
+            ['id' => 3, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'parent_id' => 2, 'level' => 3, 'lft' => 2],
+        ] );
+        $db->table( 'content' )->insert( ['id' => 5, 'title' => 'First', 'alias' => 'first', 'language' => 'en-GB', 'introtext' => '<p>First</p>', 'fulltext' => '', 'catid' => 3] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) );
+
+        // broken parent IDs don't recurse endlessly, the last category of the cycle is created below the root page
+        $root = PageView::where( 'tag', 'root' )->where( 'domain', 'example.com' )->firstOrFail();
+        $this->assertSame( $root->id, PageView::where( 'name', 'Company' )->firstOrFail()->parent_id );
+        $this->assertSame( PageView::where( 'name', 'Company' )->firstOrFail()->id, PageView::where( 'name', 'News' )->firstOrFail()->parent_id );
+        $this->assertSame( PageView::where( 'name', 'News' )->firstOrFail()->id, PageView::where( 'name', 'First' )->firstOrFail()->parent_id );
+    }
+
+
     public function testFetchesTheArticlesInChunksWithTheirTranslations(): void
     {
         $command = new class extends JoomlaImport {
@@ -323,22 +370,20 @@ class ImportTest extends TestAbstract
         $db = DB::connection( 'joomla' );
         $db->table( 'categories' )->insert( ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'level' => 2] );
         $db->table( 'content' )->insert( ['id' => 5, 'title' => 'Other', 'alias' => 'other', 'language' => 'en-GB', 'introtext' => '<p>Other</p>', 'fulltext' => '', 'catid' => 2] );
-        $db->enableQueryLog();
-
-        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) );
-        $queries = Collection::make( $db->getQueryLog() )->pluck( 'bindings', 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'bindings', 'query' );
 
         $this->assertTrue( $queries->has( 'select "id", "catid", "language", "alias", "title" from "content" where "state" in (?, ?) order by "ordering" asc, "created" asc' ) );
         $this->assertTrue( $queries->has( 'select "id", "parent_id", "level", "title", "alias", "published" from "categories" where "extension" = ? order by "lft" asc' ) );
-        // the published menu items of all menus are fetched once
-        $this->assertSame( ['select "id", "menutype", "parent_id", "title", "alias", "link", "type", "lft", "level" from "menu" where "published" = ? and "client_id" = ? order by "lft" asc'],
+        // the published menu items of all menus are fetched once, the menu types of all menu items because the menu has no published ones
+        $this->assertSame( ['select "id", "menutype", "parent_id", "title", "alias", "link", "type", "lft", "level" from "menu" where "published" = ? and "client_id" = ? order by "lft" asc',
+            'select distinct "menutype" from "menu" where "published" >= ? and "client_id" = ? and "menutype" != ? order by "menutype" asc'],
             $queries->keys()->filter( fn( $query ) => str_contains( $query, ' from "menu"' ) )->values()->all() );
 
         // the other columns are fetched per chunk of articles in import order, each article followed by its translations
         $rows = $queries->filter( fn( $bindings, $query ) => str_starts_with( $query, 'select "id", "title", "alias", "catid", "created", "modified", "featured", "language", "metadesc" from "content" where "id" in' ) );
         $this->assertEquals( [[4, 5], [1, 2, 3]], $rows->values()->map( fn( $ids ) => Collection::make( $ids )->sort()->values()->all() )->all() );
-        $this->assertStringContainsString( "Import complete. 3 imported, 0 updated, 0 unchanged (3/3 articles processed).\nFinished with 0 failures.", Artisan::output() );
+        $this->assertStringContainsString( "Import complete. 3 imported, 0 updated, 0 unchanged (3/3 articles processed).\nFinished with 0 failures and 0 warnings.", Artisan::output() );
         $this->assertSame( ['de', 'en', 'fr'], PageVariant::where( 'page_id', PageView::where( 'name', 'About' )->firstOrFail()->id )->orderBy( 'lang' )->pluck( 'lang' )->all() );
         $this->assertSame( PageView::where( 'name', 'News' )->firstOrFail()->id, PageView::where( 'name', 'Other' )->firstOrFail()->parent_id );
     }
@@ -348,11 +393,8 @@ class ImportTest extends TestAbstract
     {
         $db = DB::connection( 'joomla' );
         $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) );
-        $db->enableQueryLog();
-
-        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) );
-        $queries = Collection::make( $db->getQueryLog() )->pluck( 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) ) )
+            ->pluck( 'query' );
 
         $this->assertContains( 'select "id", "catid", "language", "alias", "title", "created", "modified" from "content" where "state" in (?, ?) order by "ordering" asc, "created" asc', $queries->all() );
         $this->assertStringContainsString( 'Unchanged: About (/about)', Artisan::output() );
@@ -406,7 +448,7 @@ class ImportTest extends TestAbstract
         $this->assertStringContainsString( "Failed to import [1] About: URL /about is used by a page which wasn't imported or was changed since", $output );
         $this->assertSame( 'someone', PageView::where( 'name', 'About' )->firstOrFail()->editor );
         // the failures are summarized at the end and the command fails
-        $this->assertStringContainsString( "1 imports failed:\n  [1] About: URL /about is used by a page which wasn't imported or was changed since\nFinished with 1 failures.", $output );
+        $this->assertStringContainsString( "1 imports failed:\n  [1] About: URL /about is used by a page which wasn't imported or was changed since\nFinished with 1 failures and 0 warnings.", $output );
     }
 
 
@@ -548,6 +590,27 @@ class ImportTest extends TestAbstract
         $page = PageView::where( 'name', 'About' )->firstOrFail();
         $this->assertSame( 0, $page->status );
         $this->assertSame( 0, PageView::language( 'de' )->findOrFail( $page->id )->status );
+    }
+
+
+    public function testImportWithoutArticlesDisablesThePagesOfPreviousImports(): void
+    {
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) );
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+        $this->assertSame( 1, $page->status );
+
+        // all articles were trashed since, so their pages are disabled although no article is imported
+        DB::connection( 'joomla' )->table( 'content' )->update( ['state' => -2] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) );
+        $output = Artisan::output();
+
+        $this->assertStringContainsString( 'No Joomla articles found.', $output );
+        $this->assertStringContainsString( "Disabled 2 pages of previous imports whose Joomla articles, categories or menu items aren't imported any more.", $output );
+        $this->assertSame( 0, PageView::findOrFail( $page->id )->status );
+
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--dry-run' => true] ) );
+        $this->assertStringContainsString( 'No Joomla articles found.', Artisan::output() );
     }
 
 
@@ -1069,13 +1132,9 @@ class ImportTest extends TestAbstract
 
         $since = now()->utc()->format( 'Y-m-d H:i:s' );
         $this->travel( 2 )->days();
-        $db->enableQueryLog();
-
         // the article of the menu item whose publishing date passed since is rendered again, the other ones are kept
-        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--since' => $since] ) );
-        $bindings = Collection::make( $db->getQueryLog() )->filter( fn( $query ) => str_contains( $query['query'], '"introtext"' ) )->pluck( 'bindings' )->flatten();
-        $db->disableQueryLog();
-        $db->flushQueryLog();
+        $bindings = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--since' => $since] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], '"introtext"' ) )->pluck( 'bindings' )->flatten();
 
         $this->assertContains( 4, $bindings->all() );
         $this->assertNotContains( 1, $bindings->all() );
@@ -1104,10 +1163,26 @@ class ImportTest extends TestAbstract
         // the publishing date of the category menu item counts for the articles of the category and its subcategories
         $reader = $this->reader();
         $wiring = \Aimeos\Cms\Import\Joomla\Wiring::read( $reader, static::host(), new \Aimeos\Cms\Import\Joomla\Origin( 'example.com' ), '', [], 'en' );
-        $times = ( new \Aimeos\Cms\Import\Joomla\Tracker( $reader, $wiring->site ) )->scheduled( $wiring->articles( true ), $since );
+        $times = ( new \Aimeos\Cms\Import\Joomla\Tracker( $reader, $wiring->site ) )->scheduled( $wiring->index->articles( true ), $since );
 
         $this->assertArrayHasKey( 4, $times );
         $this->assertArrayNotHasKey( 1, $times );
+    }
+
+
+    public function testCategoryTimesArePushedDownToTheSubcategories(): void
+    {
+        $category = fn( int $id, int $parent ) => (object) ['id' => $id, 'parent_id' => $parent];
+        // 2 > 3 > 4 is a branch below the root 1, 5 and 6 are each other's parents
+        $categories = collect( [2 => $category( 2, 1 ), 3 => $category( 3, 2 ), 4 => $category( 4, 3 ), 5 => $category( 5, 6 ), 6 => $category( 6, 5 ), 7 => $category( 7, 1 )] );
+        $tracker = new \Aimeos\Cms\Import\Joomla\Tracker( $reader = $this->reader(), new \Aimeos\Cms\Import\Joomla\Site( $reader, $categories ) );
+        $times = \Closure::bind( fn( array $times ) => $this->lineageTimes( $times ), $tracker, \Aimeos\Cms\Import\Joomla\Tracker::class );
+
+        // each category gets the latest time of itself and its parents, cyclic parents and unknown categories don't break the walk
+        $result = $times( [3 => 100, 2 => 50, 6 => 70, 99 => 500] );
+        ksort( $result );
+
+        $this->assertSame( [2 => 50, 3 => 100, 4 => 100, 5 => 70, 6 => 70], $result );
     }
 
 
@@ -1287,7 +1362,7 @@ class ImportTest extends TestAbstract
 
         // the failures of all record types are summarized at the end and the other records are imported anyway
         $this->assertStringContainsString( "3 imports failed:\n  menu item [102] Shop: broken\n  category [2] News: broken\n  redirect /old.html: broken\n", $output );
-        $this->assertStringContainsString( 'Finished with 3 failures.', $output );
+        $this->assertStringContainsString( 'Finished with 3 failures and', $output );
         $this->assertSame( 0, PageView::whereIn( 'name', ['News', 'Shop'] )->count() );
         $this->assertSame( 0, PageView::where( 'path', 'old.html' )->count() );
         $this->assertSame( 1, PageView::where( 'name', 'About' )->count() );
@@ -1435,11 +1510,9 @@ class ImportTest extends TestAbstract
         PageVariant::where( 'page_id', $root->id )->update( ['path' => 'ueber-uns'] );
 
         $this->assertSame( 0, Artisan::call( 'cms:joomla-import', $args + ['--since' => '2020-01-01'] ) );
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', $args + ['--since' => '2020-01-01'] ) );
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', $args + ['--since' => '2020-01-01'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], '"introtext"' ) );
         $output = Artisan::output();
-        $queries = Collection::make( $db->getQueryLog() )->filter( fn( $query ) => str_contains( $query['query'], '"introtext"' ) );
-        $db->disableQueryLog();
 
         // the article isn't rendered again in every run only to skip its translation
         $this->assertSame( [], $queries->pluck( 'bindings' )->flatten()->all() );
@@ -1480,16 +1553,15 @@ class ImportTest extends TestAbstract
     public function testSinceComparesUsedVariantUrlsLikeTheDatabase(): void
     {
         $command = $this->app?->make( JoomlaImport::class ) ?? throw new \RuntimeException( 'Application not initialized' );
-        $key = new \ReflectionMethod( $command, 'urlKey' );
         $used = new \ReflectionMethod( $command, 'usedTranslationUrl' );
         $urls = new \ReflectionProperty( $command, 'usedTranslationUrls' );
 
         // databases with case- and accent-insensitive collations like MySQL return the rows with differently written URLs
-        $this->assertSame( $key->invoke( $command, 'example.com', 'ueber-uns' ), $key->invoke( $command, 'Example.COM', 'Ueber-Uns' ) );
-        $this->assertNotSame( $key->invoke( $command, 'example.com', 'ueber-uns' ), $key->invoke( $command, 'example.com', 'ueber-uns-2' ) );
-        $this->assertNotSame( $key->invoke( $command, 'example.com', 'a' ), $key->invoke( $command, 'example.de', 'a' ) );
+        $this->assertSame( \Aimeos\Cms\Import\Joomla\Urls::urlKey( 'example.com', 'ueber-uns' ), \Aimeos\Cms\Import\Joomla\Urls::urlKey( 'Example.COM', 'Ueber-Uns' ) );
+        $this->assertNotSame( \Aimeos\Cms\Import\Joomla\Urls::urlKey( 'example.com', 'ueber-uns' ), \Aimeos\Cms\Import\Joomla\Urls::urlKey( 'example.com', 'ueber-uns-2' ) );
+        $this->assertNotSame( \Aimeos\Cms\Import\Joomla\Urls::urlKey( 'example.com', 'a' ), \Aimeos\Cms\Import\Joomla\Urls::urlKey( 'example.de', 'a' ) );
 
-        $urls->setValue( $command, [$key->invoke( $command, 'example.com', 'Ueber-Uns' ) => ['v1']] );
+        $urls->setValue( $command, [\Aimeos\Cms\Import\Joomla\Urls::urlKey( 'example.com', 'Ueber-Uns' ) => ['v1']] );
         $this->assertTrue( $used->invoke( $command, 'example.com', 'ueber-uns', null ) );
         $this->assertFalse( $used->invoke( $command, 'example.com', 'kontakt', null ) );
 
@@ -1502,8 +1574,8 @@ class ImportTest extends TestAbstract
         // paths differing only in accents are the same with accent-insensitive collations, so a found row uses the URL
         if( class_exists( \Normalizer::class ) )
         {
-            $this->assertSame( $key->invoke( $command, 'example.com', 'uber-uns' ), $key->invoke( $command, 'example.com', 'Über-Uns' ) );
-            $urls->setValue( $command, [$key->invoke( $command, 'example.com', 'Über-Uns' ) => ['v2']] );
+            $this->assertSame( \Aimeos\Cms\Import\Joomla\Urls::urlKey( 'example.com', 'uber-uns' ), \Aimeos\Cms\Import\Joomla\Urls::urlKey( 'example.com', 'Über-Uns' ) );
+            $urls->setValue( $command, [\Aimeos\Cms\Import\Joomla\Urls::urlKey( 'example.com', 'Über-Uns' ) => ['v2']] );
             $this->assertTrue( $used->invoke( $command, 'example.com', 'uber-uns', $own ) );
             $this->assertFalse( $used->invoke( $command, 'example.com', 'uber-uns', $other ) );
         }
@@ -1549,7 +1621,7 @@ class ImportTest extends TestAbstract
 
         $this->assertStringContainsString( "  Disabled: /nur-deutsch [en] (its Joomla article, category or menu item isn't imported any more", $output );
         $this->assertStringContainsString( 'Disabled 1 pages of previous imports whose Joomla articles, categories or menu items aren\'t imported any more.', $output );
-        $this->assertStringContainsString( 'Finished with 0 failures.', $output );
+        $this->assertStringContainsString( 'Finished with 0 failures and 2 warnings.', $output );
         $this->assertSame( 0, PageView::findOrFail( $page->id )->status );
         // the content is kept, only the status changes
         $this->assertStringContainsString( 'Text', (string) json_encode( PageView::findOrFail( $page->id )->content ) );
@@ -1579,7 +1651,7 @@ class ImportTest extends TestAbstract
         $output = Artisan::output();
 
         $this->assertStringNotContainsString( 'pages of previous imports', $output );
-        $this->assertStringContainsString( 'Finished with 0 failures.', $output );
+        $this->assertStringContainsString( 'Finished with 0 failures and 0 warnings.', $output );
         $this->assertSame( 1, PageView::findOrFail( $page->id )->status );
     }
 
@@ -1749,15 +1821,10 @@ class ImportTest extends TestAbstract
 
         // trashing the translation doesn't change the modification date, so the article is kept but the variant is reported
         $db->table( 'content' )->where( 'id', 3 )->update( ['state' => -2] );
-        DB::enableQueryLog();
-
-        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) );
-        $output = Artisan::output();
         // the variants of the kept article are fetched once for the whole chunk, not again for each check
-        $variantQueries = $this->queries( DB::connection() )->filter( fn( $query ) => str_contains( $query['query'], '"cms_page_view"."id" in' )
-            && in_array( $page->id, $query['bindings'], true ) );
-        DB::disableQueryLog();
-        DB::flushQueryLog();
+        $variantQueries = $this->logged( DB::connection(), fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], '"cms_page_view"."id" in' ) && in_array( $page->id, $query['bindings'], true ) );
+        $output = Artisan::output();
 
         $this->assertStringContainsString( 'Unchanged: About (/about)', $output );
         $this->assertStringContainsString( 'Former translation: About (/about) [fr] (no Joomla translation in this language is imported any more', $output );
@@ -1809,7 +1876,7 @@ class ImportTest extends TestAbstract
 
     public function testDryRunUsesTheRootPageOfTheDomain(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         DB::connection( 'joomla' )->table( 'menu' )->insert( ['home' => 1] + $this->menuItem( 101, 'Start', 1, 1, 1 ) );
 
         // the root page of the other domain isn't one of the import, but the one of the domain would be created
@@ -1875,7 +1942,8 @@ class ImportTest extends TestAbstract
         // the pages of the articles and categories which aren't imported any more are disabled once, the same as by a full import
         $this->assertStringContainsString( '  Disabled: /inside [en] (', $since );
         $this->assertStringContainsString( '  Disabled: /sub [en] (', $since );
-        $this->assertSame( $full, preg_replace( '/^.*Disabled.*\n/m', '', $since ) );
+        // the disabled pages are additional warnings
+        $this->assertSame( preg_replace( '/ and \d+ warnings/', '', $full ), preg_replace( ['/^.*Disabled.*\n/m', '/ and \d+ warnings/'], '', $since ) );
     }
 
 

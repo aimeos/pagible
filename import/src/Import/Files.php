@@ -10,10 +10,10 @@ namespace Aimeos\Cms\Import;
 use Aimeos\Cms\Exception;
 use Aimeos\Cms\FileStorage;
 use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Models\Version;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\ImageManager;
 use Symfony\Component\Mime\MimeTypes;
 
 
@@ -32,11 +32,17 @@ class Files
      * @param array{resource: resource, mime: string}|null $fetched File downloaded before by fetch(), closed afterwards
      * @param array{description?: array<string, string>, crop?: array{x: float, y: float, width: float, height: float}} $options
      *  Descriptions by language code and the area of raster images which is stored relative to the image size
+     * @param string|null $id ID of the new file, e.g. derived from the URL and the content, or NULL for a random one
      * @return File Published file
      */
-    public static function download( string $mime, string $name, string $path, string $editor, ?array $fetched = null, array $options = [] ) : File
+    public static function download( string $mime, string $name, string $path, string $editor, ?array $fetched = null, array $options = [], ?string $id = null ) : File
     {
         $file = self::init( $mime, $name, $editor, $options['description'] ?? [] );
+
+        // the ID is set before the file is stored because the files are stored in the directory of their ID
+        if( $id !== null ) {
+            $file->setAttribute( 'id', $file->getConnection()->getDriverName() === 'sqlsrv' ? strtoupper( $id ) : $id );
+        }
         $resource = $fetched['resource'] ?? null;
 
         try
@@ -49,12 +55,13 @@ class Files
                     $resource = $file->fetchUrl( self::unfragment( $path ) );
                 }
 
-                if( $mime === 'image/svg+xml' ) {
-                    self::svg( $resource );
+                // SVG files can be declared with another MIME type, so the detected one is used too
+                if( $mime === 'image/svg+xml' || $file->mime === 'image/svg+xml' ) {
+                    Images::svg( $resource );
                 }
 
                 if( isset( $options['crop'] ) ) {
-                    $resource = self::crop( $resource, (string) $file->mime, $options['crop'] );
+                    $resource = Images::crop( $resource, (string) $file->mime, $options['crop'] );
                 }
 
                 $tmp = stream_get_meta_data( $resource )['uri'] ?? null;
@@ -138,76 +145,33 @@ class Files
      *
      * @param File $file File with the values of the new version
      * @param string $editor Editor name of the version
+     * @param bool $new TRUE if the file has just been created, so no published content can use it yet
      */
-    protected static function publish( File $file, string $editor ) : void
+    protected static function publish( File $file, string $editor, bool $new = false ) : void
     {
         $snapshot = File::snapshot( $file->toArray() );
-        $version = $file->versions()->forceCreate( [
+        // the version is inserted as published because it's published right away within the transaction of the import,
+        // new files are inserted with the ID of their first version as latest version ID by save()
+        $version = $file->versions()->forceCreate( ( $new ? ['id' => $file->latest_id] : [] ) + [
             'lang' => $file->lang,
             'data' => $snapshot['data'],
             'aux' => $snapshot['aux'],
             'editor' => $editor,
+            'published' => true,
         ] );
+        $version->publishing = true;
 
         // publishing saves the latest version ID together with the published values
         $file->forceFill( ['latest_id' => $version->id] );
+        $version->unreferenced = $new;
         $file->publish( $version );
-    }
-
-
-    /**
-     * Crops the raster image to the area relative to the image size and returns the temporary file of the cropped image.
-     *
-     * Other files and images which can't be read are returned unchanged.
-     *
-     * @param resource $resource Temporary file of the image, closed if a cropped image is returned
-     * @param string $mime MIME type of the image
-     * @param array{x: float, y: float, width: float, height: float} $crop Area of the image relative to its size
-     * @return resource Temporary file of the cropped image which is removed when it's closed
-     */
-    public static function crop( $resource, string $mime, array $crop )
-    {
-        $tmp = stream_get_meta_data( $resource )['uri'] ?? null;
-
-        if( !str_starts_with( $mime, 'image/' ) || $mime === 'image/svg+xml' || !is_string( $tmp ) ) {
-            return $resource;
-        }
-
-        try
-        {
-            $driver = '\\Intervention\\Image\\Drivers\\' . ucfirst( (string) config( 'cms.image.driver', 'gd' ) ) . '\\Driver';
-            $image = ImageManager::withDriver( $driver )->read( $tmp );
-            $width = $image->width();
-            $height = $image->height();
-
-            $x = (int) round( $width * $crop['x'] );
-            $y = (int) round( $height * $crop['y'] );
-            $w = max( 1, min( $width - $x, (int) round( $width * $crop['width'] ) ) );
-            $h = max( 1, min( $height - $y, (int) round( $height * $crop['height'] ) ) );
-
-            $data = (string) $image->crop( $w, $h, $x, $y )->encodeByMediaType( $mime );
-        }
-        catch( \Throwable )
-        {
-            // images whose format isn't supported are stored uncropped
-            return $resource;
-        }
-
-        if( !( $cropped = tmpfile() ) || fwrite( $cropped, $data ) === false ) {
-            return $resource;
-        }
-
-        rewind( $cropped );
-        fclose( $resource );
-
-        return $cropped;
     }
 
 
     /**
      * Returns the URL without fragment, e.g. the "#crop=..." added to distinguish the cropped images of the same file.
      */
-    protected static function unfragment( string $url ): string
+    public static function unfragment( string $url ): string
     {
         return (string) preg_replace( '/#.*$/s', '', $url );
     }
@@ -250,10 +214,18 @@ class Files
     {
         try
         {
+            $new = !$file->exists;
+
             $store();
+
+            // new files are inserted with the ID of their first version, so publishing it doesn't update them again
+            if( $new ) {
+                $file->forceFill( ['latest_id' => ( new Version() )->newUniqueId()] );
+            }
+
             $file->save();
 
-            self::publish( $file, $editor );
+            self::publish( $file, $editor, $new );
 
             // stored files must not remain if the import transaction fails later, remote URLs are kept
             // Laravel 11 doesn't support rollback callbacks, so the files remain there
@@ -364,50 +336,5 @@ class Files
 
         // media types are preferred, e.g. "video/mp4" over "application/mp4", but PDFs aren't images
         return current( preg_grep( '#^(audio|image|video)/(?!pdf$)#', $types ) ?: $types ) ?: 'application/octet-stream';
-    }
-
-
-    /**
-     * Adds the XML declaration needed by fileinfo to recognize plain SVG markup.
-     *
-     * Also replaces the undeclared Adobe Illustrator namespace entities.
-     *
-     * @param resource $resource SVG file stream
-     */
-    protected static function svg( $resource ) : void
-    {
-        rewind( $resource );
-        $content = stream_get_contents( $resource );
-
-        if( !is_string( $content ) ) {
-            throw new Exception( 'Unable to read SVG file' );
-        }
-
-        $normalized = (string) preg_replace( '/^\xEF\xBB\xBF/', '', $content );
-        $normalized = strtr( $normalized, [
-            '&ns_extend;' => 'http://ns.adobe.com/Extensibility/1.0/',
-            '&ns_ai;' => 'http://ns.adobe.com/AdobeIllustrator/10.0/',
-            '&ns_graphs;' => 'http://ns.adobe.com/Graphs/1.0/',
-            '&ns_vars;' => 'http://ns.adobe.com/Variables/1.0/',
-            '&ns_imrep;' => 'http://ns.adobe.com/ImageReplacement/1.0/',
-            '&ns_sfw;' => 'http://ns.adobe.com/SaveForWeb/1.0/',
-            '&ns_custom;' => 'http://ns.adobe.com/GenericCustomNamespace/1.0/',
-            '&ns_adobe_xpath;' => 'http://ns.adobe.com/AdobeXPath/1.0/',
-        ] );
-
-        if( preg_match( '/^\s*<\?xml\b/i', $normalized ) !== 1 ) {
-            $normalized = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . $normalized;
-        }
-
-        if( $normalized !== $content )
-        {
-            rewind( $resource );
-
-            if( !ftruncate( $resource, 0 ) || fwrite( $resource, $normalized ) !== strlen( $normalized ) ) {
-                throw new Exception( 'Unable to normalize SVG file' );
-            }
-        }
-
-        rewind( $resource );
     }
 }

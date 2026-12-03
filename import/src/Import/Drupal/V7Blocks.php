@@ -28,9 +28,9 @@ class V7Blocks
     /**
      * @param Connection $db Connection to the Drupal database
      * @param V7Db $d7 Tables, variables, locales and records of the Drupal 7 database
-     * @param \Closure(string): string $text Converts the text of a Drupal 7 field to the format of Drupal 8
+     * @param \Closure(array<int|string, string>, array<int|string, string|null>): array<int|string, string> $texts Converts the texts with their text formats of Drupal 7 fields to the format of Drupal 8 at once
      */
-    public function __construct( protected Connection $db, protected V7Db $d7, protected \Closure $text )
+    public function __construct( protected Connection $db, protected V7Db $d7, protected \Closure $texts )
     {
     }
 
@@ -66,7 +66,7 @@ class V7Blocks
         $rows = $this->db->table( 'block_custom' )->whereIn( 'bid', $ids )->get();
         // block bodies localized by the i18n_block module
         $locales = $this->d7->locales( 'blocks', $rows->map( fn( $row ) => 'block:' . $row->bid . ':body' )->values()->all() );
-        $list = [];
+        $list = $texts = $formats = [];
 
         foreach( $rows as $row )
         {
@@ -74,6 +74,8 @@ class V7Blocks
 
             foreach( $bodies as $langcode => $body )
             {
+                $texts[] = $body;
+                $formats[] = (string) $row->format;
                 $list[] = $this->d7->record( [
                     'entity_id' => (int) $row->bid,
                     'revision_id' => (int) $row->bid,
@@ -81,11 +83,18 @@ class V7Blocks
                     'deleted' => 0,
                     'langcode' => (string) $langcode,
                     'delta' => 0,
-                    'body_value' => ( $this->text )( $body ),
+                    'body_value' => '',
                     'body_summary' => '',
                     'body_format' => (string) $row->format,
                 ] );
             }
+        }
+
+        // the files of the file tags in all texts are fetched at once
+        $converted = ( $this->texts )( $texts, $formats );
+
+        foreach( $list as $idx => $record ) {
+            $record->body_value = (string) ( $converted[$idx] ?? '' );
         }
 
         return Collection::make( $list );

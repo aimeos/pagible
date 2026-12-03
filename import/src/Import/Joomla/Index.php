@@ -17,7 +17,15 @@ use Illuminate\Support\Collection;
  * The articles Joomla shows are collected with their categories and the menu items Joomla uses for them,
  * the associated articles, categories and menu items in other languages are grouped as translations.
  *
+ * Shown: articles Joomla shows with their category IDs, the menu items Joomla uses, the URL paths Joomla uses or NULL and
+ * the aliases of the articles which are neither associated nor foreign, the associated articles with their menu items and
+ * language tags, the articles which aren't shown on the site of the imported language as keys and the modification times,
+ * all by article ID, see collect()
+ *
  * @phpstan-import-type ArticleRoutes from Articles
+ * @phpstan-type ShownRow array{0: \stdClass, 1: \stdClass|null, 2: string}
+ * @phpstan-type Shown array{categories: array<int|string, int>, items: array<int|string, \stdClass>, routes: array<int|string, RoutePath>,
+ *  associated: array<int|string, ShownRow>, foreign: array<int|string, bool>, times: array<int|string, int>}
  */
 class Index
 {
@@ -70,33 +78,38 @@ class Index
         $associations = $this->associations( Reader::ARTICLE_ASSOCIATIONS );
         $shown = $this->collect( $withTimes, $this->idSet( $associations ) );
 
-        $tags = $shown->languageTags();
+        // Joomla language tags (not content tags) of the associated articles
+        $tags = array_map( fn( array $article ) => $article[2], $shown['associated'] );
         $translations = $this->translations( Kind::Article, $tags, $associations );
         $translated = $this->idSet( $translations );
-        $articles = $shown->imported( $translated );
+        // the articles imported as pages are neither translations nor shown on other sites only
+        $articles = array_diff_key( $shown['categories'], $translated, $shown['foreign'] );
 
-        if( $foreign = count( array_diff_key( $shown->foreign, $translated ) ) ) {
+        if( $foreign = count( array_diff_key( $shown['foreign'], $translated ) ) ) {
             ( $this->warn )( sprintf( self::FOREIGN, $foreign ) );
         }
 
         $associatedRoutes = $translationRoutes = [];
 
         // the associated articles are routed as pages or as translations once it's known which they are
-        foreach( $shown->associated as $id => $article )
+        foreach( $shown['associated'] as $id => [$row, $item] )
         {
             if( isset( $translated[$id] ) ) {
-                $translationRoutes[$id] = $this->paths->articleTranslationRoute( $article->row, $article->item )->path();
+                $translationRoutes[$id] = $this->paths->articleTranslationRoute( $row, $item )->path();
             } elseif( isset( $articles[$id] ) ) {
-                $associatedRoutes[$id] = $this->paths->articleRoute( $article->row, $article->item );
+                $associatedRoutes[$id] = $this->paths->articleRoute( $row, $item );
             }
         }
 
         // the associated articles aren't in the routes collected before, so the keys don't overlap
-        $routes = array_intersect_key( $shown->routes + $associatedRoutes, $articles );
+        $routes = array_intersect_key( $shown['routes'] + $associatedRoutes, $articles );
 
-        return $shown->articles(
+        return new Articles(
             categoryIds: $articles,
             translations: $translations,
+            times: $shown['times'],
+            items: $shown['items'],
+            visible: array_fill_keys( array_keys( $shown['categories'] ), true ),
             routes: $this->routes( $routes, $translationRoutes, $tags )
         );
     }
@@ -135,22 +148,23 @@ class Index
      *
      * @param bool $withTimes TRUE to collect the modification times of the articles too
      * @param array<int|string, bool> $associated IDs of the associated articles as keys
+     * @return Shown Articles Joomla shows with their categories, menu items, URL paths and languages
      */
-    protected function collect( bool $withTimes, array $associated ): ShownArticles
+    protected function collect( bool $withTimes, array $associated ): array
     {
         $categories = $items = $routes = $rows = $foreign = $times = [];
 
         foreach( $this->shown( $withTimes ) as $article )
         {
-            $row = $article->row;
+            [$row, $item, $tag] = $article;
             $id = $row->id;
-            $categories[$id] = Article::catId( $row );
+            $categories[$id] = Row::catId( $row );
 
-            if( $article->item ) {
-                $items[$id] = $article->item;
+            if( $item ) {
+                $items[$id] = $item;
             }
 
-            if( !$this->site->onSite( $article->tag ) ) {
+            if( !$this->site->onSite( $tag ) ) {
                 $foreign[$id] = true;
             }
 
@@ -158,7 +172,7 @@ class Index
             if( isset( $associated[$id] ) ) {
                 $rows[$id] = $article;
             } elseif( !isset( $foreign[$id] ) ) {
-                $routes[$id] = $this->paths->articleRoute( $row, $article->item );
+                $routes[$id] = $this->paths->articleRoute( $row, $item );
             }
 
             // articles without modification or creation time are always changed
@@ -167,14 +181,7 @@ class Index
             }
         }
 
-        return new ShownArticles(
-            categories: $categories,
-            items: $items,
-            routes: $routes,
-            associated: $rows,
-            foreign: $foreign,
-            times: $times
-        );
+        return ['categories' => $categories, 'items' => $items, 'routes' => $routes, 'associated' => $rows, 'foreign' => $foreign, 'times' => $times];
     }
 
 
@@ -184,7 +191,7 @@ class Index
      * Articles of unpublished or trashed categories are skipped like Joomla doesn't show them.
      *
      * @param bool $withTimes TRUE to fetch the modification times of the articles too
-     * @return \Generator<int, ShownArticle> Articles with the menu item Joomla uses for them and their language
+     * @return \Generator<int, ShownRow> Articles with the menu item Joomla uses for them or NULL and their language tag
      */
     protected function shown( bool $withTimes ): \Generator
     {
@@ -195,8 +202,8 @@ class Index
             $tag = Row::language( $row );
             $item = $this->articleItem( $row->id, $items[$row->id] ?? [], $tag );
 
-            if( !$this->site->access->articleHidden( Article::catId( $row ), $item !== null ) ) {
-                yield new ShownArticle( $row, $item, $tag );
+            if( !$this->site->access->articleHidden( Row::catId( $row ), $item !== null ) ) {
+                yield [$row, $item, $tag];
             }
         }
     }
@@ -289,22 +296,22 @@ class Index
      */
     protected function translations( Kind $kind, array $tags, array $associations, array $pages = [] ): array
     {
-        $groups = ( new TranslationGrouper( $this->site->languages ) )->group( $tags, $associations, $pages );
+        $groups = $this->site->languages->group( $tags, $associations, $pages );
 
-        if( ( $unknown = array_diff_key( $groups->unknown, $this->reported[$kind->value] ?? [] ) ) !== [] )
+        if( ( $unknown = array_diff_key( $groups['unknown'], $this->reported[$kind->value] ?? [] ) ) !== [] )
         {
             $this->reported[$kind->value] = ( $this->reported[$kind->value] ?? [] ) + $unknown;
             ( $this->warn )( sprintf( self::UNKNOWN_LANGUAGES, $kind->label(), implode( ', ', $unknown ) ) );
         }
 
-        if( $groups->duplicates !== [] )
+        if( $groups['duplicates'] !== [] )
         {
             $list = array_map( fn( $id, $dup ) => "{$id} ({$dup['tag']}, \"{$dup['lang']}\" used by {$dup['used']})",
-                array_keys( $groups->duplicates ), $groups->duplicates );
+                array_keys( $groups['duplicates'] ), $groups['duplicates'] );
             ( $this->warn )( sprintf( self::DUPLICATES, $kind->label(), implode( ', ', $list ) ) );
         }
 
-        return $groups->translations;
+        return $groups['translations'];
     }
 
 
@@ -321,7 +328,7 @@ class Index
         $paths = [Kind::Article->value => $articles, Kind::ARTICLE_TRANSLATION => []];
 
         foreach( $translations as $id => $path ) {
-            $paths[Kind::ARTICLE_TRANSLATION][$id] = new TranslationRoute( $path, $tags[$id] );
+            $paths[Kind::ARTICLE_TRANSLATION][$id] = ['path' => $path, 'tag' => $tags[$id]];
         }
 
         ksort( $paths[Kind::Article->value] );

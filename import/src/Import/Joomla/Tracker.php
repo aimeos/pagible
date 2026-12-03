@@ -16,8 +16,8 @@ namespace Aimeos\Cms\Import\Joomla;
  */
 class Tracker
 {
-    /** Modification time of the articles whose time isn't known, they are always changed like by Commands::UNKNOWN_TIME */
-    public const UNKNOWN_TIME = PHP_INT_MAX;
+    /** Modification time of the articles whose time isn't known, they are always changed */
+    private const UNKNOWN_TIME = \Aimeos\Cms\Import\Date::UNKNOWN_TIME;
 
 
     /**
@@ -62,15 +62,15 @@ class Tracker
 
         // articles and translations without known modification time are changed anyway, the publishing dates don't change that
         foreach( $scheduled as $id => $time ) {
-            $times[$id] = max( $times[$id] ?? static::UNKNOWN_TIME, $time );
+            $times[$id] = max( $times[$id] ?? self::UNKNOWN_TIME, $time );
         }
 
         foreach( array_keys( $articles->categoryIds ) as $id )
         {
-            $latest = $times[$id] ?? static::UNKNOWN_TIME;
+            $latest = $times[$id] ?? self::UNKNOWN_TIME;
 
             foreach( $articles->translations[$id] ?? [] as $tid ) {
-                $latest = max( $latest, $times[$tid] ?? static::UNKNOWN_TIME );
+                $latest = max( $latest, $times[$tid] ?? self::UNKNOWN_TIME );
             }
 
             $changed[$id] = $latest;
@@ -130,17 +130,7 @@ class Tracker
             return $times;
         }
 
-        // the latest date of each category and its parents, computed once per category
-        $lineageTimes = [];
-
-        foreach( $this->site->categories->keys() as $catId )
-        {
-            $lineage = CategoryTree::lineage( $this->site->categories, (int) $catId )->categories;
-
-            if( ( $time = max( [0, ...array_intersect_key( $categoryTimes, $lineage )] ) ) > 0 ) {
-                $lineageTimes[$catId] = $time;
-            }
-        }
+        $lineageTimes = $this->lineageTimes( $categoryTimes );
 
         // the translations are in categories of their own languages, so the articles are fetched by category
         foreach( $lineageTimes ? $this->reader->categoryArticles( array_keys( $lineageTimes ) ) : [] as $id => $catId )
@@ -151,6 +141,52 @@ class Tracker
         }
 
         return $times;
+    }
+
+
+    /**
+     * Returns the latest date of each category and its parents.
+     *
+     * The dates are pushed down from the changed categories to their subcategories instead of walking up
+     * from each category. The latest dates are pushed first, so each category is visited only once and
+     * cyclic parents end the walk. Dates of unknown categories are ignored like by CategoryTree::lineage().
+     *
+     * @param array<int|string, int> $categoryTimes Modification or publishing times as timestamp by category ID
+     * @return array<int|string, int> Latest times as timestamp by ID of the categories with a changed category in their lineage
+     */
+    protected function lineageTimes( array $categoryTimes ): array
+    {
+        $categories = $this->site->categories;
+        $children = [];
+
+        foreach( $categories as $catId => $category ) {
+            $children[(int) $category->parent_id][] = $catId;
+        }
+
+        $lineageTimes = [];
+        arsort( $categoryTimes );
+
+        foreach( $categoryTimes as $catId => $time )
+        {
+            if( $time <= 0 || !isset( $categories[$catId] ) ) {
+                continue;
+            }
+
+            $stack = [$catId];
+
+            while( ( $id = array_pop( $stack ) ) !== null )
+            {
+                // categories reached before got the same or a later date from another changed category
+                if( isset( $lineageTimes[$id] ) ) {
+                    continue;
+                }
+
+                $lineageTimes[$id] = $time;
+                array_push( $stack, ...( $children[(int) $id] ?? [] ) );
+            }
+        }
+
+        return $lineageTimes;
     }
 
 

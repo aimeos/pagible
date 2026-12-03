@@ -15,19 +15,119 @@ namespace Aimeos\Cms\Import\Joomla;
  * Only the URL paths which differ from the aliases or Joomla routes are kept in the assigned URLs.
  * The object is the single source of the URLs of the imported pages, so it also returns the URLs of the
  * home pages of the languages, which the import uses for the variants of the root page.
+ *
+ * A Key is the record key from Kind::key() or Kind::translationKey(), e.g. "a5" or "ta7", and the domain of the
+ * language or an empty string for the domain of the imported pages.
+ *
+ * @phpstan-type Key array{0: string, 1: string}
  */
 class Urls
 {
+    /** @var array<int|string, Key> Record keys and language domains of the imported articles and translations by ID */
+    protected array $articleKeys = [];
+    /** @var array<int|string, Key> Record keys and language domains of the translated menu items with page variants by ID */
+    protected array $menuKeys = [];
+    /** @var array<int|string, Key> Record keys and language domains of the page variants of the translated categories by ID,
+     *  the ones of the translated menu items for categories shown by a menu item of the imported menu */
+    protected array $categoryKeys = [];
+    /** @var array<string, string> URL paths Joomla uses or aliases of the claimed rows by record key, e.g. "a5" or "ta7" */
+    protected array $routePaths = [];
+    /** @var array<string, array<string, string>> URL paths which differ from the aliases or Joomla routes by language domain and record key */
+    protected array $slugs = [];
+    /** @var array<int|string, string> URLs of the home pages used by the article imported into the root page and its translations by ID */
+    protected array $homes = [];
+    /** @var list<KeptRedirect> Joomla redirects whose old URL paths aren't used by the imported pages */
+    protected array $redirects = [];
+    /** @var array<int|string, true> IDs of all translated categories as keys, also the ones without page variant */
+    protected array $translatedCategories = [];
+    /** @var array<int|string, string> URLs of the home pages showing the category of the home menu item and its translations by ID */
+    protected array $categoryHomes = [];
+    /** @var list<KeptRedirect> Joomla redirects skipped because their targets aren't supported, without the ones whose
+     *  old URL paths are used by the imported pages or kept redirects, also the paths claimed after the redirects */
+    protected array $unsupportedRedirects = [];
+
+
     /**
-     * Initializes the object.
+     * Initializes the object, the URL paths are added by UrlAssignment::assign().
      *
-     * @param UrlContext $context Domains, routes and menu items the URLs are built from
-     * @param AssignedUrls $assigned URL paths assigned by UrlAssignment::assign()
+     * @param Paths $paths URL paths Joomla uses with the domains, routes and menu items the URLs are built from
      */
     public function __construct(
-        protected UrlContext $context,
-        protected AssignedUrls $assigned
+        public readonly Paths $paths
     ) {
+    }
+
+
+    /**
+     * Returns the key the URL path is compared by.
+     *
+     * Paths differing only in case or accents are the same path in databases with case- and accent-insensitive collation.
+     * Without the "intl" extension, only the case is ignored. Also used for the domains and paths of the variants.
+     */
+    public static function key( string $path ): string
+    {
+        $key = mb_strtolower( $path );
+
+        if( class_exists( \Normalizer::class ) && ( $decomposed = \Normalizer::normalize( $key, \Normalizer::FORM_D ) ) !== false ) {
+            $key = (string) preg_replace( '/\p{Mn}+/u', '', $decomposed );
+        }
+
+        return $key;
+    }
+
+
+    /**
+     * Returns the key the domain and URL path of a variant are compared by.
+     *
+     * Databases with case- and accent-insensitive collations like MySQL consider domains and paths differing only in
+     * case or accents as the same, so the found rows must be assigned to the requested URLs the same way, see key().
+     * With case-sensitive databases, the rows found are equal anyway.
+     *
+     * @param string $domain Domain of the variant
+     * @param string $path URL path of the variant without slashes
+     */
+    public static function urlKey( string $domain, string $path ): string
+    {
+        return self::key( $domain . "\n" . $path );
+    }
+
+
+    /**
+     * Sets the keys and home pages of the rows, see UrlAssignment::assign().
+     *
+     * @param array<int|string, Key> $articleKeys Record keys and language domains of the imported articles and translations by ID
+     * @param array<int|string, Key> $menuKeys Record keys and language domains of the translated menu items with page variants by ID
+     * @param array<int|string, Key> $categoryKeys Record keys and language domains of the page variants of the translated categories by ID
+     * @param array<int|string, string> $homes URLs of the home pages used by the article imported into the root page and its translations by ID
+     * @param array<int|string, true> $translatedCategories IDs of all translated categories as keys
+     * @param array<int|string, string> $categoryHomes URLs of the home pages showing the category of the home menu item and its translations by ID
+     */
+    public function keys( array $articleKeys, array $menuKeys, array $categoryKeys, array $homes, array $translatedCategories,
+        array $categoryHomes ): void
+    {
+        $this->articleKeys = $articleKeys;
+        $this->menuKeys = $menuKeys;
+        $this->categoryKeys = $categoryKeys;
+        $this->homes = $homes;
+        $this->translatedCategories = $translatedCategories;
+        $this->categoryHomes = $categoryHomes;
+    }
+
+
+    /**
+     * Sets the claimed URL paths and the redirects, see UrlAssignment::assign().
+     *
+     * @param array<string, string> $routePaths URL paths Joomla uses or aliases of the claimed rows by record key
+     * @param array<string, array<string, string>> $slugs URL paths which differ from the aliases or Joomla routes by language domain and record key
+     * @param list<KeptRedirect> $redirects Joomla redirects whose old URL paths aren't used by the imported pages
+     * @param list<KeptRedirect> $unsupportedRedirects Joomla redirects skipped because their targets aren't supported
+     */
+    public function claims( array $routePaths, array $slugs, array $redirects = [], array $unsupportedRedirects = [] ): void
+    {
+        $this->routePaths = $routePaths;
+        $this->slugs = $slugs;
+        $this->redirects = $redirects;
+        $this->unsupportedRedirects = $unsupportedRedirects;
     }
 
 
@@ -38,18 +138,21 @@ class Urls
      */
     public function redirects(): array
     {
-        return $this->assigned->redirects();
+        return $this->redirects;
     }
 
 
     /**
-     * Returns the Joomla redirects skipped because their targets aren't supported, see AssignedUrls::unsupportedRedirects().
+     * Returns the Joomla redirects skipped because their targets aren't supported, see Links::redirectTarget().
+     *
+     * Redirects whose old URL paths are used by the imported pages, e.g. by the aliases claimed after the redirects, or by
+     * kept redirects are skipped silently like the supported ones.
      *
      * @return list<KeptRedirect> Skipped redirects in the order of the Joomla redirects
      */
     public function unsupportedRedirects(): array
     {
-        return $this->assigned->unsupportedRedirects();
+        return $this->unsupportedRedirects;
     }
 
 
@@ -60,7 +163,7 @@ class Urls
      */
     public function articleUrl( int|string $id ): ?string
     {
-        return $this->assigned->home( $id ) ?? $this->keyUrl( $this->assigned->articleKey( $id ) );
+        return $this->homes[$id] ?? $this->keyUrl( $this->articleKeys[$id] ?? null );
     }
 
 
@@ -77,32 +180,32 @@ class Urls
      */
     public function categoryUrl( int $catId ): ?string
     {
-        if( ( $url = $this->assigned->categoryHome( $catId ) ) !== null ) {
+        if( ( $url = $this->categoryHomes[$catId] ?? null ) !== null ) {
             return $url;
         }
 
-        if( $key = $this->assigned->categoryKey( $catId ) ) {
+        if( $key = $this->categoryKeys[$catId] ?? null ) {
             return $this->keyUrl( $key );
         }
 
         // translations are only imported as page variants, the pages of the imported language aren't in their language
-        if( $this->assigned->categoryTranslation( $catId ) ) {
+        if( isset( $this->translatedCategories[$catId] ) ) {
             return null;
         }
 
-        $item = $this->context->categoryItems->categoryPageItem( $catId ) ?? $this->context->router->categoryRoutes( $catId )->categoryItem( $catId );
+        $item = $this->paths->categoryItems->categoryPageItem( $catId ) ?? $this->paths->router->categoryRoutes( $catId )->categoryItem( $catId );
 
         // menu items of the imported menu without own page leave the category to the page of its articles
-        if( $item && ( MenuItem::home( $item ) || $this->context->menu->item( $item->id ) !== null ) && ( $url = $this->itemUrl( $item ) ) !== null ) {
+        if( $item && ( MenuItem::home( $item ) || $this->paths->menu->item( $item->id ) !== null ) && ( $url = $this->itemUrl( $item ) ) !== null ) {
             return $url;
         }
 
         // only categories with imported articles below them get own pages and claim URL paths
-        if( !$this->assigned->claimed( Kind::Category->key( $catId ) ) ) {
+        if( !isset( $this->routePaths[Kind::Category->key( $catId )] ) ) {
             return null;
         }
 
-        $category = $this->context->categoryItems->category( $catId );
+        $category = $this->paths->categoryItems->category( $catId );
         return $category ? '/' . $this->categoryPath( $category ) : null;
     }
 
@@ -115,7 +218,7 @@ class Urls
      */
     public function articlePath( \stdClass $article ): string
     {
-        return $this->assigned->routePath( Kind::Article->key( $article->id ), fn() => RoutePath::of( null, $article ) );
+        return $this->routePath( Kind::Article->key( $article->id ), fn() => RoutePath::of( null, $article ) );
     }
 
 
@@ -127,7 +230,7 @@ class Urls
     public function categoryPath( \stdClass $category ): string
     {
         $key = Kind::Category->key( $category->id );
-        return $this->assigned->routePath( $key, fn() => $this->context->paths->categoryRoute( $category ) );
+        return $this->routePath( $key, fn() => $this->paths->categoryRoute( $category ) );
     }
 
 
@@ -143,11 +246,11 @@ class Urls
     public function listUrl( int $catId ): ?string
     {
         // translated categories only use their page variants, see categoryUrl()
-        if( $this->assigned->categoryTranslation( $catId ) ) {
+        if( isset( $this->translatedCategories[$catId] ) ) {
             return $this->categoryUrl( $catId );
         }
 
-        $item = $this->context->router->categoryRoutes( $catId )->listItem( $catId );
+        $item = $this->paths->router->categoryRoutes( $catId )->listItem( $catId );
         return ( $item ? $this->itemUrl( $item ) : null ) ?? $this->categoryUrl( $catId );
     }
 
@@ -162,11 +265,11 @@ class Urls
      */
     public function menuUrl( \stdClass $item ): ?string
     {
-        if( $this->context->categoryItems->hasMenuPage( $item->id ) ) {
+        if( $this->paths->categoryItems->hasMenuPage( $item->id ) ) {
             return '/' . $this->menuPath( $item );
         }
 
-        return $this->keyUrl( $this->assigned->menuKey( $item->id ) );
+        return $this->keyUrl( $this->menuKeys[$item->id] ?? null );
     }
 
 
@@ -179,7 +282,7 @@ class Urls
      */
     public function menuVariant( int|string $id ): bool
     {
-        return $this->assigned->menuKey( $id ) !== null;
+        return isset( $this->menuKeys[$id] );
     }
 
 
@@ -191,7 +294,7 @@ class Urls
      */
     public function menuTranslated( \stdClass $menuItem ): bool
     {
-        return $this->context->categoryItems->translationPaged( $menuItem, $this->menuVariant( ... ) );
+        return $this->paths->categoryItems->translationPaged( $menuItem, $this->menuVariant( ... ) );
     }
 
 
@@ -204,7 +307,7 @@ class Urls
     public function menuPath( \stdClass $item ): string
     {
         $key = Kind::Menu->key( $item->id );
-        return $this->assigned->routePath( $key, fn() => new RoutePath( $this->context->paths->itemPath( $item ), '' ) );
+        return $this->routePath( $key, fn() => new RoutePath( $this->paths->itemPath( $item ), '' ) );
     }
 
 
@@ -212,7 +315,7 @@ class Urls
      * Returns the URL path of the translated article in the domain of its language.
      *
      * The routes of the translated articles depend on their menu items, so they are claimed like the ones of the articles.
-     * Unlike categoryTranslationPath() and menuTranslationPath(), there's no fallback: the routes of the translated
+     * Unlike the translated categories and menu items in translatedPath(), there's no fallback: the routes of the translated
      * articles are only known from the stored routes of the articles, see Index::routes(), and every imported translated
      * article claims a URL path except the ones of the article imported into the root page, which use the root page
      * variants instead. So a missing path is an error instead of a route which can't be built here.
@@ -222,93 +325,40 @@ class Urls
     public function articleTranslationPath( \stdClass $row ): string
     {
         $key = Kind::Article->translationKey( $row->id );
-        return $this->assigned->claimedPath( new UrlKey( $key, $this->context->domains->domain( Row::language( $row ) ) ) );
-    }
-
-
-    /**
-     * Returns the URL path of the translated category in the domain of its language.
-     */
-    public function categoryTranslationPath( \stdClass $row ): string
-    {
-        $key = Kind::Category->translationKey( $row->id );
-        return $this->translationPath( $key, fn() => $this->context->paths->categoryTranslationRoute( $row ), $row );
-    }
-
-
-    /**
-     * Returns the URL path of the translated menu item in the domain of its language.
-     */
-    public function menuTranslationPath( \stdClass $row ): string
-    {
-        $key = Kind::Menu->translationKey( $row->id );
-        return $this->translationPath( $key, fn() => $this->context->paths->menuTranslationRoute( $row ), $row );
+        return $this->claimedPath( [$key, $this->paths->domain( Row::language( $row ) )] );
     }
 
 
     /**
      * Returns the URL path of the translated article, category or menu item in the domain of its language.
      *
+     * Categories and menu items which didn't claim a path use the one Joomla uses.
+     *
      * @param Translation $translation Associated row and its type
      * @throws \LogicException If the translated article didn't claim a URL path
      */
     public function translatedPath( Translation $translation ): string
     {
+        $row = $translation->row;
+        $domain = $this->paths->domain( Row::language( $row ) );
+
         return match( $translation->kind ) {
-            Kind::Article => $this->articleTranslationPath( $translation->row ),
-            Kind::Category => $this->categoryTranslationPath( $translation->row ),
-            Kind::Menu => $this->menuTranslationPath( $translation->row ),
+            Kind::Article => $this->articleTranslationPath( $row ),
+            Kind::Category => $this->routePath( Kind::Category->translationKey( $row->id ), fn() => $this->paths->categoryTranslationRoute( $row ), $domain ),
+            Kind::Menu => $this->routePath( Kind::Menu->translationKey( $row->id ), fn() => $this->paths->menuTranslationRoute( $row ), $domain ),
         };
-    }
-
-
-    /**
-     * Returns the URL of the home page of the Joomla language.
-     *
-     * Kept here, so the links and the import get all URLs from this object.
-     *
-     * @return string|null URL path, absolute URL for languages with own domains or NULL for unknown languages
-     */
-    public function homeUrl( string $tag ): ?string
-    {
-        return $this->context->domains->homeUrl( $tag );
-    }
-
-
-    /**
-     * Returns the URL path of the root page variant of the language, which is reserved by UrlAssignment.
-     *
-     * @param array{lang: string, domain: string} $language Language code and domain of the language
-     * @return string URL path without leading slash, an empty string for languages on own domains
-     */
-    public function rootPath( array $language ): string
-    {
-        return $this->context->domains->rootPath( $language );
-    }
-
-
-    /**
-     * Returns the assigned URL path of the translated row, the one Joomla uses if the row didn't claim a path.
-     *
-     * @param string $key Record key of the translation, e.g. "tc5" or "tm7"
-     * @param \Closure(): RoutePath $route Returns the URL path Joomla uses for translations which didn't claim a path
-     * @param \stdClass $translation Translated row whose language domain is used
-     */
-    protected function translationPath( string $key, \Closure $route, \stdClass $translation ): string
-    {
-        return $this->assigned->routePath( $key, $route, $this->context->domains->domain( Row::language( $translation ) ) );
     }
 
 
     /**
      * Returns the URL of the claimed row.
      *
-     * @param UrlKey|null $key Record key and language domain of the claimed row or NULL if it didn't claim a path
+     * @param Key|null $key Record key and language domain of the claimed row or NULL if it didn't claim a path
      * @return string|null URL path, absolute URL in languages with own domains or NULL if there's no key
      */
-    protected function keyUrl( ?UrlKey $key ): ?string
+    protected function keyUrl( ?array $key ): ?string
     {
-        return $key ? $this->context->domains->url( $this->assigned->claimedPath( $key ), $key->domain ) : null;
+        return $key ? $this->paths->url( $this->claimedPath( $key ), $key[1] ) : null;
     }
 
 
@@ -323,6 +373,85 @@ class Urls
      */
     protected function itemUrl( \stdClass $item ): ?string
     {
-        return MenuItem::home( $item ) && !$this->context->categoryItems->hasMenuPage( $item->id ) ? '/' : $this->menuUrl( $item );
+        return MenuItem::home( $item ) && !$this->paths->categoryItems->hasMenuPage( $item->id ) ? '/' : $this->menuUrl( $item );
+    }
+
+
+    /**
+     * Returns the URL path assigned to the row, the one Joomla uses if the row didn't claim a path.
+     *
+     * @param string $key Record key of the row, e.g. "c5", "m3" or "tm7"
+     * @param \Closure(): RoutePath $route Returns the URL path Joomla uses for rows which didn't claim a path
+     * @param string $domain Domain of the language or empty string for the domain of the imported pages
+     */
+    protected function routePath( string $key, \Closure $route, string $domain = '' ): string
+    {
+        return $this->slugs[$domain][$key] ?? $this->routePaths[$key] ?? $route()->path();
+    }
+
+
+    /**
+     * Returns the URL path of the claimed row.
+     *
+     * @param Key $key Record key and language domain of the claimed row
+     * @throws \LogicException If the row didn't claim a URL path
+     */
+    protected function claimedPath( array $key ): string
+    {
+        [$name, $domain] = $key;
+        // the URL paths of the claimed rows are always stored together with their record keys
+        $route = $this->routePaths[$name] ?? throw new \LogicException( "No URL path for \"{$name}\"" );
+        return $this->slugs[$domain][$name] ?? $route;
+    }
+
+
+    /**
+     * Returns the translations of the article in imported languages together with their variants and URLs.
+     *
+     * Used by the import to compare the existing variants with the same URLs they are saved with.
+     * Translations in languages which aren't imported have no variant and are left out.
+     *
+     * @template T of \Illuminate\Database\Eloquent\Model
+     * @param list<\stdClass> $rows Translations of the article
+     * @param string $domain Domain of the page of the article in the import language
+     * @param array<string, T> $variants Variants of the page by language code
+     * @return list<array{row: \stdClass, variant: T|null, domain: string, path: string, moved: bool}> Translations with
+     *  their existing variant, the domain and URL path the variant is saved with and if the variant is missing or has another URL
+     */
+    public function translationTargets( array $rows, string $domain, array $variants ): array
+    {
+        $list = [];
+
+        foreach( $rows as $row )
+        {
+            if( !( $language = $this->paths->languages->language( Row::language( $row ) ) ) ) {
+                continue;
+            }
+
+            $variant = $variants[$language['lang']] ?? null;
+            ['domain' => $host, 'path' => $path] = $this->translationUrl( $row, $language, $domain );
+            $moved = !$variant || (string) $variant->getAttribute( 'domain' ) !== $host || (string) $variant->getAttribute( 'path' ) !== $path;
+
+            $list[] = ['row' => $row, 'variant' => $variant, 'domain' => $host, 'path' => $path, 'moved' => $moved];
+        }
+
+        return $list;
+    }
+
+
+    /**
+     * Returns the domain and URL path the variant of the article translation is saved with, see Variants::save().
+     *
+     * @param \stdClass $row Translated article
+     * @param array{lang: string, domain: string} $language Language of the translation
+     * @param string $domain Domain of the page of the article in the import language
+     * @return array{domain: string, path: string} Domain and URL path without slashes
+     */
+    protected function translationUrl( \stdClass $row, array $language, string $domain ): array
+    {
+        return [
+            'domain' => $language['domain'] !== '' ? $language['domain'] : $domain,
+            'path' => trim( $this->articleTranslationPath( $row ), '/' ),
+        ];
     }
 }

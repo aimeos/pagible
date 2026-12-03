@@ -9,12 +9,10 @@ namespace Tests\Joomla;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Aimeos\Cms\Import\Joomla;
-use Tests\CmsWithMigrations;
 use Tests\ImportTestAbstract;
 
 
@@ -23,20 +21,7 @@ use Tests\ImportTestAbstract;
  */
 abstract class TestAbstract extends ImportTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
-
-
-    protected function defineEnvironment( $app )
-    {
-        parent::defineEnvironment( $app );
-
-        $app['config']->set( 'database.connections.joomla', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'foreign_key_constraints' => true,
-        ] );
-    }
+    protected string $source = 'joomla';
 
 
     protected function setUp(): void
@@ -151,6 +136,21 @@ abstract class TestAbstract extends ImportTestAbstract
             $table->unsignedInteger( 'parent_id' );
         } );
         $this->extensionsTable();
+    }
+
+
+    /**
+     * Adds the column of the home menu items, after the optional tables of the Joomla test database if requested.
+     *
+     * @param bool $extra TRUE to create the optional tables by extraTables() before
+     */
+    protected function menuColumns( bool $extra = true ): void
+    {
+        if( $extra ) {
+            $this->extraTables();
+        }
+
+        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
     }
 
 
@@ -352,10 +352,11 @@ abstract class TestAbstract extends ImportTestAbstract
      * @param Connection|null $db Database connection, the Joomla test database if NULL
      * @param string $prefix Prefix of the Joomla tables
      * @param \Closure|null $warn Receives the warnings of the reader, they are ignored if NULL
+     * @param bool $sqlFields TRUE to run the queries of the custom SQL fields
      */
-    protected function reader( ?Connection $db = null, string $prefix = '', ?\Closure $warn = null ): Joomla\Reader
+    protected function reader( ?Connection $db = null, string $prefix = '', ?\Closure $warn = null, bool $sqlFields = false ): Joomla\Reader
     {
-        return new Joomla\Reader( $db ?? DB::connection( 'joomla' ), $prefix, $warn ?? fn() => null );
+        return new Joomla\Reader( $db ?? DB::connection( 'joomla' ), $prefix, $warn ?? fn() => null, $sqlFields );
     }
 
 
@@ -472,11 +473,11 @@ abstract class TestAbstract extends ImportTestAbstract
      * @param Joomla\Site|Joomla\Wiring $from Settings of the Joomla site without menu items and origin or the objects importing it
      * @param Joomla\Articles|null $articles Imported articles, none if NULL
      * @param Joomla\Folders $folders Categories and menu items imported as folders, none by default
-     * @param Joomla\HomeRoot $home Article imported into the root page with its translations, none by default
+     * @param Joomla\Home $home Article imported into the root page with its translations, none by default
      * @param iterable<\stdClass> $redirects Joomla redirects
      */
     protected function importRun( Joomla\Site|Joomla\Wiring $from, ?Joomla\Articles $articles = null, Joomla\Folders $folders = new Joomla\Folders(),
-        Joomla\HomeRoot $home = new Joomla\HomeRoot(), iterable $redirects = [] ): Joomla\Run
+        Joomla\Home $home = new Joomla\Home(), iterable $redirects = [] ): Joomla\Run
     {
         $wiring = $from instanceof Joomla\Wiring ? $from : $this->wiring( $from );
         return $wiring->assemble( articles: $articles ?? $this->articles(), folders: $folders, home: $home, redirects: $redirects );
@@ -487,7 +488,7 @@ abstract class TestAbstract extends ImportTestAbstract
      * Returns the imported articles with only the URL paths Joomla uses for them and their translations.
      *
      * @param array<int|string, Joomla\RoutePath> $routes Routes of the articles by article ID
-     * @param array<int|string, Joomla\TranslationRoute> $translations Routes of the translations by article ID
+     * @param array<int|string, array{path: string, tag: string}> $translations Routes of the translations by article ID
      * @param array<int|string, int> $categoryIds Category IDs of the articles imported as pages by article ID, their categories get own pages
      * @param array<int|string, list<int|string>> $translated IDs of the translations by article ID
      */
@@ -503,37 +504,37 @@ abstract class TestAbstract extends ImportTestAbstract
      *
      * @param Collection<array-key, \stdClass> $categories Categories Joomla routes by ID
      * @param iterable<\stdClass> $items Public menu items ordered by their position in the menu
-     * @param Joomla\RouteOptions $options Router options, the modern router with IDs and without strict routing by default
+     * @param array{noIds: bool, strict: bool, legacy?: bool} $options Router options, the modern router with IDs and without strict routing by default
      * @param Joomla\MenuRules $rules Menu rules, the ones with language filter by default
      */
-    protected function routes( Collection $categories, iterable $items, Joomla\RouteOptions $options = new Joomla\RouteOptions( noIds: false, strict: false ),
+    protected function routes( Collection $categories, iterable $items, array $options = ['noIds' => false, 'strict' => false],
         Joomla\MenuRules $rules = new Joomla\MenuRules( true ) ): Joomla\Routes
     {
-        return new Joomla\Routes( new Joomla\RouteCategories( $categories ), $items, $options, $rules );
+        return new Joomla\Routes( new Joomla\CategoryTree( $categories ), $items, new Joomla\RouteOptions( ...$options ), $rules );
     }
 
 
     /**
      * Returns the kind of the menu item.
      *
-     * @return string Kind from Joomla\MenuLink::of(), e.g. Joomla\MenuLink::KIND_ARTICLE
+     * @return string Kind from Joomla\MenuItem::of(), e.g. Joomla\MenuItem::KIND_ARTICLE
      */
     protected function kindOf( \stdClass $item ): string
     {
-        return Joomla\MenuLink::of( $item )->kind;
+        return Joomla\MenuItem::of( $item )->kind;
     }
 
 
     /**
      * Asserts the kind of the menu item and the ID of the article or category it shows.
      *
-     * @param string $kind Expected kind from Joomla\MenuLink::of(), e.g. Joomla\MenuLink::KIND_ARTICLE
+     * @param string $kind Expected kind from Joomla\MenuItem::of(), e.g. Joomla\MenuItem::KIND_ARTICLE
      * @param int|null $id Expected ID of the article or category or NULL if the menu item shows none
      * @param \stdClass $item Menu item
      */
     protected function assertMenuLink( string $kind, ?int $id, \stdClass $item ): void
     {
-        $link = Joomla\MenuLink::of( $item );
+        $link = Joomla\MenuItem::of( $item );
 
         $this->assertSame( $kind, $link->kind, 'kind of ' . ( $item->link ?? '' ) );
         $this->assertSame( $id, $link->id, 'ID of ' . ( $item->link ?? '' ) );
@@ -544,9 +545,9 @@ abstract class TestAbstract extends ImportTestAbstract
      * Returns the custom fields using the reader of the Joomla test database and its field plugins.
      *
      * Like Joomla\Extras::shownFields(), fields whose values aren't renderable() are skipped.
-     * The fields are created like Joomla\Wiring::fields() does, so they are rendered like Joomla 3 if the database is of Joomla 3.
+     * The fields are created like Joomla\Wiring::content() does, so they are rendered like Joomla 3 if the database is of Joomla 3.
      *
-     * @param iterable<\stdClass> $list Fields ordered by their position
+     * @param iterable<\stdClass> $list Article fields ordered by their position
      * @param Joomla\Origin $origin Domain and file base of the imported site, none by default
      * @param \DateTimeZone|null $timezone Time zone of the Joomla site, the one of the import command if NULL
      * @param Joomla\Reader|null $reader Reader for the Joomla database, a new one if NULL
@@ -558,8 +559,10 @@ abstract class TestAbstract extends ImportTestAbstract
         $site = $this->site( $this->categories( [] ), reader: $reader );
 
         $types = new Joomla\FieldTypes( $origin, ( static::host( timezone: $timezone ) )->timezone, $site->version );
+        $extras = new Joomla\Extras( $reader, $site->access, $site->plugins, $site->categories );
+        $preparer = new Joomla\Prepare( $site, new Joomla\Modules( $site, $reader, fn( string $msg ) => null ) );
 
-        return new Joomla\Fields( $list, $site->plugins, new Joomla\FieldLookups( $reader ), $types );
+        return new Joomla\Fields( [Joomla\Fields::ARTICLE_CONTEXT => $list], $site, $extras, $preparer, $reader, $types );
     }
 
 

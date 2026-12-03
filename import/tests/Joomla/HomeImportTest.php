@@ -24,7 +24,7 @@ class HomeImportTest extends TestAbstract
 {
     public function testFeaturedHomeMenuItemKeepsRootPage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( [
             ['home' => 1, 'link' => 'index.php?option=com_content&view=featured', 'type' => 'component'] + $this->menuItem( 101, 'Home', 1, 1 ),
@@ -72,7 +72,7 @@ class HomeImportTest extends TestAbstract
 
     public function testFormerTranslationsOfTheRootPageAreReported(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( ['home' => 1] + $this->menuItem( 101, 'Start', 1, 1, 1 ) );
 
@@ -94,7 +94,7 @@ class HomeImportTest extends TestAbstract
     public function testRestrictedHomeArticleIsImportedAsNormalPage(): void
     {
         $this->accessColumns();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( ['home' => 1] + $this->menuItem( 101, 'Start', 1, 1, 1 ) );
         $db->table( 'content' )->where( 'id', 1 )->update( ['access' => 5] );
@@ -127,7 +127,7 @@ class HomeImportTest extends TestAbstract
 
     public function testHomeMenuItemImportsArticleIntoRootPage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( [
             ['home' => 1] + $this->menuItem( 101, 'Start', 1, 1, 1 ),
@@ -163,7 +163,7 @@ class HomeImportTest extends TestAbstract
 
     public function testHomeArticleIsImportedBeforeItsOtherMenuItems(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         DB::connection( 'joomla' )->table( 'menu' )->insert( [
             ['home' => 0, 'lft' => 1] + $this->menuItem( 100, 'Intro', 1, 1, 1 ),
             ['home' => 1, 'lft' => 2] + $this->menuItem( 101, 'Start', 1, 1, 1 ),
@@ -182,7 +182,7 @@ class HomeImportTest extends TestAbstract
 
     public function testSinceImportsTheHomeArticleIntoANewRootPage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( ['home' => 1] + $this->menuItem( 101, 'Start', 1, 1, 1 ) );
         $db->table( 'content' )->update( ['created' => '2019-01-01 00:00:00'] );
@@ -199,7 +199,7 @@ class HomeImportTest extends TestAbstract
 
     public function testHomeMenuItemOfCategoryUsesRootPage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'categories' )->insert( ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'parent_id' => 1, 'level' => 2, 'lft' => 1] );
         $db->table( 'content' )->where( 'id', 4 )->update( ['catid' => 2] );
@@ -215,8 +215,7 @@ class HomeImportTest extends TestAbstract
 
     public function testStrictRoutingDoesntUseTheHomeMenuItem(): void
     {
-        $this->extraTables();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $db->table( 'categories' )->insert( [
             ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'parent_id' => 1, 'level' => 1, 'lft' => 1],
@@ -239,8 +238,7 @@ class HomeImportTest extends TestAbstract
 
     public function testHomeMenuItemSeoOptions(): void
     {
-        $this->extraTables();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns();
         DB::connection( 'joomla' )->table( 'menu' )->insert( ['home' => 1, 'link' => 'index.php?option=com_content&view=featured', 'type' => 'component',
             'params' => '{"page_title":"Welcome home","menu-meta_description":"Our site","robots":"noindex, follow","show_page_heading":"1"}'] + $this->menuItem( 101, 'Home', 1, 1 ) );
 
@@ -264,8 +262,7 @@ class HomeImportTest extends TestAbstract
 
     public function testJoomla3LegacyRoutesUseHomeMenuItemOfOtherMenus(): void
     {
-        $this->extraTables();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $this->setJoomlaVersion( 3 );
         $db->table( 'categories' )->insert( ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'parent_id' => 1, 'level' => 2, 'lft' => 1] );
@@ -286,7 +283,7 @@ class HomeImportTest extends TestAbstract
     {
         $this->extraTables();
         $this->languageFilter();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( [
             ['home' => 1, 'params' => '{}'] + $this->menuItem( 101, 'Start', 1, 1, 1 ),
@@ -348,7 +345,7 @@ class HomeImportTest extends TestAbstract
 
     public function testFailedHomeArticleIsNotImportedAgain(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         // another menu item links to the same article as the home menu item
         $db->table( 'menu' )->insert( [
@@ -382,7 +379,7 @@ class HomeImportTest extends TestAbstract
 
     public function testHomeMenuItemOfUnpublishedCategoryIsSkipped(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         Schema::connection( 'joomla' )->table( 'categories', fn( Blueprint $table ) => $table->text( 'description' )->nullable() );
         $db = DB::connection( 'joomla' );
         $db->table( 'categories' )->insert( ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'parent_id' => 1, 'level' => 2, 'lft' => 1,
@@ -399,7 +396,7 @@ class HomeImportTest extends TestAbstract
     public function testHomeArticleOnlyChecksItsOwnCategory(): void
     {
         $this->accessColumns();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'categories' )->insert( [
             ['id' => 3, 'extension' => 'com_content', 'title' => 'Members', 'alias' => 'members', 'parent_id' => 1, 'level' => 1, 'lft' => 1, 'access' => 5],
@@ -416,7 +413,7 @@ class HomeImportTest extends TestAbstract
 
     public function testCategoryHomeMenuItemShowsTheCategoryInTheRootPage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         Schema::connection( 'joomla' )->table( 'categories', function( Blueprint $table ) {
             $table->text( 'description' )->nullable();
             $table->string( 'language' )->default( '*' );
@@ -552,10 +549,8 @@ class HomeImportTest extends TestAbstract
             ['home' => 1, 'language' => 'fr-FR', 'params' => '{}', 'menutype' => 'mainmenu-fr', 'lft' => 1] + $this->menuItem( 301, 'Accueil', 1, 1, 5 ),
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--language' => ['de-DE:de', 'fr-FR:fr']] ) );
-        $queries = Collection::make( $db->getQueryLog() )->filter( fn( $query ) => str_contains( $query['query'], '"id" in (?)' ) && str_contains( $query['query'], '"metadesc"' ) );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--language' => ['de-DE:de', 'fr-FR:fr']] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], '"id" in (?)' ) && str_contains( $query['query'], '"metadesc"' ) );
 
         // the article for all languages is shown on the home pages of both languages and fetched once for them besides its own page
         $root = PageView::where( 'tag', 'root' )->firstOrFail();
@@ -619,11 +614,8 @@ class HomeImportTest extends TestAbstract
         $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--language' => ['de-DE:de']] ) );
 
         // the article Joomla doesn't show isn't shown in the root page either, so its text isn't fetched and the rendered root page is unchanged
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--language' => ['de-DE:de'], '--since' => '2020-01-01'] ) );
-        $bindings = Collection::make( $db->getQueryLog() )->filter( fn( $query ) => str_contains( $query['query'], '"introtext"' ) )->pluck( 'bindings' )->flatten();
-        $db->disableQueryLog();
-        $db->flushQueryLog();
+        $bindings = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--language' => ['de-DE:de'], '--since' => '2020-01-01'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], '"introtext"' ) )->pluck( 'bindings' )->flatten();
 
         $this->assertStringContainsString( 'Unchanged: About (/)', Artisan::output() );
         $this->assertNotContains( 4, $bindings->all() );
@@ -659,7 +651,7 @@ class HomeImportTest extends TestAbstract
 
     public function testFirstMenuItemOfTheCategoryHomeLinksToTheRootPage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'categories' )->insert( ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'parent_id' => 1, 'level' => 2, 'lft' => 1] );
         $item = ['menutype' => 'mainmenu', 'link' => 'index.php?option=com_content&view=category&layout=blog&id=2', 'type' => 'component', 'parent_id' => 1, 'level' => 1];
@@ -700,7 +692,7 @@ class HomeImportTest extends TestAbstract
     public function testHomeMenuItemOfAnotherMenuIsUsedForTheRootPage(): void
     {
         $this->accessColumns();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         // Joomla doesn't use expired home menu items
         $db->table( 'menu' )->insert( ['home' => 1, 'publish_down' => '2000-01-01 00:00:00', 'lft' => 1] + $this->menuItem( 103, 'Old', 1, 1, 4 ) );
@@ -774,7 +766,7 @@ class HomeImportTest extends TestAbstract
     public function testRestrictedHomeMenuItemDoesntShowItsArticleInTheRootPage(): void
     {
         $this->accessColumns();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( ['home' => 1, 'access' => 2] + $this->menuItem( 101, 'Start', 1, 1, 1 ) );
         $db->table( 'content' )->where( 'id', 4 )->update( ['introtext' => '<p><a href="index.php?option=com_content&amp;view=article&amp;id=1">A</a></p>'] );
@@ -809,8 +801,7 @@ class HomeImportTest extends TestAbstract
 
     public function testHomeMenuItemIsTheActiveMenuItemOfArticlesWithoutMenuItem(): void
     {
-        $this->extraTables();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( ['id' => 101, 'menutype' => 'mainmenu', 'title' => 'Home', 'alias' => 'home', 'home' => 1, 'parent_id' => 1, 'level' => 1, 'lft' => 1,
             'type' => 'component', 'link' => 'index.php?option=com_content&view=featured', 'params' => '{"show_title":"0"}'] );
@@ -829,8 +820,7 @@ class HomeImportTest extends TestAbstract
 
     public function testHomePageUsesTheMenuItemTitle(): void
     {
-        $this->extraTables();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns();
         DB::connection( 'joomla' )->table( 'menu' )->insert( ['home' => 1, 'link' => 'index.php?option=com_content&view=featured', 'type' => 'component', 'params' => '{}']
             + $this->menuItem( 101, 'Welcome', 1, 1 ) );
 
@@ -843,7 +833,7 @@ class HomeImportTest extends TestAbstract
 
     public function testSinceRenamesThePagesOfRenamedMenuItems(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( [['home' => 1] + $this->menuItem( 101, 'Start', 1, 1, 1 ), ['home' => 0] + $this->menuItem( 102, 'Nur', 1, 1, 4 )] );
         $db->table( 'content' )->update( ['created' => '2019-01-01 00:00:00'] );
@@ -900,7 +890,7 @@ class HomeImportTest extends TestAbstract
 
     public function testSinceImportsTheUnchangedArticleTheHomeMenuItemLinksToNow(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'content' )->insert( ['id' => 5, 'title' => 'Five', 'alias' => 'five', 'language' => 'en-GB', 'introtext' => '<p>Fifth</p>', 'fulltext' => ''] );
         $db->table( 'content' )->update( ['created' => '2019-01-01 00:00:00', 'modified' => '2019-01-01 00:00:00'] );
@@ -930,7 +920,7 @@ class HomeImportTest extends TestAbstract
 
     public function testSinceImportsTheUnchangedArticleTheFeaturedHomeMenuItemLinksToNow(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'content' )->update( ['created' => '2019-01-01 00:00:00', 'modified' => '2019-01-01 00:00:00'] );
         $db->table( 'menu' )->insert( ['home' => 1, 'type' => 'component', 'link' => 'index.php?option=com_content&view=featured'] + $this->menuItem( 101, 'Home', 1, 1 ) );
@@ -950,7 +940,7 @@ class HomeImportTest extends TestAbstract
 
     public function testFailedRootTranslationsRestoreTheRootPage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( [
             ['home' => 1] + $this->menuItem( 101, 'Start', 1, 1, 1 ),
@@ -993,7 +983,7 @@ class HomeImportTest extends TestAbstract
         $command = Artisan::all()['cms:joomla-import'] ?? throw new \RuntimeException( 'Command not registered' );
         $result = ( function() use ( $failed ) {
             return $this->rootTransaction( '[1] About', $failed, function() use ( $failed ) {
-                $this->createVersion( $failed, $this->pageData( 'Changed', '', $failed->status, 'root' ), [], [] );
+                $this->createVersion( $failed, $this->pageData( 'Changed', '', $failed->status, 'root' ), ['elements' => [], 'fileIds' => []] );
                 throw new \RuntimeException( 'broken' );
             } );
         } )->call( $command );
@@ -1011,7 +1001,7 @@ class HomeImportTest extends TestAbstract
 
     public function testFailedHomeRootIsReportedAsFailedImport(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         DB::connection( 'joomla' )->table( 'menu' )->insert( [
             ['home' => 1, 'link' => 'index.php?option=com_content&view=featured', 'type' => 'component'] + $this->menuItem( 101, 'Home', 1, 1 ),
         ] );
@@ -1038,7 +1028,7 @@ class HomeImportTest extends TestAbstract
 
     public function testDryRunListsTheMenuItemsLikeTheImport(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         DB::connection( 'joomla' )->table( 'menu' )->insert( [
             ['home' => 1, 'menutype' => 'hidden'] + $this->menuItem( 101, 'Start', 1, 1, 1 ),
             ['home' => 0] + $this->menuItem( 102, 'Again', 1, 1, 1 ),
@@ -1060,7 +1050,7 @@ class HomeImportTest extends TestAbstract
 
     public function testDryRunDoesntListTheArticleOfTheRootPageAsArticlePage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         DB::connection( 'joomla' )->table( 'menu' )->insert( ['home' => 1] + $this->menuItem( 101, 'Start', 1, 1, 1 ) );
 
         $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--dry-run' => true] ) );
@@ -1085,8 +1075,8 @@ class HomeImportTest extends TestAbstract
 
     public function testHomeRootComparesIdsOfAllTypes(): void
     {
-        $home = Joomla\HomeRoot::withArticle( (object) ['id' => '101'], 5 );
-        $none = Joomla\HomeRoot::withoutArticle( (object) ['id' => 101] );
+        $home = Joomla\Home::withArticle( (object) ['id' => '101'], 5 );
+        $none = Joomla\Home::withoutArticle( (object) ['id' => 101] );
 
         // IDs from array keys and database rows can be integers or strings, missing IDs never match
         $this->assertTrue( $home->isArticle( 5 ) );
@@ -1098,14 +1088,14 @@ class HomeImportTest extends TestAbstract
         $this->assertTrue( $home->is( (object) ['id' => 101] ) );
         $this->assertTrue( $none->is( (object) ['id' => '101'] ) );
         $this->assertFalse( $none->is( (object) ['id' => 102] ) );
-        $this->assertFalse( Joomla\HomeRoot::withoutArticle( (object) [] )->is( (object) [] ) );
-        $this->assertFalse( Joomla\HomeRoot::withoutArticle()->is( (object) ['id' => 101] ) );
+        $this->assertFalse( Joomla\Home::withoutArticle( (object) [] )->is( (object) [] ) );
+        $this->assertFalse( Joomla\Home::withoutArticle()->is( (object) ['id' => 101] ) );
     }
 
 
     public function testDryRunDoesntListTheFeaturedHomeMenuItemOfAChangedRootPage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         DB::connection( 'joomla' )->table( 'menu' )->insert(
             ['home' => 1, 'link' => 'index.php?option=com_content&view=featured', 'type' => 'component'] + $this->menuItem( 101, 'Home', 1, 1 )
         );

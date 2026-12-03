@@ -381,7 +381,8 @@ abstract class Base extends Model
      */
     public function newDraft( array $values, ?array $refs = null, ?array $diffs = null ) : Version
     {
-        $editor = $this->latest->editor ?? '';
+        // the editor of the previous version is only needed for the change info
+        $editor = $diffs ? ( $this->latest->editor ?? '' ) : '';
         $previous = $this->latest_id;
 
         $version = $this->versions()->forceCreate( $values );
@@ -391,6 +392,9 @@ abstract class Base extends Model
             foreach( array_filter( $refs ) as $relation => $ids ) {
                 $version->{$relation}()->attach( $ids );
             }
+
+            // publishing the new version doesn't need to read its references again
+            $version->attached = $this->attached( $refs );
         }
         elseif( $previous )
         {
@@ -418,6 +422,39 @@ abstract class Base extends Model
         }
 
         return $version;
+    }
+
+
+    /**
+     * Returns the referenced IDs like the database returns them or NULL if they may differ.
+     *
+     * PostgreSQL and SQL Server return UUIDs in their own representation, so the IDs are only
+     * used if they are already in that representation. The IDs are sorted like the index of
+     * the version pivot tables returns them.
+     *
+     * @param array<string, array<string>> $refs Referenced IDs by version relation
+     * @return array<string, array<string>>|null Referenced IDs by version relation or NULL if unknown
+     */
+    private function attached( array $refs ) : ?array
+    {
+        $driver = $this->getConnection()->getDriverName();
+
+        foreach( $refs as $relation => $ids )
+        {
+            $ids = array_map( strval( ... ), array_values( $ids ) );
+
+            foreach( in_array( $driver, ['pgsql', 'sqlsrv'], true ) ? $ids : [] as $id )
+            {
+                if( !Str::isUuid( $id ) || $id !== ( $driver === 'pgsql' ? strtolower( $id ) : strtoupper( $id ) ) ) {
+                    return null;
+                }
+            }
+
+            sort( $ids, SORT_STRING );
+            $refs[$relation] = $ids;
+        }
+
+        return $refs;
     }
 
 

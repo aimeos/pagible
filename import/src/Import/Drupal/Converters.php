@@ -63,6 +63,17 @@ class Converters
 
 
     /**
+     * Adds HTML tags returned by removed() before, e.g. after the removed tags of nested content are reported separately.
+     *
+     * @param array<string, bool> $removed Lower case tag names as keys
+     */
+    public function restore( array $removed ): void
+    {
+        $this->removed += $removed;
+    }
+
+
+    /**
      * Remembers the markup of the HTML which is removed by the HTML sanitizer.
      *
      * Iframes, videos and audios aren't tracked because they become separate elements.

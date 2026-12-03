@@ -7,6 +7,8 @@
 
 namespace Aimeos\Cms\Import\Joomla;
 
+use Aimeos\Cms\Import\Html as BaseHtml;
+
 
 /**
  * Recognizes the URLs of the Joomla site by its hosts, the script name and the URL suffix.
@@ -22,7 +24,7 @@ class Origin
     protected const ABSOLUTE_PATTERN = '#^(?:https?:)?//([^/?\#]*)(.*)$#is';
 
     /** Scheme and slashes at the start of an absolute URL */
-    protected const SCHEME_PATTERN = '#^[a-z][a-z0-9+.-]*://#';
+    protected const SCHEME_PATTERN = '#^' . BaseHtml::SCHEME . '//#';
 
     /** User info before the host of an absolute URL */
     protected const USER_PATTERN = '#^.*@#';
@@ -188,14 +190,18 @@ class Origin
      */
     public function redirectPath( string $url ): ?string
     {
-        $local = $this->local( trim( $url ) );
-        $parts = $local !== null ? parse_url( $local ) : false;
-
-        if( $parts === false || isset( $parts['query'] ) ) {
+        // other schemes than HTTP(S) aren't page URLs and parse_url() would see a scheme in paths like "old:page.html"
+        if( ( $local = $this->local( trim( $url ) ) ) === null || preg_match( '#^[a-z][a-z0-9+.\-]*://#i', $local ) && self::absolute( $local ) === null ) {
             return null;
         }
 
-        $path = $this->unsuffixed( trim( $this->unscripted( Uri::decodedPath( $parts['path'] ?? null ) ), '/' ) );
+        $local = self::absolute( $local )[1] ?? $local;
+
+        if( ( $local[$end = strcspn( $local, '?#' )] ?? '' ) === '?' ) {
+            return null;
+        }
+
+        $path = $this->unsuffixed( trim( $this->unscripted( Uri::decodedPath( substr( $local, 0, $end ) ) ), '/' ) );
 
         return $path !== '' ? $path : null;
     }

@@ -10,10 +10,8 @@ namespace Aimeos\Cms\Concerns\Drupal;
 use Aimeos\Cms\Access as CmsAccess;
 use Aimeos\Cms\Import\Drupal;
 use Aimeos\Cms\Import\Pages;
-use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Permission;
 
 
 /**
@@ -21,10 +19,20 @@ use Aimeos\Cms\Permission;
  */
 trait Access
 {
-    /** @var array<string, array<int, string>>|null Sorted access values of the restricted pages by page ID */
-    protected ?array $accessValues = null;
     /** @var array<int, string> URL paths of the nodes whose access is restricted in Drupal by node ID */
     protected array $restricted = [];
+    /** @var array<int, array<string, true>> Drupal language codes of the translations imported as disabled variants by node ID */
+    protected array $hiddenTranslations = [];
+
+
+    /**
+     * Resets the restricted nodes and hidden translations of a previous run of the command.
+     */
+    protected function resetRestricted(): void
+    {
+        $this->restricted = [];
+        $this->hiddenTranslations = [];
+    }
 
 
     /**
@@ -42,22 +50,11 @@ trait Access
             return;
         }
 
-        $this->accessValues ??= PageAccess::get( ['page_id', 'value'] )->groupBy( 'page_id' )
-            ->map( fn( $rules ) => (array) PageAccess::values( $rules ) )->all();
-
         $id = (string) $page->id;
         $values = $values !== null ? CmsAccess::normalize( $values ) : null;
 
-        if( ( $this->accessValues[$id] ?? null ) === $values ) {
-            return;
-        }
-
-        Permission::system( fn() => PageAccess::set( [$id], $values ) );
-
-        if( $values !== null ) {
-            $this->accessValues[$id] = $values;
-        } else {
-            unset( $this->accessValues[$id] );
+        if( $this->pageAccess( $id ) !== $values ) {
+            $this->changeAccess( $id, $values );
         }
     }
 
@@ -66,39 +63,76 @@ trait Access
      * Disables the pages of previous imports whose nodes are restricted in Drupal but failed to import.
      *
      * Otherwise, their pages would stay public if the node was public before and the access
-     * restrictions couldn't be imported.
+     * restrictions couldn't be imported. The variants and their published versions are fetched at once
+     * and the variants of a page are disabled together, so a failure leaves the page and its variants enabled.
      */
     protected function protect(): void
     {
+        $pageIds = [];
+
         foreach( $this->restricted as $nid => $slug )
         {
-            $page = $this->createdPages->has( $nid ) ? null : $this->pages->path( $slug );
+            $page = $this->createdPages->has( $nid ) ? null : $this->pageByPath( $slug );
 
-            if( !$page || $page->editor !== $this->editor || $page->to !== '' || $page->tag === Pages::TAG_ROOT ) {
-                continue;
+            if( $page && $page->editor === $this->editor && $page->to === '' && $page->tag !== Pages::TAG_ROOT ) {
+                // pages of several nodes are only disabled once
+                $pageIds[(string) $page->id] = (string) $page->id;
             }
+        }
 
-            foreach( PageVariant::where( 'page_id', $page->id )->where( 'editor', $this->editor )->where( 'status', '!=', Pages::STATUS_DISABLED )->pluck( 'lang' ) as $lang )
-            {
-                if( $variant = PageView::language( (string) $lang, true )->find( $page->id ) ) {
-                    $this->disable( $variant );
-                }
+        $variants = $this->restrictedVariants( $pageIds );
+        $published = Pages::publishedVersions( array_map( fn( $variant ) => (string) $variant->variant_id, array_merge( ...array_values( $variants ) ) ) );
+
+        foreach( $variants as $list )
+        {
+            $path = '/' . ltrim( (string) reset( $list )->path, '/' );
+
+            foreach( $this->disablePage( $path, $list, $published ) as $variant ) {
+                $this->warn( '  Disabled /' . ltrim( (string) $variant->path, '/' ) . " [{$variant->lang}] because its Drupal node is restricted but failed to import" );
             }
         }
     }
 
 
     /**
-     * Publishes a version of the page which disables it.
+     * Returns the enabled variants of the pages saved by previous imports in their languages.
+     *
+     * Variants changed in Pagible since have another editor and aren't returned.
+     *
+     * @param array<string, string> $pageIds IDs of the pages
+     * @return array<string, non-empty-array<int, PageView>> Pages in the languages of their variants by page ID
      */
-    protected function disable( PageView $page ): void
+    protected function restrictedVariants( array $pageIds ): array
     {
-        if( !( $published = Pages::publishedVersions( [(string) $page->variant_id] )[(string) $page->variant_id] ?? null ) ) {
-            return;
+        if( $pageIds === [] ) {
+            return [];
         }
 
-        Pages::disable( $page, $published['version'], $published['files'], $published['elements'], $this->editor );
+        $langs = $views = $variants = [];
 
-        $this->warn( '  Disabled /' . ltrim( (string) $page->path, '/' ) . " [{$page->lang}] because its Drupal node is restricted but failed to import" );
+        foreach( PageVariant::whereIn( 'page_id', $pageIds )->where( 'editor', $this->editor )->where( 'status', '!=', Pages::STATUS_DISABLED )->get( ['page_id', 'lang'] ) as $item ) {
+            $langs[(string) $item->page_id][] = (string) $item->lang;
+        }
+
+        // the pages in the languages of the variants are fetched at once, one query per language
+        foreach( array_unique( array_merge( ...array_values( $langs ) ) ) as $lang )
+        {
+            /** @var PageView $view */
+            foreach( PageView::language( $lang, true )->whereKey( array_keys( $langs ) )->get() as $view ) {
+                $views[(string) $view->id][$lang] = $view;
+            }
+        }
+
+        foreach( $pageIds as $pageId )
+        {
+            foreach( $langs[$pageId] ?? [] as $lang )
+            {
+                if( $view = $views[$pageId][$lang] ?? null ) {
+                    $variants[$pageId][] = $view;
+                }
+            }
+        }
+
+        return $variants;
     }
 }

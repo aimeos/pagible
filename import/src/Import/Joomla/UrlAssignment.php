@@ -34,47 +34,110 @@ use Illuminate\Support\Arr;
  * menu items come before the categories. The translated categories claim the routes of their languages before the
  * redirects like the categories with a Joomla route do. The other translated articles are claimed last because their
  * paths are stored without the difference between a Joomla route and the alias Joomla falls back to, see
- * TranslationRoute and Index::routes(), so they are claimed like aliases: in the domain of the imported pages,
+ * Articles and Index::routes(), so they are claimed like aliases: in the domain of the imported pages,
  * the redirects and the aliases of the articles and categories of the imported language keep their paths and the
  * translations get their ID appended instead. Only the categories and translations which get own pages
  * claim URL paths, which are the categories with imported articles below them, see CategoryItems::pages().
  * The article imported into the root page and its translations use the home pages, so they claim no URL paths.
+ *
+ * Pagible uses a URL path within the domain only once, so later rows with the same path get their ID appended.
+ * The paths are compared case- and accent-insensitively because the unique index of the URL paths of the pages is
+ * case- and accent-insensitive in databases with collations like utf8mb4_unicode_ci of MySQL, while the claimed paths
+ * keep their case and accents, e.g. the ones of the redirects, see Urls::key().
+ *
+ * A Claim is the record key from Kind::key() or Kind::translationKey(), the ID appended if the path is used already,
+ * the alias or URL path and the language domain of the row.
+ *
+ * @phpstan-import-type Key from Urls
+ * @phpstan-type Claim array{key: string, id: int|string, path: string, domain: string}
  */
 final class UrlAssignment
 {
+    /** @var array<string, array<string, true>> Lower case URL paths without accents already used by language domain */
+    private array $claimed = [];
+    /** @var array<string, array<string, string>> URL paths which differ from the aliases by language domain and record key */
+    private array $slugs = [];
+    /** @var array<string, string> URL paths Joomla uses or aliases of the claimed rows by record key, e.g. "a5" or "ta7" */
+    private array $routePaths = [];
+
+
     /**
      * Initializes the object.
      *
-     * @param UrlContext $context Domains of the languages of the translations, routes and menu items the URL paths are built from
+     * @param Paths $paths URL paths Joomla uses with the domains of the languages of the translations, routes and menu items they are built from
      * @param Origin $origin Recognizes the old URLs of the redirects
-     * @param \Closure(AssignedUrls): Links $linker Returns the links resolving the URLs of the assigned URL paths,
-     *  used to keep only the redirects whose targets are supported, see Links::redirectTarget()
      */
     public function __construct(
-        private UrlContext $context,
-        private Origin $origin,
-        private \Closure $linker
+        private Paths $paths,
+        private Origin $origin
     ) {
     }
 
 
     /**
-     * Claims the URL paths of the menu items, categories, articles, translations and redirects.
+     * Assigns an URL path in the language domain which isn't used by another article, category or menu item.
+     *
+     * Joomla allows the same alias in different categories, Pagible uses the URL path within the domain
+     * only once, so the ID is appended to the alias of the later rows, e.g. "about-5".
+     *
+     * @param string $key Record key from Kind::key() or Kind::translationKey(), e.g. "a5" or "ta7"
+     * @param int|string $id ID of the row appended to the URL path if it's used already
+     * @param string $path Alias or URL path of the row
+     * @param string $domain Domain of the language or empty string for the domain of the imported pages
+     */
+    public function claim( string $key, int|string $id, string $path, string $domain = '' ): void
+    {
+        $this->routePaths[$key] = $slug = $path;
+
+        for( $i = 1; !$this->claimPath( $slug, $domain ); $i++ ) {
+            $slug = $path . '-' . $id . ( $i > 1 ? '-' . $i : '' );
+        }
+
+        if( $slug !== $path ) {
+            $this->slugs[$domain][$key] = $slug;
+        }
+    }
+
+
+    /**
+     * Claims the URL path in the language domain if it's not used yet, also not with different case or accents.
+     *
+     * @param string $domain Domain of the language or empty string for the domain of the imported pages
+     * @return bool TRUE if the URL path was claimed, FALSE if it's already used
+     */
+    public function claimPath( string $path, string $domain = '' ): bool
+    {
+        $key = Urls::key( $path );
+
+        if( isset( $this->claimed[$domain][$key] ) ) {
+            return false;
+        }
+
+        $this->claimed[$domain][$key] = true;
+        return true;
+    }
+
+
+    /**
+     * Claims the URL paths of the menu items, categories, articles, translations and redirects and adds them to the URLs.
      *
      * The article imported into the root page and its translations use the home pages, the category shown on the root page
-     * and its translations use them too.
+     * and its translations use them too. Each assignment starts again, so the earlier URLs aren't changed.
      *
+     * @param Urls $urls URLs of the imported pages the assigned URL paths and the kept redirects are added to
+     * @param Links $links Links resolving the targets of the redirects with the URLs, see Links::redirectTarget()
      * @param Articles $articles Imported articles with the URL paths Joomla uses for them and their translations
      * @param Folders $folders Visible categories which aren't translations and the translated categories and menu items grouped by ID
-     * @param HomeRoot $home Home menu item, the article imported into the root page and its translations
+     * @param Home $home Home menu item, the article imported into the root page and its translations
      * @param iterable<\stdClass> $redirects Joomla redirects with their old and new URLs
-     * @param array<string, \stdClass> $otherHomes Home menu items of the other languages by language tag, see Homes::otherHomes()
-     * @return AssignedUrls Assigned URL paths and the kept redirects
+     * @param array<string, \stdClass> $otherHomes Home menu items of the other languages by language tag, see Home::others()
      */
-    public function assign( Articles $articles, Folders $folders, HomeRoot $home, iterable $redirects,
-        array $otherHomes = [] ): AssignedUrls
+    public function assign( Urls $urls, Links $links, Articles $articles, Folders $folders, Home $home, iterable $redirects,
+        array $otherHomes = [] ): void
     {
-        $categoryItems = $this->context->categoryItems;
+        // the claimed URL paths are only needed while assigning them
+        $this->claimed = $this->slugs = $this->routePaths = [];
+        $categoryItems = $this->paths->categoryItems;
         $homeCatId = $categoryItems->homeCatId();
         // only the categories whose pages are created when their articles are imported claim URL paths
         $pages = $categoryItems->pages( $articles->categoryIds, $home->articleId );
@@ -83,38 +146,36 @@ final class UrlAssignment
         $articleRoutes = array_diff_key( $articles->routes[Kind::Article->value], $rootIds );
         $menuPages = $categoryItems->menuPages();
 
-        // the claimed URL paths are only needed while assigning them
-        $claims = new Claims();
-        $this->reserveHomes( $claims, $folders, $home, $homeCatId, $otherHomes, $articles->visible );
+        $this->reserveHomes( $folders, $home, $homeCatId, $otherHomes, $articles->visible );
 
         foreach( $menuPages as $id => $item ) {
-            $claims->claim( UrlClaim::row( Kind::Menu, $id, $this->context->paths->itemPath( $item ) ) );
+            $this->claim( Kind::Menu->key( $id ), $id, $this->paths->itemPath( $item ) );
         }
 
         // like the Joomla router, the articles whose URL paths are the ones of their menu items come before the categories
         $menuArticles = array_intersect_key( $articleRoutes, $this->menuRouted( $articles, $articleRoutes ) );
-        $deferred = $this->claimRoutes( $claims, Kind::Article, $menuArticles );
+        $deferred = $this->claimRoutes( Kind::Article, $menuArticles );
 
-        $categoryRoutes = array_map( $this->context->paths->categoryRoute( ... ), array_intersect_key( $folders->categories, $pages ) );
-        $categories = $this->claimRoutes( $claims, Kind::Category, $categoryRoutes );
-        $deferred = [...$deferred, ...$this->claimRoutes( $claims, Kind::Article, array_diff_key( $articleRoutes, $menuArticles ) )];
+        $categoryRoutes = array_map( $this->paths->categoryRoute( ... ), array_intersect_key( $folders->categories, $pages ) );
+        $categories = $this->claimRoutes( Kind::Category, $categoryRoutes );
+        $deferred = [...$deferred, ...$this->claimRoutes( Kind::Article, array_diff_key( $articleRoutes, $menuArticles ) )];
 
         $menuRows = $this->pagedTranslations( Arr::flatten( array_intersect_key( $folders->menuTranslations, $menuPages ), 1 ) );
-        $menuKeys = $this->claimTranslations( $claims, Kind::Menu, $menuRows, $this->context->paths->menuTranslationRoute( ... ) );
+        $menuKeys = $this->claimTranslations( Kind::Menu, $menuRows, $this->paths->menuTranslationRoute( ... ) );
 
         // like the articles, the translated articles with the URL paths of their menu items come before the translated categories
         $translations = $this->articleTranslations( array_diff_key( $articles->routes[Kind::ARTICLE_TRANSLATION], $rootIds ) );
         $menuTranslations = array_intersect_key( $translations, $this->menuRouted( $articles, $translations ) );
 
         foreach( $menuTranslations as $claim ) {
-            $claims->claim( $claim );
+            $this->claim( ...$claim );
         }
 
         $categoryRows = Arr::flatten( array_intersect_key( $folders->categoryTranslations, $pages ), 1 );
-        $categoryKeys = $this->claimTranslations( $claims, Kind::Category, $categoryRows, $this->context->paths->categoryTranslationRoute( ... ) );
+        $categoryKeys = $this->claimTranslations( Kind::Category, $categoryRows, $this->paths->categoryTranslationRoute( ... ) );
 
         // the URL paths are assigned without redirects first to resolve their targets, see importedRedirects()
-        $keys = new AssignedUrls(
+        $urls->keys(
             articleKeys: $this->articleKeys( $translations, $articleRoutes ),
             menuKeys: $menuKeys,
             categoryKeys: $categoryKeys + $this->menuCategoryKeys( $folders, $menuKeys, $homeCatId ),
@@ -124,49 +185,50 @@ final class UrlAssignment
         );
 
         $later = [...$deferred, ...$categories, ...array_diff_key( $translations, $menuTranslations )];
-        return $this->claimRedirects( $claims, $redirects, $later, $keys );
+        $this->claimRedirects( $urls, $links, $redirects, $later );
     }
 
 
     /**
      * Claims the old URL paths of the imported redirects and afterwards the paths of the rows claimed after them.
      *
-     * @param Claims $claims URL paths claimed before the redirects
+     * @param Urls $urls URLs of the imported pages with the keys of the rows the claimed URL paths are added to
+     * @param Links $links Links resolving the targets of the redirects with the URLs
      * @param iterable<\stdClass> $redirects Joomla redirects with their old and new URLs
-     * @param array<int|string, UrlClaim> $later Claims of the rows claiming their paths after the redirects
-     * @param AssignedUrls $keys Keys and home pages of the rows without the claimed URL paths
-     * @return AssignedUrls Assigned URL paths and the kept redirects
+     * @param array<int|string, Claim> $later Claims of the rows claiming their paths after the redirects
      */
-    private function claimRedirects( Claims $claims, iterable $redirects, array $later, AssignedUrls $keys ): AssignedUrls
+    private function claimRedirects( Urls $urls, Links $links, iterable $redirects, array $later ): void
     {
-        [$imported, $unsupported] = $this->importedRedirects( $redirects, $claims, $later, $keys );
-        $kept = $this->keepRedirects( $claims, $imported );
+        [$imported, $unsupported] = $this->importedRedirects( $urls, $links, $redirects, $later );
+        $kept = $this->keepRedirects( $imported );
 
         foreach( $later as $claim ) {
-            $claims->claim( $claim );
+            $this->claim( ...$claim );
         }
 
         // like the imported redirects, the unsupported ones whose old URL paths are used by pages or kept redirects are skipped
         // silently, also the paths claimed after the redirects, so they are checked against the final claims without changing them
-        $unsupported = $this->keepRedirects( clone $claims, $unsupported );
+        $claimed = $this->claimed;
+        $unsupported = $this->keepRedirects( $unsupported );
+        $this->claimed = $claimed;
 
-        return $keys->withClaims( $claims, $kept, $unsupported );
+        $urls->claims( $this->routePaths, $this->slugs, $kept, $unsupported );
     }
 
 
     /**
      * Returns the record keys and language domains of the imported articles and translated articles.
      *
-     * @param array<int|string, UrlClaim> $translations Claims of the translated articles by ID
+     * @param array<int|string, Claim> $translations Claims of the translated articles by ID
      * @param array<int|string, RoutePath> $articleRoutes URL paths of the articles by ID
-     * @return array<int|string, UrlKey> Keys by article ID, the IDs of the articles and their translations don't overlap
+     * @return array<int|string, Key> Keys by article ID, the IDs of the articles and their translations don't overlap
      */
     private function articleKeys( array $translations, array $articleRoutes ): array
     {
-        $keys = array_map( fn( UrlClaim $claim ) => $claim->urlKey, $translations );
+        $keys = array_map( fn( array $claim ) => [$claim['key'], $claim['domain']], $translations );
 
         foreach( array_keys( $articleRoutes ) as $id ) {
-            $keys[$id] = new UrlKey( Kind::Article->key( $id ) );
+            $keys[$id] = [Kind::Article->key( $id ), ''];
         }
 
         return $keys;
@@ -183,27 +245,26 @@ final class UrlAssignment
      * doesn't show like Home::saveHomeTranslations() skips them. The root page gets no variants if the home menu
      * item is imported like the other ones.
      *
-     * @param Claims $claims URL paths claimed during the assignment
      * @param Folders $folders Translated menu items grouped by ID, the ones of the home menu item are variants of the root page
-     * @param HomeRoot $home Home menu item of the site and the translations of the article imported into the root page
+     * @param Home $home Home menu item of the site and the translations of the article imported into the root page
      * @param int|null $homeCatId ID of the category shown on the root page or NULL if there's none
      * @param array<string, \stdClass> $otherHomes Home menu items of the other languages by language tag
      * @param array<int|string, bool> $visible IDs of the articles Joomla shows as keys
      */
-    private function reserveHomes( Claims $claims, Folders $folders, HomeRoot $home, ?int $homeCatId,
+    private function reserveHomes( Folders $folders, Home $home, ?int $homeCatId,
         array $otherHomes, array $visible ): void
     {
-        $claims->claimPath( '' );
+        $this->claimPath( '' );
 
         if( !$home->item ) {
             return;
         }
 
-        $link = MenuLink::of( $home->item );
+        $link = MenuItem::of( $home->item );
 
         $rows = match( true ) {
-            $link->article() !== null => $home->articleId !== null ? $home->translations : null,
-            $link->kind === MenuLink::KIND_CATEGORY && $link->id && $homeCatId === null => null,
+            $link->articleId() !== null => $home->articleId !== null ? $home->translations : null,
+            $link->kind === MenuItem::KIND_CATEGORY && $link->id && $homeCatId === null => null,
             default => $folders->menuTranslations[$home->item->id] ?? [],
         };
 
@@ -231,8 +292,8 @@ final class UrlAssignment
 
         foreach( $tags as $tag )
         {
-            if( ( $path = $this->context->domains->tagRootPath( $tag ) ) !== null ) {
-                $claims->claimPath( $path, $this->context->domains->domain( $tag ) );
+            if( ( $path = $this->paths->tagRootPath( $tag ) ) !== null ) {
+                $this->claimPath( $path, $this->paths->domain( $tag ) );
             }
         }
     }
@@ -243,17 +304,16 @@ final class UrlAssignment
      *
      * Categories with own menu item use the page of the menu item, the ones without own page aren't passed.
      *
-     * @param Claims $claims URL paths claimed during the assignment
      * @param Kind::Article|Kind::Category $kind Type of the rows
      * @param array<int|string, RoutePath> $routes URL paths Joomla uses or NULL and aliases of the rows by ID
-     * @return list<UrlClaim> Aliases of the rows without URL path in Joomla, which are claimed later
+     * @return list<Claim> Aliases of the rows without URL path in Joomla, which are claimed later
      */
-    private function claimRoutes( Claims $claims, Kind $kind, array $routes ): array
+    private function claimRoutes( Kind $kind, array $routes ): array
     {
         $deferred = [];
 
         foreach( $routes as $id => $route ) {
-            $deferred[] = $this->claimOrDefer( $claims, $kind, $id, $route );
+            $deferred[] = $this->claimOrDefer( $kind, $id, $route );
         }
 
         return array_values( array_filter( $deferred ) );
@@ -263,21 +323,20 @@ final class UrlAssignment
     /**
      * Claims the URL path Joomla uses or returns the claim of the alias.
      *
-     * @param Claims $claims URL paths claimed during the assignment
      * @param Kind::Article|Kind::Category $kind Type of the row
      * @param int|string $id ID of the row
      * @param RoutePath $route URL path Joomla uses or NULL if there's none and the alias of the row
-     * @return UrlClaim|null Claim of the alias which is claimed later or NULL if the URL path Joomla uses is claimed
+     * @return Claim|null Claim of the alias which is claimed later or NULL if the URL path Joomla uses is claimed
      */
-    private function claimOrDefer( Claims $claims, Kind $kind, int|string $id, RoutePath $route ): ?UrlClaim
+    private function claimOrDefer( Kind $kind, int|string $id, RoutePath $route ): ?array
     {
-        $claim = UrlClaim::row( $kind, $id, $route->path() );
+        $claim = ['key' => $kind->key( $id ), 'id' => $id, 'path' => $route->path(), 'domain' => ''];
 
         if( $route->route === null ) {
             return $claim;
         }
 
-        $claims->claim( $claim );
+        $this->claim( ...$claim );
         return null;
     }
 
@@ -291,9 +350,9 @@ final class UrlAssignment
      * The translations of the category shown on the root page use the root page variants instead, see categoryHomes().
      *
      * @param Folders $folders Translated categories and menu items grouped by category and menu item ID
-     * @param array<int|string, UrlKey> $menuKeys Record keys and language domains of the translated menu items with page variants by ID
+     * @param array<int|string, Key> $menuKeys Record keys and language domains of the translated menu items with page variants by ID
      * @param int|null $homeCatId ID of the category shown on the root page or NULL if there's none
-     * @return array<int|string, UrlKey> Keys of the page variants of the translated menu items by translated category ID
+     * @return array<int|string, Key> Keys of the page variants of the translated menu items by translated category ID
      */
     private function menuCategoryKeys( Folders $folders, array $menuKeys, ?int $homeCatId ): array
     {
@@ -301,7 +360,7 @@ final class UrlAssignment
 
         foreach( $folders->categoryTranslations as $catId => $rows )
         {
-            if( (int) $catId === $homeCatId || !( $item = $this->context->categoryItems->categoryPageItem( $catId ) ) ) {
+            if( (int) $catId === $homeCatId || !( $item = $this->paths->categoryItems->categoryPageItem( $catId ) ) ) {
                 continue;
             }
 
@@ -331,23 +390,20 @@ final class UrlAssignment
      *
      * Only the translations of the categories and menu items with own pages are imported as page variants.
      *
-     * @param Claims $claims URL paths claimed during the assignment
      * @param Kind::Category|Kind::Menu $kind Type of the translated rows
      * @param array<int, \stdClass> $rows Translated categories or menu items
      * @param \Closure(\stdClass): RoutePath $route Returns the URL path Joomla uses for the translation
-     * @return array<int|string, UrlKey> Record keys and language domains of the translations by ID
+     * @return array<int|string, Key> Record keys and language domains of the translations by ID
      */
-    private function claimTranslations( Claims $claims, Kind $kind, array $rows, \Closure $route ): array
+    private function claimTranslations( Kind $kind, array $rows, \Closure $route ): array
     {
         $keys = [];
 
         foreach( $rows as $row )
         {
-            $domain = $this->context->domains->domain( Row::language( $row ) );
-            $claim = UrlClaim::translation( $kind, $row->id, $route( $row )->path(), $domain );
-
-            $claims->claim( $claim );
-            $keys[$row->id] = $claim->urlKey;
+            $domain = $this->paths->domain( Row::language( $row ) );
+            $this->claim( $key = $kind->translationKey( $row->id ), $row->id, $route( $row )->path(), $domain );
+            $keys[$row->id] = [$key, $domain];
         }
 
         return $keys;
@@ -367,18 +423,19 @@ final class UrlAssignment
      */
     private function pagedTranslations( array $rows ): array
     {
-        $categoryItems = $this->context->categoryItems;
+        $categoryItems = $this->paths->categoryItems;
         $paged = $dependents = [];
 
         foreach( $rows as $row ) {
             $paged[(string) $row->id] = true;
         }
 
+        // the queue only grows, so it's walked by position instead of shifting the first entry each time
         $queue = array_keys( $rows );
 
-        while( $queue !== [] )
+        for( $pos = 0; $pos < count( $queue ); $pos++ )
         {
-            $idx = array_shift( $queue );
+            $idx = $queue[$pos];
             $row = $rows[$idx];
 
             if( !isset( $paged[(string) $row->id] ) ) {
@@ -394,7 +451,7 @@ final class UrlAssignment
             if( !$categoryItems->translationPaged( $row, $variant ) )
             {
                 unset( $paged[(string) $row->id] );
-                $queue = [...$queue, ...array_values( $dependents[(string) $row->id] ?? [] )];
+                array_push( $queue, ...array_values( $dependents[(string) $row->id] ?? [] ) );
             }
         }
 
@@ -403,7 +460,7 @@ final class UrlAssignment
 
 
     /**
-     * Returns the Joomla redirects of page URLs whose targets are supported, see \Aimeos\Cms\Concerns\Joomla\Redirects::importRedirects().
+     * Returns the Joomla redirects of page URLs whose targets are supported, see \Aimeos\Cms\Commands\JoomlaImport::importRedirects().
      *
      * Redirects whose targets aren't supported, e.g. Joomla URLs of articles which aren't imported or "javascript:" URLs,
      * would keep their old URL paths from the aliases claimed later although they aren't imported themselves. Their
@@ -413,14 +470,14 @@ final class UrlAssignment
      * Links::redirectTarget(). Whether a target resolves only depends on which rows claim URL paths, not on the
      * paths themselves, so the redirects claiming their old URL paths don't change it.
      *
+     * @param Urls $urls URLs of the imported pages with the keys and home pages of the rows the claimed URL paths are added to
+     * @param Links $links Links resolving the targets of the redirects with the URLs
      * @param iterable<\stdClass> $redirects Joomla redirects with their old and new URLs
-     * @param Claims $claims URL paths claimed before the redirects, they aren't changed
-     * @param array<int|string, UrlClaim> $later Claims of the rows claiming their paths after the redirects
-     * @param AssignedUrls $keys Keys and home pages of the rows the claimed URL paths are added to
+     * @param array<int|string, Claim> $later Claims of the rows claiming their paths after the redirects
      * @return array{0: list<KeptRedirect>, 1: list<KeptRedirect>} Redirects with the old URL paths of pages whose targets
      *  are supported and the ones whose targets aren't, the ones of other sites or with query strings are skipped
      */
-    private function importedRedirects( iterable $redirects, Claims $claims, array $later, AssignedUrls $keys ): array
+    private function importedRedirects( Urls $urls, Links $links, iterable $redirects, array $later ): array
     {
         $list = [];
 
@@ -435,13 +492,15 @@ final class UrlAssignment
             return [[], []];
         }
 
-        $all = clone $claims;
+        // the URL paths claimed before the redirects aren't changed
+        $claimed = [$this->claimed, $this->slugs, $this->routePaths];
 
         foreach( $later as $claim ) {
-            $all->claim( $claim );
+            $this->claim( ...$claim );
         }
 
-        $links = ( $this->linker )( $keys->withClaims( $all ) );
+        $urls->claims( $this->routePaths, $this->slugs );
+        [$this->claimed, $this->slugs, $this->routePaths] = $claimed;
         $imported = $unsupported = [];
 
         foreach( $list as $redirect )
@@ -460,13 +519,12 @@ final class UrlAssignment
     /**
      * Keeps the Joomla redirects whose old URL paths aren't used by the imported pages.
      *
-     * @param Claims $claims URL paths claimed during the assignment
      * @param list<KeptRedirect> $redirects Joomla redirects with the old URL paths of pages and their new URLs
      * @return list<KeptRedirect> Kept Joomla redirects
      */
-    private function keepRedirects( Claims $claims, array $redirects ): array
+    private function keepRedirects( array $redirects ): array
     {
-        return array_values( array_filter( $redirects, fn( KeptRedirect $redirect ) => $claims->claimPath( $redirect->path ) ) );
+        return array_values( array_filter( $redirects, fn( KeptRedirect $redirect ) => $this->claimPath( $redirect->path ) ) );
     }
 
 
@@ -489,15 +547,15 @@ final class UrlAssignment
     /**
      * Returns the claims of the translated articles in the domains of their languages.
      *
-     * @param array<int|string, TranslationRoute> $translations URL paths and language tags of the translated articles by ID
-     * @return array<int|string, UrlClaim> Claims of the translated articles by ID
+     * @param array<int|string, array{path: string, tag: string}> $translations URL paths and language tags of the translated articles by ID
+     * @return array<int|string, Claim> Claims of the translated articles by ID
      */
     private function articleTranslations( array $translations ): array
     {
         $claims = [];
 
         foreach( $translations as $id => $route ) {
-            $claims[$id] = UrlClaim::translation( Kind::Article, $id, $route->path, $this->context->domains->domain( $route->tag ) );
+            $claims[$id] = ['key' => Kind::Article->translationKey( $id ), 'id' => $id, 'path' => $route['path'], 'domain' => $this->paths->domain( $route['tag'] )];
         }
 
         return $claims;
@@ -551,7 +609,7 @@ final class UrlAssignment
             $shown = $this->homeShows( $row, $otherHomes, fn( \stdClass $other ) => MenuItem::article( $other ) === (int) $row->id, true );
 
             // translations in known languages link to the home page of their language, the root of the language domain if it has one
-            if( $shown && ( $url = $this->context->domains->homeUrl( Row::language( $row ) ) ) !== null ) {
+            if( $shown && ( $url = $this->paths->homeUrl( Row::language( $row ) ) ) !== null ) {
                 $homes[$row->id] = $url;
             }
         }
@@ -586,11 +644,11 @@ final class UrlAssignment
         {
             $tag = Row::language( $row );
             $shows = function( \stdClass $other ) use ( $row ) {
-                $link = MenuLink::of( $other );
-                return $link->kind === MenuLink::KIND_CATEGORY && $link->id === (int) $row->id;
+                $link = MenuItem::of( $other );
+                return $link->kind === MenuItem::KIND_CATEGORY && $link->id === (int) $row->id;
             };
 
-            if( $this->homeShows( $row, $otherHomes, $shows, isset( $translated[$tag] ) ) && ( $url = $this->context->domains->homeUrl( $tag ) ) !== null ) {
+            if( $this->homeShows( $row, $otherHomes, $shows, isset( $translated[$tag] ) ) && ( $url = $this->paths->homeUrl( $tag ) ) !== null ) {
                 $urls[$row->id] = $url;
             }
         }
@@ -603,7 +661,7 @@ final class UrlAssignment
      * Tests if the root page variant of the language of the translation shows it, so the translation links to the home page.
      *
      * This is the single rule of the home menu items of the other languages: with language filter, they replace the
-     * translations of the home menu item or of its article in their languages, see Homes::otherHomes(). So in languages with
+     * translations of the home menu item or of its article in their languages, see Home::others(). So in languages with
      * own home menu item, the translation is only shown if that menu item shows it, otherwise if the root page variant of
      * the language is the translation or shows it. The callers only differ in what "shows" means: homes() compares the
      * articles, categoryHomes() the categories and the root page variant of a category exists if the home menu item is

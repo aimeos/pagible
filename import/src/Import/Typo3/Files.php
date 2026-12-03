@@ -9,9 +9,8 @@ namespace Aimeos\Cms\Import\Typo3;
 
 use Aimeos\Cms\Import\Database;
 use Aimeos\Cms\Import\Files as BaseFiles;
+use Aimeos\Cms\Import\Html;
 use Aimeos\Cms\DB;
-use Aimeos\Cms\Models\File;
-use Illuminate\Support\Collection;
 
 
 /**
@@ -21,29 +20,130 @@ class Files
 {
     /** Maximum number of cached sys_file records */
     protected const CACHE_SIZE = 2000;
+    /** Folder of the default TYPO3 file storage relative to the public directory */
+    protected const FILEADMIN = 'fileadmin';
+    /** Maximum number of bytes read from the TYPO3 online media files containing the video ID */
+    protected const ONLINE_SIZE = 1024;
 
     /** @var array<string, mixed> TYPO3 sys_file records or NULL by identifier with leading slash */
     protected array $identifiers = [];
     /** @var array<int, string> Identifiers of the URLs found by paths() whose records are fetched together when the first one is needed */
     protected array $pending = [];
+    /** @var array<int, mixed> TYPO3 sys_file records or NULL by UID */
+    protected array $uids = [];
+    /** @var array<int, int> UIDs of the sys_file records linked by "t3://file?uid=" found by paths() which are fetched together when the first one is needed */
+    protected array $pendingUids = [];
+    /** @var array<string, int|null> UIDs of the original files or NULL by identifier of the processed file */
+    protected array $processed = [];
+    /** @var array<int, string> Identifiers of the processed files found by paths() whose originals are fetched together when the first one is needed */
+    protected array $pendingProcessed = [];
+    /** @var array<int, string|null> URLs of the TYPO3 online media by sys_file UID */
+    protected array $online = [];
+    /** @var array<int, string> Base URLs of the TYPO3 file storages other than fileadmin without trailing slash by storage UID */
+    protected array $storages = [];
+    /** @var array<int, string> Base paths of the TYPO3 file storages relative to the public directory by storage UID, e.g. "files" */
+    protected array $folders;
+    /** @var array<int, true> UIDs of the file storages whose files aren't available by URL, e.g. of other drivers than "Local", with absolute paths or ".." */
+    protected array $unavailable = [];
+    /** UID of the file storage in the fileadmin folder or NULL if there's none */
+    protected ?int $fileadmin = null;
+    /** @var array<string, array{0: string, 1: array<string, float>|null}> Checksums and crop areas of the files by key, see version() */
+    protected array $versions = [];
+    /** @var array<int, string> Host names of the TYPO3 site without "www." and port, empty if unknown */
+    protected array $hosts = [];
 
 
     /**
-     * @param \Closure(array<int, string>): Collection<string, mixed> $files Fetches the TYPO3 sys_file records by identifiers with leading slash
+     * @param Reader $reader Reads the sys_file records and the file storages of the TYPO3 installation
      * @param string $base Base URL of the TYPO3 files without trailing slash
-     * @param \Closure(string, string, string, bool, array<string, mixed>): string $create Creates a file from MIME type, name, path, TRUE if $known has just returned no file for the path
+     * @param \Closure(string, string, string, array<string, mixed>): string $create Creates a file from MIME type, name, path
      *  and the options ("description" by language, "crop" area relative to the image size) and returns its ID
      * @param \Closure(string): ?string $url Returns the URL of the file created from the path
      * @param (\Closure(string): ?string)|null $known Returns the ID of the file created from the path before or NULL if there's none
-     * @param array<int, string> $storages Base URLs of the TYPO3 file storages other than fileadmin without trailing slash by storage UID
-     * @param array<int, string> $folders Base paths of the TYPO3 file storages other than fileadmin relative to the public directory by storage UID, e.g. "files"
-     * @param (\Closure(string, ?int): ?\stdClass)|null $original Returns the sys_file record of the original file of a processed file by identifier and storage UID
-     * @param (\Closure(int): string)|null $lang Returns the language code of the TYPO3 language UID of the file references
+     * @param string $dir Path of the TYPO3 installation whose files are read if they can't be fetched or empty if none
+     * @param Languages|null $languages TYPO3 languages of the file references
+     * @param string $lang Language code of the file references in default language
+     * @param array<int, string> $hosts Hosts of the TYPO3 site, absolute URLs of other hosts aren't TYPO3 files, all hosts are used if empty
      */
-    public function __construct( protected \Closure $files, protected string $base, protected \Closure $create, protected \Closure $url,
-        protected ?\Closure $known = null, protected array $storages = [], protected array $folders = [], protected ?\Closure $original = null,
-        protected ?\Closure $lang = null )
+    public function __construct( protected Reader $reader, protected string $base, protected \Closure $create, protected \Closure $url,
+        protected ?\Closure $known = null, protected string $dir = '', protected ?Languages $languages = null, protected string $lang = '',
+        array $hosts = [] )
     {
+        $storages = $reader->storageConfigs();
+        // base paths containing ".." like identifiers could be outside of the TYPO3 installation, e.g. "../../etc/"
+        $this->folders = array_filter( $storages, fn( $folder ) => $folder !== null && !preg_match( '#(?:^|[/\\\\])\.\.(?:[/\\\\]|$)#', $folder ) );
+        $this->unavailable = array_fill_keys( array_keys( array_diff_key( $storages, $this->folders ) ), true );
+
+        // the files are downloaded from the base URL, so its host is the one of the TYPO3 site too
+        if( $hosts ) {
+            $this->hosts = array_values( array_unique( array_filter( array_map( static::hostname( ... ), [...$hosts, $base] ) ) ) );
+        }
+
+        // the files of the fileadmin storage are preferred if other storages contain files with the same identifier
+        $uid = array_search( static::FILEADMIN, array_map( fn( $folder ) => strtolower( trim( (string) $folder, '/' ) ), $this->folders ), true );
+        $this->fileadmin = $uid !== false ? (int) $uid : null;
+
+        // the storages are below the same base URL as fileadmin, e.g. "https://example.com/uploads"
+        if( preg_match( '#^(.*)/' . static::FILEADMIN . '$#i', $base, $matches ) )
+        {
+            foreach( $this->folders as $uid => $folder )
+            {
+                if( strtolower( $folder ) !== static::FILEADMIN ) {
+                    $this->storages[$uid] = $matches[1] . ( $folder !== '' ? '/' . $folder : '' );
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Tests if the path is an http(s) URL, so the file is downloaded instead of read from the TYPO3 installation.
+     *
+     * @param string $path Source URL or path of the file
+     */
+    public static function isUrl( string $path ): bool
+    {
+        return preg_match( '#^https?://#i', $path ) === 1;
+    }
+
+
+    /**
+     * Tests if the URL is relative or an absolute URL of the TYPO3 site, so it can refer to a TYPO3 file.
+     *
+     * Absolute URLs of other hosts like "https://partner.example/fileadmin/logo.png" and URLs with other schemes
+     * like "ftp://" are external files which are kept unchanged. Host names with and without "www." are the same site.
+     *
+     * @param string $url Absolute or relative URL, not HTML encoded
+     */
+    public function isLocal( string $url ): bool
+    {
+        // browsers treat backslashes like slashes in http(s) URLs, e.g. "https:\\other.example/a.png" or "\\other.example/a.png",
+        // and any number of slashes after the scheme as start of the host name, e.g. "https:/other.example/a.png"
+        $url = (string) preg_replace( '#^(https?:)/+#i', '$1//', str_replace( '\\', '/', trim( $url ) ) );
+
+        if( preg_match( '#^[a-z][a-z0-9+.-]*:#i', $url ) && !preg_match( '#^https?:#i', $url ) ) {
+            return false;
+        }
+
+        if( !$this->hosts || !preg_match( '#^(?:https?:)?//#i', $url ) ) {
+            return true;
+        }
+
+        return in_array( static::hostname( $url ), $this->hosts, true );
+    }
+
+
+    /**
+     * Returns the host name of the URL or domain without "www." and port in lower case.
+     *
+     * @param string $value URL like "https://www.example.com:8080/a" or domain like "example.com"
+     */
+    public static function hostname( string $value ): string
+    {
+        $value = trim( $value );
+        $host = parse_url( preg_match( '#^(?:[a-z][a-z0-9+.-]*:)?//#i', $value ) ? $value : '//' . $value, PHP_URL_HOST );
+
+        return is_string( $host ) ? (string) preg_replace( '/^www\./', '', strtolower( $host ) ) : '';
     }
 
 
@@ -62,7 +162,7 @@ class Files
     protected function bases(): string
     {
         $folders = array_map( fn( $folder ) => trim( (string) $folder, '/' ), $this->folders );
-        $bases = array_unique( ['fileadmin', 'uploads', ...array_values( array_filter( $folders ) )] );
+        $bases = array_unique( [static::FILEADMIN, 'uploads', ...array_values( array_filter( $folders ) )] );
 
         return implode( '|', array_map( fn( $base ) => preg_quote( $base, '#' ), $bases ) );
     }
@@ -75,20 +175,71 @@ class Files
      */
     public function file( object $sysFile ): ?array
     {
-        $identifier = (string) ( $sysFile->identifier ?? '' );
-        $path = $this->path( $identifier, (int) ( $sysFile->storage ?? 0 ) );
-        $id = $this->known ? ( $this->known )( $path ) : '';
-
-        if( !$id )
-        {
-            $extension = trim( (string) ( $sysFile->extension ?? '' ) ) ?: pathinfo( $identifier, PATHINFO_EXTENSION );
-            $mime = $this->mime( (string) ( $sysFile->mime_type ?? '' ), (string) $extension );
-            $id = ( $this->create )( $mime, (string) ( $sysFile->name ?? basename( $identifier ) ), $path, $id === null, [] );
+        if( !$this->available( $sysFile ) ) {
+            return null;
         }
 
+        $identifier = (string) ( $sysFile->identifier ?? '' );
+        $path = $this->path( $identifier, $this->storage( $sysFile ) );
+        $id = $this->known ? ( $this->known )( $path ) : '';
+
+        return $this->result( $id ?: $this->createFile( $sysFile, $identifier, $path ), $path );
+    }
+
+
+    /**
+     * Creates the file from the path with the MIME type and name of its sys_file record.
+     *
+     * @param object|null $sysFile sys_file record or NULL if there's none
+     * @param string $identifier Identifier of the file used if the sys_file record has no extension or name
+     * @param string $path Source URL or path of the file
+     * @return string ID of the created file or empty if it can't be created
+     */
+    protected function createFile( ?object $sysFile, string $identifier, string $path ): string
+    {
+        $extension = trim( (string) ( $sysFile->extension ?? '' ) ) ?: pathinfo( $identifier, PATHINFO_EXTENSION );
+        $mime = $this->mime( (string) ( $sysFile->mime_type ?? '' ), (string) $extension );
+
+        return ( $this->create )( $mime, (string) ( $sysFile->name ?? basename( $identifier ) ), $this->remember( $path, $sysFile ), [] );
+    }
+
+
+    /**
+     * Returns the ID and the new URL of the file.
+     *
+     * @param string $id ID of the file or empty if there's none
+     * @param string $path Source URL or path of the file
+     * @return array{id: string, url: string}|null NULL without ID or URL
+     */
+    protected function result( string $id, string $path ): ?array
+    {
         $newUrl = ( $this->url )( $path );
 
         return $id !== '' && $newUrl ? ['id' => $id, 'url' => $newUrl] : null;
+    }
+
+
+    /**
+     * Returns the sys_file record of the TYPO3 file reference.
+     *
+     * @param object $ref sys_file_reference record with its sys_file record in the "sys_file" property
+     * @return \stdClass|null sys_file record or NULL if the file doesn't exist or isn't available
+     */
+    protected function sysFileOf( object $ref ): ?\stdClass
+    {
+        return ( $sysFile = get_object_vars( $ref )['sys_file'] ?? null ) instanceof \stdClass && $this->available( $sysFile ) ? $sysFile : null;
+    }
+
+
+    /**
+     * Tests if the file of the sys_file record is in a storage whose files are available by URL.
+     *
+     * Files of storages with other drivers than "Local" or absolute paths would be fetched from the wrong URL
+     * of the fileadmin folder, so they aren't imported.
+     */
+    protected function available( object $sysFile ): bool
+    {
+        return !isset( $this->unavailable[(int) ( $sysFile->storage ?? 0 )] );
     }
 
 
@@ -99,25 +250,15 @@ class Files
      */
     public function source( object $ref ): ?string
     {
-        $sysFile = get_object_vars( $ref )['sys_file'] ?? null;
-        return $sysFile instanceof \stdClass ? $this->path( (string) ( $sysFile->identifier ?? '' ), (int) ( $sysFile->storage ?? 0 ) ) : null;
-    }
-
-
-    /**
-     * Returns the URL of the stored file used in the content.
-     *
-     * Local managed files must remain portable across hosts and preview ports, remote disks keep their absolute URL.
-     */
-    public static function stored( File $file ): string
-    {
-        return BaseFiles::stored( $file );
+        $sysFile = $this->sysFileOf( $ref );
+        return $sysFile ? $this->path( (string) ( $sysFile->identifier ?? '' ), $this->storage( $sysFile ) ) : null;
     }
 
 
     /**
      * Imports one fileadmin URL found in HTML.
      *
+     * @param string $url URL of the file, not HTML encoded
      * @return array{id: string, url: string}|null
      */
     public function html( string $url ): ?array
@@ -129,7 +270,7 @@ class Files
         ['identifier' => $identifier, 'decoded' => $decodedIdentifier, 'path' => $path, 'storage' => $storage] = $location;
 
         // processed files like resized images are replaced by their original files
-        if( $this->original && preg_match( '#/_processed_/#', $decodedIdentifier ) && ( $sysFile = ( $this->original )( $decodedIdentifier, $storage ) ) ) {
+        if( preg_match( '#/_processed_/#', $decodedIdentifier ) && ( $sysFile = $this->original( $decodedIdentifier ) ) ) {
             return $this->file( $sysFile );
         }
 
@@ -141,15 +282,8 @@ class Files
         }
 
         $sysFile = $storage === 0 ? null : $this->sysFile( $identifier, $decodedIdentifier, $storage );
-        $extension = trim( (string) ( $sysFile->extension ?? '' ) ) ?: pathinfo( $decodedIdentifier, PATHINFO_EXTENSION );
-        $name = $sysFile->name ?? basename( $decodedIdentifier );
-        $mime = $this->mime( (string) ( $sysFile->mime_type ?? '' ), (string) $extension );
 
-        // files which aren't known aren't looked up again when they are created
-        $id = ( $this->create )( $mime, (string) $name, $path, $id === null, [] );
-        $newUrl = ( $this->url )( $path );
-
-        return $id !== '' && $newUrl ? ['id' => $id, 'url' => $newUrl] : null;
+        return $this->result( $this->createFile( $sysFile, $decodedIdentifier, $path ), $path );
     }
 
 
@@ -168,33 +302,98 @@ class Files
 
         foreach( $refs as $ref )
         {
-            if( ( $sysFile = get_object_vars( $ref )['sys_file'] ?? null ) instanceof \stdClass ) {
-                $path = $this->path( (string) ( $sysFile->identifier ?? '' ), (int) ( $sysFile->storage ?? 0 ) );
-                $paths[] = $this->key( $path, $this->cropArea( $ref, $sysFile, $path ) );
+            if( $sysFile = $this->sysFileOf( $ref ) ) {
+                $path = $this->path( (string) ( $sysFile->identifier ?? '' ), $this->storage( $sysFile ) );
+                $crop = $this->cropArea( $ref, $sysFile, $path );
+                $paths[] = $this->remember( Crop::key( $path, $crop ), $sysFile, $crop );
             }
         }
 
-        $identifiers = [];
+        $identifiers = $uids = $processed = $locations = [];
 
         foreach( $texts as $text )
         {
-            // all URLs are used, also the ones of srcset attributes
-            preg_match_all( '#[^"\'\s>,=]*(?:' . $this->bases() . ')/[^"\'\s>,]+#i', (string) $text, $matches );
+            // all URLs are used, also the ones of srcset attributes, which are parsed like by browsers and Links:
+            // commas within the URLs are part of them like in "a,b.jpg", trailing commas separate the candidates
+            preg_match_all( '#[^"\'\s>,=]*(?:' . $this->bases() . ')/[^"\'\s>]+#i', (string) $text, $matches );
 
             foreach( $matches[0] as $url )
             {
-                if( ( $location = $this->location( $url ) ) && $location['storage'] !== 0 && !str_contains( $location['decoded'], '/_processed_/' ) )
-                {
-                    $paths[] = $location['path'];
-                    $identifiers[$location['identifier']] = $identifiers[$location['decoded']] = true;
+                $url = rtrim( $url, ',' );
+
+                // the URLs are HTML encoded in the texts
+                if( !( $location = $this->location( html_entity_decode( $url, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) || $location['storage'] === 0 ) {
+                    continue;
                 }
+
+                if( str_contains( $location['decoded'], '/_processed_/' ) ) {
+                    $processed[$location['decoded']] = true;
+                    continue;
+                }
+
+                $paths[] = $location['path'];
+                $locations[$location['path']] ??= $location;
+                $identifiers[$location['identifier']] = $identifiers[$location['decoded']] = true;
+            }
+
+            // files linked by "t3://file?uid=1" in the HTML
+            preg_match_all( '#t3://file\?(?:[^"\'\s>]*?[&;])?uid=(\d+)#i', (string) $text, $matches );
+
+            foreach( $matches[1] as $uid ) {
+                $uids[(int) $uid] = true;
             }
         }
 
-        // the sys_file records of the URLs in the HTML are fetched at once by html() when the first one is needed
-        $this->pending = array_keys( $identifiers );
+        // the records of the URLs and links in the HTML are fetched at once when the first one is needed,
+        // the ones of the pages prefetched before but not imported yet are kept
+        $this->pending = array_values( array_unique( [...$this->pending, ...array_keys( $identifiers )] ) );
+        $this->pendingUids = array_values( array_unique( [...$this->pendingUids, ...array_keys( $uids )] ) );
+        $this->pendingProcessed = array_values( array_unique( [...$this->pendingProcessed, ...array_keys( $processed )] ) );
+
+        // the checksums of the files in the HTML are needed for their IDs before they are downloaded, files created before don't need them
+        foreach( $locations as $path => $location )
+        {
+            if( !isset( $this->versions[$path] ) && !( $this->known && ( $this->known )( $path ) ) ) {
+                $this->remember( $path, $this->sysFile( $location['identifier'], $location['decoded'], $location['storage'] ) );
+            }
+        }
 
         return array_values( array_unique( $paths ) );
+    }
+
+
+    /**
+     * Returns the checksum of the file and the crop area which identify the content of the downloaded file besides its URL.
+     *
+     * Changed files get a new ID, so they are downloaded again. The values are remembered by paths() and
+     * before the file is created, files without sys_file record are identified by their URL only.
+     *
+     * @param string $path Source URL or path of the file including the crop area, see Crop::key()
+     * @return array<int, mixed> Checksum and crop area or empty if unknown
+     */
+    public function version( string $path ): array
+    {
+        return $this->versions[$path] ?? [];
+    }
+
+
+    /**
+     * Remembers the checksum of the sys_file record and the crop area of the file for version() and returns the path.
+     *
+     * TYPO3 stores the SHA1 checksum of the content, the modification date and the size are used if it's not available.
+     *
+     * @param string $path Source URL or path of the file including the crop area, see Crop::key()
+     * @param object|null $sysFile sys_file record or NULL if there's none
+     * @param array{x: float, y: float, width: float, height: float}|null $crop Crop area relative to the image size
+     */
+    protected function remember( string $path, ?object $sysFile, ?array $crop = null ): string
+    {
+        $checksum = $sysFile ? ( trim( (string) ( $sysFile->sha1 ?? '' ) ) ?: ( $sysFile->modification_date ?? '' ) . ':' . ( $sysFile->size ?? '' ) ) : '';
+
+        $this->versions[$path] = [$checksum, $crop];
+        $this->versions = Database::limit( $this->versions, static::CACHE_SIZE );
+
+        return $path;
     }
 
 
@@ -208,10 +407,11 @@ class Files
      */
     protected function location( string $url ): ?array
     {
-        $url = html_entity_decode( trim( $url ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+        $url = trim( $url );
         $scheme = strtolower( (string) parse_url( $url, PHP_URL_SCHEME ) );
 
-        if( $scheme !== '' && !in_array( $scheme, ['http', 'https'], true ) ) {
+        // absolute URLs of other hosts are external files even if their path contains "/fileadmin/"
+        if( $scheme !== '' && !in_array( $scheme, ['http', 'https'], true ) || !$this->isLocal( $url ) ) {
             return null;
         }
 
@@ -223,19 +423,16 @@ class Files
 
         $storage = null;
 
-        if( preg_match( '#(?:^|/)fileadmin/(.+)$#i', $urlPath, $matches ) ) {
+        if( preg_match( '#(?:^|/)' . static::FILEADMIN . '/(.+)$#i', $urlPath, $matches ) ) {
             $path = $this->path( $matches[1] );
             // the files of the fileadmin storage are preferred if other storages contain files with the same identifier
-            $storage = ( $uid = array_search( 'fileadmin', array_map( fn( $folder ) => strtolower( trim( (string) $folder, '/' ) ), $this->folders ), true ) ) !== false ? (int) $uid : null;
+            $storage = $this->fileadmin;
         } elseif( $match = $this->folder( $urlPath ) ) {
             [$storage, $matches] = $match;
             $path = $this->path( $matches[1], $storage );
         } elseif( preg_match( '#(?:^|/)uploads/(.+)$#i', $urlPath, $matches ) ) {
             $storage = 0;
-            // the uploads folder is next to the fileadmin folder, bases without path like "https://t3.org" are the site root
-            $root = rtrim( $this->base, '/' );
-            $root = preg_match( '#[^/]$#', (string) preg_replace( '#^[a-z][a-z0-9+.-]*://[^/]+#i', '', $root ) ) ? dirname( $root ) : $root;
-            $path = ( $root !== '' ? $root . '/' : '' ) . 'uploads/' . ltrim( $matches[1], '/' );
+            $path = $this->path( 'uploads/' . ltrim( $matches[1], '/' ), 0 );
         } else {
             return null;
         }
@@ -259,7 +456,7 @@ class Files
     {
         foreach( $this->folders as $uid => $folder )
         {
-            if( $folder !== '' && strtolower( $folder ) !== 'fileadmin' && preg_match( '#(?:^|/)' . preg_quote( trim( $folder, '/' ), '#' ) . '/(.+)$#i', $urlPath, $matches ) ) {
+            if( $folder !== '' && strtolower( $folder ) !== static::FILEADMIN && preg_match( '#(?:^|/)' . preg_quote( trim( $folder, '/' ), '#' ) . '/(.+)$#i', $urlPath, $matches ) ) {
                 return [(int) $uid, $matches];
             }
         }
@@ -275,68 +472,25 @@ class Files
      */
     public function reference( object $ref ): ?string
     {
-        $reference = get_object_vars( $ref );
-
-        if( !( ( $sysFile = $reference['sys_file'] ?? null ) instanceof \stdClass ) ) {
+        if( !( $sysFile = $this->sysFileOf( $ref ) ) ) {
             return null;
         }
+
+        $reference = get_object_vars( $ref );
 
         // the alternative text and the caption are the description of the file
         $name = trim( (string) ( $reference['title'] ?? '' ) ) ?: (string) $sysFile->name;
         $text = trim( (string) ( $reference['alternative'] ?? '' ) ) ?: trim( strip_tags( (string) ( $reference['description'] ?? '' ) ) );
-        $lang = $this->lang ? ( $this->lang )( (int) ( $reference['sys_language_uid'] ?? 0 ) ) : '';
+        $lang = ( $langUid = (int) ( $reference['sys_language_uid'] ?? 0 ) ) > 0 ? ( $this->languages?->get( $langUid )['lang'] ?? '' ) : $this->lang;
         $mime = $this->mime( (string) ( $sysFile->mime_type ?? '' ), $this->extension( $sysFile ) );
-        $source = $this->path( (string) $sysFile->identifier, (int) ( $sysFile->storage ?? 0 ) );
+        $source = $this->path( (string) $sysFile->identifier, $this->storage( $sysFile ) );
         $crop = $this->cropArea( $ref, $sysFile, $source );
-        $path = $this->key( $source, $crop );
+        $path = $this->remember( Crop::key( $source, $crop ), $sysFile, $crop );
 
-        return ( $this->create )( $mime, $name, $path, false, array_filter( [
+        return ( $this->create )( $mime, $name, $path, array_filter( [
             'description' => $text !== '' && $lang !== '' ? [$lang => $text] : null,
             'crop' => $crop,
         ] ) );
-    }
-
-
-    /**
-     * Returns the area of the image shown by TYPO3 relative to the image size or NULL if the whole image is shown.
-     *
-     * TYPO3 8 and newer store the crop areas of the variants as JSON like
-     * {"default":{"cropArea":{"x":0.1,"y":0,"width":0.8,"height":1}}}, the "default" variant is used.
-     *
-     * @param object $ref sys_file_reference record
-     * @return array{x: float, y: float, width: float, height: float}|null Crop area or NULL if the image isn't cropped
-     */
-    public function crop( object $ref ): ?array
-    {
-        $config = json_decode( (string) ( get_object_vars( $ref )['crop'] ?? '' ), true );
-
-        if( !is_array( $config ) ) {
-            return null;
-        }
-
-        $variant = $config['default'] ?? reset( $config );
-        $area = is_array( $variant ) ? $variant['cropArea'] ?? null : null;
-
-        if( !is_array( $area ) ) {
-            return null;
-        }
-
-        $values = [];
-
-        foreach( ['x', 'y', 'width', 'height'] as $key )
-        {
-            if( !is_numeric( $area[$key] ?? null ) || ( $value = (float) $area[$key] ) < 0 || $value > 1 ) {
-                return null;
-            }
-
-            $values[$key] = round( $value, 4 );
-        }
-
-        if( $values['width'] <= 0 || $values['height'] <= 0 || $values === ['x' => 0.0, 'y' => 0.0, 'width' => 1.0, 'height' => 1.0] ) {
-            return null;
-        }
-
-        return $values;
     }
 
 
@@ -349,12 +503,12 @@ class Files
      */
     protected function cropArea( object $ref, \stdClass $sysFile, string $path ): ?array
     {
-        if( !str_starts_with( $path, 'http' ) ) {
+        if( !static::isUrl( $path ) ) {
             return null;
         }
 
         $mime = $this->mime( (string) ( $sysFile->mime_type ?? '' ), $this->extension( $sysFile ) );
-        return str_starts_with( $mime, 'image/' ) && $mime !== 'image/svg+xml' ? $this->crop( $ref ) : null;
+        return str_starts_with( $mime, 'image/' ) && $mime !== 'image/svg+xml' ? Crop::area( $ref ) : null;
     }
 
 
@@ -368,17 +522,6 @@ class Files
 
 
     /**
-     * Returns the key of the file for the path and crop area, cropped images are separate files.
-     *
-     * @param array{x: float, y: float, width: float, height: float}|null $crop Crop area relative to the image size
-     */
-    public static function key( string $path, ?array $crop ): string
-    {
-        return $crop ? $path . '#crop=' . implode( ',', $crop ) : $path;
-    }
-
-
-    /**
      * Returns the sys_file record of the identifier or the decoded identifier.
      *
      * The records are cached because the same files are often linked several times.
@@ -386,25 +529,19 @@ class Files
     protected function sysFile( string $identifier, string $decoded, ?int $storage = null ): ?\stdClass
     {
         // the records of the other URLs found by paths() are fetched together, files created before don't need them
-        $missing = array_values( array_filter( array_unique( [$identifier, $decoded, ...$this->pending] ), fn( $id ) => !array_key_exists( $id, $this->identifiers ) ) );
-        $this->pending = [];
-
-        foreach( array_chunk( $missing, DB::IN_SIZE ) as $chunk )
-        {
-            $files = ( $this->files )( $chunk );
-
-            foreach( $chunk as $id ) {
-                $this->identifiers[$id] = $files->get( $id );
-            }
+        $count = 0;
+        $this->fetchMissing( $this->identifiers, [$identifier, $decoded, ...$this->pending], function( array $chunk ) use ( &$count ) {
+            $files = $this->reader->filesByIdentifier( $chunk );
 
             // the records by "<storage>:<identifier>" are used if the storage of the URL is known
-            foreach( $files as $key => $file )
-            {
-                if( !str_starts_with( (string) $key, '/' ) ) {
-                    $this->identifiers[$key] = $file;
-                }
-            }
-        }
+            $fetched = array_replace( array_fill_keys( $chunk, null ), $files->only( $chunk )->all(),
+                $files->filter( fn( $file, $key ) => !str_starts_with( (string) $key, '/' ) )->all() );
+
+            // fetched records are moved to the end and all of them are kept, so they aren't evicted before the ones cached earlier
+            $this->identifiers = array_diff_key( $this->identifiers, $fetched ) + $fetched;
+            $count += count( $fetched );
+        } );
+        $this->pending = [];
 
         $candidates = array_filter( [
             $storage !== null ? $this->identifiers[$storage . ':' . $identifier] ?? null : null,
@@ -414,9 +551,30 @@ class Files
         ], fn( $file ) => $file instanceof \stdClass && ( $storage === null || !isset( $file->storage ) || (int) $file->storage === $storage ) );
 
         $file = reset( $candidates ) ?: null;
-        $this->identifiers = Database::limit( $this->identifiers, static::CACHE_SIZE, count( $missing ) );
+        $this->identifiers = Database::limit( $this->identifiers, static::CACHE_SIZE, $count );
 
         return $file;
+    }
+
+
+    /**
+     * Passes the keys which aren't cached yet in chunks to the closure which fetches and caches their records.
+     *
+     * @template TKey of int|string
+     * @param array<TKey, mixed> $cache Cached records or NULL by key
+     * @param array<int, TKey> $keys Keys of the needed records and the pending ones which are fetched together
+     * @param \Closure(array<int, TKey>): void $fetch Fetches and caches the records of a chunk of keys, NULL for keys without record
+     * @return int Number of keys which have been fetched
+     */
+    protected function fetchMissing( array $cache, array $keys, \Closure $fetch ): int
+    {
+        $missing = array_values( array_filter( array_unique( $keys ), fn( $key ) => !array_key_exists( $key, $cache ) ) );
+
+        foreach( array_chunk( $missing, DB::IN_SIZE ) as $chunk ) {
+            $fetch( $chunk );
+        }
+
+        return count( $missing );
     }
 
 
@@ -439,15 +597,198 @@ class Files
     /**
      * Resolves a TYPO3 file identifier to a full URL or path.
      *
-     * Files of other storages than fileadmin use the base URL of their storage.
+     * Files of other storages than fileadmin use the base URL of their storage. The identifiers of the legacy
+     * storage 0 are relative to the public directory, e.g. "/uploads/pics/a.jpg", so they use its base URL.
      *
-     * @param int|null $storage UID of the TYPO3 file storage
+     * @param int|null $storage UID of the TYPO3 file storage or NULL for the fileadmin storage
      */
     protected function path( string $identifier, ?int $storage = null ): string
     {
         $identifier = ltrim( $identifier, '/' );
-        $base = $this->storages[(int) $storage] ?? $this->base;
+        $base = $storage === 0 ? $this->root() : ( $this->storages[(int) $storage] ?? $this->base );
 
         return $base ? $base . '/' . $identifier : $identifier;
+    }
+
+
+    /**
+     * Returns the base URL of the public directory of TYPO3, which contains the fileadmin folder.
+     *
+     * Bases without path like "https://t3.org" are the public directory itself.
+     *
+     * @return string Base URL without trailing slash or empty string if the base URL is empty
+     */
+    protected function root(): string
+    {
+        $root = rtrim( $this->base, '/' );
+
+        return preg_match( '#[^/]$#', (string) preg_replace( '#^' . Html::SCHEME . '//[^/]+#i', '', $root ) ) ? dirname( $root ) : $root;
+    }
+
+
+    /**
+     * Returns the URL of the YouTube or Vimeo video of the TYPO3 online media file.
+     *
+     * TYPO3 stores the ID of the video in the ".youtube" or ".vimeo" file.
+     *
+     * @param object $ref sys_file_reference record with its sys_file record in the "sys_file" property
+     */
+    public function online( object $ref ): ?string
+    {
+        if( !( $sysFile = $this->sysFileOf( $ref ) ) || !( $source = $this->source( $ref ) ) ) {
+            return null;
+        }
+
+        // the same video can be used several times
+        if( ( $uid = (int) ( $sysFile->uid ?? 0 ) ) > 0 && array_key_exists( $uid, $this->online ) ) {
+            return $this->online[$uid];
+        }
+
+        $type = strtolower( $this->extension( $sysFile ) );
+        $type = str_contains( (string) ( $sysFile->mime_type ?? '' ), 'vimeo' ) ? 'vimeo' : ( str_contains( (string) ( $sysFile->mime_type ?? '' ), 'youtube' ) ? 'youtube' : $type );
+        $identifier = (string) ( $sysFile->identifier ?? '' );
+
+        // identifiers containing ".." could read files outside of the TYPO3 installation
+        if( preg_match( '#(?:^|[/\\\\])\.\.(?:[/\\\\]|$)#', $identifier ) ) {
+            return null;
+        }
+
+        if( static::isUrl( $source ) )
+        {
+            // the files only contain the video ID, the download uses the same URL checks as the other files
+            $resource = BaseFiles::fetch( $source )['resource'];
+            $id = (string) fread( $resource, static::ONLINE_SIZE );
+            fclose( $resource );
+        }
+        elseif( is_file( $source ) ) {
+            $id = (string) file_get_contents( $source, false, null, 0, static::ONLINE_SIZE );
+        } elseif( $this->dir !== '' && is_file( $file = $this->localFile( $identifier, $this->storage( $sysFile ) ) ) ) {
+            $id = (string) file_get_contents( $file, false, null, 0, static::ONLINE_SIZE );
+        } else {
+            return null;
+        }
+
+        $url = preg_match( '/^[\w-]+$/D', $id = trim( $id ) ) ? match( $type ) {
+            'youtube' => 'https://www.youtube.com/watch?v=' . $id,
+            'vimeo' => 'https://vimeo.com/' . $id,
+            default => null,
+        } : null;
+
+        if( $uid > 0 )
+        {
+            $this->online[$uid] = $url;
+            $this->online = Database::limit( $this->online, static::CACHE_SIZE );
+        }
+
+        return $url;
+    }
+
+
+    /**
+     * Returns the local path of a file in the directory of its file storage in the TYPO3 installation.
+     */
+    protected function localFile( string $identifier, ?int $storage = null ): string
+    {
+        $identifier = ltrim( $identifier, '/' );
+        $folder = ( $folder = $this->storageFolder( $storage ) ) !== '' ? $folder . '/' : '';
+
+        foreach( ['/public/' . $folder, '/' . $folder] as $dir )
+        {
+            if( is_file( $file = $this->dir . $dir . $identifier ) ) {
+                return $file;
+            }
+        }
+
+        return $this->dir . '/' . $folder . $identifier;
+    }
+
+
+    /**
+     * Returns the folder of the TYPO3 file storage relative to the public directory.
+     *
+     * The legacy storage 0 is the public directory itself, unknown storages are expected in "fileadmin".
+     *
+     * @param int|null $storage UID of the TYPO3 file storage or NULL for the fileadmin storage
+     * @return string Folder without leading and trailing slash or empty string for the public directory
+     */
+    protected function storageFolder( ?int $storage ): string
+    {
+        return $this->folders[(int) $storage] ?? ( $storage === 0 ? '' : static::FILEADMIN );
+    }
+
+
+    /**
+     * Returns the UID of the file storage of the sys_file record.
+     *
+     * @return int|null Storage UID or NULL for the fileadmin storage if the TYPO3 database has no storages
+     */
+    protected function storage( object $sysFile ): ?int
+    {
+        return isset( $sysFile->storage ) ? (int) $sysFile->storage : null;
+    }
+
+
+    /**
+     * Returns the path of the file of the TYPO3 file reference relative to the public directory, e.g. "/fileadmin/a.jpg".
+     *
+     * @param object $ref sys_file_reference record with its sys_file record in the "sys_file" property
+     */
+    public function publicPath( object $ref ): ?string
+    {
+        return ( $sysFile = $this->sysFileOf( $ref ) )
+            ? '/' . ltrim( $this->storageFolder( $this->storage( $sysFile ) ) . '/' . ltrim( (string) ( $sysFile->identifier ?? '' ), '/' ), '/' )
+            : null;
+    }
+
+
+    /**
+     * Returns the sys_file record of the original file of a processed file like a resized image.
+     */
+    protected function original( string $identifier ): ?\stdClass
+    {
+        // the originals of the other processed files found by paths() are fetched together
+        $count = $this->fetchMissing( $this->processed, [$identifier, ...$this->pendingProcessed],
+            function( array $chunk ) {
+                $this->processed = array_replace( $this->processed, array_fill_keys( $chunk, null ), array_intersect_key( $this->reader->processedFiles( $chunk ), array_flip( $chunk ) ) );
+            } );
+        $this->pendingProcessed = [];
+
+        $this->processed = Database::limit( $this->processed, static::CACHE_SIZE, $count );
+
+        return ( $uid = $this->processed[$identifier] ?? null ) ? $this->byUid( $uid ) : null;
+    }
+
+
+    /**
+     * Returns the sys_file record of the UID, e.g. linked by "t3://file?uid=1".
+     *
+     * The records are cached because the same files are often linked several times.
+     */
+    public function byUid( int $uid ): ?\stdClass
+    {
+        // the records of the other links found by paths() are fetched together
+        $count = $this->fetchMissing( $this->uids, [$uid, ...$this->pendingUids],
+            function( array $chunk ) {
+                $this->uids = array_replace( $this->uids, array_fill_keys( $chunk, null ), array_intersect_key( $this->reader->filesByUid( $chunk )->all(), array_flip( $chunk ) ) );
+            } );
+        $this->pendingUids = [];
+
+        $this->uids = Database::limit( $this->uids, static::CACHE_SIZE, $count );
+
+        return ( $file = $this->uids[$uid] ?? null ) instanceof \stdClass ? $file : null;
+    }
+
+
+    /**
+     * Returns the sys_file record of the storage UID and identifier, e.g. linked by "t3://file?identifier=1:/a.pdf".
+     *
+     * @param string $identifier Identifier of the file in the storage with leading slash
+     */
+    public function byIdentifier( int $storage, string $identifier ): ?\stdClass
+    {
+        // the records are cached by sysFile() together with the ones by "<storage>:<identifier>"
+        $this->sysFile( $identifier, $identifier, $storage );
+
+        return ( $file = $this->identifiers[$storage . ':' . $identifier] ?? null ) instanceof \stdClass ? $file : null;
     }
 }

@@ -52,10 +52,17 @@ class Row
 
     /**
      * Returns the alias of the article, category or menu item or the slug of its title if it has none.
+     *
+     * Titles without letters or digits like "!!!" have no slug, so the ID is used instead of an empty URL path segment.
      */
     public static function aliasOrSlug( \stdClass $row ): string
     {
-        return self::storedAlias( $row ) ?: Utils::slugify( self::title( $row ) );
+        // aliases and slugs like "0" are valid URL path segments
+        if( ( $alias = self::storedAlias( $row ) ) !== '' || ( $alias = Utils::slugify( self::title( $row ) ) ) !== '' ) {
+            return $alias;
+        }
+
+        return (string) ( $row->id ?? '' );
     }
 
 
@@ -175,6 +182,15 @@ class Row
     public static function storedAlias( ?\stdClass $row ): string
     {
         return (string) ( $row->alias ?? '' );
+    }
+
+
+    /**
+     * Returns the category ID of the article or 0 if it has none.
+     */
+    public static function catId( \stdClass $article ): int
+    {
+        return (int) ( $article->catid ?? 0 );
     }
 
 

@@ -47,6 +47,21 @@ class UploadsTest extends CoreTestAbstract
     }
 
 
+    public function testExtensionNeutralizedXml()
+    {
+        $this->assertSame( 'bin', Uploads::extension( 'xml' ) );
+        $this->assertSame( 'bin', Uploads::extension( 'XML' ) );
+        $this->assertSame( 'bin', Uploads::extension( 'xsl' ) );
+        $this->assertSame( 'bin', Uploads::extension( 'xslt' ) );
+        $this->assertSame( 'bin', Uploads::extension( 'xht' ) );
+        $this->assertSame( 'bin', Uploads::extension( 'xbl' ) );
+        $this->assertSame( 'bin', Uploads::extension( 'xul' ) );
+        $this->assertSame( 'bin', Uploads::extension( 'rdf' ) );
+        $this->assertSame( 'bin', Uploads::extension( 'svgz' ) );
+        $this->assertSame( 'svg', Uploads::extension( 'svg' ) );
+    }
+
+
     public function testCheckUploadAllowed()
     {
         $upload = UploadedFile::fake()->image( 'test.jpg', 100, 100 );
@@ -126,5 +141,162 @@ class UploadsTest extends CoreTestAbstract
         $this->expectExceptionMessage( 'Invalid file path' );
 
         Uploads::mimetype( 'cms/other/secret.txt' );
+    }
+
+
+    public function testCheckPixelsIgnoresFrames()
+    {
+        $max = config( 'cms.upload.maxpixels' );
+        config( ['cms.upload.maxpixels' => 100] );
+
+        try
+        {
+            // only the canvas of 10x10 pixels is checked, animations exceeding the limit decode their first frame
+            Uploads::checkPixels( UploadedFile::fake()->createWithContent( 'anim.gif', self::gif( 6 ) ) );
+            Uploads::checkPixels( UploadedFile::fake()->createWithContent( 'anim.webp', self::webp( 6 ) ) );
+
+            config( ['cms.upload.maxpixels' => 99] );
+
+            $this->expectException( \Aimeos\Cms\Exceptions\InvalidInputException::class );
+            $this->expectExceptionMessage( 'Image exceeds the maximum size of 99 pixels' );
+
+            Uploads::checkPixels( UploadedFile::fake()->createWithContent( 'anim.gif', self::gif( 1 ) ) );
+        }
+        finally
+        {
+            config( ['cms.upload.maxpixels' => $max] );
+        }
+    }
+
+
+    public function testDecodeFramesCountsGifFrames()
+    {
+        $max = config( 'cms.upload.maxpixels' );
+        config( ['cms.upload.maxpixels' => 500] );
+
+        try
+        {
+            // 10x10 pixels with 5 frames are within the limit, 6 frames exceed it
+            $this->assertTrue( Uploads::decodeFrames( UploadedFile::fake()->createWithContent( 'ok.gif', self::gif( 5 ) ) ) );
+            $this->assertFalse( Uploads::decodeFrames( UploadedFile::fake()->createWithContent( 'anim.gif', self::gif( 6 ) ) ) );
+        }
+        finally
+        {
+            config( ['cms.upload.maxpixels' => $max] );
+        }
+    }
+
+
+    public function testDecodeFramesCountsWebpFrames()
+    {
+        $max = config( 'cms.upload.maxpixels' );
+        config( ['cms.upload.maxpixels' => 500] );
+
+        try
+        {
+            $this->assertTrue( Uploads::decodeFrames( UploadedFile::fake()->createWithContent( 'ok.webp', self::webp( 5 ) ) ) );
+            $this->assertFalse( Uploads::decodeFrames( UploadedFile::fake()->createWithContent( 'anim.webp', self::webp( 6 ) ) ) );
+        }
+        finally
+        {
+            config( ['cms.upload.maxpixels' => $max] );
+        }
+    }
+
+
+    public function testImageDecodesFirstFrameOfLargeAnimations()
+    {
+        $max = config( 'cms.upload.maxpixels' );
+        config( ['cms.upload.maxpixels' => 500] );
+
+        try
+        {
+            $managers = [\Intervention\Image\ImageManager::gd()];
+
+            if( extension_loaded( 'imagick' ) ) {
+                $managers[] = \Intervention\Image\ImageManager::imagick();
+            }
+
+            foreach( $managers as $manager )
+            {
+                $this->assertCount( 5, Uploads::image( $manager, UploadedFile::fake()->createWithContent( 'ok.gif', self::gif( 5 ) ) ) );
+
+                $image = Uploads::image( $manager, UploadedFile::fake()->createWithContent( 'anim.gif', self::gif( 6 ) ) );
+
+                $this->assertCount( 1, $image );
+                $this->assertEquals( [10, 10], [$image->width(), $image->height()] );
+            }
+        }
+        finally
+        {
+            config( ['cms.upload.maxpixels' => $max] );
+        }
+    }
+
+
+    public function testImageRejectsLargeWebpAnimationsWithImagick()
+    {
+        if( !extension_loaded( 'imagick' ) ) {
+            $this->markTestSkipped( 'Imagick extension is not available' );
+        }
+
+        $max = config( 'cms.upload.maxpixels' );
+        config( ['cms.upload.maxpixels' => 500] );
+
+        try
+        {
+            $anim = new \Imagick();
+
+            for( $i = 0; $i < 6; $i++ )
+            {
+                $frame = new \Imagick();
+                $frame->newImage( 10, 10, new \ImagickPixel( $i % 2 ? 'red' : 'blue' ) );
+                $frame->setImageFormat( 'webp' );
+                $anim->addImage( $frame );
+            }
+
+            $anim->setFormat( 'webp' );
+            $manager = \Intervention\Image\ImageManager::imagick();
+
+            // ImageMagick would decode all frames of animated WebP images
+            $this->expectException( \Aimeos\Cms\Exceptions\InvalidInputException::class );
+            $this->expectExceptionMessage( 'Animation exceeds the maximum size of 500 pixels' );
+
+            Uploads::image( $manager, UploadedFile::fake()->createWithContent( 'anim.webp', $anim->getImagesBlob() ) );
+        }
+        finally
+        {
+            config( ['cms.upload.maxpixels' => $max] );
+        }
+    }
+
+
+    /**
+     * Returns an animated 10x10 GIF image with the given number of frames.
+     */
+    public static function gif( int $frames ) : string
+    {
+        $manager = \Intervention\Image\ImageManager::gd();
+        $image = $manager->animate( function( $animation ) use ( $manager, $frames ) {
+            for( $i = 0; $i < $frames; $i++ ) {
+                $animation->add( $manager->create( 10, 10 )->fill( $i % 2 ? 'ff0000' : '0000ff' ), 0.1 );
+            }
+        } );
+
+        return (string) $image->toGif();
+    }
+
+
+    /**
+     * Returns an animated 10x10 WebP image structure with the given number of frame chunks.
+     */
+    protected static function webp( int $frames ) : string
+    {
+        $chunk = fn( string $type, string $data ) => $type . pack( 'V', strlen( $data ) ) . $data . ( strlen( $data ) % 2 ? "\x00" : '' );
+        $data = $chunk( 'VP8X', "\x02\x00\x00\x00\x09\x00\x00\x09\x00\x00" )
+            . $chunk( 'ANIM', "\x00\x00\x00\x00\x00\x00" )
+            . str_repeat( $chunk( 'ANMF', str_repeat( "\x00", 17 ) ), $frames );
+
+        return 'RIFF' . pack( 'V', strlen( $data ) + 4 ) . 'WEBP' . $data;
     }
 }

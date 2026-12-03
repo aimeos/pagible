@@ -9,9 +9,9 @@ namespace Aimeos\Cms\Import\Joomla;
 
 
 /**
- * Shortcode of a Joomla content plugin like "{loadposition banner}" or "{field 3}" found by Shortcodes.
+ * Shortcode of a Joomla content plugin like "{loadposition banner}" or "{field 3}" found by Prepare.
  *
- * @phpstan-import-type Args from Shortcodes
+ * @phpstan-import-type Args from Prepare
  */
 final readonly class Shortcode
 {
@@ -19,7 +19,7 @@ final readonly class Shortcode
      * Initializes the object.
      *
      * @param string $name Lower case shortcode name like "loadposition" or "field"
-     * @param Args $args Arguments of the shortcode by name, see Shortcodes::fields() and Shortcodes::modules()
+     * @param Args $args Arguments of the shortcode by name, see Prepare::fields() and Prepare::modules()
      * @param string $raw Raw arguments of the shortcode as written in the text, e.g. "banner,none"
      */
     public function __construct(

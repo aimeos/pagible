@@ -17,6 +17,22 @@ use Aimeos\Cms\Utils;
  */
 class Embeds
 {
+    /** Regular expression for the URLs of YouTube and Vimeo videos including mobile, short, live and player URLs */
+    private const VIDEO = '#^https?://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?|embed/|v/|shorts/|live/)|youtu\.be/|(?:www\.|player\.)?vimeo\.com/)#i';
+
+
+    /**
+     * Tests if the URL is the page or player of a YouTube or Vimeo video, which can't be shown by video elements.
+     *
+     * @param string $url Decoded URL, e.g. "https://www.youtube.com/watch?v=abc" or "https://youtu.be/abc"
+     * @return bool TRUE for YouTube and Vimeo video URLs including mobile, short, live and player URLs
+     */
+    public static function isVideo( string $url ): bool
+    {
+        return preg_match( self::VIDEO, $url ) === 1;
+    }
+
+
     /**
      * Returns the content with an HTML element containing the iframe created again from the attributes of the iframe tag.
      *
@@ -26,7 +42,7 @@ class Embeds
      */
     public static function iframeTag( string $tag, \Closure $src ): ?array
     {
-        $attr = fn( string $name ) => Html::decodedAttribute( $tag, $name );
+        $attr = fn( string $name ) => Tags::decodedAttribute( $tag, $name );
         return self::iframeContent( $src( $attr( 'src' ) ), $attr( 'title' ), $attr( 'width' ), $attr( 'height' ) );
     }
 
@@ -90,9 +106,16 @@ class Embeds
             return 'https://www.youtube-nocookie.com/embed/' . $m[1] . ( ( $start = self::start( $url ) ) ? '?start=' . $start : '' );
         }
 
-        // Vimeo doesn't track the viewers with "dnt=1" like Statamic embeds the videos
-        if( preg_match( '#^https?://(?:www\.|player\.)?vimeo\.com/(?:video/)?(\d+)(?:/([0-9a-f]+))?#i', $url, $m ) ) {
-            return 'https://player.vimeo.com/video/' . $m[1] . ( !empty( $m[2] ) ? '?h=' . $m[2] . '&' : '?' ) . 'dnt=1'
+        // Vimeo doesn't track the viewers with "dnt=1" like Statamic embeds the videos, videos of channels, groups
+        // and showcases (formerly albums) like "vimeo.com/channels/name/123" are played by the same player. The hash
+        // of private videos is in the path like "vimeo.com/123/abcdef12" or the query like "vimeo.com/123?h=abcdef12"
+        if( preg_match( '#^https?://(?:www\.|player\.)?vimeo\.com/(?:video/|channels/[\w-]+/|groups/[\w-]+/videos/|(?:showcase|album)/\d+/video/)?(\d+)(?:/([0-9a-f]+))?(?=$|[/?\#])#i', $url, $m ) )
+        {
+            $params = [];
+            parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $params );
+            $hash = !empty( $m[2] ) ? $m[2] : ( is_string( $params['h'] ?? null ) && preg_match( '/^[0-9a-f]+$/i', $params['h'] ) ? $params['h'] : '' );
+
+            return 'https://player.vimeo.com/video/' . $m[1] . ( $hash !== '' ? '?h=' . $hash . '&' : '?' ) . 'dnt=1'
                 . ( ( $start = self::start( $url ) ) ? '#t=' . $start . 's' : '' );
         }
 
@@ -135,13 +158,14 @@ class Embeds
     /**
      * Returns the URL usable as iframe source.
      *
-     * Video pages can't be embedded, so their player URLs are returned. Other URLs including
-     * player URLs are returned unchanged.
+     * Video pages can't be embedded, so their player URLs are returned. Other URLs including player URLs
+     * are returned unchanged, Vimeo pages like "vimeo.com/video/123" aren't players of player.vimeo.com.
      *
      * @param string $url URL of the embedded page or video
      */
     protected static function src( string $url ): string
     {
-        return !preg_match( '#/(?:embed|video)/#', $url ) && ( $player = self::player( $url ) ) ? $player : $url;
+        return ( !preg_match( '#/(?:embed|video)/#', $url ) || preg_match( '#^https?://(?:www\.)?vimeo\.com/#i', $url ) )
+            && ( $player = self::player( $url ) ) ? $player : $url;
     }
 }

@@ -8,10 +8,8 @@
 namespace Tests\Statamic;
 
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Tests\CmsWithMigrations;
 use Tests\ImportTestAbstract;
 
 
@@ -20,20 +18,7 @@ use Tests\ImportTestAbstract;
  */
 abstract class TestAbstract extends ImportTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
-
-
-    protected function defineEnvironment( $app )
-    {
-        parent::defineEnvironment( $app );
-
-        $app['config']->set( 'database.connections.statamic', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'foreign_key_constraints' => true,
-        ] );
-    }
+    protected string $source = 'statamic';
 
 
     protected function setUp(): void

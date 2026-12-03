@@ -30,7 +30,7 @@ class Router
     /** @var array<string, Routes> Builds the URL paths of the translations by Joomla language tag, created on first use */
     protected array $languageRoutes = [];
     /** Published categories guests can see, which are routed by Joomla, shared by the routes of all languages */
-    protected RouteCategories $routeCategories;
+    protected CategoryTree $routeCategories;
     /** @var Collection<int, \stdClass> Menu items of all menus guests can see which Joomla builds the URLs from, see MenuItem::routing() */
     protected Collection $routeItems;
     /** Router options of the site used by the routes of all languages, also if the legacy router of Joomla 3 is used */
@@ -43,17 +43,17 @@ class Router
      * @param Site $site Settings of the Joomla site with the access checks and the plugins, e.g. strict routing of the SEF plugin
      * @param Collection<int, \stdClass> $items Menu items of all menus Joomla builds the URLs from, see MenuItem::routing()
      */
-    public function __construct( protected Site $site, Collection $items )
+    public function __construct( public readonly Site $site, Collection $items )
     {
         $access = $site->access;
-        $this->routeCategories = new RouteCategories( $site->categories->filter( fn( $row ) => $access->categoryPublic( $row ) ) );
+        $this->routeCategories = new CategoryTree( $site->categories->filter( fn( $row ) => $access->categoryPublic( $row ) ) );
         // Joomla uses the menu items of all menus for the URLs by their position
         $this->routeItems = $items->filter( fn( $item ) => $access->restriction( $item ) === null )->values();
         // Joomla 3 uses the legacy router unless the modern one is enabled, its hidden "sef_advanced_link" option removes the IDs
         $legacy = $site->version->upTo( Version::JOOMLA_3 ) && !Value::enabled( $site->defaults, self::SEF_ADVANCED, false );
         $noIds = Value::enabled( $site->defaults, $legacy ? self::SEF_ADVANCED_LINK : self::SEF_IDS, false );
         // Joomla 5.2+ doesn't use the home menu item for articles without menu item if strict routing is on
-        $this->options = new RouteOptions( noIds: $noIds, strict: $site->plugins->strictRouting(), legacy: $legacy );
+        $this->options = new RouteOptions( $noIds, $site->plugins->strictRouting(), $legacy );
         $this->routes = $this->build( $this->routeItems->filter( fn( $item ) => $site->onSite( Row::language( $item ) ) ) );
     }
 

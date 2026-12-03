@@ -8,7 +8,9 @@
 namespace Aimeos\Cms\Concerns\Statamic;
 
 use Aimeos\Cms\Import\Elements;
+use Aimeos\Cms\Import\Statamic\Assets;
 use Aimeos\Cms\Import\Pages;
+use Aimeos\Cms\Import\Replace;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
 use Illuminate\Support\Collection;
@@ -88,43 +90,73 @@ trait Entries
             return $this->importHome( $entry, $child );
         }
 
-        $kept = $this->kept( $entry );
-        $title = $kept ? (string) $this->paths[$entry->id] : $this->reader->title( $entry, $this->reader->data( $entry ) );
+        // the data of entries kept as imported before is only needed if their pages don't exist any more
+        $data = ( $kept = $this->kept( $entry ) ) ? null : $this->reader->data( $entry );
+        $label = $data === null ? (string) $this->paths[$entry->id] : $this->reader->title( $entry, $data );
 
-        return $this->transaction( "[{$entry->id}] {$title}", function() use ( $entry, $parent, $child, $kept )
+        return $this->transaction( "[{$entry->id}] {$label}", function() use ( $entry, $parent, $child, $kept, $data )
         {
-            $path = $this->paths[$entry->id] ?? null;
-
-            // entries not changed since the given date aren't rendered again
-            if( $kept && $path !== null && ( $result = $this->keepPage( $entry->id, $path, $parent ) ) ) {
+            // entries not changed since the given date aren't rendered again, kept() ensures that they have a path
+            // redirect entries are kept too but disabled pages are enabled again if the entry isn't disabled any more
+            if( $kept && ( $result = $this->keepPage( $entry->id, $path = (string) $this->paths[$entry->id], $parent, true ) ) ) {
                 return $this->imported( $entry->id, $result['page'], (string) $result['page']->name, $path, $result['status'] );
             }
 
-            $data = $this->reader->data( $entry );
+            $data ??= $this->reader->data( $entry );
             $title = $this->reader->title( $entry, $data );
 
-            if( $path === null ) {
-                $this->titlePaths[$path = Utils::slugify( $title )] = true;
-            }
+            $path = $this->entryPath( $entry->id, $title );
 
-            $status = $this->status( $entry, $data, $title, $child );
-            $pageData = $this->pageData( $title, $path, $status );
+            $pageData = $this->pageData( $title, $path, $this->status( $entry, $data, $title, $child ) );
+            [$pageData, $content] = $this->entryPage( $entry, $data, $title, $child, $pageData );
 
-            if( ( $target = $this->redirect( $data, $child, $title ) ) !== null )
+            if( $content === null )
             {
-                $result = $this->saveRedirect( $path, ['to' => $target] + $pageData, $parent )
+                $result = $this->saveLink( $path, $pageData, $parent, Replace::Pages )
                     ?? throw new \RuntimeException( "URL /{$path} is used by another page" );
-
-                return $this->imported( $entry->id, $result['page'], $title, $path, $result['status'] );
+            }
+            else
+            {
+                $result = $this->savePage( $path, $pageData, $content, $parent, $entry->created_at ?? null );
             }
 
-            ['content' => $content, 'title' => $seoTitle] = $this->pageContent( $entry, $data, $title, $child );
-            $pageData = array_replace( $pageData, array_filter( ['title' => $seoTitle] ), ['to' => ''] );
-            $result = $this->savePage( $path, $pageData, $content, $parent, $entry->created_at ?? null );
-            $this->schedule( $result['page'], $entry, $data, $pageData, $content, $child );
+            // redirects are scheduled too and lose the pending versions of the content imported before
+            $this->schedule( $result['page'], $entry, $data, $pageData, $content ?? Elements::merge(), $child );
 
             return $this->imported( $entry->id, $result['page'], $title, $path, $result['status'] );
         } );
+    }
+
+
+    /**
+     * Imports the featured image of the entry.
+     *
+     * The fields named like featured images are used first, then the asset fields with a single image of the
+     * blueprint which aren't social media images.
+     *
+     * @param array<string, mixed> $data Decoded entry data
+     * @param array<int, string> $fields Handles of the asset fields with a single asset in the blueprint
+     * @return string|null File ID or NULL if the entry has no featured image
+     */
+    protected function featuredImage( array $data, array $fields = [] ): ?string
+    {
+        $fields = array_diff( $fields, static::IMAGE_FIELDS, static::META_IMAGE_FIELDS );
+
+        foreach( array_merge( static::IMAGE_FIELDS, $fields ) as $field )
+        {
+            $value = $data[$field] ?? null;
+            $value = is_array( $value ) ? reset( $value ) : $value;
+
+            if( !is_string( $value ) || !in_array( $field, static::IMAGE_FIELDS, true ) && !preg_match( Assets::IMAGE_PATTERN, $value ) ) {
+                continue;
+            }
+
+            if( ( $asset = Assets::asset( $value, $this->content->container( $field ) ) ) !== '' ) {
+                return $this->assets->import( $asset );
+            }
+        }
+
+        return null;
     }
 
 
@@ -148,12 +180,21 @@ trait Entries
             if( !$this->newRoot && !$this->isImported( $root ) )
             {
                 $this->notice( 'Skipped home page', "{$title} (/)", "the root page wasn't imported or was changed since" );
+                // the root page is still the parent of the child entries but its translations aren't imported
+                $this->homeSkipped = true;
                 return $root;
             }
 
-            ['content' => $content, 'title' => $seoTitle] = $this->pageContent( $entry, $data, $title, $child );
-            $pageData = array_replace( $this->pageData( $title, '', $this->status( $entry, $data, $title, $child ), Pages::TAG_ROOT ), array_filter( ['title' => $seoTitle] ),
-                ['to' => $this->redirect( $data, $child, $title ) ?? ''] );
+            $pageData = $this->pageData( $title, '', $this->status( $entry, $data, $title, $child ), Pages::TAG_ROOT );
+            [$pageData, $content] = $this->entryPage( $entry, $data, $title, $child, $pageData );
+
+            // the root page keeps its content and SEO title if the home page redirects
+            if( $content === null )
+            {
+                ['content' => $content, 'title' => $seoTitle] = $this->pageContent( $entry, $data, $title );
+                $pageData = array_replace( $pageData, array_filter( ['title' => $seoTitle] ) );
+            }
+
             $status = $this->updateVersion( $root, $pageData, $content );
             $this->schedule( $root, $entry, $data, $pageData, $content, $child );
 
@@ -213,31 +254,55 @@ trait Entries
 
 
     /**
+     * Returns the page data and the content of the entry or translation, redirects have no content.
+     *
+     * @param \stdClass $entry Statamic entry or translation
+     * @param array<string, mixed> $data Decoded entry data
+     * @param string $title Title of the entry
+     * @param int|string|null|false $child ID of the first child entry used by "@child" redirects or FALSE if the entry isn't in a tree
+     * @param array<string, mixed> $pageData Page data from pageData()
+     * @param string|null $site Site handle of translations whose "@child" redirects point to the localized child entry
+     * @return array{0: array<string, mixed>, 1: array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>, meta: array<string, mixed>}|null} Page data with the redirect target or SEO title and the content or NULL for redirects
+     */
+    protected function entryPage( \stdClass $entry, array $data, string $title, int|string|null|false $child, array $pageData, ?string $site = null ): array
+    {
+        // the redirect and the content are converted with links to the entries and the "@child" entry of this site
+        $this->linkChild = $child;
+        $this->linkSite = $site;
+
+        if( ( $target = $this->redirect( $data, $child, $title, $site ) ) !== null ) {
+            return [['to' => $target] + $pageData, null];
+        }
+
+        ['content' => $content, 'title' => $seoTitle] = $this->pageContent( $entry, $data, $title );
+
+        return [array_replace( $pageData, array_filter( ['title' => $seoTitle] ), ['to' => ''] ), $content];
+    }
+
+
+    /**
      * Returns the content, meta data and SEO title of the entry.
+     *
+     * Links to entries use the site and child set by entryPage().
      *
      * @param \stdClass $entry Statamic entry whose blueprint defines the containers of its asset fields
      * @param array<string, mixed> $data Decoded entry data
      * @param string $title Title of the entry
-     * @param int|string|null|false $child ID of the first child entry used by "@child" links or FALSE if the entry isn't in a tree
-     * @param string|null $site Site handle of translations whose "@child" links point to the localized child entry
      * @return array{content: array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>, meta: array<string, mixed>}, title: string|null}
      */
-    protected function pageContent( \stdClass $entry, array $data, string $title, int|string|null|false $child = false, ?string $site = null ): array
+    protected function pageContent( \stdClass $entry, array $data, string $title ): array
     {
-        $this->current = [$child, $site];
-        $containers = $this->reader->containers( $entry );
-        $this->content->containers( $containers )->texts( $this->reader->texts( $entry ) )->grids( $this->reader->grids( $entry ) )
-            ->videos( $this->reader->videos( $entry ) )->links( $this->reader->links( $entry ) )->across( $this->reader->across( $entry ) )
-            ->lists( $this->reader->lists( $entry ) )->arrays( $this->reader->arrays( $entry ) );
+        $blueprint = $this->reader->blueprints->get( $entry, $data );
+        $this->content->blueprint( $blueprint );
 
-        $meta = $this->meta->build( $data, $title, $containers, $this->reader->seoFallbacks( $entry ) );
+        $meta = $this->meta->build( $data, $title, $blueprint['containers'], $this->reader->seo->fallbacks( $entry ) );
 
         // older SEO Pro versions store their site defaults in the "content/seo.yaml" file
-        if( is_array( $data['seo'] ?? null ) && !$this->reader->hasSeoSettings() ) {
+        if( is_array( $data['seo'] ?? null ) && !$this->reader->seo->stored() ) {
             $this->warnOnce( 'seo:settings', '  The SEO Pro site defaults aren\'t stored in the "addon_settings" table, so they aren\'t imported. '
                 . 'Older SEO Pro versions store them in the "content/seo.yaml" file, add them to the collection defaults or the entries before importing' );
         }
-        $content = Elements::merge( Elements::imageContent( $this->featuredImage( $data, $this->reader->images( $entry ) ) ), $this->content->content( $data ) );
+        $content = Elements::merge( Elements::imageContent( $this->featuredImage( $data, $blueprint['images'] ) ), $this->content->content( $data ) );
         $content['fileIds'] = array_values( array_unique( array_merge( $content['fileIds'], $meta['fileIds'] ) ) );
 
         return ['content' => $content + ['meta' => $meta['meta']], 'title' => $meta['title']];
@@ -257,8 +322,8 @@ trait Entries
     protected function status( \stdClass $entry, array $data, string $title, int|string|null|false $child = false ): int
     {
         // protected entries are only visible to logged in users or visitors who know the password
-        $scheme = $this->reader->protection( $entry, $data );
-        $date = $this->reader->dateRestriction( $entry );
+        $scheme = $this->reader->access->protection( $entry, $data );
+        $date = $this->reader->access->dateRestriction( $entry );
         $reason = $scheme !== '' ? "it is protected by the \"{$scheme}\" scheme" : ( ( $date['behavior'] ?? null ) === 'private' ? $date['reason'] ?? null : null );
         // scheduled entries are published at their date by the "cms:publish" command unless they are private then too
         $reason = $reason !== null && $scheme === '' && isset( $date['at'] ) && $date['then'] !== 'private' ? $reason . ', it\'s published then by "php artisan cms:publish"' : $reason;
@@ -285,13 +350,13 @@ trait Entries
      * @param \stdClass $entry Statamic entry
      * @param array<string, mixed> $data Decoded entry data
      * @param array<string, mixed> $pageData Page data of the saved page
-     * @param array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>, meta: array<string, mixed>} $content Content of the saved page
+     * @param array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>, meta?: array<string, mixed>} $content Content of the saved page, empty for redirects
      * @param int|string|null|false $child ID of the first child entry used by "@child" redirects or FALSE if the entry isn't in a tree
      */
     protected function schedule( PageView $page, \stdClass $entry, array $data, array $pageData, array $content, int|string|null|false $child = false ): void
     {
         // protected entries and entries whose redirects show the not found page stay disabled after their date
-        $date = $this->reader->protection( $entry, $data ) === '' && $this->notFound( $data, $child ) === null ? $this->reader->dateRestriction( $entry ) : null;
+        $date = $this->reader->access->protection( $entry, $data ) === '' && $this->notFound( $data, $child ) === null ? $this->reader->access->dateRestriction( $entry ) : null;
         $status = match( $date['then'] ?? null ) {
             'private' => Pages::STATUS_DISABLED,
             'unlisted' => Pages::STATUS_HIDDEN,
@@ -300,5 +365,59 @@ trait Entries
         $at = isset( $date['at'] ) && $status !== ( $pageData['status'] ?? null ) ? $date['at'] : null;
 
         $this->saveVersions( $page, $at ? [[array_replace( $pageData, ['status' => $status] ), $content, $at]] : [] );
+    }
+
+
+    /**
+     * Returns the URL path of the entry, the path of entries without URI and slug is generated from their title
+     * and used for the entry afterwards. Generated paths used by another entry already get the entry ID as suffix.
+     *
+     * @param int|string $id Entry ID
+     * @param string $title Title of the entry
+     * @return string URL path without leading slash
+     */
+    protected function entryPath( int|string $id, string $title ): string
+    {
+        // the generated path is stored for the links and child redirects of the entries imported later
+        // titles without letters or digits like "???" would be the path of the root page
+        if( ( $path = $this->paths[$id] ?? null ) === null )
+        {
+            $slug = Utils::slugify( $title );
+            $base = $path = $slug !== '' ? $slug : 'entry-' . $id;
+
+            // entries with the same title or a title like the URI of another entry get the ID as suffix and
+            // a number too if the path with the ID is used by another entry as well, paths already containing
+            // the ID only get the number. Paths are compared case and accent insensitive like by the collations of MySQL
+            for( $num = 1; isset( $this->titlePaths[$this->pathKey( $path )] ) || isset( $this->uriPaths[$this->pathKey( $path )] ); $num++ ) {
+                $path = $slug !== '' ? $base . '-' . $id . ( $num > 1 ? '-' . $num : '' ) : $base . '-' . ( $num + 1 );
+            }
+
+            $this->titlePaths[$this->pathKey( $this->paths[$id] = $path )] = true;
+        }
+
+        return $path;
+    }
+
+
+    /**
+     * Returns the URL path of the entry, the path of entries without URI and slug which weren't imported yet is
+     * generated from their title like by entryPath().
+     *
+     * Redirects and links to entries imported later, e.g. "@child" redirects to the first child, need their paths before.
+     *
+     * @param string $id Entry ID
+     * @return string|null URL path without leading slash or NULL if the entry has no page
+     */
+    protected function titlePath( string $id ): ?string
+    {
+        if( !array_key_exists( $id, $this->paths ) || $this->paths[$id] !== null ) {
+            return $this->paths[$id] ?? null;
+        }
+
+        if( ( $row = $this->reader->rows( [$id] )[$id] ?? null ) === null ) {
+            return null;
+        }
+
+        return $this->entryPath( $id, $this->reader->title( $row, $this->reader->data( $row ) ) );
     }
 }

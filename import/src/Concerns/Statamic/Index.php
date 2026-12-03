@@ -7,6 +7,8 @@
 
 namespace Aimeos\Cms\Concerns\Statamic;
 
+use Aimeos\Cms\Import\Date;
+use Aimeos\Cms\Import\Statamic\Assets;
 use Aimeos\Cms\Utils;
 use Illuminate\Support\Collection;
 
@@ -24,12 +26,16 @@ trait Index
     protected array $paths = [];
     /** @var array<int|string, string> Collection handles of the entries by ID */
     protected array $collectionOf = [];
-    /** @var array<string, true> URL paths of the entries without URI and slug generated from their titles */
+    /** @var array<string, true> URL paths of the entries without URI and slug generated from their titles, see pathKey() */
     protected array $titlePaths = [];
+    /** @var array<string, true> URL paths of the entries with URI or slug, generated paths must not use them, see pathKey() */
+    protected array $uriPaths = [];
     /** @var array<string, array<int, array<string, mixed>>> Trees of the structured collections by handle */
     protected array $trees = [];
     /** @var array<string, true> Handles of the collections whose trees are built from the parents of the entries */
     protected array $parentTrees = [];
+    /** @var array<string, array<int, int|string>>|null IDs of the entries in import order by collection handle, built by chunks() */
+    protected ?array $byCollection = null;
 
 
     /**
@@ -37,10 +43,15 @@ trait Index
      */
     protected function index(): void
     {
-        $this->entries = $this->paths = $this->collectionOf = $this->attempted = $this->titlePaths = $this->changed = $this->unroutable = [];
-        $this->localPaths = $this->localIds = $this->roots = [];
-        $this->homeId = null;
-        $routable = [];
+        $this->entries = $this->paths = $this->collectionOf = $this->titlePaths = $this->uriPaths = $this->unroutable = [];
+        // the entries are imported again and the changed ones are found again by the index
+        $this->attempted = $this->changed = [];
+        $this->homeId = $this->byCollection = $this->linkSite = null;
+        $this->homeSkipped = false;
+        // children of the previous run would redirect entries which aren't in a page tree any more
+        $this->childIds = [];
+        $this->linkChild = false;
+        $this->resetLocalized();
 
         // only the IDs, collections and URLs of all entries are kept, the other columns are fetched per chunk
         foreach( $this->reader->ids( $this->since !== null ) as $row )
@@ -48,7 +59,7 @@ trait Index
             $collection = (string) ( $row->collection ?? '' );
 
             // Statamic has no URLs for entries of collections without route
-            if( ( !is_string( $row->uri ?? null ) || $row->uri === '' ) && !( $routable[$collection] ??= $this->reader->routable( $collection ) ) )
+            if( !$this->reader->hasUrl( $row ) )
             {
                 $this->unroutable[$collection] = ( $this->unroutable[$collection] ?? 0 ) + 1;
                 continue;
@@ -65,11 +76,10 @@ trait Index
 
             // entries of changed collections or of collections hiding entries by date are imported again
             if( $this->since !== null ) {
-                $this->changed[$row->id] = $this->reader->refresh( $collection, $this->since ) ? PHP_INT_MAX : $this->modified( $row );
+                $this->changed[$row->id] = $this->reader->refresh( $collection, $this->since ) ? Date::UNKNOWN_TIME : $this->modified( $row );
             }
         }
 
-        $this->indexLocalized();
         $this->trees = $this->reader->trees();
         $this->parentTrees = [];
         $this->sortEntries();
@@ -95,6 +105,18 @@ trait Index
                 $this->paths[$first] = '';
             }
         }
+
+        // generated paths are checked against the set instead of searching the paths of all entries,
+        // case and accent insensitive because the collations of MySQL don't distinguish "About" and "about"
+        foreach( $this->paths as $path )
+        {
+            if( $path !== null ) {
+                $this->uriPaths[$this->pathKey( $path )] = true;
+            }
+        }
+
+        // the localized home pages depend on the home page
+        $this->indexLocalized();
     }
 
 
@@ -186,15 +208,28 @@ trait Index
     {
         $chunk = [];
 
-        foreach( $this->entries as $id => $exists )
+        // the entries are grouped once because the chunks of all collections are needed
+        if( $this->byCollection === null )
         {
-            if( ( $this->collectionOf[$id] ?? null ) !== $collection || isset( $this->attempted[$id] ) ) {
+            $this->byCollection = [];
+
+            foreach( $this->entries as $id => $exists )
+            {
+                if( isset( $this->collectionOf[$id] ) ) {
+                    $this->byCollection[$this->collectionOf[$id]][] = $id;
+                }
+            }
+        }
+
+        foreach( $this->byCollection[$collection] ?? [] as $id )
+        {
+            if( isset( $this->attempted[$id] ) ) {
                 continue;
             }
 
             $chunk[] = $id;
 
-            if( count( $chunk ) >= static::TREE_SIZE )
+            if( count( $chunk ) >= static::CHUNK_SIZE )
             {
                 yield $chunk;
                 $chunk = [];
@@ -216,7 +251,8 @@ trait Index
     protected function rows( array $ids ): Collection
     {
         $ids = array_filter( $ids, fn( $id ) => ( is_int( $id ) || is_string( $id ) ) && isset( $this->entries[$id] ) && !isset( $this->attempted[$id] ) );
-        $rows = $this->reader->rows( array_values( array_unique( $ids ) ) );
+        // without --since, the data of all entries is needed and fetched together with the entries
+        $rows = $this->reader->rows( array_values( array_unique( $ids ) ), $this->since === null );
 
         return Collection::make( $ids )->map( fn( $id ) => $rows[$id] ?? null )->filter();
     }
@@ -230,40 +266,72 @@ trait Index
      */
     protected function prepare( Collection $entries ): Collection
     {
+        // the pages of unchanged entries are needed first to know if they can be kept
+        $kept = $entries->filter( fn( $entry ) => $this->kept( $entry ) )->map( fn( $entry ) => (string) $this->paths[$entry->id] )->all();
+        $this->prefetchPages( array_values( array_unique( array_filter( $kept ) ) ) );
+
+        // unchanged entries whose pages were deleted or disabled since are imported again and need their data too
         // the topmost origin of localized entries is needed for their translations
         $entries = $entries->replace( $this->reader->withData( $entries->reject(
-            fn( $entry ) => $this->kept( $entry ) && ( $this->languages === [] || ( $entry->origin_id ?? null ) === null )
+            fn( $entry ) => $this->kept( $entry ) && ( $page = $this->prefetchedPage( (string) $this->paths[$entry->id] ) ) && $this->keepable( $page, true )
+                && ( $this->languages === [] || ( $entry->origin_id ?? null ) === null )
         ) ) );
 
         $paths = [];
         $assets = [];
+        $data = [];
 
-        foreach( $entries as $entry )
+        foreach( $entries as $key => $entry )
         {
-            if( ( $path = $this->paths[$entry->id] ?? null ) !== null && $path !== '' ) {
+            if( ( $path = $this->paths[$entry->id] ?? null ) !== null && $path !== '' && !isset( $kept[$key] ) ) {
                 $paths[] = $path;
             }
 
             // the data is decoded by withData() once
             if( property_exists( $entry, 'data' ) )
             {
-                $data = $this->reader->data( $entry );
-                $assets = array_merge( $assets, $this->content->containers( $this->reader->containers( $entry ) )->assets( $data ) );
+                $data[] = $values = $this->reader->data( $entry );
+                $assets = array_merge( $assets, $this->entryAssets( $entry, $values ) );
 
                 if( $path === null ) {
-                    $paths[] = Utils::slugify( $this->reader->title( $entry, $data ) );
+                    $paths[] = Utils::slugify( $this->reader->title( $entry, $values ) ) ?: 'entry-' . $entry->id;
                 }
             }
         }
 
-        // the pages, assets and files used by the entries are fetched at once
+        // the other pages, assets, files and redirect targets used by the entries are fetched at once
         $this->prefetchPages( array_values( array_unique( array_filter( $paths ) ) ) );
-
-        $assets = array_values( array_unique( $assets ) );
-        $this->reader->prefetchAssets( array_values( array_filter( $assets, fn( $asset ) => preg_match( '/^[^:\/]+::/', $asset ) === 1 ) ) );
-        $this->prefetchFiles( array_map( fn( $asset ) => $this->fileUrl( $asset ), $assets ) );
+        $this->prefetchAssets( $assets );
+        $this->prefetchTargets( $data );
 
         return $entries;
+    }
+
+
+    /**
+     * Returns the assets used by the data of the entry.
+     *
+     * @param \stdClass $entry Statamic entry whose blueprint defines the containers of its asset fields
+     * @param array<string, mixed> $data Decoded entry data
+     * @return array<int, string> Assets as "<container>::<path>" or URLs
+     */
+    protected function entryAssets( \stdClass $entry, array $data ): array
+    {
+        // a copy is used, so the blueprint of the entry converted at the same time isn't replaced
+        return ( clone $this->content )->blueprint( $this->reader->blueprints->get( $entry, $data ) )->assets( $data );
+    }
+
+
+    /**
+     * Fetches the assets and their files at once.
+     *
+     * @param array<int, string> $assets Assets as "<container>::<path>" or URLs
+     */
+    protected function prefetchAssets( array $assets ): void
+    {
+        $assets = array_values( array_unique( $assets ) );
+        $this->reader->prefetchAssets( array_values( array_filter( $assets, fn( $asset ) => Assets::split( $asset ) !== null ) ) );
+        $this->prefetchFiles( array_map( fn( $asset ) => $this->assets->url( $asset ), $assets ) );
     }
 
 
@@ -346,7 +414,30 @@ trait Index
      */
     protected function modified( \stdClass $entry ): int
     {
-        $date = $this->date( $entry->updated_at ?? null );
-        return $date && ( $time = strtotime( $date ) ) !== false ? $time : PHP_INT_MAX;
+        return Date::timestamp( $entry->updated_at ?? null );
+    }
+
+
+    /**
+     * Returns the key of the URL path, which is the same for paths the database may consider equal.
+     *
+     * Paths like "Café" and "cafe" are the same for case and accent insensitive collations like the default ones of
+     * MySQL and MariaDB, while SQL Server ignores only the case by default and PostgreSQL and SQLite compare exactly.
+     * The key ignores both, so the generated paths are unique for all of them. Only the case and the combining accents
+     * are ignored, other characters some collations consider equal like "ß" and "ss" aren't. Without the "intl"
+     * extension, only the case is ignored.
+     *
+     * @param string $path URL path like "Café"
+     * @return string Key like "cafe"
+     */
+    protected function pathKey( string $path ): string
+    {
+        $key = mb_strtolower( $path );
+
+        if( class_exists( \Normalizer::class ) && ( $decomposed = \Normalizer::normalize( $key, \Normalizer::FORM_D ) ) !== false ) {
+            $key = (string) preg_replace( '/\p{Mn}+/u', '', $decomposed );
+        }
+
+        return $key;
     }
 }

@@ -21,7 +21,6 @@ use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\PageVariant;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
 use Illuminate\Support\Facades\Artisan;
@@ -33,26 +32,12 @@ use Aimeos\Cms\Import\Status;
 use Illuminate\Console\OutputStyle;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
-use Tests\CmsWithMigrations;
 use Tests\ImportTestAbstract;
 
 
 class ImportTest extends ImportTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
-
-
-    protected function defineEnvironment( $app )
-    {
-        parent::defineEnvironment( $app );
-
-        $app['config']->set( 'database.connections.drupal', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'foreign_key_constraints' => true,
-        ] );
-    }
+    protected string $source = 'drupal';
 
 
     protected function setUp(): void
@@ -115,9 +100,6 @@ class ImportTest extends ImportTestAbstract
             ['path' => '/node/1', 'alias' => '/about', 'langcode' => 'en'],
             ['path' => '/node/1', 'alias' => '/ueber-uns', 'langcode' => 'de'],
         ] );
-
-        $app = $this->app ?? throw new \RuntimeException( 'Application not initialized' );
-        Artisan::registerCommand( $app->make( DrupalImport::class ) );
     }
 
 
@@ -159,22 +141,20 @@ class ImportTest extends ImportTestAbstract
     {
         $db = DB::connection( 'drupal' );
         $db->table( 'node_field_data' )->insert( array_merge(
-            array_map( fn( $nid ) => ['nid' => $nid, 'type' => 'page', 'langcode' => 'en', 'title' => "Page {$nid}", 'default_langcode' => 1], range( 2, 140 ) ),
-            array_map( fn( $nid ) => ['nid' => $nid, 'type' => 'page', 'langcode' => 'de', 'title' => "Seite {$nid}", 'default_langcode' => 0], range( 2, 130 ) ),
+            array_map( fn( $nid ) => ['nid' => $nid, 'type' => 'page', 'langcode' => 'en', 'title' => "Page {$nid}", 'default_langcode' => 1], range( 2, 340 ) ),
+            array_map( fn( $nid ) => ['nid' => $nid, 'type' => 'page', 'langcode' => 'de', 'title' => "Seite {$nid}", 'default_langcode' => 0], range( 2, 330 ) ),
         ) );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
-        $output = Artisan::output();
-        $sizes = $this->queries( $db )->pluck( 'query' )
+        $sizes = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'query' )
             ->filter( fn( $query ) => preg_match( '/ from "node_field_data" where "default_langcode" = \? .*"nid" in \(([?, ]+)\)/', $query ) === 1 )
             ->map( fn( $query ) => preg_match( '/"nid" in \(([?, ]+)\)/', $query, $match ) ? substr_count( $match[1], '?' ) : 0 )->values()->all();
-        $db->disableQueryLog();
+        $output = Artisan::output();
 
-        // all translations are read once for their titles, then again for the next translated nodes imported
-        $this->assertSame( [140, 100, 30], $sizes, $output );
-        $this->assertStringContainsString( 'Found 131 Drupal node translations', $output );
-        $this->assertSame( 129, PageView::language( 'de' )->where( 'title', 'like', 'Seite %' )->count(), $output );
+        // all translations are read once for their titles, then again for the next 250 translated nodes imported
+        $this->assertSame( [340, 250, 80], $sizes, $output );
+        $this->assertStringContainsString( 'Found 331 Drupal node translations', $output );
+        $this->assertSame( 329, PageView::language( 'de' )->where( 'title', 'like', 'Seite %' )->count(), $output );
         $this->assertSame( 'Über uns', PageView::language( 'de' )->findOrFail( PageView::where( 'name', 'About' )->firstOrFail()->id )->title );
     }
 
@@ -188,11 +168,8 @@ class ImportTest extends ImportTestAbstract
 
         $run = function(): array {
             $db = \Aimeos\Cms\DB::connection();
-            $db->enableQueryLog();
-            $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
-            $queries = $this->queries( $db )->pluck( 'query' );
-            $db->flushQueryLog();
-            $db->disableQueryLog();
+            $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) ) )
+                ->pluck( 'query' );
 
             return [
                 $queries->filter( fn( $query ) => str_starts_with( $query, 'UPDATE "cms_page_variants" SET "created_at"' ) )->count(),
@@ -221,7 +198,8 @@ class ImportTest extends ImportTestAbstract
         $version->editor = 'drupal-import';
         $version->save();
 
-        $this->assertSame( [0, 2, 1], $run() );
+        // the latest version isn't reset because it doesn't point to the removed version
+        $this->assertSame( [0, 1, 1], $run() );
         $this->assertSame( 0, PageVariant::whereKey( $page->variant_id )->firstOrFail()->versions()->where( 'published', false )->count() );
     }
 
@@ -284,8 +262,8 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportTranslationsInvalidLanguage(): void
     {
-        $this->expectException( \InvalidArgumentException::class );
-        Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--language' => ['de:Deutsch']] );
+        $this->assertSame( 1, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--language' => ['de:Deutsch']] ) );
+        $this->assertStringContainsString( 'Invalid Drupal language: de:Deutsch', Artisan::output() );
     }
 
 
@@ -294,10 +272,8 @@ class ImportTest extends ImportTestAbstract
         $db = DB::connection( 'drupal' );
         $db->table( 'path_alias' )->insert( ['path' => '/node/1', 'alias' => '/about-us', 'langcode' => 'en'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, 'from "path_alias" where "status" = ? and "path" in' ) );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, 'from "path_alias" where "status" = ? and "path" in' ) );
 
         // only the used columns of the aliases are fetched
         $this->assertNotEmpty( $queries );
@@ -323,10 +299,8 @@ class ImportTest extends ImportTestAbstract
         ] );
 
         $db = DB::connection( 'drupal' );
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, 'from "url_alias" where "source" in' ) );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, 'from "url_alias" where "source" in' ) );
 
         // only the used columns of the aliases are fetched
         $this->assertNotEmpty( $queries );
@@ -348,8 +322,11 @@ class ImportTest extends ImportTestAbstract
 
         $content = (array) PageView::where( 'name', 'About' )->firstOrFail()->content;
 
-        $this->assertStringContainsString( 'Line 1<br', $content[0]->data->text ?? '' );
-        $text = $content[1]->data->text ?? '';
+        // Drupal separates the paragraphs by a single line break, so they are kept in one text element
+        $this->assertCount( 1, $content );
+        $text = $content[0]->data->text ?? '';
+
+        $this->assertStringContainsString( "<p>Line 1<br />\nLine 2</p>\n<p>", $text );
 
         $this->assertStringContainsString( '&lt;b&gt;Para&lt;/b&gt;', $text );
         $this->assertStringContainsString( '(see <a href="https://example.com/a?b=1&amp;c=2">https://example.com/a?b=1&amp;c=2</a>).', $text );
@@ -360,17 +337,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportMedia(): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $this->tables( 'media' );
-        $schema->create( 'media__field_media_image', function( Blueprint $table ) {
-            $table->unsignedInteger( 'entity_id' );
-            $table->string( 'langcode' );
-            $table->boolean( 'deleted' )->default( false );
-            $table->unsignedInteger( 'delta' )->default( 0 );
-            $table->unsignedInteger( 'field_media_image_target_id' );
-            $table->string( 'field_media_image_alt' )->default( '' );
-        } );
-        $this->tables( 'media__field_media_document' );
+        $this->tables( 'media', 'media__field_media_image', 'media__field_media_document' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'media' )->insert( [
@@ -416,16 +383,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportMediaEmbedsAtOnce(): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $this->tables( 'media' );
-        $schema->create( 'media__field_media_image', function( Blueprint $table ) {
-            $table->unsignedInteger( 'entity_id' );
-            $table->string( 'langcode' );
-            $table->boolean( 'deleted' )->default( false );
-            $table->unsignedInteger( 'delta' )->default( 0 );
-            $table->unsignedInteger( 'field_media_image_target_id' );
-            $table->string( 'field_media_image_alt' )->default( '' );
-        } );
+        $this->tables( 'media', 'media__field_media_image' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'media' )->insert( [
@@ -442,10 +400,8 @@ class ImportTest extends ImportTestAbstract
         $db->table( 'node__body' )->insert( ['entity_id' => 2, 'langcode' => 'en', 'body_value' => '<p>Second</p>'
             . '<drupal-media data-entity-type="media" data-entity-uuid="three-uuid"></drupal-media>'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/files'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/files'] ) ) )
+            ->pluck( 'query' );
 
         // the media embedded into the texts of all nodes and their fields are fetched at once
         $this->assertCount( 1, $queries->filter( fn( $query ) => str_contains( $query, 'from "media" where "uuid"' ) ) );
@@ -462,27 +418,22 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportMenu(): void
     {
-        Schema::connection( 'drupal' )->create( 'menu_link_content_data', function( Blueprint $table ) {
-            $table->id();
-            $table->string( 'uuid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-            $table->string( 'menu_name' );
-            $table->string( 'link__uri' );
-            $table->string( 'parent' )->nullable();
-            $table->boolean( 'enabled' )->default( true );
-            $table->integer( 'weight' )->default( 0 );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
+        $this->tables( 'menu_link_content_data' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'node_field_data' )->insert( [
             ['nid' => 2, 'type' => 'page', 'langcode' => 'en', 'title' => 'Team', 'default_langcode' => 1],
             ['nid' => 3, 'type' => 'page', 'langcode' => 'en', 'title' => 'Jobs', 'default_langcode' => 1],
+            ['nid' => 4, 'type' => 'page', 'langcode' => 'en', 'title' => 'Careers', 'default_langcode' => 1],
         ] );
-        $db->table( 'path_alias' )->insert( ['path' => '/node/3', 'alias' => '/jobs', 'langcode' => 'en'] );
+        $db->table( 'path_alias' )->insert( [
+            ['path' => '/node/3', 'alias' => '/jobs', 'langcode' => 'en'],
+            ['path' => '/node/4', 'alias' => '/karriere-über', 'langcode' => 'en'],
+        ] );
         $db->table( 'menu_link_content_data' )->insert( [
             ['uuid' => 'a', 'langcode' => 'en', 'title' => 'About', 'menu_name' => 'main', 'link__uri' => 'internal:/about', 'parent' => null, 'default_langcode' => 1],
+            // encoded links match raw aliases like in Drupal
+            ['uuid' => 'd', 'langcode' => 'en', 'title' => 'Careers', 'menu_name' => 'main', 'link__uri' => 'internal:/karriere-%C3%BCber', 'parent' => 'menu_link_content:a', 'default_langcode' => 1],
             ['uuid' => 'a', 'langcode' => 'de', 'title' => 'Über', 'menu_name' => 'main', 'link__uri' => 'entity:node/2', 'parent' => null, 'default_langcode' => 0],
             ['uuid' => 'b', 'langcode' => 'en', 'title' => 'Our team', 'menu_name' => 'main', 'link__uri' => 'route:entity.node.canonical;node=2', 'parent' => 'menu_link_content:a', 'default_langcode' => 1],
             ['uuid' => 'c', 'langcode' => 'en', 'title' => 'Jobs', 'menu_name' => 'main', 'link__uri' => 'internal:/jobs', 'parent' => 'menu_link_content:a', 'default_langcode' => 1],
@@ -497,8 +448,66 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( 'Our team', $team->name );
         $this->assertSame( $about->id, $team->parent_id );
         $this->assertSame( $about->id, PageView::where( 'name', 'Jobs' )->firstOrFail()->parent_id );
+        $this->assertSame( $about->id, PageView::where( 'title', 'Careers' )->firstOrFail()->parent_id );
         $this->assertSame( 'Über', PageView::language( 'de' )->findOrFail( $about->id )->name );
         $this->assertSame( 'À propos', PageView::language( 'fr' )->findOrFail( $about->id )->name );
+    }
+
+
+    public function testImportMenuSkipsSubtreesOfDisabledLinks(): void
+    {
+        $this->tables( 'menu_link_content_data' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node_field_data' )->insert( [
+            ['nid' => 2, 'type' => 'page', 'langcode' => 'en', 'title' => 'Team', 'default_langcode' => 1],
+            ['nid' => 3, 'type' => 'page', 'langcode' => 'en', 'title' => 'Jobs', 'default_langcode' => 1],
+        ] );
+        $link = fn( string $uuid, string $title, string $uri, ?string $parent, int $enabled = 1, string $langcode = 'en' ) => ['uuid' => $uuid, 'langcode' => $langcode,
+            'title' => $title, 'menu_name' => 'main', 'link__uri' => $uri, 'parent' => $parent, 'enabled' => $enabled, 'default_langcode' => (int) ( $langcode === 'en' )];
+        $db->table( 'menu_link_content_data' )->insert( [
+            $link( 'a', 'About', 'entity:node/1', null, 0 ),
+            $link( 'a', 'Über', 'entity:node/1', null, 0, 'de' ),
+            $link( 'b', 'Our team', 'entity:node/2', 'menu_link_content:a' ),
+            $link( 'c', 'GitHub', 'https://github.com/example', 'menu_link_content:b' ),
+            // parents which aren't links of the menu like static links of modules don't hide their children
+            $link( 'd', 'Careers', 'entity:node/3', 'standard.front_page' ),
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // like in Drupal, the links below disabled links aren't shown, so they don't become top level links
+        $root = PageView::where( 'tag', 'root' )->firstOrFail();
+        $jobs = PageView::where( 'title', 'Jobs' )->firstOrFail();
+        $this->assertSame( 'Team', PageView::where( 'title', 'Team' )->firstOrFail()->name );
+        $this->assertSame( 'About', PageView::where( 'title', 'About' )->firstOrFail()->name );
+        $this->assertNull( PageView::where( 'name', 'GitHub' )->first() );
+        $this->assertSame( ['Careers', $root->id], [$jobs->name, $jobs->parent_id] );
+    }
+
+
+    public function testImportMenuSelfReference(): void
+    {
+        $this->tables( 'menu_link_content_data' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node_field_data' )->insert( [
+            ['nid' => 2, 'type' => 'page', 'langcode' => 'en', 'title' => 'Team', 'default_langcode' => 1],
+            ['nid' => 3, 'type' => 'page', 'langcode' => 'en', 'title' => 'Jobs', 'default_langcode' => 1],
+        ] );
+        // the "Overview" child link points to the node of its parent link again
+        $db->table( 'menu_link_content_data' )->insert( [
+            ['uuid' => 'a', 'langcode' => 'en', 'title' => 'Team', 'menu_name' => 'main', 'link__uri' => 'entity:node/2', 'parent' => null, 'default_langcode' => 1],
+            ['uuid' => 'b', 'langcode' => 'en', 'title' => 'Overview', 'menu_name' => 'main', 'link__uri' => 'entity:node/2', 'parent' => 'menu_link_content:a', 'default_langcode' => 1],
+            ['uuid' => 'c', 'langcode' => 'en', 'title' => 'Jobs', 'menu_name' => 'main', 'link__uri' => 'entity:node/3', 'parent' => 'menu_link_content:a', 'default_langcode' => 1],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        $team = PageView::where( 'title', 'Team' )->firstOrFail();
+
+        $this->assertSame( $team->id, PageView::where( 'title', 'Jobs' )->firstOrFail()->parent_id );
+        $this->assertSame( 1, PageView::where( 'title', 'Team' )->count() );
     }
 
 
@@ -623,6 +632,8 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( ['start', 'Beside **A**'], [$content[0]['data']['position'], $content[0]['data']['text']] );
         $this->assertSame( ['end', 'Caption B'], [$content[1]['data']['position'], $content[1]['data']['text']] );
         $this->assertSame( File::where( 'path', 'like', '%/a.png' )->value( 'id' ), $content[0]['data']['file']['id'] );
+        // the MIME type depends on the file extension of the source, not on the alt text used as name
+        $this->assertSame( ['A', 'image/png'], array_values( File::where( 'path', 'like', '%/a.png' )->firstOrFail()->only( ['name', 'mime'] ) ) );
         $this->assertStringContainsString( 'Below C', $content[3]['data']['text'] );
 
         // empty paragraphs between image and text are skipped
@@ -652,6 +663,30 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( $about->id, $team->parent_id );
         $this->assertSame( $team->id, $draft->parent_id );
         $this->assertSame( 0, (int) $draft->status );
+    }
+
+
+    public function testImportDuplicateAliasParent(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node_field_data' )->insert( [
+            ['nid' => 2, 'type' => 'page', 'langcode' => 'en', 'title' => 'Other', 'default_langcode' => 1],
+            ['nid' => 3, 'type' => 'page', 'langcode' => 'en', 'title' => 'Team', 'default_langcode' => 1],
+        ] );
+        $db->table( 'path_alias' )->insert( [
+            ['path' => '/node/2', 'alias' => '/about', 'langcode' => 'en'],
+            ['path' => '/node/3', 'alias' => '/about/team', 'langcode' => 'en'],
+        ] );
+        // the alias of node 1 is the newest one
+        $db->table( 'path_alias' )->where( 'path', '/node/1' )->where( 'langcode', 'en' )->update( ['id' => 100] );
+
+        // the other node can't use the alias of the imported page
+        $this->assertSame( 1, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // the URLs and the page tree use the node of the newest alias
+        $about = PageView::where( 'name', 'About' )->firstOrFail();
+
+        $this->assertSame( $about->id, PageView::where( 'name', 'Team' )->firstOrFail()->parent_id );
     }
 
 
@@ -687,18 +722,7 @@ class ImportTest extends ImportTestAbstract
     {
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
 
-        Schema::connection( 'drupal' )->create( 'menu_link_content_data', function( Blueprint $table ) {
-            $table->id();
-            $table->string( 'uuid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-            $table->string( 'menu_name' );
-            $table->string( 'link__uri' );
-            $table->string( 'parent' )->nullable();
-            $table->boolean( 'enabled' )->default( true );
-            $table->integer( 'weight' )->default( 0 );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
+        $this->tables( 'menu_link_content_data' );
 
         DB::connection( 'drupal' )->table( 'menu_link_content_data' )->insert( [
             ['uuid' => 'a', 'langcode' => 'en', 'title' => 'About', 'menu_name' => 'main', 'link__uri' => 'entity:node/1', 'weight' => 0],
@@ -743,18 +767,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportMenuOption(): void
     {
-        Schema::connection( 'drupal' )->create( 'menu_link_content_data', function( Blueprint $table ) {
-            $table->id();
-            $table->string( 'uuid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-            $table->string( 'menu_name' );
-            $table->string( 'link__uri' );
-            $table->string( 'parent' )->nullable();
-            $table->boolean( 'enabled' )->default( true );
-            $table->integer( 'weight' )->default( 0 );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
+        $this->tables( 'menu_link_content_data' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'node_field_data' )->insert( ['nid' => 2, 'type' => 'page', 'langcode' => 'en', 'title' => 'Team', 'default_langcode' => 1] );
@@ -775,6 +788,7 @@ class ImportTest extends ImportTestAbstract
         Schema::connection( 'drupal' )->create( 'redirect', function( Blueprint $table ) {
             $table->id( 'rid' );
             $table->string( 'redirect_source__path' );
+            $table->binary( 'redirect_source__query' )->nullable();
             $table->string( 'redirect_redirect__uri' );
             $table->string( 'language' )->default( 'und' );
             $table->integer( 'status_code' )->default( 301 );
@@ -789,6 +803,12 @@ class ImportTest extends ImportTestAbstract
             ['redirect_source__path' => 'about', 'redirect_redirect__uri' => 'internal:/elsewhere', 'enabled' => 1],
             ['redirect_source__path' => 'home', 'redirect_redirect__uri' => 'internal:/<front>', 'enabled' => 1],
             ['redirect_source__path' => 'legacy', 'redirect_redirect__uri' => 'internal:/about', 'enabled' => 1],
+            ['redirect_source__path' => '123', 'redirect_redirect__uri' => 'internal:/123', 'enabled' => 1],
+        ] );
+        // redirects of URLs with query strings would redirect all URLs of the path
+        DB::connection( 'drupal' )->table( 'redirect' )->insert( [
+            ['redirect_source__path' => 'queried', 'redirect_source__query' => serialize( ['x' => '1'] ), 'redirect_redirect__uri' => 'internal:/about', 'enabled' => 1],
+            ['redirect_source__path' => 'unqueried', 'redirect_source__query' => serialize( [] ), 'redirect_redirect__uri' => 'internal:/about', 'enabled' => 1],
         ] );
         // pages with a leading slash in their path are found too
         Pages::create( ['name' => 'Legacy', 'title' => 'Legacy', 'path' => '/legacy', 'tag' => 'page', 'domain' => 'example.com',
@@ -811,7 +831,7 @@ class ImportTest extends ImportTestAbstract
         $this->assertStringContainsString( 'Skipped redirect: /legacy', $output );
 
         // only the used columns of the redirects are fetched in chunks
-        $this->assertSame( ['select "rid", "language", "redirect_source__path", "redirect_redirect__uri" from "redirect" where "enabled" = ? and "rid" is not null order by "rid" asc limit 1000'], $selects->values()->all() );
+        $this->assertSame( ['select "rid", "language", "redirect_source__path", "redirect_redirect__uri", "redirect_source__query" from "redirect" where "enabled" = ? and "rid" is not null order by "rid" asc limit 1000'], $selects->values()->all() );
 
         $old = PageView::where( 'path', 'old-about' )->firstOrFail();
 
@@ -822,6 +842,12 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( '/about', PageView::where( 'path', 'node/1' )->firstOrFail()->to );
         $this->assertSame( '/', PageView::where( 'path', 'home' )->firstOrFail()->to );
         $this->assertNull( PageView::where( 'path', 'disabled' )->first() );
+        // redirects to themselves are skipped, also with numeric URL paths
+        $this->assertNull( PageView::where( 'path', '123' )->first() );
+        // redirects of URLs with query strings are skipped, empty queries are no query
+        $this->assertNull( PageView::where( 'path', 'queried' )->first() );
+        $this->assertSame( '/about', PageView::where( 'path', 'unqueried' )->firstOrFail()->to );
+        $this->assertStringContainsString( 'Skipped 1 redirects with query strings', $output );
     }
 
 
@@ -920,6 +946,28 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testImportMetaSummary(): void
+    {
+        $schema = Schema::connection( 'drupal' );
+        $schema->table( 'node__body', fn( Blueprint $table ) => $table->text( 'body_summary' )->nullable() );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node__body' )->where( 'entity_id', 1 )->where( 'langcode', 'en' )
+            ->update( ['body_value' => '<p>Intro</p><p>' . str_repeat( 'word ', 100 ) . '</p>', 'body_summary' => ''] );
+        $db->table( 'node__body' )->where( 'entity_id', 1 )->where( 'langcode', 'de' )
+            ->update( ['body_summary' => '<p>Kurz</p><p>' . str_repeat( 'wort ', 100 ) . '</p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+        $de = PageView::language( 'de' )->findOrFail( $page->id );
+
+        // the body text is used without summary and block elements are separated by spaces
+        $this->assertSame( 'Intro ' . trim( str_repeat( 'word ', 30 ) ) . '…', $page->meta->{'meta-tags'}->data->description ?? null );
+        $this->assertSame( 'Kurz ' . trim( str_repeat( 'wort ', 31 ) ) . '…', $de->meta->{'meta-tags'}->data->description ?? null );
+    }
+
+
     public function testImportParagraphs(): void
     {
         $schema = Schema::connection( 'drupal' );
@@ -995,17 +1043,8 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportLayoutBuilder(): void
     {
-        $schema = Schema::connection( 'drupal' );
         $this->createBlockTables();
-        $schema->create( 'block_content_revision__body', function( Blueprint $table ) {
-            $table->unsignedInteger( 'entity_id' );
-            $table->unsignedInteger( 'revision_id' );
-            $table->string( 'langcode' );
-            $table->boolean( 'deleted' )->default( false );
-            $table->unsignedInteger( 'delta' )->default( 0 );
-            $table->text( 'body_value' );
-            $table->string( 'body_format' );
-        } );
+        $this->tables( 'block_content_revision__body' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'config' )->insert( [
@@ -1039,10 +1078,8 @@ class ImportTest extends ImportTestAbstract
             ['entity_id' => 6, 'langcode' => 'en', 'body_value' => '<p>Other block</p>'],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'query' );
 
         $content = (array) PageView::where( 'name', 'About' )->firstOrFail()->content;
         $texts = (string) json_encode( $content );
@@ -1066,15 +1103,7 @@ class ImportTest extends ImportTestAbstract
     {
         $schema = Schema::connection( 'drupal' );
         $this->createBlockTables();
-        $schema->create( 'block_content_revision__body', function( Blueprint $table ) {
-            $table->unsignedInteger( 'entity_id' );
-            $table->unsignedInteger( 'revision_id' );
-            $table->string( 'langcode' );
-            $table->boolean( 'deleted' )->default( false );
-            $table->unsignedInteger( 'delta' )->default( 0 );
-            $table->text( 'body_value' );
-            $table->string( 'body_format' );
-        } );
+        $this->tables( 'block_content_revision__body' );
         $schema->create( 'node__layout_builder__layout', function( Blueprint $table ) {
             $table->unsignedInteger( 'entity_id' );
             $table->string( 'langcode' );
@@ -1115,10 +1144,8 @@ class ImportTest extends ImportTestAbstract
             ['entity_id' => 6, 'langcode' => 'en', 'body_value' => '<p>Reusable team</p>'],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'query' );
 
         $about = (string) json_encode( PageView::where( 'name', 'About' )->firstOrFail()->content );
         $team = (string) json_encode( PageView::where( 'name', 'Team' )->firstOrFail()->content );
@@ -1157,7 +1184,7 @@ class ImportTest extends ImportTestAbstract
             ['path' => '/node/2', 'alias' => '/team', 'langcode' => 'de'],
         ] );
         $db->table( 'node__body' )->where( 'langcode', 'en' )->update( ['body_value' => '<p>'
-            . '<a href="/node/2">A</a> <a href="https://example.com/de/node/2#top">B</a> <a href="/node/99">C</a> <a href="/node/2/edit">D</a></p>'] );
+            . '<a href="/node/2">A</a> <a href="https://example.com/de/node/2#top">B</a> <a href="/node/99">C</a> <a href="/node/2/edit">D</a> <a href = "/node/2">F</a></p>'] );
         $db->table( 'node__body' )->where( 'langcode', 'de' )->update( ['body_value' => '<p><a href="/node/2?x=1">E</a></p>'
             . '<drupal-entity data-entity-type="node" data-entity-uuid="node-2" data-entity-embed-display="entity_reference:entity_reference_label"></drupal-entity>'] );
 
@@ -1177,6 +1204,8 @@ class ImportTest extends ImportTestAbstract
         $this->assertStringContainsString( 'href="/de/team#top"', $text );
         $this->assertStringContainsString( 'href="/node/99"', $text );
         $this->assertStringContainsString( 'href="/node/2/edit"', $text );
+        // whitespace around the equal sign of the attribute is allowed in HTML
+        $this->assertMatchesRegularExpression( '#href\s*=\s*"/team"[^>]*>F</a>#', $text );
         $this->assertStringContainsString( 'href="/de/team?x=1"', PageView::language( 'de' )->findOrFail( $page->id )->content[0]->data->text ?? '' );
 
         // embedded entities and link fields link to the translation of the embedding page
@@ -1390,18 +1419,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportMenuLinks(): void
     {
-        Schema::connection( 'drupal' )->create( 'menu_link_content_data', function( Blueprint $table ) {
-            $table->id();
-            $table->string( 'uuid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-            $table->string( 'menu_name' );
-            $table->string( 'link__uri' );
-            $table->string( 'parent' )->nullable();
-            $table->boolean( 'enabled' )->default( true );
-            $table->integer( 'weight' )->default( 0 );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
+        $this->tables( 'menu_link_content_data' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'node_field_data' )->insert( ['nid' => 2, 'type' => 'page', 'langcode' => 'en', 'title' => 'Team', 'default_langcode' => 1] );
@@ -1505,6 +1523,23 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( 'about', PageView::where( 'name', 'About' )->firstOrFail()->path );
         // links to the front page point to its normal page
         $this->assertStringContainsString( 'href="/about"', PageView::where( 'name', 'Team' )->firstOrFail()->content[0]->data->text ?? '' );
+    }
+
+
+    public function testImportFrontPageRootOfOtherLanguage(): void
+    {
+        $this->tables( 'config' );
+        DB::connection( 'drupal' )->table( 'config' )->insert( [
+            ['name' => 'field.storage.node.body', 'data' => serialize( ['type' => 'text_with_summary'] )],
+            ['name' => 'system.site', 'data' => serialize( ['page' => ['front' => '/node/1']] )],
+        ] );
+
+        // root page of a previous import in another language
+        Pages::create( ['name' => 'Start', 'title' => 'Start', 'path' => '/', 'tag' => 'root', 'domain' => 'example.com', 'lang' => 'de', 'status' => 1, 'editor' => 'drupal-import'], [] );
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+        $this->assertStringContainsString( 'as normal page because the root page already exists', Artisan::output() );
+        $this->assertSame( 'Start', PageView::where( 'tag', 'root' )->firstOrFail()->name );
+        $this->assertSame( 'about', PageView::where( 'name', 'About' )->firstOrFail()->path );
     }
 
 
@@ -1679,10 +1714,8 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', $args ) );
         $this->assertSame( 3, File::where( 'path', 'like', 'https://example.com/sites/default/files/%' )->count() );
 
-        DB::enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', $args ) );
-        $queries = $this->queries( DB::connection() )->pluck( 'query' )->filter( fn( $query ) => str_starts_with( $query, 'select * from "cms_files" where "path"' ) );
-        DB::disableQueryLog();
+        $queries = $this->logged( DB::connection(), fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', $args ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_starts_with( $query, 'select * from "cms_files" where "path"' ) );
 
         // the existing files of the inline images are looked up at once instead of one by one
         $this->assertCount( 0, $queries->filter( fn( $query ) => str_contains( $query, '"path" = ' ) ) );
@@ -1748,20 +1781,35 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testImportFrontPageTranslationsWithoutPrefix(): void
+    {
+        $this->tables( 'config' );
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( [
+            ['name' => 'field.storage.node.body', 'data' => serialize( ['type' => 'text_with_summary'] )],
+            ['name' => 'system.site', 'data' => serialize( ['page' => ['front' => '/node/1']] )],
+            ['name' => 'language.negotiation', 'data' => serialize( ['url' => ['source' => 'path_prefix', 'prefixes' => ['en' => '', 'de' => 'de', 'fr' => '']]] )],
+        ] );
+        $db->table( 'node__body' )->whereIn( 'langcode', ['de', 'fr'] )->update( ['body_value' => '<p><a href="/node/1">Home</a></p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--language' => ['de:de:https://example.de/', 'fr:fr']] ) );
+
+        $root = PageView::where( 'tag', 'root' )->firstOrFail();
+        $de = PageView::language( 'de' )->findOrFail( $root->id );
+        $fr = PageView::language( 'fr' )->findOrFail( $root->id );
+
+        // the translation in the language with own domain is its root page, the one without prefix and domain uses its alias,
+        // links to the front page use the same paths
+        $this->assertSame( ['example.de', ''], [$de->domain, $de->path] );
+        $this->assertSame( 'à-propos', $fr->path );
+        $this->assertStringContainsString( 'href="/"', $de->content[0]->data->text ?? '' );
+        $this->assertStringContainsString( 'href="/%C3%A0-propos"', $fr->content[0]->data->text ?? '' );
+    }
+
+
     public function testImportMenuLinkTranslations(): void
     {
-        Schema::connection( 'drupal' )->create( 'menu_link_content_data', function( Blueprint $table ) {
-            $table->id();
-            $table->string( 'uuid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-            $table->string( 'menu_name' );
-            $table->string( 'link__uri' );
-            $table->string( 'parent' )->nullable();
-            $table->boolean( 'enabled' )->default( true );
-            $table->integer( 'weight' )->default( 0 );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
+        $this->tables( 'menu_link_content_data' );
 
         DB::connection( 'drupal' )->table( 'menu_link_content_data' )->insert( [
             ['uuid' => 'b', 'langcode' => 'en', 'title' => 'About', 'menu_name' => 'main', 'link__uri' => 'entity:node/1', 'parent' => null, 'default_langcode' => 1],
@@ -1794,6 +1842,32 @@ class ImportTest extends ImportTestAbstract
         $this->assertStringNotContainsString( 'Failed', $output );
         $this->assertSame( ['Quellcode', 'ueber-uns/quellcode', 'https://github.com/other'], [$de->name, $de->path, $de->to] );
         $this->assertSame( 1, PageView::language( 'de' )->withTrashed()->where( 'path', 'ueber-uns/quellcode' )->count() );
+    }
+
+
+    public function testImportBlocksUnknownLanguage(): void
+    {
+        $this->createBlockTables();
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( [
+            ['name' => 'field.storage.block_content.body', 'data' => serialize( ['type' => 'text_with_summary'] )],
+            ['name' => 'system.theme', 'data' => serialize( ['default' => 'olivero'] )],
+            ['name' => 'block.block.olivero_contact', 'data' => serialize( [
+                'status' => true, 'theme' => 'olivero', 'region' => 'footer', 'weight' => 0, 'plugin' => 'block_content:uuid-1', 'visibility' => [],
+            ] )],
+        ] );
+        $db->table( 'block_content' )->insert( ['id' => 5, 'uuid' => 'uuid-1', 'type' => 'basic', 'langcode' => 'en'] );
+        $db->table( 'block_content_field_data' )->insert( ['id' => 5, 'langcode' => 'en', 'info' => 'Contact', 'default_langcode' => 1] );
+        $db->table( 'block_content__body' )->insert( ['entity_id' => 5, 'langcode' => 'en', 'body_value' => '<p>Call us</p>'] );
+        $db->table( 'node_field_data' )->insert( ['nid' => 2, 'type' => 'page', 'langcode' => 'und', 'title' => 'Neutral', 'default_langcode' => 1] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+        $output = Artisan::output();
+
+        // the block exists but has no shared elements in a language unknown to Pagible
+        $this->assertStringContainsString( 'Skipped custom block olivero_contact (unknown language "und")', $output );
+        $this->assertStringNotContainsString( 'Skipped custom block olivero_contact (not found)', $output );
     }
 
 
@@ -1873,6 +1947,29 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
         $this->assertSame( $versions, $element->versions()->count() );
         $this->assertStringContainsString( 'Unchanged: About (/about)', Artisan::output() );
+    }
+
+
+    public function testImportBlocksNamedZero(): void
+    {
+        $this->createBlockTables();
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( [
+            ['name' => 'field.storage.block_content.body', 'data' => serialize( ['type' => 'text_with_summary'] )],
+            ['name' => 'system.theme', 'data' => serialize( ['default' => 'olivero'] )],
+            ['name' => 'block.block.olivero_zero', 'data' => serialize( [
+                'status' => true, 'theme' => 'olivero', 'region' => 'footer', 'weight' => 0, 'plugin' => 'block_content:uuid-1',
+            ] )],
+        ] );
+        $db->table( 'block_content' )->insert( ['id' => 5, 'uuid' => 'uuid-1', 'type' => 'basic', 'langcode' => 'en'] );
+        $db->table( 'block_content_field_data' )->insert( ['id' => 5, 'langcode' => 'en', 'info' => '0', 'default_langcode' => 1] );
+        $db->table( 'block_content__body' )->insert( ['entity_id' => 5, 'langcode' => 'en', 'body_value' => '<p>Zero</p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // the description "0" is used as name instead of the key of the block placement
+        $this->assertSame( ['0'], Element::where( 'lang', 'en' )->pluck( 'name' )->all() );
     }
 
 
@@ -1967,12 +2064,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportRedirectsLanguageDomain(): void
     {
-        Schema::connection( 'drupal' )->create( 'redirect', function( Blueprint $table ) {
-            $table->id( 'rid' );
-            $table->string( 'redirect_source__path' );
-            $table->string( 'redirect_redirect__uri' );
-            $table->string( 'language' )->default( 'und' );
-        } );
+        $this->tables( 'redirect' );
 
         DB::connection( 'drupal' )->table( 'redirect' )->insert( [
             ['redirect_source__path' => 'alt', 'redirect_redirect__uri' => 'internal:/ueber-uns', 'language' => 'de'],
@@ -1993,6 +2085,48 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', $args ) );
         $this->assertStringNotContainsString( 'Skipped redirect', Artisan::output() );
         $this->assertSame( 1, PageView::withoutGlobalScopes()->where( 'domain', 'example.de' )->where( 'path', 'alt' )->count() );
+    }
+
+
+    public function testImportRedirectsSkipsRedirectsToThemselves(): void
+    {
+        $this->tables( 'redirect' );
+
+        DB::connection( 'drupal' )->table( 'redirect' )->insert( [
+            ['redirect_source__path' => 'self-url', 'redirect_redirect__uri' => 'https://www.example.com/self-url/'],
+            ['redirect_source__path' => 'self-anchor', 'redirect_redirect__uri' => 'internal:/self-anchor#top'],
+            ['redirect_source__path' => 'self-query', 'redirect_redirect__uri' => 'internal:/self-query?page=1'],
+            ['redirect_source__path' => 'other-host', 'redirect_redirect__uri' => 'https://example.org/other-host'],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // redirects to their own URL path, also as URL of the site or with query string or fragment, are skipped
+        $this->assertNull( PageView::where( 'path', 'self-url' )->first() );
+        $this->assertNull( PageView::where( 'path', 'self-anchor' )->first() );
+        $this->assertNull( PageView::where( 'path', 'self-query' )->first() );
+        $this->assertSame( 'https://example.org/other-host', PageView::where( 'path', 'other-host' )->sole()->to );
+    }
+
+
+    public function testImportRedirectsOfLanguagesSharingTheirDomain(): void
+    {
+        $this->tables( 'redirect' );
+
+        DB::connection( 'drupal' )->table( 'redirect' )->insert( [
+            ['redirect_source__path' => 'alt', 'redirect_redirect__uri' => 'internal:/ueber-uns', 'language' => 'de'],
+            ['redirect_source__path' => 'autre', 'redirect_redirect__uri' => 'internal:/a-propos', 'language' => 'fr'],
+        ] );
+
+        $args = ['--domain' => 'example.com', '--language' => ['de:de:https://example.eu/', 'fr:fr:https://example.eu/']];
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', $args ) );
+
+        // the redirects keep their own language
+        $query = PageView::withoutGlobalScopes()->where( 'domain', 'example.eu' );
+
+        $this->assertSame( 'de', ( clone $query )->where( 'path', 'alt' )->sole()->lang );
+        $this->assertSame( 'fr', ( clone $query )->where( 'path', 'autre' )->sole()->lang );
     }
 
 
@@ -2065,10 +2199,7 @@ class ImportTest extends ImportTestAbstract
             . '<drupal-entity data-entity-type="file" data-entity-id="9"></drupal-entity>'] );
         $db->table( 'node__body' )->insert( ['entity_id' => 2, 'langcode' => 'en', 'body_value' => '<p>Our <b>people</b></p>'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/files'] ) );
-        $queries = $this->queries( $db );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/files'] ) ) );
 
         // the embedded nodes and files of the texts are fetched at once
         $bindings = fn( string $query ) => $queries->filter( fn( $entry ) => str_contains( $entry['query'], $query ) )->pluck( 'bindings' )->values()->all();
@@ -2129,7 +2260,9 @@ class ImportTest extends ImportTestAbstract
         $db->table( 'node__field_image' )->insert( ['entity_id' => 1, 'langcode' => 'en', 'field_image_target_id' => 1, 'field_image_alt' => 'Team'] );
         $db->table( 'node__field_meta_tags' )->insert( [
             ['entity_id' => 1, 'langcode' => 'de', 'field_meta_tags_value' => json_encode( ['description' => 'Über die Firma'] )],
+            ['entity_id' => 1, 'langcode' => 'fr', 'field_meta_tags_value' => json_encode( ['title' => '[node:summary]'] )],
         ] );
+        $db->table( 'node__body' )->where( 'langcode', 'fr' )->delete();
 
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/sites/default/files'] ) );
 
@@ -2148,6 +2281,35 @@ class ImportTest extends ImportTestAbstract
 
         $this->assertSame( 'Über uns | Beispiel', $de->title );
         $this->assertSame( 'Über die Firma', $de->meta->{'meta-tags'}->data->description ?? null );
+
+        // the summary token of translations without body doesn't use the body of the source language
+        $fr = PageView::language( 'fr' )->findOrFail( $page->id );
+
+        $this->assertNull( $fr->meta->{'meta-tags'}->data->description ?? null );
+        $this->assertSame( 'À propos', $fr->title );
+    }
+
+
+    public function testImportMetaRemovesUnresolvedTokens(): void
+    {
+        $this->tables( 'config' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( [
+            ['name' => 'metatag.metatag_defaults.node', 'data' => serialize( ['tags' => [
+                'title' => '[node:title] | [site:name] | Shop', 'description' => '[node:unknown] Welcome', 'og_image' => '[site:url]logo.png',
+            ]] )],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/sites/default/files'] ) );
+
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+
+        // the tokens are removed from the texts without the dangling separators, URLs with tokens are left out
+        $this->assertSame( 'About | Shop', $page->title );
+        $this->assertSame( 'Welcome', $page->meta->{'meta-tags'}->data->description ?? null );
+        $this->assertObjectNotHasProperty( 'social-media', $page->meta );
+        $this->assertSame( 0, File::count() );
     }
 
 
@@ -2163,10 +2325,8 @@ class ImportTest extends ImportTestAbstract
             . '<p><a href="/drupal/sites/default/files/docs/prices.pdf">Price list</a></p>'
             . '<p><a href="https://example.com/drupal/sites/default/files/other.pdf">Other document</a></p>'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/drupal/sites/default/files'] ) );
-        $bindings = $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], 'from "file_managed" where "uri"' ) )->pluck( 'bindings' );
-        $db->disableQueryLog();
+        $bindings = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/drupal/sites/default/files'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], 'from "file_managed" where "uri"' ) )->pluck( 'bindings' );
 
         // the files linked in the texts are fetched at once
         $this->assertEquals( [['public://terms.pdf', 'public://docs/prices.pdf', 'public://other.pdf']], $bindings->values()->all() );
@@ -2185,6 +2345,22 @@ class ImportTest extends ImportTestAbstract
 
         $this->assertSame( ['Price list', 'https://example.com/drupal/sites/default/files/docs/prices.pdf', 'application/pdf'], [$prices->name, $prices->path, $prices->mime] );
         $this->assertSame( ['Other document', 'https://example.com/drupal/sites/default/files/other.pdf'], [$other->name, $other->path] );
+    }
+
+
+    public function testImportPrivateFileLinksCaseInsensitive(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $db->table( 'file_managed' )->insert( ['fid' => 1, 'filename' => 'manual.pdf', 'filemime' => 'application/pdf', 'uri' => 'private://manual.pdf', 'status' => 1] );
+        $db->table( 'node__body' )->where( 'langcode', 'en' )->update( ['body_value' => '<p><a href="/drupal/System/Files/manual.pdf">Manual</a></p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/drupal/sites/default/files'] ) );
+
+        $content = (array) PageView::where( 'name', 'About' )->firstOrFail()->content;
+
+        // the private file is found by its URI although the files directory isn't written in lower case
+        $this->assertSame( ['file'], array_column( $content, 'type' ) );
+        $this->assertSame( 'https://example.com/drupal/system/files/manual.pdf', File::where( 'id', $content[0]->data->file->id )->firstOrFail()->path );
     }
 
     /**
@@ -2286,15 +2462,13 @@ class ImportTest extends ImportTestAbstract
         $this->assertStringContainsString( 'Invalid Drupal role: premium', $output );
         $this->assertStringNotContainsString( 'Premium', $output );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--role' => ['premium:gold']] ) );
-        $grants = $this->queries( $db )->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, ' from "node_access" where "nid" in' ) );
-        $db->disableQueryLog();
+        $grants = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--role' => ['premium:gold']] ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, ' from "node_access" where "nid" in' ) );
         $this->assertStringContainsString( 'Restricted [4] Private to admin roles', Artisan::output() );
 
         // only the used columns of the grants are fetched
         $this->assertCount( 1, $grants );
-        $this->assertStringStartsWith( 'select "nid", "langcode", "gid", "realm" from', (string) $grants->first() );
+        $this->assertStringStartsWith( 'select "nid", "langcode", "fallback", "gid", "realm" from', (string) $grants->first() );
 
         $access = fn( string $name ) => PageView::where( 'name', $name )->firstOrFail()->accessValues();
 
@@ -2330,6 +2504,282 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testRestrictedNodesAreNotEmbeddedOrReferenced(): void
+    {
+        $this->createRestrictedNodes();
+
+        $schema = Schema::connection( 'drupal' );
+        $schema->create( 'node__field_ref', function( Blueprint $table ) {
+            $table->unsignedInteger( 'entity_id' );
+            $table->string( 'langcode' );
+            $table->boolean( 'deleted' )->default( false );
+            $table->unsignedInteger( 'delta' )->default( 0 );
+            $table->string( 'field_ref_target_id' );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( [
+            ['name' => 'field.storage.node.body', 'data' => serialize( ['type' => 'text_with_summary'] )],
+            ['name' => 'field.storage.node.field_ref', 'data' => serialize( ['type' => 'entity_reference', 'settings' => ['target_type' => 'node']] )],
+            ['name' => 'core.entity_view_display.node.page.default', 'data' => serialize( ['content' => [
+                'body' => ['weight' => 0, 'label' => 'hidden'], 'field_ref' => ['weight' => 1, 'label' => 'hidden'],
+            ]] )],
+        ] );
+        $db->table( 'node__body' )->where( 'entity_id', 1 )->where( 'langcode', 'en' )->update( ['body_value' => '<p>Hi</p>'
+            . '<drupal-entity data-entity-type="node" data-entity-id="2"></drupal-entity>'
+            . '<drupal-entity data-entity-type="node" data-entity-uuid="node-3"></drupal-entity>'
+            . '<drupal-entity data-entity-type="node" data-entity-id="5" data-entity-embed-display="entity_reference:entity_reference_label"></drupal-entity>'] );
+        $db->table( 'node__field_ref' )->insert( [
+            ['entity_id' => 1, 'langcode' => 'en', 'delta' => 0, 'field_ref_target_id' => '2'],
+            ['entity_id' => 1, 'langcode' => 'en', 'delta' => 1, 'field_ref_target_id' => '3'],
+            ['entity_id' => 1, 'langcode' => 'en', 'delta' => 2, 'field_ref_target_id' => '5'],
+        ] );
+
+        Access::using( fn() => ['administrator', 'gold'] );
+
+        // the grants of the embedded node which isn't imported are fetched together with the ones of the other embedded nodes
+        $grants = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--types' => 'page', '--role' => ['premium:gold']] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], ' from "node_access" where "nid" in' ) );
+        $content = (string) json_encode( PageView::where( 'name', 'About' )->firstOrFail()->content );
+
+        $this->assertNull( PageView::where( 'name', 'About' )->firstOrFail()->accessValues() );
+        $this->assertSame( ['administrator', 'gold'], PageView::where( 'name', 'Premium' )->firstOrFail()->accessValues() );
+
+        // public nodes are embedded and referenced
+        $this->assertStringContainsString( 'Public', $content );
+        $this->assertStringContainsString( 'Public text', $content );
+
+        // titles and summaries of restricted nodes aren't shown on public pages
+        $this->assertStringNotContainsString( 'Premium', $content );
+        $this->assertStringNotContainsString( 'Secret', $content );
+        $this->assertStringNotContainsString( 'TOPSECRET', $content );
+        $this->assertCount( 2, $grants );
+
+        Access::using( null );
+    }
+
+
+    public function testRestrictedDefaultTranslationsAreNotEmbeddedOrReferenced(): void
+    {
+        $this->createRestrictedNodes();
+
+        Schema::connection( 'drupal' )->create( 'node__field_ref', function( Blueprint $table ) {
+            $table->unsignedInteger( 'entity_id' );
+            $table->string( 'langcode' );
+            $table->boolean( 'deleted' )->default( false );
+            $table->unsignedInteger( 'delta' )->default( 0 );
+            $table->string( 'field_ref_target_id' );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( [
+            ['name' => 'field.storage.node.body', 'data' => serialize( ['type' => 'text_with_summary'] )],
+            ['name' => 'field.storage.node.field_ref', 'data' => serialize( ['type' => 'entity_reference', 'settings' => ['target_type' => 'node']] )],
+            ['name' => 'core.entity_view_display.node.page.default', 'data' => serialize( ['content' => [
+                'body' => ['weight' => 0, 'label' => 'hidden'], 'field_ref' => ['weight' => 1, 'label' => 'hidden'],
+            ]] )],
+        ] );
+        // the premium node has a public German translation but no French one, so its restricted default translation is shown in French
+        $db->table( 'node_field_data' )->insert( ['nid' => 3, 'type' => 'page', 'langcode' => 'de', 'title' => 'Premium DE', 'default_langcode' => 0] );
+        $db->table( 'node_access' )->insert( [
+            ['nid' => 3, 'langcode' => 'de', 'fallback' => 0, 'gid' => 1, 'realm' => 'content_access_rid'],
+            ['nid' => 1, 'langcode' => 'fr', 'fallback' => 0, 'gid' => 1, 'realm' => 'content_access_rid'],
+            ['nid' => 1, 'langcode' => 'de', 'fallback' => 0, 'gid' => 1, 'realm' => 'content_access_rid'],
+        ] );
+        $db->table( 'node__body' )->where( 'entity_id', 1 )->where( 'langcode', 'fr' )->update( ['body_value' => '<p>Bonjour</p>'
+            . '<drupal-entity data-entity-type="node" data-entity-id="2"></drupal-entity>'
+            . '<drupal-entity data-entity-type="node" data-entity-id="3"></drupal-entity>'] );
+        $db->table( 'node__field_ref' )->insert( [
+            ['entity_id' => 1, 'langcode' => 'fr', 'delta' => 0, 'field_ref_target_id' => '2'],
+            ['entity_id' => 1, 'langcode' => 'fr', 'delta' => 1, 'field_ref_target_id' => '3'],
+        ] );
+
+        Access::using( fn() => ['administrator', 'gold'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--types' => 'page', '--role' => ['premium:gold']] ) );
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+        $content = (string) json_encode( PageView::language( 'fr' )->findOrFail( $page->id )->content );
+
+        $this->assertNull( $page->accessValues() );
+        $this->assertStringContainsString( 'Public text', $content );
+
+        // the grants of the German translation don't apply to the default translation shown in French
+        $this->assertStringNotContainsString( 'Premium', $content );
+        $this->assertStringNotContainsString( 'TOPSECRET', $content );
+
+        Access::using( null );
+    }
+
+
+    public function testRestrictedTranslationsAreNotListedOnTermPages(): void
+    {
+        Schema::connection( 'drupal' )->table( 'node_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'changed' )->default( 0 );
+        } );
+        Schema::connection( 'drupal' )->create( 'node_access', function( Blueprint $table ) {
+            $table->unsignedInteger( 'nid' );
+            $table->string( 'langcode' )->default( '' );
+            $table->boolean( 'fallback' )->default( true );
+            $table->unsignedInteger( 'gid' );
+            $table->string( 'realm' );
+            $table->unsignedInteger( 'grant_view' )->default( 1 );
+        } );
+        $this->tables( 'key_value', 'taxonomy_term_field_data', 'taxonomy_index' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node_field_data' )->update( ['changed' => strtotime( '2026-01-01' )] );
+        $db->table( 'node_field_data' )->where( 'nid', 1 )->where( 'langcode', 'de' )->update( ['title' => 'Geheimtitel'] );
+        $db->table( 'key_value' )->insert( ['collection' => 'state', 'name' => 'content_access_roles_gids', 'value' => serialize( ['premium' => 3] )] );
+        $db->table( 'node_access' )->insert( [
+            ['nid' => 1, 'langcode' => 'en', 'gid' => 0, 'realm' => 'all'],
+            ['nid' => 1, 'langcode' => 'fr', 'gid' => 0, 'realm' => 'all'],
+            ['nid' => 1, 'langcode' => 'de', 'gid' => 3, 'realm' => 'content_access_rid'],
+        ] );
+        $db->table( 'taxonomy_term_field_data' )->insert( [
+            ['tid' => 7, 'vid' => 'tags', 'langcode' => 'en', 'name' => 'News', 'description__value' => null, 'description__format' => null, 'default_langcode' => 1],
+            ['tid' => 7, 'vid' => 'tags', 'langcode' => 'de', 'name' => 'Nachrichten', 'description__value' => null, 'description__format' => null, 'default_langcode' => 0],
+        ] );
+        $db->table( 'taxonomy_index' )->insert( [['nid' => 1, 'tid' => 7]] );
+        $db->table( 'path_alias' )->insert( [
+            ['path' => '/taxonomy/term/7', 'alias' => '/tags/news', 'langcode' => 'en'],
+            ['path' => '/taxonomy/term/7', 'alias' => '/schlagworte/neu', 'langcode' => 'de'],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) );
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+        $term = PageView::where( 'name', 'News' )->firstOrFail();
+
+        // the title of the translation restricted further isn't listed on the term page in its language
+        $this->assertSame( 0, PageView::language( 'de' )->findOrFail( $page->id )->status );
+        $this->assertStringContainsString( 'About', (string) json_encode( $term->content ) );
+        $this->assertStringNotContainsString( 'Geheimtitel', (string) json_encode( PageView::language( 'de' )->findOrFail( $term->id )->content ) );
+
+        // the translations kept as disabled variants of unchanged nodes aren't listed either
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags', '--since' => '2026-02-01'] ) );
+        $this->assertStringContainsString( 'Unchanged: About', Artisan::output() );
+        $this->assertStringNotContainsString( 'Geheimtitel', (string) json_encode( PageView::language( 'de' )->findOrFail( $term->id )->content ) );
+    }
+
+
+    public function testRestrictedNodesAreNotListedOnTermPages(): void
+    {
+        $this->createRestrictedNodes();
+        $this->tables( 'taxonomy_term_field_data', 'taxonomy_index' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'taxonomy_term_field_data' )->insert(
+            ['tid' => 7, 'vid' => 'tags', 'langcode' => 'en', 'name' => 'News', 'description__value' => null, 'description__format' => null, 'default_langcode' => 1]
+        );
+        $db->table( 'taxonomy_index' )->insert( [['nid' => 1, 'tid' => 7], ['nid' => 2, 'tid' => 7], ['nid' => 3, 'tid' => 7]] );
+        $db->table( 'path_alias' )->insert( ['path' => '/taxonomy/term/7', 'alias' => '/tags/news', 'langcode' => 'en'] );
+
+        Access::using( fn() => ['administrator', 'gold'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags', '--role' => ['premium:gold']] ) );
+        $content = (string) json_encode( PageView::where( 'name', 'News' )->firstOrFail()->content );
+
+        $this->assertSame( ['administrator', 'gold'], PageView::where( 'name', 'Premium' )->firstOrFail()->accessValues() );
+        $this->assertStringContainsString( 'About', $content );
+        $this->assertStringContainsString( 'Public', $content );
+        $this->assertStringNotContainsString( 'Premium', $content );
+
+        Access::using( null );
+    }
+
+
+    public function testRestrictedPageVariantsAreDisabledTogether(): void
+    {
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        Schema::connection( 'drupal' )->create( 'node_access', function( Blueprint $table ) {
+            $table->unsignedInteger( 'nid' );
+            $table->string( 'langcode' )->default( '' );
+            $table->boolean( 'fallback' )->default( true );
+            $table->unsignedInteger( 'gid' );
+            $table->string( 'realm' );
+            $table->unsignedInteger( 'grant_view' )->default( 1 );
+        } );
+        $this->tables( 'key_value' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'key_value' )->insert( ['collection' => 'state', 'name' => 'content_access_roles_gids', 'value' => serialize( ['premium' => 3] )] );
+        $db->table( 'node_access' )->insert( ['nid' => 1, 'langcode' => 'en', 'gid' => 3, 'realm' => 'content_access_rid'] );
+
+        $fail = true;
+        \Aimeos\Cms\Models\Version::creating( function( $version ) use ( &$fail ) {
+            if( $fail && $version->lang === 'fr' ) {
+                throw new \RuntimeException( 'Version not saved' );
+            }
+        } );
+
+        try {
+            // the restricted node fails because no frontend access restrictions are set up
+            $this->assertSame( 1, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+        } finally {
+            $fail = false;
+        }
+
+        $output = Artisan::output();
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+
+        // the variants of the page are disabled in one transaction, so all stay enabled if one fails
+        // the page is reported by the path of one of its variants depending on the order returned by the database
+        $this->assertMatchesRegularExpression( '#Failed to import page /(about|ueber-uns|à-propos): Version not saved#u', $output );
+        $this->assertStringNotContainsString( 'Disabled /about [en]', $output );
+        $this->assertSame( 1, $page->status );
+        $this->assertSame( 1, PageView::language( 'de' )->findOrFail( $page->id )->status );
+    }
+
+
+    public function testRestrictedTranslationsAreDisabled(): void
+    {
+        Schema::connection( 'drupal' )->table( 'node_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'changed' )->default( 0 );
+        } );
+        Schema::connection( 'drupal' )->create( 'node_access', function( Blueprint $table ) {
+            $table->unsignedInteger( 'nid' );
+            $table->string( 'langcode' )->default( '' );
+            $table->boolean( 'fallback' )->default( true );
+            $table->unsignedInteger( 'gid' );
+            $table->string( 'realm' );
+            $table->unsignedInteger( 'grant_view' )->default( 1 );
+        } );
+        $this->tables( 'key_value' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node_field_data' )->update( ['changed' => strtotime( '2026-01-01' )] );
+        $db->table( 'key_value' )->insert( ['collection' => 'state', 'name' => 'content_access_roles_gids', 'value' => serialize( ['premium' => 3] )] );
+        $db->table( 'node_access' )->insert( [
+            ['nid' => 1, 'langcode' => 'en', 'gid' => 0, 'realm' => 'all'],
+            ['nid' => 1, 'langcode' => 'de', 'gid' => 3, 'realm' => 'content_access_rid'],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+
+        // translations only visible for some roles aren't published on the public page
+        $this->assertNull( $page->accessValues() );
+        $this->assertSame( 1, $page->status );
+        $this->assertSame( 0, PageView::language( 'de' )->findOrFail( $page->id )->status );
+        $this->assertStringContainsString( 'Disabled translation [1] Über uns [de] because its Drupal node access is restricted', Artisan::output() );
+        $this->assertSame( 1, PageView::language( 'fr' )->findOrFail( $page->id )->status );
+
+        // translations are published again if Drupal grants access to everyone
+        $db->table( 'node_access' )->where( 'langcode', 'de' )->update( ['gid' => 0, 'realm' => 'all'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+        $this->assertSame( 1, PageView::language( 'de' )->findOrFail( $page->id )->status );
+
+        // translations of unchanged nodes are disabled too if their access is restricted further since
+        $db->table( 'node_access' )->where( 'langcode', 'de' )->update( ['gid' => 3, 'realm' => 'content_access_rid'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01'] ) );
+        $this->assertStringContainsString( 'Unchanged: About', Artisan::output() );
+        $this->assertSame( 0, PageView::language( 'de' )->findOrFail( $page->id )->status );
+        $this->assertSame( 1, PageView::language( 'fr' )->findOrFail( $page->id )->status );
+    }
+
+
     public function testAccessOfPageChangedTwice(): void
     {
         Access::using( fn() => ['gold'] );
@@ -2355,14 +2805,7 @@ class ImportTest extends ImportTestAbstract
         $this->createBlockTables();
 
         $schema = Schema::connection( 'drupal' );
-        $schema->create( 'node_access', function( Blueprint $table ) {
-            $table->unsignedInteger( 'nid' );
-            $table->string( 'langcode' )->default( '' );
-            $table->unsignedInteger( 'gid' );
-            $table->string( 'realm' );
-            $table->unsignedInteger( 'grant_view' )->default( 1 );
-        } );
-        $this->tables( 'taxonomy_index' );
+        $this->tables( 'node_access', 'taxonomy_index' );
         $schema->create( 'permissions_by_term_role', function( Blueprint $table ) {
             $table->unsignedInteger( 'tid' );
             $table->string( 'rid' );
@@ -2389,14 +2832,7 @@ class ImportTest extends ImportTestAbstract
         $this->createBlockTables();
 
         $schema = Schema::connection( 'drupal' );
-        $schema->create( 'node_access', function( Blueprint $table ) {
-            $table->unsignedInteger( 'nid' );
-            $table->string( 'langcode' )->default( '' );
-            $table->unsignedInteger( 'gid' );
-            $table->string( 'realm' );
-            $table->unsignedInteger( 'grant_view' )->default( 1 );
-        } );
-        $this->tables( 'taxonomy_index' );
+        $this->tables( 'node_access', 'taxonomy_index' );
         $schema->create( 'permissions_by_term_role', function( Blueprint $table ) {
             $table->unsignedInteger( 'tid' );
             $table->string( 'rid' );
@@ -2456,21 +2892,7 @@ class ImportTest extends ImportTestAbstract
     {
         $schema = Schema::connection( 'drupal' );
         $schema->table( 'node_field_data', fn( Blueprint $table ) => $table->unsignedInteger( 'vid' )->nullable() );
-        $schema->create( 'node_field_revision', function( Blueprint $table ) {
-            $table->unsignedInteger( 'nid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-        } );
-        $schema->create( 'node_revision__body', function( Blueprint $table ) {
-            $table->unsignedInteger( 'entity_id' );
-            $table->unsignedInteger( 'revision_id' );
-            $table->string( 'langcode' );
-            $table->boolean( 'deleted' )->default( false );
-            $table->unsignedInteger( 'delta' )->default( 0 );
-            $table->text( 'body_value' );
-            $table->string( 'body_format' )->default( 'basic_html' );
-        } );
+        $this->tables( 'node_field_revision', 'node_revision__body' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'node_field_data' )->where( 'nid', 1 )->update( ['vid' => 1] );
@@ -2493,10 +2915,8 @@ class ImportTest extends ImportTestAbstract
             ['entity_id' => 3, 'revision_id' => 6, 'langcode' => 'en', 'body_value' => '<p>Jobs draft text</p>'],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], ' from "node_revision__body" ' ) );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], ' from "node_revision__body" ' ) );
 
         // the drafts of all nodes are fetched at once
         $this->assertCount( 1, $queries );
@@ -2507,6 +2927,98 @@ class ImportTest extends ImportTestAbstract
             $draft = PageView::where( 'name', $name )->firstOrFail()->versions()->where( 'published', false )->sole();
             $this->assertStringContainsString( $text, (string) json_encode( $draft->aux ), $name );
         }
+    }
+
+
+    public function testImportDraftParagraphRevisions(): void
+    {
+        $schema = Schema::connection( 'drupal' );
+        $this->tables( 'config', 'node_revision__body' );
+        $schema->table( 'node_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'vid' )->nullable();
+        } );
+        $schema->create( 'node_field_revision', function( Blueprint $table ) {
+            $table->unsignedInteger( 'nid' );
+            $table->unsignedInteger( 'vid' );
+            $table->string( 'langcode' );
+            $table->string( 'title' );
+            $table->boolean( 'revision_translation_affected' )->default( true );
+        } );
+
+        foreach( ['node__field_content' => null, 'node_revision__field_content' => 'revision_id', 'paragraph__field_text' => null, 'paragraph_revision__field_text' => 'revision_id'] as $name => $column )
+        {
+            $schema->create( $name, function( Blueprint $table ) use ( $name, $column ) {
+                $table->unsignedInteger( 'entity_id' );
+                $column ? $table->unsignedInteger( $column ) : null;
+                $table->string( 'langcode' );
+                $table->boolean( 'deleted' )->default( false );
+                $table->unsignedInteger( 'delta' )->default( 0 );
+
+                if( str_contains( $name, 'field_content' ) ) {
+                    $table->unsignedInteger( 'field_content_target_id' );
+                    $table->unsignedInteger( 'field_content_target_revision_id' );
+                } else {
+                    $table->text( 'field_text_value' );
+                    $table->string( 'field_text_format' );
+                }
+            } );
+        }
+
+        $schema->create( 'paragraphs_item_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'id' );
+            $table->string( 'type' );
+            $table->string( 'langcode' );
+            $table->boolean( 'status' )->default( true );
+            $table->boolean( 'default_langcode' )->default( true );
+        } );
+        $schema->create( 'paragraphs_item_revision_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'id' );
+            $table->unsignedInteger( 'revision_id' );
+            $table->string( 'langcode' );
+            $table->boolean( 'status' )->default( true );
+            $table->boolean( 'default_langcode' )->default( true );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( [
+            ['name' => 'field.storage.node.field_content', 'data' => serialize( ['type' => 'entity_reference_revisions', 'settings' => ['target_type' => 'paragraph']] )],
+            ['name' => 'field.storage.paragraph.field_text', 'data' => serialize( ['type' => 'text_long'] )],
+            ['name' => 'field.field.paragraph.text.field_text', 'data' => serialize( ['field_name' => 'field_text'] )],
+            ['name' => 'core.entity_view_display.node.page.default', 'data' => serialize( ['content' => ['field_content' => ['weight' => 0]]] )],
+        ] );
+        $db->table( 'node_field_data' )->where( 'nid', 1 )->update( ['vid' => 1] );
+        $db->table( 'node_field_revision' )->insert( [
+            ['nid' => 1, 'vid' => 1, 'langcode' => 'en', 'title' => 'About'],
+            ['nid' => 1, 'vid' => 3, 'langcode' => 'en', 'title' => 'About draft'],
+        ] );
+        $ref = ['entity_id' => 1, 'langcode' => 'en', 'field_content_target_id' => 7];
+        $db->table( 'node__field_content' )->insert( $ref + ['field_content_target_revision_id' => 10] );
+        $db->table( 'node_revision__field_content' )->insert( [
+            $ref + ['revision_id' => 1, 'field_content_target_revision_id' => 10],
+            $ref + ['revision_id' => 3, 'field_content_target_revision_id' => 11],
+        ] );
+        $db->table( 'paragraphs_item_field_data' )->insert( ['id' => 7, 'type' => 'text', 'langcode' => 'en'] );
+        $db->table( 'paragraphs_item_revision_field_data' )->insert( [
+            ['id' => 7, 'revision_id' => 10, 'langcode' => 'en'],
+            ['id' => 7, 'revision_id' => 11, 'langcode' => 'en'],
+        ] );
+        $text = ['entity_id' => 7, 'langcode' => 'en', 'field_text_format' => 'basic_html'];
+        $db->table( 'paragraph__field_text' )->insert( $text + ['field_text_value' => '<p>Published paragraph</p>'] );
+        $db->table( 'paragraph_revision__field_text' )->insert( [
+            $text + ['revision_id' => 10, 'field_text_value' => '<p>Published paragraph</p>'],
+            $text + ['revision_id' => 11, 'field_text_value' => '<p>Draft paragraph</p>'],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+        $draft = $page->versions()->where( 'published', false )->firstOrFail();
+
+        // the draft shows the values of the paragraph revision it references, the page the published ones
+        $this->assertStringContainsString( 'Published paragraph', (string) json_encode( $page->content ) );
+        $this->assertSame( 'About draft', $draft->data->title );
+        $this->assertStringContainsString( 'Draft paragraph', (string) json_encode( $draft->aux ) );
+        $this->assertStringNotContainsString( 'Published paragraph', (string) json_encode( $draft->aux ) );
     }
 
 
@@ -2525,15 +3037,7 @@ class ImportTest extends ImportTestAbstract
             $table->string( 'title' );
             $table->boolean( 'revision_translation_affected' )->default( true );
         } );
-        $schema->create( 'node_revision__body', function( Blueprint $table ) {
-            $table->unsignedInteger( 'entity_id' );
-            $table->unsignedInteger( 'revision_id' );
-            $table->string( 'langcode' );
-            $table->boolean( 'deleted' )->default( false );
-            $table->unsignedInteger( 'delta' )->default( 0 );
-            $table->text( 'body_value' );
-            $table->string( 'body_format' )->default( 'basic_html' );
-        } );
+        $this->tables( 'node_revision__body' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'node_field_data' )->where( 'nid', 1 )->where( 'langcode', 'en' )->update( ['vid' => 1, 'unpublish_on' => time() + 86400] );
@@ -2618,10 +3122,8 @@ class ImportTest extends ImportTestAbstract
         $this->assertStringNotContainsString( '[1] About', $output );
         $this->assertFalse( PageView::where( 'name', 'New' )->exists() );
 
-        DB::enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01'] ) );
-        $queries = $this->queries( DB::connection() )->pluck( 'query' );
-        DB::disableQueryLog();
+        $queries = $this->logged( DB::connection(), fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01'] ) ) )
+            ->pluck( 'query' );
         $output = Artisan::output();
 
         // the variants of the pages of unchanged nodes are prefetched together with the pages of the next nodes
@@ -2639,6 +3141,99 @@ class ImportTest extends ImportTestAbstract
         $output = Artisan::output();
         $this->assertStringContainsString( 'Invalid date for --since: invalid date', $output );
         $this->assertStringNotContainsString( 'About', $output );
+    }
+
+
+    public function testImportSinceMovesTranslationsOfChangedAliases(): void
+    {
+        Schema::connection( 'drupal' )->table( 'node_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'changed' )->default( 0 );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node_field_data' )->update( ['changed' => strtotime( '2026-01-01' )] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+        $this->assertSame( 'ueber-uns', PageView::language( 'de' )->findOrFail( $page->id )->path );
+
+        // the URL alias of the translation changes without changing the translation itself
+        $db->table( 'path_alias' )->where( 'langcode', 'de' )->where( 'path', '/node/1' )->update( ['alias' => '/wir'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01'] ) );
+
+        $this->assertStringContainsString( 'Unchanged: About (/about)', Artisan::output() );
+        $this->assertSame( 'wir', PageView::language( 'de' )->findOrFail( $page->id )->path );
+        $this->assertSame( 'à-propos', PageView::language( 'fr' )->findOrFail( $page->id )->path );
+    }
+
+
+    public function testImportSinceRestoresTrashedAndMissingVariantsOfKeptNodes(): void
+    {
+        Schema::connection( 'drupal' )->table( 'node_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'changed' )->default( 0 );
+        } );
+        DB::connection( 'drupal' )->table( 'node_field_data' )->update( ['changed' => strtotime( '2026-01-01' )] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+
+        // variants removed or trashed in Pagible are imported again like without --since although the node is unchanged
+        PageVariant::where( 'page_id', $page->id )->where( 'lang', 'fr' )->firstOrFail()->forceDelete();
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01'] ) );
+        $this->assertStringContainsString( 'Unchanged: About (/about)', Artisan::output() );
+        $this->assertSame( 'à-propos', PageView::language( 'fr' )->findOrFail( $page->id )->path );
+
+        PageVariant::where( 'page_id', $page->id )->where( 'lang', 'de' )->firstOrFail()->delete();
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01'] ) );
+        $this->assertSame( 0, PageVariant::onlyTrashed()->where( 'page_id', $page->id )->count() );
+        $this->assertSame( 'ueber-uns', PageView::language( 'de' )->findOrFail( $page->id )->path );
+    }
+
+
+    public function testImportSinceKeepsVariantsWhoseUrlIsUsedByAnotherPage(): void
+    {
+        Schema::connection( 'drupal' )->table( 'node_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'changed' )->default( 0 );
+        } );
+        DB::connection( 'drupal' )->table( 'node_field_data' )->update( ['changed' => strtotime( '2026-01-01' )] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+
+        // the URL of the removed variant is used by a variant changed in Pagible, so saveVariant() would skip it in every run
+        PageVariant::where( 'page_id', $page->id )->where( 'lang', 'fr' )->firstOrFail()->forceDelete();
+        PageVariant::where( 'page_id', $page->id )->where( 'lang', 'de' )->update( ['path' => 'à-propos', 'editor' => 'someone'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01'] ) );
+        $output = Artisan::output();
+
+        $this->assertStringContainsString( 'Unchanged: About (/about)', $output );
+        $this->assertStringNotContainsString( 'URL is used by another page', $output );
+        $this->assertNull( PageView::language( 'fr' )->find( $page->id ) );
+    }
+
+
+    public function testImportSinceMovesTranslationsOfChangedLanguageDomains(): void
+    {
+        Schema::connection( 'drupal' )->table( 'node_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'changed' )->default( 0 );
+        } );
+        DB::connection( 'drupal' )->table( 'node_field_data' )->update( ['changed' => strtotime( '2026-01-01' )] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--language' => ['de:de:https://example.de/']] ) );
+        $page = PageView::where( 'name', 'About' )->firstOrFail();
+        $this->assertSame( 'example.de', PageView::language( 'de' )->findOrFail( $page->id )->domain );
+
+        // the domain of the language changes without changing the translation itself
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--language' => ['de:de:https://example.at/'], '--since' => '2026-02-01'] ) );
+
+        $this->assertStringContainsString( 'Unchanged: About (/about)', Artisan::output() );
+        $this->assertSame( 'example.at', PageView::language( 'de' )->findOrFail( $page->id )->domain );
+        $this->assertSame( 'ueber-uns', PageView::language( 'de' )->findOrFail( $page->id )->path );
     }
 
 
@@ -2669,10 +3264,8 @@ class ImportTest extends ImportTestAbstract
             ['nid' => 2, 'vid' => 4, 'langcode' => 'en', 'title' => 'Team draft', 'changed' => strtotime( '2026-03-01' )],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01', '--dry-run' => true] ) );
-        $queries = $this->queries( $db )->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, 'max(' ) || str_contains( $query, 'MAX(' ) );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01', '--dry-run' => true] ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, 'max(' ) || str_contains( $query, 'MAX(' ) );
         $output = Artisan::output();
 
         $this->assertStringContainsString( '  [2] Team (page)', $output );
@@ -2864,19 +3457,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportViewsPages(): void
     {
-        $this->tables( 'config' );
-        Schema::connection( 'drupal' )->create( 'menu_link_content_data', function( Blueprint $table ) {
-            $table->id();
-            $table->string( 'uuid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-            $table->string( 'menu_name' );
-            $table->string( 'link__uri' );
-            $table->string( 'parent' )->nullable();
-            $table->boolean( 'enabled' )->default( true );
-            $table->integer( 'weight' )->default( 0 );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
+        $this->tables( 'config', 'menu_link_content_data' );
 
         $view = fn( string $label, string $path, bool $status = true, array $options = [] ) => serialize( ['status' => $status, 'label' => $label, 'display' => [
             'default' => ['display_plugin' => 'default', 'display_options' => []],
@@ -2942,20 +3523,110 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testViewsPagesDontUseUrlsOfTranslations(): void
+    {
+        $this->tables( 'config', 'menu_link_content_data' );
+
+        DB::connection( 'drupal' )->table( 'config' )->insert( ['name' => 'views.view.news', 'data' => serialize( ['status' => true, 'label' => 'News', 'display' => [
+            'page_1' => ['display_plugin' => 'page', 'display_options' => ['path' => 'news']],
+        ]] )] );
+        DB::connection( 'drupal' )->table( 'menu_link_content_data' )->insert(
+            ['uuid' => 'n', 'langcode' => 'en', 'title' => 'Latest news', 'menu_name' => 'main', 'link__uri' => 'route:view.news.page_1', 'parent' => null]
+        );
+        $data = ['name' => 'Manual', 'title' => 'Manual', 'path' => 'manual', 'tag' => 'page', 'domain' => 'example.com', 'lang' => 'en', 'status' => 1, 'editor' => 'admin'];
+        $page = Pages::create( $data, [] );
+        \Aimeos\Cms\Import\Variants::save( $page, ['lang' => 'de', 'domain' => 'example.com'], 'news', ['name' => 'Neuigkeiten', 'title' => 'Neuigkeiten'] + $data,
+            ['elements' => []], 'admin', null, \Aimeos\Cms\Import\Variants::source( $page ) );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // the URLs of translations are only found among all variants
+        $this->assertStringContainsString( 'Skipped placeholder page: Latest news (/news) for the Views page "news" (URL is used by another page)', Artisan::output() );
+        $this->assertSame( 'Neuigkeiten', PageVariant::where( 'domain', 'example.com' )->where( 'path', 'news' )->sole()->name );
+    }
+
+
+    public function testViewsPagesDontUsePagesOfOtherEditors(): void
+    {
+        $this->tables( 'config', 'menu_link_content_data' );
+
+        DB::connection( 'drupal' )->table( 'config' )->insert( ['name' => 'views.view.news', 'data' => serialize( ['status' => true, 'label' => 'News', 'display' => [
+            'page_1' => ['display_plugin' => 'page', 'display_options' => ['path' => 'news']],
+        ]] )] );
+        DB::connection( 'drupal' )->table( 'menu_link_content_data' )->insert( [
+            ['uuid' => 'n', 'langcode' => 'en', 'title' => 'Latest news', 'menu_name' => 'main', 'link__uri' => 'route:view.news.page_1', 'parent' => null],
+            ['uuid' => 'a', 'langcode' => 'en', 'title' => 'About', 'menu_name' => 'main', 'link__uri' => 'entity:node/1', 'parent' => 'menu_link_content:n'],
+        ] );
+        $data = ['name' => 'Manual', 'title' => 'Manual', 'path' => 'news', 'tag' => 'page', 'domain' => 'example.com', 'lang' => 'en', 'status' => 1, 'editor' => 'admin'];
+        $manual = Pages::create( $data, [] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // pages of other editors at the URL of the Views page are no placeholders and get no menu children
+        $this->assertStringContainsString( 'Skipped placeholder page: Latest news (/news) for the Views page "news" (URL is used by another page)', Artisan::output() );
+        $this->assertNotSame( $manual->id, PageView::where( 'name', 'About' )->firstOrFail()->parent_id );
+        $this->assertSame( 'Manual', PageView::where( 'path', 'news' )->sole()->name );
+    }
+
+
+    public function testCreatedViewsPagesDontFetchVariants(): void
+    {
+        $this->tables( 'config', 'menu_link_content_data' );
+
+        DB::connection( 'drupal' )->table( 'config' )->insert( [
+            ['name' => 'language.negotiation', 'data' => serialize( ['url' => ['source' => 'path_prefix', 'prefixes' => ['en' => '', 'de' => 'de']]] )],
+            ['name' => 'views.view.news', 'data' => serialize( ['status' => true, 'label' => 'News', 'display' => [
+                'page_1' => ['display_plugin' => 'page', 'display_options' => ['path' => 'news']],
+            ]] )],
+        ] );
+        DB::connection( 'drupal' )->table( 'menu_link_content_data' )->insert( [
+            ['uuid' => 'n', 'langcode' => 'en', 'title' => 'Latest news', 'menu_name' => 'main', 'link__uri' => 'route:view.news.page_1', 'parent' => null],
+            ['uuid' => 'n', 'langcode' => 'de', 'title' => 'Neuigkeiten', 'menu_name' => 'main', 'link__uri' => 'route:view.news.page_1', 'parent' => null],
+        ] );
+        DB::connection( 'drupal' )->table( 'menu_link_content_data' )->where( 'langcode', 'de' )->update( ['default_langcode' => 0] );
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+        DB::disableQueryLog();
+
+        $news = PageView::where( 'name', 'Latest news' )->firstOrFail();
+        $selects = array_filter( DB::getQueryLog(), fn( $query ) => str_starts_with( $query['query'], 'select' ) && in_array( $news->id, $query['bindings'], true ) );
+
+        // the variants of the just created placeholder page aren't fetched, the translation is created nevertheless
+        $this->assertSame( 'Neuigkeiten', PageView::language( 'de' )->findOrFail( $news->id )->name );
+        $this->assertSame( [], array_values( array_map( fn( $query ) => $query['query'], $selects ) ) );
+    }
+
+
+    public function testViewsPagesChangedInPagibleStayPlaceholders(): void
+    {
+        $this->tables( 'config', 'menu_link_content_data' );
+
+        DB::connection( 'drupal' )->table( 'config' )->insert( ['name' => 'views.view.news', 'data' => serialize( ['status' => true, 'label' => 'News', 'display' => [
+            'page_1' => ['display_plugin' => 'page', 'display_options' => ['path' => 'news']],
+        ]] )] );
+        DB::connection( 'drupal' )->table( 'menu_link_content_data' )->insert( [
+            ['uuid' => 'n', 'langcode' => 'en', 'title' => 'Latest news', 'menu_name' => 'main', 'link__uri' => 'route:view.news.page_1', 'parent' => null],
+            ['uuid' => 'a', 'langcode' => 'en', 'title' => 'About', 'menu_name' => 'main', 'link__uri' => 'entity:node/1', 'parent' => 'menu_link_content:n'],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // placeholders saved by another editor since are still used for the menu children
+        $news = PageView::where( 'name', 'Latest news' )->firstOrFail();
+        $news->variant?->forceFill( ['editor' => 'admin', 'status' => 1] )->save();
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        $this->assertStringContainsString( 'Unchanged placeholder page: Latest news (/news)', Artisan::output() );
+        $this->assertSame( $news->id, PageView::where( 'name', 'About' )->firstOrFail()->parent_id );
+    }
+
+
     public function testImportTerms(): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $schema->create( 'taxonomy_term_field_data', function( Blueprint $table ) {
-            $table->unsignedInteger( 'tid' );
-            $table->string( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'name' );
-            $table->text( 'description__value' )->nullable();
-            $table->string( 'description__format' )->nullable();
-            $table->boolean( 'status' )->default( true );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
-        $this->tables( 'taxonomy_index' );
+        $this->tables( 'taxonomy_term_field_data', 'taxonomy_index' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'taxonomy_term_field_data' )->insert( [
@@ -2978,16 +3649,14 @@ class ImportTest extends ImportTestAbstract
             ['path' => '/taxonomy/term/9', 'alias' => '/category', 'langcode' => 'en'],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 1, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) );
-        $log = $this->queries( $db );
+        $log = $this->logged( $db, fn() => $this->assertSame( 1, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) ) );
         $selects = $log->pluck( 'query' )->filter( fn( $query ) => str_starts_with( $query, 'select' ) && str_contains( $query, ' from "taxonomy_index" ' ) );
-        $db->disableQueryLog();
         $output = Artisan::output();
 
         // only the IDs of the terms are fetched for the term pages and the term URLs before the terms are fetched in chunks
         $terms = $log->filter( fn( $query ) => str_contains( $query['query'], ' from "taxonomy_term_field_data" ' ) );
-        $this->assertCount( 2, $terms->filter( fn( $query ) => str_starts_with( $query['query'], 'select "tid" from' ) ) );
+        // the term IDs are fetched once for the term URLs and the term pages
+        $this->assertCount( 1, $terms->filter( fn( $query ) => str_starts_with( $query['query'], 'select "tid" from' ) ) );
         $this->assertSame( [[1, 7, 8]], $terms->filter( fn( $query ) => str_contains( $query['query'], 'where "default_langcode" = ? and "tid" in (?, ?) order by' ) )->pluck( 'bindings' )->values()->all() );
         // the linked terms are fetched for their URLs at once
         $this->assertSame( [[8, 7]], $terms->filter( fn( $query ) => str_contains( $query['query'], 'where "tid" in' ) )->pluck( 'bindings' )->values()->all() );
@@ -3042,11 +3711,12 @@ class ImportTest extends ImportTestAbstract
 
         $urls = $this->createStub( Drupal\Urls::class );
         $urls->method( 'node' )->willReturnCallback( fn( int $nid ) => $paths[$nid] );
+        $urls->method( 'title' )->willReturnCallback( fn( int $nid ) => $titles[$nid] );
         $content = $this->createMock( Drupal\Content::class );
         $content->expects( $this->exactly( 5 ) )->method( 'html' )->with( 'en' )->willReturn( $html );
 
-        $terms = new \Aimeos\Cms\Import\Drupal\Terms( $this->createStub( \Aimeos\Cms\Import\Drupal\Reader::class ), $this->createStub( Drupal\Data::class ),
-            $this->createStub( Drupal\Languages::class ), $urls, $content, $nodes, [], fn() => null );
+        $terms = new \Aimeos\Cms\Import\Drupal\Terms( $this->createStub( \Aimeos\Cms\Import\Drupal\Reader::class ), $this->createStub( Drupal\Schema::class ),
+            $this->createStub( Drupal\Languages::class ), $urls, $content, $nodes, fn() => null );
         $term = (object) ['name' => 'News', 'langcode' => 'en'];
         $list = fn( array $nids ) => '<ul>' . implode( '', array_map( fn( $nid ) => '<li><a href="' . e( $paths[$nid] ) . '">' . e( $titles[$nid] ) . '</a></li>', $nids ) ) . '</ul>';
 
@@ -3075,9 +3745,10 @@ class ImportTest extends ImportTestAbstract
             $resolved[] = $nid;
             return $nid === 2 ? null : "/node-{$nid}";
         } );
+        $urls->method( 'title' )->willReturnCallback( fn( int $nid ) => "Node {$nid}" );
 
-        $terms = new class( $this->createStub( \Aimeos\Cms\Import\Drupal\Reader::class ), $this->createStub( Drupal\Data::class ),
-            $this->createStub( Drupal\Languages::class ), $urls, $this->createStub( Drupal\Content::class ), $nodes, [], fn() => null ) extends \Aimeos\Cms\Import\Drupal\Terms {
+        $terms = new class( $this->createStub( \Aimeos\Cms\Import\Drupal\Reader::class ), $this->createStub( Drupal\Schema::class ),
+            $this->createStub( Drupal\Languages::class ), $urls, $this->createStub( Drupal\Content::class ), $nodes, fn() => null ) extends \Aimeos\Cms\Import\Drupal\Terms {
             protected const LINK_SIZE = 2;
         };
 
@@ -3086,6 +3757,32 @@ class ImportTest extends ImportTestAbstract
 
         $this->assertSame( '<ul><li><a href="/node-1">Node 1</a></li><li><a href="/node-3">Node 3</a></li></ul>', $result['elements'][0]['data']['text'] ?? null );
         $this->assertSame( [1, 2, 3], $resolved );
+    }
+
+
+    public function testTermsOfAllChunksHaveUniqueKeys(): void
+    {
+        $tids = range( 1, \Aimeos\Cms\DB::IN_SIZE + 10 );
+
+        $reader = $this->createStub( \Aimeos\Cms\Import\Drupal\Reader::class );
+        $reader->method( 'termIds' )->willReturn( $tids );
+        $reader->method( 'terms' )->willReturnCallback( fn( array $ids ) => Collection::make( $ids )->map( fn( $tid ) => (object) ['tid' => $tid, 'langcode' => 'en', 'name' => "Term {$tid}"] ) );
+        $reader->method( 'termTranslations' )->willReturn( Collection::make() );
+        $schema = $this->createStub( Drupal\Schema::class );
+        $schema->method( 'hasTable' )->willReturnCallback( fn( string $table ) => $table === 'taxonomy_term_field_data' );
+        // only every second term of the first chunk has an alias, so the first chunk yields fewer items than its size
+        $urls = $this->createStub( Drupal\Urls::class );
+        $urls->method( 'termAlias' )->willReturnCallback( fn( int $tid ) => $tid > \Aimeos\Cms\DB::IN_SIZE || $tid % 2 ? "/tags/term-{$tid}" : null );
+        $urls->method( 'termSlug' )->willReturnCallback( fn( int $tid, string $langcode, string $base ) => $base );
+
+        $terms = new \Aimeos\Cms\Import\Drupal\Terms( $reader, $schema, $this->createStub( Drupal\Languages::class ), $urls,
+            $this->createStub( Drupal\Content::class ), Collection::make(), fn() => null );
+        $chunks = LazyCollection::make( fn() => $terms->all( ['tags'] ) )->chunk( \Aimeos\Cms\DB::IN_SIZE );
+
+        // the items of later term ID chunks don't overwrite the ones of earlier chunks
+        $this->assertSame( array_merge( range( 1, \Aimeos\Cms\DB::IN_SIZE, 2 ), range( \Aimeos\Cms\DB::IN_SIZE + 1, \Aimeos\Cms\DB::IN_SIZE + 10 ) ),
+            $chunks->flatMap( fn( $items ) => $items->map( fn( $item ) => $item['term']->tid )->all() )->values()->all() );
+        $this->assertSame( range( 0, \Aimeos\Cms\DB::IN_SIZE / 2 + 9 ), $chunks->flatMap( fn( $items ) => $items->keys()->all() )->values()->all() );
     }
 
 
@@ -3101,9 +3798,9 @@ class ImportTest extends ImportTestAbstract
         ] );
 
         $data = new Drupal\Data( $reader = new Drupal\V8( $db, fn() => null ) );
-        $languages = new Drupal\Languages( $data, [] );
+        $languages = new Drupal\Languages( $data->schema(), [] );
         $nodes = $this->rows( [1 => (object) ['nid' => 1], 2 => (object) ['nid' => 2]] );
-        $urls = new Drupal\Urls( $reader, $data, $languages, 'en', $nodes, [], fn() => null );
+        $urls = new Drupal\Urls( $reader, $data, $languages, 'en', $nodes, [] );
 
         // the newest alias of each language wins, language neutral aliases are used for all languages
         $this->assertSame( '/about-us', $urls->alias( 1, 'en' ) );
@@ -3123,7 +3820,7 @@ class ImportTest extends ImportTestAbstract
         } );
         $db->table( 'taxonomy_term_field_data' )->insert( [['tid' => 7, 'vid' => 'tags'], ['tid' => 8, 'vid' => 'tags'], ['tid' => 9, 'vid' => 'tags']] );
         $data = new Drupal\Data( $reader = new Drupal\V8( $db, fn() => null ) );
-        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data, [] ), 'en', Collection::make(), [], fn() => null, '', ['tags'] );
+        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data->schema(), [] ), 'en', Collection::make(), [], '', ['tags'] );
 
         $this->assertSame( '/tags/news', $urls->termAlias( 7, 'en' ) );
         $this->assertNull( $urls->termAlias( 8, 'en' ) );
@@ -3144,12 +3841,12 @@ class ImportTest extends ImportTestAbstract
                 yield (object) ['tid' => $tid, 'nid' => $nid];
             }
         } ) );
-        $data = $this->createStub( Drupal\Data::class );
-        $data->method( 'hasTable' )->willReturn( true );
+        $schema = $this->createStub( Drupal\Schema::class );
+        $schema->method( 'hasTable' )->willReturn( true );
         $nodes = $this->rows( array_map( fn( $nid ) => (object) ['nid' => $nid], array_combine( range( 1, 4 ), range( 1, 4 ) ) ) );
 
-        $terms = new class( $reader, $data, $this->createStub( Drupal\Languages::class ), $this->createStub( Drupal\Urls::class ),
-            $this->createStub( Drupal\Content::class ), $nodes, [], fn() => null ) extends \Aimeos\Cms\Import\Drupal\Terms {
+        $terms = new class( $reader, $schema, $this->createStub( Drupal\Languages::class ), $this->createStub( Drupal\Urls::class ),
+            $this->createStub( Drupal\Content::class ), $nodes, fn() => null ) extends \Aimeos\Cms\Import\Drupal\Terms {
             protected const INDEX_SIZE = 2;
 
             /**
@@ -3190,20 +3887,36 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testTermIndexFetchesSmallTermsTogether(): void
+    {
+        $this->tables( 'taxonomy_index' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'taxonomy_index' )->insert( [
+            ['nid' => 1, 'tid' => 7, 'sticky' => 0, 'created' => 100],
+            ['nid' => 2, 'tid' => 7, 'sticky' => 0, 'created' => 300],
+            ['nid' => 3, 'tid' => 7, 'sticky' => 1, 'created' => 50],
+            ['nid' => 4, 'tid' => 8, 'sticky' => 0, 'created' => 100],
+            ['nid' => 5, 'tid' => 9, 'sticky' => 0, 'created' => 100],
+            ['nid' => 6, 'tid' => 9, 'sticky' => 0, 'created' => 400],
+        ] );
+        $reader = new Drupal\V8( $db, fn() => null );
+
+        $log = $this->logged( $db, function() use ( $reader, &$rows ) {
+            $rows = $reader->termIndex( [7, 8, 9, 10], 2 )->map( fn( $row ) => [(int) $row->tid, (int) $row->nid] )->values()->all();
+        } );
+
+        // the rows of the term with more rows than the limit are limited, the ones of the small terms are fetched together
+        $this->assertSame( [[7, 3], [7, 2], [9, 6], [8, 4], [9, 5]], $rows );
+        // one query counts the rows of all terms, one fetches the large term and one the small terms instead of one query per term
+        $this->assertCount( 3, $log );
+        $this->assertSame( [8, 9], $log->last()['bindings'] );
+    }
+
+
     public function testMenuLinkTranslationsReuseParentVariants(): void
     {
-        Schema::connection( 'drupal' )->create( 'menu_link_content_data', function( Blueprint $table ) {
-            $table->id();
-            $table->string( 'uuid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-            $table->string( 'menu_name' );
-            $table->string( 'link__uri' );
-            $table->string( 'parent' )->nullable();
-            $table->boolean( 'enabled' )->default( true );
-            $table->integer( 'weight' )->default( 0 );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
+        $this->tables( 'menu_link_content_data' );
 
         $links = [['uuid' => 'b', 'langcode' => 'en', 'title' => 'About', 'menu_name' => 'main', 'link__uri' => 'entity:node/1', 'parent' => null, 'default_langcode' => 1]];
 
@@ -3220,13 +3933,13 @@ class ImportTest extends ImportTestAbstract
         $variants = fn( array $ids ) => $this->queries( $cms )->filter( fn( $query ) => str_contains( $query['query'], ' from "cms_page_view" where "cms_page_view"."id" = ?' ) )
             ->pluck( 'bindings' )->flatten()->filter( fn( $id ) => in_array( $id, $ids, true ) )->countBy()->all();
 
-        // the variants of the parent page are fetched once for its translations and once for its menu links, new pages have no variants yet
+        // the variants of the parent page are only fetched for its menu links, new pages have no variants yet
         $cms->enableQueryLog();
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
         $cms->disableQueryLog();
 
         $ids = PageView::whereIn( 'name', ['GitHub', 'GitLab', 'Codeberg'] )->pluck( 'id' )->map( fn( $id ) => (string) $id )->all();
-        $this->assertSame( [(string) $about()->id => 2], $variants( [(string) $about()->id, ...$ids] ) );
+        $this->assertSame( [(string) $about()->id => 1], $variants( [(string) $about()->id, ...$ids] ) );
         $this->assertEqualsCanonicalizing( ['ueber-uns/github-de', 'ueber-uns/gitlab-de', 'ueber-uns/codeberg-de'],
             array_map( fn( $id ) => PageView::language( 'de' )->findOrFail( $id )->path, $ids ) );
 
@@ -3315,14 +4028,7 @@ class ImportTest extends ImportTestAbstract
     public function testImportDomainAccess(): void
     {
         $schema = Schema::connection( 'drupal' );
-        $this->tables( 'config' );
-        $schema->create( 'node__field_domain_access', function( Blueprint $table ) {
-            $table->unsignedInteger( 'entity_id' );
-            $table->string( 'langcode' );
-            $table->boolean( 'deleted' )->default( false );
-            $table->unsignedInteger( 'delta' )->default( 0 );
-            $table->string( 'field_domain_access_target_id' );
-        } );
+        $this->tables( 'config', 'node__field_domain_access' );
         $schema->create( 'node__field_domain_all_affiliates', function( Blueprint $table ) {
             $table->unsignedInteger( 'entity_id' );
             $table->string( 'langcode' );
@@ -3390,12 +4096,7 @@ class ImportTest extends ImportTestAbstract
         $this->tables( 'config' );
         $schema->table( 'node_field_data', fn( Blueprint $table ) => $table->unsignedInteger( 'vid' )->nullable() );
         $schema->table( 'node__body', fn( Blueprint $table ) => $table->text( 'body_summary' )->nullable() );
-        $schema->create( 'node_field_revision', function( Blueprint $table ) {
-            $table->unsignedInteger( 'nid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-        } );
+        $this->tables( 'node_field_revision' );
         $schema->create( 'node_revision__body', function( Blueprint $table ) {
             $table->unsignedInteger( 'entity_id' );
             $table->unsignedInteger( 'revision_id' );
@@ -3448,12 +4149,7 @@ class ImportTest extends ImportTestAbstract
         $schema = Schema::connection( 'drupal' );
         $this->tables( 'config' );
         $schema->table( 'node_field_data', fn( Blueprint $table ) => $table->unsignedInteger( 'vid' )->nullable() );
-        $schema->create( 'node_field_revision', function( Blueprint $table ) {
-            $table->unsignedInteger( 'nid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-        } );
+        $this->tables( 'node_field_revision' );
 
         foreach( ['node__layout_builder__layout' => 'entity_id', 'node_revision__layout_builder__layout' => 'revision_id', 'node_revision__body' => 'revision_id'] as $name => $column )
         {
@@ -3493,10 +4189,12 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
 
         $page = PageView::where( 'name', 'About' )->firstOrFail();
-        $aux = (string) json_encode( $page->versions()->where( 'published', false )->firstOrFail()->aux );
+        $aux = $page->versions()->where( 'published', false )->firstOrFail()->aux;
 
         $this->assertSame( 1, substr_count( (string) json_encode( $page->content ), 'Hello' ) );
-        $this->assertSame( 2, substr_count( $aux, 'Draft text' ) );
+        $this->assertSame( 2, substr_count( (string) json_encode( $aux->content ?? null ), 'Draft text' ) );
+        // without summary, the beginning of the draft body is the meta description
+        $this->assertSame( 'Draft text', $aux->meta->{'meta-tags'}->data->description ?? null );
     }
 
 
@@ -3527,7 +4225,7 @@ class ImportTest extends ImportTestAbstract
     {
         $site = new Drupal\Site( 'http://drupal.test:8080/drupal/sites/default/files', 'example.com' );
 
-        $this->assertSame( 'http://drupal.test:8080', $site->origin() );
+        $this->assertSame( 'http://drupal.test:8080/x.png', $site->image( '/x.png' ) );
         $this->assertSame( 'http://drupal.test:8080/drupal', $site->base() );
         $this->assertSame( 'http://drupal.test:8080/drupal/sites/default/files/a.jpg', $site->file( '/a.jpg' ) );
         $this->assertSame( 'https://cdn.test/a.jpg', $site->file( 'https://cdn.test/a.jpg' ) );
@@ -3537,6 +4235,9 @@ class ImportTest extends ImportTestAbstract
             $site->image( '/drupal/sites/default/files/styles/large/public/photo.jpg?itok=abc&a=1' ) );
         $this->assertSame( 'http://drupal.test:8080/x.png', $site->image( 'https://drupal.test/x.png' ) );
         $this->assertSame( 'http://drupal.test:8080/x.png', $site->image( '//drupal.test/x.png' ) );
+        // absolute URLs of the files directories get the path of the subdirectory installation like root-relative ones
+        $this->assertSame( 'http://drupal.test:8080/drupal/sites/default/files/a.jpg', $site->image( 'https://drupal.test/sites/default/files/a.jpg' ) );
+        $this->assertSame( 'http://drupal.test:8080/drupal/sites/default/files/a.jpg', $site->image( 'https://drupal.test/drupal/sites/default/files/a.jpg' ) );
         $this->assertSame( 'https://other.test/x.png', $site->image( 'https://other.test/x.png' ) );
         $this->assertSame( 'http://drupal.test:8080/drupal/sites/default/files/x.png', $site->image( 'x.png' ) );
 
@@ -3546,14 +4247,35 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testSiteFileUri(): void
+    {
+        $this->assertSame( 'public://a b.jpg', Drupal\Site::fileUri( '/sites/default/files/a%20b.jpg' ) );
+        $this->assertSame( 'public://dir/a.jpg', Drupal\Site::fileUri( '/sites/example.com/files/dir/a.jpg' ) );
+        $this->assertSame( 'private://doc.pdf', Drupal\Site::fileUri( '/system/files/doc.pdf' ) );
+        // the files directories are matched case-insensitively for the scheme too
+        $this->assertSame( 'private://doc.pdf', Drupal\Site::fileUri( '/System/Files/doc.pdf' ) );
+        $this->assertSame( 'public://a.jpg', Drupal\Site::fileUri( '/Sites/Default/Files/a.jpg' ) );
+        // paths outside the files directories and with query strings aren't files
+        $this->assertNull( Drupal\Site::fileUri( '/node/1' ) );
+        $this->assertNull( Drupal\Site::fileUri( '/system/files/doc.pdf?a=1' ) );
+        $this->assertNull( Drupal\Site::fileUri( 'sites/default/files/a.jpg' ) );
+
+        // the custom public files directory of Drupal 7 is a files directory too
+        $site = new Drupal\Site( 'https://example.com/drupal/files/', 'example.com', [], '/files/' );
+
+        $this->assertSame( 'https://example.com/drupal', $site->base() );
+        $this->assertSame( 'public://a b.jpg', $site->uri( '/files/a%20b.jpg' ) );
+        $this->assertSame( 'private://doc.pdf', $site->uri( '/system/files/doc.pdf' ) );
+        $this->assertTrue( $site->isFile( '/sites/default/files/a.jpg' ) );
+        $this->assertTrue( $site->isFile( '/Files/a.jpg' ) );
+        $this->assertFalse( $site->isFile( '/filesystem/a.jpg' ) );
+        $this->assertFalse( ( new Drupal\Site( 'https://example.com/files', 'example.com' ) )->isFile( '/files/a.jpg' ) );
+    }
+
+
     public function testRedirectsAreReadOneByOne(): void
     {
-        Schema::connection( 'drupal' )->create( 'redirect', function( Blueprint $table ) {
-            $table->id( 'rid' );
-            $table->string( 'redirect_source__path' );
-            $table->string( 'redirect_redirect__uri' );
-            $table->string( 'language' )->default( 'und' );
-        } );
+        $this->tables( 'redirect' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'redirect' )->insert( [
@@ -3563,9 +4285,9 @@ class ImportTest extends ImportTestAbstract
         ] );
 
         $data = new Drupal\Data( $reader = new Drupal\V8( $db, fn() => null ) );
-        $languages = new Drupal\Languages( $data, [] );
-        $urls = new Drupal\Urls( $reader, $data, $languages, 'en', Collection::make(), [], fn() => null );
-        $redirects = new Drupal\Redirects( $reader, $data, $languages, $urls, Collection::make() );
+        $languages = new Drupal\Languages( $data->schema(), [] );
+        $urls = new Drupal\Urls( $reader, $data, $languages, 'en', Collection::make(), [] );
+        $redirects = new Drupal\Redirects( $reader, $data->schema(), $languages, $urls, Collection::make() );
 
         $all = $redirects->all( $this->paths( [1 => 'about'] ), [1], true );
 
@@ -3584,9 +4306,9 @@ class ImportTest extends ImportTestAbstract
     public function testRedirectsTargetOfPages(): void
     {
         $data = new Drupal\Data( $reader = new Drupal\V8( DB::connection( 'drupal' ), fn() => null ) );
-        $languages = new Drupal\Languages( $data, [] );
-        $urls = new Drupal\Urls( $reader, $data, $languages, 'en', Collection::make(), [], fn() => null );
-        $redirects = new Drupal\Redirects( $reader, $data, $languages, $urls, Collection::make() );
+        $languages = new Drupal\Languages( $data->schema(), [] );
+        $urls = new Drupal\Urls( $reader, $data, $languages, 'en', Collection::make(), [] );
+        $redirects = new Drupal\Redirects( $reader, $data->schema(), $languages, $urls, Collection::make() );
         $pages = $this->paths( [42 => 'about'] );
 
         // node targets only resolve to the pages passed
@@ -3598,8 +4320,22 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( '/', $redirects->target( 'entity:node/7', $this->paths( [7 => ''] ) ) );
         $this->assertSame( '/', $redirects->target( 'route:<front>', $pages ) );
         $this->assertSame( '/contact', $redirects->target( 'internal:/contact', $pages ) );
+        $this->assertSame( '/some/path', $redirects->target( 'base:some/path', $pages ) );
         $this->assertSame( 'https://example.org', $redirects->target( 'https://example.org', $pages ) );
         $this->assertSame( '', $redirects->target( 'mailto:a@example.org', $pages ) );
+
+        // files aren't available at their paths in Pagible, so the redirects point to the Drupal site
+        $site = new Drupal\Site( 'https://example.com/drupal/sites/default/files', 'example.com' );
+        $redirects = new Drupal\Redirects( $reader, $data->schema(), $languages, $urls, Collection::make(), $site );
+
+        $this->assertSame( 'https://example.com/drupal/sites/default/files/manual.pdf', $redirects->target( 'base:sites/default/files/manual.pdf', $pages ) );
+        $this->assertSame( 'https://example.com/drupal/system/files/doc.pdf?a=1', $redirects->target( 'internal:/system/files/doc.pdf?a=1', $pages ) );
+        $this->assertSame( '/some/path', $redirects->target( 'base:some/path', $pages ) );
+
+        // without --file-base, the files can't be redirected to
+        $redirects = new Drupal\Redirects( $reader, $data->schema(), $languages, $urls, Collection::make(), new Drupal\Site( '', 'example.com' ) );
+
+        $this->assertSame( '', $redirects->target( 'base:sites/default/files/manual.pdf', $pages ) );
     }
 
 
@@ -3615,11 +4351,20 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testUrlsInternalPathWithoutPath(): void
+    {
+        $this->assertSame( 'about', Drupal\Urls::internalPath( 'internal:/about/?page=1#top' ) );
+        $this->assertSame( '', Drupal\Urls::internalPath( 'internal:/#contact' ) );
+        $this->assertSame( '', Drupal\Urls::internalPath( 'internal:/?page=2' ) );
+        $this->assertNull( Drupal\Urls::internalPath( 'entity:node/1' ) );
+    }
+
+
     public function testFormatterWarnsAboutInvalidDates(): void
     {
         $db = DB::connection( 'drupal' );
         $data = new Drupal\Data( $reader = new Drupal\V8( $db, fn() => null ) );
-        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data, [] ), 'en', $this->rows( [] ), [], fn() => null );
+        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data->schema(), [] ), 'en', $this->rows( [] ), [] );
         $warnings = [];
 
         $formatter = new Drupal\Formatter( $data, $urls, function( string $msg ) use ( &$warnings ) {
@@ -3636,6 +4381,29 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testFormatterUsesUtcForInvalidTimezone(): void
+    {
+        $this->tables( 'config' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( ['name' => 'system.date', 'data' => serialize( ['timezone' => ['default' => 'Invalid/Zone']] )] );
+
+        $data = new Drupal\Data( $reader = new Drupal\V8( $db, fn() => null ) );
+        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data->schema(), [] ), 'en', $this->rows( [] ), [] );
+        $warnings = [];
+
+        $formatter = new Drupal\Formatter( $data, $urls, function( string $msg ) use ( &$warnings ) {
+            $warnings[] = $msg;
+        } );
+
+        // the dates are converted to UTC and the invalid time zone is only reported once instead of for each date
+        $this->assertSame( '2024-01-01 10:00', $formatter->text( 'node', 'page', 'field_date', ['type' => 'datetime'], fn() => '2024-01-01T10:00:00', 'en' ) );
+        $this->assertSame( '2024-02-01 08:30', $formatter->text( 'node', 'page', 'field_date', ['type' => 'datetime'], fn() => '2024-02-01T08:30:00', 'en' ) );
+        $this->assertCount( 1, $warnings );
+        $this->assertStringContainsString( 'invalid Drupal time zone "Invalid/Zone"', $warnings[0] );
+    }
+
+
     public function testPagesPathsChunked(): void
     {
         $paths = array_map( fn( $num ) => 'chunk/' . $num, range( 1, 600 ) );
@@ -3646,14 +4414,14 @@ class ImportTest extends ImportTestAbstract
         }
 
         // more paths than allowed in one IN clause are fetched in chunks
-        $pages = ( new Drupal\Pages( 'example.com' ) )->paths( $paths );
+        $pages = array_filter( Pages::byPaths( 'example.com', $paths ) );
 
         $keys = array_keys( $pages );
         sort( $keys );
 
         $this->assertSame( ['chunk/1', 'chunk/300', 'chunk/600'], $keys );
         $this->assertSame( 'Page 600', $pages['chunk/600']->name );
-        $this->assertSame( [], ( new Drupal\Pages( 'other.com' ) )->paths( $paths ) );
+        $this->assertSame( [], array_filter( Pages::byPaths( 'other.com', $paths ) ) );
     }
 
 
@@ -3672,7 +4440,7 @@ class ImportTest extends ImportTestAbstract
             3 => (object) ['nid' => 3, 'title' => 'Contact', 'langcode' => 'en', 'type' => 'page'],
         ] );
         $data = new Drupal\Data( $reader = new Drupal\V8( $db, fn() => null ) );
-        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data, [] ), 'en', $nodes, [], fn() => null );
+        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data->schema(), [] ), 'en', $nodes, [] );
 
         // the newest alias of the language wins, then the one without language and of any language if allowed
         $this->assertSame( '/about-us', $urls->alias( 1, 'en' ) );
@@ -3694,7 +4462,11 @@ class ImportTest extends ImportTestAbstract
 
     public function testPlacementsCompilePathPatternsOnce(): void
     {
+        $this->tables( 'config' );
+
         $db = DB::connection( 'drupal' );
+        // the root node is always the configured front page
+        $db->table( 'config' )->insert( ['name' => 'system.site', 'data' => serialize( ['page' => ['front' => '/node/4']] )] );
         $db->table( 'path_alias' )->insert( [
             ['path' => '/node/2', 'alias' => '/team', 'langcode' => 'en'],
             ['path' => '/node/3', 'alias' => '/Blog/post', 'langcode' => 'en'],
@@ -3704,7 +4476,8 @@ class ImportTest extends ImportTestAbstract
 
         $nodes = $this->rows( array_map( fn( $nid ) => (object) ['nid' => $nid, 'title' => "Node {$nid}", 'langcode' => 'en', 'type' => 'page'], array_combine( range( 1, 6 ), range( 1, 6 ) ) ) );
         $data = new Drupal\Data( $reader = new Drupal\V8( $db, fn() => null ) );
-        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data, [] ), 'en', $nodes, [], fn() => 4 );
+        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data->schema(), [] ), 'en', $nodes, [] );
+        $urls->setRootNode( 4 );
         $placements = new \Aimeos\Cms\Import\Drupal\Placements( $data, $urls, '', '', fn() => null, fn() => null );
 
         $block = ['key' => 'promo', 'visibility' => ['request_path' => ['id' => 'request_path', 'pages' => "/TEAM\r\n\n/blog/*\n<front>\n/node/5"]]];
@@ -3714,6 +4487,48 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( [2, 3, 4, 5], array_values( $visible ) );
         // the patterns are compiled once for all pages
         $this->assertSame( ["/TEAM\r\n\n/blog/*\n<front>\n/node/5"], array_keys( ( new \ReflectionProperty( \Aimeos\Cms\Import\Drupal\Placements::class, 'patterns' ) )->getValue( $placements ) ) );
+        // the front page is only a flag and no path pattern
+        $this->assertSame( ['front' => true, 'regex' => null], ( new \ReflectionMethod( $placements, 'compile' ) )->invoke( $placements, "<front>\n" ) );
+    }
+
+
+    public function testPlacementsMatchConfiguredFrontPageWithoutRootPage(): void
+    {
+        $this->tables( 'config' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( ['name' => 'system.site', 'data' => serialize( ['page' => ['front' => '/node/4']] )] );
+
+        $nodes = $this->rows( array_map( fn( $nid ) => (object) ['nid' => (string) $nid, 'title' => "Node {$nid}", 'langcode' => 'en', 'type' => 'page'], array_combine( range( 1, 5 ), range( 1, 5 ) ) ) );
+        $data = new Drupal\Data( $reader = new Drupal\V8( $db, fn() => null ) );
+        $urls = new Drupal\Urls( $reader, $data, new Drupal\Languages( $data->schema(), [] ), 'en', $nodes, [] );
+        $placements = new \Aimeos\Cms\Import\Drupal\Placements( $data, $urls, '', '', fn() => null, fn() => null );
+
+        $block = ['key' => 'promo', 'visibility' => ['request_path' => ['id' => 'request_path', 'pages' => '<front>']]];
+        $visible = array_filter( range( 1, 5 ), fn( $nid ) => $placements->visible( $block, $nodes->get( $nid ), 'en' ) );
+
+        // the front page gets the blocks if it isn't imported into the existing root page and node IDs are strings
+        $this->assertNull( $urls->rootNode() );
+        $this->assertSame( [4], array_values( $visible ) );
+    }
+
+
+    public function testFilesUseDecodedFileNames(): void
+    {
+        $names = [];
+        $data = new Drupal\Data( new Drupal\V8( DB::connection( 'drupal' ), fn() => null ) );
+        $site = new Drupal\Site( 'https://example.com/sites/default/files', 'example.com' );
+        $files = new Drupal\Files( $data, $site, function( string $mime, string $name ) use ( &$names ) {
+            $names[] = $name;
+            return 'file-' . count( $names );
+        }, fn() => null );
+
+        // URL encoded file names are decoded like for video and audio files
+        $files->image( '<img src="/sites/default/files/my%20photo.jpg">' );
+        $files->meta( 'https://example.com/sites/default/files/og%20image.png' );
+        $files->player( 'video', '/sites/default/files/my%20clip.mp4' );
+
+        $this->assertSame( ['my photo.jpg', 'og image.png', 'my clip.mp4'], $names );
     }
 
 
@@ -4013,6 +4828,77 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testDataRevisionRestoresTheOuterRevision(): void
+    {
+        $data = new Drupal\Data( new Drupal\V8( DB::connection( 'drupal' ), fn() => null ) );
+        $vid = \Closure::bind( fn( int $nid ) => $this->vid( $nid ), $data, Drupal\Data::class );
+
+        // the draft of the outer call is used again after a nested call for the same node
+        $result = $data->revision( 1, 5, function() use ( $data, $vid ) {
+            $inner = $data->revision( 1, 7, fn() => $vid( 1 ) );
+            return [$inner, $vid( 1 )];
+        } );
+
+        $this->assertSame( [7, 5], $result );
+        $this->assertNull( $vid( 1 ) );
+    }
+
+
+    public function testDataReleasesParagraphsOfRemovedBlocks(): void
+    {
+        $schema = Schema::connection( 'drupal' );
+        $this->tables( 'config' );
+
+        $schema->create( 'block_content__field_content', function( Blueprint $table ) {
+            $table->unsignedInteger( 'entity_id' );
+            $table->string( 'langcode' );
+            $table->boolean( 'deleted' )->default( false );
+            $table->unsignedInteger( 'delta' )->default( 0 );
+            $table->unsignedInteger( 'field_content_target_id' );
+        } );
+        $schema->create( 'paragraphs_item_field_data', function( Blueprint $table ) {
+            $table->unsignedInteger( 'id' );
+            $table->string( 'type' );
+            $table->string( 'langcode' );
+        } );
+        $schema->create( 'paragraph__field_text', function( Blueprint $table ) {
+            $table->unsignedInteger( 'entity_id' );
+            $table->string( 'langcode' );
+            $table->boolean( 'deleted' )->default( false );
+            $table->unsignedInteger( 'delta' )->default( 0 );
+            $table->text( 'field_text_value' );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'block_content__field_content' )->insert( array_map( fn( $id ) => ['entity_id' => $id, 'langcode' => 'en', 'field_content_target_id' => $id], [1, 2, 3] ) );
+        $db->table( 'paragraphs_item_field_data' )->insert( array_map( fn( $id ) => ['id' => $id, 'type' => 'text', 'langcode' => 'en'], [1, 2, 3] ) );
+        $db->table( 'paragraph__field_text' )->insert( array_map( fn( $id ) => ['entity_id' => $id, 'langcode' => 'en', 'field_text_value' => "Text {$id}"], [1, 2, 3] ) );
+
+        $data = new class( new Drupal\V8( $db, fn() => null ) ) extends Drupal\Data {
+            protected const CACHE_SIZE = 2;
+        };
+        $text = fn( int $id ) => $data->fieldValues( 'paragraph', 'field_text', $id, 'en' )->first()->field_text_value ?? null;
+        $queries = fn( string $table ) => $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], "from \"{$table}\"" ) )
+            ->map( fn( $query ) => array_values( array_filter( $query['bindings'], fn( $value ) => is_int( $value ) && $value > 0 ) ) )->values()->all();
+
+        $db->enableQueryLog();
+
+        foreach( [1, 2, 3] as $id )
+        {
+            $data->fieldValues( 'block_content', 'field_content', $id, 'en' );
+            $data->prefetchTargets( 'block_content__field_content', 'field_content', 'paragraph' );
+            $this->assertSame( "Text {$id}", $text( $id ) );
+        }
+
+        // the paragraphs of the blocks removed from the cache are removed with them, the ones of the kept block stay
+        $this->assertSame( 'Text 3', $text( 3 ) );
+        $this->assertSame( 'Text 1', $text( 1 ) );
+        $this->assertSame( [[1], [2], [3], [1]], $queries( 'paragraph__field_text' ) );
+
+        $db->disableQueryLog();
+    }
+
+
     public function testPruneWithManySavedRecords(): void
     {
         $data = fn( string $name ) => ['name' => $name, 'title' => $name, 'path' => strtolower( $name ), 'domain' => 'example.com', 'lang' => 'en', 'status' => 1, 'editor' => 'importer'];
@@ -4112,13 +4998,7 @@ class ImportTest extends ImportTestAbstract
         $this->createBlockTables();
 
         $schema = Schema::connection( 'drupal' );
-        $schema->create( 'node__field_domain_access', function( Blueprint $table ) {
-            $table->unsignedInteger( 'entity_id' );
-            $table->string( 'langcode' );
-            $table->boolean( 'deleted' )->default( false );
-            $table->unsignedInteger( 'delta' )->default( 0 );
-            $table->string( 'field_domain_access_target_id' );
-        } );
+        $this->tables( 'node__field_domain_access' );
         $schema->create( 'domain_path', function( Blueprint $table ) {
             $table->id();
             $table->string( 'domain_id' );
@@ -4171,12 +5051,7 @@ class ImportTest extends ImportTestAbstract
     {
         $schema = Schema::connection( 'drupal' );
         $schema->table( 'node_field_data', fn( Blueprint $table ) => $table->unsignedInteger( 'vid' )->nullable() );
-        $schema->create( 'node_field_revision', function( Blueprint $table ) {
-            $table->unsignedInteger( 'nid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'title' );
-        } );
+        $this->tables( 'node_field_revision' );
         foreach( ['node__field_meta_tags' => 'entity_id', 'node_revision__field_meta_tags' => 'revision_id'] as $name => $column )
         {
             $schema->create( $name, function( Blueprint $table ) use ( $column ) {
@@ -4248,6 +5123,39 @@ class ImportTest extends ImportTestAbstract
         $this->assertCount( 2, $ids );
         $this->assertSame( $ids, array_values( array_intersect( $refs, $ids ) ) );
         $this->assertStringContainsString( 'Updated: About (/about)', Artisan::output() );
+    }
+
+
+    public function testImportSinceUnpublishedBlock(): void
+    {
+        $this->createBlockTables();
+
+        $schema = Schema::connection( 'drupal' );
+        $schema->table( 'node_field_data', fn( Blueprint $table ) => $table->unsignedInteger( 'changed' )->default( 0 ) );
+        $schema->table( 'block_content_field_data', fn( Blueprint $table ) => $table->unsignedInteger( 'changed' )->default( 0 ) );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( [
+            ['name' => 'system.theme', 'data' => serialize( ['default' => 'olivero'] )],
+            ['name' => 'block.block.olivero_contact', 'data' => serialize( ['status' => true, 'theme' => 'olivero', 'region' => 'footer', 'plugin' => 'block_content:uuid-1'] )],
+            ['name' => 'field.storage.block_content.body', 'data' => serialize( ['type' => 'text_with_summary'] )],
+        ] );
+        $db->table( 'block_content' )->insert( ['id' => 5, 'uuid' => 'uuid-1', 'type' => 'basic', 'langcode' => 'en'] );
+        $db->table( 'block_content_field_data' )->insert( ['id' => 5, 'langcode' => 'en', 'info' => 'Contact', 'default_langcode' => 1, 'changed' => strtotime( '2026-01-01' )] );
+        $db->table( 'block_content__body' )->insert( ['entity_id' => 5, 'langcode' => 'en', 'body_value' => '<p>Call us</p>'] );
+        $db->table( 'node_field_data' )->update( ['changed' => strtotime( '2026-01-01' )] );
+
+        $args = ['--domain' => 'example.com'];
+        $refs = fn() => array_column( (array) json_decode( (string) json_encode( PageView::where( 'name', 'About' )->firstOrFail()->content ), true ), 'refid' );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', $args ) );
+        $this->assertContains( Element::where( 'lang', 'en' )->where( 'name', 'Contact' )->value( 'id' ), $refs() );
+
+        // the pages of unchanged nodes showing the unpublished block are rendered again without it
+        $db->table( 'block_content_field_data' )->update( ['status' => 0, 'changed' => strtotime( '2026-03-01' )] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', $args + ['--since' => '2026-02-01'] ) );
+        $this->assertNotContains( Element::where( 'lang', 'en' )->where( 'name', 'Contact' )->value( 'id' ), $refs() );
     }
 
 
@@ -4329,15 +5237,10 @@ class ImportTest extends ImportTestAbstract
 
         $db->table( 'node_field_data' )->where( 'nid', 3 )->update( ['changed' => strtotime( '2026-03-01' )] );
         $db->table( 'node__body' )->insert( ['entity_id' => 3, 'langcode' => 'en', 'body_value' => '<p>Join us</p>'] );
-        $db->enableQueryLog();
-
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01'] ) );
-
         // only the field values of the changed nodes are fetched, not of the unchanged nodes after them
-        $ids = $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], 'from "node__body"' ) )
+        $ids = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--since' => '2026-02-01'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], 'from "node__body"' ) )
             ->flatMap( fn( $query ) => array_slice( $query['bindings'], 1 ) )->unique()->values()->all();
-
-        $db->disableQueryLog();
 
         $this->assertSame( [3], $ids );
         $this->assertStringContainsString( 'Join us', (string) json_encode( PageView::where( 'name', 'Jobs' )->firstOrFail()->content ) );
@@ -4438,17 +5341,7 @@ class ImportTest extends ImportTestAbstract
                 }
             } );
         }
-        $schema->create( 'taxonomy_term_field_data', function( Blueprint $table ) {
-            $table->unsignedInteger( 'tid' );
-            $table->string( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'name' );
-            $table->text( 'description__value' )->nullable();
-            $table->string( 'description__format' )->nullable();
-            $table->boolean( 'status' )->default( true );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
-        $this->tables( 'media' );
+        $this->tables( 'taxonomy_term_field_data', 'media' );
         $schema->create( 'media_field_data', function( Blueprint $table ) {
             $table->unsignedInteger( 'mid' );
             $table->string( 'langcode' );
@@ -4539,6 +5432,42 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testImportReportsRemovedHtmlOfReferencedBlocksSeparately(): void
+    {
+        $this->createBlockTables();
+
+        Schema::connection( 'drupal' )->create( 'node__field_cta', function( Blueprint $table ) {
+            $table->unsignedInteger( 'entity_id' );
+            $table->string( 'langcode' );
+            $table->boolean( 'deleted' )->default( false );
+            $table->unsignedInteger( 'delta' )->default( 0 );
+            $table->unsignedInteger( 'field_cta_target_id' );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'config' )->insert( [
+            ['name' => 'field.storage.node.body', 'data' => serialize( ['type' => 'text_with_summary'] )],
+            ['name' => 'field.storage.node.field_cta', 'data' => serialize( ['type' => 'entity_reference', 'settings' => ['target_type' => 'block_content']] )],
+            ['name' => 'field.storage.block_content.body', 'data' => serialize( ['type' => 'text_with_summary'] )],
+            ['name' => 'core.entity_view_display.node.page.default', 'data' => serialize( ['content' => ['body' => ['weight' => 0], 'field_cta' => ['weight' => 1]]] )],
+        ] );
+        $db->table( 'node__body' )->where( 'entity_id', 1 )->where( 'langcode', 'en' )->update( [
+            'body_format' => 'full_html', 'body_value' => '<p>Intro</p><script src="https://widgets.example.org/embed.js"></script>',
+        ] );
+        $db->table( 'block_content' )->insert( ['id' => 5, 'uuid' => 'uuid-5', 'type' => 'basic', 'langcode' => 'en'] );
+        $db->table( 'block_content_field_data' )->insert( ['id' => 5, 'langcode' => 'en', 'info' => 'Newsletter', 'default_langcode' => 1, 'status' => 1] );
+        $db->table( 'block_content__body' )->insert( ['entity_id' => 5, 'langcode' => 'en', 'body_value' => '<form action="/subscribe"><input name="mail"></form>', 'body_format' => 'full_html'] );
+        $db->table( 'node__field_cta' )->insert( ['entity_id' => 1, 'langcode' => 'en', 'field_cta_target_id' => 5] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+        $output = Artisan::output();
+
+        // the markup removed from the node before the block is rendered is reported for the node
+        $this->assertStringContainsString( 'Removed unsupported HTML from custom block Newsletter [en]: <form>', $output );
+        $this->assertStringContainsString( 'Removed unsupported HTML from [1] About [en]: <script>', $output );
+    }
+
+
     public function testImportLinkTargetsAndBlockReferences(): void
     {
         $this->createBlockTables();
@@ -4559,17 +5488,7 @@ class ImportTest extends ImportTestAbstract
             $table->unsignedInteger( 'delta' )->default( 0 );
             $table->unsignedInteger( 'field_cta_target_id' );
         } );
-        $schema->create( 'taxonomy_term_field_data', function( Blueprint $table ) {
-            $table->unsignedInteger( 'tid' );
-            $table->string( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'name' );
-            $table->text( 'description__value' )->nullable();
-            $table->string( 'description__format' )->nullable();
-            $table->boolean( 'status' )->default( true );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
-        $this->tables( 'media', 'media__field_media_document' );
+        $this->tables( 'taxonomy_term_field_data', 'media', 'media__field_media_document' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'config' )->insert( [
@@ -4630,17 +5549,19 @@ class ImportTest extends ImportTestAbstract
         $db->table( 'node__field_links' )->insert( [
             ['entity_id' => 1, 'langcode' => 'en', 'delta' => 3, 'field_links_uri' => 'internal:/taxonomy/term/10', 'field_links_title' => 'Jobs'],
             ['entity_id' => 2, 'langcode' => 'en', 'delta' => 0, 'field_links_uri' => 'entity:taxonomy_term/11', 'field_links_title' => 'Press'],
+            ['entity_id' => 2, 'langcode' => 'en', 'delta' => 1, 'field_links_uri' => 'base:sites/default/files/manual.pdf', 'field_links_title' => 'Manual'],
+            ['entity_id' => 2, 'langcode' => 'en', 'delta' => 2, 'field_links_uri' => 'base:some/path', 'field_links_title' => 'Path'],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', [
+        $terms = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', [
             '--domain' => 'example.com', '--file-base' => 'https://example.com/files', '--terms' => 'tags',
-        ] ) );
-        $terms = $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], 'from "taxonomy_term_field_data" where "tid" in' ) );
-        $db->disableQueryLog();
+        ] ) ) )->filter( fn( $query ) => str_contains( $query['query'], 'from "taxonomy_term_field_data" where "tid" in' ) );
         $this->assertSame( [[7, 99, 8], [10, 11]], $terms->pluck( 'bindings' )->values()->all() );
         $this->assertStringNotContainsString( 'entity_reference:block_content', Artisan::output() );
-        $this->assertStringContainsString( '<a href=\"\/tags\/press\">Press<\/a>', (string) json_encode( PageView::where( 'name', 'Contact' )->firstOrFail()->content ) );
+        $this->assertStringContainsString( '<a href=\"\/tags\/press\">Press<\/a>', $contact = (string) json_encode( PageView::where( 'name', 'Contact' )->firstOrFail()->content ) );
+        // unrouted "base:" paths are root-relative, files are linked on the Drupal site like in texts
+        $this->assertStringContainsString( '<a href=\"https:\/\/example.com\/sites\/default\/files\/manual.pdf\">Manual<\/a>', $contact );
+        $this->assertStringContainsString( '<a href=\"\/some\/path\">Path<\/a>', $contact );
 
         $json = (string) json_encode( PageView::where( 'name', 'About' )->firstOrFail()->content );
 
@@ -4749,8 +5670,8 @@ class ImportTest extends ImportTestAbstract
 
     public function testLayoutComponentsOrder(): void
     {
-        $layout = new Drupal\Layout( new Drupal\Data( new Drupal\V8( DB::connection( 'drupal' ), fn() => null ) ) );
-        $components = $layout->components( [
+        $layouts = ( new \ReflectionClass( Drupal\Layouts::class ) )->newInstanceWithoutConstructor();
+        $components = $layouts->components( [
             ['components' => [
                 'a' => ['uuid' => 'a', 'region' => 'second', 'weight' => -5],
                 'b' => ['uuid' => 'b', 'region' => 'first', 'weight' => 3],
@@ -4782,7 +5703,7 @@ class ImportTest extends ImportTestAbstract
             ['name' => 'views.view.frontpage', 'data' => $view( 'Front', 'node' )],
         ] );
 
-        $views = new Drupal\Views( new Drupal\Data( new Drupal\V8( DB::connection( 'drupal' ), fn() => null ) ) );
+        $views = new Drupal\Views( new Drupal\Schema( new Drupal\V8( DB::connection( 'drupal' ), fn() => null ) ) );
         $news = ['id' => 'news', 'display' => 'page_1', 'label' => 'News', 'path' => 'news'];
 
         $this->assertSame( ['events', 'news'], array_keys( $views->all() ) );
@@ -4799,15 +5720,15 @@ class ImportTest extends ImportTestAbstract
         $other = Pages::create( ['name' => 'About', 'path' => 'about', 'domain' => 'example.org'], [] );
         $slashed->page->delete();
 
-        $pages = new Drupal\Pages( 'example.com' );
+        $path = fn( string $path, string $domain = 'example.com' ) => Pages::byPaths( $domain, [$path] )[trim( $path, '/' )] ?? null;
 
-        $this->assertSame( $page->id, $pages->path( '/about/' )?->id );
-        $this->assertSame( $other->id, $pages->path( 'about', 'example.org' )?->id );
+        $this->assertSame( $page->id, $path( '/about/' )?->id );
+        $this->assertSame( $other->id, $path( 'about', 'example.org' )?->id );
         // trashed pages are returned but not restored
-        $this->assertSame( $slashed->id, $pages->path( 'team' )?->id );
-        $this->assertTrue( (bool) $pages->path( 'team' )?->trashed() );
-        $this->assertNull( $pages->path( 'missing' ) );
-        $this->assertNull( $pages->path( 'about', 'example.net' ) );
+        $this->assertSame( $slashed->id, $path( 'team' )?->id );
+        $this->assertTrue( (bool) $path( 'team' )?->trashed() );
+        $this->assertNull( $path( 'missing' ) );
+        $this->assertNull( $path( 'about', 'example.net' ) );
     }
 
 
@@ -4824,7 +5745,7 @@ class ImportTest extends ImportTestAbstract
         ] );
 
         $data = new Drupal\Data( $reader = new Drupal\V8( DB::connection( 'drupal' ), fn() => null ) );
-        $languages = new Drupal\Languages( $data, ['fr' => ['lang' => 'fr', 'domain' => 'example.fr'], 'it' => null, 'es' => ['lang' => 'es', 'domain' => 'example.fr']] );
+        $languages = new Drupal\Languages( $data->schema(), ['fr' => ['lang' => 'fr', 'domain' => 'example.fr'], 'it' => null, 'es' => ['lang' => 'es', 'domain' => 'example.fr']] );
 
         $this->assertSame( ['example.fr'], $languages->domains() );
         $this->assertSame( 'de', $languages->language( 'de' )['lang'] ?? null );
@@ -4836,28 +5757,37 @@ class ImportTest extends ImportTestAbstract
         // languages with their own domain don't get a prefix
         $this->assertSame( '', $languages->prefix( 'fr' ) );
 
+        // translations of unknown languages are split off
+        $de = (object) ['langcode' => 'de'];
+        $es = (object) ['langcode' => 'es'];
+        $result = $languages->known( $this->rows( [$de, (object) ['langcode' => 'it'], $es, (object) ['langcode' => 'it'], (object) ['langcode' => 'und']] ) );
+
+        $this->assertSame( ['it', 'und'], $result['unknown'] );
+        $this->assertSame( [0 => $de, 2 => $es], $result['rows']->all() );
+
+        $empty = $languages->known( $this->rows( [] ) );
+        $this->assertSame( [], $empty['unknown'] );
+        $this->assertTrue( $empty['rows']->isEmpty() );
+
         $nodes = $this->rows( [
             1 => (object) ['nid' => 1, 'title' => 'About Us', 'langcode' => 'en', 'type' => 'page'],
             2 => (object) ['nid' => 2, 'title' => 'Contact', 'langcode' => 'en', 'type' => 'page'],
         ] );
         $translations = [1 => ['de' => 'Über']];
-        $front = null;
-        $urls = new Drupal\Urls( $reader, $data, $languages, 'en', $nodes, $translations, function() use ( &$front ): ?int {
-            return $front;
-        } );
+        $urls = new Drupal\Urls( $reader, $data, $languages, 'en', $nodes, $translations );
 
         // the front page is found by its alias
-        $this->assertSame( 1, $urls->frontNode() );
-        $this->assertNull( $urls->front() );
+        $this->assertSame( 1, $urls->configuredFront() );
+        $this->assertNull( $urls->rootNode() );
         $this->assertSame( '/about-us', $urls->node( 1, 'en' ) );
         $this->assertSame( '/de/ueber', $urls->node( 1, 'de' ) );
         $this->assertSame( '/contact', $urls->node( 2, 'de' ) );
         $this->assertNull( $urls->node( 3, 'en' ) );
 
         // the front page imported into the root page uses the root URL
-        $front = 1;
+        $urls->setRootNode( 1 );
 
-        $this->assertSame( 1, $urls->front() );
+        $this->assertSame( 1, $urls->rootNode() );
         $this->assertSame( '/', $urls->node( 1, 'en' ) );
         $this->assertSame( '/de', $urls->node( 1, 'de' ) );
         $this->assertSame( '/contact', $urls->node( 2, 'en' ) );
@@ -4866,17 +5796,9 @@ class ImportTest extends ImportTestAbstract
 
     public function testDomainAccessHostnames(): void
     {
-        $data = new Drupal\Data( new Drupal\V8( DB::connection( 'drupal' ), fn() => null ) );
-        $domains = new Drupal\Domains( $data );
-
-        $this->assertFalse( $domains->used() );
-
-        try {
-            $domains->hostname( 'site_a' );
-            $this->fail( 'Domains without Domain Access module must be rejected' );
-        } catch( \RuntimeException $e ) {
-            $this->assertSame( "The --drupal-domain option requires the Domain Access module but its table \"node__field_domain_access\" doesn't exist.", $e->getMessage() );
-        }
+        // domains without Domain Access module are rejected
+        $this->assertSame( 1, Artisan::call( 'cms:drupal-import', ['--drupal-domain' => 'site_a', '--dry-run' => true] ) );
+        $this->assertStringContainsString( "The --drupal-domain option requires the Domain Access module but its table \"node__field_domain_access\" doesn't exist.", Artisan::output() );
 
         $schema = Schema::connection( 'drupal' );
         $this->tables( 'config' );
@@ -4888,15 +5810,13 @@ class ImportTest extends ImportTestAbstract
             ['name' => 'domain.record.site_b', 'data' => serialize( ['id' => 'site_b'] )],
         ] );
 
-        $data = new Drupal\Data( new Drupal\V8( DB::connection( 'drupal' ), fn() => null ) );
-        $domains = new Drupal\Domains( $data );
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--drupal-domain' => 'site_a', '--dry-run' => true] ) );
+        $this->assertStringContainsString( 'Using the hostname of the Domain Access domain as --domain=a.example.com.', Artisan::output() );
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--drupal-domain' => 'site_b', '--dry-run' => true] ) );
+        $this->assertStringNotContainsString( 'Using the hostname', Artisan::output() );
 
-        $this->assertTrue( $domains->used() );
-        $this->assertSame( 'a.example.com', $domains->hostname( 'site_a' ) );
-        $this->assertSame( '', $domains->hostname( 'site_b' ) );
-
-        $this->expectExceptionMessage( 'Domain Access domain "site_c" not found.' );
-        $domains->hostname( 'site_c' );
+        $this->assertSame( 1, Artisan::call( 'cms:drupal-import', ['--drupal-domain' => 'site_c', '--dry-run' => true] ) );
+        $this->assertStringContainsString( 'Domain Access domain "site_c" not found.', Artisan::output() );
     }
 
 
@@ -4980,15 +5900,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testForgetKeepsDraftsOfLaterNodes(): void
     {
-        Schema::connection( 'drupal' )->create( 'node_revision__body', function( Blueprint $table ) {
-            $table->unsignedInteger( 'entity_id' );
-            $table->unsignedInteger( 'revision_id' );
-            $table->string( 'langcode' );
-            $table->boolean( 'deleted' )->default( false );
-            $table->unsignedInteger( 'delta' )->default( 0 );
-            $table->text( 'body_value' );
-            $table->string( 'body_format' )->default( 'basic_html' );
-        } );
+        $this->tables( 'node_revision__body' );
 
         $db = DB::connection( 'drupal' );
 
@@ -5093,10 +6005,8 @@ class ImportTest extends ImportTestAbstract
             }
         } );
 
-        $cms->enableQueryLog();
-        $this->assertSame( 0, $command->run( new ArrayInput( ['--domain' => 'example.com'] ), new BufferedOutput() ) );
-        $updates = $this->queries( $cms )->pluck( 'query' )->filter( fn( $query ) => str_starts_with( $query, 'UPDATE "cms_page_variants" SET "created_at"' ) );
-        $cms->disableQueryLog();
+        $updates = $this->logged( $cms, fn() => $this->assertSame( 0, $command->run( new ArrayInput( ['--domain' => 'example.com'] ), new BufferedOutput() ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_starts_with( $query, 'UPDATE "cms_page_variants" SET "created_at"' ) );
 
         // the dates are written before each batch is committed
         $this->assertGreaterThan( 2, count( $commits ) );
@@ -5262,14 +6172,7 @@ class ImportTest extends ImportTestAbstract
     public function testAccessFetchesGrantsByWindow(): void
     {
         $schema = Schema::connection( 'drupal' );
-        $schema->create( 'node_access', function( Blueprint $table ) {
-            $table->unsignedInteger( 'nid' );
-            $table->string( 'langcode' )->default( '' );
-            $table->unsignedInteger( 'gid' );
-            $table->string( 'realm' );
-            $table->unsignedInteger( 'grant_view' )->default( 1 );
-        } );
-        $this->tables( 'config', 'taxonomy_index' );
+        $this->tables( 'node_access', 'config', 'taxonomy_index' );
         $schema->create( 'permissions_by_term_role', function( Blueprint $table ) {
             $table->unsignedInteger( 'tid' );
             $table->string( 'rid' );
@@ -5300,17 +6203,14 @@ class ImportTest extends ImportTestAbstract
         };
         $reader = new Drupal\V8( $db, fn() => null );
         // the grants of the node and the next one are fetched together
-        $access = new Drupal\Access( $reader, new Drupal\Data( $reader ), $known, [], fn( int $nid ) => array_values( array_filter( [$nid, $nid + 1], fn( $id ) => $id <= 5 ) ),
+        $access = new Drupal\Access( $reader, new Drupal\Schema( $reader ), $known, [], fn( int $nid ) => array_values( array_filter( [$nid, $nid + 1], fn( $id ) => $id <= 5 ) ),
             fn() => null, fn() => null, fn() => null );
 
-        $db->enableQueryLog();
-
-        foreach( [1, 2, 3, 4, 5, 1] as $nid ) {
-            $this->assertSame( ['gold', 'administrator'], $access->node( (object) ['nid' => $nid, 'title' => "Node {$nid}", 'langcode' => 'en'] ) );
-        }
-
-        $log = $this->queries( $db );
-        $db->disableQueryLog();
+        $log = $this->logged( $db, function() use ( $access ) {
+            foreach( [1, 2, 3, 4, 5, 1] as $nid ) {
+                $this->assertSame( ['gold', 'administrator'], $access->node( (object) ['nid' => $nid, 'title' => "Node {$nid}", 'langcode' => 'en'] ) );
+            }
+        } );
 
         // nodes inside the window don't fetch the grants and term roles again, nodes outside do
         $windows = [[1, 2], [3, 4], [5], [1, 2]];
@@ -5338,18 +6238,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testTermIndexOnlyOfTermPages(): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $schema->create( 'taxonomy_term_field_data', function( Blueprint $table ) {
-            $table->unsignedInteger( 'tid' );
-            $table->string( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'name' );
-            $table->text( 'description__value' )->nullable();
-            $table->string( 'description__format' )->nullable();
-            $table->boolean( 'status' )->default( true );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
-        $this->tables( 'taxonomy_index' );
+        $this->tables( 'taxonomy_term_field_data', 'taxonomy_index' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'taxonomy_term_field_data' )->insert( [
@@ -5360,10 +6249,8 @@ class ImportTest extends ImportTestAbstract
         // only the first term has an URL alias and gets a page
         $db->table( 'path_alias' )->insert( ['path' => '/taxonomy/term/1', 'alias' => '/tags/tag-1', 'langcode' => 'en'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) );
-        $queries = $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], ' from "taxonomy_index" where "tid" in' ) );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], ' from "taxonomy_index" where "tid" in' ) );
 
         $this->assertStringContainsString( 'Term pages: 1 imported', Artisan::output() );
         $this->assertSame( '<ul><li><a href="/about">About</a></li></ul>', PageView::where( 'name', 'Tag 1' )->firstOrFail()->content[0]->data->text ?? null );
@@ -5414,18 +6301,7 @@ class ImportTest extends ImportTestAbstract
     #[DataProvider( 'termCounts' )]
     public function testTermPagesAreFetchedAtOnce( int $count ): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $schema->create( 'taxonomy_term_field_data', function( Blueprint $table ) {
-            $table->unsignedInteger( 'tid' );
-            $table->string( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'name' );
-            $table->text( 'description__value' )->nullable();
-            $table->string( 'description__format' )->nullable();
-            $table->boolean( 'status' )->default( true );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
-        $this->tables( 'taxonomy_index' );
+        $this->tables( 'taxonomy_term_field_data', 'taxonomy_index' );
 
         $db = DB::connection( 'drupal' );
 
@@ -5448,10 +6324,8 @@ class ImportTest extends ImportTestAbstract
         $this->assertStringContainsString( "Term pages: {$count} imported", Artisan::output() );
 
         // the existing term pages and their variants are fetched at once
-        $cms->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) );
-        $queries = $this->queries( $cms )->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, ' from "cms_page_view" where ' ) );
-        $cms->disableQueryLog();
+        $queries = $this->logged( $cms, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, ' from "cms_page_view" where ' ) );
 
         $this->assertStringContainsString( "Term pages: 0 imported, 0 updated, {$count} unchanged", Artisan::output() );
         // one query for the node pages and one for the term pages, the same for their variants
@@ -5463,17 +6337,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testVariantsOfUntranslatedPagesAreNotFetched(): void
     {
-        Schema::connection( 'drupal' )->create( 'taxonomy_term_field_data', function( Blueprint $table ) {
-            $table->unsignedInteger( 'tid' );
-            $table->string( 'vid' );
-            $table->string( 'langcode' );
-            $table->string( 'name' );
-            $table->text( 'description__value' )->nullable();
-            $table->string( 'description__format' )->nullable();
-            $table->boolean( 'status' )->default( true );
-            $table->boolean( 'default_langcode' )->default( true );
-        } );
-        $this->tables( 'taxonomy_index' );
+        $this->tables( 'taxonomy_term_field_data', 'taxonomy_index' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'node_field_data' )->where( 'default_langcode', 0 )->delete();
@@ -5485,10 +6349,8 @@ class ImportTest extends ImportTestAbstract
 
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) );
 
-        $cms->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) );
-        $queries = $this->queries( $cms )->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, ' from "cms_page_view" where ' ) );
-        $cms->disableQueryLog();
+        $queries = $this->logged( $cms, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, ' from "cms_page_view" where ' ) );
 
         $this->assertStringContainsString( 'Term pages: 0 imported, 0 updated, 1 unchanged', Artisan::output() );
         // the variants are only fetched for the pages of translated nodes and terms
@@ -5497,14 +6359,50 @@ class ImportTest extends ImportTestAbstract
 
 
     /**
-     * Returns the rows like the ones read from the Drupal database.
-     *
-     * @param array<int|string, mixed> $rows Rows by key
-     * @return Collection<int|string, mixed>
+     * Creates the public node 2, node 3 restricted to the premium role and node 5 of a not imported type restricted too.
      */
-    private function rows( array $rows ): Collection
+    private function createRestrictedNodes(): void
     {
-        return new Collection( $rows );
+        $schema = Schema::connection( 'drupal' );
+        $schema->create( 'node_access', function( Blueprint $table ) {
+            $table->unsignedInteger( 'nid' );
+            $table->string( 'langcode' )->default( '' );
+            $table->boolean( 'fallback' )->default( true );
+            $table->unsignedInteger( 'gid' );
+            $table->string( 'realm' );
+            $table->unsignedInteger( 'grant_view' )->default( 1 );
+        } );
+        $this->tables( 'config', 'key_value', 'node' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'key_value' )->insert( ['collection' => 'state', 'name' => 'content_access_roles_gids',
+            'value' => serialize( ['anonymous' => 1, 'authenticated' => 2, 'premium' => 3, 'administrator' => 4] )] );
+        $db->table( 'config' )->insert( [
+            ['name' => 'user.role.administrator', 'data' => serialize( ['id' => 'administrator', 'is_admin' => true, 'permissions' => []] )],
+            ['name' => 'user.role.premium', 'data' => serialize( ['id' => 'premium', 'is_admin' => false, 'permissions' => []] )],
+        ] );
+        $db->table( 'node_field_data' )->insert( [
+            ['nid' => 2, 'type' => 'page', 'langcode' => 'en', 'title' => 'Public', 'default_langcode' => 1],
+            ['nid' => 3, 'type' => 'page', 'langcode' => 'en', 'title' => 'Premium', 'default_langcode' => 1],
+            ['nid' => 5, 'type' => 'secret', 'langcode' => 'en', 'title' => 'Secret', 'default_langcode' => 1],
+        ] );
+        $db->table( 'node' )->insert( [
+            ['nid' => 1, 'uuid' => 'node-1', 'type' => 'page', 'langcode' => 'en'],
+            ['nid' => 2, 'uuid' => 'node-2', 'type' => 'page', 'langcode' => 'en'],
+            ['nid' => 3, 'uuid' => 'node-3', 'type' => 'page', 'langcode' => 'en'],
+            ['nid' => 5, 'uuid' => 'node-5', 'type' => 'secret', 'langcode' => 'en'],
+        ] );
+        $db->table( 'node__body' )->insert( [
+            ['entity_id' => 2, 'langcode' => 'en', 'body_value' => '<p>Public text</p>'],
+            ['entity_id' => 3, 'langcode' => 'en', 'body_value' => '<p>TOPSECRET premium only text</p>'],
+            ['entity_id' => 5, 'langcode' => 'en', 'body_value' => '<p>TOPSECRET secret text</p>'],
+        ] );
+        $db->table( 'node_access' )->insert( [
+            ['nid' => 1, 'langcode' => 'en', 'gid' => 1, 'realm' => 'content_access_rid'],
+            ['nid' => 2, 'langcode' => 'en', 'gid' => 1, 'realm' => 'content_access_rid'],
+            ['nid' => 3, 'langcode' => 'en', 'gid' => 3, 'realm' => 'content_access_rid'],
+            ['nid' => 5, 'langcode' => 'en', 'gid' => 3, 'realm' => 'content_access_rid'],
+        ] );
     }
 
 
@@ -5542,6 +6440,15 @@ class ImportTest extends ImportTestAbstract
     private function tables( string ...$names ): void
     {
         $columns = [
+            'block_content_revision__body' => function( Blueprint $table ) {
+                $table->unsignedInteger( 'entity_id' );
+                $table->unsignedInteger( 'revision_id' );
+                $table->string( 'langcode' );
+                $table->boolean( 'deleted' )->default( false );
+                $table->unsignedInteger( 'delta' )->default( 0 );
+                $table->text( 'body_value' );
+                $table->string( 'body_format' );
+            },
             'config' => function( Blueprint $table ) {
                 $table->string( 'collection' )->default( '' );
                 $table->string( 'name' );
@@ -5564,6 +6471,14 @@ class ImportTest extends ImportTestAbstract
                 $table->unsignedInteger( 'delta' )->default( 0 );
                 $table->unsignedInteger( 'field_media_document_target_id' );
             },
+            'media__field_media_image' => function( Blueprint $table ) {
+                $table->unsignedInteger( 'entity_id' );
+                $table->string( 'langcode' );
+                $table->boolean( 'deleted' )->default( false );
+                $table->unsignedInteger( 'delta' )->default( 0 );
+                $table->unsignedInteger( 'field_media_image_target_id' );
+                $table->string( 'field_media_image_alt' )->default( '' );
+            },
             'media__field_media_oembed_video' => function( Blueprint $table ) {
                 $table->unsignedInteger( 'entity_id' );
                 $table->string( 'langcode' );
@@ -5571,11 +6486,30 @@ class ImportTest extends ImportTestAbstract
                 $table->unsignedInteger( 'delta' )->default( 0 );
                 $table->string( 'field_media_oembed_video_value' );
             },
+            'menu_link_content_data' => function( Blueprint $table ) {
+                $table->id();
+                $table->string( 'uuid' );
+                $table->string( 'langcode' );
+                $table->string( 'title' );
+                $table->string( 'menu_name' );
+                $table->string( 'link__uri' );
+                $table->string( 'parent' )->nullable();
+                $table->boolean( 'enabled' )->default( true );
+                $table->integer( 'weight' )->default( 0 );
+                $table->boolean( 'default_langcode' )->default( true );
+            },
             'node' => function( Blueprint $table ) {
                 $table->unsignedInteger( 'nid' );
                 $table->string( 'uuid' );
                 $table->string( 'type' );
                 $table->string( 'langcode' );
+            },
+            'node__field_domain_access' => function( Blueprint $table ) {
+                $table->unsignedInteger( 'entity_id' );
+                $table->string( 'langcode' );
+                $table->boolean( 'deleted' )->default( false );
+                $table->unsignedInteger( 'delta' )->default( 0 );
+                $table->string( 'field_domain_access_target_id' );
             },
             'node__field_link' => function( Blueprint $table ) {
                 $table->unsignedInteger( 'entity_id' );
@@ -5593,11 +6527,50 @@ class ImportTest extends ImportTestAbstract
                 $table->unsignedInteger( 'delta' )->default( 0 );
                 $table->text( 'field_meta_tags_value' );
             },
+            'node_access' => function( Blueprint $table ) {
+                $table->unsignedInteger( 'nid' );
+                $table->string( 'langcode' )->default( '' );
+                $table->boolean( 'fallback' )->default( true );
+                $table->unsignedInteger( 'gid' );
+                $table->string( 'realm' );
+                $table->unsignedInteger( 'grant_view' )->default( 1 );
+            },
+            'node_field_revision' => function( Blueprint $table ) {
+                $table->unsignedInteger( 'nid' );
+                $table->unsignedInteger( 'vid' );
+                $table->string( 'langcode' );
+                $table->string( 'title' );
+            },
+            'node_revision__body' => function( Blueprint $table ) {
+                $table->unsignedInteger( 'entity_id' );
+                $table->unsignedInteger( 'revision_id' );
+                $table->string( 'langcode' );
+                $table->boolean( 'deleted' )->default( false );
+                $table->unsignedInteger( 'delta' )->default( 0 );
+                $table->text( 'body_value' );
+                $table->string( 'body_format' )->default( 'basic_html' );
+            },
+            'redirect' => function( Blueprint $table ) {
+                $table->id( 'rid' );
+                $table->string( 'redirect_source__path' );
+                $table->string( 'redirect_redirect__uri' );
+                $table->string( 'language' )->default( 'und' );
+            },
             'taxonomy_index' => function( Blueprint $table ) {
                 $table->unsignedInteger( 'nid' );
                 $table->unsignedInteger( 'tid' );
                 $table->boolean( 'sticky' )->default( false );
                 $table->unsignedInteger( 'created' )->default( 0 );
+            },
+            'taxonomy_term_field_data' => function( Blueprint $table ) {
+                $table->unsignedInteger( 'tid' );
+                $table->string( 'vid' );
+                $table->string( 'langcode' );
+                $table->string( 'name' );
+                $table->text( 'description__value' )->nullable();
+                $table->string( 'description__format' )->nullable();
+                $table->boolean( 'status' )->default( true );
+                $table->boolean( 'default_langcode' )->default( true );
             },
         ];
 

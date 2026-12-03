@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Concerns;
 
 use Aimeos\Cms\DB;
+use Aimeos\Cms\Import\InvalidOption;
 use Aimeos\Cms\Scout;
 use Illuminate\Database\DetectsConcurrencyErrors;
 use Symfony\Component\Console\Input\InputInterface;
@@ -39,6 +40,8 @@ trait CommitsInBatches
 
     /**
      * Executes the command within a transaction which is committed after every batch of records.
+     *
+     * Invalid option values are shown as error, the downloaded files which weren't used are removed afterwards.
      */
     #[\Override]
     protected function execute( InputInterface $input, OutputInterface $output ): int
@@ -51,21 +54,65 @@ trait CommitsInBatches
             $this->batchStarted = microtime( true );
 
             try {
-                return parent::execute( $input, $output );
+                $result = parent::execute( $input, $output );
             } catch( \Throwable $e ) {
-                if( $this->causedByConcurrencyError( $e ) ) {
-                    $this->abortBatch();
+                if( !$e instanceof InvalidOption )
+                {
+                    if( $this->causedByConcurrencyError( $e ) ) {
+                        $this->abortBatch();
+                    }
+
+                    $this->finishBatches( $e );
+                    throw $e;
                 }
 
-                throw $e;
-            } finally {
-                while( $db->transactionLevel() >= $this->batchLevel ) {
-                    $db->commit();
-                }
-
-                $this->batchLevel = 0;
+                // invalid option values are found while the command is running, e.g. language options
+                // records imported before are committed like after other errors and the import can be run again
+                $this->error( $e->getMessage() );
+                $result = self::FAILURE;
             }
+
+            $this->finishBatches();
+            return $result;
         } );
+    }
+
+
+    /**
+     * Commits the open batches of the import, also if it failed, and removes the downloaded files which weren't used.
+     *
+     * @param \Throwable|null $error Error which stopped the import and is thrown instead of the one of the commit
+     */
+    protected function finishBatches( ?\Throwable $error = null ): void
+    {
+        $db = DB::connection();
+
+        try {
+            while( $db->transactionLevel() > $this->batchLevel ) {
+                $db->commit();
+            }
+
+            // the last batch is completed like the others, e.g. the dates of its records are written
+            if( $db->transactionLevel() === $this->batchLevel )
+            {
+                $this->committing();
+                $db->commit();
+            }
+        } catch( \Throwable $e ) {
+            // the batch which can't be committed is rolled back, so no transaction of the import is left open
+            if( $db->transactionLevel() >= $this->batchLevel ) {
+                $db->rollBack( $this->batchLevel - 1 );
+            }
+
+            if( $error === null ) {
+                throw $e;
+            }
+
+            $this->error( 'Committing the imported records failed: ' . $e->getMessage() );
+        } finally {
+            $this->batchLevel = 0;
+            $this->forgetDownloads();
+        }
     }
 
 
@@ -87,6 +134,12 @@ trait CommitsInBatches
             $this->commitNow();
         }
     }
+
+
+    /**
+     * Removes the files downloaded before which weren't used, implemented by ImportsFiles.
+     */
+    abstract protected function forgetDownloads(): void;
 
 
     /**
@@ -133,7 +186,7 @@ trait CommitsInBatches
 
 
     /**
-     * Stores additional data with the batch before it's committed.
+     * Called before each batch is committed, e.g. to store additional data with the batch.
      */
     protected function committing(): void
     {

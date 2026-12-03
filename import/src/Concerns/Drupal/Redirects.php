@@ -33,26 +33,25 @@ trait Redirects
         // the redirects are processed in chunks instead of keeping all of them in memory
         foreach( LazyCollection::make( fn() => $redirects )->chunk( DB::IN_SIZE ) as $chunk )
         {
-            $lists = $languages = [];
+            $lists = [];
 
-            // later redirects for the same URL path overwrite earlier ones
-            foreach( $chunk as $item )
-            {
-                $lists[$item['domain']][$item['path']] = $item['to'];
-                $languages[$item['domain']] = $item['language'];
+            // later redirects for the same URL path overwrite earlier ones including their language
+            foreach( $chunk as $item ) {
+                $lists[$item['domain']][$item['path']] = [$item['to'], $item['language']];
             }
 
             foreach( $lists as $domain => $list )
             {
-                $language = $languages[$domain] ?? null;
-                $list = array_filter( $list, fn( $to, $path ) => $to && $path !== '' && $path !== trim( $to, '/' ), ARRAY_FILTER_USE_BOTH );
+                // numeric URL paths are integer keys
+                $list = array_filter( $list, fn( $entry, $path ) => $entry[0] && (string) $path !== ''
+                    && !$this->redirects->loops( (string) $path, $entry[0], (string) $domain ), ARRAY_FILTER_USE_BOTH );
 
                 // the existing pages are fetched at once instead of one query per redirect
-                $pages = $list ? $this->pages->paths( array_map( 'strval', array_keys( $list ) ), $language['domain'] ?? null ) : [];
+                $pages = Pages::byPaths( $domain !== '' ? (string) $domain : $this->domain, array_map( 'strval', array_keys( $list ) ) );
 
-                foreach( $list as $path => $to )
+                foreach( $list as $path => [$to, $language] )
                 {
-                    $label = 'redirect ' . ( $language ? $language['domain'] : '' ) . "/{$path}";
+                    $label = 'redirect ' . ( $language['domain'] ?? '' ) . "/{$path}";
                     $page = $pages[(string) $path] ?? null;
 
                     $result = $this->transaction( $label, fn() => $this->importRedirect( (string) $path, $to, $root, $page, '', Pages::STATUS_HIDDEN, $language ) );

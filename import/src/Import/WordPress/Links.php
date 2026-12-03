@@ -7,6 +7,9 @@
 
 namespace Aimeos\Cms\Import\WordPress;
 
+use Aimeos\Cms\Import\Markdown;
+use Aimeos\Cms\Import\Tags;
+
 
 /**
  * Rewrites the links to the posts of the WordPress site to the URL paths of the imported pages.
@@ -23,7 +26,7 @@ class Links
     /** First path segments of the URLs which don't show posts, e.g. archives, feeds and files */
     protected const OTHER_PATHS = ['category', 'tag', 'author', 'feed', 'comments', 'page', 'search', 'wp-content', 'wp-admin', 'wp-includes', 'wp-json'];
 
-    /** @var array<int, array{host: string, path: string}> Hosts without "www." and base paths of the site URLs */
+    /** @var array<int, array{host: string, port: int|null, scheme: string, path: string, pattern: string}> Hosts without "www.", ports, schemes and base paths of the site URLs with the regular expressions matching URL paths below them */
     protected array $sites = [];
     /** @var array<string, string> URL paths of the imported pages by the slugs of their posts */
     protected array $slugs = [];
@@ -33,6 +36,12 @@ class Links
     protected array $bases = [];
     /** Regular expression for the permalinks containing the post ID, NULL if the permalinks don't contain it */
     protected ?string $idPattern = null;
+    /** Permalink structure without leading and trailing slashes */
+    protected string $structure = '';
+    /** File extension at the end of the permalinks like ".html" in lower case, empty if there's none */
+    protected string $suffix = '';
+    /** @var array<int|string, array<int, string>> Decoded former slugs by post ID */
+    protected array $former = [];
 
     /**
      * Initializes the object.
@@ -42,16 +51,23 @@ class Links
      * @param (\Closure(string): void)|null $warn Shows a warning for links to posts which aren't imported
      * @param string $structure Permalink structure of the posts like "/%year%/%postname%/" from the "permalink_structure" option
      * @param array<int, string> $bases Paths of the category and tag archives from the "category_base" and "tag_base" options
-     * @param array<string, string> $oldSlugs URL paths of the imported pages by the former slugs of their posts
+     * @param array<int|string, array<int, string>> $former Former slugs of the posts by post ID like from Reader::oldSlugs(), also URL encoded
      */
-    public function __construct( array $urls, protected array $paths, protected ?\Closure $warn = null, string $structure = '', array $bases = [], array $oldSlugs = [] )
+    public function __construct( array $urls, protected array $paths, protected ?\Closure $warn = null, string $structure = '', array $bases = [], array $former = [] )
     {
-        $structure = trim( $structure, '/' );
+        $this->former = array_map( fn( $slugs ) => array_values( array_unique( array_map( [self::class, 'slug'], $slugs ) ) ), $former );
+
+        $this->structure = $structure = trim( $structure, '/' );
+
+        // permalinks like "/%postname%.html" end with a file extension which is removed from the paths of the links
+        if( preg_match( '#%[a-z_]+%[^%/]*?(\.[a-z0-9]{2,5})$#i', $structure, $match ) ) {
+            $this->suffix = strtolower( $match[1] );
+        }
 
         // the other tags of the permalinks are matched by their format, only categories can contain slashes
         if( str_contains( $structure, '%post_id%' ) )
         {
-            $parts = preg_split( '/(%[a-z_]+%)/', $structure, -1, PREG_SPLIT_DELIM_CAPTURE ) ?: [];
+            $parts = preg_split( '/(%[a-z_]+%)/', substr( $structure, 0, strlen( $structure ) - strlen( $this->suffix ) ), -1, PREG_SPLIT_DELIM_CAPTURE ) ?: [];
             $regex = implode( '', array_map( fn( $part ) => match( $part ) {
                 '%post_id%' => '(?<id>\d+)',
                 '%year%' => '\d{4}',
@@ -74,8 +90,12 @@ class Links
 
         foreach( $urls as $url )
         {
-            if( ( $host = parse_url( $url, PHP_URL_HOST ) ) ) {
-                $this->sites[] = ['host' => self::host( $host ), 'path' => rtrim( (string) parse_url( $url, PHP_URL_PATH ), '/' )];
+            if( ( $host = parse_url( $url, PHP_URL_HOST ) ) )
+            {
+                $path = rtrim( (string) parse_url( $url, PHP_URL_PATH ), '/' );
+                $scheme = strtolower( (string) parse_url( $url, PHP_URL_SCHEME ) );
+                $this->sites[] = ['host' => self::host( $host ), 'port' => self::port( parse_url( $url, PHP_URL_PORT ) ?: null, $scheme ), 'scheme' => $scheme,
+                    'path' => $path, 'pattern' => '#^' . preg_quote( $path, '#' ) . '(?:[/?\#]|$)#i'];
             }
         }
 
@@ -85,10 +105,128 @@ class Links
             $this->ids[$path] ??= $id;
         }
 
-        // WordPress redirects the former slugs of posts only if no post uses them now
-        foreach( $oldSlugs as $slug => $path ) {
-            $this->slugs[mb_strtolower( (string) $slug )] ??= $path;
+        // WordPress redirects the former slugs of posts only if no post uses them now, the first post with the slug wins
+        foreach( $this->former as $id => $slugs )
+        {
+            foreach( $slugs as $slug )
+            {
+                if( isset( $paths[$id] ) ) {
+                    $this->slugs[mb_strtolower( $slug )] ??= $paths[$id];
+                }
+            }
         }
+    }
+
+
+    /**
+     * Creates the object for the permalinks and former slugs of the WordPress site.
+     *
+     * @param Reader $reader WordPress database reader
+     * @param array<int|string, string> $paths URL paths of the imported pages without leading slash by post ID
+     * @param (\Closure(string): void)|null $warn Shows a warning for links to posts which aren't imported
+     * @return self Links object
+     */
+    public static function site( Reader $reader, array $paths, ?\Closure $warn = null ): self
+    {
+        $permalinks = $reader->permalinks();
+        return new self( $reader->siteUrls(), $paths, $warn, $permalinks['structure'], $permalinks['bases'], $reader->oldSlugs() );
+    }
+
+
+    /**
+     * Returns the URL paths of the redirects to the pages of the posts.
+     *
+     * Former slugs are redirected like by wp_old_slug_redirect(). If the permalinks of the site aren't the slugs
+     * of the posts, e.g. "/2026/01/15/my-post/", the permalinks of the current and former slugs are redirected
+     * too, so links to the WordPress site still work. Permalinks of former dates ("_wp_old_date") are redirected
+     * like by _find_post_by_old_date().
+     *
+     * @param Reader $reader WordPress database reader
+     * @param array<int|string, object{post_date: string}> $posts Imported posts with their local date by post ID
+     * @return array<string, int|string> Post IDs by URL path without slashes
+     */
+    public function redirects( Reader $reader, array $posts ): array
+    {
+        $paths = $this->paths;
+        $structure = $this->structure;
+        $redirects = [];
+
+        foreach( $this->former as $id => $slugs )
+        {
+            foreach( isset( $paths[$id] ) ? $slugs : [] as $slug ) {
+                $redirects[$slug] ??= $id;
+            }
+        }
+
+        $tags = ['%category%' => [], '%author%' => []];
+
+        foreach( ['%category%' => fn() => $reader->categoryPaths(), '%author%' => fn() => $reader->authors()] as $tag => $fn )
+        {
+            if( $structure !== '' && str_contains( $structure, $tag ) && ( $tags[$tag] = $fn() ) === null )
+            {
+                if( $this->warn ) {
+                    ( $this->warn )( "  Permalinks /{$structure}/ aren't redirected because the " . trim( $tag, '%' ) . ' of the posts isn\'t available' );
+                }
+                $structure = '';
+            }
+        }
+
+        $oldDates = $structure !== '' ? $reader->oldDates() : [];
+
+        foreach( $structure !== '' ? $posts : [] as $id => $post )
+        {
+            if( !isset( $paths[$id] ) ) {
+                continue;
+            }
+
+            $extra = array_filter( ['%category%' => $tags['%category%'][$id] ?? null, '%author%' => $tags['%author%'][$id] ?? null] );
+            // like wp_old_slug_redirect(), former slugs use the current date and former dates the current slug
+            $links = array_map( fn( $slug ) => [$slug, $post->post_date], [$paths[$id], ...$this->former[$id] ?? []] );
+
+            foreach( $oldDates[$id] ?? [] as $date ) {
+                $links[] = [$paths[$id], $date . substr( $post->post_date, 10 )];
+            }
+
+            foreach( $links as [$slug, $date] )
+            {
+                if( ( $path = self::permalink( $structure, $id, $slug, $date, $extra ) ) !== null ) {
+                    $redirects[$path] ??= $id;
+                }
+            }
+        }
+
+        return $redirects;
+    }
+
+
+    /**
+     * Returns the URL path of the permalink of the post like get_permalink() of WordPress.
+     *
+     * @param string $structure Permalink structure without leading and trailing slashes like "%year%/%monthnum%/%postname%"
+     * @param int|string $id Post ID
+     * @param string $slug Decoded slug of the post
+     * @param string $date Local date of the post used for the date tags of the permalink
+     * @param array<string, string> $extra Values of the other tags like "%category%" and "%author%"
+     * @return string|null URL path without slashes or NULL if the permalink is the slug or it can't be built
+     */
+    public static function permalink( string $structure, int|string $id, string $slug, string $date, array $extra = [] ): ?string
+    {
+        $time = preg_match( '/^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $date ) ? $date : null;
+        $tags = [
+            '%postname%' => $slug,
+            '%post_id%' => (string) $id,
+            '%year%' => $time ? substr( $time, 0, 4 ) : null,
+            '%monthnum%' => $time ? substr( $time, 5, 2 ) : null,
+            '%day%' => $time ? substr( $time, 8, 2 ) : null,
+            '%hour%' => $time ? substr( $time, 11, 2 ) : null,
+            '%minute%' => $time ? substr( $time, 14, 2 ) : null,
+            '%second%' => $time ? substr( $time, 17, 2 ) : null,
+        ] + $extra;
+
+        // tags of plugins and dates of posts without date can't be replaced
+        $path = preg_replace_callback( '/%[a-z_]+%/', fn( $m ) => $tags[$m[0]] ?? "\0", $structure );
+
+        return $path !== null && !str_contains( $path, "\0" ) && ( $path = trim( $path, '/' ) ) !== $slug ? $path : null;
     }
 
 
@@ -107,8 +245,13 @@ class Links
         }
 
         $missing = [];
-        $result = preg_replace_callback( '/(\shref=)(["\'])(.*?)\2/is', function( $m ) use ( &$missing ) {
-            $href = Html::decode( $m[3] );
+        // only the href attributes of tags are rewritten, quoted values of other attributes are skipped and quotes
+        // within unquoted values like title=it's don't start a quoted value, see Markdown::ATTR. Unquoted values end
+        // at whitespace or ">" like in HTML and are quoted when they are rewritten
+        $pattern = '/(<[a-z][a-z0-9-]*+' . Markdown::ATTR . '*?\shref\s*=\s*)(?|(["\'])((?:(?!\2)[^<>])*+)\2|()([^\s"\'<>`][^\s>]*+))/i';
+
+        $result = preg_replace_callback( $pattern, function( $m ) use ( &$missing ) {
+            $href = Tags::decode( $m[3] );
 
             if( ( $local = $this->local( $href ) ) === null ) {
                 return $m[0];
@@ -125,7 +268,9 @@ class Links
             }
 
             $fragment = $this->fragment( (string) parse_url( $local, PHP_URL_FRAGMENT ), $path );
-            return $m[1] . $m[2] . e( '/' . $path . ( $fragment !== '' ? '#' . $fragment : '' ) ) . $m[2];
+            $quote = $m[2] !== '' ? $m[2] : '"';
+
+            return $m[1] . $quote . e( '/' . $path . ( $fragment !== '' ? '#' . $fragment : '' ) ) . $quote;
         }, $html );
 
         if( $missing && $this->warn ) {
@@ -176,6 +321,33 @@ class Links
 
 
     /**
+     * Decodes the URL encoded slug of a post.
+     *
+     * WordPress stores the non-ASCII characters of slugs URL encoded, see sanitize_title_with_dashes(). Decoded slugs of
+     * Latin-1 sites aren't valid UTF-8, so they are converted from Windows-1252 instead of replacing the invalid bytes
+     * by "?", which would break the URLs and make different slugs the same.
+     *
+     * Slugs keep escaped octets of the titles like "100%25" or "why%3f". Decoded, characters like "%", "/", "?" and "#"
+     * would be in the page paths, which are used unencoded in links and redirects, so they are replaced by "-" like
+     * Utils::slugify() does. Only non-ASCII bytes and characters which are the same in URLs are decoded. Unencoded
+     * slashes, backslashes, "?" and "#" are replaced too because slugs are single path segments and a leading slash
+     * would turn redirects and links like "//evil.example" into URLs of other hosts.
+     *
+     * @param string $slug URL encoded slug like "caf%C3%A9" or "caf%E9"
+     * @return string Decoded slug like "café"
+     */
+    public static function slug( string $slug ): string
+    {
+        $slug = (string) preg_replace_callback( '/%([0-9a-f]{2})?/i', function( $m ) {
+            $chr = isset( $m[1] ) ? rawurldecode( $m[0] ) : '';
+            return $chr !== '' && ( ord( $chr ) > 0x7f || preg_match( '/^[a-z0-9._~-]$/i', $chr ) ) ? $chr : '-';
+        }, strtr( $slug, '/\\?#', '----' ) );
+
+        return mb_check_encoding( $slug, 'UTF-8' ) ? $slug : mb_convert_encoding( $slug, 'UTF-8', 'Windows-1252' );
+    }
+
+
+    /**
      * Returns the host name without "www." in lower case, so links with and without "www." are recognized.
      */
     protected static function host( string $host ): string
@@ -185,26 +357,47 @@ class Links
 
 
     /**
+     * Returns the port of the URL, the default port of the scheme is the same as no port.
+     *
+     * @param int|null $port Port of the URL or NULL if there's none
+     * @param string $scheme Scheme of the URL like "http" or "https" in lower case
+     */
+    protected static function port( ?int $port, string $scheme ): ?int
+    {
+        return $port === null || $port === ( $scheme === 'http' ? 80 : 443 ) ? null : $port;
+    }
+
+
+    /**
      * Returns the URL relative to the base path of the site if it links to the site.
      *
      * @param string $href Decoded URL of the link
-     * @return string|null URL starting with "/" relative to the site or NULL for links to other sites and relative links
+     * @return string|null URL starting with "/" relative to the site or NULL for links to other sites and relative paths
      */
     protected function local( string $href ): ?string
     {
-        if( preg_match( '#^(?:https?:)?//([^/?\#:]+)(?::\d+)?(.*)$#is', $href, $m ) )
+        // user names and passwords like "user@example.com" aren't part of the host name
+        if( preg_match( '#^(?:(https?):)?//(?:[^/?\#@]*@)?([^/?\#:@]+)(?::(\d*))?(.*)$#is', $href, $m ) )
         {
-            $host = self::host( $m[1] );
-            $path = '/' . ltrim( $m[2], '/' );
+            $host = self::host( $m[2] );
+            $path = '/' . ltrim( $m[4], '/' );
 
+            // other ports are other sites, links without scheme use the one of the site
             foreach( $this->sites as $site )
             {
-                if( $site['host'] === $host && ( $site['path'] === '' || $path === $site['path'] || preg_match( '#^' . preg_quote( $site['path'], '#' ) . '(?:[/?\#]|$)#i', $path ) ) ) {
+                $port = self::port( $m[3] !== '' ? (int) $m[3] : null, $m[1] !== '' ? strtolower( $m[1] ) : $site['scheme'] );
+
+                if( $site['host'] === $host && $site['port'] === $port && ( $site['path'] === '' || $path === $site['path'] || preg_match( $site['pattern'], $path ) ) ) {
                     return '/' . ltrim( substr( $path, strlen( $site['path'] ) ), '/' );
                 }
             }
 
             return null;
+        }
+
+        // queries like "?p=5" are handled by the front controller of WordPress on every page
+        if( str_starts_with( $href, '?' ) ) {
+            return '/' . $href;
         }
 
         if( !str_starts_with( $href, '/' ) ) {
@@ -214,7 +407,7 @@ class Links
         // root-relative links of subdirectory installations contain the base path
         foreach( $this->sites as $site )
         {
-            if( $site['path'] !== '' && preg_match( '#^' . preg_quote( $site['path'], '#' ) . '(?:[/?\#]|$)#i', $href ) ) {
+            if( $site['path'] !== '' && preg_match( $site['pattern'], $href ) ) {
                 return '/' . ltrim( substr( $href, strlen( $site['path'] ) ), '/' );
             }
         }
@@ -234,17 +427,20 @@ class Links
         $path = trim( (string) parse_url( $local, PHP_URL_PATH ), '/' );
         parse_str( (string) parse_url( $local, PHP_URL_QUERY ), $query );
 
+        // links to the front controller of WordPress like "/?p=5" or "/index.php?page_id=7"
+        $front = in_array( $path, ['', 'index.php'], true );
+
         // links by ID like "/?p=5" or "/index.php?page_id=7", only posts are imported
         foreach( ['p', 'page_id'] as $name )
         {
-            if( in_array( $path, ['', 'index.php'], true ) && is_string( $id = $query[$name] ?? null ) && ctype_digit( $id ) ) {
+            if( $front && is_string( $id = $query[$name] ?? null ) && ctype_digit( $id ) ) {
                 return $this->paths[(int) $id] ?? null;
             }
         }
 
-        // links by slug like "/?name=my-post"
-        if( in_array( $path, ['', 'index.php'], true ) && is_string( $name = $query['name'] ?? null ) && $name !== '' ) {
-            return $this->slugs[mb_strtolower( trim( $name, '/' ) )] ?? null;
+        // links by slug like "/?name=my-post", the value is decoded already and encoded again for decoding it like the slugs of the posts
+        if( $front && is_string( $name = $query['name'] ?? null ) && $name !== '' ) {
+            return $this->slugs[mb_strtolower( self::slug( rawurlencode( trim( $name, '/' ) ) ) )] ?? null;
         }
 
         // feeds of the comments of posts like "/my-post/feed/atom/" aren't available
@@ -254,11 +450,20 @@ class Links
 
         // the endpoints of the posts like "/my-post/comment-page-2/", "/my-post/embed/" and "/my-post/trackback/" show the post
         $path = (string) preg_replace( '#/(?:comment-page-\d+|embed|trackback)$#i', '', $path );
+        $permalink = false;
+
+        // permalinks with a file extension like "/my-post.html" aren't files
+        if( $this->suffix !== '' && strlen( $path ) > strlen( $this->suffix ) && strtolower( substr( $path, -strlen( $this->suffix ) ) ) === $this->suffix )
+        {
+            $path = substr( $path, 0, -strlen( $this->suffix ) );
+            $permalink = true;
+        }
+
         $segments = explode( '/', $path );
         $lower = mb_strtolower( rawurldecode( $path ) );
 
         // the home page, archives, feeds and files aren't posts
-        if( $path === '' || in_array( strtolower( $segments[0] ), self::OTHER_PATHS, true ) || preg_match( '/\.[a-z0-9]{2,5}$/i', $path )
+        if( $path === '' || in_array( strtolower( $segments[0] ), self::OTHER_PATHS, true ) || !$permalink && preg_match( '/\.[a-z0-9]{2,5}$/i', $path )
             || array_filter( $this->bases, fn( $base ) => str_starts_with( $lower . '/', $base . '/' ) ) )
         {
             return false;
@@ -269,12 +474,12 @@ class Links
             return $this->paths[(int) $m['id']] ?? null;
         }
 
-        $slug = mb_strtolower( rawurldecode( (string) end( $segments ) ) );
+        $slug = mb_strtolower( self::slug( (string) end( $segments ) ) );
 
         // paginated posts have the page number as last segment like "/my-post/2/", date archives only numbers like "/2024/05/"
         if( ctype_digit( $slug ) && !isset( $this->slugs[$slug] ) )
         {
-            $prev = count( $segments ) > 1 ? mb_strtolower( rawurldecode( $segments[count( $segments ) - 2] ) ) : '';
+            $prev = count( $segments ) > 1 ? mb_strtolower( self::slug( $segments[count( $segments ) - 2] ) ) : '';
             return $this->slugs[$prev] ?? ( ctype_digit( $prev ) || $prev === '' ? false : null );
         }
 

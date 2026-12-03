@@ -15,13 +15,17 @@ namespace Aimeos\Cms\Import\Joomla;
  * Articles and categories with own menu item use the URL path of that menu item, which Paths returns. The
  * ones without use the path of the menu item of their nearest parent category or of a list of the categories
  * followed by the segments of the categories below and the article. Paths builds the URL paths of the rows
- * from these routes and UrlAssignment claims them. If RouteOptions::$legacy is on, the URL paths are
- * built by LegacyRoutes like the legacy router of Joomla 3 from the menu items selected here.
+ * from these routes and UrlAssignment claims them. If the "legacy" router option is on, the URL paths are
+ * built like the legacy router of Joomla 3 from the menu items selected here, which adds the ID only to the
+ * first category segment.
  */
 class Routes
 {
     /** Pseudo view the home menu items are registered for because Joomla uses them for all views */
     protected const HOME = 'home';
+
+    /** URL path of the articles component Joomla uses for the links without menu item */
+    private const COMPONENT_PATH = 'component/content';
 
     /** @var array<int|string, \stdClass> Menu items of category blogs and lists by category ID */
     protected array $categoryMenuItems = [];
@@ -35,9 +39,6 @@ class Routes
     /** Home menu item Joomla uses if there's no menu item for the categories */
     protected ?\stdClass $home = null;
 
-    /** Builds the URL paths like the legacy router of Joomla 3 or NULL if the modern router is used */
-    protected ?LegacyRoutes $legacy = null;
-
 
     /**
      * Collects the menu items used for the URLs of the articles and categories without own menu item.
@@ -45,18 +46,14 @@ class Routes
      * The menu items are selected by the menu rules of Joomla, see MenuRules. Only categories Joomla routes are
      * passed, which are published and guests can see, so the articles and categories below others get no URL path.
      *
-     * @param RouteCategories $categories Categories Joomla routes, shared by the routes of all languages
+     * @param CategoryTree $categories Categories Joomla routes, shared by the routes of all languages
      * @param iterable<\stdClass> $items Public menu items ordered by their position in the menu
      * @param RouteOptions $options Site-wide options of the Joomla router
      * @param MenuRules $rules Menu rules of the site from Site::menuRules(), the menu items are selected by a fresh copy of them
      */
-    public function __construct( protected RouteCategories $categories, iterable $items, protected RouteOptions $options,
+    public function __construct( protected CategoryTree $categories, iterable $items, protected RouteOptions $options,
         MenuRules $rules )
     {
-        if( $options->legacy ) {
-            $this->legacy = new LegacyRoutes( $categories, $options->noIds );
-        }
-
         // the rules remember the selected menu items, so menu items selected for other routes must not be known
         $rules = $rules->fresh();
 
@@ -82,7 +79,7 @@ class Routes
             return null;
         }
 
-        return $this->articleRoute( Article::catId( $article ), $segment );
+        return $this->articleRoute( Row::catId( $article ), $segment );
     }
 
 
@@ -115,9 +112,9 @@ class Routes
      */
     protected function articleRoute( int $catId, string $segment ): ?string
     {
-        if( $this->legacy ) {
+        if( $this->options->legacy ) {
             // the legacy router uses the home menu item if there's no menu item for the categories
-            return $this->legacy->route( $this->item( $catId ) ?? $this->home, $catId, MenuItem::VIEW_ARTICLE, $segment );
+            return $this->legacyRoute( $this->item( $catId ) ?? $this->home, $catId, MenuItem::VIEW_ARTICLE, $segment );
         }
 
         return $this->route( $catId, $segment ) ?? $this->homeRoute( $segment );
@@ -134,8 +131,8 @@ class Routes
      */
     protected function categoryRoute( int $catId, \stdClass $category, string $alias ): ?string
     {
-        if( $this->legacy ) {
-            return $this->legacy->route( $this->legacyCategoryItem( $catId, (int) $category->parent_id ), $catId, MenuItem::VIEW_CATEGORY );
+        if( $this->options->legacy ) {
+            return $this->legacyRoute( $this->legacyCategoryItem( $catId, (int) $category->parent_id ), $catId, MenuItem::VIEW_CATEGORY );
         }
 
         $segment = $this->segment( $catId, $alias );
@@ -252,20 +249,20 @@ class Routes
      */
     protected function collect( MenuRules $rules, \stdClass $item ): void
     {
-        $link = MenuLink::of( $item );
+        $link = MenuItem::of( $item );
 
         if( MenuItem::home( $item ) && $rules->take( MenuRules::target( self::HOME, 0 ), $item, $link->layout ) ) {
             $this->home = $item;
         }
 
-        if( $link->kind === MenuLink::KIND_CATEGORY )
+        if( $link->kind === MenuItem::KIND_CATEGORY )
         {
             // lists of the root category have no ID
             if( $link->id && $rules->take( MenuRules::target( MenuItem::VIEW_CATEGORY, $link->id ), $item, $link->layout ) ) {
                 $this->categoryMenuItems[$link->id] = $item;
             }
         }
-        elseif( $link->kind === MenuLink::KIND_CATEGORIES )
+        elseif( $link->kind === MenuItem::KIND_CATEGORIES )
         {
             if( $rules->take( MenuRules::target( MenuItem::VIEW_CATEGORIES, $link->id ?? 0 ), $item, $link->layout ) ) {
                 $this->listItems[$link->id ?? 0] = $item;
@@ -293,7 +290,7 @@ class Routes
      */
     protected function item( int $catId ): ?\stdClass
     {
-        $lineage = $this->categories->lineage( $catId );
+        $lineage = $this->categories->rootIds( $catId );
         return self::nearest( $this->categoryMenuItems, $lineage ) ?? self::nearest( $this->listItems, [...$lineage, 0] );
     }
 
@@ -347,7 +344,7 @@ class Routes
      */
     protected function routedItem( int $catId ): ?\stdClass
     {
-        return Row::isRootId( $catId ) || $this->categories->lineage( $catId ) !== [] ? $this->item( $catId ) : null;
+        return Row::isRootId( $catId ) || $this->categories->rootIds( $catId ) !== [] ? $this->item( $catId ) : null;
     }
 
 
@@ -366,7 +363,7 @@ class Routes
 
         // the menu item is a category blog or list or lists the subcategories, the root category has no ID in its link
         $target = MenuItem::category( $item ) ?? Row::ROOT_ID;
-        $below = RouteCategories::below( $this->categories->lineage( $catId ), fn( $id ) => $id === $target );
+        $below = CategoryTree::below( $this->categories->rootIds( $catId ), fn( $id ) => $id === $target );
         $segments = array_map( fn( $id ) => $this->segment( $id, Row::storedAlias( $this->categories->get( $id ) ) ), $below );
 
         return RoutePath::join( [MenuItem::path( $item ), ...array_reverse( $segments ), $segment] );
@@ -385,5 +382,67 @@ class Routes
         }
 
         return $this->options->noIds ? $alias : $id . '-' . $alias;
+    }
+
+
+    /**
+     * Returns the URL path like the legacy router of Joomla 3 builds it.
+     *
+     * The legacy router uses the given menu item followed by the aliases of the categories below its category and
+     * the given segment. Only the first category segment contains an ID, which is the ID of the category of the
+     * article or of the category itself.
+     *
+     * @param \stdClass|null $item Menu item of the nearest category, the categories list or the home menu item, NULL if there's none
+     * @param int $catId ID of the category of the article or of the category without own menu item
+     * @param MenuItem::VIEW_ARTICLE|MenuItem::VIEW_CATEGORY $view View of the URL, "article" or "category"
+     * @param string $segment Segment of the article or an empty string for categories
+     * @return string|null URL path or NULL if Joomla doesn't build a URL path
+     */
+    private function legacyRoute( ?\stdClass $item, int $catId, string $view, string $segment = '' ): ?string
+    {
+        if( !$item || !( $lineage = $this->categories->rootIds( $catId ) ) ) {
+            return null;
+        }
+
+        $query = MenuItem::query( $item );
+
+        if( MenuItem::contentComponent( $query ) )
+        {
+            $base = MenuItem::path( $item );
+            $top = Uri::id( $query['id'] ?? null );
+        }
+        else
+        {
+            // menu items of other components aren't used, Joomla adds the component and the view instead
+            $base = self::COMPONENT_PATH . '/' . $view;
+            $top = 0;
+        }
+
+        return RoutePath::join( [$base, ...$this->legacySegments( $catId, $lineage, $top ), $segment] );
+    }
+
+
+    /**
+     * Returns the aliases of the categories below the category of the menu item like the legacy router of Joomla 3.
+     *
+     * Categories without alias are skipped, so the ID is added to the first category segment with alias.
+     *
+     * @param int $catId ID of the category whose ID is added to the first segment
+     * @param list<int> $lineage IDs of the category and its parents, the category first
+     * @param int $top ID of the category of the menu item, 0 if there's none
+     * @return list<string> Segments from the top to the category
+     */
+    private function legacySegments( int $catId, array $lineage, int $top ): array
+    {
+        // the root category isn't part of the path
+        $below = CategoryTree::below( $lineage, fn( $id ) => $id === $top || Row::isRootId( $id ) );
+        $aliases = array_map( fn( $id ) => Row::storedAlias( $this->categories->get( $id ) ), array_reverse( $below ) );
+        $segments = array_values( array_filter( $aliases, fn( $alias ) => $alias !== '' ) );
+
+        if( !$this->options->noIds && $segments ) {
+            $segments[0] = $catId . '-' . $segments[0];
+        }
+
+        return $segments;
     }
 }

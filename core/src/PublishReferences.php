@@ -112,19 +112,30 @@ final class PublishReferences
 
             $owners[$versionId] = ['type' => $type, 'id' => $id];
 
+            // models which have never been published have no active references
             $this->refs[$versionId] = [
                 'files' => [],
                 'elements' => [],
-                'active_files' => self::flag( $version, 'active_files' ),
-                'active_elements' => self::flag( $version, 'active_elements' ),
+                'active_files' => $version->unreferenced ? false : self::flag( $version, 'active_files' ),
+                'active_elements' => $version->unreferenced ? false : self::flag( $version, 'active_elements' ),
             ];
 
-            if( isset( $pivots[$type]['files'] ) && self::flag( $version, 'target_files' ) !== false ) {
-                $fileIds[] = $versionId;
+            if( isset( $pivots[$type]['files'] ) && self::flag( $version, 'target_files' ) !== false )
+            {
+                if( $version->attached !== null ) {
+                    $this->add( $versionId, 'files', $version->attached['files'] ?? [] );
+                } else {
+                    $fileIds[] = $versionId;
+                }
             }
 
-            if( isset( $pivots[$type]['elements'] ) && self::flag( $version, 'target_elements' ) !== false ) {
-                $elementIds[] = $versionId;
+            if( isset( $pivots[$type]['elements'] ) && self::flag( $version, 'target_elements' ) !== false )
+            {
+                if( $version->attached !== null ) {
+                    $this->add( $versionId, 'elements', $version->attached['elements'] ?? [] );
+                } else {
+                    $elementIds[] = $versionId;
+                }
             }
         }
 
@@ -204,10 +215,92 @@ final class PublishReferences
 
         foreach( $groups as $type => $refs )
         {
-            foreach( self::pivots( $type ) as $name => $relation ) {
-                $this->syncPivot( $relation->getTable(), $relation->getForeignPivotKeyName(), $relation->getRelatedPivotKeyName(), $refs, $name );
+            $pivots = self::pivots( $type );
+            $current = self::current( $pivots, $refs );
+
+            foreach( $pivots as $name => $relation ) {
+                $this->syncPivot( $relation->getTable(), $relation->getForeignPivotKeyName(), $relation->getRelatedPivotKeyName(), $refs, $name, $current[$name] );
             }
         }
+    }
+
+
+    /**
+     * Adds the known related IDs of a version like they are loaded from its pivot table.
+     *
+     * @param array<string> $relatedIds
+     * @param 'files'|'elements' $target
+     */
+    private function add( string $versionId, string $target, array $relatedIds ) : void
+    {
+        foreach( $relatedIds as $relatedId )
+        {
+            PageView::checkBulk( ++$this->work );
+            $this->refs[$versionId][$target][] = $relatedId;
+        }
+    }
+
+
+    /**
+     * Returns the active pivots of the owners whose active pivots are all unknown with one query.
+     *
+     * Otherwise, each pivot of these owners would be read or deleted separately.
+     *
+     * @param array<'files'|'elements', BelongsToMany<Model, Model>> $pivots Pivot relations of the owners
+     * @param array<string, array{
+     *     files: array<string>,
+     *     elements: array<string>,
+     *     active_files: bool|null,
+     *     active_elements: bool|null
+     * }> $groups References by owner ID
+     * @return array<'files'|'elements', array<string, array<string, true>>> Related IDs by owner ID for each pivot, owners with unknown pivots only
+     */
+    private static function current( array $pivots, array $groups ) : array
+    {
+        $result = array_fill_keys( array_keys( $pivots ), [] );
+
+        if( count( $pivots ) < 2 ) {
+            return $result;
+        }
+
+        $ids = array_keys( array_filter( $groups, function( $sets ) use ( $pivots ) {
+            foreach( array_keys( $pivots ) as $name )
+            {
+                if( $sets["active_{$name}"] !== null ) {
+                    return false;
+                }
+            }
+
+            return true;
+        } ) );
+
+        $db = DB::connection();
+
+        foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
+        {
+            $query = null;
+
+            foreach( $pivots as $name => $relation )
+            {
+                $result[$name] += array_fill_keys( $chunk, [] );
+
+                $part = $db->table( $relation->getTable() )
+                    ->select( $relation->getForeignPivotKeyName() . ' AS owner_id', $relation->getRelatedPivotKeyName() . ' AS related_id' )
+                    ->selectRaw( "'{$name}' AS ref_type" )
+                    ->whereIn( $relation->getForeignPivotKeyName(), $chunk );
+
+                $query = $query ? $query->unionAll( $part ) : $part;
+            }
+
+            foreach( $query ? $query->get() : [] as $row )
+            {
+                /** @var 'files'|'elements' $pivot */
+                $pivot = $row->ref_type;
+                $result[$pivot][(string) $row->owner_id][(string) $row->related_id] = true;
+            }
+        }
+
+        return $result;
     }
 
 
@@ -282,14 +375,16 @@ final class PublishReferences
      *     active_elements: bool|null
      * }> $groups
      * @param 'files'|'elements' $key
+     * @param array<string, array<string, true>> $loaded Active related IDs of the owners already read by current()
      */
-    private function syncPivot( string $table, string $owner, string $related, array $groups, string $key ) : void
+    private function syncPivot( string $table, string $owner, string $related, array $groups, string $key, array $loaded = [] ) : void
     {
         $db = DB::connection();
         $active = "active_{$key}";
         $groups = array_filter(
             $groups,
-            fn( $sets ) => $sets[$key] || $sets[$active] !== false,
+            fn( $sets, $id ) => $sets[$key] || ( isset( $loaded[$id] ) ? $loaded[$id] !== [] : $sets[$active] !== false ),
+            ARRAY_FILTER_USE_BOTH,
         );
 
         foreach( array_chunk( $groups, Base::CHUNK, true ) as $chunk )
@@ -301,9 +396,9 @@ final class PublishReferences
                 continue;
             }
 
-            $current = array_fill_keys( array_keys( $chunk ), [] );
+            $current = array_replace( array_fill_keys( array_keys( $chunk ), [] ), array_intersect_key( $loaded, $chunk ) );
             // owners known to have no pivots yet, e.g. never published ones, are only inserted
-            $known = array_keys( array_filter( $chunk, fn( $sets ) => $sets[$active] !== false ) );
+            $known = array_keys( array_filter( $chunk, fn( $sets, $id ) => $sets[$active] !== false && !isset( $loaded[$id] ), ARRAY_FILTER_USE_BOTH ) );
 
             foreach( $known ? $db->table( $table )->select( $owner, $related )->whereIn( $owner, $known )->cursor() : [] as $row )
             {

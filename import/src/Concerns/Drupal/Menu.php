@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Concerns\Drupal;
 
+use Aimeos\Cms\Import\Drupal;
 use Aimeos\Cms\Import\Elements;
 use Aimeos\Cms\Import\Pages;
 use Aimeos\Cms\Import\Status;
@@ -20,6 +21,9 @@ use Aimeos\Cms\Utils;
  */
 trait Menu
 {
+    /** Number of processed nodes after which the progress is shown */
+    protected const PROGRESS_SIZE = 100;
+
     /** Counts of the imported menu links which don't point to nodes */
     protected Tally $linkTally;
     /** @var array<string, bool> Domains and URL paths used by the menu link pages of this import */
@@ -28,18 +32,41 @@ trait Menu
     protected array $placeholders = [];
     /** @var array<int, bool> IDs of the nodes which failed to import, so they aren't rendered again for other parents */
     protected array $failedNodes = [];
+    /** @var array<int, bool> IDs of the not imported nodes whose child links are already imported below the parent */
+    protected array $skippedNodes = [];
     /** @var array<string, array<string, PageView>> Variants of the parent pages whose menu links are imported by page ID */
     protected array $parentVariants = [];
+    /** Number of processed nodes */
+    protected int $processed = 0;
+
+
+    /**
+     * Resets the menu state of a previous run of the command.
+     */
+    protected function resetMenu(): void
+    {
+        $this->linkTally = new Tally();
+        $this->linkPaths = $this->placeholders = $this->failedNodes = $this->skippedNodes = $this->parentVariants = [];
+        $this->processed = 0;
+    }
 
 
     /**
      * Imports the node and its menu children recursively unless already imported.
+     *
+     * If the node isn't imported, e.g. because it's unpublished or failed, its menu children are imported below the parent.
      */
     protected function importTree( int $nid, PageView $parent ): void
     {
         $node = $this->nodes->get( $nid );
 
-        if( !$node || $this->createdPages->has( $nid ) || isset( $this->failedNodes[$nid] ) ) {
+        if( $this->createdPages->has( $nid ) ) {
+            return;
+        }
+
+        if( !$node || isset( $this->failedNodes[$nid] ) )
+        {
+            $this->importSkipped( $nid, $parent );
             return;
         }
 
@@ -50,12 +77,32 @@ trait Menu
             $this->failedNodes[$nid] = true;
         }
 
-        if( ++$this->processed % 100 === 0 ) {
+        if( ++$this->processed % static::PROGRESS_SIZE === 0 ) {
             $this->info( "Processed {$this->processed} of {$this->nodes->count()} nodes." );
         }
 
         if( $page ) {
-            $this->importChildren( 'node:' . $nid, $page );
+            $this->importChildren( Drupal\Tree::nodeKey( $nid ), $page );
+        } else {
+            $this->importSkipped( $nid, $parent );
+        }
+    }
+
+
+    /**
+     * Imports the menu children of the node which isn't imported below the parent once.
+     */
+    private function importSkipped( int $nid, PageView $parent ): void
+    {
+        if( isset( $this->skippedNodes[$nid] ) ) {
+            return;
+        }
+
+        $this->skippedNodes[$nid] = true;
+
+        // the variants of the parent page are kept for its other menu links
+        foreach( $this->tree->children( Drupal\Tree::nodeKey( $nid ) ) as $link ) {
+            $this->importLink( $link, $parent );
         }
     }
 
@@ -79,8 +126,6 @@ trait Menu
     /**
      * Imports the node of the menu link or a redirect page for links to other targets.
      *
-     * Links to external URLs or existing pages become redirect pages shown in the navigation.
-     * Links to Views pages become disabled placeholder pages using the URL of the Views page.
      * If the target can't be imported, the child links are imported below the parent.
      *
      * @param array{nid: int|null, uuid: string, title: string, uri: string} $link Menu link
@@ -93,25 +138,37 @@ trait Menu
             return;
         }
 
+        $result = $this->importLinkPage( $link, $parent );
+
+        $this->linkTally->add( $result['status'] ?? null );
+        $this->importChildren( Drupal\Tree::linkKey( $link['uuid'] ), $result['page'] ?? $parent );
+    }
+
+
+    /**
+     * Imports the page of a menu link which doesn't point to a node.
+     *
+     * Links to external URLs or existing pages become redirect pages shown in the navigation.
+     * Links to Views pages become disabled placeholder pages using the URL of the Views page.
+     *
+     * @param array{nid: int|null, uuid: string, title: string, uri: string} $link Menu link
+     * @return array{page: PageView, status: Status}|null Page and its status, NULL if the target isn't imported or the page failed
+     */
+    private function importLinkPage( array $link, PageView $parent ): ?array
+    {
         $to = $this->redirects->target( $link['uri'], $this->createdPath( ... ) );
-        $target = str_starts_with( $to, '/' ) ? $this->pages->path( $to ) : null;
+        $target = str_starts_with( $to, '/' ) ? $this->pageByPath( $to ) : null;
 
         if( ( $to === '' || str_starts_with( $to, '/' ) && !$target ) && ( $view = $this->views->find( $link['uri'] ) ) )
         {
             $this->placeholders[$view['path']] = true;
-            $result = $this->transaction( "Views page {$view['path']}", fn() => $this->importView( $link, $view, $parent ) );
-
-            $this->linkTally->add( $result['status'] ?? null );
-            $this->importChildren( 'link:' . $link['uuid'], $result['page'] ?? $parent );
-            return;
+            return $this->transaction( "Views page {$view['path']}", fn() => $this->importView( $link, $view, $parent ) );
         }
 
         if( $to === '' || str_starts_with( $to, '/' ) && ( !$target || $target->to !== '' ) )
         {
             $this->warn( "  Skipped menu link: {$link['title']} ({$link['uri']}), target isn't imported" );
-            $this->linkTally->add( null );
-            $this->importChildren( 'link:' . $link['uuid'], $parent );
-            return;
+            return null;
         }
 
         $path = $this->linkPath( $link['title'] ?: $link['uuid'], $parent->tag !== Pages::TAG_ROOT ? trim( (string) $parent->path, '/' ) : '', $this->domain );
@@ -123,16 +180,11 @@ trait Menu
             return $result;
         } );
 
-        $this->linkTally->add( $result['status'] ?? null );
-
-        if( !$result )
-        {
-            $this->importChildren( 'link:' . $link['uuid'], $parent );
-            return;
+        if( $result ) {
+            $this->info( '  ' . $result['status']->label() . " menu link: {$link['title']} (/{$path} → {$to})" );
         }
 
-        $this->info( '  ' . $result['status']->label() . " menu link: {$link['title']} (/{$path} → {$to})" );
-        $this->importChildren( 'link:' . $link['uuid'], $result['page'] );
+        return $result;
     }
 
 
@@ -140,7 +192,8 @@ trait Menu
      * Creates a disabled placeholder page for the Views page linked in the menu.
      *
      * The content of Views pages can't be imported, so editors have to add it and enable the page.
-     * Placeholder pages of previous imports are kept as they are, only moved below the parent page.
+     * Placeholder pages of previous imports are kept as they are, only moved below the parent page. Pages at the
+     * URL of the Views page which were never saved by the import belong to other editors and aren't used.
      *
      * @param array{nid: int|null, uuid: string, title: string, uri: string} $link Menu link
      * @param array{id: string, display: string, label: string, path: string} $view Views page
@@ -150,17 +203,28 @@ trait Menu
     {
         $name = $link['title'] ?: $view['label'];
 
-        if( !( $page = $this->pages->path( $view['path'] ) ) )
+        $page = $this->pageByPath( $view['path'] );
+
+        // translations aren't found by their path but their URLs can't be used by new pages
+        if( !$page && $this->usedByTranslation( $view['path'] ) )
+        {
+            $this->warn( "  Skipped placeholder page: {$name} (/{$view['path']}) for the Views page \"{$view['id']}\" (URL is used by another page)" );
+            return null;
+        }
+
+        if( !$page )
         {
             $page = $this->createPage( $this->pageData( $name, $view['path'], Pages::STATUS_DISABLED ), Elements::merge(), $parent );
             $this->markSaved( $page->variant_id );
             $this->warn( "  Created disabled placeholder page: {$name} (/{$view['path']}) for the Views page \"{$view['id']}\", add its content in Pagible and enable it" );
-            $this->saveViewTranslations( $link, $view, $page );
+            $this->saveViewTranslations( $link, $view, $page, true );
 
             return ['page' => $page, 'status' => Status::Imported];
         }
 
-        if( $page->to !== '' || $page->lang !== $this->lang || $page->trashed() && $page->editor !== $this->editor )
+        // pages of other editors are only placeholders changed in Pagible if the import saved a version of them before
+        if( $page->to !== '' || $page->lang !== $this->lang
+            || $page->editor !== $this->editor && ( $page->trashed() || !$page->versions()->where( 'editor', $this->editor )->exists() ) )
         {
             $this->warn( "  Skipped placeholder page: {$name} (/{$view['path']}) for the Views page \"{$view['id']}\" (URL is used by another page)" );
             return null;
@@ -191,33 +255,33 @@ trait Menu
      * @param array{nid: int|null, uuid: string, title: string, uri: string} $link Menu link
      * @param array{id: string, display: string, label: string, path: string} $view Views page
      * @param PageView $page Placeholder page
+     * @param bool $created TRUE if the page has just been created and has no variants in other languages yet
      */
-    protected function saveViewTranslations( array $link, array $view, PageView $page ): void
+    protected function saveViewTranslations( array $link, array $view, PageView $page, bool $created = false ): void
     {
+        $rows = $this->linkTranslations( $link['uuid'], fn( ?string $title ) => ( $title ?? '' ) ?: $link['title'] ?: $view['label'] );
+
         // the variants of all languages including trashed ones are fetched at once
-        $variants = $this->langcodes ? $this->variants( $page ) : [];
-
-        foreach( $this->langcodes as $langcode )
+        $this->saveVariants( $this->langcodes && !$created ? $this->variants( $page ) : [], $rows, function( array $row, ?PageView $existing ) use ( $view, $page )
         {
-            if( !( $language = $this->languages->language( $langcode ) ) ) {
-                continue;
-            }
+            $path = trim( $this->languages->prefix( $row['langcode'] ) . '/' . $view['path'], '/' );
+            return $this->saveVariant( $page, $row['language'], $path, $this->pageData( $row['title'], $path, Pages::STATUS_DISABLED ), Elements::merge(), $existing );
+        } );
+    }
 
-            $lang = $language['lang'];
-            $existing = $variants[$lang] ?? null;
-            $title = $this->tree->title( $link['uuid'], $langcode ) ?? '' ?: $link['title'] ?: $view['label'];
 
-            if( $this->skipsTranslation( $existing, $title, $lang ) ) {
-                continue;
-            }
-            $path = trim( $this->languages->prefix( $langcode ) . '/' . $view['path'], '/' );
-
-            if( $saved = $this->saveVariant( $page, $language, $path, $this->pageData( $title, $path, Pages::STATUS_DISABLED ), Elements::merge(), $existing ) )
-            {
-                $variants[$lang] = $saved;
-                $this->markSaved( $saved->variant_id );
-            }
-        }
+    /**
+     * Returns the translations of the menu link in the languages of the imported translations.
+     *
+     * @param string $uuid UUID of the menu link
+     * @param \Closure(string|null): string $title Returns the title of the variant from the translated title of the menu link or NULL if there's none
+     * @return list<array{language: array{lang: string, domain: string}, title: string, langcode: string}> Language, title and Drupal language code of each translation
+     */
+    private function linkTranslations( string $uuid, \Closure $title ): array
+    {
+        // the language codes don't contain the one of the imported pages
+        return $this->translationRows( $this->langcodes, fn( string $langcode ) => $langcode,
+            fn( string $langcode, array $language ) => ['language' => $language, 'title' => $title( $this->tree->title( $uuid, $langcode ) ), 'langcode' => $langcode] );
     }
 
 
@@ -230,7 +294,7 @@ trait Menu
 
         foreach( $this->views->all() as $path => $view )
         {
-            if( !isset( $this->placeholders[$path] ) && !$this->pages->path( $path ) ) {
+            if( !isset( $this->placeholders[$path] ) && !$this->pageByPath( $path ) ) {
                 $skipped[] = "/{$path} ({$view['id']})";
             }
         }
@@ -293,36 +357,21 @@ trait Menu
         }
 
         $paths = str_starts_with( $to, '/' ) ? array_map( fn( $path ) => trim( $path, '/' ), array_values( array_diff( $targets, [$to] ) ) ) : [];
-        $found = $paths ? $this->pages->paths( $paths ) : [];
+        $found = Pages::byPaths( $this->domain, $paths );
 
-        foreach( $this->langcodes as $langcode )
+        $rows = $this->linkTranslations( $link['uuid'], fn( ?string $title ) => $title ?? $link['title'] );
+
+        $this->saveVariants( $variants, $rows, function( array $row, ?PageView $existing ) use ( $link, $to, $page, $parents, $targets, $found )
         {
-            if( !( $language = $this->languages->language( $langcode ) ) ) {
-                continue;
-            }
+            $language = $row['language'];
+            $variant = $parents[$language['lang']] ?? null;
+            $base = $variant && $variant->getAttribute( 'variant_deleted_at' ) === null ? trim( (string) $variant->path, '/' ) : $this->languages->prefix( $row['langcode'] );
+            $path = $this->linkPath( $row['title'] ?: $link['uuid'], $base, $language['domain'] ?: $this->domain );
 
-            $lang = $language['lang'];
-            $title = $this->tree->title( $link['uuid'], $langcode ) ?? $link['title'];
-
-            // translations changed in Pagible aren't overwritten
-            $existing = $variants[$lang] ?? null;
-
-            if( $this->skipsTranslation( $existing, $title, $lang ) ) {
-                continue;
-            }
-
-            $variant = $parents[$lang] ?? null;
-            $base = $variant && $variant->getAttribute( 'variant_deleted_at' ) === null ? trim( (string) $variant->path, '/' ) : $this->languages->prefix( $langcode );
-            $path = $this->linkPath( $title ?: $link['uuid'], $base, $language['domain'] ?: $this->domain );
-
-            $prefixed = $targets[$langcode];
+            $prefixed = $targets[$row['langcode']];
             $target = str_starts_with( $to, '/' ) && $prefixed !== $to && isset( $found[trim( $prefixed, '/' )] ) ? $prefixed : $to;
 
-            if( $saved = $this->saveVariant( $page, $language, $path, ['to' => $target] + $this->pageData( $title, $path, Pages::STATUS_PUBLISHED ), Elements::merge(), $existing ) )
-            {
-                $variants[$lang] = $saved;
-                $this->markSaved( $saved->variant_id );
-            }
-        }
+            return $this->saveVariant( $page, $language, $path, ['to' => $target] + $this->pageData( $row['title'], $path, Pages::STATUS_PUBLISHED ), Elements::merge(), $existing );
+        } );
     }
 }

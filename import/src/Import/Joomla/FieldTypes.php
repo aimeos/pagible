@@ -113,16 +113,18 @@ class FieldTypes
      * @param string $type Field type like "url" or "calendar"
      * @param string $value Text of a value of the field
      * @param array<array-key, mixed> $params Field parameters
-     * @param FieldContext $context How the HTML of the field is prepared and the language
+     * @param (\Closure(string): string)|null $prepare Replaces the shortcodes of the content plugins in the HTML of editor and text area fields
+     *  or NULL to keep them
+     * @param string|null $locale Language code the texts are translated to, NULL for the current locale
      * @return string HTML or an empty string if the value isn't supported
      */
-    public function render( string $type, string $value, array $params, FieldContext $context ): string
+    public function render( string $type, string $value, array $params, ?\Closure $prepare = null, ?string $locale = null ): string
     {
         return match( true ) {
             // Joomla doesn't escape the HTML of text areas and runs the content plugins for both
-            in_array( $type, self::HTML_TYPES, true ) => $context->prepared( $value ),
-            $type === self::TYPE_URL => $this->url( $value, $params, $context->locale ),
-            $type === self::TYPE_CALENDAR => $this->date( $value, $params, $context->locale ),
+            in_array( $type, self::HTML_TYPES, true ) => $prepare ? $prepare( $value ) : $value,
+            $type === self::TYPE_URL => $this->url( $value, $params, $locale ),
+            $type === self::TYPE_CALENDAR => $this->date( $value, $params, $locale ),
             $type === self::TYPE_INTEGER => $this->integer( $value ),
             $type === self::TYPE_MEDIA => $this->media( $value ),
             $type === self::TYPE_IMAGE_LIST => $this->imageList( $value, $params ),

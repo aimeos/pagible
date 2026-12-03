@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Concerns\Statamic;
 
 use Aimeos\Cms\Import\Pages;
+use Aimeos\Cms\Import\Statamic\Reader;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
 use Illuminate\Support\Collection;
@@ -24,6 +25,19 @@ trait Translations
     protected array $localIds = [];
     /** @var array<string, string> IDs of the topmost origin entries by ID of the localized entries */
     protected array $roots = [];
+    /** @var array<string, string> URL paths of the localized entries without URI and slug generated from their titles by ID */
+    protected array $localTitles = [];
+    /** @var array<string, true> URL paths of the localized entries by domain and path key, see localTitlePath() */
+    protected array $localKeys = [];
+
+
+    /**
+     * Forgets the indexed localized entries before the entries are indexed again.
+     */
+    protected function resetLocalized(): void
+    {
+        $this->localPaths = $this->localIds = $this->roots = $this->localTitles = $this->localKeys = [];
+    }
 
 
     /**
@@ -34,12 +48,18 @@ trait Translations
      */
     protected function translate( Collection $entries, array $pages ): void
     {
+        // the root page which wasn't imported or was changed since doesn't get the translations of the home entry
+        if( $this->homeSkipped && $this->homeId !== null ) {
+            unset( $pages[(string) $this->homeId] );
+        }
+
         if( $this->languages === [] || $pages === [] ) {
             return;
         }
 
         $entries = $entries->filter( fn( $entry ) => isset( $pages[(string) $entry->id] ) )->values();
-        $translations = $this->reader->translations( $entries, array_keys( $this->languages ) );
+        // without --since, the data of all translations is needed and fetched together with them
+        $translations = $this->reader->translations( $entries, array_keys( $this->languages ), $this->since === null );
 
         foreach( $translations as $id => $rows )
         {
@@ -53,81 +73,106 @@ trait Translations
 
         $rows = $this->reader->withData( Collection::make( array_merge( ...array_values( array_map( 'array_values', $translations ) ) ) ) )
             ->keyBy( fn( $row ) => (string) $row->id );
+        // the assets and files used by the translations are fetched at once
+        $data = $rows->map( fn( $row ) => $this->reader->data( $row ) )->all();
+        $this->prefetchAssets( array_merge( ...$rows->map( fn( $row, $id ) => $this->entryAssets( $row, $data[$id] ) )->values()->all() ) );
+        $this->prefetchTargets( array_values( $data ) );
         $this->prefetchVariants( array_values( array_map( fn( $id ) => (string) $pages[$id]->id, array_map( 'strval', array_keys( $translations ) ) ) ) );
 
         foreach( $translations as $id => $sites )
         {
             $page = $pages[(string) $id];
+            // Statamic resolves "@child" by the localized tree which usually has the same structure as the origin tree
+            $child = array_key_exists( (string) $id, $this->childIds ) ? $this->childIds[(string) $id] : false;
+
             // the variants of all languages including trashed ones are fetched at once
-            $variants = $this->variants( $page );
+            $this->saveVariants( $this->variants( $page ), $this->localizations( $sites, $rows ), function( array $item, ?PageView $existing ) use ( $page, $id, $child ) {
+                $label = "[{$item['row']->id}] {$item['title']} [{$item['language']['lang']}]";
+                $variant = $this->transaction( $label, fn() => $this->saveTranslation( $page, $item, $existing, (string) $id, $child ) );
 
-            foreach( $sites as $site => $translation )
-            {
-                $language = $this->languages[$site] ?? null;
-                $row = $rows->get( (string) $translation->id, $translation );
-
-                if( !$language || $language['lang'] === $this->lang ) {
-                    continue;
-                }
-
-                // Statamic has no URLs for entries of collections without route for their site
-                if( ( !is_string( $row->uri ?? null ) || $row->uri === '' ) && !$this->reader->routable( $collection = (string) ( $row->collection ?? '' ), $site ) )
+                if( !$variant )
                 {
-                    $this->warnOnce( "route:{$collection}:{$site}", "  Skipped the translations of the \"{$collection}\" collection in the \"{$site}\" site because the collection has no route for the site, so they have no URLs" );
-                    continue;
-                }
+                    // links of the following entries don't point to the URL of the skipped translation, its generated
+                    // path stays reserved in localTitles and localKeys, so the paths of the other entries don't change
+                    unset( $this->localPaths[(string) $item['row']->id] );
 
-                $data = $this->reader->data( $row );
-                $title = $this->reader->title( $row, $data );
-                // translations changed in Pagible aren't overwritten
-                $existing = $variants[$language['lang']] ?? null;
-
-                if( $this->skipsTranslation( $existing, $title, $language['lang'] ) ) {
-                    continue;
-                }
-
-                // Statamic resolves "@child" by the localized tree which usually has the same structure as the origin tree
-                $child = array_key_exists( (string) $id, $this->childIds ) ? $this->childIds[(string) $id] : false;
-
-                $variant = $this->transaction( "[{$row->id}] {$title} [{$language['lang']}]", function() use ( $page, $row, $data, $title, $language, $existing, $id, $child, $site )
-                {
-                    $home = $this->homeId !== null && (string) $id === (string) $this->homeId;
-                    $uri = is_string( $row->uri ?? null ) && $row->uri !== '' ? trim( $row->uri, '/' ) : null;
-                    $slug = $this->localPath( (string) $site, $uri ?? ( $home ? '' : ( (string) ( $row->slug ?? '' ) ?: Utils::slugify( $title ) ) ) );
-
-                    $pageData = $this->pageData( $title, $slug, $this->status( $row, $data, $title, $child ), $home ? Pages::TAG_ROOT : Pages::TAG_PAGE );
-
-                    // translations inherit the redirects of their origins and can redirect on their own, redirects have no content
-                    if( ( $target = $this->redirect( $data, $child, $title, (string) $site ) ) !== null )
-                    {
-                        if( $variant = $this->saveVariant( $page, $language, $slug, ['to' => $target] + $pageData, ['elements' => [], 'fileIds' => []], $existing ) ) {
-                            $this->info( "  Translated: {$title} (/{$slug} -> {$target}) [{$language['lang']}]" );
-                        }
-
-                        return $variant;
+                    if( ( $this->localIds[$item['site']][(string) $id] ?? null ) === (string) $item['row']->id ) {
+                        unset( $this->localIds[$item['site']][(string) $id] );
                     }
-
-                    ['content' => $content, 'title' => $seoTitle] = $this->pageContent( $row, $data, $title, $child, (string) $site );
-                    $pageData = array_replace( $pageData, array_filter( ['title' => $seoTitle] ), ['to' => ''] );
-
-                    if( $variant = $this->saveVariant( $page, $language, $slug, $pageData, $content, $existing ) )
-                    {
-                        $this->schedule( $variant, $row, $data, $pageData, $content, $child );
-                        $this->info( "  Translated: {$title} (/{$slug}) [{$language['lang']}]" );
-                    }
-
-                    return $variant;
-                } );
-
-                if( $variant ) {
-                    // later translations in the same language use the saved variant
-                    $variants[$language['lang']] = $variant;
-                } else {
-                    // links of the following entries don't point to the URL of the skipped translation
-                    unset( $this->localPaths[(string) $row->id] );
                 }
-            }
+
+                return $variant;
+            } );
         }
+    }
+
+
+    /**
+     * Returns the translations of the entry in the imported languages with their data and title.
+     *
+     * Translations of collections without route for their site are skipped because Statamic has no URLs for them.
+     *
+     * @param array<string, \stdClass> $sites Translations of the entry by site handle
+     * @param Collection<string, \stdClass> $rows Translations with their data by ID
+     * @return \Generator<int, array{site: string, row: \stdClass, data: array<string, mixed>, language: array{lang: string, domain: string}, title: string}>
+     */
+    protected function localizations( array $sites, Collection $rows ): \Generator
+    {
+        foreach( $sites as $site => $translation )
+        {
+            $language = $this->languages[$site] ?? null;
+            $row = $rows->get( (string) $translation->id, $translation );
+
+            if( !$language || $language['lang'] === $this->lang ) {
+                continue;
+            }
+
+            if( !$this->reader->hasUrl( $row, $site ) )
+            {
+                $collection = (string) ( $row->collection ?? '' );
+                $this->warnOnce( "route:{$collection}:{$site}", "  Skipped the translations of the \"{$collection}\" collection in the \"{$site}\" site because the collection has no route for the site, so they have no URLs" );
+                continue;
+            }
+
+            $data = $this->reader->data( $row );
+            yield ['site' => (string) $site, 'row' => $row, 'data' => $data, 'language' => $language, 'title' => $this->reader->title( $row, $data )];
+        }
+    }
+
+
+    /**
+     * Saves the translation of the entry as variant of its page.
+     *
+     * @param PageView $page Page of the entry in the default site
+     * @param array{site: string, row: \stdClass, data: array<string, mixed>, language: array{lang: string, domain: string}, title: string} $item Translation from localizations()
+     * @param PageView|null $existing Variant in the language including trashed ones or NULL if there's none
+     * @param string $id ID of the entry in the default site
+     * @param int|string|null|false $child ID of the first child entry used by "@child" redirects or FALSE if the entry isn't in a tree
+     * @return PageView|null Saved variant or NULL if its URL is already used
+     */
+    protected function saveTranslation( PageView $page, array $item, ?PageView $existing, string $id, int|string|null|false $child ): ?PageView
+    {
+        ['site' => $site, 'row' => $row, 'data' => $data, 'language' => $language, 'title' => $title] = $item;
+
+        $home = $this->homeId !== null && $id === (string) $this->homeId;
+        $path = $this->localizedPath( $row, $id );
+        $slug = $path !== null ? $this->localPath( $site, $path ) : $this->localTitlePath( $site, (string) $row->id, $title );
+
+        $pageData = $this->pageData( $title, $slug, $this->status( $row, $data, $title, $child ), $home ? Pages::TAG_ROOT : Pages::TAG_PAGE );
+        // translations inherit the redirects of their origins and can redirect on their own
+        [$pageData, $content] = $this->entryPage( $row, $data, $title, $child, $pageData, $site );
+
+        $content ??= ['elements' => [], 'fileIds' => []];
+
+        if( !( $variant = $this->saveVariant( $page, $language, $slug, $pageData, $content, $existing ) ) ) {
+            return null;
+        }
+
+        // redirects are scheduled too and lose the pending versions of the content imported before
+        $this->schedule( $variant, $row, $data, $pageData, $content, $child );
+
+        $this->info( "  Translated: {$title} (/{$slug}" . ( ( $pageData['to'] ?? '' ) !== '' ? " -> {$pageData['to']}" : '' ) . ") [{$language['lang']}]" );
+        return $variant;
     }
 
 
@@ -138,39 +183,121 @@ trait Translations
      */
     protected function indexLocalized(): void
     {
-        // localized entries can originate from localized entries of sites which aren't imported
-        $origins = $this->reader->origins();
-        $routable = [];
+        $rows = [];
 
         foreach( $this->reader->localized( array_keys( $this->languages ) ) as $row )
         {
-            $id = (string) $row->id;
-            $site = (string) $row->site;
-            $origins[$id] = (string) $row->origin_id;
-
             // Statamic has no URLs for entries of collections without route for their site
-            if( ( !is_string( $row->uri ?? null ) || $row->uri === '' ) && !( $routable[$site][(string) $row->collection] ??= $this->reader->routable( (string) $row->collection, $site ) ) ) {
-                continue;
-            }
-
-            if( ( $path = $this->path( $row ) ) !== null ) {
-                $this->localPaths[$id] = ['site' => $site, 'path' => $this->localPath( $site, $path )];
+            if( $this->reader->hasUrl( $row, (string) $row->site ) ) {
+                $rows[(string) $row->id] = $row;
             }
         }
+
+        // localized entries can originate from localized entries of sites which aren't imported, they are collected by localized() before
+        $origins = $this->reader->origins();
 
         foreach( array_keys( $origins ) as $id )
         {
             // localized entries can be localizations of other localized entries
-            for( $root = (string) $id, $depth = 0; isset( $origins[$root] ) && $depth < 10; $depth++ ) {
-                $root = $origins[$root];
+            $this->roots[(string) $id] = Reader::root( $origins, (string) $id );
+        }
+
+        $pending = [];
+
+        // the paths depend on the roots because localizations of the home page are the home pages of their sites
+        foreach( $rows as $id => $row )
+        {
+            if( ( $path = $this->localizedPath( $row, $this->roots[$id] ?? (string) $id ) ) === null )
+            {
+                $pending[] = $row;
+                continue;
             }
 
-            $this->roots[(string) $id] = $root;
+            $this->localPaths[$id] = ['site' => (string) $row->site, 'path' => $path = $this->localPath( (string) $row->site, $path )];
+            $this->localKeys[$this->localKey( (string) $row->site, $path )] = true;
+        }
 
+        // the paths of entries without URI and slug are generated from the titles in their data after all others are known,
+        // ordered by ID because the entry whose path gets a suffix must not depend on the order of the database rows
+        if( $pending !== [] )
+        {
+            foreach( $this->reader->withData( Collection::make( $pending ) )->sortBy( fn( $row ) => (string) $row->id, SORT_STRING ) as $row )
+            {
+                $title = $this->reader->title( $row, $this->reader->data( $row ) );
+                $this->localPaths[(string) $row->id] = ['site' => (string) $row->site, 'path' => $this->localTitlePath( (string) $row->site, (string) $row->id, $title )];
+            }
+        }
+
+        // the roots are ordered by the IDs of the localized entries, so the first one per site is the translation
+        // which is imported by importTranslations(), see Reader::translations()
+        foreach( $this->roots as $id => $root )
+        {
             if( $local = $this->localPaths[(string) $id] ?? null ) {
                 $this->localIds[$local['site']][$root] ??= (string) $id;
             }
         }
+    }
+
+
+    /**
+     * Returns the URL path of the localized entry like used for its translation.
+     *
+     * Localizations of the home page without own URI are the home pages of their sites.
+     *
+     * @param \stdClass $row Localized entry with URI and slug
+     * @param string $root ID of the topmost origin entry in the default site
+     * @return string|null URL path without slashes and site prefix or NULL if it depends on the title
+     */
+    protected function localizedPath( \stdClass $row, string $root ): ?string
+    {
+        if( is_string( $uri = $row->uri ?? null ) && $uri !== '' ) {
+            return trim( $uri, '/' );
+        }
+
+        return $this->homeId !== null && $root === (string) $this->homeId ? '' : $this->path( $row );
+    }
+
+
+    /**
+     * Returns the URL path of the localized entry without URI and slug generated from its title like entryPath().
+     *
+     * The path is used for the entry afterwards. Generated paths used by another entry of the same domain already
+     * get the entry ID as suffix and a number too if the path with the ID is used as well.
+     *
+     * @param string $site Site handle
+     * @param string $id ID of the localized entry
+     * @param string $title Title of the localized entry
+     * @return string URL path without slashes prefixed by the URL path of the site like "de/ueber-uns"
+     */
+    protected function localTitlePath( string $site, string $id, string $title ): string
+    {
+        // titles without letters or digits like "???" would be the path of the home page of the site
+        if( ( $path = $this->localTitles[$id] ?? null ) === null )
+        {
+            $slug = Utils::slugify( $title );
+            $base = $path = $this->localPath( $site, $slug !== '' ? $slug : 'entry-' . $id );
+
+            for( $num = 1; isset( $this->localKeys[$this->localKey( $site, $path )] ); $num++ ) {
+                $path = $slug !== '' ? $base . '-' . $id . ( $num > 1 ? '-' . $num : '' ) : $base . '-' . ( $num + 1 );
+            }
+
+            $this->localKeys[$this->localKey( $site, $this->localTitles[$id] = $path )] = true;
+        }
+
+        return $path;
+    }
+
+
+    /**
+     * Returns the key of the URL path of the localized entry, which is unique per domain.
+     *
+     * @param string $site Site handle
+     * @param string $path URL path prefixed by the URL path of the site
+     * @return string Key like "example.de|ueber-uns", see pathKey()
+     */
+    protected function localKey( string $site, string $path ): string
+    {
+        return ( $this->languages[$site]['domain'] ?? '' ) . '|' . $this->pathKey( $path );
     }
 
 
@@ -185,18 +312,16 @@ trait Translations
      */
     protected function pageUrl( string $id ): ?string
     {
-        if( !isset( $this->paths[$id] ) ) {
+        if( ( $path = $this->titlePath( $id ) ) === null ) {
             return null;
         }
 
-        $domain = $this->current[1] !== null ? $this->languages[$this->current[1]]['domain'] ?? '' : '';
-
-        return ( $domain !== '' && $this->domain !== '' && $domain !== $this->domain ? 'https://' . $this->domain : '' ) . '/' . $this->paths[$id];
+        return $this->siteBase( null ) . '/' . $path;
     }
 
 
     /**
-     * Returns the URL of the localized entry, absolute if its site has an own domain.
+     * Returns the URL of the localized entry, absolute if its site is on another domain than the converted entry.
      *
      * @param string $id ID of the localized entry
      * @return string|null URL of the entry or NULL if it's no published localized entry with URL
@@ -207,9 +332,52 @@ trait Translations
             return null;
         }
 
-        $domain = $this->languages[$local['site']]['domain'] ?? '';
+        return $this->siteBase( $local['site'] ) . '/' . $local['path'];
+    }
 
-        return ( $domain !== '' ? 'https://' . $domain : '' ) . '/' . $local['path'];
+
+    /**
+     * Returns the scheme and domain of the site if it's on another domain than the site of the converted entry.
+     *
+     * Sites without an own domain are on the domain of the imported pages or, if --domain isn't set, on the host
+     * of the URL of the imported site. Links to them can't be absolute if both are unknown.
+     *
+     * @param string|null $site Handle of the site the link points to or NULL for the imported site
+     * @return string Scheme and domain like "https://example.com" or empty if the link is relative
+     */
+    protected function siteBase( ?string $site ): string
+    {
+        $url = $this->sites[$this->site]['url'] ?? '';
+        $host = $this->domain !== '' || str_contains( $url, '{{' ) || !preg_match( '#^(?:https?:)?//#i', $url ) ? null : parse_url( $url, PHP_URL_HOST );
+        $default = is_string( $host ) && $host !== '' ? $host : $this->domain;
+
+        $own = $site !== null ? $this->languages[$site]['domain'] ?? '' : '';
+        $from = $this->linkSite !== null ? $this->languages[$this->linkSite]['domain'] ?? '' : '';
+        $to = $own !== '' ? $own : $default;
+
+        if( strtolower( $to ) === strtolower( $from !== '' ? $from : $default ) ) {
+            return '';
+        }
+
+        if( $to === '' )
+        {
+            $this->warnOnce( 'site-domain', '  Links from translations on other domains to the pages of the imported site are relative because its domain is unknown, use --domain' );
+            return '';
+        }
+
+        return $this->scheme( $own !== '' && $site !== null ? $site : $this->site ) . '://' . $to;
+    }
+
+
+    /**
+     * Returns the URL scheme of the site used by absolute URLs.
+     *
+     * @param string $site Site handle
+     * @return string Scheme of the site URL like "http" or "https" if the URL contains none
+     */
+    protected function scheme( string $site ): string
+    {
+        return $this->schemes[$site] ?? 'https';
     }
 
 

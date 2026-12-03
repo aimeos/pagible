@@ -8,14 +8,14 @@
 namespace Aimeos\Cms\Concerns\Joomla;
 
 use Aimeos\Cms\Import\Joomla;
-use Aimeos\Cms\Import\Status;
 use Aimeos\Cms\Models\PageView;
 
 
 /**
  * Imports the Joomla menu items of the imported menu as pages.
  *
- * Requires the Shared trait used by the same class for the objects of the run and the shared methods.
+ * Requires the Translations trait used by the same class for the objects of the run (run and wiring),
+ * prefetchFolders() and savePageTranslations().
  */
 trait Menu
 {
@@ -38,19 +38,17 @@ trait Menu
         $menu = $this->wiring->menu;
         $home = $this->run->home;
 
-        $articleId = fn( Joomla\MenuNode $node ) => Joomla\MenuItem::article( $node->item );
+        $articleId = fn( array $node ) => Joomla\MenuItem::article( $node[0] );
 
         foreach( $chunks->items( $menu->tree(), $articleId ) as $chunk )
         {
             $this->prefetch( $chunk->map( $articleId )->filter()->values()->all() );
-            $this->prefetchMenuFolders( $chunk->all() );
+            $this->prefetchMenuFolders( $chunk->all(), $homeImported );
 
-            foreach( $chunk as $pos => $node )
+            foreach( $chunk as $pos => [$menuItem, $parent] )
             {
-                $menuItem = $node->item;
-
                 // the menu items are in tree order, so the parents after the parent of the menu item have no more children
-                while( ( $last = array_key_last( $parents ) ) !== null && ( $node->parent === null || $last > $node->parent ) ) {
+                while( ( $last = array_key_last( $parents ) ) !== null && ( $parent === null || $last > $parent ) ) {
                     unset( $parents[$last] );
                 }
 
@@ -58,7 +56,7 @@ trait Menu
                 if( $homeImported && $home->is( $menuItem ) ) {
                     $page = $root;
                 } else {
-                    $page = $this->importMenuItem( $menuItem, $node->parent !== null ? $this->slimPage( $parents[$node->parent] ) : $root, $root );
+                    $page = $this->importMenuItem( $menuItem, $parent !== null ? $this->slimPage( $parents[$parent] ) : $root, $root );
                 }
 
                 if( $menu->children( $menuItem->id ) ) {
@@ -75,32 +73,30 @@ trait Menu
      * Only the menu items importMenuItem() saves a folder or link page for are used, the pages of the articles
      * are fetched by prefetch().
      *
-     * @param iterable<Joomla\MenuNode> $nodes Menu items imported next
+     * @param iterable<array{0: \stdClass, 1: int|null}> $nodes Menu items imported next
+     * @param bool $homeImported TRUE if the home menu item uses the root page, so it isn't imported again
      */
-    protected function prefetchMenuFolders( iterable $nodes ): void
+    protected function prefetchMenuFolders( iterable $nodes, bool $homeImported ): void
     {
         $run = $this->run;
         $site = $this->wiring->site;
-        $categoryItems = $this->wiring->categoryItems;
         $categories = [];
         $slugs = [];
 
-        foreach( $nodes as $node )
+        foreach( $nodes as [$menuItem] )
         {
-            $menuItem = $node->item;
-
             // the home menu item uses the root page if it was imported before the menu
-            if( $run->home->is( $menuItem ) ) {
+            if( $homeImported && $run->home->is( $menuItem ) ) {
                 continue;
             }
 
-            $link = Joomla\MenuLink::of( $menuItem );
+            $link = Joomla\MenuItem::of( $menuItem );
             $mode = $this->menuItemMode( $link, $site->access->restriction( $menuItem ) );
 
             if( $mode === Joomla\MenuItemMode::Category )
             {
                 // like importCategoryItem(), only the selected menu item of a shown category gets a page
-                if( !( $category = $site->category( (int) $link->category() ) ) || !$categoryItems->hasMenuPage( $menuItem->id ) ) {
+                if( !( $category = $this->menuCategory( $menuItem ) ) ) {
                     continue;
                 }
 
@@ -114,7 +110,7 @@ trait Menu
             $slugs[$run->urls->menuPath( $menuItem )] = $run->menuTranslations( $menuItem ) !== [];
         }
 
-        $this->prefetchFolders( $slugs, $run->categoryImagePaths( $categories ) );
+        $this->prefetchFolders( $slugs, $run->texts->categoryImagePaths( $categories ) );
     }
 
 
@@ -126,15 +122,15 @@ trait Menu
     protected function importMenuItem( \stdClass $menuItem, PageView $parent, PageView $root ): PageView
     {
         // the ID is the one of the article or the category, also of the category whose subcategories are listed
-        $link = Joomla\MenuLink::of( $menuItem );
+        $link = Joomla\MenuItem::of( $menuItem );
         $reason = $this->wiring->site->access->restriction( $menuItem );
 
         return match( $this->menuItemMode( $link, $reason ) ) {
             Joomla\MenuItemMode::Heading => $this->importHeadingItem( $menuItem, $parent, $reason ),
             Joomla\MenuItemMode::Link => $this->importLinkItem( $menuItem, $parent, $reason ),
             Joomla\MenuItemMode::Restricted => $this->restrictedItem( $menuItem, $parent, (string) $reason ),
-            Joomla\MenuItemMode::Article => $this->importArticleItem( (int) $link->article(), $parent, $root ),
-            Joomla\MenuItemMode::Category => $this->importCategoryItem( $menuItem, (int) $link->category(), $parent ),
+            Joomla\MenuItemMode::Article => $this->importArticleItem( (int) $link->articleId(), $parent, $root ),
+            Joomla\MenuItemMode::Category => $this->importCategoryItem( $menuItem, (int) $link->categoryId(), $parent ),
             Joomla\MenuItemMode::Unsupported => $this->unsupportedView( $menuItem, $parent ),
         };
     }
@@ -143,20 +139,20 @@ trait Menu
     /**
      * Returns how the menu item is imported, used by the import and the dry run, so both make the same decision.
      *
-     * @param Joomla\MenuLink $link Link of the menu item
+     * @param Joomla\MenuItem $link Link of the menu item
      * @param string|null $reason Why the menu item isn't visible for guests or NULL if it's public
      * @return Joomla\MenuItemMode How the menu item is imported
      */
-    protected function menuItemMode( Joomla\MenuLink $link, ?string $reason ): Joomla\MenuItemMode
+    protected function menuItemMode( Joomla\MenuItem $link, ?string $reason ): Joomla\MenuItemMode
     {
         return match( true ) {
             // the list of all categories has no category itself
-            $link->kind === Joomla\MenuLink::KIND_FOLDER || ( $link->kind === Joomla\MenuLink::KIND_CATEGORIES && $link->id === null ) => Joomla\MenuItemMode::Heading,
+            $link->kind === Joomla\MenuItem::KIND_FOLDER || ( $link->kind === Joomla\MenuItem::KIND_CATEGORIES && $link->id === null ) => Joomla\MenuItemMode::Heading,
             // URL menu items can link to articles and categories too
-            $link->kind === Joomla\MenuLink::KIND_LINK => Joomla\MenuItemMode::Link,
+            $link->kind === Joomla\MenuItem::KIND_LINK => Joomla\MenuItemMode::Link,
             $reason !== null => Joomla\MenuItemMode::Restricted,
-            $link->article() !== null => Joomla\MenuItemMode::Article,
-            $link->category() !== null => Joomla\MenuItemMode::Category,
+            $link->articleId() !== null => Joomla\MenuItemMode::Article,
+            $link->categoryId() !== null => Joomla\MenuItemMode::Category,
             default => Joomla\MenuItemMode::Unsupported,
         };
     }
@@ -176,7 +172,7 @@ trait Menu
         $this->notice( self::SKIPPED_ITEM, Joomla\Row::label( $menuItem ), $reason );
 
         // like public category menu items without own page, the child items are imported below the existing category page
-        $catId = Joomla\MenuLink::of( $menuItem )->category();
+        $catId = Joomla\MenuItem::of( $menuItem )->categoryId();
         $pageId = $catId !== null ? $this->run->categoryPage( $catId ) : null;
 
         return $pageId !== null ? $this->slimPage( $pageId ) : $parent;
@@ -287,15 +283,26 @@ trait Menu
 
         // the menu item itself is public, only its category can restrict it
         $reason = $site->access->itemCategoryRestriction( $catId );
-        // if the page can't be saved, the child items are imported below the parent page and the articles of the category
-        // below the category folder created by parentForCategory() because no page is remembered for the category
-        $page = $this->transaction( $this->itemLabel( $menuItem ), fn() => $this->createMenuFolder( $menuItem, $parent, $reason, $category ) );
+        // if the page can't be saved, the child items and the articles of the category are imported below the parent page
+        // like parentForCategory() does for failed category folders, it never creates a folder for menu-shown categories
+        $page = $this->transaction( $this->itemLabel( $menuItem ), fn() => $this->createMenuFolder( $menuItem, $parent, $reason, $category ) ) ?? $parent;
+        $run->addCategoryPage( $catId, $this->slim( $page ) );
 
-        if( $page ) {
-            $run->addCategoryPage( $catId, $this->slim( $page ) );
-        }
+        return $page;
+    }
 
-        return $page ?? $parent;
+
+    /**
+     * Returns the category shown by the menu item if the menu item gets the page of the category.
+     *
+     * Only the menu item selected by Joomla\CategoryItems gets the page of a category shown by Joomla.
+     *
+     * @return \stdClass|null Category or NULL if it isn't shown or another menu item gets its page
+     */
+    protected function menuCategory( \stdClass $menuItem ): ?\stdClass
+    {
+        $category = $this->wiring->site->category( (int) Joomla\MenuItem::of( $menuItem )->categoryId() );
+        return $category && $this->wiring->categoryItems->hasMenuPage( $menuItem->id ) ? $category : null;
     }
 
 
@@ -330,30 +337,14 @@ trait Menu
         return $this->transaction( $this->itemLabel( $menuItem ), function() use ( $menuItem, $parent, $reason, $to, $run ) {
             $slug = $run->urls->menuPath( $menuItem );
             $data = $run->pages->linkPage( $menuItem, $slug, $to, $reason )->data;
-            $saved = $this->linkPage( self::SKIPPED_ITEM, Joomla\Row::label( $menuItem ) . " (/{$slug})", $slug, $data, $parent );
-            return $saved ? $this->savePageTranslations( $saved, $menuItem, Joomla\Kind::Menu, $slug, $reason ) : null;
+
+            if( $saved = $this->saveLink( $slug, $data, $parent ) ) {
+                return $this->savePageTranslations( $saved, $menuItem, Joomla\Kind::Menu, $slug, $reason );
+            }
+
+            $this->notice( self::SKIPPED_ITEM, Joomla\Row::label( $menuItem ) . " (/{$slug})", 'URL is used by another page' );
+            return null;
         } ) ?? $parent;
-    }
-
-
-    /**
-     * Creates a link page or updates the one of a previous import and warns if its URL is used by another page.
-     *
-     * Also used for the redirects, see Redirects::importRedirects().
-     *
-     * @param string $what What is skipped if the URL is used, e.g. "Skipped menu item" or "Skipped redirect"
-     * @param string $subject Label of the menu item or redirect used in the warning
-     * @param array<string, mixed> $data Page data including the link target
-     * @return array{page: PageView, status: Status}|null Page and its status or NULL if the URL is used by another page
-     */
-    protected function linkPage( string $what, string $subject, string $slug, array $data, PageView $parent ): ?array
-    {
-        if( $saved = $this->saveLink( $slug, $data, $parent ) ) {
-            return $saved;
-        }
-
-        $this->notice( $what, $subject, 'URL is used by another page' );
-        return null;
     }
 
 

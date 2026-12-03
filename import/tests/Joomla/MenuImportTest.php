@@ -53,6 +53,144 @@ class MenuImportTest extends TestAbstract
     }
 
 
+    public function testMenuTypeIsCaseInsensitiveAndMustExist(): void
+    {
+        Schema::connection( 'joomla' )->create( 'menu_types', fn( Blueprint $table ) => $table->string( 'menutype' ) );
+        $db = DB::connection( 'joomla' );
+        $db->table( 'menu_types' )->insert( [['menutype' => 'mainmenu'], ['menutype' => 'footer']] );
+        $db->table( 'menu' )->insert( [
+            ['id' => 101, 'menutype' => 'mainmenu', 'title' => 'Company', 'alias' => 'company', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 1],
+        ] );
+
+        // Joomla compares the menu types case-insensitively
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'MainMenu'] ) );
+        $this->assertTrue( PageView::where( 'name', 'Company' )->firstOrFail()->status === 1 );
+
+        // unknown menu types fail before the pages of the menu items are disabled
+        $this->assertSame( 1, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'mainmenus'] ) );
+        $this->assertStringContainsString( 'Joomla menu type "mainmenus" not found, use one of footer, mainmenu with --menu', Artisan::output() );
+        $this->assertTrue( PageView::where( 'name', 'Company' )->firstOrFail()->status === 1 );
+    }
+
+
+    public function testMenuTypeOfAdministratorMenusIsNotFound(): void
+    {
+        Schema::connection( 'joomla' )->create( 'menu_types', function( Blueprint $table ) {
+            $table->string( 'menutype' );
+            $table->unsignedInteger( 'client_id' )->default( 0 );
+        } );
+        $db = DB::connection( 'joomla' );
+        $db->table( 'menu_types' )->insert( [['menutype' => 'mainmenu', 'client_id' => 0], ['menutype' => 'adminmenu', 'client_id' => 1]] );
+        $db->table( 'menu' )->insert( [
+            ['id' => 101, 'menutype' => 'mainmenu', 'title' => 'Company', 'alias' => 'company', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 1],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'mainmenu'] ) );
+        $this->assertTrue( PageView::where( 'name', 'Company' )->firstOrFail()->status === 1 );
+
+        // administrator menus have no site menu items, so they would disable the pages of all menu items
+        $this->assertSame( 1, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'adminmenu'] ) );
+        $this->assertStringContainsString( 'Joomla menu type "adminmenu" not found, use one of mainmenu with --menu', Artisan::output() );
+        $this->assertTrue( PageView::where( 'name', 'Company' )->firstOrFail()->status === 1 );
+    }
+
+
+    public function testMenuTypesDifferingInCaseAreDistinct(): void
+    {
+        Schema::connection( 'joomla' )->create( 'menu_types', fn( Blueprint $table ) => $table->string( 'menutype' ) );
+        $db = DB::connection( 'joomla' );
+        $db->table( 'menu_types' )->insert( [['menutype' => 'Main'], ['menutype' => 'main']] );
+        $db->table( 'menu' )->insert( [
+            ['id' => 101, 'menutype' => 'Main', 'title' => 'Company', 'alias' => 'company', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 1],
+            ['id' => 102, 'menutype' => 'main', 'title' => 'Other', 'alias' => 'other', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 3],
+        ] );
+
+        // only the menu items of the exactly matching menu type are imported
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'Main'] ) );
+        $this->assertSame( ['Company'], PageView::whereIn( 'name', ['Company', 'Other'] )->pluck( 'name' )->all() );
+
+        // the case-insensitive match must be unique
+        $this->assertSame( 1, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'MAIN'] ) );
+        $this->assertStringContainsString( 'Joomla menu type "MAIN" is ambiguous, use one of Main, main with --menu', Artisan::output() );
+    }
+
+
+    public function testMenuItemsDifferingInCaseFromTheirMenuTypeAreImported(): void
+    {
+        Schema::connection( 'joomla' )->create( 'menu_types', fn( Blueprint $table ) => $table->string( 'menutype' ) );
+        $db = DB::connection( 'joomla' );
+        $db->table( 'menu_types' )->insert( [['menutype' => 'mainmenu'], ['menutype' => 'footer']] );
+        $db->table( 'menu' )->insert( [
+            ['id' => 101, 'menutype' => 'MainMenu', 'title' => 'Company', 'alias' => 'company', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 1],
+            ['id' => 102, 'menutype' => 'footer', 'title' => 'Other', 'alias' => 'other', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 3],
+        ] );
+
+        // case-insensitive databases like MySQL find the menu items of the menu type in any case
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'mainmenu'] ) );
+        $this->assertSame( ['Company'], PageView::whereIn( 'name', ['Company', 'Other'] )->pluck( 'name' )->all() );
+    }
+
+
+    public function testUnknownMenuTypeFailsWithoutMenuTypesTable(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $db->table( 'menu' )->insert( [
+            ['id' => 101, 'menutype' => 'mainmenu', 'title' => 'Company', 'alias' => 'company', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 1],
+            ['id' => 102, 'menutype' => 'footer', 'title' => 'Other', 'alias' => 'other', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 3],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'mainmenu'] ) );
+        $this->assertTrue( PageView::where( 'name', 'Company' )->firstOrFail()->status === 1 );
+
+        // the menu types of the menu items are known, so unknown ones fail before the pages of the menu items are disabled
+        $this->assertSame( 1, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'mainmenus'] ) );
+        $this->assertStringContainsString( 'Joomla menu type "mainmenus" not found, use one of footer, mainmenu with --menu', Artisan::output() );
+        $this->assertTrue( PageView::where( 'name', 'Company' )->firstOrFail()->status === 1 );
+    }
+
+
+    public function testMenuTypeOfUnpublishedMenuItemsIsFoundWithoutMenuTypesTable(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $db->table( 'menu' )->insert( [
+            ['id' => 101, 'menutype' => 'mainmenu', 'title' => 'Company', 'alias' => 'company', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 1, 'published' => 1],
+            ['id' => 102, 'menutype' => 'footer', 'title' => 'Other', 'alias' => 'other', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 3, 'published' => 0],
+            ['id' => 103, 'menutype' => 'trash', 'title' => 'Gone', 'alias' => 'gone', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 5, 'published' => -2],
+        ] );
+
+        // menus whose menu items are all unpublished exist, so they import no pages instead of failing
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'footer'] ) );
+        $this->assertSame( [], PageView::whereIn( 'name', ['Company', 'Other'] )->pluck( 'name' )->all() );
+
+        // menus with trashed menu items only are deleted menus
+        $this->assertSame( 1, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'trash'] ) );
+        $this->assertStringContainsString( 'Joomla menu type "trash" not found, use one of footer, mainmenu with --menu', Artisan::output() );
+    }
+
+
+    public function testMenuTypeOfUnpublishedMenuItemsIsDistinctFromPublishedOneDifferingInCase(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $db->table( 'menu' )->insert( [
+            ['id' => 101, 'menutype' => 'mainmenu', 'title' => 'Company', 'alias' => 'company', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 1, 'published' => 1],
+            ['id' => 102, 'menutype' => 'MainMenu', 'title' => 'Other', 'alias' => 'other', 'link' => '', 'type' => 'heading', 'parent_id' => 1, 'level' => 1, 'lft' => 3, 'published' => 0],
+        ] );
+
+        // the menu whose menu items are all unpublished imports no pages instead of the ones of the other menu
+        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'MainMenu'] ) );
+        $this->assertSame( [], PageView::whereIn( 'name', ['Company', 'Other'] )->pluck( 'name' )->all() );
+    }
+
+
+    public function testMenuTypeFailsWithoutSiteMenus(): void
+    {
+        Schema::connection( 'joomla' )->create( 'menu_types', fn( Blueprint $table ) => $table->string( 'menutype' ) );
+
+        $this->assertSame( 1, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--menu' => 'mainmenu'] ) );
+        $this->assertStringContainsString( 'Joomla menu type "mainmenu" not found, the Joomla site has no menus', Artisan::output() );
+    }
+
+
     public function testImportsDeepMenuInChunks(): void
     {
         $db = DB::connection( 'joomla' );
@@ -99,13 +237,13 @@ class MenuImportTest extends TestAbstract
         // the parent of the next sibling is used again after the descendants of the previous sibling
         $this->assertSame( ['About', 'Jobs'], PageView::where( 'name', 'Company' )->firstOrFail()->children->pluck( 'name' )->all() );
 
-        // the tree node of the parent page is loaded once for consecutive siblings
+        // the tree node of the parent page is loaded once, also if pages below other parents are created in between
         $names = PageView::pluck( 'name', 'id' )->all();
         $loads = $nodes->countBy( fn( $query ) => $names[$query['bindings'][0]] ?? '' )->all();
 
         $this->assertSame( 1, $loads['Team'] ?? 0 );
         $this->assertSame( 1, $loads['About'] ?? 0 );
-        $this->assertSame( 2, $loads['Company'] ?? 0 );
+        $this->assertSame( 1, $loads['Company'] ?? 0 );
     }
 
 
@@ -423,11 +561,8 @@ class MenuImportTest extends TestAbstract
 
         $run = function(): array {
             $cms = \Aimeos\Cms\DB::connection();
-            $cms->enableQueryLog();
-            $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--language' => ['de-DE:de']] ) );
-            $queries = $this->queries( $cms )->pluck( 'query' );
-            $cms->flushQueryLog();
-            $cms->disableQueryLog();
+            $queries = $this->logged( $cms, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com', '--language' => ['de-DE:de']] ) ) )
+                ->pluck( 'query' );
 
             return [
                 // pageByPath() of a single URL path
@@ -567,16 +702,14 @@ class MenuImportTest extends TestAbstract
         // redirects whose targets aren't imported are skipped by the URL assignment and don't reserve their URL paths
         $this->assertStringContainsString( 'Skipped redirect: /gone (its target index.php?option=com_content&view=article&id=99 isn\'t supported)', $output );
         $this->assertNull( PageView::where( 'path', 'gone' )->first() );
+        $this->assertStringContainsString( 'Imported: Redirect /docs to /manual/', $output );
         $this->assertStringContainsString( 'Redirects: 8 imported, 0 updated, 0 unchanged (8/8 redirects processed).', $output );
 
         // the redirects of previous imports are updated, the pages using their URL paths are fetched at once
         $db->table( 'redirect_links' )->where( 'id', 2 )->update( ['new_url' => 'https://shop.example.org/'] );
         $cms = \Aimeos\Cms\DB::connection();
-        $cms->enableQueryLog();
-
-        $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) );
-        $paths = Collection::make( $cms->getQueryLog() )->pluck( 'bindings' )->filter( fn( $bindings ) => in_array( '/docs', $bindings, true ) );
-        $cms->disableQueryLog();
+        $paths = $this->logged( $cms, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'bindings' )->filter( fn( $bindings ) => in_array( '/docs', $bindings, true ) );
         $this->assertSame( 1, $paths->count() );
         $this->assertContains( '/proto', $paths->first() );
         $this->assertStringContainsString( 'Redirects: 0 imported, 1 updated, 7 unchanged (8/8 redirects processed).', Artisan::output() );
@@ -660,7 +793,8 @@ class MenuImportTest extends TestAbstract
             . '<a href="index.php?id=2&amp;Itemid=101">E</a> '
             . '<a href="//example.com/joomla/index.php?Itemid=102">F</a> '
             . '<a href="http://www.example.com/index.php?Itemid=101">G</a> '
-            . '<a href="https://example.com/index.php?Itemid=101">H</a></p>'] );
+            . '<a href="https://example.com/index.php?Itemid=101">H</a> '
+            . '<a href="index.php?option=com_content&amp;view=category&amp;layout=blog&amp;Itemid=101&amp;limitstart=0">I</a></p>'] );
 
         $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'www.example.com', '--file-base' => 'https://example.com/joomla/'] ) );
         $json = stripslashes( (string) json_encode( PageView::where( 'name', 'About' )->firstOrFail()->content ) );
@@ -670,6 +804,8 @@ class MenuImportTest extends TestAbstract
             . '<a href="index.php?option=com_content&amp;view=category&amp;layout=list&amp;Itemid=101">D</a> <a href="/blog">E</a> ', $json );
         // absolute links of the Joomla site with any scheme are internal links
         $this->assertStringContainsString( '<a href="/topics">F</a> <a href="/blog">G</a> <a href="https://example.com/index.php?Itemid=101">H</a>', $json );
+        // like the router of Joomla, parameters not selecting the page like "limitstart" don't prevent using the menu item
+        $this->assertStringContainsString( '<a href="/blog">I</a>', $json );
     }
 
 
@@ -709,6 +845,7 @@ class MenuImportTest extends TestAbstract
 
     public function testArticleMenuItemsInTheLanguageOfTheArticle(): void
     {
+        $this->siteMenus( 'mainmenu', 'footer' );
         $schema = Schema::connection( 'joomla' );
         $schema->table( 'menu', fn( Blueprint $table ) => $table->string( 'language' )->default( '*' ) );
         $db = DB::connection( 'joomla' );
@@ -764,8 +901,7 @@ class MenuImportTest extends TestAbstract
 
     public function testJoomla3LegacyRoutes(): void
     {
-        $this->extraTables();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $this->setJoomlaVersion( 3 );
         $db->table( 'categories' )->insert( [
@@ -850,6 +986,7 @@ class MenuImportTest extends TestAbstract
 
     public function testLastArticleMenuItemOfTheLanguageIsUsed(): void
     {
+        $this->siteMenus( 'mainmenu', 'footer' );
         $schema = Schema::connection( 'joomla' );
         $schema->table( 'menu', fn( Blueprint $table ) => $table->string( 'language' )->default( '*' ) );
         $this->languageFilter();
@@ -1225,6 +1362,7 @@ class MenuImportTest extends TestAbstract
 
     public function testJoomla3UsesMenuItemsForAllLanguagesForContentForAllLanguages(): void
     {
+        $this->siteMenus( 'mainmenu', 'othermenu' );
         $this->extraTables();
         $schema = Schema::connection( 'joomla' );
         $schema->table( 'menu', fn( Blueprint $table ) => $table->string( 'language' )->default( '*' ) );
@@ -1273,6 +1411,7 @@ class MenuImportTest extends TestAbstract
 
     public function testLinksToCategoryMenuItemsOfOtherMenus(): void
     {
+        $this->siteMenus( 'mainmenu', 'othermenu' );
         $this->extraTables();
         $db = DB::connection( 'joomla' );
         $db->table( 'categories' )->insert( ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'parent_id' => 1, 'level' => 1, 'lft' => 1] );
@@ -1332,7 +1471,7 @@ class MenuImportTest extends TestAbstract
 
     public function testChildrenOfOtherMenuItemsOfTheSameArticleAreBelowItsPage(): void
     {
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns( false );
         $db = DB::connection( 'joomla' );
         $db->table( 'menu' )->insert( ['home' => 1] + $this->menuItem( 100, 'Start', 1, 1, 4 ) );
         $db->table( 'menu' )->insert( $this->menuItem( 101, 'First', 1, 1, 1 ) );
@@ -1702,6 +1841,7 @@ class MenuImportTest extends TestAbstract
 
     public function testTranslatedCategoriesWithMenuItemBelowRestrictedParentsAreDisabled(): void
     {
+        $this->siteMenus( 'mainmenu', 'mainmenu-de' );
         $this->accessColumns();
         $this->languageFilter();
         $schema = Schema::connection( 'joomla' );
@@ -1737,8 +1877,7 @@ class MenuImportTest extends TestAbstract
 
     public function testLinksToFeaturedArticlesAndTheArchive(): void
     {
-        $this->extraTables();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $item = ['type' => 'component', 'params' => '{}', 'home' => 0];
         $db->table( 'menu' )->insert( [
@@ -1837,7 +1976,7 @@ class MenuImportTest extends TestAbstract
 
     public function testCategoryMenuItemsDuplicatingTheHomeCategoryLinkToTheRootPage(): void
     {
-        $this->homeColumn();
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $db->table( 'categories' )->insert( [
             ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'parent_id' => 1, 'level' => 1, 'lft' => 1],
@@ -1861,7 +2000,7 @@ class MenuImportTest extends TestAbstract
 
     public function testFirstCategoryMenuItemGetsThePageOfTheCategory(): void
     {
-        $this->homeColumn();
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $db->table( 'categories' )->insert( [
             ['id' => 2, 'extension' => 'com_content', 'title' => 'News', 'alias' => 'news', 'parent_id' => 1, 'level' => 1, 'lft' => 1],
@@ -1886,7 +2025,7 @@ class MenuImportTest extends TestAbstract
 
     public function testLinkMenuItemsWithUnsupportedTargetsClaimNoUrls(): void
     {
-        $this->homeColumn();
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $db->table( 'content' )->where( 'id', 4 )->update( ['alias' => 'js'] );
         $db->table( 'content' )->where( 'id', 1 )->update( ['introtext' => '<p><a href="index.php?Itemid=103">b</a> <a href="index.php?Itemid=105">c</a></p>'] );
@@ -1911,7 +2050,7 @@ class MenuImportTest extends TestAbstract
 
     public function testArticleMenuItemsClaimTheirPathsBeforeCategories(): void
     {
-        $this->homeColumn();
+        $this->menuColumns();
         Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->string( 'path' )->default( '' ) );
         $db = DB::connection( 'joomla' );
         $db->table( 'extensions' )->insert( ['element' => 'com_content', 'params' => '{"sef_ids":"1"}'] );
@@ -1937,7 +2076,7 @@ class MenuImportTest extends TestAbstract
 
     public function testUrlMenuItemsWithUnresolvableInternalLinksClaimNoUrls(): void
     {
-        $this->homeColumn();
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $db->table( 'content' )->where( 'id', 4 )->update( ['alias' => 'login'] );
         $db->table( 'extensions' )->insert( ['type' => 'plugin', 'folder' => 'system', 'element' => 'redirect', 'params' => '{}'] );
@@ -1965,7 +2104,7 @@ class MenuImportTest extends TestAbstract
 
     public function testAliasesAndLinksToUrlFolders(): void
     {
-        $this->homeColumn();
+        $this->menuColumns();
         $db = DB::connection( 'joomla' );
         $db->table( 'content' )->where( 'id', 1 )->update( ['introtext' => '<p><a href="index.php?Itemid=101">a</a> <a href="index.php?Itemid=102">b</a></p>'] );
         $db->table( 'menu' )->insert( [
@@ -2095,7 +2234,7 @@ class MenuImportTest extends TestAbstract
 
     public function testArticleMenuItemsOfOtherMenusClaimTheirPathsBeforeCategories(): void
     {
-        $this->homeColumn();
+        $this->menuColumns();
         Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->string( 'path' )->default( '' ) );
         $db = DB::connection( 'joomla' );
         $db->table( 'extensions' )->insert( ['element' => 'com_content', 'params' => '{"sef_ids":"1"}'] );
@@ -2186,15 +2325,15 @@ class MenuImportTest extends TestAbstract
     public function testMenuLinkIsParsedOncePerMenuItem(): void
     {
         $item = (object) ['id' => 101, 'type' => 'component', 'link' => 'index.php?option=com_content&view=category&layout=blog&id=5'];
-        $link = Joomla\MenuLink::of( $item );
+        $link = Joomla\MenuItem::of( $item );
 
-        $this->assertSame( $link, Joomla\MenuLink::of( $item ) );
+        $this->assertSame( $link, Joomla\MenuItem::of( $item ) );
         $this->assertSame( 'blog', Joomla\MenuItem::layout( $item ) );
         $this->assertSame( 5, Joomla\MenuItem::category( $item ) );
 
         // equal rows of other menu items are parsed separately
-        $this->assertNotSame( $link, Joomla\MenuLink::of( clone $item ) );
-        $this->assertEquals( $link, Joomla\MenuLink::of( clone $item ) );
+        $this->assertNotSame( $link, Joomla\MenuItem::of( clone $item ) );
+        $this->assertEquals( $link, Joomla\MenuItem::of( clone $item ) );
     }
 
 
@@ -2216,6 +2355,18 @@ class MenuImportTest extends TestAbstract
 
 
     /**
+     * Adds the menu types of the site menus, so the imported main menu exists without menu items.
+     *
+     * @param string ...$types Menu types of the site menus
+     */
+    protected function siteMenus( string ...$types ): void
+    {
+        Schema::connection( 'joomla' )->create( 'menu_types', fn( Blueprint $table ) => $table->string( 'menutype' ) );
+        DB::connection( 'joomla' )->table( 'menu_types' )->insert( array_map( fn( $type ) => ['menutype' => $type], $types ) );
+    }
+
+
+    /**
      * Returns the columns of a Joomla component menu item of the main menu at the top level.
      *
      * @return array<string, mixed> Column values
@@ -2227,23 +2378,13 @@ class MenuImportTest extends TestAbstract
 
 
     /**
-     * Adds the tables of the menu items and the column of the home menu items.
-     */
-    protected function homeColumn(): void
-    {
-        $this->extraTables();
-        Schema::connection( 'joomla' )->table( 'menu', fn( Blueprint $table ) => $table->boolean( 'home' )->default( false ) );
-    }
-
-
-    /**
      * Adds the public access level and the access level "Registered" guests can't see.
      *
      * @return \Illuminate\Database\Connection Joomla database connection
      */
     protected function restrictedLevels(): \Illuminate\Database\Connection
     {
-        $this->homeColumn();
+        $this->menuColumns();
         $this->accessColumns();
         $db = DB::connection( 'joomla' );
         $db->table( 'viewlevels' )->insert( [['id' => 1, 'title' => 'Public', 'rules' => '[1]'], ['id' => 2, 'title' => 'Registered', 'rules' => '[2]']] );

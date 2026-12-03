@@ -14,6 +14,7 @@ use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Facades\Variants;
 use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Models\Version;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Support\Collection;
@@ -37,16 +38,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  */
 class ImportTest extends TestAbstract
 {
-    protected function defineEnvironment( $app )
-    {
-        parent::defineEnvironment( $app );
-
-        $app['config']->set( 'database.connections.typo3', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'foreign_key_constraints' => true,
-        ] );
-    }
+    protected string $source = 'typo3';
 
 
     protected function setUp(): void
@@ -76,7 +68,6 @@ class ImportTest extends TestAbstract
             $table->string( 'url' )->default( '' );
             $table->string( 'backend_layout' )->default( '' );
             $table->string( 'backend_layout_next_level' )->default( '' );
-            $table->text( 'TSconfig' )->nullable();
             $table->unsignedInteger( 'sorting' )->default( 0 );
             $table->unsignedInteger( 'crdate' )->default( 0 );
         } );
@@ -221,15 +212,45 @@ class ImportTest extends TestAbstract
 
     public function testImportTranslationsInvalidUrl(): void
     {
-        $this->expectException( \InvalidArgumentException::class );
-        Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--language' => ['1:de:/de/']] );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--language' => ['1:de:/de/']] ) );
+        $this->assertStringContainsString( 'Invalid language URL: /de/', Artisan::output() );
+    }
+
+
+    public function testInvalidDomainRootPages(): void
+    {
+        // root page UIDs must be numbers
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => ['example.com:abc']] ) );
+        $this->assertStringContainsString( 'Invalid --domain value "example.com:abc", use <domain> or <domain>:<root page UID>', Artisan::output() );
+
+        // domains have no port, so the port is an unknown root page UID
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => ['localhost:8000']] ) );
+        $this->assertStringContainsString( 'Unknown TYPO3 root page in --domain value "localhost:8000"', Artisan::output() );
+        $this->assertSame( 0, PageView::count() );
+    }
+
+
+    public function testTranslationsAreCountedForImportedPagesAfterRootCheck(): void
+    {
+        $db = DB::connection( 'typo3' );
+        $db->table( 'pages' )->insert( ['uid' => 7, 'pid' => 1, 'title' => 'Folder', 'slug' => '/folder', 'doktype' => 254, 'sorting' => 4] );
+        $db->table( 'pages' )->insert( ['uid' => 8, 'pid' => 1, 'title' => 'Ordner', 'slug' => '/ordner', 'sys_language_uid' => 1, 'l10n_parent' => 7, 'sorting' => 4] );
+        $db->table( 'pages' )->insert( ['uid' => 9, 'pid' => 1, 'title' => 'Kontakt', 'slug' => '/kontakt', 'sys_language_uid' => 5, 'l10n_parent' => 6, 'sorting' => 3] );
+
+        // translations of pages which aren't imported like folders aren't counted
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--dry-run' => true] ) );
+        $this->assertStringContainsString( 'Found 3 TYPO3 page translations.', Artisan::output() );
+
+        // no warnings about unknown languages before the error about the unknown root page
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => ['localhost:8000']] ) );
+        $this->assertStringNotContainsString( 'unknown TYPO3 languages', Artisan::output() );
     }
 
 
     public function testImportTranslationsInvalidLanguage(): void
     {
-        $this->expectException( \InvalidArgumentException::class );
-        Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--language' => ['1:Deutsch']] );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--language' => ['1:Deutsch']] ) );
+        $this->assertStringContainsString( 'Invalid TYPO3 language: 1:Deutsch', Artisan::output() );
     }
 
 
@@ -250,11 +271,8 @@ class ImportTest extends TestAbstract
         $db = DB::connection( 'typo3' );
         $db->table( 'sys_language' )->where( 'uid', 2 )->delete();
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) ) )
             ->filter( fn( $query ) => preg_match( '/from "(pages|tt_content)" where .*"sys_language_uid" in \(\?\)/', $query['query'] ) === 1 );
-        $db->disableQueryLog();
 
         $this->assertStringContainsString( 'unknown TYPO3 languages [2]', Artisan::output() );
 
@@ -267,6 +285,20 @@ class ImportTest extends TestAbstract
         $page = PageView::where( 'domain', 'example.com' )->where( 'path', 'about' )->firstOrFail();
         $this->assertEquals( ['de', 'en'], PageVariant::where( 'page_id', $page->id )->pluck( 'lang' )->sort()->values()->all() );
         $this->assertSame( 'Willkommen', PageView::language( 'de' )->findOrFail( $page->id )->content[0]->data->title ?? null );
+    }
+
+
+    public function testPagesWithoutImportedTranslationsAreNotFetchedAgain(): void
+    {
+        $db = DB::connection( 'typo3' );
+        $db->table( 'pages' )->insert( ['uid' => 7, 'pid' => 1, 'title' => 'Contact', 'slug' => '/contact-us', 'sys_language_uid' => 2, 'l10n_parent' => 6, 'sorting' => 3] );
+
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--language' => ['2:en']] ) ) )
+            ->filter( fn( $query ) => preg_match( '/from "pages" where .*"l10n_parent" in/', $query['query'] ) === 1 );
+
+        // translations in the default language aren't imported and their pages aren't fetched again one by one
+        $this->assertCount( 1, $queries );
+        $this->assertEquals( ['en'], PageVariant::where( 'page_id', PageView::where( 'domain', 'example.com' )->where( 'path', 'contact' )->firstOrFail()->id )->pluck( 'lang' )->all() );
     }
 
 
@@ -300,6 +332,27 @@ class ImportTest extends TestAbstract
 
         $this->assertStringContainsString( '<a href="/ueber-uns">', $de->content[1]->data->text );
         $this->assertStringContainsString( '<a href="https://example.com/contact">', $de->content[1]->data->text );
+    }
+
+
+    public function testImportLanguageLinksDomain(): void
+    {
+        $links = '<p><a href="t3://page?uid=2&amp;_language=1">DE</a> <a href="t3://page?uid=2&amp;_language=2">FR</a> <a href="t3://page?uid=2&amp;_language=0">EN</a></p>';
+        DB::connection( 'typo3' )->table( 'tt_content' )->whereIn( 'uid', [11, 21] )->update( ['bodytext' => $links] );
+
+        $result = Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--language' => ['1:de:https://example.de/']] );
+        $this->assertSame( 0, $result );
+
+        $page = PageView::where( 'domain', 'example.com' )->where( 'path', 'about' )->firstOrFail();
+        $de = PageView::language( 'de' )->findOrFail( $page->id );
+
+        // links to translations on another domain than the content are absolute
+        $this->assertStringContainsString( '<a href="https://example.de/ueber-uns">DE</a>', $page->content[1]->data->text );
+        $this->assertStringContainsString( '<a href="/a-propos">FR</a>', $page->content[1]->data->text );
+        $this->assertStringContainsString( '<a href="/about">EN</a>', $page->content[1]->data->text );
+        $this->assertStringContainsString( '<a href="/ueber-uns">DE</a>', $de->content[1]->data->text );
+        $this->assertStringContainsString( '<a href="https://example.com/a-propos">FR</a>', $de->content[1]->data->text );
+        $this->assertStringContainsString( '<a href="https://example.com/about">EN</a>', $de->content[1]->data->text );
     }
 
 
@@ -381,6 +434,12 @@ class ImportTest extends TestAbstract
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--dry-run' => true, '--page' => [7]] ) );
         $this->assertStringContainsString( "[7] Link (/link) [shortcut]\n", Artisan::output() );
         $this->assertSame( 0, PageView::count() );
+
+        // invalid and unknown page UIDs are reported as errors by CommitsInBatches::execute()
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--dry-run' => true, '--page' => ['abc']] ) );
+        $this->assertStringContainsString( 'Invalid TYPO3 page UID: abc', Artisan::output() );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--dry-run' => true, '--page' => [999]] ) );
+        $this->assertStringContainsString( 'TYPO3 page UID not found: 999', Artisan::output() );
     }
 
 
@@ -420,7 +479,7 @@ class ImportTest extends TestAbstract
                 $this->editor = 'importer';
                 $this->connection = 'typo3';
                 $this->createdFiles = Collection::make();
-                $typo3 = new Typo3\Content( fn() => null, new Typo3\Html( fn() => null, fn() => null ), fn() => Collection::make(), fn() => Collection::make(), fn() => Collection::make(), fn() => Collection::make() );
+                $typo3 = new Typo3\Content( new Typo3\Reader( DB::connection( 'typo3' ) ), fn() => null, new Typo3\Links( fn() => null, fn() => null ) );
                 $record = (object) ['uid' => 41, 'pid' => 2, 'CType' => 'text', 'header' => '', 'bodytext' => '<p>Shared</p>', '_pagible_shared' => 'reference'];
 
                 $failed = $this->attempt( 'page in test', function() use ( $record, $typo3 ) {
@@ -442,57 +501,23 @@ class ImportTest extends TestAbstract
     }
 
 
-    public function testOrdersContentByBackendLayoutColumns(): void
+    public function testOrdersContentOfPageTsconfigLayoutsMainColumnFirst(): void
     {
         $db = DB::connection( 'typo3' );
-        $db->table( 'pages' )->where( 'uid', 1 )->update( ['TSconfig' => "mod.web_layout.BackendLayouts.two {\n config { colPos = 1\n colPos = 0 }\n}"] );
         $db->table( 'pages' )->where( 'uid', 6 )->update( ['backend_layout' => 'pagets__two'] );
         $db->table( 'tt_content' )->insert( [
-            ['uid' => 50, 'pid' => 6, 'CType' => 'text', 'bodytext' => '<p>Main</p>', 'colPos' => 0, 'sorting' => 1],
-            ['uid' => 51, 'pid' => 6, 'CType' => 'text', 'bodytext' => '<p>Side</p>', 'colPos' => 1, 'sorting' => 2],
+            ['uid' => 50, 'pid' => 6, 'CType' => 'text', 'bodytext' => '<p>Side</p>', 'colPos' => 1, 'sorting' => 1],
+            ['uid' => 51, 'pid' => 6, 'CType' => 'text', 'bodytext' => '<p>Main</p>', 'colPos' => 0, 'sorting' => 2],
+            ['uid' => 52, 'pid' => 6, 'CType' => 'text', 'bodytext' => '<p>Other</p>', 'colPos' => 3, 'sorting' => 0],
         ] );
 
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
 
         $content = (array) PageView::where( 'domain', 'example.com' )->where( 'path', 'contact' )->firstOrFail()->content;
 
-        $this->assertSame( ['<p>Side</p>', '<p>Main</p>'], array_values( array_filter( array_map( fn( $item ) => $item->data->text ?? null, $content ) ) ) );
-    }
-
-
-    public function testParsesInheritedPageTsconfigOnce(): void
-    {
-        $pages = [
-            1 => (object) ['uid' => 1, 'pid' => 0, 'backend_layout' => 'pagets__two', 'TSconfig' => "mod.web_layout.BackendLayouts.two {\n config { colPos = 1\n colPos = 0 }\n}"],
-            2 => (object) ['uid' => 2, 'pid' => 1, 'backend_layout' => 'pagets__two', 'TSconfig' => ''],
-            3 => (object) ['uid' => 3, 'pid' => 2, 'backend_layout' => 'pagets__two', 'TSconfig' => ''],
-            4 => (object) ['uid' => 4, 'pid' => 1, 'backend_layout' => 'pagets__two', 'TSconfig' => "mod.web_layout.BackendLayouts.two {\n config { colPos = 0\n colPos = 1 }\n}"],
-            5 => (object) ['uid' => 5, 'pid' => 4, 'backend_layout' => 'pagets__two', 'TSconfig' => ''],
-        ];
-        $layouts = new class( Collection::make( $pages ), Collection::make() ) extends Typo3\Layouts {
-            public int $parsed = 0;
-
-            protected function pageTs( object $t3Page, string $name ): string
-            {
-                $this->parsed++;
-                return parent::pageTs( $t3Page, $name );
-            }
-        };
-        $records = Collection::make( [
-            (object) ['uid' => 1, 'colPos' => 0, 'sorting' => 1],
-            (object) ['uid' => 2, 'colPos' => 1, 'sorting' => 2],
-        ] );
-        $order = fn( int $uid ) => $layouts->sort( $records, $pages[$uid] )->pluck( 'uid' )->all();
-
-        $this->assertSame( [2, 1], $order( 1 ) );
-        $this->assertSame( [2, 1], $order( 2 ) );
-        $this->assertSame( [2, 1], $order( 3 ) );
-        // the PageTSconfig is parsed only once for all pages inheriting it from the same page
-        $this->assertSame( 1, $layouts->parsed );
-        // pages with own PageTSconfig and their child pages use the overwritten layout
-        $this->assertSame( [1, 2], $order( 4 ) );
-        $this->assertSame( [1, 2], $order( 5 ) );
-        $this->assertSame( 2, $layouts->parsed );
+        // backend layouts of the PageTSconfig aren't read, so the main column comes first and no content is skipped
+        $this->assertSame( ['<p>Main</p>', '<p>Side</p>', '<p>Other</p>'], array_values( array_filter( array_map( fn( $item ) => $item->data->text ?? null, $content ) ) ) );
+        $this->assertStringNotContainsString( 'not part of the backend layout', Artisan::output() );
     }
 
 
@@ -544,7 +569,7 @@ class ImportTest extends TestAbstract
         DB::connection()->enableQueryLog();
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
         $output = Artisan::output();
-        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => str_contains( $query['query'], '"path" in' ) );
+        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => str_contains( $query['query'], 'from "cms_page_view"' ) && str_contains( $query['query'], '"path" in' ) );
         DB::connection()->disableQueryLog();
 
         // the child pages are imported directly before their own children
@@ -571,7 +596,7 @@ class ImportTest extends TestAbstract
 
         DB::connection()->enableQueryLog();
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
-        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => str_contains( $query['query'], '"path" in' ) );
+        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => str_contains( $query['query'], 'from "cms_page_view"' ) && str_contains( $query['query'], '"path" in' ) );
         DB::connection()->disableQueryLog();
 
         // the URLs of the next pages aren't fetched again because the descendants saved other URLs
@@ -590,8 +615,8 @@ class ImportTest extends TestAbstract
         ] );
 
         DB::connection()->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
-        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => str_contains( $query['query'], '"path" in' ) );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => str_contains( $query['query'], 'from "cms_page_view"' ) && str_contains( $query['query'], '"path" in' ) );
         DB::connection()->disableQueryLog();
 
         // the URL of the next page used by the translation of a descendant is fetched again
@@ -625,7 +650,7 @@ class ImportTest extends TestAbstract
         };
         $command->setLaravel( app() );
 
-        $this->assertSame( 0, $command->run( new ArrayInput( ['--domain' => 'example.com'] ), new BufferedOutput() ) );
+        $this->assertSame( 1, $command->run( new ArrayInput( ['--domain' => 'example.com'] ), new BufferedOutput() ) );
 
         // only the URLs of the siblings which weren't found are tracked and only while their level is imported
         $this->assertContains( ['about' => true, 'contact' => false, 'kontakt' => true, 'about/team' => true], $command->states );
@@ -680,7 +705,7 @@ class ImportTest extends TestAbstract
         DB::connection()->enableQueryLog();
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
         $output = Artisan::output();
-        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => str_contains( $query['query'], '"path" in' ) );
+        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => str_contains( $query['query'], 'from "cms_page_view"' ) && str_contains( $query['query'], '"path" in' ) );
         DB::connection()->disableQueryLog();
 
         $slugs = array_map( fn( $uid ) => "page-{$uid}", range( 100, 219 ) );
@@ -701,11 +726,11 @@ class ImportTest extends TestAbstract
 
         DB::connection()->enableQueryLog();
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
-        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => preg_match( '/from "cms_elements" where .*"name" = \?/', $query['query'] ) === 1 );
+        $lookups = $this->queries( DB::connection() )->filter( fn( $query ) => preg_match( '/from "cms_elements" where .*"name" (= \?|in \()/', $query['query'] ) === 1 );
         DB::connection()->disableQueryLog();
 
-        // the shared elements are stored once although they are shown on two pages
-        $this->assertCount( 2, $lookups );
+        // the shared elements are stored once although they are shown on two pages and are fetched together with the upcoming pages
+        $this->assertCount( 1, $lookups );
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--page' => [2, 6]] ) );
 
         $elements = Element::where( 'name', 'like', 'TYPO3 element %' )->orderBy( 'name' )->get();
@@ -729,6 +754,60 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testFetchesSharedElementsOfUpcomingPagesAtOnce(): void
+    {
+        $db = DB::connection( 'typo3' );
+        // the shared content is stored in a folder
+        $db->table( 'pages' )->insert( ['uid' => 99, 'pid' => 0, 'title' => 'Shared', 'slug' => '/shared', 'doktype' => 254, 'sorting' => 99] );
+
+        foreach( range( 1, 6 ) as $idx )
+        {
+            $db->table( 'pages' )->insert( ['uid' => 100 + $idx, 'pid' => 1, 'title' => "Page {$idx}", 'slug' => "/page-{$idx}", 'sorting' => 10 + $idx] );
+            $db->table( 'tt_content' )->insert( [
+                ['uid' => 100 + $idx, 'pid' => 100 + $idx, 'CType' => 'shortcut', 'header' => '', 'bodytext' => null, 'records' => 'tt_content_' . ( 200 + $idx ), 'sorting' => 1],
+                ['uid' => 200 + $idx, 'pid' => 99, 'CType' => 'text', 'header' => "Shared {$idx}", 'bodytext' => "<p>Shared text {$idx}</p>", 'records' => '', 'sorting' => $idx],
+            ] );
+        }
+
+        $lookups = fn( Collection $queries ) => $queries->filter( fn( $query ) => preg_match( '/from "cms_elements" where .*"name" (= \?|in \()/', $query['query'] ) === 1 );
+
+        $first = $this->logged( DB::connection(), fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) ) );
+        $ids = Element::where( 'name', 'like', 'TYPO3 element %' )->orderBy( 'name' )->pluck( 'id' )->all();
+
+        // heading and text of each shortcut target are stored as shared elements
+        $this->assertCount( 12, $ids );
+        $this->assertCount( 1, $lookups( $first ) );
+
+        // the shared elements of all upcoming pages are fetched at once instead of one by one when importing unchanged content again
+        $second = $this->logged( DB::connection(), fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) ) );
+
+        $this->assertCount( 1, $lookups( $second ) );
+        $this->assertSame( $ids, Element::where( 'name', 'like', 'TYPO3 element %' )->orderBy( 'name' )->pluck( 'id' )->all() );
+        $this->assertSame( 12, Version::where( 'versionable_type', Element::class )->count() );
+    }
+
+
+    public function testDoesNotShareContentLinkingToTheCurrentPage(): void
+    {
+        DB::connection( 'typo3' )->table( 'tt_content' )->insert( [
+            ['uid' => 40, 'pid' => 6, 'CType' => 'shortcut', 'header' => '', 'bodytext' => null, 'records' => 'tt_content_41', 'sorting' => 1],
+            ['uid' => 41, 'pid' => 2, 'CType' => 'text', 'header' => 'Shared', 'bodytext' => '<p><a href="t3://page?uid=current#top">Top</a></p>', 'records' => '', 'sorting' => 3],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+
+        $text = fn( string $path ) => implode( '', array_map(
+            fn( $item ) => $item->data->text ?? '',
+            (array) PageView::where( 'domain', 'example.com' )->where( 'path', $path )->firstOrFail()->content
+        ) );
+
+        // the links to the current page point to the page showing the content
+        $this->assertStringContainsString( 'href="/about#top"', $text( 'about' ) );
+        $this->assertStringContainsString( 'href="/contact#top"', $text( 'contact' ) );
+        $this->assertSame( 0, Element::where( 'name', 'like', 'TYPO3 element %' )->count() );
+    }
+
+
     public function testFetchesShortcutTargetsOfUpcomingPages(): void
     {
         DB::connection( 'typo3' )->table( 'tt_content' )->insert( [
@@ -747,10 +826,7 @@ class ImportTest extends TestAbstract
         $db->table( 'sys_file' )->insert( ['uid' => 1, 'identifier' => '/user_upload/photo.png', 'name' => 'photo.png', 'mime_type' => 'image/png', 'extension' => 'png'] );
         $db->table( 'sys_file_reference' )->insert( ['uid' => 1, 'uid_local' => 1, 'uid_foreign' => 41, 'tablenames' => 'tt_content', 'fieldname' => 'image'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
-        $log = $this->queries( $db );
-        $db->disableQueryLog();
+        $log = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) ) );
 
         // the targets of the shortcuts of all upcoming pages are fetched together and only once at all
         $queries = $log->filter( fn( $query ) => preg_match( '/from "tt_content" .*"uid" in/', $query['query'] ) === 1 );
@@ -790,10 +866,7 @@ class ImportTest extends TestAbstract
         $db->table( 'sys_file_reference' )->insert( ['uid' => 1, 'uid_local' => 1, 'uid_foreign' => 49, 'tablenames' => 'tt_content', 'fieldname' => 'image'] );
         $db->table( 'tt_content' )->insert( ['uid' => 49, 'pid' => 2, 'CType' => 'text', 'header' => 'All', 'bodytext' => '<p>All languages</p>', 'sys_language_uid' => -1, 'sorting' => 3] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) ) );
 
         // the content and file references for all languages are fetched once for the page and its translations
         $content = $queries->filter( fn( $query ) => end( $query['bindings'] ) === -1 && in_array( 2, $this->contentPids( $query ), true ) );
@@ -831,10 +904,8 @@ class ImportTest extends TestAbstract
         $db->table( 'tx_bootstrappackage_accordion_item' )->insert( ['uid' => 1, 'tt_content' => 50, 'header' => 'Question', 'bodytext' => '<p>Answer</p>', 'l10n_diffsource' => 'a:0:{}'] );
         $db->table( 'tt_content' )->insert( ['uid' => 50, 'pid' => 6, 'CType' => 'accordion', 'header' => 'FAQ', 'bodytext' => null, 'sorting' => 1] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, 'from "tx_bootstrappackage_accordion_item"' ) );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, 'from "tx_bootstrappackage_accordion_item"' ) );
 
         // only the used columns of the accordion items are fetched
         $this->assertSame( ['select "uid", "tt_content", "header", "bodytext"'], $queries->map( fn( $query ) => explode( ' from ', $query )[0] )->values()->all() );
@@ -847,12 +918,10 @@ class ImportTest extends TestAbstract
 
     public function testDownloadsAccordionFilesBeforePageTransactions(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         $cms = \Aimeos\Cms\DB::connection();
         $level = $cms->transactionLevel();
         $requests = [];
@@ -883,10 +952,8 @@ class ImportTest extends TestAbstract
         ] );
         $db->table( 'tt_content' )->insert( ['uid' => 50, 'pid' => 6, 'CType' => 'accordion', 'header' => 'FAQ', 'bodytext' => null, 'sorting' => 1] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) );
-        $sysFiles = $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file" where "identifier"' ) );
-        $db->disableQueryLog();
+        $sysFiles = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file" where "identifier"' ) );
 
         // the files in the accordion items are looked up at once and downloaded outside the transactions of the pages
         $urls = ['http://127.0.0.1/fileadmin/docs/a.png', 'http://127.0.0.1/fileadmin/docs/b.png'];
@@ -898,9 +965,7 @@ class ImportTest extends TestAbstract
 
     public function testDownloadsFailedFilesOnce(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true] );
+        $this->configure( ['cms.allow-internal' => true] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
         $requests = 0;
@@ -932,12 +997,10 @@ class ImportTest extends TestAbstract
 
     public function testSkipsUnusedColumns(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         $schema = Schema::connection( 'typo3' );
@@ -952,16 +1015,14 @@ class ImportTest extends TestAbstract
         $db->table( 'sys_file_reference' )->insert( ['uid' => 1, 'uid_local' => 1, 'uid_foreign' => 12, 'tablenames' => 'tt_content', 'fieldname' => 'image', 'l10n_diffsource' => 'a:0:{}'] );
         $db->table( 'tt_content' )->insert( ['uid' => 12, 'pid' => 2, 'CType' => 'image', 'bodytext' => null, 'sorting' => 3, 'l18n_diffsource' => 'a:0:{}'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) ) )
+            ->pluck( 'query' );
 
-        // only the used columns are fetched
+        // only the used columns are fetched, sha1 is fetched too because it's part of the IDs of downloaded files
         $selects = $queries->filter( fn( $query ) => preg_match( '/^select .* from "(pages|tt_content|sys_file_reference|sys_file)"/', $query ) === 1 );
         $tables = $selects->map( fn( $query ) => preg_replace( '/^select .* from "([a-z_]+)".*$/s', '$1', $query ) );
         $this->assertEqualsCanonicalizing( ['pages', 'tt_content', 'sys_file_reference', 'sys_file'], $tables->unique()->values()->all() );
-        $this->assertFalse( $selects->contains( fn( $query ) => preg_match( '/\*|diffsource|sha1|pi_flexform|sorting_foreign|deleted/', explode( ' from ', $query )[0] ) === 1 ) );
+        $this->assertFalse( $selects->contains( fn( $query ) => preg_match( '/\*|diffsource|pi_flexform|sorting_foreign|deleted/', explode( ' from ', $query )[0] ) === 1 ) );
 
         // the columns of each table are listed once
         $listings = $queries->filter( fn( $query ) => str_contains( $query, 'pragma_table_xinfo' ) );
@@ -977,12 +1038,10 @@ class ImportTest extends TestAbstract
 
     public function testFetchesContentAndFilesOfNextPagesAtOnce(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         Schema::connection( 'typo3' )->table( 'sys_file', fn( Blueprint $table ) => $table->string( 'identifier_hash' )->default( '' ) );
@@ -1030,10 +1089,8 @@ class ImportTest extends TestAbstract
         $this->assertSame( [[6]], $pids->values()->all() );
 
         $db->flushQueryLog();
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin', '--page' => [2, 6]] ) );
-        $pids = $this->queries( $db )->map( fn( $query ) => $this->contentPids( $query ) )->filter();
-        $db->disableQueryLog();
+        $pids = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin', '--page' => [2, 6]] ) ) )
+            ->map( fn( $query ) => $this->contentPids( $query ) )->filter();
 
         // the content of the selected pages is fetched at once before the first page is imported
         $this->assertSame( [[2, 6], [2]], $pids->values()->all() );
@@ -1043,18 +1100,24 @@ class ImportTest extends TestAbstract
     public function testKeepsReferencesOfCurrentAndNextContent(): void
     {
         $grouped = fn( \Closure $uid ) => fn( array $uids ) => Collection::make( $uids )->mapWithKeys( fn( $id ) => [$id => Collection::make( [(object) ['uid' => $uid( $id )]] )] );
-        $typo3 = new Typo3\Content( fn() => null, new Typo3\Html( fn() => null, fn() => null ),
-            $grouped( fn( $id ) => $id * 10 ), fn() => Collection::make(), $grouped( fn( $id ) => $id + 100 ), $grouped( fn( $id ) => $id * 1000 ) );
+        $typo3 = new Typo3\Content( $this->reader( [
+            'references' => fn( string $table, array $fields, array $uids ) => match( $table ) {
+                'tt_content' => $grouped( fn( $id ) => $id * 10 )( $uids ),
+                'tx_bootstrappackage_carousel_item' => $grouped( fn( $id ) => $id * 1000 )( $uids ),
+                default => Collection::make(),
+            },
+            'items' => fn( string $table, array $uids ) => $table === 'tx_bootstrappackage_carousel_item' ? $grouped( fn( $id ) => $id + 100 )( $uids ) : Collection::make(),
+        ] ), fn() => null, new Typo3\Links( fn() => null, fn() => null ) );
         $uids = fn( Collection $refs ) => $refs->map( fn( $ref ) => $ref->uid )->sort()->values()->all();
 
-        $typo3->prefetch( [(object) ['uid' => 1, 'CType' => 'carousel']] );
+        $typo3->refs()->prefetch( [(object) ['uid' => 1, 'CType' => 'carousel']] );
 
         // only the references of the next content are returned but the ones of the current content are kept
-        $this->assertSame( [20, 102000], $uids( $typo3->ahead( [(object) ['uid' => 2, 'CType' => 'carousel']] ) ) );
-        $this->assertSame( [10, 101000], $uids( $typo3->references() ) );
+        $this->assertSame( [20, 102000], $uids( $typo3->refs()->ahead( [(object) ['uid' => 2, 'CType' => 'carousel']] ) ) );
+        $this->assertSame( [10, 101000], $uids( $typo3->refs()->references() ) );
 
-        $typo3->prefetch( [(object) ['uid' => 2, 'CType' => 'carousel']] );
-        $this->assertSame( [20, 102000], $uids( $typo3->references() ) );
+        $typo3->refs()->prefetch( [(object) ['uid' => 2, 'CType' => 'carousel']] );
+        $this->assertSame( [20, 102000], $uids( $typo3->refs()->references() ) );
     }
 
 
@@ -1070,7 +1133,7 @@ class ImportTest extends TestAbstract
         } );
 
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         $db = DB::connection( 'typo3' );
@@ -1094,10 +1157,7 @@ class ImportTest extends TestAbstract
             ['uid' => 52, 'pid' => 6, 'CType' => 'carousel', 'header' => 'Deleted', 'bodytext' => null, 'sorting' => 2, 'deleted' => 1],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) ) );
 
         // only the carousel items and their references of the imported content elements are fetched
         $items = $queries->filter( fn( $query ) => str_contains( $query['query'], 'from "tx_bootstrappackage_carousel_item"' ) );
@@ -1116,12 +1176,10 @@ class ImportTest extends TestAbstract
 
     public function testFindsFilesWithoutLeadingSlash(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         // identifiers of old TYPO3 versions without identifier hash may lack the leading slash
@@ -1135,14 +1193,12 @@ class ImportTest extends TestAbstract
     }
 
 
-    public function testDownloadsFilesOfPreviousImportsAgain(): void
+    public function testReusesDownloadedFilesOfPreviousImports(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         $db = DB::connection( 'typo3' );
@@ -1166,11 +1222,11 @@ class ImportTest extends TestAbstract
         $this->assertStringContainsString( '/storage/', (string) $content );
         Http::assertSentCount( 2 );
 
-        // the files of previous imports aren't reused because they are stored under new paths
+        // unchanged files of previous imports are found by their ID derived from the URL and the content, so they aren't downloaded again
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', $options + ['--page' => [2]] ) );
 
-        $this->assertSame( 4, File::count() );
-        Http::assertSentCount( 4 );
+        $this->assertSame( $ids, File::orderBy( 'id' )->pluck( 'id' )->all() );
+        Http::assertSentCount( 2 );
 
         // without --file-base, the files are fetched from the fileadmin URL of the domain
         File::orderBy( 'id' )->firstOrFail()->delete();
@@ -1180,14 +1236,83 @@ class ImportTest extends TestAbstract
     }
 
 
-    public function testRestrictsLinkedFilesToStorages(): void
+    public function testDerivesIdsOfDownloadedFilesFromUrlContentAndCrop(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
+        $requests = [];
+
+        Http::fake( function( $request ) use ( $png, &$requests ) {
+            $requests[] = basename( $request->url() );
+            return Http::response( $png, 200, ['Content-Type' => 'image/png'] );
+        } );
+
+        Schema::connection( 'typo3' )->table( 'sys_file', fn( Blueprint $table ) => $table->string( 'sha1' )->default( '' ) );
+        Schema::connection( 'typo3' )->table( 'sys_file_reference', fn( Blueprint $table ) => $table->text( 'crop' )->nullable() );
+
+        $crop = json_encode( ['default' => ['cropArea' => ['x' => 0.1, 'y' => 0, 'width' => 0.5, 'height' => 1]]] );
+        $db = DB::connection( 'typo3' );
+        $db->table( 'sys_file' )->insert( ['uid' => 1, 'identifier' => '/user_upload/photo.png', 'name' => 'photo.png', 'mime_type' => 'image/png', 'extension' => 'png', 'sha1' => 'aaa'] );
+        $db->table( 'sys_file_reference' )->insert( [
+            ['uid' => 1, 'uid_local' => 1, 'uid_foreign' => 12, 'tablenames' => 'tt_content', 'fieldname' => 'image', 'crop' => null],
+            ['uid' => 2, 'uid_local' => 1, 'uid_foreign' => 14, 'tablenames' => 'tt_content', 'fieldname' => 'image', 'crop' => $crop],
+        ] );
+        $db->table( 'tt_content' )->insert( [
+            ['uid' => 12, 'pid' => 2, 'CType' => 'image', 'bodytext' => null, 'sorting' => 3],
+            ['uid' => 13, 'pid' => 2, 'CType' => 'text', 'bodytext' => '<p><img src="/fileadmin/user_upload/inline.png"></p>', 'sorting' => 4],
+            ['uid' => 14, 'pid' => 2, 'CType' => 'image', 'bodytext' => null, 'sorting' => 5],
+            ['uid' => 15, 'pid' => 2, 'CType' => 'text', 'bodytext' => '<p><img src="/fileadmin/user_upload/inline.png"></p>', 'sorting' => 6],
+        ] );
+
+        $options = ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'];
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', $options ) );
+
+        // the same URL used twice in one run is downloaded once, the cropped image is a separate file with its own ID
+        $files = File::get();
+        $this->assertSame( 1, count( array_keys( $requests, 'inline.png' ) ), Artisan::output() );
+        $this->assertSame( 3, $files->count() );
+        $this->assertSame( 3, $files->pluck( 'id' )->unique()->count() );
+
+        // an unchanged rerun doesn't download anything and creates no files or versions
+        $versions = Version::count();
+        $requests = [];
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', $options + ['--page' => [2]] ) );
+
+        $this->assertSame( [], $requests );
+        $this->assertSame( $files->pluck( 'id' )->sort()->values()->all(), File::pluck( 'id' )->sort()->values()->all() );
+        $this->assertSame( $versions, Version::count() );
+
+        // a changed checksum creates new files for both references
+        $db->table( 'sys_file' )->where( 'uid', 1 )->update( ['sha1' => 'bbb'] );
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', $options + ['--page' => [2]] ) );
+
+        $this->assertSame( ['photo.png', 'photo.png'], $requests );
+        $this->assertSame( 5, File::count() );
+
+        // a trashed file with the derived ID isn't restored, a new file with a random ID is created instead
+        $trashed = File::where( 'path', 'like', '%/inline%' )->firstOrFail();
+        $trashed->delete();
+        // the deletion date as stored by the database, e.g. with milliseconds by SQL Server
+        $trashed = File::onlyTrashed()->findOrFail( $trashed->id );
+        $requests = [];
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', $options + ['--page' => [2]] ) );
+
+        $inline = File::where( 'path', 'like', '%/inline%' )->get();
+        $this->assertSame( ['inline.png'], $requests );
+        $this->assertCount( 1, $inline );
+        $this->assertNotEquals( $trashed->id, $inline->first()?->id );
+        $this->assertEquals( $trashed->getAttributes(), File::onlyTrashed()->whereKey( $trashed->id )->firstOrFail()->getAttributes() );
+    }
+
+
+    public function testRestrictsLinkedFilesToStorages(): void
+    {
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
+
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         Schema::connection( 'typo3' )->table( 'sys_file', function( Blueprint $table ) {
@@ -1205,18 +1330,68 @@ class ImportTest extends TestAbstract
             ['uid' => 14, 'pid' => 6, 'CType' => 'text', 'bodytext' => '<p><img src="/fileadmin/docs/b.png"></p>', 'sorting' => 1],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) );
-        $queries = $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file"' ) );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file"' ) );
 
-        // the linked files are looked up by the indexed storages and hashes, the storages are fetched once
+        // the linked files of all pages are looked up together by the indexed storages and hashes, the storages are fetched once
         $hashes = $queries->filter( fn( $query ) => str_contains( $query['query'], '"identifier_hash" in' ) );
-        $this->assertSame( 2, $hashes->count() );
-        $this->assertSame( 2, $hashes->filter( fn( $query ) => preg_match( '/"identifier_hash" in \([?, ]+\) and "storage" in \(\?, \?\)/', $query['query'] ) === 1
+        $this->assertSame( 1, $hashes->count() );
+        $this->assertSame( 1, $hashes->filter( fn( $query ) => preg_match( '/"identifier_hash" in \([?, ]+\) and "storage" in \(\?, \?\)/', $query['query'] ) === 1
             && array_slice( $query['bindings'], -2 ) === [0, 2] )->count() );
         $this->assertSame( 1, $queries->filter( fn( $query ) => str_starts_with( $query['query'], 'select distinct "storage"' ) )->count() );
         $this->assertSame( ['A.png', 'B.png'], File::orderBy( 'name' )->pluck( 'name' )->all() );
+    }
+
+
+    public function testFindsFilesOfCaseInsensitiveStoragesByIdentifiersDifferingInCase(): void
+    {
+        Schema::connection( 'typo3' )->table( 'sys_file', function( Blueprint $table ) {
+            $table->string( 'identifier_hash' )->default( '' );
+            $table->unsignedInteger( 'storage' )->default( 0 );
+        } );
+
+        // case-insensitive storages hash the lower case identifier but keep the case of the identifier
+        DB::connection( 'typo3' )->table( 'sys_file' )->insert( [
+            ['uid' => 1, 'storage' => 1, 'identifier' => '/docs/Logo.png', 'identifier_hash' => sha1( '/docs/logo.png' ), 'name' => 'Logo.png', 'mime_type' => 'image/png', 'extension' => 'png'],
+            ['uid' => 2, 'storage' => 1, 'identifier' => '/docs/Photo.png', 'identifier_hash' => sha1( '/docs/photo.png' ), 'name' => 'Upper.png', 'mime_type' => 'image/png', 'extension' => 'png'],
+            ['uid' => 3, 'storage' => 2, 'identifier' => '/docs/photo.png', 'identifier_hash' => sha1( '/docs/photo.png' ), 'name' => 'Lower.png', 'mime_type' => 'image/png', 'extension' => 'png'],
+        ] );
+
+        $files = ( new Typo3\Reader( DB::connection( 'typo3' ) ) )->filesByIdentifier( ['/docs/logo.png', '/docs/LOGO.png', '/docs/photo.png'] );
+
+        $this->assertSame( 1, (int) ( $files->get( '/docs/logo.png' )->uid ?? 0 ) );
+        $this->assertSame( 1, (int) ( $files->get( '/docs/LOGO.png' )->uid ?? 0 ) );
+        $this->assertSame( 1, (int) ( $files->get( '1:/docs/logo.png' )->uid ?? 0 ) );
+        // the record with the identifier in the same case is preferred
+        $this->assertSame( 3, (int) ( $files->get( '/docs/photo.png' )->uid ?? 0 ) );
+        $this->assertSame( 2, (int) ( $files->get( '1:/docs/photo.png' )->uid ?? 0 ) );
+        $this->assertSame( 3, (int) ( $files->get( '2:/docs/photo.png' )->uid ?? 0 ) );
+    }
+
+
+    public function testFindsFilesByIdentifiersInChunks(): void
+    {
+        Schema::connection( 'typo3' )->table( 'sys_file', function( Blueprint $table ) {
+            $table->string( 'identifier_hash' )->default( '' );
+        } );
+
+        $db = DB::connection( 'typo3' );
+        $db->table( 'sys_file' )->insert( [
+            ['uid' => 1, 'identifier' => '/docs/first.png', 'identifier_hash' => sha1( '/docs/first.png' ), 'name' => 'first.png', 'mime_type' => 'image/png', 'extension' => 'png'],
+            ['uid' => 2, 'identifier' => '/docs/last.png', 'identifier_hash' => sha1( '/docs/last.png' ), 'name' => 'last.png', 'mime_type' => 'image/png', 'extension' => 'png'],
+        ] );
+
+        $identifiers = ['/docs/first.png', ...array_map( fn( $idx ) => '/docs/missing-' . $idx . '.png', range( 1, 600 ) ), '/docs/last.png'];
+        $files = null;
+        $queries = $this->logged( $db, function() use ( $identifiers, &$files ) {
+            $files = ( new Typo3\Reader( DB::connection( 'typo3' ) ) )->filesByIdentifier( $identifiers );
+        } )->filter( fn( $query ) => str_contains( $query['query'], '"identifier_hash" in' ) );
+
+        // the hashes are fetched in chunks to stay below the limits of bound parameters
+        $this->assertCount( 2, $queries );
+        $this->assertSame( [], $queries->filter( fn( $query ) => count( $query['bindings'] ) > \Aimeos\Cms\DB::IN_SIZE )->all() );
+        $this->assertSame( 1, (int) ( $files?->get( '/docs/first.png' )->uid ?? 0 ) );
+        $this->assertSame( 2, (int) ( $files?->get( '/docs/last.png' )->uid ?? 0 ) );
     }
 
 
@@ -1331,7 +1506,7 @@ class ImportTest extends TestAbstract
         $db = DB::connection( 'typo3' );
         $db->table( 'pages' )->insert( ['uid' => 7, 'pid' => 1, 'title' => 'Team', 'slug' => '/team', 'sorting' => 4, 'content_from_pid' => 2] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => 'invalid'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => 'invalid'] ) );
         $this->assertStringContainsString( 'Invalid date for --since: invalid', Artisan::output() );
         $this->assertSame( 0, PageView::count() );
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
@@ -1340,11 +1515,7 @@ class ImportTest extends TestAbstract
         $text = fn( string $value ) => Element::get()->contains( fn( $element ) => str_contains( (string) json_encode( $element->data ), $value ) );
         // UIDs of the pages whose content is rendered
         $rendered = function() use ( $db ) {
-            $db->enableQueryLog();
-            $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) );
-            $log = $this->queries( $db );
-            $db->disableQueryLog();
-            $db->flushQueryLog();
+            $log = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) ) );
 
             return [$log, $log->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->sort()->values()->all()];
         };
@@ -1418,10 +1589,8 @@ class ImportTest extends TestAbstract
         $db->table( 'pages' )->whereIn( 'uid', [2, 9] )->update( ['tstamp' => 3000] );
         $db->table( 'pages' )->where( 'uid', 9 )->update( ['title' => 'Our events'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) );
-        $pids = $this->queries( $db )->flatMap( fn( $query ) => $this->contentPids( $query ) );
-        $db->disableQueryLog();
+        $pids = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) ) )
+            ->flatMap( fn( $query ) => $this->contentPids( $query ) );
         $output = Artisan::output();
 
         // the content of the missing pages is fetched on its own and the one of the next changed page only once
@@ -1498,12 +1667,10 @@ class ImportTest extends TestAbstract
 
     public function testDeadlockOfSkippableRecordStopsImport(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         $db = DB::connection( 'typo3' );
@@ -1562,7 +1729,7 @@ class ImportTest extends TestAbstract
         $contact->page?->delete();
 
         // pages which were changed since aren't restored if the import of the selected page is rejected
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--page' => [6]] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--page' => [6]] ) );
 
         $this->assertStringContainsString( "Failed to import [6] Contact: URL /contact is used by a page which wasn't imported or was changed since", Artisan::output() );
         $this->assertSame( 0, PageView::where( 'domain', 'example.com' )->where( 'path', 'contact' )->count() );
@@ -1593,11 +1760,8 @@ class ImportTest extends TestAbstract
 
         $content = fn() => (string) json_encode( Element::get()->map( fn( $element ) => $element->data ) );
         $since = function() use ( $db ) {
-            $db->enableQueryLog();
-            $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) );
-            $pids = $this->queries( $db )->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->sort()->values()->all();
-            $db->flushQueryLog();
-            $db->disableQueryLog();
+            $pids = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) ) )
+                ->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->sort()->values()->all();
 
             return $pids;
         };
@@ -1623,12 +1787,16 @@ class ImportTest extends TestAbstract
             Schema::connection( 'typo3' )->table( $name, fn( Blueprint $table ) => $table->unsignedInteger( 'tstamp' )->default( 1000 ) );
         }
         Schema::connection( 'typo3' )->table( 'sys_file_reference', fn( Blueprint $table ) => $table->unsignedInteger( 'pid' )->default( 0 ) );
-        Schema::connection( 'typo3' )->table( 'tt_content', function( Blueprint $table ) {
-            $table->unsignedInteger( 'starttime' )->default( 0 );
-            $table->unsignedInteger( 'endtime' )->default( 0 );
-        } );
+        foreach( ['pages', 'tt_content'] as $name )
+        {
+            Schema::connection( 'typo3' )->table( $name, function( Blueprint $table ) {
+                $table->unsignedInteger( 'starttime' )->default( 0 );
+                $table->unsignedInteger( 'endtime' )->default( 0 );
+            } );
+        }
 
         $db = DB::connection( 'typo3' );
+        $db->table( 'pages' )->insert( ['uid' => 15, 'pid' => 1, 'title' => 'Kontakt', 'slug' => '/kontakt', 'sys_language_uid' => 1, 'l10n_parent' => 6, 'starttime' => time() + 3600, 'sorting' => 3] );
         $db->table( 'sys_file' )->insert( ['uid' => 1, 'identifier' => '/user_upload/photo.png', 'name' => 'photo.png', 'mime_type' => 'image/png', 'extension' => 'png'] );
         $db->table( 'sys_file_reference' )->insert( ['uid' => 1, 'uid_local' => 1, 'uid_foreign' => 40, 'tablenames' => 'tt_content', 'fieldname' => 'image', 'pid' => 6] );
         $db->table( 'tt_content' )->insert( ['uid' => 40, 'pid' => 6, 'CType' => 'image', 'sorting' => 1] );
@@ -1638,11 +1806,8 @@ class ImportTest extends TestAbstract
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) );
 
         $rendered = function() use ( $db ) {
-            $db->enableQueryLog();
-            $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin', '--since' => '@2000'] ) );
-            $pids = $this->queries( $db )->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->sort()->values()->all();
-            $db->disableQueryLog();
-            $db->flushQueryLog();
+            $pids = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin', '--since' => '@2000'] ) ) )
+                ->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->sort()->values()->all();
 
             return $pids;
         };
@@ -1656,6 +1821,13 @@ class ImportTest extends TestAbstract
         $this->assertSame( [2], $rendered() );
         // content which will be shown or expire in the future doesn't
         $db->table( 'tt_content' )->where( 'uid', 41 )->update( ['starttime' => time() + 3600, 'endtime' => 0] );
+        $this->assertSame( [], $rendered() );
+        // translated pages which became visible or expired since the last import change the page too
+        $db->table( 'pages' )->where( 'uid', 15 )->update( ['starttime' => 3000] );
+        $this->assertSame( [6], $rendered() );
+        $db->table( 'pages' )->where( 'uid', 15 )->update( ['starttime' => 0, 'endtime' => 3000] );
+        $this->assertSame( [6], $rendered() );
+        $db->table( 'pages' )->where( 'uid', 15 )->update( ['endtime' => time() + 3600] );
         $this->assertSame( [], $rendered() );
 
         // replaced files change the pages using them
@@ -1679,11 +1851,8 @@ class ImportTest extends TestAbstract
 
         $content = fn() => (string) json_encode( Element::get()->map( fn( $element ) => $element->data ) );
         $since = function() use ( $db ) {
-            $db->enableQueryLog();
-            $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) );
-            $pids = $this->queries( $db )->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->sort()->values()->all();
-            $db->flushQueryLog();
-            $db->disableQueryLog();
+            $pids = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) ) )
+                ->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->sort()->values()->all();
 
             return $pids;
         };
@@ -1696,6 +1865,85 @@ class ImportTest extends TestAbstract
         $db->table( 'tt_content' )->where( 'uid', 40 )->update( ['bodytext' => '<p>Changed text</p>', 'tstamp' => 3000] );
         $this->assertSame( [9], $since(), Artisan::output() );
         $this->assertStringContainsString( 'Changed text', $content() );
+    }
+
+
+    public function testSinceIgnoresContentShortcutsOfShortcutPagesInTheSourceChain(): void
+    {
+        foreach( ['pages', 'tt_content', 'sys_file_reference'] as $name ) {
+            Schema::connection( 'typo3' )->table( $name, fn( Blueprint $table ) => $table->unsignedInteger( 'tstamp' )->default( 1000 ) );
+        }
+        Schema::connection( 'typo3' )->table( 'sys_file_reference', fn( Blueprint $table ) => $table->unsignedInteger( 'pid' )->default( 0 ) );
+
+        $db = DB::connection( 'typo3' );
+        $db->table( 'pages' )->insert( [
+            ['uid' => 7, 'pid' => 1, 'title' => 'Team', 'slug' => '/team', 'doktype' => 1, 'shortcut' => 0, 'sorting' => 4, 'content_from_pid' => 8],
+            ['uid' => 8, 'pid' => 1, 'title' => 'Link', 'slug' => '/link', 'doktype' => 4, 'shortcut' => 9, 'sorting' => 5, 'content_from_pid' => 0],
+            ['uid' => 9, 'pid' => 1, 'title' => 'Storage', 'slug' => '/storage', 'doktype' => 254, 'shortcut' => 0, 'sorting' => 6, 'content_from_pid' => 0],
+            ['uid' => 13, 'pid' => 1, 'title' => 'Other storage', 'slug' => '/other-storage', 'doktype' => 254, 'shortcut' => 0, 'sorting' => 7, 'content_from_pid' => 0],
+        ] );
+        $db->table( 'tt_content' )->insert( [
+            ['uid' => 40, 'pid' => 9, 'CType' => 'text', 'bodytext' => '<p>Stored text</p>', 'records' => '', 'sorting' => 1],
+            // the content shortcut of the shortcut page isn't shown by the page taking its content from the shortcut page
+            ['uid' => 41, 'pid' => 8, 'CType' => 'shortcut', 'bodytext' => null, 'records' => 'tt_content_42', 'sorting' => 1],
+            ['uid' => 42, 'pid' => 13, 'CType' => 'text', 'bodytext' => '<p>Other text</p>', 'records' => '', 'sorting' => 1],
+        ] );
+
+        $since = function() use ( $db ) {
+            $pids = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) ) )
+                ->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->sort()->values()->all();
+
+            return $pids;
+        };
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+        $this->assertSame( [], $since(), Artisan::output() );
+
+        // changes of the records shown by the content shortcuts of the shortcut page don't change the page
+        $db->table( 'tt_content' )->where( 'uid', 42 )->update( ['bodytext' => '<p>Changed text</p>', 'tstamp' => 3000] );
+        $pids = $since();
+        $output = Artisan::output();
+        $this->assertNotContains( 9, $pids, $output );
+        $this->assertStringContainsString( 'Unchanged: Team (/team)', $output );
+    }
+
+
+    public function testSinceChangesPagesWithRedirectedShortcutsInTheSourceChain(): void
+    {
+        foreach( ['pages', 'tt_content', 'sys_file_reference'] as $name ) {
+            Schema::connection( 'typo3' )->table( $name, fn( Blueprint $table ) => $table->unsignedInteger( 'tstamp' )->default( 1000 ) );
+        }
+        Schema::connection( 'typo3' )->table( 'sys_file_reference', fn( Blueprint $table ) => $table->unsignedInteger( 'pid' )->default( 0 ) );
+
+        $db = DB::connection( 'typo3' );
+        $db->table( 'pages' )->insert( [
+            ['uid' => 7, 'pid' => 1, 'title' => 'Team', 'slug' => '/team', 'doktype' => 1, 'shortcut' => 0, 'sorting' => 4, 'content_from_pid' => 8],
+            ['uid' => 8, 'pid' => 1, 'title' => 'Link', 'slug' => '/link', 'doktype' => 4, 'shortcut' => 12, 'sorting' => 5, 'content_from_pid' => 0],
+            ['uid' => 12, 'pid' => 1, 'title' => 'Next link', 'slug' => '/next-link', 'doktype' => 4, 'shortcut' => 9, 'sorting' => 6, 'content_from_pid' => 0],
+            ['uid' => 9, 'pid' => 1, 'title' => 'Storage', 'slug' => '/storage', 'doktype' => 254, 'shortcut' => 0, 'sorting' => 7, 'content_from_pid' => 0],
+            ['uid' => 13, 'pid' => 1, 'title' => 'Other storage', 'slug' => '/other-storage', 'doktype' => 254, 'shortcut' => 0, 'sorting' => 8, 'content_from_pid' => 0],
+        ] );
+        $db->table( 'tt_content' )->insert( [
+            ['uid' => 40, 'pid' => 9, 'CType' => 'text', 'bodytext' => '<p>Stored text</p>', 'sorting' => 1],
+            ['uid' => 41, 'pid' => 13, 'CType' => 'text', 'bodytext' => '<p>Other text</p>', 'sorting' => 1],
+        ] );
+
+        $content = fn() => (string) json_encode( Element::get()->map( fn( $element ) => $element->data ) );
+        $since = function() use ( $db ) {
+            $pids = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) ) )
+                ->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->sort()->values()->all();
+
+            return $pids;
+        };
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+        $this->assertStringContainsString( 'Stored text', $content() );
+        $this->assertSame( [], $since(), Artisan::output() );
+
+        // the shortcut in the middle of the chain points to another unchanged page whose content is shown now
+        $db->table( 'pages' )->where( 'uid', 12 )->update( ['shortcut' => 13, 'tstamp' => 3000] );
+        $this->assertSame( [12, 13], $since(), Artisan::output() );
+        $this->assertStringContainsString( 'Other text', $content() );
     }
 
 
@@ -1742,10 +1990,8 @@ class ImportTest extends TestAbstract
 
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) );
-        $pids = $this->queries( $db )->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->values()->all();
-        $db->disableQueryLog();
+        $pids = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--since' => '@2000'] ) ) )
+            ->flatMap( fn( $query ) => $this->contentPids( $query ) )->unique()->values()->all();
 
         // pages with shortcuts to records without modification time are imported again
         $this->assertSame( [6], $pids, Artisan::output() );
@@ -1783,7 +2029,7 @@ class ImportTest extends TestAbstract
         $this->assertSame( 'Contact', PageView::where( 'domain', 'example.com' )->where( 'path', 'contact' )->firstOrFail()->title );
 
         // parents are imported before their selected children
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'other.example', '--page' => [6, 7, 1]] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'other.example', '--page' => [6, 7, 1]] ) );
         $output = Artisan::output();
 
         $this->assertStringContainsString( 'Failed to import [7] Contact again: URL /contact is used by another page of this import', $output );
@@ -1800,11 +2046,9 @@ class ImportTest extends TestAbstract
         DB::connection( 'typo3' )->table( 'pages' )->insert( $rows );
 
         $db = \Aimeos\Cms\DB::connection();
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'query' );
         $output = Artisan::output();
-        $queries = $this->queries( $db )->pluck( 'query' );
-        $db->disableQueryLog();
 
         // the existing pages of the second chunk are fetched after the pages of the first chunk are imported
         $lookup = fn( $query ) => preg_match( '/^select .* from "cms_page_view" .*"path" in \(\?, \?/', $query ) === 1;
@@ -1855,7 +2099,7 @@ class ImportTest extends TestAbstract
         $this->assertSame( 'Manual', PageView::where( 'domain', 'example.com' )->where( 'path', 'team' )->firstOrFail()->name );
 
         // selected pages don't overwrite pages which weren't imported
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--page' => [8]] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--page' => [8]] ) );
 
         $this->assertStringContainsString( "Failed to import [8] Team: URL /team is used by a page which wasn't imported or was changed since", Artisan::output() );
         $this->assertSame( 'Manual', PageView::where( 'domain', 'example.com' )->where( 'path', 'team' )->firstOrFail()->name );
@@ -1870,13 +2114,34 @@ class ImportTest extends TestAbstract
             'lang' => 'en', 'status' => 1, 'editor' => 'admin'], [] );
         PageView::where( 'domain', 'example.com' )->where( 'path', 'team' )->firstOrFail()->page->delete();
 
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
         $output = Artisan::output();
 
         $this->assertStringContainsString( 'Using existing root page: Manual root (example.com)', $output );
         $this->assertStringContainsString( "[8] Team: URL /team is used by a page which wasn't imported or was changed since", $output );
         $this->assertSame( 'Manual root', PageView::where( 'domain', 'example.com' )->where( 'tag', 'root' )->sole()->name );
         $this->assertSame( 0, PageView::where( 'domain', 'example.com' )->where( 'path', 'team' )->count() );
+    }
+
+
+    public function testDoesntOverwriteTranslationsWhichWerentImported(): void
+    {
+        DB::connection( 'typo3' )->table( 'pages' )->insert( ['uid' => 8, 'pid' => 1, 'title' => 'Team', 'slug' => '/team', 'sorting' => 5] );
+        $data = ['name' => 'Manual', 'title' => 'Manual', 'path' => 'manual', 'tag' => 'page', 'domain' => 'example.com', 'lang' => 'en', 'status' => 1, 'editor' => 'admin'];
+        $page = Pages::create( $data, [] );
+        \Aimeos\Cms\Import\Variants::save( $page, ['lang' => 'de', 'domain' => 'example.com'], 'team', ['name' => 'Handbuch', 'title' => 'Handbuch'] + $data,
+            ['elements' => []], 'admin', null, \Aimeos\Cms\Import\Variants::source( $page ) );
+
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+
+        // the URLs of translations are only found among all variants
+        $this->assertStringContainsString( "[8] Team: URL /team is used by a page which wasn't imported or was changed since", Artisan::output() );
+
+        // selected pages neither
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--page' => [8]] ) );
+
+        $this->assertStringContainsString( "[8] Team: URL /team is used by a page which wasn't imported or was changed since", Artisan::output() );
+        $this->assertSame( 'Handbuch', PageVariant::where( 'domain', 'example.com' )->where( 'path', 'team' )->sole()->name );
     }
 
 
@@ -1889,7 +2154,7 @@ class ImportTest extends TestAbstract
         $this->assertStringContainsString( 'Reused: Home again (/) [example.com]', Artisan::output() );
         $this->assertSame( 'Home', PageView::where( 'domain', 'example.com' )->where( 'tag', 'root' )->sole()->name );
 
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'other.example', '--page' => [1, 9]] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'other.example', '--page' => [1, 9]] ) );
 
         $this->assertStringContainsString( 'Failed to import [9] Home again: URL / is used by another page of this import', Artisan::output() );
         $this->assertSame( 'Home', PageView::where( 'domain', 'other.example' )->where( 'tag', 'root' )->sole()->name );
@@ -1898,12 +2163,10 @@ class ImportTest extends TestAbstract
 
     public function testDownloadsFilesBeforePageTransactions(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         $cms = \Aimeos\Cms\DB::connection();
         $level = $cms->transactionLevel();
         $requests = [];
@@ -1964,12 +2227,10 @@ class ImportTest extends TestAbstract
 
     public function testDownloadsTranslationFilesBeforePageTransactions(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         $cms = \Aimeos\Cms\DB::connection();
         $level = $cms->transactionLevel();
         $requests = [];
@@ -2008,12 +2269,10 @@ class ImportTest extends TestAbstract
 
     public function testFetchesSysFilesOfLinkedFilesAtOnce(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         $db = DB::connection( 'typo3' );
@@ -2025,10 +2284,8 @@ class ImportTest extends TestAbstract
         $db->table( 'tt_content' )->insert( ['uid' => 13, 'pid' => 6, 'CType' => 'text', 'sorting' => 1,
             'bodytext' => '<p><img src="fileadmin/docs/a.png" alt=""><img src="fileadmin/docs/b.png" alt=""><a href="fileadmin/docs/c.png">C</a></p>'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) );
-        $sysFiles = $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file" where "identifier"' ) );
-        $db->disableQueryLog();
+        $sysFiles = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file" where "identifier"' ) );
 
         // the sys_file records of all files linked in the content are fetched by one query
         $this->assertCount( 1, $sysFiles, Artisan::output() );
@@ -2114,6 +2371,8 @@ class ImportTest extends TestAbstract
             ['uid' => 11, 'source_path' => '/%C3%BCber', 'target' => 't3://page?uid=2'],
             ['uid' => 12, 'source_path' => '/shared', 'target' => 'https://example.org/all'],
             ['uid' => 13, 'source_path' => '/shared/', 'source_host' => 'example.com', 'target' => 'https://example.org/host'],
+            ['uid' => 14, 'source_path' => '/current', 'target' => 't3://page?uid=current'],
+            ['uid' => 15, 'source_path' => '/www-port', 'source_host' => 'WWW.Example.com:443', 'target' => 'https://example.org/www'],
         ] as $row ) { DB::connection( 'typo3' )->table( 'sys_redirect' )->insert( $row ); }
 
         // the dry run lists the redirects without resolving their targets
@@ -2147,7 +2406,13 @@ class ImportTest extends TestAbstract
         $this->assertStringContainsString( "Skipped redirect [4]: example.net/other (host isn't imported)", $output );
         $this->assertStringContainsString( 'Skipped redirect: /contact (example.com, URL is used by another page)', $output );
         $this->assertStringContainsString( 'Skipped redirect [8]: /missing (target "t3://page?uid=999" can\'t be resolved)', $output );
-        $this->assertStringContainsString( 'Redirects: 5 imported', $output );
+        $this->assertStringContainsString( 'Redirects: 6 imported', $output );
+        // source hosts with "www." and port are the ones of the imported domain
+        $this->assertSame( 'https://example.org/www', PageView::where( 'domain', 'example.com' )->where( 'path', 'www-port' )->firstOrFail()->to );
+
+        // redirects have no current page, so links to it don't point to the last imported page
+        $this->assertStringContainsString( 'Skipped redirect [14]: /current (target "t3://page?uid=current" can\'t be resolved)', $output );
+        $this->assertNull( PageView::where( 'path', 'current' )->first() );
 
         // redirects of the host are used before the ones of all hosts like in TYPO3
         $this->assertSame( 'https://example.org/host', PageView::where( 'domain', 'example.com' )->where( 'path', 'shared' )->firstOrFail()->to );
@@ -2187,6 +2452,133 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testDryRunSkipsTheRedirectsTheImportSkips(): void
+    {
+        Schema::connection( 'typo3' )->create( 'sys_redirect', function( Blueprint $table ) {
+            $table->id( 'uid' );
+            $table->boolean( 'deleted' )->default( false );
+            $table->boolean( 'disabled' )->default( false );
+            $table->string( 'source_host' )->default( '*' );
+            $table->string( 'source_path' );
+            $table->boolean( 'is_regexp' )->default( false );
+            $table->string( 'target' );
+        } );
+
+        $db = DB::connection( 'typo3' );
+        $db->table( 'sys_redirect' )->insert( [
+            ['uid' => 1, 'source_path' => '/moved', 'target' => 't3://page?uid=2'],
+            ['uid' => 2, 'source_path' => '/missing', 'target' => 't3://page?uid=999'],
+            ['uid' => 3, 'source_path' => '/loop', 'target' => '/loop'],
+            ['uid' => 4, 'source_path' => '/loop', 'target' => 'https://example.org/loop'],
+            ['uid' => 5, 'source_path' => '/file', 'target' => 't3://file?uid=1'],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+        $this->assertSame( Pages::STATUS_HIDDEN, (int) PageView::where( 'domain', 'example.com' )->where( 'path', 'moved' )->firstOrFail()->status );
+
+        // redirects whose targets can't be resolved or which redirect to themselves are skipped like by the import
+        $db->table( 'sys_redirect' )->where( 'uid', 1 )->update( ['target' => 't3://page?uid=998'] );
+        $files = File::withTrashed()->count();
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--dry-run' => true] ) );
+        $output = Artisan::output();
+
+        $this->assertStringContainsString( 'Skipped redirect [2]: /missing (target "t3://page?uid=999" can\'t be resolved)', $output );
+        $this->assertStringNotContainsString( 'Redirect [2]', $output );
+        $this->assertStringNotContainsString( 'Redirect [3]', $output );
+        $this->assertStringContainsString( 'Redirect [4] /loop to https://example.org/loop (example.com)', $output );
+        // files aren't imported by the dry run, so their redirects are listed
+        $this->assertStringContainsString( 'Redirect [5] /file to t3://file?uid=1 (example.com)', $output );
+        $this->assertStringContainsString( 'Disable /moved [en]', $output );
+        $this->assertSame( $files, File::withTrashed()->count() );
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+        $this->assertSame( Pages::STATUS_DISABLED, (int) PageView::where( 'domain', 'example.com' )->where( 'path', 'moved' )->firstOrFail()->status );
+        $this->assertSame( 'https://example.org/loop', PageView::where( 'domain', 'example.com' )->where( 'path', 'loop' )->firstOrFail()->to );
+    }
+
+
+    public function testVanishedRedirectsAreDisabledIfAnotherDomainHasAPageWithTheirPath(): void
+    {
+        Schema::connection( 'typo3' )->create( 'sys_redirect', function( Blueprint $table ) {
+            $table->id( 'uid' );
+            $table->boolean( 'deleted' )->default( false );
+            $table->boolean( 'disabled' )->default( false );
+            $table->string( 'source_host' )->default( '*' );
+            $table->string( 'source_path' );
+            $table->boolean( 'is_regexp' )->default( false );
+            $table->string( 'target' );
+        } );
+
+        $db = DB::connection( 'typo3' );
+        $db->table( 'pages' )->insert( [
+            ['uid' => 7, 'pid' => 0, 'title' => 'Net', 'slug' => '/', 'is_siteroot' => 1, 'sorting' => 4],
+            ['uid' => 8, 'pid' => 7, 'title' => 'Old', 'slug' => '/old', 'is_siteroot' => 0, 'sorting' => 5],
+        ] );
+        $db->table( 'sys_redirect' )->insert( ['uid' => 1, 'source_host' => 'example.com', 'source_path' => '/old', 'target' => 't3://page?uid=2'] );
+
+        $args = ['--domain' => ['example.com:1', 'example.net:7']];
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', $args ) );
+        $this->assertSame( Pages::STATUS_HIDDEN, (int) PageView::where( 'domain', 'example.com' )->where( 'path', 'old' )->firstOrFail()->status );
+
+        // the page of the other domain doesn't keep the removed redirect
+        $db->table( 'sys_redirect' )->delete();
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', $args ) );
+        $this->assertSame( Pages::STATUS_DISABLED, (int) PageView::where( 'domain', 'example.com' )->where( 'path', 'old' )->firstOrFail()->status );
+        $this->assertSame( 1, (int) PageView::where( 'domain', 'example.net' )->where( 'path', 'old' )->firstOrFail()->status );
+    }
+
+
+    public function testRedirectsAreImportedForOneDomainOfTheHost(): void
+    {
+        Schema::connection( 'typo3' )->create( 'sys_redirect', function( Blueprint $table ) {
+            $table->id( 'uid' );
+            $table->boolean( 'deleted' )->default( false );
+            $table->boolean( 'disabled' )->default( false );
+            $table->string( 'source_host' )->default( '*' );
+            $table->string( 'source_path' );
+            $table->boolean( 'is_regexp' )->default( false );
+            $table->string( 'target' );
+        } );
+
+        DB::connection( 'typo3' )->table( 'sys_redirect' )->insert( [
+            ['uid' => 1, 'source_host' => 'www.example.com:443', 'source_path' => '/www', 'target' => '/'],
+            ['uid' => 2, 'source_host' => 'example.com', 'source_path' => '/plain', 'target' => '/'],
+            ['uid' => 3, 'source_host' => 'www.example.org', 'source_path' => '/org', 'target' => '/'],
+        ] );
+
+        $cmd = app( \Aimeos\Cms\Commands\T3Import::class );
+        ( new \ReflectionProperty( $cmd, 'reader' ) )->setValue( $cmd, new \Aimeos\Cms\Import\Typo3\Reader( DB::connection( 'typo3' ) ) );
+        $records = ( new \ReflectionMethod( $cmd, 'redirectRecords' ) )->invoke( $cmd, ['example.com', 'www.example.com', 'example.org'] );
+
+        // hosts with "www." and without are different roots, so the redirects are imported for the matching one only
+        $domains = [];
+
+        foreach( $records as [$uid, $path, $list] ) {
+            $domains[$path] = $list;
+        }
+
+        $this->assertSame( ['www' => ['www.example.com'], 'plain' => ['example.com'], 'org' => ['example.org']], $domains );
+    }
+
+
+    public function testRedirectsToItselfIncludeAbsoluteUrlsOfTheDomain(): void
+    {
+        $method = new \ReflectionMethod( \Aimeos\Cms\Commands\T3Import::class, 'redirectsToItself' );
+        $cmd = app( \Aimeos\Cms\Commands\T3Import::class );
+
+        $this->assertTrue( $method->invoke( $cmd, '/old', 'old', 'example.com' ) );
+        $this->assertTrue( $method->invoke( $cmd, '/old/?x=1#top', 'old', 'example.com' ) );
+        $this->assertTrue( $method->invoke( $cmd, 'https://Example.com/old', 'old', 'example.com' ) );
+        $this->assertTrue( $method->invoke( $cmd, 'https://example.com:8080/%C3%BCber', 'über', 'example.com:8080' ) );
+        $this->assertFalse( $method->invoke( $cmd, 'https://example.org/old', 'old', 'example.com' ) );
+        $this->assertFalse( $method->invoke( $cmd, 'https://example.com:8080/old', 'old', 'example.com' ) );
+        $this->assertFalse( $method->invoke( $cmd, '/new', 'old', 'example.com' ) );
+    }
+
+
     public function testImportsRedirectsOfTranslationDomains(): void
     {
         Schema::connection( 'typo3' )->create( 'sys_redirect', function( Blueprint $table ) {
@@ -2212,6 +2604,36 @@ class ImportTest extends TestAbstract
         // redirects of all hosts are imported for the translation domains too
         $this->assertSame( 'https://example.org/', PageView::where( 'domain', 'example.com' )->where( 'path', 'everywhere' )->firstOrFail()->to );
         $this->assertSame( 'https://example.org/', PageView::language( 'de' )->where( 'domain', 'example.de' )->where( 'path', 'everywhere' )->firstOrFail()->to );
+    }
+
+
+    public function testRedirectsOfTranslationDomainsPointToTranslatedPages(): void
+    {
+        Schema::connection( 'typo3' )->create( 'sys_redirect', function( Blueprint $table ) {
+            $table->id( 'uid' );
+            $table->boolean( 'deleted' )->default( false );
+            $table->boolean( 'disabled' )->default( false );
+            $table->string( 'source_host' )->default( '*' );
+            $table->string( 'source_path' );
+            $table->boolean( 'is_regexp' )->default( false );
+            $table->string( 'target' );
+        } );
+
+        DB::connection( 'typo3' )->table( 'sys_redirect' )->insert( [
+            ['uid' => 1, 'source_host' => '*', 'source_path' => '/old', 'target' => 't3://page?uid=2'],
+            ['uid' => 2, 'source_host' => '*', 'source_path' => '/old-contact', 'target' => 't3://page?uid=6'],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--language' => ['1:de:https://example.de/']] ) );
+
+        $to = fn( string $domain, string $path, string $lang ) => PageView::language( $lang )->where( 'domain', $domain )->where( 'path', $path )->firstOrFail()->to;
+
+        // like in TYPO3, the targets are the pages in the language of the host
+        $this->assertSame( '/about', $to( 'example.com', 'old', 'en' ) );
+        $this->assertSame( '/ueber-uns', $to( 'example.de', 'old', 'de' ) );
+        // pages which aren't translated are on the domain of the default language
+        $this->assertSame( '/contact', $to( 'example.com', 'old-contact', 'en' ) );
+        $this->assertSame( 'https://example.com/contact', $to( 'example.de', 'old-contact', 'de' ) );
     }
 
 
@@ -2259,14 +2681,63 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testContentOfRestrictedPagesIsntShownByOtherPages(): void
+    {
+        Schema::connection( 'typo3' )->table( 'pages', function( Blueprint $table ) {
+            $table->string( 'fe_group' )->default( '' );
+            $table->unsignedInteger( 'starttime' )->default( 0 );
+            $table->unsignedInteger( 'endtime' )->default( 0 );
+            $table->boolean( 'extendToSubpages' )->default( false );
+        } );
+
+        $db = DB::connection( 'typo3' );
+        foreach( [
+            ['uid' => 7, 'pid' => 1, 'title' => 'Members', 'slug' => '/members', 'fe_group' => '1', 'extendToSubpages' => 1, 'content_from_pid' => 0, 'sorting' => 4],
+            ['uid' => 8, 'pid' => 1, 'title' => 'Mirror', 'slug' => '/mirror', 'content_from_pid' => 7, 'sorting' => 5],
+            ['uid' => 9, 'pid' => 7, 'title' => 'Area', 'slug' => '/members/area', 'content_from_pid' => 0, 'sorting' => 1],
+            ['uid' => 10, 'pid' => 0, 'title' => 'Hidden', 'slug' => '/', 'hidden' => 1, 'doktype' => 254, 'content_from_pid' => 0, 'sorting' => 10],
+            ['uid' => 11, 'pid' => 0, 'title' => 'Shared', 'slug' => '/', 'doktype' => 254, 'content_from_pid' => 0, 'sorting' => 11],
+            ['uid' => 12, 'pid' => 1, 'title' => 'Area mirror', 'slug' => '/area-mirror', 'content_from_pid' => 9, 'sorting' => 6],
+        ] as $row ) { $db->table( 'pages' )->insert( $row ); }
+
+        foreach( [
+            ['uid' => 50, 'pid' => 7, 'CType' => 'text', 'bodytext' => '<p>MEMBERSECRET</p>', 'records' => '', 'sorting' => 1],
+            ['uid' => 51, 'pid' => 9, 'CType' => 'text', 'bodytext' => '<p>AREASECRET</p>', 'records' => '', 'sorting' => 1],
+            ['uid' => 52, 'pid' => 10, 'CType' => 'text', 'bodytext' => '<p>HIDDENSECRET</p>', 'records' => '', 'sorting' => 1],
+            ['uid' => 53, 'pid' => 999, 'CType' => 'text', 'bodytext' => '<p>DELETEDSECRET</p>', 'records' => '', 'sorting' => 1],
+            ['uid' => 54, 'pid' => 11, 'CType' => 'text', 'bodytext' => '<p>Public shared</p>', 'records' => '', 'sorting' => 1],
+            ['uid' => 60, 'pid' => 6, 'CType' => 'shortcut', 'bodytext' => null, 'records' => 'tt_content_50,tt_content_51,tt_content_52,tt_content_53,tt_content_54', 'sorting' => 1],
+        ] as $row ) { $db->table( 'tt_content' )->insert( $row ); }
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+
+        $page = fn( string $path ) => PageView::where( 'domain', 'example.com' )->where( 'path', $path )->firstOrFail();
+        $texts = fn( string $path ) => Element::whereIn( 'id', array_filter( array_column( (array) $page( $path )->content, 'refid' ) ) )
+            ->get()->map( fn( $element ) => strip_tags( (string) ( $element->data->text ?? '' ) ) )->filter()->values()->all();
+
+        // shortcuts only show the records on pages which are visible for all visitors like TYPO3
+        $this->assertSame( 1, $page( 'contact' )->status );
+        $this->assertSame( ['Public shared'], $texts( 'contact' ) );
+
+        // pages showing the content of restricted pages have no content
+        foreach( ['mirror', 'area-mirror'] as $path )
+        {
+            $this->assertSame( 1, $page( $path )->status );
+            $this->assertSame( [], (array) $page( $path )->content );
+        }
+
+        // the content of the restricted pages themselves is imported but not published
+        $this->assertSame( 0, $page( 'members' )->status );
+        $this->assertSame( [], Element::get()->filter( fn( $element ) => preg_match( '/(HIDDEN|DELETED)SECRET/', (string) json_encode( $element->data ) ) )->all() );
+    }
+
+
     public function testRestrictedAndDraftContentIsSkipped(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         $schema = Schema::connection( 'typo3' );
@@ -2320,12 +2791,9 @@ class ImportTest extends TestAbstract
     public function testTranslatedPagesSkipDefaultLanguageColumns(): void
     {
         $db = DB::connection( 'typo3' );
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) ) )
             ->filter( fn( $query ) => preg_match( '/^select .* from "pages" where .*"sys_language_uid" > \?/', $query['query'] ) === 1 );
         $selects = $queries->map( fn( $query ) => explode( ' from ', $query['query'] )[0] );
-        $db->disableQueryLog();
 
         // only the translations of the imported pages which have translations are fetched together
         $this->assertStringContainsString( '"l10n_parent" in (?, ?)', $queries->last()['query'] ?? '' );
@@ -2336,7 +2804,7 @@ class ImportTest extends TestAbstract
         $this->assertSame( 'select "uid", "slug", "sys_language_uid", "l10n_parent"', $selects->first() );
 
         // the columns only used in the default language aren't fetched for the translations
-        $this->assertDoesNotMatchRegularExpression( '/\*|"(crdate|content_from_pid|backend_layout|backend_layout_next_level|TSconfig)"/', $selects->last() ?? '' );
+        $this->assertDoesNotMatchRegularExpression( '/\*|"(crdate|content_from_pid|backend_layout|backend_layout_next_level)"/', $selects->last() ?? '' );
 
         foreach( ['uid', 'pid', 'title', 'nav_title', 'seo_title', 'slug', 'doktype', 'hidden', 'nav_hide', 'shortcut', 'url', 'sorting', 'sys_language_uid', 'l10n_parent'] as $column ) {
             $this->assertStringContainsString( '"' . $column . '"', $selects->last() ?? '' );
@@ -2464,12 +2932,19 @@ class ImportTest extends TestAbstract
 
         $this->assertSame( ['<p>Side</p>', '<p>Main</p>'], array_values( array_filter( array_map( fn( $item ) => $item->data->text ?? null, $content ) ) ) );
         $this->assertSame( ['sidebar', 'main'], array_values( array_map( fn( $item ) => $item->group ?? null, $content ) ) );
+
+        // the --group options of a previous run aren't used again
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
+
+        $content = (array) PageView::where( 'domain', 'example.com' )->where( 'path', 'contact' )->firstOrFail()->content;
+
+        $this->assertNotContains( 'sidebar', array_map( fn( $item ) => $item->group ?? null, $content ) );
     }
 
 
     public function testRejectsInvalidGroupOption(): void
     {
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--group' => ['side']] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--group' => ['side']] ) );
         $this->assertStringContainsString( 'Invalid --group value "side"', Artisan::output() );
         $this->assertSame( 0, PageView::count() );
     }
@@ -2496,9 +2971,7 @@ class ImportTest extends TestAbstract
 
     public function testConvertsBulletsTablesAndUploads(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
         Schema::connection( 'typo3' )->table( 'tt_content', function( Blueprint $table ) {
@@ -2571,11 +3044,22 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testTranslatedCanonicalLinksPointToSourceDomain(): void
+    {
+        Schema::connection( 'typo3' )->table( 'pages', fn( Blueprint $table ) => $table->string( 'canonical_link' )->default( '' ) );
+        DB::connection( 'typo3' )->table( 'pages' )->where( 'uid', 4 )->update( ['canonical_link' => 't3://page?uid=6'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--language' => ['1:de:https://example.de/']] ) );
+
+        // the untranslated page is on the domain of the source pages, not the one of the translation
+        $page = PageView::where( 'domain', 'example.com' )->where( 'path', 'about' )->firstOrFail();
+        $this->assertSame( 'https://example.com/contact', PageView::language( 'de' )->findOrFail( $page->id )->meta->canonical->data->url ?? null );
+    }
+
+
     public function testUsesFileMetadataAndLinksFilesByUid(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
         // like in TYPO3, references without own texts store NULL and use the texts of the file metadata
@@ -2589,6 +3073,7 @@ class ImportTest extends TestAbstract
             $table->string( 'title' )->default( '' );
             $table->string( 'alternative' )->default( '' );
             $table->integer( 'sys_language_uid' )->default( 0 );
+            $table->integer( 't3ver_wsid' )->default( 0 );
         } );
 
         $png = base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' );
@@ -2599,7 +3084,11 @@ class ImportTest extends TestAbstract
             ['uid' => 1, 'identifier' => '/img/a.png', 'name' => 'a.png', 'mime_type' => 'image/png', 'extension' => 'png'],
             ['uid' => 2, 'identifier' => '/docs/b.pdf', 'name' => 'b.pdf', 'mime_type' => 'application/pdf', 'extension' => 'pdf'],
         ] );
-        $db->table( 'sys_file_metadata' )->insert( ['uid' => 1, 'file' => 1, 'title' => 'Meta title'] );
+        $db->table( 'sys_file_metadata' )->insert( [
+            ['uid' => 1, 'file' => 1, 'title' => 'Meta title', 't3ver_wsid' => 0],
+            // unpublished workspace drafts of the metadata don't overwrite the live texts
+            ['uid' => 2, 'file' => 1, 'title' => 'Draft title', 't3ver_wsid' => 1],
+        ] );
         $db->table( 'sys_file_reference' )->insert( ['uid' => 1, 'uid_local' => 1, 'uid_foreign' => 50, 'tablenames' => 'tt_content', 'fieldname' => 'image'] );
         foreach( [
             ['uid' => 50, 'pid' => 6, 'CType' => 'image', 'sorting' => 1],
@@ -2688,6 +3177,31 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testReimportUpdatesPagesInDefaultLanguageOfSite(): void
+    {
+        if( !class_exists( \Symfony\Component\Yaml\Yaml::class ) ) {
+            $this->markTestSkipped( 'symfony/yaml is not installed' );
+        }
+
+        $path = $this->typo3Dir( ['config/sites/main/config.yaml' => "rootPageId: 1\nbase: 'https://example.com/'\nlanguages:\n"
+            . "  - languageId: 0\n    locale: de_DE.UTF-8\n    base: /\n"] );
+
+        try {
+            $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--path' => $path] ) );
+            DB::connection( 'typo3' )->table( 'pages' )->where( 'uid', 2 )->update( ['title' => 'Team'] );
+            $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--path' => $path] ) );
+        } finally {
+            $this->removeDir( $path );
+        }
+
+        // the pages imported before in the default language of the site are updated instead of only reused
+        $output = Artisan::output();
+        $this->assertStringContainsString( 'Unchanged root page: Home (example.com)', $output );
+        $this->assertStringContainsString( 'Updated: Team (/about) [example.com]', $output );
+        $this->assertSame( ['de', 'Team'], array_values( PageView::where( 'domain', 'example.com' )->where( 'path', 'about' )->firstOrFail()->only( ['lang', 'name'] ) ) );
+    }
+
+
     public function testContainerChildrenAreOrderedByColumnAndOrphansSkipped(): void
     {
         Schema::connection( 'typo3' )->table( 'tt_content', fn( Blueprint $table ) => $table->unsignedInteger( 'tx_container_parent' )->default( 0 ) );
@@ -2709,23 +3223,25 @@ class ImportTest extends TestAbstract
     }
 
 
-    public function testUsesGlobalPageTsconfigAndReportsUnusedColumns(): void
+    public function testReportsContentInColumnsNotPartOfTheBackendLayout(): void
     {
-        $path = $this->typo3Dir( ['typo3conf/ext/site/Configuration/page.tsconfig' => "mod.web_layout.BackendLayouts.two {\n config { colPos = 1\n colPos = 0 }\n}"] );
+        Schema::connection( 'typo3' )->create( 'backend_layout', function( Blueprint $table ) {
+            $table->id( 'uid' );
+            $table->text( 'config' );
+            $table->boolean( 'hidden' )->default( false );
+            $table->boolean( 'deleted' )->default( false );
+        } );
 
         $db = DB::connection( 'typo3' );
-        $db->table( 'pages' )->where( 'uid', 6 )->update( ['backend_layout' => 'pagets__two'] );
+        $db->table( 'backend_layout' )->insert( ['uid' => 2, 'config' => "backend_layout {\n rows { 1 { columns { 1 { colPos = 1 }\n 2 { colPos = 0 } } } }\n}"] );
+        $db->table( 'pages' )->where( 'uid', 6 )->update( ['backend_layout' => '2'] );
         $db->table( 'tt_content' )->insert( [
             ['uid' => 50, 'pid' => 6, 'CType' => 'text', 'bodytext' => '<p>Main</p>', 'colPos' => 0, 'sorting' => 1],
             ['uid' => 51, 'pid' => 6, 'CType' => 'text', 'bodytext' => '<p>Side</p>', 'colPos' => 1, 'sorting' => 2],
             ['uid' => 52, 'pid' => 6, 'CType' => 'text', 'bodytext' => '<p>Unused</p>', 'colPos' => 3, 'sorting' => 3],
         ] );
 
-        try {
-            $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--path' => $path, '--domain' => 'example.com'] ) );
-        } finally {
-            $this->removeDir( $path );
-        }
+        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com'] ) );
 
         $content = (array) PageView::where( 'domain', 'example.com' )->where( 'path', 'contact' )->firstOrFail()->content;
 
@@ -2753,9 +3269,7 @@ class ImportTest extends TestAbstract
 
     public function testImportsSocialMediaImagesAndTwitterTexts(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
         Schema::connection( 'typo3' )->table( 'pages', function( Blueprint $table ) {
@@ -2770,16 +3284,17 @@ class ImportTest extends TestAbstract
 
         $db = DB::connection( 'typo3' );
         $db->table( 'pages' )->where( 'uid', 2 )->update( ['og_image' => 1, 'twitter_title' => 'Tweet', 'twitter_description' => 'Tweet text'] );
+        $db->table( 'pages' )->where( 'uid', 6 )->update( ['seo_title' => ' '] );
         $db->table( 'sys_file' )->insert( ['uid' => 1, 'identifier' => '/img/og.png', 'name' => 'og.png', 'mime_type' => 'image/png', 'extension' => 'png'] );
         $db->table( 'sys_file_reference' )->insert( [
             ['uid' => 1, 'uid_local' => 1, 'uid_foreign' => 2, 'tablenames' => 'pages', 'fieldname' => 'og_image'],
-            ['uid' => 2, 'uid_local' => 1, 'uid_foreign' => 6, 'tablenames' => 'pages', 'fieldname' => 'og_image'],
+            // the Twitter card image is used if the file of the Open Graph image doesn't exist
+            ['uid' => 2, 'uid_local' => 99, 'uid_foreign' => 6, 'tablenames' => 'pages', 'fieldname' => 'og_image'],
+            ['uid' => 3, 'uid_local' => 1, 'uid_foreign' => 6, 'tablenames' => 'pages', 'fieldname' => 'twitter_image'],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) );
-        $queries = $this->queries( $db )->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file_reference"' ) && in_array( 'og_image', $query['bindings'], true ) );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:t3-import', ['--domain' => 'example.com', '--file-base' => 'http://127.0.0.1/fileadmin'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file_reference"' ) && in_array( 'og_image', $query['bindings'], true ) );
 
         // the social media images of the upcoming pages and their translations are fetched at once
         $this->assertCount( 1, $queries->filter( fn( $query ) => !array_diff( [2, 4, 5, 6], $query['bindings'] ) ) );
@@ -2789,9 +3304,106 @@ class ImportTest extends TestAbstract
         $social = PageView::where( 'domain', 'example.com' )->where( 'path', 'about' )->firstOrFail()->meta->{'social-media'}->data ?? null;
         $this->assertSame( ['Tweet', 'Tweet text'], [$social->title ?? null, $social->description ?? null] );
         $this->assertSame( 'og.png', File::findOrFail( $social->file->id ?? '' )->name );
-        $this->assertSame( 'og.png', File::findOrFail( PageView::where( 'domain', 'example.com' )->where( 'path', 'contact' )->firstOrFail()->meta->{'social-media'}->data->file->id ?? '' )->name );
+        $contact = PageView::where( 'domain', 'example.com' )->where( 'path', 'contact' )->firstOrFail();
+        $this->assertSame( 'og.png', File::findOrFail( $contact->meta->{'social-media'}->data->file->id ?? '' )->name );
+        // SEO titles of whitespace only aren't used
+        $this->assertSame( ['Contact', 'Contact'], [$contact->meta->{'social-media'}->data->title ?? null, $contact->title] );
     }
 
+
+    public function testCachesTheFilesOfFileCollections(): void
+    {
+        $db = $this->collections();
+        $reader = new Typo3\Reader( $db );
+        $names = fn( array $result ) => [array_map( fn( $ref ) => $ref->sys_file->name, $result['refs']->all() ), $result['skipped']];
+
+        $queries = $this->logged( $db, function() use ( $reader, $names ) {
+            $this->assertSame( [['a.pdf', 'b.pdf', 'd.pdf', 'e.pdf'], [7 => 'category']], $names( $reader->collectionFiles( [5, 6, 7, 8] ) ) );
+            // the collections are used in the order of the content element and fetched once for all elements and languages
+            $this->assertSame( [['d.pdf', 'e.pdf', 'a.pdf', 'b.pdf'], [7 => 'category']], $names( $reader->collectionFiles( [6, 7, 5] ) ) );
+            $this->assertSame( [['a.pdf', 'b.pdf'], []], $names( $reader->collectionFiles( [5] ) ) );
+        } );
+
+        $this->assertSame( 1, $queries->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file_collection"' ) )->count() );
+        $this->assertSame( 1, $queries->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file" where' ) && str_contains( $query['query'], '"identifier" like' ) )->count() );
+        $this->assertSame( 1, $queries->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file_reference"' ) )->count() );
+
+        // collections removed from the cache are fetched again
+        $reader = new class( $db ) extends Typo3\Reader {
+            protected const CACHE_SIZE = 2;
+        };
+
+        $queries = $this->logged( $db, function() use ( $reader, $names ) {
+            $reader->collectionFiles( [5] );
+            $reader->collectionFiles( [6] );
+            $reader->collectionFiles( [7] );
+            $this->assertSame( [['a.pdf', 'b.pdf'], []], $names( $reader->collectionFiles( [5] ) ) );
+        } );
+
+        $this->assertSame( 4, $queries->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file_collection"' ) )->count() );
+    }
+
+
+    public function testFetchesOnlyTheFilesOfTheFolderForNonRecursiveCollections(): void
+    {
+        $db = $this->collections();
+        $reader = new Typo3\Reader( $db );
+        $names = fn( array $result ) => array_map( fn( $ref ) => $ref->sys_file->identifier, $result['refs']->all() );
+
+        $queries = $this->logged( $db, function() use ( $reader, $names ) {
+            // the underscore in the folder name is a wildcard which matches other folders, their files are removed afterwards
+            $this->assertSame( ['/a_b/a.pdf', '/a_b/b.pdf'], $names( $reader->collectionFiles( [5] ) ) );
+        } )->filter( fn( $query ) => str_contains( $query['query'], 'from "sys_file" where' ) && str_contains( $query['query'], '"identifier" like' ) );
+
+        $this->assertSame( 1, $queries->count() );
+
+        // the files of the subfolders aren't fetched from the database
+        $query = $queries->first();
+        $rows = Collection::make( $db->select( $query['query'], $query['bindings'] ) )->pluck( 'identifier' )->sort()->values()->all();
+        $this->assertSame( ['/a_b/a.pdf', '/a_b/b.pdf', '/axb/c.pdf'], $rows );
+
+        // recursive collections contain the files of the subfolders too
+        $db->table( 'sys_file_collection' )->where( 'uid', 5 )->update( ['recursive' => 1] );
+        $this->assertSame( ['/a_b/a.pdf', '/a_b/b.pdf', '/a_b/sub/f.pdf'], $names( ( new Typo3\Reader( $db ) )->collectionFiles( [5] ) ) );
+    }
+
+
+    /**
+     * Creates the file collection table with a folder, a static and a category collection and their files.
+     */
+    protected function collections(): \Illuminate\Database\Connection
+    {
+        Schema::connection( 'typo3' )->table( 'sys_file', fn( Blueprint $table ) => $table->unsignedInteger( 'storage' )->default( 0 ) );
+        Schema::connection( 'typo3' )->create( 'sys_file_collection', function( Blueprint $table ) {
+            $table->id( 'uid' );
+            $table->string( 'type' )->default( 'static' );
+            $table->string( 'folder_identifier' )->default( '' );
+            $table->boolean( 'recursive' )->default( false );
+            $table->boolean( 'hidden' )->default( false );
+            $table->boolean( 'deleted' )->default( false );
+        } );
+
+        $db = DB::connection( 'typo3' );
+        $db->table( 'sys_file_collection' )->insert( [
+            ['uid' => 5, 'type' => 'folder', 'folder_identifier' => '1:/a_b/'],
+            ['uid' => 6, 'type' => 'static', 'folder_identifier' => ''],
+            ['uid' => 7, 'type' => 'category', 'folder_identifier' => ''],
+        ] );
+        $db->table( 'sys_file' )->insert( [
+            ['uid' => 1, 'storage' => 1, 'identifier' => '/a_b/b.pdf', 'name' => 'b.pdf'],
+            ['uid' => 2, 'storage' => 1, 'identifier' => '/a_b/a.pdf', 'name' => 'a.pdf'],
+            ['uid' => 3, 'storage' => 1, 'identifier' => '/axb/c.pdf', 'name' => 'c.pdf'],
+            ['uid' => 4, 'storage' => 1, 'identifier' => '/static/e.pdf', 'name' => 'e.pdf'],
+            ['uid' => 5, 'storage' => 1, 'identifier' => '/static/d.pdf', 'name' => 'd.pdf'],
+            ['uid' => 6, 'storage' => 1, 'identifier' => '/a_b/sub/f.pdf', 'name' => 'f.pdf'],
+        ] );
+        $db->table( 'sys_file_reference' )->insert( [
+            ['uid_local' => 5, 'uid_foreign' => 6, 'tablenames' => 'sys_file_collection', 'fieldname' => 'files', 'sorting_foreign' => 1],
+            ['uid_local' => 4, 'uid_foreign' => 6, 'tablenames' => 'sys_file_collection', 'fieldname' => 'files', 'sorting_foreign' => 2],
+        ] );
+
+        return $db;
+    }
 
     /**
      * Creates a temporary TYPO3 installation directory with the given files.
@@ -2841,28 +3453,6 @@ class ImportTest extends TestAbstract
 
         // the bindings of the conditions before, e.g. "deleted" and "hidden", are first
         return array_slice( $query['bindings'], substr_count( substr( $query['query'], 0, $match[1][1] ), '?' ), substr_count( $match[1][0], '?' ) );
-    }
-
-
-    /**
-     * Returns the logged queries with the identifiers quoted like in SQLite and PostgreSQL.
-     *
-     * @return Collection<int, array{query: string, bindings: array<mixed>, time: float|null}>
-     */
-    protected function queries( \Illuminate\Database\Connection $db ): Collection
-    {
-        return Collection::make( $db->getQueryLog() )->map( fn( $query ) => ['query' => $this->sql( $query['query'] )] + $query );
-    }
-
-
-    /**
-     * Returns the SQL statement with the identifiers quoted like in SQLite and PostgreSQL.
-     *
-     * MariaDB and MySQL quote identifiers with backticks, SQL Server with brackets and uses "top" instead of "limit".
-     */
-    protected function sql( string $sql ): string
-    {
-        return (string) preg_replace( '/^select top \d+ /', 'select ', strtr( $sql, ['`' => '"', '[' => '"', ']' => '"'] ) );
     }
 
 

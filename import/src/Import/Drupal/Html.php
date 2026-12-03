@@ -9,6 +9,7 @@ namespace Aimeos\Cms\Import\Drupal;
 
 use Aimeos\Cms\Import\Elements;
 use Aimeos\Cms\Import\Html as BaseHtml;
+use Aimeos\Cms\Import\Tags;
 use Aimeos\Cms\Import\Markdown;
 
 
@@ -44,7 +45,28 @@ class Html extends BaseHtml
      */
     public static function caption( string $tag ): string
     {
-        return trim( Markdown::fromHtml( self::decodedAttribute( $tag, 'data-caption' ) ) );
+        return trim( Markdown::fromHtml( Tags::decodedAttribute( $tag, 'data-caption' ) ) );
+    }
+
+
+    /**
+     * Returns the alignment of an image or file by its alignment value, CSS classes or float style.
+     *
+     * Only whole values like "left" and class names ending in alignment classes like "align-left", "alignleft",
+     * "media-wysiwyg-align-left", "pull-left", "float-left" or "text-left" align it, not classes like "border-left"
+     * or "col-left-sidebar". Only the float of the style aligns it, other properties like "margin-left" don't.
+     *
+     * @param string $align Alignment value and/or space separated CSS classes, e.g. "left" or "img align-right"
+     * @param string $style CSS style, e.g. "float : left; margin: 0"
+     * @return string "left", "right", "center" or empty string for no alignment
+     */
+    public static function alignment( string $align, string $style ): string
+    {
+        if( preg_match( '/(?:^|\s)(?:(?:[a-z0-9_-]*-)?(?:align|pull|float|text)-?)?(left|right|center)(?=\s|$)/', strtolower( $align ), $m ) ) {
+            return $m[1];
+        }
+
+        return preg_match( '/(?:^|[;\s])float\s*:\s*(left|right)\b/', strtolower( $style ), $m ) ? $m[1] : '';
     }
 
 
@@ -178,7 +200,7 @@ class Html extends BaseHtml
         }
 
         if( preg_match( '/^<p\b[^>]*>\s*(<a\b[^>]*>)(.*?)<\/a>\s*<\/p>$/is', $block, $link ) && !preg_match( '/<img\b/i', $link[2] )
-            && ( $content = ( $this->link )( self::decodedAttribute( $link[1], 'href' ), trim( self::decode( strip_tags( $link[2] ) ) ) ) )
+            && ( $content = ( $this->link )( Tags::decodedAttribute( $link[1], 'href' ), trim( Tags::decode( strip_tags( $link[2] ) ) ) ) )
         ) {
             return $content;
         }
@@ -214,7 +236,7 @@ class Html extends BaseHtml
             return Elements::imageContent( $fileId, $caption ) ?? $content;
         }
 
-        $text = $this->text( self::decodedAttribute( $tag, 'data-caption' ) )['elements'] ?? [];
+        $text = $this->text( Tags::decodedAttribute( $tag, 'data-caption' ) )['elements'] ?? [];
 
         return Elements::content( ...$content['elements'], ...$text );
     }
@@ -230,10 +252,10 @@ class Html extends BaseHtml
     protected function player( string $type, string $block ): ?array
     {
         preg_match( '/^<' . $type . '\b[^>]*>/i', $block, $tag );
-        $src = self::decodedAttribute( $tag[0] ?? '', 'src' );
+        $src = Tags::decodedAttribute( $tag[0] ?? '', 'src' );
 
         if( $src === '' && preg_match( '/<source\b[^>]*>/i', $block, $source ) ) {
-            $src = self::decodedAttribute( $source[0], 'src' );
+            $src = Tags::decodedAttribute( $source[0], 'src' );
         }
 
         if( $src === '' || str_starts_with( $src, 'data:' ) )
@@ -264,9 +286,9 @@ class Html extends BaseHtml
             return '';
         }
 
-        $align = strtolower( self::decodedAttribute( $tag[0], 'data-align' ) . ' ' . self::decodedAttribute( $tag[0], 'class' ) . ' ' . self::decodedAttribute( $tag[0], 'style' ) );
+        $align = Tags::decodedAttribute( $tag[0], 'data-align' ) . ' ' . Tags::decodedAttribute( $tag[0], 'class' );
 
-        return match( preg_match( '/(?:^|[\s-])(left|right)\b|float:\s*(left|right)/', $align, $m ) ? ( $m[1] ?: $m[2] ) : '' ) {
+        return match( self::alignment( $align, Tags::decodedAttribute( $tag[0], 'style' ) ) ) {
             'left' => 'start',
             'right' => 'end',
             default => '',

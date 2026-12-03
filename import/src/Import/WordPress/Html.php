@@ -10,6 +10,7 @@ namespace Aimeos\Cms\Import\WordPress;
 use Aimeos\Cms\Import\Elements;
 use Aimeos\Cms\Import\Embeds;
 use Aimeos\Cms\Import\Html as BaseHtml;
+use Aimeos\Cms\Import\Tags;
 use Aimeos\Cms\Import\Markdown;
 
 
@@ -24,14 +25,12 @@ use Aimeos\Cms\Import\Markdown;
  */
 class Html extends BaseHtml
 {
-    /** JSON attributes of a block comment, which may contain nested objects but not the end of the comment */
-    private const ATTRS = '\{(?:(?!-->).)*?\}';
-    /** Block names with optional namespace like parse_blocks() of WordPress, "core/" is omitted in the comments */
-    private const NAME = '[a-z][a-z0-9_\-]*(?:\/[a-z][a-z0-9_\-]*)?';
     /** Regular expression for URLs on their own line or in their own paragraph which WordPress embeds like WP_Embed::autoembed() */
+    /** Background image URL in a style attribute value like "background-image:url(&quot;a.jpg&quot;)", encoded for the attribute and quoted by encoded or plain quotes or not at all */
+    public const BACKGROUND = '/(?<![\w-])background(?:-image)?\s*:[^;"\'>]*?\burl\(\s*'
+        . '(?|&quot;(.*?)&quot;|&#(?:0*39|x0*27);(.*?)&#(?:0*39|x0*27);|&apos;(.*?)&apos;|"([^"]*)"|\'([^\']*)\'|([^"\'()\s]+))\s*\)/i';
+
     private const AUTOEMBED = '/(?|^[ \t]*(https?:\/\/[^\s<>"]+)[ \t]*$|<p(?: [^>]*)?>\s*(https?:\/\/[^\s<>"]+)\s*<\/p>)/im';
-    /** Regular expression for the URLs of YouTube and Vimeo videos including mobile, short, live and player URLs */
-    private const VIDEO = '#^https?://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?|embed/|v/|shorts/|live/)|youtu\.be/|(?:www\.|player\.)?vimeo\.com/)#i';
     /** Block tags around which wpautop() doesn't add line breaks */
     private const AUTOP_BLOCKS = 'table|thead|tfoot|caption|col|colgroup|tbody|tr|td|th|div|dl|dd|dt|ul|ol|li|pre|form|map|area|blockquote|address|style|p|h[1-6]|hr|fieldset|legend|section|article|aside|hgroup|header|footer|nav|figure|figcaption|details|menu|summary';
     /** Tags removed by the HTML sanitizer whose content is lost, e.g. forms and scripts of Custom HTML blocks */
@@ -62,6 +61,8 @@ class Html extends BaseHtml
     protected int|string|null $postId = null;
     /** TRUE if the current post is classic content, whose single newlines are line breaks like by wpautop() */
     protected bool $classic = false;
+    /** @var array<string, string|null> File IDs of the image tags already imported while converting the columns block */
+    protected array $imported = [];
 
     /**
      * Initializes the converter.
@@ -87,8 +88,7 @@ class Html extends BaseHtml
     public function elements( string $html, array $footnotes = [], int|string|null $postId = null ): array
     {
         $this->postId = $postId;
-        // block names can contain the "core/" namespace like "<!-- wp:core/paragraph -->", which is the same block for WordPress
-        $html = $this->result( preg_replace( '/<!--(\s*\/?)wp:core\//', '<!--$1wp:', $html ), $html );
+        $html = Blocks::normalize( $html );
         $html = $this->noTeaser( $html );
         // the "more" tag can contain the text of the link like "<!--more Read on-->", see get_extended()
         $html = $this->result( preg_replace( '/<!--more(.*?)?-->|<!--noteaser-->/', '', $html ), $html );
@@ -99,26 +99,19 @@ class Html extends BaseHtml
         $this->anchors = [];
         $this->unknownShortcodes( $html );
 
-        $elements = [];
-        $fileIds = [];
-
         // Detect Gutenberg content and use block comments as type hints
-        $this->classic = !preg_match( '/<!--\s*wp:/', $html );
+        $this->classic = !Blocks::has( $html );
         $results = $this->classic ? $this->htmlBlocks( $html ) : $this->gutenbergBlocks( $html );
         $this->classic = false;
 
-        foreach( array_filter( $results ) as $result )
-        {
-            array_push( $elements, ...$result['elements'] );
-            array_push( $fileIds, ...( $result['fileIds'] ?? [] ) );
-        }
+        $result = Elements::merge( ...$results );
 
         // footnotes are shown at the end if the post has no footnotes block
-        if( !$this->footnotesAdded && ( $result = $this->footnotesBlock() ) ) {
-            array_push( $elements, ...$result['elements'] );
+        if( !$this->footnotesAdded && ( $notes = $this->footnotesBlock() ) ) {
+            array_push( $result['elements'], ...$notes['elements'] );
         }
 
-        return ['elements' => $this->anchorLinks( $this->mergeConsecutiveText( $elements ) ), 'fileIds' => $fileIds];
+        return ['elements' => $this->anchorLinks( $this->mergeConsecutiveText( $result['elements'] ) ), 'fileIds' => $result['fileIds']];
     }
 
 
@@ -138,31 +131,146 @@ class Html extends BaseHtml
         $names = array_diff( array_unique( array_filter( [...$matches[1], ...$matches[2]] ) ), Shortcode::TAGS );
 
         if( $names ) {
-            ( $this->warn )( '  Shortcodes kept as text: ' . implode( ', ', $names ) );
+            $this->warn( '  Shortcodes kept as text: ' . implode( ', ', $names ) );
         }
+    }
+
+
+    /**
+     * Imports the image of the HTML tag unless it has already been imported while converting the columns block.
+     *
+     * @return string|null File ID or NULL if the image can't be imported
+     */
+    #[\Override]
+    protected function image( string $tag ): ?string
+    {
+        if( $this->imported && ( $key = $this->imageKey( $tag ) ) !== null && array_key_exists( $key, $this->imported ) ) {
+            return $this->imported[$key];
+        }
+
+        return parent::image( $tag );
+    }
+
+
+    /**
+     * Returns the first image tag of the HTML as key for the images imported while converting the columns block.
+     */
+    protected function imageKey( string $html ): ?string
+    {
+        return preg_match( self::IMAGE_PATTERN, $html, $match ) ? $match[0] : null;
     }
 
 
     /**
      * Remembers the element ID of a block with an HTML anchor like "<h2 id="intro">" for links like "#intro".
      *
+     * Links from other posts to the anchor know the element ID from anchorId() in advance, so the element gets
+     * this ID if the post ID is known. An element can carry only one ID, so blocks are only merged into one
+     * element if they contain one HTML anchor at most. If the element already has the ID of another anchor,
+     * e.g. of the first inner block of a columns block which has an HTML anchor too, the next element of the
+     * block without anchor gets the ID instead, so links to the anchor point to a position a bit further down.
+     * Pagible has no empty element which could carry only the ID in front of the block. If all elements of the
+     * block already have the IDs of other anchors, links within the post point to the element but links from
+     * other posts point to the start of the page.
+     *
+     * Blocks without own anchor use the anchor of their first inner block like a paragraph in a quote. The
+     * other inner anchors which weren't added by the inner blocks themselves point to the same element.
+     *
      * @param array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null $result Content of the block
-     * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null Unchanged content
+     * @param int $index Index of the element of the block the anchor belongs to, e.g. of the text after an image element
+     * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null Content with the element ID
      */
-    protected function anchor( string $html, ?array $result ): ?array
+    protected function anchor( string $html, ?array $result, int $index = 0 ): ?array
     {
-        if( is_string( $id = $result['elements'][0]['id'] ?? null ) && preg_match( '/^<[a-z][a-z0-9]*\s[^>]*?\bid=["\']([^"\']+)["\']/i', ltrim( $html ), $m )
-            && !isset( $this->anchors[$anchor = Html::decode( $m[1] )] ) )
+        if( !$result || !is_string( $id = $result['elements'][$index]['id'] ?? null )
+            || !( $anchors = array_filter( $this->anchors( $html ), fn( $anchor ) => !isset( $this->anchors[$anchor] ) ) ) )
         {
-            // links from other posts to the anchor know the element ID in advance
-            if( $this->postId !== null ) {
-                $result['elements'][0]['id'] = $id = self::anchorId( $this->postId, $anchor );
-            }
+            return $result;
+        }
 
-            $this->anchors[$anchor] = $id;
+        $anchor = array_shift( $anchors );
+
+        if( $this->postId !== null )
+        {
+            foreach( array_slice( $result['elements'], $index, null, true ) as $idx => $element )
+            {
+                if( is_string( $element['id'] ?? null ) && !in_array( $element['id'], $this->anchors, true ) )
+                {
+                    $result['elements'][$idx]['id'] = $id = self::anchorId( $this->postId, $anchor );
+                    break;
+                }
+            }
+        }
+
+        $this->anchors[$anchor] = $id;
+
+        // links from other posts to the other anchors point to the start of the page
+        foreach( $anchors as $alias ) {
+            $this->anchors[$alias] = $id;
         }
 
         return $result;
+    }
+
+
+    /**
+     * Returns the index of the element containing the text of an image-text element or of an image followed by text.
+     *
+     * @param array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>} $result Content from imageText()
+     */
+    protected function textIndex( array $result ): int
+    {
+        return ( $result['elements'][0]['type'] ?? null ) === 'image' && isset( $result['elements'][1] ) ? 1 : 0;
+    }
+
+
+    /**
+     * Returns the decoded HTML anchor of the block like "intro" for "<h2 id="intro">".
+     */
+    protected function htmlAnchor( string $html ): ?string
+    {
+        // attributes like "data-id" aren't anchors
+        return preg_match( '/^<[a-z][a-z0-9]*\s(?:[^>]*?\s)?id=["\']([^"\']+)["\']/i', ltrim( $html ), $m ) ? Tags::decode( $m[1] ) : null;
+    }
+
+
+    /**
+     * Returns the decoded HTML anchors of the blocks and of their inner blocks in the order of the HTML.
+     *
+     * Inline tags like the links of footnote references aren't blocks, so only their anchors in the opening tags
+     * of the blocks count like in htmlAnchor().
+     *
+     * @return array<int, string> List of unique anchors
+     */
+    protected function anchors( string ...$html ): array
+    {
+        $anchors = [];
+
+        foreach( $html as $part )
+        {
+            if( ( $anchor = $this->htmlAnchor( $part ) ) !== null ) {
+                $anchors[] = $anchor;
+            }
+
+            preg_match_all( '/<(?:' . self::AUTOP_BLOCKS . ')\s(?:[^>]*?\s)?id=["\']([^"\']+)["\']/i', $part, $matches );
+
+            foreach( $matches[1] as $anchor ) {
+                $anchors[] = Tags::decode( $anchor );
+            }
+        }
+
+        return array_values( array_unique( $anchors ) );
+    }
+
+
+    /**
+     * Returns the number of HTML anchors of the blocks and of their inner blocks.
+     *
+     * Blocks are only merged into one element if they contain one HTML anchor at most, see anchor().
+     */
+    protected function anchorCount( string ...$html ): int
+    {
+        return count( $this->anchors( ...$html ) );
     }
 
 
@@ -178,15 +286,7 @@ class Html extends BaseHtml
      */
     public static function anchorId( int|string $postId, string $anchor ): string
     {
-        $base64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-        $bytes = md5( $postId . '#' . $anchor, true );
-        $id = $base64[ord( $bytes[0] ) % 52];
-
-        for( $i = 1; $i < 6; $i++ ) {
-            $id .= $base64[ord( $bytes[$i] ) & 63];
-        }
-
-        return $id;
+        return Elements::stableId( md5( $postId . '#' . $anchor, true ) );
     }
 
 
@@ -202,13 +302,26 @@ class Html extends BaseHtml
             return $elements;
         }
 
+        // links in the code spans and code blocks of Markdown texts and in the code and pre tags of HTML are examples,
+        // which are kept like the code elements
+        $replace = fn( string $text, string $code ) => !str_contains( $text, '#' ) ? $text : $this->result( preg_replace_callback( '/(?<code>' . $code . ')|(?<link>\]\(|\bhref=["\'])#(?<anchor>[^)\s"\'<>]+)/', function( $m ) {
+            return ( $m['code'] ?? '' ) !== '' ? $m[0] : $m['link'] . '#' . ( $this->anchors[rawurldecode( Tags::decode( $m['anchor'] ) )] ?? $m['anchor'] );
+        }, $text ), $text );
+
+        // all texts of the elements like the answers of the questions elements from accordions and the table cells contain links
         foreach( $elements as $idx => $el )
         {
-            if( is_string( $text = $el['data']['text'] ?? null ) && str_contains( $text, '#' ) )
+            if( is_array( $el['data'] ?? null ) && ( $el['type'] ?? '' ) !== 'code' )
             {
-                $elements[$idx]['data']['text'] = $this->result( preg_replace_callback( '/(\]\(|\bhref=["\'])#([^)\s"\'<>]+)/', function( $m ) {
-                    return $m[1] . '#' . ( $this->anchors[rawurldecode( Html::decode( $m[2] ) )] ?? $m[2] );
-                }, $text ), $text );
+                // escaped backticks don't start code spans
+                $code = ( $el['type'] ?? '' ) !== 'html'
+                    ? '(?<![\\\\`])(?<ticks>`+)(?!`)[\s\S]*?(?<!`)\k<ticks>(?!`)'
+                    : '<(?<tag>code|pre)\b[^>]*>[\s\S]*?<\/\k<tag>\s*>';
+
+                array_walk_recursive( $el['data'], function( &$value ) use ( $replace, $code ) {
+                    $value = is_string( $value ) ? $replace( $value, $code ) : $value;
+                } );
+                $elements[$idx]['data'] = $el['data'];
             }
         }
 
@@ -223,8 +336,8 @@ class Html extends BaseHtml
      */
     protected function gutenbergBlocks( string $html ): array
     {
-        $results = [];
-        $entries = $this->splitGutenbergBlocks( $html );
+        $results = $pending = [];
+        $entries = Blocks::split( $html );
         $count = count( $entries );
 
         for( $i = 0; $i < $count; $i++ )
@@ -237,12 +350,16 @@ class Html extends BaseHtml
                 continue;
             }
 
-            // reusable blocks are replaced by their content before, see Reader::reusable()
+            // reusable blocks are replaced by their content before, see Blocks::reusable()
+            if( $entry['type'] === 'block' && !empty( $entry['attrs']['cmsTooLarge'] ) )
+            {
+                $this->warn( '  Reusable block ' . json_encode( $entry['attrs']['ref'] ?? null ) . ' skipped because the reusable blocks of the post are too large' );
+                continue;
+            }
+
             if( $entry['type'] === 'block' )
             {
-                if( $this->warn ) {
-                    ( $this->warn )( '  Reusable block ' . json_encode( $entry['attrs']['ref'] ?? null ) . ' not found, unpublished or password protected, skipped' );
-                }
+                $this->warn( '  Reusable block ' . json_encode( $entry['attrs']['ref'] ?? null ) . ' not found, unpublished or password protected, skipped' );
                 continue;
             }
 
@@ -250,66 +367,122 @@ class Html extends BaseHtml
             // and comments blocks show the posts and comments by their dynamic inner blocks, so their content isn't used
             if( $entry['type'] !== null && ( $entry['html'] === '' || in_array( $entry['type'], ['query', 'comments', 'terms-query'], true ) ) )
             {
-                if( $this->warn ) {
-                    ( $this->warn )( '  Dynamic block ' . $entry['type'] . ' skipped' );
-                }
+                $this->warn( '  Dynamic block ' . $entry['type'] . ' skipped' );
                 continue;
             }
 
-            $block = trim( $this->stripWpComments( $entry['html'] ) );
-            if( empty( $block ) ) {
+            $block = Blocks::strip( $entry['html'] );
+            if( $block === '' ) {
                 continue;
             }
 
-            // Merge aligned image with following paragraph blocks into image-text
+            // aligned images and the following paragraph, list and quote blocks floating around them are image-text elements
             $align = $entry['attrs']['align'] ?? '';
             if( $entry['type'] === 'image' && ( $align === 'left' || $align === 'right' ) )
             {
-                $fileId = $this->image( $block );
-                $textParts = [];
+                // the remaining HTML of images which can't be imported is kept like by parseStandaloneImageBlock()
+                if( !( $fileId = $this->image( $block ) ) )
+                {
+                    $image = preg_match( self::LINKED_IMAGE_PATTERN, $block, $match ) ? $match[0] : '';
+                    $this->addBlock( $results, $pending, $block, $this->imageLink( $this->unimported( $block, $image ), $block, $entry['attrs'] ) );
+                    continue;
+                }
 
-                // Collect following paragraph/list/quote blocks as text
-                while( $i + 1 < $count && in_array( $entries[$i + 1]['type'], ['paragraph', 'list', 'quote', 'pullquote'] ) )
+                $textParts = [];
+                $anchors = $this->anchorCount( $block );
+
+                // blocks with shortcodes, URLs embedded by WordPress or HTML like "<sub>" aren't text and end the image-text element
+                // like a second block with an HTML anchor, because links from other posts only know the ID of one anchor
+                while( $i + 1 < $count && in_array( $entries[$i + 1]['type'], ['paragraph', 'list', 'quote', 'pullquote'] )
+                    && $this->columnText( $entries[$i + 1]['type'], $nextBlock = Blocks::strip( $entries[$i + 1]['html'] ) )
+                    && $anchors + ( $nextAnchors = $this->anchorCount( $nextBlock ) ) <= 1 )
                 {
                     $i++;
-                    $nextBlock = trim( $this->stripWpComments( $entries[$i]['html'] ) );
-                    if( !empty( $nextBlock ) ) {
+                    $anchors += $nextAnchors;
+
+                    if( $nextBlock !== '' ) {
                         $textParts[] = $nextBlock;
                     }
                 }
 
-                $results[] = $this->imageLink( $this->imageText( $fileId, implode( "\n", $textParts ), $align === 'left' ? 'start' : 'end' ), $block, $entry['attrs'] );
+                // the caption is the first paragraph and only becomes the link of the image if there's no other text
+                $caption = preg_match( '/<figcaption\b[^>]*>(.*?)<\/figcaption>/is', $block, $match ) && trim( $match[1] ) !== '' ? '<p>' . trim( $match[1] ) . '</p>' : '';
+                $html = implode( "\n", array_filter( [$caption, ...$textParts], fn( $part ) => $part !== '' ) );
+                $result = $this->anchor( $block, $this->imageLink( $this->imageText( $fileId, $html, $align === 'left' ? 'start' : 'end' ), $block, $entry['attrs'], $textParts === [] ) );
+
+                // links to the HTML anchors of the text blocks point to the image-text element or the text element containing them
+                foreach( $textParts as $textPart ) {
+                    $result = $result ? $this->anchor( $textPart, $result, $this->textIndex( $result ) ) : null;
+                }
+
+                $results[] = $result;
                 continue;
             }
 
             // WordPress expands shortcodes and embeds URLs in the whole content, not only in classic content and shortcode blocks
-            if( in_array( $entry['type'], [null, 'shortcode', 'paragraph', 'html'], true ) && ( preg_match( Shortcode::pattern(), $block ) || preg_match( self::AUTOEMBED, $block ) ) )
+            // the HTML anchor of the block like "<p id="video">https://youtu.be/…</p>" belongs to its first element
+            if( in_array( $entry['type'], [null, 'shortcode', 'paragraph', 'html'], true ) && $this->expands( $block ) )
             {
-                array_push( $results, ...$this->htmlBlocks( $block ) );
+                $this->addBlock( $results, $pending, $block, Elements::merge( ...$this->htmlBlocks( $block ) ) );
                 continue;
             }
 
-            // Parse wp:columns, cover and media-text blocks before comments are stripped to keep the types of the inner blocks
-            $result = match( $entry['type'] ) {
-                'columns' => $this->parseColumnsBlock( $entry['html'] ),
-                'cover', 'media-text' => $this->parseMediaTextBlock( $entry['html'] ),
-                'image' => $this->imageLink( $this->parseBlock( $block, $entry['type'] ), $block, $entry['attrs'] ),
-                'file' => $this->parseFileBlock( $block, $entry['attrs'] ) ?? $this->text( $block ),
-                'social-links' => $this->parseSocialLinksBlock( $entry['html'] ),
-                'playlist' => $this->parsePlaylistBlock( $entry['html'] ) ?? $this->parseBlock( $block, $entry['type'] ),
-                'details' => $this->parseDetailsBlock( $entry['html'] ) ?? $this->parseBlock( $block, $entry['type'] ),
-                'accordion' => $this->parseAccordionBlock( $entry['html'] ) ?? $this->parseBlock( $block, $entry['type'] ),
-                'text-columns' => $this->parseTextColumnsBlock( $block ) ?? $this->parseBlock( $block, $entry['type'] ),
-                'math' => $this->parseMathBlock( $block ) ?? $this->parseBlock( $block, $entry['type'] ),
-                // SyntaxHighlighter blocks have the language only in the block attributes
-                'syntaxhighlighter/code' => $this->parseCodeBlock( $block, is_string( $l = $entry['attrs']['language'] ?? null ) ? $l : null ) ?? $this->text( $block ),
-                default => $this->parseBlock( $block, $entry['type'] ),
-            };
-
-            $results[] = $this->anchor( $block, $result );
+            $this->addBlock( $results, $pending, $block, $this->gutenbergBlock( $entry, $block ) );
         }
 
-        return $results;
+        return $this->pendingAnchors( $results, $pending );
+    }
+
+
+    /**
+     * Converts a single Gutenberg block by its block type.
+     *
+     * Columns, cover, media-text, social links, playlist, details and accordion blocks are parsed with their
+     * inner block comments to keep the types of the inner blocks, all others without the block comments.
+     *
+     * @param array{type: string|null, attrs: array<mixed>, html: string} $entry Block entry from Blocks::split()
+     * @param string $block Block HTML without the block comments
+     * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null
+     */
+    protected function gutenbergBlock( array $entry, string $block ): ?array
+    {
+        $type = str_starts_with( (string) $entry['type'], 'core-embed/' ) ? 'embed' : $entry['type'];
+
+        return match( $type ) {
+            // decorative and layout-only blocks
+            'spacer', 'column', 'group', 'more' => null,
+            // separators are horizontal lines like in classic content
+            'separator' => $this->text( '<hr>' ),
+            'heading' => $this->parseHeadingBlock( $block ) ?? $this->text( $block ),
+            'code' => $this->parseCodeBlock( $block ) ?? $this->text( $block ),
+            // SyntaxHighlighter blocks have the language only in the block attributes
+            'syntaxhighlighter/code' => $this->parseCodeBlock( $block, is_string( $l = $entry['attrs']['language'] ?? null ) ? $l : null ) ?? $this->text( $block ),
+            // preformatted texts with formatting like bold text are kept as HTML, plain ones keep their spacing as code,
+            // the text before the first tag other than line breaks and code is skipped without backtracking
+            'preformatted' => preg_match( '/^<pre\b[^>]*+>(?=.*<\/pre>$)(?:[^<]++|<(?![a-z])|<(?:br|code)\b)*+<(?!(?:br|code)\b)[a-z][^>]*+>(?=.*<\/pre>$)/is', $block ) ? parent::text( $block ) : $this->parseCodeBlock( $block ) ?? $this->text( $block ),
+            'details' => $this->parseDetailsBlock( $entry['html'] ) ?? $this->parseDetailsBlock( $block ) ?? $this->text( $block ),
+            'image' => $this->imageLink( $this->parseStandaloneImageBlock( $block ) ?? $this->parseImageTextBlock( $block ), $block, $entry['attrs'] ),
+            'gallery' => $this->parseGalleryBlock( $block ) ?? $this->parseStandaloneImageBlock( $block ),
+            'columns' => $this->parseColumnsBlock( $entry['html'] ),
+            'cover', 'media-text' => $this->parseMediaTextBlock( $entry['html'] ),
+            'buttons', 'button' => $this->parseButtonsBlock( $block ),
+            'file' => $this->parseFileBlock( $block, $entry['attrs'] ) ?? $this->text( $block ),
+            'table' => $this->parseTableBlock( $block ) ?? $this->text( $block ),
+            'video', 'embed' => $this->parseEmbedBlock( $block ),
+            'audio' => $this->parseAudioBlock( $block ),
+            // poems and lyrics keep their line breaks but aren't code like preformatted texts
+            'verse' => $this->text( $this->verse( $block ) ),
+            // the figure of pullquotes only wraps the quote
+            'pullquote' => $this->textImages( $this->result( preg_replace( '/^<figure\b[^>]*>(.*)<\/figure>$/is', '$1', $block ), $block ) ),
+            'paragraph', 'list', 'quote', 'freeform' => $this->textImages( $block ),
+            'social-links' => $this->parseSocialLinksBlock( $entry['html'] ),
+            'playlist' => $this->parsePlaylistBlock( $entry['html'] ) ?? $this->parseBlock( $block ),
+            'accordion' => $this->parseAccordionBlock( $entry['html'] ) ?? $this->parseBlock( $block ),
+            'text-columns' => $this->parseTextColumnsBlock( $block ) ?? $this->parseBlock( $block ),
+            'math' => $this->parseMathBlock( $block ) ?? $this->parseBlock( $block ),
+            // unknown blocks are detected by their HTML like classic content
+            default => $this->parseBlock( $block ),
+        };
     }
 
 
@@ -320,13 +493,11 @@ class Html extends BaseHtml
      */
     protected function htmlBlocks( string $html ): array
     {
-        $results = [];
+        $results = $pending = [];
         $offset = 0;
         $text = '';
 
-        preg_match_all( Shortcode::pattern(), $html, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
-
-        foreach( $matches as $m )
+        foreach( Shortcode::matches( $html ) ?? [] as $m )
         {
             $before = substr( $html, $offset, $m[0][1] - $offset );
             $offset = $m[0][1] + strlen( $m[0][0] );
@@ -338,24 +509,133 @@ class Html extends BaseHtml
                 continue;
             }
 
-            array_push( $results, ...$this->classicBlocks( $text . $before ) );
-            $results[] = $this->shortcode( $m[2][0], Shortcode::attributes( $m[3][0] ), $m[5][0] ?? '' );
+            // the HTML anchor of the paragraph containing the shortcode like "<p id="photos">[gallery]</p>" belongs to its element
+            $open = preg_match( '/<p\b[^>]*>\s*$/i', $before, $tag ) ? $tag[0] : '';
+
+            $results = $this->classicPart( $results, $pending, $text . substr( $before, 0, strlen( $before ) - strlen( $open ) ) );
+            $results[] = $this->anchor( $open, $this->shortcode( $m[2][0], Shortcode::attributes( $m[3][0] ), $m[5][0] ?? '' ) );
             $text = '';
+
+            // shortcodes without content like galleries without images leave their anchor to the following element
+            if( array_diff( $this->anchors( $open ), array_keys( $this->anchors ) ) ) {
+                $pending[count( $results ) - 1] = $open;
+            }
         }
 
-        return [...$results, ...$this->classicBlocks( $text . substr( $html, $offset ) )];
+        $results = $this->classicPart( $results, $pending, $text . substr( $html, $offset ) );
+
+        return $this->pendingAnchors( $results, $pending );
+    }
+
+
+    /**
+     * Adds the content of classic content between two shortcodes and the HTML anchors of its blocks without elements.
+     *
+     * @param array<int, array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null> $results Content of the previous blocks
+     * @param array<int, string> $pending Opening tags or blocks with HTML anchors by position of the blocks without elements
+     * @param string $html Classic content without shortcodes
+     * @return array<int, array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null> Content of all blocks
+     */
+    protected function classicPart( array $results, array &$pending, string $html ): array
+    {
+        $found = [];
+        $offset = count( $results );
+
+        foreach( $this->classicBlocks( $html, $found ) as $result ) {
+            $results[] = $result;
+        }
+
+        foreach( $found as $pos => $block ) {
+            $pending[$offset + $pos] = $block;
+        }
+
+        return $results;
+    }
+
+
+    /**
+     * Adds the content of a block and remembers its HTML anchors if they aren't the ID of an element, see pendingAnchor().
+     *
+     * Blocks without elements like images which can't be imported and have no link or alternative text would
+     * lose their anchor otherwise.
+     *
+     * @param array<int, array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null> $results Content of the previous blocks
+     * @param array<int, string> $pending Blocks with HTML anchors by position of the blocks without elements
+     * @param string $html Block HTML with the HTML anchor
+     * @param array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null $result Content of the block
+     */
+    protected function addBlock( array &$results, array &$pending, string $html, ?array $result ): void
+    {
+        $results[] = $this->anchor( $html, $result );
+
+        if( array_diff( $this->anchors( $html ), array_keys( $this->anchors ) ) ) {
+            $pending[count( $results ) - 1] = $html;
+        }
+    }
+
+
+    /**
+     * Adds the HTML anchors of the blocks without elements to the next or previous elements, see pendingAnchor().
+     *
+     * @param array<int, array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null> $results Content of the blocks
+     * @param array<int, string> $pending Blocks with HTML anchors by position of the blocks without elements
+     * @return array<int, array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null> Content with the element IDs
+     */
+    protected function pendingAnchors( array $results, array $pending ): array
+    {
+        foreach( $pending as $pos => $html ) {
+            $results = $this->pendingAnchor( $results, $pos, $html );
+        }
+
+        return $results;
+    }
+
+
+    /**
+     * Adds the HTML anchor of a block without elements to the next element or to the previous one at the end of the content.
+     *
+     * The anchor becomes the ID of the element if it has none of another anchor, see anchor().
+     *
+     * @param array<int, array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null> $results Content of the blocks
+     * @param int $pos Position of the block without elements in the results
+     * @param string $html Opening tag of the block with the HTML anchor
+     * @return array<int, array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null> Content with the element ID
+     */
+    protected function pendingAnchor( array $results, int $pos, string $html ): array
+    {
+        for( $idx = $pos + 1; $idx < count( $results ); $idx++ )
+        {
+            if( !empty( $results[$idx]['elements'] ) ) {
+                $results[$idx] = $this->anchor( $html, $results[$idx] );
+                return $results;
+            }
+        }
+
+        for( $idx = $pos - 1; $idx >= 0; $idx-- )
+        {
+            if( !empty( $results[$idx]['elements'] ) ) {
+                $results[$idx] = $this->anchor( $html, $results[$idx], count( $results[$idx]['elements'] ) - 1 );
+                return $results;
+            }
+        }
+
+        return $results;
     }
 
 
     /**
      * Converts the HTML blocks of classic content without shortcodes into content.
      *
+     * @param array<int, string>|null $pending Returns the blocks with HTML anchors by position of the blocks without elements
+     *  instead of adding their anchors to the next or previous elements, e.g. if more content follows
+     * @param-out ($pending is null ? null : array<int, string>) $pending
      * @return array<int, array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null>
      */
-    protected function classicBlocks( string $html ): array
+    protected function classicBlocks( string $html, ?array &$pending = null ): array
     {
-        $results = [];
-        $blocks = array_values( array_filter( array_map( 'trim', $this->splitIntoBlocks( $html ) ) ) );
+        $results = $found = [];
+        // blocks like "0" are content too
+        $blocks = array_values( array_filter( array_map( 'trim', $this->splitIntoBlocks( $html ) ), fn( $block ) => $block !== '' ) );
         $count = count( $blocks );
 
         for( $i = 0; $i < $count; $i++ )
@@ -363,49 +643,81 @@ class Html extends BaseHtml
             $block = $blocks[$i];
 
             // images floated by the "alignleft" or "alignright" class are shown next to the following texts like aligned image blocks
-            if( preg_match( '/^(?:<a\b[^>]*>\s*)?<img\b[^>]*\bclass=["\'][^"\']*\balign(left|right)\b[^>]*>(?:\s*<\/a>)?$/is', $block, $align ) )
+            if( preg_match( '/^(?:' . Tags::LINK_TAG . '\s*)?<img\b' . Markdown::ATTR . '*?\sclass\s*=\s*["\'][^"\']*\balign(left|right)\b' . Markdown::ATTRS . '>(?:\s*<\/a>)?$/is', $block, $align ) )
             {
-                $textParts = [];
+                $attrs = ['linkDestination' => $this->linkDestination( $block )];
 
-                while( $i + 1 < $count && !preg_match( '/^<(?:pre|h[1-6]|div\s+class="(?:tip|note|caution)")|<img\b/i', $blocks[$i + 1] )
-                    && !preg_match( self::AUTOEMBED, $blocks[$i + 1] ) )
+                // like aligned image blocks, the link and the anchor of images which can't be imported are kept
+                // and the following texts stay separate elements
+                if( !( $fileId = $this->image( $block ) ) )
                 {
-                    $textParts[] = $this->autop( $blocks[++$i] );
-                }
-
-                if( $textParts ) {
-                    $results[] = $this->imageText( $this->image( $block ), implode( "\n\n", $textParts ), strtolower( $align[1] ) === 'left' ? 'start' : 'end' );
+                    $image = preg_match( self::LINKED_IMAGE_PATTERN, $block, $match ) ? $match[0] : '';
+                    $this->addBlock( $results, $found, $block, $this->imageLink( $this->unimported( $block, $image ), $block, $attrs ) );
                     continue;
                 }
+
+                $textParts = [];
+                $anchors = $this->anchorCount( $block );
+
+                // like aligned image blocks, only texts which can be converted to Markdown without a second HTML anchor follow the image,
+                // others like headings, tables, notices, details, iframes, images or embedded URLs would lose their content in the text
+                while( $i + 1 < $count && !preg_match( self::AUTOEMBED, $blocks[$i + 1] )
+                    && !$this->hasUnconvertibleHtml( $nextBlock = $this->autop( $blocks[$i + 1] ) )
+                    && $anchors + ( $nextAnchors = $this->anchorCount( $nextBlock ) ) <= 1 )
+                {
+                    $i++;
+                    $anchors += $nextAnchors;
+                    $textParts[] = $nextBlock;
+                }
+
+                $position = strtolower( $align[1] ) === 'left' ? 'start' : 'end';
+                $result = $this->anchor( $block, $this->imageLink( $this->imageText( $fileId, implode( "\n\n", $textParts ), $position ), $block, $attrs, false ) );
+
+                // links to the HTML anchors of the text blocks point to the image-text element or the text element containing them
+                foreach( $textParts as $textPart ) {
+                    $result = $result ? $this->anchor( $textPart, $result, $this->textIndex( $result ) ) : null;
+                }
+
+                $results[] = $result;
+                continue;
             }
 
             // details convert their content like classic content themselves
             if( preg_match( '/^<details\b/i', $block ) )
             {
-                $results[] = $this->anchor( $block, $this->parseDetailsBlock( $block ) ?? $this->parseBlock( $this->autop( $block ) ) );
+                $this->addBlock( $results, $found, $block, $this->parseDetailsBlock( $block ) ?? $this->parseBlock( $this->autop( $block ) ) );
                 continue;
             }
 
             if( preg_match( '/^<(?:pre|h[1-6])\b/i', $block ) )
             {
-                $results[] = $this->anchor( $block, $this->parseBlock( $block ) );
+                $this->addBlock( $results, $found, $block, $this->parseBlock( $block ) );
                 continue;
             }
 
             // URLs on their own line or in their own paragraph are embedded by WordPress, the URL is captured by the pattern
+            // and the HTML anchor of the paragraph like "<p id="video">https://youtu.be/…</p>" belongs to the embedded URL
+            preg_match_all( self::AUTOEMBED, $block, $embeds );
+
             foreach( preg_split( self::AUTOEMBED, $block, -1, PREG_SPLIT_DELIM_CAPTURE ) ?: [$block] as $idx => $part )
             {
                 if( $idx % 2 ) {
-                    $results[] = $this->embed( $part );
-                } elseif( !empty( $part = trim( $part ) ) ) {
+                    $this->addBlock( $results, $found, $embeds[0][intdiv( $idx, 2 )] ?? '', $this->embed( $part ) );
+                } elseif( ( $part = trim( $part ) ) !== '' ) {
                     // notices split their text into paragraphs at blank lines themselves
                     $notice = preg_match( '/^<div class="(?:tip|note|caution)">/i', $part );
-                    $results[] = $this->anchor( $part, $this->parseBlock( $notice ? $part : $this->autop( $part ) ) );
+                    $this->addBlock( $results, $found, $part, $this->parseBlock( $notice ? $part : $this->autop( $part ) ) );
                 }
             }
         }
 
-        return $results;
+        if( $pending !== null )
+        {
+            $pending = $found;
+            return $results;
+        }
+
+        return $this->pendingAnchors( $results, $found );
     }
 
 
@@ -464,22 +776,21 @@ class Html extends BaseHtml
     #[\Override]
     public function text( string $block ): ?array
     {
-        $block = trim( $block );
-
-        if( empty( $block ) ) {
+        // texts like "0" are content
+        if( ( $block = trim( $block ) ) === '' ) {
             return null;
         }
 
         $block = $this->citations( $this->reversedLists( $block ) );
-        $markdown = Markdown::fromHtml( $block );
 
-        if( !empty( $markdown ) && !$this->hasUnconvertibleHtml( $block ) ) {
+        // the HTML is only converted to Markdown if it's convertible
+        if( !$this->hasUnconvertibleHtml( $block ) && ( $markdown = Markdown::fromHtml( $block ) ) !== '' ) {
             return Elements::content( Elements::create( 'text', ['text' => $markdown] ) );
         }
 
         // forms, scripts and other tags are removed when sanitizing the HTML
         if( $this->warn && preg_match_all( '/<(' . self::REMOVED_TAGS . ')\b/i', $block, $m ) ) {
-            ( $this->warn )( '  HTML removed: ' . implode( ', ', array_unique( array_map( 'strtolower', $m[1] ) ) ) );
+            $this->warn( '  HTML removed: ' . implode( ', ', array_unique( array_map( 'strtolower', $m[1] ) ) ) );
         }
 
         // HTML without content after sanitizing like "<!--nextpage-->" isn't added as empty element
@@ -554,10 +865,7 @@ class Html extends BaseHtml
      */
     protected function cleanCodeBlock( string $code ): string
     {
-        $code = $this->result( preg_replace( '/<\/?code>/i', '', $code ), $code );
-        $code = $this->result( preg_replace( '/<br\s*\/?>/i', "\n", $code ), $code );
-        $code = strip_tags( $code );
-        $code = html_entity_decode( $code, ENT_QUOTES, 'UTF-8' );
+        $code = html_entity_decode( $this->codeText( $code ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 
         // the indentation of the first line is kept, only empty lines at the start and end are removed
         return rtrim( $this->result( preg_replace( '/^(?:[ \t]*\n)+/', '', $code ), $code ) );
@@ -575,10 +883,11 @@ class Html extends BaseHtml
     {
         // superscript and subscript like "m<sup>2</sup>" aren't available in Markdown, only the footnote numbers like "<sup>[1]</sup>" are kept
         $convertible = 'p|br|strong|b|em|i|a|code|ul|ol|li|blockquote|span|del|s|mark|abbr|hr';
-        $stripped = preg_replace( ['/<sup>\[\d+\]<\/sup>/', '/<\/?(' . $convertible . ')(\s[^>]*)?\/?>/i'], '', $html );
+        // a ">" in quoted attribute values like title="1 > 0" doesn't end the tag
+        $stripped = preg_replace( ['/<sup>\[\d+\]<\/sup>/', '/<\/?(' . $convertible . ')(\s' . Markdown::ATTRS . ')?\/?>/i'], '', $html );
 
-        // Markdown can't use the numbers of list items, e.g. of reversed lists
-        return (bool) preg_match( '/<[a-z][a-z0-9]*[\s>\/]/i', $stripped ?? '' ) || (bool) preg_match( '/<li\b[^>]*\svalue=/i', $html )
+        // the HTML is kept if the tags can't be checked, Markdown can't use the numbers of list items, e.g. of reversed lists
+        return $stripped === null || (bool) preg_match( '/<[a-z][a-z0-9]*[\s>\/]/i', $stripped ) || (bool) preg_match( '/<li\b[^>]*\svalue=/i', $html )
             // Markdown lists can't use letters and roman numbers
             || (bool) preg_match( '/<ol\b[^>]*(?:\stype=["\']?[aAiI]\b|\sstyle=["\'][^"\']*list-style(?:-type)?:\s*(?:lower|upper)-(?:alpha|latin|roman|greek))/i', $html );
     }
@@ -606,7 +915,7 @@ class Html extends BaseHtml
 
         $text = Markdown::fromHtml( $html );
 
-        if( $fileId && !empty( $text ) )
+        if( $fileId && $text !== '' )
         {
             $data = ['text' => $text, 'file' => Elements::file( $fileId )];
 
@@ -620,7 +929,8 @@ class Html extends BaseHtml
             return Elements::fileContent( 'image', $fileId );
         }
 
-        return ( !empty( $text ) ? $this->text( $text ) : null ) ?? Elements::content();
+        // the text is already Markdown and would be escaped again by text()
+        return $text !== '' ? Elements::content( Elements::create( 'text', ['text' => $text] ) ) : Elements::content();
     }
 
 
@@ -664,26 +974,6 @@ class Html extends BaseHtml
 
         $this->footnotesAdded = true;
         return $this->text( '<ol>' . implode( '', array_map( fn( $text ) => '<li>' . $text . '</li>', $this->footnotes ) ) . '</ol>' );
-    }
-
-
-    /**
-     * Merges the elements and file IDs of several results into one result.
-     *
-     * @param array<int, array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null> $results
-     * @return array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>}|null
-     */
-    protected function merge( array $results ): ?array
-    {
-        $elements = $fileIds = [];
-
-        foreach( array_filter( $results ) as $result )
-        {
-            array_push( $elements, ...$result['elements'] );
-            array_push( $fileIds, ...( $result['fileIds'] ?? [] ) );
-        }
-
-        return $elements ? ['elements' => $elements, 'fileIds' => $fileIds] : null;
     }
 
 
@@ -732,35 +1022,65 @@ class Html extends BaseHtml
      */
     protected function parseAccordionBlock( string $block ): ?array
     {
-        $pattern = '/<!--\s*wp:accordion-item(?:\s+' . self::ATTRS . ')?\s*-->(.*?)<!--\s*\/wp:accordion-item\s*-->/is';
+        $pattern = '/<!--\s*wp:accordion-item(?:\s+' . Blocks::ATTRS . ')?\s*-->(.*?)<!--\s*\/wp:accordion-item\s*-->/is';
 
         if( !preg_match_all( $pattern, $block, $matches ) ) {
             return null;
         }
 
-        $items = $results = [];
+        $items = $panels = $results = [];
 
         foreach( $matches[1] as $item )
         {
             $title = preg_match( '/<span\b[^>]*\bwp-block-accordion-heading__toggle-title\b[^>]*>(.*?)<\/span>/is', $item, $m )
-                ? trim( Html::decode( strip_tags( $m[1] ) ) ) : '';
-            $panel = preg_match( '/<!--\s*wp:accordion-panel(?:\s+' . self::ATTRS . ')?\s*-->(.*?)<!--\s*\/wp:accordion-panel\s*-->/is', $item, $m )
+                ? trim( Tags::decode( strip_tags( $m[1] ) ) ) : '';
+            $panel = preg_match( '/<!--\s*wp:accordion-panel(?:\s+' . Blocks::ATTRS . ')?\s*-->(.*?)<!--\s*\/wp:accordion-panel\s*-->/is', $item, $m )
                 ? $this->result( preg_replace( '/^\s*<div\b[^>]*>(.*)<\/div>\s*$/is', '$1', $m[1] ), $m[1] ) : '';
-            $text = $this->text( $this->stripWpComments( $panel ) );
+            $text = null;
+
+            // the text is only converted while the panel can still be an answer, shortcodes and URLs embedded by WordPress aren't text
+            if( $items !== null && $title !== '' && !$this->expands( $stripped = Blocks::strip( $panel ) ) )
+            {
+                // texts with HTML aren't answers and panels with inner blocks are converted by their blocks below, which report the warnings
+                $warn = $this->warn;
+                $this->warn = Blocks::has( $panel ) ? null : $warn;
+
+                try {
+                    $text = $this->text( $stripped );
+                } finally {
+                    $this->warn = $warn;
+                }
+            }
 
             // questions need a title and an answer which is a text
-            if( $items !== null && $title !== '' && count( $text['elements'] ?? [] ) === 1 && ( $text['elements'][0]['type'] ?? null ) === 'text' ) {
+            if( $items !== null && count( $text['elements'] ?? [] ) === 1 && ( $text['elements'][0]['type'] ?? null ) === 'text' ) {
                 $items[] = ['title' => $title, 'text' => $text['elements'][0]['data']['text'] ?? ''];
             } else {
                 $items = null;
             }
 
-            // other items are converted like details blocks with the bold title followed by the inner blocks of the panel
-            $title = $title !== '' ? $this->text( '<p><strong>' . htmlspecialchars( $title, ENT_QUOTES ) . '</strong></p>' ) : null;
-            $results[] = $this->merge( [$title, ...( preg_match( '/<!--\s*wp:/', $panel ) ? $this->gutenbergBlocks( $panel ) : [$text] )] );
+            $panels[] = [$title, $panel, $text];
         }
 
-        return $items !== null ? Elements::content( Elements::create( 'questions', ['title' => '', 'items' => $items] ) ) : $this->merge( $results );
+        // the HTML anchors of the panels refer to the questions element, see anchor()
+        if( $items !== null ) {
+            return Elements::content( Elements::create( 'questions', ['title' => '', 'items' => $items] ) );
+        }
+
+        // other items are converted like details blocks with the bold title followed by the inner blocks of the panel,
+        // only now because the inner blocks add their HTML anchors and the elements must not be dropped afterwards
+        foreach( $panels as [$title, $panel, $text] )
+        {
+            $title = $title !== '' ? $this->text( $this->label( htmlspecialchars( $title, ENT_QUOTES ) ) ) : null;
+            $results[] = Elements::merge( $title, ...match( true ) {
+                Blocks::has( $panel ) => $this->gutenbergBlocks( $panel ),
+                $text !== null => [$text],
+                // panels without inner blocks are converted like classic content if they weren't converted to text before
+                default => $this->expands( $stripped = Blocks::strip( $panel ) ) ? $this->htmlBlocks( $stripped ) : [$this->text( $stripped )],
+            } );
+        }
+
+        return ( $merged = Elements::merge( ...$results ) )['elements'] ? $merged : null;
     }
 
 
@@ -771,11 +1091,13 @@ class Html extends BaseHtml
      */
     protected function parseTextColumnsBlock( string $block ): ?array
     {
-        if( !preg_match_all( '/<div\b[^>]*\bclass="[^"]*\bwp-block-column\b[^"]*"[^>]*>(.*?)<\/div>/is', $block, $matches ) ) {
+        // nested divs within the columns are balanced, so their end doesn't end the column
+        $div = '(?<div><div\b[^>]*+>(?:[^<]++|<(?!\/?div\b)|(?&div))*+<\/div>)';
+        if( !preg_match_all( '/<div\b[^>]*\bclass="[^"]*\bwp-block-column\b[^"]*"[^>]*>((?:[^<]++|<(?!\/?div\b)|' . $div . ')*+)<\/div>/is', $block, $matches ) ) {
             return null;
         }
 
-        return $this->merge( array_map( fn( $html ) => $this->text( $html ), $matches[1] ) );
+        return ( $merged = Elements::merge( ...array_map( fn( $html ) => $this->text( $html ), $matches[1] ) ) )['elements'] ? $merged : null;
     }
 
 
@@ -787,14 +1109,12 @@ class Html extends BaseHtml
     protected function parseMathBlock( string $block ): ?array
     {
         if( !preg_match( '/<annotation\b[^>]*\bencoding=["\']application\/x-tex["\'][^>]*>(.*?)<\/annotation>/is', $block, $m )
-            || ( $latex = trim( Html::decode( $m[1] ) ) ) === '' )
+            || ( $latex = trim( Tags::decode( $m[1] ) ) ) === '' )
         {
             return null;
         }
 
-        if( $this->warn ) {
-            ( $this->warn )( '  Math formula kept as LaTeX code: ' . $latex );
-        }
+        $this->warn( '  Math formula kept as LaTeX code: ' . $latex );
 
         return Elements::content( Elements::create( 'code', ['language' => 'latex', 'text' => $latex] ) );
     }
@@ -807,128 +1127,83 @@ class Html extends BaseHtml
      */
     protected function parseAudioBlock( string $block ): ?array
     {
-        if( preg_match( '/<figcaption[^>]*>(.*?)<\/figcaption>/is', $block, $m ) ) {
-            return $this->merge( [$this->parseAudioBlock( str_replace( $m[0], '', $block ) ), $this->text( '<p>' . trim( $m[1] ) . '</p>' )] );
+        if( $caption = $this->figcaption( $block ) ) {
+            return ( $merged = Elements::merge( $this->parseAudioBlock( $block ), $caption ) )['elements'] ? $merged : null;
         }
 
-        if( !preg_match( '/src=["\']([^"\']+)["\']/', $block, $m ) ) {
+        if( ( $url = $this->mediaSource( $block, 'audio' ) ) === '' ) {
             return null;
         }
 
-        $fileId = ( $this->file )( Html::decode( $m[1] ), '' );
-
-        if( !$fileId ) {
-            return null;
-        }
-
-        return Elements::fileContent( 'audio', $fileId );
+        // files which can't be imported like relative URLs become links like in mediaShortcode()
+        return ( $fileId = ( $this->file )( Tags::decode( $url ), '' ) ) ? Elements::fileContent( 'audio', $fileId ) : $this->link( $url );
     }
 
 
     /**
-     * Dispatches a single HTML block to the appropriate parser.
+     * Returns the source URL of the audio or video tag or of its first <source> tag.
      *
-     * @param string|null $wpType Gutenberg block type or NULL for classic content
-     * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null
+     * Only the "src" attribute is used, not the ones ending in "src" like "data-src" of lazy loading plugins or
+     * text like "src=x" within the values of other attributes.
+     *
+     * @param string $block HTML with the media tag like '<video src="a.mp4"></video>'
+     * @param string $name Name of the media tag, i.e. "audio" or "video"
+     * @return string URL with HTML entities or an empty string if there's none
      */
-    #[\Override]
-    protected function parseBlock( string $block, ?string $wpType = null ): ?array
+    protected function mediaSource( string $block, string $name ): string
     {
-        if( $wpType !== null )
+        // custom elements like <video-js> aren't media tags
+        if( !preg_match( '/<' . $name . '(?=[\s>\/])' . Markdown::ATTRS . '>/i', $block, $tag, PREG_OFFSET_CAPTURE ) ) {
+            return '';
+        }
+
+        if( ( $url = trim( Tags::attribute( $tag[0][0], 'src' ) ) ) !== '' ) {
+            return $url;
+        }
+
+        // only the <source> tags within the media tag
+        $content = preg_split( '/<\/' . $name . '(?=[\s>\/])/i', substr( $block, $tag[0][1] + strlen( $tag[0][0] ) ), 2 )[0] ?? '';
+        preg_match_all( '/<source(?=[\s>\/])' . Markdown::ATTRS . '>/i', $content, $sources );
+
+        foreach( $sources[0] as $source )
         {
-            // Skip decorative/layout-only Gutenberg blocks
-            if( in_array( $wpType, ['spacer', 'columns', 'column', 'group', 'more'] ) ) {
-                return null;
-            }
-
-            // separators are horizontal lines like in classic content
-            if( $wpType === 'separator' ) {
-                return $this->text( '<hr>' );
-            }
-
-            // Use Gutenberg type hints to map to Pagible schema types
-            if( $wpType === 'heading' ) {
-                return $this->parseHeadingBlock( $block ) ?? $this->text( $block );
-            }
-
-            if( in_array( $wpType, ['code', 'syntaxhighlighter/code'] ) ) {
-                return $this->parseCodeBlock( $block ) ?? $this->text( $block );
-            }
-
-            // preformatted texts with formatting like bold text are kept as HTML, plain ones keep their spacing as code
-            if( $wpType === 'preformatted' ) {
-                return preg_match( '/^<pre\b[^>]*>.*<(?!br\b)[a-z][^>]*>.*<\/pre>$/is', $block ) ? parent::text( $block ) : $this->parseCodeBlock( $block ) ?? $this->text( $block );
-            }
-
-            if( $wpType === 'details' ) {
-                return $this->parseDetailsBlock( $block ) ?? $this->text( $block );
-            }
-
-            if( $wpType === 'image' ) {
-                return $this->parseStandaloneImageBlock( $block ) ?? $this->parseImageTextBlock( $block );
-            }
-
-            if( $wpType === 'gallery' ) {
-                return $this->parseGalleryBlock( $block ) ?? $this->parseStandaloneImageBlock( $block );
-            }
-
-            if( in_array( $wpType, ['media-text', 'cover'] ) ) {
-                return $this->parseMediaTextBlock( $block );
-            }
-
-            if( in_array( $wpType, ['buttons', 'button'] ) ) {
-                return $this->parseButtonsBlock( $block );
-            }
-
-            if( $wpType === 'file' ) {
-                return $this->parseFileBlock( $block ) ?? $this->text( $block );
-            }
-
-            if( $wpType === 'table' ) {
-                return $this->parseTableBlock( $block ) ?? $this->text( $block );
-            }
-
-            if( in_array( $wpType, ['video', 'embed'] ) || str_starts_with( $wpType, 'core-embed/' ) ) {
-                return $this->parseEmbedBlock( $block );
-            }
-
-            if( $wpType === 'audio' ) {
-                return $this->parseAudioBlock( $block );
-            }
-
-            // poems and lyrics keep their line breaks but aren't code like preformatted texts
-            if( $wpType === 'verse' ) {
-                return $this->text( $this->verse( $block ) );
-            }
-
-            // the figure of pullquotes only wraps the quote
-            if( $wpType === 'pullquote' ) {
-                $block = $this->result( preg_replace( '/^<figure\b[^>]*>(.*)<\/figure>$/is', '$1', $block ), $block );
-            }
-
-            if( in_array( $wpType, ['paragraph', 'list', 'quote', 'pullquote', 'freeform'] ) ) {
-                if( preg_match( '/<img[^>]+>/i', $block ) ) {
-                    return $this->inlineImages( $block ) ?? $this->parseImageTextBlock( $block );
-                }
-                return $this->text( $block );
+            if( ( $url = trim( Tags::attribute( $source, 'src' ) ) ) !== '' ) {
+                return $url;
             }
         }
 
+        return '';
+    }
+
+
+    /**
+     * Detects the type of a classic content or unknown Gutenberg block by its HTML.
+     *
+     * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null
+     */
+    #[\Override]
+    protected function parseBlock( string $block ): ?array
+    {
         // iframes like the ones in Custom HTML blocks are removed when sanitizing the HTML
         if( preg_match( '/<iframe\b/i', $block ) ) {
             return $this->iframes( $block );
         }
 
-        // Fall through to HTML-based detection for unknown/null types
-        $result = $this->parseHeadingBlock( $block ) ?? $this->parseCodeBlock( $block )
+        return $this->parseHeadingBlock( $block ) ?? $this->parseCodeBlock( $block )
             ?? $this->parseStandaloneImageBlock( $block ) ?? $this->parseNoticeBlock( $block )
-            ?? ( preg_match( '/^<table\b[^>]*>.*<\/table>$/is', $block ) ? $this->parseTableBlock( $block ) : null );
+            ?? ( preg_match( '/^<table\b[^>]*>.*<\/table>$/is', $block ) ? $this->parseTableBlock( $block ) : null )
+            ?? $this->textImages( $block );
+    }
 
-        if( $result ) {
-            return $result;
-        }
 
-        if( preg_match( '/<img[^>]+>/i', $block ) ) {
+    /**
+     * Converts a text block which may contain images.
+     *
+     * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null
+     */
+    protected function textImages( string $block ): ?array
+    {
+        if( preg_match( self::IMAGE_PATTERN, $block ) ) {
             return $this->inlineImages( $block ) ?? $this->parseImageTextBlock( $block );
         }
 
@@ -948,13 +1223,15 @@ class Html extends BaseHtml
      */
     protected function inlineImages( string $block ): ?array
     {
-        preg_match_all( '/<img\b[^>]*>/i', $block, $matches );
+        preg_match_all( self::IMAGE_PATTERN, $block, $matches );
 
         foreach( $matches[0] as $tag )
         {
-            $width = preg_match( '/\swidth=["\']?(\d+)|\sstyle=["\'][^"\']*(?<![\w-])width:\s*(\d+(?:\.\d+)?)px/i', $tag, $m ) ? (float) ( $m[2] ?? '' ?: $m[1] ) : 0;
+            // the width of the style is used by the browsers instead of the width attribute
+            $width = preg_match( '/(?<![\w-])width\s*:\s*(\d+(?:\.\d+)?)px/i', Tags::decodedAttribute( $tag, 'style' ), $m )
+                || preg_match( '/^\s*(\d+)/', Tags::attribute( $tag, 'width' ), $m ) ? (float) $m[1] : 0;
 
-            if( preg_match( '/\sclass=["\'][^"\']*\b(?:align[a-z]+|size-[a-z0-9_-]+)\b/i', $tag ) || $width <= 0 || $width > self::INLINE_WIDTH ) {
+            if( preg_match( '/\b(?:align[a-z]+|size-[a-z0-9_-]+)\b/i', Tags::attribute( $tag, 'class' ) ) || $width <= 0 || $width > self::INLINE_WIDTH ) {
                 return null;
             }
         }
@@ -964,25 +1241,27 @@ class Html extends BaseHtml
         }
 
         $urls = $fileIds = [];
-        $html = $this->result( preg_replace_callback( '/<img\b[^>]*>/i', function( $m ) use ( &$urls, &$fileIds ) {
+        $html = $this->result( preg_replace_callback( self::IMAGE_PATTERN, function( $m ) use ( &$urls, &$fileIds ) {
             // the other sizes of the image aren't imported, the stored file is shown in all sizes
-            $tag = $this->result( preg_replace( '/\s(?:srcset|sizes)=(?:"[^"]*"|\'[^\']*\')/i', '', $m[0] ), $m[0] );
+            $tag = Tags::remove( $m[0], ['srcset', 'sizes'] );
             $fileId = $this->src ? ( $this->image )( $tag ) : null;
-            $url = $fileId !== null ? ( $this->src )( $fileId ) : null;
 
-            if( $url === null ) {
-                $urls[] = Html::decodedAttribute( $tag, 'src' );
+            if( ( $url = $fileId !== null ? ( $this->src )( $fileId ) : null ) !== null ) {
+                $fileIds[] = $fileId;
+            } elseif( ( $url = Tags::decodedSource( $tag )['src'] ?? null ) === null ) {
                 return $tag;
             }
 
-            $fileIds[] = $fileId;
             $urls[] = $url;
 
-            return $this->result( preg_replace( '/\ssrc=(["\']).*?\1/i', ' src="' . htmlspecialchars( $url, ENT_QUOTES, 'UTF-8' ) . '"', $tag, 1 ), $tag );
+            // lazy loaded images contain their source in other attributes and not in "src", so they would be removed without source
+            // a "/" closing the tag directly after an unquoted value like in <img width=20/> would become part of the value
+            $tag = Tags::remove( $tag, ['src', 'data-src', 'data-lazy-src', 'data-original', 'data-srcset', 'data-lazy-srcset', 'data-sizes'] );
+            return '<img src="' . Tags::encode( $url ) . '"' . preg_replace( '#/>$#', ' />', substr( $tag, 4 ) );
         }, $block ), $block );
 
-        if( $this->warn && $urls ) {
-            ( $this->warn )( '  Inline images kept as HTML: ' . implode( ', ', array_unique( $urls ) ) );
+        if( $urls ) {
+            $this->warn( '  Inline images kept as HTML: ' . implode( ', ', array_unique( $urls ) ) );
         }
 
         // the "reversed" attribute is removed when sanitizing the HTML, so the items are numbered before
@@ -1014,7 +1293,7 @@ class Html extends BaseHtml
             }
         }
 
-        return $this->merge( $results );
+        return ( $merged = Elements::merge( ...$results ) )['elements'] ? $merged : null;
     }
 
 
@@ -1026,9 +1305,7 @@ class Html extends BaseHtml
     #[\Override]
     protected function iframeRemoved( string $tag ): void
     {
-        if( $this->warn ) {
-            ( $this->warn )( '  Iframe removed: ' . Html::decodedAttribute( $tag, 'src' ) );
-        }
+        $this->warn( '  Iframe removed: ' . Tags::decodedAttribute( $tag, 'src' ) );
     }
 
 
@@ -1041,8 +1318,19 @@ class Html extends BaseHtml
             return $block;
         }
 
-        $lines = preg_split( '/<br\s*\/?>|\n/i', trim( $m[1] ) ) ?: [];
-        return '<p>' . implode( '<br>', array_map( 'trim', $lines ) ) . '</p>';
+        // the indentation of the lines is kept as non-breaking spaces, only empty lines at the start and end are removed
+        $lines = array_map( 'rtrim', preg_split( '/<br\s*\/?>|\n/i', $m[1] ) ?: [] );
+        $lines = array_map( fn( $line ) => $this->result( preg_replace_callback( '/^[ \t]+/', fn( $s ) => str_repeat( '&nbsp;', strlen( str_replace( "\t", '    ', $s[0] ) ) ), $line ), $line ), $lines );
+
+        while( $lines && trim( (string) end( $lines ) ) === '' ) {
+            array_pop( $lines );
+        }
+
+        while( $lines && trim( $lines[0] ) === '' ) {
+            array_shift( $lines );
+        }
+
+        return '<p>' . implode( '<br>', $lines ) . '</p>';
     }
 
 
@@ -1057,7 +1345,7 @@ class Html extends BaseHtml
         $result = parent::parseHeadingBlock( $block );
 
         if( $result && $this->warn && preg_match_all( '/<a\b[^>]*\bhref=["\']([^"\']+)["\']/i', $block, $m ) ) {
-            ( $this->warn )( '  Links removed from heading "' . ( $result['elements'][0]['data']['title'] ?? '' ) . '": ' . implode( ', ', array_map( [Html::class, 'decode'], $m[1] ) ) );
+            $this->warn( '  Links removed from heading "' . ( $result['elements'][0]['data']['title'] ?? '' ) . '": ' . implode( ', ', array_map( [Tags::class, 'decode'], $m[1] ) ) );
         }
 
         return $result;
@@ -1073,13 +1361,24 @@ class Html extends BaseHtml
      */
     protected function parseButtonsBlock( string $block ): ?array
     {
-        if( !preg_match_all( '/<a\b[^>]*>(.*?)<\/a>/is', $block, $m ) ) {
+        // the HTML anchor of a button is in the div wrapping the link
+        if( !preg_match_all( '/(?:<div\b[^>]*>\s*)?<a\b[^>]*>(.*?)<\/a>/is', $block, $m ) ) {
             return null;
         }
 
         $links = array_filter( $m[0], fn( $link, $idx ) => preg_replace( '/<!--.*?-->/s', '', $m[1][$idx] ) !== '', ARRAY_FILTER_USE_BOTH );
+        $text = fn( string $link ) => '<p>' . strip_tags( $link, '<a><strong><b><em><i>' ) . '</p>';
 
-        return $links ? $this->text( implode( '', array_map( fn( $link ) => '<p>' . strip_tags( $link, '<a><strong><b><em><i>' ) . '</p>', $links ) ) ) : ['elements' => [], 'fileIds' => []];
+        if( !$links ) {
+            return ['elements' => [], 'fileIds' => []];
+        }
+
+        // several buttons with HTML anchors are separate elements because links from other posts only know the ID of one anchor
+        if( $this->anchorCount( $block ) <= 1 ) {
+            return $this->text( implode( '', array_map( $text, $links ) ) );
+        }
+
+        return Elements::merge( ...array_map( fn( $link ) => $this->anchor( $link, $this->text( $text( $link ) ) ), $links ) );
     }
 
 
@@ -1104,8 +1403,8 @@ class Html extends BaseHtml
             $language = '';
 
             foreach( [
-                '/\bclass=["\'][^"\']*\blanguage-([\w+#.-]+)/i',
-                '/\bclass=["\'][^"\']*\bbrush:\s*([\w+#.-]+)/i',
+                '/<(?:pre|code)\b[^>]*(?<![\w:-])class=["\'](?:[^"\']*\s)?language-([\w+#.-]+)/i',
+                '/<(?:pre|code)\b[^>]*(?<![\w:-])class=["\'](?:[^"\']*\s)?brush:\s*([\w+#.-]+)/i',
                 '/<pre\b[^>]*(?<![\w:-])lang=["\']?([\w+#.-]+)/i',
             ] as $pattern )
             {
@@ -1140,73 +1439,170 @@ class Html extends BaseHtml
      * Parses a wp:columns block into an image-text element if it contains
      * one image column and one text column, otherwise processes inner content.
      *
-     * @return array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>}|null
+     * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null
      */
     protected function parseColumnsBlock( string $block ): ?array
     {
-        // Extract individual column contents using wp:column markers
-        $columnPattern = '/<!--\s*wp:column(?:\s+' . self::ATTRS . ')?\s*-->(.*?)<!--\s*\/wp:column\s*-->/is';
+        // the columns are split by their block comments because columns can contain nested columns blocks
+        $columns = array_column( array_filter( Blocks::split( $block ), fn( $entry ) => $entry['type'] === 'column' ), 'html' );
 
-        if( !preg_match_all( $columnPattern, $block, $columns ) ) {
+        if( !$columns ) {
             return null;
         }
 
-        $imageCol = null;
-        $imageColIndex = null;
-        $textParts = [];
+        // Unwrap the column div but keep the block comments so the inner block types survive, the column divs keep their HTML anchors
+        $wrappers = array_map( fn( $colContent ) => preg_match( '/^<div[^>]*>/i', ltrim( $colContent ), $m ) ? $m[0] : '', $columns );
+        $columns = array_map( fn( $colContent ) => $this->result( preg_replace( '/^<div[^>]*>(.*)<\/div>$/is', '$1', $colContent ), $colContent ), $columns );
 
-        foreach( $columns[1] as $i => $colContent )
-        {
-            $colContent = trim( $this->stripWpComments( $colContent ) );
+        // images imported for the image-text element are only remembered for the fallback
+        $imported = $this->imported;
 
-            if( empty( $colContent ) ) {
-                continue;
-            }
-
-            // Check if this column is primarily an image
-            $stripped = strip_tags( $colContent, '<img><a>' );
-            if( preg_match( '/^\s*(?:<a[^>]*>\s*)?<img[^>]+>(?:\s*<\/a>)?\s*$/is', $stripped ) && $imageCol === null ) {
-                $imageCol = $colContent;
-                $imageColIndex = $i;
-            } else {
-                $textParts[] = $colContent;
-            }
-        }
-
-        // If we have exactly one image column and at least one text column, create image-text
-        if( $imageCol !== null && !empty( $textParts ) )
-        {
-            // Image after text = end position, image before text = start position
-            $position = $imageColIndex === 0 ? 'start' : 'end';
-            $result = $this->imageText( $this->image( $imageCol ), implode( "\n", $textParts ), $position );
-
-            if( ( $result['elements'][0]['type'] ?? null ) === 'image-text' ) {
-                return $result;
-            }
+        if( $result = $this->columnsImageText( $block, $columns, $wrappers ) ) {
+            return $result;
         }
 
         // Fallback: process all column content as individual blocks
-        $elements = [];
-        $fileIds = [];
+        $results = [];
 
-        foreach( $columns[1] as $colContent )
+        try
         {
-            // Unwrap the column div but keep the block comments so the inner block types survive
-            $colContent = $this->result( preg_replace( '/^<div[^>]*>(.*)<\/div>$/is', '$1', $trimmed = trim( $colContent ) ), $trimmed );
-
             // the inner blocks are converted like the top level blocks, so dynamic blocks are reported too
-            foreach( array_filter( $this->gutenbergBlocks( $colContent ) ) as $result )
+            foreach( $columns as $idx => $colContent ) {
+                $results[] = $this->anchor( $wrappers[$idx], Elements::merge( ...$this->gutenbergBlocks( $colContent ) ) );
+            }
+        }
+        finally
+        {
+            $this->imported = $imported;
+        }
+
+        return ( $merged = Elements::merge( ...$results ) )['elements'] ? $merged : null;
+    }
+
+
+    /**
+     * Converts the columns into an image-text element if one column contains only an image and the others only text.
+     *
+     * Columns with other blocks like images with caption, tables, embeds or buttons would lose their content in the
+     * text of the image-text element. The columns can contain only one block with an HTML anchor because links from
+     * other posts only know the element ID of one anchor, see anchor().
+     *
+     * @param string $block HTML of the columns block with the block comments of the columns
+     * @param array<int, string> $columns HTML of the columns without their wrapping div but with the block comments
+     * @param array<int, string> $wrappers Opening tags of the wrapping divs of the columns, which can have HTML anchors
+     * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null Image-text element or NULL
+     */
+    protected function columnsImageText( string $block, array $columns, array $wrappers ): ?array
+    {
+        $image = null;
+        $attrs = [];
+        $position = 'start';
+        $textParts = [];
+        $textBefore = 0;
+        // the opening tag of the columns block only, the inner blocks are counted separately
+        $anchored = [preg_match( '/^\s*<[^>]*>/', $block, $m ) ? $m[0] : ''];
+
+        foreach( $columns as $idx => $colContent )
+        {
+            // empty columns and their HTML anchors don't count
+            if( ( $entries = Blocks::split( $colContent ) ) === [] ) {
+                continue;
+            }
+
+            $anchored[] = $wrappers[$idx] ?? '';
+
+            if( count( $entries ) === 1 && $this->columnImage( $entries[0]['type'], $html = Blocks::strip( $entries[0]['html'] ) ) )
             {
-                array_push( $elements, ...$result['elements'] );
-                array_push( $fileIds, ...( $result['fileIds'] ?? [] ) );
+                // the images of several image columns would be lost in the text
+                if( $image !== null ) {
+                    return null;
+                }
+
+                $image = $html;
+                $attrs = $entries[0]['attrs'];
+                // Image after text = end position, image before text = start position
+                $position = $textParts ? 'end' : 'start';
+                $textBefore = count( $textParts );
+                continue;
+            }
+
+            foreach( $entries as $entry )
+            {
+                if( !$this->columnText( $entry['type'], $html = Blocks::strip( $entry['html'] ) ) ) {
+                    return null;
+                }
+
+                $textParts[] = $html;
             }
         }
 
-        if( !empty( $elements ) ) {
-            return ['elements' => $elements, 'fileIds' => $fileIds];
+        // text columns on both sides of the image would lose their order in the text of the image-text element
+        if( $image === null || $textParts === [] || $this->anchorCount( ...$anchored, ...[$image], ...$textParts ) > 1
+            || $textBefore > 0 && count( $textParts ) > $textBefore )
+        {
+            return null;
         }
 
-        return null;
+        $result = $this->imageText( $fileId = $this->image( $image ), implode( "\n", $textParts ), $position );
+
+        if( ( $result['elements'][0]['type'] ?? null ) !== 'image-text' )
+        {
+            // the image isn't imported a second time by the fallback, which would also repeat the warnings
+            if( ( $key = $this->imageKey( $image ) ) !== null ) {
+                $this->imported[$key] = $fileId;
+            }
+
+            return null;
+        }
+
+        // links to the HTML anchors of the columns block, its columns, the image and the text blocks point to the image-text element
+        // containing them, the anchors of empty columns are only added afterwards so the counted anchor becomes the element ID
+        foreach( [...$anchored, $image, ...$textParts, ...$wrappers] as $html ) {
+            $result = $this->anchor( $html, $result );
+        }
+
+        return $this->imageLink( $result, $image, $attrs, false );
+    }
+
+
+    /**
+     * Tests if the block of a column is an image without caption, optionally with a link.
+     *
+     * @param string|null $type Block type or NULL for HTML without block comments
+     * @param string $html HTML of the block without the block comments
+     */
+    protected function columnImage( ?string $type, string $html ): bool
+    {
+        if( $type === 'image' ) {
+            return preg_match( self::IMAGE_PATTERN, $html ) && !preg_match( '/<figcaption\b[^>]*>\s*\S.*?<\/figcaption>/is', $html );
+        }
+
+        return $type === null && preg_match( '/^\s*(?:' . Tags::LINK_TAG . '\s*)?' . Tags::IMAGE_TAG . '(?:\s*<\/a>)?\s*$/is', strip_tags( $html, '<img><a>' ) );
+    }
+
+
+    /**
+     * Tests if the block of a column contains only text which can be the text of an image-text element.
+     *
+     * Blocks with shortcodes, URLs embedded by WordPress or images would lose them in the text, also text blocks
+     * with HTML like "<sub>" which isn't available in Markdown.
+     *
+     * @param string|null $type Block type or NULL for HTML without block comments
+     * @param string $html HTML of the block without the block comments
+     */
+    protected function columnText( ?string $type, string $html ): bool
+    {
+        if( $this->expands( $html ) || preg_match( self::IMAGE_PATTERN, $html )
+            || $type !== null && !in_array( $type, ['paragraph', 'list', 'quote', 'pullquote', 'heading'], true ) )
+        {
+            return false;
+        }
+
+        // the figures of pullquotes are removed, headings become bold paragraphs and citations are marked in image-text elements, see imageText()
+        $html = $this->result( preg_replace( '/<(\/?)h[1-6]\b[^>]*>/i', '<$1p>', $html ), $html );
+        $html = $type !== null ? $this->result( preg_replace( '/<\/?(?:figure|div|figcaption)\b[^>]*>/i', '', $html ), $html ) : $html;
+
+        return !$this->hasUnconvertibleHtml( $this->citations( $html ) );
     }
 
 
@@ -1219,7 +1615,7 @@ class Html extends BaseHtml
      */
     protected function parseSocialLinksBlock( string $block ): ?array
     {
-        preg_match_all( '/<!--\s*wp:(?:core\/)?social-link\s+(' . self::ATTRS . ')\s*\/-->/is', $block, $matches );
+        preg_match_all( '/<!--\s*wp:social-link\s+(' . Blocks::ATTRS . ')\s*\/-->/is', $block, $matches );
         $items = [];
 
         foreach( $matches[1] as $json )
@@ -1261,12 +1657,12 @@ class Html extends BaseHtml
         }
 
         $summary = trim( strip_tags( $m[1], '<strong><b><em><i><a><code>' ) );
-        $summary = $summary !== '' ? $this->text( '<p><strong>' . $summary . '</strong></p>' ) : null;
+        $summary = $summary !== '' ? $this->text( $this->label( $summary ) ) : null;
 
         // the content of details blocks are inner blocks, the ones of classic content HTML
-        $content = preg_match( '/<!--\s*wp:/', $m[2] ) ? $this->gutenbergBlocks( $m[2] ) : $this->classicBlocks( $m[2] );
+        $content = Blocks::has( $m[2] ) ? $this->gutenbergBlocks( $m[2] ) : $this->classicBlocks( $m[2] );
 
-        return $this->merge( [$summary, ...$content] );
+        return ( $merged = Elements::merge( $summary, ...$content ) )['elements'] ? $merged : null;
     }
 
 
@@ -1281,7 +1677,7 @@ class Html extends BaseHtml
     {
         $results = [];
 
-        foreach( $this->splitGutenbergBlocks( $block ) as $entry )
+        foreach( Blocks::split( $block ) as $entry )
         {
             // WordPress skips tracks without source URL
             if( $entry['type'] !== 'playlist-track' || !is_string( $src = $entry['attrs']['src'] ?? null ) || trim( $src ) === '' ) {
@@ -1299,11 +1695,9 @@ class Html extends BaseHtml
             return null;
         }
 
-        if( preg_match( '/<figcaption[^>]*>(.*?)<\/figcaption>/is', $block, $m ) ) {
-            $results[] = $this->text( '<p>' . trim( $m[1] ) . '</p>' );
-        }
+        $results[] = $this->figcaption( $block );
 
-        return $this->merge( $results );
+        return ( $merged = Elements::merge( ...$results ) )['elements'] ? $merged : null;
     }
 
 
@@ -1316,19 +1710,39 @@ class Html extends BaseHtml
      */
     protected function parseEmbedBlock( string $block ): ?array
     {
-        $caption = null;
-
-        if( preg_match( '/<figcaption[^>]*>(.*?)<\/figcaption>/is', $block, $m ) )
-        {
-            $caption = $this->text( '<p>' . trim( $m[1] ) . '</p>' );
-            $block = str_replace( $m[0], '', $block );
-        }
+        $caption = $this->figcaption( $block );
 
         // the URL of embeds is the text content of the wrapper, the URL of videos the source of the video tag
         $result = $this->parseVideoBlock( $block ) ?? ( preg_match( '/https?:\/\/[^\s<>"]+/i', strip_tags( $block ), $url )
             ? $this->embed( $url[0] ) : $this->text( $block ) );
 
-        return $this->merge( [$result, $caption] );
+        return ( $merged = Elements::merge( $result, $caption ) )['elements'] ? $merged : null;
+    }
+
+
+    /**
+     * Removes the caption of the figure from the block and returns it as text.
+     *
+     * @param string $block Block HTML, the figcaption is removed from it
+     * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null
+     */
+    private function figcaption( string &$block ): ?array
+    {
+        if( !preg_match( '/<figcaption[^>]*>(.*?)<\/figcaption>/is', $block, $m ) ) {
+            return null;
+        }
+
+        $block = str_replace( $m[0], '', $block );
+        return $this->text( '<p>' . trim( $m[1] ) . '</p>' );
+    }
+
+
+    /**
+     * Returns the label as bold paragraph, used for the titles of panels and tabs.
+     */
+    private function label( string $html ): string
+    {
+        return '<p><strong>' . $html . '</strong></p>';
     }
 
 
@@ -1347,7 +1761,7 @@ class Html extends BaseHtml
             $block = str_replace( $m[0], '', $block );
         }
 
-        if( !preg_match_all( '/<img[^>]+>/i', $block, $matches ) ) {
+        if( !preg_match_all( self::IMAGE_PATTERN, $block, $matches ) ) {
             return null;
         }
 
@@ -1360,7 +1774,7 @@ class Html extends BaseHtml
 
         return [
             'elements' => [Elements::create( 'slideshow', [
-                'title' => trim( Html::decode( strip_tags( $caption ) ) ),
+                'title' => trim( Tags::decode( strip_tags( $caption ) ) ),
                 'files' => array_map( fn( $id ) => Elements::file( $id ), $fileIds ),
             ] )],
             'fileIds' => $fileIds,
@@ -1377,7 +1791,7 @@ class Html extends BaseHtml
     protected function parseFileBlock( string $block, array $attrs = [] ): ?array
     {
         $url = is_string( $attrs['href'] ?? null ) ? $attrs['href']
-            : ( preg_match( '/<a\b[^>]*\bhref=["\']([^"\']+)["\']/i', $block, $m ) ? Html::decode( $m[1] ) : '' );
+            : ( preg_match( '/<a\b[^>]*\bhref=["\']([^"\']+)["\']/i', $block, $m ) ? Tags::decode( $m[1] ) : '' );
 
         if( trim( $url ) === '' ) {
             return null;
@@ -1385,7 +1799,7 @@ class Html extends BaseHtml
 
         // the first link shows the file name unless the block only has the download button
         $name = preg_match( '/<a\b([^>]*)>(.*?)<\/a>/is', $block, $m ) && !str_contains( $m[1], 'wp-block-file__button' )
-            ? trim( Html::decode( strip_tags( $m[2] ) ) ) : '';
+            ? trim( Tags::decode( strip_tags( $m[2] ) ) ) : '';
 
         return ( $fileId = ( $this->file )( trim( $url ), $name ) ) ? Elements::fileContent( 'file', $fileId ) : null;
     }
@@ -1401,11 +1815,11 @@ class Html extends BaseHtml
     #[\Override]
     protected function parseImageTextBlock( string $html ): array
     {
-        if( !preg_match( '/(?:<a[^>]*>\s*)?<img[^>]+>(?:\s*<\/a>)?/i', $html, $imgMatch ) ) {
+        if( !preg_match( '/(?:' . Tags::LINK_TAG . '\s*)?' . Tags::IMAGE_TAG . '(?:\s*<\/a>)?/i', $html, $imgMatch ) ) {
             return Elements::content();
         }
 
-        return $this->imageText( $this->image( $imgMatch[0] ), str_replace( $imgMatch[0], '', $html ) );
+        return $this->imageText( $this->image( $imgMatch[0] ), $this->replaceFirst( $html, $imgMatch[0], '' ) );
     }
 
 
@@ -1414,6 +1828,7 @@ class Html extends BaseHtml
      *
      * Covers can have a background image, video, color or gradient. The image of media-text blocks is on the
      * right side if the block has the "has-media-on-the-right" class. Inner blocks keep their block comments.
+     * Blocks with several HTML anchors keep the image and the inner blocks as separate elements, see anchor().
      *
      * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null
      */
@@ -1424,10 +1839,16 @@ class Html extends BaseHtml
 
         // the inner blocks are in the content container, the media of media-text blocks can follow it
         if( preg_match( '/<div\b[^>]*\bclass=["\'][^"\']*\bwp-block-(?:cover__inner-container|media-text__content)\b[^>]*>(.*)<\/div>\s*'
-            . '(?:<figure\b(?:(?!<\/figure>).)*<\/figure>\s*)?<\/div>$/is', $block, $m ) )
+            . '(?:<figure\b[^<]*+(?:<(?!\/figure>)[^<]*+)*+<\/figure>\s*)?<\/div>$/is', $block, $m, PREG_OFFSET_CAPTURE ) )
         {
-            $inner = trim( $m[1] );
-            $block = str_replace( $m[1], '', $block );
+            $inner = trim( $m[1][0] );
+            $block = substr_replace( $block, '', $m[1][1], strlen( $m[1][0] ) );
+        }
+        elseif( preg_match( '/<p\b[^>]*\bclass=["\'][^"\']*\bwp-block-cover(?:-image)?-text\b[^>]*>.*?<\/p>/is', $block, $m, PREG_OFFSET_CAPTURE ) )
+        {
+            // covers before WordPress 5.3 have no inner blocks but a paragraph with the text
+            $inner = $m[0][0];
+            $block = substr_replace( $block, '', $m[0][1], strlen( $m[0][0] ) );
         }
 
         $position = null;
@@ -1435,19 +1856,55 @@ class Html extends BaseHtml
             $position = preg_match( '/\bhas-media-on-the-right\b/', $block ) ? 'end' : 'start';
         }
 
-        // covers before WordPress 5.7 have their image as CSS background
-        if( !preg_match( '/(?:<a[^>]*>\s*)?<img[^>]+>(?:\s*<\/a>)?/i', $block, $img )
-            && preg_match( '/background-image:\s*url\(\s*(?:&quot;|["\'])?([^"\')&]+)/i', $block, $bg ) )
+        // covers before WordPress 5.7 have their image as CSS background of the cover and newer ones with a fixed or
+        // repeated background of the image background element, also in the "background" shorthand, the URL is encoded
+        // for the style attribute and quoted by encoded or plain quotes or not at all. Only the properties in the style
+        // attributes of these tags are used, not of the content, other attributes, text or custom properties like "--background"
+        $style = '';
+        preg_match_all( '/<[a-z][a-z0-9-]*+' . Markdown::ATTRS . '>/i', $block, $tags );
+
+        foreach( $tags[0] as $idx => $tag )
         {
-            $img = ['<img src="' . $bg[1] . '">'];
+            if( $idx === 0 || preg_match( '/\bwp-block-cover__image-background\b/', Tags::attribute( $tag, 'class' ) ) ) {
+                $style .= ';' . Tags::attribute( $tag, 'style' );
+            }
         }
 
-        if( !empty( $img ) ) {
-            return $this->imageText( $this->image( $img[0] ), $this->stripWpComments( $inner ), $position );
+        if( !preg_match( '/(?:' . Tags::LINK_TAG . '\s*)?' . Tags::IMAGE_TAG . '(?:\s*<\/a>)?/i', $block, $img ) && preg_match( self::BACKGROUND, $style, $bg ) )
+        {
+            $img = ['<img src="' . str_replace( '"', '&quot;', trim( $bg[1] ) ) . '">'];
         }
 
-        $content = preg_match( '/<!--\s*wp:/', $inner ) ? $this->gutenbergBlocks( $inner ) : $this->classicBlocks( $inner );
-        return $this->merge( [$this->parseVideoBlock( $block ), ...$content] );
+        if( !empty( $img ) )
+        {
+            // the HTML anchors of the block and its containers are added by the caller, see anchor()
+            $entries = array_filter( Blocks::split( $inner ), fn( $entry ) => Blocks::strip( $entry['html'] ) !== '' );
+            $parts = array_map( fn( $entry ) => Blocks::strip( $entry['html'] ), $entries );
+            $text = array_filter( $entries, fn( $entry ) => !$this->columnText( $entry['type'], Blocks::strip( $entry['html'] ) ) ) === [];
+            $fileId = $this->image( $img[0] );
+
+            // the image-text element can carry the ID of one HTML anchor only and inner blocks like tables would be lost
+            // in its text, otherwise the image and the inner blocks are separate elements
+            if( $text && $this->anchorCount( $block, ...$parts ) <= 1 )
+            {
+                $result = $this->imageText( $fileId, Blocks::strip( $inner ), $position );
+
+                // links to the HTML anchor of an inner block point to the element containing its text
+                foreach( $parts as $part ) {
+                    $result = $this->anchor( $part, $result, $this->textIndex( $result ) ) ?? $result;
+                }
+
+                return $result;
+            }
+
+            $media = $fileId ? Elements::fileContent( 'image', $fileId ) : null;
+            $content = Blocks::has( $inner ) ? $this->gutenbergBlocks( $inner ) : $this->classicBlocks( $inner );
+
+            return ( $merged = Elements::merge( ...( $position === 'end' ? [...$content, $media] : [$media, ...$content] ) ) )['elements'] ? $merged : null;
+        }
+
+        $content = Blocks::has( $inner ) ? $this->gutenbergBlocks( $inner ) : $this->classicBlocks( $inner );
+        return ( $merged = Elements::merge( $this->parseVideoBlock( $block ), ...$content ) )['elements'] ? $merged : null;
     }
 
 
@@ -1459,21 +1916,33 @@ class Html extends BaseHtml
      *
      * @param array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null $result Content of the image block
      * @param array<mixed> $attrs Attributes of the image block with the "linkDestination"
+     * @param bool $caption TRUE if the text of the image-text element is the caption, FALSE if it's other text
      * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null Content with the link
      */
-    protected function imageLink( ?array $result, string $html, array $attrs ): ?array
+    protected function imageLink( ?array $result, string $html, array $attrs, bool $caption = true ): ?array
     {
         if( !$result || ( $attrs['linkDestination'] ?? '' ) !== 'custom'
-            || !preg_match( '/<a\b[^>]*\bhref=["\']([^"\']+)["\'][^>]*>\s*<img\b([^>]*)>/i', $html, $m ) )
-        {
+            || !preg_match( '/(<a\b' . Markdown::ATTRS . '>)\s*(<img\b' . Markdown::ATTRS . '>)/i', $html, $m )
+            || ( $href = trim( Tags::decodedAttribute( $m[1], 'href' ) ) ) === ''
+        ) {
             return $result;
         }
 
-        $label = preg_match( '/\balt=["\']([^"\']*)["\']/i', $m[2], $alt ) && trim( $alt[1] ) !== '' ? $alt[1] : $m[1];
-        $link = $this->text( '<p><a href="' . $m[1] . '">' . $label . '</a></p>' )['elements'][0] ?? null;
+        // the attributes may contain quotes and ">" within their values and "href" isn't matched in other attributes
+        // line breaks of the alternative text would split the link into one link per paragraph
+        $label = ( $alt = Tags::collapse( Tags::decodedAttribute( $m[2], 'alt' ) ) ) !== '' ? $alt : $href;
+        $link = $this->text( '<p><a href="' . Tags::encode( $href ) . '">' . Tags::encode( $label ) . '</a></p>' )['elements'][0] ?? null;
 
         if( ( $link['type'] ?? null ) !== 'text' || !is_string( $markdown = $link['data']['text'] ?? null ) ) {
             return $result;
+        }
+
+        // images which can't be imported keep their link with the alternative text, see unimported()
+        foreach( $result['elements'] as $element )
+        {
+            if( is_string( $text = $element['data']['text'] ?? null ) && str_contains( $text, $markdown ) ) {
+                return $result;
+            }
         }
 
         $first = $result['elements'][0] ?? [];
@@ -1484,10 +1953,56 @@ class Html extends BaseHtml
             return $result;
         }
 
-        $result['elements'][0]['data']['text'] = !str_contains( $text, "\n" ) && !str_contains( $text, '](' ) && preg_match( '/\]\((.*)\)$/s', $markdown, $url )
-            ? '[' . $text . '](' . $url[1] . ')' : $text . "\n\n" . $markdown;
+        // the URL follows the link text, whose brackets are escaped like in an alternative text of "b](/x", and the
+        // whitespace and parentheses of the URL are encoded. Unbalanced brackets of the caption like in "Size ] large"
+        // would end the link text, so they are escaped outside of code spans
+        if( $caption && !str_contains( $text, "\n" ) && !str_contains( $text, '](' ) && preg_match( '/^\[(?:\\\\.|[^\\\\\]])*+\]\(([^\s()]*+)\)$/', $markdown, $url ) )
+        {
+            $text = $this->result( preg_replace_callback( '/(?<![\\\\`])(`++)[\s\S]*?(?<!`)\1(?!`)|(?<!\\\\)((?:\\\\\\\\)*+)([\[\]])/', function( $m ) {
+                return isset( $m[3] ) ? $m[2] . '\\' . $m[3] : $m[0];
+            }, $text ), $text );
+
+            $result['elements'][0]['data']['text'] = '[' . $text . '](' . $url[1] . ')';
+            return $result;
+        }
+
+        $result['elements'][0]['data']['text'] = $text . "\n\n" . $markdown;
 
         return $result;
+    }
+
+
+    /**
+     * Returns the link destination of a classic image like the "linkDestination" attribute of image blocks.
+     *
+     * The classic editor links images to the image file ("media"), the attachment page ("attachment") or to
+     * any other URL ("custom"), only custom links are kept by imageLink().
+     *
+     * @param string $html Image with optional link around it like "<a href="/shop"><img src="a.jpg"></a>"
+     * @return string "none", "media", "attachment" or "custom"
+     */
+    protected function linkDestination( string $html ): string
+    {
+        if( !preg_match( '/^\s*<a\b[^>]*>/i', $html, $tag ) ) {
+            return 'none';
+        }
+
+        $href = Tags::decodedAttribute( $tag[0], 'href' );
+
+        if( preg_match( '/\srel=["\'][^"\']*\b(?:attachment|wp-att-\d+)\b/i', $tag[0] ) || preg_match( '/[?&]attachment_id=\d/i', $href ) ) {
+            return 'attachment';
+        }
+
+        return preg_match( '/\.(?:avif|bmp|gif|jpe?g|png|svg|tiff?|webp)$/i', (string) parse_url( $href, PHP_URL_PATH ) ) ? 'media' : 'custom';
+    }
+
+
+    /**
+     * Tests if WordPress expands shortcodes or embeds URLs in the HTML block.
+     */
+    protected function expands( string $block ): bool
+    {
+        return preg_match( Shortcode::pattern(), $block ) || preg_match( self::AUTOEMBED, $block );
     }
 
 
@@ -1518,34 +2033,6 @@ class Html extends BaseHtml
 
 
     /**
-     * Parses a standalone image (or linked image) into an image element, wrapping tags are ignored.
-     *
-     * @return array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>}|null
-     */
-    #[\Override]
-    protected function parseStandaloneImageBlock( string $block ): ?array
-    {
-        $stripped = strip_tags( $block, '<img><a>' );
-        $stripped = trim( $stripped );
-
-        $isLinkedImage = preg_match( '/^<a[^>]*>\s*<img[^>]+>\s*<\/a>$/is', $stripped );
-        $isBareImage = preg_match( '/^<img[^>]+\/>?$/is', $stripped );
-
-        if( !$isLinkedImage && !$isBareImage ) {
-            return null;
-        }
-
-        $fileId = $this->image( $block );
-
-        if( !$fileId ) {
-            return null;
-        }
-
-        return Elements::fileContent( 'image', $fileId );
-    }
-
-
-    /**
      * Parses an HTML table into a table element.
      *
      * @return ContentElements|null
@@ -1558,9 +2045,10 @@ class Html extends BaseHtml
 
         $rows = [];
         $header = '';
-        $plain = fn( string $html ) => trim( Html::decode( strip_tags( $this->result( preg_replace( '/<br\s*\/?>/i', ' ', $html ), $html ) ) ) );
-        // table cells are inline Markdown, so line breaks and paragraphs become spaces
-        $cell = fn( string $html ) => trim( $this->result( preg_replace( '/\s*\\?\n\s*/', ' ', $md = Markdown::fromHtml( $this->result( preg_replace( '/<br\s*\/?>/i', ' ', $html ), $html ) ) ), $md ) );
+        $plain = fn( string $html ) => trim( Tags::decode( strip_tags( $this->result( preg_replace( '/<br\s*\/?>/i', ' ', $html ), $html ) ) ) );
+        // table cells are inline Markdown, so line breaks, hard breaks ("\" at the end of the line) and paragraphs become
+        // spaces, escaped backslashes ("\\") before line breaks are text and kept
+        $cell = fn( string $html ) => trim( $this->result( preg_replace( '/[ \t]*(?<!\\\\)((?:\\\\\\\\)*)\\\\?\n\s*/', '$1 ', $md = Markdown::fromHtml( $this->result( preg_replace( '/<br\s*\/?>/i', ' ', $html ), $html ) ) ), $md ) );
         // cells spanning several columns or rows are followed by empty cells, so the columns of the rows match
         $section = function( string $html ) use ( $cell ): array {
             preg_match_all( '/<tr[^>]*>(.*?)<\/tr>/is', $html, $trs );
@@ -1648,9 +2136,9 @@ class Html extends BaseHtml
     {
         $url = null;
 
-        // Try <video> tag, then iframe/embed src attribute
-        if( preg_match( '/<video[^>]+src=["\']([^"\']+)["\']/', $block, $m ) ) {
-            $url = $m[1];
+        // Try <video> tag and its <source> tags, then iframe/embed src attribute
+        if( ( $source = $this->mediaSource( $block, 'video' ) ) !== '' ) {
+            $url = $source;
         } elseif( preg_match( '/<iframe\b[^>]*>/i', $block, $m ) ) {
             // iframes of other pages are kept like the ones of Custom HTML blocks
             return $this->iframe( $m[0] );
@@ -1658,20 +2146,21 @@ class Html extends BaseHtml
 
         // Try plain-text URL (YouTube/Vimeo embeds have URL as text content), also mobile, short, live and player URLs
         if( !$url && preg_match_all( '/https?:\/\/[^\s<>"\']+/i', $block, $m ) ) {
-            $url = current( preg_grep( self::VIDEO, $m[0] ) ?: [] ) ?: null;
+            $url = current( array_filter( $m[0], Embeds::isVideo( ... ) ) ) ?: null;
         }
 
         // YouTube and Vimeo videos can't be shown by video elements, unknown ones become links
-        if( $url && preg_match( self::VIDEO, $this->iframeSource( Html::decode( $url ) ) ) ) {
+        if( $url && Embeds::isVideo( $this->iframeSource( Tags::decode( $url ) ) ) ) {
             return $this->player( $url );
         }
 
         // the HTML entities like "&amp;" in the URL are decoded like by the browser
-        if( $url && ( $fileId = ( $this->file )( Html::decode( $url ), '' ) ) ) {
+        if( $url && ( $fileId = ( $this->file )( Tags::decode( $url ), '' ) ) ) {
             return Elements::fileContent( 'video', $fileId );
         }
 
-        return null;
+        // videos of <video> tags which can't be imported like relative URLs become links like in mediaShortcode()
+        return $source !== '' ? $this->link( $source ) : null;
     }
 
 
@@ -1685,179 +2174,14 @@ class Html extends BaseHtml
      */
     protected function player( string $url ): ?array
     {
-        $url = $this->iframeSource( Html::decode( $url ) );
+        $url = $this->iframeSource( Tags::decode( $url ) );
 
         // pages of the videos can't be shown in iframes, only their players
-        if( !preg_match( self::VIDEO, $url ) || !( $src = preg_match( '#\.com/(?:embed|video)/#i', $url ) ? $url : Embeds::player( $url ) ) ) {
+        if( !Embeds::isVideo( $url ) || !( $src = preg_match( '#\.com/(?:embed|video)/#i', $url ) ? $url : Embeds::player( $url ) ) ) {
             return null;
         }
 
         return Embeds::iframeContent( $src );
-    }
-
-
-    /**
-     * Returns TRUE if the HTML consists of tags without text or media only, e.g. the wrapping tags of a group.
-     */
-    protected function wrapper( string $html ): bool
-    {
-        return trim( strip_tags( $html ) ) === '' && !preg_match( '/<(?:img|video|audio|iframe|embed|object|hr|br)\b/i', $html );
-    }
-
-
-    /**
-     * Splits Gutenberg content into blocks with their wp type hints.
-     *
-     * Parses `<!-- wp:type -->...<!-- /wp:type -->` and self-closing `<!-- wp:type /-->` comments.
-     * Nested blocks are flattened — only top-level block types are used as hints, the blocks
-     * inside of groups are top-level blocks too.
-     *
-     * @return array<int, array{type: string|null, attrs: array<mixed>, html: string}>
-     */
-    protected function splitGutenbergBlocks( string $html ): array
-    {
-        $blocks = [];
-        $pattern = '/<!--\s*wp:(' . self::NAME . ')(\s+' . self::ATTRS . ')?\s*(\/)?-->/is';
-        $offset = 0;
-        $length = strlen( $html );
-
-        while( $offset < $length )
-        {
-            if( !preg_match( $pattern, $html, $m, PREG_OFFSET_CAPTURE, $offset ) ) {
-                // Remaining content after last block
-                $remaining = trim( substr( $html, $offset ) );
-                if( !empty( $remaining ) ) {
-                    $blocks[] = ['type' => null, 'attrs' => [], 'html' => $remaining];
-                }
-                break;
-            }
-
-            $matchPos = (int) $m[0][1];
-
-            // Content before this block comment (untyped)
-            if( $matchPos > $offset ) {
-                $before = trim( substr( $html, $offset, $matchPos - $offset ) );
-                if( !empty( $before ) ) {
-                    $blocks[] = ['type' => null, 'attrs' => [], 'html' => $before];
-                }
-            }
-
-            $type = $m[1][0];
-            $attrs = !empty( $m[2][0] ) ? (array) json_decode( trim( $m[2][0] ), true ) : [];
-            $selfClosing = !empty( $m[3][0] );
-
-            if( $selfClosing ) {
-                // Self-closing: <!-- wp:type /-->, footnotes, not replaced reusable blocks and dynamic blocks without content
-                $blocks[] = ['type' => $type, 'attrs' => $attrs, 'html' => ''];
-                $offset = $matchPos + strlen( $m[0][0] );
-                continue; // No content to extract
-            }
-
-            // Find matching closing comment, tracking depth for nested blocks
-            $searchPos = $matchPos + strlen( $m[0][0] );
-            $depth = 1;
-            $closeEnd = null;
-            $contentEnd = $searchPos;
-            $contentStart = $searchPos;
-
-            while( $depth > 0 && preg_match( '/<!--\s*(\/)?wp:' . preg_quote( $type, '/' ) . '(?:\s+' . self::ATTRS . ')?\s*(\/)?-->/is', $html, $cm, PREG_OFFSET_CAPTURE, $searchPos ) )
-            {
-                $isClosing = !empty( $cm[1][0] );
-                $isSelfClosing = !empty( $cm[2][0] );
-
-                if( $isSelfClosing ) {
-                    $searchPos = (int) $cm[0][1] + strlen( $cm[0][0] );
-                    continue;
-                }
-
-                if( $isClosing ) {
-                    $depth--;
-                    if( $depth === 0 ) {
-                        $closeEnd = (int) $cm[0][1] + strlen( $cm[0][0] );
-                        $contentEnd = (int) $cm[0][1];
-                    }
-                } else {
-                    $depth++;
-                }
-
-                $searchPos = (int) $cm[0][1] + strlen( $cm[0][0] );
-            }
-
-            if( $closeEnd !== null ) {
-                $content = trim( substr( $html, $contentStart, $contentEnd - $contentStart ) );
-                if( $type === 'group' || $type === 'tab-panels' || $this->wrapsBlocks( $type, $content ) ) {
-                    // groups and layout blocks of plugins only wrap other blocks, so the inner blocks are used without the wrapping tags
-                    $inner = $this->splitGutenbergBlocks( $content );
-                    array_push( $blocks, ...array_filter( $inner, fn( $block ) => $block['type'] !== null || !$this->wrapper( $block['html'] ) ) );
-                } elseif( $type === 'tabs' ) {
-                    array_push( $blocks, ...$this->splitTabsBlock( $content ) );
-                } elseif( !empty( $content ) ) {
-                    $blocks[] = ['type' => $type, 'attrs' => $attrs, 'html' => $content];
-                }
-                $offset = $closeEnd;
-            } else {
-                // No matching close found — skip the opening comment
-                $offset = $matchPos + strlen( $m[0][0] );
-            }
-        }
-
-        return $blocks;
-    }
-
-
-    /**
-     * Tests if the block of a plugin only wraps other blocks like the row and column blocks of page builders.
-     *
-     * Plugin blocks converted by the importer aren't containers.
-     */
-    protected function wrapsBlocks( string $type, string $content ): bool
-    {
-        return str_contains( $type, '/' ) && !str_starts_with( $type, 'core/' ) && $type !== 'syntaxhighlighter/code' && preg_match( '/<!--\s*wp:/', $content ) === 1;
-    }
-
-
-    /**
-     * Splits the content of a tabs block into the bold label of each tab panel followed by its inner blocks.
-     *
-     * The labels are the ones of the tab panels or the buttons of the tab list, which isn't used otherwise.
-     *
-     * @return array<int, array{type: string|null, attrs: array<mixed>, html: string}>
-     */
-    protected function splitTabsBlock( string $html ): array
-    {
-        $blocks = $labels = [];
-        $index = 0;
-
-        foreach( $this->splitGutenbergBlocks( $html ) as $entry )
-        {
-            if( $entry['type'] === 'tab-list' )
-            {
-                preg_match_all( '/<button\b[^>]*>(.*?)<\/button>/is', $entry['html'], $m );
-                $labels = $m[1];
-                continue;
-            }
-
-            if( $entry['type'] !== 'tab-panel' )
-            {
-                if( $entry['type'] !== null || !$this->wrapper( $entry['html'] ) ) {
-                    $blocks[] = $entry;
-                }
-                continue;
-            }
-
-            $label = is_string( $l = $entry['attrs']['label'] ?? null ) && trim( $l ) !== '' ? $l : ( $labels[$index] ?? '' );
-            $label = trim( strip_tags( $label, '<strong><b><em><i><a><code>' ) );
-            $index++;
-
-            if( $label !== '' ) {
-                $blocks[] = ['type' => 'tab-label', 'attrs' => [], 'html' => '<p><strong>' . $label . '</strong></p>'];
-            }
-
-            $inner = $this->splitGutenbergBlocks( $entry['html'] );
-            array_push( $blocks, ...array_filter( $inner, fn( $block ) => $block['type'] !== null || !$this->wrapper( $block['html'] ) ) );
-        }
-
-        return $blocks;
     }
 
 
@@ -1870,14 +2194,15 @@ class Html extends BaseHtml
     protected function splitIntoBlocks( string $html ): array
     {
         $pattern = '/(<h[1-6][^>]*>.*?<\/h[1-6]>|<pre[^>]*>.*?<\/pre>|<details\b[^>]*>.*?<\/details>|<div\s+class="(?:tip|note|caution)"[^>]*>.*?<\/div>)/is';
-        $parts = preg_split( $pattern, $html, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY ) ?: [];
+        $parts = preg_split( $pattern, $html, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+        $parts = $parts === false ? [$html] : $parts;
 
         $blocks = [];
 
         foreach( $parts as $part )
         {
             $part = trim( $part );
-            if( empty( $part ) ) {
+            if( $part === '' ) {
                 continue;
             }
 
@@ -1888,16 +2213,22 @@ class Html extends BaseHtml
 
             // lists, quotes and tables aren't split by blank lines or images in between like by wpautop()
             $containers = [];
-            $part = $this->result( preg_replace_callback( '#<(ul|ol|dl|blockquote|table)\b[^>]*>(?:[^<]++|<(?!/?\1\b)|(?R))*</\1>#is', function( $m ) use ( &$containers ) {
+            $replaced = preg_replace_callback( '#<(ul|ol|dl|blockquote|table)\b[^>]*>(?:[^<]++|<(?!/?\1\b)|(?R))*+</\1>#is', function( $m ) use ( &$containers ) {
                 $containers[] = $this->container( $m[0], $m[1] );
                 return "\x00" . ( count( $containers ) - 1 ) . "\x00";
-            }, $part ), $part );
+            }, $part );
 
-            $subParts = preg_split( '/(\n\s*\n|(?:<a[^>]*>\s*<img[^>]+>\s*<\/a>)|(?:<img[^>]+\/?>))/is', $part, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY ) ?: [];
+            // the part is split without protecting the containers if they aren't found, otherwise the images after
+            // the first one would be lost in one block
+            $part = $this->result( $replaced, $part );
+
+            // the part is one block if splitting failed instead of losing its content
+            $subParts = preg_split( '/(\n\s*\n|(?:' . Tags::LINK_TAG . '\s*' . Tags::IMAGE_TAG . '\s*<\/a>)|' . Tags::IMAGE_TAG . ')/is', $part, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+            $subParts = $subParts === false ? [$part] : $subParts;
 
             foreach( $subParts as $sub ) {
                 $sub = trim( $this->result( preg_replace_callback( '/\x00(\d+)\x00/', fn( $m ) => $containers[(int) $m[1]] ?? '', $sub ), $sub ) );
-                if( !empty( $sub ) ) {
+                if( $sub !== '' ) {
                     $blocks[] = $sub;
                 }
             }
@@ -1919,7 +2250,7 @@ class Html extends BaseHtml
             return $this->result( preg_replace( '/\n\s*\n/', "\n", $html ), $html );
         }
 
-        $paras = array_filter( array_map( 'trim', preg_split( '/\n\s*\n/', $m[2] ) ?: [] ) );
+        $paras = array_filter( array_map( 'trim', preg_split( '/\n\s*\n/', $m[2] ) ?: [] ), fn( $para ) => $para !== '' );
         $paras = array_map( fn( $para ) => preg_match( '/^<(?:p|ul|ol|dl|h[1-6]|pre|div|blockquote|table|figure|cite)\b/i', $para ) ? $para : '<p>' . $para . '</p>', $paras );
 
         return $m[1] . implode( "\n", $paras ) . $m[3];
@@ -1986,7 +2317,7 @@ class Html extends BaseHtml
     {
         $caption = $attrs['caption'] ?? null;
 
-        if( $caption === null && preg_match( '#((?:<a [^>]+>\s*)?<img [^>]+>(?:\s*</a>)?)(.*)#is', $content, $m ) ) {
+        if( $caption === null && preg_match( '#((?:' . Tags::LINK_TAG . '\s*)?' . Tags::IMAGE_TAG . '(?:\s*</a>)?)(.*)#is', $content, $m ) ) {
             [$content, $caption] = [$m[1], trim( $m[2] )];
         }
 
@@ -2016,12 +2347,13 @@ class Html extends BaseHtml
             return $result;
         }
 
-        $src = Html::decode( $url );
+        $src = Tags::decode( $url );
 
         foreach( Shortcode::EXTENSIONS as $tag => $exts )
         {
+            // the attributes of shortcodes are HTML encoded and decoded by mediaShortcode()
             if( preg_match( '#^https?://.+?\.(?:' . implode( '|', $exts ) . ')$#i', $src ) ) {
-                return $this->mediaShortcode( $tag, ['src' => $src] );
+                return $this->mediaShortcode( $tag, ['src' => $url] );
             }
         }
 
@@ -2046,7 +2378,7 @@ class Html extends BaseHtml
     /**
      * Converts a gallery shortcode with attachment IDs into a slideshow element or an image element for one image.
      *
-     * Galleries without IDs show the images attached to the post, their IDs are added by Reader::galleries() before.
+     * Galleries without IDs show the images attached to the post, their IDs are added by Shortcode::galleries() before.
      *
      * @param array<string, string> $attrs Attributes of the shortcode, "ids" or "include" contain the attachment IDs
      * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null
@@ -2055,9 +2387,7 @@ class Html extends BaseHtml
     {
         if( !( $ids = Shortcode::ids( $attrs ) ) )
         {
-            if( $this->warn ) {
-                ( $this->warn )( '  Gallery shortcode without images skipped' );
-            }
+            $this->warn( '  Gallery shortcode without images skipped' );
             return null;
         }
 
@@ -2068,13 +2398,11 @@ class Html extends BaseHtml
 
 
     /**
-     * Skips playlist shortcodes whose files aren't found, the others are replaced by Reader::playlists() before.
+     * Skips playlist shortcodes whose files aren't found, the others are replaced by Shortcode::playlists() before.
      */
     protected function playlistShortcode(): null
     {
-        if( $this->warn ) {
-            ( $this->warn )( '  Playlist shortcode without files skipped' );
-        }
+        $this->warn( '  Playlist shortcode without files skipped' );
 
         return null;
     }
@@ -2087,7 +2415,7 @@ class Html extends BaseHtml
      */
     protected function link( string $url ): ?array
     {
-        $url = htmlspecialchars( Html::decode( $url ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+        $url = htmlspecialchars( Tags::decode( $url ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
         return $this->text( '<p><a href="' . $url . '">' . $url . '</a></p>' );
     }
 
@@ -2103,12 +2431,10 @@ class Html extends BaseHtml
      */
     protected function mediaShortcode( string $tag, array $attrs ): ?array
     {
-        // shortcodes without URL show the first file attached to the post, which is added by Reader::playlists() before
+        // shortcodes without URL show the first file attached to the post, which is added by Shortcode::playlists() before
         if( ( $url = Shortcode::source( $tag, $attrs ) ) === '' )
         {
-            if( $this->warn ) {
-                ( $this->warn )( '  ' . ucfirst( $tag ) . ' shortcode without file skipped' );
-            }
+            $this->warn( '  ' . ucfirst( $tag ) . ' shortcode without file skipped' );
             return null;
         }
 
@@ -2118,19 +2444,10 @@ class Html extends BaseHtml
         }
 
         // the video shortcode plays YouTube and Vimeo videos by their players
-        if( $tag === 'video' && preg_match( self::VIDEO, $this->iframeSource( Html::decode( $url ) ) ) ) {
+        if( $tag === 'video' && Embeds::isVideo( $this->iframeSource( Tags::decode( $url ) ) ) ) {
             return $this->player( $url ) ?? $this->link( $url );
         }
 
-        return ( $fileId = ( $this->file )( Html::decode( $url ), '' ) ) ? Elements::fileContent( $tag, $fileId ) : $this->link( $url );
-    }
-
-
-    /**
-     * Strips all WordPress block comments from HTML.
-     */
-    protected function stripWpComments( string $html ): string
-    {
-        return trim( $this->result( preg_replace( '/<!--\s*\/?wp:[^>]*-->/i', '', $html ), $html ) );
+        return ( $fileId = ( $this->file )( Tags::decode( $url ), '' ) ) ? Elements::fileContent( $tag, $fileId ) : $this->link( $url );
     }
 }

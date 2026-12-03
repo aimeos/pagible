@@ -100,7 +100,7 @@ class Site
      * Returns the IDs of the category and its parent categories Joomla knows.
      *
      * Joomla only loads the published categories guests can see, so the parents aren't known if
-     * one of the categories is unpublished, archived or restricted. Unlike RouteCategories::lineage(),
+     * one of the categories is unpublished, archived or restricted. Unlike CategoryTree::rootIds(),
      * which only gets the routed categories and needs the path up to the root, the path may end at an unknown category.
      *
      * @return list<int> Category IDs, the category first, only the category if a category of the path isn't public
@@ -109,7 +109,7 @@ class Site
     {
         $lineage = CategoryTree::lineage( $this->categories, $catId );
 
-        foreach( $lineage->categories as $category )
+        foreach( $lineage['categories'] as $category )
         {
             if( !$this->access->categoryPublic( $category ) ) {
                 return [$catId];
@@ -117,7 +117,7 @@ class Site
         }
 
         // the ID of the first unknown category like the root is part of the path
-        return $lineage->pathIds();
+        return CategoryTree::pathIds( $lineage );
     }
 
 
@@ -214,7 +214,7 @@ class Site
      * Without language filter, all modules and fields are shown, otherwise only the ones inPageLanguage().
      *
      * Other checks of the languages differ: itemShows() uses the menu items for articles like this except in Joomla 3,
-     * Row::inLanguage() matches the menu items of the routes of a language and Homes::home() prefers the
+     * Row::inLanguage() matches the menu items of the routes of a language and Home::item() prefers the
      * home menu item of the import language over the one for all languages.
      *
      * @param string $language Joomla language tag of the module or field

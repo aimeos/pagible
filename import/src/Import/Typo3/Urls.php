@@ -7,8 +7,9 @@
 
 namespace Aimeos\Cms\Import\Typo3;
 
+use Aimeos\Cms\Import\Elements;
+use Aimeos\Cms\Import\Html;
 use Aimeos\Cms\Utils;
-use Illuminate\Support\Collection;
 
 
 /**
@@ -16,20 +17,18 @@ use Illuminate\Support\Collection;
  *
  * The translation passed to the methods is the TYPO3 language of the content which is built:
  * its UID, the domain of the source page if the translation is on a separate domain and
- * optionally the UIDs of the fallback languages of the site configuration in their order.
+ * optionally the UIDs of the fallback languages of the site configuration in their order. Links to
+ * translations on another domain than the content contain the domain of the translation too.
  *
- * @phpstan-type Translation array{uid: int, source: string, chain?: array<int, int>}|null
+ * @phpstan-type Translation array{uid: int, source: string, chain?: array<int, int>, domain?: string}|null
  */
 class Urls
 {
-    /** @var array<int, Collection<int, mixed>>|null Possible shortcut targets grouped by the UID of their parent page */
-    protected ?array $children = null;
-
     /**
-     * @param Collection<int, mixed> $pages TYPO3 pages keyed by UID
-     * @param array<int, array<int, string>> $translations URL paths of the TYPO3 page translations by the UID of the page in default language and the language UID
+     * @param Tree $tree TYPO3 page tree with the pages and the targets of shortcuts to subpages
+     * @param array<int, array<int, string>> $slugs URL paths of the TYPO3 page translations by the UID of the page in default language and the language UID
      */
-    public function __construct( protected Collection $pages, protected array $translations )
+    public function __construct( protected Tree $tree, protected array $slugs )
     {
     }
 
@@ -42,9 +41,7 @@ class Urls
     public function page( int $uid, string $fragment = '', ?array $translation = null ): ?string
     {
         // spacers, folders and recyclers aren't imported, backend user sections and pages for frontend users aren't linked by TYPO3
-        if( !( $page = $this->pages->get( $uid ) ) || ( $doktype = (int) ( $page->doktype ?? 1 ) ) >= 199 || $doktype === Tree::BE_SECTION
-            || Tree::restricted( (object) ['fe_group' => $page->fe_group ?? ''] ) !== null
-        ) {
+        if( !( $page = $this->tree->page( $uid ) ) || !Tree::linkable( $page ) ) {
             return null;
         }
 
@@ -79,8 +76,8 @@ class Urls
     public function redirects( object $t3Page ): bool
     {
         return match( (int) ( $t3Page->doktype ?? 1 ) ) {
-            3, 4 => true,
-            7 => !empty( $t3Page->mount_pid_ol ),
+            Tree::EXTERNAL, Tree::SHORTCUT => true,
+            Tree::MOUNT_POINT => !empty( $t3Page->mount_pid_ol ),
             default => false,
         };
     }
@@ -93,16 +90,7 @@ class Urls
      */
     public static function anchor( int $uid ): string
     {
-        $base64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-        $hash = hash( 'sha256', 'typo3-content:' . $uid, true );
-        // the same format as the IDs of Utils::uid() whose first character is a letter
-        $id = $base64[ord( $hash[0] ) % 52];
-
-        for( $i = 1; $i < 6; $i++ ) {
-            $id .= $base64[ord( $hash[$i] ) & 63];
-        }
-
-        return $id;
+        return Elements::stableId( hash( 'sha256', 'typo3-content:' . $uid, true ) );
     }
 
 
@@ -143,51 +131,27 @@ class Urls
         $doktype = (int) ( $t3Page->doktype ?? 0 );
 
         // only http(s) URLs and paths are allowed, not e.g. "javascript:" URLs
-        if( $doktype === 3 ) {
+        if( $doktype === Tree::EXTERNAL ) {
             return $this->external( trim( (string) ( $t3Page->url ?? '' ) ), $translation, $seen );
         }
 
         // mount points showing the mounted page tree use the URL of the mounted page
-        if( $doktype === 7 && !empty( $t3Page->mount_pid_ol ) )
+        if( $doktype === Tree::MOUNT_POINT && !empty( $t3Page->mount_pid_ol ) )
         {
-            $target = $this->pages->get( (int) ( $t3Page->mount_pid ?? 0 ) );
+            $target = $this->tree->page( (int) ( $t3Page->mount_pid ?? 0 ) );
             return $target ? $this->destination( $target, $translation, $seen ) : '';
         }
 
-        if( $doktype === 4 )
+        if( $doktype === Tree::SHORTCUT )
         {
-            $target = match( (int) ( $t3Page->shortcut_mode ?? 0 ) ) {
-                0 => $this->pages->get( (int) ( $t3Page->shortcut ?? 0 ) ),
-                1 => $this->children( (int) ( ( $t3Page->shortcut ?? 0 ) ?: $uid ) )->first(),
-                2 => $this->children( (int) ( ( $t3Page->shortcut ?? 0 ) ?: $uid ) )->first(), // random subpages can't be imported, the first one is used
-                3 => $this->pages->get( (int) ( $t3Page->pid ?? 0 ) ),
-                default => null,
-            };
+            $target = $this->tree->page( $this->tree->shortcut( $t3Page ) );
 
             // shortcuts to themselves are ignored
             return $target && (int) $target->uid !== $uid ? $this->destination( $target, $translation, $seen ) : '';
         }
 
         // the targets of shortcuts and mount points must be linkable themselves
-        return $doktype >= 199 || $doktype === Tree::BE_SECTION || Tree::restricted( (object) ['fe_group' => $t3Page->fe_group ?? ''] ) !== null
-            ? '' : $this->url( $t3Page, $translation );
-    }
-
-
-    /**
-     * Returns the subpages of the page which can be the target of a shortcut in their order.
-     *
-     * Like TYPO3 for anonymous visitors, hidden pages, pages restricted to frontend user groups,
-     * expired and scheduled pages, spacers, folders, recyclers and backend user sections are skipped.
-     *
-     * @return Collection<int, mixed> TYPO3 pages
-     */
-    protected function children( int $pid ): Collection
-    {
-        $this->children ??= $this->pages->filter( fn( $page ) => empty( $page->hidden ) && (int) ( $page->doktype ?? 1 ) < 199
-            && (int) ( $page->doktype ?? 1 ) !== 6 && Tree::restricted( $page ) === null )->groupBy( fn( $page ) => (int) ( $page->pid ?? 0 ) )->all();
-
-        return $this->children[$pid] ?? Collection::make();
+        return Tree::linkable( $t3Page ) ? $this->url( $t3Page, $translation ) : '';
     }
 
 
@@ -197,20 +161,20 @@ class Urls
      * Links to pages (t3://page) are resolved and URLs without scheme like "www.example.com" are
      * prefixed by "https://" like TYPO3 does. Only http(s) URLs and paths are allowed.
      *
-     * @param array{uid: int, source: string, chain?: array<int, int>}|null $translation TYPO3 language of the translation
+     * @param Translation $translation TYPO3 language of the translation
      * @param array<int, bool> $seen UIDs of the pages already visited
      */
     protected function external( string $url, ?array $translation, array $seen ): string
     {
         if( preg_match( '#^t3://page\?(?:.*&)?uid=(\d+)(?:[^\#]*)(?:\#(.*))?$#i', $url, $match ) )
         {
-            $target = $this->pages->get( (int) $match[1] );
+            $target = $this->tree->page( (int) $match[1] );
             $path = $target ? $this->destination( $target, $translation, $seen ) : '';
 
             return $path !== '' && !empty( $match[2] ) ? $path . '#' . self::fragment( $match[2] ) : $path;
         }
 
-        if( $url !== '' && !preg_match( '#^(?:[a-z][a-z0-9+.-]*:|/)#i', $url ) && preg_match( '#^[\w-]+(?:\.[\w-]+)+(?:[/:?\#]|$)#', $url ) ) {
+        if( $url !== '' && !preg_match( '#^(?:' . Html::SCHEME . '|/)#i', $url ) && preg_match( '#^[\w-]+(?:\.[\w-]+)+(?:[/:?\#]|$)#', $url ) ) {
             $url = 'https://' . $url;
         }
 
@@ -243,13 +207,17 @@ class Urls
 
         foreach( [$translation['uid'], ...( $translation['chain'] ?? [] )] as $langUid )
         {
-            if( ( $slug = $this->translations[$uid][$langUid] ?? null ) !== null ) {
-                return '/' . self::slug( $slug );
+            if( ( $slug = $this->slugs[$uid][$langUid] ?? null ) !== null )
+            {
+                // translations on another domain than the content are linked by absolute URLs
+                $domain = $langUid === $translation['uid'] ? $translation['domain'] ?? '' : '';
+                return ( $domain !== '' ? 'https://' . $domain : '' ) . '/' . self::slug( $slug );
             }
         }
 
         // pages hidden if they aren't translated and pages hidden in the default language aren't linked without translation
-        if( $config & 3 ) {
+        // explicit links to the default language ("_language=0") only skip pages hidden in the default language
+        if( $config & ( $translation['uid'] === 0 ? 1 : 3 ) ) {
             return '';
         }
 

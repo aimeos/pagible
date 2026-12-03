@@ -154,11 +154,17 @@ class Access
      * This mirrors the article model of Joomla 3.x (as of 3.10), 4.x and 5.x, whose getItem() only joins the
      * category of the article and requires "c.published > 0". The "badcats" subquery of older Joomla versions
      * like 2.5, which also hid articles below unpublished or trashed parent categories, isn't mirrored.
+     * Articles whose category doesn't exist anymore are hidden too because Joomla joins the category. Articles
+     * without category ID are kept.
      *
      * @param bool $own TRUE if a menu item links to the article
      */
     public function articleHidden( int $catId, bool $own ): bool
     {
+        if( $catId > 0 && !$this->categories->has( $catId ) ) {
+            return true;
+        }
+
         if( $own ) {
             return !$this->stateVisible( $this->categories->get( $catId ) );
         }
@@ -185,7 +191,7 @@ class Access
             }
         }
 
-        $catId = Article::catId( $article );
+        $catId = Row::catId( $article );
         return $own ? $this->categoryLevelRestriction( $this->categories->get( $catId ) ) : $this->ancestorLevelRestriction( $catId );
     }
 

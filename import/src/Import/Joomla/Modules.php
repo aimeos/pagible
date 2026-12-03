@@ -15,12 +15,10 @@ use Illuminate\Support\Collection;
  *
  * Custom modules are inserted by their content, other modules aren't supported and removed.
  *
- * @phpstan-import-type Args from Shortcodes
+ * @phpstan-import-type Args from Prepare
  */
 class Modules
 {
-    use Remembers;
-
     /** Prefix of the module types, which can be omitted in the shortcodes */
     protected const PREFIX = 'mod_';
     /** Type of the custom modules, the only supported ones */
@@ -50,12 +48,14 @@ class Modules
     protected ?Collection $modules = null;
     /** @var array<string, Collection<int, \stdClass>>|null Published modules guests can see by lower case position, built on first use */
     protected ?array $positions = null;
-    /** @var array<string, mixed> Values fetched once by cache key like the menu assignments, NULL ones are cached too */
-    protected array $cache = [];
+    /** @var array{0: array<int|string, list<int>>|null}|null Menu assignments of the modules wrapped in an array once fetched, so unknown (NULL) ones are cached too */
+    protected ?array $menus = null;
     /** @var array<string, bool> Texts of the module shortcodes replaced at the moment as keys, so modules loading themselves aren't inserted again */
     protected array $loading = [];
     /** Number of shortcodes kept because their modules were loading at the moment, see kept() */
     protected int $kept = 0;
+    /** @var list<list<\Closure(): void>> Warnings of the replacements in progress by nesting level, shown only if they succeed, see guard() */
+    protected array $pending = [];
 
 
     /**
@@ -95,7 +95,7 @@ class Modules
         }
 
         $modules = $this->select( $shortcode->name, $shortcode->args, $rendering->language, $rendering->itemId );
-        $style = $shortcode->args['style'] ?? Shortcodes::NO_STYLE;
+        $style = $shortcode->args['style'] ?? Prepare::NO_STYLE;
         $html = '';
 
         $this->loading[$key] = true;
@@ -106,7 +106,7 @@ class Modules
             {
                 if( $this->type( $module ) !== self::CUSTOM )
                 {
-                    ( $this->warnOnce )( sprintf( self::UNSUPPORTED, Row::label( $module ), $key ) );
+                    $this->warn( sprintf( self::UNSUPPORTED, Row::label( $module ), $key ) );
                     continue;
                 }
 
@@ -123,14 +123,68 @@ class Modules
 
 
     /**
+     * Runs the replacement of the shortcodes and applies its side effects only if it succeeds.
+     *
+     * The regular expressions replace the shortcodes one after another and can fail after some of them, then the
+     * HTML is kept unchanged. The warnings about removed modules and the shortcodes kept because their modules were
+     * loading belong to the discarded replacements then, so they are dropped. Nested replacements of the module
+     * contents pass their warnings to the enclosing one, which shows them if it succeeds too.
+     *
+     * @param \Closure(): ?string $replace Returns the HTML with the replaced shortcodes or NULL if the replacement failed
+     * @return string|null HTML with the replaced shortcodes or NULL if the replacement failed
+     */
+    public function guard( \Closure $replace ): ?string
+    {
+        $kept = $this->kept;
+        [$html, $warnings] = $this->collect( $replace );
+
+        if( $html === null )
+        {
+            $this->kept = $kept;
+            return null;
+        }
+
+        foreach( $warnings as $warning ) {
+            $this->defer( $warning );
+        }
+
+        return $html;
+    }
+
+
+    /**
      * Returns the number of shortcodes kept so far because their modules were loading at the moment.
      *
      * Modules prepared without keeping a shortcode don't depend on the shortcodes replaced around them,
-     * so their prepared contents can be reused, see ModulePreparer::module().
+     * so their prepared contents can be reused, see Prepare::module().
      */
     public function kept(): int
     {
         return $this->kept;
+    }
+
+
+    /**
+     * Runs the closure and returns its result together with the warnings raised meanwhile instead of showing them.
+     *
+     * The caller passes the warnings to defer() if they should be shown, e.g. Prepare::module() which also
+     * shows them again when it reuses the prepared module contents.
+     *
+     * @template T
+     * @param \Closure(): T $run Closure whose warnings are collected
+     * @return array{0: T, 1: list<\Closure(): void>} Result of the closure and its warnings
+     */
+    public function collect( \Closure $run ): array
+    {
+        $this->pending[] = [];
+
+        try {
+            $result = $run();
+        } finally {
+            $warnings = (array) array_pop( $this->pending );
+        }
+
+        return [$result, $warnings];
     }
 
 
@@ -155,7 +209,7 @@ class Modules
     protected function menus(): ?array
     {
         // NULL is a valid result, which is cached too
-        return $this->remember( $this->cache, 'menus', fn() => $this->reader->moduleMenus() );
+        return ( $this->menus ??= [$this->reader->moduleMenus()] )[0];
     }
 
 
@@ -239,7 +293,7 @@ class Modules
      */
     protected function showsTitle( \stdClass $module, string $style ): bool
     {
-        $styled = array_diff( explode( ' ', $style ), [Shortcodes::NO_STYLE, ''] ) !== [];
+        $styled = array_diff( explode( ' ', $style ), [Prepare::NO_STYLE, ''] ) !== [];
         return !empty( $module->showtitle ?? self::SHOW_TITLE ) && $styled;
     }
 
@@ -262,7 +316,7 @@ class Modules
     /**
      * Returns the modules the shortcode inserts.
      *
-     * @param string $name Shortcode name, i.e. Shortcodes::LOAD_POSITION, Shortcodes::LOAD_MODULE or Shortcodes::LOAD_MODULE_ID
+     * @param string $name Shortcode name, i.e. Prepare::LOAD_POSITION, Prepare::LOAD_MODULE or Prepare::LOAD_MODULE_ID
      * @param Args $args Module position, module type and title or module ID and the module style by name
      * @param string $language Joomla language tag of the article or category
      * @param int $itemId ID of the menu item Joomla shows the article or category in, 0 for none
@@ -276,14 +330,14 @@ class Modules
         // the modules of a position are indexed, the others are tested by the cheap tests of the shortcode
         // before the ones of the language and menu assignment, the remaining shortcode is LOAD_MODULE
         [$candidates, $selected] = match( $name ) {
-            Shortcodes::LOAD_POSITION => [$this->positioned( $args['position'] ?? '' ), fn( $module ) => true],
-            Shortcodes::LOAD_MODULE_ID => [$this->modules(), fn( $module ) => Value::string( $module->id ?? null ) === ( $args['id'] ?? '' )],
+            Prepare::LOAD_POSITION => [$this->positioned( $args['position'] ?? '' ), fn( $module ) => true],
+            Prepare::LOAD_MODULE_ID => [$this->modules(), fn( $module ) => Value::string( $module->id ?? null ) === ( $args['id'] ?? '' )],
             default => [$this->modules(), fn( $module ) => $this->typed( $module, $args['type'] ?? '' ) && $titled( $module )],
         };
         $shown = fn( $module ) => $selected( $module ) && $this->site->shows( Row::language( $module ), $language ) && $this->assigned( $module, $itemId );
         $modules = $candidates->filter( $shown );
 
-        return $name === Shortcodes::LOAD_MODULE ? $modules->take( 1 ) : $modules;
+        return $name === Prepare::LOAD_MODULE ? $modules->take( 1 ) : $modules;
     }
 
 
@@ -336,5 +390,33 @@ class Modules
         }
 
         return false;
+    }
+
+
+    /**
+     * Shows the warning or passes it to the replacement in progress, which shows it if it succeeds, see guard().
+     *
+     * Prepare uses it for the warnings about failed replacements in module contents, which belong to the
+     * replacements around them too, so they are dropped if these fail and the modules aren't reused.
+     *
+     * @param \Closure(): void $warning Shows the warning
+     */
+    public function defer( \Closure $warning ): void
+    {
+        if( $this->pending === [] ) {
+            $warning();
+            return;
+        }
+
+        $this->pending[array_key_last( $this->pending )][] = $warning;
+    }
+
+
+    /**
+     * Shows the warning once or passes it to the replacement in progress, which shows it if it succeeds, see guard().
+     */
+    protected function warn( string $message ): void
+    {
+        $this->defer( fn() => ( $this->warnOnce )( $message ) );
     }
 }

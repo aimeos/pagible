@@ -19,8 +19,8 @@ use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageView;
+use Aimeos\Cms\Models\Version;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -33,25 +33,11 @@ use Aimeos\Cms\Commands\WpImport;
 use Illuminate\Database\Events\TransactionCommitted;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
-use Tests\CmsWithMigrations;
 use Tests\ImportTestAbstract;
 
 class ImportTest extends ImportTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
-
-
-    protected function defineEnvironment( $app )
-    {
-        parent::defineEnvironment( $app );
-
-        $app['config']->set( 'database.connections.wordpress', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'foreign_key_constraints' => true,
-        ] );
-    }
+    protected string $source = 'wordpress';
 
 
     protected function setUp(): void
@@ -74,6 +60,7 @@ class ImportTest extends ImportTestAbstract
         } );
 
         Schema::connection( 'wordpress' )->create( 'wp_postmeta', function( Blueprint $table ) {
+            $table->id( 'meta_id' );
             $table->unsignedBigInteger( 'post_id' );
             $table->string( 'meta_key' );
             $table->text( 'meta_value' )->nullable();
@@ -109,9 +96,8 @@ class ImportTest extends ImportTestAbstract
 
         $this->assertSame( 2, $reader->count() );
         $this->assertSame( [3, 1], $ids );
-        $this->assertSame( [3, 1], $reader->cursor()->map( fn( $row ) => $reader->post( $row )->ID )->all() );
         $this->assertSame( ['a.png' => 4], iterator_to_array( $reader->basenames() ) );
-        $this->assertSame( [4 => ['guid' => 'https://wp.org/a.png', 'title' => 'A', 'mime' => 'image/png', 'url' => 'https://wp.org/a.png', 'alt' => '']], $reader->attachments( [4, 5, 9, 4] ) );
+        $this->assertSame( [4 => ['guid' => 'https://wp.org/a.png', 'title' => 'A', 'mime' => 'image/png', 'url' => 'https://wp.org/a.png', 'alt' => '', 'modified' => '']], $reader->attachments( [4, 5, 9, 4] ) );
         $this->assertSame( [], $reader->attachments( [] ) );
         $this->assertEquals( [1 => '4', 2 => '4'], $reader->thumbnails( [1, 2, 3] ) );
         $this->assertEquals( [1 => '4'], $reader->thumbnails( [1] ) );
@@ -119,6 +105,119 @@ class ImportTest extends ImportTestAbstract
 
         $this->expectException( \UnexpectedValueException::class );
         $reader->post( (object) ['ID' => 'x'] );
+    }
+
+
+    public function testReaderUsesFirstValueOfDuplicatePostMeta(): void
+    {
+        DB::connection( 'wordpress' )->table( 'wp_postmeta' )->insert( [
+            ['post_id' => 1, 'meta_key' => '_thumbnail_id', 'meta_value' => '4'],
+            ['post_id' => 1, 'meta_key' => '_thumbnail_id', 'meta_value' => '5'],
+            ['post_id' => 1, 'meta_key' => '_yoast_wpseo_title', 'meta_value' => 'First'],
+            ['post_id' => 1, 'meta_key' => '_yoast_wpseo_title', 'meta_value' => 'Second'],
+            ['post_id' => 1, 'meta_key' => '_yoast_wpseo_metadesc', 'meta_value' => ''],
+            ['post_id' => 1, 'meta_key' => '_yoast_wpseo_metadesc', 'meta_value' => 'Second'],
+            ['post_id' => 2, 'meta_key' => '_thumbnail_id', 'meta_value' => null],
+            ['post_id' => 2, 'meta_key' => '_thumbnail_id', 'meta_value' => '6'],
+            ['post_id' => 2, 'meta_key' => '_yoast_wpseo_title', 'meta_value' => null],
+            ['post_id' => 2, 'meta_key' => '_yoast_wpseo_title', 'meta_value' => 'Second'],
+            ['post_id' => 1, 'meta_key' => 'field', 'meta_value' => null],
+            ['post_id' => 1, 'meta_key' => 'field', 'meta_value' => 'Second'],
+        ] );
+
+        // like get_post_meta() of WordPress, the first value is used even if it's empty or NULL
+        $reader = new WordPress\Reader( DB::connection( 'wordpress' ) );
+        $this->assertEquals( [1 => '4'], $reader->thumbnails( [1, 2] ) );
+        $this->assertSame( [1 => ['_yoast_wpseo_title' => 'First']], $reader->seo( [1, 2] ) );
+        $this->assertSame( [1 => ['field' => null]], $reader->fields( [1, 2], ['field'] ) );
+    }
+
+
+    public function testReaderFindsPostsUsingChangedPatternsWithWhitespace(): void
+    {
+        $post = ['post_status' => 'publish', 'post_date' => '2026-01-01 00:00:00', 'post_excerpt' => '', 'post_mime_type' => '', 'guid' => ''];
+        Schema::connection( 'wordpress' )->table( 'wp_posts', fn( Blueprint $table ) => $table->dateTime( 'post_modified_gmt' )->nullable() );
+        DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
+            ['ID' => 40, 'post_type' => 'wp_block', 'post_name' => 'block', 'post_title' => 'Block', 'post_content' => '<p>Block</p>', 'post_modified_gmt' => '2026-09-01 00:00:00'] + $post,
+            ['ID' => 41, 'post_type' => 'post', 'post_name' => 'spaced', 'post_title' => 'Spaced', 'post_content' => '<!-- wp:block {"ref": 40} /-->', 'post_modified_gmt' => '2026-01-01 00:00:00'] + $post,
+            ['ID' => 46, 'post_type' => 'wp_block', 'post_name' => 'old', 'post_title' => 'Old', 'post_content' => '<p>Old</p>', 'post_modified_gmt' => '2026-01-01 00:00:00'] + $post,
+            ['ID' => 42, 'post_type' => 'post', 'post_name' => 'other', 'post_title' => 'Other', 'post_content' => '<!-- wp:block {"ref": 46} /-->', 'post_modified_gmt' => '2026-01-01 00:00:00'] + $post,
+            ['ID' => 43, 'post_type' => 'post', 'post_name' => 'nested', 'post_title' => 'Nested', 'post_content' => '<!-- wp:block {"content":{"a":{"values":{"content":"x"}}},"ref":40} /-->', 'post_modified_gmt' => '2026-01-01 00:00:00'] + $post,
+            ['ID' => 44, 'post_type' => 'post', 'post_name' => 'string', 'post_title' => 'String', 'post_content' => '<!-- wp:core/block {"ref":"40"} /-->', 'post_modified_gmt' => '2026-01-01 00:00:00'] + $post,
+            ['ID' => 45, 'post_type' => 'post', 'post_name' => 'para', 'post_title' => 'Para', 'post_content' => '<!-- wp:paragraph {"ref":40} --><p>x</p><!-- /wp:paragraph -->', 'post_modified_gmt' => '2026-01-01 00:00:00'] + $post,
+        ] );
+
+        // the blocks can be formatted with whitespace after the colon, have nested attributes and string IDs
+        $reader = new WordPress\Reader( DB::connection( 'wordpress' ) );
+        $this->assertEquals( [41 => true, 43 => true, 44 => true], $reader->patternPosts( (int) strtotime( '2026-08-01 00:00:00 UTC' ) ) );
+    }
+
+
+    public function testReaderFindsPostsUsingDeletedPatterns(): void
+    {
+        $post = ['post_status' => 'publish', 'post_date' => '2026-01-01 00:00:00', 'post_excerpt' => '', 'post_mime_type' => '', 'guid' => '', 'post_modified_gmt' => '2026-01-01 00:00:00'];
+        Schema::connection( 'wordpress' )->table( 'wp_posts', fn( Blueprint $table ) => $table->dateTime( 'post_modified_gmt' )->nullable() );
+        DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
+            ['ID' => 40, 'post_type' => 'wp_block', 'post_name' => 'kept', 'post_title' => 'Kept', 'post_content' => '<p>Kept</p>'] + $post,
+            ['ID' => 41, 'post_type' => 'wp_block', 'post_name' => 'outer', 'post_title' => 'Outer', 'post_content' => '<!-- wp:block {"ref":401} /-->'] + $post,
+            ['ID' => 42, 'post_type' => 'wp_block', 'post_name' => 'draft', 'post_title' => 'Draft', 'post_content' => '<p>Draft</p>', 'post_status' => 'draft'] + $post,
+            ['ID' => 43, 'post_type' => 'post', 'post_name' => 'kept', 'post_title' => 'Kept', 'post_content' => '<!-- wp:block {"ref":40} /--><!-- wp:block {"ref":42} /-->'] + $post,
+            ['ID' => 44, 'post_type' => 'post', 'post_name' => 'deleted', 'post_title' => 'Deleted', 'post_content' => '<!-- wp:block {"ref":40} /--><!-- wp:block {"ref":400} /-->'] + $post,
+            ['ID' => 45, 'post_type' => 'post', 'post_name' => 'nested', 'post_title' => 'Nested', 'post_content' => '<!-- wp:block {"ref":41} /-->'] + $post,
+            ['ID' => 46, 'post_type' => 'post', 'post_name' => 'invalid', 'post_title' => 'Invalid', 'post_content' => '<!-- wp:block {"ref":"x"} /-->'] + $post,
+        ] );
+
+        $sqls = [];
+        DB::connection( 'wordpress' )->listen( function( $query ) use ( &$sqls ) {
+            $sqls[] = $query->sql;
+        } );
+
+        // reusable blocks deleted permanently without being trashed leave no trace, so the posts aren't searched without changed reusable blocks
+        $reader = new WordPress\Reader( DB::connection( 'wordpress' ) );
+        $this->assertEquals( [], $reader->patternPosts( (int) strtotime( '2026-08-01 00:00:00 UTC' ) ) );
+        $this->assertSame( [], array_filter( $sqls, fn( $sql ) => str_contains( $sql, ' like ' ) ) );
+
+        // trashing a reusable block changes its modification date, then the posts using deleted ones directly or by other reusable blocks are changed too
+        DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
+            ['ID' => 47, 'post_type' => 'wp_block', 'post_name' => 'trashed', 'post_title' => 'Trashed', 'post_content' => '<p>Trashed</p>', 'post_status' => 'trash', 'post_modified_gmt' => '2026-09-01 00:00:00'] + $post,
+            ['ID' => 48, 'post_type' => 'post', 'post_name' => 'trashed', 'post_title' => 'Trashed', 'post_content' => '<!-- wp:block {"ref":47} /-->'] + $post,
+        ] );
+
+        $this->assertEquals( [44 => true, 45 => true, 48 => true], $reader->patternPosts( (int) strtotime( '2026-08-01 00:00:00 UTC' ) ) );
+    }
+
+
+    public function testReaderFindsPatternPostsInChunks(): void
+    {
+        $post = ['post_status' => 'publish', 'post_date' => '2026-01-01 00:00:00', 'post_excerpt' => '', 'post_mime_type' => '', 'guid' => '', 'post_modified_gmt' => '2026-01-01 00:00:00'];
+        Schema::connection( 'wordpress' )->table( 'wp_posts', fn( Blueprint $table ) => $table->dateTime( 'post_modified_gmt' )->nullable() );
+        DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
+            ['ID' => 40, 'post_type' => 'wp_block', 'post_name' => 'old', 'post_title' => 'Old', 'post_content' => '<p>Old</p>'] + $post,
+            ['ID' => 41, 'post_type' => 'wp_block', 'post_name' => 'new', 'post_title' => 'New', 'post_content' => '<p>New</p>', 'post_modified_gmt' => '2026-09-01 00:00:00'] + $post,
+            ['ID' => 42, 'post_type' => 'wp_block', 'post_name' => 'outer', 'post_title' => 'Outer', 'post_content' => '<!-- wp:block {"ref":41} /-->'] + $post,
+            ['ID' => 43, 'post_type' => 'post', 'post_name' => 'a', 'post_title' => 'A', 'post_content' => '<!-- wp:block {"ref":40} /-->'] + $post,
+            ['ID' => 44, 'post_type' => 'post', 'post_name' => 'b', 'post_title' => 'B', 'post_content' => '<!-- wp:block {"ref":41} /-->'] + $post,
+            ['ID' => 45, 'post_type' => 'post', 'post_name' => 'c', 'post_title' => 'C', 'post_content' => '<!-- wp:block {"ref":42} /-->'] + $post,
+            ['ID' => 46, 'post_type' => 'post', 'post_name' => 'd', 'post_title' => 'D', 'post_content' => '<!-- wp:block {"ref":400} /-->'] + $post,
+            ['ID' => 47, 'post_type' => 'post', 'post_name' => 'e', 'post_title' => 'E', 'post_content' => '<p>None</p>'] + $post,
+        ] );
+
+        $reader = new class( DB::connection( 'wordpress' ) ) extends WordPress\Reader {
+            protected const PATTERN_CHUNK_SIZE = 2;
+        };
+
+        $sqls = [];
+        DB::connection( 'wordpress' )->listen( function( $query ) use ( &$sqls ) {
+            $sqls[] = $query->sql;
+        } );
+
+        // the reusable blocks and the posts using them aren't fetched at once, which would buffer all their content
+        $this->assertEquals( [44 => true, 45 => true, 46 => true], $reader->patternPosts( (int) strtotime( '2026-08-01 00:00:00 UTC' ) ) );
+        $this->assertCount( 5, $sqls );
+
+        foreach( $sqls as $sql ) {
+            $this->assertMatchesRegularExpression( '/ limit 2$/', $sql );
+        }
     }
 
 
@@ -152,7 +251,6 @@ class ImportTest extends ImportTestAbstract
         // all posts are passed once in the order of their dates and IDs without skipping rows by offset
         $this->assertSame( [100, 100, 50], $sizes );
         $this->assertSame( $expected, $ids );
-        $this->assertSame( $expected, $reader->cursor()->map( fn( $row ) => $reader->post( $row )->ID )->all() );
         $this->assertSame( range( 1001, 1150 ), array_values( $basenames ) );
         $this->assertSame( '1001.png', array_key_first( $basenames ) );
         $this->assertSame( range( 1001, 1150 ), array_keys( $attachments ) );
@@ -265,7 +363,7 @@ class ImportTest extends ImportTestAbstract
         ] );
         Storage::fake( 'wp-import-media' );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, [
                 'Content-Length' => (string) strlen( $png ),
                 'Content-Type' => 'image/png',
@@ -362,7 +460,7 @@ class ImportTest extends ImportTestAbstract
         $metaQueries = 0;
         DB::connection( 'wordpress' )->listen( function( $query ) use ( &$metaQueries ) {
             // the attached files are joined to the attachments, the former slugs are fetched once per run
-            $metaQueries += (int) ( str_contains( $query->sql, 'from "wp_postmeta"' ) && !array_intersect( ['_wp_old_slug', '_yoast_wpseo_title'], $query->bindings ) );
+            $metaQueries += (int) ( str_contains( $query->sql, 'from "wp_postmeta"' ) && !in_array( '_wp_old_slug', $query->bindings, true ) );
         } );
 
         $options = [
@@ -380,21 +478,65 @@ class ImportTest extends ImportTestAbstract
         // the content is the introduction of posts without excerpt
         $this->assertSame( 'Text & more', collect( (array) PageView::where( 'domain', 'new.example' )->where( 'path', 'second-post' )->firstOrFail()->content )
             ->first( fn( $item ) => $item->type === 'article' )->data->text ?? null );
-        // the downloaded files of previous imports aren't reused because they are stored under new paths
-        $this->assertSame( 8, File::count() );
-        $this->assertCount( $article->files->count(), $files );
-        Http::assertSentCount( 6 );
+        // unchanged downloaded files of previous imports are found by their ID derived from the URL and the content, referenced files by their path
+        $this->assertSame( 4, File::count() );
+        $this->assertSame( $article->files->pluck( 'id' )->sort()->values()->all(), $files->pluck( 'id' )->sort()->values()->all() );
+        Http::assertSentCount( 3 );
+    }
+
+
+    public function testKeepsUploadsHotlinkedFromOtherWordpressSites(): void
+    {
+        config( [
+            'cms.allow-internal' => true,
+            'cms.disks.public.name' => 'wp-import-media',
+            'cms.image.preview-sizes' => [],
+        ] );
+        Storage::fake( 'wp-import-media' );
+
+        $png = (string) base64_decode( self::PNG );
+        Http::fake( fn() => Http::response( $png, 200, ['Content-Length' => (string) strlen( $png ), 'Content-Type' => 'image/png'] ) );
+
+        $this->page( 'Root', '', 'new.example', 'root' );
+        $db = DB::connection( 'wordpress' );
+        $db->getSchemaBuilder()->create( 'wp_options', function( Blueprint $table ) {
+            $table->string( 'option_name' );
+            $table->text( 'option_value' );
+        } );
+        $db->table( 'wp_options' )->insert( [['option_name' => 'siteurl', 'option_value' => 'https://old.example/'], ['option_name' => 'home', 'option_value' => 'https://old.example']] );
+        $db->table( 'wp_posts' )->insert( [
+            'ID' => 10,
+            'post_type' => 'post',
+            'post_status' => 'publish',
+            'post_date' => '2026-08-22 12:00:00',
+            'post_name' => 'media-post',
+            'post_title' => 'Media post',
+            'post_content' => '<!-- wp:image --><figure><img src="http://old.example/wp-content/uploads/2026/own.png" alt="Own"></figure><!-- /wp:image -->'
+                . '<!-- wp:image --><figure><img src="https://other.blog/wp-content/uploads/2026/hotlinked.png" alt="Hotlinked"></figure><!-- /wp:image -->',
+            'post_mime_type' => '',
+            'guid' => '',
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', [
+            '--connection' => 'wordpress',
+            '--domain' => 'new.example',
+            '--media-url' => ['http://127.0.0.1/media'],
+        ] ), Artisan::output() );
+
+        // only the uploads of the imported site are downloaded, the images of other WordPress sites keep their URL
+        $this->assertSame( 1, File::where( 'path', 'https://other.blog/wp-content/uploads/2026/hotlinked.png' )->count() );
+        $this->assertSame( 1, File::where( 'name', 'Own' )->where( 'path', 'not like', 'http%' )->count() );
+        Http::assertSentCount( 1 );
+        Http::assertSent( fn( $request ) => $request->url() === 'http://127.0.0.1/media/2026/own.png' );
     }
 
 
     public function testDoesNotReuseFilesOfFailedPosts(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
 
         $this->page( 'Root', '', 'new.example', 'root' );
@@ -421,7 +563,7 @@ class ImportTest extends ImportTestAbstract
             }
         } );
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', [
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', [
             '--connection' => 'wordpress',
             '--domain' => 'new.example',
             '--media-url' => ['http://127.0.0.1/media'],
@@ -531,9 +673,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testDownloadsFailedMediaOnce(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true] );
+        $this->configure( ['cms.allow-internal' => true] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
         Http::fake( fn() => Http::response( 'Not found', 404 ) );
 
@@ -552,7 +692,7 @@ class ImportTest extends ImportTestAbstract
             ] );
         }
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', [
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', [
             '--connection' => 'wordpress',
             '--domain' => 'new.example',
             '--media-url' => ['http://127.0.0.1/media'],
@@ -561,7 +701,7 @@ class ImportTest extends ImportTestAbstract
 
         // the failure is reported for each post but the file is only requested once
         Http::assertSentCount( 1 );
-        $this->assertSame( 2, substr_count( $output, 'Failed to download "http://127.0.0.1/media/missing.png"' ), $output );
+        $this->assertSame( 4, substr_count( $output, 'Failed to download "http://127.0.0.1/media/missing.png"' ), $output );
         $this->assertSame( 0, File::count() );
     }
 
@@ -644,7 +784,7 @@ class ImportTest extends ImportTestAbstract
             ['type' => 'reference', 'group' => 'footer', 'refid' => 'ref1', 'id' => 'second'],
         ] )] );
 
-        $footer = WordPress\Blog::footer( $page );
+        $footer = WordPress\Article::footer( $page );
 
         $this->assertSame( ['ref1', 'ref1'], array_column( $footer['elements'], 'refid' ) );
         $this->assertSame( ['ref1'], $footer['elementIds'] );
@@ -673,17 +813,6 @@ class ImportTest extends ImportTestAbstract
         // the remembered MIME types aren't fetched
         $this->assertSame( [[$other, 'test']], array_column( $db->getQueryLog(), 'bindings' ) );
         $db->disableQueryLog();
-    }
-
-
-    /**
-     * Returns the SQL statement with the identifiers quoted like in SQLite and PostgreSQL.
-     *
-     * MariaDB and MySQL quote identifiers with backticks, SQL Server with brackets and uses "top" instead of "limit".
-     */
-    protected function sql( string $sql ): string
-    {
-        return (string) preg_replace( '/^select top \d+ /', 'select ', strtr( $sql, ['`' => '"', '[' => '"', ']' => '"'] ) );
     }
 
 
@@ -788,12 +917,12 @@ class ImportTest extends ImportTestAbstract
         $mimes = Collection::make( $cms->getQueryLog() )->filter( fn( $query ) => preg_match( '/select "mime", "id" from "cms_files"/', $this->sql( $query['query'] ) ) === 1 );
         $db->disableQueryLog();
         $cms->disableQueryLog();
-        // the former slugs and the values of the SEO plugins are fetched by their own queries
-        $queries = $log->filter( fn( $query ) => str_contains( $query['query'], 'from "wp_postmeta"' ) && !array_intersect( ['_wp_old_slug', '_yoast_wpseo_title'], $query['bindings'] ) );
-        $attachments = $log->filter( fn( $query ) => str_starts_with( $query['query'], 'select "wp_posts"."ID", "guid", "post_title", "post_mime_type", "attached"."meta_value" as "attached_file", "alt"."meta_value" as "alt" from "wp_posts"' ) );
+        // the former slugs are fetched by their own query, the featured images, footnotes and values of the SEO plugins together
+        $queries = $log->filter( fn( $query ) => str_contains( $query['query'], 'from "wp_postmeta"' ) && !in_array( '_wp_old_slug', $query['bindings'], true ) );
+        $attachments = $log->filter( fn( $query ) => str_starts_with( $query['query'], 'select "wp_posts"."ID", "guid", "post_title", "post_mime_type", "post_modified_gmt", "attached"."meta_value" as "attached_file", "alt"."meta_value" as "alt" from "wp_posts"' ) );
 
         // the featured images are fetched for the posts of each chunk
-        $this->assertSame( [100, 1], $queries->map( fn( $query ) => count( $query['bindings'] ) - 1 )->values()->all() );
+        $this->assertSame( [100, 1], $queries->map( fn( $query ) => count( array_filter( $query['bindings'], 'is_int' ) ) )->values()->all() );
         // only the used attachments are fetched once per chunk
         $this->assertSame( [[500, 501], [500, 502]], $attachments->map( fn( $query ) => array_map( 'intval', array_slice( $query['bindings'], 9 ) ) )->values()->all() );
         // the MIME types of the created files are known
@@ -835,11 +964,9 @@ class ImportTest extends ImportTestAbstract
         }
 
         $db = \Aimeos\Cms\DB::connection();
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $args ) );
-        $parents = Collection::make( $db->getQueryLog() )->filter( fn( $query ) => preg_match( '/^select \* from "cms_pages" where "cms_pages"."id" = \?/', $this->sql( $query['query'] ) ) === 1
+        $parents = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:wp-import', $args ) ) )
+            ->filter( fn( $query ) => preg_match( '/^select \* from "cms_pages" where "cms_pages"."id" = \?/', $query['query'] ) === 1
             && $query['bindings'][0] === $blog->id );
-        $db->disableQueryLog();
 
         // the node of the blog page is fetched once for all moved posts
         $this->assertSame( 1, $parents->count() );
@@ -850,7 +977,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testShowsConnectionExampleIfDatabaseIsUnavailable(): void
     {
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'unknown'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'unknown'] ) );
 
         $output = Artisan::output();
 
@@ -933,7 +1060,7 @@ class ImportTest extends ImportTestAbstract
             ] );
         }
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example', '--since' => 'invalid'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example', '--since' => 'invalid'] ) );
         $this->assertStringContainsString( 'Invalid date for --since: invalid', Artisan::output() );
         $this->assertSame( 0, PageView::count() );
         $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
@@ -946,7 +1073,8 @@ class ImportTest extends ImportTestAbstract
 
         $thumbnails = $basenames = 0;
         DB::connection( 'wordpress' )->listen( function( $query ) use ( &$thumbnails, &$basenames ) {
-            $thumbnails += str_contains( $query->sql, 'from "wp_postmeta"' ) && $query->bindings === ['_thumbnail_id', 51, 52] ? 1 : 0;
+            $thumbnails += str_contains( $query->sql, 'from "wp_postmeta"' ) && in_array( '_thumbnail_id', $query->bindings, true )
+                && array_values( array_filter( $query->bindings, 'is_int' ) ) === [51, 52] ? 1 : 0;
             $basenames += str_starts_with( $query->sql, 'select "ID", "guid" from' ) ? 1 : 0;
         } );
 
@@ -987,7 +1115,7 @@ class ImportTest extends ImportTestAbstract
             'post_content' => '<!-- wp:paragraph --><p>Text</p><!-- /wp:paragraph -->',
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
 
         $blog = PageView::where( 'domain', 'new.example' )->where( 'path', 'blog' )->firstOrFail();
 
@@ -996,7 +1124,7 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( 'Blog', $blog->name );
         $this->assertSame( '', $blog->theme );
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example', '--theme' => 'pagible'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example', '--theme' => 'pagible'] ) );
 
         $this->assertStringContainsString( 'Using existing blog page: Blog (/blog)', Artisan::output() );
         $this->assertSame( 'pagible', PageView::findOrFail( $blog->id )->theme );
@@ -1020,10 +1148,13 @@ class ImportTest extends ImportTestAbstract
             ] );
         }
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+        $queries = $this->logged( DB::connection(), fn() => $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) ) );
 
         $output = Artisan::output();
 
+        // the page of the second post isn't prefetched any more and is only fetched once
+        $this->assertCount( 2, $queries->filter( fn( $query ) => str_contains( $query['query'], '"cms_page_view"' ) && str_contains( $query['query'], '"path" in' )
+            && in_array( 'same', $query['bindings'], true ) ) );
         $this->assertStringContainsString( 'Failed to import [61] Duplicate: URL /same is used by another page of this import', $output );
         $this->assertStringContainsString( '1 imported, 0 updated, 0 unchanged (1/2 posts processed)', $output );
         $this->assertSame( 'Original', PageView::where( 'domain', 'new.example' )->where( 'path', 'same' )->sole()->title );
@@ -1052,20 +1183,20 @@ class ImportTest extends ImportTestAbstract
         $fail = true;
         $this->beforeApplicationDestroyed( function() use ( &$fail ) { $fail = false; } );
 
-        // the first post fails after its page has been published
-        Event::listen( 'eloquent.saving: ' . PageVariant::class, function( PageVariant $variant ) use ( &$fail ) {
-            if( $fail && $variant->isDirty( 'created_at' ) ) {
+        // the first post fails after the new version of its page has been created
+        Event::listen( 'eloquent.created: ' . \Aimeos\Cms\Models\Version::class, function() use ( &$fail ) {
+            if( $fail ) {
                 $fail = false;
-                throw new \RuntimeException( 'Broken date' );
+                throw new \RuntimeException( 'Broken version' );
             }
         } );
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
 
         $output = Artisan::output();
         $page = PageView::where( 'domain', 'new.example' )->where( 'path', 'same' )->firstOrFail();
 
-        $this->assertStringContainsString( 'Failed to import [81] Changed: Broken date', $output );
+        $this->assertStringContainsString( 'Failed to import [81] Changed: Broken version', $output );
         $this->assertStringContainsString( 'Updated: Changed', $output );
         $this->assertSame( 'Changed', $page->title );
         $this->assertSame( '2026-08-02 12:00:00', $page->created_at?->format( 'Y-m-d H:i:s' ) );
@@ -1104,7 +1235,7 @@ class ImportTest extends ImportTestAbstract
         $this->assertStringContainsString( '[91] Valid (valid)', $output );
         $this->assertStringContainsString( 'Dry run complete.', $output );
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
 
         $output = Artisan::output();
 
@@ -1161,7 +1292,7 @@ class ImportTest extends ImportTestAbstract
             'post_content' => '<!-- wp:paragraph --><p>Text</p><!-- /wp:paragraph -->',
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
 
         // trashed pages which weren't imported aren't restored
         $this->assertStringContainsString( "Failed to import [71] Other: URL /other is used by a page which wasn't imported or was changed since", Artisan::output() );
@@ -1170,7 +1301,7 @@ class ImportTest extends ImportTestAbstract
         PageView::where( 'domain', 'new.example' )->where( 'path', 'trashed' )->firstOrFail()->page->delete();
         DB::connection( 'wordpress' )->table( 'wp_posts' )->where( 'ID', 70 )->update( ['post_title' => 'Restored'] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
 
         $this->assertStringContainsString( '0 imported, 1 updated, 0 unchanged (1/2 posts processed)', Artisan::output() );
         $this->assertSame( 'Restored', PageView::where( 'domain', 'new.example' )->where( 'path', 'trashed' )->sole()->title );
@@ -1193,7 +1324,7 @@ class ImportTest extends ImportTestAbstract
             'post_content' => '<!-- wp:paragraph --><p>Text</p><!-- /wp:paragraph -->',
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example', '--blog-path' => '/news'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example', '--blog-path' => '/news'] ) );
         $output = Artisan::output();
 
         $this->assertStringContainsString( 'Created blog page: Blog (/news)', $output );
@@ -1259,13 +1390,6 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( ['Intro 2', 'Text 2'], $texts[2] ?? null );
         $this->assertCount( 0, $fetched );
         $this->assertMatchesRegularExpression( '/^select "ID", "post_name", "post_title", "post_excerpt", "post_content", "post_date_gmt", "post_date", "post_modified_gmt", "post_password", "post_status" from/', ( $chunks->first()['query'] ?? '' ) );
-
-        $db->enableQueryLog();
-        $this->assertCount( 3, $reader->cursor()->all() );
-        $cursor = $db->getQueryLog()[0]['query'] ?? '';
-        $db->disableQueryLog();
-
-        $this->assertMatchesRegularExpression( '/^select "ID", "post_name", "post_title", "post_excerpt", "post_content", "post_date_gmt", "post_date", "post_modified_gmt", "post_password", "post_status" from/', $cursor );
     }
 
 
@@ -1278,7 +1402,7 @@ class ImportTest extends ImportTestAbstract
         {
             DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
                 'ID' => $id,
-                'post_date' => '2026-08-' . $id % 30 . ' 12:00:00',
+                'post_date' => sprintf( '2026-08-%02d 12:00:00', $id - 59 ),
                 'post_modified_gmt' => $modified,
                 'post_name' => 'post-' . $id,
                 'post_title' => 'Post ' . $id,
@@ -1288,14 +1412,11 @@ class ImportTest extends ImportTestAbstract
 
         $db = DB::connection( 'wordpress' );
         $run = function( array $options ) use ( $db ) {
-            $db->enableQueryLog();
-            $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] + $options ) );
-            $queries = Collection::make( $db->getQueryLog() );
-            $db->disableQueryLog();
-            $db->flushQueryLog();
+            $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] + $options ) ) );
 
             return [
-                $queries->filter( fn( $query ) => str_contains( $query['query'], '"post_status" in' ) && str_contains( $query['query'], ' limit ' ) ),
+                // the posts using reusable blocks are searched in chunks too, see Reader::patternPosts()
+                $queries->filter( fn( $query ) => str_contains( $query['query'], '"post_status" in' ) && str_contains( $query['query'], ' limit ' ) && !str_contains( $query['query'], ' like ' ) ),
                 $queries->filter( fn( $query ) => str_contains( $query['query'], '"post_content"' ) && str_contains( $query['query'], '"ID" in' ) ),
             ];
         };
@@ -1320,6 +1441,25 @@ class ImportTest extends ImportTestAbstract
         $this->assertStringContainsString( 'Updated: Post 63', $output );
         $this->assertStringNotContainsString( 'New', json_encode( PageView::where( 'path', 'post-60' )->firstOrFail()->content ) ?: '' );
         $this->assertStringContainsString( 'New', json_encode( PageView::where( 'path', 'post-63' )->firstOrFail()->content ) ?: '' );
+    }
+
+
+    public function testFileUrlsOfMissingFilesAreLookedUpOnce(): void
+    {
+        $command = new \Aimeos\Cms\Commands\WpImport();
+        $url = \Closure::bind( fn( string $id ) => $this->fileUrl( $id ), $command, $command );
+        $id = (string) \Illuminate\Support\Str::uuid();
+
+        $queries = 0;
+        \Aimeos\Cms\DB::connection()->listen( function() use ( &$queries ) {
+            $queries++;
+        } );
+
+        // files which don't exist and IDs of failed files aren't fetched again for each inline image
+        $this->assertNull( $url( $id ) );
+        $this->assertNull( $url( $id ) );
+        $this->assertNull( $url( 'failed' ) );
+        $this->assertSame( 1, $queries );
     }
 
 
@@ -1356,10 +1496,11 @@ class ImportTest extends ImportTestAbstract
         // the pages of unchanged posts are only moved, so their content isn't fetched
         $lookups = array_values( array_filter( $queries, fn( $q ) => str_contains( $q[0], 'from "cms_page_view" where ("domain" = ?) and "path" in' ) ) );
         $this->assertCount( 2, $lookups );
-        $this->assertStringStartsWith( 'select * from', $lookups[0][0] );
-        $this->assertSame( ['second', '/second'], array_values( array_intersect( $lookups[0][1], ['first', '/first', 'second', '/second'] ) ) );
-        $this->assertStringStartsWith( 'select "id", "variant_id", "parent_id", "tenant_id", "lang", "domain", "path", "editor", "to", "deleted_at" from', $lookups[1][0] );
-        $this->assertSame( ['first', '/first'], array_values( array_intersect( $lookups[1][1], ['first', '/first', 'second', '/second'] ) ) );
+        // the kept pages are fetched first because disabled pages and redirects of unchanged posts are imported again
+        $this->assertStringStartsWith( 'select "id", "variant_id", "parent_id", "tenant_id", "lang", "domain", "path", "editor", "to", "status", "deleted_at" from', $lookups[0][0] );
+        $this->assertSame( ['first', '/first'], array_values( array_intersect( $lookups[0][1], ['first', '/first', 'second', '/second'] ) ) );
+        $this->assertStringStartsWith( 'select * from', $lookups[1][0] );
+        $this->assertSame( ['second', '/second'], array_values( array_intersect( $lookups[1][1], ['first', '/first', 'second', '/second'] ) ) );
 
         // the trashed page of the unchanged post is restored and kept
         $this->assertStringContainsString( 'Unchanged: First', $output );
@@ -1434,12 +1575,10 @@ class ImportTest extends ImportTestAbstract
 
     public function testDownloadsAllFilesOfPostBeforeItsTransaction(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         $db = \Aimeos\Cms\DB::connection();
         $level = $db->transactionLevel();
         $requests = [];
@@ -1489,12 +1628,12 @@ class ImportTest extends ImportTestAbstract
     }
 
 
-    public function testModifiedAtTreatsMissingDatesAsChanged(): void
+    public function testGmtTimeTreatsMissingDatesAsChanged(): void
     {
         $command = new class extends WpImport {
             public function at( mixed $gmt ): int
             {
-                return $this->modifiedAt( $gmt );
+                return $this->gmtTime( $gmt );
             }
         };
 
@@ -1510,12 +1649,10 @@ class ImportTest extends ImportTestAbstract
 
     public function testDownloadsMediaBeforeImportingPosts(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         $db = \Aimeos\Cms\DB::connection();
         $level = $db->transactionLevel();
         $requests = [];
@@ -1566,12 +1703,10 @@ class ImportTest extends ImportTestAbstract
 
     public function testDownloadsMediaOfNextPostsBeforeEachPost(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         $db = \Aimeos\Cms\DB::connection();
         $level = $db->transactionLevel();
         $requests = [];
@@ -1621,12 +1756,10 @@ class ImportTest extends ImportTestAbstract
 
     public function testKeepsDownloadedMediaUntilItsPost(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         $requests = [];
 
         Http::fake( function( $request ) use ( $png, &$requests ) {
@@ -1700,7 +1833,7 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( [], $media->downloads( [9] ) );
         $this->assertSame( ['https://wp.example/media/photo.jpg', 'https://wp.example/media/a.png'], $media->downloads( [8, 5] ) );
         $this->assertSame( ['https://wp.example/media/a.png', 'https://wp.example/media/c.png', 'https://wp.example/media/photo.jpg'], $media->downloads( [5, 6] ) );
-        $this->assertEqualsCanonicalizing( ['https://wp.example/media/a.png', 'https://wp.example/media/c.png', 'https://wp.example/media/photo.jpg'], $media->downloads() );
+        $this->assertEqualsCanonicalizing( ['https://wp.example/media/a.png', 'https://wp.example/media/c.png', 'https://wp.example/media/photo.jpg'], $media->downloads( [8, 6, 5] ) );
 
         // the downloads of the posts prefetched before aren't kept
         $media->prefetch( [], [9 => '<img src="https://wp.example/wp-content/uploads/d.png">'] );
@@ -1722,12 +1855,10 @@ class ImportTest extends ImportTestAbstract
 
     public function testSinceImportsUnchangedPostsWithoutPage(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         $cms = \Aimeos\Cms\DB::connection();
         $level = $cms->transactionLevel();
         $requests = [];
@@ -1757,14 +1888,14 @@ class ImportTest extends ImportTestAbstract
         $options = ['--connection' => 'wordpress', '--domain' => 'new.example', '--media-url' => ['http://127.0.0.1/media']];
         $this->assertSame( 0, Artisan::call( 'cms:wp-import', $options ) );
         PageView::where( 'path', 'post-65' )->firstOrFail()->page?->forceDelete();
+        // the purged file is downloaded again with the same ID because its ID is free again
+        $purged = File::where( 'path', 'like', '%/65_%' )->get();
+        File::forceDeleteMany( $purged );
         $requests = [];
 
         $db = DB::connection( 'wordpress' );
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $options + ['--since' => '2026-09-01 12:00:00 UTC'] ) );
-        $texts = Collection::make( $db->getQueryLog() )->filter( fn( $query ) => str_contains( $query['query'], '"post_content"' ) && str_contains( $query['query'], '"ID" in' ) );
-        $db->disableQueryLog();
-        $db->flushQueryLog();
+        $texts = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:wp-import', $options + ['--since' => '2026-09-01 12:00:00 UTC'] ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], '"post_content"' ) && str_contains( $query['query'], '"ID" in' ) );
         $output = Artisan::output();
 
         // unchanged posts whose page doesn't exist any more are imported with their texts
@@ -1776,17 +1907,83 @@ class ImportTest extends ImportTestAbstract
 
         // their media is downloaded outside of the post transactions like the one of changed posts
         $this->assertSame( [['65.png', $level + 1]], $requests );
+        $this->assertCount( 1, $purged );
+        $this->assertSame( $purged->first()?->id, File::where( 'path', 'like', '%/65_%' )->value( 'id' ) );
+    }
+
+
+    public function testDerivesIdsOfDownloadedFilesFromUrlAndModification(): void
+    {
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
+
+        $png = (string) base64_decode( self::PNG );
+        $requests = [];
+
+        Http::fake( function( $request ) use ( $png, &$requests ) {
+            $requests[] = basename( $request->url() );
+            return Http::response( $png, 200, ['Content-Type' => 'image/png'] );
+        } );
+
+        Schema::connection( 'wordpress' )->table( 'wp_posts', fn( Blueprint $table ) => $table->dateTime( 'post_modified_gmt' )->nullable() );
+        $this->page( 'Root', '', 'new.example', 'root' );
+
+        $image = '<!-- wp:image --><figure><img src="http://127.0.0.1/media/inside.png" alt="Inside"></figure><!-- /wp:image -->';
+        $post = ['post_type' => 'post', 'post_status' => 'publish', 'post_date' => '2026-08-22 12:00:00', 'post_modified_gmt' => '2026-08-22 12:00:00', 'post_excerpt' => '', 'post_mime_type' => '', 'guid' => ''];
+        DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
+            ['ID' => 10, 'post_name' => 'first', 'post_title' => 'First', 'post_content' => $image] + $post,
+            ['ID' => 12, 'post_name' => 'second', 'post_title' => 'Second', 'post_content' => $image] + $post,
+            ['ID' => 11, 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_name' => 'cover', 'post_title' => 'Cover', 'post_content' => '',
+                'post_mime_type' => 'image/png', 'guid' => 'http://127.0.0.1/media/cover.png'] + $post,
+        ] );
+        DB::connection( 'wordpress' )->table( 'wp_postmeta' )->insert( ['post_id' => 10, 'meta_key' => '_thumbnail_id', 'meta_value' => '11'] );
+
+        $options = ['--connection' => 'wordpress', '--domain' => 'new.example', '--media-url' => ['http://127.0.0.1/media']];
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $options ) );
+
+        // the same URL used twice in one run is downloaded once
+        $ids = File::pluck( 'id' )->sort()->values()->all();
+        $this->assertEqualsCanonicalizing( ['inside.png', 'cover.png'], $requests, Artisan::output() );
+        $this->assertCount( 2, $ids );
+
+        // an unchanged rerun doesn't download anything and creates no files or versions
+        $versions = Version::count();
+        $requests = [];
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $options ) );
+
+        $this->assertSame( [], $requests );
+        $this->assertSame( $ids, File::pluck( 'id' )->sort()->values()->all() );
+        $this->assertSame( $versions, Version::count() );
+
+        // a changed attachment creates a new file
+        DB::connection( 'wordpress' )->table( 'wp_posts' )->where( 'ID', 11 )->update( ['post_modified_gmt' => '2026-09-02 12:00:00'] );
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $options ) );
+
+        $this->assertSame( ['cover.png'], $requests );
+        $this->assertSame( 3, File::count() );
+
+        // a trashed file with the derived ID isn't restored, a new file with a random ID is created instead
+        $trashed = File::where( 'path', 'like', '%/inside%' )->firstOrFail();
+        $trashed->delete();
+        // the deletion date as stored by the database, e.g. with milliseconds by SQL Server
+        $trashed = File::onlyTrashed()->findOrFail( $trashed->id );
+        $requests = [];
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $options ) );
+
+        $inside = File::where( 'path', 'like', '%/inside%' )->get();
+        $this->assertSame( ['inside.png'], $requests );
+        $this->assertCount( 1, $inside );
+        $this->assertNotEquals( $trashed->id, $inside->first()?->id );
+        $this->assertEquals( $trashed->getAttributes(), File::onlyTrashed()->whereKey( $trashed->id )->firstOrFail()->getAttributes() );
     }
 
 
     public function testDownloadKeepsFetchedFilesUntilTheyAreUsed(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         $db = \Aimeos\Cms\DB::connection();
         $commits = 0;
         $requests = [];
@@ -1824,6 +2021,8 @@ class ImportTest extends ImportTestAbstract
 
             public function batch( int $level ): void
             {
+                // downloadable() looks up the files by their ID which depends on the WordPress attachments
+                $this->media = new WordPress\Media( [], fn() => null, [], fn() => [] );
                 $this->createdFiles = Collection::make();
                 $this->batchLevel = $level;
                 $this->batched = 1;
@@ -1875,9 +2074,7 @@ class ImportTest extends ImportTestAbstract
 
     public function testReportsFailedDownloadOnce(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true] );
+        $this->configure( ['cms.allow-internal' => true] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
         Http::fake( fn() => Http::response( 'Not found', 404 ) );
 
@@ -1891,7 +2088,7 @@ class ImportTest extends ImportTestAbstract
             'post_content' => '<!-- wp:image --><figure><img src="http://127.0.0.1/media/missing.png" alt="Missing"></figure><!-- /wp:image -->',
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', [
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', [
             '--connection' => 'wordpress',
             '--domain' => 'new.example',
             '--media-url' => ['http://127.0.0.1/media'],
@@ -1900,7 +2097,7 @@ class ImportTest extends ImportTestAbstract
 
         // the download failed before the post is imported isn't retried
         Http::assertSentCount( 1 );
-        $this->assertSame( 1, substr_count( $output, 'Failed to download "http://127.0.0.1/media/missing.png"' ), $output );
+        $this->assertSame( 2, substr_count( $output, 'Failed to download "http://127.0.0.1/media/missing.png"' ), $output );
         $this->assertSame( 0, File::count() );
     }
 
@@ -1924,12 +2121,13 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( [], $find( ['photo-long-name.jpg' => 7], 'https://wp.example/wp-content/uploads/2026/other-name.jpg' ) );
         $this->assertSame( [], $find( ['a-very-long-photo-name.jpg' => 8], 'name.jpg' ) );
         $this->assertSame( [3], $find( ['a.b' => 3], 'https://wp.example/wp-content/uploads/a.b' ) );
-        $this->assertSame( [4], $find( ['abc' => 4, 'photo.jpg' => 5], 'https://wp.example/wp-content/uploads/xabcx.png' ) );
+        // basenames are only found as whole path segments, not within other file names
+        $this->assertSame( [], $find( ['abc' => 4, 'photo.jpg' => 5], 'https://wp.example/wp-content/uploads/xabcx.png' ) );
 
-        // the attachment added first wins if several basenames match
-        $this->assertSame( [5], $find( ['name.jpg' => 5, 'photo-name.jpg' => 6], 'https://wp.example/wp-content/uploads/photo-name.jpg' ) );
+        // the longest basename wins if several basenames match regardless of the order of the attachments
+        $this->assertSame( [6], $find( ['name.jpg' => 5, 'photo-name.jpg' => 6], 'https://wp.example/wp-content/uploads/photo-name.jpg' ) );
         $this->assertSame( [6], $find( ['photo-name.jpg' => 6, 'name.jpg' => 5], 'https://wp.example/wp-content/uploads/photo-name.jpg' ) );
-        $this->assertSame( [2], $find( ['x.b' => 9, 'a.b' => 2, 'long-a.b' => 1], 'https://wp.example/wp-content/uploads/long-a.b' ) );
+        $this->assertSame( [1], $find( ['x.b' => 9, 'a.b' => 2, 'long-a.b' => 1], 'https://wp.example/wp-content/uploads/long-a.b' ) );
 
         $media = new class( [], fn() => null, ['a.b' => 1, 'photo.jpg' => 2, 'image.jpg' => 3, 'my.png' => 4] ) extends WordPress\Media {
             /** @return array{0: array<int, true>, 1: array<string, array<int, true>>} */
@@ -2038,6 +2236,10 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( [1, 2, 7], WordPress\Shortcode::galleryIds( 'A [gallery ids="1, 2,x,0"] [[gallery ids="5"]] [gallery include="7"] [gallery]' ) );
         $this->assertSame( [1, 2], WordPress\Shortcode::ids( ['ids' => '1,2', 'include' => '3'] ) );
         $this->assertSame( 'A  B [gallery] [x]', WordPress\Shortcode::strip( 'A [caption]<img src="a.png"> Cap[/caption] B [[gallery]] [x]' ) );
+
+        // a single extra bracket doesn't escape the shortcode like in WordPress, the bracket is kept as text
+        $this->assertSame( [3, 4], WordPress\Shortcode::galleryIds( '[[gallery ids="3"] [gallery ids="4"]]' ) );
+        $this->assertSame( '[ ]', WordPress\Shortcode::strip( '[[gallery ids="3"] [gallery ids="4"]]' ) );
 
         // the excerpt doesn't contain the shortcodes like the excerpts of WordPress
         $this->assertSame( 'Intro text', WordPress\Article::intro( 'Intro [caption]<img src="a.png"> Caption[/caption]text' ) );
@@ -2339,6 +2541,473 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testMarkdownEscapesLiteralSyntaxAndKeepsTagsWithAttributes(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // literal Markdown characters aren't converted to formatting, footnote markers like "[1]" are kept
+        $this->assertSame( '2\\*3\\*4 a_b \\_x\\_ Text[1] [x\\](y) \\*', $md( '<p>2*3*4 a_b _x_ Text[1] [x](y) &#42;</p>' ) );
+        $this->assertSame( "1\\. Intro\n\n\\- x\n\n\\# y", $md( '<h2>1. Intro</h2><p>- x</p><p># y</p>' ) );
+        $this->assertSame( 'Text **x** - more #1', $md( '<p>Text <strong>x</strong> - more #1</p>' ) );
+        // brackets in link texts are escaped, code isn't escaped
+        $this->assertSame( '[a\\]b\\[c](/x) `a*b`', $md( '<p><a href="/x">a]b[c</a> <code class="php">a*b</code></p>' ) );
+        // formatting tags with attributes are converted too
+        $this->assertSame( "**B** *I* ~~D~~\n\n---", $md( '<p class="x"><strong class="s">B</strong> <em id="e">I</em> <del class="d">D</del></p><hr class="h">' ) );
+        // whitespace and parentheses in URLs would end the link destination
+        $this->assertSame( '[W](https://en.wikipedia.org/wiki/A_%28b%29) [F](/a%20b.pdf?x=1&y=2)', $md( '<p><a href="https://en.wikipedia.org/wiki/A_(b)">W</a> <a href=" /a b.pdf?x=1&amp;y=2">F</a></p>' ) );
+        // the URLs end at the quote they start with, other quotes are part of the URL
+        $this->assertSame( "[A](/it's-here) [B](/x\"y) [C](/z)", $md( '<p><a href="/it\'s-here">A</a> <a href=\'/x"y\'>B</a> <a data-href="/no" href="/z">C</a></p>' ) );
+        // encoded parentheses and entities of URLs are decoded once, unquoted URLs are links too and empty ones keep the text only
+        $this->assertSame( '[A](/a%29b) [B](/c?d=&amp;lt;) [C](/e) D', $md( '<p><a href="/a&#41;b">A</a> <a href="/c?d=&amp;lt;">B</a> <a href=/e>C</a> <a href="">D</a></p>' ) );
+        // encoded tags in the text are escaped but not in code spans which show the backslash
+        $this->assertSame( 'Use `<br>` tag, not \\<b>', $md( '<p>Use <code>&lt;br&gt;</code> tag, not &lt;b&gt;</p>' ) );
+    }
+
+
+    public function testMarkdownEscapesAcrossInlineTags(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // the first text after block tags starts a line, also within inline tags and after anchors and images
+        $this->assertSame( "1\\. foo\n\n\\- bar\n\n\\# baz\n\n1\\. img\n\na 1. b", $md( '<p><span>1. foo</span></p><p><span>- bar</span></p>'
+            . '<p><a name="x"></a># baz</p><p><img src="x">1. img</p><p>a <span>1. b</span></p>' ) );
+        // headings are separate paragraphs
+        $this->assertSame( "A\n\nB", $md( '<h2>A</h2><p>B</p>' ) );
+        // entity-like text isn't decoded when the Markdown is rendered
+        $this->assertSame( '\\&copy; \\&#169; & x', $md( '<p>&amp;copy; &amp;#169; &amp; x</p>' ) );
+        // closing brackets followed by a parenthesis in the next inline tag aren't links
+        $this->assertSame( '[x\\](y) [z] **(w)**', $md( '<p>[x]<span>(y)</span> [z] <b>(w)</b></p>' ) );
+        // URLs of whitespace only and links without text aren't links, "href" within other attributes isn't the URL
+        $this->assertSame( 't [t2](y) after', $md( '<p><a href="  ">t</a> <a title="a href=x" href="y">t2</a> <a href="x"><img src="y"></a>after</p>' ) );
+        // a ">" in quoted attribute values doesn't end the tag
+        $this->assertSame( '[Link](/x) after \\*', $md( '<a title="1 > 0" href="/x">Link</a> after *' ) );
+        $this->assertSame( "x \\*y\\*\n\n**bold** - *i*", $md( '<p title="a > b">x *y*</p><strong title="1 > 0">bold</strong> - <em data-x=\'>\'>i</em>' ) );
+    }
+
+
+    public function testMarkdownKeepsNestedBlockquotes(): void
+    {
+        $html = '<blockquote><p>Q1</p><blockquote><p>Inner</p></blockquote><p>Q2</p></blockquote><p>After</p>';
+
+        // the inner quote is nested and the text after the quotes doesn't continue them
+        $this->assertSame( "> Q1\n>\n> > Inner\n>\n> Q2\n\nAfter", \Aimeos\Cms\Import\Markdown::fromHtml( $html ) );
+        $this->assertSame( "> Q1\n>\n> > Inner\n>\n> Q2\n\nAfter", ( new WordPress\Html( fn( string $tag ) => null, fn( string $url ) => null ) )->text( $html )['elements'][0]['data']['text'] ?? null );
+        $this->assertSame( "> A\n\nB", \Aimeos\Cms\Import\Markdown::fromHtml( '<blockquote>A</blockquote>B' ) );
+    }
+
+
+    public function testMarkdownRemovesControlCharactersAndAllowsQuotesInUnquotedValues(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // control characters would be mistaken for the placeholders of quotes, list indentation and line breaks
+        $this->assertSame( "abcd e\tf", $md( "<p>a\x02b\x03c\x1Ad\x1C e\tf\x00</p>" ) );
+        // quotes within unquoted attribute values don't start quoted values
+        $this->assertSame( '[Link](/x) [B](/it\'s)', $md( '<p><a title=it\'s href="/x">Link</a> <a href=/it\'s>B</a></p>' ) );
+    }
+
+
+    public function testMarkdownDoesntBacktrackCatastrophicallyAndKeepsTextOnFailure(): void
+    {
+        // many quotes in an unclosed tag don't exceed the backtrack limit and lose the whole text
+        $this->assertSame( 'Hello', \Aimeos\Cms\Import\Markdown::fromHtml( '<p>Hello <a x' . str_repeat( 'a"', 25 ) . ' text</p>' ) );
+
+        $limit = ini_get( 'pcre.backtrack_limit' );
+        ini_set( 'pcre.backtrack_limit', '10' );
+
+        try {
+            // the text is kept if a regular expression fails
+            $md = \Aimeos\Cms\Import\Markdown::fromHtml( '<p>Hello <b>World</b></p>' );
+        } finally {
+            ini_set( 'pcre.backtrack_limit', (string) $limit );
+        }
+
+        $this->assertStringContainsString( 'Hello', $md );
+        $this->assertStringContainsString( 'World', $md );
+    }
+
+
+    public function testMarkdownKeepsOtherInlineFormattingIfOnePatternFails(): void
+    {
+        $limit = ini_get( 'pcre.backtrack_limit' );
+        ini_set( 'pcre.backtrack_limit', '1000' );
+
+        try {
+            // the unclosed paragraph exceeds the backtrack limit, the formatting before is converted nevertheless
+            $md = \Aimeos\Cms\Import\Markdown::fromHtml( '<strong>Bold</strong> <em>it</em> <p>' . str_repeat( 'text ', 2000 ) );
+        } finally {
+            ini_set( 'pcre.backtrack_limit', (string) $limit );
+        }
+
+        $this->assertStringStartsWith( '**Bold** *it*', $md );
+    }
+
+
+    public function testMarkdownKeepsEntitiesAndBackslashesOfUrls(): void
+    {
+        $md = \Aimeos\Cms\Import\Markdown::fromHtml( '<p><a href="https://x.com/?a=1&amp;b=2&amp;copy;=3">q</a> <a href="/a\\*b">t</a></p>' );
+
+        // entities and backslash escapes in link destinations are decoded when the Markdown is rendered
+        $this->assertSame( '[q](https://x.com/?a=1&b=2&amp;copy;=3) [t](/a\\\\*b)', $md );
+        $this->assertStringContainsString( 'href="https://x.com/?a=1&amp;b=2&amp;copy;=3"', \Illuminate\Support\Str::markdown( $md ) );
+        $this->assertStringContainsString( 'href="/a%5C*b"', \Illuminate\Support\Str::markdown( $md ) );
+    }
+
+
+    public function testMarkdownKeepsTextWithInvalidUtf8(): void
+    {
+        // invalid UTF-8 like Latin-1 text doesn't make the Unicode patterns fail and drop the text
+        $this->assertSame( "Caf? au lait\n\nok", \Aimeos\Cms\Import\Markdown::fromHtml( "<p>Caf\xe9 au lait</p><p>ok</p>" ) );
+    }
+
+
+    public function testMarkdownRemovesEmptyInlineTags(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // icons and empty formatting tags don't leave bare delimiters
+        $this->assertSame( 'Done  ok', $md( '<p>Done <i class="fa fa-check"></i> ok</p>' ) );
+        $this->assertSame( 'x', $md( '<p><strong></strong>x<em> </em></p>' ) );
+    }
+
+
+    public function testMarkdownMovesWhitespaceOutOfInlineFormatting(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // delimiters next to whitespace don't format the text
+        $this->assertSame( '**Note:** text *a* b', $md( '<p><strong>Note: </strong>text<em> a </em>b</p>' ) );
+        $this->assertStringContainsString( '<strong>Note:</strong> text', \Illuminate\Support\Str::markdown( $md( '<p><strong>Note: </strong>text</p>' ) ) );
+    }
+
+
+    public function testMarkdownSeparatesHorizontalRulesFromText(): void
+    {
+        // the text before isn't a setext heading
+        $this->assertSame( "text\n\n---\n\nmore", \Aimeos\Cms\Import\Markdown::fromHtml( 'text<hr>more' ) );
+    }
+
+
+    public function testMarkdownCodeSpansKeepBackticksAndMarkup(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // the fence is longer than the backticks of the code and the markup within code isn't converted
+        $this->assertSame( '``a`b`` `` `x ``', $md( '<p><code>a`b</code> <code>`x</code></p>' ) );
+        $this->assertSame( '`x l`', $md( '<p><code><b>x</b> <a href="y">l</a></code></p>' ) );
+    }
+
+
+    public function testMarkdownMergesAdjacentInlineFormatting(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // "**a****b**" wouldn't format the text, also for equivalent tags
+        $this->assertSame( '**ab** *cd* ~~ef~~', $md( '<p><b>a</b><strong>b</strong> <em>c</em><i>d</i> <del>e</del><s>f</s></p>' ) );
+        $this->assertStringContainsString( '<strong>ab</strong>', \Illuminate\Support\Str::markdown( $md( '<b>a</b><b>b</b>' ) ) );
+    }
+
+
+    public function testMarkdownRemovesFormattingWhichWouldntBeShown(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // punctuation within the delimiters next to letters outside would show the delimiters
+        $this->assertSame( 'a(x)b "x"y snake\\_case a(y)b', $md( '<p>a<b>(x)</b>b <b>"x"</b>y snake<i>_case</i> a<b><i>(y)</i></b>b</p>' ) );
+        // the formatting is kept if the delimiters are next to whitespace or punctuation outside
+        $this->assertSame( 'a ***x*** **(w)**, a***x***b', $md( '<p>a <b><i>x</i></b> <b>(w)</b>, a<b><i>x</i></b>b</p>' ) );
+        // tags of non-breaking spaces only don't leave bare delimiters
+        $this->assertSame( "x\u{a0}y", $md( '<p>x<b>&nbsp;</b>y</p>' ) );
+    }
+
+
+    public function testMarkdownCodeSpansKeepSpacesAndLineBreaks(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // line breaks are spaces in code spans and one space at the start and end would be removed
+        $this->assertSame( '`a b`', $md( '<p><code>a<br>b</code></p>' ) );
+        $this->assertSame( '`  a  ` ` a`', $md( '<p><code> a </code> <code> a</code></p>' ) );
+        $this->assertStringContainsString( '<code> a </code>', \Illuminate\Support\Str::markdown( $md( '<code> a </code>' ) ) );
+    }
+
+
+    public function testMarkdownAllowsWhitespaceAroundHrefEqualsSign(): void
+    {
+        $this->assertSame( '[l](/x) [m](/y)', \Aimeos\Cms\Import\Markdown::fromHtml( '<a href = "/x">l</a> <a href= /y>m</a>' ) );
+    }
+
+
+    public function testMarkdownEncodesAngleBracketsOfUrls(): void
+    {
+        // angle brackets in the URL would make the link destination invalid
+        $this->assertSame( '[x](/a%3Cb%3Ec)', \Aimeos\Cms\Import\Markdown::fromHtml( '<a href="/a<b>c">x</a>' ) );
+    }
+
+
+    public function testMarkdownFormatsEachBlockWithinInlineTags(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // the delimiters can't span paragraphs, list items, blockquotes or headings
+        $this->assertSame( "**a**\n\n**b**", $md( '<b>a<br><br>b</b>' ) );
+        $this->assertSame( "**a**\n\n**b**", $md( '<b><p>a</p><p>b</p></b>' ) );
+        $this->assertSame( "- **a**\n- **b**", $md( '<b><ul><li>a</li><li>b</li></ul></b>' ) );
+        $this->assertSame( "1. **a**\n   - **c**", $md( '<b><ol><li>a<ul><li>c</li></ul></li></ol></b>' ) );
+        $this->assertSame( "**a**\n> **q**\n\n**b**", $md( '<b>a<blockquote>q</blockquote>b</b>' ) );
+        $this->assertSame( "**a**\n\n**H**\n\n**b**", $md( '<b>a<h2>H</h2>b</b>' ) );
+        // single line breaks are within the same paragraph
+        $this->assertSame( "**a\\\nb**", $md( '<b>a<br>b</b>' ) );
+    }
+
+
+    public function testMarkdownConvertsNestedInlineTagsOfTheSameType(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // the end tag of the inner tag doesn't end the outer one and the inner formatting is redundant
+        $this->assertSame( '**a[b](u)**', $md( '<b>a<a href="u"><b>b</b></a></b>' ) );
+        $this->assertSame( '**xy**z', $md( '<strong>x<b>y</b></strong>z' ) );
+    }
+
+
+    public function testMarkdownRemovesCrossingInlineFormatting(): void
+    {
+        // "x**a*b**c*" would show the second delimiter of the italic formatting
+        $this->assertSame( 'x**ab**c', \Aimeos\Cms\Import\Markdown::fromHtml( 'x<b>a<i>b</b>c</i>' ) );
+    }
+
+
+    public function testMarkdownKeepsStrikethroughInListItems(): void
+    {
+        $this->assertSame( '- ~~a~~ ~~b~~', \Aimeos\Cms\Import\Markdown::fromHtml( '<ul><li><del>a</del> <s>b</s></li></ul>' ) );
+    }
+
+
+    public function testMarkdownRemovesIndentationOfPrettyPrintedHtml(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // indented lines after blank lines would be indented code blocks
+        $this->assertSame( "a\n\nb", $md( "<p>a</p>\n    <p>b</p>" ) );
+        $this->assertSame( "a\n\nb", $md( '<p>a</p><p>    b</p>' ) );
+        $this->assertSame( "> a\n>\n> b", $md( "<blockquote>\n    <p>a</p>\n    <p>b</p>\n</blockquote>" ) );
+        $this->assertStringNotContainsString( '<pre>', \Illuminate\Support\Str::markdown( $md( "<p>a</p>\n    <p>b</p>" ) ) );
+    }
+
+
+    public function testMarkdownAllowsOptionalClosingTagsOfListItemsAndParagraphs(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // list items end at the next item or the end of the list and paragraphs at the next paragraph
+        $this->assertSame( "Intro\n\n- Apple\n- Pear", $md( '<p>Intro</p><ul><li>Apple<li>Pear</ul>' ) );
+        $this->assertSame( "- a\n- b", $md( '<ul><li>a</li><li>b</ul>' ) );
+        $this->assertSame( "1. a\n   - b\n2. c", $md( '<ol><li>a<ul><li>b</ul><li>c</ol>' ) );
+        $this->assertSame( "Intro\n\nSecond", $md( '<p>Intro<p>Second' ) );
+    }
+
+
+    public function testMarkdownAvoidsDelimiterRunsOfAdjacentFormatting(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // "**foo *bar****baz*" would show the delimiters due to the "rule of 3" of CommonMark
+        $this->assertSame( '**foo *bar***_baz_', $md( '<b>foo <i>bar</i></b><i>baz</i>' ) );
+        $this->assertSame( '<p><strong>foo <em>bar</em></strong><em>baz</em></p>', trim( \Illuminate\Support\Str::markdown( $md( '<b>foo <i>bar</i></b><i>baz</i>' ) ) ) );
+        $this->assertSame( '<p><em>a <strong>b</strong></em><strong>c</strong></p>', trim( \Illuminate\Support\Str::markdown( $md( '<i>a <b>b</b></i><b>c</b>' ) ) ) );
+        // underscores don't format the text within words, so the bold text uses them
+        $this->assertSame( '<p>x<em>a</em><strong>b</strong></p>', trim( \Illuminate\Support\Str::markdown( $md( 'x<i>a</i><b>b</b>' ) ) ) );
+    }
+
+
+    public function testMarkdownLinksEachBlockOfTheLinkText(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // link texts can't span paragraphs or blockquotes
+        $this->assertSame( "[a](/x)\n\n[b](/x)", $md( '<a href="/x">a<br><br>b</a>' ) );
+        $this->assertSame( "[a](/x)\n\n[b](/x)", $md( '<a href="/x"><p>a</p><p>b</p></a>' ) );
+        $this->assertSame( '> [q](/x)', $md( '<a href="/x"><blockquote>q</blockquote></a>' ) );
+    }
+
+
+    public function testMarkdownSeparatesParagraphsWithinListItems(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // the paragraphs are indented like the text of the item, also in nested lists
+        $this->assertSame( "- First\n\n  Second", $md( '<ul><li><p>First</p><p>Second</p></li></ul>' ) );
+        $this->assertSame( "1. a\n\n   b\n2. c\n   - x\n\n     y", $md( '<ol><li>a<div>b</div></li><li>c<ul><li><p>x</p><p>y</p></li></ul></li></ol>' ) );
+        $this->assertStringContainsString( "<li>\n<p>First</p>\n<p>Second</p>\n</li>", \Illuminate\Support\Str::markdown( $md( '<ul><li><p>First</p><p>Second</p></li></ul>' ) ) );
+    }
+
+
+    public function testMarkdownCodeSpansInListItemsHaveNoIndentation(): void
+    {
+        // the indentation of the continuation lines of list items isn't part of the code
+        $this->assertSame( '- `a b`', \Aimeos\Cms\Import\Markdown::fromHtml( "<ul><li><code>a\nb</code></li></ul>" ) );
+    }
+
+
+    public function testMarkdownConvertsLargeListsBlockquotesAndFormatting(): void
+    {
+        // the patterns don't exhaust the PCRE stack, which would leave the tags unconverted and remove them later
+        $markdown = \Aimeos\Cms\Import\Markdown::fromHtml( '<ul>' . str_repeat( '<li>a</li>', 3000 ) . '</ul>' );
+        $this->assertSame( implode( "\n", array_fill( 0, 3000, '- a' ) ), $markdown );
+
+        $markdown = \Aimeos\Cms\Import\Markdown::fromHtml( '<blockquote>' . str_repeat( 'quote text ', 7000 ) . '</blockquote>' );
+        $this->assertSame( '> ' . trim( str_repeat( 'quote text ', 7000 ) ), $markdown );
+
+        $markdown = \Aimeos\Cms\Import\Markdown::fromHtml( '<p><b>' . str_repeat( 'bold text ', 6000 ) . '</b></p>' );
+        $this->assertSame( '**' . trim( str_repeat( 'bold text ', 6000 ) ) . '**', $markdown );
+    }
+
+
+    public function testMarkdownFormatsVeryLongBlocks(): void
+    {
+        // the whitespace around the text of blocks is matched separately, so long blocks don't exceed the backtrack limit
+        $markdown = \Aimeos\Cms\Import\Markdown::fromHtml( '<p><b>' . str_repeat( 'text ', 160000 ) . '</b></p>' );
+        $this->assertSame( '**' . trim( str_repeat( 'text ', 160000 ) ) . '**', $markdown );
+    }
+
+
+    public function testMarkdownMergesStrikethroughsAfterRemovedFormatting(): void
+    {
+        // the italic text isn't formatted because it isn't flanking and the strikethroughs next to each other are merged
+        $this->assertSame( 'x~~ab~~', \Aimeos\Cms\Import\Markdown::fromHtml( '<p>x<i><s>a</s></i><s>b</s></p>' ) );
+    }
+
+
+    public function testMarkdownUsesUnderscoresForInnerFormattingBetweenPunctuation(): void
+    {
+        // delimiters between punctuation could close the outer formatting of the same character
+        $this->assertSame( '***a** "__(x)__" b*', \Aimeos\Cms\Import\Markdown::fromHtml( '<p><i><b>a</b> "<b>(x)</b>" b</i></p>' ) );
+        $this->assertSame( '***a* "_(x)_" b**', \Aimeos\Cms\Import\Markdown::fromHtml( '<p><b><i>a</i> "<i>(x)</i>" b</b></p>' ) );
+    }
+
+
+    public function testMarkdownSeparatesTextAfterNestedLists(): void
+    {
+        // the text after the nested list belongs to the outer item and not to the last nested one
+        $this->assertSame( "- a\n  - b\n\n  c", \Aimeos\Cms\Import\Markdown::fromHtml( '<ul><li>a<ul><li>b</li></ul>c</li></ul>' ) );
+        $this->assertSame( "1. a\n   1. b\n\n   c", \Aimeos\Cms\Import\Markdown::fromHtml( '<ol><li>a<ol><li>b</li></ol>c</li></ol>' ) );
+    }
+
+
+    public function testMarkdownIndentsAllLinesOfBlockquotesInListItems(): void
+    {
+        // all lines of the blockquote are within the list item
+        $this->assertSame( "- a\n  > q1\\\n  > q2", \Aimeos\Cms\Import\Markdown::fromHtml( '<ul><li>a<blockquote>q1<br>q2</blockquote></li></ul>' ) );
+        $this->assertSame( "- > a\n  >\n  > b", \Aimeos\Cms\Import\Markdown::fromHtml( '<ul><li><blockquote>a<p>b</p></blockquote></li></ul>' ) );
+    }
+
+
+    public function testMarkdownRemovesLinksOfLineBreaksOnly(): void
+    {
+        // links without text aren't shown, also if they contain line breaks
+        $this->assertSame( "\\\nText", \Aimeos\Cms\Import\Markdown::fromHtml( '<p><a href="/u"><br></a>Text</p>' ) );
+        $this->assertSame( "a \\\nb", \Aimeos\Cms\Import\Markdown::fromHtml( '<p>a<a href="/u"> <br> </a>b</p>' ) );
+    }
+
+
+    public function testMarkdownLimitsTheNestingOfBlockquotes(): void
+    {
+        // the outer blockquotes of deeply nested ones are removed but their text is kept
+        $markdown = \Aimeos\Cms\Import\Markdown::fromHtml( str_repeat( '<blockquote>a', 40 ) . str_repeat( '</blockquote>', 40 ) );
+        $lines = explode( "\n", $markdown );
+
+        $this->assertCount( 40, array_filter( $lines, fn( $line ) => str_ends_with( $line, 'a' ) ) );
+        $this->assertSame( 32, max( array_map( fn( $line ) => substr_count( $line, '>' ), $lines ) ) );
+    }
+
+
+    public function testMarkdownChecksOnlyEnclosingFormattingOfInnerFormatting(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // only the enclosing formatting is checked for inner formatting between punctuation, not all other formatting
+        $start = microtime( true );
+        $markdown = $md( '<p>' . str_repeat( '<b>a</b>.<i>b</i>', 5000 ) . '</p>' );
+        $this->assertLessThan( 2, microtime( true ) - $start );
+        $this->assertSame( str_repeat( '**a**._b_', 4999 ) . '**a**.*b*', $markdown );
+
+        $start = microtime( true );
+        $markdown = $md( '<p>' . str_repeat( '"<b>(x)</b>"', 10000 ) . '</p>' );
+        $this->assertLessThan( 2, microtime( true ) - $start );
+        $this->assertSame( str_repeat( '"**(x)**"', 10000 ), $markdown );
+
+        // formatting merged after removing the formatting between encloses the inner formatting too
+        $this->assertSame( '**!"(x)!_"_** .a', $md( '<p><b>!"(x)</b><s><b>!<i>"</i></b> .</s>a</p>' ) );
+        $this->assertSame( '<p><strong>!&quot;(x)!<em>&quot;</em></strong> .a</p>', trim( \Illuminate\Support\Str::markdown( $md( '<p><b>!"(x)</b><s><b>!<i>"</i></b> .</s>a</p>' ) ) ) );
+    }
+
+
+    public function testMarkdownDoesntJoinUnderscoresOfAdjacentFormatting(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // underscores of inner and adjacent formatting would be one delimiter run like "___"
+        $this->assertSame( '**a.**_**(x)**"**.**_', $md( '<b>a.</b><i><b>(x)</b>"<b>.</b></i>' ) );
+        $this->assertSame( '_**.!**_**.*"~~a~~a***b', $md( '<p><i><b>.!</b></i><b>.<i>"<s>a</s>a</i></b>b</p>' ) );
+        $this->assertSame( '*b"*~~c d*ba*__*a"*!*.*__~~', $md( '<p><i>b"</i><s>c d<i>ba</i><b><i>a"</i>!<i>.</i></b></s></p>' ) );
+        $this->assertSame( '<p><strong>a.</strong><em><strong>(x)</strong>&quot;<strong>.</strong></em></p>', trim( \Illuminate\Support\Str::markdown( $md( '<b>a.</b><i><b>(x)</b>"<b>.</b></i>' ) ) ) );
+    }
+
+
+    public function testMarkdownHandlesUnclosedTagsInLinearTime(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // unclosed code, heading and link tags don't scan the rest of the HTML for their closing tag again
+        $start = microtime( true );
+        $markdown = $md( '<p>' . str_repeat( '<code>x', 40000 ) . '</p>' );
+        $this->assertLessThan( 2, microtime( true ) - $start );
+        $this->assertSame( str_repeat( 'x', 40000 ), $markdown );
+
+        $start = microtime( true );
+        $markdown = $md( '<p>' . str_repeat( '<h1>x', 10000 ) . str_repeat( '<a href="u">x', 10000 ) . '<code>y</code></p>' );
+        $this->assertLessThan( 2, microtime( true ) - $start );
+        $this->assertSame( str_repeat( 'x', 20000 ) . '`y`', $markdown );
+    }
+
+
+    public function testMarkdownLimitsTheNestingOfListsAndInlineTags(): void
+    {
+        $md = fn( string $html ) => \Aimeos\Cms\Import\Markdown::fromHtml( $html );
+
+        // the outer lists of deeply nested ones are removed but the text of their items is kept
+        $start = microtime( true );
+        $lines = explode( "\n", $md( str_repeat( '<ul><li>x', 3000 ) . str_repeat( '</li></ul>', 3000 ) ) );
+        $this->assertLessThan( 2, microtime( true ) - $start );
+        $this->assertCount( 3000, array_filter( $lines, fn( $line ) => str_ends_with( $line, 'x' ) ) );
+        $this->assertCount( 32, array_filter( $lines, fn( $line ) => str_ends_with( $line, '- x' ) ) );
+        $this->assertSame( str_repeat( ' ', 62 ) . '- x', end( $lines ) );
+
+        // nested inline tags of the same type are redundant, the outer ones are removed but their text is kept
+        $start = microtime( true );
+        $markdown = $md( '<p>' . str_repeat( '<b>x', 6000 ) . str_repeat( '</b>', 6000 ) . '</p>' );
+        $this->assertLessThan( 2, microtime( true ) - $start );
+        $this->assertSame( str_repeat( 'x', 5968 ) . '**' . str_repeat( 'x', 32 ) . '**', $markdown );
+    }
+
+
+    public function testMarkdownPrefixesBlockquotesInNestedListItems(): void
+    {
+        // the blockquote at the start of a nested list item follows all list markers
+        $this->assertSame( "- - > a\n    >\n    > b", \Aimeos\Cms\Import\Markdown::fromHtml( '<ul><li><ul><li><blockquote>a<p>b</p></blockquote></li></ul></li></ul>' ) );
+        $this->assertSame( "1. - > a\n     >\n     > b", \Aimeos\Cms\Import\Markdown::fromHtml( '<ol><li><ul><li><blockquote>a<p>b</p></blockquote></li></ul></li></ol>' ) );
+    }
+
+
+    public function testMarkdownRemovesLinksAndFormattingOfNonBreakingSpacesOnly(): void
+    {
+        // non-breaking spaces aren't link texts like other whitespace
+        $this->assertSame( "\u{a0} y", \Aimeos\Cms\Import\Markdown::fromHtml( '<a href="/x">&nbsp;</a> y' ) );
+        $this->assertSame( "a \u{a0}\u{2003} b", \Aimeos\Cms\Import\Markdown::fromHtml( '<p>a <a href="/x"><b>&nbsp;&emsp;</b></a> b</p>' ) );
+    }
+
+
     public function testReaderResolvesBlocksFootnotesAndAttachedFiles(): void
     {
         $db = DB::connection( 'wordpress' );
@@ -2364,7 +3033,7 @@ class ImportTest extends ImportTestAbstract
 
         // nested reusable blocks are replaced, missing and unpublished ones are kept
         $this->assertSame( [1 => '<p>A</p><p>Outer</p><p>Inner</p><!-- wp:block {"ref":12} /--><!-- wp:block {"ref":13} /-->', 2 => '<p>B</p>'],
-            $reader->reusable( [1 => '<p>A</p><!-- wp:block {"ref":10} /--><!-- wp:block {"ref":12} /--><!-- wp:block {"ref":13} /-->', 2 => '<p>B</p>'] ) );
+            WordPress\Blocks::reusable( [1 => '<p>A</p><!-- wp:block {"ref":10} /--><!-- wp:block {"ref":12} /--><!-- wp:block {"ref":13} /-->', 2 => '<p>B</p>'], $reader->blocks( ... ) ) );
         // the values of synced pattern overrides replace the texts, links and images of the named blocks, only for the attributes bound to the overrides
         $db->table( 'wp_posts' )->insert( ['ID' => 13, 'post_type' => 'wp_block', 'post_name' => 'synced', 'post_title' => 'Synced', 'post_content' =>
             '<!-- wp:heading {"metadata":{"name":"Title","bindings":{"__default":{"source":"core/pattern-overrides"}}}} --><h2 class="wp-block-heading">Default</h2><!-- /wp:heading -->'
@@ -2375,11 +3044,11 @@ class ImportTest extends ImportTestAbstract
             . '<!-- wp:button {"metadata":{"name":"Action","bindings":{"text":{"source":"core/pattern-overrides"}}}} --><div class="wp-block-button"><a class="wp-block-button__link">Buy</a></div><!-- /wp:button -->'
             . '<!-- wp:image {"id":5,"metadata":{"name":"Photo","bindings":{"__default":{"source":"core/pattern-overrides"}}}} --><figure class="wp-block-image"><img src="https://wp.example/b.jpg" alt="B" class="wp-image-6"/></figure><!-- /wp:image -->'
             . '<!-- wp:paragraph {"metadata":{"name":"Fixed"}} --><p>Fixed</p><!-- /wp:paragraph -->'],
-            $reader->reusable( [1 => '<!-- wp:block {"ref":13,"content":{"Title":{"content":"Mine &amp; yours"},"Action":{"text":"Buy","url":"https://x.org/?a=1&b=2"},'
-                . '"Photo":{"values":{"url":"https://wp.example/b.jpg","alt":"B","id":6}},"Fixed":{"content":"Changed"}}} /-->'] ) );
+            WordPress\Blocks::reusable( [1 => '<!-- wp:block {"ref":13,"content":{"Title":{"content":"Mine &amp; yours"},"Action":{"text":"Buy","url":"https://x.org/?a=1&b=2"},'
+                . '"Photo":{"values":{"url":"https://wp.example/b.jpg","alt":"B","id":6}},"Fixed":{"content":"Changed"}}} /-->'], $reader->blocks( ... ) ) );
         // overrides stored in the "overrides" attribute by older versions of the block editor are used too
         $this->assertSame( [1 => '<!-- wp:heading {"metadata":{"name":"Title","bindings":{"__default":{"source":"core/pattern-overrides"}}}} --><h2 class="wp-block-heading">Old</h2><!-- /wp:heading -->'],
-            array_map( fn( $html ) => strstr( $html, '<!-- wp:button', true ), $reader->reusable( [1 => '<!-- wp:block {"ref":13,"overrides":{"Title":{"content":"Old"}}} /-->'] ) ) );
+            array_map( fn( $html ) => strstr( $html, '<!-- wp:button', true ), WordPress\Blocks::reusable( [1 => '<!-- wp:block {"ref":13,"overrides":{"Title":{"content":"Old"}}} /-->'], $reader->blocks( ... ) ) ) );
 
         // footnotes are only fetched for posts which use them
         $this->assertSame( [1 => ['a' => 'Note <em>A</em>']], $reader->footnotes( [1 => '<!-- wp:footnotes /-->', 2 => '<p>B</p>'] ) );
@@ -2440,6 +3109,23 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( 'https://sub.example/files/2026/01/a.jpg', $site( 'wp_3_' )->url( 'https://old.example/a.jpg', '2026/01/a.jpg' ) );
         $db->table( 'wp_blogs' )->where( 'blog_id', 3 )->delete();
         $this->assertSame( 'https://sub.example/wp-content/uploads/2026/01/a.jpg', $site( 'wp_3_' )->url( 'https://old.example/a.jpg', '2026/01/a.jpg' ) );
+    }
+
+
+    public function testSingleSitesWithDigitsInThePrefixUseTheirUsersTable(): void
+    {
+        $db = DB::connection( 'wordpress' );
+        $site = fn( string $prefix ) => new class( $db, $prefix ) extends WordPress\Reader {
+            public function usersTable(): string { return $this->users(); }
+        };
+
+        // "site_2024_" isn't the site 2024 of a network without that blog
+        $this->assertSame( 'site_2024_users', $site( 'site_2024_' )->usersTable() );
+
+        $db->getSchemaBuilder()->create( 'site_blogs', fn( Blueprint $table ) => $table->integer( 'blog_id' ) );
+        $db->table( 'site_blogs' )->insert( [['blog_id' => 1], ['blog_id' => 3]] );
+        $this->assertSame( 'site_2024_users', $site( 'site_2024_' )->usersTable() );
+        $this->assertSame( 'site_users', $site( 'site_3_' )->usersTable() );
     }
 
 
@@ -2625,15 +3311,17 @@ class ImportTest extends ImportTestAbstract
             // images attached to the post ordered by menu order and ID, other attachments aren't used
             1 => 'A [gallery columns="2" ids="21,22,20"] [gallery orderby="title" order="DESC" ids="21,22,20"] [gallery orderby="post_name" exclude="22" ids="21,20"]'
                 // the "id" attribute uses the images of another post, existing IDs and escaped shortcodes are kept
-                . ' [gallery id="7" ids="30"] [gallery ids="5"] [[gallery]] [gallery orderby="rand" ids="21,22,20"]',
+                . ' [gallery id="7" ids="30"] [gallery ids="5"] [[gallery]] [gallery orderby="rand" ids="21,22,20"]'
+                // a single extra bracket doesn't escape the shortcode and is kept as text
+                . ' [[gallery ids="21,22,20"]',
             // posts without attached images keep their shortcode
             2 => '[gallery]',
             3 => '<p>No gallery</p>',
-        ], $reader->galleries( [
-            1 => 'A [gallery columns="2"] [gallery orderby="title" order="DESC"] [gallery orderby="post_name" exclude="22"] [gallery id="7"] [gallery ids="5"] [[gallery]] [gallery orderby="rand"]',
+        ], WordPress\Shortcode::galleries( [
+            1 => 'A [gallery columns="2"] [gallery orderby="title" order="DESC"] [gallery orderby="post_name" exclude="22"] [gallery id="7"] [gallery ids="5"] [[gallery]] [gallery orderby="rand"] [[gallery]',
             2 => '[gallery]',
             3 => '<p>No gallery</p>',
-        ] ) );
+        ], $reader->images( ... ) ) );
     }
 
 
@@ -2662,11 +3350,43 @@ class ImportTest extends ImportTestAbstract
                 . ' [gallery ids="20,23,99,22" orderby="ID" order="DESC" exclude="22" ids="22,20"]'
                 // random order keeps the order of the IDs like galleries without images
                 . ' [gallery ids="22,20" orderby="rand"] [gallery ids="23" orderby="title"]',
-        ], $reader->galleries( [
+        ], WordPress\Shortcode::galleries( [
             1 => '[gallery ids="20,21,22"] [gallery ids="20,21,22" orderby="title"] [gallery include="20,21,22"]'
                 . ' [gallery ids="20,23,99,22" orderby="ID" order="DESC" exclude="22"]'
                 . ' [gallery ids="22,20" orderby="rand"] [gallery ids="23" orderby="title"]',
-        ] ) );
+        ], $reader->images( ... ) ) );
+    }
+
+
+    public function testReaderUsesFirstOfDuplicateMetaRowsAndAddsMediaOnce(): void
+    {
+        Schema::connection( 'wordpress' )->table( 'wp_posts', function( Blueprint $table ) {
+            $table->unsignedBigInteger( 'post_parent' )->default( 0 );
+            $table->integer( 'menu_order' )->default( 0 );
+            $table->dateTime( 'post_modified' )->nullable();
+        } );
+
+        $db = DB::connection( 'wordpress' );
+        $file = ['post_type' => 'attachment', 'post_status' => 'inherit', 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'f', 'post_title' => 'F'];
+        $db->table( 'wp_posts' )->insert( [
+            ['ID' => 20, 'post_mime_type' => 'image/jpeg', 'post_parent' => 0, 'guid' => 'https://wp.example/wp-content/uploads/x.jpg'] + $file,
+            ['ID' => 21, 'post_mime_type' => 'audio/mpeg', 'post_parent' => 5, 'guid' => 'https://wp.example/wp-content/uploads/x.mp3'] + $file,
+        ] );
+        $db->table( 'wp_postmeta' )->insert( [
+            ['post_id' => 20, 'meta_key' => '_wp_attached_file', 'meta_value' => '2026/01/first.jpg'],
+            ['post_id' => 20, 'meta_key' => '_wp_attached_file', 'meta_value' => '2026/01/second.jpg'],
+            ['post_id' => 20, 'meta_key' => '_wp_attachment_image_alt', 'meta_value' => 'First'],
+            ['post_id' => 20, 'meta_key' => '_wp_attachment_image_alt', 'meta_value' => 'Second'],
+            ['post_id' => 21, 'meta_key' => '_wp_attached_file', 'meta_value' => '2026/01/first.mp3'],
+            ['post_id' => 21, 'meta_key' => '_wp_attached_file', 'meta_value' => '2026/01/second.mp3'],
+        ] );
+        $reader = new WordPress\Reader( $db );
+
+        // like get_post_meta() of WordPress, the first meta row is used
+        $attachment = $reader->attachments( [20] )[20] ?? [];
+        $this->assertSame( ['https://wp.example/wp-content/uploads/2026/01/first.jpg', 'First'], [$attachment['url'] ?? null, $attachment['alt'] ?? null] );
+        // files by ID and attached to the post are returned once
+        $this->assertSame( [[21, 'https://wp.example/wp-content/uploads/2026/01/first.mp3']], array_map( fn( $f ) => [(int) $f['ID'], $f['url']], $reader->media( [21], [5] ) ) );
     }
 
 
@@ -2708,14 +3428,15 @@ class ImportTest extends ImportTestAbstract
             $table->longText( 'option_value' );
         } );
         $db->table( 'wp_posts' )->insert( ['ID' => 1, 'post_type' => 'post', 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'hallo', 'post_title' => 'Hallo', 'post_content' => '<p>Text</p>'] );
-        $reader = new WordPress\Reader( $db );
+        // the options are fetched only once by each reader
+        $reader = fn() => new WordPress\Reader( $db );
 
         // the default locale "en_US" is stored as empty value
-        $this->assertNull( $reader->language() );
+        $this->assertNull( $reader()->language() );
         $db->table( 'wp_options' )->insert( ['option_name' => 'WPLANG', 'option_value' => ''] );
-        $this->assertSame( 'en', $reader->language() );
+        $this->assertSame( 'en', $reader()->language() );
         $db->table( 'wp_options' )->where( 'option_name', 'WPLANG' )->update( ['option_value' => 'de_DE_formal'] );
-        $this->assertSame( 'de', $reader->language() );
+        $this->assertSame( 'de', $reader()->language() );
 
         // sites of a multisite network without own language use the one of the network
         $db->getSchemaBuilder()->create( 'wp_3_options', function( Blueprint $table ) {
@@ -2726,6 +3447,10 @@ class ImportTest extends ImportTestAbstract
             $table->string( 'meta_key' );
             $table->longText( 'meta_value' );
         } );
+        $db->getSchemaBuilder()->create( 'wp_blogs', function( Blueprint $table ) {
+            $table->bigInteger( 'blog_id' );
+        } );
+        $db->table( 'wp_blogs' )->insert( ['blog_id' => 3] );
         $db->table( 'wp_sitemeta' )->insert( ['meta_key' => 'WPLANG', 'meta_value' => 'pt_BR'] );
         $this->assertSame( 'pt', ( new WordPress\Reader( $db, 'wp_3_' ) )->language() );
 
@@ -2750,7 +3475,130 @@ class ImportTest extends ImportTestAbstract
 
         $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
         $this->assertSame( 'A B & C', PageView::where( 'domain', 'new.example' )->where( 'path', 'tagged' )->firstOrFail()->name );
-        $this->assertSame( '<br>', PageView::where( 'domain', 'new.example' )->where( 'path', 'only-tag' )->firstOrFail()->name );
+        // titles of tags only have no text, so the slug is the name and title of the page instead of an empty one
+        $page = PageView::where( 'domain', 'new.example' )->where( 'path', 'only-tag' )->firstOrFail();
+        $this->assertSame( ['only-tag', 'only-tag'], [$page->name, $page->title] );
+    }
+
+
+    public function testSeparatesWordsOfAllBlockTagsAndUsesSlugForTagOnlyPostTitles(): void
+    {
+        $this->page( 'Root', '', 'new.example', 'root' );
+
+        DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
+            ['ID' => 1, 'post_type' => 'post', 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'blocks', 'post_title' => 'A<blockquote>b</blockquote><ul><li>c</li></ul><figure>d</figure><dl><dt>e</dt><dd>f</dd></dl>', 'post_content' => '<p>Text</p>'],
+            ['ID' => 2, 'post_type' => 'post', 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'image', 'post_title' => '<img src=x>', 'post_content' => '<p>Text</p>'],
+        ] );
+
+        // block tags separate the words and titles of tags only use the slug instead of an empty name
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+        $this->assertSame( 'A b c d e f', PageView::where( 'domain', 'new.example' )->where( 'path', 'blocks' )->firstOrFail()->name );
+        $this->assertSame( 'image', PageView::where( 'domain', 'new.example' )->where( 'path', 'image' )->firstOrFail()->name );
+    }
+
+
+    public function testScrubsInvalidUtf8OfSlugsUsedAsPostTitles(): void
+    {
+        $command = new class extends WpImport {
+            public function postTitle( object $post ): string
+            {
+                return $this->title( $post );
+            }
+        };
+
+        // percent-encoded Latin-1 slugs aren't valid UTF-8 after decoding and would break the page name
+        $title = $command->postTitle( (object) ['post_name' => 'caf%E9', 'post_title' => '<img src=x>'] );
+        $this->assertTrue( mb_check_encoding( $title, 'UTF-8' ) );
+        $this->assertSame( 'café', $title );
+    }
+
+
+    public function testScrubsInvalidUtf8OfPostTitlesAndSlugs(): void
+    {
+        $command = new class extends WpImport {
+            public function postTitle( object $post ): string
+            {
+                return $this->title( $post );
+            }
+
+            public function postSlug( object $post ): string
+            {
+                return $this->slug( $post );
+            }
+        };
+
+        // invalid UTF-8 in titles and Latin-1 slugs would break the page name, title and path, so they are converted
+        // from Latin-1 instead of replacing the invalid bytes by "?" which would make different slugs the same
+        $post = (object) ['ID' => 1, 'post_name' => 'caf%E9-au-lait', 'post_title' => "a\xFFb"];
+        $this->assertSame( 'aÿb', $command->postTitle( $post ) );
+        $this->assertSame( 'café-au-lait', $command->postSlug( $post ) );
+        $this->assertSame( 'cafè-au-lait', $command->postSlug( (object) ['ID' => 2, 'post_name' => 'caf%e8-au-lait', 'post_title' => ''] ) );
+        $this->assertSame( 'café', $command->postSlug( (object) ['ID' => 3, 'post_name' => 'caf%C3%A9', 'post_title' => ''] ) );
+
+        // links to Latin-1 slugs point to the converted paths
+        $links = new WordPress\Links( ['https://wp.example'], [1 => 'café-au-lait', 2 => 'cafè-au-lait'] );
+        $this->assertSame( '<a href="/café-au-lait">A</a> <a href="/cafè-au-lait">B</a>',
+            $links->rewrite( '<a href="https://wp.example/caf%e9-au-lait/">A</a> <a href="/caf%E8-au-lait/">B</a>' ) );
+    }
+
+
+    public function testEscapedOctetsOfSlugsDontBreakUrls(): void
+    {
+        // slugs keep escaped octets of the titles, decoded "%", "/", "?" and "#" would break the URLs of the pages
+        $this->assertSame( ['100--sure', 'a-b', 'why-', 'c-d', 'a.b~c', 'caf-'], array_map( [WordPress\Links::class, 'slug'], ['100%25-sure', 'a%2fb', 'why%3f', 'c%23d', 'a%2Eb%7Ec', 'caf%'] ) );
+
+        // links to the posts and by slug find the pages with the same paths
+        $links = new WordPress\Links( ['https://wp.example'], [1 => '100--sure', 2 => 'a-b', 3 => 'why-', 4 => 'café'] );
+        $this->assertSame( '<a href="/100--sure">A</a> <a href="/a-b">B</a> <a href="/why-">C</a> <a href="/a-b">D</a> <a href="/café">E</a> <a href="/café">F</a>',
+            $links->rewrite( '<a href="/100%25-sure/">A</a> <a href="https://wp.example/a%2Fb/">B</a> <a href="/?name=why%3f">C</a>'
+                . ' <a href="/?name=a%2fb">D</a> <a href="/?name=caf%E9">E</a> <a href="/?name=caf%C3%A9">F</a>' ) );
+    }
+
+
+    public function testKeepsTextLikeTagsAndRemovesLineBreaksOfPostTitles(): void
+    {
+        $this->page( 'Root', '', 'new.example', 'root' );
+
+        DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
+            ['ID' => 1, 'post_type' => 'post', 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'less', 'post_title' => 'x<5 and <b>y</b>>3', 'post_content' => '<p>Text</p>'],
+            ['ID' => 2, 'post_type' => 'post', 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'breaks', 'post_title' => 'A&NewLine;B&Tab;C', 'post_content' => '<p>Text</p>'],
+            ['ID' => 3, 'post_type' => 'post', 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'tags', 'post_title' => 'A<br/>B<span>C</span><div>D</div>', 'post_content' => '<p>Text</p>'],
+        ] );
+
+        // only tags are removed and titles are single lines, line breaks and block tags separate the words
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+        $this->assertSame( 'x<5 and y>3', PageView::where( 'domain', 'new.example' )->where( 'path', 'less' )->firstOrFail()->name );
+        $this->assertSame( 'A B C', PageView::where( 'domain', 'new.example' )->where( 'path', 'breaks' )->firstOrFail()->name );
+        $this->assertSame( 'A BC D', PageView::where( 'domain', 'new.example' )->where( 'path', 'tags' )->firstOrFail()->name );
+    }
+
+
+    public function testDecodesHtml5Entities(): void
+    {
+        $this->page( 'Root', '', 'new.example', 'root' );
+
+        DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
+            ['ID' => 1, 'post_type' => 'post', 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'title', 'post_title' => 'It&apos;s &lpar;new&rpar;', 'post_content' => '<p>Text</p>'],
+        ] );
+
+        // entities like "&apos;" and "&lpar;" are only known to HTML5, not to HTML 4.01
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+        $this->assertSame( "It's (new)", PageView::where( 'domain', 'new.example' )->where( 'path', 'title' )->firstOrFail()->name );
+        $this->assertSame( "It's (ok) ✓", \Aimeos\Cms\Import\Markdown::fromHtml( '<p>It&apos;s &lpar;ok&rpar; &check;</p>' ) );
+        $this->assertSame( "It's (ok) ✓", WordPress\Article::excerpt( '<p>It&apos;s &lpar;ok&rpar; &check;</p>' ) );
+        $this->assertSame( "It's (ok)", WordPress\Variables::plain( 'It&apos;s <b>&lpar;ok&rpar;</b>' ) );
+
+        $wp = new WordPress\Html( fn( string $tag ) => null, fn( string $url ) => null );
+        $result = $wp->elements( '<!-- wp:code --><pre class="wp-block-code"><code>echo &apos;a&apos;;</code></pre><!-- /wp:code -->' );
+        $this->assertSame( "echo 'a';", $result['elements'][0]['data']['text'] ?? null );
+
+        $db = DB::connection( 'wordpress' );
+        $db->getSchemaBuilder()->create( 'wp_options', function( Blueprint $table ) {
+            $table->string( 'option_name' );
+            $table->longText( 'option_value' );
+        } );
+        $db->table( 'wp_options' )->insert( ['option_name' => 'blogname', 'option_value' => 'Bob&apos;s &check;'] );
+        $this->assertSame( "Bob's ✓", ( new WordPress\Reader( $db ) )->site()['name'] );
     }
 
 
@@ -2805,7 +3653,7 @@ class ImportTest extends ImportTestAbstract
             ['text', ['text' => "Intro\n\nPage\n\n- A\n- B\n  - B1\n\n> Quoted\n>\n> Second\n>\n> — Me"]],
             ['table', ['title' => '', 'header' => '', 'table' => [['A'], ['B']]]],
         ], $data( $result ) );
-        // playlists are replaced by WordPress\Reader::playlists() before, the remaining ones have no files
+        // playlists are replaced by WordPress\Shortcode::playlists() before, the remaining ones have no files
         $this->assertSame( ['  Dynamic block search skipped', '  Playlist shortcode without files skipped'], $warnings );
     }
 
@@ -2836,22 +3684,32 @@ class ImportTest extends ImportTestAbstract
                 . " [audio src=\"https://wp.example/c.ogg\" attached=\"1\"]\n\n[audio src=\"https://wp.example/b.mp3\" attached=\"1\"] [playlist ids=\"22,9\"] [[playlist]]",
             2 => '[playlist]',
             3 => '<p>No playlist</p>',
-        ], ( new WordPress\Reader( $db ) )->playlists( [
+        ], WordPress\Shortcode::playlists( [
             1 => '[playlist] [playlist orderby="title"] [playlist type="video"] [playlist id="7"] [playlist ids="30,23,20"] [playlist ids="22,9"] [[playlist]]',
             2 => '[playlist]',
             3 => '<p>No playlist</p>',
-        ] ) );
+        ], ( new WordPress\Reader( $db ) )->media( ... ) ) );
+
+        // files of the "include" attribute are sorted by "menu_order ID" by default and "exclude" is ignored like for galleries
+        $this->assertSame( [
+            1 => "[audio src=\"https://wp.example/b.mp3\" attached=\"1\"]\n\n[audio src=\"https://wp.example/a%5B1%5D.mp3\" attached=\"1\"]"
+                . " [audio src=\"https://wp.example/b.mp3\" attached=\"1\"]\n\n[audio src=\"https://wp.example/a%5B1%5D.mp3\" attached=\"1\"]",
+        ], WordPress\Shortcode::playlists( [
+            1 => '[playlist include="21,20"] [playlist ids="21,20" orderby="ID" exclude="20"]',
+        ], ( new WordPress\Reader( $db ) )->media( ... ) ) );
 
         // video and audio shortcodes without URL show the first attached file of their type, others and escaped ones are kept
         $this->assertSame( [
             // attributes of other extensions, unknown ones and URLs with another extension are ignored like by WordPress
             1 => '[video src="https://wp.example/v.mp4" attached="1"] [audio src="https://wp.example/b.mp3" attached="1"] [audio mp3="https://x.org/a.mp3"] [[video]]'
-                . ' [audio src="https://wp.example/b.mp3" attached="1"] [video src="https://wp.example/v.mp4" attached="1"]',
+                . ' [audio src="https://wp.example/b.mp3" attached="1"] [video src="https://wp.example/v.mp4" attached="1"]'
+                // a single extra bracket doesn't escape the shortcode and is kept as text
+                . ' [[audio src="https://wp.example/b.mp3" attached="1"] [audio src="https://wp.example/b.mp3" attached="1"]]',
             2 => '[video width="640"]',
-        ], ( new WordPress\Reader( $db ) )->playlists( [
-            1 => '[video width="640"][/video] [audio] [audio mp3="https://x.org/a.mp3"] [[video]] [audio wma="https://x.org/a.wma"] [video mp4="https://x.org/v.webm"]',
+        ], WordPress\Shortcode::playlists( [
+            1 => '[video width="640"][/video] [audio] [audio mp3="https://x.org/a.mp3"] [[video]] [audio wma="https://x.org/a.wma"] [video mp4="https://x.org/v.webm"] [[audio] [audio]]',
             2 => '[video width="640"]',
-        ] ) );
+        ], ( new WordPress\Reader( $db ) )->media( ... ) ) );
     }
 
 
@@ -2902,6 +3760,12 @@ class ImportTest extends ImportTestAbstract
             ['html', ['text' => '<iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe><iframe src="https://www.youtube-nocookie.com/embed/defghijklmn" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>']],
             ['text', ['text' => '[https://vimeo.com/channels/x](https://vimeo.com/channels/x)']],
         ], $data( $result ) );
+
+        // the videos of Vimeo channels, groups and showcases are embedded by their players
+        foreach( ['channels/staffpicks/123', 'groups/name/videos/123', 'showcase/456/video/123', 'album/456/video/123'] as $path ) {
+            $result = $wp->elements( '<!-- wp:embed {"url":"https://vimeo.com/' . $path . '"} --><figure class="wp-block-embed"><div class="wp-block-embed__wrapper">https://vimeo.com/' . $path . '</div></figure><!-- /wp:embed -->' );
+            $this->assertSame( [['html', ['text' => '<iframe src="https://player.vimeo.com/video/123?dnt=1" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>']]], $data( $result ), $path );
+        }
 
         // table cells keep links and formatting, cells spanning columns are followed by empty cells
         $result = $wp->elements( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td colspan="2"><a href="https://x.org">Link</a> <strong>b</strong></td><td>c<br>d</td></tr>'
@@ -3003,19 +3867,25 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( [['text', ['text' => 'Intro']], ['audio', ['file' => Elements::file( 'file:https://x.org/a.mp3' )]]], $data( $result ) );
         $this->assertSame( ['  Video shortcode without file skipped', '  Audio shortcode without file skipped'], $warnings );
 
-        // files of other types are links like in WordPress except attached files, the extension attributes must match the URL
+        // files of other types are links like in WordPress except attached files, the extension attributes must match the URL,
+        // YouTube videos including short, live and mobile URLs are played by their players
         $warnings = [];
         $result = $wp->elements( "[video src=\"https://x.org/v.mov\"]\n\n[audio src=\"https://x.org/a.wma\"]\n\n[video src=\"https://x.org/v.mp4?v=1\"]\n\n"
             . "[video src=\"https://www.youtube.com/shorts/abcdefghijk\"]\n\n[video src=\"https://x.org/v.mov\" attached=\"1\"]\n\n"
             . "[audio src=\"https://x.org/b.OGG\"]\n\n[video wmv=\"https://x.org/v.wmv\"]\n\n[video mp4=\"https://x.org/v.webm\"]\n\n[video m4v=\"https://x.org/v.m4v\"]" );
         $this->assertSame( [
             ['text', ['text' => "[https://x.org/v.mov](https://x.org/v.mov)\n\n[https://x.org/a.wma](https://x.org/a.wma)\n\n"
-                . "[https://x.org/v.mp4?v=1](https://x.org/v.mp4?v=1)\n\n[https://www.youtube.com/shorts/abcdefghijk](https://www.youtube.com/shorts/abcdefghijk)"]],
+                . "[https://x.org/v.mp4?v=1](https://x.org/v.mp4?v=1)"]],
+            ['html', ['text' => '<iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>']],
             ['video', ['file' => Elements::file( 'file:https://x.org/v.mov' )]],
             ['audio', ['file' => Elements::file( 'file:https://x.org/b.OGG' )]],
             ['video', ['file' => Elements::file( 'file:https://x.org/v.m4v' )]],
         ], $data( $result ) );
         $this->assertSame( ['  Video shortcode without file skipped', '  Video shortcode without file skipped'], $warnings );
+
+        $result = $wp->elements( "[video src=\"https://youtube.com/live/abcdefghijk\"]\n\n[video src=\"https://m.youtube.com/watch?v=abcdefghijk\"]" );
+        $this->assertSame( [['html', ['text' => '<iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>'
+            . '<iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>']]], $data( $result ) );
 
         // embeds of audio and video file URLs are played, the "src" attribute is used without content and old YouTube URLs are embedded
         $warnings = [];
@@ -3042,6 +3912,10 @@ class ImportTest extends ImportTestAbstract
             ['video', ['file' => Elements::file( 'file:https://x.org/v.php?a=1&b=2' )]],
             ['video', ['file' => Elements::file( 'file:https://x.org/R&D.mp4' )]],
         ], $data( $result ) );
+
+        // the URLs of embeds are decoded once
+        $result = $wp->elements( "[embed]https://x.org/R&amp;amp;D.mp4[/embed]" );
+        $this->assertSame( [['video', ['file' => Elements::file( 'file:https://x.org/R&amp;D.mp4' )]]], $data( $result ) );
 
         // the teaser before the "more" tag is hidden on the page of the post by "noteaser" if the tag is on the first page like by get_the_content()
         $result = $wp->elements( '<!-- wp:paragraph --><p>Teaser</p><!-- /wp:paragraph --><!-- wp:more {"noTeaser":true} --><!--more--><!--noteaser--><!-- /wp:more -->'
@@ -3089,6 +3963,47 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testRewritesOnlyHrefAttributesOfLinksToPosts(): void
+    {
+        $links = new WordPress\Links( ['https://wp.example'], [5 => 'first'] );
+
+        // texts and other attributes looking like href attributes stay unchanged
+        $this->assertSame( '<p>Use href="/?p=5" or <code>&lt;a href="/?p=5"&gt;</code></p> <a title=\' href="/?p=5"\' href="/first">A</a>',
+            $links->rewrite( '<p>Use href="/?p=5" or <code>&lt;a href="/?p=5"&gt;</code></p> <a title=\' href="/?p=5"\' href="/?p=5">A</a>' ) );
+        // user names and passwords aren't part of the host name
+        $this->assertSame( '<a href="/first">User</a> <a href="https://wp.example@other.example/?p=5">Other</a>',
+            $links->rewrite( '<a href="https://user:pw@wp.example/?p=5">User</a> <a href="https://wp.example@other.example/?p=5">Other</a>' ) );
+        // relative links by ID are handled by the front controller of WordPress
+        $this->assertSame( '<a href="/first">Relative</a>', $links->rewrite( '<a href="?p=5">Relative</a>' ) );
+    }
+
+
+    public function testRewritesHrefsWithSpacesAndComparesPorts(): void
+    {
+        $links = new WordPress\Links( ['https://wp.example'], [5 => 'first'] );
+
+        // whitespace around the equal sign is allowed in HTML
+        $this->assertSame( '<a href = "/first">A</a>', $links->rewrite( '<a href = "/?p=5">A</a>' ) );
+        // other ports are other sites, the default ports are the same as none
+        $this->assertSame( '<a href="https://wp.example:8080/first/">B</a> <a href="/first">C</a>',
+            $links->rewrite( '<a href="https://wp.example:8080/first/">B</a> <a href="https://wp.example:443/first/">C</a>' ) );
+        $this->assertSame( '<a href="/first">D</a>', ( new WordPress\Links( ['http://wp.example:8080'], [5 => 'first'] ) )->rewrite( '<a href="//wp.example:8080/?p=5">D</a>' ) );
+        // the default port depends on the scheme, links without scheme use the one of the site
+        $this->assertSame( '<a href="http://wp.example:443/first/">E</a> <a href="/first">F</a> <a href="//wp.example:80/first/">G</a>',
+            $links->rewrite( '<a href="http://wp.example:443/first/">E</a> <a href="http://wp.example:80/first/">F</a> <a href="//wp.example:80/first/">G</a>' ) );
+    }
+
+
+    public function testRewritesUnquotedHrefs(): void
+    {
+        $links = new WordPress\Links( ['https://wp.example'], [5 => 'first'] );
+
+        // unquoted values are quoted when they are rewritten, other attributes ending in "href" stay unchanged
+        $this->assertSame( '<a data-href=/?p=5 href="/first">A</a> <a href=/other>B</a>',
+            $links->rewrite( '<a data-href=/?p=5 href=/?p=5>A</a> <a href=/other>B</a>' ) );
+    }
+
+
     public function testRewritesLinksByPermalinkSettings(): void
     {
         $warnings = [];
@@ -3109,6 +4024,17 @@ class ImportTest extends ImportTestAbstract
 
         $this->assertSame( '<a href="/my-post">Post</a> <a href="/blog/category/x/">Category</a> <a href="/blog/tag/y/">Tag</a>',
             $links->rewrite( '<a href="/blog/a/b/123-my-post/">Post</a> <a href="/blog/category/x/">Category</a> <a href="/blog/tag/y/">Tag</a>' ) );
+
+        // permalinks with a file extension aren't files
+        $links = new WordPress\Links( ['https://wp.example'], [123 => 'my-post'], null, '/archives/%post_id%.html' );
+
+        $this->assertSame( '<a href="/my-post">ID</a> <a href="/archives/123.pdf">File</a>',
+            $links->rewrite( '<a href="/archives/123.html">ID</a> <a href="/archives/123.pdf">File</a>' ) );
+
+        $links = new WordPress\Links( ['https://wp.example'], [123 => 'my-post'], null, '/%year%/%postname%.HTML' );
+
+        $this->assertSame( '<a href="/my-post">Post</a> <a href="/2024/report.pdf">File</a>',
+            $links->rewrite( '<a href="https://wp.example/2024/my-post.html">Post</a> <a href="/2024/report.pdf">File</a>' ) );
     }
 
 
@@ -3221,6 +4147,43 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testSinceImportsUnchangedPostsWithDisabledOrRedirectPages(): void
+    {
+        Schema::connection( 'wordpress' )->table( 'wp_posts', fn( Blueprint $table ) => $table->dateTime( 'post_modified_gmt' )->nullable() );
+        $this->page( 'Root', '', 'new.example', 'root' );
+        $args = ['--connection' => 'wordpress', '--domain' => 'new.example'];
+        $page = fn( string $path ) => PageView::where( 'domain', 'new.example' )->where( 'path', $path )->firstOrFail();
+
+        $db = DB::connection( 'wordpress' );
+        $post = ['post_date' => '2026-08-01 12:00:00', 'post_modified_gmt' => '2026-08-01 12:00:00', 'post_content' => '<!-- wp:paragraph --><p>Text</p><!-- /wp:paragraph -->'];
+        $db->table( 'wp_posts' )->insert( [
+            ['ID' => 1, 'post_name' => 'kept', 'post_title' => 'Kept'] + $post,
+            ['ID' => 2, 'post_name' => 'vanished', 'post_title' => 'Vanished'] + $post,
+            ['ID' => 3, 'post_name' => 'redirected', 'post_title' => 'Redirected'] + $post,
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $args ) );
+
+        // the trashed post is disabled, the page of the other one became a redirect, e.g. of a former slug
+        $db->table( 'wp_posts' )->where( 'ID', 2 )->update( ['post_status' => 'trash'] );
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $args + ['--since' => '2026-09-01 12:00:00 UTC'] ) );
+        $this->assertSame( 0, $page( 'vanished' )->status );
+        PageVariant::whereKey( $page( 'redirected' )->variant_id )->update( ['to' => '/kept'] );
+
+        // the restored post wasn't changed since but its page is enabled again, the redirect is replaced by the post
+        $db->table( 'wp_posts' )->where( 'ID', 2 )->update( ['post_status' => 'publish'] );
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $args + ['--since' => '2026-09-01 12:00:00 UTC'] ) );
+        $output = Artisan::output();
+
+        $this->assertStringContainsString( 'Unchanged: Kept', $output );
+        $this->assertStringNotContainsString( 'Unchanged: Vanished', $output );
+        $this->assertStringNotContainsString( 'Unchanged: Redirected', $output );
+        $this->assertSame( 1, $page( 'vanished' )->status );
+        $this->assertSame( '', $page( 'redirected' )->to );
+        $this->assertStringContainsString( 'Text', (string) json_encode( $page( 'redirected' )->content ) );
+    }
+
+
     public function testRedirectsFormerSlugsOfPosts(): void
     {
         $this->page( 'Root', '', 'new.example', 'root' );
@@ -3275,6 +4238,27 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testSlugsWithSlashesDontRedirectToOtherHosts(): void
+    {
+        $this->page( 'Root', '', 'new.example', 'root' );
+        $page = fn( string $path ) => PageView::where( 'domain', 'new.example' )->where( 'path', $path )->firstOrFail();
+
+        $db = DB::connection( 'wordpress' );
+        $db->table( 'wp_posts' )->insert( [
+            ['ID' => 1, 'post_date' => '2026-01-01 00:00:00', 'post_name' => '/evil.example', 'post_title' => 'First', 'post_content' => '<p>Text</p>'],
+            ['ID' => 2, 'post_date' => '2026-01-02 00:00:00', 'post_name' => '\\other.example', 'post_title' => 'Second', 'post_content' => '<p><a href="/?p=1">First</a></p>'],
+        ] );
+        $db->table( 'wp_postmeta' )->insert( ['post_id' => 1, 'meta_key' => '_wp_old_slug', 'meta_value' => 'old-name'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', ['--connection' => 'wordpress', '--domain' => 'new.example'] ) );
+
+        $this->assertSame( '/-evil.example', $page( 'old-name' )->to );
+        $this->assertSame( '', $page( '-evil.example' )->to );
+        $this->assertSame( '[First](/-evil.example)', collect( (array) $page( '-other.example' )->content )
+            ->first( fn( $item ) => $item->type === 'text' )->data->text ?? null );
+    }
+
+
     public function testSinceImportsPostsUsingChangedReusableBlocks(): void
     {
         Schema::connection( 'wordpress' )->table( 'wp_posts', fn( Blueprint $table ) => $table->dateTime( 'post_modified_gmt' )->nullable() );
@@ -3306,12 +4290,10 @@ class ImportTest extends ImportTestAbstract
 
     public function testImportsInlineImagesAsFiles(): void
     {
-        $config = ['cms.allow-internal' => config( 'cms.allow-internal' ), 'cms.image.preview-sizes' => config( 'cms.image.preview-sizes' )];
-        $this->beforeApplicationDestroyed( fn() => config( $config ) );
-        config( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
+        $this->configure( ['cms.allow-internal' => true, 'cms.image.preview-sizes' => []] );
         Storage::fake( (string) config( 'cms.disks.public.name', 'public' ) );
 
-        $png = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' );
+        $png = (string) base64_decode( self::PNG );
         Http::fake( fn() => Http::response( $png, 200, ['Content-Type' => 'image/png'] ) );
         $this->page( 'Root', '', 'new.example', 'root' );
 
@@ -3403,6 +4385,35 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testDryRunOnlyListsPagesWhichAreDisabled(): void
+    {
+        $this->page( 'Root', '', 'new.example', 'root' );
+        $args = ['--connection' => 'wordpress', '--domain' => 'new.example'];
+        $page = fn( string $path ) => PageView::where( 'domain', 'new.example' )->where( 'path', $path )->firstOrFail();
+
+        $db = DB::connection( 'wordpress' );
+        $db->table( 'wp_posts' )->insert( [
+            ['ID' => 1, 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'removed', 'post_title' => 'Removed', 'post_content' => '<p>Text</p>'],
+            ['ID' => 2, 'post_date' => '2026-01-02 00:00:00', 'post_name' => 'unversioned', 'post_title' => 'Unversioned', 'post_content' => '<p>Text</p>'],
+            ['ID' => 3, 'post_date' => '2026-01-03 00:00:00', 'post_name' => 'kept', 'post_title' => 'Kept', 'post_content' => '<p>Text</p>'],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $args ) );
+
+        // variants without published version can't be disabled
+        Version::where( 'versionable_id', $page( 'unversioned' )->variant_id )->where( 'published', true )->delete();
+        $db->table( 'wp_posts' )->whereIn( 'ID', [1, 2] )->delete();
+
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $args + ['--dry-run' => true] ) );
+        $output = Artisan::output();
+        $this->assertStringContainsString( 'Disable /removed [en]', $output );
+        $this->assertStringNotContainsString( 'Disable /unversioned', $output );
+
+        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $args ) );
+        $this->assertSame( [0, 1], [$page( 'removed' )->status, $page( 'unversioned' )->status] );
+    }
+
+
     public function testRestrictsPrivatePostsToRoles(): void
     {
         $this->beforeApplicationDestroyed( fn() => Access::using( null ) );
@@ -3432,8 +4443,16 @@ class ImportTest extends ImportTestAbstract
         Access::using( fn() => ['administrator', 'staff', 'gold'] );
 
         // invalid roles stop the import
-        $this->assertSame( 0, Artisan::call( 'cms:wp-import', $args + ['--role' => ['editor']] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:wp-import', $args + ['--role' => ['editor']] ) );
         $this->assertStringContainsString( 'Invalid WordPress role: editor', Artisan::output() );
+
+        // roles or access values which are empty or contain whitespace only are invalid too
+        foreach( [' :staff', 'editor: ', ':', 'editor:'] as $role )
+        {
+            $this->assertSame( 1, Artisan::call( 'cms:wp-import', $args + ['--role' => [$role]] ) );
+            $this->assertStringContainsString( 'Invalid WordPress role: ' . $role, Artisan::output() );
+        }
+
         $this->assertFalse( PageView::where( 'path', 'internal' )->exists() );
 
         // roles which can read private posts and exist in Pagible
@@ -3615,20 +4634,13 @@ class ImportTest extends ImportTestAbstract
 
     public function testPermalinkOfPost(): void
     {
-        $command = new class extends WpImport {
-            public function link( string $structure, int|string $id, string $slug, string $date ): ?string
-            {
-                return $this->permalink( $structure, $id, $slug, $date );
-            }
-        };
-
-        $this->assertSame( '2026/01/15/08/30/05/my-post', $command->link( '%year%/%monthnum%/%day%/%hour%/%minute%/%second%/%postname%', 1, 'my-post', '2026-01-15 08:30:05' ) );
-        $this->assertSame( 'archives/12', $command->link( 'archives/%post_id%', 12, 'my-post', '2026-01-15 08:30:05' ) );
-        $this->assertSame( 'blog/my-post.html', $command->link( '/blog/%postname%.html', 1, 'my-post', '2026-01-15 08:30:05' ) );
-        $this->assertNull( $command->link( '%postname%', 1, 'café', '' ) );
-        $this->assertNull( $command->link( '%postname%', 1, 'my-post', '2026-01-15 08:30:05' ) );
-        $this->assertNull( $command->link( '%year%/%postname%', 1, 'my-post', '0000-00-00 00:00:00' ) );
-        $this->assertNull( $command->link( '%custom_tag%/%postname%', 1, 'my-post', '2026-01-15 08:30:05' ) );
+        $this->assertSame( '2026/01/15/08/30/05/my-post', WordPress\Links::permalink( '%year%/%monthnum%/%day%/%hour%/%minute%/%second%/%postname%', 1, 'my-post', '2026-01-15 08:30:05' ) );
+        $this->assertSame( 'archives/12', WordPress\Links::permalink( 'archives/%post_id%', 12, 'my-post', '2026-01-15 08:30:05' ) );
+        $this->assertSame( 'blog/my-post.html', WordPress\Links::permalink( '/blog/%postname%.html', 1, 'my-post', '2026-01-15 08:30:05' ) );
+        $this->assertNull( WordPress\Links::permalink( '%postname%', 1, 'café', '' ) );
+        $this->assertNull( WordPress\Links::permalink( '%postname%', 1, 'my-post', '2026-01-15 08:30:05' ) );
+        $this->assertNull( WordPress\Links::permalink( '%year%/%postname%', 1, 'my-post', '0000-00-00 00:00:00' ) );
+        $this->assertNull( WordPress\Links::permalink( '%custom_tag%/%postname%', 1, 'my-post', '2026-01-15 08:30:05' ) );
     }
 
 
@@ -3824,6 +4836,10 @@ class ImportTest extends ImportTestAbstract
         $this->assertNull( $meta->title( ['rank_math_title' => '%customterm(genre)%'], 'Post' ) );
         $this->assertNull( $meta->title( ['_yoast_wpseo_title' => '%%page%% %%sep%%'], 'Post' ) );
 
+        // only the separators of the templates are collapsed and only if they contain the separator variable
+        $this->assertSame( 'C-- - Site', $meta->title( ['_yoast_wpseo_title' => '%%title%% %%sep%% %%page%% - %%sitename%%'], 'C--' ) );
+        $this->assertSame( '- Sale -- now -', $meta->title( ['_yoast_wpseo_title' => '- Sale -- now -'], 'Post' ) );
+
         $this->assertSame( [
             'meta-tags' => ['type' => 'meta-tags', 'data' => ['description' => 'Intro', 'keywords' => 'a, b'], 'files' => []],
             'social-media' => ['type' => 'social-media', 'data' => ['title' => 'Post', 'description' => 'Intro', 'file' => ['id' => 'F1', 'type' => 'file']], 'files' => ['F1']],
@@ -3834,6 +4850,9 @@ class ImportTest extends ImportTestAbstract
             $meta->build( ['_yoast_wpseo_meta-robots-noindex' => '2', 'rank_math_robots' => 'invalid'], [], '', 'Post', null )['robots'] ?? null );
         $this->assertSame( [], $meta->build( [], [], '', 'Post', null ) );
 
+        // canonical URLs with other schemes than HTTP(S) are left out
+        $this->assertNull( $meta->build( ['_yoast_wpseo_canonical' => 'javascript://alert(1)'], [], '', 'Post', null )['canonical'] ?? null );
+
         // the canonical URL is mapped, the robots defaults of Rank Math are used for posts without own settings
         $meta = new WordPress\Meta( ['rankMath' => ['pt_post_custom_robots' => 'on', 'pt_post_robots' => ['noindex', 'nofollow'], 'robots_global' => ['index']]], false, fn( $url ) => null );
 
@@ -3842,6 +4861,73 @@ class ImportTest extends ImportTestAbstract
         $this->assertSame( ['index' => 'index'], $meta->build( ['rank_math_robots' => serialize( ['index'] )], [], '', 'Post', null )['robots']['data'] ?? null );
         $this->assertSame( ['index' => 'index'], ( new WordPress\Meta( ['rankMath' => ['robots_global' => ['index']]] ) )->build( [], [], '', 'Post', null )['robots']['data'] ?? null );
         $this->assertSame( ['index' => 'noindex', 'follow' => 'nofollow'], ( new WordPress\Meta( [], true ) )->build( [], [], '', 'Post', null )['robots']['data'] ?? null );
+    }
+
+
+    public function testCodeLanguagesAreOnlyReadFromClassesOfPreAndCodeTags(): void
+    {
+        $wp = new WordPress\Html( fn( string $tag ) => null, fn( string $url ) => 'file:' . $url );
+        $data = fn( array $result ) => array_map( fn( $el ) => [$el['type'], $el['data']], $result['elements'] );
+
+        // other attributes ending in "class" and classes of highlighted tokens within the code aren't the language
+        $result = $wp->elements( '<!-- wp:code --><pre data-class="language-js">a()</pre><!-- /wp:code -->'
+            . '<!-- wp:code --><pre><code><span class="language-css">b</span></code></pre><!-- /wp:code -->'
+            . '<!-- wp:code --><pre data-class="x"><code class="language-go">c()</code></pre><!-- /wp:code -->' );
+        $this->assertSame( [
+            ['code', ['language' => '', 'text' => 'a()']],
+            ['code', ['language' => '', 'text' => 'b']],
+            ['code', ['language' => 'go', 'text' => 'c()']],
+        ], $data( $result ) );
+    }
+
+
+    public function testVideoBlocksUseSourceOfVideoOrSourceTags(): void
+    {
+        $wp = new WordPress\Html( fn( string $tag ) => null, fn( string $url ) => 'file:' . $url );
+        $data = fn( array $result ) => array_map( fn( $el ) => [$el['type'], $el['data']], $result['elements'] );
+
+        // the "src" attribute only, not the ones ending in "src" of lazy loading plugins, and the <source> tags
+        $result = $wp->elements( '<!-- wp:video --><figure class="wp-block-video"><VIDEO controls SRC="https://x.org/a.mp4" data-lazy-src="https://x.org/lazy.mp4"></VIDEO></figure><!-- /wp:video -->'
+            . '<!-- wp:video --><figure class="wp-block-video"><video controls><source src="https://x.org/b.webm" type="video/webm"></video></figure><!-- /wp:video -->' );
+        $this->assertSame( [
+            ['video', ['file' => Elements::file( 'file:https://x.org/a.mp4' )]],
+            ['video', ['file' => Elements::file( 'file:https://x.org/b.webm' )]],
+        ], $data( $result ) );
+    }
+
+
+    public function testVideoAndAudioBlocksParseTheSourceAttributeAndLinkUnimportedFiles(): void
+    {
+        $wp = new WordPress\Html( fn( string $tag ) => null, fn( string $url ) => str_starts_with( $url, 'https://' ) ? 'file:' . $url : null );
+        $data = fn( array $result ) => array_map( fn( $el ) => [$el['type'], $el['data']], $result['elements'] );
+
+        // quotes within the values, unquoted values and "src=" within the values of other attributes
+        $result = $wp->elements( '<!-- wp:video --><figure><video controls src="https://x.org/it\'s.mp4"></video></figure><!-- /wp:video -->'
+            . '<!-- wp:video --><figure><video controls src=https://x.org/b.mp4></video></figure><!-- /wp:video -->'
+            . '<!-- wp:video --><figure><video title="see src=\'https://x.org/no.mp4\'" src="https://x.org/c.mp4"></video></figure><!-- /wp:video -->'
+            . '<!-- wp:audio --><figure><audio title="see src=\'https://x.org/no.mp3\'" src="https://x.org/d.mp3"></audio></figure><!-- /wp:audio -->' );
+        $this->assertSame( [
+            ['video', ['file' => Elements::file( "file:https://x.org/it's.mp4" )]],
+            ['video', ['file' => Elements::file( 'file:https://x.org/b.mp4' )]],
+            ['video', ['file' => Elements::file( 'file:https://x.org/c.mp4' )]],
+            ['audio', ['file' => Elements::file( 'file:https://x.org/d.mp3' )]],
+        ], $data( $result ) );
+
+        // files which can't be imported become links like the ones of shortcodes
+        $result = $wp->elements( '<!-- wp:video --><figure><video controls src="/media/v.mp4"></video></figure><!-- /wp:video -->'
+            . '<!-- wp:audio --><figure><audio controls src="/media/a.mp3"></audio></figure><!-- /wp:audio -->' );
+        $this->assertSame( [['text', ['text' => "[/media/v.mp4](/media/v.mp4)\n\n[/media/a.mp3](/media/a.mp3)"]]], $data( $result ) );
+    }
+
+
+    public function testCustomImageLinksParseTheHrefAndAltAttributes(): void
+    {
+        $wp = new WordPress\Html( fn( string $tag ) => null, fn( string $url ) => null );
+
+        // "href" isn't matched within "data-href" and the alternative text can contain quotes
+        $result = $wp->elements( '<!-- wp:image {"linkDestination":"custom"} --><figure><a data-href="https://no.example" href="https://shop.example/p">'
+            . '<img src="none.png" alt="Shoe\'s"></a></figure><!-- /wp:image -->' );
+        $this->assertSame( "[Shoe's](https://shop.example/p)", $result['elements'][0]['data']['text'] ?? null );
     }
 
 
@@ -3874,6 +4960,11 @@ class ImportTest extends ImportTestAbstract
             ['code', ['language' => 'ruby', 'text' => 'c()']],
             ['code', ['language' => '', 'text' => 'd()']],
         ], $data( $result ) );
+
+        // only whole classes are languages, not the end of other classes
+        $result = $wp->elements( '<!-- wp:code --><pre class="wp-block-code"><code class="no-language-js">a()</code></pre><!-- /wp:code -->'
+            . '<!-- wp:code --><pre class="x-brush: python">b()</pre><!-- /wp:code -->' );
+        $this->assertSame( [['code', ['language' => '', 'text' => 'a()']], ['code', ['language' => '', 'text' => 'b()']]], $data( $result ) );
 
         // code shortcodes of WordPress.com keep the code as it is without line breaks added by wpautop()
         $result = $wp->elements( "Intro\n\n[code language=\"css\"]\n.a {\n  color: red;\n}\n\n.b > p { }\n[/code]\n\n"
@@ -3941,9 +5032,9 @@ class ImportTest extends ImportTestAbstract
         // the templates of the plugins with options are used if the active plugins aren't known
         $this->assertSame( 'Post - Site', ( new WordPress\Meta( $site ) )->title( [], 'Post', '', $post ) );
 
-        $this->assertTrue( ( new WordPress\Meta( $site ) )->variables( [] ) );
-        $this->assertTrue( ( new WordPress\Meta() )->variables( [1 => ['_yoast_wpseo_title' => '%%title%%']] ) );
-        $this->assertFalse( ( new WordPress\Meta() )->variables( [1 => ['_yoast_wpseo_title' => 'Title']] ) );
+        $this->assertTrue( ( new WordPress\Meta( $site ) )->variables->used( [] ) );
+        $this->assertTrue( ( new WordPress\Meta() )->variables->used( [1 => ['_yoast_wpseo_title' => '%%title%%']] ) );
+        $this->assertFalse( ( new WordPress\Meta() )->variables->used( [1 => ['_yoast_wpseo_title' => 'Title']] ) );
     }
 
 
@@ -4040,6 +5131,16 @@ class ImportTest extends ImportTestAbstract
     }
 
 
+    public function testRewritesLinksAfterQuotesInUnquotedValues(): void
+    {
+        $links = new WordPress\Links( ['https://wp.example'], [5 => 'my-post'] );
+
+        // quotes within unquoted values don't start a quoted value and unquoted values end at whitespace like in HTML
+        $this->assertSame( '<a title=it\'s href="/my-post">a</a> <a href="/my-post">b</a>',
+            $links->rewrite( '<a title=it\'s href="/?p=5">a</a> <a href=/?p=5&x=\'y\'>b</a>' ) );
+    }
+
+
     public function testRewritesLinksToEndpointsOfPosts(): void
     {
         $warnings = [];
@@ -4062,6 +5163,97 @@ class ImportTest extends ImportTestAbstract
 
         $this->assertSame( '<a href="/my-post#' . WordPress\Html::anchorId( 123, 'c' ) . '">A</a> <a href="/my-post">B</a> <a href="/archives/123/feed/">C</a>',
             $links->rewrite( '<a href="/archives/123/comment-page-3/#c">A</a> <a href="/archives/123/embed">B</a> <a href="/archives/123/feed/">C</a>' ) );
+    }
+
+
+    public function testPrimaryCategoriesMustBeCategoriesOfThePost(): void
+    {
+        $db = DB::connection( 'wordpress' );
+        $this->taxonomyTables( $db );
+        $db->table( 'wp_options' )->insert( ['option_name' => 'active_plugins', 'option_value' => serialize( ['wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php'] )] );
+        $db->table( 'wp_terms' )->insert( [
+            ['term_id' => 2, 'name' => 'News', 'slug' => 'news'],
+            ['term_id' => 3, 'name' => 'Local', 'slug' => 'local'],
+            ['term_id' => 4, 'name' => 'Sports', 'slug' => 'sports'],
+        ] );
+        $db->table( 'wp_term_taxonomy' )->insert( [
+            ['term_taxonomy_id' => 12, 'term_id' => 2, 'taxonomy' => 'category', 'parent' => 0],
+            ['term_taxonomy_id' => 13, 'term_id' => 3, 'taxonomy' => 'category', 'parent' => 0],
+            ['term_taxonomy_id' => 14, 'term_id' => 4, 'taxonomy' => 'category', 'parent' => 0],
+        ] );
+        $db->table( 'wp_posts' )->insert( [
+            ['ID' => 1, 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'first', 'post_title' => 'First', 'post_content' => '<p>Text</p>'],
+            ['ID' => 2, 'post_date' => '2026-01-02 00:00:00', 'post_name' => 'second', 'post_title' => 'Second', 'post_content' => '<p>Text</p>'],
+        ] );
+        $db->table( 'wp_term_relationships' )->insert( [
+            ['object_id' => 1, 'term_taxonomy_id' => 12],
+            ['object_id' => 1, 'term_taxonomy_id' => 13],
+            ['object_id' => 2, 'term_taxonomy_id' => 12],
+            ['object_id' => 2, 'term_taxonomy_id' => 13],
+        ] );
+        // the Yoast primary category of the first post isn't one of its categories, so the one of Rank Math is used
+        $db->table( 'wp_postmeta' )->insert( [
+            ['post_id' => 1, 'meta_key' => '_yoast_wpseo_primary_category', 'meta_value' => '4'],
+            ['post_id' => 1, 'meta_key' => 'rank_math_primary_category', 'meta_value' => '3'],
+            ['post_id' => 2, 'meta_key' => '_yoast_wpseo_primary_category', 'meta_value' => '4'],
+        ] );
+
+        $this->assertSame( [1 => 'local', 2 => 'news'], ( new WordPress\Reader( $db ) )->categoryPaths() );
+    }
+
+
+    public function testDefaultCategoryPathHasNoParents(): void
+    {
+        $db = DB::connection( 'wordpress' );
+        $this->taxonomyTables( $db );
+        $db->table( 'wp_options' )->insert( ['option_name' => 'default_category', 'option_value' => '3'] );
+        $db->table( 'wp_terms' )->insert( [
+            ['term_id' => 2, 'name' => 'News', 'slug' => 'news'],
+            ['term_id' => 3, 'name' => 'Local', 'slug' => 'local'],
+        ] );
+        $db->table( 'wp_term_taxonomy' )->insert( [
+            ['term_taxonomy_id' => 12, 'term_id' => 2, 'taxonomy' => 'category', 'parent' => 0],
+            ['term_taxonomy_id' => 13, 'term_id' => 3, 'taxonomy' => 'category', 'parent' => 2],
+        ] );
+        $db->table( 'wp_posts' )->insert( [
+            ['ID' => 1, 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'first', 'post_title' => 'First', 'post_content' => '<p>Text</p>'],
+            ['ID' => 2, 'post_date' => '2026-01-02 00:00:00', 'post_name' => 'second', 'post_title' => 'Second', 'post_content' => '<p>Text</p>'],
+        ] );
+        $db->table( 'wp_term_relationships' )->insert( ['object_id' => 1, 'term_taxonomy_id' => 13] );
+
+        // get_permalink() uses only the slug of the default category for posts without category, not its parents
+        $this->assertSame( [1 => 'news/local', 2 => 'local'], ( new WordPress\Reader( $db ) )->categoryPaths() );
+    }
+
+
+    public function testCategoryAndAuthorSlugsAreDecodedLikePostSlugs(): void
+    {
+        $db = DB::connection( 'wordpress' );
+        $this->taxonomyTables( $db );
+        $schema = $db->getSchemaBuilder();
+        $schema->table( 'wp_posts', fn( Blueprint $table ) => $table->unsignedBigInteger( 'post_author' )->default( 0 ) );
+        $schema->create( 'wp_users', function( Blueprint $table ) {
+            $table->id( 'ID' );
+            $table->string( 'user_nicename' );
+        } );
+        $db->table( 'wp_users' )->insert( ['ID' => 7, 'user_nicename' => 'j%F6rg'] );
+        $db->table( 'wp_terms' )->insert( [
+            ['term_id' => 2, 'name' => 'Café', 'slug' => 'caf%E9'],
+            ['term_id' => 3, 'name' => '100%', 'slug' => '100%25'],
+        ] );
+        $db->table( 'wp_term_taxonomy' )->insert( [
+            ['term_taxonomy_id' => 12, 'term_id' => 2, 'taxonomy' => 'category', 'parent' => 0],
+            ['term_taxonomy_id' => 13, 'term_id' => 3, 'taxonomy' => 'category', 'parent' => 2],
+        ] );
+        $db->table( 'wp_posts' )->insert( [
+            ['ID' => 1, 'post_author' => 7, 'post_date' => '2026-01-01 00:00:00', 'post_name' => 'first', 'post_title' => 'First', 'post_content' => '<p>Text</p>'],
+        ] );
+        $db->table( 'wp_term_relationships' )->insert( ['object_id' => 1, 'term_taxonomy_id' => 13] );
+
+        // Latin-1 slugs are converted to UTF-8 and escaped octets like "%25" aren't decoded to characters breaking URLs
+        $reader = new WordPress\Reader( $db );
+        $this->assertSame( [1 => 'café/100-'], $reader->categoryPaths() );
+        $this->assertSame( [1 => 'jörg'], $reader->authors() );
     }
 
 
@@ -4132,9 +5324,9 @@ class ImportTest extends ImportTestAbstract
         $reader = new WordPress\Reader( $db );
         $this->assertSame( ['_yoast_wpseo_canonical', '_yoast_wpseo_metadesc', '_yoast_wpseo_primary_category', '_yoast_wpseo_title', 'rank_math_description', 'rank_math_title'],
             collect( $reader->seo( [1] )[1] ?? [] )->keys()->sort()->values()->all() );
-        $this->assertSame( ['yoast', 'rankMath'], WordPress\Reader::seoPlugins( null ) );
-        $this->assertSame( ['yoast'], WordPress\Reader::seoPlugins( ['akismet/akismet.php', 'wordpress-seo-premium/wp-seo-premium.php'] ) );
-        $this->assertSame( [], WordPress\Reader::seoPlugins( [] ) );
+        $this->assertSame( ['yoast', 'rankMath'], WordPress\Meta::seoPlugins( null ) );
+        $this->assertSame( ['yoast'], WordPress\Meta::seoPlugins( ['akismet/akismet.php', 'wordpress-seo-premium/wp-seo-premium.php'] ) );
+        $this->assertSame( [], WordPress\Meta::seoPlugins( [] ) );
     }
 
 

@@ -8,6 +8,8 @@
 namespace Aimeos\Cms\Import\Statamic;
 
 use Aimeos\Cms\Import\Database;
+use Aimeos\Cms\Import\Date;
+use Aimeos\Cms\Import\Tables;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
@@ -15,10 +17,6 @@ use Illuminate\Support\LazyCollection;
 
 /**
  * Reads the entries, collection trees and asset metadata from the database of the Statamic Eloquent driver.
- *
- * @phpstan-type TextField array{type: string, breaks: bool, links: bool, escape: bool, smart: bool, antlers: bool, mode?: string}
- * @phpstan-type ArrayField array{labels: array<string, string>, headers: array{0: string, 1: string}}
- * @phpstan-type BlueprintFields array{containers: array<string, string>, texts: array<string, TextField>, grids: array<string, bool>, videos: array<string, bool>, links: array<string, bool>, across: array<string, bool>, lists: array<string, bool>, arrays: array<string, ArrayField>, images: array<int, string>}
  */
 class Reader
 {
@@ -31,8 +29,8 @@ class Reader
     /** Maximum number of cached assets_meta records */
     protected const CACHE_SIZE = 2000;
 
-    /** Maximum number of origins of localized entries which are followed */
-    protected const ORIGIN_DEPTH = 10;
+    /** Maximum number of origins of localized entries which are followed, so an entry and up to this number of origins are used */
+    public const ORIGIN_DEPTH = 10;
 
     /** Columns of the entries table used by the Eloquent driver, other columns contain mapped data fields */
     protected const DRIVER_COLUMNS = ['id', 'site', 'origin_id', 'published', 'status', 'slug', 'uri', 'date', 'order', 'collection', 'blueprint', 'data', 'created_at', 'updated_at'];
@@ -40,53 +38,56 @@ class Reader
     /** Key of the data of localized entries listing the fields which differ from their origin */
     protected const LOCALIZED_KEY = '__localized_fields';
 
-    /** Maximum depth of fieldsets imported or referenced by other fieldsets which are resolved */
-    protected const FIELDSET_DEPTH = 5;
-
-    /** Field types whose text and settings are used by the content conversion */
-    protected const TEXT_TYPES = ['markdown', 'textarea', 'text', 'bard', 'code'];
-
-    /** @var array<int, string>|null Existing columns of the entries table */
-    protected ?array $entryColumns = null;
-    /** @var array<int, string>|null Existing columns of the assets_meta table, empty if the table doesn't exist */
-    protected ?array $assetColumns = null;
     /** @var array<string, array{name: string, extension: string, mime: string, alt: string}|null> Assets fetched at once by "container::path", NULL if there's none */
     protected array $assets = [];
     /** @var array<string, array{settings: array<string, mixed>, updated: int|null}>|null Settings and modification times of the collections by handle */
     protected ?array $settings = null;
-    /** @var array<string, array{blueprints: array<string, BlueprintFields>, default: string|null}> Settings of the fields by blueprint handle and the default blueprint by collection */
-    protected array $blueprints = [];
-    /** @var array<string, array<mixed>>|null Fieldset data by handle, empty if the fieldsets aren't stored in the database */
-    protected ?array $fieldsets = null;
-    /** @var array<string, array<string, mixed>> SEO Pro site defaults by site handle */
-    protected array $seoDefaults = [];
-    /** @var array<string, mixed>|null SEO Pro addon settings, empty if they aren't stored in the database */
-    protected ?array $seoSettings = null;
+    /** @var array<string, bool> Results of hasEntry() by entry ID */
+    protected array $hasEntries = [];
+    /** Tables and columns of the Statamic database */
+    protected Tables $tables;
+    /** @var array<string, string>|null IDs of the origin entries by ID of the localized entries in all sites */
+    protected ?array $origins = null;
+    /** @var array{children: array<string, list<string>>, order: array<string, int>}|null Localizations by ID of their origin and order of the localizations by ID, built from the origins for translations() */
+    protected ?array $localizations = null;
+    /** @var array{site: array<string, string>, published: array<string, bool>}|null Sites and published states of all entries by ID collected by localized() for unrelated() */
+    protected ?array $scanned = null;
+    /** @var array<string, array{origin: string|null, data: array<string, mixed>}> Decoded rows of the last withData() call by entry ID */
+    protected array $dataRows = [];
+    /** Field settings of the blueprints of the collections */
+    public readonly Blueprints $blueprints;
+    /** Access rules of the entries from the protection and date settings of the collections */
+    public readonly Access $access;
+    /** SEO Pro site and section defaults */
+    public readonly Seo $seo;
 
 
     /**
      * @param Connection $db Connection to the Statamic database
      * @param string $site Statamic site handle
      * @param array<int, string> $collections Statamic collection handles
+     * @param int|null $siteCount Number of the sites stored in the database or NULL to count them if needed
      */
-    public function __construct( protected Connection $db, protected string $site, protected array $collections )
+    public function __construct( protected Connection $db, protected string $site, protected array $collections, ?int $siteCount = null )
     {
+        $this->blueprints = new Blueprints( $db, $this->tables = new Tables( $db ) );
+        $this->access = new Access( $this->settings( ... ) );
+        $this->seo = new Seo( $db, $this->tables, $site, $this->settings( ... ), $siteCount );
     }
 
 
     /**
      * Returns the handles of the asset containers stored in the database by the Eloquent driver.
      *
-     * @param Connection $db Connection to the Statamic database
      * @return array<int, string>|null Container handles or NULL if the asset containers aren't stored in the database
      */
-    public static function containerHandles( Connection $db ): ?array
+    public function containerHandles(): ?array
     {
-        if( !$db->getSchemaBuilder()->hasTable( 'asset_containers' ) ) {
+        if( !$this->tables->has( 'asset_containers' ) ) {
             return null;
         }
 
-        return $db->table( 'asset_containers' )->pluck( 'handle' )->map( fn( $handle ) => (string) $handle )->filter()->values()->all();
+        return $this->db->table( 'asset_containers' )->pluck( 'handle' )->map( fn( $handle ) => (string) $handle )->filter()->values()->all();
     }
 
 
@@ -104,15 +105,13 @@ class Reader
             return null;
         }
 
-        $columns = $schema->getColumnListing( 'sites' );
-        $query = $db->table( 'sites' );
+        // the table is small, so all columns are fetched instead of listing the existing columns first
+        $rows = $db->table( 'sites' )->get()->all();
         $sites = [];
 
-        foreach( array_intersect( ['order', 'id'], $columns ) as $column ) {
-            $query->orderBy( $column );
-        }
+        usort( $rows, fn( $a, $b ) => [$a->order ?? null, $a->id ?? null] <=> [$b->order ?? null, $b->id ?? null] );
 
-        foreach( $query->get( array_values( array_intersect( ['handle', 'lang', 'locale', 'url'], $columns ) ) ) as $row )
+        foreach( $rows as $row )
         {
             // the language is derived from the locale like "de_DE" by Statamic if it's not set
             $lang = is_string( $row->lang ?? null ) && $row->lang !== '' ? $row->lang : strtolower( (string) preg_replace( '/[_-].*$/s', '', (string) ( $row->locale ?? '' ) ) );
@@ -149,9 +148,7 @@ class Reader
      */
     public function prefetchAssets( array $keys ): void
     {
-        $this->assetColumns ??= $this->exists( 'assets_meta' )
-            ? array_values( array_intersect( $this->db->getSchemaBuilder()->getColumnListing( 'assets_meta' ), ['container', 'path', 'filename', 'extension', 'meta'] ) )
-            : [];
+        $columns = array_values( array_intersect( $this->tables->columns( 'assets_meta' ), ['container', 'path', 'filename', 'extension', 'meta'] ) );
 
         if( ( $keys = array_values( array_diff( array_unique( $keys ), array_keys( $this->assets ) ) ) ) === [] ) {
             return;
@@ -159,11 +156,11 @@ class Reader
 
         $found = array_fill_keys( $keys, null );
 
-        if( in_array( 'path', $this->assetColumns, true ) )
+        if( in_array( 'path', $columns, true ) )
         {
-            $container = in_array( 'container', $this->assetColumns, true );
+            $container = in_array( 'container', $columns, true );
             $paths = array_values( array_unique( array_map( fn( $key ) => explode( '::', $key, 2 )[1] ?? '', $keys ) ) );
-            $rows = Database::chunked( $paths, fn( $chunk ) => $this->db->table( 'assets_meta' )->whereIn( 'path', $chunk )->get( $this->assetColumns ) );
+            $rows = Database::chunked( $paths, fn( $chunk ) => $this->db->table( 'assets_meta' )->whereIn( 'path', $chunk )->get( $columns ) );
 
             foreach( $rows as $row )
             {
@@ -188,8 +185,12 @@ class Reader
      */
     public function data( \stdClass $entry ): array
     {
-        if( !property_exists( $entry, 'data' ) ) {
+        if( !property_exists( $entry, 'data' ) )
+        {
+            // the rows fetched for the current entries are kept, so they aren't fetched again by the next withData() call
+            $rows = $this->dataRows;
             $entry = $this->withData( Collection::make( [$entry] ) )->first() ?? $entry;
+            $this->dataRows += $rows;
         }
 
         return $this->decode( $entry->data ?? null );
@@ -251,177 +252,6 @@ class Reader
     public function expectsRoot( string $collection ): bool
     {
         return !empty( $this->settings( $collection )['structure']['root'] ?? false );
-    }
-
-
-    /**
-     * Returns the asset containers of the asset fields in the blueprint of the entry.
-     *
-     * Fields in Replicator and Bard sets are available by "set.field" and by their handle, the first field of a
-     * handle is used then.
-     *
-     * @return array<string, string> Container handles by field key
-     */
-    public function containers( object $entry ): array
-    {
-        return $this->blueprint( $entry )['containers'];
-    }
-
-
-    /**
-     * Returns the handles of the Grid fields in the blueprint of the entry.
-     *
-     * @return array<string, bool> TRUE by field key like "set.field" or "field"
-     */
-    public function grids( object $entry ): array
-    {
-        return $this->blueprint( $entry )['grids'];
-    }
-
-
-    /**
-     * Returns the handles of the Video fields in the blueprint of the entry.
-     *
-     * @return array<string, bool> TRUE by field key like "set.field" or "field"
-     */
-    public function videos( object $entry ): array
-    {
-        return $this->blueprint( $entry )['videos'];
-    }
-
-
-    /**
-     * Returns the handles of the Link fields in the blueprint of the entry.
-     *
-     * @return array<string, bool> TRUE by field key like "set.field" or "field"
-     */
-    public function links( object $entry ): array
-    {
-        return $this->blueprint( $entry )['links'];
-    }
-
-
-    /**
-     * Returns if the Link and Bard fields in the blueprint of the entry select entries across sites.
-     *
-     * @return array<string, bool> TRUE if entries are selected across sites, FALSE if not by field key like "set.field" or "field"
-     */
-    public function across( object $entry ): array
-    {
-        return $this->blueprint( $entry )['across'];
-    }
-
-
-    /**
-     * Returns the handles of the List fields in the blueprint of the entry.
-     *
-     * @return array<string, bool> TRUE by field key like "set.field" or "field"
-     */
-    public function lists( object $entry ): array
-    {
-        return $this->blueprint( $entry )['lists'];
-    }
-
-
-    /**
-     * Returns the Array fields in the blueprint of the entry with the labels of their keys.
-     *
-     * @return array<string, ArrayField> Labels by key and column headers of the arrays by field key like "set.field" or "field"
-     */
-    public function arrays( object $entry ): array
-    {
-        return $this->blueprint( $entry )['arrays'];
-    }
-
-
-    /**
-     * Returns the handles of the asset fields with a single asset at the top level of the blueprint of the entry.
-     *
-     * @return array<int, string> Field handles in the order of the blueprint
-     */
-    public function images( object $entry ): array
-    {
-        return $this->blueprint( $entry )['images'];
-    }
-
-
-    /**
-     * Returns the types and Markdown settings of the text fields in the blueprint of the entry.
-     *
-     * Markdown fields convert single line breaks to line breaks (automatic_line_breaks) and don't link URLs
-     * (automatic_links), escape HTML (escape_markup) or use smart punctuation (smartypants) by default, Text
-     * and Textarea fields contain plain text.
-     *
-     * @return array<string, TextField> Field type and settings by field key like "set.field" or "field"
-     */
-    public function texts( object $entry ): array
-    {
-        return $this->blueprint( $entry )['texts'];
-    }
-
-
-    /**
-     * Returns the settings of the fields in the blueprint of the entry.
-     *
-     * Entries without blueprint or with an unknown one use the default blueprint of their collection like
-     * Statamic, which is the first blueprint not hidden in the order of the blueprints.
-     *
-     * @return BlueprintFields
-     */
-    protected function blueprint( object $entry ): array
-    {
-        $collection = (string) ( $entry->collection ?? '' );
-
-        if( !isset( $this->blueprints[$collection] ) )
-        {
-            $blueprints = $order = $visible = [];
-
-            if( $this->exists( 'blueprints' ) )
-            {
-                $rows = $this->db->table( 'blueprints' )->where( 'namespace', 'collections.' . $collection )->orderBy( 'id' )->get( ['handle', 'data'] );
-
-                foreach( $rows as $idx => $row )
-                {
-                    $data = $this->decode( $row->data );
-                    $handle = (string) $row->handle;
-
-                    $blueprints[$handle] = $this->blueprintFields( $data );
-                    // blueprints without order are sorted after the ordered ones in the order they were created
-                    $order[$handle] = [is_numeric( $data['order'] ?? null ) ? 0 : 1, is_numeric( $data['order'] ?? null ) ? (float) $data['order'] : 0, $idx];
-                    $visible[$handle] = empty( $data['hide'] );
-                }
-            }
-
-            uksort( $order, fn( $a, $b ) => $order[$a] <=> $order[$b] );
-            $handles = array_keys( $order );
-            $default = array_values( array_filter( $handles, fn( $handle ) => $visible[$handle] ) )[0] ?? $handles[0] ?? null;
-
-            $this->blueprints[$collection] = ['blueprints' => $blueprints, 'default' => $default];
-        }
-
-        ['blueprints' => $blueprints, 'default' => $default] = $this->blueprints[$collection];
-
-        // the blueprint is stored in the data of entries saved by older versions of the Eloquent driver
-        $handle = $entry->blueprint ?? null;
-        $handle = is_string( $handle ) && $handle !== '' ? $handle : ( $this->decode( $entry->data ?? null )['blueprint'] ?? null );
-
-        return is_string( $handle ) && isset( $blueprints[$handle] ) ? $blueprints[$handle]
-            : ( $default !== null ? $blueprints[$default] : ['containers' => [], 'texts' => [], 'grids' => [], 'videos' => [], 'links' => [], 'across' => [], 'lists' => [], 'arrays' => [], 'images' => []] );
-    }
-
-
-    /**
-     * Tests if the blueprints of the collection are stored in the database.
-     *
-     * The Eloquent driver stores the blueprints in files by default, the field settings are unknown then.
-     *
-     * @param string $collection Collection handle
-     */
-    public function hasBlueprints( string $collection ): bool
-    {
-        $this->blueprint( (object) ['collection' => $collection, 'blueprint' => null, 'data' => null] );
-
-        return $this->blueprints[$collection]['blueprints'] !== [];
     }
 
 
@@ -517,24 +347,58 @@ class Reader
 
 
     /**
+     * Tests if the entry has a URL, i.e. an URI or a route of its collection in the site.
+     *
+     * @param object $entry Entry with URI and collection
+     * @param string|null $site Site handle or NULL for the imported site
+     */
+    public function hasUrl( object $entry, ?string $site = null ): bool
+    {
+        return is_string( $entry->uri ?? null ) && $entry->uri !== '' || $this->routable( (string) ( $entry->collection ?? '' ), $site );
+    }
+
+
+    /**
      * Fetches the IDs, origins, sites and URLs of the published localized entries in the sites one by one.
+     *
+     * The entries of all sites are scanned once and their origins, sites and published states are collected for
+     * origins() and unrelated() when all localized entries were iterated.
      *
      * @param array<int, string> $sites Site handles of the translations
      * @return LazyCollection<int, \stdClass>
      */
     public function localized( array $sites ): LazyCollection
     {
-        if( $sites === [] || !in_array( 'origin_id', $this->columns( ['origin_id'] ), true ) ) {
+        if( $sites === [] || !$this->tables->hasColumn( 'entries', 'origin_id' ) ) {
             return LazyCollection::empty();
         }
 
-        return $this->db->table( 'entries' )
-            ->whereIn( 'site', $sites )
-            ->whereNotNull( 'origin_id' )
-            ->where( 'published', true )
-            ->whereIn( 'collection', $this->collections )
-            ->select( $this->columns( ['id', 'site', 'origin_id', 'collection', 'slug', 'uri'] ) )
-            ->cursor();
+        return LazyCollection::make( function() use ( $sites ) {
+            $origins = $site = $published = [];
+            // ordered by ID because the first localization of an entry in a site is used, see translations()
+            $rows = $this->db->table( 'entries' )->whereIn( 'collection', $this->collections )->orderBy( 'id' )
+                ->select( $this->columns( ['id', 'site', 'origin_id', 'published', 'collection', 'slug', 'uri'] ) )->cursor();
+
+            foreach( $rows as $row )
+            {
+                $id = (string) $row->id;
+                $site[$id] = (string) $row->site;
+                $published[$id] = (bool) $row->published;
+
+                if( $row->origin_id !== null )
+                {
+                    $origins[$id] = (string) $row->origin_id;
+
+                    if( $published[$id] && in_array( $site[$id], $sites, true ) ) {
+                        yield $row;
+                    }
+                }
+            }
+
+            $this->origins = $origins;
+            $this->localizations = null;
+            $this->scanned = ['site' => $site, 'published' => $published];
+        } );
     }
 
 
@@ -547,70 +411,66 @@ class Reader
      */
     public function origins(): array
     {
-        if( !in_array( 'origin_id', $this->columns( ['origin_id'] ), true ) ) {
-            return [];
+        if( $this->origins !== null ) {
+            return $this->origins;
+        }
+
+        if( !$this->tables->hasColumn( 'entries', 'origin_id' ) ) {
+            return $this->origins = [];
         }
 
         $origins = [];
-        $rows = $this->db->table( 'entries' )->whereIn( 'collection', $this->collections )->whereNotNull( 'origin_id' )->select( ['id', 'origin_id'] )->cursor();
+        // ordered by ID because the first localization of an entry in a site is used, see translations()
+        $rows = $this->db->table( 'entries' )->whereIn( 'collection', $this->collections )->whereNotNull( 'origin_id' )
+            ->orderBy( 'id' )->select( ['id', 'origin_id'] )->cursor();
 
         foreach( $rows as $row ) {
             $origins[(string) $row->id] = (string) $row->origin_id;
         }
 
-        return $origins;
+        return $this->origins = $origins;
     }
 
 
     /**
-     * Fetches the published entries of the other sites which aren't localizations of entries in the site.
+     * Fetches the published entries of the other sites which aren't localizations of published entries in the site.
      *
      * The entries of all sites are used because localized entries can originate from localized entries of
-     * sites which aren't imported.
+     * sites which aren't imported. They are scanned by localized() before, so nothing is returned without them.
      *
      * @param array<int, string> $sites Site handles of the translations
-     * @return array<int, int|string> IDs of the entries which can't be imported as translations
+     * @return array{unrelated: list<int|string>, unpublished: list<int|string>} IDs of the entries which can't be imported
+     *  as translations because they aren't localizations of entries in the site or their entries in the site aren't published
      */
     public function unrelated( array $sites ): array
     {
-        if( $sites === [] || !in_array( 'origin_id', $this->columns( ['origin_id'] ), true ) ) {
-            return [];
+        if( $this->scanned === null ) {
+            return ['unrelated' => [], 'unpublished' => []];
         }
 
-        $origins = $site = $published = [];
-        $rows = $this->db->table( 'entries' )->whereIn( 'collection', $this->collections )
-            ->select( ['id', 'site', 'origin_id', 'published'] )->cursor();
-
-        foreach( $rows as $row )
-        {
-            $origins[(string) $row->id] = $row->origin_id !== null ? (string) $row->origin_id : null;
-            $site[(string) $row->id] = (string) $row->site;
-            $published[(string) $row->id] = (bool) $row->published;
-        }
+        ['site' => $site, 'published' => $published] = $this->scanned;
+        // all entries are needed as keys, so the origins are only followed to existing entries
+        $origins = array_replace( array_fill_keys( array_keys( $site ), null ), $this->origins() );
+        $this->scanned = null;
 
         // the entries of the site and all of their localizations share the topmost origin
-        $root = function( string $id ) use ( $origins ): string {
-            for( $depth = 0; ( $origin = $origins[$id] ?? null ) !== null && array_key_exists( $origin, $origins ) && $depth < static::ORIGIN_DEPTH; $depth++ ) {
-                $id = $origin;
-            }
-            return $id;
-        };
+        $root = fn( string $id ) => self::root( $origins, $id, fn( string $origin ) => array_key_exists( $origin, $origins ) );
 
         $roots = [];
 
         foreach( $site as $id => $handle )
         {
             if( $handle === $this->site ) {
-                $roots[$root( (string) $id )] = true;
+                $roots[$key = $root( (string) $id )] = ( $roots[$key] ?? false ) || $published[$id];
             }
         }
 
-        $ids = [];
+        $ids = ['unrelated' => [], 'unpublished' => []];
 
         foreach( $site as $id => $handle )
         {
-            if( $handle !== $this->site && in_array( $handle, $sites, true ) && $published[$id] && !isset( $roots[$root( (string) $id )] ) ) {
-                $ids[] = $id;
+            if( $handle !== $this->site && in_array( $handle, $sites, true ) && $published[$id] && !( $roots[$key = $root( (string) $id )] ?? false ) ) {
+                $ids[isset( $roots[$key] ) ? 'unpublished' : 'unrelated'][] = $id;
             }
         }
 
@@ -622,15 +482,17 @@ class Reader
      * Fetches the entries imported next without their data.
      *
      * @param array<int|string> $ids IDs of the entries
+     * @param bool $data TRUE to fetch the data together with the entries for the next withData() call
      * @return array<int|string, \stdClass> Entries by ID
      */
-    public function rows( array $ids ): array
+    public function rows( array $ids, bool $data = false ): array
     {
         $rows = [];
-        $result = Database::chunked( $ids, fn( $chunk ) => $this->db->table( 'entries' )->whereIn( 'id', $chunk )->get( $this->columns( self::ENTRY_COLUMNS ) ) );
+        $columns = $this->entryRowColumns( $data );
+        $result = Database::chunked( $ids, fn( $chunk ) => $this->db->table( 'entries' )->whereIn( 'id', $chunk )->get( $columns ) );
 
         foreach( $result as $row ) {
-            $rows[$row->id] = $row;
+            $rows[$row->id] = $data ? $this->keepData( $row ) : $row;
         }
 
         return $rows;
@@ -646,40 +508,59 @@ class Reader
      *
      * @param Collection<array-key, \stdClass> $entries Entries of the imported site
      * @param array<int, string> $sites Site handles of the translations
+     * @param bool $data TRUE to fetch the data together with the translations for the next withData() call
      * @return array<string, array<string, \stdClass>> Translations by ID of the imported entry and site
      */
-    public function translations( Collection $entries, array $sites ): array
+    public function translations( Collection $entries, array $sites, bool $data = false ): array
     {
-        if( $sites === [] || $entries->isEmpty() || !in_array( 'origin_id', $this->columns( ['origin_id'] ), true ) ) {
+        if( $sites === [] || $entries->isEmpty() || !$this->tables->hasColumn( 'entries', 'origin_id' ) ) {
             return [];
         }
 
         // the entries and their translations are grouped by the topmost origin of the entries
         $roots = $entries->mapWithKeys( fn( $entry ) => [(string) $entry->id => (string) ( $entry->root ?? $entry->id )] )->all();
-        $group = array_fill_keys( array_values( $roots ), null );
-        $found = [];
-        $next = array_keys( $group );
+        ['children' => $children, 'order' => $order] = $this->localizations();
+        $rootOf = $found = [];
+
+        // the topmost origin is the root of its own group
+        foreach( array_values( $roots ) as $root ) {
+            $rootOf[$root] = $root;
+        }
+
+        $next = array_map( strval( ... ), array_keys( $rootOf ) );
 
         for( $depth = 0; $next !== [] && $depth < static::ORIGIN_DEPTH; $depth++ )
         {
-            // the localizations of all sites are fetched because translations can originate from sites which aren't imported
-            $rows = Database::chunked( $next, fn( $chunk ) => $this->db->table( 'entries' )
-                ->where( fn( $query ) => $query->whereIn( 'origin_id', $chunk )->orWhereIn( 'id', $chunk ) )
-                ->get( $this->columns( self::ENTRY_COLUMNS ) ) );
+            $ids = $next;
             $next = [];
 
-            foreach( $rows as $row )
+            // the localizations of all sites are used because translations can originate from sites which aren't imported
+            foreach( $ids as $id )
             {
-                $id = (string) $row->id;
-
-                if( isset( $found[$id] ) ) {
-                    continue;
+                foreach( $children[$id] ?? [] as $child )
+                {
+                    if( !isset( $rootOf[$child] ) ) {
+                        $rootOf[$child] = $rootOf[$id];
+                        $next[] = $child;
+                    }
                 }
+            }
+        }
 
-                // the topmost origin is the root of its own group
-                $row->root = array_key_exists( $id, $group ) ? $id : ( $found[(string) $row->origin_id]->root ?? $roots[(string) $row->origin_id] ?? (string) $row->origin_id );
-                $found[$id] = $row;
-                $next[] = $id;
+        $columns = $this->entryRowColumns( $data );
+        $rows = Database::chunked( array_keys( $rootOf ), fn( $chunk ) => $this->db->table( 'entries' )->whereIn( 'id', $chunk )->get( $columns ) );
+        foreach( $rows as $row )
+        {
+            $row = $data ? $this->keepData( $row ) : $row;
+            $row->root = $rootOf[(string) $row->id];
+
+            // the published translations are grouped by their topmost origin, the first one per site is used like
+            // the first localized entry in the site of the links and redirects, see localized()
+            if( $row->published && in_array( (string) $row->site, $sites, true )
+                && ( !( $other = $found[$row->root][(string) $row->site] ?? null )
+                    || ( $order[(string) $row->id] ?? PHP_INT_MAX ) < ( $order[(string) $other->id] ?? PHP_INT_MAX ) )
+            ) {
+                $found[$row->root][(string) $row->site] = $row;
             }
         }
 
@@ -687,15 +568,40 @@ class Reader
 
         foreach( $roots as $id => $root )
         {
-            foreach( $found as $row )
-            {
-                if( $row->root === $root && $row->published && in_array( (string) $row->site, $sites, true ) && !isset( $result[$id][(string) $row->site] ) ) {
-                    $result[$id][(string) $row->site] = $row;
-                }
+            if( isset( $found[$root] ) ) {
+                $result[$id] = $found[$root];
             }
         }
 
         return $result;
+    }
+
+
+    /**
+     * Returns the localizations by ID of their origin and the order of the localizations by ID.
+     *
+     * Both are built once from the origins of all localized entries instead of for each chunk of translations().
+     *
+     * @return array{children: array<string, list<string>>, order: array<string, int>} Localizations and their order
+     */
+    protected function localizations(): array
+    {
+        if( $this->localizations !== null ) {
+            return $this->localizations;
+        }
+
+        $children = [];
+        $origins = $this->origins();
+
+        // localizations are in the collection of their origin, so the origins of the entries contain all localizations
+        foreach( $origins as $id => $origin ) {
+            $children[$origin][] = (string) $id;
+        }
+
+        // the order of the localizations by ID, which doesn't depend on the order of the fetched rows
+        $order = array_flip( array_map( strval( ... ), array_keys( $origins ) ) );
+
+        return $this->localizations = ['children' => $children, 'order' => $order];
     }
 
 
@@ -711,30 +617,36 @@ class Reader
      */
     public function withData( Collection $entries ): Collection
     {
-        $origin = in_array( 'origin_id', $this->columns( ['origin_id'] ), true );
-        // fields can be stored in their own columns by the "map_data_to_columns" setting of the Eloquent driver
-        $mapped = array_values( array_diff( $this->columns( $this->entryColumns() ), self::DRIVER_COLUMNS ) );
-        $columns = array_merge( $origin ? ['id', 'origin_id', 'data'] : ['id', 'data'], $mapped );
+        [$origin, $mapped, $columns] = $this->dataColumns();
         $rows = [];
         $next = $entries->pluck( 'id' )->map( strval( ... ) )->unique()->values()->all();
 
+        // the entries and up to ORIGIN_DEPTH levels of their origins are fetched
         for( $depth = 0; $next !== [] && $depth <= static::ORIGIN_DEPTH; $depth++ )
         {
-            $result = Database::chunked( $next, fn( $ids ) => $this->db->table( 'entries' )->whereIn( 'id', $ids )->get( $columns ) );
-            $next = [];
+            // rows of the last call are reused, e.g. the origins of the translations which were imported before
+            $fetch = array_values( array_filter( $next, fn( $id ) => !isset( $this->dataRows[$id] ) ) );
+            $result = $fetch !== [] ? Database::chunked( $fetch, fn( $ids ) => $this->db->table( 'entries' )->whereIn( 'id', $ids )->get( $columns ) ) : [];
+
+            foreach( $next as $id )
+            {
+                if( isset( $this->dataRows[$id] ) ) {
+                    $rows[$id] = $this->dataRows[$id];
+                }
+            }
 
             foreach( $result as $row )
             {
                 $parent = $origin && $row->origin_id !== null ? (string) $row->origin_id : null;
                 $rows[(string) $row->id] = ['origin' => $parent, 'data' => $this->rowData( $row, $mapped, $parent !== null )];
-
-                if( $parent !== null && !isset( $rows[$parent] ) ) {
-                    $next[] = $parent;
-                }
             }
 
-            $next = array_values( array_unique( array_diff( $next, array_keys( $rows ) ) ) );
+            $parents = array_map( fn( $id ) => $rows[$id]['origin'] ?? null, $next );
+            $next = array_values( array_unique( array_diff( array_filter( $parents, fn( $id ) => $id !== null ), array_keys( $rows ) ) ) );
         }
+
+        // only the rows of the last call are kept to limit the memory usage
+        $this->dataRows = $rows;
 
         return $entries->map( function( $entry ) use ( $rows ) {
             [$data, $root] = $this->merged( (string) $entry->id, $rows );
@@ -745,92 +657,92 @@ class Reader
 
 
     /**
-     * Returns the protection scheme of the entry, e.g. "password" or "logged_in".
+     * Returns if the origin column exists, the mapped data columns and all columns which withData() fetches.
      *
-     * The protect value of the entry overrides the one its collection injects into all of its entries.
-     *
-     * @param array<string, mixed> $data Decoded entry data
-     * @return string Protection scheme or an empty string if everyone can see the entry
+     * @return array{0: bool, 1: array<int, string>, 2: array<int, string>} Origin column exists, mapped and fetched columns
      */
-    public function protection( object $entry, array $data ): string
+    protected function dataColumns(): array
     {
-        $inject = (array) ( $this->settings( (string) ( $entry->collection ?? '' ) )['inject'] ?? [] );
-        $scheme = $data['protect'] ?? $inject['protect'] ?? null;
+        $origin = $this->tables->hasColumn( 'entries', 'origin_id' );
+        // fields can be stored in their own columns by the "map_data_to_columns" setting of the Eloquent driver
+        $mapped = array_values( array_diff( $this->columns( $this->tables->columns( 'entries' ) ), self::DRIVER_COLUMNS ) );
 
-        return is_string( $scheme ) ? $scheme : '';
+        return [$origin, $mapped, array_merge( $origin ? ['id', 'origin_id', 'data'] : ['id', 'data'], $mapped )];
     }
 
 
     /**
-     * Returns how the date of the entry hides it now and after its date.
+     * Returns the columns of the entries fetched by rows() and translations().
      *
-     * Collections can hide their entries with a date in the future (scheduled) or in the past (expired). The "private"
-     * date behavior hides the entries completely, the "unlisted" one only from listings. Entries with a date in the
-     * future change their behavior at their date, e.g. events which expire then.
-     *
-     * @return array{behavior: string, reason: string, at: int|null, then: string|null}|null Current date behavior ("private", "unlisted" or "public"), reason why it's hidden, the time when the behavior changes and the behavior then or NULL if the date doesn't hide the entry
+     * @param bool $data TRUE to fetch the columns of withData() too
+     * @return array<int, string> Column names
      */
-    public function dateRestriction( object $entry ): ?array
+    protected function entryRowColumns( bool $data ): array
     {
-        $settings = $this->settings( (string) ( $entry->collection ?? '' ) );
-        $time = is_string( $date = $entry->date ?? null ) ? strtotime( $date . ' UTC' ) : false;
-
-        // the date of entries is only used by Statamic in dated collections
-        if( $time === false || empty( $settings['dated'] ) ) {
-            return null;
-        }
-
-        $future = $time > time();
-        $hides = fn( mixed $behavior ) => in_array( $behavior, ['private', 'unlisted'], true ) ? $behavior : 'public';
-        $behavior = $hides( $settings[$future ? 'future_date_behavior' : 'past_date_behavior'] ?? null );
-        $then = $future ? $hides( $settings['past_date_behavior'] ?? null ) : null;
-
-        if( $behavior === 'public' && ( $then ?? 'public' ) === 'public' ) {
-            return null;
-        }
-
-        $reason = $future ? 'it is scheduled for ' . gmdate( 'Y-m-d H:i', $time ) . ' UTC' : 'it expired on ' . gmdate( 'Y-m-d H:i', $time ) . ' UTC';
-
-        return ['behavior' => $behavior, 'reason' => $reason, 'at' => $future ? $time : null, 'then' => $then];
+        $columns = $this->columns( self::ENTRY_COLUMNS );
+        return $data ? array_values( array_unique( array_merge( $columns, $this->dataColumns()[2] ) ) ) : $columns;
     }
 
 
     /**
-     * Tests if the entry exists in any site, also as draft.
+     * Keeps the decoded data of the row for the next withData() call and removes it from the row.
+     *
+     * @param \stdClass $row Entry with its data and mapped columns
+     * @return \stdClass Entry without data like the ones fetched by rows() without data
+     */
+    protected function keepData( \stdClass $row ): \stdClass
+    {
+        [$origin, $mapped] = $this->dataColumns();
+        $parent = $origin && $row->origin_id !== null ? (string) $row->origin_id : null;
+        $this->dataRows[(string) $row->id] = ['origin' => $parent, 'data' => $this->rowData( $row, $mapped, $parent !== null )];
+
+        foreach( array_merge( ['data'], $mapped ) as $column ) {
+            unset( $row->{$column} );
+        }
+
+        return $row;
+    }
+
+
+    /**
+     * Tests if the entry exists and is published in any site.
+     *
+     * Statamic redirects to drafts too but visitors get the not found page then because drafts aren't shown.
      *
      * @param string $id Entry ID
      */
     public function hasEntry( string $id ): bool
     {
-        return $this->db->table( 'entries' )->where( 'id', $id )->exists();
+        // redirects often point to the same entries
+        if( !isset( $this->hasEntries[$id] ) )
+        {
+            $this->hasEntries[$id] = $this->db->table( 'entries' )->where( 'id', $id )->where( 'published', true )->exists();
+            $this->hasEntries = Database::limit( $this->hasEntries, static::CACHE_SIZE );
+        }
+
+        return $this->hasEntries[$id];
     }
 
 
     /**
-     * Tests if the SEO Pro settings like its site defaults are stored in the database.
+     * Tests if the entries exist and are published in any site at once for hasEntry().
      *
-     * Older SEO Pro versions store them in the "content/seo.yaml" file instead.
+     * @param array<int, string> $ids Entry IDs
      */
-    public function hasSeoSettings(): bool
+    public function prefetchEntries( array $ids ): void
     {
-        return $this->seoSettings() !== [];
-    }
+        if( ( $ids = array_values( array_filter( array_unique( $ids ), fn( $id ) => !isset( $this->hasEntries[$id] ) ) ) ) === [] ) {
+            return;
+        }
 
+        $found = Database::chunked( $ids, fn( $chunk ) => $this->db->table( 'entries' )->whereIn( 'id', $chunk )->where( 'published', true )->pluck( 'id' ) )
+            ->map( fn( $id ) => (string) $id )->flip();
 
-    /**
-     * Returns the SEO Pro section and site defaults which SEO Pro uses if a field referenced by the entry is empty.
-     *
-     * @param object $entry Statamic entry
-     * @return array<int, array<string, mixed>> Section and site defaults without inherited values
-     */
-    public function seoFallbacks( object $entry ): array
-    {
-        $inject = $this->decode( $this->settings( (string) ( $entry->collection ?? '' ) )['inject'] ?? [] );
+        foreach( $ids as $id ) {
+            $this->hasEntries[$id] = $found->has( $id );
+        }
 
-        return [
-            is_array( $inject['seo'] ?? null ) ? $this->filled( $inject['seo'] ) : [],
-            $this->filled( $this->seoDefaults( (string) ( $entry->site ?? $this->site ) ) ),
-        ];
+        $this->hasEntries = Database::limit( $this->hasEntries, static::CACHE_SIZE, count( $ids ) );
     }
 
 
@@ -864,7 +776,7 @@ class Reader
             return null;
         }
 
-        $column = in_array( $field, $this->entryColumns(), true ) ? $field : 'data->' . $field;
+        $column = in_array( $field, $this->tables->columns( 'entries' ), true ) ? $field : 'data->' . $field;
 
         return $this->db->table( 'entries' )
             ->where( 'site', $this->site )
@@ -918,7 +830,7 @@ class Reader
      */
     public function trees(): array
     {
-        if( !$this->exists( 'trees' ) ) {
+        if( !$this->tables->has( 'trees' ) ) {
             return [];
         }
 
@@ -968,293 +880,6 @@ class Reader
 
 
     /**
-     * Returns the settings of the fields in the blueprint data, also of the fields in sets and imported fieldsets.
-     *
-     * Fields in sets are available by "set.field" and by their handle if no other field uses the handle, the
-     * first field of a handle is used then.
-     *
-     * @param array<mixed> $data Blueprint data
-     * @return BlueprintFields
-     */
-    protected function blueprintFields( array $data ): array
-    {
-        $result = ['containers' => [], 'texts' => [], 'grids' => [], 'videos' => [], 'links' => [], 'across' => [], 'lists' => [], 'arrays' => [], 'images' => []];
-        $fields = $this->fields( $data );
-
-        // the keys of all fields are used before the handles of the fields in sets
-        foreach( [false, true] as $plain )
-        {
-            foreach( $fields as ['key' => $key, 'handle' => $handle, 'set' => $set, 'field' => $field] )
-            {
-                if( $plain && $set === null ) {
-                    continue;
-                }
-
-                $key = $plain ? $handle : $key;
-                $type = $field['type'] ?? null;
-
-                if( $type === 'assets' && is_string( $container = $field['container'] ?? null ) && $container !== '' ) {
-                    $result['containers'][$key] ??= $container;
-                }
-
-                if( in_array( $type, static::TEXT_TYPES, true ) )
-                {
-                    $result['texts'][$key] ??= [
-                        'type' => (string) $type,
-                        'breaks' => (bool) ( $field['automatic_line_breaks'] ?? true ),
-                        'links' => (bool) ( $field['automatic_links'] ?? false ),
-                        'escape' => (bool) ( $field['escape_markup'] ?? false ),
-                        'smart' => (bool) ( $field['smartypants'] ?? false ),
-                        'antlers' => (bool) ( $field['antlers'] ?? false ),
-                    ] + ( $type === 'code' ? ['mode' => is_string( $field['mode'] ?? null ) ? $field['mode'] : 'htmlmixed'] : [] );
-                }
-
-                if( $type === 'grid' ) {
-                    $result['grids'][$key] = true;
-                }
-
-                if( $type === 'video' ) {
-                    $result['videos'][$key] = true;
-                }
-
-                if( $type === 'link' ) {
-                    $result['links'][$key] = true;
-                }
-
-                // Link and Bard fields selecting entries across sites don't link to the entries of the current site,
-                // all are stored so fields in sets don't use the setting of other fields with the same handle
-                if( in_array( $type, ['link', 'bard'], true ) ) {
-                    $result['across'][$key] ??= !empty( $field['select_across_sites'] );
-                }
-
-                if( $type === 'list' ) {
-                    $result['lists'][$key] = true;
-                }
-
-                if( $type === 'array' ) {
-                    $result['arrays'][$key] ??= $this->arrayField( $field );
-                }
-
-                if( !$plain && $set === null && $type === 'assets' && (int) ( $field['max_files'] ?? 0 ) === 1 ) {
-                    $result['images'][] = $handle;
-                }
-            }
-        }
-
-        return $result;
-    }
-
-
-    /**
-     * Returns the labels of the keys and the column headers of an Array field.
-     *
-     * The keys are configured like {"street": "Street"} or like [{"key": "street", "value": "Street"}] and
-     * the headers of the key and value columns are only shown in the dynamic mode.
-     *
-     * @param array<mixed> $field Array field settings
-     * @return ArrayField Labels by key and headers of the key and value columns, empty if not set
-     */
-    protected function arrayField( array $field ): array
-    {
-        $labels = [];
-
-        foreach( (array) ( $field['keys'] ?? [] ) as $key => $label )
-        {
-            [$key, $label] = is_array( $label ) ? [$label['key'] ?? null, $label['value'] ?? null] : [$key, $label];
-
-            if( is_scalar( $key ) && is_scalar( $label ) && ( $label = trim( (string) $label ) ) !== '' ) {
-                $labels[(string) $key] = $label;
-            }
-        }
-
-        $header = fn( string $name ) => ( $field['mode'] ?? 'dynamic' ) === 'dynamic' && is_scalar( $field[$name] ?? null ) ? trim( (string) $field[$name] ) : '';
-
-        return ['labels' => $labels, 'headers' => [$header( 'key_header' ), $header( 'value_header' )]];
-    }
-
-
-    /**
-     * Returns the fields in the blueprint or fieldset data including the fields of their sets and imported fieldsets.
-     *
-     * Fieldsets are imported like {"import": "seo", "prefix": "seo_"} and fields reference the fields of fieldsets
-     * like {"handle": "body", "field": "common.body", "config": {...}} with optional settings overwriting the ones
-     * of the fieldset field.
-     *
-     * @param array<mixed> $data Blueprint or fieldset data or a part of it
-     * @param string|null $set Handle of the Replicator or Bard set containing the fields
-     * @param string $prefix Prefix of the handles of the fields from imported fieldsets
-     * @param int $depth Number of fieldsets imported or referenced before
-     * @return array<int, array{key: string, handle: string, set: string|null, field: array<mixed>}> Fields in the order of the blueprint
-     */
-    protected function fields( array $data, ?string $set = null, string $prefix = '', int $depth = 0 ): array
-    {
-        $fields = [];
-
-        foreach( $data as $value )
-        {
-            if( !is_array( $value ) ) {
-                continue;
-            }
-
-            if( is_string( $handle = $value['handle'] ?? null ) && isset( $value['field'] ) )
-            {
-                if( ( $field = $this->fieldConfig( $value, $depth ) ) !== null ) {
-                    array_push( $fields, ...$this->field( $prefix . $handle, $field, $set, $depth ) );
-                }
-                continue;
-            }
-
-            if( is_string( $import = $value['import'] ?? null ) )
-            {
-                if( $depth < static::FIELDSET_DEPTH && ( $fieldset = $this->fieldsets()[$import] ?? null ) ) {
-                    array_push( $fields, ...$this->fields( $fieldset, $set, $prefix . ( is_string( $value['prefix'] ?? null ) ? $value['prefix'] : '' ), $depth + 1 ) );
-                }
-                continue;
-            }
-
-            array_push( $fields, ...$this->fields( $value, $set, $prefix, $depth ) );
-        }
-
-        return $fields;
-    }
-
-
-    /**
-     * Returns the field and the fields of its Replicator or Bard sets and of its Grid or Group rows.
-     *
-     * @param string $handle Field handle
-     * @param array<mixed> $field Field settings
-     * @param string|null $set Handle of the set containing the field
-     * @param int $depth Number of fieldsets imported or referenced before
-     * @return array<int, array{key: string, handle: string, set: string|null, field: array<mixed>}> Field and its nested fields
-     */
-    protected function field( string $handle, array $field, ?string $set, int $depth ): array
-    {
-        $fields = [['key' => $set !== null ? $set . '.' . $handle : $handle, 'handle' => $handle, 'set' => $set, 'field' => $field]];
-        $type = $field['type'] ?? null;
-
-        if( in_array( $type, ['replicator', 'bard'], true ) && is_array( $field['sets'] ?? null ) )
-        {
-            foreach( $this->sets( $field['sets'] ) as $name => $setFields ) {
-                array_push( $fields, ...$this->fields( $setFields, (string) $name, '', $depth ) );
-            }
-        }
-        elseif( in_array( $type, ['grid', 'group'], true ) && is_array( $field['fields'] ?? null ) )
-        {
-            array_push( $fields, ...$this->fields( $field['fields'], $set, '', $depth ) );
-        }
-
-        return $fields;
-    }
-
-
-    /**
-     * Returns the settings of the field, of fields referencing fieldset fields merged with their own settings.
-     *
-     * @param array<mixed> $value Field like {"handle": "body", "field": {...}} or {"handle": "body", "field": "common.body", "config": {...}}
-     * @param int $depth Number of fieldsets imported or referenced before
-     * @return array<mixed>|null Field settings or NULL if the referenced field is unknown
-     */
-    protected function fieldConfig( array $value, int $depth ): ?array
-    {
-        $field = $value['field'] ?? null;
-
-        if( is_array( $field ) ) {
-            return $field;
-        }
-
-        if( !is_string( $field ) || ( $pos = strrpos( $field, '.' ) ) === false || $depth >= static::FIELDSET_DEPTH ) {
-            return null;
-        }
-
-        if( ( $config = $this->fieldsetField( substr( $field, 0, $pos ), substr( $field, $pos + 1 ), $depth + 1 ) ) === null ) {
-            return null;
-        }
-
-        return array_replace( $config, is_array( $value['config'] ?? null ) ? $value['config'] : [] );
-    }
-
-
-    /**
-     * Returns the settings of the field in the fieldset, also of fields imported from other fieldsets.
-     *
-     * @param string $fieldset Fieldset handle
-     * @param string $handle Field handle including the prefix of an imported fieldset
-     * @param int $depth Number of fieldsets imported or referenced before
-     * @return array<mixed>|null Field settings or NULL if the field is unknown
-     */
-    protected function fieldsetField( string $fieldset, string $handle, int $depth ): ?array
-    {
-        foreach( (array) ( $this->fieldsets()[$fieldset]['fields'] ?? [] ) as $value )
-        {
-            if( !is_array( $value ) ) {
-                continue;
-            }
-
-            if( ( $value['handle'] ?? null ) === $handle && isset( $value['field'] ) ) {
-                return $this->fieldConfig( $value, $depth );
-            }
-
-            $prefix = is_string( $value['prefix'] ?? null ) ? $value['prefix'] : '';
-
-            if( is_string( $import = $value['import'] ?? null ) && $depth < static::FIELDSET_DEPTH && str_starts_with( $handle, $prefix )
-                && ( $field = $this->fieldsetField( $import, substr( $handle, strlen( $prefix ) ), $depth + 1 ) ) !== null )
-            {
-                return $field;
-            }
-        }
-
-        return null;
-    }
-
-
-    /**
-     * Returns the data of the fieldsets stored in the database.
-     *
-     * @return array<string, array<mixed>> Fieldset data by handle
-     */
-    protected function fieldsets(): array
-    {
-        if( $this->fieldsets === null )
-        {
-            $this->fieldsets = [];
-
-            if( $this->exists( 'fieldsets' ) )
-            {
-                foreach( $this->db->table( 'fieldsets' )->get( ['handle', 'data'] ) as $row ) {
-                    $this->fieldsets[(string) $row->handle] = $this->decode( $row->data );
-                }
-            }
-        }
-
-        return $this->fieldsets;
-    }
-
-
-    /**
-     * Returns the fields of the Replicator or Bard sets, also of the sets in set groups.
-     *
-     * @param array<mixed> $sets Sets by handle like {"quote": {"fields": [...]}} or set groups like {"main": {"sets": {...}}}
-     * @return array<int|string, array<mixed>> Fields by set handle
-     */
-    protected function sets( array $sets ): array
-    {
-        $result = [];
-
-        foreach( $sets as $name => $value )
-        {
-            if( is_array( $value['sets'] ?? null ) ) {
-                $result += $this->sets( $value['sets'] );
-            } elseif( is_array( $value['fields'] ?? null ) ) {
-                $result[$name] ??= $value['fields'];
-            }
-        }
-
-        return $result;
-    }
-
-
-    /**
      * Returns the entry data with the values the collection injects into its entries and the SEO Pro defaults.
      *
      * Statamic uses the injected values (the "cascade") if the entry has no own values. SEO Pro merges the
@@ -1270,32 +895,11 @@ class Reader
         $inject = $this->decode( $this->settings( $collection )['inject'] ?? [] );
         $result = array_replace( $inject, $data );
 
-        $own = $data['seo'] ?? null;
-        $section = $inject['seo'] ?? null;
-
-        // collections disabling SEO only disable it for entries without own SEO values, the site defaults are used for the others
-        if( $own !== false && ( $section !== false || is_array( $own ) ) )
-        {
-            // inherited values are left out and don't overwrite the defaults
-            $seo = array_replace( $this->filled( $this->seoDefaults( $site ) ), is_array( $section ) ? $this->filled( $section ) : [], is_array( $own ) ? $this->filled( $own ) : [] );
-
-            if( $seo !== [] ) {
-                $result['seo'] = $seo;
-            }
+        if( ( $seo = $this->seo->values( $data['seo'] ?? null, $inject['seo'] ?? null, $site ) ) !== [] ) {
+            $result['seo'] = $seo;
         }
 
         return $result;
-    }
-
-
-    /**
-     * Returns the existing columns of the entries table.
-     *
-     * @return array<int, string> Column names
-     */
-    protected function entryColumns(): array
-    {
-        return $this->entryColumns ??= $this->db->getSchemaBuilder()->getColumnListing( 'entries' );
     }
 
 
@@ -1329,70 +933,6 @@ class Reader
 
 
     /**
-     * Returns the SEO Pro site defaults of the site.
-     *
-     * SEO Pro stores its site defaults in its addon settings, by site handle if there are several sites.
-     * Sites inherit the defaults of their origin site.
-     *
-     * @param string $site Site handle
-     * @return array<string, mixed> Site defaults, empty if they aren't stored in the database
-     */
-    protected function seoDefaults( string $site ): array
-    {
-        if( isset( $this->seoDefaults[$site] ) ) {
-            return $this->seoDefaults[$site];
-        }
-
-        $defaults = $this->decode( $this->seoSettings()['site_defaults'] ?? [] );
-        $origins = $this->decode( $this->seoSettings()['site_defaults_sites'] ?? [] );
-        // the defaults are stored by site handle if multiple sites exist
-        if( count( static::sites( $this->db ) ?? [] ) < 2 && !is_array( $defaults[$site] ?? null ) ) {
-            return $this->seoDefaults[$site] = $defaults;
-        }
-
-        $chain = [];
-
-        for( $handle = $site; is_string( $handle ) && !isset( $chain[$handle] ) && count( $chain ) <= static::ORIGIN_DEPTH; $handle = $origins[$handle] ?? null ) {
-            $chain[$handle] = $this->decode( $defaults[$handle] ?? [] );
-        }
-
-        return $this->seoDefaults[$site] = array_replace( ...array_reverse( array_values( $chain ) ) ?: [[]] );
-    }
-
-
-    /**
-     * Returns the SEO Pro settings stored in the addon settings.
-     *
-     * @return array<string, mixed> SEO Pro settings, empty if they aren't stored in the database
-     */
-    protected function seoSettings(): array
-    {
-        if( $this->seoSettings === null )
-        {
-            $this->seoSettings = [];
-
-            if( $this->exists( 'addon_settings' ) && ( $row = $this->db->table( 'addon_settings' )->where( 'addon', 'statamic/seo-pro' )->first( ['settings'] ) ) ) {
-                $this->seoSettings = $this->decode( $row->settings );
-            }
-        }
-
-        return $this->seoSettings;
-    }
-
-
-    /**
-     * Returns the values which aren't NULL.
-     *
-     * @param array<string, mixed> $values Values by key
-     * @return array<string, mixed> Values without NULL values
-     */
-    protected function filled( array $values ): array
-    {
-        return array_filter( $values, fn( $value ) => $value !== null );
-    }
-
-
-    /**
      * Returns the existing columns of the entries from the given ones.
      *
      * @param array<int, string> $names Column names
@@ -1400,7 +940,7 @@ class Reader
      */
     protected function columns( array $names ): array
     {
-        return array_values( array_intersect( $names, $this->entryColumns() ) );
+        return array_values( array_intersect( $names, $this->tables->columns( 'entries' ) ) );
     }
 
 
@@ -1428,7 +968,7 @@ class Reader
     {
         $chain = [];
 
-        // origins which weren't fetched or loops end the chain
+        // origins which weren't fetched or loops end the chain, which contains the entry and up to ORIGIN_DEPTH origins
         while( isset( $rows[$id] ) && !isset( $chain[$id] ) && count( $chain ) <= static::ORIGIN_DEPTH )
         {
             $chain[$id] = $rows[$id]['data'];
@@ -1463,15 +1003,38 @@ class Reader
 
 
     /**
-     * Returns the decoded data of an entry.
+     * Returns the ID of the topmost origin of the entry by following up to ORIGIN_DEPTH origins.
      *
-     * @param mixed $data JSON encoded or decoded data or NULL if the entry has no data
+     * @param array<string, string|null> $origins IDs of the origin entries by ID of the localized entries
+     * @param string $id ID of the entry
+     * @param \Closure(string): bool|null $follow Tests if the origin is followed, all origins are followed if NULL
+     * @return string ID of the topmost origin or of the entry itself if it has no origin
+     */
+    public static function root( array $origins, string $id, ?\Closure $follow = null ): string
+    {
+        for( $depth = 0; ( $origin = $origins[$id] ?? null ) !== null && ( !$follow || $follow( (string) $origin ) ) && $depth < self::ORIGIN_DEPTH; $depth++ ) {
+            $id = (string) $origin;
+        }
+
+        return $id;
+    }
+
+
+    /**
+     * Returns the decoded data of an entry, blueprint or fieldset.
+     *
+     * @param mixed $data JSON encoded or decoded data or NULL if there is no data
      * @return array<string, mixed>
      */
-    protected function decode( mixed $data ): array
+    public static function decode( mixed $data ): array
     {
         if( is_string( $data ) ) {
             return (array) ( json_decode( $data, true ) ?: [] );
+        }
+
+        // decoded data is used as is, only objects are converted to arrays
+        if( is_array( $data ) ) {
+            return $data;
         }
 
         return (array) json_decode( (string) json_encode( $data ?? [] ), true );
@@ -1488,18 +1051,18 @@ class Reader
         if( $this->settings === null )
         {
             $this->settings = [];
-            $columns = $this->exists( 'collections' ) ? $this->db->getSchemaBuilder()->getColumnListing( 'collections' ) : [];
 
-            if( in_array( 'settings', $columns, true ) )
+            if( $this->tables->has( 'collections' ) )
             {
-                $rows = $this->db->table( 'collections' )->whereIn( 'handle', $this->collections )
-                    ->get( array_values( array_intersect( ['handle', 'settings', 'updated_at'], $columns ) ) );
+                // the table is small, so all columns are fetched instead of listing the existing columns first
+                $rows = $this->db->table( 'collections' )->whereIn( 'handle', $this->collections )->get()
+                    ->filter( fn( $row ) => property_exists( $row, 'settings' ) );
 
                 foreach( $rows as $row )
                 {
                     // compared with the --since date like the modification times of the entries
-                    $time = is_string( $date = $row->updated_at ?? null ) ? strtotime( $date ) : false;
-                    $this->settings[(string) $row->handle] = ['settings' => $this->decode( $row->settings ), 'updated' => $time !== false ? $time : null];
+                    $time = Date::timestamp( $row->updated_at ?? null );
+                    $this->settings[(string) $row->handle] = ['settings' => $this->decode( $row->settings ), 'updated' => $time !== Date::UNKNOWN_TIME ? $time : null];
                 }
             }
         }
@@ -1517,14 +1080,5 @@ class Reader
     protected function settings( string $collection ): array
     {
         return $this->collections()[$collection]['settings'] ?? [];
-    }
-
-
-    /**
-     * Tests if the table exists in the Statamic database.
-     */
-    protected function exists( string $table ): bool
-    {
-        return $this->db->getSchemaBuilder()->hasTable( $table );
     }
 }

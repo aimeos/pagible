@@ -7,8 +7,10 @@
 
 namespace Tests\Statamic;
 
+use Aimeos\Cms\Import\Statamic\Assets;
 use Aimeos\Cms\Import\Statamic\Bard;
 use Aimeos\Cms\Import\Statamic\Content;
+use Aimeos\Cms\Import\Statamic\Markdown;
 use Aimeos\Cms\Import\Statamic\Meta;
 use Aimeos\Cms\Import\Statamic\Reader;
 use Illuminate\Support\Collection;
@@ -27,12 +29,32 @@ class ContentTest extends TestAbstract
 
     public function testAsset(): void
     {
-        $this->assertSame( 'assets::img/a.jpg', Content::asset( 'asset::assets::img/a.jpg', 'assets' ) );
-        $this->assertSame( 'media::img/a.jpg', Content::asset( 'statamic://asset::media::/img/a.jpg', 'assets' ) );
-        $this->assertSame( 'media::img/a.jpg', Content::asset( 'img/a.jpg', 'media' ) );
-        $this->assertSame( 'https://x.test/asset::a::b', Content::asset( 'https://x.test/asset::a::b', 'assets' ) );
-        $this->assertSame( '/img/a.jpg', Content::asset( '/img/a.jpg', 'assets' ) );
-        $this->assertSame( '', Content::asset( ' ', 'assets' ) );
+        $this->assertSame( 'assets::img/a.jpg', Assets::asset( 'asset::assets::img/a.jpg', 'assets' ) );
+        $this->assertSame( 'media::img/a.jpg', Assets::asset( 'statamic://asset::media::/img/a.jpg', 'assets' ) );
+        $this->assertSame( 'media::img/a.jpg', Assets::asset( 'img/a.jpg', 'media' ) );
+        $this->assertSame( 'https://x.test/asset::a::b', Assets::asset( 'https://x.test/asset::a::b', 'assets' ) );
+        $this->assertSame( '/img/a.jpg', Assets::asset( '/img/a.jpg', 'assets' ) );
+        $this->assertSame( '', Assets::asset( ' ', 'assets' ) );
+    }
+
+
+    public function testAssetUrlsAreEncoded(): void
+    {
+        $created = [];
+        $assets = new Assets( new Reader( DB::connection( 'statamic' ), 'en', ['pages'] ), fn( string $url ) => null,
+            function( string $mime, string $name, string $url ) use ( &$created ) {
+                $created[] = [$name, $url];
+                return 'file-1';
+            }, ['assets' => 'https://x.test/assets'] );
+
+        $this->assertSame( 'https://x.test/assets/img/a%23b%3F%20c%25d.jpg', $assets->url( 'assets::img/a#b? c%d.jpg' ) );
+        // characters allowed in URL paths and non-ASCII characters are kept like in the URLs of previous imports
+        $this->assertSame( 'https://x.test/assets/img/Bild_(1)+ä@2x.jpg', $assets->url( 'assets::img/Bild_(1)+ä@2x.jpg' ) );
+        // colons in the first segment aren't mistaken for a URL scheme, the ones in other segments are kept
+        $this->assertSame( 'https://x.test/assets/note%3A1.jpg', $assets->url( 'assets::note:1.jpg' ) );
+        $this->assertSame( 'https://x.test/assets/img/note:1.jpg', $assets->url( 'assets::img/note:1.jpg' ) );
+        $this->assertSame( 'file-1', $assets->import( 'assets::img/a b.jpg' ) );
+        $this->assertSame( [['a b', 'https://x.test/assets/img/a%20b.jpg']], $created );
     }
 
 
@@ -114,9 +136,7 @@ class ContentTest extends TestAbstract
     public function testBardInlineImages(): void
     {
         $warnings = [];
-        $content = new Content( fn( string $asset ) => 'file-' . $asset, fn() => null, 'assets', Content::FIELDS, function( string $key, string $msg ) use ( &$warnings ) {
-            $warnings[$key] = $msg;
-        } );
+        $content = $this->content( $warnings );
 
         $result = $content->elements( ['type' => 'doc', 'content' => [
             ['type' => 'paragraph', 'content' => [
@@ -159,6 +179,53 @@ class ContentTest extends TestAbstract
     }
 
 
+    public function testBardAndPlainTextEscapeEntities(): void
+    {
+        // entity-like text isn't decoded when the Markdown is rendered, other ampersands are kept
+        $result = $this->content()->elements( [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => '&copy; &#169; & x']]]] );
+
+        $this->assertSame( [['text', ['text' => '\\&copy; \\&#169; & x']]], $this->data( $result ) );
+        $this->assertSame( 'A \\&amp; B', Markdown::plain( 'A &amp; B' ) );
+    }
+
+
+    public function testBardDestinationKeepsEntitiesAndBackslashes(): void
+    {
+        // entities and backslash escapes in link destinations are decoded when the Markdown is rendered
+        $this->assertSame( '<x?a&amp;copy;=1&b=2>', Bard::destination( 'x?a&copy;=1&b=2' ) );
+        $this->assertSame( '<a\\\\*b%20c>', Bard::destination( 'a\\*b c' ) );
+        $this->assertStringContainsString( 'href="x?a&amp;copy;=1&amp;b=2"', Str::markdown( '[a](' . Bard::destination( 'x?a&copy;=1&b=2' ) . ')' ) );
+        // line breaks would end the link destination, other control characters are encoded
+        $this->assertSame( '<a/b%01c>', Bard::destination( "a/\r\nb\x01c\t" ) );
+        $this->assertStringContainsString( 'href="a/b"', Str::markdown( '[a](' . Bard::destination( "a/\nb" ) . ')' ) );
+    }
+
+
+    public function testBardHardBreaksInHeadingsOfQuotes(): void
+    {
+        // line breaks would split the heading, so they are spaces
+        $result = $this->content()->elements( [['type' => 'blockquote', 'content' => [['type' => 'heading', 'attrs' => ['level' => 3], 'content' => [
+            ['type' => 'text', 'text' => 'A'], ['type' => 'hardBreak'], ['type' => 'text', 'text' => 'B'],
+        ]]]]] );
+
+        $this->assertSame( [['text', ['text' => '> ### A B']]], $this->data( $result ) );
+    }
+
+
+    public function testBardHeadingsOfQuotesEndingWithHash(): void
+    {
+        // "#" at the end of the heading would be its closing sequence and removed when the Markdown is rendered
+        $result = $this->content()->elements( [['type' => 'blockquote', 'content' => [
+            ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [['type' => 'text', 'text' => 'Issue #']]],
+            ['type' => 'heading', 'attrs' => ['level' => 3], 'content' => [['type' => 'text', 'text' => '##']]],
+            ['type' => 'heading', 'attrs' => ['level' => 3], 'content' => [['type' => 'text', 'text' => 'C#']]],
+        ]]] );
+
+        $this->assertSame( [['text', ['text' => "> ## Issue \\#\n>\n> ### \\##\n>\n> ### C#"]]], $this->data( $result ) );
+        $this->assertStringContainsString( '<h2>Issue #</h2>', Str::markdown( (string) ( $result['elements'][0]['data']['text'] ?? '' ) ) );
+    }
+
+
     public function testBardMarksWithHtml(): void
     {
         $result = $this->content()->elements( [['type' => 'paragraph', 'content' => [
@@ -191,6 +258,20 @@ class ContentTest extends TestAbstract
         ]]] );
 
         $this->assertSame( [['text', ['text' => '[About](</about> "Say \\"hi\\"")']]], $this->data( $result ) );
+    }
+
+
+    public function testBardCodeIsntHtml(): void
+    {
+        // tags in code are shown as they are, so the text isn't converted to HTML
+        $this->assertFalse( Bard::hasHtml( 'Use `<strong>` or ``a`<em>`b`` tags' ) );
+        $this->assertFalse( Bard::hasHtml( "```html\n<strong>x</strong>\n```\n\nText" ) );
+        $this->assertFalse( Bard::hasHtml( "- Item\n\n  ~~~\n  <em>x</em>\n  ~~~\n" ) );
+        $this->assertFalse( Bard::hasHtml( "```\n<em>unclosed" ) );
+        $this->assertTrue( Bard::hasHtml( '```code``` H<sub>2</sub>O' ) );
+        $this->assertTrue( Bard::hasHtml( 'A `b` <a href="x">link</a>' ) );
+
+        $this->assertSame( 'text', Bard::element( 'Use `<strong>` tags' )['type'] );
     }
 
 
@@ -256,6 +337,70 @@ class ContentTest extends TestAbstract
     }
 
 
+    public function testMarkdownReferencesWithBracketsAndTitles(): void
+    {
+        // link texts with nested or escaped brackets and titles in single quotes or parentheses or with escaped quotes
+        $result = $this->content()->elements( "See [Read [PDF]](statamic://entry::about) [a \\] b](statamic://entry::about \"x \\\"y\\\"\") "
+            . "[c](statamic://entry::about 'T') [d](statamic://entry::about (T)) [Gone [x]](statamic://entry::missing)" );
+
+        $this->assertSame( [['text', ['text' => "See [Read [PDF]](</about>) [a \\] b](</about> \"x \\\"y\\\"\") "
+            . "[c](</about> 'T') [d](</about> (T)) Gone [x]"]]], $this->data( $result ) );
+    }
+
+
+    public function testMarkdownReferencesAfterBackslashesInCodeAndInDeeplyNestedBrackets(): void
+    {
+        // an even number of backslashes doesn't escape the bracket, links in code spans and fenced code are text only
+        $result = $this->content()->elements( "\\\\[a](statamic://entry::about) \\[b](statamic://entry::about) `[c](statamic://entry::about)` "
+            . "``x ` [d](statamic://entry::about)`` [Read [the [PDF]]](statamic://entry::about)\n\n```\n[e](statamic://entry::about)\n```" );
+
+        $this->assertSame( [['text', ['text' => "\\\\[a](</about>) \\[b](statamic://entry::about) `[c](statamic://entry::about)` "
+            . "``x ` [d](statamic://entry::about)`` [Read [the [PDF]]](</about>)\n\n```\n[e](statamic://entry::about)\n```"]]], $this->data( $result ) );
+    }
+
+
+    public function testMarkdownReferenceDefinitions(): void
+    {
+        // definitions of entries are resolved, the ones of missing entries are dropped and the ones in code are kept
+        $text = "See [About][a], [Gone][g] and [Doc][d]\n\n[a]: <statamic://entry::about> \"Title\"\n [g]: statamic://entry::missing\n"
+            . "[d]:\n  statamic://entry::about (T)\n\n```\n[c]: statamic://entry::about\n```\n\n`[e]: statamic://entry::about`";
+        $result = $this->content()->elements( $text );
+
+        $this->assertSame( [['text', ['text' => "See [About][a], [Gone][g] and [Doc][d]\n\n[a]: </about> \"Title\"\n\n"
+            . "[d]: </about> (T)\n\n```\n[c]: statamic://entry::about\n```\n\n`[e]: statamic://entry::about`"]]], $this->data( $result ) );
+
+        $html = Str::markdown( "[About][a]\n\n[a]: </about> \"Title\"" );
+        $this->assertStringContainsString( '<a href="/about" title="Title">About</a>', $html );
+    }
+
+
+    public function testHtmlReferencesWithGreaterThanSignsInAttributes(): void
+    {
+        // a ">" in quoted attribute values doesn't end the link tag
+        $result = $this->content()->elements( '<p><a title="1 > 0" href="statamic://entry::about">About</a> <a href="statamic://entry::missing" title="a > b">Gone</a></p>' );
+        $html = (string) ( $result['elements'][0]['data']['text'] ?? '' );
+
+        $this->assertStringContainsString( '<a title="1 &gt; 0" href="/about">About</a>', $html );
+        $this->assertStringContainsString( 'Gone', $html );
+        $this->assertStringNotContainsString( 'statamic://', $html );
+    }
+
+
+    public function testHtmlReferencesWithUnclosedLinksInLinearTime(): void
+    {
+        // many link tags without closing ones after the last "</a>" don't make the search for the link text slow
+        $references = new \ReflectionMethod( Content::class, 'references' );
+        $unclosed = str_repeat( '<a href="statamic://entry::about">t ', 20000 );
+
+        $start = microtime( true );
+        $text = $references->invoke( $this->content(), '<a href="statamic://entry::about">About</a> <a href="statamic://entry::missing">Gone</a> ' . $unclosed );
+
+        $this->assertLessThan( 1, microtime( true ) - $start );
+        $this->assertSame( '<a href="/about">About</a> Gone ' . $unclosed, $text );
+        $this->assertSame( '<a href="statamic://entry::about">x', $references->invoke( $this->content(), '<a href="statamic://entry::about">x' ) );
+    }
+
+
     public function testBlueprintContainers(): void
     {
         $this->blueprint( 'pages', 'hidden', ['image' => 'hidden'], ['hide' => true, 'order' => 1] );
@@ -264,15 +409,17 @@ class ContentTest extends TestAbstract
         $reader = new Reader( DB::connection( 'statamic' ), 'en', ['pages'] );
 
         // entries without or with unknown blueprint use the first ordered blueprint which isn't hidden
-        $this->assertEquals( ['hero' => 'images', 'image' => 'photos'], $reader->containers( (object) ['collection' => 'pages', 'blueprint' => null] ) );
-        $this->assertEquals( ['hero' => 'images', 'image' => 'photos'], $reader->containers( (object) ['collection' => 'pages', 'blueprint' => 'unknown'] ) );
-        $this->assertEquals( ['image' => 'special'], $reader->containers( (object) ['collection' => 'pages', 'blueprint' => 'special'] ) );
-        $this->assertEquals( ['image' => 'hidden'], $reader->containers( (object) ['collection' => 'pages', 'blueprint' => 'hidden'] ) );
+        $this->assertEquals( ['hero' => 'images', 'image' => 'photos'], $reader->blueprints->get( (object) ['collection' => 'pages', 'blueprint' => null] )['containers'] );
+        $this->assertEquals( ['hero' => 'images', 'image' => 'photos'], $reader->blueprints->get( (object) ['collection' => 'pages', 'blueprint' => 'unknown'] )['containers'] );
+        $this->assertEquals( ['image' => 'special'], $reader->blueprints->get( (object) ['collection' => 'pages', 'blueprint' => 'special'] )['containers'] );
+        $this->assertEquals( ['image' => 'hidden'], $reader->blueprints->get( (object) ['collection' => 'pages', 'blueprint' => 'hidden'] )['containers'] );
         // older versions of the Eloquent driver store the blueprint in the data
-        $this->assertEquals( ['image' => 'special'], $reader->containers( (object) ['collection' => 'pages', 'blueprint' => null, 'data' => ['blueprint' => 'special']] ) );
-        $this->assertSame( [], $reader->containers( (object) ['collection' => 'news'] ) );
+        $this->assertEquals( ['image' => 'special'], $reader->blueprints->get( (object) ['collection' => 'pages', 'blueprint' => null, 'data' => ['blueprint' => 'special']] )['containers'] );
+        // the data already decoded by the caller is used instead of the data of the entry
+        $this->assertEquals( ['image' => 'special'], $reader->blueprints->get( (object) ['collection' => 'pages', 'data' => '{}'], ['blueprint' => 'special'] )['containers'] );
+        $this->assertSame( [], $reader->blueprints->get( (object) ['collection' => 'news'] )['containers'] );
 
-        $content = $this->content()->containers( ['hero' => 'images', 'image' => 'photos'] );
+        $content = $this->content()->blueprint( ['containers' => ['hero' => 'images', 'image' => 'photos']] );
         $data = ['hero' => 'a.jpg', 'blocks' => [['type' => 'image', 'image' => 'b.jpg'], ['type' => 'gallery', 'images' => ['c.jpg']]]];
 
         $this->assertSame( ['images::a.jpg', 'photos::b.jpg', 'assets::c.jpg'], $content->assets( $data ) );
@@ -298,8 +445,8 @@ class ContentTest extends TestAbstract
             'intro' => ['type' => 'textarea', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
             'text.text' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
             'text' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
-        ], $reader->texts( $entry ) );
-        $this->assertEquals( ['image' => 'images'], $reader->containers( $entry ) );
+        ], $reader->blueprints->get( $entry )['texts'] );
+        $this->assertEquals( ['image' => 'images'], $reader->blueprints->get( $entry )['containers'] );
     }
 
 
@@ -339,14 +486,14 @@ class ContentTest extends TestAbstract
             'article.text' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => true, 'smart' => true, 'antlers' => false],
             'article.note' => ['type' => 'textarea', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => true],
             'text' => ['type' => 'textarea', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
-        ], $reader->texts( $entry ) );
-        $this->assertEquals( ['x_image' => 'media', 'quote.image' => 'quotes', 'image' => 'quotes'], $reader->containers( $entry ) );
-        $this->assertSame( ['links' => true], $reader->grids( $entry ) );
-        $this->assertSame( ['promo.clip' => true, 'clip' => true], $reader->videos( $entry ) );
-        $this->assertSame( ['promo.target' => true, 'promo.global' => true, 'target' => true, 'global' => true], $reader->links( $entry ) );
+        ], $reader->blueprints->get( $entry )['texts'] );
+        $this->assertEquals( ['x_image' => 'media', 'quote.image' => 'quotes', 'image' => 'quotes'], $reader->blueprints->get( $entry )['containers'] );
+        $this->assertSame( ['links' => true], $reader->blueprints->get( $entry )['grids'] );
+        $this->assertSame( ['promo.clip' => true, 'clip' => true], $reader->blueprints->get( $entry )['videos'] );
+        $this->assertSame( ['promo.target' => true, 'promo.global' => true, 'target' => true, 'global' => true], $reader->blueprints->get( $entry )['links'] );
         // Link fields selecting entries across sites aren't localized
-        $this->assertSame( ['promo.target' => false, 'promo.global' => true, 'target' => false, 'global' => true], $reader->across( $entry ) );
-        $this->assertSame( ['promo.points' => true, 'points' => true], $reader->lists( $entry ) );
+        $this->assertSame( ['promo.target' => false, 'promo.global' => true, 'target' => false, 'global' => true], $reader->blueprints->get( $entry )['across'] );
+        $this->assertSame( ['promo.points' => true, 'points' => true], $reader->blueprints->get( $entry )['lists'] );
         // keys are configured as map or as list of key/value pairs, the column headers are only used in the dynamic mode
         $this->assertSame( [
             'promo.facts' => ['labels' => ['size' => 'Size'], 'headers' => ['', '']],
@@ -355,21 +502,44 @@ class ContentTest extends TestAbstract
             'facts' => ['labels' => ['size' => 'Size'], 'headers' => ['', '']],
             'specs' => ['labels' => ['cpu' => 'CPU'], 'headers' => ['Spec', 'Value']],
             'address' => ['labels' => [], 'headers' => ['', '']],
-        ], $reader->arrays( $entry ) );
-        $this->assertSame( ['x_image'], $reader->images( $entry ) );
+        ], $reader->blueprints->get( $entry )['arrays'] );
+        $this->assertSame( ['x_image'], $reader->blueprints->get( $entry )['images'] );
+    }
+
+
+    public function testBlueprintFieldsInRowsDontOverrideTopLevelFields(): void
+    {
+        $this->blueprint( 'pages', 'page', [
+            'rows' => ['type' => 'grid', 'fields' => [
+                ['handle' => 'body', 'field' => ['type' => 'markdown', 'automatic_line_breaks' => false]],
+                ['handle' => 'image', 'field' => ['type' => 'assets', 'container' => 'rows', 'max_files' => 1]],
+                ['handle' => 'title', 'field' => ['type' => 'link']],
+            ]],
+            'body' => ['type' => 'markdown', 'automatic_links' => true],
+            'image' => ['type' => 'assets', 'container' => 'media'],
+            'title' => ['type' => 'text'],
+        ] );
+        $reader = new Reader( DB::connection( 'statamic' ), 'en', ['pages'] );
+        $fields = $reader->blueprints->get( (object) ['collection' => 'pages', 'blueprint' => 'page'] );
+
+        $this->assertEquals( ['type' => 'markdown', 'breaks' => true, 'links' => true, 'escape' => false, 'smart' => false, 'antlers' => false], $fields['texts']['body'] );
+        $this->assertSame( ['type' => 'text'], array_intersect_key( $fields['texts']['title'], ['type' => 1] ) );
+        $this->assertSame( ['image' => 'media'], $fields['containers'] );
+        $this->assertSame( [], $fields['links'] );
+        $this->assertSame( [], $fields['images'] );
     }
 
 
     public function testSetFieldSettings(): void
     {
-        $content = $this->content()->texts( [
+        $content = $this->content()->blueprint( ['texts' => [
             'quote.text' => ['type' => 'textarea', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
             'article.text' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
             'text' => ['type' => 'textarea', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
-        ] )->containers( ['quote.image' => 'quotes', 'image' => 'other'] );
+        ], 'containers' => ['quote.image' => 'quotes', 'image' => 'other']] );
 
         $this->assertSame( [
-            ['text', ['text' => '> \\*a\\* https\\://example.com' . "\n" . '> -- *A \\*B\\**']],
+            ['text', ['text' => '> \\*a\\* https\\://example.com' . "\n>\n" . '> -- *A \\*B\\**']],
             ['text', ['text' => '*a*']],
         ], $this->data( $content->elements( [
             ['type' => 'quote', 'text' => '*a* https://example.com', 'cite' => 'A *B*'],
@@ -382,7 +552,7 @@ class ContentTest extends TestAbstract
     public function testMarkdownHtmlBlocks(): void
     {
         $text = "<div>\nSee https://x.com\nnext\n</div>\n\nText https://y.com\nmore\n\n<!-- a\nhttps://c.com -->\nAfter https://z.com";
-        $content = $this->content()->texts( ['body' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false]] );
+        $content = $this->content()->blueprint( ['texts' => ['body' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false]]] );
         $html = json_encode( $this->data( $content->elements( $text, 'body' ) ) );
 
         // URLs and line breaks in HTML blocks are unchanged, the backslashes would be shown
@@ -390,6 +560,28 @@ class ContentTest extends TestAbstract
         $this->assertStringContainsString( 'See https:\\/\\/x.com\\nnext', (string) $html );
         $this->assertStringContainsString( 'Text https:\\/\\/y.com<br', (string) $html );
         $this->assertStringNotContainsString( '<a ', (string) $html );
+    }
+
+
+    public function testMarkdownWithHtmlRemovesUnsafeLinks(): void
+    {
+        $html = (string) Markdown::toHtml( '<b>Bold</b> [a](javascript:alert(1)) [b](/ok)', ['type' => 'markdown'] );
+
+        $this->assertStringContainsString( '<b>Bold</b>', $html );
+        $this->assertStringContainsString( '<a href="/ok">b</a>', $html );
+        $this->assertStringNotContainsString( 'javascript:', $html );
+    }
+
+
+    public function testMarkdownNestingIsLimited(): void
+    {
+        // deeply nested blocks take superlinear time, deeper levels are rendered as text
+        $html = (string) Markdown::toHtml( str_repeat( '> ', 100 ) . 'x <b>y</b>', ['type' => 'markdown'] );
+        $ext = (string) Markdown::toHtml( str_repeat( '> ', 100 ) . "x [^1]\n\n[^1]: Note", ['type' => 'markdown'] );
+
+        $this->assertSame( 25, substr_count( $html, '<blockquote>' ) );
+        $this->assertSame( 25, substr_count( $ext, '<blockquote>' ) );
+        $this->assertStringContainsString( '<b>y</b>', $html );
     }
 
 
@@ -407,14 +599,14 @@ class ContentTest extends TestAbstract
         $result = $this->data( $this->content()->elements( "Term\n: Definition", 'body' ) );
         $this->assertStringNotContainsString( ': Definition', (string) json_encode( $result ) );
 
-        $content = $this->content()->texts( ['body' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => true, 'antlers' => false]] );
+        $content = $this->content()->blueprint( ['texts' => ['body' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => true, 'antlers' => false]]] );
         $this->assertStringContainsString( '“a”', (string) json_encode( $this->data( $content->elements( '"a" -- b', 'body' ) ), JSON_UNESCAPED_UNICODE ) );
     }
 
 
     public function testMarkdownEscapeMarkup(): void
     {
-        $content = $this->content()->texts( ['body' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => true, 'smart' => false, 'antlers' => false]] );
+        $content = $this->content()->blueprint( ['texts' => ['body' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => true, 'smart' => false, 'antlers' => false]]] );
         $result = $this->data( $content->elements( "<div>A <b>x</b> `<i>` <https://a.example></div>", 'body' ) );
 
         $this->assertSame( [['text', ['text' => '\\<div>A \\<b>x\\</b> `<i>` <https://a.example>\\</div>']]], $result );
@@ -422,13 +614,187 @@ class ContentTest extends TestAbstract
     }
 
 
+    public function testMarkdownEscapeMarkupOfTagsSpanningLinesAndComments(): void
+    {
+        // tags spanning several lines and comments are shown as text, escaped tags, autolinks and other "<" are kept
+        $md = Markdown::convert( "Text <!-- c --> \\<i> <a@b.example> 1 < 2\n<div\nclass=x>hi</div>", false, true, true );
+
+        $this->assertSame( "Text \\<!-- c --> \\<i> <a@b.example> 1 < 2\n\\<div\nclass=x>hi\\</div>", $md );
+        $this->assertStringContainsString( 'hi&lt;/div&gt;', Str::markdown( $md, ['html_input' => 'strip'] ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupKeepsLinkDestinationsInAngleBrackets(): void
+    {
+        // "[a](\\</p q>)" wouldn't be a link, Statamic links to "/p%20q"
+        $md = Markdown::convert( '[a](</p q>) <b>', false, true, true );
+
+        $this->assertSame( '[a](</p q>) \\<b>', $md );
+        $this->assertStringContainsString( '<a href="/p%20q">a</a>', Str::markdown( $md, ['html_input' => 'escape'] ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupKeepsCodeSpansSpanningLines(): void
+    {
+        // the code span continues in the next lines of the paragraph and line breaks within aren't hard breaks
+        $md = Markdown::convert( "x `a\nb\n<b>` <i>\n\n` <c>", true, true, true );
+
+        $this->assertSame( "x `a\nb\n<b>` \\<i>\n\n` \\<c>", $md );
+        $this->assertStringContainsString( '<code>a b &lt;b&gt;</code> &lt;i&gt;', Str::markdown( $md, ['html_input' => 'escape'] ) );
+    }
+
+
+    public function testMarkdownCodeSpansContinueAfterLinesWhichCantInterruptParagraphs(): void
+    {
+        // ordered lists not starting at 1 and lines indented by four spaces don't interrupt the paragraph
+        $this->assertSame( "see `www.a.test\n2. b` end", Markdown::convert( "see `www.a.test\n2. b` end", false, false ) );
+        $this->assertSame( "see `www.a.test\n    > b` end", Markdown::convert( "see `www.a.test\n    > b` end", false, false ) );
+
+        // also within list items, so the markup in the code span isn't escaped, but less indented items end them
+        $this->assertSame( "- a `<b>\n  2. y` c", Markdown::convert( "- a `<b>\n  2. y` c", false, true, true ) );
+        $this->assertSame( "1. a `\\<b>\n2. y` c", Markdown::convert( "1. a `<b>\n2. y` c", false, true, true ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupKeepsLinkDestinationsOnTheNextLine(): void
+    {
+        // the destination in angle brackets can start on the line after the link text or the reference label
+        $this->assertSame( "[x](\n<a b>)", Markdown::convert( "[x](\n<a b>)", false, true, true ) );
+        $this->assertSame( "[x]:\n<a b>\n\n[x]", Markdown::convert( "[x]:\n<a b>\n\n[x]", false, true, true ) );
+        $this->assertStringContainsString( '<a href="a%20b">x</a>', Str::markdown( Markdown::convert( "[x](\n<a b>)", false, true, true ), ['html_input' => 'escape'] ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupEscapesTagsAfterBracketsWhichArentLinks(): void
+    {
+        // tags are only destinations if a title or the closing parenthesis or the end of the definition follows
+        $this->assertSame( "see [x](\n\\<b>bold\\</b> text", Markdown::convert( "see [x](\n<b>bold</b> text", false, true, true ) );
+        $this->assertSame( "see [x](\\<b>bold\\</b> text", Markdown::convert( "see [x](<b>bold</b> text", false, true, true ) );
+        $this->assertSame( "[x]: \\<b> text\n\n[x]", Markdown::convert( "[x]: <b> text\n\n[x]", false, true, true ) );
+        $this->assertSame( "[x](<a b> \"t\") [y](\n<c>\n'u')\n\n[z]: <d> (v)", Markdown::convert( "[x](<a b> \"t\") [y](\n<c>\n'u')\n\n[z]: <d> (v)", false, true, true ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupKeepsDefinitionsOnlyAtTheStartOfParagraphs(): void
+    {
+        // definitions can't interrupt a paragraph, so the tags after their labels are tags then
+        $this->assertSame( "Some text\n[x]: \\<b>", Markdown::convert( "Some text\n[x]: <b>", false, true, true ) );
+        $this->assertSame( "Some text\n[x]:\n\\<b>", Markdown::convert( "Some text\n[x]:\n<b>", false, true, true ) );
+        $this->assertSame( "> a\n> [x]: \\<b>", Markdown::convert( "> a\n> [x]: <b>", false, true, true ) );
+        // but they can follow other definitions, blocks ending the paragraph and start a paragraph in blockquotes
+        $this->assertSame( "[a]: /u\n[x]: <b>\n[y]:\n<c>", Markdown::convert( "[a]: /u\n[x]: <b>\n[y]:\n<c>", false, true, true ) );
+        $this->assertSame( "# H\n[x]: <b>", Markdown::convert( "# H\n[x]: <b>", false, true, true ) );
+        $this->assertSame( "> [x]: <b>\n>\n> [y]:\n> <c>", Markdown::convert( "> [x]: <b>\n>\n> [y]:\n> <c>", false, true, true ) );
+        $this->assertSame( "<blockquote>\n</blockquote>\n", Str::markdown( "> [x]: <b>\n>\n> [y]:\n> <c>" ) );
+    }
+
+
+    public function testMarkdownCodeSpansDontContinueInOtherBlocks(): void
+    {
+        // blockquotes, headings, list items and thematic breaks end the paragraph and the code span within
+        $this->assertSame( "x `a  \n> \\<i>` b", Markdown::convert( "x `a\n> <i>` b", true, true, true ) );
+        $this->assertSame( "x `a  \n# \\<i>` b", Markdown::convert( "x `a\n# <i>` b", true, true, true ) );
+        $this->assertSame( "x `a\n- https\\://a.example `", Markdown::convert( "x `a\n- https://a.example `", false, false ) );
+        $this->assertSame( "x `a\n---\n\\<i>` b", Markdown::convert( "x `a\n---\n<i>` b", false, true, true ) );
+        $this->assertStringContainsString( '<h1>&lt;i&gt;` b</h1>', Str::markdown( Markdown::convert( "x `a\n# <i>` b", true, true, true ), ['html_input' => 'escape'] ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupKeepsDestinationsOfReferencesAndAfterWhitespace(): void
+    {
+        // reference definitions and whitespace after "](" enclose link destinations, an escaped bracket doesn't
+        $this->assertSame( "[d]: <https://x.y/a b>\n\n[x][d] \\<b>", Markdown::convert( "[d]: <https://x.y/a b>\n\n[x][d] <b>", false, true, true ) );
+        $this->assertSame( '[a]( <b>) \\<i>', Markdown::convert( '[a]( <b>) <i>', false, true, true ) );
+        $this->assertSame( '[a\\](\\<b>x\\</b>', Markdown::convert( '[a\\](<b>x</b>', false, true, true ) );
+        $this->assertStringContainsString( '<a href="https://x.y/a%20b">x</a>', Str::markdown( Markdown::convert( "[d]: <https://x.y/a b>\n\n[x][d]", false, true, true ) ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupKeepsDestinationsBeforeTitlesWithEscapes(): void
+    {
+        // titles can contain escaped quotes and parentheses
+        $this->assertSame( '[x](<a> "say \\"hi\\"")', Markdown::convert( '[x](<a> "say \\"hi\\"")', false, true, true ) );
+        $this->assertSame( "[x](<a> 'it\\'s') [y](<b> (a\\)b))", Markdown::convert( "[x](<a> 'it\\'s') [y](<b> (a\\)b))", false, true, true ) );
+        $this->assertStringContainsString( '<a href="a" title="say &quot;hi&quot;">x</a>', Str::markdown( Markdown::convert( '[x](<a> "say \\"hi\\"")', false, true, true ) ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupNeedsLinkTextsForDestinations(): void
+    {
+        // "](" without an unescaped "[" before isn't the end of a link text, nested and escaped brackets can be in the text
+        $this->assertSame( '\\[x](\\<b>) and a](\\<i>)', Markdown::convert( '\\[x](<b>) and a](<i>)', false, true, true ) );
+        $this->assertSame( '[a [b] \\[c](<d>)', Markdown::convert( '[a [b] \\[c](<d>)', false, true, true ) );
+        $this->assertSame( '\\\\[a](<b>) [a\\\\](<c>) [\\\\\\](\\<d>)', Markdown::convert( '\\\\[a](<b>) [a\\\\](<c>) [\\\\\\](<d>)', false, true, true ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupFindsLinkTextsInLinearTime(): void
+    {
+        // many unclosed brackets before many tags don't make the search for the link text slow
+        $start = microtime( true );
+        $md = Markdown::convert( str_repeat( '[', 2000 ) . '](' . str_repeat( '<b>', 2000 ), true, false, true );
+
+        $this->assertLessThan( 1, microtime( true ) - $start );
+        $this->assertTrue( str_ends_with( $md, '](' . str_repeat( '\\<b>', 2000 ) ) );
+
+        $start = microtime( true );
+        Markdown::convert( str_repeat( '[', 5000 ) . str_repeat( '](<b>', 5000 ), true, false, true );
+
+        $this->assertLessThan( 1, microtime( true ) - $start );
+
+        // link texts spanning many lines and many backticks without closing ones don't make it slow either
+        $start = microtime( true );
+        Markdown::convert( str_repeat( "[a\n", 3000 ) . str_repeat( "b](<c d>)\n", 3000 ), true, false, true );
+        Markdown::convert( implode( ' ', array_map( fn( $num ) => str_repeat( '`', $num % 100 + 1 ), range( 1, 5000 ) ) ) . ' [a](<b>)', true, false, true );
+
+        $this->assertLessThan( 1, microtime( true ) - $start );
+    }
+
+
+    public function testMarkdownEscapeMarkupFindsLinkTextsAcrossLines(): void
+    {
+        // link texts can span several lines of the paragraph before the destination
+        $this->assertSame( "[foo\nbar](<http://x y>)", Markdown::convert( "[foo\nbar](<http://x y>)", false, true, true ) );
+        $this->assertSame( "[a [b] c\nd](<http://e f>)", Markdown::convert( "[a [b] c\nd](<http://e f>)", false, true, true ) );
+        $this->assertSame( "- [a\n  b](<c d>)", Markdown::convert( "- [a\n  b](<c d>)", false, true, true ) );
+        // but not across paragraphs
+        $this->assertSame( "[a\n\nb](\\<c>)", Markdown::convert( "[a\n\nb](<c>)", false, true, true ) );
+        $this->assertStringContainsString( '<a href="http://x%20y">foo', Str::markdown( Markdown::convert( "[foo\nbar](<http://x y>)", false, true, true ), ['html_input' => 'escape'] ) );
+    }
+
+
+    public function testMarkdownEscapeMarkupSkipsBracketsInCodeSpans(): void
+    {
+        // brackets in code spans don't start or end link texts, also in code spans spanning several lines
+        $this->assertSame( '`[` x](\\<y>) end', Markdown::convert( '`[` x](<y>) end', false, true, true ) );
+        $this->assertSame( "x\n``[\n`` y](\\<z>)", Markdown::convert( "x\n``[\n`` y](<z>)", false, true, true ) );
+        $this->assertSame( '[a `]` b](<c d>) ` [x](<y>)', Markdown::convert( '[a `]` b](<c d>) ` [x](<y>)', false, true, true ) );
+        $this->assertStringContainsString( '&lt;y&gt;', Str::markdown( Markdown::convert( '`[` x](<y>) end', false, true, true ), ['html_input' => 'escape'] ) );
+    }
+
+
+    public function testMarkdownCodeSpansWithoutClosingBackticksInLinearTime(): void
+    {
+        // closing backticks are searched in the rest of the paragraph, which ends at blank lines and other blocks also within list items
+        $this->assertSame( "`a\n`b  \n`c \\<b>", Markdown::convert( "`a\n`b\n`c <b>", true, false, true ) );
+        $this->assertSame( "x `a  \n2. b  \n- c` \\<b>", Markdown::convert( "x `a\n2. b\n- c` <b>", true, false, true ) );
+        $this->assertSame( "- x ``a \\<b>  \n  2. y  \n 3. z`` \\<i>", Markdown::convert( "- x ``a <b>\n  2. y\n 3. z`` <i>", true, false, true ) );
+        $this->assertSame( "a `` b \\<i>  \n`c\n\n`` \\<d>", Markdown::convert( "a `` b <i>\n`c\n\n`` <d>", true, false, true ) );
+
+        // many code spans continuing in the next line don't scan the rest of the paragraph again for each one
+        $start = microtime( true );
+        $md = Markdown::convert( str_repeat( "`a\n", 16000 ), true, false, false );
+
+        $this->assertLessThan( 2, microtime( true ) - $start );
+        $this->assertSame( str_repeat( "`a\n`a  \n", 7999 ) . "`a\n`a\n", $md );
+    }
+
+
     public function testGridsAndAntlers(): void
     {
         $warnings = [];
-        $content = new Content( fn( string $asset ) => $asset, fn( string $ref ) => null, warn: function( string $key, string $msg ) use ( &$warnings ) {
-            $warnings[$key] = $msg;
-        } );
-        $content->grids( ['links' => true, 'faq.rows' => true] )->texts( ['body' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => true]] );
+        $content = $this->content( $warnings, fn( string $asset ) => $asset );
+        $content->blueprint( ['grids' => ['links' => true, 'faq.rows' => true], 'texts' => ['body' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => true]]] );
 
         $this->assertSame( [], $content->elements( [['url' => 'https://a.example']], 'links' )['elements'] );
         $this->assertSame( [], $content->elements( [['id' => 'x1', 'label' => 'A']], 'other' )['elements'] );
@@ -459,10 +825,8 @@ class ContentTest extends TestAbstract
     public function testSetsWithoutTextField(): void
     {
         $warnings = [];
-        $content = new Content( fn( string $asset ) => 'file-' . $asset, fn( string $ref ) => null, warn: function( string $key, string $msg ) use ( &$warnings ) {
-            $warnings[$key] = $msg;
-        } );
-        $content->texts( ['hero.subtitle' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false]] );
+        $content = $this->content( $warnings );
+        $content->blueprint( ['texts' => ['hero.subtitle' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false]]] );
 
         $result = $this->data( $content->elements( [
             ['type' => 'hero', 'id' => 'h1', 'title' => 'Hero', 'subtitle' => 'Some *text*', 'style' => 'dark', 'image' => 'img/a.jpg'],
@@ -485,11 +849,11 @@ class ContentTest extends TestAbstract
     public function testSetsWithTextAndOtherFields(): void
     {
         $content = $this->content();
-        $content->texts( [
+        $content->blueprint( ['texts' => [
             'feature.button_text' => ['type' => 'text', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
             'feature.anchor' => ['type' => 'text', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
             'feature.notes' => ['type' => 'textarea', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
-        ] );
+        ]] );
 
         $result = $this->data( $content->elements( [
             ['type' => 'feature', 'heading' => "Big\nNews", 'level' => 'h3', 'text' => 'Body', 'image' => 'img/a.jpg',
@@ -548,13 +912,29 @@ class ContentTest extends TestAbstract
     }
 
 
+    public function testImageCaptionsOfTextFieldsAreUsedOnce(): void
+    {
+        $content = $this->content()->blueprint( ['texts' => [
+            'figure.caption' => ['type' => 'textarea', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
+            'figure.alt' => ['type' => 'markdown', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
+        ]] );
+
+        // the caption and alt text of the image aren't texts too and only the first image of the set uses them
+        $result = $content->elements( [['type' => 'figure', 'caption' => 'Caption A', 'image' => 'img/a.jpg', 'alt' => 'Alt A', 'cover' => 'img/b.jpg']] );
+        $this->assertSame( [['assets::img/a.jpg', 'Alt A'], ['assets::img/b.jpg', '']], $this->imported );
+        $this->assertSame( [['image-text', 'Caption A'], ['image', null]], array_map( fn( $el ) => [$el['type'], $el['data']['text'] ?? null], $result['elements'] ) );
+
+        // without image, the caption is a text in the order of the fields
+        $result = $content->elements( [['type' => 'figure', 'title' => 'Title', 'caption' => 'Caption B', 'body' => 'Body']] );
+        $this->assertSame( [['heading', null], ['text', 'Caption B'], ['text', 'Body']], array_map( fn( $el ) => [$el['type'], $el['data']['text'] ?? null], $result['elements'] ) );
+    }
+
+
     public function testCodeFields(): void
     {
         $warnings = [];
-        $content = new Content( fn( string $asset ) => 'file-' . $asset, fn( string $ref ) => null, warn: function( string $key, string $msg ) use ( &$warnings ) {
-            $warnings[$key] = $msg;
-        } );
-        $content->texts( ['example.snippet' => ['type' => 'code', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false, 'mode' => 'php']] );
+        $content = $this->content( $warnings );
+        $content->blueprint( ['texts' => ['example.snippet' => ['type' => 'code', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false, 'mode' => 'php']]] );
 
         $result = $this->data( $content->elements( [
             ['type' => 'example', 'source' => ['code' => '<?php echo 1;', 'mode' => 'php'], 'snippet' => 'echo *2*;'],
@@ -571,10 +951,10 @@ class ContentTest extends TestAbstract
     public function testCodeLanguages(): void
     {
         $content = $this->content();
-        $content->texts( [
+        $content->blueprint( ['texts' => [
             'example.html' => ['type' => 'code', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false, 'mode' => 'htmlmixed'],
             'example.other' => ['type' => 'code', 'breaks' => true, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
-        ] );
+        ]] );
 
         $result = $this->data( $content->elements( [
             ['type' => 'example', 'html' => '<p>A</p>', 'other' => '<p>B</p>', 'source' => ['code' => 'class A {}', 'mode' => 'text/x-java']],
@@ -597,9 +977,7 @@ class ContentTest extends TestAbstract
     public function testGroupFields(): void
     {
         $warnings = [];
-        $content = new Content( fn( string $asset ) => 'file-' . $asset, fn( string $ref ) => null, warn: function( string $key, string $msg ) use ( &$warnings ) {
-            $warnings[$key] = $msg;
-        } );
+        $content = $this->content( $warnings );
 
         $result = $this->data( $content->elements( ['heading' => 'Hi', 'text' => 'Group text', 'color' => 'red'], 'body' ) );
 
@@ -663,7 +1041,7 @@ class ContentTest extends TestAbstract
         $this->assertSame( 2, substr_count( $html, '<a ' ) );
 
         // the settings of the Markdown field are used
-        $content = $this->content()->texts( ['body' => ['type' => 'markdown', 'breaks' => false, 'links' => true]] );
+        $content = $this->content()->blueprint( ['texts' => ['body' => ['type' => 'markdown', 'breaks' => false, 'links' => true]]] );
         $this->assertSame( [['text', ['text' => "A\nB https://example.com"]]], $this->data( $content->elements( "A\nB https://example.com", 'body' ) ) );
 
         // Bard doesn't link URLs either
@@ -672,9 +1050,25 @@ class ContentTest extends TestAbstract
     }
 
 
+    public function testMarkdownCodeBlocksInListItemsAndCodeSpans(): void
+    {
+        // fenced code blocks in list items are indented like the content of the item
+        $text = "1. Step\n\n    ```\n    https://code.example\n    next\n    ```\n\n2. Done";
+        $this->assertSame( "1. Step\n\n    ```\n    https://code.example\n    next\n    ```\n\n2. Done", Markdown::convert( $text, true, false ) );
+
+        // lines with code spans like "```code```" don't open a code block
+        $text = "```https://a.example```\nhttps://b.example\nnext";
+        $this->assertSame( "```https://a.example```  \nhttps\\://b.example  \nnext", Markdown::convert( $text, true, false ) );
+
+        // tilde fences can contain backticks in their info string and fences indented more than the list item are code
+        $this->assertSame( "~~~ `js`\nhttps://code.example\n~~~", Markdown::convert( "~~~ `js`\nhttps://code.example\n~~~", true, false ) );
+        $this->assertSame( "- A\n\n        ```\n        https://code.example", Markdown::convert( "- A\n\n        ```\n        https://code.example", true, false ) );
+    }
+
+
     public function testPlainTextFields(): void
     {
-        $content = $this->content()->texts( ['intro' => ['type' => 'textarea', 'breaks' => true, 'links' => false], 'title' => ['type' => 'text', 'breaks' => true, 'links' => false]] );
+        $content = $this->content()->blueprint( ['texts' => ['intro' => ['type' => 'textarea', 'breaks' => true, 'links' => false], 'title' => ['type' => 'text', 'breaks' => true, 'links' => false]]] );
 
         $this->assertSame( [['text', ['text' => "\\# Not \\*a\\* heading\n1\\. https\\://example.com"]]], $this->data( $content->elements( "# Not *a* heading\n1. https://example.com", 'intro' ) ) );
         $this->assertSame( [['text', ['text' => 'A \\_b\\_']]], $this->data( $content->elements( 'A _b_', 'title' ) ) );
@@ -717,6 +1111,176 @@ class ContentTest extends TestAbstract
     }
 
 
+    public function testSetsSkipEmptyFields(): void
+    {
+        // empty fields like "callout_text" don't hide the content of the following fields
+        $result = $this->content()->elements( [
+            ['type' => 'callout', 'callout_text' => '', 'text' => 'Hi'],
+            ['type' => 'quote', 'quote' => ' ', 'text' => 'Wise words'],
+        ] );
+        $data = $this->data( $result );
+
+        $this->assertSame( ['text', ['text' => '**Note:** Hi']], $data[0] ?? null );
+        $this->assertStringContainsString( 'Wise words', (string) json_encode( $data[1] ?? null ) );
+    }
+
+
+    public function testBardQuoteCalloutHtmlAndImageSets(): void
+    {
+        $bard = [['type' => 'paragraph', 'content' => [
+            ['type' => 'text', 'text' => 'Wise'], ['type' => 'text', 'text' => ' words', 'marks' => [['type' => 'bold']]],
+        ]]];
+        $underline = [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Wise', 'marks' => [['type' => 'underline']]]]]];
+
+        $result = $this->content()->elements( [
+            // quotes in Bard fields store nodes
+            ['type' => 'quote', 'quote' => $bard, 'cite' => 'Someone'],
+            ['type' => 'quote', 'quote' => $underline],
+            // callouts in Bard fields saving HTML get the label as HTML
+            ['type' => 'callout', 'callout_type' => 'tip', 'text' => '<p>Use <em>this</em> <a href="statamic://entry::about">page</a></p><p>Second</p>'],
+            ['type' => 'callout', 'text' => '<ul><li><strong>One</strong></li></ul>'],
+            // image sets with several images import all of them, the caption belongs to the first one
+            ['type' => 'image', 'image' => ['img/a.jpg', 'img/b.jpg'], 'caption' => 'Caption'],
+        ] );
+        $data = $this->data( $result );
+
+        $this->assertSame( ['text', ['text' => "> Wise **words**\n>\n> -- *Someone*"]], $data[0] );
+        $this->assertSame( 'html', $data[1][0] );
+        $this->assertStringContainsString( '<blockquote>', (string) ( $data[1][1]['text'] ?? '' ) );
+        $this->assertStringContainsString( '<u>Wise</u>', (string) ( $data[1][1]['text'] ?? '' ) );
+        $this->assertSame( ['html', ['text' => '<p><strong>Tip:</strong> Use <em>this</em> <a href="/about">page</a></p><p>Second</p>']], $data[2] );
+        $this->assertSame( ['html', ['text' => '<p><strong>Note:</strong></p><ul><li><strong>One</strong></li></ul>']], $data[3] );
+        $this->assertSame( ['image-text', 'file-assets::img/a.jpg'], [$result['elements'][4]['type'] ?? null, $result['elements'][4]['data']['file']['id'] ?? null] );
+        $this->assertSame( ['image', 'file-assets::img/b.jpg'], $data[5] );
+        $this->assertCount( 6, $data );
+    }
+
+
+    public function testQuoteAndCalloutHtmlLinksAndLabels(): void
+    {
+        $content = $this->content()->blueprint( ['texts' => [
+            'callout.body' => ['type' => 'bard', 'breaks' => true, 'links' => false],
+            'callout.text' => ['type' => 'markdown', 'breaks' => false, 'links' => false],
+            'quote.quote' => ['type' => 'markdown', 'breaks' => false, 'links' => false],
+            'quote.quote_text' => ['type' => 'bard', 'breaks' => true, 'links' => false],
+        ]] );
+
+        $result = $content->elements( [
+            // HTML without the tags of marks is HTML too, also all text of Bard fields saving HTML
+            ['type' => 'callout', 'callout_text' => '<p>Careful</p>'],
+            ['type' => 'callout', 'body' => 'Plain &amp; <a href="statamic://entry::about">linked</a>'],
+            ['type' => 'quote', 'quote_text' => '<p>Wise</p>', 'cite' => 'A & B'],
+            // links to entries in Markdown are resolved
+            ['type' => 'callout', 'text' => 'See [x](statamic://entry::about)'],
+            ['type' => 'quote', 'quote' => 'See [x](statamic://entry::about)'],
+            // the label isn't part of blocks at the start
+            ['type' => 'callout', 'text' => "- One\n- Two"],
+            ['type' => 'callout', 'text' => "## Title\nText"],
+            ['type' => 'callout', 'text' => '*Bold* - not a list'],
+        ] );
+        $data = $this->data( $result );
+
+        $this->assertSame( ['html', ['text' => '<p><strong>Note:</strong> Careful</p>']], $data[0] );
+        $this->assertSame( ['html', ['text' => '<p><strong>Note:</strong> Plain &amp; <a href="/about">linked</a></p>']], $data[1] );
+        $this->assertSame( ['html', ['text' => '<blockquote><p>Wise</p><p>-- <em>A &amp; B</em></p></blockquote>']], $data[2] );
+        $this->assertSame( ['text', ['text' => '**Note:** See [x](</about>)']], $data[3] );
+        $this->assertSame( ['text', ['text' => '> See [x](</about>)']], $data[4] );
+        $this->assertSame( ['text', ['text' => "**Note:**\n\n- One\n- Two"]], $data[5] );
+        $this->assertSame( ['text', ['text' => "**Note:**\n\n## Title\nText"]], $data[6] );
+        $this->assertSame( ['text', ['text' => '**Note:** *Bold* - not a list']], $data[7] );
+        $this->assertCount( 8, $data );
+    }
+
+
+    public function testCalloutContentFieldsReferenceDefinitionsAndQuoteCitesWithLines(): void
+    {
+        $content = $this->content()->blueprint( ['texts' => [
+            'callout.text' => ['type' => 'markdown', 'breaks' => false, 'links' => false, 'escape' => false, 'smart' => false, 'antlers' => false],
+        ]] );
+
+        $result = $content->elements( [
+            // callouts with the text in the "content" field aren't lost
+            ['type' => 'callout', 'content' => 'In content'],
+            // link reference definitions at the start must start a line
+            ['type' => 'callout', 'text' => "[a]: /u
+
+See [x][a]"],
+            // the citation with blank lines stays in the quote
+            ['type' => 'quote', 'quote' => 'Wise', 'cite' => "A\n\nB"],
+        ] );
+        $data = $this->data( $result );
+
+        $this->assertSame( ['text', ['text' => '**Note:** In content']], $data[0] ?? null );
+        $this->assertSame( ['text', ['text' => "**Note:**\n\n[a]: /u\n\nSee [x][a]"]], $data[1] ?? null );
+        $this->assertSame( ['text', ['text' => "> Wise\n>\n> -- *A B*"]], $data[2] ?? null );
+    }
+
+
+    public function testQuoteAndCalloutMarkdownConvertedToHtml(): void
+    {
+        $content = $this->content()->blueprint( ['texts' => [
+            'callout.text' => ['type' => 'markdown', 'breaks' => false, 'links' => false],
+            'callout.callout_text' => ['type' => 'textarea', 'breaks' => true, 'links' => false],
+            'quote.quote' => ['type' => 'markdown', 'breaks' => false, 'links' => false],
+        ]] );
+
+        $result = $content->elements( [
+            // inline HTML, images of assets and footnotes are converted to HTML like the text of other Markdown fields
+            ['type' => 'callout', 'text' => 'Line<br>next <span>span</span>'],
+            ['type' => 'callout', 'text' => '![Alt](statamic://asset::media::img/a.jpg)'],
+            ['type' => 'quote', 'quote' => "Text[^1]\n\n[^1]: Note", 'cite' => 'Me'],
+            // tags of Textarea fields which aren't the tags of marks are HTML too
+            ['type' => 'callout', 'callout_text' => 'Plain <span>span</span>'],
+            // the label is escaped and isn't part of tables without leading pipe
+            ['type' => 'callout', 'callout_type' => 'a*b', 'text' => "a | b\n--|--\n1 | 2"],
+            // the citation isn't part of a list at the end of the quote
+            ['type' => 'quote', 'quote' => "- One\n- Two", 'cite' => 'Me'],
+        ] );
+        $data = $this->data( $result );
+
+        $this->assertSame( ['html', ['text' => '<p><strong>Note:</strong> Line<br />next <span>span</span></p>']], $data[0] );
+        $this->assertSame( ['html', ['text' => '<p><strong>Note:</strong></p>']], $data[1] );
+        $this->assertSame( ['image', 'file-media::img/a.jpg'], $data[2] );
+        $this->assertSame( 'html', $data[3][0] );
+        $this->assertStringStartsWith( '<blockquote><p>Text<sup', (string) ( $data[3][1]['text'] ?? '' ) );
+        $this->assertStringEndsWith( '<p>-- <em>Me</em></p></blockquote>', (string) ( $data[3][1]['text'] ?? '' ) );
+        $this->assertSame( ['html', ['text' => '<p><strong>Note:</strong> Plain <span>span</span></p>']], $data[4] );
+        $this->assertSame( ['text', ['text' => "**A\\*b:**\n\na | b\n--|--\n1 | 2"]], $data[5] );
+        $this->assertSame( ['text', ['text' => "> - One\n> - Two\n>\n> -- *Me*"]], $data[6] );
+        $this->assertCount( 7, $data );
+    }
+
+
+    public function testFieldValuesOfZeroAndMultipleImages(): void
+    {
+        $result = $this->content()->elements( [
+            // texts like "0" are content
+            ['type' => 'custom_set', 'body' => '0'],
+            // the alt text and caption belong to the first image, the caption is plain text
+            ['type' => 'figure', 'image' => ['img/a.jpg', 'img/b.jpg'], 'alt' => 'Alt', 'caption' => 'A *b*'],
+        ] );
+
+        $this->assertSame( ['text', ['text' => '0']], $this->data( $result )[0] );
+        $this->assertSame( [['assets::img/a.jpg', 'Alt'], ['assets::img/b.jpg', '']], $this->imported );
+        $this->assertSame( ['text', 'image-text', 'image'], array_column( $result['elements'], 'type' ) );
+        $this->assertSame( 'A \\*b\\*', $result['elements'][1]['data']['text'] );
+        $this->assertSame( [['text', ['text' => '0']]], $this->data( $this->content()->content( ['body' => '0'] ) ) );
+    }
+
+
+    public function testImageSetCaptionBelongsToFirstImportedImage(): void
+    {
+        $content = $this->content( asset: fn( string $asset, string $alt = '' ) => str_contains( $asset, 'fail' ) ? null : 'file-' . $asset . '|' . $alt );
+
+        $result = $content->elements( [['type' => 'image', 'image' => ['img/fail.jpg', 'img/a.jpg', 'img/b.jpg'], 'alt' => 'Alt', 'caption' => 'Caption']] );
+
+        $this->assertSame( ['image-text', 'file-assets::img/a.jpg|Alt'], [$result['elements'][0]['type'] ?? null, $result['elements'][0]['data']['file']['id'] ?? null] );
+        $this->assertSame( 'Caption', $result['elements'][0]['data']['text'] ?? null );
+        $this->assertSame( ['image', 'file-assets::img/b.jpg|'], $this->data( $result )[1] );
+        $this->assertCount( 2, $result['elements'] );
+    }
+
+
     public function testVideoSetOnlyEmbedsVideoPlayers(): void
     {
         $video = fn( string $url ) => $this->content()->elements( [['type' => 'video', 'url' => $url]] )['elements'];
@@ -743,7 +1307,7 @@ class ContentTest extends TestAbstract
 
     public function testVideoFields(): void
     {
-        $content = $this->content()->videos( ['hero.clip' => true, 'video.youtube' => true] );
+        $content = $this->content()->blueprint( ['videos' => ['hero.clip' => true, 'video.youtube' => true]] );
 
         $result = $content->elements( [
             ['type' => 'hero', 'title' => 'Hi', 'clip' => 'https://youtu.be/abcdefg?t=1m30s'],
@@ -767,7 +1331,7 @@ class ContentTest extends TestAbstract
         }, warn: function( string $key, string $msg ) use ( &$warnings ) {
             $warnings[$key] = $msg;
         } );
-        $content->links( ['button.link' => true, 'cta.url' => true] );
+        $content->blueprint( ['links' => ['button.link' => true, 'cta.url' => true]] );
 
         $result = $content->elements( [
             ['type' => 'button', 'label' => 'About *us*', 'link' => 'entry::about'],
@@ -776,6 +1340,7 @@ class ContentTest extends TestAbstract
             ['type' => 'cta', 'title' => 'Join', 'text' => 'Sign up now', 'url' => 'https://example.com/join'],
             ['type' => 'button', 'label' => 'Gone', 'link' => 'entry::gone'],
             ['type' => 'button', 'label' => 'Bad', 'link' => 'javascript:alert(1)'],
+            ['type' => 'button', 'label' => '0', 'link' => 'entry::about'],
         ] );
 
         // labels are used for the links only, other fields of the set are imported as before
@@ -786,6 +1351,7 @@ class ContentTest extends TestAbstract
             ['heading', ['level' => 2, 'title' => 'Join']],
             ['text', ['text' => 'Sign up now']],
             ['text', ['text' => '[https\\://example.com/join](<https://example.com/join>)']],
+            ['text', ['text' => '[0](</about>)']],
         ], $this->data( $result ) );
         $this->assertArrayHasKey( 'link:entry::gone', $warnings );
         $this->assertArrayHasKey( 'link:javascript:alert(1)', $warnings );
@@ -794,7 +1360,7 @@ class ContentTest extends TestAbstract
 
     public function testLinkLabelsOfSeveralLinks(): void
     {
-        $content = $this->content()->links( ['buttons.primary_link' => true, 'buttons.secondary' => true, 'buttons.more' => true] );
+        $content = $this->content()->blueprint( ['links' => ['buttons.primary_link' => true, 'buttons.secondary' => true, 'buttons.more' => true]] );
 
         $result = $content->elements( [[
             'type' => 'buttons', 'label' => 'Shared', 'primary_link' => '/start', 'primary_label' => 'Start',
@@ -852,13 +1418,11 @@ class ContentTest extends TestAbstract
     public function testListAndArrayFields(): void
     {
         $warnings = [];
-        $content = new Content( fn( string $asset ) => 'file-' . $asset, fn( string $ref ) => null, warn: function( string $key, string $msg ) use ( &$warnings ) {
-            $warnings[$key] = $msg;
-        } );
-        $content->lists( ['features.items' => true, 'features.tagged' => true] )->arrays( [
+        $content = $this->content( $warnings );
+        $content->blueprint( ['lists' => ['features.items' => true, 'features.tagged' => true], 'arrays' => [
             'features.facts' => ['labels' => ['size' => 'Size *in* m'], 'headers' => ['', '']],
             'features.sizes' => ['labels' => ['42' => 'Large'], 'headers' => ['Size', 'Name']],
-        ] );
+        ]] );
 
         $result = $content->elements( [[
             'type' => 'features', 'text' => 'Intro', 'items' => ['One', '- Two', ' '], 'tagged' => ['A & B', '<b>Bold</b> <script>x</script>'],
@@ -940,9 +1504,7 @@ class ContentTest extends TestAbstract
     public function testContentOfConfiguredFields(): void
     {
         $warnings = [];
-        $content = new Content( fn() => null, fn() => null, 'assets', ['body', 'blocks'], function( string $key, string $msg ) use ( &$warnings ) {
-            $warnings[$key] = $msg;
-        } );
+        $content = $this->content( $warnings, fn() => null, ['body', 'blocks'] );
         $result = $content->content( [
             'body' => 'Body text', 'title' => 'Title', 'blocks' => [['type' => 'text', 'text' => 'Block text']],
             'sidebar' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Side']]]],
@@ -1027,6 +1589,10 @@ class ContentTest extends TestAbstract
         $this->assertSame( 'Example', $result['title'] );
         $this->assertArrayNotHasKey( 'meta-tags', $result['meta'] );
 
+        $result = $meta->build( ['seo' => ['og_title' => false, 'image' => false], 'og_title' => 'Social', 'og_image' => 'og.jpg'], 'Title' );
+        $this->assertNull( $result['meta']['social-media']['data']['title'] ?? null );
+        $this->assertSame( [], $result['fileIds'] );
+
         // the robots checkboxes may contain options with their keys
         $this->assertStringContainsString( 'noindex', (string) json_encode( $meta->build( ['seo' => ['robots' => [['key' => 'noindex']]]], 'Title' )['meta']['robots'] ?? null ) );
         $this->assertSame( 'About', $meta->build( ['seo' => ['title' => 'About', 'site_name' => 'Example', 'site_name_position' => 'none']], 'Title' )['title'] );
@@ -1061,6 +1627,12 @@ class ContentTest extends TestAbstract
 
         // the container of the social media image field is taken from the blueprint
         $this->assertSame( ['file-media::og.jpg'], $meta->build( ['og_image' => 'og.jpg'], 'Title', ['og_image' => 'media'] )['fileIds'] );
+
+        // referenced image fields use the container of the referenced field
+        $containers = ['hero_image' => 'images'];
+        $this->assertSame( ['file-images::pic.jpg'], $meta->build( ['seo' => ['image' => '@seo:hero_image'], 'hero_image' => 'pic.jpg'], 'Title', $containers )['fileIds'] );
+        $this->assertSame( ['file-images::pic.jpg'], $meta->build( ['seo' => ['image' => '@seo:empty'], 'hero_image' => 'pic.jpg'], 'Title', $containers, [['image' => '@seo:hero_image']] )['fileIds'] );
+        $this->assertSame( ['file-assets::fixed.jpg'], $meta->build( ['seo' => ['image' => 'fixed.jpg']], 'Title', $containers )['fileIds'] );
     }
 
 
@@ -1081,9 +1653,9 @@ class ContentTest extends TestAbstract
         $this->assertSame( [true, false], [$reader->hasSettings( 'events' ), $reader->hasSettings( 'other' )] );
 
         // the date is only used in dated collections
-        $this->assertSame( strtotime( $future . ' UTC' ), $reader->dateRestriction( (object) ['collection' => 'news', 'date' => $future] )['at'] ?? null );
-        $this->assertSame( ['private', 'public'], array_values( array_intersect_key( $reader->dateRestriction( (object) ['collection' => 'news', 'date' => $future] ) ?? [], array_flip( ['behavior', 'then'] ) ) ) );
-        $this->assertNull( $reader->dateRestriction( (object) ['collection' => 'events', 'date' => $future] ) );
+        $this->assertSame( strtotime( $future . ' UTC' ), $reader->access->dateRestriction( (object) ['collection' => 'news', 'date' => $future] )['at'] ?? null );
+        $this->assertSame( ['private', 'public'], array_values( array_intersect_key( $reader->access->dateRestriction( (object) ['collection' => 'news', 'date' => $future] ) ?? [], array_flip( ['behavior', 'then'] ) ) ) );
+        $this->assertNull( $reader->access->dateRestriction( (object) ['collection' => 'events', 'date' => $future] ) );
         $this->assertTrue( $reader->refresh( 'news', time() ) );
         $this->assertFalse( $reader->refresh( 'events', time() ) );
     }
@@ -1138,6 +1710,60 @@ class ContentTest extends TestAbstract
     }
 
 
+    public function testReaderUsesFirstLocalizationById(): void
+    {
+        // several localizations of the same entry in one site, the rows aren't stored in the order of their IDs
+        $this->entries( [
+            ['id' => 'en', 'slug' => 'about', 'data' => ['title' => 'About']],
+            ['id' => 'z', 'site' => 'de', 'origin_id' => 'en', 'slug' => 'z', 'data' => ['title' => 'Z']],
+            ['id' => 'a', 'site' => 'de', 'origin_id' => 'en', 'slug' => 'a', 'data' => ['title' => 'A']],
+        ] );
+        $reader = fn() => new Reader( DB::connection( 'statamic' ), 'en', ['pages'] );
+        $entries = Collection::make( $reader()->rows( ['en'] ) );
+
+        // links, redirects and the imported translations use the same localization
+        $this->assertSame( ['a', 'z'], $reader()->localized( ['de'] )->map( fn( $row ) => (string) $row->id )->values()->all() );
+        $this->assertSame( ['a', 'z'], array_keys( $reader()->origins() ) );
+        $this->assertSame( 'a', $reader()->translations( $entries, ['de'] )['en']['de']->id ?? null );
+    }
+
+
+    public function testReaderBuildsLocalizationsOnceForAllChunks(): void
+    {
+        $this->entries( [
+            ['id' => 'about', 'slug' => 'about', 'data' => ['title' => 'About']],
+            ['id' => 'about-z', 'site' => 'de', 'origin_id' => 'about', 'slug' => 'z', 'data' => ['title' => 'Z']],
+            ['id' => 'about-a', 'site' => 'de', 'origin_id' => 'about', 'slug' => 'a', 'data' => ['title' => 'A']],
+            ['id' => 'docs', 'slug' => 'docs', 'data' => ['title' => 'Docs']],
+            ['id' => 'docs-de', 'site' => 'de', 'origin_id' => 'docs', 'slug' => 'dokumentation', 'data' => ['title' => 'Dokumentation']],
+        ] );
+        $reader = new class( DB::connection( 'statamic' ), 'en', ['pages'] ) extends Reader {
+            public int $calls = 0;
+
+            public function origins(): array
+            {
+                $this->calls++;
+                return parent::origins();
+            }
+        };
+        $ids = fn( array $result ) => array_map( fn( $sites ) => array_map( fn( $row ) => (string) $row->id, $sites ), $result );
+
+        // the localizations of all origins are built once and reused for the next chunks
+        $this->assertSame( ['about' => ['de' => 'about-a']], $ids( $reader->translations( Collection::make( $reader->rows( ['about'] ) ), ['de'] ) ) );
+        $this->assertSame( ['docs' => ['de' => 'docs-de']], $ids( $reader->translations( Collection::make( $reader->rows( ['docs'] ) ), ['de'] ) ) );
+        $this->assertSame( ['about' => ['de' => 'about-a']], $ids( $reader->translations( Collection::make( $reader->rows( ['about'] ) ), ['de'] ) ) );
+        $this->assertSame( 1, $reader->calls );
+
+        // scanning the localized entries again replaces the origins and the localizations built from them
+        $this->entries( [['id' => 'about-0', 'site' => 'de', 'origin_id' => 'about', 'slug' => '0', 'data' => ['title' => '0']]] );
+        $reader->localized( ['de'] )->all();
+
+        $this->assertSame( ['about' => ['de' => 'about-0']], $ids( $reader->translations( Collection::make( $reader->rows( ['about'] ) ), ['de'] ) ) );
+        $this->assertSame( ['about' => ['de' => 'about-0']], $ids( $reader->translations( Collection::make( $reader->rows( ['about'] ) ), ['de'] ) ) );
+        $this->assertSame( 2, $reader->calls );
+    }
+
+
     public function testReaderLocalizedFields(): void
     {
         $this->entries( [
@@ -1177,18 +1803,18 @@ class ContentTest extends TestAbstract
             'protect' => 'logged_in', 'layout' => 'narrow', 'title' => 'About', 'summary' => 'Mapped',
             'seo' => ['site_name' => 'Example', 'title' => 'Own', 'description' => 'Section'],
         ], $reader->data( $entry ) );
-        $this->assertEquals( [['description' => 'Section'], ['site_name' => 'Example', 'title' => '@seo:title', 'description' => 'Site']], $reader->seoFallbacks( $entry ) );
-        $this->assertTrue( $reader->hasSeoSettings() );
+        $this->assertEquals( [['description' => 'Section'], ['site_name' => 'Example', 'title' => '@seo:title', 'description' => 'Site']], $reader->seo->fallbacks( $entry ) );
+        $this->assertTrue( $reader->seo->stored() );
 
         // collections disabling SEO only disable it for entries without own SEO values
         $db->table( 'collections' )->where( 'handle', 'pages' )->update( ['settings' => json_encode( ['inject' => ['seo' => false]] )] );
         $reader = new Reader( $db, 'en', ['pages'] );
         $this->assertEquals( ['site_name' => 'Example', 'title' => 'Own', 'description' => 'Site'], $reader->data( $entry )['seo'] ?? null );
-        $this->assertEquals( [[], ['site_name' => 'Example', 'title' => '@seo:title', 'description' => 'Site']], $reader->seoFallbacks( $entry ) );
+        $this->assertEquals( [[], ['site_name' => 'Example', 'title' => '@seo:title', 'description' => 'Site']], $reader->seo->fallbacks( $entry ) );
 
         $db->table( 'entries' )->where( 'id', 'en' )->update( ['data' => json_encode( ['title' => 'About'] )] );
         $this->assertFalse( ( new Reader( $db, 'en', ['pages'] ) )->data( $entry )['seo'] ?? null );
-        $this->assertFalse( ( new Reader( DB::connection( 'testing' ), 'en', ['pages'] ) )->hasSeoSettings() );
+        $this->assertFalse( ( new Reader( DB::connection( 'testing' ), 'en', ['pages'] ) )->seo->stored() );
     }
 
 
@@ -1261,15 +1887,61 @@ class ContentTest extends TestAbstract
     }
 
 
-    /**
-     * Returns the content converter which records the imported assets.
-     */
-    protected function content(): Content
+    public function testMarkdownConvertersAreReused(): void
     {
-        return new Content( function( string $asset, string $alt = '' ) {
+        $spy = new class extends Markdown
+        {
+            public static int $builds = 0;
+            protected static array $converters = [];
+            protected static array $gfm = [];
+
+            protected static function converter( bool $escape, bool $breaks, bool $links, bool $smart ): \League\CommonMark\MarkdownConverter
+            {
+                static::$builds++;
+                return parent::converter( $escape, $breaks, $links, $smart );
+            }
+
+            protected static function gfmConverter( array $options ): \League\CommonMark\GithubFlavoredMarkdownConverter
+            {
+                static::$builds++;
+                return parent::gfmConverter( $options );
+            }
+        };
+
+        $settings = ['type' => 'markdown', 'breaks' => true];
+        $refs = "Text[^1] and [link][ref]\n\n[^1]: Note\n\n[ref]: https://a.test";
+        $html = $spy::html( $refs, $settings );
+
+        for( $i = 0; $i < 5; $i++ )
+        {
+            // footnotes and link reference definitions of previous documents don't leak into others
+            $this->assertSame( "<p>Text[^1] and [link][ref]</p>\n", $spy::html( 'Text[^1] and [link][ref]', $settings ) );
+            $this->assertSame( $html, $spy::html( $refs, $settings ) );
+            $this->assertSame( "<p>a <sup>b</sup></p>\n", $spy::toHtml( 'a <sup>b</sup>', $settings ) );
+            $this->assertSame( "<p>a <sup>b</sup></p>\n", $spy::gfm( 'a <sup>b</sup>' ) );
+        }
+
+        // one converter per settings and options, i.e. html(), toHtml() and gfm() without options
+        $this->assertSame( 3, $spy::$builds );
+        $this->assertSame( Str::markdown( 'a <sup>b</sup> [x][y]' ), Markdown::gfm( 'a <sup>b</sup> [x][y]' ) );
+    }
+
+
+    /**
+     * Returns the content converter which records the imported assets and the warnings.
+     *
+     * @param array<string, string>|null $warnings Warnings by key
+     * @param \Closure|null $asset Returns the file ID of the asset or NULL to record the asset and use "file-" and the asset
+     * @param array<int, string> $fields Fields whose content is imported
+     */
+    protected function content( ?array &$warnings = null, ?\Closure $asset = null, array $fields = Content::FIELDS ): Content
+    {
+        return new Content( $asset ?? function( string $asset, string $alt = '' ) {
             $this->imported[] = [$asset, $alt];
             return 'file-' . $asset;
-        }, fn( string $ref ) => $ref === 'entry::about' ? '/about' : null );
+        }, fn( string $ref ) => $ref === 'entry::about' ? '/about' : null, 'assets', $fields, function( string $key, string $msg ) use ( &$warnings ) {
+            $warnings[$key] = $msg;
+        } );
     }
 
 

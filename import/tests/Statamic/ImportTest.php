@@ -8,8 +8,10 @@
 namespace Tests\Statamic;
 
 use Aimeos\Cms\Commands\StatamicImport;
+use Aimeos\Cms\Import\Statamic\Content;
 use Aimeos\Cms\Jobs\IndexModels;
 use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
@@ -30,6 +32,14 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testFieldsOptionUsesContentFieldsByDefault(): void
+    {
+        $option = Artisan::all()['cms:statamic-import']->getDefinition()->getOption( 'fields' );
+        $this->assertSame( implode( ',', Content::FIELDS ), $option->getDefault() );
+        $this->assertStringStartsWith( 'Comma-separated list of the entry fields', $option->getDescription() );
+    }
+
+
     public function testDryRunOnlyListsPublishedEntries(): void
     {
         $this->entries( [
@@ -38,13 +48,26 @@ class ImportTest extends TestAbstract
             ['id' => 'untitled', 'order' => 2, 'data' => ['title' => 'No slug']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--dry-run' => true, '--since' => '2020-01-01'] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--dry-run' => true, '--since' => '2020-01-01'] );
 
         $this->assertStringContainsString( "Found 2 Statamic entries.\n  [published] (pages) Published entry (/published)\n  [untitled] (pages) No slug (/no-slug)\n", $output );
         $this->assertStringContainsString( 'Dry run complete. No changes were made.', $output );
         $this->assertStringNotContainsString( 'Draft entry', $output );
         $this->assertSame( 0, PageView::count() );
+    }
+
+
+    public function testDryRunListsEntriesInImportOrder(): void
+    {
+        $this->collections( ['pages' => ['structure' => ['max_depth' => 3]]] );
+        $this->tree( 'pages', [['entry' => 'second']] );
+        $this->entries( [
+            ['id' => 'first', 'order' => 1, 'data' => ['title' => 'Same']],
+            ['id' => 'second', 'order' => 2, 'data' => ['title' => 'Same']],
+        ] );
+
+        // the entries of the tree are imported first, so they get the paths without the ID like by the import
+        $this->assertStringContainsString( "  [second] (pages) Same (/same)\n  [first] (pages) Same (/same-first)\n", $this->import( ['--dry-run' => true] ) );
     }
 
 
@@ -57,8 +80,7 @@ class ImportTest extends TestAbstract
             ['id' => 'b', 'slug' => 'b', 'collection' => 'posts', 'data' => ['title' => 'B']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--dry-run' => true, '--collections' => 'pages,posts'] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--dry-run' => true, '--collections' => 'pages,posts'] );
 
         $this->assertStringContainsString( 'The blueprints of the "pages" collection aren\'t stored in the database', $output );
         $this->assertStringNotContainsString( 'The blueprints of the "posts" collection', $output );
@@ -67,8 +89,7 @@ class ImportTest extends TestAbstract
 
     public function testNoEntries(): void
     {
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
-        $this->assertStringContainsString( 'No Statamic entries found.', Artisan::output() );
+        $this->assertStringContainsString( 'No Statamic entries found.', $this->import() );
         $this->assertSame( 0, PageView::count() );
     }
 
@@ -77,7 +98,7 @@ class ImportTest extends TestAbstract
     {
         $this->entries( [['id' => 'about', 'slug' => 'about', 'data' => ['title' => 'About']]] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['de']] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['de']] ) );
         $this->assertStringContainsString( 'Invalid Statamic language: de', Artisan::output() );
         $this->assertSame( 0, PageView::count() );
     }
@@ -90,13 +111,12 @@ class ImportTest extends TestAbstract
             ['id' => 'contact', 'slug' => 'contact', 'order' => 2, 'data' => ['title' => 'Contact']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $this->import();
         $page = PageView::where( 'name', 'About' )->firstOrFail();
 
         DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'about' )->update( ['data' => json_encode( ['title' => 'About us'] )] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
-        $output = Artisan::output();
+        $output = $this->import();
 
         $this->assertStringContainsString( 'Updated: About us (/about)', $output );
         $this->assertStringContainsString( 'Unchanged: Contact (/contact)', $output );
@@ -114,7 +134,7 @@ class ImportTest extends TestAbstract
             ['id' => 'post', 'collection' => 'blog', 'slug' => 'first', 'uri' => '/blog/2024/first', 'order' => 2, 'data' => ['title' => 'First post']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--collections' => 'pages,blog'] ) );
+        $this->import( ['--domain' => 'example.com', '--collections' => 'pages,blog'] );
 
         $root = PageView::where( 'tag', 'root' )->firstOrFail();
 
@@ -135,7 +155,7 @@ class ImportTest extends TestAbstract
             ['id' => 'about', 'slug' => 'about', 'data' => ['title' => 'About']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $this->import();
 
         $this->assertSame( 'Start', PageView::where( 'tag', 'root' )->firstOrFail()->name );
         $this->assertSame( 0, PageView::where( 'path', 'start' )->count() );
@@ -154,7 +174,7 @@ class ImportTest extends TestAbstract
         ] );
 
         // the home page has no children and Statamic redirects "@child" to the next top level entry
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $this->import();
         $this->assertSame( ['/about', 1], [PageView::where( 'tag', 'root' )->firstOrFail()->to, PageView::where( 'tag', 'root' )->firstOrFail()->status] );
     }
 
@@ -163,13 +183,32 @@ class ImportTest extends TestAbstract
     {
         $this->entries( [['id' => 'home', 'uri' => '/', 'data' => ['title' => 'Welcome']]] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $this->import();
         PageVariant::where( 'page_id', PageView::where( 'tag', 'root' )->firstOrFail()->id )->update( ['editor' => 'someone'] );
         DB::connection( 'statamic' )->table( 'entries' )->update( ['data' => json_encode( ['title' => 'Changed'] )] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
-        $this->assertStringContainsString( "Skipped home page: Changed (/) (the root page wasn't imported or was changed since)", Artisan::output() );
+        $this->assertStringContainsString( "Skipped home page: Changed (/) (the root page wasn't imported or was changed since)", $this->import() );
         $this->assertSame( 'Welcome', PageView::where( 'tag', 'root' )->firstOrFail()->name );
+    }
+
+
+    public function testHomeEntryDoesntTranslateForeignRoot(): void
+    {
+        $this->entries( [['id' => 'home', 'uri' => '/', 'data' => ['title' => 'Welcome']], ['id' => 'about', 'slug' => 'about', 'data' => ['title' => 'About']]] );
+
+        $this->import();
+        $root = PageView::where( 'tag', 'root' )->firstOrFail();
+        PageVariant::where( 'page_id', $root->id )->update( ['editor' => 'someone'] );
+        $this->entries( [
+            ['id' => 'home-de', 'site' => 'de', 'origin_id' => 'home', 'uri' => '/', 'data' => ['title' => 'Willkommen']],
+            ['id' => 'about-de', 'site' => 'de', 'origin_id' => 'about', 'slug' => 'ueber', 'data' => ['title' => 'Über']],
+        ] );
+
+        // the translations of the home entry aren't added to the skipped root page but the ones of the other entries are
+        $output = $this->import( ['--domain' => 'example.com', '--language' => ['de:de:/de/']] );
+        $this->assertStringContainsString( 'Skipped home page: Welcome (/)', $output );
+        $this->assertSame( ['en'], PageVariant::where( 'page_id', $root->id )->pluck( 'lang' )->all() );
+        $this->assertSame( 'de/ueber', PageView::language( 'de' )->findOrFail( PageView::where( 'name', 'About' )->firstOrFail()->id )->path );
     }
 
 
@@ -182,7 +221,7 @@ class ImportTest extends TestAbstract
         ] );
 
         // the collection containing the mount entry is imported first
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--collections' => 'blog,pages'] ) );
+        $this->import( ['--domain' => 'example.com', '--collections' => 'blog,pages'] );
 
         $news = PageView::where( 'name', 'News' )->firstOrFail();
         $post = PageView::where( 'name', 'Post' )->firstOrFail();
@@ -197,7 +236,7 @@ class ImportTest extends TestAbstract
         $this->tree( 'pages', [
             ['entry' => 'docs', 'children' => [['entry' => 'intro']]],
             ['entry' => 'external'], ['entry' => 'linked'], ['entry' => 'broken'], ['entry' => 'gone'], ['entry' => 'tag'],
-            ['entry' => 'empty'], ['entry' => 'deleted'], ['entry' => 'elsewhere'],
+            ['entry' => 'empty'], ['entry' => 'deleted'], ['entry' => 'elsewhere'], ['entry' => 'drafted'],
         ] );
         $this->entries( [
             ['id' => 'docs', 'slug' => 'docs', 'data' => ['title' => 'Docs', 'redirect' => '@child']],
@@ -211,10 +250,11 @@ class ImportTest extends TestAbstract
             ['id' => 'deleted', 'slug' => 'deleted', 'data' => ['title' => 'Deleted', 'redirect' => 'entry::nothing']],
             ['id' => 'elsewhere', 'slug' => 'elsewhere', 'data' => ['title' => 'Elsewhere', 'redirect' => 'entry::other']],
             ['id' => 'other', 'collection' => 'news', 'slug' => 'other', 'data' => ['title' => 'Other']],
+            ['id' => 'drafted', 'slug' => 'drafted', 'data' => ['title' => 'Drafted', 'redirect' => 'entry::draft']],
+            ['id' => 'draft', 'collection' => 'news', 'slug' => 'draft', 'published' => false, 'data' => ['title' => 'Draft']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
-        $output = Artisan::output();
+        $output = $this->import();
         $page = fn( string $path ) => PageView::where( 'path', $path )->firstOrFail();
 
         $this->assertSame( '/docs/intro', $page( 'docs' )->to );
@@ -234,12 +274,15 @@ class ImportTest extends TestAbstract
         $this->assertStringContainsString( 'Disabled [empty] Empty because it redirects to its first child but has none', $output );
         $this->assertStringContainsString( 'Disabled [deleted] Deleted because its redirect target "entry::nothing" doesn\'t exist', $output );
         $this->assertSame( ['', 1], [$page( 'elsewhere' )->to, $page( 'elsewhere' )->status] );
+        // visitors get the not found page for drafts which Statamic redirects to
+        $this->assertSame( ['', 0], [$page( 'drafted' )->to, $page( 'drafted' )->status] );
+        $this->assertStringContainsString( 'Disabled [drafted] Drafted because its redirect target "entry::draft" doesn\'t exist or isn\'t published', $output );
         $this->assertStringContainsString( 'Imported as page: Elsewhere (the redirect target "entry::other" can\'t be resolved)', $output );
 
         // entries which aren't redirects any more replace their redirect pages
         DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'external' )->update( ['data' => json_encode( ['title' => 'External'] )] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $this->import();
         $this->assertSame( '', $page( 'external' )->to );
         $this->assertSame( 1, PageView::where( 'path', 'external' )->count() );
     }
@@ -257,8 +300,7 @@ class ImportTest extends TestAbstract
             ['id' => 'loose', 'slug' => 'loose', 'data' => ['title' => 'Loose', 'redirect' => '@child']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['de:de']] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--domain' => 'example.com', '--language' => ['de:de']] );
         $page = fn( string $path ) => PageView::where( 'path', $path )->firstOrFail();
 
         // translations use the child of their origin entry
@@ -268,6 +310,28 @@ class ImportTest extends TestAbstract
         // Statamic can't resolve "@child" redirects of entries which aren't in a tree
         $this->assertSame( 0, $page( 'loose' )->status );
         $this->assertStringContainsString( 'Disabled [loose] Loose because it redirects to its first child but isn\'t in a page tree', $output );
+    }
+
+
+    public function testChildRedirectsOfTranslationsArentReusedByNextRun(): void
+    {
+        $this->tree( 'pages', [['entry' => 'docs', 'children' => [['entry' => 'intro']]]] );
+        $this->entries( [
+            ['id' => 'docs', 'slug' => 'docs', 'data' => ['title' => 'Docs']],
+            ['id' => 'docs-de', 'site' => 'de', 'origin_id' => 'docs', 'slug' => 'doku', 'data' => ['title' => 'Doku', 'redirect' => '@child']],
+            ['id' => 'intro', 'slug' => 'intro', 'uri' => '/docs/intro', 'data' => ['title' => 'Intro']],
+        ] );
+
+        $this->import( ['--domain' => 'example.com', '--language' => ['de:de']] );
+        $id = PageView::where( 'path', 'docs' )->firstOrFail()->id;
+        $this->assertSame( 1, PageView::language( 'de' )->findOrFail( $id )->status );
+
+        // the child of the origin entry from the tree of the previous run in the same process isn't used any more
+        DB::connection( 'statamic' )->table( 'trees' )->delete();
+        $output = $this->import( ['--domain' => 'example.com', '--language' => ['de:de']] );
+
+        $this->assertSame( 0, PageView::language( 'de' )->findOrFail( $id )->status );
+        $this->assertStringContainsString( 'Disabled [docs-de] Doku because it redirects to its first child but isn\'t in a page tree', $output );
     }
 
 
@@ -287,8 +351,7 @@ class ImportTest extends TestAbstract
             ['id' => 'post-de', 'collection' => 'news', 'site' => 'de', 'origin_id' => 'post', 'slug' => 'beitrag', 'data' => ['title' => 'Beitrag']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--collections' => 'pages,news', '--language' => ['de:de']] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--domain' => 'example.com', '--collections' => 'pages,news', '--language' => ['de:de']] );
         $de = fn( string $path ) => PageView::language( 'de' )->findOrFail( PageView::where( 'path', $path )->firstOrFail()->id );
 
         // translations inherit the redirects of their origins and "@child" points to the localized child
@@ -320,7 +383,7 @@ class ImportTest extends TestAbstract
             ['id' => 'about', 'slug' => 'about', 'uri' => '/about', 'blueprint' => 'page', 'data' => ['title' => 'About']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $this->import();
 
         // "@child" links point to the first child of the entry, the labels are the link texts
         $content = (string) json_encode( PageView::where( 'path', 'docs' )->firstOrFail()->content, JSON_UNESCAPED_SLASHES );
@@ -353,7 +416,7 @@ class ImportTest extends TestAbstract
             ['id' => 'legacy', 'slug' => 'legacy', 'uri' => '/legacy', 'blueprint' => 'page', 'data' => ['title' => 'Legacy', 'redirect' => 'entry::intro']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['de:de']] ) );
+        $this->import( ['--domain' => 'example.com', '--language' => ['de:de']] );
         $page = fn( string $path ) => PageView::where( 'path', $path )->firstOrFail();
         $de = fn( string $path ) => PageView::language( 'de' )->findOrFail( $page( $path )->id );
         $content = (string) json_encode( $de( 'docs' )->content, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
@@ -370,6 +433,47 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testLinksToEntriesWithGeneratedPaths(): void
+    {
+        $this->blueprint( 'pages', 'page', ['body' => ['type' => 'markdown']] );
+        $this->tree( 'pages', [['entry' => 'about'], ['entry' => 'legacy'], ['entry' => 'docs']] );
+        $this->entries( [
+            ['id' => 'about', 'blueprint' => 'page', 'data' => ['title' => 'About us']],
+            ['id' => 'legacy', 'slug' => 'legacy', 'uri' => '/legacy', 'blueprint' => 'page', 'data' => ['title' => 'Legacy', 'redirect' => 'entry::about']],
+            ['id' => 'docs', 'slug' => 'docs', 'uri' => '/docs', 'blueprint' => 'page', 'data' => ['title' => 'Docs', 'body' => '[About](statamic://entry::about)']],
+        ] );
+
+        $this->import( ['--domain' => 'example.com'] );
+
+        // entries without URI and slug get their path from the title which is used by the entries imported later
+        $this->assertSame( 1, PageView::where( 'path', 'about-us' )->count() );
+        $this->assertSame( '/about-us', PageView::where( 'path', 'legacy' )->firstOrFail()->to );
+        $this->assertStringContainsString( '[About](</about-us>)', (string) json_encode( PageView::where( 'path', 'docs' )->firstOrFail()->content, JSON_UNESCAPED_SLASHES ) );
+    }
+
+
+    public function testRedirectsToEntriesWithGeneratedPathsImportedLater(): void
+    {
+        $this->blueprint( 'pages', 'page', ['body' => ['type' => 'markdown']] );
+        $this->tree( 'pages', [['entry' => 'docs', 'children' => [['entry' => 'intro']]], ['entry' => 'legacy'], ['entry' => 'about']] );
+        $this->entries( [
+            ['id' => 'docs', 'slug' => 'docs', 'uri' => '/docs', 'blueprint' => 'page', 'data' => ['title' => 'Docs', 'redirect' => '@child', 'body' => '[About](statamic://entry::about)']],
+            ['id' => 'intro', 'blueprint' => 'page', 'data' => ['title' => 'First steps']],
+            ['id' => 'legacy', 'slug' => 'legacy', 'uri' => '/legacy', 'blueprint' => 'page', 'data' => ['title' => 'Legacy', 'redirect' => 'entry::about']],
+            ['id' => 'about', 'blueprint' => 'page', 'data' => ['title' => 'About us']],
+        ] );
+
+        $output = $this->import( ['--domain' => 'example.com'] );
+
+        // the paths generated from the titles of entries imported later are known by the redirects and links before
+        $this->assertSame( '/first-steps', PageView::where( 'path', 'docs' )->firstOrFail()->to );
+        $this->assertSame( '/about-us', PageView::where( 'path', 'legacy' )->firstOrFail()->to );
+        $this->assertSame( 1, PageView::where( 'path', 'first-steps' )->count() );
+        $this->assertSame( 1, PageView::where( 'path', 'about-us' )->count() );
+        $this->assertStringNotContainsString( 'Imported as page', $output );
+    }
+
+
     public function testLocalizedLinksAcrossDomains(): void
     {
         $this->tree( 'pages', [['entry' => 'about'], ['entry' => 'legacy'], ['entry' => 'docs']] );
@@ -377,21 +481,152 @@ class ImportTest extends TestAbstract
             ['id' => 'about', 'slug' => 'about', 'uri' => '/about', 'data' => ['title' => 'About', 'body' => '[Docs](statamic://entry::docs-de)']],
             ['id' => 'about-de', 'site' => 'de', 'origin_id' => 'about', 'slug' => 'ueber-uns', 'uri' => '/ueber-uns', 'data' => ['title' => 'Über uns']],
             ['id' => 'about-fr', 'site' => 'fr', 'origin_id' => 'about-de', 'slug' => 'a-propos', 'uri' => '/a-propos', 'data' => ['title' => 'À propos',
-                'body' => '[Doku](statamic://entry::docs-de) [Legacy](statamic://entry::legacy)']],
+                'body' => '[Doku](statamic://entry::docs-de) [Legacy](statamic://entry::legacy) [News](statamic://entry::news-de)']],
+            ['id' => 'news', 'slug' => 'news', 'uri' => '/news', 'data' => ['title' => 'News']],
+            ['id' => 'news-de', 'site' => 'de', 'origin_id' => 'news', 'slug' => 'neues', 'uri' => '/neues', 'data' => ['title' => 'Neues']],
             ['id' => 'legacy', 'slug' => 'legacy', 'uri' => '/legacy', 'data' => ['title' => 'Legacy']],
             ['id' => 'docs', 'slug' => 'docs', 'uri' => '/docs', 'data' => ['title' => 'Docs']],
             ['id' => 'docs-de', 'site' => 'de', 'origin_id' => 'docs', 'slug' => 'doku', 'uri' => '/doku', 'data' => ['title' => 'Doku']],
             ['id' => 'docs-fr', 'site' => 'fr', 'origin_id' => 'docs', 'slug' => 'documentation', 'uri' => '/documentation', 'data' => ['title' => 'Documentation']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['de:de', 'fr:fr:https://example.fr/']] ) );
+        $this->import( ['--domain' => 'example.com', '--language' => ['de:de', 'fr:fr:https://example.fr/']] );
         $page = fn( string $path ) => PageView::where( 'path', $path )->firstOrFail();
         $content = (string) json_encode( PageView::language( 'fr' )->findOrFail( $page( 'about' )->id )->content, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
-        // links to localized entries of other sites point to the entries of the same origin in the current site like in Statamic
-        $this->assertStringContainsString( '[Doku](<https://example.fr/documentation>)', $content );
+        // links to localized entries of other sites point to the entries of the same origin in the current site like in Statamic,
+        // the links are relative if the entries are on the same domain and absolute if they are on another domain
+        $this->assertStringContainsString( '[Doku](</documentation>)', $content );
+        $this->assertStringContainsString( '[News](<https://example.com/neues>)', $content );
         $this->assertStringContainsString( '[Docs](</docs>)', (string) json_encode( $page( 'about' )->content, JSON_UNESCAPED_SLASHES ) );
         // links in translations on an own domain to pages of the default site are absolute
+        $this->assertStringContainsString( '[Legacy](<https://example.com/legacy>)', $content );
+    }
+
+
+    public function testLocalizedLinksAcrossDomainsWithoutDomainOption(): void
+    {
+        DB::connection( 'statamic' )->table( 'sites' )->delete();
+        $this->site( 'en', 'en_US', 'https://example.com/' );
+        $this->site( 'fr', 'fr_FR', 'https://example.fr/' );
+        $this->entries( [
+            ['id' => 'about', 'slug' => 'about', 'uri' => '/about', 'data' => ['title' => 'About']],
+            ['id' => 'about-fr', 'site' => 'fr', 'origin_id' => 'about', 'slug' => 'a-propos', 'uri' => '/a-propos', 'data' => ['title' => 'À propos',
+                'body' => '[Legacy](statamic://entry::legacy)']],
+            ['id' => 'legacy', 'slug' => 'legacy', 'uri' => '/legacy', 'data' => ['title' => 'Legacy']],
+        ] );
+        $content = fn() => (string) json_encode( PageView::language( 'fr' )->findOrFail( PageView::where( 'path', 'about' )->firstOrFail()->id )->content, JSON_UNESCAPED_SLASHES );
+
+        // links in translations on an own domain use the host of the URL of the imported site if --domain isn't set
+        $output = $this->import( ['--language' => ['fr']] );
+        $this->assertStringContainsString( '[Legacy](<https://example.com/legacy>)', $content() );
+        $this->assertStringNotContainsString( 'domain is unknown', $output );
+
+        // the links stay relative with a warning if the domain of the imported site is unknown
+        DB::connection( 'statamic' )->table( 'sites' )->where( 'handle', 'en' )->update( ['url' => '/'] );
+        $output = $this->import( ['--language' => ['fr']] );
+        $this->assertStringContainsString( '[Legacy](</legacy>)', $content() );
+        $this->assertSame( 1, substr_count( $output, 'Links from translations on other domains to the pages of the imported site are relative because its domain is unknown' ) );
+    }
+
+
+    public function testChildRedirectsOfTranslationsOnOwnDomainsAreAbsolute(): void
+    {
+        $this->tree( 'pages', [['entry' => 'docs', 'children' => [['entry' => 'intro']]]] );
+        $this->entries( [
+            ['id' => 'docs', 'slug' => 'docs', 'uri' => '/docs', 'data' => ['title' => 'Docs']],
+            ['id' => 'docs-fr', 'site' => 'fr', 'origin_id' => 'docs', 'slug' => 'documentation', 'uri' => '/documentation',
+                'data' => ['title' => 'Documentation', 'redirect' => '@child']],
+            ['id' => 'intro', 'slug' => 'intro', 'uri' => '/docs/intro', 'data' => ['title' => 'Intro']],
+        ] );
+
+        $this->import( ['--domain' => 'example.com', '--language' => ['fr:fr:https://example.fr/']] );
+
+        // the child without translation is a page of the default site on another domain
+        $this->assertSame( 'https://example.com/docs/intro', PageView::language( 'fr' )->findOrFail( PageView::where( 'path', 'docs' )->firstOrFail()->id )->to );
+    }
+
+
+    public function testPunctuationTitlesDontUseRootPaths(): void
+    {
+        $this->entries( [
+            ['id' => 'about', 'slug' => 'about', 'uri' => '/about', 'data' => ['title' => 'About']],
+            ['id' => 'marks', 'data' => ['title' => '???']],
+            ['id' => 'marks-de', 'site' => 'de', 'origin_id' => 'marks', 'data' => ['title' => '!!!']],
+        ] );
+
+        $output = $this->import( ['--domain' => 'example.com', '--language' => ['de:de']] );
+
+        // titles without letters or digits would result in the path of the home page
+        $this->assertStringNotContainsString( 'Failed', $output );
+        $page = PageView::where( 'path', 'entry-marks' )->firstOrFail();
+        $this->assertSame( 'entry-marks-de', PageView::language( 'de' )->findOrFail( $page->id )->path );
+    }
+
+
+    public function testTranslationsWithGeneratedPaths(): void
+    {
+        $this->blueprint( 'pages', 'page', ['body' => ['type' => 'markdown']] );
+        $this->tree( 'pages', [['entry' => 'docs'], ['entry' => 'one'], ['entry' => 'two']] );
+        $this->entries( [
+            ['id' => 'docs', 'slug' => 'docs', 'uri' => '/docs', 'blueprint' => 'page', 'data' => ['title' => 'Docs']],
+            ['id' => 'docs-de', 'site' => 'de', 'origin_id' => 'docs', 'slug' => 'doku', 'uri' => '/doku', 'blueprint' => 'page',
+                'data' => ['title' => 'Doku', 'redirect' => 'entry::two-de']],
+            ['id' => 'one', 'slug' => 'one', 'uri' => '/one', 'blueprint' => 'page', 'data' => ['title' => 'One']],
+            ['id' => 'one-de', 'site' => 'de', 'origin_id' => 'one', 'blueprint' => 'page', 'data' => ['title' => 'Gleich']],
+            ['id' => 'two', 'slug' => 'two', 'uri' => '/two', 'blueprint' => 'page', 'data' => ['title' => 'Two']],
+            ['id' => 'two-de', 'site' => 'de', 'origin_id' => 'two', 'blueprint' => 'page', 'data' => ['title' => 'Gleich']],
+        ] );
+
+        $output = $this->import( ['--domain' => 'example.com', '--language' => ['de:de']] );
+        $de = fn( string $path ) => PageView::language( 'de' )->findOrFail( PageView::where( 'path', $path )->firstOrFail()->id );
+
+        // translations with the same title get the entry ID as suffix like the pages of the default site
+        $this->assertStringNotContainsString( 'Skipped translation', $output );
+        $this->assertSame( ['gleich', 'gleich-two-de'], [$de( 'one' )->path, $de( 'two' )->path] );
+        // links and redirects to localized entries with generated paths imported later point to their translations
+        $this->assertSame( '/gleich-two-de', $de( 'docs' )->to );
+    }
+
+
+    public function testGeneratedTranslationPathsDontDependOnRowOrder(): void
+    {
+        $this->tree( 'pages', [['entry' => 'one'], ['entry' => 'two']] );
+        $this->entries( [
+            ['id' => 'two', 'slug' => 'two', 'uri' => '/two', 'data' => ['title' => 'Two']],
+            ['id' => 'two-de', 'site' => 'de', 'origin_id' => 'two', 'data' => ['title' => 'Gleich']],
+            ['id' => 'one', 'slug' => 'one', 'uri' => '/one', 'data' => ['title' => 'One']],
+            ['id' => 'one-de', 'site' => 'de', 'origin_id' => 'one', 'data' => ['title' => 'Gleich']],
+        ] );
+
+        $this->import( ['--domain' => 'example.com', '--language' => ['de:de']] );
+        $de = fn( string $path ) => PageView::language( 'de' )->findOrFail( PageView::where( 'path', $path )->firstOrFail()->id );
+
+        // the entry with the lower ID gets the path without suffix
+        $this->assertSame( ['gleich', 'gleich-two-de'], [$de( 'one' )->path, $de( 'two' )->path] );
+    }
+
+
+    public function testLocalizedLinksAcrossDomainsKeepScheme(): void
+    {
+        $this->entries( [
+            ['id' => 'about', 'slug' => 'about', 'uri' => '/about', 'data' => ['title' => 'About']],
+            ['id' => 'about-fr', 'site' => 'fr', 'origin_id' => 'about', 'slug' => 'a-propos', 'uri' => '/a-propos', 'data' => ['title' => 'À propos',
+                'body' => '[Doku](statamic://entry::docs-fr) [Legacy](statamic://entry::legacy)']],
+            ['id' => 'about-de', 'site' => 'de', 'origin_id' => 'about', 'slug' => 'ueber-uns', 'uri' => '/ueber-uns', 'data' => ['title' => 'Über uns',
+                'body' => '[Doc](statamic://entry::docs-fr)']],
+            ['id' => 'legacy', 'slug' => 'legacy', 'uri' => '/legacy', 'data' => ['title' => 'Legacy']],
+            ['id' => 'docs', 'slug' => 'docs', 'uri' => '/docs', 'data' => ['title' => 'Docs']],
+            ['id' => 'docs-fr', 'site' => 'fr', 'origin_id' => 'docs', 'slug' => 'documentation', 'uri' => '/documentation', 'data' => ['title' => 'Documentation']],
+        ] );
+
+        $this->import( ['--domain' => 'example.com', '--language' => ['fr:fr:http://example.fr/', 'de:de']] );
+        $id = PageView::where( 'path', 'about' )->firstOrFail()->id;
+        $content = (string) json_encode( PageView::language( 'fr' )->findOrFail( $id )->content, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+
+        // absolute links to the sites use the scheme of their URLs, HTTPS if it's unknown
+        $this->assertStringContainsString( '[Doku](</documentation>)', $content );
+        $this->assertStringContainsString( '[Doc](<http://example.fr/documentation>)', (string) json_encode( PageView::language( 'de' )->findOrFail( $id )->content, JSON_UNESCAPED_SLASHES ) );
         $this->assertStringContainsString( '[Legacy](<https://example.com/legacy>)', $content );
     }
 
@@ -408,8 +643,7 @@ class ImportTest extends TestAbstract
         ] );
 
         // only the French site is imported, its entries can originate from German entries
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['fr:fr']] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--domain' => 'example.com', '--language' => ['fr:fr']] );
         $fr = fn( string $path ) => PageView::language( 'fr' )->findOrFail( PageView::where( 'path', $path )->firstOrFail()->id );
 
         $this->assertStringNotContainsString( 'aren\'t localizations', $output );
@@ -435,8 +669,7 @@ class ImportTest extends TestAbstract
         $args = ['--domain' => 'example.com', '--collections' => 'pages,members'];
         $status = fn() => PageView::where( 'tag', 'page' )->pluck( 'status', 'path' )->sortKeys()->all();
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args ) );
-        $output = Artisan::output();
+        $output = $this->import( $args );
 
         $this->assertStringContainsString( 'Disabled [secret] Secret because it is protected by the "password" scheme', $output );
         $this->assertStringContainsString( 'Disabled [news] News because it is protected by the "logged_in" scheme', $output );
@@ -446,7 +679,7 @@ class ImportTest extends TestAbstract
         DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'secret' )->update( ['data' => json_encode( ['title' => 'Secret'] )] );
         DB::connection( 'statamic' )->table( 'collections' )->where( 'handle', 'members' )->update( ['settings' => null] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args ) );
+        $this->import( $args );
         $this->assertSame( ['about' => 1, 'news' => 1, 'open' => 1, 'secret' => 1], $status() );
     }
 
@@ -473,8 +706,7 @@ class ImportTest extends TestAbstract
             $entry( 'plain', 'pages', $future ),
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--collections' => 'events,archive,news,pages'] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--domain' => 'example.com', '--collections' => 'events,archive,news,pages'] );
 
         // "private" entries are disabled, "unlisted" ones are reachable by their URLs but hidden in the navigation
         $this->assertStringContainsString( 'Disabled [concert] Concert because it is scheduled for ' . substr( $future, 0, 16 ) . ' UTC, it\'s published then by "php artisan cms:publish"', $output );
@@ -491,9 +723,37 @@ class ImportTest extends TestAbstract
 
         // scheduled versions of entries which aren't hidden any more are removed
         DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'concert' )->update( ['date' => '2020-01-01 10:00:00'] );
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--collections' => 'events,archive,news,pages'] ) );
+        $this->import( ['--domain' => 'example.com', '--collections' => 'events,archive,news,pages'] );
         $this->assertEquals( ['soon' => [0, substr( $future, 0, 16 )]], $scheduled() );
         $this->assertSame( 1, PageView::where( 'path', 'concert' )->firstOrFail()->status );
+    }
+
+
+    public function testRedirectEntriesHiddenByDate(): void
+    {
+        $this->collections( ['events' => ['dated' => true, 'future_date_behavior' => 'private', 'past_date_behavior' => 'public']] );
+        $future = gmdate( 'Y-m-d H:i:s', time() + 86400 );
+        $this->entries( [
+            ['id' => 'concert', 'collection' => 'events', 'slug' => 'concert', 'date' => $future, 'data' => ['title' => 'Concert', 'redirect' => ['url' => 'https://example.org/']]],
+            ['id' => 'gig', 'collection' => 'events', 'slug' => 'gig', 'date' => $future, 'data' => ['title' => 'Gig']],
+        ] );
+        $args = ['--domain' => 'example.com', '--collections' => 'events'];
+        $scheduled = fn() => Version::where( 'published', false )->whereNotNull( 'publish_at' )->get()
+            ->mapWithKeys( fn( $version ) => [$version->data->path => [$version->data->status, $version->data->to ?? '', $version->aux->content ?? []]] )->sortKeys()->all();
+
+        $output = $this->import( $args );
+
+        // redirects hidden until their date are published then like other entries
+        $this->assertStringContainsString( 'Disabled [concert] Concert because it is scheduled for ' . substr( $future, 0, 16 ) . ' UTC, it\'s published then by "php artisan cms:publish"', $output );
+        $concert = PageView::where( 'path', 'concert' )->firstOrFail();
+        $this->assertSame( ['https://example.org/', 0], [$concert->to, $concert->status] );
+        $this->assertSame( ['concert' => [1, 'https://example.org/', []], 'gig' => [1, '', []]], $scheduled() );
+
+        // entries which become redirects replace the scheduled versions of their former content
+        DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'gig' )->update( ['data' => json_encode( ['title' => 'Gig', 'redirect' => ['url' => 'https://example.net/']] )] );
+        $this->import( $args );
+        $this->assertSame( ['concert' => [1, 'https://example.org/', []], 'gig' => [1, 'https://example.net/', []]], $scheduled() );
+        $this->assertSame( 2, Version::where( 'published', false )->count() );
     }
 
 
@@ -508,17 +768,14 @@ class ImportTest extends TestAbstract
         ] );
         $args = ['--domain' => 'example.com', '--collections' => 'pages,members,events'];
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args ) );
+        $this->import( $args );
         $this->assertSame( 1, PageView::where( 'path', 'news' )->firstOrFail()->status );
 
         $db = DB::connection( 'statamic' );
         $db->table( 'collections' )->where( 'handle', 'members' )->update( ['settings' => json_encode( ['inject' => ['protect' => 'logged_in']] ), 'updated_at' => '2020-02-01 00:00:00'] );
-        $db->enableQueryLog();
-
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args + ['--since' => '2020-01-01'] ) );
+        $fetched = $this->dataQueries( $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args + ['--since' => '2020-01-01'] ) ) ) )
+            ->flatten()->sort()->values()->all();
         $output = Artisan::output();
-        $fetched = $this->dataQueries( $db )->flatten()->sort()->values()->all();
-        $db->disableQueryLog();
 
         // entries of changed collections and of collections hiding entries by date are imported again, the others are kept
         $this->assertSame( ['gig', 'news'], $fetched );
@@ -539,21 +796,18 @@ class ImportTest extends TestAbstract
             ['id' => 'untitled', 'order' => 4, 'updated_at' => $old, 'data' => ['title' => 'No slug']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--since' => 'invalid'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--since' => 'invalid'] ) );
         $this->assertStringContainsString( 'Invalid date for --since: invalid', Artisan::output() );
         $this->assertSame( 0, PageView::count() );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $this->import();
 
         $db = DB::connection( 'statamic' );
         $db->table( 'entries' )->whereIn( 'id', ['about', 'team', 'contact'] )->update( ['data' => json_encode( ['title' => 'Changed'] )] );
         $this->entries( [['id' => 'new', 'slug' => 'new', 'order' => 5, 'updated_at' => $old, 'data' => ['title' => 'New']]] );
-        $db->enableQueryLog();
-
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) );
+        $fetched = $this->dataQueries( $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) ) ) )
+            ->flatten()->sort()->values()->all();
         $output = Artisan::output();
-        $fetched = $this->dataQueries( $db )->flatten()->sort()->values()->all();
-        $db->disableQueryLog();
 
         // unchanged entries with slug aren't fetched and rendered again
         $this->assertStringContainsString( 'Unchanged: About (/about)', $output );
@@ -568,11 +822,35 @@ class ImportTest extends TestAbstract
         // modified entries are imported again
         $db->table( 'entries' )->where( 'id', 'team' )->update( ['updated_at' => '2020-01-01 00:00:00'] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--domain' => 'example.com', '--since' => '2020-01-01'] );
 
         $this->assertStringContainsString( 'Unchanged: About (/about)', $output );
         $this->assertStringContainsString( 'Updated: Changed (/team)', $output );
+    }
+
+
+    public function testSinceFetchesDataOfUnchangedEntriesWithDeletedPagesAtOnce(): void
+    {
+        $old = '2019-01-01 00:00:00';
+        $this->entries( [
+            ['id' => 'about', 'slug' => 'about', 'updated_at' => $old, 'data' => ['title' => 'About']],
+            ['id' => 'team', 'slug' => 'team', 'updated_at' => $old, 'data' => ['title' => 'Team']],
+            ['id' => 'jobs', 'slug' => 'jobs', 'updated_at' => $old, 'data' => ['title' => 'Jobs']],
+        ] );
+
+        $this->import();
+        Page::whereIn( 'id', PageView::whereIn( 'path', ['team', 'jobs'] )->pluck( 'id' ) )->get()->each->forceDelete();
+
+        $db = DB::connection( 'statamic' );
+        $fetched = $this->dataQueries( $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) ) ) )
+            ->map( fn( $ids ) => collect( $ids )->sort()->values()->all() )->all();
+        $output = Artisan::output();
+
+        // the data of the entries whose pages don't exist any more is fetched together
+        $this->assertSame( [['jobs', 'team']], $fetched );
+        $this->assertStringContainsString( 'Unchanged: About (/about)', $output );
+        $this->assertStringContainsString( 'Imported: Team (/team)', $output );
+        $this->assertStringContainsString( 'Imported: Jobs (/jobs)', $output );
     }
 
 
@@ -581,11 +859,10 @@ class ImportTest extends TestAbstract
         $this->entries( [['id' => 'one', 'slug' => 'one']] );
 
         $db = DB::connection( 'statamic' );
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) );
-        $queries = Collection::make( $db->getQueryLog() )->pluck( 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, function() {
+            $this->import();
+            $this->import( ['--domain' => 'example.com', '--since' => '2020-01-01'] );
+        } )->pluck( 'query' );
 
         $this->assertSame( 1, $queries->filter( fn( $query ) => str_starts_with( $query, 'select "id", "collection", "slug", "uri" from "entries"' ) )->count() );
         $this->assertSame( 1, $queries->filter( fn( $query ) => str_starts_with( $query, 'select "id", "collection", "slug", "uri", "updated_at" from "entries"' ) )->count() );
@@ -600,16 +877,95 @@ class ImportTest extends TestAbstract
             ['id' => 'away', 'slug' => 'away', 'data' => ['title' => 'Away', 'redirect' => 'https://example.org/']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $this->import();
         DB::connection( 'statamic' )->table( 'entries' )->whereIn( 'id', ['old', 'away'] )->update( ['published' => false] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--dry-run' => true] ) );
+        $this->import( ['--domain' => 'example.com', '--dry-run' => true] );
         $this->assertSame( 1, PageView::where( 'path', 'old' )->firstOrFail()->status );
 
         // pages and redirects of entries which aren't imported any more are disabled
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
-        $this->assertStringContainsString( "Disabled 2 pages of previous imports whose Statamic entries aren't imported any more.", Artisan::output() );
+        $this->assertStringContainsString( "Disabled 2 pages of previous imports whose Statamic entries aren't imported any more.", $this->import() );
         $this->assertSame( ['about' => 1, 'away' => 0, 'old' => 0], PageView::where( 'tag', 'page' )->pluck( 'status', 'path' )->sortKeys()->all() );
+    }
+
+
+    public function testDisablesVanishedPagesWithKeysOfGeneratedPaths(): void
+    {
+        $this->entries( [
+            ['id' => 'cafe', 'slug' => 'cafe', 'data' => ['title' => 'Cafe']],
+        ] );
+
+        $this->import();
+        DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'cafe' )->update( ['published' => false] );
+        $this->entries( [
+            ['id' => 'untitled', 'data' => ['title' => 'Café']],
+        ] );
+
+        // accent-insensitive collations like the ones of MySQL consider "café" the URL of the vanished page "cafe", so the page is reused
+        $expected = PageView::where( 'path', 'café' )->exists() ? ['café' => 1] : ['cafe' => 0, 'café' => 1];
+
+        // the generated path "café" isn't the path of the vanished page "cafe"
+        $this->import();
+        $this->assertSame( $expected, PageView::where( 'tag', 'page' )->pluck( 'status', 'path' )->sortKeys()->all() );
+    }
+
+
+    public function testKeepsPagesOfFailedEntriesWithGeneratedPaths(): void
+    {
+        $this->entries( [
+            ['id' => 'untitled', 'data' => ['title' => 'Untitled Page', 'content' => 'Old']],
+        ] );
+
+        $this->import();
+        DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'untitled' )->update( ['data' => json_encode( ['title' => 'Untitled Page', 'content' => 'New'] )] );
+        $fail = true;
+        \Illuminate\Support\Facades\Event::listen( 'eloquent.creating: ' . Version::class, function() use ( &$fail ) {
+            if( $fail ) {
+                throw new \RuntimeException( 'Failed' );
+            }
+        } );
+
+        // the page of the entry whose path is generated from the title isn't disabled if its import failed
+        try {
+            $this->assertSame( 1, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        } finally {
+            $fail = false;
+        }
+
+        $this->assertStringContainsString( 'Failed to import [untitled] Untitled Page', Artisan::output() );
+        $this->assertSame( ['untitled-page' => 1], PageView::where( 'tag', 'page' )->pluck( 'status', 'path' )->all() );
+    }
+
+
+    public function testSinceEnablesVanishedPagesAgainAndKeepsRedirects(): void
+    {
+        $old = '2019-01-01 00:00:00';
+        $this->entries( [
+            ['id' => 'about', 'slug' => 'about', 'updated_at' => $old, 'data' => ['title' => 'About']],
+            ['id' => 'old', 'slug' => 'old', 'updated_at' => $old, 'data' => ['title' => 'Old']],
+            ['id' => 'away', 'slug' => 'away', 'updated_at' => $old, 'data' => ['title' => 'Away', 'redirect' => 'https://example.org/']],
+        ] );
+
+        $this->import();
+        DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'old' )->update( ['published' => false] );
+
+        $this->import( ['--domain' => 'example.com', '--since' => '2020-01-01'] );
+        $this->assertSame( 0, PageView::where( 'path', 'old' )->firstOrFail()->status );
+
+        // the entry published again wasn't changed since but its disabled page is enabled again, the redirect is kept
+        $db = DB::connection( 'statamic' );
+        $db->table( 'entries' )->where( 'id', 'old' )->update( ['published' => true] );
+        $fetched = $this->dataQueries( $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--since' => '2020-01-01'] ) ) ) )
+            ->flatten()->sort()->values()->all();
+        $output = Artisan::output();
+
+        // only the entry with disabled page is rendered again, not the redirect
+        $this->assertSame( ['old'], $fetched );
+        $this->assertStringContainsString( 'Unchanged: About (/about)', $output );
+        $this->assertStringContainsString( 'Unchanged: Away (/away)', $output );
+        $this->assertStringNotContainsString( 'Unchanged: Old', $output );
+        $this->assertSame( ['about' => 1, 'away' => 1, 'old' => 1], PageView::where( 'tag', 'page' )->pluck( 'status', 'path' )->sortKeys()->all() );
+        $this->assertSame( 'https://example.org/', PageView::where( 'path', 'away' )->firstOrFail()->to );
     }
 
 
@@ -621,11 +977,12 @@ class ImportTest extends TestAbstract
             ['id' => 'about-fr', 'site' => 'fr', 'origin_id' => 'about-de', 'slug' => 'a-propos', 'data' => ['title' => 'À propos']],
             ['id' => 'about-it', 'site' => 'it', 'origin_id' => 'about', 'published' => false, 'slug' => 'chi-siamo', 'data' => ['title' => 'Chi siamo']],
             ['id' => 'only-de', 'site' => 'de', 'slug' => 'nur-deutsch', 'data' => ['title' => 'Nur Deutsch']],
+            ['id' => 'draft', 'published' => false, 'slug' => 'draft', 'data' => ['title' => 'Draft']],
+            ['id' => 'draft-de', 'site' => 'de', 'origin_id' => 'draft', 'slug' => 'entwurf', 'data' => ['title' => 'Entwurf']],
         ] );
         $args = ['--domain' => 'example.com', '--file-base' => ['https://example.com/assets'], '--language' => ['de:de', 'fr:fr', 'it:it']];
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args ) );
-        $output = Artisan::output();
+        $output = $this->import( $args );
 
         $this->assertStringContainsString( 'Translated: Über uns (/ueber-uns) [de]', $output );
         $this->assertStringContainsString( 'Translated: À propos (/a-propos) [fr]', $output );
@@ -635,6 +992,9 @@ class ImportTest extends TestAbstract
         // entries in other sites without origin aren't imported
         $this->assertSame( 0, PageView::where( 'name', 'Nur Deutsch' )->count() );
         $this->assertStringContainsString( 'Skipped 1 entries of the translated sites because they aren\'t localizations of entries in the "en" site: only-de', $output );
+        // translations of unpublished entries aren't imported and reported too
+        $this->assertStringContainsString( 'Skipped 1 entries of the translated sites because their entries in the "en" site aren\'t published: draft-de', $output );
+        $this->assertSame( 0, PageView::language( 'de' )->where( 'path', 'entwurf' )->count() );
 
         $de = PageView::language( 'de' )->findOrFail( $page->id );
         $fr = PageView::language( 'fr' )->findOrFail( $page->id );
@@ -650,7 +1010,7 @@ class ImportTest extends TestAbstract
         PageVariant::where( 'path', 'ueber-uns' )->update( ['editor' => 'someone'] );
         DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'about-de' )->update( ['data' => json_encode( ['title' => 'Über'] )] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args ) );
+        $this->import( $args );
         $this->assertSame( 'Über uns', PageView::language( 'de' )->findOrFail( $page->id )->title );
     }
 
@@ -666,7 +1026,7 @@ class ImportTest extends TestAbstract
         $queue = Queue::fake();
 
         try {
-            $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+            $this->import();
         } finally {
             config( ['scout.driver' => 'collection', 'scout.queue' => false] );
         }
@@ -693,7 +1053,7 @@ class ImportTest extends TestAbstract
         $queue = Queue::fake();
 
         try {
-            $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+            $this->import();
         } finally {
             config( ['scout.driver' => 'collection', 'scout.queue' => false] );
         }
@@ -723,13 +1083,10 @@ class ImportTest extends TestAbstract
         ] );
 
         $db = DB::connection( 'statamic' );
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $queries = $this->dataQueries( $this->logged( $db, fn() => $this->assertSame( 1, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) ) ) );
         $output = Artisan::output();
-        $queries = $this->dataQueries( $db );
-        $db->disableQueryLog();
 
-        // the data of the entries in the tree and of the remaining entries is fetched at once, children of failed entries again
+        // the data of the entries in the tree and of the remaining entries is fetched together with the entries, also of the children of failed entries
         $this->assertSame( [['about', 'team', 'history', 'contact', 'jobs', 'dup', 'kid'], ['extra', 'other', 'kid']], $queries->all() );
 
         $root = PageView::where( 'tag', 'root' )->firstOrFail();
@@ -773,11 +1130,13 @@ class ImportTest extends TestAbstract
             /** @var array<int|string, string> */
             public array $pages = [];
 
-            public function handle(): void
+            public function handle(): int
             {
-                parent::handle();
+                $result = parent::handle();
                 $this->ids = $this->entries;
                 $this->pages = $this->createdPages->all();
+
+                return $result;
             }
 
             protected function flatten( array $tree, bool $root = false ): \Generator
@@ -791,7 +1150,7 @@ class ImportTest extends TestAbstract
         };
         Artisan::registerCommand( $command );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $output = $this->import();
 
         // only the IDs of all published entries are kept in import order
         $this->assertSame( ['lead', 'about', 'extra', 'team', 'history', 'alice', 'bob'], array_keys( $command->ids ) );
@@ -805,7 +1164,7 @@ class ImportTest extends TestAbstract
         $this->assertSame( $page( 'Team' )->id, $page( 'Lead' )->parent_id );
         $this->assertSame( PageView::where( 'tag', 'root' )->firstOrFail()->id, $page( 'Extra' )->parent_id );
         $this->assertSame( 0, PageView::where( 'name', 'Draft' )->count() );
-        $this->assertStringContainsString( '7 imported, 0 updated, 0 unchanged (7/7 entries processed)', Artisan::output() );
+        $this->assertStringContainsString( '7 imported, 0 updated, 0 unchanged (7/7 entries processed)', $output );
     }
 
 
@@ -814,10 +1173,7 @@ class ImportTest extends TestAbstract
         $this->entries( array_map( fn( $num ) => ['id' => "entry-{$num}", 'slug' => "entry-{$num}", 'order' => $num, 'data' => ['title' => "Entry {$num}"]], range( 1, 150 ) ) );
 
         $db = DB::connection( 'statamic' );
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->dataQueries( $db );
-        $db->disableQueryLog();
+        $queries = $this->dataQueries( $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) ) ) );
 
         $this->assertSame( [100, 50], $queries->map( fn( $ids ) => count( $ids ) )->all() );
         $this->assertSame( 150, PageView::where( 'name', 'like', 'Entry %' )->count() );
@@ -833,10 +1189,8 @@ class ImportTest extends TestAbstract
         ] );
 
         $db = DB::connection( config( 'cms.db', 'sqlite' ) );
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) ) )
+            ->pluck( 'query' );
 
         // the pages using the URLs of the entries are fetched at once, entries without slug use the slug of their title
         $this->assertSame( 0, $queries->filter( fn( $query ) => preg_match( '/"path" in \(\?, \?\).* limit 1/', $query ) === 1 )->count() );
@@ -855,16 +1209,81 @@ class ImportTest extends TestAbstract
             ['id' => 'symbols', 'order' => 4, 'data' => ['title' => '!!!']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--collections' => 'pages,blog'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--collections' => 'pages,blog'] ) );
         $output = Artisan::output();
 
         $this->assertStringContainsString( 'Imported: About (/about)', $output );
         $this->assertStringContainsString( 'Imported: Untitled (/untitled)', $output );
         $this->assertStringContainsString( 'Failed to import [news] About news: URL /about is used by another page of this import', $output );
-        // records without URL don't overwrite the root page
-        $this->assertStringContainsString( 'Failed to import [symbols] !!!: URL / is used by another page of this import', $output );
+        // titles without letters or digits don't result in the URL of the root page
+        $this->assertStringContainsString( 'Imported: !!! (/entry-symbols)', $output );
         $this->assertSame( 0, PageView::where( 'name', 'About news' )->count() );
         $this->assertSame( 'Home', PageView::where( 'tag', 'root' )->firstOrFail()->name );
+    }
+
+
+    public function testSameTitlesWithoutSlugGetUniquePaths(): void
+    {
+        $this->entries( [
+            ['id' => 'first', 'order' => 1, 'data' => ['title' => 'Same']],
+            ['id' => 'second', 'order' => 2, 'data' => ['title' => 'Same']],
+            ['id' => 'untitled', 'order' => 3, 'data' => ['title' => 'About']],
+            ['id' => 'about', 'slug' => 'about', 'order' => 4, 'data' => ['title' => 'About us']],
+        ] );
+
+        $output = $this->import();
+
+        // the generated paths don't clash with the paths of other entries, also of the ones imported later
+        $this->assertStringNotContainsString( 'Failed', $output );
+        $this->assertSame( ['about', 'about-untitled', 'same', 'same-second'], PageView::where( 'tag', 'page' )->orderBy( 'path' )->pluck( 'path' )->all() );
+    }
+
+
+    public function testGeneratedPathsWithIdDontClash(): void
+    {
+        $this->entries( [
+            ['id' => 'first', 'order' => 1, 'data' => ['title' => 'Same']],
+            ['id' => 'second', 'order' => 2, 'data' => ['title' => 'Same']],
+            ['id' => 'taken', 'slug' => 'same-second', 'order' => 3, 'data' => ['title' => 'Taken']],
+        ] );
+
+        $output = $this->import();
+
+        // the path with the entry ID used by another entry gets a number too
+        $this->assertStringNotContainsString( 'Failed', $output );
+        $this->assertSame( ['same', 'same-second', 'same-second-2'], PageView::where( 'tag', 'page' )->orderBy( 'path' )->pluck( 'path' )->all() );
+    }
+
+
+    public function testGeneratedPathsDontClashCaseInsensitiveOrRepeatTheId(): void
+    {
+        $this->entries( [
+            ['id' => 'untitled', 'order' => 1, 'data' => ['title' => 'About']],
+            ['id' => 'symbols', 'order' => 2, 'data' => ['title' => '!!!']],
+            ['id' => 'about', 'slug' => 'About', 'order' => 3, 'data' => ['title' => 'About us']],
+            ['id' => 'taken', 'slug' => 'entry-symbols', 'order' => 4, 'data' => ['title' => 'Taken']],
+        ] );
+
+        $output = $this->import();
+
+        // the collations of MySQL don't distinguish the case and paths generated from the ID don't get it twice
+        $this->assertStringNotContainsString( 'Failed', $output );
+        $this->assertSame( ['About', 'about-untitled', 'entry-symbols', 'entry-symbols-2'], PageView::where( 'tag', 'page' )->orderBy( 'path' )->pluck( 'path' )->all() );
+    }
+
+
+    public function testGeneratedPathsDontClashAccentInsensitive(): void
+    {
+        $this->entries( [
+            ['id' => 'untitled', 'order' => 1, 'data' => ['title' => 'Café']],
+            ['id' => 'cafe', 'slug' => 'cafe', 'order' => 2, 'data' => ['title' => 'Cafe']],
+        ] );
+
+        $output = $this->import();
+
+        // the collations of MySQL don't distinguish "café" and "cafe"
+        $this->assertStringNotContainsString( 'Failed', $output );
+        $this->assertSame( ['cafe', 'café-untitled'], PageView::where( 'tag', 'page' )->orderBy( 'path' )->pluck( 'path' )->all() );
     }
 
 
@@ -885,10 +1304,8 @@ class ImportTest extends TestAbstract
         $args = ['--domain' => 'example.com', '--file-base' => ['https://example.com/assets', 'media=https://cdn.example.com/media/']];
 
         $source = DB::connection( 'statamic' );
-        $source->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args ) );
-        $meta = Collection::make( $source->getQueryLog() )->filter( fn( $query ) => str_contains( $query['query'], 'from "assets_meta"' ) );
-        $source->disableQueryLog();
+        $meta = $this->logged( $source, fn() => $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args ) ) )
+            ->filter( fn( $query ) => str_contains( $query['query'], 'from "assets_meta"' ) );
 
         // the assets are fetched at once and the containers use their own base URLs
         $this->assertCount( 1, $meta );
@@ -905,7 +1322,7 @@ class ImportTest extends TestAbstract
         $this->assertSame( File::where( 'name', 'A image' )->value( 'id' ), $about->meta->{'social-media'}->data->file->id ?? null );
 
         // the files of the previous import are used again
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args ) );
+        $this->import( $args );
         $this->assertSame( 4, File::count() );
     }
 
@@ -921,7 +1338,7 @@ class ImportTest extends TestAbstract
             ['id' => 'none', 'slug' => 'none', 'data' => ['title' => 'None', 'meta_description' => 'Ignored', 'seo' => false]],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
+        $this->import();
 
         $about = PageView::where( 'path', 'about' )->firstOrFail();
         $plain = PageView::where( 'path', 'plain' )->firstOrFail();
@@ -949,14 +1366,47 @@ class ImportTest extends TestAbstract
         ] );
 
         // the first site and its language are used by default, the language and domain of the translated sites are taken from the sites
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['fr', 'en']] ) );
+        $this->import( ['--domain' => 'example.com', '--language' => ['fr', 'en']] );
 
         $page = PageView::where( 'name', 'Über uns' )->firstOrFail();
         $this->assertSame( 'de', $page->lang );
         $this->assertSame( ['de' => 'example.com', 'en' => 'example.com', 'fr' => 'example.fr'], PageVariant::where( 'page_id', $page->id )->orderBy( 'lang' )->pluck( 'domain', 'lang' )->all() );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--site' => 'unknown'] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--site' => 'unknown'] ) );
         $this->assertStringContainsString( 'Statamic site "unknown" doesn\'t exist, available sites: main, fr, en', Artisan::output() );
+    }
+
+
+    public function testSiteHostsAreCaseInsensitive(): void
+    {
+        $command = new \Aimeos\Cms\Commands\StatamicImport();
+        $language = \Closure::bind( function( string $value ) {
+            $this->sites = ['main' => ['lang' => 'de', 'url' => 'https://Example.com/'], 'en' => ['lang' => 'en', 'url' => 'https://EXAMPLE.com/en/']];
+            $this->site = 'main';
+            return $this->siteLanguage( $value );
+        }, $command, $command );
+
+        // sites with the same host in another case are on the domain of the imported site
+        $this->assertSame( 'en:en', $language( 'en' ) );
+    }
+
+
+    public function testRelativeSiteUrlIsOnImportedDomain(): void
+    {
+        DB::connection( 'statamic' )->table( 'sites' )->delete();
+        $this->site( 'en', 'en_US', '/' );
+        $this->site( 'de', 'de_DE', 'https://localhost/de/' );
+        $this->entries( [
+            ['id' => 'about', 'slug' => 'about', 'uri' => '/about', 'data' => ['title' => 'About']],
+            ['id' => 'about-de', 'site' => 'de', 'origin_id' => 'about', 'slug' => 'ueber-uns', 'uri' => '/ueber-uns', 'data' => ['title' => 'Über uns']],
+        ] );
+
+        $this->import( ['--language' => ['de']] );
+
+        // the relative URL of the imported site is at the host of the application "http://localhost" like the URL of the translated site
+        $page = PageView::where( 'path', 'about' )->firstOrFail();
+        $this->assertSame( ['de' => '/de/ueber-uns'], PageVariant::where( 'page_id', $page->id )->where( 'lang', 'de' )->get()
+            ->mapWithKeys( fn( $variant ) => [$variant->lang => $variant->domain . '/' . $variant->path] )->all() );
     }
 
 
@@ -980,8 +1430,7 @@ class ImportTest extends TestAbstract
                 'body' => '[Team](statamic://entry::team) [Kontakt](statamic://entry::contact)']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['de']] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--domain' => 'example.com', '--language' => ['de']] );
         $de = fn( string $path ) => PageView::language( 'de' )->find( PageView::where( 'path', $path )->firstOrFail()->id );
 
         // the URL paths of the sites prefix the URLs of the translations like in Statamic
@@ -995,6 +1444,29 @@ class ImportTest extends TestAbstract
     }
 
 
+    public function testTranslationsLinkToLocalizedHomeWithoutUri(): void
+    {
+        DB::connection( 'statamic' )->table( 'sites' )->delete();
+        $this->site( 'en', 'en_US', '{{ config:app:url }}/' );
+        $this->site( 'de', 'de_DE', '{{ config:app:url }}/de/' );
+        $this->tree( 'pages', [['entry' => 'home'], ['entry' => 'other']] );
+        $this->entries( [
+            ['id' => 'home', 'slug' => 'home', 'uri' => '/', 'data' => ['title' => 'Home']],
+            ['id' => 'home-de', 'site' => 'de', 'origin_id' => 'home', 'slug' => 'start', 'data' => ['title' => 'Start']],
+            ['id' => 'other', 'slug' => 'other', 'uri' => '/other', 'data' => ['title' => 'Other']],
+            ['id' => 'other-de', 'site' => 'de', 'origin_id' => 'other', 'slug' => 'andere', 'uri' => '/andere', 'data' => ['title' => 'Andere',
+                'body' => '[Start](statamic://entry::home)']],
+        ] );
+
+        $this->import( ['--domain' => 'example.com', '--language' => ['de']] );
+        $de = fn( string $path ) => PageView::language( 'de' )->find( PageView::where( 'path', $path )->firstOrFail()->id );
+
+        // the localized home page without URI is the home page of its site and links use its URL
+        $this->assertSame( 'de', $de( '' )?->path );
+        $this->assertStringContainsString( '[Start](</de>)', (string) json_encode( $de( 'other' )?->content, JSON_UNESCAPED_SLASHES ) );
+    }
+
+
     public function testTranslationsWithSitePathOption(): void
     {
         $this->entries( [
@@ -1002,7 +1474,7 @@ class ImportTest extends TestAbstract
             ['id' => 'about-fr', 'site' => 'fr', 'origin_id' => 'about', 'slug' => 'about', 'uri' => '/about', 'data' => ['title' => 'À propos']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['fr:fr:/fr/']] ) );
+        $this->import( ['--domain' => 'example.com', '--language' => ['fr:fr:/fr/']] );
 
         $page = PageView::where( 'path', 'about' )->firstOrFail();
         $this->assertSame( ['fr' => 'example.com/fr/about'], PageVariant::where( 'page_id', $page->id )->where( 'lang', 'fr' )->get()
@@ -1019,7 +1491,7 @@ class ImportTest extends TestAbstract
             ['id' => 'about-fr', 'site' => 'fr', 'origin_id' => 'about', 'slug' => 'about', 'uri' => '/about', 'data' => ['title' => 'À propos']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['de', 'fr:fr://fr.example.com/']] ) );
+        $this->import( ['--domain' => 'example.com', '--language' => ['de', 'fr:fr://fr.example.com/']] );
 
         $page = PageView::where( 'path', 'about' )->firstOrFail();
         $this->assertEquals( ['de' => 'de.example.com/about', 'fr' => 'fr.example.com/about'], PageVariant::where( 'page_id', $page->id )
@@ -1039,8 +1511,7 @@ class ImportTest extends TestAbstract
             ['id' => 'about-fr', 'site' => 'fr', 'origin_id' => 'about', 'slug' => 'a-propos', 'uri' => '/a-propos', 'data' => ['title' => 'À propos']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['de', 'fr', 'es']] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--domain' => 'example.com', '--language' => ['de', 'fr', 'es']] );
 
         $this->assertStringContainsString( 'The host of the "de" site URL "https://{{ env:DE_HOST }}/" contains Antlers tags', $output );
         $this->assertStringContainsString( 'Use --language=de:de:https://', $output );
@@ -1057,7 +1528,7 @@ class ImportTest extends TestAbstract
     {
         $this->entries( [['id' => 'about', 'slug' => 'about', 'data' => ['title' => 'About']]] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['fr:fr:example.com/fr/']] ) );
+        $this->assertSame( 1, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--language' => ['fr:fr:example.com/fr/']] ) );
         $this->assertStringContainsString( 'Invalid language URL: example.com/fr/', Artisan::output() );
         $this->assertSame( 0, PageView::count() );
     }
@@ -1094,11 +1565,30 @@ class ImportTest extends TestAbstract
             ['id' => 'john', 'collection' => 'authors', 'slug' => 'john', 'data' => ['title' => 'John']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--collections' => 'pages,authors'] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--domain' => 'example.com', '--collections' => 'pages,authors'] );
 
         $this->assertStringContainsString( 'Skipped 2 entries of the "authors" collection because the collection has no route for the "en" site', $output );
         $this->assertSame( ['about'], PageView::where( 'tag', 'page' )->pluck( 'path' )->all() );
+    }
+
+
+    public function testDryRunSkipsEntriesWithoutRoute(): void
+    {
+        $this->collections( ['pages' => ['routes' => '{slug}'], 'authors' => ['routes' => null]] );
+        $this->entries( [
+            ['id' => 'about', 'slug' => 'about', 'uri' => '/about', 'data' => ['title' => 'About']],
+            ['id' => 'old', 'slug' => 'jane', 'uri' => '/jane', 'data' => ['title' => 'Old']],
+        ] );
+
+        $this->import( ['--domain' => 'example.com'] );
+        DB::connection( 'statamic' )->table( 'entries' )->where( 'id', 'old' )->update( ['published' => false] );
+        $this->entries( [['id' => 'jane', 'collection' => 'authors', 'data' => ['title' => 'Jane']]] );
+
+        // entries without URL aren't imported, so the paths generated from their titles don't keep the pages
+        $output = $this->import( ['--domain' => 'example.com', '--dry-run' => true, '--collections' => 'pages,authors'] );
+
+        $this->assertStringNotContainsString( '[jane]', $output );
+        $this->assertStringContainsString( 'Disable /jane [en]', $output );
     }
 
 
@@ -1110,8 +1600,7 @@ class ImportTest extends TestAbstract
             ['id' => 'post', 'collection' => 'blog', 'slug' => 'post', 'data' => ['title' => 'Post']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--collections' => 'pages,blog'] ) );
-        $output = Artisan::output();
+        $output = $this->import( ['--domain' => 'example.com', '--collections' => 'pages,blog'] );
 
         $this->assertStringContainsString( 'The tree of the "pages" collection isn\'t stored in the database for the "en" site', $output );
         $this->assertStringContainsString( 'The settings of the "blog" collection aren\'t stored in the database', $output );
@@ -1127,9 +1616,7 @@ class ImportTest extends TestAbstract
             ['id' => 'team', 'slug' => 'team', 'uri' => '/about/team', 'order' => 2, 'data' => ['title' => 'Team', 'parent' => 'about']],
         ] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com'] ) );
-
-        $this->assertStringContainsString( 'its entries are nested by their parents but not ordered like in the tree', Artisan::output() );
+        $this->assertStringContainsString( 'its entries are nested by their parents but not ordered like in the tree', $this->import() );
         $this->assertSame( PageView::where( 'path', 'about' )->firstOrFail()->id, PageView::where( 'path', 'about/team' )->firstOrFail()->parent_id );
     }
 
@@ -1142,9 +1629,7 @@ class ImportTest extends TestAbstract
             ['type' => 'set', 'attrs' => ['values' => ['type' => 'image', 'image' => 'asset::media::doc/file']]],
         ]]]] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--file-base' => ['media=https://cdn.example.com/media']] ) );
-
-        $this->assertStringContainsString( 'Assets of the "assets" container aren\'t imported because their URLs are unknown, use --file-base=assets=<URL> to import them', Artisan::output() );
+        $this->assertStringContainsString( 'Assets of the "assets" container aren\'t imported because their URLs are unknown, use --file-base=assets=<URL> to import them', $this->import( ['--domain' => 'example.com', '--file-base' => ['media=https://cdn.example.com/media']] ) );
         // the MIME type stored by Statamic is used for files without known extension
         $this->assertSame( ['https://cdn.example.com/media/doc/file' => 'application/pdf'], File::pluck( 'mime', 'path' )->all() );
     }
@@ -1159,7 +1644,7 @@ class ImportTest extends TestAbstract
         $this->asset( 'images', 'team.jpg', ['alt' => 'The team'] );
         $this->entries( [['id' => 'about', 'slug' => 'about', 'data' => ['title' => 'About', 'featured_image' => 'team.jpg']]] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--file-base' => ['images=https://example.com/images']] ) );
+        $this->import( ['--domain' => 'example.com', '--file-base' => ['images=https://example.com/images']] );
 
         // Statamic uses the only asset container for asset fields without container
         $file = File::firstOrFail();
@@ -1173,7 +1658,7 @@ class ImportTest extends TestAbstract
         $this->blueprint( 'pages', 'page', ['hero_image' => 'images'] );
         $this->entries( [['id' => 'about', 'slug' => 'about', 'blueprint' => 'page', 'data' => ['title' => 'About', 'hero_image' => 'team.jpg']]] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--file-base' => ['images=https://example.com/images']] ) );
+        $this->import( ['--domain' => 'example.com', '--file-base' => ['images=https://example.com/images']] );
 
         $this->assertSame( ['https://example.com/images/team.jpg'], File::pluck( 'path' )->all() );
     }
@@ -1188,7 +1673,7 @@ class ImportTest extends TestAbstract
         ] );
         $this->entries( [['id' => 'about', 'slug' => 'about', 'blueprint' => 'page', 'data' => ['title' => 'About', 'download' => 'doc.pdf', 'thumbnail' => 'team.jpg']]] );
 
-        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', ['--domain' => 'example.com', '--file-base' => ['images=https://example.com/images']] ) );
+        $this->import( ['--domain' => 'example.com', '--file-base' => ['images=https://example.com/images']] );
 
         $file = File::firstOrFail();
         $this->assertSame( 'https://example.com/images/team.jpg', $file->path );
@@ -1198,14 +1683,27 @@ class ImportTest extends TestAbstract
 
 
     /**
+     * Runs the Statamic import successfully and returns its output.
+     *
+     * @param array<string, mixed> $args Arguments and options of the command
+     */
+    protected function import( array $args = ['--domain' => 'example.com'] ): string
+    {
+        $this->assertSame( 0, Artisan::call( 'cms:statamic-import', $args ) );
+        return Artisan::output();
+    }
+
+
+    /**
      * Returns the IDs of the entries whose data is fetched in the logged queries.
      *
+     * @param Collection<int, array{query: string, bindings: array<mixed>, time: float|null}> $log Logged queries
      * @return Collection<int, array<int, string>>
      */
-    protected function dataQueries( \Illuminate\Database\Connection $db ): Collection
+    protected function dataQueries( Collection $log ): Collection
     {
-        return Collection::make( $db->getQueryLog() )
-            ->filter( fn( $query ) => preg_match( '/^select "id"(, "origin_id")?, "data" from "entries"/', $query['query'] ) === 1 )
+        // without --since, the data is fetched together with the entries
+        return $log->filter( fn( $query ) => preg_match( '/^select "id"(, "[a-z_]+")*, "data"(, "[a-z_]+")* from "entries"/', $query['query'] ) === 1 )
             ->map( fn( $query ) => $query['bindings'] )
             ->values();
     }

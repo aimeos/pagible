@@ -10,6 +10,9 @@ namespace Aimeos\Cms;
 use Aimeos\Cms\Exceptions\InvalidInputException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
 
 
 /**
@@ -74,7 +77,10 @@ class Uploads
      *
      * Neutralizes dangerous uploads/restores (e.g. .php, .html, .phar) by replacing
      * extensions the web server may execute or serve as active content with "bin",
-     * so user-supplied files cannot run as code or script.
+     * so user-supplied files cannot run as code or script. This includes XML formats
+     * (e.g. .xml, .xsl, .rdf) because browsers render them as documents which run
+     * scripts in the XHTML namespace or XSL stylesheets. Uploaded SVG files are sanitized
+     * instead but compressed SVGZ files can't be, so they are neutralized too.
      *
      * @param string|null $ext File extension (without leading dot)
      * @return string Safe file extension
@@ -85,6 +91,7 @@ class Uploads
 
         return match( true ) {
             in_array( $ext, ['htaccess', 'cgi', 'pht', 'phtml', 'phar', 'pl'], true ),
+            in_array( $ext, ['xml', 'xsl', 'xslt', 'xht', 'xbl', 'xul', 'rdf', 'svgz'], true ),
             str_starts_with( $ext, 'php' ),
             str_starts_with( $ext, 'asp' ),
             str_starts_with( $ext, 'jsp' ),
@@ -253,22 +260,218 @@ class Uploads
      */
     public static function checkPixels( mixed $resource ) : void
     {
+        $info = self::info( self::path( $resource ) );
+        $max = self::maxPixels();
+
+        if( $info[1] < 1 || $info[0] < 1 || $info[0] > intdiv( $max, $info[1] ) ) {
+            throw new InvalidInputException( sprintf( 'Image exceeds the maximum size of %d pixels', $max ) );
+        }
+    }
+
+
+    /**
+     * Tests if all frames of the image can be decoded within the configured number of pixels.
+     *
+     * Animations are decoded into one image of the full size per frame.
+     *
+     * @param mixed $resource Uploaded image or stream resource of a downloaded temporary file
+     * @return bool TRUE if all frames can be decoded, FALSE if only the first frame should be
+     */
+    public static function decodeFrames( mixed $resource ) : bool
+    {
+        $info = self::info( $path = self::path( $resource ) );
+        $frames = self::frames( $path, $info[2] );
+
+        return $info[0] * $info[1] <= intdiv( self::maxPixels(), $frames );
+    }
+
+
+    /**
+     * Reads the image after checking its size and decodes only the first frame of too large animations.
+     *
+     * @param ImageManager $manager Image manager whose driver decodes the image
+     * @param mixed $resource Uploaded image or stream resource of a downloaded temporary file
+     * @return ImageInterface Image with all frames or only the first one
+     * @throws InvalidInputException If the image is invalid or too large
+     */
+    public static function image( ImageManager $manager, mixed $resource ) : ImageInterface
+    {
+        self::checkPixels( $resource );
+
+        $path = self::path( $resource );
+
+        if( self::decodeFrames( $resource ) ) {
+            return $manager->read( $path );
+        }
+
+        if( !( $manager->driver() instanceof ImagickDriver ) ) {
+            // GD decodes only the first frame of GIF images and can't decode animated WebP images at all
+            return ImageManager::withDriver( $manager->driver()::class, decodeAnimation: false )->read( $path );
+        }
+
+        // ImageMagick decodes all frames of animated WebP images even if only the first one is requested
+        if( self::info( $path )[2] !== IMAGETYPE_GIF ) {
+            throw new InvalidInputException( sprintf( 'Animation exceeds the maximum size of %d pixels', self::maxPixels() ) );
+        }
+
+        $imagick = new \Imagick();
+        $imagick->readImage( $path . '[0]' );
+
+        return $manager->read( $imagick );
+    }
+
+
+    /**
+     * Returns the width, height and type of the image without decoding it.
+     *
+     * @param string $path Path to the image file
+     * @return array{0: int, 1: int, 2: int} Width, height and image type constant
+     * @throws InvalidInputException If the file is no valid image
+     */
+    protected static function info( string $path ) : array
+    {
+        if( !( $info = @getimagesize( $path ) ) ) {
+            throw new InvalidInputException( 'Invalid image' );
+        }
+
+        return [(int) $info[0], (int) $info[1], (int) $info[2]];
+    }
+
+
+    /**
+     * Returns the local path of the uploaded image or temporary file.
+     *
+     * @param mixed $resource Uploaded image or stream resource of a downloaded temporary file
+     * @return string Path to the image file
+     * @throws InvalidInputException If the resource has no local path
+     */
+    protected static function path( mixed $resource ) : string
+    {
         $path = $resource instanceof UploadedFile ? $resource->getRealPath() : null;
 
         if( is_resource( $resource ) ) {
             $path = stream_get_meta_data( $resource )['uri'] ?? null;
         }
 
-        if( !is_string( $path ) || !( $info = @getimagesize( $path ) ) ) {
+        if( !is_string( $path ) || $path === '' ) {
             throw new InvalidInputException( 'Invalid image' );
         }
 
-        $max = self::maxPixels();
-        $width = (int) $info[0];
-        $height = (int) $info[1];
+        return $path;
+    }
 
-        if( $height < 1 || $width < 1 || $width > intdiv( $max, $height ) ) {
-            throw new InvalidInputException( sprintf( 'Image exceeds the maximum size of %d pixels', $max ) );
+
+    /**
+     * Returns the number of frames of animated GIF and WebP images without decoding them.
+     *
+     * @param string $path Path to the image file
+     * @param int $type Image type constant returned by getimagesize()
+     * @return int Number of frames, at least one
+     */
+    protected static function frames( string $path, int $type ) : int
+    {
+        if( !in_array( $type, [IMAGETYPE_GIF, IMAGETYPE_WEBP], true ) || !( $fh = @fopen( $path, 'rb' ) ) ) {
+            return 1;
         }
+
+        try {
+            return max( 1, $type === IMAGETYPE_GIF ? self::gifFrames( $fh ) : self::webpFrames( $fh ) );
+        } finally {
+            fclose( $fh );
+        }
+    }
+
+
+    /**
+     * Counts the image descriptors of a GIF image by skipping over its blocks.
+     *
+     * @param resource $fh File handle of the GIF image
+     * @return int Number of frames found until the end or the first invalid block
+     */
+    protected static function gifFrames( $fh ) : int
+    {
+        // header and logical screen descriptor
+        if( strlen( $head = (string) fread( $fh, 13 ) ) !== 13 || !str_starts_with( $head, 'GIF' ) ) {
+            return 0;
+        }
+
+        $count = 0;
+        $flags = ord( $head[10] );
+
+        // global color table
+        if( ( $flags & 0x80 ) && fseek( $fh, 3 << ( ( $flags & 0x07 ) + 1 ), SEEK_CUR ) !== 0 ) {
+            return 0;
+        }
+
+        while( ( $byte = fread( $fh, 1 ) ) !== false && strlen( $byte ) === 1 )
+        {
+            if( $byte === "\x21" ) // extension: label followed by sub-blocks
+            {
+                if( fseek( $fh, 1, SEEK_CUR ) !== 0 ) {
+                    break;
+                }
+            }
+            elseif( $byte === "\x2C" ) // image descriptor, local color table and LZW code size followed by sub-blocks
+            {
+                if( strlen( $desc = (string) fread( $fh, 9 ) ) !== 9 ) {
+                    break;
+                }
+
+                $flags = ord( $desc[8] );
+                $skip = ( $flags & 0x80 ? 3 << ( ( $flags & 0x07 ) + 1 ) : 0 ) + 1;
+
+                if( fseek( $fh, $skip, SEEK_CUR ) !== 0 ) {
+                    break;
+                }
+
+                $count++;
+            }
+            else // trailer or invalid data
+            {
+                break;
+            }
+
+            // sub-blocks until the zero length terminator
+            while( ( $len = fread( $fh, 1 ) ) !== false && strlen( $len ) === 1 && $len !== "\x00" )
+            {
+                if( fseek( $fh, ord( $len ), SEEK_CUR ) !== 0 ) {
+                    break 2;
+                }
+            }
+        }
+
+        return $count;
+    }
+
+
+    /**
+     * Counts the animation frame chunks of a WebP image.
+     *
+     * @param resource $fh File handle of the WebP image
+     * @return int Number of ANMF chunks
+     */
+    protected static function webpFrames( $fh ) : int
+    {
+        if( strlen( $head = (string) fread( $fh, 12 ) ) !== 12 || !str_starts_with( $head, 'RIFF' ) || substr( $head, 8 ) !== 'WEBP' ) {
+            return 0;
+        }
+
+        $count = 0;
+
+        while( strlen( $chunk = (string) fread( $fh, 8 ) ) === 8 )
+        {
+            if( substr( $chunk, 0, 4 ) === 'ANMF' ) {
+                $count++;
+            }
+
+            // chunk data is padded to an even size
+            $size = (int) ( unpack( 'V', $chunk, 4 ) ?: [1 => 0] )[1];
+
+            if( fseek( $fh, $size + ( $size & 1 ), SEEK_CUR ) !== 0 ) {
+                break;
+            }
+        }
+
+        return $count;
     }
 }

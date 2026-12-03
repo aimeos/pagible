@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Import\Typo3;
 
+use Aimeos\Cms\Import\InvalidOption;
 use Aimeos\Cms\Import\Variants;
 
 
@@ -31,7 +32,7 @@ class Languages
      * @param array<int, array{lang: string, domain: string}> $languages Languages of the sys_language table by UID
      * @param array<mixed> $options Values of the --language option like "1:de[:url]"
      * @param array<int, array<int, array{lang: string, domain: string}>> $sites Languages of the site configurations by root page UID and language UID
-     * @throws \InvalidArgumentException If an option value is invalid
+     * @throws InvalidOption If an option value is invalid
      */
     public function __construct( array $languages, array $options, protected array $sites = [] )
     {
@@ -53,7 +54,25 @@ class Languages
      */
     public function get( int $uid, ?int $root = null ): ?array
     {
+        // sites with a configuration only use its languages like TYPO3, the sys_language records are for the other sites
         return $this->options[$uid] ?? ( $root !== null && isset( $this->sites[$root] ) ? $this->sites[$root][$uid] ?? null : $this->languages[$uid] ?? null );
+    }
+
+
+    /**
+     * Returns the domains of the languages with own domain, e.g. from the --language options.
+     *
+     * @return array<int, string> Unique domains
+     */
+    public function domains(): array
+    {
+        $domains = array_column( $this->languages, 'domain' );
+
+        foreach( $this->sites as $site ) {
+            array_push( $domains, ...array_column( $site, 'domain' ) );
+        }
+
+        return array_values( array_unique( array_filter( $domains ) ) );
     }
 
 
@@ -65,15 +84,10 @@ class Languages
      */
     public function imported( string $lang ): array
     {
-        $languages = $this->languages;
-
-        foreach( $this->sites as $site ) {
-            $languages += $site;
-        }
-
         $uids = [];
 
-        foreach( [$languages, ...$this->sites] as $list )
+        // the languages of the site configurations can differ for the same UID
+        foreach( [$this->languages, ...$this->sites] as $list )
         {
             foreach( $list as $uid => $language )
             {
@@ -90,13 +104,15 @@ class Languages
     /**
      * Returns the URL paths of the page translations of the known languages by the UID of the page in default language and the language UID.
      *
-     * Only the first translation of a page in each language is used like by the import.
+     * Only the first translation of a page in each language is used like by the import. The languages of
+     * the site configurations are per site, so the language UIDs are known for the site of the page only.
      *
      * @param iterable<\stdClass> $pages TYPO3 page translations with "l10n_parent", "sys_language_uid" and "slug" ordered by UID
+     * @param (\Closure(int): ?int)|null $root Returns the UID of the root page of the site configuration by page UID, NULL for the languages of all sites
      * @return array{slugs: array<int, array<int, string>>, count: int, unknown: array<int, int>}
      *  URL paths by page and language UID, the number of translations in the known languages and the UIDs of the unknown languages of skipped translations
      */
-    public function translations( iterable $pages ): array
+    public function translations( iterable $pages, ?\Closure $root = null ): array
     {
         $slugs = $unknown = [];
         $count = 0;
@@ -105,14 +121,18 @@ class Languages
         {
             $uid = (int) $page->sys_language_uid;
 
-            if( !isset( $this->languages[$uid] ) )
+            if( $this->get( $uid, $root ? $root( (int) $page->l10n_parent ) : null ) === null )
             {
                 $unknown[$uid] = true;
                 continue;
             }
 
-            $slugs[(int) $page->l10n_parent][$uid] ??= (string) ( $page->slug ?? '' );
-            $count++;
+            // further translations of a page in the same language aren't imported, so they aren't counted
+            if( !isset( $slugs[(int) $page->l10n_parent][$uid] ) )
+            {
+                $slugs[(int) $page->l10n_parent][$uid] = (string) ( $page->slug ?? '' );
+                $count++;
+            }
         }
 
         return ['slugs' => $slugs, 'count' => $count, 'unknown' => array_keys( $unknown )];

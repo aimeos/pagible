@@ -38,7 +38,7 @@ class CategoryItems
      * @param Router $router Returns the Joomla routes of the articles and categories
      * @param Menu $menu Menu items of the imported menu
      * @param Collection<array-key, \stdClass> $items Published menu items of all menus by ID the alias menu items can point to
-     * @param \stdClass|null $home Home menu item of the site used for the root page, see Homes::home(), or NULL if the site has none
+     * @param \stdClass|null $home Home menu item of the site used for the root page, see Home::item(), or NULL if the site has none
      */
     public function __construct( protected Site $site, protected Router $router, protected Menu $menu,
         protected Collection $items, ?\stdClass $home )
@@ -135,9 +135,9 @@ class CategoryItems
      */
     public function homeCategory( \stdClass $home ): ?int
     {
-        $link = MenuLink::of( $home );
+        $link = MenuItem::of( $home );
 
-        if( $link->kind !== MenuLink::KIND_CATEGORY || !$link->id || !$this->site->category( $link->id ) ) {
+        if( $link->kind !== MenuItem::KIND_CATEGORY || !$link->id || !$this->site->category( $link->id ) ) {
             return null;
         }
 
@@ -163,7 +163,7 @@ class CategoryItems
 
         foreach( $categoryIds as $id => $catId )
         {
-            if( HomeRoot::same( $id, $homeArticleId ) || $this->menu->importsArticle( $id ) ) {
+            if( Home::same( $id, $homeArticleId ) || $this->menu->importsArticle( $id ) ) {
                 continue;
             }
 
@@ -185,7 +185,7 @@ class CategoryItems
      * Tests if the translation of a menu item gets a page variant, so it may claim a URL path.
      *
      * Like the menu items of the imported menu, see selectPages(), translated URL and alias menu items need a target
-     * Links::linkable() supports and translated menu items of categories need a category Joomla shows, the ones listing
+     * LinkCheck::linkable() supports and translated menu items of categories need a category Joomla shows, the ones listing
      * all categories without ID are paged like in the imported menu. The same
      * check decides which translations claim URL paths, see UrlAssignment, and which are imported, see
      * Pages::menuTranslation(), so links never point to URL paths of translations without page variant.
@@ -203,20 +203,20 @@ class CategoryItems
      */
     public function translationPaged( \stdClass $menuItem, \Closure $variant ): bool
     {
-        $link = MenuLink::of( $menuItem );
+        $link = MenuItem::of( $menuItem );
         $kind = $link->kind;
 
-        if( $kind === MenuLink::KIND_LINK ) {
-            return Links::menuLinkable( $menuItem, new LinkCheck( $this->menu, $this->items, $this->router, $variant ) );
+        if( $kind === MenuItem::KIND_LINK ) {
+            return ( new LinkCheck( $this->menu, $this->items, $this->router, $variant ) )->menuLinkable( $menuItem );
         }
 
-        if( !MenuItem::home( $menuItem ) && in_array( $kind, [MenuLink::KIND_ARTICLE, MenuLink::KIND_OTHER], true ) ) {
+        if( !MenuItem::home( $menuItem ) && in_array( $kind, [MenuItem::KIND_ARTICLE, MenuItem::KIND_OTHER], true ) ) {
             return false;
         }
 
         // like selectPages(), menu items of a category without ID get no page, the ones listing all categories do
-        if( ( $catId = $link->category() ) === null ) {
-            return $kind !== MenuLink::KIND_CATEGORY || MenuItem::home( $menuItem );
+        if( ( $catId = $link->categoryId() ) === null ) {
+            return $kind !== MenuItem::KIND_CATEGORY || MenuItem::home( $menuItem );
         }
 
         // like Joomla, menu items of unpublished or trashed categories aren't shown
@@ -239,7 +239,7 @@ class CategoryItems
      * Selects the menu items of the imported menu which get own pages and the ones whose pages show the categories.
      *
      * Like \Aimeos\Cms\Concerns\Joomla\Menu::importMenuItem(), folders, links with supported targets and lists of all categories get own pages,
-     * also restricted ones, because their pages are disabled. Links whose targets aren't supported get no page, see Links::linkable(). Menu items of categories only get pages if guests can see them, Joomla shows their
+     * also restricted ones, because their pages are disabled. Links whose targets aren't supported get no page, see LinkCheck::linkable(). Menu items of categories only get pages if guests can see them, Joomla shows their
      * categories and no other menu item shows the category already. The home menu item uses the root page unless guests
      * can't see its category, see homeCategory(). Other home menu items, e.g. the ones of other languages without
      * language filter, are imported like the other menu items. The first public menu item in the menu order linking to the
@@ -256,10 +256,9 @@ class CategoryItems
             $this->categoryPageItems[$this->homeCatId] = $home;
         }
 
-        foreach( $this->menu->tree() as $node )
+        foreach( $this->menu->tree() as [$item] )
         {
-            $item = $node->item;
-            $link = MenuLink::of( $item );
+            $link = MenuItem::of( $item );
 
             if( $home && $this->skipsHome( $item, $link, $home ) ) {
                 continue;
@@ -284,33 +283,33 @@ class CategoryItems
      * doesn't show them are imported like the other menu items, see homeCategory().
      *
      * @param \stdClass $item Menu item of the imported menu
-     * @param MenuLink $link What the menu item shows
+     * @param MenuItem $link What the menu item shows
      * @param \stdClass $home Home menu item of the site used for the root page
      */
-    protected function skipsHome( \stdClass $item, MenuLink $link, \stdClass $home ): bool
+    protected function skipsHome( \stdClass $item, MenuItem $link, \stdClass $home ): bool
     {
-        if( !HomeRoot::same( $item->id ?? null, $home->id ?? null ) ) {
+        if( !Home::same( $item->id ?? null, $home->id ?? null ) ) {
             return false;
         }
 
-        return $this->homeCatId !== null || $link->kind !== MenuLink::KIND_CATEGORY || !$link->id;
+        return $this->homeCatId !== null || $link->kind !== MenuItem::KIND_CATEGORY || !$link->id;
     }
 
 
     /**
      * Tests if the menu item gets an own page regardless of the categories.
      *
-     * These are folders, links with targets Links::linkable() supports and lists of all categories without ID.
+     * These are folders, links with targets LinkCheck::linkable() supports and lists of all categories without ID.
      *
      * @param \stdClass $item Menu item of the imported menu
-     * @param MenuLink $link What the menu item shows
+     * @param MenuItem $link What the menu item shows
      */
-    protected function ownPage( \stdClass $item, MenuLink $link ): bool
+    protected function ownPage( \stdClass $item, MenuItem $link ): bool
     {
         return match( $link->kind ) {
-            MenuLink::KIND_FOLDER => true,
-            MenuLink::KIND_LINK => Links::linkable( $item, new LinkCheck( $this->menu, $this->items, $this->router ) ),
-            MenuLink::KIND_CATEGORIES => $link->id === null,
+            MenuItem::KIND_FOLDER => true,
+            MenuItem::KIND_LINK => ( new LinkCheck( $this->menu, $this->items, $this->router ) )->linkable( $item ),
+            MenuItem::KIND_CATEGORIES => $link->id === null,
             default => false,
         };
     }
@@ -320,12 +319,12 @@ class CategoryItems
      * Returns the category the menu item can show on its page.
      *
      * @param \stdClass $item Menu item of the imported menu
-     * @param MenuLink $link What the menu item shows
+     * @param MenuItem $link What the menu item shows
      * @return int|null ID of the category if guests can see the menu item and Joomla shows the category, NULL otherwise
      */
-    protected function shownCategory( \stdClass $item, MenuLink $link ): ?int
+    protected function shownCategory( \stdClass $item, MenuItem $link ): ?int
     {
-        if( ( $catId = $link->category() ) === null || $this->site->access->restriction( $item ) !== null ) {
+        if( ( $catId = $link->categoryId() ) === null || $this->site->access->restriction( $item ) !== null ) {
             return null;
         }
 
@@ -343,7 +342,7 @@ class CategoryItems
      */
     protected function selectCategoryItems( array $candidates ): void
     {
-        foreach( MenuLink::CATEGORY_KINDS as $kind )
+        foreach( MenuItem::CATEGORY_KINDS as $kind )
         {
             foreach( $candidates[$kind] ?? [] as [$catId, $item] )
             {

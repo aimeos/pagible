@@ -10,19 +10,18 @@ namespace Aimeos\Cms\Import\Statamic;
 use Aimeos\Cms\Import\Elements;
 use Aimeos\Cms\Import\Embeds;
 use Aimeos\Cms\Import\Html;
+use Aimeos\Cms\Import\Markdown as BaseMarkdown;
+use Aimeos\Cms\Import\Tags;
 use Aimeos\Cms\Utils;
-use Illuminate\Support\Str;
-use League\CommonMark\Environment\Environment;
-use League\CommonMark\Extension;
-use League\CommonMark\MarkdownConverter;
 
 
 /**
  * Converts Statamic Bard, Replicator, Markdown and HTML field values into Pagible content elements.
  *
  * @phpstan-import-type ContentElements from Elements
- * @phpstan-import-type TextField from Reader
- * @phpstan-import-type ArrayField from Reader
+ * @phpstan-import-type TextField from Blueprints
+ * @phpstan-import-type ArrayField from Blueprints
+ * @phpstan-import-type BlueprintFields from Blueprints
  */
 class Content
 {
@@ -32,29 +31,8 @@ class Content
     /** Keys of the fields whose values are assets, used by the featured image, Bard images and sets */
     protected const ASSET_KEYS = ['featured_image', 'hero_image', 'image', 'cover', 'photo', 'file', 'images', 'photos', 'gallery', 'src', 'og_image'];
 
-    /** Types of the Bard nodes at the top level of Bard content */
-    protected const BARD_TYPES = ['paragraph', 'heading', 'bulletList', 'orderedList', 'blockquote', 'codeBlock', 'set', 'image', 'horizontalRule', 'table', 'doc'];
-
-    /** Keys of Bard nodes, Replicator sets have other fields */
-    protected const BARD_KEYS = ['type', 'attrs', 'content', 'marks', 'text'];
-
-    /** Types of the Bard nodes at the top level of inline Bard content, which has no paragraphs */
-    protected const INLINE_TYPES = ['text', 'hardBreak'];
-
-    /** Regular expression matching HTML starting with a block tag, which is converted by the HTML converter */
-    protected const BLOCK_HTML_PATTERN = '/^<(?:p|div|h[1-6]|ul|ol|dl|table|figure|blockquote|pre|section|article|img|iframe|hr)\b/i';
-
     /** Regular expression matching the URL schemes which can be linked */
     protected const LINK_PATTERN = '/^(?:https?:\/\/|mailto:|tel:|[\/#?])/i';
-
-    /** Regular expression matching an HTML tag, autolinks like <https://...> aren't HTML tags */
-    protected const TAG_PATTERN = '/<[a-z][a-z0-9-]*(?:[\s\/][^>]*)?>/i';
-
-    /** Regular expression matching Markdown images, which are imported as files by the HTML converter */
-    protected const IMAGE_MD_PATTERN = '/!\[[^\]\n]*\]\(/';
-
-    /** Regular expression matching the file extensions of images */
-    protected const IMAGE_PATTERN = '/\.(?:avif|gif|jpe?g|png|svg|webp)$/i';
 
     /** Regular expression matching paths and URLs of files with an extension */
     protected const FILE_PATTERN = '/\.[a-z0-9]{2,5}$/i';
@@ -64,12 +42,6 @@ class Content
 
     /** Regular expression matching the file extensions of audio files */
     protected const AUDIO_PATTERN = '/\.(?:mp3|m4a|aac|oga|ogg|wav|flac)$/i';
-
-    /** Pagible languages of the Statamic Code field modes which differ */
-    protected const CODE_LANGUAGES = [
-        'htmlmixed' => 'html', 'text/x-java' => 'java', 'gfm' => 'markdown', 'jsx' => 'javascript',
-        'yaml-frontmatter' => 'yaml', 'text/x-objectivec' => 'objectivec', 'clike' => 'c',
-    ];
 
     /** Text fields of sets and groups imported as headings */
     protected const HEADING_FIELDS = ['title', 'heading', 'headline'];
@@ -89,46 +61,12 @@ class Content
     /** Keys of Replicator sets which aren't fields */
     protected const SET_KEYS = ['type', 'id', 'enabled'];
 
-    /** Regular expression matching footnotes, attributes and description lists of Statamic Markdown which aren't GitHub flavored Markdown */
-    protected const EXTENDED_PATTERN = '/\[\^[^\]\s]+\]|\{:?[ \t]*(?:[.#][\w-]|[\w-]+=)[^}\n]*\}|^[^\s:][^\n]*\n(?:[ \t]*\n)?:[ \t]+\S/m';
-
-    /**
-     * Regular expressions matching the start of the HTML blocks in Markdown and their end, empty if they end at a blank line.
-     *
-     * @see https://spec.commonmark.org/0.31.2/#html-blocks
-     */
-    protected const HTML_BLOCKS = [
-        '/^ {0,3}<(?:script|pre|style|textarea)(?:\s|>|$)/i' => '/<\/(?:script|pre|style|textarea)>/i',
-        '/^ {0,3}<!--/' => '/-->/',
-        '/^ {0,3}<\?/' => '/\?>/',
-        '/^ {0,3}<!\[CDATA\[/' => '/\]\]>/',
-        '/^ {0,3}<![a-z]/i' => '/>/',
-        '/^ {0,3}<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:\s|\/?>|$)/i' => '',
-    ];
-
-    /** Regular expression matching a line with a single open or closing tag, which starts an HTML block if it doesn't continue a paragraph */
-    protected const HTML_LINE_PATTERN = '/^ {0,3}(?:<[a-z][a-z0-9-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:[^\s"\'=<>`]+|\'[^\']*\'|"[^"]*"))?)*\s*\/?>|<\/[a-z][a-z0-9-]*\s*>)\s*$/i';
-
     protected Bard $bard;
     protected ?Html $html = null;
-    /** @var array<string, string> Asset containers of the fields by field key like "set.field" or "field" from the blueprint of the entry */
-    protected array $containers = [];
-    /** @var array<string, bool> Grid fields by field key like "set.field" or "field" from the blueprint of the entry */
-    protected array $grids = [];
-    /** @var array<string, TextField> Types and Markdown settings of the text fields by field key like "set.field" or "field" from the blueprint of the entry */
-    protected array $texts = [];
-    /** @var array<string, bool> Video fields by field key like "set.field" or "field" from the blueprint of the entry */
-    protected array $videos = [];
-    /** @var array<string, bool> Link fields by field key like "set.field" or "field" from the blueprint of the entry */
-    protected array $links = [];
-    /** @var array<string, bool> If Link and Bard fields select entries across sites by field key like "set.field" or "field" from the blueprint of the entry */
-    protected array $across = [];
+    /** @var BlueprintFields Settings of the fields from the blueprint of the converted entry */
+    protected array $blueprint = Blueprints::BLUEPRINT;
     /** @var bool If links to entries refer to the entries of the site of the converted entry */
     protected bool $localize = true;
-    /** @var array<string, bool> List fields by field key like "set.field" or "field" from the blueprint of the entry */
-    protected array $lists = [];
-    /** @var array<string, ArrayField> Labels of the keys and column headers of the Array fields by field key like "set.field" or "field" from the blueprint of the entry */
-    protected array $arrays = [];
 
 
     /**
@@ -144,34 +82,9 @@ class Content
     public function __construct( protected \Closure $asset, protected \Closure $reference, protected string $container = 'assets',
         protected array $fields = self::FIELDS, protected ?\Closure $warn = null )
     {
-        $this->bard = new Bard( fn( string $href ) => $this->link( $href ) );
-    }
-
-
-    /**
-     * Returns the asset of a field value like "container::path" or its URL.
-     *
-     * Bard references the assets by their container and path like "asset::assets::images/a.jpg" or
-     * "statamic://asset::assets::images/a.jpg" while asset fields contain the path relative to the
-     * container of the field like "images/a.jpg".
-     *
-     * @param string $value Asset reference, path or URL
-     * @param string $container Handle of the asset container of plain paths
-     * @return string Asset like "assets::images/a.jpg", URLs and absolute paths are unchanged, empty if there's no asset
-     */
-    public static function asset( string $value, string $container ): string
-    {
-        $value = trim( (string) preg_replace( '/^statamic:\/\//', '', trim( $value ) ) );
-
-        if( preg_match( '/^asset::([^:\/]+)::(.+)$/s', $value, $match ) ) {
-            return $match[1] . '::' . ltrim( $match[2], '/' );
-        }
-
-        if( $value === '' || preg_match( '/^[a-z][a-z0-9+.-]*:/i', $value ) || str_starts_with( $value, '/' ) ) {
-            return $value;
-        }
-
-        return $container . '::' . $value;
+        $this->bard = new Bard( fn( string $href ) => $this->link( $href ),
+            fn( string $src, string $alt ) => ( $src = Assets::asset( $src, $this->container ) ) !== '' ? ( $this->asset )( $src, $alt ) : null,
+            fn( array $values ) => $this->set( $values ), $warn );
     }
 
 
@@ -184,110 +97,21 @@ class Content
      */
     public function container( int|string|null $field, ?string $set = null ): string
     {
-        return is_string( $field ) ? $this->setting( $this->containers, $field, $set ) ?? $this->container : $this->container;
+        return is_string( $field ) ? $this->setting( $this->blueprint['containers'], $field, $set ) ?? $this->container : $this->container;
     }
 
 
     /**
-     * Sets the asset containers of the asset fields from the blueprint of the converted entry.
+     * Sets the settings of the fields from the blueprint of the converted entry.
      *
-     * @param array<string, string> $containers Container handles by field handle
+     * The content of Grid fields isn't imported, missing settings are empty.
+     *
+     * @param BlueprintFields $blueprint Field settings like returned by Blueprints::get()
      * @return static Same object for fluent calls
      */
-    public function containers( array $containers ): static
+    public function blueprint( array $blueprint ): static
     {
-        $this->containers = $containers;
-        return $this;
-    }
-
-
-    /**
-     * Sets the Grid fields from the blueprint of the converted entry, their content isn't imported.
-     *
-     * @param array<string, bool> $grids TRUE by field key like "set.field" or "field"
-     * @return static Same object for fluent calls
-     */
-    public function grids( array $grids ): static
-    {
-        $this->grids = $grids;
-        return $this;
-    }
-
-
-    /**
-     * Sets the types and Markdown settings of the text fields from the blueprint of the converted entry.
-     *
-     * @param array<string, TextField> $texts Field type and settings by field key like "set.field" or "field"
-     * @return static Same object for fluent calls
-     */
-    public function texts( array $texts ): static
-    {
-        $this->texts = $texts;
-        return $this;
-    }
-
-
-    /**
-     * Sets the Video fields from the blueprint of the converted entry.
-     *
-     * @param array<string, bool> $videos TRUE by field key like "set.field" or "field"
-     * @return static Same object for fluent calls
-     */
-    public function videos( array $videos ): static
-    {
-        $this->videos = $videos;
-        return $this;
-    }
-
-
-    /**
-     * Sets the Link fields from the blueprint of the converted entry.
-     *
-     * @param array<string, bool> $links TRUE by field key like "set.field" or "field"
-     * @return static Same object for fluent calls
-     */
-    public function links( array $links ): static
-    {
-        $this->links = $links;
-        return $this;
-    }
-
-
-    /**
-     * Sets if the Link and Bard fields from the blueprint of the converted entry select entries across sites.
-     *
-     * @param array<string, bool> $across TRUE if entries are selected across sites, FALSE if not by field key like "set.field" or "field"
-     * @return static Same object for fluent calls
-     */
-    public function across( array $across ): static
-    {
-        $this->across = $across;
-        return $this;
-    }
-
-
-    /**
-     * Sets the List fields from the blueprint of the converted entry.
-     *
-     * @param array<string, bool> $lists TRUE by field key like "set.field" or "field"
-     * @return static Same object for fluent calls
-     */
-    public function lists( array $lists ): static
-    {
-        $this->lists = $lists;
-        return $this;
-    }
-
-
-    /**
-     * Sets the Array fields from the blueprint of the converted entry.
-     *
-     * @param array<string, ArrayField> $arrays Labels by key and column headers of the arrays by field key like "set.field" or "field"
-     * @return static Same object for fluent calls
-     */
-    public function arrays( array $arrays ): static
-    {
-        $this->arrays = $arrays;
+        $this->blueprint = $blueprint + Blueprints::BLUEPRINT;
         return $this;
     }
 
@@ -309,11 +133,11 @@ class Content
 
         foreach( $data as $key => $value )
         {
-            if( is_string( $key ) && ( in_array( $key, static::ASSET_KEYS, true ) || $this->setting( $this->containers, $key, $set ) !== null ) )
+            if( is_string( $key ) && ( in_array( $key, static::ASSET_KEYS, true ) || $this->setting( $this->blueprint['containers'], $key, $set ) !== null ) )
             {
                 foreach( (array) $value as $path )
                 {
-                    if( is_string( $path ) && ( $asset = self::asset( $path, $this->container( $key, $set ) ) ) !== '' ) {
+                    if( is_string( $path ) && ( $asset = Assets::asset( $path, $this->container( $key, $set ) ) ) !== '' ) {
                         $assets[] = $asset;
                     }
                 }
@@ -342,7 +166,8 @@ class Content
 
         foreach( $this->fields as $field )
         {
-            if( !empty( $data[$field] ) ) {
+            // texts like "0" are content
+            if( !in_array( $data[$field] ?? null, [null, false, '', []], true ) ) {
                 $contents[] = is_array( $data[$field] ) && $this->isTable( $data[$field] )
                     ? $this->table( $data[$field], !empty( $data['first_row_headers'] ) )
                     : $this->elements( $data[$field], $field );
@@ -351,7 +176,7 @@ class Content
 
         foreach( $data as $field => $value )
         {
-            if( $this->warn && is_array( $value ) && !in_array( $field, $this->fields, true ) && ( $this->isBard( $value ) || $this->isReplicator( $value ) ) ) {
+            if( $this->warn && is_array( $value ) && !in_array( $field, $this->fields, true ) && ( Bard::isBard( $value ) || $this->isReplicator( $value ) ) ) {
                 ( $this->warn )( "field:{$field}", "Field \"{$field}\" contains content which isn't imported, add it to the --fields option to import it" );
             }
         }
@@ -374,26 +199,55 @@ class Content
      */
     public function elements( mixed $value, ?string $field = null, ?string $set = null ): array
     {
-        // Statamic links to the entries of the current site unless the field selects entries across sites
-        if( $field !== null && ( $localize = !$this->setting( $this->across, $field, $set ) ) !== $this->localize )
-        {
-            $this->localize = $localize;
-
-            try {
-                return $this->elements( $value, $field, $set );
-            } finally {
-                $this->localize = !$localize;
-            }
+        if( $field === null ) {
+            return $this->convert( $value, $field, $set );
         }
 
-        if( $field !== null && $this->warn && ( $this->setting( $this->texts, $field, $set )['antlers'] ?? false )
+        // Statamic links to the entries of the current site unless the field selects entries across sites
+        return $this->localized( !$this->setting( $this->blueprint['across'], $field, $set ), fn() => $this->convert( $value, $field, $set ) );
+    }
+
+
+    /**
+     * Calls the closure while links to entries refer to the entries of the current site or not.
+     *
+     * The setting is used by link() if the links of nested values like Bard fields are converted.
+     *
+     * @param bool $localize If links to entries refer to the entries of the site of the converted entry
+     * @param \Closure(): ContentElements $callback Converts the value
+     * @return ContentElements
+     */
+    protected function localized( bool $localize, \Closure $callback ): array
+    {
+        $previous = $this->localize;
+        $this->localize = $localize;
+
+        try {
+            return $callback();
+        } finally {
+            $this->localize = $previous;
+        }
+    }
+
+
+    /**
+     * Converts a Statamic field value into Pagible content elements, see elements().
+     *
+     * @param mixed $value Field value
+     * @param string|null $field Field handle to get the type of text fields from the blueprint
+     * @param string|null $set Handle of the Replicator or Bard set containing the field
+     * @return ContentElements
+     */
+    protected function convert( mixed $value, ?string $field, ?string $set ): array
+    {
+        if( $field !== null && $this->warn && ( $this->setting( $this->blueprint['texts'], $field, $set )['antlers'] ?? false )
             && str_contains( is_string( $value ) ? $value : (string) json_encode( $value ), '{{' ) )
         {
             ( $this->warn )( "antlers:{$field}", "Field \"{$field}\" contains Antlers tags, they aren't evaluated and are imported as text" );
         }
 
         // Code fields store the code or the code and its language if the language can be selected
-        if( is_string( $value ) && $field !== null && ( $settings = $this->setting( $this->texts, $field, $set ) ) !== null && $settings['type'] === 'code' ) {
+        if( is_string( $value ) && $field !== null && ( $settings = $this->setting( $this->blueprint['texts'], $field, $set ) ) !== null && $settings['type'] === 'code' ) {
             return $this->codeContent( $value, $settings['mode'] ?? 'htmlmixed' );
         }
 
@@ -405,7 +259,7 @@ class Content
             return $this->table( $value );
         }
 
-        if( is_array( $value ) && $value !== [] && ( $field !== null && $this->setting( $this->grids, $field, $set ) || $this->isGrid( $value ) ) )
+        if( is_array( $value ) && $value !== [] && ( $field !== null && $this->setting( $this->blueprint['grids'], $field, $set ) || $this->isGrid( $value ) ) )
         {
             if( $this->warn ) {
                 ( $this->warn )( 'grid:' . ( $field ?? '' ), 'Grid field' . ( $field !== null ? " \"{$field}\"" : '' ) . ' isn\'t imported, only Bard, Replicator, Markdown, Text, Textarea and HTML fields' );
@@ -413,16 +267,17 @@ class Content
             return Elements::content();
         }
 
-        if( is_array( $value ) && $this->isBard( $value ) ) {
-            return $this->bard( $this->unwrap( $value ) );
+        if( is_array( $value ) && Bard::isBard( $value ) ) {
+            return $this->bard->content( $value );
         }
 
         if( is_array( $value ) && $this->isReplicator( $value ) ) {
-            return Elements::merge( ...array_map( fn( $set ) => is_array( $set ) ? $this->replicatorSet( $set ) : null, $value ) );
+            // disabled sets are hidden by Statamic
+            return Elements::merge( ...array_map( fn( $set ) => is_array( $set ) && ( $set['enabled'] ?? true ) !== false ? $this->set( $set ) : null, $value ) );
         }
 
         if( is_string( $value ) ) {
-            return $this->markdownOrHtml( $value, $field, $set );
+            return $this->markdown( $value, $field, $set );
         }
 
         // Group fields store their fields by handle
@@ -457,174 +312,6 @@ class Content
 
 
     /**
-     * Converts Bard ProseMirror content into Pagible content elements.
-     *
-     * @param array<int|string, mixed> $nodes Bard nodes
-     * @return ContentElements
-     */
-    protected function bard( array $nodes ): array
-    {
-        $contents = [];
-        $buffer = '';
-
-        foreach( $nodes as $node )
-        {
-            if( !is_array( $node ) ) {
-                continue;
-            }
-
-            // images are inline nodes in Bard paragraphs, the paragraph is split at the images
-            if( ( $node['type'] ?? '' ) === 'paragraph' && $this->hasImage( $node, false ) )
-            {
-                array_push( $contents, ...$this->bardParagraph( $node, $buffer ) );
-                continue;
-            }
-
-            if( $this->warn && !in_array( $node['type'] ?? '', ['paragraph', 'image', 'set'], true ) && $this->hasImage( $node, true ) ) {
-                ( $this->warn )( 'bard:image', "Images in Bard lists, quotes and tables aren't imported, only images in paragraphs" );
-            }
-
-            $content = match( $node['type'] ?? '' ) {
-                'heading' => Elements::content( Elements::create( 'heading', [
-                    'level' => Bard::level( $node['attrs']['level'] ?? 2 ),
-                    'title' => trim( (string) preg_replace( '/\s+/', ' ', $this->bard->text( $node ) ) ),
-                ] ) ),
-                'codeBlock' => Elements::content( Elements::create( 'code', [
-                    'language' => $this->language( (string) ( $node['attrs']['language'] ?? '' ) ),
-                    'text' => $this->bard->text( $node ),
-                ] ) ),
-                // disabled sets are hidden by Statamic
-                'set' => ( $node['attrs']['enabled'] ?? true ) !== false ? $this->set( (array) ( $node['attrs']['values'] ?? [] ) ) ?? Elements::content() : Elements::content(),
-                'image' => $this->bardImage( $node ) ?? Elements::content(),
-                'horizontalRule' => Elements::content( Elements::create( 'html', ['text' => '<hr>'] ) ),
-                'table' => $this->bardTable( $node ) ?? Elements::content(),
-                default => null,
-            };
-
-            if( $content === null ) {
-                $buffer .= $this->bard->markdown( $node );
-                continue;
-            }
-
-            $contents[] = $this->flush( $buffer );
-            $contents[] = $content;
-        }
-
-        $contents[] = $this->flush( $buffer );
-
-        return Elements::merge( ...$contents );
-    }
-
-
-    /**
-     * Converts a Bard image node into a Pagible image element.
-     *
-     * @param array<mixed> $node Bard image node
-     * @return ContentElements|null
-     */
-    protected function bardImage( array $node ): ?array
-    {
-        $src = $node['attrs']['src'] ?? '';
-
-        if( !is_string( $src ) || ( $src = self::asset( $src, $this->container ) ) === '' ) {
-            return null;
-        }
-
-        return Elements::imageContent( ( $this->asset )( $src, (string) ( $node['attrs']['alt'] ?? '' ) ) );
-    }
-
-
-    /**
-     * Converts a Bard paragraph containing images into text and image elements.
-     *
-     * The text before an image is added to the buffer and returned with the image element, the text
-     * after the last image remains in the buffer.
-     *
-     * @param array<mixed> $node Bard paragraph node
-     * @param string $buffer Markdown text which isn't converted yet
-     * @return array<int, ContentElements|null> Text and image elements
-     */
-    protected function bardParagraph( array $node, string &$buffer ): array
-    {
-        $contents = [];
-        $part = [];
-
-        foreach( (array) ( $node['content'] ?? [] ) as $child )
-        {
-            if( !is_array( $child ) || ( $child['type'] ?? '' ) !== 'image' )
-            {
-                $part[] = $child;
-                continue;
-            }
-
-            if( $part !== [] ) {
-                $buffer .= $this->bard->markdown( ['content' => $part] + $node );
-                $part = [];
-            }
-
-            $contents[] = $this->flush( $buffer );
-            $contents[] = $this->bardImage( $child );
-        }
-
-        if( $part !== [] ) {
-            $buffer .= $this->bard->markdown( ['content' => $part] + $node );
-        }
-
-        return $contents;
-    }
-
-
-    /**
-     * Converts a Bard table node into a Pagible table element.
-     *
-     * @param array<mixed> $node Bard table node
-     * @return ContentElements|null
-     */
-    protected function bardTable( array $node ): ?array
-    {
-        if( !( $table = $this->bard->table( $node ) ) ) {
-            return null;
-        }
-
-        return Elements::content( Elements::create( 'table', ['title' => '', 'header' => $table['header'], 'table' => $table['rows']] ) );
-    }
-
-
-    /**
-     * Returns the accumulated Markdown text as text element and empties the buffer.
-     *
-     * @param string $buffer Markdown text
-     * @return ContentElements|null
-     */
-    protected function flush( string &$buffer ): ?array
-    {
-        $text = trim( $buffer );
-        $buffer = '';
-
-        return $text !== '' ? Elements::content( $this->textElement( $text ) ) : null;
-    }
-
-
-    /**
-     * Tests if the Bard node contains images.
-     *
-     * @param array<mixed> $node Bard node
-     * @param bool $deep TRUE to test all descendants, FALSE to test the child nodes only
-     */
-    protected function hasImage( array $node, bool $deep ): bool
-    {
-        foreach( (array) ( $node['content'] ?? [] ) as $child )
-        {
-            if( is_array( $child ) && ( ( $child['type'] ?? '' ) === 'image' || $deep && $this->hasImage( $child, true ) ) ) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-
-    /**
      * Returns a code element for the code.
      *
      * @param string $code Code text
@@ -637,35 +324,26 @@ class Content
             return Elements::content();
         }
 
-        return Elements::content( Elements::create( 'code', ['language' => $this->language( $lang ), 'text' => $code] ) );
+        return Elements::content( Elements::create( 'code', ['language' => Bard::language( $lang ), 'text' => $code] ) );
     }
 
 
     /**
-     * Returns the Pagible language of the Statamic Code field mode.
+     * Returns the first of the fields which isn't empty.
      *
-     * @param string $mode Code field mode like "htmlmixed" or "php"
-     * @return string Pagible language like "html" or "php"
-     */
-    protected function language( string $mode ): string
-    {
-        $mode = strtolower( trim( $mode ) );
-        return static::CODE_LANGUAGES[$mode] ?? $mode;
-    }
-
-
-    /**
-     * Returns the first of the fields which is set.
+     * Empty fields like "callout_text: ''" are skipped, so the content of the following fields isn't lost.
      *
      * @param array<mixed> $values Fields of the set
      * @param array<int, string> $fields Field handles in the order they are used
-     * @return string|null Field handle or NULL if none of the fields is set
+     * @return string|null Field handle or NULL if all of the fields are empty
      */
     protected function field( array $values, array $fields ): ?string
     {
         foreach( $fields as $field )
         {
-            if( isset( $values[$field] ) ) {
+            $value = $values[$field] ?? null;
+
+            if( $value !== null && $value !== [] && ( !is_string( $value ) || trim( $value ) !== '' ) ) {
                 return $field;
             }
         }
@@ -680,7 +358,8 @@ class Content
      * Bard, Replicator, Table, Group, Markdown, Textarea and Code fields are converted, Text fields and fields of
      * unknown type only if they are named like text fields because Text fields often contain button labels,
      * anchors or CSS classes. Text fields named like headings become headings, images of asset fields become
-     * image elements with the "alt" or "caption" field of the set, videos and audio files become video and audio
+     * image elements and the first image of the set uses the "alt" and "caption" fields of the set, which are
+     * only imported as texts if the set has no image, videos and audio files become video and audio
      * elements and other files become file elements. Video fields embed the players or the video files, Link
      * fields become links with the text of their label fields, List fields bullet lists and Array fields tables
      * with the keys or their labels in the first column. Grid fields are skipped because a warning
@@ -694,59 +373,76 @@ class Content
     {
         $contents = [];
         // fields of unknown type are Link fields if their values are references only Link fields store
-        $links = array_values( array_filter( array_keys( $values ), fn( $field ) => is_string( $field ) && ( $this->setting( $this->links, $field, $set )
-            || $this->setting( $this->texts, $field, $set ) === null && is_string( $values[$field] ) && preg_match( static::LINK_VALUE_PATTERN, trim( $values[$field] ) ) ) ) );
+        $links = array_values( array_filter( array_keys( $values ), fn( $field ) => is_string( $field ) && ( $this->setting( $this->blueprint['links'], $field, $set )
+            || $this->setting( $this->blueprint['texts'], $field, $set ) === null && is_string( $values[$field] ) && preg_match( static::LINK_VALUE_PATTERN, trim( $values[$field] ) ) ) ) );
         // the labels of links are only used for the links and not imported as text too
         $labels = $this->labels( $values, $links );
+        // positions of the alt and caption fields in the contents, they are texts if no image uses them
+        $captions = [];
+        $first = true;
 
         foreach( $values as $field => $value )
         {
-            if( !is_string( $field ) || empty( $value ) || in_array( $field, $labels, true ) || in_array( $field, static::SET_KEYS, true ) || $this->setting( $this->grids, $field, $set ) ) {
+            if( !is_string( $field ) || in_array( $value, [null, false, '', []], true ) || in_array( $field, $labels, true ) || in_array( $field, static::SET_KEYS, true ) || $this->setting( $this->blueprint['grids'], $field, $set ) ) {
                 continue;
             }
 
-            $type = $this->setting( $this->texts, $field, $set )['type'] ?? null;
+            $type = $this->setting( $this->blueprint['texts'], $field, $set )['type'] ?? null;
 
             if( in_array( $field, $links, true ) )
             {
                 $label = isset( $labels[$field] ) ? (string) $values[$labels[$field]] : '';
-                $contents[] = is_string( $value ) ? $this->linkContent( $value, $label, !$this->setting( $this->across, $field, $set ) ) : null;
+                $contents[] = is_string( $value ) ? $this->linkContent( $value, $label, !$this->setting( $this->blueprint['across'], $field, $set ) ) : null;
             }
-            elseif( is_array( $value ) && $this->setting( $this->lists, $field, $set ) )
+            elseif( is_array( $value ) && $this->setting( $this->blueprint['lists'], $field, $set ) )
             {
                 $contents[] = $this->listContent( $value );
             }
-            elseif( is_array( $value ) && ( $settings = $this->setting( $this->arrays, $field, $set ) ) !== null )
+            elseif( is_array( $value ) && ( $settings = $this->setting( $this->blueprint['arrays'], $field, $set ) ) !== null )
             {
                 $contents[] = $this->arrayContent( $value, $settings );
             }
-            elseif( is_string( $value ) && $this->setting( $this->videos, $field, $set ) )
+            elseif( is_string( $value ) && $this->setting( $this->blueprint['videos'], $field, $set ) )
             {
                 $contents[] = $this->video( $value, $field, $set );
             }
-            elseif( in_array( $field, static::ASSET_KEYS, true ) || $this->setting( $this->containers, $field, $set ) !== null )
+            elseif( in_array( $field, static::ASSET_KEYS, true ) || $this->setting( $this->blueprint['containers'], $field, $set ) !== null )
             {
+                // the alt text and caption belong to the first image of the set which can be imported like in setImage()
                 foreach( (array) $value as $path )
                 {
-                    if( is_string( $path ) && preg_match( static::FILE_PATTERN, $path ) && ( $asset = self::asset( $path, $this->container( $field, $set ) ) ) !== '' ) {
-                        $contents[] = preg_match( static::IMAGE_PATTERN, $path ) ? $this->image( $asset, $values ) : $this->media( $asset );
+                    if( !is_string( $path ) || !preg_match( static::FILE_PATTERN, $path ) || ( $asset = Assets::asset( $path, $this->container( $field, $set ) ) ) === '' ) {
+                        continue;
+                    }
+
+                    if( !preg_match( Assets::IMAGE_PATTERN, $path ) ) {
+                        $contents[] = $this->media( $asset );
+                    } elseif( ( $contents[] = $first ? $this->image( $asset, $values ) : Elements::imageContent( ( $this->asset )( $asset ) ) ) !== null ) {
+                        $first = false;
                     }
                 }
             }
             elseif( is_string( $value ) && in_array( $field, static::HEADING_FIELDS, true ) && in_array( $type, [null, 'text'], true ) )
             {
-                $title = trim( (string) preg_replace( '/\s+/', ' ', $value ) );
-                $level = Bard::level( $values['level'] ?? $values['heading_level'] ?? 2 );
-                $contents[] = $title !== '' ? Elements::content( Elements::create( 'heading', ['level' => $level, 'title' => $title] ) ) : null;
+                $contents[] = Tags::collapse( $value ) !== '' ? Bard::heading( $this->headingLevel( $values ), $value ) : null;
             }
             elseif( is_array( $value ) && $this->isTable( $value ) )
             {
                 $contents[] = $this->table( $value, !empty( $values['first_row_headers'] ) );
             }
+            elseif( in_array( $field, ['alt', 'caption'], true ) && is_string( $value ) && in_array( $type, static::CONTENT_TYPES, true ) )
+            {
+                $captions[count( $contents )] = $field;
+                $contents[] = null;
+            }
             elseif( is_array( $value ) || in_array( $type, static::CONTENT_TYPES, true ) || in_array( $field, static::TEXT_FIELDS, true ) )
             {
                 $contents[] = $this->elements( $value, $field, $set );
             }
+        }
+
+        foreach( $first ? $captions : [] as $pos => $field ) {
+            $contents[$pos] = $this->elements( $values[$field], $field, $set );
         }
 
         return Elements::merge( ...$contents );
@@ -774,7 +470,7 @@ class Content
             }
 
             if( is_scalar( $key ) && is_scalar( $item ) && ( $item = trim( (string) $item ) ) !== '' ) {
-                $rows[] = [$this->plain( $settings['labels'][(string) $key] ?? (string) $key ), $this->plain( $item )];
+                $rows[] = [Markdown::plain( $settings['labels'][(string) $key] ?? (string) $key ), Markdown::plain( $item )];
             }
         }
 
@@ -782,7 +478,7 @@ class Content
             return null;
         }
 
-        $headers = array_map( fn( $header ) => $this->plain( $header ), $settings['headers'] );
+        $headers = array_map( fn( $header ) => Markdown::plain( $header ), $settings['headers'] );
         $header = array_filter( $headers, fn( $cell ) => $cell !== '' ) !== [];
 
         return Elements::content( Elements::create( 'table', [
@@ -838,17 +534,17 @@ class Content
      */
     protected function listContent( array $value ): ?array
     {
-        $items = array_filter( array_map( fn( $item ) => is_scalar( $item ) ? trim( (string) preg_replace( '/\s+/', ' ', (string) $item ) ) : '', $value ), fn( $item ) => $item !== '' );
+        $items = array_filter( array_map( fn( $item ) => is_scalar( $item ) ? Tags::collapse( (string) $item ) : '', $value ), fn( $item ) => $item !== '' );
 
         if( !$items ) {
             return null;
         }
 
-        if( array_filter( $items, fn( $item ) => preg_match( static::TAG_PATTERN, $item ) === 1 ) ) {
-            return $this->html()->elements( '<ul>' . implode( '', array_map( fn( $item ) => '<li>' . ( preg_match( static::TAG_PATTERN, $item ) ? $item : e( $item ) ) . '</li>', $items ) ) . '</ul>' );
+        if( array_filter( $items, fn( $item ) => preg_match( Markdown::TAG_PATTERN, $item ) === 1 ) ) {
+            return $this->html()->elements( '<ul>' . implode( '', array_map( fn( $item ) => '<li>' . ( preg_match( Markdown::TAG_PATTERN, $item ) ? $item : e( $item ) ) . '</li>', $items ) ) . '</ul>' );
         }
 
-        return Elements::content( $this->textElement( implode( "\n", array_map( fn( $item ) => '- ' . $this->plain( $item ), $items ) ) ) );
+        return Elements::content( Bard::element( implode( "\n", array_map( fn( $item ) => '- ' . Markdown::plain( $item ), $items ) ) ) );
     }
 
 
@@ -877,12 +573,13 @@ class Content
             return null;
         }
 
-        $label = trim( (string) preg_replace( '/\s+/', ' ', $label ) ) ?: $url;
+        // labels like "0" are used too
+        $label = ( $label = Tags::collapse( $label ) ) !== '' ? $label : $url;
         $text = $this->bard->markdown( ['type' => 'paragraph', 'content' => [
             ['type' => 'text', 'text' => $label, 'marks' => [['type' => 'link', 'attrs' => ['href' => $url]]]],
         ]] );
 
-        return Elements::content( $this->textElement( trim( $text ) ) );
+        return Elements::content( Bard::element( trim( $text ) ) );
     }
 
 
@@ -898,7 +595,8 @@ class Content
         $caption = is_string( $values['caption'] ?? null ) ? trim( $values['caption'] ) : '';
         $alt = is_string( $values['alt'] ?? null ) && trim( $values['alt'] ) !== '' ? trim( $values['alt'] ) : $caption;
 
-        return Elements::imageContent( ( $this->asset )( $asset, $alt ), $caption );
+        // the caption is plain text and becomes the Markdown text of the image-text element
+        return Elements::imageContent( ( $this->asset )( $asset, $alt ), Markdown::plain( $caption ) );
     }
 
 
@@ -922,6 +620,30 @@ class Content
         };
 
         return Elements::fileContent( $type, $fileId );
+    }
+
+
+    /**
+     * Converts a Markdown or HTML string into Pagible content elements using the settings of the field.
+     *
+     * Links to entries and assets of Bard fields saving HTML and of Markdown fields are resolved.
+     *
+     * @param string $text Markdown, HTML or plain text
+     * @param string|null $field Field handle to get the type of the field from the blueprint
+     * @param string|null $set Handle of the Replicator or Bard set containing the field
+     * @return ContentElements
+     */
+    protected function markdown( string $text, ?string $field = null, ?string $set = null ): array
+    {
+        if( ( $text = trim( $text ) ) === '' ) {
+            return Elements::content();
+        }
+
+        if( str_contains( $text, 'statamic://' ) ) {
+            $text = $this->references( $text );
+        }
+
+        return Markdown::elements( $text, $field !== null ? $this->setting( $this->blueprint['texts'], $field, $set ) : null, $this->html() );
     }
 
 
@@ -951,32 +673,12 @@ class Content
     protected function html(): Html
     {
         return $this->html ??= new Html( function( string $tag ) {
-            if( !( $source = Html::decodedSource( $tag ) ) || ( $src = self::asset( $source['src'], $this->container ) ) === '' ) {
+            if( !( $source = Tags::decodedSource( $tag ) ) || ( $src = Assets::asset( $source['src'], $this->container ) ) === '' ) {
                 return null;
             }
 
             return ( $this->asset )( $src, $source['alt'] );
         }, $this->warn ? fn( string $msg ) => ( $this->warn )( $msg, $msg ) : null );
-    }
-
-
-    /**
-     * Tests if the value looks like Bard ProseMirror content.
-     *
-     * Replicator sets can be named like Bard nodes, e.g. "image", but have other fields than Bard nodes.
-     *
-     * @param array<mixed> $value Field value
-     */
-    protected function isBard( array $value ): bool
-    {
-        if( ( $value['type'] ?? null ) === 'doc' ) {
-            return true;
-        }
-
-        $first = $value[0] ?? null;
-
-        return array_is_list( $value ) && is_array( $first ) && in_array( $first['type'] ?? null, static::BARD_TYPES, true )
-            && array_diff( array_keys( $first ), static::BARD_KEYS ) === [] || $this->isInlineBard( $value );
     }
 
 
@@ -998,18 +700,7 @@ class Content
      */
     protected function isTable( array $value ): bool
     {
-        if( $value === [] || !array_is_list( $value ) ) {
-            return false;
-        }
-
-        foreach( $value as $row )
-        {
-            if( !is_array( $row ) || array_keys( $row ) !== ['cells'] || !is_array( $row['cells'] ) ) {
-                return false;
-            }
-        }
-
-        return true;
+        return Bard::listOf( $value, fn( $row ) => is_array( $row ) && array_keys( $row ) === ['cells'] && is_array( $row['cells'] ) );
     }
 
 
@@ -1020,44 +711,7 @@ class Content
      */
     protected function isGrid( array $value ): bool
     {
-        if( $value === [] || !array_is_list( $value ) ) {
-            return false;
-        }
-
-        foreach( $value as $row )
-        {
-            if( !is_array( $row ) || $row === [] || array_is_list( $row ) || isset( $row['type'] ) ) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-
-    /**
-     * Tests if the value looks like inline Bard content, i.e. text nodes without paragraphs.
-     *
-     * Bard fields with the "inline" option store their text nodes and line breaks only.
-     *
-     * @param array<mixed> $value Field value
-     */
-    protected function isInlineBard( array $value ): bool
-    {
-        if( $value === [] || !array_is_list( $value ) ) {
-            return false;
-        }
-
-        foreach( $value as $node )
-        {
-            if( !is_array( $node ) || !in_array( $node['type'] ?? null, static::INLINE_TYPES, true ) || array_diff( array_keys( $node ), static::BARD_KEYS ) !== []
-                || ( $node['type'] === 'text' && !is_string( $node['text'] ?? null ) ) )
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return Bard::listOf( $value, fn( $row ) => is_array( $row ) && $row !== [] && !array_is_list( $row ) && !isset( $row['type'] ) );
     }
 
 
@@ -1068,255 +722,7 @@ class Content
      */
     protected function isReplicator( array $value ): bool
     {
-        if( $value === [] || !array_is_list( $value ) ) {
-            return false;
-        }
-
-        foreach( $value as $set )
-        {
-            if( !is_array( $set ) || !is_string( $set['type'] ?? null ) ) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-
-    /**
-     * Converts a Markdown or HTML string into Pagible content elements.
-     *
-     * HTML starting with a block tag and Markdown with inline HTML are converted and sanitized by the HTML converter.
-     * The text of Text and Textarea fields is plain text or HTML, Bard fields saving HTML contain HTML and Markdown
-     * fields use their settings from the blueprint. Markdown using footnotes, attributes or description lists
-     * which Pagible doesn't support, Markdown fields with smart punctuation and Markdown with images, whose
-     * assets are imported as files by the HTML converter, are converted to HTML like Statamic.
-     *
-     * @param string $text Markdown, HTML or plain text
-     * @param string|null $field Field handle to get the type of the field from the blueprint
-     * @param string|null $set Handle of the Replicator or Bard set containing the field
-     * @return ContentElements
-     */
-    protected function markdownOrHtml( string $text, ?string $field = null, ?string $set = null ): array
-    {
-        if( ( $text = trim( $text ) ) === '' ) {
-            return Elements::content();
-        }
-
-        // links to entries and assets of Bard fields saving HTML and of Markdown fields are resolved
-        if( str_contains( $text, 'statamic://' ) ) {
-            $text = $this->references( $text );
-        }
-
-        $settings = $field !== null ? $this->setting( $this->texts, $field, $set ) : null;
-        $type = $settings['type'] ?? null;
-        $escape = $settings['escape'] ?? false;
-
-        if( $type === 'bard' || $type !== 'markdown' && preg_match( static::BLOCK_HTML_PATTERN, $text ) ) {
-            return $this->html()->elements( $text );
-        }
-
-        $html = !$escape && preg_match( static::TAG_PATTERN, $text );
-
-        // Text and Textarea fields aren't Markdown, so Markdown characters in their text are escaped
-        if( in_array( $type, ['text', 'textarea'], true ) ) {
-            return $html ? $this->html()->elements( $text ) : Elements::content( Elements::create( 'text', ['text' => $this->plain( $text )] ) );
-        }
-
-        if( ( $settings['smart'] ?? false ) || preg_match( static::EXTENDED_PATTERN, $text ) || preg_match( static::IMAGE_MD_PATTERN, $text ) ) {
-            return $this->html()->elements( $this->render( $text, $settings ) );
-        }
-
-        $text = $this->markdown( $text, $settings['breaks'] ?? true, $settings['links'] ?? false, $escape );
-
-        // Markdown with inline HTML is converted to HTML first so the HTML converter sanitizes it
-        if( $html ) {
-            return $this->html()->elements( Str::markdown( $text ) );
-        }
-
-        return Elements::content( Elements::create( 'text', ['text' => $text] ) );
-    }
-
-
-    /**
-     * Applies the line break, link and HTML settings of Statamic Markdown fields to the Markdown text.
-     *
-     * Statamic converts single line breaks into line breaks (automatic_line_breaks) and doesn't link URLs
-     * (automatic_links) by default while Pagible renders single line breaks as spaces and links URLs. Code
-     * blocks, HTML blocks, code spans, HTML tags and autolinks like <https://...> are left as they are. HTML
-     * of fields escaping markup (escape_markup) is escaped and shown as text.
-     *
-     * @param string $text Markdown text
-     * @param bool $breaks If single line breaks become line breaks
-     * @param bool $links If URLs and e-mail addresses are linked automatically
-     * @param bool $escape If HTML is shown as text
-     * @return string Markdown text
-     */
-    protected function markdown( string $text, bool $breaks, bool $links, bool $escape = false ): string
-    {
-        $lines = explode( "\n", str_replace( ["\r\n", "\r"], "\n", $text ) );
-        $fence = $end = null;
-        $code = $list = false;
-        $count = count( $lines );
-
-        foreach( $lines as $idx => $line )
-        {
-            $blank = trim( $line ) === '';
-            $start = $idx === 0 || trim( $lines[$idx - 1] ) === '';
-
-            if( $fence !== null )
-            {
-                if( preg_match( '/^ {0,3}(`{3,}|~{3,})\s*$/', $line, $match ) && $match[1][0] === $fence[0] && strlen( $match[1] ) >= strlen( $fence ) ) {
-                    $fence = null;
-                }
-                continue;
-            }
-
-            // HTML blocks end at their end condition or at a blank line
-            if( $end !== null )
-            {
-                if( $end === '' ? $blank : preg_match( $end, $line ) ) {
-                    $end = null;
-                }
-                continue;
-            }
-
-            if( preg_match( '/^ {0,3}(`{3,}|~{3,})/', $line, $match ) ) {
-                $fence = $match[1];
-                continue;
-            }
-
-            // indented code blocks follow a blank line or another code line but not a list item
-            $code = !$blank && preg_match( '/^(?: {4}|\t)/', $line ) && !$list && ( $code || $start );
-
-            if( $blank || $code ) {
-                continue;
-            }
-
-            if( !$escape && ( $end = $this->htmlBlock( $line, $start ) ) !== null )
-            {
-                if( $end !== '' && preg_match( $end, $line ) ) {
-                    $end = null;
-                }
-                continue;
-            }
-
-            if( preg_match( '/^\S/', $line ) ) {
-                $list = (bool) preg_match( '/^(?:[-+*]|\d+[.)])\s/', $line );
-            } elseif( preg_match( '/^\s+(?:[-+*]|\d+[.)])\s/', $line ) ) {
-                $list = true;
-            }
-
-            if( !$links || $escape )
-            {
-                // code spans, HTML tags and autolinks aren't escaped, HTML tags are escaped if markup is escaped
-                preg_match_all( '/(`+).*?(?<!`)\\1(?!`)|<[^>\\n]*>/', $line, $matches, PREG_OFFSET_CAPTURE );
-                $md = '';
-                $pos = 0;
-
-                foreach( $matches[0] as [$match, $offset] )
-                {
-                    $md .= $this->unlinked( substr( $line, $pos, $offset - $pos ), $links ) . ( $escape && preg_match( '/^<\/?[a-z][a-z0-9-]*(?:[\s\/][^>]*)?>$/i', $match ) ? '\\' . $match : $match );
-                    $pos = $offset + strlen( $match );
-                }
-
-                $line = $md . $this->unlinked( substr( $line, $pos ), $links );
-            }
-
-            if( $breaks && $idx + 1 < $count && trim( $lines[$idx + 1] ) !== '' && !preg_match( '/(?: {2}|\\\\)$/', $line ) ) {
-                $line .= '  ';
-            }
-
-            $lines[$idx] = $line;
-        }
-
-        return implode( "\n", $lines );
-    }
-
-
-    /**
-     * Returns the end condition of the HTML block starting with the line.
-     *
-     * @param string $line Markdown line
-     * @param bool $start If the line doesn't continue a paragraph
-     * @return string|null Regular expression matching the end of the block, empty if it ends at a blank line or NULL if the line doesn't start an HTML block
-     */
-    protected function htmlBlock( string $line, bool $start ): ?string
-    {
-        foreach( static::HTML_BLOCKS as $pattern => $end )
-        {
-            if( preg_match( $pattern, $line ) ) {
-                return $end;
-            }
-        }
-
-        // lines with a single tag can't interrupt a paragraph
-        return $start && preg_match( static::HTML_LINE_PATTERN, $line ) ? '' : null;
-    }
-
-
-    /**
-     * Returns the text converted from plain text to Markdown with escaped Markdown characters.
-     *
-     * @param string $text Plain text
-     * @return string Markdown text
-     */
-    protected function plain( string $text ): string
-    {
-        return trim( $this->bard->markdown( ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => trim( $text )]]] ) );
-    }
-
-
-    /**
-     * Returns the Markdown text of a text field for quotes and callouts, which can't contain blocks.
-     *
-     * @param string $text Text of the field
-     * @param TextField|null $settings Type and Markdown settings of the field or NULL if unknown
-     * @return string Markdown text
-     */
-    protected function prepare( string $text, ?array $settings ): string
-    {
-        if( in_array( $settings['type'] ?? null, ['text', 'textarea'], true ) ) {
-            return $this->plain( $text );
-        }
-
-        return $this->markdown( trim( $text ), $settings['breaks'] ?? true, $settings['links'] ?? false, $settings['escape'] ?? false );
-    }
-
-
-    /**
-     * Converts Markdown to HTML with the CommonMark extensions Statamic uses.
-     *
-     * @param string $text Markdown text
-     * @param TextField|null $settings Type and Markdown settings of the field or NULL if unknown
-     * @return string HTML which must be sanitized
-     */
-    protected function render( string $text, ?array $settings ): string
-    {
-        $config = ['html_input' => ( $settings['escape'] ?? false ) ? 'escape' : 'allow', 'allow_unsafe_links' => false];
-
-        if( $settings['breaks'] ?? true ) {
-            $config['renderer'] = ['soft_break' => "<br />\n"];
-        }
-
-        $env = new Environment( $config );
-        $env->addExtension( new Extension\CommonMark\CommonMarkCoreExtension() );
-        $env->addExtension( new Extension\Table\TableExtension() );
-        $env->addExtension( new Extension\Attributes\AttributesExtension() );
-        $env->addExtension( new Extension\Strikethrough\StrikethroughExtension() );
-        $env->addExtension( new Extension\DescriptionList\DescriptionListExtension() );
-        $env->addExtension( new Extension\Footnote\FootnoteExtension() );
-        $env->addExtension( new Extension\TaskList\TaskListExtension() );
-
-        if( $settings['links'] ?? false ) {
-            $env->addExtension( new Extension\Autolink\AutolinkExtension() );
-        }
-
-        if( $settings['smart'] ?? false ) {
-            $env->addExtension( new Extension\SmartPunct\SmartPunctExtension() );
-        }
-
-        return (string) ( new MarkdownConverter( $env ) )->convert( $text );
+        return Bard::listOf( $value, fn( $set ) => is_array( $set ) && is_string( $set['type'] ?? null ) );
     }
 
 
@@ -1336,18 +742,6 @@ class Content
 
 
     /**
-     * Returns the text with escaped URLs and e-mail addresses unless they are linked automatically.
-     *
-     * @param string $text Markdown text
-     * @param bool $links If URLs and e-mail addresses are linked automatically
-     */
-    protected function unlinked( string $text, bool $links ): string
-    {
-        return $links ? $text : Bard::unlink( $text );
-    }
-
-
-    /**
      * Replaces the links to Statamic entries and assets like "statamic://entry::ID" in HTML and Markdown text.
      *
      * Links whose targets can't be resolved are replaced by their text.
@@ -1357,33 +751,45 @@ class Content
      */
     protected function references( string $text ): string
     {
-        $text = (string) preg_replace_callback( '/<a\b([^>]*?)\bhref\s*=\s*(["\'])\s*(statamic:\/\/[^"\']*)\2([^>]*)>(.*?)<\/a>/is', function( $match ) {
-            $url = $this->link( html_entity_decode( $match[3], ENT_QUOTES | ENT_HTML5 ) );
-            return $url !== null ? '<a' . $match[1] . 'href="' . e( $url ) . '"' . $match[4] . '>' . $match[5] . '</a>' : $match[5];
-        }, $text );
+        // links end with "</a>", so the text after the last one isn't scanned again up to its end for each unclosed "<a" tag
+        if( ( $end = strripos( $text, '</a>' ) ) !== false )
+        {
+            $head = substr( $text, 0, $end + 4 );
+            $head = preg_replace_callback( '/<a\b(' . BaseMarkdown::ATTR . '*?\s)href\s*=\s*(["\'])\s*(statamic:\/\/[^"\']*)\2(' . BaseMarkdown::ATTRS . ')>(.*?)<\/a>/is', function( $match ) {
+                $url = $this->link( html_entity_decode( $match[3], ENT_QUOTES | ENT_HTML5 ) );
+                return $url !== null ? '<a' . $match[1] . 'href="' . e( $url ) . '"' . $match[4] . '>' . $match[5] . '</a>' : $match[5];
+            }, $head );
+            $text = $head !== null ? $head . substr( $text, $end + 4 ) : $text;
+        }
 
-        return (string) preg_replace_callback( '/(!?)\[([^\]]*)\]\(\s*<?(statamic:\/\/[^\s)>]+)>?((?:\s+"[^"]*")?)\s*\)/', function( $match ) {
-            // images of assets are imported by the HTML converter with the meta data of the asset
-            if( $match[1] === '!' && str_starts_with( $match[3], 'statamic://asset::' ) ) {
+        // link texts can contain escaped and nested brackets (two levels), titles can be in quotes or parentheses with escaped characters,
+        // escaped brackets don't start link texts, so they aren't scanned again for each escaped bracket and an even number of backslashes
+        // before isn't an escape; fenced code and code spans are matched first and kept as they are because links in code are text only;
+        // reference definitions like "[ref]: statamic://entry::ID" are resolved too and dropped if that fails
+        $level = '(?:\\\\.|[^\\\\\[\]]++)*+';
+        $level = '(?:\\\\.|[^\\\\\[\]]++|\[' . $level . '\])*+';
+        $level = '(?:\\\\.|[^\\\\\[\]]++|\[' . $level . '\])*+';
+
+        return preg_replace_callback( '/^ {0,3}(?<fence>`{3,}(?![^\n]*`)|~{3,})[^\n]*+(?:\n(?! {0,3}\k<fence>)[^\n]*+)*+(?:\n {0,3}\k<fence>[^\n]*+)?'
+            . '|^ {0,3}\[(?<label>(?:\\\\.|[^\\\\\[\]\n])++)\]:[ \t]*+\n?[ \t]*+<?(?<def>statamic:\/\/[^\s<>]+)>?'
+            . '(?<deftitle>(?:[ \t]++(?:"(?:\\\\.|[^"\\\\])*+"|\'(?:\\\\.|[^\'\\\\])*+\'|\((?:\\\\.|[^()\\\\])*+\)))?)[ \t]*+$'
+            . '|(?<!\\\\)(?:\\\\\\\\)*+(?:(?<!`)(?<ticks>`++)(?:[^`]++|(?!\k<ticks>(?!`))`++)*+\k<ticks>(?!`)'
+            . '|\K(?<img>!?)\[(?<text>' . $level . ')\]\(\s*<?(?<url>statamic:\/\/[^\s)>]+)>?'
+            . '(?<title>(?:\s+(?:"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|\((?:\\\\.|[^()\\\\])*\)))?)\s*\))/ms', function( $match ) {
+            if( ( $match['def'] ?? '' ) !== '' )
+            {
+                $url = $this->link( $match['def'] );
+                return $url !== null ? '[' . ( $match['label'] ?? '' ) . ']: ' . Bard::destination( $url ) . ( $match['deftitle'] ?? '' ) : '';
+            }
+
+            // code is kept and images of assets are imported by the HTML converter with the meta data of the asset
+            if( ( $match['url'] ?? '' ) === '' || ( $match['img'] ?? '' ) === '!' && str_starts_with( $match['url'], 'statamic://asset::' ) ) {
                 return $match[0];
             }
 
-            $url = $this->link( $match[3] );
-            return $url !== null ? $match[1] . '[' . $match[2] . '](<' . str_replace( ['<', '>', ' '], ['%3C', '%3E', '%20'], $url ) . '>' . $match[4] . ')' : $match[2];
-        }, $text );
-    }
-
-
-    /**
-     * Converts a Replicator set into Pagible content elements.
-     *
-     * @param array<mixed> $set Replicator set with its type and fields
-     * @return ContentElements|null
-     */
-    protected function replicatorSet( array $set ): ?array
-    {
-        // disabled sets are hidden by Statamic
-        return ( $set['enabled'] ?? true ) !== false ? $this->set( $set ) : null;
+            $url = $this->link( $match['url'] );
+            return $url !== null ? ( $match['img'] ?? '' ) . '[' . ( $match['text'] ?? '' ) . '](' . Bard::destination( $url ) . ( $match['title'] ?? '' ) . ')' : $match['text'] ?? '';
+        }, $text ) ?? $text;
     }
 
 
@@ -1399,12 +805,12 @@ class Content
 
         foreach( $values as $field => $value )
         {
-            if( $this->warn && is_string( $field ) && !empty( $value ) && $this->setting( $this->grids, $field, $type ) ) {
+            if( $this->warn && is_string( $field ) && !empty( $value ) && $this->setting( $this->blueprint['grids'], $field, $type ) ) {
                 ( $this->warn )( "grid:{$type}.{$field}", "Grid field \"{$field}\" of \"{$type}\" sets isn't imported" );
             }
         }
 
-        return match( (string) ( $values['type'] ?? '' ) ) {
+        return match( $type ) {
             'image', 'image_block', 'photo' => $this->setImage( $values ),
             'code', 'code_block' => $this->setCode( $values ),
             'quote', 'blockquote', 'pullquote' => $this->setQuote( $values ),
@@ -1426,25 +832,84 @@ class Content
      */
     protected function setCallout( array $values ): ?array
     {
-        $field = isset( $values['callout_text'] ) ? 'callout_text' : ( isset( $values['text'] ) ? 'text' : 'body' );
+        $field = $this->field( $values, ['callout_text', 'text', 'body', 'content'] ) ?? 'text';
         $text = $values[$field] ?? '';
-
-        // plain text is escaped and Markdown uses the settings of the field
-        if( is_string( $text ) && trim( $text ) !== '' && !Bard::hasHtml( $text ) ) {
-            $text = $this->prepare( $text, $this->setting( $this->texts, $field, (string) ( $values['type'] ?? '' ) ) );
-        }
-
-        $text = is_array( $text ) ? trim( implode( '', array_map( fn( $node ) => is_array( $node ) ? $this->bard->markdown( $node ) : '', $this->unwrap( $text ) ) ) ) : $text;
-
-        if( !is_string( $text ) || trim( $text ) === '' ) {
-            return null;
-        }
 
         // the type of the set is its handle, the kind of callout is stored in another field
         $label = array_filter( [$values['callout_type'] ?? null, $values['style'] ?? null, $values['variant'] ?? null], fn( $value ) => is_string( $value ) && $value !== '' );
         $label = ucfirst( (string) ( reset( $label ) ?: 'Note' ) );
 
-        return Elements::content( $this->textElement( "**{$label}:** " . trim( $text ) ) );
+        if( is_string( $text ) && ( $text = trim( $text ) ) !== '' )
+        {
+            $settings = $this->setting( $this->blueprint['texts'], $field, (string) ( $values['type'] ?? '' ) );
+            $text = $this->references( $text );
+
+            // HTML and Markdown which is converted to HTML like the text of other fields gets the label as HTML
+            if( ( $html = $this->isHtml( $text, $settings ) ? $text : Markdown::toHtml( $text, $settings ) ) !== null ) {
+                return $this->html()->elements( $this->labeled( '<strong>' . e( $label ) . ':</strong> ', trim( $html ) ) );
+            }
+
+            // plain text is escaped and Markdown uses the settings of the field
+            $text = Markdown::prepare( $text, $settings );
+        }
+
+        $text = is_array( $text ) ? $this->bardMarkdown( $text ) : $text;
+
+        if( !is_string( $text ) || ( $text = trim( $text ) ) === '' ) {
+            return null;
+        }
+
+        // the label would become part of a list, heading, quote, code block or table at the start, or of a heading
+        // or a table without leading pipe if the second line is the underline of a heading or the delimiter row,
+        // and link reference definitions must start a line
+        $sep = preg_match( '/^(?:\[[^\]\n]+\]:|[-+*]\s|\d{1,9}[.)](?:\s|$)|#{1,6}(?:\s|$)|>|`{3,}|~{3,}|\||[-*_](?:[ \t]*[-*_]){2,}[ \t]*(?:\n|$)|[^\n]*\n[ \t]*[|:]?[ \t]*[-=][-=|: \t]*(?:\n|$))/', $text ) ? "\n\n" : ' ';
+
+        return Elements::content( Bard::element( '**' . Markdown::plain( $label ) . ':**' . $sep . $text ) );
+    }
+
+
+    /**
+     * Tests if the text of the field is HTML, see Markdown::isHtml(), or contains the HTML tags of marks, see Bard::hasHtml().
+     *
+     * Inline HTML in Markdown fields is converted with the Markdown, see Bard::element().
+     *
+     * @param string $text Trimmed text of the field
+     * @param TextField|null $settings Type and Markdown settings of the field or NULL if unknown
+     */
+    protected function isHtml( string $text, ?array $settings ): bool
+    {
+        return Markdown::isHtml( $text, $settings ) || ( $settings['type'] ?? null ) !== 'markdown' && Bard::hasHtml( $text );
+    }
+
+
+    /**
+     * Returns the Markdown text of the Bard nodes, the marks without Markdown syntax are HTML tags, see Bard::hasHtml().
+     *
+     * @param array<mixed> $value Bard field value
+     */
+    protected function bardMarkdown( array $value ): string
+    {
+        return trim( implode( '', array_map( fn( $node ) => is_array( $node ) ? $this->bard->markdown( $node ) : '', Bard::unwrap( $value ) ) ) );
+    }
+
+
+    /**
+     * Adds the label to the start of the first paragraph of the HTML or as paragraph of its own before other blocks.
+     *
+     * @param string $label HTML of the label like "<strong>Note:</strong> "
+     * @param string $html HTML text
+     */
+    protected function labeled( string $label, string $html ): string
+    {
+        if( preg_match( '/^<p\b[^>]*>/i', $html, $m ) ) {
+            return $m[0] . $label . substr( $html, strlen( $m[0] ) );
+        }
+
+        if( preg_match( '/^<(?:div|h[1-6]|ul|ol|dl|table|figure|blockquote|pre|section|article|img|iframe|hr)\b/i', $html ) ) {
+            return '<p>' . trim( $label ) . '</p>' . $html;
+        }
+
+        return '<p>' . $label . $html . '</p>';
     }
 
 
@@ -1466,11 +931,7 @@ class Content
             $code = $code['code'] ?? '';
         }
 
-        if( !is_string( $code ) || trim( $code ) === '' ) {
-            return null;
-        }
-
-        return Elements::content( Elements::create( 'code', ['language' => $this->language( is_string( $lang ) ? $lang : '' ), 'text' => $code] ) );
+        return is_string( $code ) && trim( $code ) !== '' ? $this->codeContent( $code, is_string( $lang ) ? $lang : '' ) : null;
     }
 
 
@@ -1487,7 +948,7 @@ class Content
 
         foreach( $field !== null ? (array) $values[$field] : [] as $path )
         {
-            if( is_string( $path ) && ( $asset = self::asset( $path, $this->container( $field, (string) ( $values['type'] ?? '' ) ) ) ) !== '' ) {
+            if( is_string( $path ) && ( $asset = Assets::asset( $path, $this->container( $field, (string) ( $values['type'] ?? '' ) ) ) ) !== '' ) {
                 $contents[] = Elements::imageContent( ( $this->asset )( $asset ) );
             }
         }
@@ -1510,12 +971,27 @@ class Content
             return null;
         }
 
-        return Elements::content( Elements::create( 'heading', ['level' => Bard::level( $values['level'] ?? $values['heading_level'] ?? 2 ), 'title' => trim( (string) preg_replace( '/\s+/', ' ', $title ) )] ) );
+        return Bard::heading( $this->headingLevel( $values ), $title );
+    }
+
+
+    /**
+     * Returns the heading level of the set, Bard::level() uses level 2 if there's none.
+     *
+     * @param array<mixed> $values Fields of the set
+     * @return mixed Heading level like 2 or "h2" or NULL if the set has none
+     */
+    protected function headingLevel( array $values ): mixed
+    {
+        return $values['level'] ?? $values['heading_level'] ?? null;
     }
 
 
     /**
      * Converts an image set into a Pagible image or image-text element.
+     *
+     * Asset fields allowing several images are imported like galleries, the alt text and caption of the set
+     * belong to the first image.
      *
      * @param array<mixed> $values Fields of the set
      * @return ContentElements|null
@@ -1523,14 +999,20 @@ class Content
     protected function setImage( array $values ): ?array
     {
         $field = $this->field( $values, ['image', 'photo', 'file'] );
-        $path = $field !== null ? $values[$field] : '';
-        $path = is_array( $path ) ? reset( $path ) : $path;
+        $container = $this->container( $field, (string) ( $values['type'] ?? '' ) );
+        $contents = [];
 
-        if( !is_string( $path ) || ( $asset = self::asset( $path, $this->container( $field, (string) ( $values['type'] ?? '' ) ) ) ) === '' ) {
-            return null;
+        // the alt text and caption belong to the first image which can be imported
+        foreach( $field !== null ? (array) $values[$field] : [] as $path )
+        {
+            if( is_string( $path ) && ( $asset = Assets::asset( $path, $container ) ) !== ''
+                && ( $image = $contents === [] ? $this->image( $asset, $values ) : Elements::imageContent( ( $this->asset )( $asset ) ) ) !== null
+            ) {
+                $contents[] = $image;
+            }
         }
 
-        return $this->image( $asset, $values );
+        return ( $content = Elements::merge( ...$contents ) )['elements'] ? $content : null;
     }
 
 
@@ -1544,21 +1026,40 @@ class Content
     {
         $field = $this->field( $values, ['quote', 'quote_text', 'text'] );
         $quote = $field !== null ? $values[$field] : '';
+        $cite = $values['cite'] ?? $values['attribution'] ?? $values['source'] ?? $values['quote_source'] ?? '';
+        // line breaks in the citation would end the quote
+        $cite = is_string( $cite ) ? Tags::collapse( $cite ) : '';
+
+        // Bard fields store nodes, plain text is escaped and Markdown uses the settings of the field
+        if( is_array( $quote ) ) {
+            $quote = $this->bardMarkdown( $quote );
+        }
+        elseif( is_string( $quote ) && ( $quote = trim( $quote ) ) !== '' )
+        {
+            $settings = $this->setting( $this->blueprint['texts'], (string) $field, (string) ( $values['type'] ?? '' ) );
+            $quote = $this->references( $quote );
+
+            // HTML and Markdown which is converted to HTML like the text of other fields is quoted as HTML
+            if( ( $html = $this->isHtml( $quote, $settings ) ? $quote : Markdown::toHtml( $quote, $settings ) ) !== null ) {
+                return $this->html()->elements( '<blockquote>' . trim( $html ) . ( $cite !== '' ? '<p>-- <em>' . e( $cite ) . '</em></p>' : '' ) . '</blockquote>' );
+            }
+
+            $quote = Markdown::prepare( $quote, $settings );
+        }
 
         if( !is_string( $quote ) || trim( $quote ) === '' ) {
             return null;
         }
 
-        // plain text is escaped and Markdown uses the settings of the field
-        $quote = $this->prepare( $quote, $this->setting( $this->texts, $field, (string) ( $values['type'] ?? '' ) ) );
-        $cite = $values['cite'] ?? $values['attribution'] ?? $values['source'] ?? $values['quote_source'] ?? '';
-        $md = implode( "\n", array_map( fn( $line ) => rtrim( '> ' . $line ), explode( "\n", $quote ) ) );
+        $md = Bard::quote( $quote );
 
-        if( is_string( $cite ) && trim( $cite ) !== '' ) {
-            $md .= "\n> -- *" . $this->plain( $cite ) . '*';
+        if( $cite !== '' ) {
+            // the blank line ends a list or table at the end of the quote
+            $md .= "\n>\n> -- *" . Markdown::plain( $cite ) . '*';
         }
 
-        return Elements::content( Elements::create( 'text', ['text' => $md] ) );
+        // the marks of Bard nodes without Markdown syntax and inline HTML of Markdown fields are HTML tags
+        return Elements::content( Bard::element( $md ) );
     }
 
 
@@ -1595,7 +1096,7 @@ class Content
     protected function setVideo( array $values ): ?array
     {
         $set = (string) ( $values['type'] ?? '' );
-        $videos = array_filter( array_keys( $values ), fn( $field ) => is_string( $field ) && $this->setting( $this->videos, $field, $set ) );
+        $videos = array_filter( array_keys( $values ), fn( $field ) => is_string( $field ) && $this->setting( $this->blueprint['videos'], $field, $set ) );
         $field = reset( $videos ) ?: $this->field( $values, ['url', 'video_url', 'src', 'video', 'file'] );
         $url = $field !== null ? $values[$field] : '';
         $url = is_array( $url ) ? reset( $url ) : $url;
@@ -1627,8 +1128,8 @@ class Content
 
         // Video fields contain URLs of video files while asset fields contain paths
         if( preg_match( static::VIDEO_PATTERN, (string) ( parse_url( $url, PHP_URL_PATH ) ?: $url ) )
-            && ( preg_match( '#^https?://#i', $url ) ? Utils::isValidUrl( $url, strict: false ) : !preg_match( '#^[a-z][a-z0-9+.-]*:(?!:)|^//#i', $url ) )
-            && ( $asset = self::asset( $url, $this->container( $field, $set ) ) ) !== ''
+            && ( preg_match( '#^https?://#i', $url ) ? Utils::isValidUrl( $url, strict: false ) : !preg_match( '#^' . Html::SCHEME . '(?!:)|^//#i', $url ) )
+            && ( $asset = Assets::asset( $url, $this->container( $field, $set ) ) ) !== ''
             && ( $content = $this->media( $asset ) ) )
         {
             return $content;
@@ -1654,7 +1155,7 @@ class Content
     protected function table( array $rows, bool $header = false ): array
     {
         $table = array_map( fn( $row ) => array_map(
-            fn( $cell ) => is_scalar( $cell ) ? trim( $this->markdown( trim( (string) preg_replace( '/\s+/', ' ', (string) $cell ) ), false, false ) ) : '',
+            fn( $cell ) => is_scalar( $cell ) ? trim( Markdown::convert( Tags::collapse( (string) $cell ), breaks: false, links: false ) ) : '',
             array_values( $row['cells'] )
         ), $rows );
 
@@ -1663,37 +1164,5 @@ class Content
         }
 
         return Elements::content( Elements::create( 'table', ['title' => '', 'header' => $header && count( $table ) > 1 ? 'row' : '', 'table' => $table] ) );
-    }
-
-
-    /**
-     * Returns a text element for the Markdown text or an HTML element if it contains superscript or subscript text.
-     *
-     * @param string $markdown Markdown text converted from Bard nodes
-     * @return array<string, mixed> Content element
-     */
-    protected function textElement( string $markdown ): array
-    {
-        if( Bard::hasHtml( $markdown ) ) {
-            return Elements::create( 'html', ['text' => trim( Utils::html( Str::markdown( $markdown ) ) )] );
-        }
-
-        return Elements::create( 'text', ['text' => $markdown] );
-    }
-
-
-    /**
-     * Returns the content of a Bard doc node or the Bard nodes, inline Bard content wrapped in a paragraph.
-     *
-     * @param array<mixed> $value Bard doc node or list of Bard nodes
-     * @return array<mixed> Bard nodes
-     */
-    protected function unwrap( array $value ): array
-    {
-        if( $this->isInlineBard( $value ) ) {
-            return [['type' => 'paragraph', 'content' => $value]];
-        }
-
-        return ( $value['type'] ?? null ) === 'doc' ? (array) ( $value['content'] ?? [] ) : $value;
     }
 }

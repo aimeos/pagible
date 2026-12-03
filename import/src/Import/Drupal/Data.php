@@ -19,24 +19,19 @@ use Illuminate\Support\Collection;
  */
 class Data
 {
+    /** Maximum number of cached records of the Drupal readers, see CACHE_SIZE */
+    public const MAX_CACHED = 10000;
     /** Maximum number of cached entity and file records by table */
-    protected const CACHE_SIZE = 10000;
+    protected const CACHE_SIZE = self::MAX_CACHED;
     /** Maximum number of nodes or drafts whose field values are fetched together */
     protected const BATCH_SIZE = 500;
+    /** Minimum number of fetched IDs removed from the start of a batch list at once because the remaining IDs are moved */
+    protected const TRIM_SIZE = 500;
 
 
 
-    /** @var array<string, array{type: string, settings?: array<string, mixed>}> Field storages of Drupal's standard profile used without config table */
-    protected array $storages = [
-        'node.body' => ['type' => 'text_with_summary'],
-        'node.field_image' => ['type' => 'image'],
-        'node.field_tags' => ['type' => 'entity_reference', 'settings' => ['target_type' => 'taxonomy_term']],
-        'block_content.body' => ['type' => 'text_with_summary'],
-    ];
-    /** @var array<string, array<string, mixed>>|null Drupal configuration keyed by name */
-    protected ?array $config = null;
-    /** @var array<string, array<int, string>> Field names by entity type and bundle */
-    protected array $fields = [];
+    /** Configuration, field storages and tables of the Drupal database */
+    protected Schema $schema;
     /** @var array<string, array<int|string, Collection<int, \stdClass>>> Field rows by table and entity or revision ID */
     protected array $fieldRows = [];
     /** @var array<int|string, \stdClass|null> file_managed records by fid */
@@ -59,7 +54,7 @@ class Data
     protected array $pending = [];
     /** @var array<string, array{0: string, 1: string}> Field name and referenced entity type by field table */
     protected array $targets = [];
-    /** @var array<string, bool> Field tables of the paragraphs */
+    /** @var array<string, bool> Field tables of the paragraphs, TRUE for revision tables */
     protected array $paragraphTables = [];
     /** @var array<string, bool> Node field tables, TRUE for revision tables */
     protected array $nodeTables = [];
@@ -93,8 +88,18 @@ class Data
      * @param Reader $reader Reader for the Drupal database
      * @param string $domain Machine name of the imported Domain Access domain whose configuration overrides are used or empty string for none
      */
-    public function __construct( protected Reader $reader, protected string $domain = '' )
+    public function __construct( protected Reader $reader, string $domain = '' )
     {
+        $this->schema = new Schema( $reader, $domain );
+    }
+
+
+    /**
+     * Returns the configuration, field storages and tables of the Drupal database.
+     */
+    public function schema(): Schema
+    {
+        return $this->schema;
     }
 
 
@@ -109,6 +114,9 @@ class Data
      */
     public function revision( int $nid, ?int $vid, \Closure $fn ): mixed
     {
+        // nested calls for the same node restore the revision of the outer call afterwards
+        $previous = $this->revisions[$nid] ?? null;
+
         if( $vid !== null ) {
             $this->revisions[$nid] = $vid;
         }
@@ -116,7 +124,11 @@ class Data
         try {
             return $fn();
         } finally {
-            unset( $this->revisions[$nid] );
+            if( $previous !== null ) {
+                $this->revisions[$nid] = $previous;
+            } else {
+                unset( $this->revisions[$nid] );
+            }
         }
     }
 
@@ -127,7 +139,7 @@ class Data
      * @param int $nid Node ID
      * @return int|null Revision ID or NULL if the current revision is rendered
      */
-    public function vid( int $nid ): ?int
+    protected function vid( int $nid ): ?int
     {
         return $this->revisions[$nid] ?? null;
     }
@@ -165,6 +177,30 @@ class Data
         $this->keptDrafts = [];
         $this->bundles = $bundles;
         $this->skip = $skip;
+    }
+
+
+    /**
+     * Returns the ID of the node and the IDs of the next nodes in the import order which are still pending.
+     *
+     * @param int $nid Node ID
+     * @param int $count Maximum number of node IDs
+     * @param \Closure(int): bool $pending Returns TRUE for the node IDs which aren't imported yet
+     * @return array<int, int> Node IDs, the given one first
+     */
+    public function next( int $nid, int $count, \Closure $pending ): array
+    {
+        $nids = [$nid];
+        $pos = $this->order[$nid] ?? null;
+
+        for( $idx = $pos === null ? PHP_INT_MAX : $pos + 1, $len = count( $this->sequence ); $idx < $len && count( $nids ) < $count; $idx++ )
+        {
+            if( $pending( $id = $this->sequence[$idx] ) ) {
+                $nids[] = $id;
+            }
+        }
+
+        return $nids;
     }
 
 
@@ -210,101 +246,6 @@ class Data
 
 
     /**
-     * Returns the Drupal configuration of the given name.
-     *
-     * The overrides of the Domain Config module for the imported Domain Access domain are applied
-     * after the translations, e.g. the front page or the theme of the domain.
-     *
-     * @param string $name Configuration name, e.g. "media.type.image"
-     * @param string $langcode Drupal language code to use the translated configuration or empty string for none
-     * @return array<string, mixed>|null Configuration or NULL if not available
-     */
-    public function config( string $name, string $langcode = '' ): ?array
-    {
-        if( ( $config = $this->configs()[$name] ?? null ) === null ) {
-            return null;
-        }
-
-        $domain = $this->domain;
-        $names = [
-            $langcode !== '' ? "language.{$langcode}:{$name}" : '',
-            $domain !== '' ? "domain.config.{$domain}.{$name}" : '',
-            $domain !== '' && $langcode !== '' ? "domain.config.{$domain}.{$langcode}.{$name}" : '',
-        ];
-
-        foreach( array_filter( $names ) as $key )
-        {
-            if( ( $override = $this->configs()[$key] ?? null ) !== null ) {
-                $config = array_replace_recursive( $config, $override );
-            }
-        }
-
-        return $config;
-    }
-
-
-    /**
-     * Returns the Drupal configuration from the config table keyed by name.
-     *
-     * Only the configuration used by the importer is loaded. Translations are keyed
-     * by collection and name, e.g. "language.de:field.field.node.page.field_date".
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    public function configs(): array
-    {
-        return $this->config ??= $this->reader->configs();
-    }
-
-
-    /**
-     * Returns the fields of the entity bundle in the order of the default view display.
-     *
-     * @param string $entityType Entity type ID, e.g. "node"
-     * @param string $bundle Bundle name, e.g. "article"
-     * @return array<int, string> Field names
-     */
-    public function displayFields( string $entityType, string $bundle ): array
-    {
-        if( $display = $this->config( "core.entity_view_display.{$entityType}.{$bundle}.default" ) )
-        {
-            $content = (array) ( $display['content'] ?? [] );
-            uasort( $content, fn( $a, $b ) => ( ( (array) $a )['weight'] ?? 0 ) <=> ( ( (array) $b )['weight'] ?? 0 ) );
-
-            return array_values( array_filter( array_map( 'strval', array_keys( $content ) ), fn( $field ) => $this->storage( $entityType, $field ) !== null ) );
-        }
-
-        if( $fields = $this->entityFields( $entityType, $bundle ) ) {
-            return $fields;
-        }
-
-        return match( $entityType ) {
-            'node' => ['field_image', 'body'],
-            'block_content' => ['body'],
-            default => [],
-        };
-    }
-
-
-    /**
-     * Returns the configurable fields of the entity bundle.
-     *
-     * @param string $entityType Entity type ID, e.g. "node"
-     * @param string $bundle Bundle name, e.g. "article"
-     * @return array<int, string> Field names
-     */
-    public function entityFields( string $entityType, string $bundle ): array
-    {
-        $prefix = "field.field.{$entityType}.{$bundle}.";
-
-        return $this->fields[$prefix] ??= array_values( array_map(
-            fn( $name ) => substr( $name, strlen( $prefix ) ),
-            array_filter( array_keys( $this->configs() ), fn( $name ) => str_starts_with( $name, $prefix ) )
-        ) );
-    }
-
-
-    /**
      * Returns the record of an entity in the given language, its default language or any language.
      *
      * @param string $table Base or data table of the entity type
@@ -339,7 +280,7 @@ class Data
             return;
         }
 
-        $rows = $this->hasTable( $table )
+        $rows = $this->schema->hasTable( $table )
             ? Database::chunked( $values, fn( $chunk ) => $this->reader->entities( $table, $column, $chunk ) )->groupBy( $column )
             : Collection::make();
 
@@ -348,6 +289,19 @@ class Data
         }
 
         $this->entities[$key] = $this->limit( $this->entities[$key], count( $values ) );
+    }
+
+
+    /**
+     * Returns the IDs or UUIDs of the entities whose records are fetched and cached.
+     *
+     * @param string $table Base or data table of the entity type
+     * @param string $column ID or UUID column
+     * @return array<int, int|string> IDs or UUIDs of the entities
+     */
+    public function prefetched( string $table, string $column ): array
+    {
+        return array_keys( $this->entities["{$table}:{$column}"] ?? [] );
     }
 
 
@@ -375,8 +329,9 @@ class Data
      * @param string $table Field table, e.g. "node__field_image"
      * @param string $field Field name, e.g. "field_image"
      * @param string $target Referenced entity type, e.g. "media", or "file" for image and file fields
+     * @param bool $revisions TRUE to fetch the referenced paragraph revisions too, e.g. for drafts
      */
-    public function prefetchTargets( string $table, string $field, string $target ): void
+    public function prefetchTargets( string $table, string $field, string $target, bool $revisions = false ): void
     {
         $this->targets[$table] = [$field, $target];
 
@@ -385,8 +340,15 @@ class Data
         }
 
         // only the rows fetched since the last call, the targets of the others are already fetched
-        $ids = Collection::make( $this->fetchedRows( $table ) )->collapse()->pluck( $field . '_target_id' )
-            ->map( fn( $id ) => (int) $id )->filter()->unique()->values()->all();
+        $rows = Collection::make( $this->fetchedRows( $table ) )->collapse();
+        $ids = $rows->pluck( $field . '_target_id' )->map( fn( $id ) => (int) $id )->filter()->unique()->values()->all();
+
+        if( $revisions && $target === 'paragraph' )
+        {
+            $vids = $rows->pluck( $field . '_target_revision_id' )->map( fn( $id ) => (int) $id )->filter()->unique()->values()->all();
+            $this->prefetch( 'paragraphs_item_revision_field_data', 'revision_id', $vids );
+            $this->prefetchRevisions( 'paragraph', $vids );
+        }
 
         // the names of the media and the status of the blocks are in the data tables
         if( $target === 'media' ) {
@@ -437,14 +399,7 @@ class Data
         $this->prefetch( 'media', 'uuid', $uuids );
         $this->prefetch( 'media', 'mid', $mids );
 
-        foreach( $uuids as $uuid )
-        {
-            foreach( $this->entities['media:uuid'][$uuid] ?? [] as $row ) {
-                $mids[] = (int) $row->mid;
-            }
-        }
-
-        $mids = array_values( array_unique( array_filter( $mids ) ) );
+        $mids = array_values( array_unique( array_filter( array_merge( $mids, $this->idsOf( 'media:uuid', $uuids, 'mid' ) ) ) ) );
         $this->prefetch( 'media_field_data', 'mid', $mids );
         $this->addBatch( 'media', $mids );
     }
@@ -458,16 +413,30 @@ class Data
     public function prefetchBlocks( array $uuids ): void
     {
         $this->prefetch( 'block_content', 'uuid', $uuids );
+        $this->addBatch( 'block_content', array_values( array_unique( array_filter( $this->idsOf( 'block_content:uuid', $uuids, 'id' ) ) ) ) );
+    }
+
+
+    /**
+     * Returns the IDs of the fetched entities with the given column values.
+     *
+     * @param string $key Table and column of the fetched entities, e.g. "media:uuid"
+     * @param array<int, int|string> $values Values of the column, e.g. UUIDs
+     * @param string $column ID column of the entities, e.g. "mid"
+     * @return array<int, int> Entity IDs in the order of the values
+     */
+    protected function idsOf( string $key, array $values, string $column ): array
+    {
         $ids = [];
 
-        foreach( $uuids as $uuid )
+        foreach( $values as $value )
         {
-            foreach( $this->entities['block_content:uuid'][$uuid] ?? [] as $row ) {
-                $ids[] = (int) $row->id;
+            foreach( $this->entities[$key][$value] ?? [] as $row ) {
+                $ids[] = (int) $row->{$column};
             }
         }
 
-        $this->addBatch( 'block_content', array_values( array_unique( array_filter( $ids ) ) ) );
+        return $ids;
     }
 
 
@@ -502,13 +471,7 @@ class Data
     {
         $this->prefetch( 'node', 'uuid', $nodeUuids );
         $this->prefetch( 'node', 'nid', $nids );
-
-        foreach( $nodeUuids as $uuid )
-        {
-            foreach( $this->entities['node:uuid'][$uuid] ?? [] as $row ) {
-                $nids[] = (int) $row->nid;
-            }
-        }
+        $nids = array_merge( $nids, $this->idsOf( 'node:uuid', $nodeUuids, 'nid' ) );
 
         // the titles and status of the embedded nodes are in the data table
         $this->prefetch( 'node_field_data', 'nid', $nids );
@@ -519,14 +482,8 @@ class Data
         // the permanent file records are fetched together instead of one by one while importing
         $files = [];
 
-        foreach( ['uuid' => $fileUuids, 'fid' => $fids, 'uri' => $uris] as $column => $values )
-        {
-            foreach( $values as $value )
-            {
-                foreach( $this->entities["file_managed:{$column}"][$value] ?? [] as $row ) {
-                    $files[] = (int) $row->fid;
-                }
-            }
+        foreach( ['uuid' => $fileUuids, 'fid' => $fids, 'uri' => $uris] as $column => $values ) {
+            array_push( $files, ...$this->idsOf( "file_managed:{$column}", $values, 'fid' ) );
         }
 
         $this->prefetchFiles( array_values( array_unique( $files ) ) );
@@ -592,12 +549,12 @@ class Data
      */
     public function fieldValues( string $entityType, string $field, int|string $id, string $langcode, bool $fallback = false, bool $revision = false ): Collection
     {
-        $table = $this->fieldTable( $entityType, $field, $revision );
+        $table = $this->schema->fieldTable( $entityType, $field, $revision );
         $column = $revision ? 'revision_id' : 'entity_id';
 
         if( !isset( $this->fieldRows[$table][$id] ) )
         {
-            if( !$this->hasTable( $table ) ) {
+            if( !$this->schema->hasTable( $table ) ) {
                 return Collection::make();
             }
 
@@ -622,10 +579,13 @@ class Data
                 $this->nodeTables[$table] = $revision;
                 unset( $this->keptDrafts[$table] );
             } elseif( $entityType === 'paragraph' ) {
-                $this->paragraphTables[$table] = true;
+                $this->paragraphTables[$table] = $revision;
             } else {
                 // values of media, blocks and terms aren't removed with the node because they are shared
-                $this->fieldRows[$table] = $this->limit( $this->fieldRows[$table], count( $ids ) );
+                $kept = $this->limit( $this->fieldRows[$table], count( $ids ) );
+                // the paragraphs of removed values, e.g. of blocks, belong to them and are removed too
+                $this->release( $table, array_diff_key( $this->fieldRows[$table], $kept ) );
+                $this->fieldRows[$table] = $kept;
             }
         }
 
@@ -633,7 +593,7 @@ class Data
         $rows = $list->where( 'langcode', $langcode );
 
         if( $rows->isEmpty() ) {
-            $rows = $list->whereIn( 'langcode', ['und', 'zxx'] );
+            $rows = $list->whereIn( 'langcode', Languages::NEUTRAL );
         }
 
         if( $rows->isEmpty() && $fallback && ( $first = $list->first() ) ) {
@@ -691,7 +651,7 @@ class Data
         $fetched = min( array_map( fn( $table ) => $this->batchPos[$table] ?? $base, array_keys( $this->batchTables[$entityType] ?? [] ) ) ?: [$base] ) - $base;
 
         // removed in larger blocks because the remaining IDs are moved
-        if( $fetched < 500 ) {
+        if( $fetched < static::TRIM_SIZE ) {
             return;
         }
 
@@ -790,11 +750,11 @@ class Data
      */
     protected function lacksField( int $nid, string $field ): bool
     {
-        if( !isset( $this->bundles[$nid] ) || !( $fields = $this->entityFields( 'node', $this->bundles[$nid] ) ) ) {
+        if( !isset( $this->bundles[$nid] ) || !( $fields = $this->schema->entityFields( 'node', $this->bundles[$nid] ) ) ) {
             return false;
         }
 
-        return !in_array( $field, $fields, true ) && isset( $this->configs()["field.storage.node.{$field}"] );
+        return !in_array( $field, $fields, true ) && isset( $this->schema->configs()["field.storage.node.{$field}"] );
     }
 
 
@@ -896,35 +856,25 @@ class Data
                     continue;
                 }
 
-                unset( $this->batch['paragraph'][$id], $this->entities['paragraphs_item_field_data:id'][$id] );
+                // the values of rendered paragraph revisions are stored by revision ID
+                $vid = (int) ( $row->{$field . '_target_revision_id'} ?? 0 );
 
-                foreach( array_keys( $this->paragraphTables ) as $ptable )
+                unset( $this->batch['paragraph'][$id], $this->entities['paragraphs_item_field_data:id'][$id] );
+                unset( $this->batch['paragraph:revision'][$vid], $this->entities['paragraphs_item_revision_field_data:revision_id'][$vid] );
+
+                foreach( $this->paragraphTables as $ptable => $revision )
                 {
-                    if( isset( $this->fieldRows[$ptable][$id] ) )
+                    $key = $revision ? $vid : $id;
+
+                    if( isset( $this->fieldRows[$ptable][$key] ) )
                     {
-                        $children = $this->fieldRows[$ptable][$id];
-                        unset( $this->fieldRows[$ptable][$id], $this->pending[$ptable][$id] );
+                        $children = $this->fieldRows[$ptable][$key];
+                        unset( $this->fieldRows[$ptable][$key], $this->pending[$ptable][$key] );
                         $this->release( $ptable, [$children] );
                     }
                 }
             }
         }
-    }
-
-
-    /**
-     * Returns the name of the dedicated table of a configurable Drupal field.
-     *
-     * Like DefaultTableMapping::generateFieldTableName(), names longer than 48 characters
-     * use the first 10 characters of the SHA-256 hash of the field storage UUID instead.
-     *
-     * @param string $entityType Entity type ID, e.g. "media"
-     * @param string $field Field name, e.g. "field_media_image"
-     * @param bool $revision TRUE for the revision table
-     */
-    public function fieldTable( string $entityType, string $field, bool $revision = false ): string
-    {
-        return Reader::table( $entityType, $field, $revision, (string) ( $this->config( "field.storage.{$entityType}.{$field}" )['uuid'] ?? '' ) );
     }
 
 
@@ -935,62 +885,5 @@ class Data
     {
         $this->prefetchFiles( [$fid] );
         return $this->fileRows[$fid] ?? null;
-    }
-
-
-    /**
-     * Returns the type and settings of the field storage.
-     *
-     * @param string $entityType Entity type ID, e.g. "node"
-     * @param string $field Field name, e.g. "body"
-     * Without configuration, the fields of Drupal's standard profile are used.
-     *
-     * @return array{type: string, settings?: array<string, mixed>}|null Field storage or NULL if not a configurable field
-     */
-    public function storage( string $entityType, string $field ): ?array
-    {
-        if( $config = $this->config( "field.storage.{$entityType}.{$field}" ) ) {
-            return ['type' => (string) ( $config['type'] ?? '' ), 'settings' => (array) ( $config['settings'] ?? [] )];
-        }
-
-        return $this->storages["{$entityType}.{$field}"] ?? null;
-    }
-
-
-    /**
-     * Returns the field storages of the Drupal configuration or of Drupal's standard profile without configuration.
-     *
-     * @return array<string, array{type: string, settings?: array<string, mixed>}> Field storages by entity type and field name, e.g. "node.body"
-     */
-    public function fieldStorages(): array
-    {
-        $storages = $this->storages;
-
-        foreach( $this->configs() as $name => $config )
-        {
-            if( preg_match( '/^field\.storage\.([^.]+\.[^.]+)$/', $name, $m ) ) {
-                $storages[$m[1]] = ['type' => (string) ( $config['type'] ?? '' ), 'settings' => (array) ( $config['settings'] ?? [] )];
-            }
-        }
-
-        return $storages;
-    }
-
-
-    /**
-     * Tests if the Drupal database contains the table.
-     */
-    public function hasTable( string $table ): bool
-    {
-        return $this->reader->has( $table );
-    }
-
-
-    /**
-     * Tests if the table of the Drupal database contains the column.
-     */
-    public function hasColumn( string $table, string $column ): bool
-    {
-        return $this->hasTable( $table ) && $this->reader->hasColumn( $table, $column );
     }
 }

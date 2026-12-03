@@ -8,7 +8,6 @@
 namespace Tests\Drupal;
 
 use Aimeos\Cms\Access;
-use Aimeos\Cms\Commands\DrupalImport;
 use Aimeos\Cms\Import\Database;
 use Aimeos\Cms\Import\Drupal;
 use Aimeos\Cms\Models\Element;
@@ -16,32 +15,17 @@ use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageView;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Tests\CmsWithMigrations;
 use Tests\ImportTestAbstract;
 
 
 class V7ImportTest extends ImportTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
-
-
-    protected function defineEnvironment( $app )
-    {
-        parent::defineEnvironment( $app );
-
-        $app['config']->set( 'database.connections.drupal', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'foreign_key_constraints' => true,
-        ] );
-    }
+    protected string $source = 'drupal';
 
 
     protected function setUp(): void
@@ -115,9 +99,6 @@ class V7ImportTest extends ImportTestAbstract
         $db->table( 'node' )->insert( ['nid' => 1, 'vid' => 1, 'type' => 'page', 'title' => 'About'] );
         $db->table( 'field_data_body' )->insert( $this->row( 'body', 1, ['value' => '<h2>Welcome</h2><p>Hello</p>', 'summary' => '', 'format' => 'filtered_html'] ) );
         $db->table( 'url_alias' )->insert( ['source' => 'node/1', 'alias' => 'about'] );
-
-        $app = $this->app ?? throw new \RuntimeException( 'Application not initialized' );
-        Artisan::registerCommand( $app->make( DrupalImport::class ) );
     }
 
 
@@ -296,10 +277,8 @@ class V7ImportTest extends ImportTestAbstract
 
         try
         {
-            $db->enableQueryLog();
-            $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--role' => ['premium_member:gold']] ) );
-            $grants = $this->queries( $db )->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, ' from "node_access" where "nid" in' ) );
-            $db->disableQueryLog();
+            $grants = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--role' => ['premium_member:gold']] ) ) )
+                ->pluck( 'query' )->filter( fn( $query ) => str_contains( $query, ' from "node_access" where "nid" in' ) );
 
             // only the used columns of the grants are fetched
             $this->assertCount( 1, $grants );
@@ -315,6 +294,88 @@ class V7ImportTest extends ImportTestAbstract
         {
             Access::using( null );
         }
+    }
+
+
+    public function testImportNodeAccessCollidingRoles(): void
+    {
+        $this->tables( 'node_access', 'role' );
+
+        $db = DB::connection( 'drupal' );
+        // both role names result in the same slug
+        $db->table( 'role' )->insert( [
+            ['rid' => 1, 'name' => 'anonymous user'],
+            ['rid' => 2, 'name' => 'authenticated user'],
+            ['rid' => 3, 'name' => 'Editor'],
+            ['rid' => 4, 'name' => 'editor!'],
+        ] );
+        $db->table( 'node' )->insert( [
+            ['nid' => 2, 'vid' => 2, 'type' => 'page', 'title' => 'Editors', 'language' => 'en', 'tnid' => 0],
+            ['nid' => 3, 'vid' => 3, 'type' => 'page', 'title' => 'Others', 'language' => 'en', 'tnid' => 0],
+        ] );
+        $db->table( 'node_access' )->insert( [
+            ['nid' => 1, 'gid' => 1, 'realm' => 'content_access_rid', 'grant_view' => 1],
+            ['nid' => 2, 'gid' => 3, 'realm' => 'content_access_rid', 'grant_view' => 1],
+            ['nid' => 3, 'gid' => 4, 'realm' => 'content_access_rid', 'grant_view' => 1],
+        ] );
+
+        Access::using( fn() => ['gold', 'silver'] );
+
+        try
+        {
+            $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--role' => ['editor:gold', 'editor_4:silver']] ) );
+
+            $access = fn( string $name ) => PageView::where( 'name', $name )->firstOrFail()->accessValues();
+
+            $this->assertSame( ['gold'], $access( 'Editors' ) );
+            $this->assertSame( ['silver'], $access( 'Others' ) );
+        }
+        finally
+        {
+            Access::using( null );
+        }
+    }
+
+    public function testRoleIdsStayUnique(): void
+    {
+        $this->tables( 'role' );
+
+        $db = DB::connection( 'drupal' );
+        // the suffixed ID of "Editor" is already used by "editor 5"
+        $db->table( 'role' )->insert( [
+            ['rid' => 3, 'name' => 'editor 5'],
+            ['rid' => 4, 'name' => 'editor'],
+            ['rid' => 5, 'name' => 'Editor'],
+        ] );
+
+        $d7 = new Drupal\V7Db( $db );
+        $config = new Drupal\V7Config( $db, $d7, fn() => '' );
+
+        $this->assertSame( ['editor_5', 'editor', 'editor_5_1'], [$d7->role( 3, 'editor 5' ), $d7->role( 4, 'editor' ), $d7->role( 5, 'Editor' )] );
+        $this->assertSame( ['editor_5' => 3, 'editor' => 4, 'editor_5_1' => 5], $config->gids() );
+    }
+
+
+    public function testMetaTagsUseTheNamesOfDrupal8(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $config = new Drupal\V7Config( $db, new Drupal\V7Db( $db ), fn() => '' );
+        $tags = $config->tags( serialize( ['canonical' => ['value' => '/a'], 'twitter:card' => ['value' => 'summary'], 'twitter:title' => ['value' => 'A']] ) );
+
+        $this->assertSame( ['canonical_url' => '/a', 'twitter_cards_type' => 'summary', 'twitter_cards_title' => 'A'], $tags );
+    }
+
+
+    public function testRoleIdsOfMissingRolesStayUnique(): void
+    {
+        $this->tables( 'role' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'role' )->insert( ['rid' => 3, 'name' => 'editor'] );
+        $d7 = new Drupal\V7Db( $db );
+
+        // roles which aren't in the role table don't get the ID of another role
+        $this->assertSame( ['editor', 'editor_7', 'editor_7', 'anonymous'], [$d7->role( 3, 'editor' ), $d7->role( 7, 'Editor' ), $d7->role( 7, 'Editor' ), $d7->role( 1, 'x' )] );
     }
 
 
@@ -361,6 +422,7 @@ class V7ImportTest extends ImportTestAbstract
             ['nid' => 2, 'vid' => 2, 'type' => 'page', 'title' => 'Team'],
             ['nid' => 3, 'vid' => 3, 'type' => 'page', 'title' => 'Jobs'],
             ['nid' => 4, 'vid' => 4, 'type' => 'page', 'title' => 'Archive'],
+            ['nid' => 5, 'vid' => 5, 'type' => 'page', 'title' => 'Legacy'],
         ] );
         $db->table( 'url_alias' )->insert( ['source' => 'node/3', 'alias' => 'jobs'] );
         $db->table( 'menu_links' )->insert( [
@@ -370,11 +432,15 @@ class V7ImportTest extends ImportTestAbstract
             ['mlid' => 4, 'menu_name' => 'main-menu', 'plid' => 0, 'link_path' => 'node/2', 'link_title' => 'Equipe', 'language' => 'fr'],
             ['mlid' => 5, 'menu_name' => 'main-menu', 'plid' => 0, 'link_path' => '<front>', 'link_title' => 'Home', 'language' => 'und'],
             ['mlid' => 6, 'menu_name' => 'main-menu', 'plid' => 1, 'link_path' => 'node/4', 'link_title' => 'Hidden', 'language' => 'und'],
+            ['mlid' => 7, 'menu_name' => 'main-menu', 'plid' => 6, 'link_path' => 'node/5', 'link_title' => 'Below hidden', 'language' => 'und'],
+            ['mlid' => 8, 'menu_name' => 'main-menu', 'plid' => 0, 'link_path' => 'node/5', 'link_title' => 'Hidden other', 'language' => 'de'],
+            ['mlid' => 9, 'menu_name' => 'main-menu', 'plid' => 6, 'link_path' => 'node/5', 'link_title' => 'Below hidden other', 'language' => 'de'],
         ] );
-        $db->table( 'menu_links' )->where( 'mlid', 6 )->update( ['hidden' => 1] );
+        $db->table( 'menu_links' )->whereIn( 'mlid', [6, 8] )->update( ['hidden' => 1] );
 
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
 
+        // links of other languages which are hidden or below hidden links aren't reported
         $this->assertStringContainsString( 'Skipped 1 menu links of other languages than "en"', Artisan::output() );
 
         $about = PageView::where( 'title', 'About' )->firstOrFail();
@@ -387,21 +453,41 @@ class V7ImportTest extends ImportTestAbstract
         $this->assertSame( $about->id, $team->parent_id );
         $this->assertSame( $about->id, $jobs->parent_id );
         $this->assertNotSame( $about->id, PageView::where( 'title', 'Archive' )->firstOrFail()->parent_id );
+        // the links below hidden links aren't shown either, so they don't become top level links
+        $this->assertSame( 'Legacy', PageView::where( 'title', 'Legacy' )->firstOrFail()->name );
+    }
+
+
+    public function testImportMenuBelowSkippedNode(): void
+    {
+        $this->tables( 'menu_links' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node' )->insert( [
+            ['nid' => 2, 'vid' => 2, 'type' => 'page', 'title' => 'Draft', 'status' => 0],
+            ['nid' => 3, 'vid' => 3, 'type' => 'page', 'title' => 'Child', 'status' => 1],
+        ] );
+        $db->table( 'menu_links' )->insert( [
+            ['mlid' => 1, 'menu_name' => 'main-menu', 'plid' => 0, 'link_path' => 'node/1', 'link_title' => 'About us'],
+            ['mlid' => 2, 'menu_name' => 'main-menu', 'plid' => 1, 'link_path' => 'node/2', 'link_title' => 'Draft'],
+            ['mlid' => 3, 'menu_name' => 'main-menu', 'plid' => 2, 'link_path' => 'node/3', 'link_title' => 'Child'],
+            ['mlid' => 4, 'menu_name' => 'main-menu', 'plid' => 2, 'link_path' => 'https://example.org/', 'link_title' => 'Partner'],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        $about = PageView::where( 'title', 'About' )->firstOrFail();
+
+        // the child links of the unpublished node are imported below its parent
+        $this->assertSame( 0, PageView::where( 'title', 'Draft' )->count() );
+        $this->assertSame( $about->id, PageView::where( 'title', 'Child' )->firstOrFail()->parent_id );
+        $this->assertSame( $about->id, PageView::where( 'name', 'Partner' )->firstOrFail()->parent_id );
     }
 
 
     public function testImportFields(): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $this->tables( 'taxonomy_vocabulary' );
-        $schema->create( 'taxonomy_term_data', function( Blueprint $table ) {
-            $table->increments( 'tid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'name' );
-            $table->text( 'description' )->nullable();
-            $table->string( 'format' )->nullable();
-            $table->integer( 'weight' )->default( 0 );
-        } );
+        $this->tables( 'taxonomy_vocabulary', 'taxonomy_term_data' );
 
         $this->field( 'field_count', 'number_integer', ['value'], [], ['display' => ['default' => ['weight' => 1, 'label' => 'inline']]] );
         $this->field( 'field_color', 'list_text', ['value'], ['allowed_values' => ['red' => 'Red', 'blue' => 'Blue']] );
@@ -455,14 +541,60 @@ class V7ImportTest extends ImportTestAbstract
     }
 
 
+    public function testImportDatesWithoutTimeZoneHandlingOrDay(): void
+    {
+        $this->field( 'field_when', 'datetime', ['value'], ['tz_handling' => 'none', 'granularity' => ['year' => 'year', 'month' => 'month', 'day' => 'day', 'hour' => 'hour', 'minute' => 'minute']] );
+        $this->field( 'field_gap', 'datetime', ['value'], ['tz_handling' => 'none', 'granularity' => ['year' => 'year', 'month' => 'month', 'day' => 'day', 'hour' => 'hour', 'minute' => 'minute']] );
+        $this->field( 'field_year', 'date', ['value'], ['granularity' => ['year' => 'year']] );
+        $this->field( 'field_month', 'datetime', ['value'], ['granularity' => ['year' => 'year', 'month' => 'month']] );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'variable' )->insert( ['name' => 'date_default_timezone', 'value' => serialize( 'Europe/Berlin' )] );
+        $db->table( 'field_data_field_when' )->insert( $this->row( 'field_when', 1, ['value' => '2024-05-01 10:00:00'] ) );
+        // the time doesn't exist in the site time zone because the clocks are put forward at 02:00
+        $db->table( 'field_data_field_gap' )->insert( $this->row( 'field_gap', 1, ['value' => '2024-03-31 02:30:00'] ) );
+        $db->table( 'field_data_field_year' )->insert( $this->row( 'field_year', 1, ['value' => '2020-00-00T00:00:00'] ) );
+        $db->table( 'field_data_field_month' )->insert( $this->row( 'field_month', 1, ['value' => '2021-03-01 00:00:00'] ) );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // dates without time zone handling are in the site time zone and dates without day show the year and month only
+        $content = $this->content( PageView::where( 'title', 'About' )->firstOrFail() );
+
+        $this->assertStringContainsString( '2024-05-01 10:00<', $content );
+        $this->assertStringContainsString( '2024-03-31 02:30<', $content );
+        $this->assertStringContainsString( '2020<', $content );
+        $this->assertStringContainsString( '2021-03<', $content );
+    }
+
+
+    public function testImportDatesInTheTimeZoneOfTheTimeZoneHandling(): void
+    {
+        $granularity = ['year' => 'year', 'month' => 'month', 'day' => 'day', 'hour' => 'hour', 'minute' => 'minute'];
+        $this->field( 'field_utc', 'datetime', ['value'], ['tz_handling' => 'utc', 'granularity' => $granularity] );
+        $this->field( 'field_own', 'datetime', ['value', 'timezone'], ['tz_handling' => 'date', 'granularity' => $granularity] );
+        $this->field( 'field_site', 'datetime', ['value', 'timezone'], ['tz_handling' => 'site', 'granularity' => $granularity] );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'variable' )->insert( ['name' => 'date_default_timezone', 'value' => serialize( 'Europe/Berlin' )] );
+        $db->table( 'field_data_field_utc' )->insert( $this->row( 'field_utc', 1, ['value' => '2024-05-01 10:00:00'] ) );
+        $db->table( 'field_data_field_own' )->insert( $this->row( 'field_own', 1, ['value' => '2024-05-02 10:00:00', 'timezone' => 'America/New_York'] ) );
+        $db->table( 'field_data_field_site' )->insert( $this->row( 'field_site', 1, ['value' => '2024-05-03 10:00:00', 'timezone' => 'America/New_York'] ) );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // the dates are stored in UTC and shown in UTC, the time zone of the value or the site time zone
+        $content = $this->content( PageView::where( 'title', 'About' )->firstOrFail() );
+
+        $this->assertStringContainsString( '2024-05-01 10:00<', $content );
+        $this->assertStringContainsString( '2024-05-02 06:00<', $content );
+        $this->assertStringContainsString( '2024-05-03 12:00<', $content );
+    }
+
+
     public function testImportContentTranslationLinksWithoutAlias(): void
     {
-        Schema::connection( 'drupal' )->create( 'languages', function( Blueprint $table ) {
-            $table->string( 'language' );
-            $table->string( 'prefix' )->default( '' );
-            $table->string( 'domain' )->default( '' );
-            $table->integer( 'enabled' )->default( 1 );
-        } );
+        $this->tables( 'languages' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'languages' )->insert( [['language' => 'en', 'prefix' => ''], ['language' => 'de', 'prefix' => 'de']] );
@@ -481,6 +613,28 @@ class V7ImportTest extends ImportTestAbstract
         $this->assertSame( 'Über uns', $de->title );
         $this->assertSame( 'de/über-uns', $de->path );
         $this->assertStringContainsString( 'href=\\"/de/%C3%BCber-uns\\"', $this->content( $de ) );
+    }
+
+
+    public function testImportTranslationLinksOfTheSiteOnly(): void
+    {
+        $this->tables( 'languages' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'languages' )->insert( [['language' => 'en', 'prefix' => ''], ['language' => 'de', 'prefix' => 'de']] );
+        $db->table( 'variable' )->insert( ['name' => 'language_negotiation_language', 'value' => serialize( ['locale-url' => [], 'language-default' => []] )] );
+        $db->table( 'node' )->where( 'nid', 1 )->update( ['language' => 'en', 'tnid' => 1] );
+        $db->table( 'node' )->insert( ['nid' => 2, 'vid' => 2, 'type' => 'page', 'title' => 'Über uns', 'language' => 'de', 'tnid' => 1] );
+        $db->table( 'field_data_body' )->insert( $this->row( 'body', 2, ['value' => '<p><a href="https://www.example.com/node/2">site</a>'
+            . ' <a href="https://other.example.org/node/2">other</a> <a href="/node/2">relative</a></p>', 'format' => 'filtered_html'] ) );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
+
+        // links to translation nodes of the site point to the translated page, links to other sites are kept
+        $content = $this->content( PageView::language( 'de' )->findOrFail( PageView::where( 'title', 'About' )->firstOrFail()->id ) );
+
+        $this->assertStringContainsString( 'https://other.example.org/node/2', $content );
+        $this->assertStringNotContainsString( 'node/2', str_replace( 'https://other.example.org/node/2', '', $content ) );
     }
 
 
@@ -516,12 +670,7 @@ class V7ImportTest extends ImportTestAbstract
 
     public function testImportContentTranslation(): void
     {
-        Schema::connection( 'drupal' )->create( 'languages', function( Blueprint $table ) {
-            $table->string( 'language' );
-            $table->string( 'prefix' )->default( '' );
-            $table->string( 'domain' )->default( '' );
-            $table->integer( 'enabled' )->default( 1 );
-        } );
+        $this->tables( 'languages' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'languages' )->insert( [['language' => 'en', 'prefix' => ''], ['language' => 'de', 'prefix' => 'de']] );
@@ -618,6 +767,123 @@ class V7ImportTest extends ImportTestAbstract
     }
 
 
+    public function testImportMediaTagsWithInvalidFileIds(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $db->table( 'file_managed' )->insert( ['fid' => 1, 'filename' => 'photo.jpg', 'uri' => 'public://photo.jpg', 'filemime' => 'image/jpeg'] );
+        $db->table( 'field_data_body' )->update( ['body_value' => '<p>Intro</p><p>[[{"fid":["2"],"type":"media"}]]</p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/sites/default/files'] ) );
+
+        // file IDs which aren't scalar values don't refer to the first file
+        $this->assertStringNotContainsString( 'photo.jpg', $this->content( PageView::where( 'title', 'About' )->firstOrFail() ) );
+        $this->assertSame( 0, File::count() );
+    }
+
+
+    public function testImportMediaTagsOfTemporaryFiles(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $db->table( 'file_managed' )->insert( [
+            ['fid' => 1, 'filename' => 'photo.jpg', 'uri' => 'public://photo.jpg', 'filemime' => 'image/jpeg', 'status' => 1],
+            ['fid' => 2, 'filename' => 'temp.jpg', 'uri' => 'public://temp.jpg', 'filemime' => 'image/jpeg', 'status' => 0],
+        ] );
+        $db->table( 'field_data_body' )->update( ['body_value' => '<p>[[{"fid":"1","type":"media"}]]</p><p>[[{"fid":"2","type":"media"}]]</p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/sites/default/files'] ) );
+
+        // temporary files aren't used like by the file fields, so their tags are removed
+        $this->assertSame( 1, File::where( 'path', 'like', '%/sites/default/files/photo.jpg' )->count() );
+        $this->assertSame( 0, File::where( 'path', 'like', '%temp.jpg' )->count() );
+        $this->assertStringContainsString( 'Removed file tags of the Media module with invalid data or missing files', Artisan::output() );
+    }
+
+
+    public function testImportMediaTagsOfOtherStreamWrappers(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $db->table( 'file_managed' )->insert( [
+            ['fid' => 1, 'filename' => 'photo.jpg', 'uri' => 'public://photo.jpg', 'filemime' => 'image/jpeg'],
+            ['fid' => 2, 'filename' => 'cloud.jpg', 'uri' => 's3://bucket/cloud.jpg', 'filemime' => 'image/jpeg'],
+        ] );
+        $db->table( 'field_data_body' )->update( ['body_value' => '<p>[[{"fid":"1","type":"media"}]]</p><p>[[{"fid":"2","type":"media"}]]</p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/sites/default/files'] ) );
+
+        // files of stream wrappers without URL path aren't linked to a wrong path in the public files directory
+        $this->assertSame( 1, File::where( 'path', 'like', '%/sites/default/files/photo.jpg' )->count() );
+        $this->assertSame( 0, File::where( 'path', 'like', '%cloud.jpg' )->count() );
+        $this->assertStringContainsString( 'unsupported stream wrappers (e.g. "s3://")', Artisan::output() );
+        $this->assertStringNotContainsString( 's3:', $this->content( PageView::where( 'title', 'About' )->firstOrFail() ) );
+    }
+
+
+    public function testImportMediaTagsWithSpecialFileNames(): void
+    {
+        $db = DB::connection( 'drupal' );
+        // an empty public path is the default one, not the Drupal root
+        $db->table( 'variable' )->insert( ['name' => 'file_public_path', 'value' => serialize( '' )] );
+        $db->table( 'file_managed' )->insert( [
+            ['fid' => 1, 'filename' => 'report#1.pdf', 'uri' => 'public://docs/report#1.pdf', 'filemime' => 'application/pdf'],
+            ['fid' => 2, 'filename' => '100%25.pdf', 'uri' => 'public://100%25.pdf', 'filemime' => 'application/pdf'],
+            ['fid' => 3, 'filename' => 'a?.jpg', 'uri' => 'private://a?.jpg', 'filemime' => 'image/jpeg'],
+        ] );
+        $db->table( 'field_data_body' )->update( ['body_value' => '<p>[[{"fid":"1","type":"media"}]]</p><p>[[{"fid":"2","type":"media"}]]</p><p>[[{"fid":"3","type":"media"}]]</p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/sites/default/files'] ) );
+
+        // the file names are URL encoded in the links, so the files are found again
+        $this->assertSame( ['file', 'file', 'image'], array_column( (array) PageView::where( 'title', 'About' )->firstOrFail()->content, 'type' ) );
+        $this->assertSame( [
+            'https://example.com/sites/default/files/100%25.pdf',
+            'https://example.com/sites/default/files/docs/report#1.pdf',
+            'https://example.com/system/files/a%3F.jpg',
+        ], File::orderBy( 'path' )->pluck( 'path' )->all() );
+    }
+
+
+    public function testImportMediaTagsOfSubdirectoryInstallations(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $db->table( 'file_managed' )->insert( [
+            ['fid' => 1, 'filename' => 'photo.jpg', 'uri' => 'public://photo.jpg', 'filemime' => 'image/jpeg'],
+            ['fid' => 2, 'filename' => 'secret.jpg', 'uri' => 'private://secret.jpg', 'filemime' => 'image/jpeg'],
+        ] );
+        $db->table( 'field_data_body' )->update( ['body_value' => '<p>[[{"fid":"1","type":"media"}]]</p><p>[[{"fid":"2","type":"media"}]]</p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/drupal/sites/default/files'] ) );
+
+        // the files are downloaded from the Drupal root, not from the root of the domain
+        $this->assertSame( [
+            'https://example.com/drupal/sites/default/files/photo.jpg',
+            'https://example.com/drupal/system/files/secret.jpg',
+        ], File::orderBy( 'path' )->pluck( 'path' )->all() );
+        // the files directory of multi-site installations isn't known without the public path
+        $this->assertSame( 1, substr_count( Artisan::output(), 'Drupal variable "file_public_path" isn\'t set' ) );
+
+        // empty public paths are reported like missing ones
+        $db->table( 'variable' )->insert( ['name' => 'file_public_path', 'value' => serialize( '' )] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/drupal/sites/default/files'] ) );
+        $this->assertSame( 1, substr_count( Artisan::output(), 'Drupal variable "file_public_path" isn\'t set' ) );
+    }
+
+
+    public function testImportCustomPublicPath(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $db->table( 'variable' )->insert( ['name' => 'file_public_path', 'value' => serialize( 'files' )] );
+        $db->table( 'file_managed' )->insert( ['fid' => 1, 'filename' => 'photo.jpg', 'uri' => 'public://photo.jpg', 'filemime' => 'image/jpeg'] );
+        $db->table( 'field_data_body' )->update( ['body_value' => '<p>[[{"fid":"1","type":"media"}]]</p><p>See <a href="/files/terms.pdf">terms</a>.</p>'] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/files'] ) );
+
+        // the custom files directory is recognized like the default ones, the Drupal root is before it
+        $this->assertSame( 1, File::where( 'path', 'https://example.com/files/photo.jpg' )->count() );
+        $this->assertStringContainsString( 'href=\\"https://example.com/files/terms.pdf\\"', $this->content( PageView::where( 'title', 'About' )->firstOrFail() ) );
+    }
+
+
     public function testImportInvalidMediaTagsWarnOnce(): void
     {
         $db = DB::connection( 'drupal' );
@@ -645,7 +911,8 @@ class V7ImportTest extends ImportTestAbstract
             . '<p>[[{"fid":"1","type":"media","attributes":{"alt":"Left","class":"media-element file-default media-wysiwyg-align-left"}}]]</p><p>Next to <em>left</em></p>'
             . '<p>[[{"fid":"2","type":"media","fields":{"alignment":"right"},"attributes":{"alt":"Right"}}]]Next to right</p>'
             . '<p>[[{"fid":"3","type":"media","fields":{"alignment":"center"},"attributes":{"alt":"Center"}}]]</p><p>Below center</p>'
-            . '<p>[[{"fid":"4","type":"media","attributes":{"alt":"Float","style":"float:right; width: 200px"}}]]</p><h2>Heading</h2>'] );
+            . '<p>[[{"fid":"4","type":"media","attributes":{"alt":"Float","style":"float:right; width: 200px"}}]]</p><h2>Heading</h2>'
+            . '<p>[[{"fid":"4","type":"media","attributes":{"alt":"Margin","style":"margin-left: 10px; float: right"}}]]Next to margin</p>'] );
 
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/sites/default/files'] ) );
 
@@ -653,7 +920,7 @@ class V7ImportTest extends ImportTestAbstract
         $types = array_column( $content, 'type' );
 
         // YouTube and Vimeo videos of the Video Filter module are embedded, other videos are linked
-        $this->assertSame( ['html', 'html', 'html', 'image-text', 'image-text', 'image', 'html', 'image', 'heading'], $types );
+        $this->assertSame( ['html', 'html', 'html', 'image-text', 'image-text', 'image', 'html', 'image', 'heading', 'image-text'], $types );
         $this->assertStringStartsWith( '<iframe src="https://www.youtube-nocookie.com/embed/abcdefgh" width="640" height="360" ', $content[0]['data']['text'] );
         $this->assertStringStartsWith( '<iframe src="https://player.vimeo.com/video/123?dnt=1" ', $content[1]['data']['text'] );
         $this->assertStringContainsString( '<a href="https://example.com/clip.mp4">https://example.com/clip.mp4</a>', $content[2]['data']['text'] );
@@ -664,6 +931,8 @@ class V7ImportTest extends ImportTestAbstract
         $this->assertSame( ['end', 'Next to right'], [$content[4]['data']['position'], $content[4]['data']['text']] );
         $this->assertStringContainsString( 'Below center', $content[6]['data']['text'] );
         $this->assertSame( 'Heading', $content[8]['data']['title'] );
+        // only the float of the style aligns the image, not "margin-left"
+        $this->assertSame( ['end', 'Next to margin'], [$content[9]['data']['position'], $content[9]['data']['text']] );
     }
 
 
@@ -702,14 +971,14 @@ class V7ImportTest extends ImportTestAbstract
         } ) );
         $path = fn( int $idx ) => File::where( 'id', $content[$idx]['data']['file']['id'] ?? '' )->value( 'path' );
 
-        // images become image elements, audios and videos players and other files file elements
-        $this->assertSame( ['file', 'video', 'audio', 'html', 'image', 'image'], array_column( $content, 'type' ) );
-        $this->assertStringEndsWith( '/doc.pdf', (string) $path( 0 ) );
+        // images become image elements, audios and videos players and other files file elements in the order of the values
+        $this->assertSame( ['image', 'file', 'video', 'audio', 'html', 'image'], array_column( $content, 'type' ) );
+        $this->assertStringEndsWith( '/photo.jpg', (string) $path( 0 ) );
+        $this->assertStringEndsWith( '/doc.pdf', (string) $path( 1 ) );
         $this->assertSame( 'Manual', File::where( 'path', 'like', '%/doc.pdf' )->value( 'name' ) );
-        $this->assertStringEndsWith( '/clip.mp4', (string) $path( 1 ) );
-        $this->assertStringEndsWith( '/talk.mp3', (string) $path( 2 ) );
-        $this->assertStringContainsString( 'youtube-nocookie.com/embed/dQw4w9WgXcQ', $content[3]['data']['text'] );
-        $this->assertStringEndsWith( '/photo.jpg', (string) $path( 4 ) );
+        $this->assertStringEndsWith( '/clip.mp4', (string) $path( 2 ) );
+        $this->assertStringEndsWith( '/talk.mp3', (string) $path( 3 ) );
+        $this->assertStringContainsString( 'youtube-nocookie.com/embed/dQw4w9WgXcQ', $content[4]['data']['text'] );
         $this->assertSame( 'Photo', File::where( 'path', 'like', '%/photo.jpg' )->value( 'name' ) );
         $this->assertStringEndsWith( '/other.jpg', (string) $path( 5 ) );
 
@@ -739,10 +1008,8 @@ class V7ImportTest extends ImportTestAbstract
         $db->table( 'field_data_body' )->insert( $this->row( 'body', 2, ['value' => $tags( [7, 8] ), 'summary' => '', 'format' => 'filtered_html'] ) );
         $db->table( 'block_custom' )->insert( ['bid' => 1, 'body' => $tags( [9, 10] ), 'info' => 'Gallery', 'format' => 'filtered_html'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/sites/default/files'] ) );
-        $queries = $this->queries( $db )->pluck( 'query' )->all();
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--file-base' => 'https://example.com/sites/default/files'] ) ) )
+            ->pluck( 'query' )->all();
 
         // the records and texts of all images of a field or text are fetched by one query instead of one per image
         $this->assertCount( 3, array_filter( $queries, fn( $sql ) => str_contains( $sql, 'field_file_image_alt_text_value' ) ) );
@@ -755,19 +1022,7 @@ class V7ImportTest extends ImportTestAbstract
 
     public function testImportBeans(): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $this->tables( 'block_custom' );
-        $schema->create( 'bean', function( Blueprint $table ) {
-            $table->increments( 'bid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'delta' );
-            $table->string( 'label' );
-            $table->string( 'title' );
-            $table->string( 'type' );
-            $table->string( 'view_mode' )->default( 'default' );
-            $table->unsignedInteger( 'changed' )->default( 1700000000 );
-        } );
-        $this->tables( 'block' );
+        $this->tables( 'block_custom', 'bean', 'block' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'variable' )->insert( ['name' => 'theme_default', 'value' => serialize( 'bartik' )] );
@@ -812,18 +1067,7 @@ class V7ImportTest extends ImportTestAbstract
 
     public function testImportBeansWithoutCustomBlocks(): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $schema->create( 'bean', function( Blueprint $table ) {
-            $table->increments( 'bid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'delta' );
-            $table->string( 'label' );
-            $table->string( 'title' );
-            $table->string( 'type' );
-            $table->string( 'view_mode' )->default( 'default' );
-            $table->unsignedInteger( 'changed' )->default( 1700000000 );
-        } );
-        $this->tables( 'block' );
+        $this->tables( 'bean', 'block' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'variable' )->insert( ['name' => 'theme_default', 'value' => serialize( 'bartik' )] );
@@ -1157,25 +1401,7 @@ class V7ImportTest extends ImportTestAbstract
     public function testImportTermsAndBooks(): void
     {
         $schema = Schema::connection( 'drupal' );
-        $this->tables( 'taxonomy_vocabulary' );
-        $schema->create( 'taxonomy_term_data', function( Blueprint $table ) {
-            $table->increments( 'tid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'name' );
-            $table->text( 'description' )->nullable();
-            $table->string( 'format' )->nullable();
-            $table->integer( 'weight' )->default( 0 );
-        } );
-        $this->tables( 'taxonomy_index' );
-        $schema->create( 'menu_links', function( Blueprint $table ) {
-            $table->increments( 'mlid' );
-            $table->string( 'menu_name' );
-            $table->unsignedInteger( 'plid' )->default( 0 );
-            $table->string( 'link_path' );
-            $table->string( 'link_title' );
-            $table->integer( 'hidden' )->default( 0 );
-            $table->integer( 'weight' )->default( 0 );
-        } );
+        $this->tables( 'taxonomy_vocabulary', 'taxonomy_term_data', 'taxonomy_index', 'menu_links' );
         $schema->create( 'book', function( Blueprint $table ) {
             $table->unsignedInteger( 'mlid' );
             $table->unsignedInteger( 'nid' );
@@ -1208,10 +1434,8 @@ class V7ImportTest extends ImportTestAbstract
             ['mlid' => 11, 'nid' => 3, 'bid' => 2],
         ] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) );
-        $selects = $this->queries( $db )->pluck( 'query' )->filter( fn( $query ) => str_starts_with( $query, 'select' ) && str_contains( $query, ' from "taxonomy_index" ' ) );
-        $db->disableQueryLog();
+        $selects = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) ) )
+            ->pluck( 'query' )->filter( fn( $query ) => str_starts_with( $query, 'select' ) && str_contains( $query, ' from "taxonomy_index" ' ) );
 
         // only the term and node IDs of the term index are used
         $this->assertContains( 'select "tid", "nid" from "taxonomy_index"', $selects->map( fn( $query ) => explode( ' where ', $query )[0] )->all() );
@@ -1415,10 +1639,8 @@ class V7ImportTest extends ImportTestAbstract
         $db->table( 'field_data_field_tags' )->insert( $this->row( 'field_tags', 1, ['tid' => 8] ) );
         $this->locale( 'taxonomy', 'term:9:name', 'Events', ['de' => 'Veranstaltungen'] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) );
-        $terms = $this->queries( $db )->filter( fn( $query ) => str_starts_with( $query['query'], 'select * from "taxonomy_term_data" where "tid" in' ) );
-        $db->disableQueryLog();
+        $terms = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags'] ) ) )
+            ->filter( fn( $query ) => str_starts_with( $query['query'], 'select * from "taxonomy_term_data" where "tid" in' ) );
         $output = Artisan::output();
 
         // translated terms aren't fetched as terms of their own
@@ -1442,6 +1664,10 @@ class V7ImportTest extends ImportTestAbstract
         $content = $this->content( PageView::where( 'title', 'About' )->firstOrFail() );
         $this->assertSame( 3, substr_count( $content, 'href=\\"/tags/news\\"' ) );
         $this->assertStringContainsString( 'href=\\"/tags/events#top\\"', $content );
+
+        // the variants of the term translations are saved by the import and not pruned
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--terms' => 'tags', '--prune' => true] ) );
+        $this->assertNotNull( PageView::language( 'de' )->find( $news->id ) );
     }
 
 
@@ -1468,6 +1694,22 @@ class V7ImportTest extends ImportTestAbstract
     }
 
 
+    public function testMediaTagTextsOfTheLanguage(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $db->table( 'file_managed' )->insert( ['fid' => 1, 'filename' => 'photo.jpg', 'uri' => 'public://photo.jpg', 'filemime' => 'image/jpeg'] );
+
+        $text = new Drupal\V7Text( $db, new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) ), fn() => null, fn() => [], fn() => null );
+        $tag = '[[{"fid":"1","type":"media","fields":{"field_file_image_alt_text[en][0][value]":"English","field_file_image_alt_text[de][0][value]":"Deutsch",'
+            . '"field_file_image_title_text[de][0][value]":"","field_file_image_title_text[und][0][value]":"Neutral"},'
+            . '"attributes":{"alt":["Array"],"class":["media-wysiwyg-align-left"],"style":{"float":"left"}}}]]';
+
+        // the texts overridden in the editor are used for the language of the text, attributes which aren't strings are ignored
+        $this->assertSame( '<img src="/sites/default/files/photo.jpg" alt="Deutsch" title="Neutral">', $text->convert( $tag, 'de' ) );
+        $this->assertSame( '<img src="/sites/default/files/photo.jpg" alt="English" title="Neutral">', $text->convert( $tag, 'en' ) );
+    }
+
+
     public function testFileCachesAreLimited(): void
     {
         $this->field( 'field_file_image_alt_text', 'text', ['value', 'format'], [], [], 'image', 'file' );
@@ -1476,7 +1718,8 @@ class V7ImportTest extends ImportTestAbstract
         $db->table( 'file_managed' )->insert( array_map( fn( $fid ) => ['fid' => $fid, 'filename' => "img{$fid}.jpg", 'uri' => "public://img{$fid}.jpg", 'filemime' => 'image/jpeg'], range( 1, 6 ) ) );
         $db->table( 'field_data_field_file_image_alt_text' )->insert( array_map( fn( $fid ) => $this->row( 'field_file_image_alt_text', $fid, ['value' => "Alt {$fid}"], 'und', 0, 'image', 'file' ), range( 1, 6 ) ) );
 
-        $reader = new class( $db, fn() => null ) extends Drupal\V7 {
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $reader = new class( $db, $d7, fn() => null, fn() => [], fn() => null ) extends Drupal\V7Text {
             protected const CACHE_SIZE = 4;
 
             /**
@@ -1484,7 +1727,7 @@ class V7ImportTest extends ImportTestAbstract
              */
             public function load( array $fids ): void
             {
-                $this->prefetchFiles( $fids );
+                $this->prefetch( $fids );
             }
 
             public function record( int $fid ): ?\stdClass
@@ -1529,6 +1772,271 @@ class V7ImportTest extends ImportTestAbstract
     }
 
 
+    public function testTextsUseTranslatedFileTextsAndRewriteAllNodeLinks(): void
+    {
+        $this->field( 'field_file_image_alt_text', 'text', ['value', 'format'], [], [], 'image', 'file' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'file_managed' )->insert( ['fid' => 1, 'filename' => 'logo.png', 'uri' => 'public://logo.png', 'filemime' => 'image/png'] );
+        $db->table( 'field_data_field_file_image_alt_text' )->insert( [
+            $this->row( 'field_file_image_alt_text', 1, ['value' => 'Logo'], 'en', 0, 'image', 'file' ),
+            $this->row( 'field_file_image_alt_text', 1, ['value' => 'Firmenlogo'], 'de', 0, 'image', 'file' ),
+        ] );
+
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid + 100, fn() => [7 => 3], fn() => null );
+
+        // the texts of the File Entity module are used in the language of the text and the default language otherwise
+        $this->assertSame( 'Firmenlogo', $texts->fileText( 1, 'alt', 'de' ) );
+        $this->assertSame( 'Logo', $texts->fileText( 1, 'alt', 'fr' ) );
+        $this->assertSame( 'Logo', $texts->fileText( 1, 'alt' ) );
+        $this->assertStringContainsString( 'alt="Firmenlogo"', $texts->convert( '[[{"fid":"1","type":"media"}]]', 'de' ) );
+
+        // relative and non-clean links and spaces around the equal sign
+        $this->assertSame( '<a href="node/105">a</a> <a href = "/index.php?q=node/106&x=1">b</a> <a href="?q=taxonomy/term/3">c</a>'
+            . ' <a href="/mynode/5">d</a> <a href="https://other.org/node/5">e</a>',
+            $texts->convert( '<a href="node/5">a</a> <a href = "/index.php?q=node/6&x=1">b</a> <a href="?q=taxonomy/term/7">c</a>'
+                . ' <a href="/mynode/5">d</a> <a href="https://other.org/node/5">e</a>' ) );
+    }
+
+
+    public function testTextsRewriteNodeLinksOfTheSiteOnlyAndSkipEmptyFileTexts(): void
+    {
+        $this->tables( 'languages' );
+        $this->field( 'field_file_image_alt_text', 'text', ['value', 'format'], [], [], 'image', 'file' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'languages' )->insert( [['language' => 'en', 'prefix' => ''], ['language' => 'de', 'prefix' => 'de']] );
+        $db->table( 'file_managed' )->insert( ['fid' => 1, 'filename' => 'logo.png', 'uri' => 'public://logo.png', 'filemime' => 'image/png'] );
+        $db->table( 'field_data_field_file_image_alt_text' )->insert( [
+            $this->row( 'field_file_image_alt_text', 1, ['value' => 'Logo'], 'en', 0, 'image', 'file' ),
+            $this->row( 'field_file_image_alt_text', 1, ['value' => ' '], 'de', 0, 'image', 'file' ),
+        ] );
+
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid + 100, fn() => [], fn() => null, fn( string $host ) => $host === 'example.com', fn() => '/drupal' );
+
+        // empty translated texts fall back to the text of the default language
+        $this->assertSame( 'Logo', $texts->fileText( 1, 'alt', 'de' ) );
+
+        // only the base path, the language prefixes and the non-clean URLs can be in front of the node path
+        $this->assertSame( '<a href="/de/node/105">a</a> <a href="https://example.com/drupal/de/node/106">b</a> <a href="/drupal/index.php?q=de/node/107">c</a>'
+            . ' <a href="../de/node/108">d</a> <a href="/blog/node/5">e</a> <a href="https://example.com/app/de/node/6">f</a> <a href="/fr/node/7">g</a>',
+            $texts->convert( '<a href="/de/node/5">a</a> <a href="https://example.com/drupal/de/node/6">b</a> <a href="/drupal/index.php?q=de/node/7">c</a>'
+                . ' <a href="../de/node/8">d</a> <a href="/blog/node/5">e</a> <a href="https://example.com/app/de/node/6">f</a> <a href="/fr/node/7">g</a>' ) );
+    }
+
+
+    public function testVideoFilterSkipsCodeAndAttributes(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null );
+
+        // tags in attribute values and in code and pre elements are examples, not videos
+        $text = '<p title="[video:https://vimeo.com/1]">[video:https://vimeo.com/2]</p><pre>[video:https://vimeo.com/3]</pre>'
+            . '<p><code>[video:https://vimeo.com/4]</code> [video:https://vimeo.com/5]</p>';
+        $converted = $texts->convert( $text );
+
+        $this->assertStringContainsString( '<p title="[video:https://vimeo.com/1]">', $converted );
+        $this->assertStringContainsString( '<pre>[video:https://vimeo.com/3]</pre>', $converted );
+        $this->assertStringContainsString( '<code>[video:https://vimeo.com/4]</code>', $converted );
+        $this->assertSame( ['2', '5'], preg_match_all( '#player\.vimeo\.com/video/(\d+)#', $converted, $m ) ? $m[1] : [] );
+    }
+
+
+    public function testVideoFilterConvertsVideosInCustomElements(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null );
+
+        // custom elements like <code-block> and <pre-x> aren't code or pre elements
+        $converted = $texts->convert( '<code-block>[video:https://vimeo.com/1]</code-block><pre-x>[video:https://vimeo.com/2]</pre-x><code/>[video:https://vimeo.com/3]' );
+
+        $this->assertSame( ['1', '2'], preg_match_all( '#player\.vimeo\.com/video/(\d+)#', $converted, $m ) ? $m[1] : [] );
+    }
+
+
+    public function testVideoFilterSkipsAttributesWithGreaterThanAndUsesTheFirstOfSeveralVideos(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null );
+
+        // ">" in quoted attribute values doesn't end the tag and the Video Filter module shows one video of a comma separated list
+        $text = '<p title="a > b [video:https://vimeo.com/1]" data-x=\'>[video:https://vimeo.com/2]\'>[video:https://vimeo.com/3,https://vimeo.com/4]</p>';
+        $converted = $texts->convert( $text );
+
+        $this->assertStringContainsString( '<p title="a > b [video:https://vimeo.com/1]" data-x=\'>[video:https://vimeo.com/2]\'>', $converted );
+        $this->assertSame( ['3'], preg_match_all( '#player\.vimeo\.com/video/(\d+)#', $converted, $m ) ? $m[1] : [] );
+    }
+
+
+    public function testVideoFilterSkipsTheRawTextsOfScriptsAndStyles(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null );
+        $filter = ( new \ReflectionMethod( $texts, 'videoFilter' ) )->getClosure( $texts );
+
+        // tags in scripts and styles are texts, so they neither hide video tags after them nor end the element
+        $converted = $filter( '<script>var s = "<pre>";</script> [video:https://vimeo.com/1]'
+            . '<style>/* </pre> */ .a { content: "[video:https://vimeo.com/2]" }</style><STYLE>[video:https://vimeo.com/3]</style>' );
+
+        $this->assertStringContainsString( '<style>/* </pre> */ .a { content: "[video:https://vimeo.com/2]" }</style>', $converted );
+        $this->assertStringContainsString( '<STYLE>[video:https://vimeo.com/3]</style>', $converted );
+        $this->assertSame( ['1'], preg_match_all( '#player\.vimeo\.com/video/(\d+)#', $converted, $m ) ? $m[1] : [] );
+    }
+
+
+    public function testVideoFilterEndsScriptsAndStylesAtTheirEndTagOnly(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null );
+        $filter = ( new \ReflectionMethod( $texts, 'videoFilter' ) )->getClosure( $texts );
+
+        // "<" and quotes in raw texts don't start tags or attribute values swallowing the end tag, unclosed scripts end at the end
+        $converted = $filter( '<script>if (a<b) c = "\'";</script><p>It\'s [video:https://vimeo.com/1]</p>'
+            . '<SCRIPT type="x">var s = "<a title=\'";</SCRIPT ><p>It\'s [video:https://vimeo.com/2]</p>'
+            . '<style-guide>[video:https://vimeo.com/3]</style-guide><script>[video:https://vimeo.com/4]</script-x>' );
+
+        $this->assertStringEndsWith( '<script>[video:https://vimeo.com/4]</script-x>', $converted );
+        $this->assertSame( ['1', '2', '3'], preg_match_all( '#player\.vimeo\.com/video/(\d+)#', $converted, $m ) ? $m[1] : [] );
+    }
+
+
+    public function testVideoFilterIgnoresStrayLessThanAndApostrophes(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null );
+
+        // "<" followed by a space isn't a tag and apostrophes don't start attribute values outside of tags or without "="
+        $text = '<p>a < b isn\'t [video:https://vimeo.com/1] it\'s > c</p><p><b isn\'t>[video:https://vimeo.com/2]</b> it\'s <i>x</i></p>'
+            . '<p class=\'[video:https://vimeo.com/3]\'>[video:https://vimeo.com/4]</p>';
+        $converted = $texts->convert( $text );
+
+        $this->assertStringContainsString( '<p class=\'[video:https://vimeo.com/3]\'>', $converted );
+        $this->assertSame( ['1', '2', '4'], preg_match_all( '#player\.vimeo\.com/video/(\d+)#', $converted, $m ) ? $m[1] : [] );
+    }
+
+
+    public function testVideoFilterOnlyForTextFormatsWithFilter(): void
+    {
+        Schema::connection( 'drupal' )->create( 'filter', function( Blueprint $table ) {
+            $table->string( 'format' );
+            $table->string( 'name' );
+            $table->integer( 'status' );
+            $table->binary( 'settings' )->nullable();
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'filter' )->insert( [
+            ['format' => 'full_html', 'name' => 'video_filter', 'status' => 1, 'settings' => null],
+            ['format' => 'filtered_html', 'name' => 'video_filter', 'status' => 0, 'settings' => null],
+        ] );
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null );
+        $text = '<p>[video:https://vimeo.com/2]</p>';
+
+        // the tags are only replaced for text formats with the enabled filter, texts without format use the fallback format "plain_text"
+        $this->assertStringContainsString( 'player.vimeo.com', $texts->convert( $text, '', 'full_html' ) );
+        $this->assertSame( $text, $texts->convert( $text ) );
+        $this->assertSame( $text, $texts->convert( $text, '', 'filtered_html' ) );
+        $this->assertSame( $text, $texts->convert( $text, '', 'plain_text' ) );
+
+        $converted = $texts->convertAll( ['a' => $text, 'b' => $text], ['a' => 'plain_text', 'b' => 'full_html'] );
+        $this->assertSame( $text, $converted['a'] );
+        $this->assertStringContainsString( 'player.vimeo.com', $converted['b'] );
+    }
+
+
+    public function testVideoFilterUsesTheFallbackFormatForTextsWithoutFormat(): void
+    {
+        Schema::connection( 'drupal' )->create( 'filter', function( Blueprint $table ) {
+            $table->string( 'format' );
+            $table->string( 'name' );
+            $table->integer( 'status' );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'filter' )->insert( ['format' => 'full_html', 'name' => 'video_filter', 'status' => 1] );
+        $db->table( 'variable' )->insert( ['name' => 'filter_fallback_format', 'value' => serialize( 'full_html' )] );
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null );
+        $text = '<p>[video:https://vimeo.com/2]</p>';
+
+        // texts without format like custom blocks with a NULL format are rendered with the fallback format by Drupal
+        $this->assertStringContainsString( 'player.vimeo.com', $texts->convert( $text ) );
+        $this->assertStringContainsString( 'player.vimeo.com', $texts->convert( $text, '', '' ) );
+        $this->assertSame( $text, $texts->convert( $text, '', 'plain_text' ) );
+    }
+
+
+    public function testVideoFilterIsSkippedIfTheModuleIsDisabled(): void
+    {
+        $schema = Schema::connection( 'drupal' );
+        $schema->create( 'filter', function( Blueprint $table ) {
+            $table->string( 'format' );
+            $table->string( 'name' );
+            $table->integer( 'status' );
+        } );
+        $schema->create( 'system', function( Blueprint $table ) {
+            $table->string( 'name' );
+            $table->string( 'type' );
+            $table->integer( 'status' );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'filter' )->insert( ['format' => 'full_html', 'name' => 'video_filter', 'status' => 1] );
+        $db->table( 'system' )->insert( ['name' => 'video_filter', 'type' => 'module', 'status' => 0] );
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $text = '<p>[video:https://vimeo.com/2]</p>';
+
+        // the filter settings of a disabled module stay in the filter table but Drupal doesn't apply the filter
+        $this->assertSame( $text, ( new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null ) )->convert( $text, '', 'full_html' ) );
+
+        $db->table( 'system' )->update( ['status' => 1] );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid, fn() => [], fn() => null );
+        $this->assertStringContainsString( 'player.vimeo.com', $texts->convert( $text, '', 'full_html' ) );
+    }
+
+
+    public function testTextsAreKeptIfTheRegularExpressionsFail(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $warnings = [];
+        $d7 = new Drupal\V7Db( $db, new \Aimeos\Cms\Import\Tables( $db ) );
+        $texts = new Drupal\V7Text( $db, $d7, fn( int $nid ) => $nid + 100, fn() => [], function( string $key, string $msg ) use ( &$warnings ) {
+            $warnings[$key] = $msg;
+        } );
+
+        $text = '<p><a href="node/5">a</a> [[{"fid":"1","type":"media"}]] text [video:https://example.com/v.mp4]</p>';
+        $ini = ['pcre.jit' => ini_get( 'pcre.jit' ), 'pcre.backtrack_limit' => ini_get( 'pcre.backtrack_limit' )];
+
+        try
+        {
+            ini_set( 'pcre.jit', '0' );
+            ini_set( 'pcre.backtrack_limit', '1' );
+
+            // long texts exceeding the backtracking limit are kept instead of becoming empty
+            $converted = $texts->convert( $text );
+        }
+        finally
+        {
+            foreach( $ini as $name => $value ) {
+                ini_set( $name, (string) $value );
+            }
+        }
+
+        $this->assertSame( $text, $converted );
+        $this->assertNotEmpty( $warnings );
+        $this->assertStringContainsString( 'kept it unchanged', (string) reset( $warnings ) );
+    }
+
+
     public function testMapsTranslationNodes(): void
     {
         $db = DB::connection( 'drupal' );
@@ -1545,7 +2053,7 @@ class V7ImportTest extends ImportTestAbstract
         ] );
 
         $warnings = [];
-        $reader = new class( $db, function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; } ) extends Drupal\V7 {
+        $reader = new class( $db, function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; }, fn() => null ) extends Drupal\V7 {
             /** @return array{0: array<int, int>, 1: array<int, array<int, int>>, 2: array<int, array{nid: int, langcode: string, set: bool}>} */
             public function mapped(): array
             {
@@ -1593,7 +2101,7 @@ class V7ImportTest extends ImportTestAbstract
             ['entity_type' => 'taxonomy_term', 'entity_id' => 5, 'language' => 'fr'],
         ] );
 
-        $reader = new Drupal\V7( $db, fn() => null );
+        $reader = new Drupal\V7( $db, fn() => null, fn() => null );
 
         $db->enableQueryLog();
         $translations = $reader->translations( [1, 5, 6, 7], true );
@@ -1622,7 +2130,24 @@ class V7ImportTest extends ImportTestAbstract
         ] );
 
         // the timestamps of the current and older revisions aren't used, only the ones of the drafts
-        $this->assertSame( [1 => 3000, 2 => 1000], ( new Drupal\V7( $db, fn() => null ) )->changed( [1, 2] ) );
+        $this->assertSame( [1 => 3000, 2 => 1000], ( new Drupal\V7( $db, fn() => null, fn() => null ) )->changed( [1, 2] ) );
+    }
+
+
+    public function testChangedUsesEntityTranslationsOfTranslationNodes(): void
+    {
+        $this->tables( 'entity_translation' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node' )->where( 'nid', 1 )->update( ['language' => 'en', 'tnid' => 1, 'changed' => 1000] );
+        $db->table( 'node' )->insert( ['nid' => 2, 'vid' => 2, 'type' => 'page', 'title' => 'Über uns', 'language' => 'de', 'tnid' => 1, 'changed' => 2000] );
+        $db->table( 'entity_translation' )->insert( [
+            ['entity_type' => 'node', 'entity_id' => 1, 'language' => 'fr', 'changed' => 3000],
+            ['entity_type' => 'node', 'entity_id' => 2, 'language' => 'it', 'changed' => 4000],
+        ] );
+
+        // the entity translations of translation nodes count for their source node like the translation nodes themselves
+        $this->assertSame( [1 => 4000], ( new Drupal\V7( $db, fn() => null, fn() => null ) )->changed( [1] ) );
     }
 
 
@@ -1634,7 +2159,7 @@ class V7ImportTest extends ImportTestAbstract
         $db->table( 'node' )->insert( array_map( fn( $nid ) => ['nid' => $nid, 'vid' => $nid, 'type' => 'page', 'title' => "Node {$nid}"], range( 2, 5 ) ) );
         $db->table( 'field_data_title_field' )->insert( array_map( fn( $nid ) => $this->row( 'title_field', $nid, ['value' => "Title {$nid}"] ), range( 1, 5 ) ) );
 
-        $reader = new class( $db, fn() => null ) extends Drupal\V7 {
+        $reader = new class( $db, fn() => null, fn() => null ) extends Drupal\V7 {
             protected const CACHE_SIZE = 4;
 
             /**
@@ -1695,20 +2220,31 @@ class V7ImportTest extends ImportTestAbstract
             ['nid' => 15, 'tid' => 3, 'sticky' => 0, 'created' => 300],
             ['nid' => 16, 'tid' => 3, 'sticky' => 0, 'created' => 200],
         ] );
-        $reader = new Drupal\V7( $db, fn() => null );
+        $reader = new Drupal\V7( $db, fn() => null, fn() => null );
         $rows = fn( ?int $limit ) => $reader->termIndex( [1, 3], $limit )->map( fn( $row ) => [(int) $row->tid, (int) $row->nid] )->values()->all();
 
         // the newest rows of a term and its translations are limited together and mapped to the source term
         $this->assertSame( [[1, 11], [1, 12], [3, 15], [3, 16]], $rows( 2 ) );
         // all rows are fetched without limit
         $this->assertSame( [[1, 11], [3, 15], [1, 12], [3, 16], [1, 10], [3, 14], [1, 13]], $rows( null ) );
+
+        $db->enableQueryLog();
+        $db->flushQueryLog();
+        $limited = $rows( 4 );
+        $queries = $db->getQueryLog();
+        $db->disableQueryLog();
+
+        // terms and their translations with not more rows than the limit are fetched together and still mapped to the source term
+        $this->assertSame( [[1, 11], [3, 15], [1, 12], [3, 16], [1, 10], [3, 14], [1, 13]], $limited );
+        // one query counts the rows of the terms, one fetches the rows of both terms
+        $this->assertCount( 2, array_filter( $queries, fn( $query ) => str_contains( $query['query'], ' from "taxonomy_index" ' ) ) );
     }
 
 
     public function testConfigsAreBuiltOnce(): void
     {
         $db = DB::connection( 'drupal' );
-        $reader = new Drupal\V7( $db, fn() => null );
+        $reader = new Drupal\V7( $db, fn() => null, fn() => null );
         $configs = $reader->configs();
 
         $db->enableQueryLog();
@@ -1756,25 +2292,7 @@ class V7ImportTest extends ImportTestAbstract
 
     public function testImportSinceImportsChangedNodesAndAllBlocks(): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $schema->create( 'menu_links', function( Blueprint $table ) {
-            $table->increments( 'mlid' );
-            $table->string( 'menu_name' );
-            $table->unsignedInteger( 'plid' )->default( 0 );
-            $table->string( 'link_path' );
-            $table->string( 'link_title' );
-            $table->integer( 'hidden' )->default( 0 );
-            $table->integer( 'weight' )->default( 0 );
-        } );
-        $schema->create( 'taxonomy_term_data', function( Blueprint $table ) {
-            $table->increments( 'tid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'name' );
-            $table->text( 'description' )->nullable();
-            $table->string( 'format' )->nullable();
-            $table->integer( 'weight' )->default( 0 );
-        } );
-        $this->tables( 'taxonomy_index', 'block_custom', 'block' );
+        $this->tables( 'menu_links', 'taxonomy_term_data', 'taxonomy_index', 'block_custom', 'block' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'variable' )->insert( ['name' => 'theme_default', 'value' => serialize( 'bartik' )] );
@@ -1835,7 +2353,7 @@ class V7ImportTest extends ImportTestAbstract
             ['entity_type' => 'node', 'entity_id' => 4, 'revision_id' => 4, 'view_mode' => 'page_manager', 'did' => 4],
             ['entity_type' => 'node', 'entity_id' => 5, 'revision_id' => 5, 'view_mode' => 'page_manager', 'did' => 5],
         ] );
-        $db->table( 'panelizer_defaults' )->insert( ['name' => 'node:page:default', 'entity_type' => 'node', 'panelizer_type' => 'page', 'view_mode' => 'page_manager', 'did' => 2] );
+        $db->table( 'panelizer_defaults' )->insert( ['name' => 'node:page:default', 'panelizer_type' => 'node', 'panelizer_key' => 'page', 'view_mode' => 'page_manager', 'did' => 2] );
         $db->table( 'panels_pane' )->insert( [
             ['did' => 1, 'panel' => 'left', 'type' => 'custom', 'subtype' => 'custom', 'position' => 0, 'configuration' => serialize( ['title' => 'Sidebar', 'body' => '<p>Pane text</p>', 'format' => 'filtered_html'] )],
             ['did' => 1, 'panel' => 'middle', 'type' => 'entity_field', 'subtype' => 'node:body', 'position' => 1, 'configuration' => serialize( [] )],
@@ -1849,11 +2367,10 @@ class V7ImportTest extends ImportTestAbstract
         ] );
         $db->table( 'panels_pane' )->where( 'configuration', serialize( ['body' => '<p>Hidden pane</p>'] ) )->update( ['shown' => 0] );
 
-        $db->enableQueryLog();
-        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--types' => 'page,article'] ) );
-        $this->assertSame( 1, substr_count( Artisan::output(), 'Skipped panel panes of type "views:news", not supported' ) );
-        $queries = $this->queries( $db )->pluck( 'query' )->all();
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, function() {
+            $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--types' => 'page,article'] ) );
+            $this->assertSame( 1, substr_count( Artisan::output(), '  Skipped panel panes of type "views:news", not supported' ) );
+        } )->pluck( 'query' )->all();
 
         // the panes of the default display and of all nodes are fetched once, also of displays without panes
         $this->assertCount( 1, array_filter( $queries, fn( $sql ) => str_contains( $sql, 'from "panels_pane" where "did" = ?' ) ) );
@@ -1883,20 +2400,94 @@ class V7ImportTest extends ImportTestAbstract
     }
 
 
+    public function testImportPanelizerWithoutViewModes(): void
+    {
+        // Panelizer 7.x-2.x has no view modes
+        $this->tables( 'panelizer_entity', 'panelizer_defaults', 'panels_pane' );
+        Schema::connection( 'drupal' )->table( 'panelizer_entity', fn( Blueprint $table ) => $table->dropColumn( 'view_mode' ) );
+        Schema::connection( 'drupal' )->table( 'panelizer_defaults', fn( Blueprint $table ) => $table->dropColumn( 'view_mode' ) );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node' )->insert( [
+            ['nid' => 2, 'vid' => 2, 'type' => 'page', 'title' => 'Team'],
+            ['nid' => 3, 'vid' => 3, 'type' => 'article', 'title' => 'Plain'],
+        ] );
+        $db->table( 'url_alias' )->insert( [['source' => 'node/2', 'alias' => 'team'], ['source' => 'node/3', 'alias' => 'plain']] );
+        $db->table( 'variable' )->insert( ['name' => 'panelizer_defaults_node_article', 'value' => serialize( ['status' => 0, 'default' => 1, 'choice' => 0] )] );
+        $db->table( 'panelizer_entity' )->insert( ['entity_type' => 'node', 'entity_id' => 1, 'revision_id' => 1, 'did' => 1] );
+        $db->table( 'panelizer_defaults' )->insert( [
+            ['name' => 'node:page:default', 'panelizer_type' => 'node', 'panelizer_key' => 'page', 'did' => 2],
+            ['name' => 'node:article:default', 'panelizer_type' => 'node', 'panelizer_key' => 'article', 'did' => 3],
+        ] );
+        $db->table( 'panels_pane' )->insert( [
+            ['did' => 1, 'panel' => 'middle', 'type' => 'custom', 'subtype' => 'custom', 'position' => 0, 'configuration' => serialize( ['body' => '<p>Own pane</p>'] )],
+            ['did' => 2, 'panel' => 'middle', 'type' => 'custom', 'subtype' => 'custom', 'position' => 0, 'configuration' => serialize( ['body' => '<p>Page default pane</p>'] )],
+            ['did' => 3, 'panel' => 'middle', 'type' => 'custom', 'subtype' => 'custom', 'position' => 0, 'configuration' => serialize( ['body' => '<p>Article default pane</p>'] )],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--types' => 'page,article'] ) );
+
+        // the displays of the nodes and the defaults of content types with enabled Panelizer are used
+        $this->assertStringContainsString( 'Own pane', $this->content( PageView::where( 'name', 'About' )->firstOrFail() ) );
+        $this->assertStringContainsString( 'Page default pane', $this->content( PageView::where( 'name', 'Team' )->firstOrFail() ) );
+        $this->assertStringNotContainsString( 'Article default pane', $this->content( PageView::where( 'name', 'Plain' )->firstOrFail() ) );
+    }
+
+
+    public function testImportPanelizerSkipsDisabledBundlesAndViewModes(): void
+    {
+        $this->tables( 'panelizer_entity', 'panelizer_defaults', 'panels_pane' );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'node' )->insert( ['nid' => 3, 'vid' => 3, 'type' => 'article', 'title' => 'Plain'] );
+        $db->table( 'url_alias' )->insert( ['source' => 'node/3', 'alias' => 'plain'] );
+        $db->table( 'variable' )->insert( [
+            ['name' => 'panelizer_defaults_node_page', 'value' => serialize( ['status' => 1, 'view modes' => ['page_manager' => ['status' => 0], 'full' => ['status' => 1]]] )],
+            ['name' => 'panelizer_defaults_node_article', 'value' => serialize( ['status' => 0] )],
+        ] );
+        $db->table( 'panelizer_entity' )->insert( [
+            ['entity_type' => 'node', 'entity_id' => 1, 'revision_id' => 1, 'view_mode' => 'page_manager', 'did' => 1],
+            ['entity_type' => 'node', 'entity_id' => 1, 'revision_id' => 1, 'view_mode' => 'full', 'did' => 2],
+            ['entity_type' => 'node', 'entity_id' => 3, 'revision_id' => 3, 'view_mode' => 'page_manager', 'did' => 3],
+        ] );
+        $db->table( 'panels_pane' )->insert( [
+            ['did' => 1, 'panel' => 'middle', 'type' => 'custom', 'subtype' => 'custom', 'position' => 0, 'configuration' => serialize( ['body' => '<p>Manager pane</p>'] )],
+            ['did' => 2, 'panel' => 'middle', 'type' => 'custom', 'subtype' => 'custom', 'position' => 0, 'configuration' => serialize( ['body' => '<p>Full pane</p>'] )],
+            ['did' => 3, 'panel' => 'middle', 'type' => 'custom', 'subtype' => 'custom', 'position' => 0, 'configuration' => serialize( ['body' => '<p>Article pane</p>'] )],
+        ] );
+
+        $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com', '--types' => 'page,article'] ) );
+
+        // the node displays of disabled view modes and content types aren't used
+        $about = $this->content( PageView::where( 'name', 'About' )->firstOrFail() );
+        $plain = $this->content( PageView::where( 'name', 'Plain' )->firstOrFail() );
+
+        $this->assertStringNotContainsString( 'Article pane', $plain );
+        $this->assertStringContainsString( 'Full pane', $about );
+        $this->assertStringNotContainsString( 'Manager pane', $about );
+    }
+
+
+    public function testPanelsRegionsAndFieldsWithoutWeight(): void
+    {
+        $db = DB::connection( 'drupal' );
+        $panels = new Drupal\V7Panels( $db, new Drupal\V7Db( $db ), fn( array $texts ) => $texts, fn() => null );
+        $region = new \ReflectionMethod( $panels, 'region' );
+        $names = ['header', 'left', 'middle', 'sidebar', 'contentmain', 'contentheader', 'column1', 'contentcolumn2', 'column3', 'fourth', 'contentfooter'];
+
+        // the regions of the Panopoly and Radix layouts are mapped too
+        $this->assertSame( ['top', 'first', 'content', 'first', 'content', 'top', 'first', 'second', 'third', 'fourth', 'bottom'],
+            array_map( fn( $name ) => $region->invoke( $panels, $name ), $names ) );
+
+        // fields without weight are sorted like with weight 0
+        $panels->configs( ['core.entity_view_display.node.page.default' => ['content' => ['b' => ['weight' => 1], 'a' => [], 'c' => ['weight' => -1]]]] );
+        $this->assertSame( ['c', 'a', 'b'], array_keys( ( new \ReflectionMethod( $panels, 'displayed' ) )->invoke( $panels, 'page' ) ) );
+    }
+
+
     public function testImportPanelizerBlockPanes(): void
     {
-        $schema = Schema::connection( 'drupal' );
-        $schema->create( 'bean', function( Blueprint $table ) {
-            $table->increments( 'bid' );
-            $table->unsignedInteger( 'vid' );
-            $table->string( 'delta' );
-            $table->string( 'label' );
-            $table->string( 'title' );
-            $table->string( 'type' );
-            $table->string( 'view_mode' )->default( 'default' );
-            $table->unsignedInteger( 'changed' )->default( 1700000000 );
-        } );
-        $this->tables( 'block_custom', 'panelizer_entity', 'panels_pane' );
+        $this->tables( 'bean', 'block_custom', 'panelizer_entity', 'panels_pane' );
 
         $db = DB::connection( 'drupal' );
         $db->table( 'block_custom' )->insert( ['bid' => 1, 'body' => '<p>Custom box</p>', 'info' => 'Box', 'format' => 'filtered_html'] );
@@ -1911,13 +2502,66 @@ class V7ImportTest extends ImportTestAbstract
         ] );
 
         $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) );
-        $this->assertStringContainsString( 'Skipped panel panes of type "block:menu-menu-footer", not supported', Artisan::output() );
+        $this->assertStringContainsString( '  Skipped panel panes of type "block:menu-menu-footer", not supported', Artisan::output() );
 
         // panes of custom blocks and of blocks of the Bean module show their content
         $content = $this->content( PageView::where( 'title', 'About' )->firstOrFail() );
 
         $this->assertStringContainsString( 'Custom box', $content );
         $this->assertStringContainsString( 'Mo-Fr 9-5', $content );
+    }
+
+
+    public function testImportPanelizerReusableCustomPanes(): void
+    {
+        $this->tables( 'panelizer_entity', 'panels_pane' );
+        Schema::connection( 'drupal' )->create( 'ctools_custom_content', function( Blueprint $table ) {
+            $table->increments( 'cid' );
+            $table->string( 'name' );
+            $table->binary( 'settings' );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'ctools_custom_content' )->insert( ['name' => 'promo', 'settings' => serialize( ['title' => 'Promo', 'body' => '<p>Promo text</p>', 'format' => 'filtered_html'] )] );
+        $db->table( 'panelizer_entity' )->insert( ['entity_type' => 'node', 'entity_id' => 1, 'revision_id' => 1, 'view_mode' => 'page_manager', 'did' => 1] );
+        $db->table( 'panels_pane' )->insert( [
+            ['did' => 1, 'panel' => 'middle', 'type' => 'custom', 'subtype' => 'promo', 'position' => 0, 'configuration' => serialize( [] )],
+            ['did' => 1, 'panel' => 'middle', 'type' => 'custom', 'subtype' => 'coded', 'position' => 1, 'configuration' => serialize( [] )],
+            ['did' => 1, 'panel' => 'middle', 'type' => 'custom', 'subtype' => 'custom', 'position' => 2, 'configuration' => serialize( ['body' => '<p>Own text</p>'] )],
+        ] );
+
+        $queries = $this->logged( $db, fn() => $this->assertSame( 0, Artisan::call( 'cms:drupal-import', ['--domain' => 'example.com'] ) ) )->pluck( 'query' )->all();
+        $this->assertStringContainsString( '  Skipped reusable custom content pane "coded"', Artisan::output() );
+
+        // the content of the reusable panes is fetched at once from the CTools module
+        $this->assertCount( 1, array_filter( $queries, fn( $sql ) => str_contains( $sql, 'from "ctools_custom_content"' ) ) );
+
+        $content = $this->content( PageView::where( 'title', 'About' )->firstOrFail() );
+
+        $this->assertStringContainsString( 'Promo', $content );
+        $this->assertStringContainsString( 'Promo text', $content );
+        $this->assertStringContainsString( 'Own text', $content );
+        $this->assertLessThan( strpos( $content, 'Own text' ), strpos( $content, 'Promo text' ) );
+
+        // the skipped pane doesn't become an empty inline block of the Layout Builder section
+        $row = ( new Drupal\V7( $db, fn() => null, fn() => null ) )->fieldRows( 'node', 'layout_builder__layout', [1] )->sole();
+        $section = unserialize( $row->layout_builder__layout_section );
+        $pids = $db->table( 'panels_pane' )->whereIn( 'subtype', ['promo', 'custom'] )->orderBy( 'position' )->pluck( 'pid' )->map( fn( $pid ) => (int) $pid )->all();
+
+        $this->assertSame( $pids, array_column( array_column( $section['components'], 'configuration' ), 'block_revision_id' ) );
+
+        // the settings of reusable panes not fetched before are fetched once on demand
+        $warnings = [];
+        $panels = new class( $db, new Drupal\V7Db( $db ), fn( array $texts ) => $texts, function( string $key, string $msg ) use ( &$warnings ) { $warnings[] = $msg; } ) extends Drupal\V7Panels {
+            public function isStored( string $name ): bool
+            {
+                return $this->stored( $name );
+            }
+        };
+        $queries = $this->logged( $db, fn() => $this->assertSame( [true, false, true, false], [$panels->isStored( 'promo' ), $panels->isStored( 'coded' ), $panels->isStored( 'promo' ), $panels->isStored( 'coded' )] ) );
+
+        $this->assertCount( 2, $queries->filter( fn( $query ) => str_contains( $query['query'], 'from "ctools_custom_content"' ) ) );
+        $this->assertSame( array_fill( 0, 2, '  Skipped reusable custom content pane "coded", its content isn\'t stored in the database' ), $warnings );
     }
 
 
@@ -1930,7 +2574,7 @@ class V7ImportTest extends ImportTestAbstract
         $db->table( 'panels_pane' )->insert( ['did' => 1, 'panel' => 'middle', 'type' => 'node_content', 'subtype' => 'node_content', 'position' => 0, 'configuration' => serialize( [] )] );
 
         // the fields of the node content pane are known without building the configuration before
-        $row = ( new Drupal\V7( $db, fn() => null ) )->fieldRows( 'node', 'layout_builder__layout', [1] )->sole();
+        $row = ( new Drupal\V7( $db, fn() => null, fn() => null ) )->fieldRows( 'node', 'layout_builder__layout', [1] )->sole();
         $section = unserialize( $row->layout_builder__layout_section );
 
         $this->assertSame( ['field_block:node:page:body'], array_column( array_column( $section['components'], 'configuration' ), 'id' ) );
@@ -1985,6 +2629,8 @@ class V7ImportTest extends ImportTestAbstract
         $this->assertSame( 1, Artisan::call( 'cms:drupal-import', ['--drupal-domain' => 'site_c'] ) );
         $this->assertStringContainsString( 'Domain Access domain "site_c" not found.', Artisan::output() );
         $this->assertSame( 0, PageView::count() );
+        // the reader doesn't return the nodes of the default domain for unknown domains
+        $this->assertCount( 0, ( new Drupal\V7( $db, fn() => null, fn() => null ) )->nodes( ['page'], true, 'site_c' ) );
 
         $queries = [];
         $db->listen( function( $query ) use ( &$queries ) { $queries[] = $this->sql( $query->sql ); } );
@@ -2001,6 +2647,33 @@ class V7ImportTest extends ImportTestAbstract
         $this->assertSame( ['Legal'], $names( 'b.example.com', 'page' ) );
         $this->assertSame( 0, PageView::where( 'domain', 'a.example.com' )->where( 'name', 'Team' )->count() );
         $this->assertNull( PageView::where( 'domain', 'b.example.com' )->where( 'name', 'Legal' )->firstOrFail()->accessValues() );
+    }
+
+
+    public function testDomainConfigsByMachineNameAndId(): void
+    {
+        $schema = Schema::connection( 'drupal' );
+        $schema->create( 'domain', function( Blueprint $table ) {
+            $table->increments( 'domain_id' );
+            $table->string( 'subdomain' );
+            $table->string( 'sitename' );
+            $table->string( 'machine_name' );
+        } );
+        $schema->create( 'domain_conf', function( Blueprint $table ) {
+            $table->unsignedInteger( 'domain_id' );
+            $table->binary( 'settings' );
+        } );
+
+        $db = DB::connection( 'drupal' );
+        $db->table( 'domain' )->insert( ['domain_id' => 2, 'subdomain' => 'b.example.com', 'sitename' => 'Site B', 'machine_name' => 'site_b'] );
+        $db->table( 'domain_conf' )->insert( ['domain_id' => 2, 'settings' => serialize( ['site_name' => 'Name B', 'site_slogan' => 'Slogan B', 'site_frontpage' => 'node/1'] )] );
+
+        $configs = ( new Drupal\V7( $db, fn() => null, fn() => null ) )->configs();
+        $expected = ['name' => 'Name B', 'slogan' => 'Slogan B', 'page' => ['front' => '/node/1']];
+
+        // the site settings are available by the machine name and the ID of the domain
+        $this->assertSame( $expected, $configs['domain.config.site_b.system.site'] ?? null );
+        $this->assertSame( $expected, $configs['domain.config.2.system.site'] ?? null );
     }
 
 
@@ -2229,6 +2902,12 @@ class V7ImportTest extends ImportTestAbstract
         $this->assertSame( 'text', Database::unserialize( serialize( 'text' ) ) );
         $this->assertNull( Database::unserialize( serialize( false ) ) );
         $this->assertNull( Database::unserialize( 1 ) );
+        // PostgreSQL returns binary columns as streams
+        $stream = fopen( 'php://memory', 'r+' );
+        $this->assertIsResource( $stream );
+        fwrite( $stream, serialize( ['a' => 1] ) );
+        rewind( $stream );
+        $this->assertSame( ['a' => 1], Database::unserializeArray( $stream ) );
         $this->assertInstanceOf( \__PHP_Incomplete_Class::class, Database::unserialize( serialize( new \ArrayObject() ) ) );
         $this->assertTrue( $d7->column( 'node', 'tnid' ) );
         $this->assertFalse( $d7->column( 'node', 'missing' ) );
@@ -2306,6 +2985,16 @@ class V7ImportTest extends ImportTestAbstract
     private function tables( string ...$names ): void
     {
         $columns = [
+            'bean' => function( Blueprint $table ) {
+                $table->increments( 'bid' );
+                $table->unsignedInteger( 'vid' );
+                $table->string( 'delta' );
+                $table->string( 'label' );
+                $table->string( 'title' );
+                $table->string( 'type' );
+                $table->string( 'view_mode' )->default( 'default' );
+                $table->unsignedInteger( 'changed' )->default( 1700000000 );
+            },
             'block' => function( Blueprint $table ) {
                 $table->increments( 'bid' );
                 $table->string( 'module' );
@@ -2316,31 +3005,6 @@ class V7ImportTest extends ImportTestAbstract
                 $table->string( 'region' );
                 $table->integer( 'visibility' )->default( 0 );
                 $table->text( 'pages' );
-            },
-            'panelizer_defaults' => function( Blueprint $table ) {
-                $table->increments( 'pnid' );
-                $table->string( 'name' );
-                $table->string( 'entity_type' );
-                $table->string( 'panelizer_type' );
-                $table->string( 'view_mode' );
-                $table->unsignedInteger( 'did' );
-            },
-            'panelizer_entity' => function( Blueprint $table ) {
-                $table->string( 'entity_type' );
-                $table->unsignedInteger( 'entity_id' );
-                $table->unsignedInteger( 'revision_id' );
-                $table->string( 'view_mode' );
-                $table->unsignedInteger( 'did' );
-            },
-            'panels_pane' => function( Blueprint $table ) {
-                $table->increments( 'pid' );
-                $table->unsignedInteger( 'did' );
-                $table->string( 'panel' );
-                $table->string( 'type' );
-                $table->string( 'subtype' );
-                $table->integer( 'shown' )->default( 1 );
-                $table->integer( 'position' )->default( 0 );
-                $table->binary( 'configuration' );
             },
             'block_custom' => function( Blueprint $table ) {
                 $table->increments( 'bid' );
@@ -2371,6 +3035,21 @@ class V7ImportTest extends ImportTestAbstract
                 $table->string( 'parent_name' )->default( '' );
                 $table->binary( 'data' );
             },
+            'languages' => function( Blueprint $table ) {
+                $table->string( 'language' );
+                $table->string( 'prefix' )->default( '' );
+                $table->string( 'domain' )->default( '' );
+                $table->integer( 'enabled' )->default( 1 );
+            },
+            'menu_links' => function( Blueprint $table ) {
+                $table->increments( 'mlid' );
+                $table->string( 'menu_name' );
+                $table->unsignedInteger( 'plid' )->default( 0 );
+                $table->string( 'link_path' );
+                $table->string( 'link_title' );
+                $table->integer( 'hidden' )->default( 0 );
+                $table->integer( 'weight' )->default( 0 );
+            },
             'node_access' => function( Blueprint $table ) {
                 $table->unsignedInteger( 'nid' );
                 $table->unsignedInteger( 'gid' );
@@ -2383,6 +3062,31 @@ class V7ImportTest extends ImportTestAbstract
                 $table->string( 'title' );
                 $table->unsignedInteger( 'timestamp' )->default( 1700000000 );
             },
+            'panelizer_defaults' => function( Blueprint $table ) {
+                $table->increments( 'pnid' );
+                $table->string( 'name' );
+                $table->string( 'panelizer_type' );
+                $table->string( 'panelizer_key' );
+                $table->string( 'view_mode' );
+                $table->unsignedInteger( 'did' );
+            },
+            'panelizer_entity' => function( Blueprint $table ) {
+                $table->string( 'entity_type' );
+                $table->unsignedInteger( 'entity_id' );
+                $table->unsignedInteger( 'revision_id' );
+                $table->string( 'view_mode' );
+                $table->unsignedInteger( 'did' );
+            },
+            'panels_pane' => function( Blueprint $table ) {
+                $table->increments( 'pid' );
+                $table->unsignedInteger( 'did' );
+                $table->string( 'panel' );
+                $table->string( 'type' );
+                $table->string( 'subtype' );
+                $table->integer( 'shown' )->default( 1 );
+                $table->integer( 'position' )->default( 0 );
+                $table->binary( 'configuration' );
+            },
             'role' => function( Blueprint $table ) {
                 $table->increments( 'rid' );
                 $table->string( 'name' );
@@ -2392,6 +3096,14 @@ class V7ImportTest extends ImportTestAbstract
                 $table->unsignedInteger( 'tid' );
                 $table->integer( 'sticky' )->default( 0 );
                 $table->unsignedInteger( 'created' )->default( 0 );
+            },
+            'taxonomy_term_data' => function( Blueprint $table ) {
+                $table->increments( 'tid' );
+                $table->unsignedInteger( 'vid' );
+                $table->string( 'name' );
+                $table->text( 'description' )->nullable();
+                $table->string( 'format' )->nullable();
+                $table->integer( 'weight' )->default( 0 );
             },
             'taxonomy_vocabulary' => function( Blueprint $table ) {
                 $table->increments( 'vid' );

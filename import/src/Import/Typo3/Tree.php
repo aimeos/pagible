@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Import\Typo3;
 
+use Aimeos\Cms\Import\InvalidOption;
 use Illuminate\Support\Collection;
 
 
@@ -24,11 +25,26 @@ class Tree
     /** Page type of the backend user sections which aren't visible in the frontend */
     public const BE_SECTION = 6;
 
+    /** Page type of the pages redirecting to an external URL */
+    public const EXTERNAL = 3;
+
+    /** Page type of the shortcuts to other pages */
+    public const SHORTCUT = 4;
+
+    /** Page type of the mount points showing another page tree */
+    public const MOUNT_POINT = 7;
+
+    /** Page type of the spacers, all page types from this value on aren't linked */
+    public const SPACER = 199;
+
     /** @var array<int, int>|null Positions of the TYPO3 pages by UID */
     protected ?array $positions = null;
 
     /** @var array<int, int|null> UIDs of the imported parent pages by page UID */
     protected array $pids = [];
+
+    /** @var array<int, object>|null First listed subpage by UID of the parent page, see firstChild() */
+    protected ?array $firstChildren = null;
 
 
     /**
@@ -44,7 +60,7 @@ class Tree
      *
      * @param array<mixed> $values Values of the --page option
      * @return list<int>|null Unique page UIDs or NULL if no page is selected
-     * @throws \InvalidArgumentException If a value isn't a page UID
+     * @throws InvalidOption If a value isn't a page UID
      */
     public static function uids( array $values ): ?array
     {
@@ -59,7 +75,7 @@ class Tree
             $value = (string) $value;
 
             if( !ctype_digit( $value ) || (int) $value < 1 ) {
-                throw new \InvalidArgumentException( "Invalid TYPO3 page UID: {$value}" );
+                throw new InvalidOption( "Invalid TYPO3 page UID: {$value}" );
             }
 
             $ids[] = (int) $value;
@@ -228,6 +244,117 @@ class Tree
 
 
     /**
+     * Tests if TYPO3 links to the page.
+     *
+     * Spacers, folders, recyclers, backend user sections and pages for frontend users aren't linked.
+     */
+    public static function linkable( object $t3Page ): bool
+    {
+        $doktype = (int) ( $t3Page->doktype ?? 1 );
+
+        return $doktype < self::SPACER && $doktype !== self::BE_SECTION
+            && self::restricted( (object) ['fe_group' => $t3Page->fe_group ?? ''] ) === null;
+    }
+
+
+    /**
+     * Tests if the page can be the target of a shortcut to the subpages of its parent page.
+     *
+     * Like TYPO3 for anonymous visitors, hidden pages, pages restricted to frontend user groups,
+     * expired and scheduled pages, spacers, folders, recyclers and backend user sections are skipped.
+     */
+    public static function listed( object $t3Page ): bool
+    {
+        return empty( $t3Page->hidden ) && self::linkable( $t3Page ) && self::restricted( $t3Page ) === null;
+    }
+
+
+    /**
+     * Returns the first listed() subpage of each page, which is the target of shortcuts to the subpages.
+     *
+     * @param iterable<mixed, object> $pages TYPO3 pages in their order
+     * @return array<int, object> First listed subpage by the UID of its parent page
+     */
+    protected static function firstChildren( iterable $pages ): array
+    {
+        $children = [];
+
+        foreach( $pages as $page )
+        {
+            if( self::listed( $page ) ) {
+                $children[(int) ( $page->pid ?? 0 )] ??= $page;
+            }
+        }
+
+        return $children;
+    }
+
+
+    /**
+     * Returns the first listed() subpage of the TYPO3 page, the subpages of all pages are indexed once.
+     */
+    public function firstChild( int $pid ): ?object
+    {
+        return ( $this->firstChildren ??= self::firstChildren( $this->pages ) )[$pid] ?? null;
+    }
+
+
+    /**
+     * Returns the UID of the page the TYPO3 shortcut page points to.
+     *
+     * Like in TYPO3, the shortcuts to the first subpage or the parent page use the subpage or parent of the
+     * page selected in the "shortcut" field if there is one and of the shortcut page itself otherwise.
+     *
+     * @param \Closure(int): ?object $child Returns the first subpage of the page UID passed which is listed()
+     * @param (\Closure(int): ?object)|null $page Returns the page of the UID passed, the shortcut page itself is used without
+     * @return int UID of the target page or 0 if the shortcut has no target
+     */
+    public static function shortcutTarget( object $t3Page, \Closure $child, ?\Closure $page = null ): int
+    {
+        $selected = (int) ( $t3Page->shortcut ?? 0 );
+
+        return match( (int) ( $t3Page->shortcut_mode ?? 0 ) ) {
+            0 => $selected,
+            // random subpages can't be imported, the first one is used
+            1, 2 => (int) ( $child( $selected ?: (int) ( $t3Page->uid ?? 0 ) )->uid ?? 0 ),
+            3 => (int) ( ( $selected && $page ? $page( $selected ) : $t3Page )->pid ?? 0 ),
+            default => 0,
+        };
+    }
+
+
+    /**
+     * Returns the UID of the page the TYPO3 shortcut page points to, see shortcutTarget().
+     *
+     * @return int UID of the target page or 0 if the shortcut has no target
+     */
+    public function shortcut( object $t3Page ): int
+    {
+        return self::shortcutTarget( $t3Page, $this->firstChild( ... ), $this->page( ... ) );
+    }
+
+
+    /**
+     * Returns all TYPO3 pages of the tree.
+     *
+     * @return Collection<int, mixed> TYPO3 pages keyed by UID
+     */
+    public function pages(): Collection
+    {
+        return $this->pages;
+    }
+
+
+    /**
+     * Returns the TYPO3 page of the UID or NULL if it doesn't exist.
+     */
+    public function page( int $uid ): ?\stdClass
+    {
+        return $this->pages->get( $uid );
+    }
+
+
+    /**
      * Returns the parent of the TYPO3 page or NULL if it isn't available.
      */
     public function parent( object $t3Page ): ?\stdClass
@@ -262,12 +389,12 @@ class Tree
      *
      * @param list<int> $uids TYPO3 page UIDs
      * @return Collection<int, mixed>
-     * @throws \InvalidArgumentException If one of the pages doesn't exist
+     * @throws InvalidOption If one of the pages doesn't exist
      */
     public function select( array $uids ): Collection
     {
         if( $missing = array_values( array_diff( $uids, $this->pages->keys()->map( fn( $uid ) => (int) $uid )->all() ) ) ) {
-            throw new \InvalidArgumentException( 'TYPO3 page UID not found: ' . implode( ', ', $missing ) );
+            throw new InvalidOption( 'TYPO3 page UID not found: ' . implode( ', ', $missing ) );
         }
 
         return Collection::make( $uids )->map( fn( $uid ) => $this->pages->get( $uid ) )->values();

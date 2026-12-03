@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Import\Joomla;
 
+use Aimeos\Cms\Import\Tables;
 use Illuminate\Database\Connection;
 
 
@@ -19,10 +20,8 @@ class Schema
 {
     /** Prefix of the Joomla database tables without "#__" */
     protected string $tablePrefix;
-    /** @var array<string, bool> If the tables exist by table name without prefix */
-    protected array $tables = [];
-    /** @var array<string, array<int, string>> Existing columns by table name without prefix */
-    protected array $columns = [];
+    /** Tables and columns of the Joomla database */
+    protected Tables $tables;
 
 
     /**
@@ -32,6 +31,7 @@ class Schema
     public function __construct( protected Connection $db, string $prefix )
     {
         $this->tablePrefix = str_replace( '#__', '', $prefix );
+        $this->tables = new Tables( $db );
     }
 
 
@@ -44,8 +44,7 @@ class Schema
      */
     public function existingColumns( string $table, array $columns ): array
     {
-        $this->columns[$table] ??= $this->db->getSchemaBuilder()->getColumnListing( $this->table( $table ) );
-        return array_values( array_intersect( $columns, $this->columns[$table] ) );
+        return array_values( array_intersect( $columns, $this->tables->columns( $this->table( $table ) ) ) );
     }
 
 
@@ -69,10 +68,7 @@ class Schema
      */
     public function tableIfExists( string $table ): ?string
     {
-        $prefixed = $this->table( $table );
-        $this->tables[$table] ??= $this->db->getSchemaBuilder()->hasTable( $prefixed );
-
-        return $this->tables[$table] ? $prefixed : null;
+        return $this->tables->has( $prefixed = $this->table( $table ) ) ? $prefixed : null;
     }
 
 
@@ -87,7 +83,7 @@ class Schema
         // single and double quoted literals including escaped and doubled quotes are matched as a whole and returned unchanged
         $pattern = '/\'(?:[^\'\\\\]|\\\\.|\'\')*\'|"(?:[^"\\\\]|\\\\.|"")*"|#__/s';
 
-        return (string) preg_replace_callback( $pattern, fn( $match ) => $match[0] === '#__' ? $prefix : $match[0], $sql );
+        return preg_replace_callback( $pattern, fn( $match ) => $match[0] === '#__' ? $prefix : $match[0], $sql ) ?? $sql;
     }
 
 

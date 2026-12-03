@@ -20,7 +20,7 @@ class ContentTest extends TestAbstract
 {
     public function testHtmlRewritesFilesAndLinks(): void
     {
-        $html = new Typo3\Html(
+        $html = new Typo3\Links(
             fn( string $url ) => str_contains( $url, 'missing' ) ? null : ['id' => 'u:' . basename( $url ), 'url' => '/files/' . basename( $url )],
             fn( int $uid, string $fragment ) => $uid === 5 ? '/page-5' . ( $fragment !== '' ? '#' . $fragment : '' ) : null
         );
@@ -34,27 +34,132 @@ class ContentTest extends TestAbstract
         // unknown pages keep their text or URL, rejected files are removed
         $this->assertSame( '<p><a href="/page-5#c1" target="_blank" class="btn" title="A title">Legacy</a> Gone <a href="https://example.org">Ext</a>'
             . ' <a href="/page-5#x">New</a> Missing'
-            . ' <img src="/files/lazy.png"> <img src="/files/a.png">'
+            . ' <img src="/files/lazy.png"> <img src="/files/b.png">'
             . ' <img srcset="/files/s1.png 1x">  <a href=/files/doc.pdf>Doc</a> <a href="https://other.org/x.png">Other</a></p>', $result['html'] );
-        $this->assertSame( ['u:s1.png', 'u:lazy.png', 'u:a.png', 'u:doc.pdf'], $result['fileIds'] );
+        $this->assertSame( ['u:s1.png', 'u:lazy.png', 'u:b.png', 'u:doc.pdf'], $result['fileIds'] );
+
+        // empty and inline lazy placeholders aren't promoted, so the images without source are removed
+        $result = $html->rewrite( '<p>A<img data-src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="x"><img data-src=" "><img data-srcset="" src="fileadmin/c.png"></p>' );
+        $this->assertSame( '<p>A<img src="/files/c.png"></p>', $result['html'] );
+
+        // unquoted lazy loaded sources are promoted too
+        $this->assertSame( '<p><img src=/files/d.png> </p>', $html->rewrite( '<p><img src="x.gif" data-src=fileadmin/d.png> <img data-src=data:x></p>' )['html'] );
+
+        // "data-href" attributes and "src=" in the text aren't file URLs
+        $text = '<p><a href="/x" data-href="fileadmin/missing.pdf">A</a> src=fileadmin/missing.png href="fileadmin/missing.pdf"</p>';
+        $this->assertSame( $text, $html->rewrite( $text )['html'] );
+
+        // attributes in the values of other attributes and srcset in the text aren't file URLs either
+        $text = '<p><img alt="see src=\'fileadmin/missing.png\' or srcset=\'fileadmin/missing.png\'" title="a > b" src="fileadmin/e.png"> srcset="fileadmin/missing.png"</p>';
+        $this->assertSame( '<p><img alt="see src=\'fileadmin/missing.png\' or srcset=\'fileadmin/missing.png\'" title="a > b" src="/files/e.png"> srcset="fileadmin/missing.png"</p>',
+            $html->rewrite( $text )['html'] );
+        // unquoted srcset values are rewritten and quoted
+        $this->assertSame( '<p><img srcset="/files/f.png"></p>', $html->rewrite( '<p><img srcset=fileadmin/f.png></p>' )['html'] );
+    }
+
+
+    public function testHtmlParsesSrcsetLikeBrowsersAndKeepsComments(): void
+    {
+        $urls = [];
+        $html = new Typo3\Links( function( string $url ) use ( &$urls ) {
+            $urls[] = $url;
+            return str_contains( $url, 'missing' ) ? null : ['id' => 'u:' . basename( $url ), 'url' => '/files/' . basename( $url ) . '?a=1&b=2'];
+        }, fn() => null );
+
+        // commas in "data:" URIs and in descriptors within parentheses don't separate the candidates, trailing commas do
+        $text = '<p><img srcset="data:image/png;base64,iVBOR=, fileadmin/a.png 2x,fileadmin/b.png,, fileadmin/missing.png 100w (x,y)"></p>';
+        $this->assertSame( '<p><img srcset="data:image/png;base64,iVBOR=, /files/a.png?a=1&amp;b=2 2x, /files/b.png?a=1&amp;b=2"></p>', $html->rewrite( $text )['html'] );
+
+        // values without rewritten URLs are kept unchanged
+        $text = '<p><img srcset="data:image/png;base64,iVBOR=  1x ,https://other.org/a.png 2x"></p>';
+        $this->assertSame( $text, $html->rewrite( $text )['html'] );
+
+        // the closures get the decoded URLs
+        $urls = [];
+        $html->rewrite( '<a href="fileadmin/a&amp;b.pdf">A</a>' );
+        $this->assertSame( ['fileadmin/a&b.pdf'], $urls );
+
+        // media placeholders with ">" in quoted attribute values are removed completely
+        $this->assertSame( '<p>AB</p>', $html->rewrite( '<p>A<img alt="a > b" src="fileadmin/missing.png">B</p>' )['html'] );
+
+        // lazy loaded sources after ">" in quoted attribute values are promoted
+        $this->assertSame( '<p><img alt="a > b" src="/files/c.png?a=1&amp;b=2"></p>', $html->rewrite( '<p><img alt="a > b" data-src="fileadmin/c.png"></p>' )['html'] );
+
+        // "data-src=" in the values of other attributes isn't promoted
+        $this->assertSame( '<p><img alt="Use data-src=lazy.jpg here" src="/files/a.png?a=1&amp;b=2"></p>',
+            $html->rewrite( '<p><img alt="Use data-src=lazy.jpg here" src="fileadmin/a.png"></p>' )['html'] );
+        $this->assertSame( '<p><img title=\'data-src="x.png"\' src="/files/b.png?a=1&amp;b=2"></p>',
+            $html->rewrite( '<p><img title=\'data-src="x.png"\' src="x.gif" DATA-SRC="fileadmin/b.png"></p>' )['html'] );
+
+        // quotes in unquoted values don't extend the tag beyond ">", attributes directly after quoted values are separate ones
+        $this->assertSame( '<p><img alt=it\'s src="a.png"> Bob\'s <img src="fileadmin/c.png"></p>',
+            Typo3\Rte::promoteLazyAttributes( '<p><img alt=it\'s src="a.png"> Bob\'s <img data-src="fileadmin/c.png" src="data:x"></p>' ) );
+        $this->assertSame( '<p><img alt="x"src="fileadmin/c.png"></p>', Typo3\Rte::promoteLazyAttributes( '<p><img alt="x"data-src="fileadmin/c.png" src="data:x"></p>' ) );
+
+        // tags in HTML comments aren't rewritten
+        $text = '<p><!-- <img src="fileadmin/missing.png"> --></p>';
+        $this->assertSame( $text, $html->rewrite( $text )['html'] );
+    }
+
+
+    public function testHtmlRegexFailuresKeepTheText(): void
+    {
+        $warnings = [];
+        $html = new Typo3\Links(
+            fn( string $url ) => ['id' => 'u:' . basename( $url ), 'url' => '/files/' . basename( $url )],
+            fn( int $uid, string $fragment ) => '/page-' . $uid,
+            warn: function( string $msg ) use ( &$warnings ) {
+                $warnings[] = $msg;
+            }
+        );
+
+        $text = '<p><a href="t3://page?uid=5">Page</a> <img src="fileadmin/a.png"></p>';
+        $ini = ['pcre.jit' => ini_get( 'pcre.jit' ), 'pcre.backtrack_limit' => ini_get( 'pcre.backtrack_limit' )];
+
+        try
+        {
+            ini_set( 'pcre.jit', '0' );
+            ini_set( 'pcre.backtrack_limit', '1' );
+
+            // the text is kept unchanged instead of being lost if the regular expressions fail
+            $result = $html->rewrite( $text );
+        }
+        finally
+        {
+            foreach( $ini as $name => $value ) {
+                ini_set( $name, (string) $value );
+            }
+        }
+
+        $this->assertSame( $text, $result['html'] );
+        $this->assertNotEmpty( $warnings );
+        $this->assertStringContainsString( 'kept it unchanged', $warnings[0] );
+        $this->assertNotEmpty( array_filter( $warnings, fn( $msg ) => str_contains( $msg, 'Failed to promote the lazy loaded sources' ) ) );
     }
 
 
     public function testConverterMapsRecords(): void
     {
         $refs = fn( array $map ) => Collection::make( $map )->map( fn( $list ) => Collection::make( array_map( fn( $v ) => (object) $v, $list ) ) );
-        $typo3 = new Typo3\Content(
+        $typo3 = new Typo3\Content( $this->reader( [
+                'references' => fn( string $table ) => match( $table ) {
+                    'tt_content' => $refs( [1 => [['name' => 'a.png'], ['name' => 'b.png']], 2 => [['name' => 'none']], 3 => [['name' => 'c.png']]] ),
+                    'tx_bootstrappackage_carousel_item' => $refs( [201 => [['name' => 's1.png'], ['name' => 'none']], 202 => [['name' => 's2.png']], 211 => [['name' => 's3.png']]] ),
+                    default => Collection::make(),
+                },
+                'items' => fn( string $table ) => match( $table ) {
+                    'tx_bootstrappackage_accordion_item' => $refs( [10 => [['header' => 'Q1', 'bodytext' => '<p>A1 <img src="fileadmin/q.png"> <a href="t3://page?uid=5">Go</a></p>'], ['header' => '', 'bodytext' => 'skip']]] ),
+                    'tx_bootstrappackage_carousel_item' => $refs( [20 => [['uid' => 201], ['uid' => 202]], 21 => [['uid' => 211]]] ),
+                    default => Collection::make(),
+                },
+            ] ),
             fn( object $ref ) => ( $name = $ref->name ?? 'none' ) !== 'none' ? 'f:' . $name : null,
-            new Typo3\Html(
+            new Typo3\Links(
                 fn( string $url ) => str_contains( $url, 'missing' ) ? null : ['id' => 'u:' . basename( $url ), 'url' => '/files/' . basename( $url )],
                 fn( int $uid, string $fragment ) => $uid === 5 ? '/page-5' . ( $fragment !== '' ? '#' . $fragment : '' ) : null
-            ),
-            fn() => $refs( [1 => [['name' => 'a.png'], ['name' => 'b.png']], 2 => [['name' => 'none']], 3 => [['name' => 'c.png']]] ),
-            fn() => $refs( [10 => [['header' => 'Q1', 'bodytext' => '<p>A1 <img src="fileadmin/q.png"> <a href="t3://page?uid=5">Go</a></p>'], ['header' => '', 'bodytext' => 'skip']]] ),
-            fn() => $refs( [20 => [['uid' => 201], ['uid' => 202]], 21 => [['uid' => 211]]] ),
-            fn() => $refs( [201 => [['name' => 's1.png'], ['name' => 'none']], 202 => [['name' => 's2.png']], 211 => [['name' => 's3.png']]] )
+            )
         );
-        $typo3->prefetch( array_map( fn( $uid ) => (object) ['uid' => $uid, 'CType' => $uid >= 20 ? 'carousel' : ( $uid >= 10 ? 'accordion' : 'text' )], [1, 2, 3, 10, 11, 20, 21, 22] ) );
+        $typo3->refs()->prefetch( array_map( fn( $uid ) => (object) ['uid' => $uid, 'CType' => $uid >= 20 ? 'carousel' : ( $uid >= 10 ? 'accordion' : 'text' )], [1, 2, 3, 10, 11, 20, 21, 22] ) );
         $convert = fn( array $record ) => $typo3->convert( (object) $record );
         $data = fn( ?array $result ) => $result === null ? null : [array_map( fn( $el ) => [$el['type'], $el['data']], $result['elements'] ), $result['fileIds'] ?? null];
 
@@ -93,8 +198,8 @@ class ContentTest extends TestAbstract
         $this->assertSame( [[['heading', ['level' => 2, 'title' => 'I']]], []], $data( $convert( ['CType' => 'image', 'uid' => 2, 'header' => 'I'] ) ) );
 
         $this->assertSame( [[['html', ['text' => '<p><a href="/page-5#c1" target="_blank" class="cls" title="My title" rel="noreferrer noopener">a</a> b <a href="https://x.org">c</a>'
-            . ' <a href="/page-5#f">d</a> e</p><img src="/files/l.png" class="lazy" alt="l.png" /><img src="x.png" alt="x.png" />'
-            . '<img src="/files/u.png" alt="u.png" /><a href="/files/doc.pdf">doc</a>']]], ['u:s1.png', 'u:l.png', 'u:doc.pdf', 'u:u.png']],
+            . ' <a href="/page-5#f">d</a> e</p><img src="/files/l.png" class="lazy" alt="l.png" /><img src="/files/m.png" alt="m.png" />'
+            . '<img src="/files/u.png" alt="u.png" /><a href="/files/doc.pdf">doc</a>']]], ['u:s1.png', 'u:l.png', 'u:m.png', 'u:u.png', 'u:doc.pdf']],
             $data( $convert( ['CType' => 'html', 'bodytext' => '<p><link 5#c1 _blank cls "My title">a</link> <link 9>b</link> <link https://x.org - - ->c</link>'
                 . ' <a href="t3://page?uid=5&amp;fragment=f">d</a> <a href="t3://page?uid=9">e</a></p>'
                 . '<img data-src="fileadmin/l.png" class="lazy"><img src="x.png" data-src="fileadmin/m.png"><img src="/fileadmin/missing.png">'
@@ -128,44 +233,49 @@ class ContentTest extends TestAbstract
         $sysFile = fn( string $name, array $data = [] ) => (object) ( ['identifier' => '/' . $name, 'name' => $name, 'extension' => pathinfo( $name, PATHINFO_EXTENSION )] + $data );
         $warnings = $itemQueries = [];
 
-        $typo3 = new Typo3\Content(
+        $typo3 = new Typo3\Content( $this->reader( [
+                'references' => fn( string $table, array $fields ) => match( $table ) {
+                    'tt_content' => $refs( [
+                        // only the files of the field shown by TYPO3 for the content type are used
+                        30 => [['name' => 'old.png', 'fieldname' => 'image'], ['name' => 'new.png', 'fieldname' => 'assets']],
+                        31 => [['name' => 'pic.png', 'fieldname' => 'image', 'link' => 't3://page?uid=5', 'alternative' => 'Alt'], ['name' => 'two.png', 'fieldname' => 'image']],
+                        50 => [
+                            ['name' => 'b.pdf', 'fieldname' => 'media', 'sys_file' => $sysFile( 'b.pdf', ['size' => 20] )],
+                            ['name' => 'a.pdf', 'fieldname' => 'media', 'sys_file' => $sysFile( 'a.pdf', ['size' => 30] )],
+                        ],
+                    ] ),
+                    'tx_bootstrappackage_carousel_item' => $refs( [401 => [['name' => 'bg.png', 'fieldname' => 'background_image'], ['name' => 'slide.png', 'fieldname' => 'image']]] ),
+                    'tx_bootstrappackage_card_group_item' => $refs( [611 => [['name' => 'card.png', 'fieldname' => 'image']]] ),
+                    default => Collection::make(),
+                },
+                'items' => function( string $table, array $uids, array $columns ) use ( $refs, &$itemQueries ) {
+                    if( $table === 'tx_bootstrappackage_carousel_item' ) {
+                        return $refs( [40 => [['uid' => 401, 'header' => 'Slide', 'bodytext' => '<p>Slide text</p>', 'link' => 't3://page?uid=5'], ['uid' => 402, 'header' => '', 'bodytext' => '']]] );
+                    }
+
+                    $itemQueries[] = [$table, $uids, $columns];
+                    return match( $table ) {
+                        'tx_bootstrappackage_tab_item' => $refs( [60 => [['uid' => 601, 'header' => 'Tab 1', 'bodytext' => '<p>One</p>'], ['uid' => 602, 'header' => 'Empty', 'bodytext' => '']]] ),
+                        'tx_bootstrappackage_card_group_item' => $refs( [61 => [['uid' => 611, 'header' => 'Card', 'subheader' => 'Sub', 'bodytext' => '<p>Body</p>', 'link' => 't3://page?uid=5 _blank']]] ),
+                        'tx_bootstrappackage_timeline_item' => $refs( [62 => [['uid' => 621, 'header' => 'Start', 'date' => 86400, 'bodytext' => '<p>Begin</p>'], ['uid' => 622, 'header' => '', 'date' => 0]]] ),
+                        'tx_bootstrappackage_icon_group_item' => $refs( [63 => [['uid' => 631, 'header' => 'Icon', 'subheader' => '', 'bodytext' => '', 'link' => 'https://x.org']]] ),
+                        default => Collection::make(),
+                    };
+                },
+                'collectionFiles' => fn( array $uids ) => ['refs' => Collection::make( [(object) ['name' => 'c.pdf', 'sys_file' => $sysFile( 'c.pdf', ['size' => 10] )]] ), 'skipped' => [8 => 'category']],
+            ] ),
             fn( object $ref ) => 'f:' . ( $ref->name ?? $ref->sys_file->name ),
-            new Typo3\Html(
+            new Typo3\Links(
                 fn( string $url ) => ['id' => 'u:' . basename( $url ), 'url' => '/files/' . basename( $url )],
                 fn( int $uid, string $fragment ) => $uid === 5 ? '/page-5' : null
             ),
-            fn() => $refs( [
-                // only the files of the field shown by TYPO3 for the content type are used
-                30 => [['name' => 'old.png', 'fieldname' => 'image'], ['name' => 'new.png', 'fieldname' => 'assets']],
-                31 => [['name' => 'pic.png', 'fieldname' => 'image', 'link' => 't3://page?uid=5', 'alternative' => 'Alt'], ['name' => 'two.png', 'fieldname' => 'image']],
-                50 => [
-                    ['name' => 'b.pdf', 'fieldname' => 'media', 'sys_file' => $sysFile( 'b.pdf', ['size' => 20] )],
-                    ['name' => 'a.pdf', 'fieldname' => 'media', 'sys_file' => $sysFile( 'a.pdf', ['size' => 30] )],
-                ],
-            ] ),
-            fn() => Collection::make(),
-            fn() => $refs( [40 => [['uid' => 401, 'header' => 'Slide', 'bodytext' => '<p>Slide text</p>', 'link' => 't3://page?uid=5'], ['uid' => 402, 'header' => '', 'bodytext' => '']]] ),
-            fn() => $refs( [401 => [['name' => 'bg.png', 'fieldname' => 'background_image'], ['name' => 'slide.png', 'fieldname' => 'image']]] ),
-            null,
             null,
             fn( object $ref ) => 'fileadmin/' . $ref->name,
-            function( string $table, array $uids, array $columns ) use ( $refs, &$itemQueries ) {
-                $itemQueries[] = [$table, $uids, $columns];
-                return match( $table ) {
-                    'tx_bootstrappackage_tab_item' => $refs( [60 => [['uid' => 601, 'header' => 'Tab 1', 'bodytext' => '<p>One</p>'], ['uid' => 602, 'header' => 'Empty', 'bodytext' => '']]] ),
-                    'tx_bootstrappackage_card_group_item' => $refs( [61 => [['uid' => 611, 'header' => 'Card', 'subheader' => 'Sub', 'bodytext' => '<p>Body</p>', 'link' => 't3://page?uid=5 _blank']]] ),
-                    'tx_bootstrappackage_timeline_item' => $refs( [62 => [['uid' => 621, 'header' => 'Start', 'date' => 86400, 'bodytext' => '<p>Begin</p>'], ['uid' => 622, 'header' => '', 'date' => 0]]] ),
-                    'tx_bootstrappackage_icon_group_item' => $refs( [63 => [['uid' => 631, 'header' => 'Icon', 'subheader' => '', 'bodytext' => '', 'link' => 'https://x.org']]] ),
-                    default => Collection::make(),
-                };
-            },
-            fn( string $table, array $uids, array $fields ) => $table === 'tx_bootstrappackage_card_group_item' ? $refs( [611 => [['name' => 'card.png', 'fieldname' => 'image']]] ) : Collection::make(),
-            fn( array $uids ) => ['refs' => Collection::make( [(object) ['name' => 'c.pdf', 'sys_file' => $sysFile( 'c.pdf', ['size' => 10] )]] ), 'skipped' => [8 => 'category']],
             function( string $message ) use ( &$warnings ) { $warnings[] = $message; }
         );
 
         $types = [30 => 'textmedia', 31 => 'image', 40 => 'carousel', 50 => 'uploads', 60 => 'tab', 61 => 'card_group', 62 => 'timeline', 63 => 'icon_group'];
-        $typo3->prefetch( array_map( fn( $uid, $type ) => (object) ['uid' => $uid, 'CType' => $type], array_keys( $types ), $types ) );
+        $typo3->refs()->prefetch( array_map( fn( $uid, $type ) => (object) ['uid' => $uid, 'CType' => $type], array_keys( $types ), $types ) );
         $convert = fn( array $record ) => $typo3->convert( (object) $record );
         $data = fn( ?array $result ) => $result === null ? null : [array_map( fn( $el ) => [$el['type'], $el['data']], $result['elements'] ), $result['fileIds'] ?? null];
         $file = fn( string $id ) => Elements::file( $id );
@@ -234,7 +344,7 @@ class ContentTest extends TestAbstract
 
     public function testHtmlLinksToTranslationsOfPages(): void
     {
-        $html = new Typo3\Html(
+        $html = new Typo3\Links(
             fn( string $url ) => null,
             fn( int $uid, string $fragment, ?int $lang = null ) => '/page-' . $uid . ( $lang !== null ? '-' . $lang : '' )
         );
@@ -250,43 +360,47 @@ class ContentTest extends TestAbstract
         $sysFile = fn( string $name ) => (object) ['identifier' => '/' . $name, 'name' => $name, 'extension' => pathinfo( $name, PATHINFO_EXTENSION )];
         $read = [];
 
-        $typo3 = new Typo3\Content(
+        $typo3 = new Typo3\Content( $this->reader( [
+                'references' => fn( string $table, array $fields ) => match( true ) {
+                    $table === 'tt_content' => $refs( [
+                        20 => [['fieldname' => 'assets', 'sys_file' => $sysFile( 'data.csv' )]],
+                        21 => [['fieldname' => 'assets', 'sys_file' => $sysFile( 'empty.csv' )]],
+                    ] ),
+                    $table === 'tx_bootstrappackage_carousel_item'
+                        => $refs( [111 => [['name' => 's1.png', 'fieldname' => 'image']], 112 => [['name' => 's2.png', 'fieldname' => 'image']], 121 => [['name' => 's3.png', 'fieldname' => 'image']]] ),
+                    $table === 'tx_bootstrappackage_icon_group_item' && $fields === ['icon_file'] => $refs( [141 => [['name' => 'icon.svg', 'fieldname' => 'icon_file']]] ),
+                    default => Collection::make(),
+                },
+                'items' => fn( string $table ) => match( $table ) {
+                    'tx_bootstrappackage_accordion_item' => $refs( [10 => [['uid' => 101, 'header' => 'Q', 'bodytext' => '<p>A</p>']]] ),
+                    'tx_bootstrappackage_carousel_item' => $refs( [
+                        11 => [['uid' => 111, 'header' => '', 'bodytext' => ''], ['uid' => 112, 'header' => '', 'bodytext' => '']],
+                        12 => [['uid' => 121, 'header' => '', 'bodytext' => '']],
+                        13 => [
+                            ['uid' => 131, 'header' => 'Shown', 'bodytext' => '<p>Text</p>', 'link' => 't3://page?uid=5', 'button_text' => 'More'],
+                            ['uid' => 132, 'header' => 'Hidden', 'header_layout' => '100', 'bodytext' => '<p>Other</p>', 'link' => '', 'button_text' => 'Ignored'],
+                        ],
+                    ] ),
+                    'tx_bootstrappackage_icon_group_item' => $refs( [14 => [['uid' => 141, 'header' => 'Icon', 'subheader' => '', 'bodytext' => '', 'link' => '']]] ),
+                    default => Collection::make(),
+                },
+            ] ),
             fn( object $ref ) => 'f:' . ( $ref->name ?? $ref->sys_file->name ),
-            new Typo3\Html(
+            new Typo3\Links(
                 fn( string $url ) => ['id' => 'u:' . basename( $url ), 'url' => '/files/' . basename( $url )],
                 fn( int $uid, string $fragment ) => $uid === 5 ? '/page-5' : null
             ),
-            fn() => $refs( [
-                20 => [['fieldname' => 'assets', 'sys_file' => $sysFile( 'data.csv' )]],
-                21 => [['fieldname' => 'assets', 'sys_file' => $sysFile( 'empty.csv' )]],
-            ] ),
-            fn() => $refs( [10 => [['uid' => 101, 'header' => 'Q', 'bodytext' => '<p>A</p>']]] ),
-            fn() => $refs( [
-                11 => [['uid' => 111, 'header' => '', 'bodytext' => ''], ['uid' => 112, 'header' => '', 'bodytext' => '']],
-                12 => [['uid' => 121, 'header' => '', 'bodytext' => '']],
-                13 => [
-                    ['uid' => 131, 'header' => 'Shown', 'bodytext' => '<p>Text</p>', 'link' => 't3://page?uid=5', 'button_text' => 'More'],
-                    ['uid' => 132, 'header' => 'Hidden', 'header_layout' => '100', 'bodytext' => '<p>Other</p>', 'link' => '', 'button_text' => 'Ignored'],
-                ],
-            ] ),
-            fn() => $refs( [111 => [['name' => 's1.png', 'fieldname' => 'image']], 112 => [['name' => 's2.png', 'fieldname' => 'image']], 121 => [['name' => 's3.png', 'fieldname' => 'image']]] ),
-            null,
             null,
             fn( object $ref ) => 'fileadmin/' . ( $ref->name ?? $ref->sys_file->name ),
-            fn( string $table, array $uids, array $columns ) => $table === 'tx_bootstrappackage_icon_group_item'
-                ? $refs( [14 => [['uid' => 141, 'header' => 'Icon', 'subheader' => '', 'bodytext' => '', 'link' => '']]] ) : Collection::make(),
-            fn( string $table, array $uids, array $fields ) => $table === 'tx_bootstrappackage_icon_group_item' && $fields === ['icon_file']
-                ? $refs( [141 => [['name' => 'icon.svg', 'fieldname' => 'icon_file']]] ) : Collection::make(),
-            null,
             null,
             function( string $id ) use ( &$read ) {
                 $read[] = $id;
-                return $id === 'f:data.csv' ? "a,b\nc,d" : '';
+                return $id === 'f:data.csv' ? "\xEF\xBB\xBFa,b\nc,d" : '';
             }
         );
 
         $types = [10 => 'accordion', 11 => 'carousel', 12 => 'carousel_fullscreen', 13 => 'carousel', 14 => 'icon_group', 15 => 'accordion', 20 => 'csv', 21 => 'csv'];
-        $typo3->prefetch( array_map( fn( $uid, $type ) => (object) ['uid' => $uid, 'CType' => $type], array_keys( $types ), $types ) );
+        $typo3->refs()->prefetch( array_map( fn( $uid, $type ) => (object) ['uid' => $uid, 'CType' => $type], array_keys( $types ), $types ) );
         $convert = fn( array $record ) => $typo3->convert( (object) $record );
         $data = fn( ?array $result ) => $result === null ? null : [array_map( fn( $el ) => [$el['type'], $el['data']], $result['elements'] ), $result['fileIds'] ?? null];
         $file = fn( string $id ) => Elements::file( $id );
@@ -322,7 +436,7 @@ class ContentTest extends TestAbstract
         $this->assertSame( [[['cards', ['title' => 'Icons', 'cards' => [['title' => 'Icon', 'file' => $file( 'f:icon.svg' )]]]]], ['f:icon.svg']],
             $data( $convert( ['CType' => 'icon_group', 'uid' => 14, 'header' => 'Icons'] ) ) );
 
-        // the CSV files are rendered as tables and stay attached, unreadable files are file elements
+        // the CSV files are rendered as tables without the BOM and stay attached, unreadable files are file elements
         $this->assertSame( [[['table', ['title' => '', 'header' => '', 'table' => [['a', 'b'], ['c', 'd']]]]], ['f:data.csv']],
             $data( $convert( ['CType' => 'csv', 'uid' => 20, 'table_delimiter' => 44] ) ) );
         $this->assertSame( [[['file', ['file' => $file( 'f:empty.csv' )]]], ['f:empty.csv']], $data( $convert( ['CType' => 'csv', 'uid' => 21] ) ) );
@@ -335,34 +449,37 @@ class ContentTest extends TestAbstract
         $refs = fn( array $map ) => Collection::make( $map )->map( fn( $list ) => Collection::make( array_map( fn( $v ) => (object) $v, $list ) ) );
         $warnings = $carouselUids = [];
 
-        $typo3 = new Typo3\Content(
+        $typo3 = new Typo3\Content( $this->reader( [
+                'references' => fn( string $table ) => match( $table ) {
+                    'tt_content' => $refs( [
+                        80 => [['name' => 'g1.png', 'fieldname' => 'image'], ['name' => 'g2.png', 'fieldname' => 'image'], ['name' => 'old.png', 'fieldname' => 'assets']],
+                        81 => [['name' => 'm.png', 'fieldname' => 'assets'], ['name' => 'old.png', 'fieldname' => 'image']],
+                        82 => [['name' => 'icon.png', 'fieldname' => 'icon_file']],
+                    ] ),
+                    'tx_bootstrappackage_carousel_item' => $refs( [901 => [['name' => 's1.png', 'fieldname' => 'image']], 902 => [['name' => 's2.png', 'fieldname' => 'image']], 911 => [['name' => 's3.png', 'fieldname' => 'image']]] ),
+                    default => Collection::make(),
+                },
+                'items' => function( string $table, array $uids ) use ( $refs, &$carouselUids ) {
+                    if( $table !== 'tx_bootstrappackage_carousel_item' ) {
+                        return Collection::make();
+                    }
+
+                    $carouselUids = $uids;
+                    return $refs( [90 => [['uid' => 901, 'header' => '', 'bodytext' => ''], ['uid' => 902, 'header' => '', 'bodytext' => '']], 91 => [['uid' => 911, 'header' => '', 'bodytext' => '']]] );
+                },
+            ] ),
             fn( object $ref ) => 'f:' . $ref->name,
-            new Typo3\Html(
+            new Typo3\Links(
                 fn( string $url ) => ['id' => 'u:' . basename( $url ), 'url' => '/files/' . basename( $url )],
                 fn( int $uid, string $fragment ) => $uid === 5 ? '/page-5' : null
             ),
-            fn() => $refs( [
-                80 => [['name' => 'g1.png', 'fieldname' => 'image'], ['name' => 'g2.png', 'fieldname' => 'image'], ['name' => 'old.png', 'fieldname' => 'assets']],
-                81 => [['name' => 'm.png', 'fieldname' => 'assets'], ['name' => 'old.png', 'fieldname' => 'image']],
-                82 => [['name' => 'icon.png', 'fieldname' => 'icon_file']],
-            ] ),
-            fn() => Collection::make(),
-            function( array $uids ) use ( $refs, &$carouselUids ) {
-                $carouselUids = $uids;
-                return $refs( [90 => [['uid' => 901, 'header' => '', 'bodytext' => ''], ['uid' => 902, 'header' => '', 'bodytext' => '']], 91 => [['uid' => 911, 'header' => '', 'bodytext' => '']]] );
-            },
-            fn() => $refs( [901 => [['name' => 's1.png', 'fieldname' => 'image']], 902 => [['name' => 's2.png', 'fieldname' => 'image']], 911 => [['name' => 's3.png', 'fieldname' => 'image']]] ),
-            null,
             null,
             fn( object $ref ) => 'fileadmin/' . $ref->name,
-            null,
-            null,
-            null,
             function( string $message ) use ( &$warnings ) { $warnings[] = $message; }
         );
 
         $types = [80 => 'gallery', 81 => 'media', 82 => 'texticon', 90 => 'carousel_small', 91 => 'carousel_fullscreen'];
-        $typo3->prefetch( array_map( fn( $uid, $type ) => (object) ['uid' => $uid, 'CType' => $type], array_keys( $types ), $types ) );
+        $typo3->refs()->prefetch( array_map( fn( $uid, $type ) => (object) ['uid' => $uid, 'CType' => $type], array_keys( $types ), $types ) );
         $convert = fn( array $record ) => $typo3->convert( (object) $record );
         $data = fn( ?array $result ) => $result === null ? null : [array_map( fn( $el ) => [$el['type'], $el['data']], $result['elements'] ), $result['fileIds'] ?? null];
         $file = fn( string $id ) => Elements::file( $id );
@@ -401,6 +518,10 @@ class ContentTest extends TestAbstract
         $this->assertSame( [[['table', ['title' => '', 'header' => '', 'table' => [['a'], [''], ['c']]]]], []],
             $data( $convert( ['CType' => 'table', 'uid' => 87, 'cols' => 1, 'bodytext' => "a|b\n\nc|d"] ) ) );
 
+        // a leading tab delimiter is an empty top left cell
+        $this->assertSame( [[['table', ['title' => '', 'header' => '', 'table' => [['', 'A', 'B'], ['1', '2', '3']]]]], []],
+            $data( $convert( ['CType' => 'table', 'uid' => 87, 'table_delimiter' => 9, 'bodytext' => "\tA\tB\n1\t2\t3\n"] ) ) );
+
         // the subheader and the date are shown without header too, the subheader one level below the header
         $this->assertSame( [[['heading', ['level' => 3, 'title' => 'Sub']], ['text', ['text' => '1970-01-02']]]], array_slice( $data( $convert( ['CType' => 'header', 'uid' => 88, 'subheader' => 'Sub', 'date' => 86400] ) ), 0, 1 ) );
         $this->assertNull( $convert( ['CType' => 'header', 'uid' => 89, 'subheader' => 'Sub', 'header_layout' => 100] ) );
@@ -420,37 +541,32 @@ class ContentTest extends TestAbstract
         $refs = fn( array $map ) => Collection::make( $map )->map( fn( $list ) => Collection::make( array_map( fn( $v ) => (object) $v, $list ) ) );
         $warnings = [];
 
-        $typo3 = new Typo3\Content(
+        $typo3 = new Typo3\Content( $this->reader( [
+                'references' => fn( string $table ) => $table === 'tt_content' ? $refs( [
+                    3 => [['name' => 'linked.png', 'fieldname' => 'image', 'link' => 't3://page?uid=5 _blank - "Title"']],
+                ] ) : Collection::make(),
+                'items' => fn( string $table, array $uids, array $columns ) => $table === 'tx_bootstrappackage_icon_group_item' && in_array( 'icon', $columns, true )
+                    ? $refs( [8 => [['uid' => 81, 'header' => 'Set', 'subheader' => '', 'bodytext' => '', 'link' => '', 'icon' => 'heart']]] ) : Collection::make(),
+            ] ),
             fn( object $ref ) => 'f:' . $ref->name,
-            new Typo3\Html(
+            new Typo3\Links(
                 fn( string $url ) => ['id' => 'u:' . basename( $url ), 'url' => '/files/' . basename( $url )],
                 fn( int $uid, string $fragment ) => $uid === 5 ? '/page-5' : null
             ),
-            fn() => $refs( [
-                3 => [['name' => 'linked.png', 'fieldname' => 'image', 'link' => 't3://page?uid=5 _blank - "Title"']],
-            ] ),
-            fn() => Collection::make(),
-            fn() => Collection::make(),
-            fn() => Collection::make(),
-            null,
             null,
             fn( object $ref ) => 'fileadmin/' . $ref->name,
-            fn( string $table, array $uids, array $columns ) => $table === 'tx_bootstrappackage_icon_group_item' && in_array( 'icon', $columns, true )
-                ? $refs( [8 => [['uid' => 81, 'header' => 'Set', 'subheader' => '', 'bodytext' => '', 'link' => '', 'icon' => 'heart']]] ) : Collection::make(),
-            fn() => Collection::make(),
-            null,
             function( string $message ) use ( &$warnings ) { $warnings[] = $message; }
         );
 
         $types = [1 => 'text', 2 => 'header', 3 => 'image', 4 => 'mailform', 5 => 'menu', 6 => 'quote', 7 => 'texticon', 8 => 'icon_group'];
-        $typo3->prefetch( array_map( fn( $uid, $type ) => (object) ['uid' => $uid, 'CType' => $type], array_keys( $types ), $types ) );
+        $typo3->refs()->prefetch( array_map( fn( $uid, $type ) => (object) ['uid' => $uid, 'CType' => $type], array_keys( $types ), $types ) );
         $convert = fn( array $record ) => $typo3->convert( (object) $record );
         $data = fn( ?array $result ) => $result === null ? null : [array_map( fn( $el ) => [$el['type'], $el['data']], $result['elements'] ), $result['fileIds'] ?? null];
 
         // lines outside of block elements become paragraphs like in TYPO3 and empty lines are dropped
-        $this->assertSame( "<p>Line 1</p>\n<p>Line <b>2</b></p>\n\n\n<ul><li>Item</li></ul>\n<p>After</p>", Typo3\Html::paragraphs( "Line 1\nLine <b>2</b>\n\n&nbsp;\n<ul><li>Item</li></ul>\nAfter" ) );
-        $this->assertSame( "<p>One</p>\n<p>Two</p>", Typo3\Html::paragraphs( "<p>One</p>\n<p>Two</p>" ) );
-        $this->assertSame( '<div><div>Nested</div>Text</div><p>Tail</p>', Typo3\Html::paragraphs( '<div><div>Nested</div>Text</div>Tail' ) );
+        $this->assertSame( "<p>Line 1</p>\n<p>Line <b>2</b></p>\n\n\n<ul><li>Item</li></ul>\n<p>After</p>", Typo3\Rte::paragraphs( "Line 1\nLine <b>2</b>\n\n&nbsp;\n<ul><li>Item</li></ul>\nAfter" ) );
+        $this->assertSame( "<p>One</p>\n<p>Two</p>", Typo3\Rte::paragraphs( "<p>One</p>\n<p>Two</p>" ) );
+        $this->assertSame( '<div><div>Nested</div>Text</div><p>Tail</p>', Typo3\Rte::paragraphs( '<div><div>Nested</div>Text</div>Tail' ) );
         $this->assertSame( [[['html', ['text' => "<p>Line 1</p>\n<p>Line 2</p>"]]], []], $data( $convert( ['CType' => 'text', 'uid' => 1, 'bodytext' => "Line 1\nLine 2"] ) ) );
 
         // the targets of the typolink fields are kept
@@ -486,27 +602,27 @@ class ContentTest extends TestAbstract
 
     public function testHtmlResolvesLegacyTypolinks(): void
     {
-        $html = new Typo3\Html(
+        $html = new Typo3\Links(
             fn( string $url ) => ['id' => 'u:' . basename( $url ), 'url' => '/files/' . basename( $url )],
             fn( int $uid, string $fragment, ?int $lang = null ) => $uid === 5 ? '/page-5' . ( $lang ? '-' . $lang : '' ) . ( $fragment !== '' ? '#' . $fragment : '' ) : null,
             fn( int $uid ) => $uid === 12 ? ['id' => 'f12', 'url' => '/files/f12.pdf'] : null
         );
 
         // legacy notations still resolved by TYPO3's LinkService are converted
-        $this->assertSame( 't3://page?uid=5', Typo3\Html::typolink( '5 _blank - "Title"' ) );
-        $this->assertSame( 't3://page?uid=5#c3', Typo3\Html::typolink( '5,3#c3' ) );
-        $this->assertSame( 't3://file?uid=12', Typo3\Html::typolink( 'file:12' ) );
-        $this->assertSame( 'mailto:info@example.com', Typo3\Html::typolink( 'info@example.com' ) );
-        $this->assertSame( 'https://www.example.com/path', Typo3\Html::typolink( 'www.example.com/path' ) );
-        $this->assertSame( '/fileadmin/doc.pdf', Typo3\Html::typolink( 'fileadmin/doc.pdf' ) );
-        $this->assertSame( '', Typo3\Html::typolink( 'javascript:alert(1)' ) );
-        $this->assertSame( 'https://example.com/', Typo3\Html::typolink( 'https://example.com/ _blank' ) );
+        $this->assertSame( 't3://page?uid=5', Typo3\Links::typolink( '5 _blank - "Title"' ) );
+        $this->assertSame( 't3://page?uid=5#c3', Typo3\Links::typolink( '5,3#c3' ) );
+        $this->assertSame( 't3://file?uid=12', Typo3\Links::typolink( 'file:12' ) );
+        $this->assertSame( 'mailto:info@example.com', Typo3\Links::typolink( 'info@example.com' ) );
+        $this->assertSame( 'https://www.example.com/path', Typo3\Links::typolink( 'www.example.com/path' ) );
+        $this->assertSame( '/fileadmin/doc.pdf', Typo3\Links::typolink( 'fileadmin/doc.pdf' ) );
+        $this->assertSame( '', Typo3\Links::typolink( 'javascript:alert(1)' ) );
+        $this->assertSame( 'https://example.com/', Typo3\Links::typolink( 'https://example.com/ _blank' ) );
 
         // the language of the additional parameters is added to page links
-        $this->assertSame( 't3://page?uid=5&L=1', Typo3\Html::typolink( 't3://page?uid=5 - - "My title" &L=1' ) );
-        $this->assertSame( 't3://page?uid=5&L=2#c3', Typo3\Html::typolink( '5#c3 _blank - - &foo=bar&_language=2' ) );
-        $this->assertSame( 't3://page?uid=5&L=1', Typo3\Html::typolink( 't3://page?uid=5&L=1 - - - &L=2' ) );
-        $this->assertSame( 'https://example.com/', Typo3\Html::typolink( 'https://example.com/ - - - &L=1' ) );
+        $this->assertSame( 't3://page?uid=5&L=1', Typo3\Links::typolink( 't3://page?uid=5 - - "My title" &L=1' ) );
+        $this->assertSame( 't3://page?uid=5&L=2#c3', Typo3\Links::typolink( '5#c3 _blank - - &foo=bar&_language=2' ) );
+        $this->assertSame( 't3://page?uid=5&L=1', Typo3\Links::typolink( 't3://page?uid=5&L=1 - - - &L=2' ) );
+        $this->assertSame( 'https://example.com/', Typo3\Links::typolink( 'https://example.com/ - - - &L=1' ) );
         $this->assertSame( '/page-5-1#c3', $html->href( '5#c3 - - - &L=1' ) );
 
         $this->assertSame( '/page-5', $html->href( '5' ) );
@@ -530,20 +646,31 @@ class ContentTest extends TestAbstract
                 return Collection::make( array_combine( $uids, array_map( $fn, $uids ) ) );
             };
         };
-        $typo3 = new class( fn() => null, new Typo3\Html( fn() => null, fn() => null ),
-            $fetch( 'refs', fn( int $uid ) => Collection::make( [(object) ['uid_local' => $uid]] ) ),
-            $fetch( 'accordions', fn( int $uid ) => Collection::make( [(object) ['uid' => $uid * 10]] ) ),
-            $fetch( 'carousels', fn( int $uid ) => Collection::make( [(object) ['uid' => $uid * 10], (object) ['uid' => $uid * 10 + 1]] ) ),
-            $fetch( 'carouselRefs', fn( int $uid ) => Collection::make( [(object) ['uid_local' => $uid]] ) )
-        ) extends Typo3\Content {
+        $refs = $fetch( 'refs', fn( int $uid ) => Collection::make( [(object) ['uid_local' => $uid]] ) );
+        $accordions = $fetch( 'accordions', fn( int $uid ) => Collection::make( [(object) ['uid' => $uid * 10]] ) );
+        $carousels = $fetch( 'carousels', fn( int $uid ) => Collection::make( [(object) ['uid' => $uid * 10], (object) ['uid' => $uid * 10 + 1]] ) );
+        $carouselRefs = $fetch( 'carouselRefs', fn( int $uid ) => Collection::make( [(object) ['uid_local' => $uid]] ) );
+        $reader = $this->reader( [
+            'references' => fn( string $table, array $fields, array $uids ) => match( $table ) {
+                'tt_content' => $refs( $uids ),
+                'tx_bootstrappackage_carousel_item' => $carouselRefs( $uids ),
+                default => Collection::make(),
+            },
+            'items' => fn( string $table, array $uids ) => match( $table ) {
+                'tx_bootstrappackage_accordion_item' => $accordions( $uids ),
+                'tx_bootstrappackage_carousel_item' => $carousels( $uids ),
+                default => Collection::make(),
+            },
+        ] );
+        $typo3 = new class( $reader ) extends Typo3\ContentRefs {
             /** @return array<string, array<int|string>> */
             public function keys(): array
             {
                 return [
                     'refs' => $this->refs->keys()->all(),
-                    'accordions' => $this->accordionItems->keys()->all(),
-                    'carousels' => $this->carouselItems->keys()->all(),
-                    'carouselRefs' => $this->carouselFileRefs->keys()->all(),
+                    'accordions' => $this->items['tx_bootstrappackage_accordion_item']->keys()->all(),
+                    'carousels' => $this->items['tx_bootstrappackage_carousel_item']->keys()->all(),
+                    'carouselRefs' => $this->itemRefs['tx_bootstrappackage_carousel_item']->keys()->all(),
                 ];
             }
         };
@@ -578,7 +705,7 @@ class ContentTest extends TestAbstract
     public function testHtmlRewritesContentAnchorsAndCurrentPage(): void
     {
         $calls = [];
-        $html = new Typo3\Html(
+        $html = new Typo3\Links(
             fn( string $url ) => null,
             function( int $uid, string $fragment ) use ( &$calls ) {
                 $calls[] = [$uid, $fragment];

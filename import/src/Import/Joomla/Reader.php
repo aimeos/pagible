@@ -9,6 +9,8 @@ namespace Aimeos\Cms\Import\Joomla;
 
 use Aimeos\Cms\Import\Database;
 use Illuminate\Database\Connection;
+use Illuminate\Database\MySqlConnection;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
@@ -24,8 +26,13 @@ use Illuminate\Support\LazyCollection;
  * (lazy) collections. Records fetched for given IDs, like the articles or texts, and values grouped or mapped by ID, like
  * the associations, field categories, module menus or user group titles, are returned as arrays.
  *
- * Only the menu items and the view levels are fetched once and kept because several callers use them. The other
- * methods query the database on every call, their callers fetch them once and keep what they need.
+ * Only the menu items, the view levels and the associations are fetched once and kept because several callers use them,
+ * the associations of the articles, categories and menu items together, see associations(). Like the other caches of the
+ * Joomla import, the user groups, the user names and the options of the custom SQL fields are fetched on first use and
+ * kept too, see userGroups(), userNames() and fieldOptions(). The user groups and the options of the SQL fields don't
+ * grow with the imported articles, the user names do, so the oldest ones are removed if there are more than
+ * USER_CACHE_SIZE. The other methods query the database on every call, their callers fetch them once and keep what
+ * they need.
  */
 class Reader
 {
@@ -82,6 +89,7 @@ class Reader
     protected const TABLE_CONTENT = 'content';
     protected const TABLE_CATEGORIES = 'categories';
     protected const TABLE_MENU = 'menu';
+    protected const TABLE_MENU_TYPES = 'menu_types';
     protected const TABLE_USERGROUPS = 'usergroups';
     protected const TABLE_ASSOCIATIONS = 'associations';
     protected const TABLE_CONTENTITEM_TAG_MAP = 'contentitem_tag_map';
@@ -97,6 +105,25 @@ class Reader
     protected const TABLE_USERS = 'users';
     protected const TABLE_VIEWLEVELS = 'viewlevels';
 
+    /** Maximum number of cached user names */
+    protected const USER_CACHE_SIZE = 1000;
+
+    /** Maximum number of rows read from the query of a custom SQL field, e.g. if it joins tables without conditions */
+    protected const SQL_ROW_LIMIT = 10000;
+
+    /** Maximum run time of the query of a custom SQL field in seconds */
+    protected const SQL_TIMEOUT = 10;
+
+    /**
+     * Statements allowed for the queries of custom SQL fields, after leading white space, parentheses and comments.
+     * Block comments containing "/*" are no comments in PostgreSQL, which nests them, and executable comments like
+     * "/*! ... *\/" (MySQL) and "/*M! ... *\/" (MariaDB) aren't comments at all, so they are refused, see SQL_EXECUTABLE.
+     */
+    protected const SQL_ALLOWED = '#^(?:\s+|\(|--[^\n]*(?:\n|$)|/\*(?!M?!)(?:(?!/\*).)*?\*/)*(?:SELECT|WITH|VALUES)\b#is';
+
+    /** Executable comments of MySQL ("/*!") and MariaDB ("/*M!"), which are run as SQL statements anywhere in the queries */
+    protected const SQL_EXECUTABLE = '#/\*M?!#i';
+
     /** View levels, fetched once */
     protected ?Levels $levels = null;
     /** @var Collection<int|string, \stdClass>|null Published menu items of the site by ID ordered by their position, fetched once */
@@ -105,20 +132,28 @@ class Reader
     protected Extensions $extensions;
     /** Existing Joomla tables and columns */
     protected Schema $schema;
-    /** Runs the queries of the custom SQL fields */
-    protected SqlOptions $sqlOptions;
+    /** @var array<int|string, string|null> Names of the users by user ID, NULL for unknown users */
+    protected array $users = [];
+    /** @var array<int|string, string>|null Titles of the user groups by user group ID, NULL until they are fetched on first use */
+    protected ?array $userGroups = null;
+    /** @var array<int|string, array<string, string>|null> Option texts by value of the custom SQL fields by field ID, NULL if the query isn't allowed */
+    protected array $fieldOptions = [];
+    /** If the warning that the queries of the custom SQL fields aren't run was shown */
+    protected bool $sqlWarned = false;
+    /** @var array<string, array<int|string, list<int|string>>>|null Associated IDs grouped by association key by context of the articles, categories and menu items, fetched at once */
+    protected ?array $associations = null;
 
 
     /**
      * @param Connection $db Connection to the Joomla database
      * @param string $prefix Joomla database table prefix, "#__" is removed
-     * @param \Closure(string): void $warn Shows a warning, e.g. if the query of a custom SQL field is rejected or fails
+     * @param \Closure(string): void $warn Shows a warning, e.g. if the query of a custom SQL field fails
+     * @param bool $sqlFields TRUE to run the queries of the custom SQL fields to show the texts of their values, see sqlOptions()
      */
-    public function __construct( protected Connection $db, string $prefix, \Closure $warn )
+    public function __construct( protected Connection $db, string $prefix, protected \Closure $warn, protected bool $sqlFields = false )
     {
         $this->schema = new Schema( $db, $prefix );
         $this->extensions = new Extensions( $db, $this->schema );
-        $this->sqlOptions = new SqlOptions( $db, $this->schema, $warn );
     }
 
 
@@ -132,11 +167,299 @@ class Reader
 
 
     /**
-     * Returns the object fetching the options of the custom SQL fields from the Joomla database.
+     * Returns the options of a custom SQL field, which are fetched once per field, see sqlOptions().
+     *
+     * The queries are only run with the "sqlFields" constructor argument (--sql-fields option), otherwise NULL is
+     * returned and a warning is shown once, so the stored values of the fields are shown instead.
+     *
+     * @param int|string $id ID of the SQL field
+     * @param string $sql Query of the field selecting the "value" and "text" columns
+     * @param string $field ID and title of the field shown in the warnings like "[3] Color", none if empty
+     * @return array<string, string>|null Option texts by value or NULL if the queries of SQL fields aren't run
      */
-    public function sqlOptions(): SqlOptions
+    public function fieldOptions( int|string $id, string $sql, string $field = '' ): ?array
     {
-        return $this->sqlOptions;
+        // the reasons apply to all queries, which are not run any more, e.g. if the import runs in a transaction of the Pagible connection
+        if( $this->sqlFields && ( $reason = $this->sqlRefused() ) !== null )
+        {
+            ( $this->warn )( '  Showing the stored values of custom SQL fields because ' . $reason );
+            $this->sqlFields = false;
+            $this->sqlWarned = true;
+        }
+
+        if( !$this->sqlFields )
+        {
+            if( !$this->sqlWarned )
+            {
+                ( $this->warn )( '  Showing the stored values of custom SQL fields because their queries are only run with --sql-fields' );
+                $this->sqlWarned = true;
+            }
+
+            return null;
+        }
+
+        if( array_key_exists( $id, $this->fieldOptions ) ) {
+            return $this->fieldOptions[$id];
+        }
+
+        $name = $field !== '' ? 'custom SQL field ' . $field : 'a custom SQL field';
+
+        if( trim( $sql ) === '' )
+        {
+            ( $this->warn )( '  Showing the stored values of ' . $name . ' because it has no query' );
+            return $this->fieldOptions[$id] = null;
+        }
+
+        // other statements like "BEGIN", "SET NAMES ..." or "PRAGMA ..." could change the state of the connection
+        if( !$this->sqlAllowed( $sql ) )
+        {
+            ( $this->warn )( '  Showing the stored values of ' . $name . ' because only SELECT, WITH and VALUES queries are run' );
+            return $this->fieldOptions[$id] = null;
+        }
+
+        return $this->fieldOptions[$id] = $this->sqlOptions( $sql, $field );
+    }
+
+
+    /**
+     * Fetches the options of a custom SQL field by running its query on the Joomla database like Joomla does.
+     *
+     * The query is written by the Joomla administrators and Joomla shows its results on the site, so reading any table
+     * is allowed by design. Only SELECT, WITH and VALUES queries are run and the database prevents side effects: the query runs in a read-only transaction which is rolled
+     * back afterwards and, on MySQL, MariaDB and PostgreSQL, with a timeout of SQL_TIMEOUT seconds. Rejected and failing
+     * queries return no options and are shown as warning. Only the first SQL_ROW_LIMIT rows are used, more rows of
+     * queries returning huge results like joins without conditions are ignored with a warning. The MySQL and PostgreSQL
+     * drivers fetch the whole result first by default, so the limit doesn't limit the memory used there. Use a database user without write and FILE privileges for the Joomla connection, because
+     * read-only transactions may not prevent everything, e.g. "SELECT ... INTO OUTFILE" on MySQL.
+     *
+     * @param string $sql Query of the field returning the "value" and "text" columns, "#__" is replaced by the table prefix
+     * @param string $field ID and title of the field shown in the warnings like "[3] Color", none if empty
+     * @return array<string, string> Option texts by value in the order returned by the query
+     */
+    public function sqlOptions( string $sql, string $field = '' ): array
+    {
+        $sql = $this->schema->sql( rtrim( trim( $sql ), "; \t\n\r" ) );
+        $name = $field !== '' ? 'custom SQL field ' . $field : 'a custom SQL field';
+        $options = [];
+        $count = 0;
+
+        try
+        {
+            // other statements could change the session, e.g. "SET NAMES ...", end the read-only transaction, e.g. "COMMIT", or
+            // on SQLite create or attach database files, e.g. "VACUUM INTO ...", which the "query_only" pragma doesn't prevent
+            if( !$this->sqlAllowed( $sql ) ) {
+                throw new \RuntimeException( 'Only SELECT, WITH and VALUES queries are allowed' );
+            }
+
+            $this->readOnly( function() use ( $sql, $name, &$options, &$count ) {
+                // the query is run when the first row is fetched, on the write connection the transaction is started on
+                foreach( $this->db->cursor( $sql, [], false ) as $row )
+                {
+                    if( ++$count > self::SQL_ROW_LIMIT )
+                    {
+                        ( $this->warn )( '  Ignored the options of ' . $name . ' after the first ' . self::SQL_ROW_LIMIT . ' rows returned by its query' );
+                        break;
+                    }
+
+                    if( is_object( $row ) && isset( $row->value ) ) {
+                        $options[(string) $row->value] ??= (string) ( $row->text ?? $row->value );
+                    }
+                }
+            } );
+        }
+        catch( QueryException|\PDOException|\RuntimeException $e )
+        {
+            // Joomla shows the field without options too
+            ( $this->warn )( '  Ignored the options of ' . $name . ' because its query failed: ' . $e->getMessage() );
+            return [];
+        }
+
+        return $options;
+    }
+
+
+    /**
+     * Tests if the query of a custom SQL field is allowed to run, see SQL_ALLOWED and SQL_EXECUTABLE.
+     *
+     * @param string $sql Query of the field
+     * @return bool TRUE if it's a SELECT, WITH or VALUES query without executable comments
+     */
+    protected function sqlAllowed( string $sql ): bool
+    {
+        return preg_match( self::SQL_ALLOWED, $sql ) === 1 && !preg_match( self::SQL_EXECUTABLE, $sql );
+    }
+
+
+    /**
+     * Runs the callback in a read-only transaction which is rolled back afterwards.
+     *
+     * MySQL, MariaDB and PostgreSQL stop statements running longer than SQL_TIMEOUT seconds, SQLite has no timeout and is
+     * made read-only by the "query_only" pragma. The session settings are restored afterwards.
+     *
+     * @param \Closure(): void $fn Callback running the queries
+     * @throws \RuntimeException If the database isn't supported or the queries can't be made read-only, see sqlRefused()
+     */
+    protected function readOnly( \Closure $fn ): void
+    {
+        if( ( $reason = $this->sqlRefused() ) !== null ) {
+            throw new \RuntimeException( ucfirst( $reason ) );
+        }
+
+        switch( $driver = $this->db->getDriverName() )
+        {
+            case 'mysql':
+            case 'mariadb':
+                // MariaDB uses seconds and MySQL milliseconds, MySQL only limits SELECT statements and before 5.7.8 not at all
+                $maria = $driver === 'mariadb' || ( $this->db instanceof MySqlConnection && $this->db->isMaria() );
+                $var = $maria ? 'max_statement_time' : 'max_execution_time';
+
+                try {
+                    $prev = $this->db->selectOne( 'SELECT @@SESSION.' . $var . ' AS t', [], false )->t ?? null;
+                } catch( QueryException $e ) {
+                    $prev = null;
+                }
+
+                // Laravel reconnects and repeats failed queries if the connection was lost, but not within its transactions
+                $pdo = $this->db->getPdo();
+
+                if( is_numeric( $prev ) ) {
+                    $this->db->unprepared( 'SET SESSION ' . $var . ' = ' . ( $maria ? self::SQL_TIMEOUT : self::SQL_TIMEOUT * 1000 ) );
+                }
+
+                try
+                {
+                    // applies to the next transaction of the session only
+                    $this->db->unprepared( 'SET TRANSACTION READ ONLY' );
+                    $this->transaction( $pdo, $fn );
+                }
+                finally
+                {
+                    if( is_numeric( $prev ) ) {
+                        $this->restoreTimeout( $maria, $prev );
+                    }
+                }
+                break;
+
+            case 'pgsql':
+                // the timeout set by SET LOCAL ends with the transaction
+                $this->transaction( $this->db->getPdo(), function() use ( $fn ) {
+                    $this->db->unprepared( 'SET TRANSACTION READ ONLY' );
+                    $this->db->unprepared( 'SET LOCAL statement_timeout = ' . self::SQL_TIMEOUT * 1000 );
+                    $fn();
+                } );
+                break;
+
+            case 'sqlite':
+                $prev = (int) ( (array) $this->db->selectOne( 'PRAGMA query_only', [], false ) )['query_only'];
+                $this->db->unprepared( 'PRAGMA query_only = 1' );
+                $pdo = $this->db->getPdo();
+
+                try
+                {
+                    $fn();
+                }
+                finally
+                {
+                    // a transaction started by the queries would lock the database and refuse all further queries
+                    if( $pdo->inTransaction() ) {
+                        $pdo->rollBack();
+                    }
+
+                    $this->db->unprepared( $prev ? 'PRAGMA query_only = 1' : 'PRAGMA query_only = 0' );
+                }
+                break;
+
+            default:
+                throw new \RuntimeException( sprintf( 'Read-only queries are not supported for "%s" databases', $driver ) );
+        }
+    }
+
+
+    /**
+     * Restores the previous statement timeout of the MySQL or MariaDB session.
+     *
+     * The value is bound as integer because MariaDB rejects strings for its DOUBLE variable and PDO binds floats as
+     * strings. If restoring fails, the connection is closed so Laravel reconnects with the default timeout and the
+     * failure is shown as warning, so an error of the query isn't replaced by the one of the restore.
+     *
+     * @param bool $maria TRUE for MariaDB whose timeout is in seconds with microseconds, FALSE for MySQL in milliseconds
+     * @param int|float|string $prev Previous timeout of the session
+     */
+    protected function restoreTimeout( bool $maria, int|float|string $prev ): void
+    {
+        try
+        {
+            if( $maria ) {
+                $this->db->statement( 'SET SESSION max_statement_time = ? * 0.000001', [(int) round( (float) $prev * 1000000 )] );
+            } else {
+                $this->db->statement( 'SET SESSION max_execution_time = ?', [(int) $prev] );
+            }
+        }
+        catch( QueryException|\PDOException $e )
+        {
+            ( $this->warn )( '  Reconnecting to the Joomla database because restoring the statement timeout failed: ' . $e->getMessage() );
+            $this->db->disconnect();
+        }
+    }
+
+
+    /**
+     * Returns why the queries of the custom SQL fields can't be run read-only on the Joomla database connection.
+     *
+     * Transactions of the connection can't be nested read-only transactions, e.g. if the Joomla database connection is
+     * the one of Pagible whose import runs in a transaction. Emulated prepared statements would run several statements
+     * of a query, e.g. a COMMIT ending the read-only transaction followed by any other statement.
+     *
+     * @return string|null Reason starting in lower case or NULL if the queries can be run
+     */
+    protected function sqlRefused(): ?string
+    {
+        $this->db->reconnectIfMissingConnection();
+        $pdo = $this->db->getPdo();
+
+        if( $this->db->transactionLevel() > 0 || $pdo->inTransaction() ) {
+            return 'the Joomla database connection is in a transaction, use a separate connection for --sql-fields if it\'s the one of Pagible';
+        }
+
+        try {
+            $emulated = (bool) $pdo->getAttribute( \PDO::ATTR_EMULATE_PREPARES );
+        } catch( \PDOException $e ) {
+            // drivers without emulated prepared statements, e.g. SQLite
+            $emulated = false;
+        }
+
+        if( $emulated ) {
+            return 'the Joomla database connection emulates prepared statements, which would run several statements of a query, disable PDO::ATTR_EMULATE_PREPARES for --sql-fields';
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Runs the callback in a transaction which is always rolled back.
+     *
+     * @param \PDO $pdo Connection the read-only mode and the timeout were set for
+     * @param \Closure(): void $fn Callback running the queries
+     * @throws \RuntimeException If the connection was lost and Laravel reconnected when the transaction was started
+     */
+    protected function transaction( \PDO $pdo, \Closure $fn ): void
+    {
+        $this->db->beginTransaction();
+
+        try
+        {
+            // a new connection would neither be read-only nor have a timeout
+            if( $this->db->getPdo() !== $pdo ) {
+                throw new \RuntimeException( 'The connection to the Joomla database was lost' );
+            }
+
+            $fn();
+        }
+        finally
+        {
+            $this->db->rollBack();
+        }
     }
 
 
@@ -215,7 +538,7 @@ class Reader
     {
         $fetch = fn( $chunk ) => $this->visibleArticles()->whereIn( 'catid', $chunk )->get( ['id', 'catid'] );
 
-        return Database::chunked( $catIds, $fetch )->mapWithKeys( fn( $row ) => [$row->id => Article::catId( $row )] )->all();
+        return Database::chunked( $catIds, $fetch )->mapWithKeys( fn( $row ) => [$row->id => Row::catId( $row )] )->all();
     }
 
 
@@ -246,24 +569,28 @@ class Reader
     /**
      * Fetches the IDs of the associated articles, categories or menu items grouped by association key.
      *
-     * @param string $context Joomla association context, e.g. "com_categories.item" for categories or "com_menus.item" for menu items
+     * @param string $context Joomla association context, one of ARTICLE_ASSOCIATIONS, CATEGORY_ASSOCIATIONS or MENU_ASSOCIATIONS
      * @return array<int|string, list<int|string>>
      */
     public function associations( string $context ): array
     {
-        $groups = [];
-
         if( !( $table = $this->schema->tableIfExists( self::TABLE_ASSOCIATIONS ) ) ) {
-            return $groups;
+            return [];
         }
 
-        $rows = $this->db->table( $table )->where( 'context', $context )->select( ['id', 'key'] )->cursor();
+        // the associations of the articles, categories and menu items are fetched at once
+        if( $this->associations === null )
+        {
+            $contexts = [self::ARTICLE_ASSOCIATIONS, self::CATEGORY_ASSOCIATIONS, self::MENU_ASSOCIATIONS];
+            $this->associations = array_fill_keys( $contexts, [] );
+            $rows = $this->db->table( $table )->whereIn( 'context', $contexts )->select( ['context', 'id', 'key'] )->cursor();
 
-        foreach( $rows as $row ) {
-            $groups[$row->key][] = $row->id;
+            foreach( $rows as $row ) {
+                $this->associations[(string) $row->context][$row->key][] = $row->id;
+            }
         }
 
-        return $groups;
+        return $this->associations[$context] ?? [];
     }
 
 
@@ -511,6 +838,44 @@ class Reader
 
 
     /**
+     * Fetches the menu types of the published and unpublished menu items of the site, used without the table of the menus.
+     *
+     * Trashed menu items are skipped like deleted menus, whose menu items Joomla trashes.
+     *
+     * @return list<string> Sorted unique menu types like "mainmenu"
+     */
+    public function itemMenuTypes(): array
+    {
+        return array_values( $this->db->table( $this->schema->table( self::TABLE_MENU ) )->where( 'published', '>=', 0 )
+            ->where( 'client_id', Extensions::SITE_CLIENT )->where( 'menutype', '!=', '' )->distinct()->orderBy( 'menutype' )
+            ->pluck( 'menutype' )->map( fn( $type ) => (string) $type )->all() );
+    }
+
+
+    /**
+     * Fetches the menu types of all site menus, also the ones without published menu items.
+     *
+     * The menus of the administrator (Joomla 3.7+) are skipped like in menuItems(), which only reads the site menus.
+     *
+     * @return list<string>|null Menu types like "mainmenu" or NULL if the table of the menus doesn't exist
+     */
+    public function menuTypes(): ?array
+    {
+        if( !( $table = $this->schema->tableIfExists( self::TABLE_MENU_TYPES ) ) ) {
+            return null;
+        }
+
+        $query = $this->db->table( $table )->orderBy( 'menutype' );
+
+        if( $this->schema->hasColumn( self::TABLE_MENU_TYPES, 'client_id' ) ) {
+            $query->where( 'client_id', Extensions::SITE_CLIENT );
+        }
+
+        return array_values( $query->pluck( 'menutype' )->map( fn( $type ) => (string) $type )->all() );
+    }
+
+
+    /**
      * Fetches the names of the users.
      *
      * @param array<int|string> $ids User IDs
@@ -529,44 +894,74 @@ class Reader
 
 
     /**
-     * Fetches the titles of the user groups ordered by their position in the tree like Joomla lists them.
+     * Returns the names of the users, empty strings for the ones which don't exist like Joomla.
+     *
+     * @param list<string> $ids User IDs
+     * @return list<string> User names
+     */
+    public function userNames( array $ids ): array
+    {
+        $ids = array_values( array_filter( $ids, fn( $id ) => (int) $id !== 0 ) );
+        // users listed several times in the field value are fetched and counted as added to the cache once
+        $missing = array_values( array_unique( array_filter( $ids, fn( $id ) => !array_key_exists( $id, $this->users ) ) ) );
+
+        if( $missing )
+        {
+            $names = $this->users( $missing );
+
+            // unknown users are remembered too, so they aren't fetched again, IDs like "05" are compared as integers like users()
+            foreach( $missing as $id ) {
+                $this->users[$id] = $names[(int) $id] ?? null;
+            }
+        }
+
+        // the names are returned before the limit may drop cached names of these users
+        $result = array_map( fn( $id ) => $this->users[$id] ?? '', $ids );
+        $this->users = Database::limit( $this->users, static::USER_CACHE_SIZE, count( $missing ) );
+
+        return $result;
+    }
+
+
+    /**
+     * Returns the titles of the user groups ordered by their position in the tree like Joomla lists them, fetched once.
      *
      * @return array<int|string, string> Titles by user group ID
      */
     public function userGroups(): array
     {
-        if( !( $table = $this->schema->tableIfExists( self::TABLE_USERGROUPS ) ) ) {
-            return [];
+        if( $this->userGroups !== null ) {
+            return $this->userGroups;
         }
 
-        return $this->db->table( $table )->orderBy( 'lft' )->pluck( 'title', 'id' )->map( fn( $title ) => (string) $title )->all();
+        if( !( $table = $this->schema->tableIfExists( self::TABLE_USERGROUPS ) ) ) {
+            return $this->userGroups = [];
+        }
+
+        return $this->userGroups = $this->db->table( $table )->orderBy( 'lft' )->pluck( 'title', 'id' )->map( fn( $title ) => (string) $title )->all();
     }
 
 
     /**
      * Returns the Joomla view levels and if guests can see their articles, categories and menu items.
      *
-     * Without view levels in the database, only level 1 is public.
+     * Without view levels in the database, only level 1 is public. The view levels are read together with
+     * the user groups and the guest group of the users component.
      */
     public function levels(): Levels
     {
-        return $this->levels ??= $this->fetchLevels();
-    }
+        if( $this->levels !== null ) {
+            return $this->levels;
+        }
 
-
-    /**
-     * Fetches the Joomla view levels, the user groups and the guest group of the users component.
-     */
-    protected function fetchLevels(): Levels
-    {
         if( !( $table = $this->schema->tableIfExists( self::TABLE_VIEWLEVELS ) ) ) {
-            return new Levels();
+            return $this->levels = new Levels();
         }
 
         $groups = $this->schema->tableIfExists( self::TABLE_USERGROUPS );
         $parents = $groups ? $this->db->table( $groups )->pluck( 'parent_id', 'id' )->map( fn( $id ) => (int) $id )->all() : null;
 
-        return Levels::read( $this->db->table( $table )->get( ['id', 'title', 'rules'] ), $parents, $this->extensions->guestGroup() );
+        return $this->levels = Levels::read( $this->db->table( $table )->get( ['id', 'title', 'rules'] ), $parents, $this->extensions->guestGroup() );
     }
 
 

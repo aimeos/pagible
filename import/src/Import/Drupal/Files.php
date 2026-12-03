@@ -9,7 +9,7 @@ namespace Aimeos\Cms\Import\Drupal;
 
 use Aimeos\Cms\Import\Elements;
 use Aimeos\Cms\Import\Files as BaseFiles;
-use Aimeos\Cms\Import\Html as BaseHtml;
+use Aimeos\Cms\Import\Tags;
 
 
 /**
@@ -29,6 +29,15 @@ class Files
     public function __construct( protected Data $data, protected Site $site, protected \Closure $create, protected \Closure $warnOnce,
         protected ?\Closure $prefetch = null )
     {
+    }
+
+
+    /**
+     * Returns the URLs of the Drupal site.
+     */
+    public function site(): Site
+    {
+        return $this->site;
     }
 
 
@@ -74,11 +83,25 @@ class Files
      * Returns the path of a private Drupal file served by Drupal from /system/files/.
      *
      * @param string $uri Drupal file URI, e.g. "private://doc.pdf"
-     * @return string|null Path like "/system/files/doc.pdf" or NULL if the file isn't private
+     * @return string|null URL encoded path like "/system/files/doc.pdf" or NULL if the file isn't private
      */
     public static function privatePath( string $uri ): ?string
     {
-        return str_starts_with( $uri, 'private://' ) ? '/system/files/' . substr( $uri, 10 ) : null;
+        return str_starts_with( $uri, 'private://' ) ? '/system/files/' . self::encode( substr( $uri, 10 ) ) : null;
+    }
+
+
+    /**
+     * Returns the URL encoded path of a file, e.g. "report%231.pdf" for "report#1.pdf".
+     *
+     * Slashes separating the directories are kept, so Site::fileUri() returns the original file URI again.
+     *
+     * @param string $path File path relative to the files directory
+     * @return string Path with each segment URL encoded
+     */
+    public static function encode( string $path ): string
+    {
+        return implode( '/', array_map( 'rawurlencode', explode( '/', $path ) ) );
     }
 
 
@@ -93,17 +116,19 @@ class Files
      */
     public function image( string $tag ): ?string
     {
-        if( !( $image = BaseHtml::source( $tag ) ) ) {
+        if( !( $image = Tags::source( $tag ) ) ) {
             return null;
         }
 
-        if( BaseHtml::inline( $image['src'] ) ) {
+        if( Tags::inline( $image['src'] ) ) {
             ( $this->warnOnce )( 'file:inline', '  Removed inline images with data: URIs from the content, they are not imported as files' );
             return null;
         }
 
-        $name = $image['alt'] ?: basename( parse_url( $image['src'], PHP_URL_PATH ) ?: 'image' );
-        $mime = $this->mime( pathinfo( $name, PATHINFO_EXTENSION ) );
+        // the alt text or the decoded name of the file like player(), the MIME type depends on the file extension of the source
+        $path = (string) parse_url( $image['src'], PHP_URL_PATH );
+        $name = $image['alt'] ?: ( rawurldecode( basename( $path ) ) ?: 'image' );
+        $mime = $this->mime( pathinfo( $path, PATHINFO_EXTENSION ) );
 
         return ( $this->create )( $mime, $name, $this->site->image( $image['src'] ) );
     }
@@ -126,7 +151,7 @@ class Files
 
         foreach( $tags as $tag )
         {
-            if( ( $image = BaseHtml::source( $tag ) ) && !BaseHtml::inline( $image['src'] ) ) {
+            if( ( $image = Tags::source( $tag ) ) && !Tags::inline( $image['src'] ) ) {
                 $urls[] = $this->site->image( $image['src'] );
             }
         }
@@ -151,19 +176,17 @@ class Files
     {
         $base = $this->site->base();
 
-        if( $base === '' || !str_starts_with( $url, $base . '/' )
-            || !preg_match( '#^/(?:sites/[^/]+/files|system/files)/([^?\#]+)$#i', substr( $url, strlen( $base ) ), $m )
-        ) {
+        if( $base === '' || !str_starts_with( $url, $base . '/' ) || ( $uri = $this->site->uri( substr( $url, strlen( $base ) ) ) ) === null ) {
             return null;
         }
 
-        $scheme = str_starts_with( substr( $url, strlen( $base ) ), '/system/' ) ? 'private://' : 'public://';
-        $file = $this->data->entity( 'file_managed', 'uri', $scheme . rawurldecode( $m[1] ) );
-        $mime = (string) ( $file->filemime ?? '' ) ?: $this->mime( pathinfo( $m[1], PATHINFO_EXTENSION ) );
+        $path = substr( $uri, strpos( $uri, '://' ) + 3 );
+        $file = $this->data->entity( 'file_managed', 'uri', $uri );
+        $mime = (string) ( $file->filemime ?? '' ) ?: $this->mime( pathinfo( $path, PATHINFO_EXTENSION ) );
 
         $fileId = $file
             ? $this->import( (int) $file->fid, $text )
-            : ( $this->create )( $mime, $text ?: rawurldecode( basename( $m[1] ) ), $url );
+            : ( $this->create )( $mime, $text ?: basename( $path ), $url );
 
         return $fileId ? self::content( $fileId, $mime ) : null;
     }
@@ -204,7 +227,7 @@ class Files
             return null;
         }
 
-        return ( $this->create )( $mime, basename( $path ), $src, false ) ?: null;
+        return ( $this->create )( $mime, rawurldecode( basename( $path ) ), $src, false ) ?: null;
     }
 
 

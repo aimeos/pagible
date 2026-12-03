@@ -8,11 +8,12 @@
 namespace Aimeos\Cms\Import\Joomla;
 
 use Illuminate\Database\Connection;
-use Illuminate\Database\Query\Builder;
 
 
 /**
- * Reads the Joomla version, the options of the components and the enabled plugins and site languages from the extensions table.
+ * Reads the Joomla version, the options of the components and the enabled modules and site languages from the extensions table.
+ *
+ * The enabled plugins are read by Plugins, see rows() and columns().
  */
 class Extensions
 {
@@ -40,7 +41,7 @@ class Extensions
     protected const GUEST_GROUP_OPTION = 'guest_usergroup';
 
     /** Joomla value of enabled extensions */
-    protected const ENABLED = 1;
+    public const ENABLED = 1;
 
     /** Name of the Joomla extensions table without prefix */
     protected const TABLE = 'extensions';
@@ -51,17 +52,18 @@ class Extensions
     protected const TYPE_COMPONENT = 'component';
     protected const TYPE_LANGUAGE = 'language';
     protected const TYPE_MODULE = 'module';
-    protected const TYPE_PLUGIN = 'plugin';
     protected const TYPE_FILE = 'file';
+    protected const TYPE_PLUGIN = 'plugin';
 
     /** Name of the file extension of the Joomla core files containing the Joomla version */
     protected const JOOMLA_FILES = 'joomla';
 
-    /** Joomla extension states of the installed plugins, discovered ones have -1 */
-    protected const INSTALLED_STATES = [0, 1];
-
     /** @var array<string, mixed> Fetched values by cache key, NULL for the ones which don't exist */
     protected array $cache = [];
+    /** @var array<string, array<string, mixed>>|null Decoded options of the components by name */
+    protected ?array $params = null;
+    /** @var array<string, list<\stdClass>>|null Rows of the components, languages, modules, plugins and Joomla files by extension type */
+    protected ?array $rows = null;
 
 
     /**
@@ -81,7 +83,19 @@ class Extensions
      */
     public function componentParams( string $component ): array
     {
-        return $this->cached( 'component/' . $component, fn() => Value::decode( $this->fetchComponentParams( $component ) ) ) ?? [];
+        // the options of all components are fetched at once instead of one query per component
+        if( $this->params === null )
+        {
+            $params = [];
+
+            foreach( $this->rows( self::TYPE_COMPONENT ) as $row ) {
+                $params[(string) $row->element] ??= $row->params;
+            }
+
+            $this->params = array_map( fn( $value ) => Value::decode( $value ), $params );
+        }
+
+        return $this->params[$component] ?? [];
     }
 
 
@@ -105,14 +119,26 @@ class Extensions
      *
      * @param int $client Joomla client ID, e.g. SITE_CLIENT
      * @return array<int, string>|null Module type names like "mod_custom" or NULL if all modules can be used
+     *  because the extensions table or its module extensions of the client don't exist
      */
     public function enabledModules( int $client ): ?array
     {
-        return $this->cached( 'modules:' . $client, fn() => $this->query()
-            ->where( 'type', self::TYPE_MODULE )
-            ->where( 'enabled', self::ENABLED )
-            ->when( $this->schema->hasColumn( self::TABLE, self::CLIENT_COLUMN ), fn( $q ) => $q->where( self::CLIENT_COLUMN, $client ) )
-            ->distinct()->pluck( 'element' )->map( fn( $name ) => (string) $name )->values()->all() );
+        return $this->remember( $this->cache, 'modules:' . $client, function() use ( $client ) {
+            if( !$this->known() ) {
+                return null;
+            }
+
+            $clients = $this->schema->hasColumn( self::TABLE, self::CLIENT_COLUMN );
+            $rows = array_filter( $this->rows( self::TYPE_MODULE ), fn( $row ) => !$clients || (int) $row->{self::CLIENT_COLUMN} === $client );
+
+            // without module extensions, the installed modules are unknown like the site languages
+            if( !$rows ) {
+                return null;
+            }
+
+            return array_values( array_unique( array_map( fn( $row ) => (string) $row->element,
+                array_filter( $rows, fn( $row ) => (int) $row->enabled === self::ENABLED ) ) ) );
+        } );
     }
 
 
@@ -126,17 +152,55 @@ class Extensions
 
 
     /**
-     * Returns the access level and the options of the Joomla plugin if it's installed and enabled.
+     * Returns the rows of the extensions of the type, the rows of all extension types used are fetched by one query.
      *
-     * Like Joomla, plugins which aren't installed aren't loaded, their access level is checked by Plugins.
+     * Without extensions table, the installed extensions are unknown and no rows are returned.
      *
-     * @param string $folder Plugin group, e.g. "system"
-     * @param string $element Plugin name, e.g. "languagefilter"
-     * @return Plugin|null Access level and options or NULL if the plugin isn't enabled
+     * Only the options of the components and plugins and the manifest of the Joomla files are fetched,
+     * because the ones of the other extensions aren't used.
+     *
+     * @param string $type Extension type, e.g. "plugin"
+     * @return list<\stdClass> Rows with "type", "element", "enabled", "folder", "params" and the existing "client_id", "access", "state" and "manifest_cache" columns
      */
-    public function plugin( string $folder, string $element ): ?Plugin
+    public function rows( string $type ): array
     {
-        return $this->cached( 'plugin/' . $folder . '/' . $element, fn() => $this->fetchPlugin( $folder, $element ) );
+        if( !$this->known() ) {
+            return [];
+        }
+
+        if( $this->rows === null )
+        {
+            // the identifiers in the raw expressions aren't quoted because they are no reserved words in the supported databases
+            $query = $this->db->table( $this->schema->table( self::TABLE ) )
+                ->whereIn( 'type', [self::TYPE_COMPONENT, self::TYPE_LANGUAGE, self::TYPE_MODULE, self::TYPE_PLUGIN, self::TYPE_FILE] )
+                ->select( array_merge( ['type', 'element', 'enabled', 'folder'], $this->columns( [self::CLIENT_COLUMN, 'access', 'state'] ) ) )
+                ->selectRaw( 'CASE WHEN type IN (?, ?) THEN params END AS params', [self::TYPE_COMPONENT, self::TYPE_PLUGIN] );
+
+            if( $this->schema->hasColumn( self::TABLE, 'manifest_cache' ) )
+            {
+                $query->selectRaw( 'CASE WHEN type = ? AND element = ? THEN manifest_cache END AS manifest_cache', [self::TYPE_FILE, self::JOOMLA_FILES] );
+            }
+
+            $this->rows = [];
+
+            foreach( $query->get() as $row ) {
+                $this->rows[(string) $row->type][] = $row;
+            }
+        }
+
+        return $this->rows[$type] ?? [];
+    }
+
+
+    /**
+     * Returns the columns of the extensions table which exist.
+     *
+     * @param list<string> $columns Names of the columns
+     * @return list<string> Names of the existing columns
+     */
+    public function columns( array $columns ): array
+    {
+        return array_values( $this->schema->existingColumns( self::TABLE, $columns ) );
     }
 
 
@@ -149,7 +213,7 @@ class Extensions
      */
     public function siteLanguages(): ?array
     {
-        return $this->cached( 'languages', fn() => $this->fetchSiteLanguages() );
+        return $this->remember( $this->cache, 'languages', fn() => $this->fetchSiteLanguages() );
     }
 
 
@@ -160,21 +224,7 @@ class Extensions
      */
     public function version(): Version
     {
-        return $this->remember( $this->cache, 'version', fn() => new Version( $this->known() ? $this->fetchVersion() : null ) );
-    }
-
-
-    /**
-     * Returns the value fetched once for the cache key if the installed extensions are known.
-     *
-     * @template T
-     * @param string $key Cache key
-     * @param \Closure(): T $fetch Fetches the value
-     * @return T|null Fetched value or NULL if the installed extensions are unknown
-     */
-    protected function cached( string $key, \Closure $fetch ): mixed
-    {
-        return $this->remember( $this->cache, $key, fn() => $this->known() ? $fetch() : null );
+        return $this->remember( $this->cache, 'version', fn() => new Version( $this->fetchVersion() ) );
     }
 
 
@@ -189,62 +239,14 @@ class Extensions
             return null;
         }
 
-        $rows = $this->query()
-            ->where( 'type', self::TYPE_LANGUAGE )
-            ->where( self::CLIENT_COLUMN, self::SITE_CLIENT )
-            ->get( ['element', 'enabled'] );
+        $rows = array_filter( $this->rows( self::TYPE_LANGUAGE ), fn( $row ) => (int) $row->{self::CLIENT_COLUMN} === self::SITE_CLIENT );
 
         // without language extensions, the installed languages are unknown
-        if( $rows->isEmpty() ) {
+        if( !$rows ) {
             return null;
         }
 
-        return $rows->filter( fn( $row ) => (int) $row->enabled === self::ENABLED )
-            ->map( fn( $row ) => (string) $row->element )
-            ->values()->all();
-    }
-
-
-    /**
-     * Fetches the encoded options of the component.
-     *
-     * @param string $component Name of the Joomla component
-     * @return mixed JSON encoded options or NULL if the component isn't installed
-     */
-    protected function fetchComponentParams( string $component ): mixed
-    {
-        return $this->query()->where( 'type', self::TYPE_COMPONENT )->where( 'element', $component )->value( 'params' );
-    }
-
-
-    /**
-     * Fetches the access level and the options of the plugin if it's installed and enabled.
-     *
-     * @param string $folder Plugin group, e.g. "system"
-     * @param string $element Plugin name, e.g. "languagefilter"
-     * @return Plugin|null Access level and options or NULL if the plugin isn't enabled
-     */
-    protected function fetchPlugin( string $folder, string $element ): ?Plugin
-    {
-        $query = $this->query()
-            ->where( 'type', self::TYPE_PLUGIN )
-            ->where( 'folder', $folder )
-            ->where( 'element', $element )
-            ->where( 'enabled', self::ENABLED );
-        $columns = $this->schema->existingColumns( self::TABLE, ['access', 'state'] );
-
-        if( in_array( 'state', $columns, true ) ) {
-            $query->whereIn( 'state', self::INSTALLED_STATES );
-        }
-
-        if( !( $row = $query->first( array_merge( ['params'], $columns ) ) ) ) {
-            return null;
-        }
-
-        // plugins without access level are public like in Joomla versions without the column
-        $access = isset( $row->access ) ? (int) $row->access : Levels::PUBLIC_LEVEL;
-
-        return new Plugin( $access, Row::params( $row ) );
+        return array_values( array_map( fn( $row ) => (string) $row->element, array_filter( $rows, fn( $row ) => (int) $row->enabled === self::ENABLED ) ) );
     }
 
 
@@ -259,10 +261,8 @@ class Extensions
             return null;
         }
 
-        $manifest = $this->query()
-            ->where( 'type', self::TYPE_FILE )
-            ->where( 'element', self::JOOMLA_FILES )
-            ->value( 'manifest_cache' );
+        $files = array_filter( $this->rows( self::TYPE_FILE ), fn( $row ) => (string) $row->element === self::JOOMLA_FILES );
+        $manifest = ( $file = reset( $files ) ) !== false ? $file->manifest_cache ?? null : null;
         $version = Value::decode( $manifest )['version'] ?? null;
 
         if( !is_string( $version ) || !preg_match( '/^([0-9]+)\./', $version, $match ) ) {
@@ -270,14 +270,5 @@ class Extensions
         }
 
         return (int) $match[1];
-    }
-
-
-    /**
-     * Returns a new query for the Joomla extensions table.
-     */
-    protected function query(): Builder
-    {
-        return $this->db->table( $this->schema->table( self::TABLE ) );
     }
 }

@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Import\Joomla;
 
 use Aimeos\Cms\Import\Elements;
+use Aimeos\Cms\Import\Markdown;
 use Aimeos\Cms\Import\Pages as BasePages;
 
 
@@ -17,8 +18,8 @@ use Aimeos\Cms\Import\Pages as BasePages;
  * There's one builder per page kind, used for the pages in the import language and their translations, so the
  * import commands only save the pages. Joomla shows the articles and categories depending on the options of the
  * menu items, the articles component and the articles or categories themselves and restricts them by their access
- * levels. The options are combined by Options, the headings are built by Headings and the browser
- * titles and meta data by PageMeta, which are created here.
+ * levels. The options are combined by Options, the headings, the browser titles and the meta data are built
+ * by PageMeta, which is created here.
  *
  * PageContent: content elements, IDs of the used files and meta data of a page
  *
@@ -37,8 +38,6 @@ class Pages
     protected const INFO_SPLIT = '2';
 
     /** Options of the articles, categories and menu items */
-    protected const CATEGORY_IMAGE = 'image';
-    protected const CATEGORY_IMAGE_ALT = 'image_alt';
     protected const INFO_POSITION = 'info_block_position';
     protected const MENU_SHOW = 'menu_show';
     protected const PAGE_SUBHEADING = 'page_subheading';
@@ -49,15 +48,12 @@ class Pages
     protected const SHOW_NOAUTH = 'show_noauth';
     protected const SHOW_TAGS = 'show_tags';
 
-    /** Suffixes of the keys of the alternative text and the caption of an article image, e.g. "image_intro_alt" */
-    protected const IMAGE_ALT_SUFFIX = '_alt';
+    /** Suffix of the key of the caption of an article image, e.g. "image_intro_caption" */
     protected const IMAGE_CAPTION_SUFFIX = '_caption';
 
     /** Combines the options of the articles, categories, menu items and the articles component */
     protected Options $options;
-    /** Builds the headings above the articles and categories */
-    protected Headings $headings;
-    /** Builds the browser titles and the meta data of the pages */
+    /** Builds the headings, the browser titles and the meta data of the pages */
     protected PageMeta $pageMeta;
 
 
@@ -80,7 +76,6 @@ class Pages
         protected Host $host
     ) {
         $this->options = new Options( $site->defaults );
-        $this->headings = new Headings();
         $this->pageMeta = new PageMeta( $site );
     }
 
@@ -238,11 +233,11 @@ class Pages
     public function menuTranslation( \stdClass $menuItem, string $slug, ?int $status = null ): ?Page
     {
         // the same check decides which translations claim URL paths, so links never point to translations without variant
-        if( !$this->links->menuTranslated( $menuItem ) ) {
+        if( !$this->links->urls->menuTranslated( $menuItem ) ) {
             return null;
         }
 
-        if( MenuLink::of( $menuItem )->kind === MenuLink::KIND_LINK )
+        if( MenuItem::of( $menuItem )->kind === MenuItem::KIND_LINK )
         {
             // aliases to articles or categories which aren't imported still have no target
             $to = $this->links->menuItemLink( $menuItem );
@@ -408,7 +403,7 @@ class Pages
         if( !$category && $display->item )
         {
             // the headings are shown above the content and the meta data is kept
-            $headings = $this->headings->home( $this->options->view( [], $display->menuParams ), $display->item );
+            $headings = $this->pageMeta->homeHeadings( $this->options->view( [], $display->menuParams ), $display->item );
             $content = Elements::merge( ...[...$headings, $content] ) + $content;
         }
 
@@ -428,7 +423,7 @@ class Pages
         $itemId = $display->itemId();
         $categoryParams = Row::params( $category );
         // the blog and list layouts show the image by default
-        $image = Value::enabled( $options, self::SHOW_DESCRIPTION_IMAGE ) ? Value::string( $categoryParams[self::CATEGORY_IMAGE] ?? null ) : '';
+        $image = Value::enabled( $options, self::SHOW_DESCRIPTION_IMAGE ) ? Value::string( $categoryParams[Texts::CATEGORY_IMAGE] ?? null ) : '';
 
         $tags = Value::enabled( $options, self::SHOW_CATEGORY_TAGS ) ? $this->content->categoryTags( $category ) : null;
         $rendering = $this->content->categoryRendering( $category, $itemId );
@@ -437,10 +432,10 @@ class Pages
 
         // like the blog and list layouts, the fields are shown around the description even if the description is hidden
         return Elements::merge( ...[
-            ...$this->headings->category( $title, $this->subheading( $display ), $options, $display ),
+            ...$this->pageMeta->categoryHeadings( $title, $this->subheading( $display ), $options, $display ),
             $fields( Fields::AFTER_TITLE ),
             $tags,
-            Elements::imageContent( ( $this->host->image )( $this->texts->imageSource( $image ), Value::string( $categoryParams[self::CATEGORY_IMAGE_ALT] ?? null ) ) ),
+            Elements::imageContent( ( $this->host->image )( $this->texts->imageSource( $image ), Value::string( $categoryParams[Texts::CATEGORY_IMAGE_ALT] ?? null ) ) ),
             $fields( Fields::BEFORE_CONTENT ),
             $this->categoryDescription( $category, $options, $itemId ),
             $fields( Fields::AFTER_CONTENT ),
@@ -522,7 +517,7 @@ class Pages
         $item = $showing ?? $own;
         $reason = $this->site->access->articleRestriction( $article, $own !== null, $showing );
 
-        return Display::shown( $item, $reason, $routes, Article::catId( $article ) );
+        return Display::shown( $item, $reason, $routes, Row::catId( $article ) );
     }
 
 
@@ -556,12 +551,12 @@ class Pages
         $teaser = $text->teaser;
 
         return Elements::merge( ...[
-            ...$this->headings->article( Row::title( $article ), $options, $display ),
+            ...$this->pageMeta->articleHeadings( Row::title( $article ), $options, $display ),
             $fields( Fields::AFTER_TITLE ),
             $info === self::INFO_ABOVE ? $tags : null,
             $fields( Fields::BEFORE_CONTENT ),
             $positions->above ? $links : null,
-            $this->articleImage( $text->images, $teaser ? Article::INTRO_IMAGE : Article::ARTICLE_IMAGE ),
+            $this->articleImage( $text->images, $teaser ? Texts::INTRO_IMAGE : Texts::ARTICLE_IMAGE ),
             $teaser
                 ? $this->content->content( $text->introtext, $rendering->teaser() )
                 : $this->content->content( $this->articleHtml( $text, $options ), $rendering ),
@@ -600,26 +595,8 @@ class Pages
     protected function articleImage( array $images, string $image ): ?array
     {
         $source = $this->texts->imageSource( Value::string( $images[$image] ?? null ) );
-        $fileId = ( $this->host->image )( $source, Value::string( $images[$image . self::IMAGE_ALT_SUFFIX] ?? null ) );
-        return Elements::imageContent( $fileId, self::markdown( Value::string( $images[$image . self::IMAGE_CAPTION_SUFFIX] ?? null ) ) );
-    }
-
-
-    /**
-     * Escapes the plain text for Markdown, so it's shown as it is.
-     *
-     * The captions of the article images are plain text, Joomla escapes their HTML special characters too.
-     *
-     * @param string $text Plain text like "*Photo* by [A & B]"
-     * @return string Markdown text like "\*Photo\* by \[A \& B\]"
-     */
-    protected static function markdown( string $text ): string
-    {
-        $text = addcslashes( trim( $text ), '\\`*_[]<>#|~!&' );
-        // list items, headings and ordered lists at the start of lines
-        $text = (string) preg_replace( '/^(\s*)([-+=])/m', '$1\\\\$2', $text );
-
-        return (string) preg_replace( '/^(\s*\d+)([.)])/m', '$1\\\\$2', $text );
+        $fileId = ( $this->host->image )( $source, Value::string( $images[$image . Texts::IMAGE_ALT_SUFFIX] ?? null ) );
+        return Elements::imageContent( $fileId, Markdown::escape( trim( Value::string( $images[$image . self::IMAGE_CAPTION_SUFFIX] ?? null ) ) ) );
     }
 
 
@@ -635,6 +612,7 @@ class Pages
      */
     protected function articleHtml( Text $text, array $options ): string
     {
+        // unlike Joomla, a full text of whitespace only like after a "read more" at the end doesn't hide the intro text
         if( Value::enabled( $options, self::SHOW_INTRO ) || trim( $text->fulltext ) === '' ) {
             return $text->introtext . ' ' . $text->fulltext;
         }

@@ -14,16 +14,19 @@ use Aimeos\Cms\Models\PageView;
 /**
  * Imports the Joomla categories without menu item as folder pages the articles are imported below.
  *
- * Requires the Shared trait used by the same class for the objects of the run and the shared methods.
+ * Requires the Translations trait used by the same class for the objects of the run (run and wiring),
+ * prefetchFolders() and savePageTranslations().
  */
 trait Categories
 {
     /**
      * Returns the page of the category and creates it including its parent categories if necessary.
      *
-     * Top-level categories have no page unless a menu item links to them.
+     * Top-level categories have no page unless a menu item links to them. Cyclic parents end at the root page.
+     *
+     * @param array<int, bool> $seen IDs of the child categories of the category to detect cyclic parents
      */
-    protected function parentForCategory( int $catId, PageView $root ): PageView
+    protected function parentForCategory( int $catId, PageView $root, array $seen = [] ): PageView
     {
         $run = $this->run;
 
@@ -34,11 +37,11 @@ trait Categories
         $categoryItems = $this->wiring->categoryItems;
 
         // articles with own menu item in categories with hidden parents are shown by Joomla 4+ but their categories aren't
-        if( !( $category = $categoryItems->category( $catId ) ) ) {
+        if( !( $category = $categoryItems->category( $catId ) ) || isset( $seen[$catId] ) ) {
             return $root;
         }
 
-        $parent = $category->parent_id ? $this->parentForCategory( (int) $category->parent_id, $root ) : $root;
+        $parent = $category->parent_id ? $this->parentForCategory( (int) $category->parent_id, $root, $seen + [$catId => true] ) : $root;
         $routes = $this->wiring->router->contentRoutes( Joomla\Row::language( $category ) );
         // category() already ruled out the menu items of the imported menu, so the own menu item of the category is one of another menu
         $other = $categoryItems->otherItem( $category );
@@ -85,7 +88,7 @@ trait Categories
             array_push( $rows, ...$translations );
         }
 
-        $this->prefetchFolders( $slugs, $run->categoryImagePaths( $rows ) );
+        $this->prefetchFolders( $slugs, $run->texts->categoryImagePaths( $rows ) );
     }
 
 
