@@ -86,7 +86,7 @@ export function useDetail(type, queries = {}) {
  * historyCurrent() and saveItem(quiet), apply(changes, version) and use(version, clean) where they differ
  * They also provide the "changeTargets" computed ({section: object} the merged changes are applied to),
  * optionally "changeSections" (component option, default ['data']), "elements" (shared elements map),
- * "variantLang" (via detailVariants) and insert(...args)/remove(entry) for the content entries
+ * "langParam" (language of the API requests via detailVariants) and insert(...args)/remove(entry) for the content entries
  * Their template must render DetailShell with ref="shell" to focus invalid inputs
  */
 export const detailBase = {
@@ -375,7 +375,7 @@ export const detailBase = {
 
       const msgs = detailTexts(this, at)
       // language of the page variant to publish, the source variant if none
-      const lang = this.variantLang ?? null
+      const lang = this.langParam ?? null
       this.publishing = true
 
       return this.save(true)

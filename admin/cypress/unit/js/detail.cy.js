@@ -146,7 +146,7 @@ describe('publish()', () => {
     const ctx = {
       type: 'page',
       item: { id: '1', name: 'Saved', published: false },
-      variantLang: 'de',
+      langParam: 'de',
       publishing: false,
       hasChanged: false,
       hasConflict: false,

@@ -136,6 +136,35 @@ for (const type of ['element', 'file']) {
       })
     })
 
+    it('opens each language variant of a page reference', () => {
+      mountRefs(type, {}, { 'page:view': true }).then(({ wrapper }) => {
+        const vm = wrapper.findComponent(DetailRefs).vm
+        const en = { id: 'page-1', lang: 'en', path: 'page', name: 'Page' }
+        const de = { id: 'page-1', lang: 'de', path: 'seite', name: 'Seite' }
+
+        vm.references = { bypages: [en, de] }
+        cy.stub(vm, 'open').as('open')
+
+        cy.get('.v-table.pages tbody tr').should('have.length', 2).eq(1).click()
+        cy.get('@open').should('have.been.calledOnceWith', 'Page', de)
+      })
+    })
+
+    it('shows the language of page references only with several languages', () => {
+      mountRefs(type, {}, { 'page:view': true }).then(({ wrapper }) => {
+        const vm = wrapper.findComponent(DetailRefs).vm
+        const available = vm.languages.available
+
+        vm.languages.available = ['en']
+        vm.references = { bypages: [{ id: 'page-1', lang: 'en', path: 'page', name: 'Page' }] }
+
+        cy.get('.v-table.pages tbody tr').should('contain', '/page').and('not.contain', '(EN)')
+          .then(() => { vm.languages.available = ['en', 'de'] })
+        cy.get('.v-table.pages tbody tr').should('contain', '/page (EN)')
+          .then(() => { vm.languages.available = available })
+      })
+    })
+
     it('opens element references with the keyboard', () => {
       mountRefs(type, {}, { 'element:view': true }).then(({ wrapper }) => {
         const vm = wrapper.findComponent(DetailRefs).vm

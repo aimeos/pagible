@@ -49,7 +49,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
             'description' => (array) $file->description,
             'transcription' => (array) $file->transcription,
             'byelements' => $file->byelements->sortBy( 'id' )->map( fn( $item ) => ['id' => $item->id] )->values()->all(),
-            'bypages' => $file->bypages->sortBy( 'id' )->map( fn( $item ) => ['id' => $item->id] )->values()->all(),
+            'bypages' => $file->bypages->sortBy( 'id' )->map( fn( $item ) => ['id' => $item->id, 'lang' => $item->lang] )->values()->all(),
             'byversions' => $file->byversions->map( fn( $item ) => ['published' => $item->published] )->all(),
             'versions' => $file->versions->map( fn( $item ) => ['published' => $item->published] )->all(),
             'created_at' => (string) $file->created_at,
@@ -78,6 +78,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                 }
                 bypages {
                     id
+                    lang
                 }
                 byversions {
                     published

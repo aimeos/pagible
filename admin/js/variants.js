@@ -281,11 +281,17 @@ export const detailVariants = {
     return {
       switching: false,
       translating: false,
-      variantLang: (!this.stacked && this.$route?.query?.lang) || null
+      // stacked views edit the variant passed by the opener, e.g. the one referencing a file
+      variantLang: (this.stacked ? this.initial?.lang : this.$route?.query?.lang) || null
     }
   },
 
   computed: {
+    // language sent to the server, single language setups only use the source variant
+    langParam() {
+      return this.langs.length > 1 ? this.variantLang : null
+    },
+
     // the variant isn't the source variant and can be updated from it
     isTranslation() {
       return !!this.item.source && !!this.item.lang && this.item.lang !== this.item.source

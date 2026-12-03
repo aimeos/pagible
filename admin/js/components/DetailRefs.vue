@@ -3,7 +3,7 @@
 <script>
 import gql from 'graphql-tag'
 import { mdiLock } from '@mdi/js'
-import { useMessageStore, useUserStore, useViewStack } from '../stores'
+import { useLanguageStore, useMessageStore, useUserStore, useViewStack } from '../stores'
 import { formatDate, latest } from '../utils'
 import { typeLabel } from '../i18n'
 
@@ -23,6 +23,7 @@ function query(type) {
           id
           bypages {
             id
+            lang
             path
             name
             restricted
@@ -59,8 +60,9 @@ export default {
     const messages = useMessageStore()
     const viewStack = useViewStack()
     const user = useUserStore()
+    const languages = useLanguageStore()
     // older responses are ignored; set up here because the immediate item watcher runs before created()
-    return { latest: latest(), messages, mdiLock, user, viewStack }
+    return { languages, latest: latest(), messages, mdiLock, user, viewStack }
   },
 
   computed: {
@@ -89,7 +91,8 @@ export default {
   methods: {
     // cell content with translated page/element/file and element type names
     cell(table, row, col) {
-      if (col === 'path') return '/' + row.path
+      // the language tells the variants of a page apart if several languages are configured
+      if (col === 'path') return '/' + row.path + (row.lang && this.languages.available.length > 1 ? ' (' + row.lang.toUpperCase() + ')' : '')
       if (col !== 'type') return row[col]
       if (table.key === 'elements') return typeLabel(row.type, this)
 
@@ -175,7 +178,7 @@ export default {
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="v in t.rows" :key="v.key || v.id" tabindex="0" role="link"
+                <tr v-for="v in t.rows" :key="v.key || v.id + '/' + (v.lang || '')" tabindex="0" role="link"
                   @click="open(t.type || v.type, t.type ? v : { id: v.id })"
                   @keydown.enter="open(t.type || v.type, t.type ? v : { id: v.id })"
                 >

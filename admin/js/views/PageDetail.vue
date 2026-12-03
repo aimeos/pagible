@@ -600,7 +600,7 @@ export default {
             content: JSON.stringify(this.clean(this.item.content || [], 'content'))
           },
           latestId: this.item.latestId,
-          lang: this.variantLang,
+          lang: this.langParam,
           restore: this.restored
         }
       }), (response, edited, sent) => {
@@ -642,7 +642,7 @@ export default {
 
     // the latest version is fetched with the access rules if the user may see them
     variables(latest) {
-      return latest ? { lang: this.variantLang, access: this.user.can('page:access') } : { lang: this.variantLang }
+      return latest ? { lang: this.langParam, access: this.user.can('page:access') } : { lang: this.langParam }
     },
 
     // files of the shared elements win over the version files

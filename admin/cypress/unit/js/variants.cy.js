@@ -1,6 +1,15 @@
 import { detailVariants } from '../../../js/variants'
 
 describe('detailVariants', () => {
+  describe('langParam', () => {
+    it('sends the variant language only with several languages', () => {
+      const langParam = detailVariants.computed.langParam
+
+      expect(langParam.call({ langs: [{ code: 'en' }], variantLang: 'en' })).to.be.null
+      expect(langParam.call({ langs: [{ code: 'en' }, { code: 'de' }], variantLang: 'de' })).to.equal('de')
+    })
+  })
+
   describe('switchLang()', () => {
     it('starts no second switch while saving the changes', () => {
       let resolve

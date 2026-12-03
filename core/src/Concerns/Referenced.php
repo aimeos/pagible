@@ -28,7 +28,7 @@ trait Referenced
     public function bypages() : BelongsToMany
     {
         return $this->belongsToMany( PageView::class, 'cms_page_' . static::PERM, static::PERM . '_id', 'variant_id', 'id', 'variant_id' )
-            ->allVariants()->select('id', 'path', 'name' );
+            ->allVariants()->select('id', 'lang', 'path', 'name' );
     }
 
 
