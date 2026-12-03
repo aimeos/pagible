@@ -1294,6 +1294,8 @@ class ImportTest extends TestAbstract
         // a trashed file with the derived ID isn't restored, a new file with a random ID is created instead
         $trashed = File::where( 'path', 'like', '%/inline%' )->firstOrFail();
         $trashed->delete();
+        // the deletion date as stored by the database, e.g. with milliseconds by SQL Server
+        $trashed = File::onlyTrashed()->findOrFail( $trashed->id );
         $requests = [];
         $this->assertSame( 0, Artisan::call( 'cms:t3-import', $options + ['--page' => [2]] ) );
 

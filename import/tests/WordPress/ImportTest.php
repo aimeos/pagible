@@ -1402,7 +1402,7 @@ class ImportTest extends ImportTestAbstract
         {
             DB::connection( 'wordpress' )->table( 'wp_posts' )->insert( [
                 'ID' => $id,
-                'post_date' => '2026-08-' . $id % 30 . ' 12:00:00',
+                'post_date' => sprintf( '2026-08-%02d 12:00:00', $id - 59 ),
                 'post_modified_gmt' => $modified,
                 'post_name' => 'post-' . $id,
                 'post_title' => 'Post ' . $id,
@@ -1965,6 +1965,8 @@ class ImportTest extends ImportTestAbstract
         // a trashed file with the derived ID isn't restored, a new file with a random ID is created instead
         $trashed = File::where( 'path', 'like', '%/inside%' )->firstOrFail();
         $trashed->delete();
+        // the deletion date as stored by the database, e.g. with milliseconds by SQL Server
+        $trashed = File::onlyTrashed()->findOrFail( $trashed->id );
         $requests = [];
         $this->assertSame( 0, Artisan::call( 'cms:wp-import', $options ) );
 

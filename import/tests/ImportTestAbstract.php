@@ -119,6 +119,8 @@ abstract class ImportTestAbstract extends CmsTestAbstract
     protected function sql( string $sql ): string
     {
         $sql = strtr( $sql, ['`' => '"', '[' => '"', ']' => '"'] );
+        // SQL Server tests if rows exist using "select top 1 1" instead of a subquery like the other databases
+        $sql = (string) preg_replace( '/^select top 1 1 "exists" from (.*)$/s', 'select exists(select * from $1) as "exists"', $sql );
         return (string) preg_replace( '/^select top (\d+) (.*)$/s', 'select $2 limit $1', $sql );
     }
 }

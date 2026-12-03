@@ -289,7 +289,7 @@ class CommandsTest extends ImportTestAbstract
         $page = Pages::create( $data, [] );
         $at = strtotime( '2030-01-01 00:00:00' );
         $scheduled = Pages::version( $page, $data, Pages::aux( [] ), [], [], 'en', 'importer', date( 'Y-m-d H:i:s', $at ) );
-        PageVariant::whereKey( $page->variant_id )->toBase()->update( ['latest_id' => '01JZZZZZZZZZZZZZZZZZZZZZZZ'] );
+        PageVariant::whereKey( $page->variant_id )->toBase()->update( ['latest_id' => 'ffffffff-ffff-7fff-bfff-ffffffffffff'] );
 
         $command = new class extends Commands {
             use PendingVersions;
@@ -614,8 +614,8 @@ class CommandsTest extends ImportTestAbstract
         $this->assertNotContains( $command->ids[1], [(string) $file->id, ''] );
         $this->assertSame( [(string) $file->id, 'created'], array_slice( $command->ids, 2 ) );
         $this->assertSame( 'New a', $file->fresh()?->name );
-        // the file with the lowest ID is used if several have the same path
-        $this->assertSame( $command->once[0], min( (string) $first->id, (string) $second->id ) );
+        // the file with the lowest ID is used if several have the same path, SQL Server sorts UUIDs differently
+        $this->assertSame( $command->once[0], (string) File::whereKey( [$first->id, $second->id] )->orderBy( 'id' )->value( 'id' ) );
         $this->assertNull( $command->once[1] );
     }
 
@@ -647,8 +647,10 @@ class CommandsTest extends ImportTestAbstract
         };
         $command->setLaravel( app() );
 
-        // like the case-insensitive collations of MySQL
-        Schema::connection( config( 'cms.db', 'sqlite' ) )->table( 'cms_files', fn( Blueprint $table ) => $table->string( 'path' )->collation( 'NOCASE' )->change() );
+        // like the case-insensitive collations of MySQL, case-sensitive databases like PostgreSQL only match exact paths anyway
+        if( DB::connection( config( 'cms.db', 'sqlite' ) )->getDriverName() === 'sqlite' ) {
+            Schema::connection( config( 'cms.db', 'sqlite' ) )->table( 'cms_files', fn( Blueprint $table ) => $table->string( 'path' )->collation( 'NOCASE' )->change() );
+        }
 
         // files whose paths only differ in case are different files in the source, also if they are older
         $other = Files::reference( 'image/png', 'Other', 'https://pre.example/SAME.png', 'importer' );
@@ -710,7 +712,9 @@ class CommandsTest extends ImportTestAbstract
         $queries = $this->logged( $db, fn() => $this->assertSame( 0, $command->run( new ArrayInput( [] ), new BufferedOutput() ) ) )
             ->filter( fn( $query ) => str_starts_with( $query['query'], 'select * from "cms_files" where "cms_files"."id"' ) );
 
-        $this->assertSame( ['https://dl.example/a.png#one' => $ids['a'], 'https://dl.example/a.png#two' => $ids['a']], $command->prefetched );
+        // SQL Server returns the IDs in upper case
+        $id = (string) File::findOrFail( $ids['a'] )->id;
+        $this->assertSame( ['https://dl.example/a.png#one' => $id, 'https://dl.example/a.png#two' => $id], $command->prefetched );
         $this->assertSame( [false, false, true, true], $command->downloadable );
         $this->assertCount( 3, $queries );
     }

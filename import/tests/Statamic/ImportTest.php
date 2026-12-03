@@ -901,9 +901,12 @@ class ImportTest extends TestAbstract
             ['id' => 'untitled', 'data' => ['title' => 'Café']],
         ] );
 
+        // accent-insensitive collations like the ones of MySQL consider "café" the URL of the vanished page "cafe", so the page is reused
+        $expected = PageView::where( 'path', 'café' )->exists() ? ['café' => 1] : ['cafe' => 0, 'café' => 1];
+
         // the generated path "café" isn't the path of the vanished page "cafe"
         $this->import();
-        $this->assertSame( ['cafe' => 0, 'café' => 1], PageView::where( 'tag', 'page' )->pluck( 'status', 'path' )->sortKeys()->all() );
+        $this->assertSame( $expected, PageView::where( 'tag', 'page' )->pluck( 'status', 'path' )->sortKeys()->all() );
     }
 
 

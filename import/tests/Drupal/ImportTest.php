@@ -2723,7 +2723,8 @@ class ImportTest extends ImportTestAbstract
         $page = PageView::where( 'name', 'About' )->firstOrFail();
 
         // the variants of the page are disabled in one transaction, so all stay enabled if one fails
-        $this->assertStringContainsString( 'Failed to import page /ueber-uns: Version not saved', $output );
+        // the page is reported by the path of one of its variants depending on the order returned by the database
+        $this->assertMatchesRegularExpression( '#Failed to import page /(about|ueber-uns|à-propos): Version not saved#u', $output );
         $this->assertStringNotContainsString( 'Disabled /about [en]', $output );
         $this->assertSame( 1, $page->status );
         $this->assertSame( 1, PageView::language( 'de' )->findOrFail( $page->id )->status );

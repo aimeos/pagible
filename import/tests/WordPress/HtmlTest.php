@@ -1237,7 +1237,8 @@ class HtmlTest extends ImportTestAbstract
         $this->assertSame( ['type' => 'paragraph', 'attrs' => [], 'html' => '<p>a</p>'], $result[0] );
         $this->assertSame( ['type' => null, 'attrs' => [], 'html' => 'x'], $result[10000] );
 
-        // nested groups aren't split again for each level
+        // nested groups aren't split again for each level, the blocks are parsed recursively which exceeds the nesting limit of Xdebug
+        ini_set( 'xdebug.max_nesting_level', '10000' );
         $start = microtime( true );
         $html = str_repeat( '<!-- wp:group --><div>', 6000 ) . '<!-- wp:paragraph --><p>a</p><!-- /wp:paragraph -->' . str_repeat( '</div><!-- /wp:group -->', 6000 );
         $result = WordPress\Blocks::split( $html );

@@ -540,6 +540,11 @@ class ImportUtilsTest extends ImportTestAbstract
             $this->markTestSkipped( 'The "intl" extension is required' );
         }
 
+        // pages whose paths only differ in case can't be created in case-insensitive databases
+        if( DB::connection( ( new PageView() )->getConnectionName() )->getDriverName() !== 'sqlite' ) {
+            $this->markTestSkipped( 'The collations of other databases are emulated using SQLite' );
+        }
+
         $cafe = Pages::create( ['name' => 'Café', 'path' => 'café', 'domain' => 'example.com'], [] );
         $about = Pages::create( ['name' => 'About', 'path' => 'about', 'domain' => 'example.com'], [] );
         $upper = Pages::create( ['name' => 'About', 'path' => 'About', 'domain' => 'example.com'], [] );
@@ -568,6 +573,10 @@ class ImportUtilsTest extends ImportTestAbstract
     {
         $about = Pages::create( ['name' => 'About', 'path' => 'about', 'domain' => 'example.com'], [] );
 
+        if( PageView::where( 'path', 'ABOUT' )->exists() ) {
+            $this->markTestSkipped( 'Paths differing in case are the same URL with case-insensitive collations' );
+        }
+
         $found = Pages::findAll( ['domain' => 'example.com'], 'path', ['About', 'about', 'ABOUT'] );
         $this->assertSame( ['About' => null, 'about' => $about->id, 'ABOUT' => null], array_map( fn( $page ) => $page?->id, $found ) );
     }
@@ -584,6 +593,10 @@ class ImportUtilsTest extends ImportTestAbstract
     protected function withPathCollation( string $collation, \Closure $test, ?\Closure $compare = null ): void
     {
         $db = DB::connection( ( new PageView() )->getConnectionName() );
+
+        if( $db->getDriverName() !== 'sqlite' ) {
+            $this->markTestSkipped( 'The collations of other databases are emulated using SQLite' );
+        }
 
         if( $compare )
         {
