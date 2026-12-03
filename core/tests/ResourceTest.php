@@ -2311,7 +2311,8 @@ class ResourceTest extends CoreTestAbstract
 
     public function testPublishNewPageSkipsStaleTranslations()
     {
-        $stale = fn( $sql ) => str_contains( $sql, '"stale" = ' );
+        // identifier quoting differs per database, e.g. `stale`, "stale" or [stale]
+        $stale = fn( $sql ) => (bool) preg_match( '/[`"\[]stale[`"\]] = /', $sql );
         $db = DB::connection( config( 'cms.db', 'sqlite' ) );
 
         foreach( [false, true] as $unreferenced )
