@@ -365,11 +365,15 @@ class HtmlTest extends ImportTestAbstract
     {
         $html = new Html( fn( string $tag ) => 'file-1' );
 
-        // runs of empty tags at the start aren't removed one by one, scanning the whole block again each time
-        $start = microtime( true );
-        $result = $html->text( str_repeat( '<span></span>', 28000 ) . 'x' );
+        // runs of empty tags at the start aren't removed one by one, scanning the whole block again each time,
+        // so four times the tags take about four times as long instead of 16 times, independent of the speed of the machine
+        $time = function( int $num ) use ( $html, &$result ): float {
+            $start = microtime( true );
+            $result = $html->text( str_repeat( '<span></span>', $num ) . 'x' );
+            return microtime( true ) - $start;
+        };
 
-        $this->assertLessThan( 2, microtime( true ) - $start );
+        $this->assertLessThan( 8 * $time( 10000 ), $time( 40000 ) );
         $this->assertSame( 'x', $result['elements'][0]['data']['text'] ?? null );
 
         // nested empty tags are removed at the start and the end, the whitespace before the ones at the start too
