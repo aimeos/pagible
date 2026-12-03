@@ -7,9 +7,9 @@
 
 namespace Tests\Joomla;
 
-use Aimeos\Cms\Import\Html;
 use Aimeos\Cms\Import\Joomla\Remembers;
 use Aimeos\Cms\Import\Joomla;
+use Aimeos\Cms\Import\Tags;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -96,7 +96,7 @@ class ReaderTest extends TestAbstract
         $this->assertSame( [false, false, false, false, false, false, false, false, null],
             [$plugins->contentFields(), $plugins->systemFields(), $plugins->loadModule(), $plugins->pageBreak(), $plugins->emailCloak(),
             $plugins->mailto(), $plugins->sef(), $plugins->strictRouting(), $plugins->redirectParams()] );
-        $this->assertSame( Joomla\Shortcodes::NO_STYLE, $plugins->style() );
+        $this->assertSame( Joomla\Prepare::NO_STYLE, $plugins->style() );
 
         $this->accessColumns();
         $db->table( 'extensions' )->insert( [
@@ -121,7 +121,7 @@ class ReaderTest extends TestAbstract
         $plugins = $this->site( $this->categories( [] ), reader: $this->reader( $db ) )->plugins;
 
         $this->assertSame( [true, false, false, true], [$plugins->emailCloak(), $plugins->mailto(), $plugins->strictRouting(), $plugins->sef()] );
-        $this->assertSame( Joomla\Shortcodes::NO_STYLE, $plugins->style() );
+        $this->assertSame( Joomla\Prepare::NO_STYLE, $plugins->style() );
     }
 
 
@@ -171,6 +171,31 @@ class ReaderTest extends TestAbstract
     }
 
 
+    public function testReaderUsesAllModulesWithoutModuleExtensions(): void
+    {
+        $this->extensionsTable();
+        Schema::connection( 'joomla' )->create( 'modules', function( Blueprint $table ) {
+            $table->id();
+            $table->string( 'module' );
+            $table->string( 'position' );
+            $table->integer( 'ordering' );
+            $table->integer( 'published' )->default( 1 );
+            $table->unsignedInteger( 'client_id' )->default( 0 );
+        } );
+        $db = DB::connection( 'joomla' );
+        $db->table( 'extensions' )->insert( [['type' => 'plugin', 'element' => 'sef', 'enabled' => 1, 'client_id' => 0], ['type' => 'module', 'element' => 'mod_menu', 'enabled' => 0, 'client_id' => 1]] );
+        $db->table( 'modules' )->insert( [['id' => 1, 'module' => 'mod_custom', 'position' => 'a', 'ordering' => 1], ['id' => 2, 'module' => 'mod_menu', 'position' => 'a', 'ordering' => 2]] );
+
+        // without module extensions of the site, the module types are unknown and all modules are used
+        $this->assertNull( $this->reader()->extensions()->enabledModules( Joomla\Extensions::SITE_CLIENT ) );
+        $this->assertSame( [1, 2], $this->reader()->modules()->pluck( 'id' )->map( fn( $id ) => (int) $id )->all() );
+
+        $db->table( 'extensions' )->insert( ['type' => 'module', 'element' => 'mod_custom', 'enabled' => 1, 'client_id' => 0] );
+        $this->assertSame( ['mod_custom'], $this->reader()->extensions()->enabledModules( Joomla\Extensions::SITE_CLIENT ) );
+        $this->assertSame( [1], $this->reader()->modules()->pluck( 'id' )->map( fn( $id ) => (int) $id )->all() );
+    }
+
+
     public function testSiteUsesOnlyTheMenuItemsForAllLanguagesInJoomla3WithLanguageFilter(): void
     {
         $categories = $this->categories( [] );
@@ -189,9 +214,9 @@ class ReaderTest extends TestAbstract
     public function testReaderImages(): void
     {
 
-        $this->assertSame( ['image_intro' => 'images/intro.jpg'], Joomla\Article::images( (object) ['images' => '{"image_intro":"images/intro.jpg"}'] ) );
-        $this->assertSame( [], Joomla\Article::images( (object) ['images' => 'invalid'] ) );
-        $this->assertSame( [], Joomla\Article::images( (object) [] ) );
+        $this->assertSame( ['image_intro' => 'images/intro.jpg'], Joomla\Texts::images( (object) ['images' => '{"image_intro":"images/intro.jpg"}'] ) );
+        $this->assertSame( [], Joomla\Texts::images( (object) ['images' => 'invalid'] ) );
+        $this->assertSame( [], Joomla\Texts::images( (object) [] ) );
     }
 
 
@@ -288,20 +313,46 @@ class ReaderTest extends TestAbstract
             . '"image_fulltext":"images/b.jpg#joomlaImage://local-images/b.jpg?width=30&height=40"}';
         $expected = ['image_intro' => 'images/a.jpg', 'image_intro_alt' => 'A#b', 'image_fulltext' => 'images/b.jpg'];
 
-        $this->assertSame( $expected, Joomla\Article::images( (object) ['images' => $images] ) );
+        $this->assertSame( $expected, Joomla\Texts::images( (object) ['images' => $images] ) );
+    }
+
+
+    public function testUserNamesCountRepeatedUsersOnce(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $db->getSchemaBuilder()->create( 'users', function( Blueprint $table ) {
+            $table->integer( 'id' );
+            $table->string( 'name' );
+        } );
+        $db->table( 'users' )->insert( [['id' => 1, 'name' => 'Alice'], ['id' => 2, 'name' => 'Bob'], ['id' => 3, 'name' => 'Carol'],
+            ['id' => 4, 'name' => 'Dave'], ['id' => 5, 'name' => 'Eve']] );
+        $reader = new class( $db, '', fn() => null ) extends Joomla\Reader {
+            protected const USER_CACHE_SIZE = 4;
+
+            public function cached(): int
+            {
+                return count( $this->users );
+            }
+        };
+
+        $this->assertSame( ['Alice', 'Bob', 'Carol', 'Dave'], $reader->userNames( ['1', '2', '3', '4'] ) );
+        $this->assertSame( ['Eve', 'Eve', 'Eve', 'Eve'], $reader->userNames( ['5', '5', '5', '5'] ) );
+
+        // one new user doesn't keep more users than half of the cache size
+        $this->assertSame( 2, $reader->cached() );
     }
 
 
     public function testPendingArticlesMustBePrefetched(): void
     {
-        $chunk = new Joomla\ChunkRows( [1, 2, 5], [1 => (object) ['id' => 1], 5 => (object) ['id' => 5], 6 => (object) ['id' => 6]] );
+        $chunk = $this->chunk( [1, 2, 5], [1 => (object) ['id' => 1], 5 => (object) ['id' => 5], 6 => (object) ['id' => 6]], [1 => [5, 3, 1]] );
 
         $this->assertSame( 1, $chunk->article( 1 )?->id );
         // prefetched articles which don't exist any more have no row
         $this->assertNull( $chunk->article( 2 ) );
         // fetched translations are available as rows but aren't pending articles of the chunk
         $this->assertSame( 6, $chunk->row( 6 )?->id );
-        $this->assertSame( [5, 1], array_column( $chunk->pick( [5, 3, 1] ), 'id' ) );
+        $this->assertSame( [5, 1], array_column( $chunk->translations( (object) ['id' => 1] ), 'id' ) );
 
         $this->expectException( \LogicException::class );
         $chunk->article( 3 );
@@ -310,13 +361,35 @@ class ReaderTest extends TestAbstract
 
     public function testNoChunkRowsHaveNoPendingArticles(): void
     {
-        $chunk = Joomla\ChunkRows::none();
+        $chunk = $this->chunk( [], [], [1 => [1, 2]] );
 
         $this->assertNull( $chunk->row( 1 ) );
-        $this->assertSame( [], $chunk->pick( [1, 2] ) );
+        $this->assertSame( [], $chunk->translations( (object) ['id' => 1] ) );
 
         $this->expectException( \LogicException::class );
         $chunk->article( 1 );
+    }
+
+
+    /**
+     * Returns the run of an import with the rows of a prefetched chunk, without fetching them.
+     *
+     * @param array<int|string> $ids IDs of the pending articles of the chunk
+     * @param array<int|string, \stdClass> $rows Articles of the chunk and their translations by ID
+     * @param array<int|string, list<int|string>> $translations IDs of the translations by article ID
+     */
+    private function chunk( array $ids, array $rows, array $translations ): Joomla\Run
+    {
+        $run = ( new \ReflectionClass( Joomla\Run::class ) )->newInstanceWithoutConstructor();
+        $articles = new Joomla\Articles( categoryIds: [], translations: $translations, times: [], items: [], visible: [], routes: [] );
+
+        ( function() use ( $ids, $rows, $articles ) {
+            $this->articles = $articles;
+            $this->prefetched = array_fill_keys( $ids, true );
+            $this->rows = $rows;
+        } )->call( $run );
+
+        return $run;
     }
 
 
@@ -414,7 +487,7 @@ class ReaderTest extends TestAbstract
         $articles = new Joomla\Articles( categoryIds: [1 => 0, 4 => 0], translations: [1 => [2]], times: [], items: [], visible: [],
             routes: [Joomla\Kind::Article->value => [], Joomla\Kind::ARTICLE_TRANSLATION => []] );
         $run = $this->importRun( $this->site( $this->categories( [] ) ), articles: $articles,
-            home: Joomla\HomeRoot::withArticle( $home, 1, [$translation], $article ) );
+            home: Joomla\Home::withArticle( $home, 1, [$translation], $article ) );
 
         $db = DB::connection( 'joomla' );
         $db->flushQueryLog();
@@ -508,7 +581,8 @@ class ReaderTest extends TestAbstract
         $this->extensionsTable();
         $db->table( 'extensions' )->insert( ['type' => 'plugin', 'folder' => 'system', 'element' => 'languagefilter', 'params' => '{}', 'access' => null] );
 
-        $this->assertEquals( new Joomla\Plugin( Joomla\Levels::PUBLIC_LEVEL, [] ), ( $this->reader( $db ) )->extensions()->plugin( 'system', 'languagefilter' ) );
+        $plugins = $this->site( $this->categories( [] ), reader: $this->reader( $db ) )->plugins;
+        $this->assertSame( ['access' => Joomla\Levels::PUBLIC_LEVEL, 'params' => []], $plugins->plugin( 'system', 'languagefilter' ) );
         $this->assertTrue( $this->site( $this->categories( [] ), reader: $this->reader( $db ) )->plugins->languageFilter() );
     }
 
@@ -642,6 +716,10 @@ class ReaderTest extends TestAbstract
         $this->assertFalse( $access->articleHidden( 2, true ) );
         $this->assertTrue( $access->articleHidden( 2, false ) );
         $this->assertTrue( $access->articleHidden( 4, true ) );
+        // articles of deleted categories are hidden like in Joomla, articles without category aren't
+        $this->assertTrue( $access->articleHidden( 99, true ) );
+        $this->assertTrue( $access->articleHidden( 99, false ) );
+        $this->assertFalse( $access->articleHidden( 0, true ) );
 
         // menu items to categories of archived parent categories aren't shown
         $this->assertSame( 'the category Old is archived', $access->categoryItemRestriction( (object) [], 2 ) );
@@ -789,29 +867,32 @@ class ReaderTest extends TestAbstract
             5 => (object) ['id' => 5, 'parent_id' => 5],
         ] );
         $lineage = fn( int $catId ) => Joomla\CategoryTree::lineage( $categories, $catId );
-        $this->assertSame( [[3, 2], 1, true], [$lineage( 3 )->ids(), $lineage( 3 )->stop, $lineage( 3 )->reachesRoot()] );
-        $this->assertSame( [[4], 9, false], [$lineage( 4 )->ids(), $lineage( 4 )->stop, $lineage( 4 )->reachesRoot()] );
-        $this->assertSame( [[5], 5, false], [$lineage( 5 )->ids(), $lineage( 5 )->stop, $lineage( 5 )->reachesRoot()] );
-        $this->assertSame( [[], 7], [$lineage( 7 )->categories, $lineage( 7 )->stop] );
-        $this->assertSame( $categories->get( 2 ), $lineage( 2 )->categories[2] );
+        $this->assertSame( [[3, 2], 1], [array_keys( $lineage( 3 )['categories'] ), $lineage( 3 )['stop']] );
+        $this->assertSame( [[4], 9], [array_keys( $lineage( 4 )['categories'] ), $lineage( 4 )['stop']] );
+        $this->assertSame( [[5], 5], [array_keys( $lineage( 5 )['categories'] ), $lineage( 5 )['stop']] );
+        $this->assertSame( [[], 7], [$lineage( 7 )['categories'], $lineage( 7 )['stop']] );
+        $this->assertSame( $categories->get( 2 ), $lineage( 2 )['categories'][2] );
+        // only the routed IDs reaching the root category are returned
+        $tree = new Joomla\CategoryTree( $categories );
+        $this->assertSame( [[3, 2], [], []], [$tree->rootIds( 3 ), $tree->rootIds( 4 ), $tree->rootIds( 5 )] );
 
         // the path contains the ID where the walk stopped once, also if the parents are cyclic
         $cyclic = collect( [
             6 => (object) ['id' => 6, 'parent_id' => 7],
             7 => (object) ['id' => 7, 'parent_id' => 6],
         ] );
-        $this->assertSame( [3, 2, 1], $lineage( 3 )->pathIds() );
-        $this->assertSame( [4, 9], $lineage( 4 )->pathIds() );
-        $this->assertSame( [5], $lineage( 5 )->pathIds() );
-        $this->assertSame( [6, 7], Joomla\CategoryTree::lineage( $cyclic, 6 )->pathIds() );
-        $this->assertSame( 6, Joomla\CategoryTree::lineage( $cyclic, 6 )->stop );
+        $this->assertSame( [3, 2, 1], Joomla\CategoryTree::pathIds( $lineage( 3 ) ) );
+        $this->assertSame( [4, 9], Joomla\CategoryTree::pathIds( $lineage( 4 ) ) );
+        $this->assertSame( [5], Joomla\CategoryTree::pathIds( $lineage( 5 ) ) );
+        $this->assertSame( [6, 7], Joomla\CategoryTree::pathIds( Joomla\CategoryTree::lineage( $cyclic, 6 ) ) );
+        $this->assertSame( 6, Joomla\CategoryTree::lineage( $cyclic, 6 )['stop'] );
 
-        $this->assertSame( Joomla\MenuLink::KIND_FOLDER, $this->kindOf( (object) ['type' => 'heading'] ) );
-        $this->assertSame( Joomla\MenuLink::KIND_FOLDER, $this->kindOf( (object) ['type' => 'separator'] ) );
-        $this->assertSame( Joomla\MenuLink::KIND_FOLDER, $this->kindOf( (object) ['type' => 'url', 'link' => ' # '] ) );
-        $this->assertSame( Joomla\MenuLink::KIND_FOLDER, $this->kindOf( (object) ['type' => 'url'] ) );
-        $this->assertNotSame( Joomla\MenuLink::KIND_FOLDER, $this->kindOf( (object) ['type' => 'url', 'link' => '#top'] ) );
-        $this->assertNotSame( Joomla\MenuLink::KIND_FOLDER, $this->kindOf( (object) ['type' => 'component', 'link' => ''] ) );
+        $this->assertSame( Joomla\MenuItem::KIND_FOLDER, $this->kindOf( (object) ['type' => 'heading'] ) );
+        $this->assertSame( Joomla\MenuItem::KIND_FOLDER, $this->kindOf( (object) ['type' => 'separator'] ) );
+        $this->assertSame( Joomla\MenuItem::KIND_FOLDER, $this->kindOf( (object) ['type' => 'url', 'link' => ' # '] ) );
+        $this->assertSame( Joomla\MenuItem::KIND_FOLDER, $this->kindOf( (object) ['type' => 'url'] ) );
+        $this->assertNotSame( Joomla\MenuItem::KIND_FOLDER, $this->kindOf( (object) ['type' => 'url', 'link' => '#top'] ) );
+        $this->assertNotSame( Joomla\MenuItem::KIND_FOLDER, $this->kindOf( (object) ['type' => 'component', 'link' => ''] ) );
     }
 
 
@@ -991,17 +1072,31 @@ class ReaderTest extends TestAbstract
     }
 
 
+    public function testLanguageParameterUsesTheUrlCodesOfTheLanguages(): void
+    {
+        $languages = new Joomla\Languages( $this->items( [
+            (object) ['lang_code' => 'en-GB', 'sef' => 'en'],
+            (object) ['lang_code' => 'zh-CN', 'sef' => 'cn'],
+        ] ), [], 'en' );
+
+        // the URL code of the language filter isn't the language code of the imported language
+        $this->assertSame( [[], 'zh-CN'], Joomla\Links::queryLanguage( ['lang' => 'CN'], 'en-GB', $languages ) );
+        $this->assertSame( [[], 'zh-CN'], Joomla\Links::queryLanguage( ['lang' => 'zh'], 'en-GB', $languages ) );
+        $this->assertSame( [[], 'en-GB'], Joomla\Links::queryLanguage( ['lang' => 'xx'], 'en-GB', $languages ) );
+    }
+
+
     public function testGroupKeepsTheFirstTranslationOfEachLanguage(): void
     {
         $languages = new Joomla\Languages( $this->items( [
             (object) ['lang_code' => 'en-GB', 'sef' => 'en'],
             (object) ['lang_code' => 'de-DE', 'sef' => 'de'],
         ] ), [], 'en' );
-        $groups = ( new Joomla\TranslationGrouper( $languages ) )->group( [1 => 'en-GB', 2 => 'de-DE', 3 => 'de-DE', 4 => 'de-DE'], [[4, 1, 3, 2]] );
+        $groups = $languages->group( [1 => 'en-GB', 2 => 'de-DE', 3 => 'de-DE', 4 => 'de-DE'], [[4, 1, 3, 2]] );
 
         // pages have one variant per language, so the other translations in the same language are skipped and reported
-        $this->assertSame( [1 => [2]], $groups->translations );
-        $this->assertSame( [3 => ['lang' => 'de', 'tag' => 'de-DE', 'used' => 2], 4 => ['lang' => 'de', 'tag' => 'de-DE', 'used' => 2]], $groups->duplicates );
+        $this->assertSame( [1 => [2]], $groups['translations'] );
+        $this->assertSame( [3 => ['lang' => 'de', 'tag' => 'de-DE', 'used' => 2], 4 => ['lang' => 'de', 'tag' => 'de-DE', 'used' => 2]], $groups['duplicates'] );
     }
 
 
@@ -1034,17 +1129,17 @@ class ReaderTest extends TestAbstract
         $this->assertNull( $languages->language( 'de-DE' ) );
         $this->assertSame( 'fr', $languages->language( 'fr-FR' )['lang'] ?? null );
 
-        $groups = ( new Joomla\TranslationGrouper( $languages ) )->group( [1 => 'en-GB', 2 => 'de-AT', 3 => 'de-DE'], [[1, 2, 3]] );
+        $groups = $languages->group( [1 => 'en-GB', 2 => 'de-AT', 3 => 'de-DE'], [[1, 2, 3]] );
 
-        $this->assertSame( [1 => [2]], $groups->translations );
-        $this->assertSame( ['de-DE' => 'de-DE'], $groups->unknown );
-        $this->assertSame( [], $groups->duplicates );
+        $this->assertSame( [1 => [2]], $groups['translations'] );
+        $this->assertSame( ['de-DE' => 'de-DE'], $groups['unknown'] );
+        $this->assertSame( [], $groups['duplicates'] );
 
         // guessed tags with the same code as each other are reported as duplicates
-        $groups = ( new Joomla\TranslationGrouper( new Joomla\Languages( $rows, [], 'en' ) ) )->group( [1 => 'en-GB', 2 => 'de-AT', 3 => 'de-DE'], [[1, 2, 3]] );
+        $groups = ( new Joomla\Languages( $rows, [], 'en' ) )->group( [1 => 'en-GB', 2 => 'de-AT', 3 => 'de-DE'], [[1, 2, 3]] );
 
-        $this->assertSame( [1 => [2]], $groups->translations );
-        $this->assertSame( [3 => ['lang' => 'de', 'tag' => 'de-DE', 'used' => 2]], $groups->duplicates );
+        $this->assertSame( [1 => [2]], $groups['translations'] );
+        $this->assertSame( [3 => ['lang' => 'de', 'tag' => 'de-DE', 'used' => 2]], $groups['duplicates'] );
     }
 
 
@@ -1100,11 +1195,11 @@ class ReaderTest extends TestAbstract
         $this->assertSame( '/a+b', Joomla\Uri::decodedPath( 'a+b' ) );
 
         // only the lower case shortcode disables the e-mail cloaking plugin like in Joomla, all shortcodes are removed then
-        $this->assertSame( 'a  b', Joomla\Emails::cloakOff( 'a {emailcloak=off} b' ) );
-        $this->assertSame( 'a  b ', Joomla\Emails::cloakOff( 'a {emailcloak=off} b {EmailCloak=Off}' ) );
-        $this->assertNull( Joomla\Emails::cloakOff( '{EMAILCLOAK=OFF}' ) );
-        $this->assertSame( "\"a' & b\u{a0}<", Html::decode( '&quot;a&#039; &amp; b&nbsp;&lt;' ) );
-        $this->assertSame( "'", Html::decode( '&apos;' ) );
+        $this->assertSame( 'a  b', Joomla\Prepare::cloakOff( 'a {emailcloak=off} b' ) );
+        $this->assertSame( 'a  b ', Joomla\Prepare::cloakOff( 'a {emailcloak=off} b {EmailCloak=Off}' ) );
+        $this->assertNull( Joomla\Prepare::cloakOff( '{EMAILCLOAK=OFF}' ) );
+        $this->assertSame( "\"a' & b\u{a0}<", Tags::decode( '&quot;a&#039; &amp; b&nbsp;&lt;' ) );
+        $this->assertSame( "'", Tags::decode( '&apos;' ) );
 
         $home = (object) ['home' => 1];
         $item = (object) ['home' => 0];
@@ -1180,7 +1275,8 @@ class ReaderTest extends TestAbstract
         $this->assertSame( [], $reader->extensions()->componentParams( 'com_missing' ) );
         $this->assertSame( [], $reader->extensions()->componentParams( Joomla\Extensions::COMPONENT_TAGS ) );
         $this->assertCount( 0, $reader->extensions()->componentParams( 'com_missing' ) );
-        $this->assertSame( 4, count( Collection::make( $db->getQueryLog() )->filter( fn( $query ) => str_contains( $query['query'], ' from "extensions"' ) ) ) );
+        // the options of all components are fetched with a single query
+        $this->assertSame( 1, count( Collection::make( $db->getQueryLog() )->filter( fn( $query ) => str_contains( $query['query'], ' from "extensions"' ) ) ) );
         $db->disableQueryLog();
     }
 
@@ -1213,24 +1309,26 @@ class ReaderTest extends TestAbstract
             ['type' => 'file', 'folder' => '', 'element' => 'joomla', 'params' => '{}', 'manifest_cache' => '{"version":"5.2.1"}'],
         ] );
         $reader = $this->reader( $db );
+        $plugins = new Joomla\Plugins( $reader->extensions(), $reader->levels() );
 
         $db->enableQueryLog();
-        $this->assertEquals( new Joomla\Plugin( 1, ['strictrouting' => '1'] ), $reader->extensions()->plugin( 'system', 'sef' ) );
-        $this->assertNull( $reader->extensions()->plugin( 'content', 'pagebreak' ) );
+        $this->assertSame( ['access' => 1, 'params' => ['strictrouting' => '1']], $plugins->plugin( 'system', 'sef' ) );
+        $this->assertNull( $plugins->plugin( 'content', 'pagebreak' ) );
         $count = count( $db->getQueryLog() );
 
         // the plugins, also the disabled ones, and the existence of the tables are only fetched once
-        $this->assertEquals( new Joomla\Plugin( 1, ['strictrouting' => '1'] ), $reader->extensions()->plugin( 'system', 'sef' ) );
-        $this->assertNull( $reader->extensions()->plugin( 'content', 'pagebreak' ) );
+        $this->assertSame( ['access' => 1, 'params' => ['strictrouting' => '1']], $plugins->plugin( 'system', 'sef' ) );
+        $this->assertNull( $plugins->plugin( 'content', 'pagebreak' ) );
         $this->assertSame( $count, count( $db->getQueryLog() ) );
         $this->assertTrue( $reader->extensions()->version()->upTo( 5 ) );
         $this->assertFalse( $reader->extensions()->version()->upTo( 4 ) );
         $reader->extensions()->version();
-        $this->assertSame( $count + 1, count( $db->getQueryLog() ) );
-        // without tags table, only its existence is checked once
+        // the version is read from the extension rows already fetched for the plugins
+        $this->assertSame( $count, count( $db->getQueryLog() ) );
+        // without tags table, no query is needed because all tables were listed at once before
         $reader->tags( [1], Joomla\Reader::ARTICLE_TAGS );
         $this->assertSame( [], $reader->tags( [1], Joomla\Reader::ARTICLE_TAGS ) );
-        $this->assertSame( $count + 2, count( $db->getQueryLog() ) );
+        $this->assertSame( $count, count( $db->getQueryLog() ) );
         $db->disableQueryLog();
     }
 
@@ -1298,7 +1396,7 @@ class ReaderTest extends TestAbstract
         $site = $this->site( $categories );
         $warnings = [];
         $host = static::host( warn: function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; } );
-        $index = $this->wiring( $site, host: $host );
+        $index = $this->wiring( $site, host: $host )->index;
 
         $result = $index->articles( true );
 
@@ -1318,13 +1416,13 @@ class ReaderTest extends TestAbstract
         // hidden categories and menu items of the imported menu aren't translations, associated menu items of other menus are
         $item = fn( int $id, string $lang ) => (object) ['id' => $id, 'type' => 'heading', 'title' => 'Item', 'alias' => 'item-' . $id, 'link' => '', 'parent_id' => 1, 'language' => $lang];
         $menuItems = $this->items( [$item( 10, 'en-GB' ), $item( 12, 'de-DE' )] );
-        $folders = $this->wiring( $site, menu: $menuItems, host: $host )->folders();
+        $folders = $this->wiring( $site, menu: $menuItems, host: $host )->index->folders( $menuItems );
         $this->assertSame( [2 => [3]], array_map( fn( $rows ) => array_column( $rows, 'id' ), $folders->categoryTranslations ) );
         $this->assertSame( [10 => [11]], array_map( fn( $rows ) => array_column( $rows, 'id' ), $folders->menuTranslations ) );
         $this->assertSame( [2], array_keys( $folders->categories ) );
 
         // the URL paths of the articles and translations are returned, translated categories don't claim paths of their own
-        $this->assertEquals( [Joomla\Kind::Article->value => [1 => new Joomla\RoutePath( null, 'about' )], Joomla\Kind::ARTICLE_TRANSLATION => [2 => new Joomla\TranslationRoute( 'ueber-uns', 'de-DE' )]], $result->routes );
+        $this->assertEquals( [Joomla\Kind::Article->value => [1 => new Joomla\RoutePath( null, 'about' )], Joomla\Kind::ARTICLE_TRANSLATION => [2 => ['path' => 'ueber-uns', 'tag' => 'de-DE']]], $result->routes );
         $this->assertSame( [], $result->items );
         $links = $this->importRun( $this->wiring( $site, menu: $menuItems, origin: new Joomla\Origin( 'example.com' ) ), articles: $result, folders: $folders )->links;
         $article = fn( int $id ) => $links->resolve( ['option' => 'com_content', 'view' => 'article', 'id' => $id . ':alias'], Joomla\Languages::ALL );

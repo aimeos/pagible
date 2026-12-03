@@ -7,6 +7,8 @@
 
 namespace Aimeos\Cms\Import\Typo3;
 
+use Aimeos\Cms\Import\Html;
+use Aimeos\Cms\Import\InvalidOption;
 use Aimeos\Cms\Utils;
 
 
@@ -15,11 +17,17 @@ use Aimeos\Cms\Utils;
  */
 class Site
 {
+    /** Maximum number of ancestors checked to protect against cyclic page trees */
+    protected const MAX_DEPTH = 100;
+
     /** @var array<int, string> Domains by UID of the TYPO3 root page */
     protected array $domains = [];
 
     /** Domain of the page trees without own domain */
     protected string $domain = '';
+
+    /** @var array<int, string> Values of the --domain options with root page UID by UID of the TYPO3 root page */
+    protected array $options = [];
 
     /** @var array<int, array{lang: string, domain: string}> Languages of the site configurations by TYPO3 language UID */
     protected array $languages = [];
@@ -30,32 +38,60 @@ class Site
     /** @var array<int, array{languages: array<int, array{lang: string, domain: string}>, fallbacks: array<int, string>, chains: array<int, list<int>>, default: string}> Languages of the site configurations by UID of the root page */
     protected array $sites = [];
 
+    /** @var array<int, int|null> UIDs of the root pages of the site configurations by TYPO3 page UID */
+    protected array $siteRoots = [];
+
+    /** @var array<int, string> Hosts of the site configurations and their languages */
+    protected array $hosts = [];
+
+    /** TYPO3 page tree, available after pages() */
+    protected ?Tree $tree = null;
+
+    /** Languages of the TYPO3 pages, available after pages() */
+    protected ?Languages $imported = null;
+
+    /** Language code of the --lang option or its default value */
+    protected string $lang = '';
+
+    /** TRUE if the --lang option is given */
+    protected bool $explicit = false;
+
 
     /**
      * Initializes the domains from the --domain options and the TYPO3 domain records.
      *
      * Plain domains (e.g. "example.com") are used as default, domains with root page UID
      * (e.g. "example.com:1") for the page tree of that root page. The domain records are only
-     * used if there's no default domain.
+     * used if there's no default domain, otherwise they are only hosts of the TYPO3 site.
      *
      * @param array<mixed> $options Values of the --domain option
      * @param \Closure(): array<int, string> $domains Returns the domains of the sys_domain table by root page UID
+     * @throws InvalidOption If the root page UID of an option value isn't a number, e.g. "example.com:abc"
      */
     public function __construct( array $options, \Closure $domains )
     {
         foreach( $options as $entry )
         {
-            $parts = explode( ':', (string) $entry, 2 );
+            [$domain, $root] = array_pad( explode( ':', $entry = (string) $entry, 2 ), 2, '' );
 
-            if( !empty( $parts[1] ) ) {
-                $this->domains[(int) $parts[1]] = $parts[0];
+            if( $root !== '' && !ctype_digit( $root ) ) {
+                throw new InvalidOption( "Invalid --domain value \"{$entry}\", use <domain> or <domain>:<root page UID> like --domain=example.com:1" );
+            }
+
+            if( (int) $root ) {
+                $this->domains[(int) $root] = $domain;
+                $this->options[(int) $root] = $entry;
             } else {
-                $this->domain = $parts[0];
+                $this->domain = $domain;
             }
         }
 
+        $records = $domains();
+
         if( $this->domain === '' ) {
-            $this->domains += $domains();
+            $this->domains += $records;
+        } else {
+            array_push( $this->hosts, ...array_values( $records ) );
         }
     }
 
@@ -67,13 +103,16 @@ class Site
      * --domain options or the sys_domain table, which is only used by TYPO3 versions before 10.
      *
      * @param string $path Path to the TYPO3 installation
+     * @param \Closure(string): void|null $warn Receives the messages about site configurations which can't be read
      * @return int Number of site configurations found
      * @throws \RuntimeException If the Symfony YAML component isn't installed
      */
-    public function configure( string $path ): int
+    public function configure( string $path, ?\Closure $warn = null ): int
     {
-        $files = glob( rtrim( $path, '/' ) . '/config/sites/*/config.yaml' ) ?: [];
-        $files = $files ?: ( glob( rtrim( $path, '/' ) . '/typo3conf/sites/*/config.yaml' ) ?: [] );
+        // the wildcards are expanded but not the characters of the installation path like "[" or "*"
+        $base = static::globEscape( rtrim( $path, '/' ) );
+        $files = glob( $base . '/config/sites/*/config.yaml' ) ?: [];
+        $files = $files ?: ( glob( $base . '/typo3conf/sites/*/config.yaml' ) ?: [] );
 
         if( $files && !class_exists( \Symfony\Component\Yaml\Yaml::class ) ) {
             throw new \RuntimeException( 'Reading the TYPO3 site configurations requires "symfony/yaml", install it using "composer require symfony/yaml"' );
@@ -81,7 +120,15 @@ class Site
 
         foreach( $files as $file )
         {
-            $config = \Symfony\Component\Yaml\Yaml::parseFile( $file );
+            try
+            {
+                $config = \Symfony\Component\Yaml\Yaml::parseFile( $file );
+            }
+            catch( \Symfony\Component\Yaml\Exception\ParseException $e )
+            {
+                $warn && $warn( "Skipped TYPO3 site configuration \"{$file}\": " . $e->getMessage() );
+                continue;
+            }
 
             if( !is_array( $config ) || !( $root = (int) ( $config['rootPageId'] ?? 0 ) ) ) {
                 continue;
@@ -89,6 +136,8 @@ class Site
 
             $host = self::host( (string) ( $config['base'] ?? '' ) ) ?: self::variant( (array) ( $config['baseVariants'] ?? [] ) );
             $site = ['languages' => [], 'fallbacks' => [], 'chains' => [], 'default' => ''];
+            // the hosts of all contexts, e.g. a staging domain, can be used in links to files
+            array_push( $this->hosts, $host, ...self::variants( (array) ( $config['baseVariants'] ?? [] ) ) );
 
             if( $host !== '' && $this->domain === '' ) {
                 $this->domains[$root] ??= $host;
@@ -111,6 +160,7 @@ class Site
                 }
 
                 $domain = self::host( (string) ( $language['base'] ?? '' ) ) ?: self::variant( (array) ( $language['baseVariants'] ?? [] ) );
+                array_push( $this->hosts, $domain, ...self::variants( (array) ( $language['baseVariants'] ?? [] ) ) );
                 $domain = $domain !== $host ? $domain : '';
 
                 // languages with the same code on the same domain, e.g. "de_DE" and "de_CH", use the region for all but the first one
@@ -285,6 +335,18 @@ class Site
 
 
     /**
+     * Returns the hosts of all base variants.
+     *
+     * @param array<mixed> $variants Base variants with "base" and "condition" entries
+     * @return array<int, string> Host names, empty strings for variants without host
+     */
+    protected static function variants( array $variants ): array
+    {
+        return array_map( fn( $variant ) => is_array( $variant ) ? self::host( (string) ( $variant['base'] ?? '' ) ) : '', array_values( $variants ) );
+    }
+
+
+    /**
      * Returns the host of a site or language base like "https://example.com/en/", or an empty string for relative bases like "/en/".
      */
     protected static function host( string $base ): string
@@ -294,7 +356,7 @@ class Site
             return '';
         }
 
-        $host = parse_url( str_starts_with( $base, '//' ) || preg_match( '#^[a-z][a-z0-9+.-]*://#i', $base ) ? $base : '//' . $base, PHP_URL_HOST );
+        $host = parse_url( str_starts_with( $base, '//' ) || preg_match( '#^' . Html::SCHEME . '//#i', $base ) ? $base : '//' . $base, PHP_URL_HOST );
 
         return is_string( $host ) && str_contains( $host, '.' ) || $host === 'localhost' ? strtolower( (string) $host ) : '';
     }
@@ -308,6 +370,18 @@ class Site
     public function domain( ?object $root = null ): string
     {
         return $this->domains[(int) ( $root->uid ?? 0 )] ?? $this->domain;
+    }
+
+
+    /**
+     * Returns the hosts of the TYPO3 site, i.e. the domains of the page trees, the domain records, the ones of the
+     * site configurations including all base variants and the domains of the languages, e.g. of the --language options.
+     *
+     * @return array<int, string> Unique host names, optionally with port
+     */
+    public function hosts(): array
+    {
+        return array_values( array_unique( array_filter( [$this->domain, ...array_values( $this->domains ), ...$this->hosts, ...( $this->imported?->domains() ?? [] )] ) ) );
     }
 
 
@@ -326,6 +400,231 @@ class Site
             return '';
         }
 
-        return rtrim( str_starts_with( $host, 'http' ) ? $host : 'https://' . $host, '/' ) . '/fileadmin';
+        return rtrim( Files::isUrl( $host ) ? $host : 'https://' . $host, '/' ) . '/fileadmin';
+    }
+
+
+    /**
+     * Uses the TYPO3 page tree and the languages of the pages for the methods mapping the pages to their sites.
+     *
+     * The site configurations must be read before because the languages depend on them.
+     *
+     * @param Tree $tree TYPO3 page tree
+     * @param Languages $languages Languages of the TYPO3 pages
+     * @param string $lang Language code of the --lang option or its default value
+     * @param bool $explicit TRUE if the --lang option is given
+     */
+    public function pages( Tree $tree, Languages $languages, string $lang, bool $explicit ): static
+    {
+        $this->tree = $tree;
+        $this->imported = $languages;
+        $this->lang = $lang;
+        $this->explicit = $explicit;
+        $this->siteRoots = [];
+
+        return $this;
+    }
+
+
+    /**
+     * Returns the values of the --domain options whose root page UID isn't a TYPO3 page.
+     *
+     * Domains have no port, so values like "localhost:8000" are a domain with an unknown root page UID.
+     *
+     * @return list<string> Values of the --domain options
+     * @throws \LogicException If pages() hasn't been called yet
+     */
+    public function unknownRoots(): array
+    {
+        return array_values( array_filter( $this->options, fn( $uid ) => $this->tree()->page( $uid ) === null, ARRAY_FILTER_USE_KEY ) );
+    }
+
+
+    /**
+     * Returns the TYPO3 page tree passed to pages().
+     *
+     * @throws \LogicException If pages() hasn't been called yet
+     */
+    protected function tree(): Tree
+    {
+        return $this->tree ?? throw new \LogicException( 'The TYPO3 pages must be passed to pages() first.' );
+    }
+
+
+    /**
+     * Returns the languages of the TYPO3 pages passed to pages().
+     *
+     * @throws \LogicException If pages() hasn't been called yet
+     */
+    protected function imported(): Languages
+    {
+        return $this->imported ?? throw new \LogicException( 'The TYPO3 pages must be passed to pages() first.' );
+    }
+
+
+    /**
+     * Returns the language of the pages in default language whose translations aren't imported.
+     *
+     * Without --lang, the default languages of the sites differ and translations into them are skipped per page.
+     */
+    public function defaultImportLang(): string
+    {
+        return $this->explicit || !$this->sites ? $this->lang : '';
+    }
+
+
+    /**
+     * Tests if the TYPO3 page is imported as root page of a domain.
+     *
+     * Top-level pages are root pages and site roots inside the page tree if they have their own domain,
+     * which includes the root pages of site configurations even if TYPO3 doesn't flag them as site root.
+     */
+    public function isRoot( object $t3Page ): bool
+    {
+        return $this->tree()->pid( $t3Page ) === 0
+            || $this->has( $t3Page ) && ( !empty( $t3Page->is_siteroot ) || $this->configured( (int) ( $t3Page->uid ?? 0 ) ) );
+    }
+
+
+    /**
+     * Returns the UID of the root page of the site configuration the TYPO3 page or page translation belongs to.
+     *
+     * @return int|null Root page UID or NULL if the page isn't part of a configured site
+     */
+    public function siteRoot( object $t3Page ): ?int
+    {
+        $uid = (int) ( ( $t3Page->l10n_parent ?? 0 ) ?: ( $t3Page->uid ?? 0 ) );
+
+        if( array_key_exists( $uid, $this->siteRoots ) ) {
+            return $this->siteRoots[$uid];
+        }
+
+        $root = null;
+
+        for( $next = $uid, $depth = 0; $next > 0 && $depth < self::MAX_DEPTH; $depth++ )
+        {
+            if( $this->configured( $next ) )
+            {
+                $root = $next;
+                break;
+            }
+
+            $next = (int) ( $this->tree()->page( $next )->pid ?? 0 );
+        }
+
+        return $this->siteRoots[$uid] = $root;
+    }
+
+
+    /**
+     * Returns the language of the TYPO3 page in default language.
+     *
+     * The --lang option applies to all pages if it's given, otherwise the default language of the
+     * site configuration of the page is used and the default value of --lang for pages without one.
+     */
+    public function langOf( object $t3Page ): string
+    {
+        if( $this->explicit ) {
+            return $this->lang;
+        }
+
+        return $this->defaultLang( $this->siteRoot( $t3Page ) ) ?: $this->lang;
+    }
+
+
+    /**
+     * Returns the domain of the TYPO3 page from its next root page.
+     */
+    public function domainOf( object $t3Page ): string
+    {
+        $page = $this->tree()->root( $t3Page );
+
+        // site roots with own domain inside the page tree start a new domain
+        for( $next = $t3Page, $depth = 0; $next && $depth < self::MAX_DEPTH; $next = $this->tree()->parent( $next ), $depth++ )
+        {
+            if( $this->isRoot( $next ) )
+            {
+                $page = $next;
+                break;
+            }
+        }
+
+        return $this->domain( $page );
+    }
+
+
+    /**
+     * Returns the domains of the TYPO3 root page and the translations with own domain and their languages.
+     *
+     * @return array<string, string> Language codes by domain, the domain of the root page first
+     */
+    public function hostsOf( object $t3Root ): array
+    {
+        $hosts = [$this->domain( $t3Root ) => $this->langOf( $t3Root )];
+
+        foreach( $this->translationLanguages( $t3Root, $this->imported()->imported( $this->defaultImportLang() ) ) as $language )
+        {
+            if( $language['domain'] !== '' ) {
+                $hosts[$language['domain']] ??= $language['lang'];
+            }
+        }
+
+        return $hosts;
+    }
+
+
+    /**
+     * Returns the TYPO3 language of the host returned by hostsOf() for building the URLs of its pages.
+     *
+     * @param object $t3Root TYPO3 root page of the host
+     * @param string $host Domain of the root page or of a translation with own domain
+     * @return array{uid: int, source: string, chain: array<int, int>}|null TYPO3 language like used by Urls or NULL for the default language
+     */
+    public function hostTranslation( object $t3Root, string $host ): ?array
+    {
+        if( $host === ( $domain = $this->domain( $t3Root ) ) ) {
+            return null;
+        }
+
+        foreach( $this->translationLanguages( $t3Root, $this->imported()->imported( $this->defaultImportLang() ) ) as $uid => $language )
+        {
+            if( $language['domain'] === $host ) {
+                return ['uid' => $uid, 'source' => $domain, 'chain' => $this->chain( $uid, $this->siteRoot( $t3Root ) )];
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Returns the known languages of the translations of the TYPO3 page except the language of the page itself.
+     *
+     * @param iterable<mixed> $langUids TYPO3 language UIDs of the translations
+     * @return array<int, array{lang: string, domain: string}> Languages in the order of the UIDs by TYPO3 language UID
+     */
+    public function translationLanguages( object $t3Page, iterable $langUids ): array
+    {
+        $lang = $this->langOf( $t3Page );
+        $siteRoot = $this->siteRoot( $t3Page );
+        $languages = [];
+
+        foreach( $langUids as $uid )
+        {
+            if( ( $language = $this->imported()->get( $uid = (int) $uid, $siteRoot ) ) && $language['lang'] !== $lang ) {
+                $languages[$uid] ??= $language;
+            }
+        }
+
+        return $languages;
+    }
+
+
+    /**
+     * Escapes the wildcard characters of a literal path for glob(), e.g. "/srv/site[1]" to "/srv/site\[1\]".
+     */
+    protected static function globEscape( string $path ): string
+    {
+        return (string) preg_replace( '/[\\\\*?\[\]]/', '\\\\$0', $path );
     }
 }

@@ -52,9 +52,9 @@ class RoutingTest extends TestAbstract
         $child = (object) ['id' => 3, 'parent_id' => 2];
         $menu = new Joomla\Menu( $this->items( [$root, $child, (object) ['id' => 4, 'parent_id' => 99], (object) ['id' => 5, 'parent_id' => 2]] ), new Joomla\Access( new Joomla\Levels(), collect() ) );
 
-        $roots = array_filter( iterator_to_array( $menu->tree() ), fn( Joomla\MenuNode $node ) => $node->parent === null );
+        $roots = array_filter( iterator_to_array( $menu->tree() ), fn( array $node ) => $node[1] === null );
 
-        $this->assertSame( [2, 4], array_values( array_map( fn( Joomla\MenuNode $node ) => $node->item->id, $roots ) ) );
+        $this->assertSame( [2, 4], array_values( array_map( fn( array $node ) => $node[0]->id, $roots ) ) );
         $this->assertSame( [3, 5], array_column( $menu->children( 2 ), 'id' ) );
         $this->assertSame( [], $menu->children( 3 ) );
         $this->assertSame( 42, Joomla\MenuItem::article( (object) ['link' => 'index.php?option=com_content&view=article&id=42'] ) );
@@ -75,11 +75,51 @@ class RoutingTest extends TestAbstract
     {
         $item = fn( int $id, int $parentId ) => (object) ['id' => $id, 'parent_id' => $parentId];
         $menu = new Joomla\Menu( $this->items( [$item( 2, 1 ), $item( 3, 2 ), $item( 4, 99 ), $item( 5, 2 ), $item( 6, 3 ), $item( 7, 6 )] ), new Joomla\Access( new Joomla\Levels(), collect() ) );
-        $tree = array_map( fn( Joomla\MenuNode $node ) => [$node->item->id, $node->parent], iterator_to_array( $menu->tree() ) );
+        $tree = array_map( fn( array $node ) => [$node[0]->id, $node[1]], iterator_to_array( $menu->tree() ) );
 
         // each item is directly followed by its descendants and refers to the position of its parent item
         $this->assertSame( [[2, null], [3, 0], [6, 1], [7, 2], [5, 0], [4, null]], $tree );
         $this->assertSame( [], iterator_to_array( ( new Joomla\Menu( $this->items( [] ), new Joomla\Access( new Joomla\Levels(), collect() ) ) )->tree() ) );
+    }
+
+
+    public function testMenuTreeBreaksParentCycles(): void
+    {
+        $warnings = [];
+        $item = fn( int $id, int $parentId ) => (object) ['id' => $id, 'parent_id' => $parentId, 'title' => 'Item ' . $id];
+        $menu = new Joomla\Menu( $this->items( [$item( 2, 1 ), $item( 5, 3 ), $item( 3, 4 ), $item( 4, 3 )] ), new Joomla\Access( new Joomla\Levels(), collect() ),
+            function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; } );
+        $tree = array_map( fn( array $node ) => [$node[0]->id, $node[1]], iterator_to_array( $menu->tree() ) );
+
+        // the first menu item of the cycle becomes a root item, the descendants stay below it
+        $this->assertSame( [[2, null], [3, null], [5, 1], [4, 1]], $tree );
+        $this->assertSame( ['  Imported menu item [3] Item 3 as top-level item because its parent items form a cycle'], $warnings );
+    }
+
+
+    public function testMenuTreeBreaksParentCyclesWithoutWalkingTheTreeAgain(): void
+    {
+        $item = fn( int $id, int $parentId ) => (object) ['id' => $id, 'parent_id' => $parentId, 'title' => 'Item ' . $id];
+
+        // a long chain of descendants listed before its cycle and many small cycles
+        $items = [$item( 2, 1 )];
+
+        for( $i = 1000; $i < 1500; $i++ ) {
+            $items[] = $item( $i, $i === 1000 ? 10 : $i - 1 );
+        }
+
+        for( $i = 10; $i < 510; $i += 2 ) {
+            array_push( $items, $item( $i, $i + 1 ), $item( $i + 1, $i ) );
+        }
+
+        $menu = new class( $this->items( $items ), new Joomla\Access( new Joomla\Levels(), collect() ) ) extends Joomla\Menu {
+            public int $trees = 0;
+            public function tree(): \Generator { $this->trees++; yield from parent::tree(); }
+        };
+
+        $this->assertSame( 1, $menu->trees );
+        $this->assertCount( count( $items ), iterator_to_array( $menu->tree(), false ) );
+        $this->assertCount( 251, array_filter( iterator_to_array( $menu->tree(), false ), fn( $node ) => $node[1] === null ) );
     }
 
 
@@ -99,17 +139,17 @@ class RoutingTest extends TestAbstract
 
         // with language filter, the home menu item of the import language is used before the one for all languages
         $this->languageFilter();
-        $homes = $this->wiring( $this->site( $categories ), $items )->homes;
-        $this->assertSame( 24, $homes->home()->id ?? null );
-        $this->assertSame( ['de-DE' => 22], array_map( fn( $item ) => $item->id, $homes->otherHomes() ) );
+        $homes = $this->wiring( $this->site( $categories ), $items );
+        $this->assertSame( 24, $homes->home->id ?? null );
+        $this->assertSame( ['de-DE' => 22], array_map( fn( $item ) => $item->id, $homes->otherHomes ) );
 
-        $homes = $this->wiring( $this->site( $categories ), $this->items( [$home( 22, 'de-DE' )] ) )->homes;
-        $this->assertNull( $homes->home() );
+        $homes = $this->wiring( $this->site( $categories ), $this->items( [$home( 22, 'de-DE' )] ) );
+        $this->assertNull( $homes->home );
 
         $this->languageFilter( false );
-        $homes = $this->wiring( $this->site( $categories ), $items )->homes;
-        $this->assertSame( 21, $homes->home()->id ?? null );
-        $this->assertSame( [], $homes->otherHomes() );
+        $homes = $this->wiring( $this->site( $categories ), $items );
+        $this->assertSame( 21, $homes->home->id ?? null );
+        $this->assertSame( [], $homes->otherHomes );
     }
 
 
@@ -123,8 +163,8 @@ class RoutingTest extends TestAbstract
 
         $this->languageFilter();
         $links = $this->importRun( $this->wiring( $this->site( $categories, ['de-DE:de:https://example.de'] ), $items, origin: new Joomla\Origin( 'example.com' ) ),
-            articles: $this->articles( translations: [2 => new Joomla\TranslationRoute( 'ueber-uns', 'de-DE' )], translated: [1 => [2]] ),
-            home: new Joomla\HomeRoot( $home( 24, 'en-GB' ), 1, [(object) ['id' => 2, 'language' => 'de-DE']] ),
+            articles: $this->articles( translations: [2 => ['path' => 'ueber-uns', 'tag' => 'de-DE']], translated: [1 => [2]] ),
+            home: new Joomla\Home( $home( 24, 'en-GB' ), 1, [(object) ['id' => 2, 'language' => 'de-DE']] ),
         )->links;
         $this->assertSame( 'https://example.de/', $links->resolve( ['option' => 'com_content', 'view' => 'article', 'id' => '2'], Joomla\Languages::ALL ) );
         $this->assertSame( '/', $links->resolve( ['option' => 'com_content', 'view' => 'article', 'id' => '1'], Joomla\Languages::ALL ) );
@@ -141,8 +181,8 @@ class RoutingTest extends TestAbstract
         $this->languageFilter();
         $run = $this->importRun( $this->wiring( $this->site( $categories, ['de-DE:de:https://example.de'] ), $items, origin: new Joomla\Origin( 'example.com' ) ),
             articles: $this->articles( [1 => new Joomla\RoutePath( null, 'about' ), 3 => new Joomla\RoutePath( null, 'about' )],
-                [2 => new Joomla\TranslationRoute( 'ueber-uns', 'de-DE' )], [1 => 0, 3 => 0], [1 => [2]] ),
-            home: new Joomla\HomeRoot( $home( 24, 'en-GB' ), 1, [(object) ['id' => 2, 'language' => 'de-DE']] ),
+                [2 => ['path' => 'ueber-uns', 'tag' => 'de-DE']], [1 => 0, 3 => 0], [1 => [2]] ),
+            home: new Joomla\Home( $home( 24, 'en-GB' ), 1, [(object) ['id' => 2, 'language' => 'de-DE']] ),
         );
         $this->assertNull( $run->links->resolve( ['option' => 'com_content', 'view' => 'article', 'id' => '2'], Joomla\Languages::ALL ) );
         $this->assertSame( '/', $run->links->resolve( ['option' => 'com_content', 'view' => 'article', 'id' => '1'], Joomla\Languages::ALL ) );
@@ -175,10 +215,10 @@ class RoutingTest extends TestAbstract
         $target( '', null, 'index.php?option=com_content&view=archive' );
         $target( '', null, 'index.php?option=com_content&view=form&id=3' );
         // the view and the layout are parsed separately from the kind
-        $link = fn( string $link ) => Joomla\MenuLink::of( (object) ['type' => 'component', 'link' => $link] );
-        $this->assertEquals( new Joomla\MenuLink( Joomla\MenuLink::KIND_OTHER, null, 'featured', 'blog' ), $link( 'index.php?option=com_content&view=featured&layout=blog&id=3' ) );
-        $this->assertEquals( new Joomla\MenuLink( Joomla\MenuLink::KIND_CATEGORY, 7, 'category' ), $link( 'index.php?option=com_content&view=category&layout=default&id=7' ) );
-        $this->assertEquals( new Joomla\MenuLink( Joomla\MenuLink::KIND_LINK ), Joomla\MenuLink::of( (object) ['type' => 'url', 'link' => 'index.php?option=com_content&view=article&id=42'] ) );
+        $link = fn( string $link ) => Joomla\MenuItem::of( (object) ['type' => 'component', 'link' => $link] );
+        $this->assertEquals( new Joomla\MenuItem( Joomla\MenuItem::KIND_OTHER, null, 'featured', 'blog' ), $link( 'index.php?option=com_content&view=featured&layout=blog&id=3' ) );
+        $this->assertEquals( new Joomla\MenuItem( Joomla\MenuItem::KIND_CATEGORY, 7, 'category' ), $link( 'index.php?option=com_content&view=category&layout=default&id=7' ) );
+        $this->assertEquals( new Joomla\MenuItem( Joomla\MenuItem::KIND_LINK ), Joomla\MenuItem::of( (object) ['type' => 'url', 'link' => 'index.php?option=com_content&view=article&id=42'] ) );
         $this->assertSame( 'featured', Joomla\MenuItem::view( (object) ['link' => 'index.php?option=com_content&view=featured&id=3'] ) );
         // menu items of other types aren't views even if their links are
         $this->assertNull( Joomla\MenuItem::view( (object) ['type' => 'url', 'link' => 'index.php?option=com_content&view=category&id=3'] ) );
@@ -203,10 +243,10 @@ class RoutingTest extends TestAbstract
         $target( '', null, 'index.php?option=com_content&view=article&id=42', 'container' );
         $this->assertMenuLink( 'article', 42, (object) ['link' => 'index.php?option=com_content&view=article&id=42'] );
         // only URL and alias menu items with URL are links
-        $this->assertSame( Joomla\MenuLink::KIND_LINK, $this->kindOf( (object) ['type' => 'url', 'link' => 'https://example.com'] ) );
-        $this->assertSame( Joomla\MenuLink::KIND_LINK, $this->kindOf( (object) ['type' => 'alias', 'link' => ''] ) );
-        $this->assertNotSame( Joomla\MenuLink::KIND_LINK, $this->kindOf( (object) ['type' => 'url', 'link' => '#'] ) );
-        $this->assertNotSame( Joomla\MenuLink::KIND_LINK, $this->kindOf( (object) ['type' => 'component', 'link' => 'index.php?option=com_content&view=article&id=42'] ) );
+        $this->assertSame( Joomla\MenuItem::KIND_LINK, $this->kindOf( (object) ['type' => 'url', 'link' => 'https://example.com'] ) );
+        $this->assertSame( Joomla\MenuItem::KIND_LINK, $this->kindOf( (object) ['type' => 'alias', 'link' => ''] ) );
+        $this->assertNotSame( Joomla\MenuItem::KIND_LINK, $this->kindOf( (object) ['type' => 'url', 'link' => '#'] ) );
+        $this->assertNotSame( Joomla\MenuItem::KIND_LINK, $this->kindOf( (object) ['type' => 'component', 'link' => 'index.php?option=com_content&view=article&id=42'] ) );
     }
 
 
@@ -230,7 +270,7 @@ class RoutingTest extends TestAbstract
         ];
         $routes = $this->routes( $categories, [$items[0], $items[2], $items[1], $items[4]] );
         // with strict routing, the active menu item is the one of the categories without the home menu item
-        $strict = $this->routes( $categories, [$items[0], $items[2], $items[1], $items[4]], new Joomla\RouteOptions( noIds: false, strict: true ) );
+        $strict = $this->routes( $categories, [$items[0], $items[2], $items[1], $items[4]], ['noIds' => false, 'strict' => true] );
 
         // the last menu item in a specific language is used before the ones for all languages
         $this->assertSame( 102, $routes->categoryItem( 2 )?->id );
@@ -260,7 +300,7 @@ class RoutingTest extends TestAbstract
         $this->assertNull( $routes->active( 3 ) );
         $this->assertNull( $routes->category( 3 ) );
 
-        $routes = $this->routes( $categories, array_slice( $items, 0, 1 ), new Joomla\RouteOptions( noIds: true, strict: false ) );
+        $routes = $this->routes( $categories, array_slice( $items, 0, 1 ), ['noIds' => true, 'strict' => false] );
         $this->assertSame( 'company/blog/local/about', $routes->article( (object) ['id' => 7, 'alias' => 'about', 'catid' => 3] ) );
         $this->assertNull( $routes->active( 5 ) );
 
@@ -277,7 +317,7 @@ class RoutingTest extends TestAbstract
         $this->assertSame( 'topics/5-sport', $routes->category( 5 ) );
 
         // the legacy router of Joomla 3 adds the ID of the category to the first category segment only
-        $legacy = new Joomla\RouteOptions( noIds: false, strict: false, legacy: true );
+        $legacy = ['noIds' => false, 'strict' => false, 'legacy' => true];
         $routes = $this->routes( $categories, [$items[0]], $legacy );
         $this->assertSame( 'company/blog/4-local/9-deep', $routes->article( (object) ['id' => 9, 'alias' => 'deep', 'catid' => 4] ) );
         $this->assertSame( 'company/blog/7-about', $routes->article( (object) ['id' => 7, 'alias' => 'about', 'catid' => 2] ) );
@@ -295,7 +335,7 @@ class RoutingTest extends TestAbstract
         // categories whose parents don't lead to the root category aren't routed
         $this->assertNull( $routes->category( 6 ) );
         // the hidden "sef_advanced_link" option removes the IDs
-        $routes = $this->routes( $categories, [$home], new Joomla\RouteOptions( noIds: true, strict: false, legacy: true ) );
+        $routes = $this->routes( $categories, [$home], ['noIds' => true, 'strict' => false, 'legacy' => true] );
         $this->assertSame( 'news/local/about', $routes->article( (object) ['id' => 7, 'alias' => 'about', 'catid' => 3] ) );
         // home menu items of other components aren't used
         $routes = $this->routes( $categories, [(object) ( ['link' => 'index.php?option=com_contact&view=featured'] + (array) $home )], $legacy );
@@ -326,7 +366,7 @@ class RoutingTest extends TestAbstract
         $this->assertNull( $routes->category( 3 ) );
         $this->assertNull( $this->routes( $categories, [$home] )->article( (object) ['id' => 7, 'alias' => 'about', 'catid' => 3] ) );
         // with strict routing of Joomla 5.2+, the home menu item isn't used
-        $this->assertNull( $this->routes( $categories, [$start], new Joomla\RouteOptions( noIds: false, strict: true ) )->article( (object) ['id' => 7, 'alias' => 'about', 'catid' => 3] ) );
+        $this->assertNull( $this->routes( $categories, [$start], ['noIds' => false, 'strict' => true] )->article( (object) ['id' => 7, 'alias' => 'about', 'catid' => 3] ) );
 
         // the legacy router of Joomla 3.7+ uses the menu rules too, so the first menu item of a layout replaces the existing ones
         $this->assertSame( 109, $this->routes( $categories, [$list, $blog], $legacy )->categoryItem( 5 )?->id );
@@ -404,6 +444,40 @@ class RoutingTest extends TestAbstract
     }
 
 
+    public function testLinksWithLanguageUseTheMenuItemsOfTheirLanguage(): void
+    {
+        Schema::connection( 'joomla' )->table( 'menu', function( Blueprint $table ) {
+            $table->boolean( 'home' )->default( false );
+            $table->string( 'language' )->default( '*' );
+        } );
+        $item = fn( int $id, string $tag ) => (object) ['id' => $id, 'type' => 'component', 'title' => 'Featured', 'alias' => 'featured' . $id, 'language' => $tag,
+            'parent_id' => 1, 'level' => 1, 'lft' => $id, 'link' => 'index.php?option=com_content&view=featured', 'home' => 1, 'published' => 1];
+        $this->languageFilter();
+        $this->setJoomlaVersion( 4 );
+        $items = $this->items( [$item( 101, 'en-GB' ), $item( 201, 'de-DE' )] );
+        $wiring = $this->wiring( $this->site( $this->categories( [] ), ['de-DE:de'] ), $items, $items );
+        $links = $this->importRun( $wiring )->links;
+        $featured = ['option' => 'com_content', 'view' => 'featured'];
+
+        // the language parameter replaces the language of the content also if the link has other query parameters
+        $this->assertSame( '/', $links->resolve( $featured, 'en-GB' ) );
+        $this->assertSame( '/de', $links->resolve( $featured, 'de-DE' ) );
+        $this->assertSame( '/de', $links->resolve( $featured + ['lang' => 'de-DE'], 'en-GB' ) );
+        $this->assertSame( '/de', $links->resolve( $featured + ['lang' => 'de'], 'en-GB' ) );
+        $this->assertSame( '/', $links->resolve( $featured + ['lang' => 'en'], 'de-DE' ) );
+        // unknown languages keep the language of the content
+        $this->assertSame( '/', $links->resolve( $featured + ['lang' => 'xx'], 'en-GB' ) );
+
+        // the URL menu items are tested by the same rules
+        $url = fn( string $tag, string $link ) => (object) ['id' => 30, 'type' => 'url', 'link' => $link, 'language' => $tag];
+        $only = $this->items( [$item( 201, 'de-DE' )] );
+        $check = new Joomla\LinkCheck( $wiring->menu, $only, $this->wiring( $this->site( $this->categories( [] ), ['de-DE:de'] ), $only, $only )->router );
+        $this->assertTrue( $check->linkable( $url( 'en-GB', 'index.php?option=com_content&view=featured&lang=de' ) ) );
+        $this->assertFalse( $check->linkable( $url( 'en-GB', 'index.php?option=com_content&view=featured' ) ) );
+        $this->assertTrue( $check->linkable( $url( 'en-GB', 'index.php?lang=de' ) ) );
+    }
+
+
     public function testRoutesOfCategoryListsAndTheActiveHomeMenuItem(): void
     {
         $categories = $this->categories( [
@@ -430,12 +504,12 @@ class RoutingTest extends TestAbstract
         // Joomla 4+ also uses a home menu item listing categories for articles without menu item
         $article = (object) ['id' => 7, 'alias' => 'about', 'catid' => 3];
         $this->assertSame( '7-about', $this->routes( $categories, [$home] )->article( $article ) );
-        $this->assertNull( $this->routes( $categories, [$home], new Joomla\RouteOptions( noIds: false, strict: true ) )->article( $article ) );
+        $this->assertNull( $this->routes( $categories, [$home], ['noIds' => false, 'strict' => true] )->article( $article ) );
 
         // the home menu item is the active menu item if there's none for the categories, except with strict routing
         $this->assertSame( 104, $this->routes( $categories, [$home] )->active( 3 )?->id );
         $this->assertSame( 102, $this->routes( $categories, [$home, $blog] )->active( 3 )?->id );
-        $this->assertNull( $this->routes( $categories, [$home], new Joomla\RouteOptions( noIds: false, strict: true ) )->active( 3 ) );
+        $this->assertNull( $this->routes( $categories, [$home], ['noIds' => false, 'strict' => true] )->active( 3 ) );
         $this->assertNull( $this->routes( $categories, [] )->active( 3 ) );
     }
 
@@ -454,28 +528,28 @@ class RoutingTest extends TestAbstract
         // both routers use the menu item of the parent category instead of the home menu item showing the category itself
         foreach( [false, true] as $legacy )
         {
-            $options = new Joomla\RouteOptions( noIds: false, strict: false, legacy: $legacy );
+            $options = ['noIds' => false, 'strict' => false, 'legacy' => $legacy];
             $this->assertNull( $this->routes( $categories, [$home], $options )->category( 3 ) );
             $this->assertSame( 'blog/3-local', $this->routes( $categories, [$blog, $home], $options )->category( 3 ) );
         }
 
         // parent categories without alias add no empty segment, the ID is added to the first category with alias
-        $this->assertSame( '5-sport', $this->routes( $categories, [$home], new Joomla\RouteOptions( noIds: false, strict: false, legacy: true ) )->category( 5 ) );
-        $this->assertSame( 'sport', $this->routes( $categories, [$home], new Joomla\RouteOptions( noIds: true, strict: false, legacy: true ) )->category( 5 ) );
+        $this->assertSame( '5-sport', $this->routes( $categories, [$home], ['noIds' => false, 'strict' => false, 'legacy' => true] )->category( 5 ) );
+        $this->assertSame( 'sport', $this->routes( $categories, [$home], ['noIds' => true, 'strict' => false, 'legacy' => true] )->category( 5 ) );
     }
 
 
     public function testClaimsAppendIdsToUsedPaths(): void
     {
-        $claims = new Joomla\Claims();
-        $claims->claim( Joomla\UrlClaim::row( Joomla\Kind::Article, 1, 'about' ) );
-        $claims->claim( Joomla\UrlClaim::row( Joomla\Kind::Article, 5, 'about' ) );
-        $claims->claim( Joomla\UrlClaim::row( Joomla\Kind::Category, 5, 'about' ) );
-        $claims->claim( Joomla\UrlClaim::translation( Joomla\Kind::Article, 7, 'about', 'de' ) );
-        $claims->claim( Joomla\UrlClaim::translation( Joomla\Kind::Article, 8, 'about', 'de' ) );
+        $claims = $this->claims();
+        $claims->claim( Joomla\Kind::Article->key( 1 ), 1, 'about' );
+        $claims->claim( Joomla\Kind::Article->key( 5 ), 5, 'about' );
+        $claims->claim( Joomla\Kind::Category->key( 5 ), 5, 'about' );
+        $claims->claim( Joomla\Kind::Article->translationKey( 7 ), 7, 'about', 'de' );
+        $claims->claim( Joomla\Kind::Article->translationKey( 8 ), 8, 'about', 'de' );
 
         // the paths are claimed per language domain, later rows get their ID and a counter appended, only the changed paths are kept
-        $this->assertSame( ['' => ['a5' => 'about-5', 'c5' => 'about-5-2'], 'de' => ['ta8' => 'about-8']], $claims->slugs() );
+        $this->assertSame( ['' => ['a5' => 'about-5', 'c5' => 'about-5-2'], 'de' => ['ta8' => 'about-8']], $this->slugs( $claims ) );
 
         $this->assertFalse( $claims->claimPath( 'about-5' ) );
         $this->assertTrue( $claims->claimPath( 'about-5', 'de' ) );
@@ -485,12 +559,12 @@ class RoutingTest extends TestAbstract
 
     public function testClaimsComparePathsCaseInsensitive(): void
     {
-        $claims = new Joomla\Claims();
-        $claims->claim( Joomla\UrlClaim::row( Joomla\Kind::Article, 1, 'About' ) );
-        $claims->claim( Joomla\UrlClaim::row( Joomla\Kind::Article, 5, 'about' ) );
+        $claims = $this->claims();
+        $claims->claim( Joomla\Kind::Article->key( 1 ), 1, 'About' );
+        $claims->claim( Joomla\Kind::Article->key( 5 ), 5, 'about' );
 
         // the unique index of the page paths is case insensitive in MySQL, so paths differing only in case are the same, the claimed ones keep their case
-        $this->assertSame( ['' => ['a5' => 'about-5']], $claims->slugs() );
+        $this->assertSame( ['' => ['a5' => 'about-5']], $this->slugs( $claims ) );
         $this->assertFalse( $claims->claimPath( 'ABOUT' ) );
         $this->assertTrue( $claims->claimPath( 'ABOUT', 'de' ) );
     }
@@ -498,12 +572,12 @@ class RoutingTest extends TestAbstract
 
     public function testClaimsComparePathsAccentInsensitive(): void
     {
-        $claims = new Joomla\Claims();
-        $claims->claim( Joomla\UrlClaim::row( Joomla\Kind::Article, 1, 'café' ) );
-        $claims->claim( Joomla\UrlClaim::row( Joomla\Kind::Article, 5, 'cafe' ) );
+        $claims = $this->claims();
+        $claims->claim( Joomla\Kind::Article->key( 1 ), 1, 'café' );
+        $claims->claim( Joomla\Kind::Article->key( 5 ), 5, 'cafe' );
 
         // the unique index of the page paths in MySQL also ignores accents, the claimed paths keep them
-        $this->assertSame( ['' => ['a5' => 'cafe-5']], $claims->slugs() );
+        $this->assertSame( ['' => ['a5' => 'cafe-5']], $this->slugs( $claims ) );
         $this->assertFalse( $claims->claimPath( 'CAFÉ' ) );
         $this->assertTrue( $claims->claimPath( 'cafè', 'de' ) );
     }
@@ -548,20 +622,18 @@ class RoutingTest extends TestAbstract
         $this->assertSame( $local, $links->resolve( ['option' => 'com_content', 'view' => 'categories', 'id' => '3abc', 'Itemid' => '22'], Joomla\Languages::ALL ) );
 
         // the menu items of other menus are taken from the published menu items fetched at once
-        $db = DB::connection( 'joomla' );
-        $db->enableQueryLog();
-        $this->assertNull( $links->resolve( ['option' => 'com_content', 'view' => 'featured', 'Itemid' => '22'], Joomla\Languages::ALL ) );
-        $this->assertNull( $links->resolve( ['Itemid' => '99'], Joomla\Languages::ALL ) );
-        $this->assertNull( $links->resolve( ['option' => 'com_content', 'view' => 'featured', 'Itemid' => '99'], Joomla\Languages::ALL ) );
-        $this->assertSame( '/topics', $links->resolve( ['Itemid' => '21'], Joomla\Languages::ALL ) );
-        $this->assertSame( [], $db->getQueryLog() );
-        $db->disableQueryLog();
+        $this->assertSame( [], $this->logged( DB::connection( 'joomla' ), function() use ( $links ) {
+            $this->assertNull( $links->resolve( ['option' => 'com_content', 'view' => 'featured', 'Itemid' => '22'], Joomla\Languages::ALL ) );
+            $this->assertNull( $links->resolve( ['Itemid' => '99'], Joomla\Languages::ALL ) );
+            $this->assertNull( $links->resolve( ['option' => 'com_content', 'view' => 'featured', 'Itemid' => '99'], Joomla\Languages::ALL ) );
+            $this->assertSame( '/topics', $links->resolve( ['Itemid' => '21'], Joomla\Languages::ALL ) );
+        } )->all() );
 
         // categories shown by menu items of the menu don't claim their aliases, so later rows keep them
         $news = (object) ['id' => 2, 'title' => 'News', 'alias' => 'news', 'parent_id' => 1, 'level' => 1, 'published' => 1];
         $topics = (object) ( ['id' => 21, 'title' => 'Topics', 'alias' => 'topics', 'link' => 'index.php?option=com_content&view=category&id=2'] + $item );
         $links = $this->importRun( $this->wiring( $site, menu: $this->items( [$topics] ), origin: new Joomla\Origin( 'example.com' ) ),
-            articles: $this->articles( translations: [5 => new Joomla\TranslationRoute( 'news', 'de-DE' )] ),
+            articles: $this->articles( translations: [5 => ['path' => 'news', 'tag' => 'de-DE']] ),
             folders: new Joomla\Folders( categories: [2 => $news] ),
         )->links;
         $this->assertSame( '/news', $links->resolve( ['option' => 'com_content', 'view' => 'article', 'id' => '5'], Joomla\Languages::ALL ) );
@@ -681,8 +753,8 @@ class RoutingTest extends TestAbstract
         $team = $item( 24, 'team', 'view=article&id=1' );
         $wiring = $this->wiring( $site, $this->items( [$otherNews, $otherBlog, $home, $list, $inMenu, $team] ), $this->items( [$inMenu] ) );
         // the article in the category "Blog" is imported below its page
-        $urls = $wiring->assemble( articles: $this->articles( categoryIds: [8 => 3] ), folders: new Joomla\Folders( [3 => $blog] ), home: new Joomla\HomeRoot(), redirects: [] )->urls;
-        $paths = $wiring->urlContext->paths;
+        $urls = $wiring->assemble( articles: $this->articles( categoryIds: [8 => 3] ), folders: new Joomla\Folders( [3 => $blog] ), home: new Joomla\Home(), redirects: [] )->urls;
+        $paths = $wiring->paths;
         $pages = $wiring->categoryItems;
 
         // the menu items of the imported menu are used before the ones of other menus
@@ -730,7 +802,7 @@ class RoutingTest extends TestAbstract
         $heading = (object) ['id' => 10, 'type' => 'heading', 'title' => 'About', 'alias' => 'about', 'link' => '', 'parent_id' => 1];
         $articles = $this->articles(
             [1 => new Joomla\RoutePath( null, 'about' ), 5 => new Joomla\RoutePath( 'company/about', 'about' ), 6 => new Joomla\RoutePath( null, 'company/about' )],
-            [2 => new Joomla\TranslationRoute( 'ueber-uns', 'de-DE' ), 4 => new Joomla\TranslationRoute( 'ueber-uns', 'de-DE' )]
+            [2 => ['path' => 'ueber-uns', 'tag' => 'de-DE'], 4 => ['path' => 'ueber-uns', 'tag' => 'de-DE']]
         );
         $redirects = [
             (object) ['old_url' => 'company/about.html', 'new_url' => 'https://example.org/'],
@@ -740,10 +812,10 @@ class RoutingTest extends TestAbstract
         ];
         $origin = new Joomla\Origin( 'example.com', 'https://Example.com/joomla/', true );
         $wiring = $this->wiring( $site, menu: $this->items( [$heading] ), origin: $origin );
-        $run = $wiring->assemble( articles: $articles, folders: new Joomla\Folders(), home: new Joomla\HomeRoot(), redirects: $redirects );
+        $run = $wiring->assemble( articles: $articles, folders: new Joomla\Folders(), home: new Joomla\Home(), redirects: $redirects );
         $urls = $run->urls;
         $links = $run->links;
-        $paths = $wiring->urlContext->paths;
+        $paths = $wiring->paths;
         $menu = $wiring->menu;
         $router = $wiring->router;
 
@@ -772,7 +844,7 @@ class RoutingTest extends TestAbstract
         $this->assertSame( 'company/about-6', $urls->articlePath( (object) ['id' => 6, 'alias' => 'company/about', 'catid' => 2] ) );
 
         // translations on the domain of the imported pages link to the home pages of their languages
-        $home = new Joomla\HomeRoot( articleId: 1, translations: [(object) ['id' => 2, 'language' => 'de-DE'], (object) ['id' => 4, 'language' => '1-XX']] );
+        $home = new Joomla\Home( articleId: 1, translations: [(object) ['id' => 2, 'language' => 'de-DE'], (object) ['id' => 4, 'language' => '1-XX']] );
         $run = $this->wiring( $site, menu: $this->items( [$heading] ), origin: $origin )->assemble( articles: $articles, folders: new Joomla\Folders(), home: $home, redirects: $redirects );
         $urls = $run->urls;
         $links = $run->links;
@@ -794,13 +866,8 @@ class RoutingTest extends TestAbstract
         $this->assertNull( $links->urlTarget( " \t", Joomla\Languages::ALL ) );
 
         // menu items of other menus are looked up in the menu items the reader fetched once, also if they don't exist
-        $db = DB::connection( 'joomla' );
         $this->assertNull( $links->resolve( ['Itemid' => '99'], Joomla\Languages::ALL ) );
-        $db->enableQueryLog();
-        $this->assertNull( $links->resolve( ['Itemid' => '99'], Joomla\Languages::ALL ) );
-        $this->assertCount( 0, $db->getQueryLog() );
-        $db->disableQueryLog();
-        $db->flushQueryLog();
+        $this->assertCount( 0, $this->logged( DB::connection( 'joomla' ), fn() => $this->assertNull( $links->resolve( ['Itemid' => '99'], Joomla\Languages::ALL ) ) ) );
 
         $this->assertNull( $links->menuItemLink( (object) ['type' => 'url', 'link' => 'javascript:alert(1)'] ) );
         $this->assertNull( $links->menuItemLink( (object) ['type' => 'url', 'link' => '#top'] ) );
@@ -813,6 +880,11 @@ class RoutingTest extends TestAbstract
         $this->assertNull( $origin->redirectPath( 'https://other.org/page' ) );
         $this->assertNull( $origin->redirectPath( 'page?id=1' ) );
         $this->assertNull( $origin->redirectPath( 'index.php' ) );
+        // relative paths with colons have no scheme and the fragments aren't part of the path
+        $this->assertSame( 'old:page', $origin->redirectPath( 'old:page.html' ) );
+        $this->assertSame( 'old/page', $origin->redirectPath( '/old/page.html#top' ) );
+        $this->assertSame( 'x', ( new Joomla\Origin() )->redirectPath( 'https://any.org/x' ) );
+        $this->assertNull( ( new Joomla\Origin() )->redirectPath( 'ftp://any.org/x' ) );
         // the suffix is only removed if Joomla adds it to the URLs
         $this->assertSame( 'page.html', ( new Joomla\Origin( 'example.com' ) )->redirectPath( 'https://example.com/page.html' ) );
         // the script name is removed from the targets without suffix option too, which keeps the suffix
@@ -852,6 +924,9 @@ class RoutingTest extends TestAbstract
         $this->assertNull( $urls->menuUrl( $item ) );
         $this->assertSame( 'about', Joomla\Row::aliasOrSlug( (object) ['alias' => 'about', 'title' => 'Other'] ) );
         $this->assertSame( 'about-us', Joomla\Row::aliasOrSlug( (object) ['title' => 'About us'] ) );
+        $this->assertSame( '7', Joomla\Row::aliasOrSlug( (object) ['id' => 7, 'title' => '!!!'] ) );
+        $this->assertSame( '0', Joomla\Row::aliasOrSlug( (object) ['id' => 7, 'alias' => '0', 'title' => 'Other'] ) );
+        $this->assertSame( '0', Joomla\Row::aliasOrSlug( (object) ['id' => 7, 'title' => '0'] ) );
         $this->assertSame( 'team', $paths->itemPath( $item ) );
         $this->assertSame( 'start', $paths->itemPath( (object) ['home' => 1, 'alias' => 'start', 'path' => 'start'] ) );
         $this->assertSame( 'company/team', $paths->itemPath( (object) ['path' => 'company/team', 'alias' => 'team'] ) );
@@ -906,8 +981,8 @@ class RoutingTest extends TestAbstract
         // the categories and translations use the URL paths they claimed, the translations the ones of their language domain
         $this->assertSame( 'blog', $urls->categoryPath( $blog ) );
         $this->assertSame( '/blog', $urls->categoryUrl( 3 ) );
-        $this->assertSame( 'blog-de', $urls->categoryTranslationPath( $kategorie ) );
-        $this->assertSame( 'hello', $urls->menuTranslationPath( $ueber ) );
+        $this->assertSame( 'blog-de', $urls->translatedPath( Joomla\Translation::of( $kategorie, Joomla\Kind::Category ) ) );
+        $this->assertSame( 'hello', $urls->translatedPath( Joomla\Translation::of( $ueber, Joomla\Kind::Menu ) ) );
     }
 
 
@@ -959,32 +1034,32 @@ class RoutingTest extends TestAbstract
         $run = $this->importRun( $this->wiring( $site, $this->items( [$footer] ), $this->items( [$about, $fr] ), new Joomla\Origin( 'example.com' ) ),
             articles: $this->articles( categoryIds: [8 => 3] ),
             folders: new Joomla\Folders( [3 => $blog], [3 => [$kategorie]], [10 => [$hallo]] ),
-            home: new Joomla\HomeRoot( $homeItem, 1, [(object) ['id' => 7, 'language' => 'fr-FR']] ),
+            home: new Joomla\Home( $homeItem, 1, [(object) ['id' => 7, 'language' => 'fr-FR']] ),
         );
         $urls = $run->urls;
         $links = $run->links;
 
         // the translated menu items claim their paths in the language domain before the translated categories
-        $this->assertSame( 'hallo', $urls->menuTranslationPath( $hallo ) );
-        $this->assertSame( 'hallo-4', $urls->categoryTranslationPath( $kategorie ) );
+        $this->assertSame( 'hallo', $urls->translatedPath( Joomla\Translation::of( $hallo, Joomla\Kind::Menu ) ) );
+        $this->assertSame( 'hallo-4', $urls->translatedPath( Joomla\Translation::of( $kategorie, Joomla\Kind::Category ) ) );
         // links to translated categories and to menu items of other menus showing them use the page variant in the language domain
         $this->assertSame( 'https://de.example.com/hallo-4', $urls->categoryUrl( 4 ) );
         $this->assertSame( 'https://de.example.com/hallo-4', $urls->listUrl( 4 ) );
         $this->assertSame( 'https://de.example.com/hallo-4', $links->resolve( ['option' => 'com_content', 'view' => 'category', 'id' => '4'], Joomla\Languages::ALL ) );
         $this->assertSame( 'https://de.example.com/hallo-4', $links->resolve( ['Itemid' => '40'], Joomla\Languages::ALL ) );
         // the root path of the home page variant of a language on the imported domain is reserved before the menu items
-        $this->assertSame( '/fr', $urls->homeUrl( 'fr-FR' ) );
+        $this->assertSame( '/fr', $urls->paths->homeUrl( 'fr-FR' ) );
         $this->assertSame( '/fr-12', $urls->menuUrl( $fr ) );
         $this->assertSame( '/about', $urls->menuUrl( $about ) );
 
         // host names are case insensitive, so language domains differing only in case are the domain of the imported pages
-        $domains = new Joomla\LanguageDomains( $this->site( $this->categories( [] ), ['de-DE:de:https://DE.Example.com', 'fr-FR:fr:https://Example.COM'] )->languages, new Joomla\Origin( 'example.com' ) );
+        $domains = $this->wiring( $this->site( $this->categories( [] ), ['de-DE:de:https://DE.Example.com', 'fr-FR:fr:https://Example.COM'] ), origin: new Joomla\Origin( 'example.com' ) )->paths;
         $this->assertSame( 'de.example.com', $domains->domain( 'de-DE' ) );
         $this->assertSame( '', $domains->domain( 'fr-FR' ) );
         $this->assertSame( '/fr', $domains->homeUrl( 'fr-FR' ) );
 
         // like Joomla\Origin, the --domain value is compared without whitespace and default port
-        $domains = new Joomla\LanguageDomains( $this->site( $this->categories( [] ), ['de-DE:de:https://DE.example.com:8080', 'fr-FR:fr:https://Example.COM:443/'] )->languages, new Joomla\Origin( ' Example.com:443 ' ) );
+        $domains = $this->wiring( $this->site( $this->categories( [] ), ['de-DE:de:https://DE.example.com:8080', 'fr-FR:fr:https://Example.COM:443/'] ), origin: new Joomla\Origin( ' Example.com:443 ' ) )->paths;
         $this->assertSame( 'de.example.com', $domains->domain( 'de-DE' ) );
         $this->assertSame( '', $domains->domain( 'fr-FR' ) );
         $this->assertSame( '/fr', $domains->homeUrl( 'fr-FR' ) );
@@ -1006,7 +1081,7 @@ class RoutingTest extends TestAbstract
         $site = $this->site( $this->categories( [2 => $news, 3 => $blog, 4 => $kategorie] ), ['de-DE:de:https://de.example.com'] );
         $run = $this->importRun( $this->wiring( $site, $this->items( [$home, $homeDe] ), $this->items( [$home] ), new Joomla\Origin( 'example.com' ) ),
             folders: new Joomla\Folders( [3 => $blog], [3 => [$kategorie]], [20 => [$homeDe]] ),
-            home: new Joomla\HomeRoot( $home ),
+            home: new Joomla\Home( $home ),
         );
 
         // the category shown by the home menu item is the root page and its translation the root page variant of its language
@@ -1028,10 +1103,10 @@ class RoutingTest extends TestAbstract
             'language' => '*', 'parent_id' => 1, 'level' => 1, 'link' => 'index.php?option=com_content&view=featured'];
         $site = $this->site( $this->categories( [] ), ['fr-FR:fr:https://example.com'] );
         $run = $this->importRun( $this->wiring( $site, $this->items( [$home, $accueil] ), $this->items( [$fr] ), new Joomla\Origin( 'example.com' ) ),
-            home: new Joomla\HomeRoot( $home ) );
+            home: new Joomla\Home( $home ) );
 
         // with language filter, the home menu items of other languages are root page variants, so their paths are reserved too
-        $this->assertSame( '/fr', $run->urls->homeUrl( 'fr-FR' ) );
+        $this->assertSame( '/fr', $run->urls->paths->homeUrl( 'fr-FR' ) );
         $this->assertSame( '/fr-12', $run->urls->menuUrl( $fr ) );
     }
 
@@ -1049,16 +1124,16 @@ class RoutingTest extends TestAbstract
         $this->languageFilter();
         $this->setJoomlaVersion( 4 );
         $site = $this->site( $this->categories( [] ), ['fr-FR:fr:https://example.com'] );
-        $urls = fn( Joomla\HomeRoot $root, array $items = [] ) => $this->importRun( $this->wiring( $site, $this->items( [$home, ...$items] ), $this->items( [$fr] ),
+        $urls = fn( Joomla\Home $root, array $items = [] ) => $this->importRun( $this->wiring( $site, $this->items( [$home, ...$items] ), $this->items( [$fr] ),
             new Joomla\Origin( 'example.com' ) ), folders: new Joomla\Folders( menuTranslations: [30 => [$homeFr]] ), home: $root )->urls;
 
         // without home menu item of the site, the home pages of the other languages aren't imported as root page variants
-        $this->assertSame( '/fr', $urls( new Joomla\HomeRoot(), [$accueil] )->menuUrl( $fr ) );
+        $this->assertSame( '/fr', $urls( new Joomla\Home(), [$accueil] )->menuUrl( $fr ) );
         // home menu items whose article isn't imported into the root page are imported like the other ones, the root page gets no variants
-        $this->assertSame( '/fr', $urls( new Joomla\HomeRoot( $home ) )->menuUrl( $fr ) );
+        $this->assertSame( '/fr', $urls( new Joomla\Home( $home ) )->menuUrl( $fr ) );
         // the variants of the root page are the translations of its article, not the ones of the home menu item
-        $this->assertSame( '/fr', $urls( new Joomla\HomeRoot( $home, 1 ) )->menuUrl( $fr ) );
-        $this->assertSame( '/fr-12', $urls( new Joomla\HomeRoot( $home, 1, [(object) ['id' => 3, 'language' => 'fr-FR']] ) )->menuUrl( $fr ) );
+        $this->assertSame( '/fr', $urls( new Joomla\Home( $home, 1 ) )->menuUrl( $fr ) );
+        $this->assertSame( '/fr-12', $urls( new Joomla\Home( $home, 1, [(object) ['id' => 3, 'language' => 'fr-FR']] ) )->menuUrl( $fr ) );
     }
 
 
@@ -1089,10 +1164,10 @@ class RoutingTest extends TestAbstract
             9 => new Joomla\RoutePath( null, 'hello' ),
             11 => new Joomla\RoutePath( null, 'willkommen' ),
         ], [
-            2 => new Joomla\TranslationRoute( 'hallo', 'de-DE' ),
-            4 => new Joomla\TranslationRoute( 'hallo', 'fr-FR' ),
-            5 => new Joomla\TranslationRoute( 'hello', 'fr-FR' ),
-            12 => new Joomla\TranslationRoute( 'willkommen', 'de-DE' ),
+            2 => ['path' => 'hallo', 'tag' => 'de-DE'],
+            4 => ['path' => 'hallo', 'tag' => 'fr-FR'],
+            5 => ['path' => 'hello', 'tag' => 'fr-FR'],
+            12 => ['path' => 'willkommen', 'tag' => 'de-DE'],
         ], [8 => 3] );
         $run = $this->importRun( $this->wiring( $this->site( $categories, $languages ), $others, $this->items( [...$headings, $restricted] ), new Joomla\Origin( 'example.com' ) ),
             articles: $articles,
@@ -1115,11 +1190,11 @@ class RoutingTest extends TestAbstract
         // the same URL path can be used on the imported domain and in a language domain
         $this->assertSame( '/willkommen', $article( 11 ) );
         $this->assertSame( 'https://de.example.com/willkommen', $article( 12 ) );
-        $this->assertSame( 'hello', $urls->menuTranslationPath( $ueber ) );
+        $this->assertSame( 'hello', $urls->translatedPath( Joomla\Translation::of( $ueber, Joomla\Kind::Menu ) ) );
         // the home pages of languages on the imported domain use the language code, the ones on own domains the root
-        $this->assertSame( 'https://de.example.com/', $urls->homeUrl( 'de-DE' ) );
-        $this->assertSame( '/fr', $urls->homeUrl( 'fr-FR' ) );
-        $this->assertNull( $urls->homeUrl( 'x1-YY' ) );
+        $this->assertSame( 'https://de.example.com/', $urls->paths->homeUrl( 'de-DE' ) );
+        $this->assertSame( '/fr', $urls->paths->homeUrl( 'fr-FR' ) );
+        $this->assertNull( $urls->paths->homeUrl( 'x1-YY' ) );
         // the home menu items of the other languages link to their home pages, the ones on own domains to the domain
         $this->assertSame( 'https://de.example.com/', $links->resolve( ['Itemid' => '30'], Joomla\Languages::ALL ) );
         $this->assertSame( '/fr', $links->resolve( ['Itemid' => '31'], Joomla\Languages::ALL ) );
@@ -1248,7 +1323,7 @@ class RoutingTest extends TestAbstract
 
         // the URL menu items are supported by the same rules
         $item = fn( string $link ) => (object) ['id' => 20, 'type' => 'url', 'link' => $link, 'language' => '*'];
-        $linkable = fn( string $link ) => Joomla\Links::linkable( $item( $link ), new Joomla\LinkCheck( $wiring->menu, $this->items( [] ), $wiring->router ) );
+        $linkable = fn( string $link ) => ( new Joomla\LinkCheck( $wiring->menu, $this->items( [] ), $wiring->router ) )->linkable( $item( $link ) );
         $this->assertTrue( $linkable( 'index.php?' ) );
         $this->assertTrue( $linkable( '?Itemid=10' ) );
         $this->assertTrue( $linkable( '/?Itemid=10' ) );
@@ -1304,7 +1379,7 @@ class RoutingTest extends TestAbstract
         $this->assertSame( 'example.com', Joomla\Origin::host( 'user@example.com:80' ) );
         // the domain of the imported pages may be given with scheme like the domains of the languages
         $this->assertSame( '/x', ( new Joomla\Origin( 'https://Example.com/' ) )->local( 'https://example.com:443/x' ) );
-        $domains = new Joomla\LanguageDomains( $this->site( $this->categories( [] ), ['fr-FR:fr:example.com:443'] )->languages, new Joomla\Origin( 'https://Example.com/' ) );
+        $domains = $this->wiring( $this->site( $this->categories( [] ), ['fr-FR:fr:example.com:443'] ), origin: new Joomla\Origin( 'https://Example.com/' ) )->paths;
         $this->assertSame( '', $domains->domain( 'fr-FR' ) );
     }
 
@@ -1398,7 +1473,7 @@ class RoutingTest extends TestAbstract
         $folder = (object) ['id' => 17, 'type' => 'heading', 'title' => 'Folder', 'alias' => 'folder', 'link' => '', 'parent_id' => 1];
         $site = $topSite();
         $wiring = $this->wiring( $site, menu: $this->items( [$folder] ) );
-        $this->assertSame( [], $wiring->assemble( articles: $this->articles(), folders: $folders, home: new Joomla\HomeRoot(), redirects: $reader->redirects() )->urls->redirects() );
+        $this->assertSame( [], $wiring->assemble( articles: $this->articles(), folders: $folders, home: new Joomla\Home(), redirects: $reader->redirects() )->urls->redirects() );
     }
 
 
@@ -1408,17 +1483,20 @@ class RoutingTest extends TestAbstract
         $wiring = $this->wiring( $this->site( $this->categories( [] ) ) );
 
         // each assignment starts again and returns new URL paths, the earlier ones aren't changed
-        $linker = fn( Joomla\AssignedUrls $assigned ) => new Joomla\Links( $wiring->site, collect(), new Joomla\Urls( $wiring->urlContext, $assigned ),
-            $wiring->router, $wiring->menu, new Joomla\Origin() );
-        $assignment = new Joomla\UrlAssignment( $wiring->urlContext, new Joomla\Origin(), $linker );
-        $articleUrl = fn( Joomla\AssignedUrls $assigned, int $id ) => ( new Joomla\Urls( $wiring->urlContext, $assigned ) )->articleUrl( $id );
-        $first = $assignment->assign( $this->articles( [7 => new Joomla\RoutePath( 'seven', 'seven' )] ), new Joomla\Folders(), new Joomla\HomeRoot(), $reader->redirects() );
+        $assignment = new Joomla\UrlAssignment( $wiring->paths, new Joomla\Origin() );
+        $assign = function( Joomla\Articles $articles, iterable $redirects ) use ( $assignment, $wiring ) {
+            $urls = new Joomla\Urls( $wiring->paths );
+            $links = new Joomla\Links( $wiring->site, collect(), $urls, $wiring->router, $wiring->menu, new Joomla\Origin() );
+            $assignment->assign( $urls, $links, $articles, new Joomla\Folders(), new Joomla\Home(), $redirects );
+            return $urls;
+        };
+        $first = $assign( $this->articles( [7 => new Joomla\RoutePath( 'seven', 'seven' )] ), $reader->redirects() );
         $this->assertEquals( [new Joomla\KeptRedirect( 'moved', 'about' )], $first->redirects() );
-        $this->assertSame( '/seven', $articleUrl( $first, 7 ) );
-        $second = $assignment->assign( $this->articles(), new Joomla\Folders(), new Joomla\HomeRoot(), [] );
+        $this->assertSame( '/seven', $first->articleUrl( 7 ) );
+        $second = $assign( $this->articles(), [] );
         $this->assertSame( [], $second->redirects() );
-        $this->assertNull( $articleUrl( $second, 7 ) );
-        $this->assertSame( '/seven', $articleUrl( $first, 7 ) );
+        $this->assertNull( $second->articleUrl( 7 ) );
+        $this->assertSame( '/seven', $first->articleUrl( 7 ) );
     }
 
 
@@ -1429,9 +1507,29 @@ class RoutingTest extends TestAbstract
         $old = (object) ['id' => 3, 'title' => 'Old', 'alias' => 'old', 'parent_id' => 2, 'level' => 2, 'published' => 0];
         $categories = $this->categories( [2 => $news, 3 => $old] );
         $item = (object) ['id' => 20, 'type' => 'component', 'title' => 'News', 'alias' => 'news-menu', 'parent_id' => 1, 'link' => 'index.php?option=com_content&view=category&id=2'];
-        $paths = $this->wiring( $this->site( $categories ), $this->items( [$item] ) )->urlContext->paths;
+        $paths = $this->wiring( $this->site( $categories ), $this->items( [$item] ) )->paths;
         $this->assertSame( 'news-menu', $paths->categoryRoute( $news )->route );
         $this->assertNull( $paths->categoryRoute( $old )->route );
+    }
+
+
+    /**
+     * Returns the URL assignment without routes for claiming the URL paths directly.
+     */
+    protected function claims(): Joomla\UrlAssignment
+    {
+        return ( new \ReflectionClass( Joomla\UrlAssignment::class ) )->newInstanceWithoutConstructor();
+    }
+
+
+    /**
+     * Returns the claimed URL paths which differ from the aliases by language domain and record key.
+     *
+     * @return array<string, array<string, string>>
+     */
+    protected function slugs( Joomla\UrlAssignment $claims ): array
+    {
+        return ( fn() => $this->slugs )->call( $claims );
     }
 
 
@@ -1463,19 +1561,19 @@ class RoutingTest extends TestAbstract
     {
         $item = (object) ['id' => 101, 'type' => 'component', 'link' => 'index.php?option=com_content&view=article&id=5'];
         $other = (object) ['id' => 102, 'type' => 'component', 'link' => 'index.php?option=com_content&view=category&id=5'];
-        $this->assertMenuLink( Joomla\MenuLink::KIND_ARTICLE, 5, $item );
-        $this->assertMenuLink( Joomla\MenuLink::KIND_CATEGORY, 5, $other );
+        $this->assertMenuLink( Joomla\MenuItem::KIND_ARTICLE, 5, $item );
+        $this->assertMenuLink( Joomla\MenuItem::KIND_CATEGORY, 5, $other );
 
         // the kind is derived from the current row, no state outlives the change of the menu item
         $item->link = 'index.php?option=com_content&view=category&id=7';
-        $this->assertMenuLink( Joomla\MenuLink::KIND_CATEGORY, 7, $item );
+        $this->assertMenuLink( Joomla\MenuItem::KIND_CATEGORY, 7, $item );
         $this->assertNull( Joomla\MenuItem::article( $item ) );
 
         $item->type = 'url';
-        $this->assertMenuLink( Joomla\MenuLink::KIND_LINK, null, $item );
+        $this->assertMenuLink( Joomla\MenuItem::KIND_LINK, null, $item );
 
         $item->link = '#';
-        $this->assertMenuLink( Joomla\MenuLink::KIND_FOLDER, null, $item );
+        $this->assertMenuLink( Joomla\MenuItem::KIND_FOLDER, null, $item );
     }
 
 

@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Import;
 
 use Aimeos\Cms\DB as CmsDB;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -54,6 +55,25 @@ class Database
 
 
     /**
+     * Tests if the query failed because a table or column isn't available.
+     *
+     * Covers the SQLSTATE codes of MySQL/MariaDB and SQL Server (42S02, 42S22), PostgreSQL (42P01, 42703)
+     * and the error messages of SQLite which only reports the generic HY000 code.
+     *
+     * @param QueryException $e Exception thrown by the query
+     * @return bool TRUE if the table or column doesn't exist, FALSE for all other errors
+     */
+    public static function missing( QueryException $e ): bool
+    {
+        if( in_array( (string) $e->getCode(), ['42S02', '42S22', '42P01', '42703'], true ) ) {
+            return true;
+        }
+
+        return preg_match( '/no such (table|column)/i', $e->getMessage() ) === 1;
+    }
+
+
+    /**
      * Tests the source database connection.
      *
      * @param string $conn Database connection name
@@ -78,11 +98,18 @@ class Database
      *
      * Objects aren't restored for security reasons.
      *
-     * @param mixed $data Serialized PHP value
+     * @param mixed $data Serialized PHP value, binary columns of PostgreSQL are returned as stream resources
      * @return mixed Unserialized value or NULL if the data isn't a valid serialized value
      */
     public static function unserialize( mixed $data ): mixed
     {
+        if( is_resource( $data ) )
+        {
+            // cached rows are unserialized several times, read the stream from the start again
+            $seekable = stream_get_meta_data( $data )['seekable'];
+            $data = stream_get_contents( $data, null, $seekable ? 0 : -1 );
+        }
+
         $value = is_string( $data ) ? @unserialize( $data, ['allowed_classes' => false] ) : null;
         return $value === false ? null : $value;
     }

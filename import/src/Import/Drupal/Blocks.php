@@ -17,6 +17,9 @@ use Illuminate\Support\Collection;
  */
 class Blocks
 {
+    /** No references to shared elements */
+    protected const NO_REFS = ['elements' => [], 'elementIds' => []];
+
     /** @var array<int, string> IDs of the shared elements of the custom blocks referenced by the fields rendered by collect() */
     protected array $referenced = [];
     /** @var array<string, array{elements: array<int, array<string, mixed>>, elementIds: array<int, string>}> References to the shared elements by block and language */
@@ -31,6 +34,8 @@ class Blocks
     protected array $saved = [];
     /** TRUE while the content of a shared element is rendered, which can't reference other shared elements */
     protected bool $inline = false;
+    /** Placements and visibility of the custom blocks in the theme regions */
+    protected Placements $placements;
 
 
     /**
@@ -40,8 +45,11 @@ class Blocks
      * @param Data $data Configuration and entities of the Drupal database
      * @param Content $content Renders the fields of the custom blocks
      * @param Languages $languages Languages of the imported pages
-     * @param Placements $placements Placements and visibility of the custom blocks in the theme regions
+     * @param Urls $urls URL aliases and front page of the imported nodes
+     * @param string $menu Machine name of the menu imported as page hierarchy from the --menu option
+     * @param string $domain Machine name of the imported Domain Access domain or empty string for all nodes
      * @param \Closure(string, string, array<string, mixed>, array<int, string>): string $save Saves the shared element by name, language, element and file IDs and returns its ID
+     * @param \Closure(string): void $warn Shows a warning
      * @param \Closure(string, string): void $warnOnce Shows the warning of the key only once
      */
     public function __construct(
@@ -49,10 +57,14 @@ class Blocks
         protected Data $data,
         protected Content $content,
         protected Languages $languages,
-        protected Placements $placements,
+        Urls $urls,
+        string $menu,
+        string $domain,
         protected \Closure $save,
+        \Closure $warn,
         protected \Closure $warnOnce
     ) {
+        $this->placements = new Placements( $data, $urls, $menu, $domain, $warn, $warnOnce );
     }
 
 
@@ -94,7 +106,7 @@ class Blocks
             }
 
             $key = $block['key'] . ':' . $langcode;
-            $shared = $this->shared[$key] ??= $this->share( $block, $langcode );
+            $shared = $this->shared[$key] ??= $this->share( $block, $this->block( $block, $langcode ), $langcode );
 
             $block['before'] ? array_push( $before, ...$shared['elements'] ) : array_push( $elements, ...$shared['elements'] );
             array_push( $elementIds, ...$shared['elementIds'] );
@@ -135,19 +147,38 @@ class Blocks
                 }
 
                 // blocks without shared elements in the language are rendered with the pages if needed
-                if( $refs = $transaction( "custom block {$block['key']} [{$langcode}]", fn() => $this->update( $block, $langcode ) ) ) {
-                    $refs['elementIds'] ? $this->shared[$key] = $refs : null;
+                $refs = $transaction( "custom block {$block['key']} [{$langcode}]", fn() => $this->update( $block, $langcode ) );
+
+                if( $refs && $refs['elementIds'] ) {
+                    $this->shared[$key] = $refs;
                 }
 
-                if( isset( $this->resized[$key] ) )
-                {
-                    foreach( $nodes as $node )
-                    {
-                        if( $this->placements->visible( $block, $node, $langcode ) ) {
-                            $nids[] = (int) $node->nid;
-                        }
-                    }
+                if( isset( $this->resized[$key] ) ) {
+                    array_push( $nids, ...$this->showing( $block, $nodes, $langcode ) );
                 }
+            }
+        }
+
+        return $nids;
+    }
+
+
+    /**
+     * Returns the IDs of the nodes whose pages show the custom block in the language.
+     *
+     * @param array{key: string, visibility: array<string, mixed>} $block Block placement
+     * @param Collection<int|string, mixed> $nodes Imported nodes
+     * @param string $langcode Drupal language code
+     * @return array<int, int> Node IDs
+     */
+    protected function showing( array $block, Collection $nodes, string $langcode ): array
+    {
+        $nids = [];
+
+        foreach( $nodes as $node )
+        {
+            if( $this->placements->visible( $block, $node, $langcode ) ) {
+                $nids[] = (int) $node->nid;
             }
         }
 
@@ -169,16 +200,18 @@ class Blocks
         $block = $this->data->entity( 'block_content', 'id', $id );
         $data = $this->data->entity( 'block_content_field_data', 'id', $id, $langcode );
 
-        if( !$block || ( isset( $data->status ) && !$data->status ) ) {
+        if( !$block || !self::published( $data ) ) {
             return null;
         }
 
-        if( $this->inline || !$this->languages->language( $langcode ) ) {
+        if( $this->inline || !( $language = $this->languages->language( $langcode ) ) ) {
             return $this->content->renderFields( 'block_content', (string) $block->type, $id, $langcode, $fallback, depth: $depth );
         }
 
-        $refs = $this->shared["block_content.{$id}:{$langcode}"]
-            ??= $this->share( ['key' => "block_content.{$id}", 'uuid' => (string) $block->uuid, 'group' => 'main'], $langcode );
+        // the loaded block is passed on instead of fetching it again by its UUID
+        $key = "block_content.{$id}";
+        $refs = $this->shared["{$key}:{$langcode}"] ??= $this->share( ['key' => $key, 'uuid' => (string) $block->uuid, 'group' => 'main'],
+            $this->item( $block, $data, $key, $langcode, $language['lang'] ), $langcode );
         array_push( $this->referenced, ...$refs['elementIds'] );
 
         return Elements::content( ...$refs['elements'] );
@@ -202,13 +235,14 @@ class Blocks
      * Shared elements changed in Pagible since aren't overwritten and unchanged ones don't get a new version.
      *
      * @param array{key: string, uuid: string, group: string} $block Block placement
+     * @param array{entity: \stdClass, name: string, lang: string}|null $item Block entity, name and Pagible language from block() or NULL if it's not found or unpublished
      * @param string $langcode Drupal language code
      * @return array{elements: array<int, array<string, mixed>>, elementIds: array<int, string>} References to the shared elements and their IDs
      */
-    protected function share( array $block, string $langcode ): array
+    protected function share( array $block, ?array $item, string $langcode ): array
     {
-        if( !( $item = $this->block( $block, $langcode ) ) ) {
-            return ['elements' => [], 'elementIds' => []];
+        if( !$item ) {
+            return self::NO_REFS;
         }
 
         return $this->store( $block, $item['name'], $item['lang'], $this->inlined( $item['entity'], $item['name'], $langcode ) );
@@ -219,7 +253,8 @@ class Blocks
      * Updates the shared elements of the custom block in the language which were created by previous imports.
      *
      * Blocks whose number of shared elements changed are remembered as resized because the pages
-     * showing them must reference other shared elements.
+     * showing them must reference other shared elements. Unpublished blocks have no content elements,
+     * so the pages showing them are rendered again without them.
      *
      * @param array{key: string, uuid: string, group: string} $block Block placement
      * @param string $langcode Drupal language code
@@ -227,19 +262,24 @@ class Blocks
      */
     protected function update( array $block, string $langcode ): array
     {
-        if( !( $item = $this->block( $block, $langcode ) )
-            || !Element::where( 'lang', $item['lang'] )->whereIn( 'name', [$item['name'], $item['name'] . ' 1'] )->exists()
-        ) {
-            return ['elements' => [], 'elementIds' => []];
+        if( !( $entity = $this->data->entity( 'block_content', 'uuid', $block['uuid'] ) ) || !( $language = $this->languages->language( $langcode ) ) ) {
+            return self::NO_REFS;
         }
 
-        $content = $this->inlined( $item['entity'], $item['name'], $langcode );
+        $data = $this->data->entity( 'block_content_field_data', 'id', (int) $entity->id, $langcode );
+        $name = $this->name( $entity, $data, $block['key'], $langcode );
 
-        if( $this->resized( $item['name'], $item['lang'], count( $content['elements'] ) ) ) {
+        if( !Element::where( 'lang', $language['lang'] )->whereIn( 'name', [$name, $this->elementName( $name, 1 )] )->exists() ) {
+            return self::NO_REFS;
+        }
+
+        $content = self::published( $data ) ? $this->inlined( $entity, $name, $langcode ) : ['elements' => [], 'fileIds' => []];
+
+        if( $this->resized( $name, $language['lang'], count( $content['elements'] ) ) ) {
             $this->resized[$block['key'] . ':' . $langcode] = true;
         }
 
-        return $this->store( $block, $item['name'], $item['lang'], $content );
+        return $this->store( $block, $name, $language['lang'], $content );
     }
 
 
@@ -255,19 +295,53 @@ class Blocks
         $entity = $this->data->entity( 'block_content', 'uuid', $block['uuid'] );
         $language = $this->languages->language( $langcode );
 
-        if( !$entity || !$language )
+        if( !$entity )
         {
             ( $this->warnOnce )( "block:{$block['uuid']}", "  Skipped custom block {$block['key']} (not found)" );
             return null;
         }
 
-        $data = $this->data->entity( 'block_content_field_data', 'id', (int) $entity->id, $langcode );
-
-        if( isset( $data->status ) && !$data->status ) {
+        // only reached by placed() when rendering the pages, refresh() skips unknown languages before
+        if( !$language )
+        {
+            ( $this->warnOnce )( "block:{$block['uuid']}:{$langcode}", "  Skipped custom block {$block['key']} (unknown language \"{$langcode}\")" );
             return null;
         }
 
-        return ['entity' => $entity, 'name' => $this->name( $entity, $data, $block['key'], $langcode ), 'lang' => $language['lang']];
+        $data = $this->data->entity( 'block_content_field_data', 'id', (int) $entity->id, $langcode );
+
+        return $this->item( $entity, $data, $block['key'], $langcode, $language['lang'] );
+    }
+
+
+    /**
+     * Returns the custom block with the name of its shared elements if it's published.
+     *
+     * @param \stdClass $entity Custom block entity
+     * @param \stdClass|null $data Field data of the custom block in the language
+     * @param string $key Key of the block placement used if the block has no description
+     * @param string $langcode Drupal language code
+     * @param string $lang Pagible language of the shared elements
+     * @return array{entity: \stdClass, name: string, lang: string}|null Block entity, name and Pagible language or NULL if it's unpublished
+     */
+    protected function item( \stdClass $entity, ?\stdClass $data, string $key, string $langcode, string $lang ): ?array
+    {
+        if( !self::published( $data ) ) {
+            return null;
+        }
+
+        return ['entity' => $entity, 'name' => $this->name( $entity, $data, $key, $langcode ), 'lang' => $lang];
+    }
+
+
+    /**
+     * Tests if the custom block is published in the language.
+     *
+     * @param \stdClass|null $data Field data of the custom block in the language, blocks without status or field data count as published
+     */
+    protected static function published( ?\stdClass $data ): bool
+    {
+        return !isset( $data->status ) || $data->status;
     }
 
 
@@ -285,7 +359,10 @@ class Blocks
      */
     protected function name( \stdClass $entity, ?\stdClass $data, string $key, string $langcode ): string
     {
-        $name = trim( (string) ( $data->info ?? '' ) ) ?: $key;
+        // descriptions like "0" are names too
+        if( ( $name = trim( (string) ( $data->info ?? '' ) ) ) === '' ) {
+            $name = $key;
+        }
 
         // descriptions of non-reusable blocks aren't counted, so they always get their ID added
         return $this->count( $name, $langcode ) > 1 || ( isset( $data->reusable ) && !$data->reusable ) ? "{$name} ({$entity->id})" : $name;
@@ -294,6 +371,8 @@ class Blocks
 
     /**
      * Renders the fields of the custom block, which can't reference other shared elements.
+     *
+     * The HTML removed from the block is reported for the block, not for the node rendered at the same time.
      *
      * @param \stdClass $entity Custom block entity
      * @param string $name Name of the shared elements
@@ -305,15 +384,19 @@ class Blocks
         $inline = $this->inline;
         $this->inline = true;
 
-        try {
-            $content = $this->content->renderFields( 'block_content', (string) $entity->type, (int) $entity->id, $langcode, fallback: true, depth: 1 );
-        } finally {
+        try
+        {
+            return $this->content->separately( function() use ( $entity, $name, $langcode ) {
+                $content = $this->content->renderFields( 'block_content', (string) $entity->type, (int) $entity->id, $langcode, fallback: true, depth: 1 );
+                $this->content->removed( "custom block {$name} [{$langcode}]" );
+
+                return $content;
+            } );
+        }
+        finally
+        {
             $this->inline = $inline;
         }
-
-        $this->content->removed( "custom block {$name} [{$langcode}]" );
-
-        return $content;
     }
 
 
@@ -326,9 +409,9 @@ class Blocks
      */
     protected function resized( string $name, string $lang, int $count ): bool
     {
-        $expected = $count > 1 ? array_map( fn( $idx ) => "{$name} {$idx}", range( 1, $count ) ) : ( $count ? [$name] : [] );
+        $expected = $count > 1 ? array_map( fn( $idx ) => $this->elementName( $name, $idx ), range( 1, $count ) ) : ( $count ? [$name] : [] );
         $found = Element::where( 'lang', $lang )
-            ->whereIn( 'name', [$name, ...array_map( fn( $idx ) => "{$name} {$idx}", range( 1, $count + 1 ) )] )->pluck( 'name' )->all();
+            ->whereIn( 'name', [$name, ...array_map( fn( $idx ) => $this->elementName( $name, $idx ), range( 1, $count + 1 ) )] )->pluck( 'name' )->all();
 
         return array_diff( $found, $expected ) || array_diff( $expected, $found );
     }
@@ -345,12 +428,12 @@ class Blocks
      */
     protected function store( array $block, string $name, string $lang, array $content ): array
     {
-        $refs = ['elements' => [], 'elementIds' => []];
+        $refs = self::NO_REFS;
         $count = count( $content['elements'] );
 
         foreach( $content['elements'] as $idx => $element )
         {
-            $id = ( $this->save )( $count > 1 ? $name . ' ' . ( $idx + 1 ) : $name, $lang, $element, $content['fileIds'] );
+            $id = ( $this->save )( $count > 1 ? $this->elementName( $name, $idx + 1 ) : $name, $lang, $element, $content['fileIds'] );
             $this->saved[$id] = true;
 
             $refs['elements'][] = ['type' => 'reference', 'refid' => $id, 'group' => $block['group']];
@@ -397,4 +480,15 @@ class Blocks
     }
 
 
+    /**
+     * Returns the name of a shared element of a custom block with several content elements.
+     *
+     * @param string $name Name of the shared elements, e.g. "Contact"
+     * @param int $idx Position of the content element starting at 1
+     * @return string Name of the shared element, e.g. "Contact 2"
+     */
+    protected function elementName( string $name, int $idx ): string
+    {
+        return "{$name} {$idx}";
+    }
 }

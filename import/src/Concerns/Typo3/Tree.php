@@ -20,6 +20,9 @@ use Aimeos\Cms\DB as CmsDB;
  */
 trait Tree
 {
+    /** Maximum number of existing pages of the next sibling pages kept while the descendants of a page are imported */
+    protected const SIBLING_SIZE = 50;
+
     /** @var array<string, array<string, bool>> URL paths of the next sibling pages without existing page by domain, TRUE if a page or translation has been saved with the path since */
     protected array $watched = [];
 
@@ -36,7 +39,7 @@ trait Tree
         $page = $found[$slug] ?? null;
 
         // pages which weren't imported or were saved by this import are only used as parent
-        if( $page && ( !$this->isImported( $page ) || isset( $this->usedPages[$page->id ?? ''] ) ) )
+        if( $page && !$this->claimable( $page, $this->site->langOf( $t3Page ) ) )
         {
             if( $page->trashed() ) {
                 throw new \RuntimeException( "URL /{$slug} is used by a page which wasn't imported or was changed since" );
@@ -53,7 +56,7 @@ trait Tree
 
         $pageData = $this->buildPageData( $t3Page, $slug, $domain, $this->redirect( $t3Page ) );
         $saved = $this->save( $t3Page, $pageData, $page, $parentPage );
-        $this->usedPages[$saved['page']->id ?? ''] = true;
+        $this->markUsed( $saved['page'] );
         $this->savedPath( $domain, $slug );
 
         return $saved + ['path' => $slug];
@@ -112,27 +115,15 @@ trait Tree
                 }
 
                 // only the pages of the next siblings are kept while the descendants are imported to limit the memory used per tree level
-                foreach( array_slice( $slugs, $pos + 1 + static::SIBLING_SIZE ) as $slug )
-                {
-                    if( ( $page = $found[$slug] ?? null ) && !isset( $this->usedPages[$page->id ?? ''] ) )
-                    {
-                        unset( $found[$slug] );
-                        $unloaded[$slug] = true;
-                    }
-                }
+                $this->unload( $found, $unloaded, array_slice( $slugs, $pos + 1 + static::SIBLING_SIZE ),
+                    fn( ?PageView $page ) => $page && !isset( $this->usedPages[$page->id ?? ''] ) );
 
                 // the descendants are imported directly after their parent, so new pages are added at the end of the page tree
                 $this->importChildren( $pageMap, (int) $t3Page->uid, $this->slimPage( $slim ), $domain );
 
                 // the descendants may have used the URLs of the next pages which weren't found before
-                foreach( array_slice( $slugs, $pos + 1 ) as $slug )
-                {
-                    if( array_key_exists( $slug, $found ) && $found[$slug] === null && !empty( $this->watched[$domain][$slug] ) )
-                    {
-                        unset( $found[$slug] );
-                        $unloaded[$slug] = true;
-                    }
-                }
+                $this->unload( $found, $unloaded, array_slice( $slugs, $pos + 1 ),
+                    fn( ?PageView $page, string $slug ) => $page === null && !empty( $this->watched[$domain][$slug] ) );
             }
 
             foreach( $watch as $slug ) {
@@ -175,12 +166,33 @@ trait Tree
 
 
     /**
+     * Removes the existing pages of the sibling pages from the found pages, they are fetched again when needed.
+     *
+     * @param array<string, PageView|null> $found Existing pages by URL path, the removed ones are unset
+     * @param array<string, bool> $unloaded URL paths of the removed pages, the removed ones are added
+     * @param array<int, string> $slugs URL paths of the sibling pages which can be removed
+     * @param \Closure(PageView|null, string): bool $unload Returns TRUE if the found page or NULL for no page of the URL path is removed
+     */
+    protected function unload( array &$found, array &$unloaded, array $slugs, \Closure $unload ): void
+    {
+        foreach( $slugs as $slug )
+        {
+            if( array_key_exists( $slug, $found ) && $unload( $found[$slug], $slug ) )
+            {
+                unset( $found[$slug] );
+                $unloaded[$slug] = true;
+            }
+        }
+    }
+
+
+    /**
      * Fetches the existing pages of the next sibling pages removed before at once.
      *
      * @param array<int, string> $slugs URL paths of the sibling pages
      * @param int $pos Position of the sibling page imported next
      * @param array<string, bool> $unloaded URL paths of the removed pages, the fetched ones are removed
-     * @param string $domain Domain of the pages
+     * @param string $domain Domain of the pages, the watched URL paths of the fetched pages are reset
      * @return array<string, PageView|null> Existing pages by URL path, NULL if no page uses the URL
      */
     protected function reload( array $slugs, int $pos, array &$unloaded, string $domain ): array
@@ -197,6 +209,11 @@ trait Tree
             {
                 $next[] = $slug;
                 unset( $unloaded[$slug] );
+
+                // fetched again after the descendants of further pages only if a page or translation is saved with the URL path again
+                if( isset( $this->watched[$domain][$slug] ) ) {
+                    $this->watched[$domain][$slug] = false;
+                }
             }
         }
 
@@ -212,5 +229,27 @@ trait Tree
         if( isset( $this->watched[$domain][$path] ) ) {
             $this->watched[$domain][$path] = true;
         }
+    }
+
+
+    /**
+     * Returns the TYPO3 pages in the order they are imported, the descendants directly after their parent.
+     *
+     * @param Collection<int|string, Collection<int, mixed>> $pageMap TYPO3 pages grouped by parent ID
+     * @param Collection<int, mixed>|null $roots TYPO3 root pages, the top-level pages by default
+     * @return list<object> TYPO3 pages in import order
+     */
+    protected function treeOrder( Collection $pageMap, ?Collection $roots = null ): array
+    {
+        $list = [];
+        $stack = ( $roots ?? $pageMap->get( 0, Collection::make() ) )->reverse()->values()->all();
+
+        while( $page = array_pop( $stack ) )
+        {
+            $list[] = $page;
+            array_push( $stack, ...$pageMap->get( (int) $page->uid, Collection::make() )->reverse()->values()->all() );
+        }
+
+        return $list;
     }
 }

@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Import\Typo3;
 
 use Aimeos\Cms\Import\Database;
+use Aimeos\Cms\Import\Tables;
 use Aimeos\Cms\Import\Variants;
 use Aimeos\Cms\Utils;
 use Illuminate\Database\Connection;
@@ -22,14 +23,13 @@ class Reader
 {
     /** Columns of the page records which are used */
     protected const PAGE_COLUMNS = ['uid', 'pid', 'title', 'nav_title', 'seo_title', 'slug', 'doktype', 'is_siteroot', 'hidden', 'nav_hide',
-        'crdate', 'content_from_pid', 'shortcut', 'shortcut_mode', 'url', 'backend_layout', 'backend_layout_next_level', 'TSconfig',
+        'crdate', 'content_from_pid', 'shortcut', 'shortcut_mode', 'url', 'backend_layout', 'backend_layout_next_level',
         'sorting', 'sys_language_uid', 'l10n_parent', 'fe_group', 'starttime', 'endtime', 'extendToSubpages', 'mount_pid', 'l18n_cfg',
         'description', 'keywords', 'og_title', 'og_description', 'twitter_title', 'twitter_description', 'no_index', 'no_follow', 'canonical_link',
-        'tsconfig_includes', 'mount_pid_ol'];
+        'mount_pid_ol'];
 
     /** Columns of the pages which are only used in the default language and not fetched for the translations */
-    protected const DEFAULT_COLUMNS = ['crdate', 'content_from_pid', 'backend_layout', 'backend_layout_next_level', 'TSconfig', 'mount_pid', 'l18n_cfg',
-        'tsconfig_includes', 'mount_pid_ol'];
+    protected const DEFAULT_COLUMNS = ['crdate', 'content_from_pid', 'backend_layout', 'backend_layout_next_level', 'mount_pid', 'l18n_cfg', 'mount_pid_ol'];
 
     /** Columns of the content records which are used */
     protected const CONTENT_COLUMNS = ['uid', 'pid', 'CType', 'header', 'header_layout', 'header_link', 'subheader', 'bodytext', 'imageorient',
@@ -43,17 +43,23 @@ class Reader
         'description', 'link', 'crop'];
 
     /** Columns of the file records which are used */
-    protected const FILE_COLUMNS = ['uid', 'storage', 'identifier', 'name', 'extension', 'mime_type', 'size', 'creation_date', 'modification_date'];
+    protected const FILE_COLUMNS = ['uid', 'storage', 'identifier', 'name', 'extension', 'mime_type', 'size', 'creation_date', 'modification_date', 'sha1'];
 
     /** Columns of the file metadata which are used if the file references don't overwrite them */
     protected const METADATA_COLUMNS = ['file', 'sys_language_uid', 'title', 'alternative', 'description'];
 
+    /** Maximum number of cached file collections, folder collections can contain many files */
+    protected const CACHE_SIZE = 100;
 
-    /** @var array<string, array<int, string>> Column names by TYPO3 table name */
-    protected array $listings = [];
+
+    /** Lists the TYPO3 tables and their columns once */
+    protected Tables $tables;
 
     /** @var array<int, int>|null Storage UIDs of the sys_file records */
     protected ?array $storages = null;
+
+    /** @var array<int, array{refs: Collection<int, mixed>, type: string}|null> File references and types of the file collections or NULL if not available by UID */
+    protected array $collections = [];
 
 
     /**
@@ -63,6 +69,7 @@ class Reader
      */
     public function __construct( protected Connection $db )
     {
+        $this->tables = new Tables( $db );
     }
 
 
@@ -162,7 +169,7 @@ class Reader
             return Collection::make();
         }
 
-        $columns = array_flip( $this->listing( 'sys_redirect' ) );
+        $columns = array_flip( $this->tables->columns( 'sys_redirect' ) );
 
         foreach( ['deleted', 'disabled'] as $column )
         {
@@ -218,16 +225,16 @@ class Reader
 
 
     /**
-     * Fetches the file references of the Bootstrap Package items grouped by item UID.
+     * Fetches the file references of the records grouped by record UID.
      *
-     * The sys_file record of each reference is added as "sys_file" property.
+     * The sys_file record of each reference is added as "sys_file" property, the field in the "fieldname" property.
      *
-     * @param string $table Name of the item table
-     * @param array<int, int> $uids UIDs of the items
+     * @param string $table Name of the table the records are stored in, e.g. "tt_content"
      * @param array<int, string> $fields Names of the fields with the files
-     * @return Collection<int|string, mixed>
+     * @param array<int, int> $uids UIDs of the records
+     * @return Collection<int|string, Collection<int, mixed>>
      */
-    public function itemFileReferences( string $table, array $uids, array $fields ): Collection
+    public function references( string $table, array $fields, array $uids ): Collection
     {
         return $this->withFiles( Database::chunked( $uids, fn( $chunk ) => $this->referenceQuery()
             ->where( 'tablenames', $table )
@@ -254,37 +261,56 @@ class Reader
             return ['refs' => Collection::make(), 'skipped' => []];
         }
 
-        $query = $this->visible( 'sys_file_collection', $query->where( 'deleted', 0 )->where( 'hidden', 0 ) );
-        $collections = $query->whereIn( 'uid', $uids )->get()->keyBy( fn( $item ) => (int) $item->uid );
+        $entries = array_intersect_key( $this->collections, array_flip( $uids ) );
+
+        // the collections are used by many content elements and in all languages, so only the new ones are fetched
+        if( $missing = array_values( array_unique( array_filter( $uids, fn( $uid ) => !array_key_exists( $uid, $entries ) ) ) ) )
+        {
+            $query = $this->visible( 'sys_file_collection', $query->where( 'deleted', 0 )->where( 'hidden', 0 ) );
+            $collections = $query->whereIn( 'uid', $missing )->get()->keyBy( fn( $item ) => (int) $item->uid );
+
+            // the files of all static collections are fetched at once
+            $statics = $collections->filter( fn( $item ) => (string) ( $item->type ?? 'static' ) === 'static' )->keys()->all();
+            $staticRefs = $this->references( 'sys_file_collection', ['files'], $statics );
+
+            foreach( $missing as $uid )
+            {
+                $collection = $collections->get( $uid );
+                $type = (string) ( $collection->type ?? 'static' );
+
+                $entries[$uid] = $collection ? ['type' => $type, 'refs' => match( $type ) {
+                    'static' => Collection::make( $staticRefs->get( $uid ) ?? [] ),
+                    'folder' => $this->folderFiles( $collection ),
+                    default => Collection::make(),
+                }] : null;
+            }
+        }
+
+        // the used collections are moved to the end, so the least recently used ones are removed first
+        foreach( $entries as $uid => $entry )
+        {
+            unset( $this->collections[$uid] );
+            $this->collections[$uid] = $entry;
+        }
+
+        $this->collections = Database::limit( $this->collections, static::CACHE_SIZE, count( $entries ) );
         $refs = Collection::make();
         $skipped = [];
 
         // the collections are used in the order of the content element
         foreach( $uids as $uid )
         {
-            if( !( $collection = $collections->get( $uid ) ) ) {
+            if( !( $collection = $entries[$uid] ?? null ) ) {
                 continue;
             }
 
-            $type = (string) ( $collection->type ?? 'static' );
-
-            if( $type === 'static' )
+            if( in_array( $collection['type'], ['static', 'folder'], true ) )
             {
-                $refs = $refs->concat( $this->withFiles( $this->referenceQuery()
-                    ->where( 'tablenames', 'sys_file_collection' )
-                    ->where( 'fieldname', 'files' )
-                    ->where( 'uid_foreign', $uid )
-                    ->orderBy( 'sorting_foreign', 'asc' )
-                    ->get( $this->columns( 'sys_file_reference', self::REFERENCE_COLUMNS ) )
-                ) );
-            }
-            elseif( $type === 'folder' )
-            {
-                $refs = $refs->concat( $this->folderFiles( $collection ) );
+                $refs = $refs->concat( $collection['refs'] );
             }
             else
             {
-                $skipped[$uid] = $type;
+                $skipped[$uid] = $collection['type'];
             }
         }
 
@@ -312,10 +338,16 @@ class Reader
         // wildcards in the folder name match more files, they are removed afterwards
         $like = $folder . '%';
 
-        $files = $this->files()
+        $query = $this->files()
             ->where( 'storage', (int) $storage )
-            ->where( 'identifier', 'like', $like )
-            ->get( $this->columns( 'sys_file', self::FILE_COLUMNS ) )
+            ->where( 'identifier', 'like', $like );
+
+        // the files in subfolders aren't fetched for non-recursive collections, wildcards can't exclude files of the folder itself
+        if( empty( $collection->recursive ) ) {
+            $query->where( 'identifier', 'not like', $folder . '%/%' );
+        }
+
+        $files = $query->get( $this->columns( 'sys_file', self::FILE_COLUMNS ) )
             // the TYPO3 local driver lists the files in natural case-insensitive order of their identifiers
             ->sort( fn( $a, $b ) => strnatcasecmp( (string) $a->identifier, (string) $b->identifier ) );
 
@@ -341,7 +373,7 @@ class Reader
      */
     public function processedFiles( array $identifiers ): array
     {
-        if( !$identifiers || !( $query = $this->table( 'sys_file_processedfile' ) ) || !in_array( 'original', $this->listing( 'sys_file_processedfile' ), true ) ) {
+        if( !$identifiers || !( $query = $this->table( 'sys_file_processedfile' ) ) || !in_array( 'original', $this->tables->columns( 'sys_file_processedfile' ), true ) ) {
             return [];
         }
 
@@ -360,7 +392,7 @@ class Reader
      */
     public function hasColumn( string $table, string $column ): bool
     {
-        return $this->db->getSchemaBuilder()->hasTable( $table ) && in_array( $column, $this->listing( $table ), true );
+        return in_array( $column, $this->tables->columns( $table ), true );
     }
 
 
@@ -391,82 +423,22 @@ class Reader
 
 
     /**
-     * Fetches the sys_file_reference records of the content elements grouped by content element UID.
+     * Returns the base paths of all file storages keyed by storage UID.
      *
-     * The sys_file record of each reference is added as "sys_file" property.
+     * Storages with relative paths are below the public directory of TYPO3, e.g. "fileadmin". Storages of other
+     * drivers than "Local" and with absolute paths are outside of the public directory and can't be fetched by URL,
+     * so their base path is NULL. The legacy storage 0 has no record, its files are in the public directory itself.
      *
-     * @param array<int, int> $uids UIDs of the content elements
-     * @return Collection<int|string, mixed>
+     * @return array<int, string|null> Relative base paths without leading and trailing slash or NULL if the files aren't available
      */
-    public function fileReferences( array $uids ): Collection
-    {
-        return $this->withFiles( Database::chunked( $uids, fn( $chunk ) => $this->referenceQuery()
-            ->where( 'tablenames', 'tt_content' )
-            ->whereIn( 'fieldname', ['image', 'media', 'assets', 'icon_file'] )
-            ->whereIn( 'uid_foreign', $chunk )
-            ->orderBy( 'sorting_foreign', 'asc' )
-            ->get( $this->columns( 'sys_file_reference', self::REFERENCE_COLUMNS ) )
-        ) )->groupBy( 'uid_foreign' );
-    }
-
-
-    /**
-     * Fetches the media references of the accordion items grouped by accordion item UID.
-     *
-     * The sys_file record of each reference is added as "sys_file" property.
-     *
-     * @param array<int, int> $uids UIDs of the accordion items
-     * @return Collection<int|string, mixed>
-     */
-    public function accordionFileReferences( array $uids ): Collection
-    {
-        return $this->withFiles( Database::chunked( $uids, fn( $chunk ) => $this->referenceQuery()
-            ->where( 'tablenames', 'tx_bootstrappackage_accordion_item' )
-            ->where( 'fieldname', 'media' )
-            ->whereIn( 'uid_foreign', $chunk )
-            ->orderBy( 'sorting_foreign', 'asc' )
-            ->get( $this->columns( 'sys_file_reference', self::REFERENCE_COLUMNS ) )
-        ) )->groupBy( 'uid_foreign' );
-    }
-
-
-    /**
-     * Fetches the social media image references of the pages grouped by page UID.
-     *
-     * The sys_file record of each reference is added as "sys_file" property.
-     *
-     * @param array<int, int> $uids UIDs of the pages in default language or of their translations
-     * @return Collection<int|string, Collection<int, mixed>>
-     */
-    public function pageFileReferences( array $uids ): Collection
-    {
-        return $this->withFiles( Database::chunked( $uids, fn( $chunk ) => $this->referenceQuery()
-            ->where( 'tablenames', 'pages' )
-            ->whereIn( 'fieldname', ['og_image', 'twitter_image'] )
-            ->whereIn( 'uid_foreign', $chunk )
-            ->orderBy( 'sorting_foreign', 'asc' )
-            ->get( $this->columns( 'sys_file_reference', self::REFERENCE_COLUMNS ) )
-        ) )->groupBy( 'uid_foreign' )
-            // the Twitter card image is only used if there's no Open Graph image
-            ->map( fn( $refs ) => $refs->sortBy( fn( $ref ) => ( $ref->fieldname ?? 'og_image' ) === 'og_image' ? 0 : 1 )->values() );
-    }
-
-
-    /**
-     * Returns the base paths of the local file storages keyed by storage UID.
-     *
-     * Storages with relative paths are below the public directory of TYPO3, e.g. "fileadmin/",
-     * the legacy storage 0 refers to the public directory itself.
-     *
-     * @return array<int, string> Relative base paths without leading and trailing slash
-     */
-    public function storageBases(): array
+    public function storageConfigs(): array
     {
         $bases = [];
 
         foreach( $this->table( 'sys_file_storage' )?->where( 'deleted', 0 )->get() ?? [] as $storage )
         {
             $config = (string) ( $storage->configuration ?? '' );
+            $bases[(int) $storage->uid] = null;
 
             if( ( $storage->driver ?? 'Local' ) !== 'Local'
                 || !preg_match( '#<field index="basePath">\s*<value index="vDEF">([^<]*)</value>#', $config, $match )
@@ -481,26 +453,6 @@ class Reader
         }
 
         return $bases;
-    }
-
-
-    /**
-     * Fetches the image and background-image references of the carousel items grouped by carousel item UID.
-     *
-     * The sys_file record of each reference is added as "sys_file" property, the field in the "fieldname" property.
-     *
-     * @param array<int, int> $uids UIDs of the carousel items
-     * @return Collection<int|string, mixed>
-     */
-    public function carouselFileReferences( array $uids ): Collection
-    {
-        return $this->withFiles( Database::chunked( $uids, fn( $chunk ) => $this->referenceQuery()
-            ->where( 'tablenames', 'tx_bootstrappackage_carousel_item' )
-            ->whereIn( 'fieldname', ['image', 'background_image'] )
-            ->whereIn( 'uid_foreign', $chunk )
-            ->orderBy( 'sorting_foreign', 'asc' )
-            ->get( $this->columns( 'sys_file_reference', [...self::REFERENCE_COLUMNS, 'fieldname'] ) )
-        ) )->groupBy( 'uid_foreign' );
     }
 
 
@@ -520,37 +472,57 @@ class Reader
             return Collection::make();
         }
 
-        $query = $this->files();
+        $storages = null;
 
-        if( in_array( 'identifier_hash', $this->listing( 'sys_file' ), true ) )
+        if( in_array( 'identifier_hash', $this->tables->columns( 'sys_file' ), true ) )
         {
             // the hashes are case-insensitive for storages on case-insensitive file systems
-            $hashes = array_map( fn( $id ) => [sha1( $id ), sha1( mb_strtolower( $id ) )], $identifiers );
-            $query->whereIn( 'identifier_hash', array_values( array_unique( array_merge( ...$hashes ) ) ) );
-
-            if( in_array( 'storage', $this->listing( 'sys_file' ), true ) ) {
-                $query->whereIn( 'storage', $this->storages() );
-            }
+            $column = 'identifier_hash';
+            $values = array_merge( ...array_map( fn( $id ) => [sha1( $id ), sha1( mb_strtolower( $id ) )], $identifiers ) );
+            $storages = in_array( 'storage', $this->tables->columns( 'sys_file' ), true ) ? $this->storages() : null;
         }
         else
         {
-            $query->whereIn( 'identifier', array_merge( $identifiers, array_map( fn( $id ) => ltrim( $id, '/' ), $identifiers ) ) );
+            $column = 'identifier';
+            $values = array_merge( $identifiers, array_map( fn( $id ) => ltrim( $id, '/' ), $identifiers ) );
         }
 
-        $wanted = array_flip( $identifiers );
-        $result = [];
+        // the records of all chunks are ordered by UID, so the first file of an identifier doesn't depend on the chunks
+        $files = Database::chunked( $values, fn( $chunk ) => $this->files()->whereIn( $column, $chunk )
+            ->when( $storages !== null, fn( $query ) => $query->whereIn( 'storage', (array) $storages ) )
+            ->get( $this->columns( 'sys_file', self::FILE_COLUMNS ) ) )->sortBy( fn( $file ) => (int) $file->uid );
+
+        // TYPO3 hashes the lower case identifiers of files in case-insensitive storages, so the records can differ in case
+        $wanted = [];
+        foreach( $identifiers as $identifier ) {
+            $wanted[mb_strtolower( $identifier )][] = $identifier;
+        }
+
+        $result = $similar = [];
 
         // files with the same identifier in several storages are also available by "<storage>:<identifier>", the first one by identifier only
-        foreach( $query->orderBy( 'uid' )->get( $this->columns( 'sys_file', self::FILE_COLUMNS ) ) as $file )
+        foreach( $files as $file )
         {
-            if( isset( $wanted[$id = '/' . ltrim( (string) $file->identifier, '/' )] ) )
+            $id = '/' . ltrim( (string) $file->identifier, '/' );
+            $storage = (int) ( $file->storage ?? 0 );
+
+            foreach( $wanted[mb_strtolower( $id )] ?? [] as $identifier )
             {
-                $result[(int) ( $file->storage ?? 0 ) . ':' . $id] = $file;
-                $result[$id] ??= $file;
+                if( $identifier === $id )
+                {
+                    $result[$storage . ':' . $identifier] = $file;
+                    $result[$identifier] ??= $file;
+                }
+                else
+                {
+                    $similar[$storage . ':' . $identifier] ??= $file;
+                    $similar[$identifier] ??= $file;
+                }
             }
         }
 
-        return Collection::make( $result );
+        // records with the identifier in the same case are preferred over the ones which only differ in case
+        return Collection::make( $result + $similar );
     }
 
 
@@ -601,7 +573,7 @@ class Reader
      */
     public function translatedSlugs(): iterable
     {
-        if( !in_array( 'l10n_parent', $this->listing( 'pages' ), true ) ) {
+        if( !in_array( 'l10n_parent', $this->tables->columns( 'pages' ), true ) ) {
             return [];
         }
 
@@ -620,7 +592,7 @@ class Reader
      */
     public function translatedPages( array $uids, array $langUids ): Collection
     {
-        if( $langUids === [] || !in_array( 'l10n_parent', $this->listing( 'pages' ), true ) ) {
+        if( $langUids === [] || !in_array( 'l10n_parent', $this->tables->columns( 'pages' ), true ) ) {
             return Collection::make();
         }
 
@@ -668,7 +640,7 @@ class Reader
      */
     public function contentTranslations( array $uids, int $langUid ): Collection
     {
-        if( !in_array( 'l18n_parent', $this->listing( 'tt_content' ), true ) ) {
+        if( !in_array( 'l18n_parent', $this->tables->columns( 'tt_content' ), true ) ) {
             return Collection::make();
         }
 
@@ -693,13 +665,13 @@ class Reader
      */
     public function changed( array $uids ): array
     {
-        if( !in_array( 'tstamp', $this->listing( 'pages' ), true ) ) {
+        if( !in_array( 'tstamp', $this->tables->columns( 'pages' ), true ) ) {
             return [];
         }
 
         $queries = [fn( $chunk ) => $this->db->table( 'pages' )->whereIn( 'uid', $chunk )->get( ['uid', 'tstamp'] )];
 
-        if( in_array( 'l10n_parent', $this->listing( 'pages' ), true ) ) {
+        if( in_array( 'l10n_parent', $this->tables->columns( 'pages' ), true ) ) {
             $queries[] = fn( $chunk ) => $this->latest( 'pages', 'l10n_parent', $chunk );
         }
 
@@ -707,16 +679,22 @@ class Reader
         foreach( ['tt_content', 'sys_file_reference', 'tx_bootstrappackage_accordion_item', 'tx_bootstrappackage_carousel_item',
             'tx_bootstrappackage_tab_item', 'tx_bootstrappackage_card_group_item', 'tx_bootstrappackage_timeline_item', 'tx_bootstrappackage_icon_group_item'] as $table )
         {
-            if( count( array_intersect( ['pid', 'tstamp'], $this->listing( $table ) ) ) === 2 ) {
+            if( count( array_intersect( ['pid', 'tstamp'], $this->tables->columns( $table ) ) ) === 2 ) {
                 $queries[] = fn( $chunk ) => $this->latest( $table, 'pid', $chunk );
             }
         }
 
         $now = time();
+        $scheduled = [['pages', 'uid'], ['tt_content', 'pid']];
 
-        foreach( ['pages' => 'uid', 'tt_content' => 'pid'] as $table => $column )
+        // translated pages are shown or hidden on their own schedule
+        if( in_array( 'l10n_parent', $this->tables->columns( 'pages' ), true ) ) {
+            $scheduled[] = ['pages', 'l10n_parent'];
+        }
+
+        foreach( $scheduled as [$table, $column] )
         {
-            if( in_array( 'starttime', $columns = $this->listing( $table ), true ) ) {
+            if( in_array( 'starttime', $columns = $this->tables->columns( $table ), true ) ) {
                 $queries[] = fn( $chunk ) => $this->latest( $table, $column, $chunk, 'starttime', fn( $query ) => $query->where( 'starttime', '<=', $now ) );
             }
 
@@ -728,7 +706,7 @@ class Reader
         // replaced files and changed metadata like alternative texts change the pages using them
         foreach( ['sys_file' => 'uid', 'sys_file_metadata' => 'file'] as $table => $key )
         {
-            if( in_array( 'uid_local', $this->listing( 'sys_file_reference' ), true ) && count( array_intersect( [$key, 'tstamp'], $this->listing( $table ) ) ) === 2 )
+            if( in_array( 'uid_local', $this->tables->columns( 'sys_file_reference' ), true ) && count( array_intersect( [$key, 'tstamp'], $this->tables->columns( $table ) ) ) === 2 )
             {
                 $queries[] = fn( $chunk ) => $this->db->table( 'sys_file_reference' )
                     ->join( $table . ' as f', 'f.' . $key, '=', 'sys_file_reference.uid_local' )
@@ -808,19 +786,7 @@ class Reader
      */
     protected function columns( string $table, array $only ): array
     {
-        return array_values( array_intersect( $this->listing( $table ), $only ) );
-    }
-
-
-    /**
-     * Returns the column names of the TYPO3 table which are fetched only once.
-     *
-     * @param string $table TYPO3 table name
-     * @return array<int, string> Column names
-     */
-    protected function listing( string $table ): array
-    {
-        return $this->listings[$table] ??= $this->db->getSchemaBuilder()->getColumnListing( $table );
+        return array_values( array_intersect( $this->tables->columns( $table ), $only ) );
     }
 
 
@@ -870,7 +836,7 @@ class Reader
      */
     protected function visible( string $table, Builder $query ): Builder
     {
-        $columns = array_flip( $this->listing( $table ) );
+        $columns = array_flip( $this->tables->columns( $table ) );
         $now = time();
 
         if( isset( $columns['t3ver_wsid'] ) ) {
@@ -904,11 +870,7 @@ class Reader
     protected function withFiles( Collection $refs ): Collection
     {
         $uids = $refs->map( fn( $ref ) => (int) $ref->uid_local )->unique()->values()->all();
-        $files = Database::chunked( $uids, fn( $chunk ) => $this->files()
-            ->whereIn( 'uid', $chunk )
-            ->get( $this->columns( 'sys_file', self::FILE_COLUMNS ) )
-        )->keyBy( fn( $file ) => (int) $file->uid );
-
+        $files = $this->filesByUid( $uids );
         $metadata = Collection::make();
 
         if( $this->table( 'sys_file_metadata' ) && ( $columns = $this->columns( 'sys_file_metadata', self::METADATA_COLUMNS ) ) )
@@ -917,9 +879,15 @@ class Reader
             $langs = $refs->map( fn( $ref ) => max( 0, (int) ( $ref->sys_language_uid ?? 0 ) ) )->push( 0 )->unique()->values()->all();
             $metadata = Database::chunked( $uids, function( $chunk ) use ( $columns, $langs ) {
                 $query = $this->db->table( 'sys_file_metadata' )->whereIn( 'file', $chunk );
+                $available = $this->tables->columns( 'sys_file_metadata' );
+
+                // the metadata is versioned in workspaces, unpublished drafts must not overwrite the live texts
+                if( in_array( 't3ver_wsid', $available, true ) ) {
+                    $query->where( 't3ver_wsid', 0 );
+                }
 
                 // the metadata of the languages of the references is used, the one of the default language otherwise
-                if( in_array( 'sys_language_uid', $this->listing( 'sys_file_metadata' ), true ) ) {
+                if( in_array( 'sys_language_uid', $available, true ) ) {
                     $query->whereIn( 'sys_language_uid', $langs );
                 }
 
@@ -951,7 +919,7 @@ class Reader
     protected function files(): Builder
     {
         $query = $this->db->table( 'sys_file' );
-        return in_array( 'missing', $this->listing( 'sys_file' ), true ) ? $query->where( 'missing', 0 ) : $query;
+        return in_array( 'missing', $this->tables->columns( 'sys_file' ), true ) ? $query->where( 'missing', 0 ) : $query;
     }
 
 
@@ -960,6 +928,6 @@ class Reader
      */
     public function table( string $name ): ?Builder
     {
-        return $this->db->getSchemaBuilder()->hasTable( $name ) ? $this->db->table( $name ) : null;
+        return $this->tables->has( $name ) ? $this->db->table( $name ) : null;
     }
 }

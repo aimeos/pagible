@@ -22,6 +22,19 @@ use Illuminate\Support\Collection;
  */
 trait Prune
 {
+    /** @var array<string, bool> Compact IDs of the page variants created or updated by this import, see Drupal\Prune::key() */
+    protected array $saved = [];
+
+
+    /**
+     * Resets the saved variants of a previous run of the command.
+     */
+    protected function resetSaved(): void
+    {
+        $this->saved = [];
+    }
+
+
     /**
      * Lists the pages, translations and shared elements of previous imports which weren't updated by this import.
      *
@@ -39,6 +52,15 @@ trait Prune
         if( $this->option( 'prune' ) && ( $ids = $prune->trashable( $stale, $elements, $this->createdFiles->values()->map( strval( ... ) )->all(), $this->failed ) ) ) {
             $this->trash( $ids );
         }
+    }
+
+
+    /**
+     * Remembers the page variant as saved by this import, so it's not reported as stale.
+     */
+    protected function markSaved( string $variantId ): void
+    {
+        $this->saved[Drupal\Prune::key( $variantId )] = true;
     }
 
 

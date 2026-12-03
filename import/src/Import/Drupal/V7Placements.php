@@ -17,10 +17,6 @@ use Illuminate\Support\Str;
  */
 class V7Placements
 {
-    /** @var array<string, array<string, mixed>> Configuration in the format of Drupal 8 by name */
-    protected array $configs = [];
-
-
     /**
      * @param Connection $db Connection to the Drupal database
      * @param V7Db $d7 Tables, variables, locales and records of the Drupal 7 database
@@ -32,17 +28,67 @@ class V7Placements
 
 
     /**
-     * Adds the block placements to the configuration.
+     * Adds the block placements in the default theme to the configuration.
      *
      * @param array<string, array<string, mixed>> $configs Configuration in the format of Drupal 8 by name
      * @return array<string, array<string, mixed>> Configuration including the block placements
      */
     public function configs( array $configs ): array
     {
-        $this->configs = $configs;
-        $this->placements();
+        $theme = (string) ( $this->d7->variable( 'theme_default' ) ?? 'bartik' );
+        $names = $this->d7->exists( 'role' ) ? $this->db->table( 'role' )->pluck( 'name', 'rid' )->all() : [];
 
-        return $this->configs;
+        $configs = $this->contexts( $theme, $names, $configs );
+
+        if( !$this->d7->exists( 'block' ) ) {
+            return $configs;
+        }
+
+        $rows = $this->db->table( 'block' )->where( 'theme', $theme )->where( 'status', 1 )->where( 'region', '!=', '-1' )->get();
+        $types = $this->conditions( 'block_node_type', 'type' );
+        $roles = $this->conditions( 'block_role', 'rid' );
+        $langs = $this->conditions( 'block_language', 'language' );
+
+        foreach( $rows as $row )
+        {
+            $key = $row->module . ':' . $row->delta;
+            $pages = trim( (string) $row->pages );
+            $visibility = [];
+
+            // blocks only shown on the listed pages without pages are never shown
+            if( (int) $row->visibility === 1 && $pages === '' ) {
+                continue;
+            }
+
+            if( (int) $row->visibility === 2 ) {
+                $visibility['php'] = ['id' => 'php'];
+            } elseif( $pages !== '' ) {
+                $visibility['request_path'] = $this->requestPath( array_map( trim( ... ), preg_split( '/\R/', $pages ) ?: [] ), (int) $row->visibility === 0 );
+            }
+
+            if( $list = $types[$key] ?? [] ) {
+                $visibility['node_type'] = $this->condition( 'node_type', 'bundles', $list );
+            }
+
+            if( $list = $roles[$key] ?? [] ) {
+                $visibility['user_role'] = $this->condition( 'user_role', 'roles', array_map( fn( $rid ) => $this->d7->role( (int) $rid, (string) ( $names[$rid] ?? $rid ) ), $list ) );
+            }
+
+            if( $list = $langs[$key] ?? [] ) {
+                $visibility['language'] = $this->condition( 'language', 'langcodes', $list );
+            }
+
+            $configs['block.block.' . Str::slug( $row->module . '_' . $row->delta, '_' )] = [
+                'theme' => $theme,
+                'status' => true,
+                'region' => (string) $row->region,
+                'weight' => (int) $row->weight,
+                'plugin' => V7Blocks::plugin( (string) $row->module, (string) $row->delta ),
+                'visibility' => $visibility,
+            ];
+        }
+
+        return $configs;
     }
 
 
@@ -82,11 +128,13 @@ class V7Placements
      *
      * @param string $theme Name of the default theme
      * @param array<int|string, string> $names Role names by role ID
+     * @param array<string, array<string, mixed>> $configs Configuration in the format of Drupal 8 by name
+     * @return array<string, array<string, mixed>> Configuration including the block placements of the contexts
      */
-    protected function contexts( string $theme, array $names ): void
+    protected function contexts( string $theme, array $names, array $configs ): array
     {
         if( !$this->d7->exists( 'context' ) ) {
-            return;
+            return $configs;
         }
 
         // exported contexts which are disabled are TRUE
@@ -114,7 +162,7 @@ class V7Placements
                 $module = (string) ( $block['module'] ?? '' );
                 $delta = (string) ( $block['delta'] ?? '' );
 
-                $this->configs['block.block.context_' . Str::slug( $name . '_' . $module . '_' . $delta, '_' )] = [
+                $configs['block.block.context_' . Str::slug( $name . '_' . $module . '_' . $delta, '_' )] = [
                     'theme' => $theme,
                     'status' => true,
                     'region' => (string) ( $block['region'] ?? '' ),
@@ -124,6 +172,8 @@ class V7Placements
                 ];
             }
         }
+
+        return $configs;
     }
 
     /**
@@ -180,65 +230,6 @@ class V7Placements
         }
 
         return $visibility;
-    }
-
-    /**
-     * Adds the block placements in the default theme.
-     */
-    protected function placements(): void
-    {
-        $theme = (string) ( $this->d7->variable( 'theme_default' ) ?? 'bartik' );
-        $names = $this->d7->exists( 'role' ) ? $this->db->table( 'role' )->pluck( 'name', 'rid' )->all() : [];
-
-        $this->contexts( $theme, $names );
-
-        if( !$this->d7->exists( 'block' ) ) {
-            return;
-        }
-
-        $rows = $this->db->table( 'block' )->where( 'theme', $theme )->where( 'status', 1 )->where( 'region', '!=', '-1' )->get();
-        $types = $this->conditions( 'block_node_type', 'type' );
-        $roles = $this->conditions( 'block_role', 'rid' );
-        $langs = $this->conditions( 'block_language', 'language' );
-
-        foreach( $rows as $row )
-        {
-            $key = $row->module . ':' . $row->delta;
-            $pages = trim( (string) $row->pages );
-            $visibility = [];
-
-            // blocks only shown on the listed pages without pages are never shown
-            if( (int) $row->visibility === 1 && $pages === '' ) {
-                continue;
-            }
-
-            if( (int) $row->visibility === 2 ) {
-                $visibility['php'] = ['id' => 'php'];
-            } elseif( $pages !== '' ) {
-                $visibility['request_path'] = $this->requestPath( array_map( trim( ... ), preg_split( '/\R/', $pages ) ?: [] ), (int) $row->visibility === 0 );
-            }
-
-            if( $list = $types[$key] ?? [] ) {
-                $visibility['node_type'] = $this->condition( 'node_type', 'bundles', $list );
-            }
-
-            if( $list = $roles[$key] ?? [] ) {
-                $visibility['user_role'] = $this->condition( 'user_role', 'roles', array_map( fn( $rid ) => $this->d7->role( (int) $rid, (string) ( $names[$rid] ?? $rid ) ), $list ) );
-            }
-
-            if( $list = $langs[$key] ?? [] ) {
-                $visibility['language'] = $this->condition( 'language', 'langcodes', $list );
-            }
-
-            $this->configs['block.block.' . Str::slug( $row->module . '_' . $row->delta, '_' )] = [
-                'theme' => $theme,
-                'status' => true,
-                'region' => (string) $row->region,
-                'weight' => (int) $row->weight,
-                'plugin' => V7Blocks::plugin( (string) $row->module, (string) $row->delta ),
-                'visibility' => $visibility,
-            ];
-        }
     }
 
     /**

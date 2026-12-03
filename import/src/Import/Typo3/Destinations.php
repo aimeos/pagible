@@ -26,9 +26,9 @@ class Destinations
      *
      * @param Collection<int, \stdClass> $t3Pages Selected TYPO3 pages
      * @param \Closure(\stdClass): string $domain Returns the domain of the TYPO3 page
-     * @param (\Closure(object): bool)|null $isRoot Tests if the TYPO3 page is imported as root page of its domain
+     * @param \Closure(object): bool $isRoot Tests if the TYPO3 page is imported as root page of its domain
      */
-    public function __construct( Collection $t3Pages, \Closure $domain, protected ?\Closure $isRoot = null )
+    public function __construct( Collection $t3Pages, \Closure $domain, protected \Closure $isRoot )
     {
         $this->pages = $t3Pages->groupBy( $domain )->map( fn( $pages, $domain ) => Pages::findAll(
             ['domain' => (string) $domain], 'path', $pages->map( fn( $page ) => Urls::slug( $page->slug ) )->all()
@@ -38,48 +38,27 @@ class Destinations
 
     /**
      * Returns the existing page of the TYPO3 page, the root page of the domain for TYPO3 root pages.
+     *
+     * @param bool $restore TRUE to restore trashed pages, FALSE to return trashed pages as they are
      */
-    public function find( object $t3Page, string $domain ): ?PageView
+    public function find( object $t3Page, string $domain, bool $restore = true ): ?PageView
     {
-        if( $this->root( $t3Page ) ) {
-            return Pages::find( ['tag' => Pages::TAG_ROOT, 'domain' => $domain] );
+        if( ( $this->isRoot )( $t3Page ) )
+        {
+            $where = ['tag' => Pages::TAG_ROOT, 'domain' => $domain];
+        }
+        else
+        {
+            $path = Urls::slug( $t3Page->slug ?? null );
+
+            if( array_key_exists( $path, $this->pages[$domain] ?? [] ) && ( !$restore || !$this->pages[$domain][$path]?->trashed() ) ) {
+                return $this->pages[$domain][$path];
+            }
+
+            $where = ['domain' => $domain, 'path' => $path];
         }
 
-        $path = Urls::slug( $t3Page->slug ?? null );
-
-        if( array_key_exists( $path, $this->pages[$domain] ?? [] ) && !$this->pages[$domain][$path]?->trashed() ) {
-            return $this->pages[$domain][$path];
-        }
-
-        return Pages::find( ['domain' => $domain, 'path' => $path] );
-    }
-
-
-    /**
-     * Returns the existing page of the TYPO3 page including trashed ones without restoring them, the root page of the domain for TYPO3 root pages.
-     */
-    public function peek( object $t3Page, string $domain ): ?PageView
-    {
-        if( $this->root( $t3Page ) ) {
-            return PageView::withTrashed()->where( ['tag' => Pages::TAG_ROOT, 'domain' => $domain] )->first();
-        }
-
-        $path = Urls::slug( $t3Page->slug ?? null );
-
-        if( array_key_exists( $path, $this->pages[$domain] ?? [] ) ) {
-            return $this->pages[$domain][$path];
-        }
-
-        return PageView::withTrashed()->where( ['domain' => $domain, 'path' => $path] )->first();
-    }
-
-
-    /**
-     * Tests if the TYPO3 page is imported as root page of its domain.
-     */
-    protected function root( object $t3Page ): bool
-    {
-        return $this->isRoot ? ( $this->isRoot )( $t3Page ) : (int) ( $t3Page->pid ?? 0 ) === 0 || !empty( $t3Page->is_siteroot );
+        return $restore ? Pages::find( $where ) : PageView::withTrashed()->where( $where )->first();
     }
 
 

@@ -7,11 +7,12 @@
 
 namespace Aimeos\Cms\Import\WordPress;
 
+use Aimeos\Cms\Import\Database;
 use Aimeos\Cms\Import\Date;
+use Aimeos\Cms\Import\InvalidOption;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\LazyCollection;
 
 
 /**
@@ -40,58 +41,43 @@ class Reader
     protected const TEXT_COLUMNS = ['post_excerpt', 'post_content'];
     /** @var int Number of attachment IDs and URLs fetched by one query */
     protected const BASENAME_CHUNK_SIZE = 5000;
+    /** @var int Number of reusable blocks and posts using them fetched by one query, cursors buffer the whole result on most databases */
+    protected const PATTERN_CHUNK_SIZE = 500;
     /** @var array<int, string> Status of the imported posts, scheduled and private posts are imported as disabled pages */
     public const STATUSES = ['publish', 'future', 'private'];
-    /** @var int Maximum depth of reusable blocks used inside of other reusable blocks */
-    protected const REUSABLE_DEPTH = 10;
-
-    /** @var string Blocks whose attributes can be bound to custom fields or overridden in synced patterns, except list items */
-    protected const BOUND_BLOCKS = '/(<!--\s*wp:(?:core\/)?(paragraph|heading|button|image)\s+(\{(?:(?!-->).)*?\})\s*-->)(.*?)(<!--\s*\/wp:(?:core\/)?\2\s*-->)/s';
-
-    /** @var string List items with attributes followed by their own text up to a nested list or the end of the item */
-    protected const BOUND_ITEMS = '/(<!--\s*wp:(?:core\/)?list-item\s+(\{(?:(?!-->).)*?\})\s*-->\s*<li\b[^>]*>)(?:(?!<!--\s*\/?wp:|<\/li>|<[uo]l\b).)*/s';
-
-    /** @var string Attributes of all blocks which can be bound to custom fields */
-    protected const BOUND_ATTRS = '/<!--\s*wp:(?:core\/)?(?:paragraph|heading|button|image|list-item)\s+(\{(?:(?!-->).)*?\})\s*-->/s';
-
-    /** @var array<string, list<string>> Attributes of the blocks supported by block bindings like in WordPress */
-    protected const BINDABLE = [
-        'paragraph' => ['content'],
-        'heading' => ['content'],
-        'list-item' => ['content'],
-        'image' => ['id', 'url', 'title', 'alt', 'caption'],
-        'button' => ['url', 'text', 'linkTarget', 'rel'],
+    /** @var array<int, string> Options used by the import which are fetched at once, the user roles are added with the table prefix */
+    protected const OPTIONS = [
+        'siteurl', 'home', 'default_category', 'blog_public', 'WPLANG', 'blogname', 'blogdescription', 'date_format', 'wpseo_titles',
+        'rank-math-options-titles', 'active_plugins', 'permalink_structure', 'category_base', 'tag_base', 'upload_path', 'upload_url_path',
     ];
-
-    /** @var array<int, string> Post meta keys of Yoast SEO and Rank Math with the SEO settings of the posts */
-    public const SEO_KEYS = [
-        '_yoast_wpseo_title', '_yoast_wpseo_metadesc', '_yoast_wpseo_canonical', '_yoast_wpseo_meta-robots-noindex', '_yoast_wpseo_meta-robots-nofollow',
-        '_yoast_wpseo_opengraph-title', '_yoast_wpseo_opengraph-description', '_yoast_wpseo_focuskw',
-        'rank_math_title', 'rank_math_description', 'rank_math_canonical_url', 'rank_math_robots', 'rank_math_facebook_title', 'rank_math_facebook_description',
-        'rank_math_focus_keyword',
-    ];
-    /** @var array<int, string> Post meta keys of Yoast SEO and Rank Math with the primary category of the posts used by their permalinks */
-    public const PRIMARY_KEYS = ['_yoast_wpseo_primary_category', 'rank_math_primary_category'];
-    /** @var array<string, string> Patterns matching the active plugin files of Yoast SEO and Rank Math by plugin */
-    public const SEO_PLUGINS = ['yoast' => '#^wordpress-seo(?:-premium)?/#', 'rankMath' => '#^seo-by-rank-math(?:-pro)?/#'];
 
     /** @var string|null|false Base URL of the uploads from the options, NULL if not available, FALSE if not fetched yet */
     protected string|null|false $uploads = false;
     /** @var int|false|null ID of the default category, FALSE if the taxonomy tables aren't available, NULL if not fetched yet */
-    protected int|false|null $terms = null;
+    protected int|false|null $defaultCategory = null;
+    /** @var array{0: string, 1: array<int, array<string, mixed>>|null}|null Post IDs of the last chunk and their term rows, see termRows() */
+    protected ?array $termRows = null;
     /** @var array<int, string>|false|null Active plugins of the site and the network, FALSE if unknown and NULL if not fetched yet */
     protected array|false|null $plugins = null;
+    /** @var array<string, mixed> Values of the fetched options by name, NULL for missing options */
+    protected array $options = [];
+    /** @var array{0: string, 1: array<int, array<string, mixed>>}|null Post IDs of the last chunk and their post meta rows, see postMeta() */
+    protected ?array $postMeta = null;
+    /** @var array<int|string, array<int, string>>|null Former dates fetched together with the former slugs by post ID, see oldDates() */
+    protected ?array $oldDates = null;
+    /** @var array{0: string, 1: int}|null Prefix of the multisite network and blog ID, NULL if not fetched yet, see networkPrefix() */
+    protected ?array $networkPrefix = null;
 
     /**
      * @param Connection $db Connection to the WordPress database
      * @param string $prefix Prefix of the WordPress tables, the $table_prefix of wp-config.php
-     * @throws \InvalidArgumentException If the prefix contains other characters than letters, digits and underscores
+     * @throws InvalidOption If the prefix contains other characters than letters, digits and underscores
      */
     public function __construct( protected Connection $db, protected string $prefix = 'wp_' )
     {
         // WordPress itself refuses to run with other characters in $table_prefix
         if( preg_match( '/[^a-z0-9_]/i', $prefix ) ) {
-            throw new \InvalidArgumentException( "Invalid WordPress table prefix: {$prefix}" );
+            throw new InvalidOption( "Invalid WordPress table prefix: {$prefix}" );
         }
     }
 
@@ -103,24 +89,26 @@ class Reader
      * because the guid is the URL at the time of the upload and isn't changed if the file is replaced.
      *
      * @param array<int|string> $ids IDs of the attachments, e.g. of the images used by one chunk of posts
-     * @return array<int|string, array{guid: string, title: string, mime: string, url: string, alt: string}> Attachments by ID
+     * @return array<int|string, array{guid: string, title: string, mime: string, url: string, alt: string, modified: string}> Attachments by ID
      */
     public function attachments( array $ids ): array
     {
         $attachments = [];
         $table = $this->prefix . 'posts';
 
-        foreach( array_chunk( array_values( array_unique( $ids ) ), \Aimeos\Cms\DB::IN_SIZE ) as $chunk )
-        {
-            // the alternative text is shown by WordPress for featured images and the images of gallery shortcodes
-            $query = $this->images()->whereIn( $table . '.ID', $chunk )->leftJoin( $this->prefix . 'postmeta as attached', fn( $join ) => $join
+        // the alternative text is shown by WordPress for featured images and the images of gallery shortcodes
+        $rows = Database::chunked( $ids, fn( $chunk ) => $this->imageQuery()->whereIn( $table . '.ID', $chunk )
+            ->leftJoin( $this->prefix . 'postmeta as attached', fn( $join ) => $join
                 ->on( 'attached.post_id', '=', $table . '.ID' )->where( 'attached.meta_key', '=', '_wp_attached_file' ) )
-                ->leftJoin( $this->prefix . 'postmeta as alt', fn( $join ) => $join
-                ->on( 'alt.post_id', '=', $table . '.ID' )->where( 'alt.meta_key', '=', '_wp_attachment_image_alt' ) );
+            ->leftJoin( $this->prefix . 'postmeta as alt', fn( $join ) => $join
+                ->on( 'alt.post_id', '=', $table . '.ID' )->where( 'alt.meta_key', '=', '_wp_attachment_image_alt' ) )
+            // WordPress uses the first one of duplicate meta rows
+            ->orderBy( $table . '.ID' )->orderBy( 'attached.meta_id' )->orderBy( 'alt.meta_id' )
+            // the modification date identifies the content of the file, so replaced files get a new ID
+            ->get( [$table . '.ID', 'guid', 'post_title', 'post_mime_type', 'post_modified_gmt', 'attached.meta_value as attached_file', 'alt.meta_value as alt'] ) );
 
-            foreach( $query->get( [$table . '.ID', 'guid', 'post_title', 'post_mime_type', 'attached.meta_value as attached_file', 'alt.meta_value as alt'] ) as $attachment ) {
-                $attachments[$this->id( $attachment )] = $this->attachment( $attachment );
-            }
+        foreach( $rows as $attachment ) {
+            $attachments[$this->id( $attachment )] ??= $this->attachment( $attachment );
         }
 
         return $attachments;
@@ -140,7 +128,7 @@ class Reader
      */
     public function basenames(): \Generator
     {
-        foreach( $this->images()->select( 'ID', 'guid' )->lazyById( static::BASENAME_CHUNK_SIZE, 'ID' ) as $attachment ) {
+        foreach( $this->imageQuery()->select( 'ID', 'guid' )->lazyById( static::BASENAME_CHUNK_SIZE, 'ID' ) as $attachment ) {
             yield basename( $this->guid( $attachment ) ) => $this->id( $attachment );
         }
     }
@@ -185,19 +173,19 @@ class Reader
     /**
      * Fetches the footnotes of the posts which use the footnotes of the block editor (WordPress 6.3+).
      *
-     * @param array<int|string, string> $contents Post contents by post ID, the footnotes are only fetched for posts with footnotes
+     * @param array<int|string, string> $contents Post contents by post ID without "core/" in the block names, see Blocks::normalize()
      * @return array<int|string, array<string, string>> HTML texts of the footnotes by their ID by post ID
      */
     public function footnotes( array $contents ): array
     {
-        $ids = array_keys( array_filter( $contents, fn( $content ) => str_contains( $content, 'data-fn' ) || preg_match( '/wp:(?:core\/)?footnotes\b/', $content ) ) );
+        $ids = array_keys( array_filter( $contents, fn( $content ) => str_contains( $content, 'data-fn' ) || preg_match( '/wp:footnotes\b/', $content ) ) );
         $result = [];
 
         if( $ids === [] ) {
             return [];
         }
 
-        $rows = $this->db->table( $this->prefix . 'postmeta' )->where( 'meta_key', 'footnotes' )->whereIn( 'post_id', $ids )->pluck( 'meta_value', 'post_id' );
+        $rows = array_intersect_key( $this->metaValues( array_keys( $contents ), 'footnotes' ), array_flip( $ids ) );
 
         foreach( $rows as $postId => $json )
         {
@@ -214,346 +202,79 @@ class Reader
 
 
     /**
-     * Adds the IDs of the images attached to the post to gallery shortcodes without "ids" or "include" attribute.
+     * Fetches the image attachments for the gallery shortcodes, see Shortcode::galleries().
      *
-     * Like gallery_shortcode() of WordPress, these galleries show the images whose parent is the post or the
-     * post in the "id" attribute. They are sorted by the "orderby" (default "menu_order ID") and "order"
-     * attributes, images in the "exclude" attribute are left out. Random order is replaced by the default one.
-     *
-     * The images in the "ids" attribute are shown in their order unless the shortcode has an "orderby" attribute,
-     * the ones in the "include" attribute of old galleries are sorted by "menu_order ID" by default. Sorted IDs
-     * replace the ones of the shortcode, images which don't exist are left out like by WordPress.
-     *
-     * @param array<int|string, string> $contents Post contents by post ID
-     * @return array<int|string, string> Post contents with the attachment IDs added to the gallery shortcodes by post ID
+     * @param string $column "post_parent" for the images attached to the posts or "ID" for the images by ID
+     * @param array<int, int> $ids IDs of the parent posts or the images
+     * @return array<int, array<string, mixed>> Images with ID, parent, menu order, title, name and dates
      */
-    public function galleries( array $contents ): array
+    public function images( string $column, array $ids ): array
     {
-        $parents = $included = [];
-
-        foreach( $contents as $postId => $content )
-        {
-            foreach( $this->shortcodes( $content, 'gallery' ) as $attrs )
-            {
-                if( !( $ids = Shortcode::ids( $attrs ) ) ) {
-                    $parents[] = $this->galleryParent( $attrs, $postId );
-                } elseif( $this->gallerySorted( $attrs ) ) {
-                    array_push( $included, ...$ids );
-                }
-            }
-        }
-
-        $parents = array_values( array_unique( array_filter( $parents ) ) );
-        $included = array_values( array_unique( $included ) );
-
-        if( !$parents && !$included ) {
-            return $contents;
-        }
-
-        $children = $images = [];
         $columns = ['ID', 'post_parent', 'menu_order', 'post_title', 'post_name', 'post_date', 'post_modified'];
 
-        foreach( array_chunk( $parents, \Aimeos\Cms\DB::IN_SIZE ) as $chunk )
-        {
-            foreach( $this->images()->whereIn( 'post_parent', $chunk )->get( $columns ) as $row ) {
-                $children[(int) get_object_vars( $row )['post_parent']][] = get_object_vars( $row );
-            }
-        }
-
-        foreach( array_chunk( $included, \Aimeos\Cms\DB::IN_SIZE ) as $chunk )
-        {
-            foreach( $this->images()->whereIn( 'ID', $chunk )->get( $columns ) as $row ) {
-                $images[(int) get_object_vars( $row )['ID']] = get_object_vars( $row );
-            }
-        }
-
-        foreach( $contents as $postId => $content )
-        {
-            if( !str_contains( $content, '[gallery' ) ) {
-                continue;
-            }
-
-            $contents[$postId] = (string) preg_replace_callback( Shortcode::pattern(), function( $m ) use ( $children, $images, $postId ) {
-                if( $m[2] !== 'gallery' || $m[1] === '[' ) {
-                    return $m[0];
-                }
-
-                if( $ids = Shortcode::ids( $attrs = Shortcode::attributes( $m[3] ) ) )
-                {
-                    if( !$this->gallerySorted( $attrs ) ) {
-                        return $m[0];
-                    }
-
-                    // the "exclude" attribute is only used for the attached images
-                    $ids = $this->galleryIds( array_values( array_intersect_key( $images, array_flip( $ids ) ) ), array_diff_key( $attrs, ['exclude' => ''] ) );
-                }
-                else
-                {
-                    $ids = $this->galleryIds( $children[$this->galleryParent( $attrs, $postId )] ?? [], $attrs );
-                }
-
-                // the IDs are added after the other attributes, so an empty "ids" attribute doesn't replace them
-                return $ids ? '[gallery' . $m[3] . ' ids="' . implode( ',', $ids ) . '"' . substr( $m[0], strlen( '[gallery' . $m[3] ) ) : $m[0];
-            }, $content );
-        }
-
-        return $contents;
+        return Database::chunked( $ids, fn( $chunk ) => $this->imageQuery()->whereIn( $column, $chunk )->get( $columns ) )
+            ->map( fn( $row ) => get_object_vars( $row ) )->values()->all();
     }
 
 
     /**
-     * Replaces the playlist shortcodes by audio or video shortcodes with the URLs of their files like wp_playlist_shortcode().
+     * Fetches the audio and video attachments for the playlist, video and audio shortcodes, see Shortcode::playlists().
      *
-     * Playlists show the audio files (or the video files if the "type" attribute is "video") in the "ids" or "include"
-     * attribute or the ones attached to the post like galleries. Playlists without files are kept, so the converter can
-     * report them.
-     *
-     * Video and audio shortcodes without URL get the URL of the first video or audio file attached to the post like
-     * wp_video_shortcode() and wp_audio_shortcode(), the ones without attached file are kept too.
-     *
-     * @param array<int|string, string> $contents Post contents by post ID
-     * @return array<int|string, string> Post contents with the playlists replaced by post ID
+     * @param array<int, int> $ids IDs of the attachments
+     * @param array<int, int> $parents IDs of the posts whose attached files are fetched
+     * @return array<int, array<string, mixed>> Files with URL, ID, parent, menu order, title, name, dates and mime type
      */
-    public function playlists( array $contents ): array
+    public function media( array $ids, array $parents ): array
     {
-        $ids = $parents = [];
-
-        foreach( $contents as $postId => $content )
-        {
-            foreach( $this->shortcodes( $content, 'playlist' ) as $attrs )
-            {
-                if( $list = Shortcode::ids( $attrs ) ) {
-                    array_push( $ids, ...$list );
-                } else {
-                    $parents[] = $this->galleryParent( $attrs, $postId );
-                }
-            }
-
-            foreach( ['video', 'audio'] as $tag )
-            {
-                foreach( $this->shortcodes( $content, $tag ) as $attrs )
-                {
-                    if( Shortcode::source( $tag, $attrs ) === '' ) {
-                        $parents[] = (int) $postId;
-                    }
-                }
-            }
-        }
-
-        if( !$ids && !$parents ) {
-            return $contents;
-        }
-
-        $files = $children = [];
+        $files = [];
         $table = $this->prefix . 'posts';
         $columns = [$table . '.ID', 'post_parent', 'menu_order', 'post_title', 'post_name', 'post_date', 'post_modified', 'guid', 'post_mime_type', 'attached.meta_value as attached_file'];
 
         foreach( [$table . '.ID' => $ids, 'post_parent' => $parents] as $column => $values )
         {
-            foreach( array_chunk( array_values( array_unique( array_filter( $values ) ) ), \Aimeos\Cms\DB::IN_SIZE ) as $chunk )
-            {
-                $query = $this->media()->whereIn( $column, $chunk )->leftJoin( $this->prefix . 'postmeta as attached', fn( $join ) => $join
-                    ->on( 'attached.post_id', '=', $table . '.ID' )->where( 'attached.meta_key', '=', '_wp_attached_file' ) );
+            $rows = Database::chunked( array_filter( $values ), fn( $chunk ) => $this->mediaQuery()->whereIn( $column, $chunk )
+                ->leftJoin( $this->prefix . 'postmeta as attached', fn( $join ) => $join
+                    ->on( 'attached.post_id', '=', $table . '.ID' )->where( 'attached.meta_key', '=', '_wp_attached_file' ) )
+                ->orderBy( $table . '.ID' )->orderBy( 'attached.meta_id' )->get( $columns ) );
 
-                foreach( $query->get( $columns ) as $row )
-                {
-                    $data = ['url' => $this->attachment( $row )['url']] + get_object_vars( $row );
-                    $files[(int) $data['ID']] = $children[(int) $data['post_parent']][(int) $data['ID']] = $data;
-                }
+            // files by ID which are attached to the posts too are only added once, the first one of duplicate meta rows is used like by WordPress
+            foreach( $rows as $row ) {
+                $files[$this->id( $row )] ??= ['url' => $this->attachment( $row )['url']] + get_object_vars( $row );
             }
         }
 
-        foreach( $contents as $postId => $content )
-        {
-            if( !str_contains( $content, '[playlist' ) && !str_contains( $content, '[video' ) && !str_contains( $content, '[audio' ) ) {
-                continue;
-            }
-
-            $contents[$postId] = (string) preg_replace_callback( Shortcode::pattern(), function( $m ) use ( $files, $children, $postId ) {
-                if( !in_array( $m[2], ['playlist', 'video', 'audio'], true ) || $m[1] === '[' ) {
-                    return $m[0];
-                }
-
-                $attrs = Shortcode::attributes( $m[3] );
-
-                // video and audio shortcodes without URL show the first attached file in the order of get_attached_media()
-                if( $m[2] !== 'playlist' )
-                {
-                    if( Shortcode::source( $m[2], $attrs ) !== '' ) {
-                        return $m[0];
-                    }
-
-                    $list = array_filter( $children[(int) $postId] ?? [], fn( $file ) => str_starts_with( (string) $file['post_mime_type'], $m[2] . '/' ) );
-                    $id = current( $this->galleryIds( $list, [] ) );
-
-                    return $id !== false ? '[' . $m[2] . ' src="' . str_replace( ['"', '[', ']'], ['%22', '%5B', '%5D'], $files[$id]['url'] ) . '" attached="1"]' : $m[0];
-                }
-                $type = strtolower( trim( $attrs['type'] ?? '' ) ) === 'video' ? 'video' : 'audio';
-                $list = ( $ids = Shortcode::ids( $attrs ) )
-                    // the order of the IDs is used if there's no "orderby" attribute like for "post__in" in WordPress
-                    ? array_filter( array_map( fn( $id ) => $files[$id] ?? null, $ids ) )
-                    : $children[$this->galleryParent( $attrs, $postId )] ?? [];
-                $list = array_filter( $list, fn( $file ) => str_starts_with( (string) $file['post_mime_type'], $type . '/' ) );
-
-                if( !$ids || trim( $attrs['orderby'] ?? '' ) !== '' ) {
-                    $list = array_map( fn( $id ) => $files[$id], $this->galleryIds( $list, $attrs ) );
-                }
-
-                // attached files are played whatever their type is, see Shortcode::playable()
-                $tags = array_map( fn( $file ) => '[' . $type . ' src="' . str_replace( ['"', '[', ']'], ['%22', '%5B', '%5D'], $file['url'] ) . '" attached="1"]', $list );
-                return $tags ? implode( "\n\n", $tags ) : $m[0];
-            }, $content );
-        }
-
-        return $contents;
+        return array_values( $files );
     }
 
 
     /**
-     * Replaces the reusable blocks (synced patterns) in the post contents by their content.
+     * Fetches the content of the published reusable blocks (synced patterns), see Blocks::reusable().
      *
-     * Reusable blocks are stored as posts of the "wp_block" type and referenced by "<!-- wp:block {"ref":123} /-->",
-     * they can contain other reusable blocks. References to missing, unpublished and password protected blocks, which
-     * WordPress doesn't show, are kept, so the converter can report them.
-     * The texts, links and images overridden for the post in the "content" attribute of the reference are applied.
+     * Missing, unpublished and password protected blocks, which WordPress doesn't show, are left out.
      *
-     * @param array<int|string, string> $contents Post contents by post ID
-     * @return array<int|string, string> Post contents with the reusable blocks replaced by post ID
+     * @param array<int, int> $ids IDs of the "wp_block" posts
+     * @return array<int|string, mixed> Contents of the blocks by ID
      */
-    public function reusable( array $contents ): array
+    public function blocks( array $ids ): array
     {
-        $pattern = '/<!--\s*wp:(?:core\/)?block\s+(\{(?:(?!-->).)*?\})\s*\/-->/s';
-        $blocks = [];
-
-        for( $depth = 0; $depth < static::REUSABLE_DEPTH; $depth++ )
-        {
-            $refs = [];
-
-            foreach( $contents as $content )
-            {
-                if( preg_match( '/wp:(?:core\/)?block\b/', $content ) && preg_match_all( $pattern, $content, $matches ) )
-                {
-                    foreach( $matches[1] as $json ) {
-                        $refs[] = $this->ref( $json );
-                    }
-                }
-            }
-
-            if( ( $refs = array_diff( array_filter( array_unique( $refs ) ), array_keys( $blocks ) ) ) !== [] )
-            {
-                $blocks += $this->db->table( $this->prefix . 'posts' )->where( 'post_type', 'wp_block' )->where( 'post_status', 'publish' )
-                    ->where( 'post_password', '' )->whereIn( 'ID', array_values( $refs ) )->pluck( 'post_content', 'ID' )->all() + array_fill_keys( $refs, null );
-            }
-
-            $changed = false;
-
-            foreach( $contents as $postId => $content )
-            {
-                $contents[$postId] = (string) preg_replace_callback( $pattern, function( $m ) use ( $blocks, &$changed ) {
-                    $block = $blocks[$this->ref( $m[1] )] ?? null;
-                    $changed = $changed || is_string( $block );
-                    return is_string( $block ) ? $this->overrides( $block, $m[1] ) : $m[0];
-                }, $content );
-            }
-
-            if( !$changed ) {
-                break;
-            }
-        }
-
-        return $contents;
+        return Database::chunked( $ids, fn( $chunk ) => $this->db->table( $this->prefix . 'posts' )->where( 'post_type', 'wp_block' )->where( 'post_status', 'publish' )
+            ->where( 'post_password', '' )->whereIn( 'ID', $chunk )->get( ['ID', 'post_content'] ) )->pluck( 'post_content', 'ID' )->all();
     }
 
 
     /**
-     * Replaces the texts, links and images bound to custom fields by the values of the fields like WordPress 6.5+.
+     * Fetches the custom fields of the posts, the first value is used like by get_post_meta() with $single = true.
      *
-     * Paragraph, heading, list item, button and image blocks including the image caption can be bound to custom fields of the post by "core/post-meta" block
-     * bindings like "<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"core/post-meta","args":{"key":"price"}}}}} -->".
-     * Like WordPress, protected fields starting with "_" aren't used. WordPress also requires the fields to be registered for
-     * the REST API, which isn't stored in the database, so the saved content is only replaced by fields that aren't empty.
-     *
-     * @param array<int|string, string> $contents Post contents by post ID
-     * @return array<int|string, string> Post contents with the bound values by post ID
+     * @param array<int, int|string> $postIds IDs of the posts
+     * @param array<int, string> $keys Names of the custom fields
+     * @return array<int|string, array<string, mixed>> Values by custom field name by post ID
      */
-    public function bindings( array $contents ): array
+    public function fields( array $postIds, array $keys ): array
     {
-        $keys = $meta = [];
+        $rows = Database::chunked( $postIds, fn( $chunk ) => $this->db->table( $this->prefix . 'postmeta' )->whereIn( 'meta_key', $keys )
+            ->whereIn( 'post_id', $chunk )->orderBy( 'meta_id' )->get( ['post_id', 'meta_key', 'meta_value'] ) );
 
-        foreach( $contents as $postId => $content )
-        {
-            if( str_contains( $content, 'core/post-meta' ) && preg_match_all( self::BOUND_ATTRS, $content, $matches ) )
-            {
-                foreach( $matches[1] as $json ) {
-                    array_push( $keys, ...array_values( $this->metaBindings( $json ) ) );
-                }
-            }
-        }
-
-        if( ( $keys = array_values( array_unique( $keys ) ) ) === [] ) {
-            return $contents;
-        }
-
-        $postIds = array_keys( array_filter( $contents, fn( $content ) => str_contains( $content, 'core/post-meta' ) ) );
-
-        foreach( array_chunk( $postIds, \Aimeos\Cms\DB::IN_SIZE ) as $chunk )
-        {
-            $rows = $this->db->table( $this->prefix . 'postmeta' )->whereIn( 'meta_key', $keys )->whereIn( 'post_id', $chunk )
-                ->orderBy( 'meta_id' )->get( ['post_id', 'meta_key', 'meta_value'] );
-
-            foreach( $rows as $row )
-            {
-                // like get_post_meta() with $single = true, the first value is used
-                $data = get_object_vars( $row );
-                $meta[(string) $data['post_id']][(string) $data['meta_key']] ??= $data['meta_value'];
-            }
-        }
-
-        foreach( $postIds as $postId )
-        {
-            $contents[$postId] = $this->bound( $contents[$postId], function( string $type, string $json ) use ( $meta, $postId ) {
-                $values = [];
-
-                foreach( $this->metaBindings( $json ) as $attr => $key )
-                {
-                    // existing values are used even if they are empty, serialized arrays and objects aren't shown
-                    if( is_string( $value = $meta[(string) $postId][$key] ?? null ) && !preg_match( '/^(?:a|O|C):\d+:/', $value ) ) {
-                        $values[$attr] = $value;
-                    }
-                }
-
-                return $values;
-            } );
-        }
-
-        return $contents;
-    }
-
-
-    /**
-     * Returns the keys of the custom fields bound to the block attributes by "core/post-meta" block bindings.
-     *
-     * @param string $json Attributes of the block
-     * @return array<string, string> Custom field keys by block attribute name
-     */
-    protected function metaBindings( string $json ): array
-    {
-        $attrs = json_decode( $json, true );
-        $bindings = is_array( $attrs ) && is_array( $attrs['metadata'] ?? null ) && is_array( $attrs['metadata']['bindings'] ?? null )
-            ? $attrs['metadata']['bindings'] : [];
-        $result = [];
-
-        foreach( $bindings as $attr => $binding )
-        {
-            if( is_string( $attr ) && is_array( $binding ) && ( $binding['source'] ?? null ) === 'core/post-meta'
-                && is_array( $binding['args'] ?? null ) && is_string( $key = $binding['args']['key'] ?? null ) && $key !== ''
-                && !str_starts_with( $key, '_' ) )
-            {
-                $result[$attr] = $key;
-            }
-        }
-
-        return $result;
+        return $this->firstMeta( $rows->map( fn( $row ) => get_object_vars( $row ) ), $keys );
     }
 
 
@@ -595,13 +316,8 @@ class Reader
      */
     public function siteUrls(): array
     {
-        try {
-            $urls = $this->db->table( $this->prefix . 'options' )->whereIn( 'option_name', ['home', 'siteurl'] )->pluck( 'option_value' );
-        } catch( \Illuminate\Database\QueryException $e ) {
-            return [];
-        }
-
-        return array_values( array_unique( array_filter( $urls->map( fn( $url ) => is_string( $url ) ? rtrim( trim( $url ), '/' ) : '' )->all() ) ) );
+        $urls = $this->safe( fn() => $this->options( ['siteurl', 'home'] ), [] );
+        return array_values( array_unique( array_filter( array_map( fn( $url ) => is_string( $url ) ? rtrim( trim( $url ), '/' ) : '', $urls ) ) ) );
     }
 
 
@@ -615,15 +331,7 @@ class Reader
      */
     public function privateRoles(): array
     {
-        try {
-            $value = $this->db->table( $this->prefix . 'options' )->where( 'option_name', $this->prefix . 'user_roles' )->value( 'option_value' );
-        } catch( \Illuminate\Database\QueryException $e ) {
-            $value = null;
-        }
-
-        $roles = is_string( $value ) ? @unserialize( $value, ['allowed_classes' => false] ) : null;
-
-        if( !is_array( $roles ) ) {
+        if( !is_array( $roles = Database::unserialize( $this->safe( fn() => $this->option( $this->prefix . 'user_roles' ) ) ) ) ) {
             return ['administrator', 'editor'];
         }
 
@@ -636,11 +344,12 @@ class Reader
      * Returns the values of the SEO plugins stored in the post meta of the posts.
      *
      * Yoast SEO and Rank Math store the title, description, social media texts, canonical URL and robots settings
-     * of the posts in the post meta, see SEO_KEYS. Only the values of the active plugins are used because the post
-     * meta of deactivated plugins stays but isn't shown by WordPress, see seoPlugins().
+     * of the posts in the post meta, see Meta::SEO_KEYS. Only the values of the active plugins are used because the post
+     * meta of deactivated plugins stays but isn't shown by WordPress, see Meta::seoPlugins(). The first value of
+     * duplicate meta keys is used like by get_post_meta() of WordPress.
      *
      * @param array<int, int|string> $postIds IDs of the posts of one chunk
-     * @return array<int|string, array<string, string>> Values by meta key by post ID
+     * @return array<int|string, array<string, string>> Non-empty values by meta key by post ID
      */
     public function seo( array $postIds ): array
     {
@@ -651,21 +360,17 @@ class Reader
         }
 
         // the primary categories are used by the variables of the SEO plugins like "%%primary_category%%"
-        if( ( $keys = $this->seoKeys( [...self::SEO_KEYS, ...self::PRIMARY_KEYS] ) ) === [] ) {
+        if( ( $keys = $this->seoKeys( [...Meta::SEO_KEYS, ...Meta::PRIMARY_KEYS] ) ) === [] ) {
             return [];
         }
 
-        $rows = $this->db->table( $this->prefix . 'postmeta' )->whereIn( 'meta_key', $keys )->whereIn( 'post_id', $postIds )
-            ->get( ['post_id', 'meta_key', 'meta_value'] );
-
-        foreach( $rows as $row )
+        foreach( $this->firstMeta( $this->postMeta( $postIds ), $keys ) as $id => $values )
         {
-            $data = get_object_vars( $row );
-
-            if( ( is_int( $id = $data['post_id'] ?? null ) || is_string( $id ) ) && is_string( $key = $data['meta_key'] ?? null )
-                && is_string( $value = $data['meta_value'] ?? null ) && trim( $value ) !== '' )
+            foreach( $values as $key => $value )
             {
-                $result[$id][$key] = trim( $value );
+                if( is_string( $value ) && trim( $value ) !== '' ) {
+                    $result[$id][$key] = trim( $value );
+                }
             }
         }
 
@@ -684,40 +389,70 @@ class Reader
      */
     public function terms( array $postIds ): array
     {
-        if( $postIds === [] || $this->terms === false ) {
+        if( $postIds === [] || $this->defaultCategory === false ) {
             return [];
         }
 
-        try
-        {
-            $this->terms ??= (int) $this->db->table( $this->prefix . 'options' )->where( 'option_name', 'default_category' )->value( 'option_value' );
+        $this->defaultCategory ??= $this->safe( fn() => (int) $this->option( 'default_category' ), false );
 
-            $rows = $this->db->table( $this->prefix . 'term_relationships AS tr' )
-                ->join( $this->prefix . 'term_taxonomy AS tt', 'tt.term_taxonomy_id', '=', 'tr.term_taxonomy_id' )
-                ->join( $this->prefix . 'terms AS t', 't.term_id', '=', 'tt.term_id' )
-                ->whereIn( 'tt.taxonomy', ['category', 'post_tag'] )->whereIn( 'tr.object_id', $postIds )
-                ->where( fn( $query ) => $query->where( 'tt.taxonomy', 'post_tag' )->orWhere( 't.term_id', '!=', $this->terms ) )
-                ->orderBy( 'tt.taxonomy' )->orderBy( 'tr.term_order' )->orderBy( 't.name' )
-                ->get( ['tr.object_id', 't.name'] );
-        }
-        catch( \Illuminate\Database\QueryException $e )
-        {
-            $this->terms = false;
+        if( $this->defaultCategory === false || ( $rows = $this->termRows( $postIds ) ) === null ) {
+            $this->defaultCategory = false;
             return [];
         }
 
+        // the rows are ordered by name, so the categories come before the tags and both are ordered like assigned
+        $rows = array_filter( $rows, fn( $data ) => $data['taxonomy'] === 'post_tag' || (int) $data['term_id'] !== $this->defaultCategory );
+        usort( $rows, fn( $a, $b ) => [$a['taxonomy'], (int) $a['term_order']] <=> [$b['taxonomy'], (int) $b['term_order']] );
         $result = [];
 
-        foreach( $rows as $row )
+        foreach( $rows as $data )
         {
-            $data = get_object_vars( $row );
-
             if( ( is_int( $id = $data['object_id'] ?? null ) || is_string( $id ) ) && is_string( $name = $data['name'] ?? null ) && trim( $name ) !== '' ) {
-                $result[$id][] = html_entity_decode( trim( $name ), ENT_QUOTES, 'UTF-8' );
+                $result[$id][] = html_entity_decode( trim( $name ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
             }
         }
 
         return array_map( fn( $names ) => array_values( array_unique( $names ) ), $result );
+    }
+
+
+    /**
+     * Returns the key of the chunk of posts whose rows are shared, independent of the order of the post IDs.
+     *
+     * @param array<int, int|string> $postIds IDs of the posts of one chunk
+     * @return string Sorted post IDs separated by commas
+     */
+    protected function chunkKey( array $postIds ): string
+    {
+        sort( $postIds );
+        return implode( ',', $postIds );
+    }
+
+
+    /**
+     * Returns the categories and tags of the posts ordered by name, terms() and variables() of the same chunk share them.
+     *
+     * @param array<int, int|string> $postIds IDs of the posts of one chunk
+     * @return array<int, array<string, mixed>>|null Object ID, taxonomy, term order, term ID and name of the assigned terms
+     *  or NULL if the taxonomy tables aren't available
+     */
+    protected function termRows( array $postIds ): ?array
+    {
+        $key = $this->chunkKey( $postIds );
+
+        if( ( $this->termRows[0] ?? null ) !== $key )
+        {
+            $rows = $this->safe( fn() => $this->db->table( $this->prefix . 'term_relationships AS tr' )
+                ->join( $this->prefix . 'term_taxonomy AS tt', 'tt.term_taxonomy_id', '=', 'tr.term_taxonomy_id' )
+                ->join( $this->prefix . 'terms AS t', 't.term_id', '=', 'tt.term_id' )
+                ->whereIn( 'tt.taxonomy', ['category', 'post_tag'] )->whereIn( 'tr.object_id', $postIds )
+                ->orderBy( 't.name' )->orderBy( 't.term_id' )
+                ->get( ['tr.object_id', 'tt.taxonomy', 'tr.term_order', 't.term_id', 't.name'] ) );
+
+            $this->termRows = [$key, $rows?->map( fn( $row ) => get_object_vars( $row ) )->all()];
+        }
+
+        return $this->termRows[1];
     }
 
 
@@ -728,11 +463,7 @@ class Reader
      */
     public function hidden(): bool
     {
-        try {
-            return $this->db->table( $this->prefix . 'options' )->where( 'option_name', 'blog_public' )->value( 'option_value' ) === '0';
-        } catch( \Illuminate\Database\QueryException $e ) {
-            return false;
-        }
+        return $this->safe( fn() => $this->option( 'blog_public' ) === '0', false );
     }
 
 
@@ -746,20 +477,7 @@ class Reader
      */
     public function language(): ?string
     {
-        try {
-            $locale = $this->db->table( $this->prefix . 'options' )->where( 'option_name', 'WPLANG' )->value( 'option_value' );
-        } catch( \Illuminate\Database\QueryException $e ) {
-            return null;
-        }
-
-        if( $locale === null )
-        {
-            try {
-                $locale = $this->db->table( preg_replace( '/\d+_$/', '', $this->prefix ) . 'sitemeta' )->where( 'meta_key', 'WPLANG' )->value( 'meta_value' );
-            } catch( \Illuminate\Database\QueryException $e ) {
-                return null;
-            }
-        }
+        $locale = $this->safe( fn() => $this->option( 'WPLANG' ) ?? $this->networkOption( 'WPLANG' ) );
 
         if( !is_string( $locale ) ) {
             return null;
@@ -779,39 +497,18 @@ class Reader
      */
     public function site(): array
     {
-        try {
-            $options = $this->db->table( $this->prefix . 'options' )
-                ->whereIn( 'option_name', ['blogname', 'blogdescription', 'date_format', 'wpseo_titles', 'rank-math-options-titles'] )
-                ->pluck( 'option_value', 'option_name' );
-        } catch( \Illuminate\Database\QueryException $e ) {
-            $options = collect();
-        }
+        $options = $this->safe( fn() => $this->options( ['blogname', 'blogdescription', 'date_format', 'wpseo_titles', 'rank-math-options-titles'] ), [] );
 
-        $text = fn( string $name ) => is_string( $value = $options[$name] ?? null ) ? html_entity_decode( trim( $value ), ENT_QUOTES, 'UTF-8' ) : '';
+        $text = fn( string $name ) => is_string( $value = $options[$name] ?? null ) ? html_entity_decode( trim( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
 
         return [
             'name' => $text( 'blogname' ),
             'description' => $text( 'blogdescription' ),
             'dateFormat' => $text( 'date_format' ),
-            'yoast' => self::unserialized( $options['wpseo_titles'] ?? null ),
-            'rankMath' => self::unserialized( $options['rank-math-options-titles'] ?? null ),
+            'yoast' => Database::unserializeArray( $options['wpseo_titles'] ?? null ),
+            'rankMath' => Database::unserializeArray( $options['rank-math-options-titles'] ?? null ),
             'plugins' => $this->plugins(),
         ];
-    }
-
-
-    /**
-     * Returns the SEO plugins whose settings are used.
-     *
-     * The settings of deactivated plugins stay in the options and post meta, but WordPress doesn't use them.
-     * If the active plugins are unknown, the settings of all plugins are used.
-     *
-     * @param array<int, string>|null $plugins Active plugins like "wordpress-seo/wp-seo.php" or NULL if unknown, see site()
-     * @return array<int, string> Keys of SEO_PLUGINS, i.e. "yoast" and "rankMath"
-     */
-    public static function seoPlugins( ?array $plugins ): array
-    {
-        return array_keys( array_filter( self::SEO_PLUGINS, fn( $pattern ) => $plugins === null || preg_grep( $pattern, $plugins ) ) );
     }
 
 
@@ -824,23 +521,14 @@ class Reader
     {
         if( $this->plugins === null )
         {
-            try {
-                $value = $this->db->table( $this->prefix . 'options' )->where( 'option_name', 'active_plugins' )->value( 'option_value' );
-            } catch( \Illuminate\Database\QueryException $e ) {
-                $value = null;
-            }
-
-            $this->plugins = $value !== null ? array_values( array_filter( self::unserialized( $value ), 'is_string' ) ) : false;
+            $value = $this->safe( fn() => $this->option( 'active_plugins' ) );
+            $this->plugins = $value !== null ? array_values( array_filter( Database::unserializeArray( $value ), 'is_string' ) ) : false;
 
             // plugins activated for all sites of a multisite network are the keys of the "active_sitewide_plugins" network option
-            if( $this->plugins !== false )
-            {
-                try {
-                    $network = $this->db->table( preg_replace( '/\d+_$/', '', $this->prefix ) . 'sitemeta' )->where( 'meta_key', 'active_sitewide_plugins' )->value( 'meta_value' );
-                    $this->plugins = [...$this->plugins, ...array_filter( array_keys( self::unserialized( $network ) ), 'is_string' )];
-                } catch( \Illuminate\Database\QueryException $e ) {
-                    // single sites have no network options
-                }
+            // single sites have no network options
+            if( $this->plugins !== false ) {
+                $network = $this->safe( fn() => $this->networkOption( 'active_sitewide_plugins' ) );
+                $this->plugins = [...$this->plugins, ...array_filter( array_keys( Database::unserializeArray( $network ) ), 'is_string' )];
             }
         }
 
@@ -856,19 +544,8 @@ class Reader
      */
     protected function seoKeys( array $keys ): array
     {
-        $active = self::seoPlugins( $this->plugins() );
+        $active = Meta::seoPlugins( $this->plugins() );
         return array_values( array_filter( $keys, fn( $key ) => in_array( str_starts_with( $key, '_yoast' ) ? 'yoast' : 'rankMath', $active, true ) ) );
-    }
-
-
-    /**
-     * Returns the unserialized array of an option value.
-     *
-     * @return array<mixed> Array or empty if the value isn't a serialized array
-     */
-    protected static function unserialized( mixed $value ): array
-    {
-        return is_string( $value ) && is_array( $value = @unserialize( $value, ['allowed_classes' => false] ) ) ? $value : [];
     }
 
 
@@ -890,25 +567,17 @@ class Reader
 
         $result = [];
 
-        try
+        // sites without the taxonomy tables have no categories and tags
+        if( ( $rows = $this->termRows( $postIds ) ) !== null )
         {
-            $rows = $this->db->table( $this->prefix . 'term_relationships AS tr' )
-                ->join( $this->prefix . 'term_taxonomy AS tt', 'tt.term_taxonomy_id', '=', 'tr.term_taxonomy_id' )
-                ->join( $this->prefix . 'terms AS t', 't.term_id', '=', 'tt.term_id' )
-                ->whereIn( 'tt.taxonomy', ['category', 'post_tag'] )->whereIn( 'tr.object_id', $postIds )
-                ->orderBy( 't.name' )->orderBy( 't.term_id' )
-                ->get( ['tr.object_id', 'tt.taxonomy', 't.term_id', 't.name'] );
-
             foreach( $postIds as $id ) {
                 $result[$id] = ['categories' => [], 'tags' => []];
             }
 
-            foreach( $rows as $row )
+            foreach( $rows as $data )
             {
-                $data = get_object_vars( $row );
-
                 if( ( is_int( $id = $data['object_id'] ?? null ) || is_string( $id ) ) && isset( $result[$id] ) && is_numeric( $data['term_id'] ?? null )
-                    && is_string( $name = $data['name'] ?? null ) && ( $name = html_entity_decode( trim( $name ), ENT_QUOTES, 'UTF-8' ) ) !== '' )
+                    && is_string( $name = $data['name'] ?? null ) && ( $name = html_entity_decode( trim( $name ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) !== '' )
                 {
                     if( ( $data['taxonomy'] ?? null ) === 'category' ) {
                         $result[$id]['categories'][(int) $data['term_id']] = $name;
@@ -918,19 +587,11 @@ class Reader
                 }
             }
         }
-        catch( \Illuminate\Database\QueryException $e )
-        {
-            // sites without the taxonomy tables have no categories and tags
-        }
 
         $posts = $this->prefix . 'posts';
 
-        try {
-            $rows = $this->db->table( $posts )->leftJoin( $this->users() . ' AS u', 'u.ID', '=', $posts . '.post_author' )
-                ->whereIn( $posts . '.ID', $postIds )->get( [$posts . '.ID', $posts . '.post_modified', 'u.display_name'] );
-        } catch( \Illuminate\Database\QueryException $e ) {
-            $rows = [];
-        }
+        $rows = $this->safe( fn() => $this->db->table( $posts )->leftJoin( $this->users() . ' AS u', 'u.ID', '=', $posts . '.post_author' )
+            ->whereIn( $posts . '.ID', $postIds )->get( [$posts . '.ID', $posts . '.post_modified', 'u.display_name'] ), [] );
 
         foreach( $rows as $row )
         {
@@ -940,7 +601,7 @@ class Reader
                 continue;
             }
 
-            if( is_string( $name = $data['display_name'] ?? null ) && ( $name = html_entity_decode( trim( $name ), ENT_QUOTES, 'UTF-8' ) ) !== '' ) {
+            if( is_string( $name = $data['display_name'] ?? null ) && ( $name = html_entity_decode( trim( $name ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) !== '' ) {
                 $result[$id]['author'] = $name;
             }
 
@@ -959,27 +620,28 @@ class Reader
      * Like get_permalink(), the category with the lowest ID is used, or the primary category of Yoast SEO and Rank
      * Math if set and the plugin is active (the "post_link_category" filter of the plugins), prefixed by the slugs of
      * its parent categories.
-     * Posts without category use the default category.
+     * Posts without category use the slug of the default category only, without the slugs of its parents.
      *
      * @return array<int|string, string>|null Decoded category paths like "news/local" by post ID or NULL if the taxonomy tables aren't available
      */
     public function categoryPaths(): ?array
     {
-        try
-        {
-            $categories = $this->db->table( $this->prefix . 'term_taxonomy AS tt' )
+        $rows = $this->safe( fn() => [
+            $this->db->table( $this->prefix . 'term_taxonomy AS tt' )
                 ->join( $this->prefix . 'terms AS t', 't.term_id', '=', 'tt.term_id' )
-                ->where( 'tt.taxonomy', 'category' )->get( ['t.term_id', 't.slug', 'tt.parent'] );
-            $relations = $this->db->table( $this->prefix . 'term_relationships AS tr' )
+                ->where( 'tt.taxonomy', 'category' )->get( ['t.term_id', 't.slug', 'tt.parent'] ),
+            $this->db->table( $this->prefix . 'term_relationships AS tr' )
                 ->join( $this->prefix . 'term_taxonomy AS tt', 'tt.term_taxonomy_id', '=', 'tr.term_taxonomy_id' )
                 ->where( 'tt.taxonomy', 'category' )->whereIn( 'tr.object_id', $this->posts()->reorder()->select( 'ID' ) )
-                ->orderBy( 'tt.term_id' )->get( ['tr.object_id', 'tt.term_id'] );
-            $default = (int) $this->db->table( $this->prefix . 'options' )->where( 'option_name', 'default_category' )->value( 'option_value' );
-        }
-        catch( \Illuminate\Database\QueryException $e )
-        {
+                ->orderBy( 'tt.term_id' )->get( ['tr.object_id', 'tt.term_id'] ),
+            (int) $this->option( 'default_category' ),
+        ] );
+
+        if( $rows === null ) {
             return null;
         }
+
+        [$categories, $relations, $default] = $rows;
 
         $tree = [];
 
@@ -988,11 +650,11 @@ class Reader
             $data = get_object_vars( $row );
 
             if( is_numeric( $data['term_id'] ?? null ) && is_string( $data['slug'] ?? null ) ) {
-                $tree[(int) $data['term_id']] = ['slug' => rawurldecode( $data['slug'] ), 'parent' => is_numeric( $data['parent'] ?? null ) ? (int) $data['parent'] : 0];
+                $tree[(int) $data['term_id']] = ['slug' => Links::slug( $data['slug'] ), 'parent' => is_numeric( $data['parent'] ?? null ) ? (int) $data['parent'] : 0];
             }
         }
 
-        $postCats = [];
+        $postCats = $members = [];
 
         foreach( $relations as $row )
         {
@@ -1000,20 +662,36 @@ class Reader
 
             if( ( is_int( $id = $data['object_id'] ?? null ) || is_string( $id ) ) && is_numeric( $data['term_id'] ?? null ) ) {
                 $postCats[$id] ??= (int) $data['term_id'];
+                $members[$id][(int) $data['term_id']] = true;
             }
         }
 
         // the primary categories are only used by the active plugins
-        $primary = ( $keys = $this->seoKeys( self::PRIMARY_KEYS ) ) ? $this->db->table( $this->prefix . 'postmeta' )->whereIn( 'meta_key', $keys )
-            ->whereIn( 'post_id', $this->posts()->reorder()->select( 'ID' ) )->orderBy( 'meta_key' )->get( ['post_id', 'meta_value'] ) : collect();
+        $primary = ( $keys = $this->seoKeys( Meta::PRIMARY_KEYS ) ) ? $this->db->table( $this->prefix . 'postmeta' )->whereIn( 'meta_key', $keys )
+            ->whereIn( 'post_id', $this->posts()->reorder()->select( 'ID' ) )->orderBy( 'meta_id' )->get( ['post_id', 'meta_key', 'meta_value'] ) : collect();
+        $values = [];
 
-        // Yoast SEO is ordered before Rank Math, so its primary category wins if both are set
-        foreach( $primary->reverse() as $row )
+        // like by get_post_meta(), the first value of a key is used if there are several ones
+        foreach( $primary as $row )
         {
             $data = get_object_vars( $row );
 
-            if( ( is_int( $id = $data['post_id'] ?? null ) || is_string( $id ) ) && is_numeric( $data['meta_value'] ?? null ) && isset( $tree[(int) $data['meta_value']] ) ) {
-                $postCats[$id] = (int) $data['meta_value'];
+            if( ( is_int( $id = $data['post_id'] ?? null ) || is_string( $id ) ) && is_string( $key = $data['meta_key'] ?? null ) ) {
+                $values[$id][$key] ??= $data['meta_value'] ?? null;
+            }
+        }
+
+        // Yoast SEO is ordered before Rank Math, so its primary category wins if both are set, and the primary
+        // category is only used if it's a category of the post like the SEO plugins do
+        foreach( $values as $id => $list )
+        {
+            foreach( $keys as $key )
+            {
+                if( is_numeric( $value = $list[$key] ?? null ) && isset( $tree[(int) $value], $members[$id][(int) $value] ) )
+                {
+                    $postCats[$id] = (int) $value;
+                    break;
+                }
             }
         }
 
@@ -1021,11 +699,19 @@ class Reader
 
         foreach( $this->posts()->reorder()->pluck( 'ID' ) as $id )
         {
-            $termId = $postCats[$id] ?? $default;
             $slugs = [];
 
+            // posts without category use the slug of the default category only, without its parents like get_permalink()
+            if( !isset( $postCats[$id] ) )
+            {
+                if( isset( $tree[$default] ) ) {
+                    $paths[$id] = $tree[$default]['slug'];
+                }
+                continue;
+            }
+
             // the parents are limited to the number of categories in case of loops
-            for( $i = 0; isset( $tree[$termId] ) && $i <= count( $tree ); $i++, $termId = $tree[$termId]['parent'] ) {
+            for( $i = 0, $termId = $postCats[$id]; isset( $tree[$termId] ) && $i <= count( $tree ); $i++, $termId = $tree[$termId]['parent'] ) {
                 array_unshift( $slugs, $tree[$termId]['slug'] );
             }
 
@@ -1047,10 +733,10 @@ class Reader
      */
     public function authors(): ?array
     {
-        try {
-            $rows = $this->posts()->reorder()->join( $this->users() . ' AS u', 'u.ID', '=', $this->prefix . 'posts.post_author' )
-                ->get( [$this->prefix . 'posts.ID', 'u.user_nicename'] );
-        } catch( \Illuminate\Database\QueryException $e ) {
+        $rows = $this->safe( fn() => $this->posts()->reorder()->join( $this->users() . ' AS u', 'u.ID', '=', $this->prefix . 'posts.post_author' )
+            ->get( [$this->prefix . 'posts.ID', 'u.user_nicename'] ) );
+
+        if( $rows === null ) {
             return null;
         }
 
@@ -1061,7 +747,7 @@ class Reader
             $data = get_object_vars( $row );
 
             if( ( is_int( $id = $data['ID'] ?? null ) || is_string( $id ) ) && is_string( $name = $data['user_nicename'] ?? null ) && $name !== '' ) {
-                $authors[$id] = rawurldecode( $name );
+                $authors[$id] = Links::slug( $name );
             }
         }
 
@@ -1079,13 +765,30 @@ class Reader
      */
     public function oldDates(): array
     {
-        $dates = [];
-        $rows = $this->db->table( $this->prefix . 'postmeta' )->where( 'meta_key', '_wp_old_date' )
-            ->whereIn( 'post_id', $this->posts()->reorder()->select( 'ID' ) )->get( ['post_id', 'meta_value'] );
+        if( $this->oldDates !== null ) {
+            return $this->oldDates;
+        }
 
-        foreach( $rows as $row )
+        // the former dates are in the order of their meta IDs like the ones fetched by oldSlugs()
+        $rows = $this->db->table( $this->prefix . 'postmeta' )->where( 'meta_key', '_wp_old_date' )
+            ->whereIn( 'post_id', $this->posts()->reorder()->select( 'ID' ) )->orderBy( 'meta_id' )->get( ['post_id', 'meta_value'] );
+
+        return $this->oldDates = $this->dates( $rows->map( fn( $row ) => get_object_vars( $row ) )->all() );
+    }
+
+
+    /**
+     * Returns the valid former dates of the posts.
+     *
+     * @param array<int, array<string, mixed>> $rows Post meta rows with post ID and meta value
+     * @return array<int|string, array<int, string>> Former dates like "2026-01-15" by post ID
+     */
+    protected function dates( array $rows ): array
+    {
+        $dates = [];
+
+        foreach( $rows as $data )
         {
-            $data = get_object_vars( $row );
 
             if( is_string( $date = $data['meta_value'] ?? null ) && preg_match( '/^[1-9]\d{3}-\d{2}-\d{2}$/', trim( $date ) ) && ( is_int( $id = $data['post_id'] ?? null ) || is_string( $id ) ) ) {
                 $dates[$id][] = trim( $date );
@@ -1104,26 +807,9 @@ class Reader
      */
     public function permalinks(): array
     {
-        try {
-            $options = $this->db->table( $this->prefix . 'options' )->whereIn( 'option_name', ['permalink_structure', 'category_base', 'tag_base'] )
-                ->pluck( 'option_value', 'option_name' );
-        } catch( \Illuminate\Database\QueryException $e ) {
-            return ['structure' => '', 'bases' => ['', '']];
-        }
-
+        $options = $this->safe( fn() => $this->options( ['permalink_structure', 'category_base', 'tag_base'] ), [] );
         $value = fn( string $name ) => is_string( $value = $options[$name] ?? null ) ? trim( $value ) : '';
         return ['structure' => $value( 'permalink_structure' ), 'bases' => [$value( 'category_base' ), $value( 'tag_base' )]];
-    }
-
-
-    /**
-     * Returns the rows of the imported posts one by one.
-     *
-     * @return LazyCollection<int, \stdClass>
-     */
-    public function cursor(): LazyCollection
-    {
-        return $this->posts()->select( self::POST_COLUMNS )->cursor();
     }
 
 
@@ -1181,19 +867,24 @@ class Reader
      */
     public function oldSlugs(): array
     {
-        $slugs = [];
-        $rows = $this->db->table( $this->prefix . 'postmeta' )->where( 'meta_key', '_wp_old_slug' )
+        $slugs = $dates = [];
+        // the former dates are fetched together for oldDates() because they are used for the redirects of the former slugs
+        $rows = $this->db->table( $this->prefix . 'postmeta' )->whereIn( 'meta_key', ['_wp_old_slug', '_wp_old_date'] )
             ->whereIn( 'post_id', $this->posts()->reorder()->select( 'ID' ) )
-            ->orderBy( 'meta_id' )->get( ['post_id', 'meta_value'] );
+            ->orderBy( 'meta_id' )->get( ['post_id', 'meta_key', 'meta_value'] );
 
         foreach( $rows as $row )
         {
             $data = get_object_vars( $row );
 
-            if( is_string( $slug = $data['meta_value'] ?? null ) && trim( $slug ) !== '' && ( is_int( $id = $data['post_id'] ?? null ) || is_string( $id ) ) ) {
+            if( ( $data['meta_key'] ?? null ) === '_wp_old_date' ) {
+                $dates[] = $data;
+            } elseif( is_string( $slug = $data['meta_value'] ?? null ) && trim( $slug ) !== '' && ( is_int( $id = $data['post_id'] ?? null ) || is_string( $id ) ) ) {
                 $slugs[$id][] = trim( $slug );
             }
         }
+
+        $this->oldDates = $this->dates( $dates );
 
         return $slugs;
     }
@@ -1204,54 +895,77 @@ class Reader
      *
      * WordPress shows the current content of the reusable blocks in all posts using them, but changing a
      * reusable block doesn't change the modification date of the posts. Reusable blocks used by changed
-     * reusable blocks are changed too.
+     * reusable blocks are changed too. Trashing a reusable block changes its modification date too.
+     *
+     * The posts are only searched if a reusable block has been changed since, because the search reads the
+     * content of all posts using reusable blocks. Posts and reusable blocks referring to missing reusable blocks
+     * are changed too then because their imported content can still contain a deleted reusable block. Reusable
+     * blocks which have been deleted permanently without being trashed before leave no trace, so their removal
+     * isn't detected if no other reusable block has been changed since and needs an import without --since.
      *
      * @param int $since Timestamp of the --since option
      * @return array<int|string, bool> Post IDs as keys
      */
     public function patternPosts( int $since ): array
     {
-        $blocks = $this->db->table( $this->prefix . 'posts' )->where( 'post_type', 'wp_block' )
-            ->get( ['ID', 'post_content', 'post_modified_gmt'] );
-        $refs = fn( string $content, array $ids ) => array_filter( $ids, fn( $id ) => preg_match( '/<!--\s*wp:(?:core\/)?block\s+\{[^}]*"ref":\s*' . $id . '\b/', $content ) === 1 );
-        $changed = [];
+        // the attributes can contain nested objects and the IDs can be strings like by Blocks::reusable()
+        $refs = function( string $content ): array {
+            preg_match_all( '/<!--\s*wp:(?:core\/)?block\s+(' . Blocks::ATTRS . ')\s*\/?-->/s', $content, $matches );
+            return array_filter( array_map( Blocks::ref( ... ), $matches[1] ) );
+        };
+        $changed = $users = $blocks = [];
 
-        foreach( $blocks as $block )
+        // only the references between the reusable blocks are kept, not their content
+        foreach( $this->db->table( $this->prefix . 'posts' )->where( 'post_type', 'wp_block' )
+            ->select( ['ID', 'post_content', 'post_modified_gmt'] )->lazyById( static::PATTERN_CHUNK_SIZE, 'ID' ) as $block )
         {
             $data = get_object_vars( $block );
-            $time = is_string( $data['post_modified_gmt'] ?? null ) && ( $date = Date::first( [$data['post_modified_gmt']] ) ) ? strtotime( $date . ' UTC' ) : false;
+            $blocks[$id = (int) $data['ID']] = true;
 
-            if( $time === false || $time >= $since ) {
-                $changed[(int) $data['ID']] = (int) $data['ID'];
+            if( Date::timestamp( $data['post_modified_gmt'] ?? null, true ) >= $since ) {
+                $changed[$id] = $id;
+            }
+
+            foreach( $refs( (string) $data['post_content'] ) as $ref ) {
+                $users[$ref][$id] = $id;
             }
         }
 
+        // without changed reusable blocks, no post content needs to be searched
+        if( $changed === [] ) {
+            return [];
+        }
+
+        // reusable blocks using missing ones are changed too
+        foreach( array_diff_key( $users, $blocks ) as $ids ) {
+            $changed += $ids;
+        }
+
         // reusable blocks using changed ones are changed too
-        do {
-            $count = count( $changed );
-
-            foreach( $blocks as $block )
+        for( $queue = array_values( $changed ); $queue; )
+        {
+            foreach( $users[array_pop( $queue )] ?? [] as $id )
             {
-                $data = get_object_vars( $block );
-
-                if( !isset( $changed[(int) $data['ID']] ) && $changed && $refs( (string) $data['post_content'], $changed ) ) {
-                    $changed[(int) $data['ID']] = (int) $data['ID'];
+                if( !isset( $changed[$id] ) ) {
+                    $queue[] = $changed[$id] = $id;
                 }
             }
-        } while( count( $changed ) > $count );
+        }
 
         $posts = [];
 
-        foreach( array_chunk( $changed, 100 ) as $ids )
+        // all posts using reusable blocks are searched at once because references to missing blocks can't be searched for
+        // and whitespace is allowed after the colon like by the pattern of $refs, which filters the found posts
+        foreach( $this->posts()->reorder()->where( 'post_content', 'like', '%"ref":%' )->select( ['ID', 'post_content'] )
+            ->lazyById( static::PATTERN_CHUNK_SIZE, 'ID' ) as $row )
         {
-            $query = $this->posts()->reorder()->where( fn( $query ) => array_map( fn( $id ) => $query->orWhere( 'post_content', 'like', '%"ref":' . $id . '%' ), $ids ) );
+            $data = get_object_vars( $row );
 
-            foreach( $query->select( ['ID', 'post_content'] )->cursor() as $row )
+            foreach( $refs( (string) $data['post_content'] ) as $ref )
             {
-                $data = get_object_vars( $row );
-
-                if( $refs( (string) $data['post_content'], $ids ) ) {
+                if( isset( $changed[$ref] ) || !isset( $blocks[$ref] ) ) {
                     $posts[$data['ID']] = true;
+                    break;
                 }
             }
         }
@@ -1268,18 +982,79 @@ class Reader
      */
     public function thumbnails( array $postIds ): array
     {
-        return $this->db->table( $this->prefix . 'postmeta' )
-            ->where( 'meta_key', '_thumbnail_id' )
-            ->whereIn( 'post_id', $postIds )
-            ->pluck( 'meta_value', 'post_id' )
-            ->all();
+        // like get_post_thumbnail_id() of WordPress, posts whose first value is NULL have no featured image
+        return $postIds !== [] ? array_filter( $this->metaValues( $postIds, '_thumbnail_id' ), fn( $id ) => is_int( $id ) || is_string( $id ) ) : [];
+    }
+
+
+    /**
+     * Returns the values of the post meta key of the posts, the first value is used if a post has several ones like by get_post_meta() of WordPress.
+     *
+     * @param array<int, int|string> $postIds IDs of the posts of one chunk
+     * @param string $key Post meta key fetched by postMeta()
+     * @return array<int|string, mixed> Meta values by post ID
+     */
+    protected function metaValues( array $postIds, string $key ): array
+    {
+        return array_map( fn( array $values ) => $values[$key], $this->firstMeta( $this->postMeta( $postIds ), [$key] ) );
+    }
+
+
+    /**
+     * Returns the first value of the meta keys by post ID like get_post_meta() of WordPress with $single = true.
+     *
+     * The first value of duplicate meta keys is used even if it's empty or NULL.
+     *
+     * @param iterable<int, array<string, mixed>> $rows Post meta rows with post ID, meta key and value ordered by meta ID
+     * @param array<int, string> $keys Meta keys whose values are returned
+     * @return array<int|string, array<string, mixed>> Meta values by meta key by post ID
+     */
+    protected function firstMeta( iterable $rows, array $keys ): array
+    {
+        $values = [];
+        $keys = array_flip( $keys );
+
+        foreach( $rows as $data )
+        {
+            if( ( is_int( $id = $data['post_id'] ?? null ) || is_string( $id ) ) && is_string( $key = $data['meta_key'] ?? null )
+                && isset( $keys[$key] ) && !array_key_exists( $key, $values[$id] ?? [] )
+            ) {
+                $values[$id][$key] = $data['meta_value'] ?? null;
+            }
+        }
+
+        return $values;
+    }
+
+
+    /**
+     * Returns the post meta rows of the featured images, footnotes and SEO plugins, footnotes(), seo() and thumbnails() of the same chunk share them.
+     *
+     * @param array<int, int|string> $postIds IDs of the posts of one chunk
+     * @return array<int, array<string, mixed>> Post ID, meta key and value of the post meta
+     */
+    protected function postMeta( array $postIds ): array
+    {
+        $key = $this->chunkKey( $postIds );
+
+        if( ( $this->postMeta[0] ?? null ) !== $key )
+        {
+            // the primary categories are used by the variables of the SEO plugins like "%%primary_category%%"
+            $keys = ['_thumbnail_id', 'footnotes', ...$this->seoKeys( [...Meta::SEO_KEYS, ...Meta::PRIMARY_KEYS] )];
+            $rows = $postIds !== [] ? $this->db->table( $this->prefix . 'postmeta' )->whereIn( 'meta_key', $keys )->whereIn( 'post_id', $postIds )
+                ->orderBy( 'meta_id' )->get( ['post_id', 'meta_key', 'meta_value'] )->map( fn( $row ) => get_object_vars( $row ) )->all() : [];
+
+            $this->postMeta = [$key, $rows];
+        }
+
+        return $this->postMeta[1];
     }
 
 
     /**
      * Validates a WordPress attachment database row.
      *
-     * @return array{guid: string, title: string, mime: string, url: string, alt: string}
+     * @return array{guid: string, title: string, mime: string, url: string, alt: string, modified: string}
      */
     protected function attachment( object $attachment ): array
     {
@@ -1294,7 +1069,10 @@ class Reader
             throw new \UnexpectedValueException( 'Invalid WordPress attachment row.' );
         }
 
-        return ['guid' => $guid, 'title' => $title, 'mime' => $mime, 'url' => $this->attachedUrl( $guid, (string) $file ), 'alt' => trim( (string) $alt )];
+        $modified = $data['post_modified_gmt'] ?? null;
+
+        return ['guid' => $guid, 'title' => $title, 'mime' => $mime, 'url' => $this->attachedUrl( $guid, (string) $file ), 'alt' => trim( (string) $alt ),
+            'modified' => is_scalar( $modified ) ? (string) $modified : ''];
     }
 
 
@@ -1341,236 +1119,6 @@ class Reader
 
 
     /**
-     * Applies the overrides of a synced pattern like the "core/pattern-overrides" block bindings of WordPress 6.5+.
-     *
-     * The values are stored by the name of the block in the "content" attribute of the reference like
-     * "<!-- wp:block {"ref":12,"content":{"Title":{"content":"Text"}}} /-->". Only paragraph, heading,
-     * list item, button and image blocks including the image caption can be overridden and only the
-     * attributes bound to "core/pattern-overrides" in the pattern, either all by "__default" or one by one.
-     *
-     * @param string $content Content of the reusable block
-     * @param string $json Attributes of the reference
-     */
-    protected function overrides( string $content, string $json ): string
-    {
-        $attrs = json_decode( $json, true );
-
-        // the "overrides" attribute is used by older versions of the block editor
-        if( !is_array( $attrs ) || !is_array( $overrides = $attrs['content'] ?? $attrs['overrides'] ?? null ) || $overrides === [] ) {
-            return $content;
-        }
-
-        return $this->bound( $content, function( string $type, string $json ) use ( $overrides ) {
-            $attrs = json_decode( $json, true );
-            $meta = is_array( $attrs ) && is_array( $attrs['metadata'] ?? null ) ? $attrs['metadata'] : [];
-            $bindings = is_array( $meta['bindings'] ?? null ) ? $meta['bindings'] : [];
-            $values = is_string( $name = $meta['name'] ?? null ) ? $overrides[$name] ?? null : null;
-
-            // values of WordPress 6.5 are nested in "values"
-            if( !is_array( $values = is_array( $values ) && is_array( $values['values'] ?? null ) ? $values['values'] : $values ) ) {
-                return [];
-            }
-
-            // "__default" binds all supported attributes which aren't bound to other sources
-            $default = ( $bindings['__default']['source'] ?? null ) === 'core/pattern-overrides';
-            $allowed = array_filter( self::BINDABLE[$type] ?? [], function( $attr ) use ( $bindings, $default ) {
-                $source = is_array( $bindings[$attr] ?? null ) ? $bindings[$attr]['source'] ?? null : null;
-                return $source === 'core/pattern-overrides' || $default && $source === null;
-            } );
-
-            return array_intersect_key( $values, array_flip( $allowed ) );
-        } );
-    }
-
-
-    /**
-     * Replaces the texts and attributes of the paragraph, heading, list item, button and image blocks by the bound values.
-     *
-     * @param string $content Content with blocks
-     * @param \Closure $values Returns the bound values by attribute name like "content" or "url" for the block type and its JSON attributes
-     */
-    protected function bound( string $content, \Closure $values ): string
-    {
-        $content = (string) preg_replace_callback( self::BOUND_BLOCKS, function( $m ) use ( $values ) {
-            return ( $list = $values( $m[2], $m[3] ) ) ? $m[1] . $this->override( $m[2], $m[4], $list ) . $m[5] : $m[0];
-        }, $content );
-
-        // list items can contain nested lists, so only their own text up to a nested list or the end of the item is replaced
-        return (string) preg_replace_callback( self::BOUND_ITEMS, function( $m ) use ( $values ) {
-            return is_string( $text = $values( 'list-item', $m[2] )['content'] ?? null ) ? $m[1] . $text : $m[0];
-        }, $content );
-    }
-
-
-    /**
-     * Replaces the text and the attributes of an overridden block in a synced pattern.
-     *
-     * @param string $type Block type, i.e. "paragraph", "heading", "button" or "image"
-     * @param string $html HTML of the block
-     * @param array<mixed> $values Overridden attributes of the block like "content", "text", "url", "alt", "caption" or "id"
-     */
-    protected function override( string $type, string $html, array $values ): string
-    {
-        // like WordPress, images without URL aren't shown
-        if( $type === 'image' && ( $values['url'] ?? null ) === '' ) {
-            return '';
-        }
-
-        $tag = match( $type ) { 'paragraph' => 'p', 'heading' => 'h[1-6]', 'button' => 'a', default => null };
-        $text = $values['content'] ?? $values['text'] ?? null;
-
-        if( $tag && is_string( $text ) ) {
-            $html = (string) preg_replace_callback( '/(<(' . $tag . ')\b[^>]*>).*(<\/\2>)/is', fn( $m ) => $m[1] . $text . $m[3], $html, 1 );
-        }
-
-        $attrs = match( $type ) { 'button' => ['url' => ['a', 'href']], 'image' => ['url' => ['img', 'src'], 'alt' => ['img', 'alt']], default => [] };
-
-        foreach( $attrs as $key => [$el, $name] )
-        {
-            if( !is_string( $value = $values[$key] ?? null ) ) {
-                continue;
-            }
-
-            $value = htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' );
-            $html = (string) preg_replace_callback( '/<' . $el . '\b[^>]*>/i', function( $m ) use ( $el, $name, $value ) {
-                $tag = (string) preg_replace_callback( '/\s' . $name . '=(?:"[^"]*"|\'[^\']*\')/i', fn() => ' ' . $name . '="' . $value . '"', $m[0], 1, $count );
-                return $count ? $tag : '<' . $el . ' ' . $name . '="' . $value . '"' . substr( $m[0], strlen( $el ) + 1 );
-            }, $html, 1 );
-        }
-
-        // the caption is the text of the image in Pagible, like WordPress only an existing caption is replaced
-        if( $type === 'image' && is_string( $caption = $values['caption'] ?? null ) ) {
-            $html = (string) preg_replace_callback( '/(<figcaption\b[^>]*>).*?(<\/figcaption>)/is', fn( $m ) => $m[1] . $caption . $m[2], $html, 1 );
-        }
-
-        // the attachment ID is used to find the imported image
-        if( $type === 'image' && ( is_int( $id = $values['id'] ?? null ) || is_string( $id ) && ctype_digit( $id ) ) ) {
-            $html = (string) preg_replace_callback( '/\bwp-image-\d+\b/', fn() => 'wp-image-' . $id, $html, 1 );
-        }
-
-        return $html;
-    }
-
-
-    /**
-     * Returns TRUE if the images in the "ids" or "include" attribute of the gallery shortcode are sorted by WordPress.
-     *
-     * The "ids" are shown in their order without "orderby" attribute, the images in the "include" attribute of old
-     * galleries are sorted by "menu_order ID" by default. Random order and unknown fields keep the order of the IDs.
-     *
-     * @param array<string, string> $attrs Attributes of the gallery shortcode with attachment IDs
-     */
-    protected function gallerySorted( array $attrs ): bool
-    {
-        if( ( $orderby = trim( $attrs['orderby'] ?? '' ) ) === '' ) {
-            return trim( $attrs['ids'] ?? '' ) === '';
-        }
-
-        return $this->galleryKeys( $orderby ) !== [];
-    }
-
-
-    /**
-     * Returns the columns of the attachments the "orderby" attribute of gallery shortcodes sorts by.
-     *
-     * @param string $orderby Space or comma separated fields like "menu_order ID" or "title"
-     * @return array<int, string> Column names, empty for random order and unknown fields
-     */
-    protected function galleryKeys( string $orderby ): array
-    {
-        $map = [
-            'menu_order' => 'menu_order', 'id' => 'ID', 'title' => 'post_title', 'post_title' => 'post_title',
-            'name' => 'post_name', 'post_name' => 'post_name', 'date' => 'post_date', 'post_date' => 'post_date',
-            'modified' => 'post_modified', 'post_modified' => 'post_modified',
-        ];
-
-        return array_values( array_filter( array_map( fn( $key ) => $map[strtolower( $key )] ?? null, preg_split( '/[\s,]+/', $orderby ) ?: [] ) ) );
-    }
-
-
-    /**
-     * Returns the attributes of the not escaped shortcodes with the tag in the post content.
-     *
-     * @param string $tag Name of the shortcode, one of Shortcode::TAGS
-     * @return array<int, array<string, string>> Attributes of the shortcodes
-     */
-    protected function shortcodes( string $content, string $tag ): array
-    {
-        if( !str_contains( $content, '[' . $tag ) || !preg_match_all( Shortcode::pattern(), $content, $matches, PREG_SET_ORDER ) ) {
-            return [];
-        }
-
-        $list = [];
-
-        foreach( $matches as $m )
-        {
-            if( $m[2] === $tag && $m[1] !== '[' ) {
-                $list[] = Shortcode::attributes( $m[3] );
-            }
-        }
-
-        return $list;
-    }
-
-
-    /**
-     * Returns the sorted IDs of the images attached to the post of a gallery shortcode.
-     *
-     * @param array<int, array<string, mixed>> $images Attached images with ID, menu order, title, name and dates
-     * @param array<string, string> $attrs Attributes of the gallery shortcode
-     * @return array<int, int> Attachment IDs
-     */
-    protected function galleryIds( array $images, array $attrs ): array
-    {
-        $keys = $this->galleryKeys( $attrs['orderby'] ?? '' ) ?: ['menu_order', 'ID'];
-        $dir = strtoupper( trim( $attrs['order'] ?? '' ) ) === 'DESC' ? -1 : 1;
-        $exclude = Shortcode::ids( ['ids' => $attrs['exclude'] ?? ''] );
-
-        usort( $images, function( $a, $b ) use ( $keys, $dir ) {
-            foreach( $keys as $key )
-            {
-                $x = $a[$key] ?? '';
-                $y = $b[$key] ?? '';
-                $cmp = is_numeric( $x ) && is_numeric( $y ) ? $x <=> $y : strcmp( (string) $x, (string) $y );
-
-                if( $cmp !== 0 ) {
-                    return $cmp * $dir;
-                }
-            }
-            return 0;
-        } );
-
-        $ids = array_map( fn( $image ) => (int) $image['ID'], $images );
-        return array_values( array_diff( $ids, $exclude ) );
-    }
-
-
-    /**
-     * Returns the ID of the post whose attached images are shown by the gallery shortcode.
-     *
-     * @param array<string, string> $attrs Attributes of the gallery shortcode, "id" is the ID of another post
-     * @param int|string $postId ID of the post containing the shortcode
-     */
-    protected function galleryParent( array $attrs, int|string $postId ): int
-    {
-        $id = trim( $attrs['id'] ?? '' );
-        return ctype_digit( $id ) && (int) $id > 0 ? (int) $id : (int) $postId;
-    }
-
-
-    /**
-     * Returns the reusable block ID from the attributes of the block comment.
-     */
-    protected function ref( string $json ): int
-    {
-        $attrs = json_decode( $json, true );
-        $ref = is_array( $attrs ) ? $attrs['ref'] ?? null : null;
-
-        return is_int( $ref ) || is_string( $ref ) && ctype_digit( $ref ) ? (int) $ref : 0;
-    }
-
-
-    /**
      * Returns the base URL of the uploads from the WordPress options like wp_upload_dir().
      *
      * Sites of a multisite network use the "sites/<blog ID>" subdirectory or the "files" URL of networks with
@@ -1584,21 +1132,20 @@ class Reader
             return $this->uploads;
         }
 
-        try {
-            $options = $this->db->table( $this->prefix . 'options' )->whereIn( 'option_name', ['siteurl', 'upload_path', 'upload_url_path'] )
-                ->pluck( 'option_value', 'option_name' )->map( fn( $value ) => is_string( $value ) ? trim( $value ) : '' );
-        } catch( \Illuminate\Database\QueryException $e ) {
+        if( ( $options = $this->safe( fn() => $this->options( ['siteurl', 'upload_path', 'upload_url_path'] ) ) ) === null ) {
             return $this->uploads = null;
         }
 
-        $site = rtrim( $options->get( 'siteurl', '' ), '/' );
+        $options = array_map( fn( $value ) => is_string( $value ) ? trim( $value ) : '', $options );
+
+        $site = rtrim( $options['siteurl'], '/' );
         $network = $this->network();
 
         if( $network === 'files' ) {
             return $this->uploads = $site !== '' ? $site . '/files' : null;
         }
 
-        if( ( $url = $options->get( 'upload_url_path', '' ) ) !== '' ) {
+        if( ( $url = $options['upload_url_path'] ) !== '' ) {
             return $this->uploads = rtrim( $url, '/' ) . $network;
         }
 
@@ -1607,7 +1154,7 @@ class Reader
         }
 
         // absolute upload paths are only known if they are the default uploads directory of the WordPress installation
-        $path = $options->get( 'upload_path', '' );
+        $path = $options['upload_path'];
 
         if( str_starts_with( $path, '/' ) || preg_match( '#^[a-z]:[\\\\/]#i', $path ) )
         {
@@ -1628,29 +1175,14 @@ class Reader
      */
     protected function network(): string
     {
+        $blogId = $this->networkPrefix()[1];
+
         // the tables of the sites except the main site have the blog ID appended to the prefix of the network
-        if( !preg_match( '/^(.*_)(\d+)_$/', $this->prefix, $m ) || (int) $m[2] < 2 ) {
+        if( $blogId < 2 ) {
             return '';
         }
 
-        try
-        {
-            if( !$this->db->table( $m[1] . 'blogs' )->where( 'blog_id', (int) $m[2] )->exists() ) {
-                return '';
-            }
-        }
-        catch( \Illuminate\Database\QueryException $e )
-        {
-            return '';
-        }
-
-        try {
-            $rewriting = $this->db->table( $m[1] . 'sitemeta' )->where( 'meta_key', 'ms_files_rewriting' )->value( 'meta_value' );
-        } catch( \Illuminate\Database\QueryException $e ) {
-            $rewriting = null;
-        }
-
-        return !empty( $rewriting ) ? 'files' : '/sites/' . $m[2];
+        return !empty( $this->safe( fn() => $this->networkOption( 'ms_files_rewriting' ) ) ) ? 'files' : '/sites/' . $blogId;
     }
 
 
@@ -1687,7 +1219,7 @@ class Reader
     /**
      * Returns the query for the audio and video attachments.
      */
-    protected function media(): Builder
+    protected function mediaQuery(): Builder
     {
         return $this->db->table( $this->prefix . 'posts' )
             ->where( 'post_type', 'attachment' )
@@ -1698,7 +1230,7 @@ class Reader
     /**
      * Returns the query for the image attachments.
      */
-    protected function images(): Builder
+    protected function imageQuery(): Builder
     {
         return $this->db->table( $this->prefix . 'posts' )
             ->where( 'post_type', 'attachment' )
@@ -1729,11 +1261,103 @@ class Reader
 
 
     /**
+     * Returns the value of the WordPress option, see options().
+     *
+     * @param string $name Option name
+     * @return mixed Option value or NULL if the option doesn't exist
+     * @throws \Illuminate\Database\QueryException If the options table isn't available
+     */
+    protected function option( string $name ): mixed
+    {
+        return $this->options( [$name] )[$name];
+    }
+
+
+    /**
+     * Returns the values of the WordPress options, each option is fetched only once.
+     *
+     * All options used by the import are fetched together with the first requested ones.
+     *
+     * @param array<int, string> $names Option names
+     * @return array<string, mixed> Option values by name in the order of the names, NULL for missing options
+     * @throws \Illuminate\Database\QueryException If the options table isn't available
+     */
+    protected function options( array $names ): array
+    {
+        if( ( $missing = array_values( array_diff( $names, array_keys( $this->options ) ) ) ) !== [] )
+        {
+            $missing = array_values( array_unique( array_merge( $missing, array_diff( [...self::OPTIONS, $this->prefix . 'user_roles'], array_keys( $this->options ) ) ) ) );
+
+            $this->options += $this->db->table( $this->prefix . 'options' )->whereIn( 'option_name', $missing )
+                ->pluck( 'option_value', 'option_name' )->all() + array_fill_keys( $missing, null );
+        }
+
+        return array_combine( $names, array_map( fn( $name ) => $this->options[$name], $names ) );
+    }
+
+
+    /**
      * Returns the name of the users table, which is shared by all sites of multisite networks and has the prefix of the network.
      */
     protected function users(): string
     {
-        return ( preg_match( '/^(.*_)(\d+)_$/', $this->prefix, $m ) && (int) $m[2] > 1 ? $m[1] : $this->prefix ) . 'users';
+        return $this->networkPrefix()[0] . 'users';
+    }
+
+
+    /**
+     * Returns the table prefix of the multisite network and the blog ID if the tables belong to a site of a network.
+     *
+     * The tables of the sites have the blog ID appended to the prefix of the network like "wp_2_". Prefixes of
+     * single sites like "site_2024_" can end in digits too, so the blog must exist in the "blogs" table of the network.
+     *
+     * @return array{0: string, 1: int} Prefix of the network and blog ID or the table prefix and 0 if it contains no blog ID
+     */
+    protected function networkPrefix(): array
+    {
+        if( $this->networkPrefix === null )
+        {
+            $this->networkPrefix = preg_match( '/^(.*_)(\d+)_$/', $this->prefix, $m ) && (int) $m[2] > 1
+                && $this->safe( fn() => $this->db->table( $m[1] . 'blogs' )->where( 'blog_id', (int) $m[2] )->exists(), false )
+                ? [$m[1], (int) $m[2]] : [$this->prefix, 0];
+        }
+
+        return $this->networkPrefix;
+    }
+
+
+    /**
+     * Returns the value of the network option from the "sitemeta" table of multisite networks.
+     *
+     * @throws \Illuminate\Database\QueryException If the table isn't available, e.g. for single sites
+     */
+    protected function networkOption( string $name ): mixed
+    {
+        return $this->db->table( $this->networkPrefix()[0] . 'sitemeta' )->where( 'meta_key', $name )->value( 'meta_value' );
+    }
+
+
+    /**
+     * Returns the result of the query or the default value if the tables or columns of the query aren't available.
+     *
+     * @template T
+     * @template D
+     * @param \Closure(): T $fn Function running the query
+     * @param D $default Value returned if a table or column of the query doesn't exist
+     * @return T|D
+     * @throws \Illuminate\Database\QueryException For all other database errors, e.g. lost connections
+     */
+    protected function safe( \Closure $fn, mixed $default = null ): mixed
+    {
+        try {
+            return $fn();
+        } catch( \Illuminate\Database\QueryException $e ) {
+            if( Database::missing( $e ) ) {
+                return $default;
+            }
+
+            throw $e;
+        }
     }
 
 

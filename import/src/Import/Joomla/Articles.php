@@ -15,9 +15,11 @@ namespace Aimeos\Cms\Import\Joomla;
  * be many articles.
  *
  * ArticleRoutes: routes of the articles (Kind::Article->value) and the translated articles (Kind::ARTICLE_TRANSLATION) by ID,
- * unlike ShownArticles::$routes, which only contains the RoutePath objects of the not associated articles by ID
+ * unlike the routes collected by Index::collect(), which only contain the RoutePath objects of the not associated articles by ID.
+ * The routes of the translated articles are the URL paths Joomla uses in the sites of their languages and their Joomla
+ * language tags, e.g. "de-DE", which are claimed in the domains of their languages by UrlAssignment.
  *
- * @phpstan-type ArticleRoutes array{a: array<int|string, RoutePath>, ta: array<int|string, TranslationRoute>}
+ * @phpstan-type ArticleRoutes array{a: array<int|string, RoutePath>, ta: array<int|string, array{path: string, tag: string}>}
  */
 final readonly class Articles
 {

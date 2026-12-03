@@ -17,17 +17,19 @@ class Redirects
 {
     /**
      * @param Reader $reader Reads the Drupal database
-     * @param Data $data Reads and caches the configuration of the Drupal database
+     * @param Schema $schema Reads and caches the configuration of the Drupal database
      * @param Languages $languages Languages and URL path prefixes of the Drupal language codes
      * @param Urls $urls Front page of the imported pages
      * @param Collection<int|string, mixed> $nodes Imported Drupal nodes by node ID
+     * @param Site|null $site URLs of the Drupal site for redirects to its files
      */
     public function __construct(
         protected Reader $reader,
-        protected Data $data,
+        protected Schema $schema,
         protected Languages $languages,
         protected Urls $urls,
-        protected Collection $nodes
+        protected Collection $nodes,
+        protected ?Site $site = null
     ) {
     }
 
@@ -47,10 +49,10 @@ class Redirects
     {
         $created = $nodes ? array_fill_keys( is_array( $nids ) ? $nids : iterator_to_array( $nids, false ), true ) : [];
         // the front page in the default language is available at its language prefix in Drupal, e.g. "/en"
-        $prefix = ( $front = $this->urls->front() ) ? $this->languages->prefix( (string) ( $this->nodes->get( $front )->langcode ?? '' ) ) : '';
+        $prefix = ( $front = $this->urls->rootNode() ) ? $this->languages->prefix( (string) ( $this->nodes->get( $front )->langcode ?? '' ) ) : '';
         $hasPrefix = false;
 
-        if( $this->data->hasTable( 'redirect' ) )
+        if( $this->schema->hasTable( 'redirect' ) )
         {
             foreach( $this->reader->redirects() as $row )
             {
@@ -81,7 +83,38 @@ class Redirects
 
 
     /**
+     * Tests if the redirect points to its own URL path, also with a query string or fragment or as URL of the site.
+     *
+     * @param string $path Source URL path without leading slash
+     * @param string $to Redirect target like returned by target()
+     * @param string $domain Domain of the redirect, empty string for the imported pages
+     */
+    public function loops( string $path, string $to, string $domain = '' ): bool
+    {
+        $target = (string) preg_replace( '/[?#].*$/s', '', $to );
+
+        if( preg_match( '#^(?:https?:)?//([^/]+)(.*)$#is', $target, $m ) )
+        {
+            if( !$this->site?->host( (string) preg_replace( '/^.*@/', '', $m[1] ), $domain ) ) {
+                return false;
+            }
+
+            // URLs of subdirectory installations contain the path of the Drupal root
+            $base = rtrim( (string) parse_url( $this->site->base(), PHP_URL_PATH ), '/' );
+            $target = $base !== '' && str_starts_with( $m[2] . '/', $base . '/' ) ? substr( $m[2], strlen( $base ) ) : $m[2];
+            $target = $target !== '' ? $target : '/';
+        }
+
+        // targets consisting of a query string or fragment only are the same page
+        return $target === '' || rawurldecode( trim( $target, '/' ) ) === rawurldecode( $path );
+    }
+
+
+    /**
      * Returns the target of a Redirect module URI as Pagible path or external URL.
+     *
+     * Redirects to files of the Drupal site, e.g. "base:sites/default/files/a.pdf", point to the URLs of the
+     * Drupal site because the files aren't available at their paths in Pagible.
      *
      * @param string $uri Redirect URI, e.g. "entity:node/42", "internal:/about" or "https://example.com"
      * @param \Closure(int): ?string $path Returns the URL path of the page created for the node ID or NULL if there's none
@@ -89,16 +122,13 @@ class Redirects
      */
     public function target( string $uri, \Closure $path ): string
     {
-        if( $node = Urls::nodeUri( $uri ) ) {
-            return ( $target = $path( $node[0] ) ) !== null ? '/' . ltrim( $target, '/' ) . $node[1] : '';
-        }
+        if( ( $target = Urls::uriTarget( $uri, $path ) ) !== null )
+        {
+            if( $target !== '' && $this->site?->isFile( (string) strtok( $target, '?#' ) ) ) {
+                return ( $base = $this->site->base() ) !== '' ? $base . $target : '';
+            }
 
-        if( $uri === 'internal:/<front>' || $uri === 'route:<front>' ) {
-            return '/';
-        }
-
-        if( str_starts_with( $uri, 'internal:/' ) ) {
-            return '/' . ltrim( substr( $uri, 10 ), '/' );
+            return $target;
         }
 
         return filter_var( $uri, FILTER_VALIDATE_URL ) && preg_match( '/^https?:/i', $uri ) ? $uri : '';

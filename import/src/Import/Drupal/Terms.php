@@ -31,22 +31,20 @@ class Terms
 
     /**
      * @param Reader $reader Reads the Drupal database
-     * @param Data $data Reads and caches the configuration of the Drupal database
+     * @param Schema $schema Reads and caches the configuration of the Drupal database
      * @param Languages $languages URL path prefixes of the Drupal language codes
      * @param Urls $urls Maps the Drupal nodes to the URLs of the imported pages
      * @param Content $content Renders the term descriptions as content elements
      * @param Collection<int|string, mixed> $nodes Imported Drupal nodes by node ID
-     * @param array<int, array<string, string>> $translated Titles of the translations of the imported nodes by Drupal language code and node ID
      * @param \Closure(string): void $warn Shows a warning
      */
     public function __construct(
         protected Reader $reader,
-        protected Data $data,
+        protected Schema $schema,
         protected Languages $languages,
         protected Urls $urls,
         protected Content $content,
         protected Collection $nodes,
-        protected array $translated,
         protected \Closure $warn
     ) {
     }
@@ -66,14 +64,18 @@ class Terms
             return;
         }
 
-        if( !$this->data->hasTable( 'taxonomy_term_field_data' ) ) {
+        if( !$this->schema->hasTable( 'taxonomy_term_field_data' ) ) {
             ( $this->warn )( 'Table "taxonomy_term_field_data" not found, no term pages imported.' );
             return;
         }
 
         // the terms are processed in chunks so their data isn't kept in memory at once
-        foreach( array_chunk( $this->reader->termIds( $vocabularies ), DB::IN_SIZE ) as $tids ) {
-            yield from $this->chunk( $tids );
+        foreach( array_chunk( $this->reader->termIds( $vocabularies ), DB::IN_SIZE ) as $tids )
+        {
+            // the keys of each chunk start at 0 again, so the items are yielded with continuous keys instead
+            foreach( $this->chunk( $tids ) as $item ) {
+                yield $item;
+            }
         }
     }
 
@@ -127,12 +129,11 @@ class Terms
             return $this->links[$key];
         }
 
-        $node = $this->nodes->get( $nid );
-        $title = $node && $langcode !== ( $node->langcode ?? '' ) ? $this->translated[$nid][$langcode] ?? null : null;
-        $link = $node && ( $url = $this->urls->node( $nid, $langcode ) ) ? [$url, $title ?? (string) $node->title] : null;
+        $title = $this->urls->title( $nid, $langcode );
+        $link = $title !== null && ( $url = $this->urls->node( $nid, $langcode ) ) ? [$url, $title] : null;
 
         $this->links[$key] = $link;
-        $this->links = Database::limit( $this->links, 10000 );
+        $this->links = Database::limit( $this->links, Data::MAX_CACHED );
 
         return $link;
     }
@@ -194,14 +195,11 @@ class Terms
 
         foreach( $items as [$term, $path] )
         {
-            $slug = ltrim( $this->languages->prefix( (string) $term->langcode ) . '/' . $path, '/' );
+            $slug = $this->urls->termSlug( (int) $term->tid, (string) $term->langcode, $path );
             $variants = [];
 
-            foreach( $translations->get( $term->tid ) ?? [] as $translation )
-            {
-                $alias = $this->urls->termAlias( (int) $term->tid, (string) $translation->langcode );
-                $variants[] = ['term' => $translation, 'slug' => ltrim( $this->languages->prefix( (string) $translation->langcode ) . '/'
-                    . ( trim( (string) $alias, '/' ) ?: $path ), '/' )];
+            foreach( $translations->get( $term->tid ) ?? [] as $translation ) {
+                $variants[] = ['term' => $translation, 'slug' => $this->urls->termSlug( (int) $term->tid, (string) $translation->langcode, $path )];
             }
 
             yield ['term' => $term, 'slug' => $slug, 'nids' => array_keys( $index[(int) $term->tid] ?? [] ), 'translations' => $variants];
@@ -223,7 +221,7 @@ class Terms
     {
         $index = [];
 
-        if( !$tids || !$this->data->hasTable( 'taxonomy_index' ) ) {
+        if( !$tids || !$this->schema->hasTable( 'taxonomy_index' ) ) {
             return $index;
         }
 

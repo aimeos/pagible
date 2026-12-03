@@ -59,6 +59,8 @@ class SiteTest extends TestAbstract
 
         // the base variant of the production context is used if the base can't be resolved
         $this->assertSame( 'www.example.com', $site->domain( (object) ['uid' => 1] ) );
+        // the hosts of the sites and their languages in all contexts are the ones of the TYPO3 files
+        $this->assertSame( ['www.example.com', 'other.example', 'dev.example', 'example.at'], $site->hosts() );
         $this->assertSame( ['en', 'fr', ''], [$site->defaultLang( 1 ), $site->defaultLang( 10 ), $site->defaultLang( null )] );
         $this->assertTrue( $site->configured( 10 ) );
         $this->assertFalse( $site->configured( 2 ) );
@@ -119,9 +121,56 @@ class SiteTest extends TestAbstract
     }
 
 
+    public function testSiteReadsConfigsOfInstallationPathsWithWildcardsAndSkipsMalformedOnes(): void
+    {
+        if( !class_exists( \Symfony\Component\Yaml\Yaml::class ) ) {
+            $this->markTestSkipped( 'symfony/yaml is not installed' );
+        }
+
+        $path = sys_get_temp_dir() . '/t3sites-[1]-' . uniqid();
+        $files = [
+            'bad' => "rootPageId: 5\nbase: [unclosed\n",
+            'main' => "rootPageId: 1\nbase: 'https://example.com/'\n",
+        ];
+
+        foreach( $files as $name => $content )
+        {
+            mkdir( $path . '/config/sites/' . $name, 0777, true );
+            file_put_contents( $path . '/config/sites/' . $name . '/config.yaml', $content );
+        }
+
+        $warnings = [];
+
+        try
+        {
+            $site = new Typo3\Site( [], fn() => [] );
+            // the characters of the installation path like "[1]" aren't glob() wildcards
+            $this->assertSame( 2, $site->configure( $path, function( string $message ) use ( &$warnings ) { $warnings[] = $message; } ) );
+        }
+        finally
+        {
+            foreach( array_keys( $files ) as $name )
+            {
+                unlink( $path . '/config/sites/' . $name . '/config.yaml' );
+                rmdir( $path . '/config/sites/' . $name );
+            }
+
+            rmdir( $path . '/config/sites' );
+            rmdir( $path . '/config' );
+            rmdir( $path );
+        }
+
+        // malformed site configurations are skipped with a warning instead of aborting the import
+        $this->assertCount( 1, $warnings );
+        $this->assertStringContainsString( '/config/sites/bad/config.yaml', $warnings[0] );
+        $this->assertSame( 'example.com', $site->domain( (object) ['uid' => 1] ) );
+        $this->assertFalse( $site->configured( 5 ) );
+    }
+
+
     public function testUrlsUseTheFallbackChainOfTranslations(): void
     {
-        $urls = new Typo3\Urls( Collection::make( [2 => (object) ['uid' => 2, 'pid' => 1, 'slug' => '/about']] ), [2 => [2 => '/ueber-uns']] );
+        $urls = new Typo3\Urls( new Typo3\Tree( Collection::make( [2 => (object) ['uid' => 2, 'pid' => 1, 'slug' => '/about']] ) ), [2 => [2 => '/ueber-uns']] );
 
         $this->assertSame( '/ueber-uns', $urls->page( 2, '', ['uid' => 1, 'source' => '', 'chain' => [2]] ) );
         $this->assertSame( '/about', $urls->page( 2, '', ['uid' => 1, 'source' => ''] ) );
@@ -134,7 +183,7 @@ class SiteTest extends TestAbstract
         $page = (object) ['uid' => 1, 'doktype' => 1, 'slug' => '/about/'];
         $shortcut = (object) ['uid' => 2, 'doktype' => 4, 'shortcut' => 3, 'shortcut_mode' => 0];
         $external = (object) ['uid' => 4, 'doktype' => 3, 'url' => ' https://x.org '];
-        $pages = $this->pages( [
+        $pages = $this->rows( [
             1 => $page,
             2 => $shortcut,
             3 => (object) ['uid' => 3, 'doktype' => 4, 'shortcut' => 1],
@@ -143,7 +192,7 @@ class SiteTest extends TestAbstract
             6 => (object) ['uid' => 6, 'doktype' => 4, 'shortcut' => 7],
             7 => (object) ['uid' => 7, 'doktype' => 4, 'shortcut' => 6],
         ] );
-        $urls = new Typo3\Urls( $pages, [1 => [1 => '/ueber']] );
+        $urls = new Typo3\Urls( new Typo3\Tree( $pages ), [1 => [1 => '/ueber']] );
 
         $this->assertSame( '/about', $urls->page( 1 ) );
         $this->assertSame( '/about#top', $urls->page( 1, '#top' ) );
@@ -179,12 +228,12 @@ class SiteTest extends TestAbstract
         $this->assertSame( 'top', Typo3\Urls::fragment( 'top' ) );
         $this->assertSame( 'c12x', Typo3\Urls::fragment( 'c12x' ) );
 
-        $urls = new Typo3\Urls( $this->pages( [
+        $urls = new Typo3\Urls( new Typo3\Tree( $this->rows( [
             1 => (object) ['uid' => 1, 'slug' => '/about'],
             2 => (object) ['uid' => 2, 'slug' => '/only-translated', 'l18n_cfg' => 1],
             3 => (object) ['uid' => 3, 'slug' => '/translated-only', 'l18n_cfg' => 2],
             4 => (object) ['uid' => 4, 'doktype' => 3, 'url' => 't3://page?uid=1#c12'],
-        ] ), [2 => [1 => '/nur-uebersetzt'], 3 => [1 => '/nur-mit-uebersetzung']] );
+        ] ) ), [2 => [1 => '/nur-uebersetzt'], 3 => [1 => '/nur-mit-uebersetzung']] );
         $de = ['uid' => 1, 'source' => ''];
         $fr = ['uid' => 2, 'source' => ''];
 
@@ -201,12 +250,16 @@ class SiteTest extends TestAbstract
         $this->assertSame( '/nur-mit-uebersetzung', $urls->page( 3, '', $de ) );
         $this->assertNull( $urls->page( 3, '', $fr ) );
         $this->assertSame( '/about', $urls->page( 1, '', $fr ) );
+
+        // explicit links to the default language of translations on other domains only honor hiding the default language
+        $this->assertSame( 'https://example.com/translated-only', $urls->page( 3, '', ['uid' => 0, 'source' => 'example.com'] ) );
+        $this->assertNull( $urls->page( 2, '', ['uid' => 0, 'source' => 'example.com'] ) );
     }
 
 
     public function testTreeDisablesTranslationsOfHiddenPages(): void
     {
-        $tree = new Typo3\Tree( $this->pages( [
+        $tree = new Typo3\Tree( $this->rows( [
             1 => (object) ['uid' => 1, 'pid' => 0, 'hidden' => 1],
             2 => (object) ['uid' => 2, 'pid' => 0],
         ] ) );
@@ -218,13 +271,13 @@ class SiteTest extends TestAbstract
 
     public function testUrlsSkipPagesWithoutPublicUrl(): void
     {
-        $urls = new Typo3\Urls( $this->pages( [
+        $urls = new Typo3\Urls( new Typo3\Tree( $this->rows( [
             1 => (object) ['uid' => 1, 'doktype' => 1, 'slug' => '/public', 'fe_group' => '-1'],
             2 => (object) ['uid' => 2, 'doktype' => 1, 'slug' => '/members', 'fe_group' => '3'],
             3 => (object) ['uid' => 3, 'doktype' => Typo3\Tree::BE_SECTION, 'slug' => '/backend'],
             4 => (object) ['uid' => 4, 'doktype' => 254, 'slug' => '/folder'],
             5 => (object) ['uid' => 5, 'doktype' => 4, 'shortcut' => 2],
-        ] ), [] );
+        ] ) ), [] );
 
         $this->assertSame( '/public', $urls->page( 1 ) );
         // links to restricted pages, backend sections and folders lead to nowhere in the frontend
@@ -241,7 +294,7 @@ class SiteTest extends TestAbstract
         $site = (object) ['uid' => 2, 'pid' => 1, 'is_siteroot' => 1];
         $page = (object) ['uid' => 3, 'pid' => 2, 'is_siteroot' => 0];
         $orphan = (object) ['uid' => 4, 'pid' => 9];
-        $tree = new Typo3\Tree( $this->pages( [1 => $root, 2 => $site, 3 => $page, 4 => $orphan,
+        $tree = new Typo3\Tree( $this->rows( [1 => $root, 2 => $site, 3 => $page, 4 => $orphan,
             5 => (object) ['uid' => 5, 'pid' => 6], 6 => (object) ['uid' => 6, 'pid' => 5]] ) );
 
         $this->assertSame( [$page, $root], $tree->select( [3, 1] )->all() );
@@ -273,6 +326,42 @@ class SiteTest extends TestAbstract
     }
 
 
+    public function testTreeFirstChildSkipsUnlistedPages(): void
+    {
+        $listed = (object) ['uid' => 4, 'pid' => 1];
+        $tree = new Typo3\Tree( $this->rows( [
+            1 => (object) ['uid' => 1, 'pid' => 0],
+            2 => (object) ['uid' => 2, 'pid' => 1, 'hidden' => 1],
+            3 => (object) ['uid' => 3, 'pid' => 1, 'doktype' => Typo3\Tree::SPACER],
+            4 => $listed,
+            5 => (object) ['uid' => 5, 'pid' => 1],
+        ] ) );
+
+        $this->assertSame( $listed, $tree->firstChild( 1 ) );
+        $this->assertSame( 4, Typo3\Tree::shortcutTarget( (object) ['uid' => 1, 'shortcut_mode' => 1], $tree->firstChild( ... ) ) );
+        $this->assertNull( $tree->firstChild( 4 ) );
+    }
+
+
+    public function testTreeShortcutToParentUsesTheParentOfTheSelectedPage(): void
+    {
+        $tree = new Typo3\Tree( $this->rows( [
+            1 => (object) ['uid' => 1, 'pid' => 0],
+            2 => (object) ['uid' => 2, 'pid' => 1],
+            3 => (object) ['uid' => 3, 'pid' => 2],
+            4 => (object) ['uid' => 4, 'pid' => 1, 'doktype' => Typo3\Tree::SHORTCUT, 'shortcut_mode' => 3, 'shortcut' => 3],
+            5 => (object) ['uid' => 5, 'pid' => 1, 'doktype' => Typo3\Tree::SHORTCUT, 'shortcut_mode' => 3, 'shortcut' => 0],
+            6 => (object) ['uid' => 6, 'pid' => 1, 'doktype' => Typo3\Tree::SHORTCUT, 'shortcut_mode' => 3, 'shortcut' => 9],
+        ] ) );
+
+        $this->assertSame( 2, Typo3\Tree::shortcutTarget( $tree->page( 4 ), $tree->firstChild( ... ), $tree->page( ... ) ) );
+        $this->assertSame( 2, $tree->shortcut( $tree->page( 4 ) ) );
+        $this->assertSame( 1, $tree->shortcut( $tree->page( 5 ) ) );
+        // TYPO3 can't resolve shortcuts to the parent of missing pages
+        $this->assertSame( 0, $tree->shortcut( $tree->page( 6 ) ) );
+    }
+
+
     public function testTreeUidsValidatesPageOptions(): void
     {
         $this->assertNull( Typo3\Tree::uids( [] ) );
@@ -299,6 +388,10 @@ class SiteTest extends TestAbstract
         $this->assertSame( ['lang' => 'es', 'domain' => ''], $languages->get( 3 ) );
         $this->assertNull( $languages->get( 4 ) );
 
+        // the domains of the --language options are hosts of the TYPO3 site
+        $site = ( new Typo3\Site( ['example.com'], fn() => [] ) )->pages( new Typo3\Tree( $this->rows( [] ) ), $languages, 'en', false );
+        $this->assertSame( ['example.com', 'example.dk'], $site->hosts() );
+
         $result = $languages->translations( $this->rows( [
             (object) ['uid' => 10, 'l10n_parent' => 5, 'sys_language_uid' => '1', 'slug' => '/ueber'],
             (object) ['uid' => 11, 'l10n_parent' => 5, 'sys_language_uid' => 3, 'slug' => '/sobre'],
@@ -310,13 +403,35 @@ class SiteTest extends TestAbstract
             (object) ['uid' => 17, 'l10n_parent' => 8, 'sys_language_uid' => 1],
         ] ) );
 
-        // the first translation of a page in each language is used
+        // the first translation of a page in each language is used and counted
         $this->assertSame( [4, 7], $result['unknown'] );
-        $this->assertSame( 5, $result['count'] );
+        $this->assertSame( 4, $result['count'] );
         $this->assertSame( [5 => [1 => '/ueber', 3 => '/sobre'], 6 => [2 => '/contact'], 8 => [1 => '']], $result['slugs'] );
 
         $this->expectExceptionMessage( 'Invalid TYPO3 language: 0:de' );
         new Typo3\Languages( [], ['0:de'] );
+    }
+
+
+    public function testLanguagesOfTranslationsArePerSite(): void
+    {
+        $sites = [1 => [1 => ['lang' => 'de', 'domain' => '']], 10 => [2 => ['lang' => 'fr', 'domain' => '']]];
+        $languages = new Typo3\Languages( [1 => ['lang' => 'de', 'domain' => ''], 2 => ['lang' => 'fr', 'domain' => '']], [], $sites );
+        $roots = [5 => 1, 6 => 10, 7 => null];
+
+        $result = $languages->translations( $this->rows( [
+            (object) ['uid' => 20, 'l10n_parent' => 5, 'sys_language_uid' => 1, 'slug' => '/ueber'],
+            (object) ['uid' => 21, 'l10n_parent' => 5, 'sys_language_uid' => 2, 'slug' => '/a-propos'],
+            (object) ['uid' => 22, 'l10n_parent' => 6, 'sys_language_uid' => 2, 'slug' => '/contact'],
+            (object) ['uid' => 23, 'l10n_parent' => 7, 'sys_language_uid' => 2, 'slug' => '/autre'],
+        ] ), fn( int $uid ) => $roots[$uid] ?? null );
+
+        // the language UID 2 is only known in the site of root page 10 and for pages without site configuration
+        $this->assertSame( [2], $result['unknown'] );
+        $this->assertSame( 3, $result['count'] );
+        $this->assertSame( [5 => [1 => '/ueber'], 6 => [2 => '/contact'], 7 => [2 => '/autre']], $result['slugs'] );
+        $this->assertSame( [1, 2], $languages->imported( 'en' ) );
+        $this->assertSame( [2], $languages->imported( 'de' ) );
     }
 
 
@@ -332,19 +447,24 @@ class SiteTest extends TestAbstract
         $this->assertSame( 'https://example.com/fileadmin', $site->fileBase( '' ) );
         $this->assertSame( 'https://files.org', $site->fileBase( 'https://files.org' ) );
 
-        // the domain records aren't used if there's a default domain
-        $site = new Typo3\Site( ['example.org', 'example.de:2'], fn() => throw new \LogicException( 'Domains must not be read' ) );
+        // the domain records aren't used for the pages if there's a default domain but they are hosts of the TYPO3 files
+        $site = new Typo3\Site( ['example.org', 'example.de:2'], fn() => [3 => 't3.org'] );
 
         $this->assertSame( 'example.org', $site->domain() );
         $this->assertSame( 'example.org', $site->domain( (object) ['uid' => 3] ) );
         $this->assertSame( 'example.de', $site->domain( (object) ['uid' => 2] ) );
+        $this->assertSame( ['example.org', 'example.de', 't3.org'], $site->hosts() );
         $this->assertSame( 'https://example.org/fileadmin', $site->fileBase( '' ) );
         $this->assertSame( 'http://t3.org/fileadmin', ( new Typo3\Site( [], fn() => [5 => 'http://t3.org/'] ) )->fileBase( '' ) );
+        // hosts starting with "http" aren't URLs
+        $this->assertSame( 'https://httpbin.org/fileadmin', ( new Typo3\Site( [], fn() => [5 => 'httpbin.org'] ) )->fileBase( '' ) );
+        $this->assertTrue( Typo3\Files::isUrl( 'HTTPS://example.com/a.jpg' ) );
+        $this->assertFalse( Typo3\Files::isUrl( 'httpdocs/fileadmin/a.jpg' ) );
 
         $site = new Typo3\Site( ['example.de:0'], fn() => [] );
 
         $this->assertSame( 'example.de', $site->domain() );
-        $this->assertSame( 'example.de', ( new Typo3\Site( ['example.de:'], fn() => throw new \LogicException( 'Domains must not be read' ) ) )->domain() );
+        $this->assertSame( 'example.de', ( new Typo3\Site( ['example.de:'], fn() => [] ) )->domain() );
         $this->assertSame( '', ( new Typo3\Site( [], fn() => [] ) )->fileBase( '' ) );
     }
 
@@ -364,10 +484,10 @@ class SiteTest extends TestAbstract
         $t3New = (object) ['uid' => 5, 'pid' => 1, 'slug' => '/new'];
         $domains = [];
 
-        $destinations = new Typo3\Destinations( $this->pages( [$t3Root, $t3About, $t3Old, $t3Site, $t3New] ), function( $page ) use ( &$domains ) {
+        $destinations = new Typo3\Destinations( $this->rows( [$t3Root, $t3About, $t3Old, $t3Site, $t3New] ), function( $page ) use ( &$domains ) {
             $domains[] = $page->uid;
             return 'example.com';
-        } );
+        }, fn( $page ) => (int) ( $page->pid ?? 0 ) === 0 || !empty( $page->is_siteroot ) );
 
         $this->assertSame( [1, 2, 3, 4, 5], $domains );
         $this->assertSame( $root->id, $destinations->find( $t3Root, 'example.com' )?->id );

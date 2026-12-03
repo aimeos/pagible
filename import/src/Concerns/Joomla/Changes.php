@@ -7,7 +7,8 @@
 
 namespace Aimeos\Cms\Concerns\Joomla;
 
-use Aimeos\Cms\DB;
+use Aimeos\Cms\Import\Database;
+use Aimeos\Cms\Import\Files;
 use Aimeos\Cms\Import\Joomla;
 use Aimeos\Cms\Import\Pages;
 use Aimeos\Cms\Models\PageVariant;
@@ -17,11 +18,11 @@ use Aimeos\Cms\Models\PageView;
 /**
  * Fetches the Joomla articles of the next chunk and keeps the pages of the ones which weren't changed since the date of the --since option.
  *
- * Requires the Shared trait used by the same class for the objects of the run and the shared methods.
+ * Requires the Translations trait used by the same class for the objects of the run (run and wiring).
  */
 trait Changes
 {
-    /** @var array<string, list<string>> IDs of the variants using the domains and URL paths of the missing or moved variants of the current chunk by urlKey() */
+    /** @var array<string, list<string>> IDs of the variants using the domains and URL paths of the missing or moved variants of the current chunk by Joomla\Urls::urlKey() */
     private array $usedTranslationUrls = [];
 
 
@@ -84,17 +85,10 @@ trait Changes
     {
         $slugs = $this->articleSlugs( array_filter( $ids, fn( $id ) => !$this->run->home->isArticle( $id ) ) );
 
-        $this->prefetchPages( array_values( $slugs ) );
-        $this->prefetchArticleVariants( $slugs );
+        // the variants are compared with the names and URL paths of the translations by keepsArticle() and needed by saveTranslations()
+        $this->prefetchPagesWithVariants( $slugs, fn( $id ) => !empty( $this->run->articles->translations[$id] ) );
 
-        $pages = [];
-
-        foreach( $slugs as $id => $slug )
-        {
-            if( $page = $this->prefetchedPages[trim( $slug, '/' )] ?? null ) {
-                $pages[$id] = $page;
-            }
-        }
+        $pages = array_filter( array_map( $this->prefetchedPage( ... ), $slugs ) );
 
         // without --since, all articles are rendered again, so the keep checks and their queries aren't needed
         if( $this->since === null ) {
@@ -122,7 +116,7 @@ trait Changes
      */
     protected function otherHomeArticles(): array
     {
-        $ids = array_map( Joomla\MenuItem::article( ... ), $this->wiring->homes->otherHomes() );
+        $ids = array_map( Joomla\MenuItem::article( ... ), $this->wiring->otherHomes );
         return array_values( array_filter( $ids, fn( $id ) => $id !== null && isset( $this->run->articles->visible[$id] ) ) );
     }
 
@@ -149,40 +143,13 @@ trait Changes
 
 
     /**
-     * Fetches the variants of the existing pages of the articles with translations at once.
-     *
-     * The variants are compared with the names and URL paths of the translations by keepsArticle() and needed by saveTranslations()
-     * for the rendered articles.
-     *
-     * @param array<int|string, string> $slugs Slugs of the pages of the articles by article ID
-     */
-    protected function prefetchArticleVariants( array $slugs ): void
-    {
-        $pageIds = [];
-
-        foreach( $slugs as $id => $slug )
-        {
-            if( empty( $this->run->articles->translations[$id] ) ) {
-                continue;
-            }
-
-            if( $page = $this->prefetchedPages[trim( $slug, '/' )] ?? null ) {
-                $pageIds[] = (string) $page->id;
-            }
-        }
-
-        $this->prefetchVariants( $pageIds );
-    }
-
-
-    /**
      * Fetches the texts, tags and field values of the articles and the files of their images at once.
      *
      * @param array<int|string> $ids IDs of the articles and translations
      */
     protected function prefetchTexts( array $ids ): void
     {
-        $this->prefetchFiles( array_map( $this->resolveFile( ... ), $this->run->prefetchTexts( $ids ) ) );
+        $this->prefetchFiles( array_map( fn( string $path ) => Files::url( $path, $this->fileBase ), $this->run->prefetchTexts( $ids ) ) );
     }
 
 
@@ -193,7 +160,7 @@ trait Changes
      */
     protected function pending( int|string $id ): bool
     {
-        return isset( $this->run->articles->categoryIds[$id] ) && !$this->createdPages->has( $id ) && !$this->run->handled( $id );
+        return $this->run->articles->imports( $id ) && !$this->createdPages->has( $id ) && !$this->run->handled( $id );
     }
 
 
@@ -247,17 +214,18 @@ trait Changes
             return true;
         }
 
-        // prefetched for the whole chunk by prefetchArticleVariants() and only used up by variants() if the article is rendered
+        // prefetched for the whole chunk by prefetchKept() and only used up by variants() if the article is rendered
         $variants = $this->prefetchedVariants( $page ) ?? $this->variants( $page );
 
-        foreach( $this->translationTargets( $rows, $page, $variants ) as ['row' => $row, 'variant' => $variant, 'domain' => $domain, 'path' => $path, 'moved' => $moved] )
+        foreach( $this->run->urls->translationTargets( $rows, (string) $page->domain, $variants ) as ['row' => $row, 'variant' => $variant, 'domain' => $domain, 'path' => $path, 'moved' => $moved] )
         {
             // translations changed in Pagible are skipped by saveTranslation() anyway
             if( $variant && $variant->editor !== $this->editor ) {
                 continue;
             }
 
-            // like Variants::save(), only missing and moved variants can't be saved if their URL is used by another page
+            // like Variants::save(), only missing and moved variants can't be saved if their URL is used by another page,
+            // missing variants are always moved but checking them again tells the static analysis that $variant is set below
             if( $moved || !$variant )
             {
                 if( !$this->usedTranslationUrl( $domain, $path, $variant ) ) {
@@ -282,7 +250,7 @@ trait Changes
      *
      * The variants of the pages must be prefetched before, the found URLs replace the ones of the previous chunk.
      * The database compares the domains and paths like Variants::save(), e.g. case-insensitive with MySQL collations,
-     * so the found rows are assigned to the requested URLs by urlKey() instead of their exact values.
+     * so the found rows are assigned to the requested URLs by Joomla\Urls::urlKey() instead of their exact values.
      *
      * @param array<int|string, PageView> $pages Pages of a previous import by article ID
      */
@@ -301,13 +269,13 @@ trait Changes
 
             $variants = $this->prefetchedVariants( $page ) ?? [];
 
-            foreach( $this->translationTargets( $this->run->translations( $article ), $page, $variants ) as $target )
+            foreach( $this->run->urls->translationTargets( $this->run->translations( $article ), (string) $page->domain, $variants ) as $target )
             {
                 if( $target['moved'] )
                 {
                     $urls[$target['path']] = true;
                     $domains[$target['domain']] = true;
-                    $keys[$this->urlKey( $target['domain'], $target['path'] )] = true;
+                    $keys[Joomla\Urls::urlKey( $target['domain'], $target['path'] )] = true;
                 }
             }
         }
@@ -316,52 +284,16 @@ trait Changes
             return;
         }
 
-        foreach( array_chunk( array_map( 'strval', array_keys( $urls ) ), DB::IN_SIZE ) as $chunk )
-        {
-            $query = PageVariant::withTrashed()->whereIn( 'path', $chunk )->whereIn( 'domain', array_map( 'strval', array_keys( $domains ) ) );
+        $used = Database::chunked( array_map( 'strval', array_keys( $urls ) ), fn( $chunk ) => PageVariant::withTrashed()
+            ->whereIn( 'path', $chunk )->whereIn( 'domain', array_map( 'strval', array_keys( $domains ) ) )->get( ['id', 'domain', 'path'] ) );
 
-            // paths and domains are matched separately by the database, so only the requested combinations are used
-            foreach( $query->get( ['id', 'domain', 'path'] ) as $used )
-            {
-                if( isset( $keys[$key = $this->urlKey( (string) $used->domain, (string) $used->path )] ) ) {
-                    $this->usedTranslationUrls[$key][] = (string) $used->id;
-                }
+        // paths and domains are matched separately by the database, so only the requested combinations are used
+        foreach( $used as $variant )
+        {
+            if( isset( $keys[$key = Joomla\Urls::urlKey( (string) $variant->domain, (string) $variant->path )] ) ) {
+                $this->usedTranslationUrls[$key][] = (string) $variant->id;
             }
         }
-    }
-
-
-    /**
-     * Returns the translations of the article in imported languages together with their variants and URLs.
-     *
-     * Used by keepsTranslations() and prefetchTranslationUrls(), so both compare the variants with the same URLs.
-     * Translations in languages which aren't imported have no variant and are left out.
-     *
-     * @param list<\stdClass> $rows Translations of the article
-     * @param PageView $page Page of the article in the import language
-     * @param array<string, PageView> $variants Variants of the page by language code
-     * @return list<array{row: \stdClass, variant: PageView|null, domain: string, path: string, moved: bool}> Translations with
-     *  their existing variant, the domain and URL path the variant is saved with and if the variant is missing or has another URL
-     */
-    protected function translationTargets( array $rows, PageView $page, array $variants ): array
-    {
-        $languages = $this->wiring->site->languages;
-        $list = [];
-
-        foreach( $rows as $row )
-        {
-            if( !( $language = $languages->language( Joomla\Row::language( $row ) ) ) ) {
-                continue;
-            }
-
-            $variant = $variants[$language['lang']] ?? null;
-            ['domain' => $domain, 'path' => $path] = $this->translationUrl( $row, $language, $page );
-            $moved = !$variant || (string) $variant->domain !== $domain || (string) $variant->path !== $path;
-
-            $list[] = ['row' => $row, 'variant' => $variant, 'domain' => $domain, 'path' => $path, 'moved' => $moved];
-        }
-
-        return $list;
     }
 
 
@@ -378,7 +310,7 @@ trait Changes
     {
         $own = $variant ? (string) $variant->variant_id : null;
 
-        foreach( $this->usedTranslationUrls[$this->urlKey( $domain, $path )] ?? [] as $id )
+        foreach( $this->usedTranslationUrls[Joomla\Urls::urlKey( $domain, $path )] ?? [] as $id )
         {
             if( $id !== $own ) {
                 return true;
@@ -386,38 +318,5 @@ trait Changes
         }
 
         return false;
-    }
-
-
-    /**
-     * Returns the key the domain and URL path of a variant are compared by.
-     *
-     * Databases with case- and accent-insensitive collations like MySQL consider domains and paths differing only in
-     * case or accents as the same, so the found rows must be assigned to the requested URLs the same way, see
-     * Joomla\Claims::key(). With case-sensitive databases, the rows found are equal anyway.
-     *
-     * @param string $domain Domain of the variant
-     * @param string $path URL path of the variant without slashes
-     */
-    protected function urlKey( string $domain, string $path ): string
-    {
-        return Joomla\Claims::key( $domain . "\n" . $path );
-    }
-
-
-    /**
-     * Returns the domain and URL path the variant of the article translation is saved with, see Variants::save().
-     *
-     * @param \stdClass $row Translated article
-     * @param array{lang: string, domain: string} $language Language of the translation
-     * @param PageView $page Page of the article in the import language
-     * @return array{domain: string, path: string} Domain and URL path without slashes
-     */
-    protected function translationUrl( \stdClass $row, array $language, PageView $page ): array
-    {
-        return [
-            'domain' => $language['domain'] !== '' ? $language['domain'] : (string) $page->domain,
-            'path' => trim( $this->run->urls->articleTranslationPath( $row ), '/' ),
-        ];
     }
 }

@@ -61,6 +61,38 @@ class Version extends Model
     public const AUX_COLUMNS = ['id', 'tenant_id', 'versionable_id', 'aux'];
 
     /**
+     * IDs of the files and shared elements attached when the version was created by Base::newDraft().
+     *
+     * Version references never change, so publishing uses them instead of reading them again.
+     *
+     * @var array<string, array<string>>|null Referenced IDs by version relation or NULL if unknown
+     * @internal
+     */
+    public ?array $attached = null;
+
+    /**
+     * Whether the model of the version was just created and has never been published.
+     *
+     * Set by the code creating the model, so publishing doesn't look for the published
+     * file and element references of the model, for published content using it or for
+     * translations of a new page.
+     *
+     * @internal
+     */
+    public bool $unreferenced = false;
+
+    /**
+     * Whether the version was inserted as published by the code publishing it right away.
+     *
+     * Publishing then applies the version to its model without marking it as published again.
+     * The version must be inserted within the transaction of the publication, so both are
+     * rolled back together if publishing fails.
+     *
+     * @internal
+     */
+    public bool $publishing = false;
+
+    /**
      * Boot the model.
      */
     protected static function booted() : void

@@ -22,12 +22,14 @@ class Filters
 
 
     /**
-     * @param Data $data Configuration of the Drupal database
+     * @param Schema $schema Configuration of the Drupal database
      * @param Languages $languages Languages of the imported pages
      * @param Urls $urls URLs of the imported pages
      * @param Site $site URLs of the Drupal site
+     * @param (\Closure(string): void)|null $warn Shows a warning, e.g. if a regular expression fails and the HTML is kept
      */
-    public function __construct( protected Data $data, protected Languages $languages, protected Urls $urls, protected Site $site )
+    public function __construct( protected Schema $schema, protected Languages $languages, protected Urls $urls, protected Site $site,
+        protected ?\Closure $warn = null )
     {
     }
 
@@ -46,17 +48,42 @@ class Filters
 
 
     /**
-     * Wraps the text blocks separated by empty lines in paragraphs like Drupal's filter_autop.
+     * Wraps the text blocks separated by empty lines in paragraphs and converts the other line breaks like Drupal's
+     * _filter_autop(), comments and the content of pre, script, style, object, iframe, drupal-media and svg tags stay unchanged.
      */
     protected function autop( string $html ): string
     {
-        $blocks = 'address|article|aside|blockquote|dd|div|dl|dt|drupal-entity|drupal-media|figure|footer|h[1-6]|header|hr|li|ol|p|pre|section|table|ul';
-        $paras = preg_split( '/\n\s*\n/', $html ) ?: [];
+        // the text is kept unchanged instead of being lost if the regular expression fails
+        if( ( $chunks = preg_split( '@(<!--.*?-->|</?(?:pre|script|style|object|iframe|drupal-media|svg|!--)[^>]*>)@i', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) ) === false ) {
+            return $this->replaced( null, $html, 'add the paragraphs' );
+        }
 
-        return implode( "\n\n", array_map( function( $para ) use ( $blocks ) {
-            $para = trim( $para );
-            return $para === '' || preg_match( '/^<(?:' . $blocks . ')\b/i', $para ) ? $para : '<p>' . nl2br( $para, false ) . '</p>';
-        }, $paras ) );
+        $ignore = '';
+        $output = '';
+
+        foreach( $chunks as $idx => $chunk )
+        {
+            if( $idx % 2 )
+            {
+                // the content is skipped until the closing tag matching the opening one, nested tags are ignored
+                if( !str_starts_with( $chunk, '<!--' ) && preg_match( '#^<(/?)([^\s/>]*)#', $chunk, $m ) )
+                {
+                    if( $ignore === '' && $m[1] === '' ) {
+                        $ignore = strtolower( $m[2] );
+                    } elseif( $m[1] === '/' && $ignore === strtolower( $m[2] ) ) {
+                        $ignore = '';
+                    }
+                }
+            }
+            elseif( $ignore === '' && ( $chunk = $this->paragraphs( $chunk ) ) === null )
+            {
+                return $this->replaced( null, $html, 'add the paragraphs' );
+            }
+
+            $output .= $chunk;
+        }
+
+        return $output;
     }
 
 
@@ -68,7 +95,7 @@ class Filters
      */
     protected function allowedHtml( string $format ): string
     {
-        $filters = (array) ( $this->data->config( 'filter.format.' . $format )['filters'] ?? [] );
+        $filters = (array) ( $this->schema->config( 'filter.format.' . $format )['filters'] ?? [] );
         $settings = (array) ( ( (array) ( $filters['filter_html'] ?? [] ) )['settings'] ?? [] );
         $allowed = $settings['allowed_html'] ?? '';
 
@@ -84,7 +111,7 @@ class Filters
      */
     protected function filters( string $format ): array
     {
-        if( !( $config = $this->data->config( 'filter.format.' . $format ) ) ) {
+        if( !( $config = $this->schema->config( 'filter.format.' . $format ) ) ) {
             return $this->formats[$format] ?? [];
         }
 
@@ -114,7 +141,7 @@ class Filters
 
         // iframes are created again from their URLs, so they are removed like by Drupal if the text format doesn't allow them
         if( in_array( 'filter_html', $filters, true ) && !preg_match( '/<iframe[\s>]/i', $this->allowedHtml( $format ) ) ) {
-            $text = preg_replace( '#</?iframe\b[^>]*>#i', '', $text ) ?? $text;
+            $text = $this->replaced( preg_replace( '#</?iframe\b[^>]*>#i', '', $text ), $text, 'remove the iframes' );
         }
 
         if( in_array( 'filter_autop', $filters, true ) ) {
@@ -130,13 +157,55 @@ class Filters
 
 
     /**
+     * Adds the paragraphs and line breaks to a part of the text outside of comments and pre, script, etc. tags.
+     *
+     * @return string|null Text with paragraphs or NULL if a regular expression failed
+     */
+    protected function paragraphs( string $text ): ?string
+    {
+        $block = '(?:table|thead|tfoot|caption|col|colgroup|tbody|tr|td|th|div|dl|dd|dt|ul|ol|li|pre|select|option|form|map|area|blockquote|address|math|input|p|h[1-6]|fieldset|legend|hr|article|aside|details|figcaption|figure|footer|header|hgroup|menu|nav|section|summary)';
+
+        // block tags are separated by empty lines from the text so the text blocks become paragraphs
+        $spaced = [
+            '|<br />\s*<br />|' => "\n\n",
+            '!(<' . $block . '[^>]*>)!' => "\n$1",
+            '!(</' . $block . '>)!' => "$1\n\n",
+            "/\n\n+/" => "\n\n",
+            '/^\n|\n\s*\n$/' => '',
+        ];
+        // paragraphs around block tags are removed and single line breaks outside of block tags become <br />
+        $cleaned = [
+            '|<p>(<li.+?)</p>|' => '$1',
+            '|<p><blockquote([^>]*)>|i' => '<blockquote$1><p>',
+            '|</blockquote></p>|' => '</p></blockquote>',
+            '|<p>\s*</p>\n?|' => '',
+            '!<p>\s*(</?' . $block . '[^>]*>)!' => '$1',
+            '!(</?' . $block . '[^>]*>)\s*</p>!' => '$1',
+            '|(?<!<br />)\s*\n|' => "<br />\n",
+            '!(</?' . $block . '[^>]*>)\s*<br />!' => '$1',
+            '!<br />(\s*</?(?:p|li|div|dl|dd|dt|th|pre|td|ul|ol)>)!' => '$1',
+            '/&([^#])(?![A-Za-z0-9]{1,8};)/' => '&amp;$1',
+        ];
+
+        if( ( $text = preg_replace( '|\n*$|', '', $text ) ) === null
+            || ( $text = preg_replace( array_keys( $spaced ), array_values( $spaced ), $text . "\n\n" ) ) === null
+            || ( $text = preg_replace( '/\n\s*\n\n?(.)/', "</p>\n<p>$1", $text ) ) === null
+        ) {
+            return null;
+        }
+
+        return preg_replace( array_keys( $cleaned ), array_values( $cleaned ), '<p>' . $text . "</p>\n" );
+    }
+
+
+    /**
      * Converts URLs and e-mail addresses in escaped text to links like Drupal's filter_url.
      */
     protected function linkify( string $text ): string
     {
         $pattern = '/(?<![\w@\/.])(?:((?:https?|ftp):\/\/|www\.)(?:(?!&quot;|&#039;|&lt;|&gt;)[^\s<>"])+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/i';
 
-        return (string) preg_replace_callback( $pattern, function( $m ) {
+        return $this->replaced( preg_replace_callback( $pattern, function( $m ) {
             $url = $m[0];
             $trail = '';
 
@@ -154,7 +223,7 @@ class Filters
             };
 
             return '<a href="' . $href . '">' . $url . '</a>' . $trail;
-        }, $text );
+        }, $text ), $text, 'convert the URLs to links' );
     }
 
 
@@ -163,7 +232,10 @@ class Filters
      */
     protected function linkifyHtml( string $html ): string
     {
-        $parts = preg_split( '/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) ?: [];
+        if( ( $parts = preg_split( '/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) ) === false ) {
+            return $this->replaced( null, $html, 'convert the URLs to links' );
+        }
+
         $skip = 0;
 
         foreach( $parts as $idx => $part )
@@ -193,11 +265,10 @@ class Filters
      */
     protected function rewriteLinks( string $html, string $langcode ): string
     {
-        $url = (array) ( $this->data->config( 'language.negotiation' )['url'] ?? [] );
-        $prefixes = array_filter( array_map( fn( $prefix ) => trim( (string) $prefix, '/' ), (array) ( $url['prefixes'] ?? [] ) ) );
+        $prefixes = array_filter( $this->languages->prefixes() );
         $basePath = rtrim( (string) parse_url( $this->site->base(), PHP_URL_PATH ), '/' );
 
-        return (string) preg_replace_callback( '/(\shref=)(["\'])(.*?)\2/is', function( $m ) use ( $prefixes, $basePath, $langcode ) {
+        return $this->replaced( preg_replace_callback( '/(\shref\s*=\s*)(["\'])(.*?)\2/is', function( $m ) use ( $prefixes, $basePath, $langcode ) {
             $href = $orig = html_entity_decode( $m[3], ENT_QUOTES, 'UTF-8' );
             $local = true;
 
@@ -220,7 +291,7 @@ class Filters
                 $href = '/' . ltrim( substr( $href, strlen( $basePath ) ), '/' );
             }
 
-            if( preg_match( '#^/(?:sites/[^/]+/files|system/files)/#i', $href ) ) {
+            if( $this->site->isFile( $href ) ) {
                 return ( $base = $this->site->base() ) && $base . $href !== $orig ? $m[1] . $m[2] . e( $base . $href ) . $m[2] : $m[0];
             }
 
@@ -236,6 +307,23 @@ class Filters
             $path = $node[2] === 'node' ? $this->urls->node( (int) $node[3], $langcode ) : $this->urls->term( (int) $node[3], $langcode );
 
             return $path ? $m[1] . $m[2] . e( $path . $node[4] ) . $m[2] : $m[0];
-        }, $html );
+        }, $html ), $html, 'rewrite the links' );
+    }
+
+
+    /**
+     * Returns the replaced HTML or the original one if the regular expression failed, e.g. by the backtrack limit.
+     *
+     * @param string|null $result Result of preg_replace() or preg_replace_callback(), NULL on failure
+     * @param string $html Original HTML which is kept if the regular expression failed
+     * @param string $action What the regular expression does for the warning, e.g. "rewrite the links"
+     */
+    protected function replaced( ?string $result, string $html, string $action ): string
+    {
+        if( $result === null && $this->warn ) {
+            ( $this->warn )( "  Failed to {$action} of a text, kept it unchanged: " . preg_last_error_msg() );
+        }
+
+        return $result ?? $html;
     }
 }

@@ -21,10 +21,6 @@ class Tree
     protected array $titles = [];
     /** @var array<string, array<string, string>> Translated menu link titles by link UUID and Drupal language code */
     protected array $linkTitles = [];
-    /** @var array<string, int> Node IDs by their default language alias */
-    protected array $aliasNids = [];
-    /** @var array<int, int|string> Default language aliases by node ID */
-    protected array $nidAliases = [];
     /** @var array<int, int>|null Parent node IDs of the nodes in the book outlines by node ID */
     protected ?array $books = null;
     /** @var array<int, int> Weights of the nodes in the book outlines by node ID */
@@ -35,28 +31,57 @@ class Tree
      * Initializes the object.
      *
      * @param Reader $reader Reader for the Drupal database
-     * @param Data $data Configuration of the Drupal database
+     * @param Schema $schema Configuration of the Drupal database
      * @param Urls $urls URL aliases of the imported nodes
      * @param Collection<int|string, mixed> $nodes Imported nodes by node ID
-     * @param Collection<int, \stdClass> $links Menu links of all languages
+     * @param Collection<int, \stdClass> $links Menu links of all languages, also the disabled ones
      */
-    public function __construct( protected Reader $reader, protected Data $data, protected Urls $urls, protected Collection $nodes, Collection $links )
+    public function __construct( protected Reader $reader, protected Schema $schema, protected Urls $urls, protected Collection $nodes, Collection $links )
     {
+        $links = self::shown( $links );
         $this->menu = $this->map( $links->filter( fn( $link ) => !empty( $link->default_langcode ) )->values() );
         $this->titles = $this->linkNames( $links );
 
         foreach( $links->filter( fn( $link ) => empty( $link->default_langcode ) && trim( (string) $link->title ) !== '' ) as $link ) {
             $this->linkTitles[(string) $link->uuid][(string) $link->langcode] = trim( (string) $link->title );
         }
+    }
 
-        foreach( $nodes as $node )
-        {
-            if( ( $alias = $this->urls->alias( (int) $node->nid, $node->langcode ?? '', true ) ) !== null ) {
-                $this->aliasNids[trim( $alias, '/' )] = (int) $node->nid;
-            }
-        }
 
-        $this->nidAliases = array_flip( $this->aliasNids );
+    /**
+     * Returns the key of the menu link used by children(), the one of the node for links to nodes.
+     *
+     * @param int|null $nid ID of the linked node or NULL for links to other targets
+     * @param string $uuid UUID of the menu link
+     * @return string Key of the menu link, e.g. "node:42" or "link:<uuid>"
+     */
+    public static function key( ?int $nid, string $uuid ): string
+    {
+        return $nid ? self::nodeKey( $nid ) : self::linkKey( $uuid );
+    }
+
+
+    /**
+     * Returns the key of the menu links to the node used by children().
+     *
+     * @param int $nid Node ID
+     * @return string Key of the node, e.g. "node:42"
+     */
+    public static function nodeKey( int $nid ): string
+    {
+        return 'node:' . $nid;
+    }
+
+
+    /**
+     * Returns the key of the menu link to a target other than a node used by children().
+     *
+     * @param string $uuid UUID of the menu link
+     * @return string Key of the menu link, e.g. "link:<uuid>"
+     */
+    public static function linkKey( string $uuid ): string
+    {
+        return 'link:' . $uuid;
     }
 
 
@@ -113,7 +138,7 @@ class Tree
      */
     public function order(): array
     {
-        $nids = [];
+        $nids = $expanded = [];
         $links = array_reverse( $this->menu['roots'] );
 
         // depth-first like importLink(), the next link is at the end of the stack
@@ -123,8 +148,13 @@ class Tree
                 $nids[] = $link['nid'];
             }
 
-            $key = $link['nid'] ? 'node:' . $link['nid'] : 'link:' . $link['uuid'];
-            array_push( $links, ...array_reverse( $this->menu['children'][$key] ?? [] ) );
+            // links to the same node share their children, which may link to the node again
+            if( isset( $expanded[$key = self::key( $link['nid'], $link['uuid'] )] ) ) {
+                continue;
+            }
+
+            $expanded[$key] = true;
+            array_push( $links, ...array_reverse( $this->children( $key ) ) );
         }
 
         return [...$nids, ...$this->bookOrder()];
@@ -140,7 +170,7 @@ class Tree
     {
         $order = [];
 
-        foreach( [...array_filter( [$this->urls->frontNode()] ), ...$this->order(), ...$this->nodes->keys()->all()] as $nid )
+        foreach( [...array_filter( [$this->urls->configuredFront()] ), ...$this->order(), ...$this->nodes->keys()->all()] as $nid )
         {
             if( is_int( $nid ) && $this->nodes->has( $nid ) && !isset( $order[$nid] ) ) {
                 $order[$nid] = count( $order );
@@ -163,6 +193,35 @@ class Tree
 
 
     /**
+     * Returns the menu links Drupal shows, without the disabled links and the links below them.
+     *
+     * Like Drupal, the subtrees of disabled links aren't shown, their children don't move up. Parents which
+     * aren't links of the menu, e.g. the static menu links of modules, don't hide their children.
+     *
+     * @param Collection<int, \stdClass> $links Menu links of all languages, also the disabled ones
+     * @return Collection<int, \stdClass> Shown menu links of all languages
+     */
+    protected static function shown( Collection $links ): Collection
+    {
+        $byKey = $links->filter( fn( $link ) => !empty( $link->default_langcode ) )->keyBy( fn( $link ) => 'menu_link_content:' . $link->uuid );
+        $hidden = [];
+
+        $isHidden = function( string $key ) use ( &$isHidden, &$hidden, $byKey ): bool
+        {
+            if( isset( $hidden[$key] ) || !( $link = $byKey->get( $key ) ) ) {
+                return $hidden[$key] ?? false;
+            }
+
+            // links pointing back to their descendants aren't hidden by the loop
+            $hidden[$key] = false;
+            return $hidden[$key] = !(int) ( $link->enabled ?? 1 ) || !empty( $link->parent ) && $isHidden( (string) $link->parent );
+        };
+
+        return $links->reject( fn( $link ) => $isHidden( 'menu_link_content:' . $link->uuid ) )->values();
+    }
+
+
+    /**
      * Builds a menu map with the root links and the child links by parent key.
      *
      * Links without target like "<nolink>" and links to the front page aren't imported,
@@ -176,7 +235,7 @@ class Tree
         $map = ['roots' => [], 'children' => []];
         $byUuid = $menuTree->keyBy( fn( $link ) => 'menu_link_content:' . $link->uuid );
         $nids = $menuTree->mapWithKeys( fn( $link ) => [(string) $link->uuid => $this->urls->linkNid( $link )] );
-        $skip = fn( \stdClass $link ) => in_array( $link->link__uri ?? '', ['route:<nolink>', 'route:<none>', 'route:<button>', 'route:<front>', 'internal:/<front>'], true );
+        $skip = fn( \stdClass $link ) => Urls::isFront( $uri = $link->link__uri ?? '' ) || in_array( $uri, Urls::NO_TARGET, true );
 
         foreach( $menuTree as $link )
         {
@@ -199,7 +258,7 @@ class Tree
             ];
 
             if( $parent && !$skip( $parent ) ) {
-                $map['children'][( $nid = $nids->get( (string) $parent->uuid ) ) ? 'node:' . $nid : 'link:' . $parent->uuid][] = $item;
+                $map['children'][self::key( $nids->get( (string) $parent->uuid ), (string) $parent->uuid )][] = $item;
             } else {
                 $map['roots'][] = $item;
             }
@@ -240,17 +299,20 @@ class Tree
 
     /**
      * Returns the node ID of the parent alias of the node, e.g. of "/about" for "/about/team".
+     *
+     * The alias of the node in its language is used, parent aliases are found in all languages.
      */
     protected function aliasParent( int $nid ): ?int
     {
-        $path = $this->nidAliases[$nid] ?? null;
-        $parts = $path !== null ? explode( '/', (string) $path ) : [];
+        $node = $this->nodes->get( $nid );
+        $path = $node ? $this->urls->alias( $nid, $node->langcode ?? '', true ) : null;
+        $parts = $path !== null ? explode( '/', trim( $path, '/' ) ) : [];
 
         while( count( $parts ) > 1 )
         {
             array_pop( $parts );
 
-            if( ( $parentNid = $this->aliasNids[implode( '/', $parts )] ?? null ) && $parentNid !== $nid ) {
+            if( ( $parentNid = $this->urls->aliasNid( implode( '/', $parts ) ) ) && $parentNid !== $nid ) {
                 return $parentNid;
             }
         }
@@ -322,7 +384,7 @@ class Tree
         $this->books = $this->bookWeights = [];
 
         // Drupal 8+ stores the parent in the "pid" column
-        if( !$this->data->hasColumn( 'book', 'pid' ) ) {
+        if( !$this->schema->hasColumn( 'book', 'pid' ) ) {
             return $this->books;
         }
 

@@ -16,14 +16,33 @@ use Illuminate\Support\Collection;
  */
 class Urls
 {
+    /** Link URI of the front page */
+    public const FRONT = 'internal:/<front>';
+    /** Route URI of the front page */
+    public const FRONT_ROUTE = 'route:<front>';
+    /** Link URI of menu links without target */
+    public const NOLINK = 'route:<nolink>';
+    /** Link URIs of menu links without own target */
+    public const NO_TARGET = [self::NOLINK, 'route:<none>', 'route:<button>'];
+    /** Prefix of the URIs of internal paths */
+    public const INTERNAL = 'internal:/';
+    /** Prefix of the URIs of unrouted paths relative to the Drupal root, e.g. "base:sites/default/files/manual.pdf" */
+    public const BASE = 'base:';
+    /** System path of the nodes before their ID */
+    protected const NODE_PATH = '/node/';
+    /** System path of the taxonomy terms before their ID */
+    protected const TERM_PATH = '/taxonomy/term/';
+
     /** Node ID of the imported Drupal front page configured in "system.site" */
-    protected ?int $frontNode;
+    protected ?int $configuredFront;
+    /** Node ID of the Drupal front page imported into the root page or NULL if none is imported */
+    protected ?int $rootNode = null;
 
     /** @var array<int, array<string, string>> URL aliases of the imported nodes by node ID and Drupal language code, only the first one per language */
     protected array $aliases = [];
     /** @var array<int, array<string, string>>|null URL aliases of the terms imported as pages by term ID and Drupal language code, only the first one per language */
     protected ?array $termAliases = null;
-    /** @var array<string, int> Node IDs by the URL aliases of the imported nodes in all languages */
+    /** @var array<string, int> Node IDs by the URL aliases of the imported nodes in all languages, the first alias record wins */
     protected array $aliasNids = [];
 
 
@@ -36,7 +55,6 @@ class Urls
      * @param string $lang Language code of the imported pages
      * @param Collection<int|string, mixed> $nodes Imported nodes by node ID
      * @param array<int, array<string, string>> $translated Titles of the imported node translations by Drupal language code and node ID
-     * @param \Closure(): ?int $front Returns the node ID of the Drupal front page imported into the root page or NULL if none is imported
      * @param string $drupalDomain Machine name of the imported Domain Access domain or empty string for all nodes
      * @param array<int, string> $vocabularies Vocabularies whose terms are imported as pages
      */
@@ -47,23 +65,13 @@ class Urls
         protected string $lang,
         protected Collection $nodes,
         protected array $translated,
-        protected \Closure $front,
         protected string $drupalDomain = '',
         protected array $vocabularies = []
     ) {
         // only the alias strings used for the URLs and links are kept instead of all alias records
-        $this->aliases = $this->reduce( $nodes->pluck( 'nid' )->map( fn( $nid ) => '/node/' . $nid )->all(), 6, true );
+        $this->aliases = $this->reduce( $nodes->pluck( 'nid' )->all(), self::NODE_PATH, true );
 
-        $this->frontNode = $this->configuredFront();
-    }
-
-
-    /**
-     * Returns the node ID of the Drupal front page imported into the root page or NULL if none is imported.
-     */
-    public function front(): ?int
-    {
-        return ( $this->front )();
+        $this->configuredFront = $this->findFront();
     }
 
 
@@ -72,9 +80,31 @@ class Urls
      *
      * @return int|null Node ID or NULL if no front page is configured or it isn't imported
      */
-    public function frontNode(): ?int
+    public function configuredFront(): ?int
     {
-        return $this->frontNode;
+        return $this->configuredFront;
+    }
+
+
+    /**
+     * Returns the node ID of the Drupal front page imported into the root page, whose page uses the root URL.
+     *
+     * @return int|null Node ID or NULL if none is imported into the root page
+     */
+    public function rootNode(): ?int
+    {
+        return $this->rootNode;
+    }
+
+
+    /**
+     * Sets the node ID of the Drupal front page imported into the root page.
+     *
+     * @param int|null $nid Node ID or NULL if none is imported into the root page
+     */
+    public function setRootNode( ?int $nid ): void
+    {
+        $this->rootNode = $nid;
     }
 
 
@@ -122,7 +152,7 @@ class Urls
 
         foreach( $list as $code => $alias )
         {
-            if( in_array( $code, ['und', 'zxx'], true ) ) {
+            if( in_array( $code, Languages::NEUTRAL, true ) ) {
                 return $alias;
             }
         }
@@ -150,6 +180,40 @@ class Urls
 
 
     /**
+     * Returns the URL path of the page variant of the node translation.
+     *
+     * @param object{nid: int, title: string, langcode?: string} $translation Node translation
+     * @return string URL path without slashes, see frontSlug() and slug()
+     */
+    public function translationSlug( object $translation ): string
+    {
+        return (int) $translation->nid === $this->rootNode ? $this->frontSlug( $translation ) : $this->slug( $translation );
+    }
+
+
+    /**
+     * Returns the URL path of the translation of the front page imported into the root page.
+     *
+     * Translations of the front page use the language prefix, e.g. "de", and languages with their own domain
+     * the root of their domain. Languages without both would share the URL of the root page, so they use the
+     * alias or the title like other translations, see slug().
+     *
+     * @param object{nid: int, title: string, langcode?: string} $translation Translation of the front page
+     * @return string URL path without slashes, empty for the root of the domain of the language
+     */
+    public function frontSlug( object $translation ): string
+    {
+        $langcode = (string) ( $translation->langcode ?? '' );
+
+        if( ( $prefix = $this->languages->prefix( $langcode ) ) !== '' || ( $this->languages->language( $langcode )['domain'] ?? '' ) !== '' ) {
+            return $prefix;
+        }
+
+        return $this->slug( $translation );
+    }
+
+
+    /**
      * Returns the URL of the imported node in the given language.
      *
      * Uses the translation of the node if available, otherwise the node in its default language.
@@ -166,13 +230,30 @@ class Urls
             return null;
         }
 
-        $title = $langcode !== ( $node->langcode ?? '' ) ? $this->translated[$nid][$langcode] ?? null : null;
+        $title = $this->translation( $nid, $node, $langcode );
 
-        if( $nid === $this->front() ) {
-            return '/' . ( $title !== null ? $this->languages->prefix( $langcode ) : '' );
+        if( $nid === $this->rootNode ) {
+            return '/' . ( $title !== null ? $this->frontSlug( (object) ['nid' => $nid, 'langcode' => $langcode, 'title' => $title] ) : '' );
         }
 
         return '/' . ( $title !== null ? $this->slug( (object) ['nid' => $nid, 'langcode' => $langcode, 'title' => $title] ) : $this->slug( $node, true ) );
+    }
+
+
+    /**
+     * Returns the title of the imported node in the given language.
+     *
+     * Uses the title of the translation if available, otherwise the title of the node in its default language.
+     *
+     * @param int $nid Node ID
+     * @param string $langcode Drupal language code
+     * @return string|null Title or NULL if the node isn't imported
+     */
+    public function title( int $nid, string $langcode ): ?string
+    {
+        $node = $this->nodes->get( $nid );
+
+        return $node ? $this->translation( $nid, $node, $langcode ) ?? (string) $node->title : null;
     }
 
 
@@ -199,11 +280,27 @@ class Urls
         if( $term && $term !== $default && ( $term->langcode ?? '' ) === $langcode && ( !isset( $term->status ) || $term->status )
             && $language && $language['lang'] !== $this->lang
         ) {
-            $own = trim( (string) $this->termAlias( $tid, $langcode ), '/' );
-            return '/' . ltrim( $this->languages->prefix( $langcode ) . '/' . ( $own ?: $base ), '/' );
+            return '/' . $this->termSlug( $tid, $langcode, $base );
         }
 
-        return '/' . ltrim( $this->languages->prefix( (string) $default->langcode ) . '/' . $base, '/' );
+        return '/' . $this->termSlug( $tid, (string) $default->langcode, $base );
+    }
+
+
+    /**
+     * Returns the URL path of the term page in the language like importTerms() creates it.
+     *
+     * Translations without own alias use the alias of the term with the language prefix like in Drupal.
+     *
+     * @param int $tid Term ID
+     * @param string $langcode Drupal language code of the term or its translation
+     * @param string $base URL alias of the term in its default language without surrounding slashes
+     * @return string URL path without leading slash, e.g. "de/tags/news"
+     */
+    public function termSlug( int $tid, string $langcode, string $base ): string
+    {
+        $own = trim( (string) $this->termAlias( $tid, $langcode ), '/' );
+        return ltrim( $this->languages->prefix( $langcode ) . '/' . ( $own ?: $base ), '/' );
     }
 
 
@@ -212,9 +309,9 @@ class Urls
      *
      * @return int|null Node ID or NULL if no front page is configured or it isn't imported
      */
-    protected function configuredFront(): ?int
+    protected function findFront(): ?int
     {
-        $front = trim( (string) ( $this->data->config( 'system.site' )['page']['front'] ?? '' ), '/' );
+        $front = trim( (string) ( $this->data->schema()->config( 'system.site' )['page']['front'] ?? '' ), '/' );
 
         if( preg_match( '/^node\/(\d+)$/', $front, $m ) ) {
             $nid = (int) $m[1];
@@ -239,11 +336,11 @@ class Urls
             return $this->termAliases;
         }
 
-        $tids = $this->vocabularies && $this->data->hasTable( 'taxonomy_term_field_data' )
+        $tids = $this->vocabularies && $this->data->schema()->hasTable( 'taxonomy_term_field_data' )
             ? $this->reader->termIds( $this->vocabularies )
             : [];
 
-        return $this->termAliases = $this->reduce( array_map( fn( $tid ) => '/taxonomy/term/' . $tid, $tids ), 15 );
+        return $this->termAliases = $this->reduce( $tids, self::TERM_PATH );
     }
 
 
@@ -253,20 +350,21 @@ class Urls
      * The alias records are fetched in chunks and only the alias strings are kept, so the records
      * of all paths aren't in memory at once.
      *
-     * @param array<int, string> $paths System paths, e.g. "/node/1"
-     * @param int $offset Length of the system path before the ID, e.g. 6 for "/node/"
+     * @param array<int, int|string> $ids Entity IDs
+     * @param string $prefix System path before the ID, e.g. "/node/"
      * @param bool $index TRUE to map all aliases to the node IDs for the links to the nodes
      * @return array<int, array<string, string>> URL aliases by entity ID and Drupal language code in the order of the alias records
      */
-    protected function reduce( array $paths, int $offset, bool $index = false ): array
+    protected function reduce( array $ids, string $prefix, bool $index = false ): array
     {
+        $paths = array_map( fn( $id ) => $prefix . $id, $ids );
         $result = [];
 
         foreach( array_chunk( $paths, \Aimeos\Cms\DB::IN_SIZE ) as $chunk )
         {
             foreach( $this->reader->aliases( $chunk, $this->drupalDomain ) as $path => $rows )
             {
-                $id = (int) substr( (string) $path, $offset );
+                $id = (int) substr( (string) $path, strlen( $prefix ) );
 
                 foreach( $rows as $row )
                 {
@@ -274,7 +372,7 @@ class Urls
                     $result[$id][(string) ( $row->langcode ?? '' )] ??= $alias;
 
                     if( $index ) {
-                        $this->aliasNids['/' . trim( $alias, '/' )] ??= $id;
+                        $this->aliasNids['/' . trim( rawurldecode( $alias ), '/' )] ??= $id;
                     }
                 }
             }
@@ -298,13 +396,46 @@ class Urls
             return $node[0];
         }
 
-        if( str_starts_with( $uri, 'internal:/' ) )
-        {
-            $alias = '/' . trim( (string) strtok( substr( $uri, 9 ), '?#' ), '/' );
-            return $this->aliasNids[$alias] ?? null;
+        if( ( $path = self::internalPath( $uri ) ) !== null ) {
+            return $this->aliasNid( $path );
         }
 
         return null;
+    }
+
+
+    /**
+     * Returns the ID of the imported node using the URL alias in any language.
+     *
+     * If several nodes use the same alias, the node of the first alias record wins like for the URLs of the nodes,
+     * i.e. the alias of the Domain Path domain before the site aliases and the newest site alias before older ones.
+     *
+     * Like Drupal decodes the request paths, encoded and raw aliases like "/%C3%BCber" and "/über" are the same.
+     *
+     * @param string $path URL alias with or without surrounding slashes, e.g. "/about/team"
+     * @return int|null Node ID or NULL if no imported node uses the alias
+     */
+    public function aliasNid( string $path ): ?int
+    {
+        return $this->aliasNids['/' . trim( rawurldecode( $path ), '/' )] ?? null;
+    }
+
+
+    /**
+     * Returns the path of an internal Drupal URI without query string, fragment and surrounding slashes.
+     *
+     * @param string $uri Drupal URI, e.g. "internal:/about/?page=1#top"
+     * @return string|null Path like "about" or NULL if the URI isn't internal
+     */
+    public static function internalPath( string $uri ): ?string
+    {
+        if( !str_starts_with( $uri, self::INTERNAL ) ) {
+            return null;
+        }
+
+        // strtok() would skip leading delimiters and return "page=2" for "internal:/?page=2"
+        $path = substr( $uri, strlen( self::INTERNAL ) );
+        return trim( substr( $path, 0, strcspn( $path, '?#' ) ), '/' );
     }
 
 
@@ -324,5 +455,73 @@ class Urls
         }
 
         return null;
+    }
+
+
+    /**
+     * Tests if the Drupal URI links to the front page.
+     *
+     * @param string $uri Drupal URI, e.g. "internal:/<front>" or "route:<front>"
+     * @return bool TRUE if the URI links to the front page, FALSE if not
+     */
+    public static function isFront( string $uri ): bool
+    {
+        return $uri === self::FRONT || $uri === self::FRONT_ROUTE;
+    }
+
+
+    /**
+     * Returns the term ID of a Drupal URI linking to a taxonomy term.
+     *
+     * @param string $uri Drupal URI, e.g. "entity:taxonomy_term/5" or "internal:/taxonomy/term/5?page=1"
+     * @return int|null Term ID or NULL if the URI doesn't link to a term
+     */
+    public static function termUri( string $uri ): ?int
+    {
+        return preg_match( '/^(?:entity:taxonomy_term\/|internal:\/taxonomy\/term\/)(\d+)(?:[?#]|$)/', $uri, $m ) ? (int) $m[1] : null;
+    }
+
+
+    /**
+     * Returns the target path of a Drupal URI linking to a node, the front page, an internal or an unrouted path.
+     *
+     * @param string $uri Drupal URI, e.g. "entity:node/42?page=1", "internal:/<front>", "internal:/about" or "base:some/path"
+     * @param \Closure(int): ?string $path Returns the URL path of the page created for the node ID or NULL if there's none
+     * @return string|null URL path, empty string if the linked node isn't available or NULL for other URIs
+     */
+    public static function uriTarget( string $uri, \Closure $path ): ?string
+    {
+        if( $node = self::nodeUri( $uri ) ) {
+            return ( $target = $path( $node[0] ) ) !== null ? '/' . ltrim( $target, '/' ) . $node[1] : '';
+        }
+
+        if( self::isFront( $uri ) ) {
+            return '/';
+        }
+
+        if( str_starts_with( $uri, self::INTERNAL ) ) {
+            return '/' . ltrim( substr( $uri, strlen( self::INTERNAL ) ), '/' );
+        }
+
+        // unrouted paths like files are relative to the Drupal root like internal paths
+        if( str_starts_with( $uri, self::BASE ) ) {
+            return '/' . ltrim( substr( $uri, strlen( self::BASE ) ), '/' );
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Returns the title of the imported translation of the node.
+     *
+     * @param int $nid Node ID
+     * @param object $node Drupal node
+     * @param string $langcode Drupal language code
+     * @return string|null Title or NULL if the language is the one of the node or there's no translation in that language
+     */
+    protected function translation( int $nid, object $node, string $langcode ): ?string
+    {
+        return $langcode !== ( $node->langcode ?? '' ) ? $this->translated[$nid][$langcode] ?? null : null;
     }
 }

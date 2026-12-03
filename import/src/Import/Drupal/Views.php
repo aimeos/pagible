@@ -20,9 +20,9 @@ class Views
     /**
      * Initializes the object.
      *
-     * @param Data $data Configuration of the Drupal database
+     * @param Schema $schema Configuration of the Drupal database
      */
-    public function __construct( protected Data $data )
+    public function __construct( protected Schema $schema )
     {
     }
 
@@ -43,7 +43,7 @@ class Views
 
         $pages = [];
 
-        foreach( $this->data->configs() as $name => $config )
+        foreach( $this->schema->configs() as $name => $config )
         {
             if( !str_starts_with( $name, 'views.view.' ) || !( $config['status'] ?? true ) ) {
                 continue;
@@ -91,6 +91,6 @@ class Views
             return null;
         }
 
-        return str_starts_with( $uri, 'internal:/' ) ? $this->all()[trim( (string) strtok( substr( $uri, 9 ), '?#' ), '/' )] ?? null : null;
+        return ( $path = Urls::internalPath( $uri ) ) !== null ? $this->all()[$path] ?? null : null;
     }
 }

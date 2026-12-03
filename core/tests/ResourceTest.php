@@ -2190,6 +2190,149 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testPublishDirectUsesAttachedReferences()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+        $page = $this->page( [['type' => 'image', 'data' => [
+            'file' => ['id' => $file->id, 'type' => 'file'],
+        ]]] );
+        $version = $page->latest;
+        $this->assertSame( ['files' => [$file->id], 'elements' => []], $version->attached );
+
+        $db = DB::connection( config( 'cms.db', 'sqlite' ) );
+        $db->enableQueryLog();
+        $page->publish( $version );
+        $queries = collect( $db->getQueryLog() )->pluck( 'query' );
+        $db->disableQueryLog();
+
+        // the references attached by newDraft() aren't read again
+        $this->assertEmpty( $queries->filter( fn( $sql ) => str_contains( $sql, '"cms_version_file"' ) || str_contains( $sql, '"cms_version_element"' ) ) );
+        $this->assertTrue( (bool) $version->refresh()->published );
+        $this->assertSame( [$file->id], $page->files()->pluck( 'cms_files.id' )->all() );
+    }
+
+
+    public function testPublishUnreferencedFileSkipsInvalidation()
+    {
+        $file = ( new File() )->forceFill( ['mime' => 'image/png', 'name' => 'new.png', 'path' => 'https://example.com/new.png', 'editor' => 'test'] );
+        $file->save();
+        $snapshot = File::snapshot( $file->toArray() );
+        $version = $file->versions()->forceCreate( ['data' => $snapshot['data'], 'aux' => $snapshot['aux'], 'editor' => 'test'] );
+        $file->forceFill( ['latest_id' => $version->id] );
+        $version->unreferenced = true;
+        Queue::fake();
+
+        $db = DB::connection( config( 'cms.db', 'sqlite' ) );
+        $db->enableQueryLog();
+        $file->publish( $version );
+        $queries = collect( $db->getQueryLog() )->pluck( 'query' );
+        $db->disableQueryLog();
+
+        // new files can't be used by published content yet
+        $this->assertEmpty( $queries->filter( fn( $sql ) => str_contains( $sql, '"cms_page_file"' ) ) );
+        $this->assertTrue( (bool) $version->refresh()->published );
+        Queue::assertNotPushed( InvalidatePages::class );
+    }
+
+
+    public function testPublishInsertedAsPublished()
+    {
+        // the file is inserted in its final state with the ID of the version published right away
+        $file = ( new File() )->forceFill( ['mime' => 'image/png', 'name' => 'new.png', 'path' => 'https://example.com/new.png', 'editor' => 'test'] );
+        $file->forceFill( ['latest_id' => ( new Version() )->newUniqueId()] )->save();
+        $snapshot = File::snapshot( $file->toArray() );
+
+        DB::connection( config( 'cms.db', 'sqlite' ) )->transaction( function() use ( $file, $snapshot ) {
+            $version = $file->versions()->forceCreate( ['id' => $file->latest_id, 'data' => $snapshot['data'], 'aux' => $snapshot['aux'], 'editor' => 'test', 'published' => true] );
+            $version->publishing = true;
+            $version->unreferenced = true;
+
+            $db = DB::connection( config( 'cms.db', 'sqlite' ) );
+            $db->enableQueryLog();
+            $file->publish( $version );
+            $queries = collect( $db->getQueryLog() )->pluck( 'query' );
+            $db->disableQueryLog();
+
+            // neither the version nor the file in its final state are updated
+            $this->assertEmpty( $queries->filter( fn( $sql ) => str_starts_with( $sql, 'update' ) ) );
+            $this->assertFalse( $version->publishing );
+            $this->assertFalse( $version->isDirty() );
+        } );
+
+        $this->assertTrue( (bool) Version::findOrFail( $file->latest_id )->published );
+        $this->assertSame( 'new.png', File::findOrFail( $file->id )->name );
+    }
+
+
+    public function testPublishInsertedAsPublishedRollsBack()
+    {
+        $file = ( new File() )->forceFill( ['mime' => 'image/png', 'name' => 'new.png', 'path' => 'https://example.com/new.png', 'editor' => 'test'] );
+        $file->save();
+        $snapshot = File::snapshot( $file->toArray() );
+        $db = DB::connection( config( 'cms.db', 'sqlite' ) );
+        $id = null;
+
+        try
+        {
+            $db->transaction( function() use ( $file, $snapshot, &$id ) {
+                $version = $file->versions()->forceCreate( ['data' => $snapshot['data'], 'aux' => $snapshot['aux'], 'editor' => 'test', 'published' => true] );
+                $version->publishing = true;
+                $id = $version->id;
+
+                $file->publish( $version );
+                throw new \RuntimeException( 'failed' );
+            } );
+        }
+        catch( \RuntimeException $e ) {}
+
+        // the version inserted as published is rolled back with the failed publication
+        $this->assertNotNull( $id );
+        $this->assertNull( Version::find( $id ) );
+    }
+
+
+    public function testPublishPublishedVersionIsSkipped()
+    {
+        $page = $this->page( [['type' => 'text', 'data' => ['text' => 'Test']]] );
+        $version = $page->latest()->firstOrFail();
+        $page->publish( $version );
+        $version->refresh();
+
+        $db = DB::connection( config( 'cms.db', 'sqlite' ) );
+        $db->enableQueryLog();
+        $page->publish( $version );
+        $queries = $db->getQueryLog();
+        $db->disableQueryLog();
+
+        // only versions inserted as published are applied again
+        $this->assertSame( [], $queries );
+    }
+
+
+    public function testPublishNewPageSkipsStaleTranslations()
+    {
+        $stale = fn( $sql ) => str_contains( $sql, '"stale" = ' );
+        $db = DB::connection( config( 'cms.db', 'sqlite' ) );
+
+        foreach( [false, true] as $unreferenced )
+        {
+            $page = $this->page( [['type' => 'text', 'data' => ['text' => 'Test']]] );
+            $version = $page->latest()->firstOrFail();
+            $version->unreferenced = $unreferenced;
+
+            $db->enableQueryLog();
+            $page->publish( $version );
+            $queries = collect( $db->getQueryLog() )->pluck( 'query' );
+            $db->flushQueryLog();
+            $db->disableQueryLog();
+
+            // new pages have no translations which could become stale
+            $this->assertSame( !$unreferenced, $queries->contains( $stale ), $unreferenced ? 'new page' : 'existing page' );
+            $this->assertTrue( (bool) $version->refresh()->published );
+        }
+    }
+
+
     public function testPublishElementInvalidatesPages()
     {
         $element = Element::where( 'type', 'footer' )->firstOrFail();

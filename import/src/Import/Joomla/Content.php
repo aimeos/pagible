@@ -14,8 +14,8 @@ use Aimeos\Cms\Import\Html as BaseHtml;
 /**
  * Builds the content elements of the Joomla articles and categories like Joomla renders them.
  *
- * The content plugins prepare the texts, the module shortcodes and e-mail addresses are handled by ModulePreparer
- * and the custom fields are rendered by CustomFields. The custom fields, tags and links are shown around the text
+ * The content plugins prepare the texts, the module shortcodes and e-mail addresses are handled by Prepare
+ * and the custom fields are rendered by Fields. The custom fields, tags and links are shown around the text
  * and the links to Joomla pages are replaced by the URL paths of the imported pages.
  *
  * @phpstan-import-type ContentElements from Elements
@@ -40,16 +40,16 @@ class Content
      * @param BaseHtml $html Converts the HTML into content elements
      * @param Links $links Replaces the links to Joomla pages by the URL paths of the imported pages
      * @param Extras $extras Fetches the public tags of the articles and categories
-     * @param CustomFields $fields Selects and renders the custom fields of the articles and categories
-     * @param ModulePreparer $modules Replaces the module shortcodes and cloaks the e-mail addresses
+     * @param Fields $fields Selects and renders the custom fields of the articles and categories
+     * @param Prepare $preparer Replaces the module shortcodes and cloaks the e-mail addresses
      */
     public function __construct(
         protected Site $site,
         protected BaseHtml $html,
         protected Links $links,
         protected Extras $extras,
-        protected CustomFields $fields,
-        protected ModulePreparer $modules
+        protected Fields $fields,
+        protected Prepare $preparer
     ) {
     }
 
@@ -62,7 +62,7 @@ class Content
      */
     public function articleRendering( \stdClass $article, string $language, int $itemId ): Rendering
     {
-        return Rendering::article( $this->fields->articleValues( $article, $language ), $language, $itemId );
+        return Rendering::article( $this->fields->articleValues( $article, $language ), $language, $itemId, 'article ' . Row::label( $article ) );
     }
 
 
@@ -73,7 +73,7 @@ class Content
      */
     public function categoryRendering( \stdClass $category, int $itemId ): Rendering
     {
-        return Rendering::category( $this->fields->categoryValues( $category ), Row::language( $category ), $itemId );
+        return Rendering::category( $this->fields->categoryValues( $category ), Row::language( $category ), $itemId, 'category ' . Row::label( $category ) );
     }
 
 
@@ -86,7 +86,7 @@ class Content
      */
     public function descriptionRendering( \stdClass $category, int $itemId ): Rendering
     {
-        return Rendering::category( $this->fields->descriptionValues( $category ), Row::language( $category ), $itemId );
+        return Rendering::category( $this->fields->descriptionValues( $category ), Row::language( $category ), $itemId, 'category ' . Row::label( $category ) );
     }
 
 
@@ -188,7 +188,7 @@ class Content
 
 
     /**
-     * Prepares the HTML once by the content plugins, see ModulePreparer::prepare().
+     * Prepares the HTML once by the content plugins, see Prepare::prepare().
      *
      * @param Rendering $rendering Article text or category description, its field values, language and menu item
      * @return string Prepared HTML
@@ -197,7 +197,7 @@ class Content
     {
         // only the page breaks of articles are shown as pages
         $fields = fn( Shortcode $shortcode ) => $this->fields->shortcode( $shortcode, $rendering );
-        return $this->modules->prepare( $html, $rendering, $fields, $rendering->pageBreaks() );
+        return $this->preparer->prepare( $html, $rendering, $fields, $rendering->pageBreaks() );
     }
 
 

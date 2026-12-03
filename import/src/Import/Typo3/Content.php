@@ -11,6 +11,7 @@ use Aimeos\Cms\Import\Elements;
 use Aimeos\Cms\Import\Embeds;
 use Aimeos\Cms\Import\Files as BaseFiles;
 use Aimeos\Cms\Import\Markdown;
+use Aimeos\Cms\Import\Tags;
 use Aimeos\Cms\Utils;
 use Illuminate\Support\Collection;
 
@@ -23,292 +24,64 @@ use Illuminate\Support\Collection;
  */
 class Content
 {
-    /** @var array<string, array{table: string, columns: array<int, string>, fields: array<int, string>}> Item tables, their extra columns and file fields of the Bootstrap Package elements by CType */
-    protected const ITEMS = [
-        'tab' => ['table' => 'tx_bootstrappackage_tab_item', 'columns' => [], 'fields' => ['media']],
-        'card_group' => ['table' => 'tx_bootstrappackage_card_group_item', 'columns' => ['subheader', 'link'], 'fields' => ['image']],
-        'timeline' => ['table' => 'tx_bootstrappackage_timeline_item', 'columns' => ['date'], 'fields' => ['image']],
-        'icon_group' => ['table' => 'tx_bootstrappackage_icon_group_item', 'columns' => ['subheader', 'link', 'icon'], 'fields' => ['icon_file']],
-    ];
-
     /** @var array<int, string> Content types of plugins and generated content which can't be imported */
     protected const UNSUPPORTED = ['list', 'form_formframework', 'felogin_login', 'mailform', 'login', 'search', 'menu', 'script'];
 
-    /** @var array<int, string> Content types of the Bootstrap Package carousels whose items are slides */
-    protected const CAROUSELS = ['carousel', 'carousel_small', 'carousel_fullscreen'];
-
     /** @var array<int, string> Content types whose header and text are imported without warning */
-    protected const KNOWN = ['header', 'text', 'textpic', 'textmedia', 'image', 'bullets', 'table', 'uploads', 'html', 'div', 'accordion',
+    protected const KNOWN = ['header', 'text', 'textpic', 'textmedia', 'image', 'bullets', 'table', 'uploads', 'html', 'div',
         'gallery', 'media', 'external_media', 'listgroup', 'quote', 'csv', 'texticon', 'textcolumns', 'panel'];
 
     /** @var array<string, string> Columns of the sys_file records used to sort the files of uploads elements */
     protected const SORTING = ['name' => 'name', 'extension' => 'extension', 'creation_date' => 'creation_date',
         'modification_date' => 'modification_date', 'size' => 'size'];
 
+    /** File references and Bootstrap Package items of the prefetched content elements */
+    protected ContentRefs $refs;
+
+
     /**
      * Initializes the converter.
      *
+     * @param Reader $reader Reads the file references and the items of the Bootstrap Package elements
      * @param \Closure(object): ?string $file Imports the file of the sys_file_reference record and returns the file ID
-     * @param Html $rewriter Rewrites the files and links in the HTML of the content elements
-     * @param \Closure(array<int, int>): Collection<int|string, mixed> $fileRefs Fetches the sys_file_reference records of the content elements grouped by content UID
-     * @param \Closure(array<int, int>): Collection<int|string, mixed> $accordions Fetches the accordion items of the content elements grouped by content UID
-     * @param \Closure(array<int, int>): Collection<int|string, mixed> $carousels Fetches the carousel items of the content elements grouped by content UID
-     * @param \Closure(array<int, int>): Collection<int|string, mixed> $carouselRefs Fetches the sys_file_reference records of the carousel items grouped by item UID
-     * @param (\Closure(array<int, int>): Collection<int|string, mixed>)|null $accordionRefs Fetches the sys_file_reference records of the accordion items grouped by item UID
+     * @param Links $rewriter Rewrites the files and links in the HTML of the content elements
      * @param (\Closure(object): ?string)|null $online Returns the URL of the YouTube or Vimeo video of the sys_file_reference record
      * @param (\Closure(object): ?string)|null $path Returns the URL or path of the file of the sys_file_reference record
-     * @param (\Closure(string, array<int, int>, array<int, string>): Collection<int|string, mixed>)|null $items Fetches the items of the table with the extra columns grouped by content UID
-     * @param (\Closure(string, array<int, int>, array<int, string>): Collection<int|string, mixed>)|null $itemRefs Fetches the sys_file_reference records of the fields of the items of the table grouped by item UID
-     * @param (\Closure(array<int, int>): array{refs: Collection<int, mixed>, skipped: array<int, string>})|null $collections Returns the files of the file collections as file references and the types of the skipped collections
      * @param (\Closure(string): void)|null $warn Reports content which can't be imported
      * @param (\Closure(string): ?string)|null $contents Returns the content of the imported file by its ID or NULL if it can't be read
      */
     public function __construct(
+        protected Reader $reader,
         protected \Closure $file,
-        protected Html $rewriter,
-        protected \Closure $fileRefs,
-        protected \Closure $accordions,
-        protected \Closure $carousels,
-        protected \Closure $carouselRefs,
-        protected ?\Closure $accordionRefs = null,
+        protected Links $rewriter,
         protected ?\Closure $online = null,
         protected ?\Closure $path = null,
-        protected ?\Closure $items = null,
-        protected ?\Closure $itemRefs = null,
-        protected ?\Closure $collections = null,
         protected ?\Closure $warn = null,
         protected ?\Closure $contents = null
     ) {
-        $this->refs = $this->accordionItems = $this->carouselItems = $this->carouselFileRefs = $this->accordionFileRefs = Collection::make();
-        $this->groupItems = $this->groupRefs = array_fill_keys( array_keys( self::ITEMS ), Collection::make() );
-    }
-
-
-    /** @var Collection<int|string, mixed> sys_file_reference records of the prefetched content elements grouped by content UID */
-    protected Collection $refs;
-
-    /** @var Collection<int|string, mixed> Accordion items of the prefetched content elements grouped by content UID */
-    protected Collection $accordionItems;
-
-    /** @var Collection<int|string, mixed> Carousel items of the prefetched content elements grouped by content UID */
-    protected Collection $carouselItems;
-
-    /** @var Collection<int|string, mixed> sys_file_reference records of the prefetched carousel items grouped by item UID */
-    protected Collection $carouselFileRefs;
-
-    /** @var Collection<int|string, mixed> sys_file_reference records of the prefetched accordion items grouped by item UID */
-    protected Collection $accordionFileRefs;
-
-    /** @var array<string, Collection<int|string, mixed>> Items of the other Bootstrap Package elements grouped by CType and content UID */
-    protected array $groupItems;
-
-    /** @var array<string, Collection<int|string, mixed>> sys_file_reference records of the items of the other Bootstrap Package elements grouped by CType and item UID */
-    protected array $groupRefs;
-
-    /** @var array<int, bool> UIDs of the prefetched content elements */
-    protected array $prefetched = [];
-
-    /** @var array<int, bool> UIDs of the content elements passed to prefetch() last */
-    protected array $current = [];
-
-    /** @var array<int, bool> UIDs of the content elements of the upcoming pages passed to ahead() last */
-    protected array $ahead = [];
-
-
-    /**
-     * Fetches the file references and the accordion and carousel items of the content records at once.
-     *
-     * Data of records prefetched before, e.g. the ones for all languages or the ones of the
-     * upcoming pages, isn't fetched again. The data of the records is kept until ahead() is
-     * called again.
-     *
-     * @param iterable<object> $records TYPO3 content records
-     */
-    public function prefetch( iterable $records ): void
-    {
-        $this->current = $this->load( $records );
+        $this->refs = new ContentRefs( $reader );
     }
 
 
     /**
-     * Fetches the file references and the accordion and carousel items of the content records of the upcoming pages at once.
-     *
-     * Only the data of these records and of the records passed to prefetch() last is kept, so prefetch() doesn't fetch it per page.
-     *
-     * @param iterable<object> $records TYPO3 content records of the upcoming pages
-     * @return Collection<int, mixed> sys_file_reference records of the content records including the ones of their carousel items
+     * Returns the file references and Bootstrap Package items of the content elements, which are prefetched before converting them.
      */
-    public function ahead( iterable $records ): Collection
+    public function refs(): ContentRefs
     {
-        $this->ahead = $this->load( $records );
-        $this->prune( array_keys( $this->ahead + $this->current ) );
-
-        return $this->referencesOf( $this->ahead );
-    }
-
-
-    /**
-     * Returns the file references of the prefetched content records including the ones of their carousel items.
-     *
-     * @return Collection<int, mixed> sys_file_reference records with their sys_file record in the "sys_file" property
-     */
-    public function references(): Collection
-    {
-        return $this->referencesOf( $this->current );
-    }
-
-
-    /**
-     * Returns the HTML texts of the content records including the ones of their prefetched accordion items.
-     *
-     * @param iterable<object> $records Content records passed to prefetch() or ahead() before
-     * @return array<int, string> HTML texts
-     */
-    public function texts( iterable $records ): array
-    {
-        $texts = [];
-
-        foreach( $records as $record )
-        {
-            $texts[] = (string) ( $record->bodytext ?? '' );
-
-            foreach( $this->accordionItems->get( (int) ( $record->uid ?? 0 ), [] ) as $item ) {
-                $texts[] = (string) ( $item->bodytext ?? '' );
-            }
-
-            foreach( $this->carouselItems->get( (int) ( $record->uid ?? 0 ), [] ) as $item ) {
-                $texts[] = (string) ( $item->bodytext ?? '' );
-            }
-
-            foreach( $this->itemsOf( $record ) as $item ) {
-                $texts[] = (string) ( $item->bodytext ?? '' );
-            }
-        }
-
-        return $texts;
+        return $this->refs;
     }
 
 
     /**
      * Returns a copy of the converter which uses the given rewriter for the HTML of the content elements.
      */
-    public function withRewriter( Html $rewriter ): static
+    public function withRewriter( Links $rewriter ): static
     {
         $copy = clone $this;
+        $copy->refs = clone $this->refs;
         $copy->rewriter = $rewriter;
 
         return $copy;
-    }
-
-
-    /**
-     * Fetches the file references and the accordion and carousel items of the records which aren't prefetched yet.
-     *
-     * @param iterable<object> $records TYPO3 content records
-     * @return array<int, bool> UIDs of the content records
-     */
-    protected function load( iterable $records ): array
-    {
-        $uids = $missing = $types = [];
-
-        foreach( $records as $record )
-        {
-            $uids[$uid = (int) ( $record->uid ?? 0 )] = true;
-
-            if( !isset( $this->prefetched[$uid] ) )
-            {
-                $this->prefetched[$uid] = true;
-                $missing[] = $uid;
-                $types[(string) ( $record->CType ?? '' )][] = $uid;
-            }
-        }
-
-        // the data of the content records passed before is only discarded by prune()
-        if( $missing === [] ) {
-            return $uids;
-        }
-
-        $carouselUids = array_merge( ...array_values( array_intersect_key( $types, array_flip( self::CAROUSELS ) ) ) );
-        $carousels = $carouselUids ? ( $this->carousels )( $carouselUids ) : Collection::make();
-        $accordions = isset( $types['accordion'] ) ? ( $this->accordions )( $types['accordion'] ) : Collection::make();
-
-        $this->refs = $this->refs->union( ( $this->fileRefs )( $missing ) );
-        $this->accordionItems = $this->accordionItems->union( $accordions );
-        $this->accordionFileRefs = $this->accordionFileRefs->union( $this->accordionRefs && ( $new = $this->itemUids( $accordions ) ) ? ( $this->accordionRefs )( $new ) : [] );
-        $this->carouselItems = $this->carouselItems->union( $carousels );
-        $this->carouselFileRefs = $this->carouselFileRefs->union( ( $new = $this->itemUids( $carousels ) ) ? ( $this->carouselRefs )( $new ) : [] );
-
-        foreach( self::ITEMS as $type => $config )
-        {
-            if( !isset( $types[$type] ) || !$this->items ) {
-                continue;
-            }
-
-            $items = ( $this->items )( $config['table'], $types[$type], $config['columns'] );
-            $refs = $this->itemRefs && ( $new = $this->itemUids( $items ) ) ? ( $this->itemRefs )( $config['table'], $new, $config['fields'] ) : [];
-
-            $this->groupItems[$type] = $this->groupItems[$type]->union( $items );
-            $this->groupRefs[$type] = $this->groupRefs[$type]->union( $refs );
-        }
-
-        return $uids;
-    }
-
-
-    /**
-     * Discards the data of the content records which aren't kept.
-     *
-     * @param array<int, int> $keep UIDs of the content records whose data is kept
-     */
-    protected function prune( array $keep ): void
-    {
-        $this->refs = $this->refs->only( $keep );
-        $this->accordionItems = $this->accordionItems->only( $keep );
-        $this->carouselItems = $this->carouselItems->only( $keep );
-        $this->carouselFileRefs = $this->carouselFileRefs->only( $this->itemUids( $this->carouselItems ) );
-        $this->accordionFileRefs = $this->accordionFileRefs->only( $this->itemUids( $this->accordionItems ) );
-
-        foreach( self::ITEMS as $type => $config )
-        {
-            $this->groupItems[$type] = $this->groupItems[$type]->only( $keep );
-            $this->groupRefs[$type] = $this->groupRefs[$type]->only( $this->itemUids( $this->groupItems[$type] ) );
-        }
-
-        $this->prefetched = array_fill_keys( $keep, true );
-    }
-
-
-    /**
-     * Returns the file references of the content records including the ones of their carousel items.
-     *
-     * @param array<int, bool> $uids UIDs of the prefetched content records
-     * @return Collection<int, mixed> sys_file_reference records with their sys_file record in the "sys_file" property
-     */
-    protected function referencesOf( array $uids ): Collection
-    {
-        $keys = array_keys( $uids );
-
-        $refs = $this->refs->only( $keys )->flatten( 1 )
-            ->concat( $this->carouselFileRefs->only( $this->itemUids( $this->carouselItems->only( $keys ) ) )->flatten( 1 ) )
-            ->concat( $this->accordionFileRefs->only( $this->itemUids( $this->accordionItems->only( $keys ) ) )->flatten( 1 ) );
-
-        foreach( self::ITEMS as $type => $config ) {
-            $refs = $refs->concat( $this->groupRefs[$type]->only( $this->itemUids( $this->groupItems[$type]->only( $keys ) ) )->flatten( 1 ) );
-        }
-
-        return $refs;
-    }
-
-
-    /**
-     * Returns the UIDs of the Bootstrap Package items.
-     *
-     * @param Collection<int|string, mixed> $items Items grouped by content UID
-     * @return array<int, int> Item UIDs
-     */
-    protected function itemUids( Collection $items ): array
-    {
-        return $items->flatten( 1 )->map( fn( $item ) => (int) ( $item->uid ?? 0 ) )->all();
     }
 
 
@@ -326,59 +99,22 @@ class Content
             'image', 'gallery' => $this->image( $record ),
             'media' => $this->textpic( $record ),
             'external_media' => $this->externalMedia( $record ),
-            'listgroup' => $this->listgroup( $record ),
+            // Bootstrap Package list groups are unordered bullet lists
+            'listgroup' => $this->bullets( (object) ( ['bullets_type' => 0] + (array) $record ) ),
             'quote' => $this->quote( $record ),
             'csv' => $this->csv( $record ),
             'bullets' => $this->bullets( $record ),
             'table' => $this->table( $record ),
             'uploads' => $this->uploads( $record ),
             'html' => $this->html( $record ),
-            'accordion' => $this->accordion( $record ),
+            'accordion', 'tab' => $this->questions( $record ),
             'carousel', 'carousel_small', 'carousel_fullscreen' => $this->carousel( $record ),
-            'tab' => $this->tab( $record ),
             'card_group', 'icon_group' => $this->cards( $record ),
             'timeline' => $this->timeline( $record ),
             // dividers are only visual separators
             'div' => null,
             default => $this->default( $record ),
         };
-    }
-
-
-    /**
-     * Converts a Bootstrap Package accordion into a questions element.
-     *
-     * The media of the items are added as images in front of their texts.
-     *
-     * @return array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>}|null
-     */
-    protected function accordion( object $record ): ?array
-    {
-        $items = [];
-        $fileIds = [];
-
-        foreach( $this->accordionItems->get( (int) ( $record->uid ?? 0 ), Collection::make() ) as $child )
-        {
-            $media = $this->mediaHtml( $this->accordionFileRefs->get( (int) ( $child->uid ?? 0 ), Collection::make() ) );
-
-            if( empty( $child->header ) || ( empty( $child->bodytext ) && $media === '' ) ) {
-                continue;
-            }
-
-            $result = $this->rte( $media . (string) ( $child->bodytext ?? '' ) );
-            $items[] = ['title' => $child->header, 'text' => Markdown::fromHtml( $result['html'] )];
-            $fileIds = array_merge( $fileIds, $result['fileIds'] );
-        }
-
-        // accordions without items show their header and text
-        if( empty( $items ) ) {
-            return $this->default( $record );
-        }
-
-        [$title, $elements] = $this->titled( $record );
-        $elements[] = Elements::create( 'questions', ['title' => $title, 'items' => $items] );
-
-        return ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )];
     }
 
 
@@ -420,7 +156,7 @@ class Content
             $fileIds = $result['fileIds'];
         }
 
-        return $elements ? ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )] : null;
+        return $elements ? Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] ) : null;
     }
 
 
@@ -432,11 +168,10 @@ class Content
     protected function cards( object $record ): ?array
     {
         $cards = $fileIds = [];
-        $type = (string) ( $record->CType ?? '' );
 
-        foreach( $this->itemsOf( $record ) as $child )
+        foreach( $this->refs->items( $record ) as $child )
         {
-            $refs = $this->groupRefs[$type]->get( (int) ( $child->uid ?? 0 ), Collection::make() );
+            $refs = $this->refs->itemRefs( $record, $child );
             $this->iconSet( $child, $refs, (int) ( $record->uid ?? 0 ) );
             $card = $this->card( $child, $refs, $fileIds );
 
@@ -452,7 +187,7 @@ class Content
         [$title, $elements] = $this->titled( $record );
         $elements[] = Elements::create( 'cards', ['title' => $title, 'cards' => $cards] );
 
-        return ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )];
+        return Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] );
     }
 
 
@@ -508,8 +243,8 @@ class Content
      */
     protected function carousel( object $record ): ?array
     {
-        $items = self::listOf( $this->carouselItems->get( (int) ( $record->uid ?? 0 ) ) );
-        $refsOf = fn( $child ) => $this->carouselFileRefs->get( (int) ( $child->uid ?? 0 ), Collection::make() )
+        $items = $this->refs->items( $record );
+        $refsOf = fn( $child ) => $this->refs->itemRefs( $record, $child )
             ->sortBy( fn( $ref ) => ( $ref->fieldname ?? 'background_image' ) === 'image' ? 0 : 1 )->values();
 
         if( $items->contains( fn( $child ) => trim( strip_tags( (string) ( $child->bodytext ?? '' ) ) ) !== '' ) )
@@ -526,7 +261,7 @@ class Content
             [$title, $elements] = $this->titled( $record );
             $elements[] = Elements::create( 'cards', ['title' => $title, 'cards' => $cards] );
 
-            return ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )];
+            return Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] );
         }
 
         $files = [];
@@ -556,7 +291,7 @@ class Content
             ? Elements::create( 'slideshow', ['title' => $title, 'files' => $files] )
             : Elements::create( 'image', ['file' => $files[0]] );
 
-        return ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )];
+        return Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] );
     }
 
 
@@ -572,20 +307,23 @@ class Content
         }
 
         // the Bootstrap Package renders the CSV file as table
-        foreach( ( $contents = $this->contents ) ? $this->refsOf( $record ) : [] as $ref )
+        if( $contents = $this->contents )
         {
-            // the CSV file stays attached to the page like in TYPO3
-            if( $this->kind( $ref ) === 'file' && ( $id = ( $this->file )( $ref ) ) && $contents && trim( $data = (string) $contents( $id ) ) !== ''
-                && ( $table = $this->table( (object) ( ['bodytext' => $data] + get_object_vars( $record ) ) ) )
-            ) {
-                return ['elements' => $table['elements'], 'fileIds' => array_values( array_unique( [...$table['fileIds'], $id] ) )];
+            foreach( $this->refsOf( $record ) as $ref )
+            {
+                // the CSV file stays attached to the page like in TYPO3, a UTF-8 BOM isn't part of the first cell
+                if( $this->kind( $ref ) === 'file' && ( $id = ( $this->file )( $ref ) )
+                    && trim( $data = (string) preg_replace( '/^\xEF\xBB\xBF/', '', (string) $contents( $id ) ) ) !== ''
+                    && ( $table = $this->table( (object) ( ['bodytext' => $data] + get_object_vars( $record ) ) ) )
+                ) {
+                    return Elements::merge( $table, ['fileIds' => [$id]] );
+                }
             }
         }
 
-        $media = $this->media( $this->refsOf( $record ) );
-        $elements = [...$this->heading( $record ), ...$media['elements']];
+        $content = Elements::merge( Elements::content( ...$this->heading( $record ) ), $this->media( $this->refsOf( $record ) ) );
 
-        return $elements ? ['elements' => $elements, 'fileIds' => $media['fileIds']] : null;
+        return $content['elements'] ? $content : null;
     }
 
 
@@ -616,28 +354,6 @@ class Content
 
 
     /**
-     * Converts a Bootstrap Package list group into a list, each line of the bodytext is one item.
-     *
-     * @return array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>}|null
-     */
-    protected function listgroup( object $record ): ?array
-    {
-        $lines = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) ( $record->bodytext ?? '' ) ) ?: [] ), fn( $value ) => $value !== '' ) );
-        $elements = $this->heading( $record );
-        $fileIds = [];
-
-        if( $lines !== [] )
-        {
-            $result = $this->rewriter->rewrite( '<ul><li>' . implode( '</li><li>', array_map( fn( $line ) => e( $line ), $lines ) ) . '</li></ul>' );
-            $elements[] = Elements::create( 'text', ['text' => Markdown::fromHtml( $result['html'] )] );
-            $fileIds = $result['fileIds'];
-        }
-
-        return $elements ? ['elements' => $elements, 'fileIds' => $fileIds] : null;
-    }
-
-
-    /**
      * Converts a Bootstrap Package quote into a blockquote with its source.
      *
      * @return array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>}|null
@@ -649,7 +365,7 @@ class Content
         $source = trim( (string) ( $record->quote_source ?? '' ) );
 
         if( $text === '' && $source === '' ) {
-            return $elements ? ['elements' => $elements, 'fileIds' => []] : null;
+            return $elements ? Elements::content( ...$elements ) : null;
         }
 
         // plain text quotes keep their line breaks, the lines of rich text quotes become paragraphs like in TYPO3
@@ -687,7 +403,7 @@ class Content
         if( in_array( $type, self::UNSUPPORTED, true ) || str_starts_with( $type, 'menu_' ) )
         {
             $this->warn( sprintf( 'Content element [%d] of type "%s" can\'t be imported%s', (int) ( $record->uid ?? 0 ), $type, $elements ? ', only its header is used' : '' ) );
-            return $elements ? ['elements' => $elements, 'fileIds' => []] : null;
+            return $elements ? Elements::content( ...$elements ) : null;
         }
 
         if( !empty( $text = trim( (string) ( $record->bodytext ?? '' ) ) ) )
@@ -708,13 +424,13 @@ class Content
         array_push( $fileIds, ...$media['fileIds'] );
 
         // plugins registered as own content types, e.g. "news_pi1" in TYPO3 12+, are generated by TYPO3 too
-        if( !in_array( $type, [...self::KNOWN, ...self::CAROUSELS, ...array_keys( self::ITEMS )], true ) && empty( $record->_pagible_container ) )
+        if( !in_array( $type, [...self::KNOWN, ...array_keys( ContentRefs::ITEMS )], true ) && empty( $record->_pagible_container ) )
         {
             $this->warn( sprintf( 'Content element [%d] of unknown type "%s" %s', (int) ( $record->uid ?? 0 ), $type,
                 $elements ? 'may not be imported completely, only its header, text and files are used' : 'has no content to import' ) );
         }
 
-        return $elements ? ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )] : null;
+        return $elements ? Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] ) : null;
     }
 
 
@@ -732,31 +448,6 @@ class Content
         ) {
             $this->warn( sprintf( 'Icon "%s" of content element [%d] is from an icon set and can\'t be imported', $icon, $uid ) );
         }
-    }
-
-
-    /**
-     * Returns the items of the Bootstrap Package element in their order.
-     *
-     * @return Collection<int, mixed> Items
-     */
-    protected function itemsOf( object $record ): Collection
-    {
-        $items = ( $this->groupItems[(string) ( $record->CType ?? '' )] ?? Collection::make() )->get( (int) ( $record->uid ?? 0 ) );
-
-        return self::listOf( $items );
-    }
-
-
-    /**
-     * Returns the grouped records as list.
-     *
-     * @param mixed $records Collection or array of records or NULL if there are none
-     * @return Collection<int, mixed> Records
-     */
-    protected static function listOf( mixed $records ): Collection
-    {
-        return $records instanceof Collection ? $records->values() : Collection::make( is_array( $records ) ? array_values( $records ) : [] );
     }
 
 
@@ -802,7 +493,7 @@ class Content
     protected function rte( string $html ): array
     {
         $result = $this->rewriter->rewrite( $html );
-        return ['html' => Html::paragraphs( $result['html'] )] + $result;
+        return ['html' => Rte::paragraphs( $result['html'] )] + $result;
     }
 
 
@@ -827,9 +518,7 @@ class Content
      */
     protected function refsOf( object $record ): Collection
     {
-        $uid = (int) ( $record->uid ?? 0 );
-        $refs = isset( $this->prefetched[$uid] ) ? $this->refs->get( $uid ) : ( $this->fileRefs )( [$uid] )->get( $uid );
-        $refs = self::listOf( $refs );
+        $refs = $this->refs->refs( $record );
 
         $field = match( (string) ( $record->CType ?? '' ) ) {
             'textpic', 'image', 'gallery' => 'image',
@@ -946,12 +635,12 @@ class Content
 
         $flush( $images );
 
-        return ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )];
+        return Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] );
     }
 
 
     /**
-     * Returns the HTML of a linked image whose URLs are rewritten by Html or NULL if the image has no valid link.
+     * Returns the HTML of a linked image whose URLs are rewritten by Links or NULL if the image has no valid link.
      *
      * @return array{html: string, fileIds: array<int, string>}|null
      */
@@ -968,7 +657,7 @@ class Content
 
 
     /**
-     * Returns the HTML image tags of the referenced images whose URLs are rewritten by Html.
+     * Returns the HTML image tags of the referenced images whose URLs are rewritten by Links.
      *
      * @param iterable<object> $refs sys_file_reference records
      */
@@ -1097,15 +786,10 @@ class Content
      */
     protected function image( object $record ): ?array
     {
-        // the header is shown as heading, so the slideshow has no title of its own
-        $media = $this->media( $this->refsOf( $record ) );
+        // the header is shown as heading, so the slideshow has no title of its own and is shown by TYPO3 even if the images are missing
+        $content = Elements::merge( Elements::content( ...$this->heading( $record ) ), $this->media( $this->refsOf( $record ) ) );
 
-        // the header is shown by TYPO3 even if the images are missing
-        if( ( $elements = [...$this->heading( $record ), ...$media['elements']] ) === [] ) {
-            return null;
-        }
-
-        return ['elements' => $elements, 'fileIds' => $media['fileIds']];
+        return $content['elements'] ? $content : null;
     }
 
 
@@ -1149,7 +833,8 @@ class Content
             return null;
         }
 
-        fwrite( $fh, trim( str_replace( ["\r\n", "\r"], "\n", (string) ( $record->bodytext ?? '' ) ) ) );
+        // only surrounding line breaks are removed, a leading tab delimiter is an empty first cell like in TYPO3
+        fwrite( $fh, trim( str_replace( ["\r\n", "\r"], "\n", (string) ( $record->bodytext ?? '' ) ), "\n" ) );
         rewind( $fh );
 
         // like in TYPO3, empty lines are empty rows
@@ -1163,7 +848,7 @@ class Content
         fclose( $fh );
 
         if( implode( '', array_merge( ...$rows ?: [[]] ) ) === '' ) {
-            return $this->heading( $record ) ? ['elements' => $this->heading( $record ), 'fileIds' => []] : null;
+            return ( $elements = $this->heading( $record ) ) ? Elements::content( ...$elements ) : null;
         }
 
         // all rows have the same number of cells, TYPO3 limits them to the configured number of columns
@@ -1176,7 +861,7 @@ class Content
             'table' => $rows,
         ] );
 
-        return ['elements' => [...$this->heading( $record ), $element], 'fileIds' => array_values( array_unique( $fileIds ) )];
+        return Elements::merge( ['elements' => [...$this->heading( $record ), $element], 'fileIds' => $fileIds] );
     }
 
 
@@ -1188,7 +873,7 @@ class Content
     protected function cell( string $cell, array &$fileIds ): string
     {
         if( !str_contains( $cell, '<' ) ) {
-            return trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( $cell, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+            return Tags::collapse( Tags::decode( $cell ) );
         }
 
         $result = $this->rewriter->rewrite( $cell );
@@ -1197,7 +882,7 @@ class Content
         // other tags than links are removed, the cells are single lines
         $html = strip_tags( (string) preg_replace( '/<br\s*\/?>/i', ' ', $result['html'] ), '<a><strong><b><em><i>' );
 
-        return trim( (string) preg_replace( '/\s+/', ' ', Markdown::fromHtml( $html ) ) );
+        return Tags::collapse( Markdown::fromHtml( $html ) );
     }
 
 
@@ -1218,7 +903,7 @@ class Content
             $fileIds = $result['fileIds'];
         }
 
-        return $elements ? ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )] : null;
+        return $elements ? Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] ) : null;
     }
 
 
@@ -1279,7 +964,7 @@ class Content
             return null;
         }
 
-        return ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )];
+        return Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] );
     }
 
 
@@ -1300,9 +985,9 @@ class Content
 
         $uids = array_values( array_filter( array_map( 'intval', explode( ',', (string) ( $record->file_collections ?? '' ) ) ) ) );
 
-        if( $uids && $this->collections )
+        if( $uids )
         {
-            $result = ( $this->collections )( $uids );
+            $result = $this->reader->collectionFiles( $uids );
             $refs = $refs->concat( $result['refs'] )->values();
 
             foreach( $result['skipped'] as $uid => $type ) {
@@ -1327,42 +1012,26 @@ class Content
             }
         }
 
-        return $elements ? ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )] : null;
+        return $elements ? Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] ) : null;
     }
 
 
     /**
-     * Converts a Bootstrap Package tab element into a questions element.
+     * Converts a Bootstrap Package accordion or tab element into a questions element.
      *
-     * The media of the tabs are added as images in front of their texts.
+     * The media of the items are added as images in front of their texts.
      *
      * @return array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>}|null
      */
-    protected function tab( object $record ): ?array
+    protected function questions( object $record ): ?array
     {
-        $items = $fileIds = [];
-
-        foreach( $this->itemsOf( $record ) as $child )
-        {
-            $media = $this->mediaHtml( $this->groupRefs['tab']->get( (int) ( $child->uid ?? 0 ), Collection::make() ) );
-
+        return $this->listed( $record, 'questions', function( object $child, string $media ) {
             if( trim( (string) ( $child->header ?? '' ) ) === '' || ( trim( (string) ( $child->bodytext ?? '' ) ) === '' && $media === '' ) ) {
-                continue;
+                return null;
             }
 
-            $result = $this->rte( $media . (string) $child->bodytext );
-            $items[] = ['title' => trim( (string) $child->header ), 'text' => Markdown::fromHtml( $result['html'] )];
-            array_push( $fileIds, ...$result['fileIds'] );
-        }
-
-        if( $items === [] ) {
-            return $this->default( $record );
-        }
-
-        [$title, $elements] = $this->titled( $record );
-        $elements[] = Elements::create( 'questions', ['title' => $title, 'items' => $items] );
-
-        return ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )];
+            return ['title' => trim( (string) ( $child->header ?? '' ) )];
+        } );
     }
 
 
@@ -1375,20 +1044,40 @@ class Content
      */
     protected function timeline( object $record ): ?array
     {
+        return $this->listed( $record, 'timeline', function( object $child ) {
+            if( ( $title = trim( (string) ( $child->header ?? '' ) ) ) === '' ) {
+                return null;
+            }
+
+            $date = $child->date ?? '';
+            return ['label' => is_numeric( $date ) ? ( (int) $date > 0 ? date( 'Y-m-d', (int) $date ) : '' ) : trim( (string) $date ), 'title' => $title];
+        } );
+    }
+
+
+    /**
+     * Converts the items of a Bootstrap Package element into an element with items, e.g. a questions or timeline element.
+     *
+     * The images of the items are added in front of their texts. Elements without items show their header and text.
+     *
+     * @param string $type Type of the element
+     * @param \Closure(object, string): ?array<string, string> $item Returns the data of the item without its text or NULL to skip it, gets the item and the HTML of its images
+     * @return array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>}|null
+     */
+    protected function listed( object $record, string $type, \Closure $item ): ?array
+    {
         $items = $fileIds = [];
 
-        foreach( $this->itemsOf( $record ) as $child )
+        foreach( $this->refs->items( $record ) as $child )
         {
-            if( ( $title = trim( (string) ( $child->header ?? '' ) ) ) === '' ) {
+            $media = $this->mediaHtml( $this->refs->itemRefs( $record, $child ) );
+
+            if( ( $data = $item( $child, $media ) ) === null ) {
                 continue;
             }
 
-            $media = $this->mediaHtml( $this->groupRefs['timeline']->get( (int) ( $child->uid ?? 0 ), Collection::make() ) );
             $result = $this->rte( $media . (string) ( $child->bodytext ?? '' ) );
-            $date = $child->date ?? '';
-            $label = is_numeric( $date ) ? ( (int) $date > 0 ? date( 'Y-m-d', (int) $date ) : '' ) : trim( (string) $date );
-
-            $items[] = ['label' => $label, 'title' => $title, 'text' => Markdown::fromHtml( $result['html'] )];
+            $items[] = $data + ['text' => Markdown::fromHtml( $result['html'] )];
             array_push( $fileIds, ...$result['fileIds'] );
         }
 
@@ -1397,8 +1086,8 @@ class Content
         }
 
         [$title, $elements] = $this->titled( $record );
-        $elements[] = Elements::create( 'timeline', ['title' => $title, 'items' => $items] );
+        $elements[] = Elements::create( $type, ['title' => $title, 'items' => $items] );
 
-        return ['elements' => $elements, 'fileIds' => array_values( array_unique( $fileIds ) )];
+        return Elements::merge( ['elements' => $elements, 'fileIds' => $fileIds] );
     }
 }

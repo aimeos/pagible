@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Import\Drupal;
 
 use Aimeos\Cms\Import\Database;
+use Aimeos\Cms\Import\Tables;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
@@ -22,7 +23,17 @@ use Illuminate\Support\LazyCollection;
 abstract class Reader
 {
     /** Columns of the file_managed records used by the import */
-    protected const FILE_COLUMNS = ['fid', 'uri', 'filename', 'filemime'];
+    public const FILE_COLUMNS = ['fid', 'uri', 'filename', 'filemime'];
+    /** Maximum number of taxonomy_index rows of the terms with few tagged nodes which are fetched together */
+    protected const INDEX_BATCH = 1000;
+
+    /** @var array<string, array<int, int>> Term IDs by vocabulary list, fetched once for the URL aliases and the term pages */
+    protected array $termIds = [];
+
+    /** TRUE if a node access module restricts which nodes visitors can view, NULL if not checked yet */
+    protected ?bool $restricted = null;
+    /** Tables and columns of the Drupal database */
+    protected Tables $tables;
 
 
     /**
@@ -30,9 +41,11 @@ abstract class Reader
      *
      * @param Connection $db Connection to the Drupal database
      * @param \Closure(string): void $warn Shows a warning
+     * @param Tables|null $tables Tables of the Drupal database if they are already listed
      */
-    public function __construct( protected Connection $db, protected \Closure $warn )
+    public function __construct( protected Connection $db, protected \Closure $warn, ?Tables $tables = null )
     {
+        $this->tables = $tables ?? new Tables( $db );
     }
 
 
@@ -164,19 +177,93 @@ abstract class Reader
     /**
      * Streams the rows of the taxonomy_index table of the groups of term IDs, sticky and newest first.
      *
+     * Without limit, the rows of each group are fetched by one query. With limit, the rows of all terms are
+     * counted per chunk first, so the groups with not more rows than the limit are fetched together and
+     * only the larger groups are fetched on their own with the limit. The rows are ordered within each group.
+     *
      * @param iterable<int, array<int, int>> $groups Lists of term IDs fetched together
      * @param int|null $limit Maximum number of rows fetched per group or NULL for all
      * @return \Generator<int, \stdClass> Rows with "tid" and "nid"
      */
     protected function indexRows( iterable $groups, ?int $limit ): \Generator
     {
+        $fetch = fn( array $tids, ?int $limit ) => $this->db->table( 'taxonomy_index' )->whereIn( 'tid', $tids )->orderByDesc( 'sticky' )->orderByDesc( 'created' )
+            ->orderBy( 'nid' )->when( $limit, fn( $query, $limit ) => $query->limit( $limit ) )->select( ['tid', 'nid'] )->cursor();
+
+        $groups = is_array( $groups ) ? array_values( $groups ) : iterator_to_array( $groups, false );
+
+        // a single group is fetched with the limit right away without counting its rows first
+        if( $limit === null || count( $groups ) === 1 )
+        {
+            foreach( $groups as $tids )
+            {
+                foreach( $fetch( $tids, $limit ) as $row ) {
+                    yield $row;
+                }
+            }
+
+            return;
+        }
+
+        $counts = [];
+
+        // the rows of the terms are counted by one query per chunk instead of fetched by one query per term
+        $rows = Database::chunked( array_merge( ...$groups ?: [[]] ), fn( $chunk ) => $this->db->table( 'taxonomy_index' )
+            ->whereIn( 'tid', $chunk )->groupBy( 'tid' )->select( 'tid' )->selectRaw( 'COUNT(*) AS num' )->get() );
+
+        foreach( $rows as $row ) {
+            $counts[(int) $row->tid] = (int) $row->num;
+        }
+
+        $batch = [];
+        $size = 0;
+
         foreach( $groups as $tids )
         {
-            foreach( $this->db->table( 'taxonomy_index' )->whereIn( 'tid', $tids )->orderByDesc( 'sticky' )->orderByDesc( 'created' )
-                ->orderBy( 'nid' )->when( $limit, fn( $query, $limit ) => $query->limit( $limit ) )->select( ['tid', 'nid'] )->cursor() as $row ) {
-                yield $row;
+            if( !( $num = array_sum( array_map( fn( $tid ) => $counts[(int) $tid] ?? 0, $tids ) ) ) ) {
+                continue;
             }
+
+            if( $num > $limit )
+            {
+                foreach( $fetch( $tids, $limit ) as $row ) {
+                    yield $row;
+                }
+
+                continue;
+            }
+
+            // small groups are fetched together until the batch contains INDEX_BATCH rows
+            if( $batch && ( count( $batch ) + count( $tids ) > \Aimeos\Cms\DB::IN_SIZE || $size + $num > max( $limit, static::INDEX_BATCH ) ) )
+            {
+                foreach( $fetch( $batch, null ) as $row ) {
+                    yield $row;
+                }
+
+                $batch = [];
+                $size = 0;
+            }
+
+            array_push( $batch, ...$tids );
+            $size += $num;
         }
+
+        foreach( $batch ? $fetch( $batch, null ) : [] as $row ) {
+            yield $row;
+        }
+    }
+
+
+    /**
+     * Returns the custom directory of the public files relative to the Drupal root.
+     *
+     * Drupal 8+ configures it in the settings.php file which isn't available to the importer.
+     *
+     * @return string Directory like "files" or empty string for the default ones
+     */
+    public function publicPath(): string
+    {
+        return '';
     }
 
 
@@ -187,7 +274,8 @@ abstract class Reader
      */
     protected function restricted(): bool
     {
-        return $this->has( 'node_access' )
+        // checked only once because the grants are fetched for each chunk of nodes
+        return $this->restricted ??= $this->has( 'node_access' )
             && !$this->db->table( 'node_access' )->where( 'nid', 0 )->where( 'realm', 'all' )->where( 'grant_view', '>', 0 )->exists();
     }
 
@@ -214,7 +302,7 @@ abstract class Reader
 
 
     /**
-     * Fetches the enabled links of the menu.
+     * Fetches the links of the menu, also the disabled ones whose subtrees Tree skips.
      *
      * @param string $name Menu name, e.g. "main"
      * @return Collection<int, \stdClass>
@@ -301,10 +389,22 @@ abstract class Reader
 
 
     /**
-     * Returns the tracker which detects the nodes and custom blocks changed since the last import.
+     * Returns the UUIDs of the custom blocks changed since the time.
      *
+     * @param int $since Unix timestamp of the --since option
+     * @return array<int, string> Block UUIDs
+     */
+    abstract public function changedBlocks( int $since ): array;
+
+
+    /**
+     * Returns the IDs of the nodes whose menu links, terms, media or custom blocks changed since the time.
+     *
+     * @param int $since Unix timestamp of the --since option
      * @param string $menu Name of the menu used for the page hierarchy
      * @param \Closure(\stdClass): ?int $nodeId Returns the node ID of a menu link
+     * @param array<string, array{0: string, 1: string, 2: string}> $fields Entity type, field name and "block_content", "media" or "text" by field table
+     * @return array<int, int> Node IDs
      */
-    abstract public function tracker( string $menu, \Closure $nodeId ): Tracker;
+    abstract public function changedNodes( int $since, string $menu, \Closure $nodeId, array $fields ): array;
 }

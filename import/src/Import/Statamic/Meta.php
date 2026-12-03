@@ -8,7 +8,7 @@
 namespace Aimeos\Cms\Import\Statamic;
 
 use Aimeos\Cms\Import\Elements;
-use Aimeos\Cms\Utils;
+use Aimeos\Cms\Import\Tags;
 use Illuminate\Support\Str;
 
 
@@ -66,48 +66,36 @@ class Meta
         }
 
         // values disabled in SEO Pro are FALSE and don't fall back to the other fields
-        $plainTitle = $this->value( $seo, 'title', $data, $fallbacks ) ?? ( $this->disabled( $seo, 'title' ) ? null : $this->field( $data, 'meta_title' ) );
+        $plainTitle = $this->value( $seo, 'title', $data, $fallbacks ) ?? ( ( $seo['title'] ?? null ) === false ? null : $this->field( $data, 'meta_title' ) );
         $seoTitle = $this->siteName( $seo, $data, $fallbacks, $plainTitle );
-        $description = $this->value( $seo, 'description', $data, $fallbacks ) ?? ( $this->disabled( $seo, 'description' ) ? null : $this->field( $data, 'meta_description' ) ) ?? '';
-        $meta = array_filter( ['meta-tags' => Elements::metaTags( $description )] );
-        $fileIds = [];
+        $description = $this->value( $seo, 'description', $data, $fallbacks ) ?? ( ( $seo['description'] ?? null ) === false ? null : $this->field( $data, 'meta_description' ) ) ?? '';
 
         // SEO Pro uses the SEO title without site name if no Open Graph title is set, the Twitter values are only used for Twitter
-        $socialTitle = $this->value( $seo, 'og_title', $data, $fallbacks ) ?? $this->field( $data, 'og_title' );
-        $image = $this->value( $seo, 'image', $data, $fallbacks );
-        $container = $image === null ? $containers['og_image'] ?? $this->container : $this->container;
-        $image ??= $this->field( $data, 'og_image' );
-        $fileId = $image !== null && ( $asset = Content::asset( $image, $container ) ) !== '' ? ( $this->image )( $asset ) : null;
-
-        if( $socialTitle !== null || $fileId )
-        {
-            // SEO Pro has no Open Graph description and uses the meta description for Open Graph
-            $socialDescription = $this->field( $data, 'og_description' ) ?? $description;
-
-            $meta['social-media'] = ['type' => 'social-media', 'data' => array_filter( [
-                'title' => Str::limit( $socialTitle ?? $plainTitle ?? $seoTitle ?? $title, Elements::SOCIAL_TITLE_SIZE, '…', true ),
-                'description' => Str::limit( trim( (string) preg_replace( '/\s+/', ' ', $socialDescription ) ), Elements::DESCRIPTION_SIZE, '…', true ),
-                'file' => $fileId ? Elements::file( $fileId ) : null,
-            ] ), 'files' => $fileId ? [$fileId] : []];
-
-            $fileIds = $fileId ? [$fileId] : [];
-        }
+        $socialTitle = $this->value( $seo, 'og_title', $data, $fallbacks ) ?? ( ( $seo['og_title'] ?? null ) === false ? null : $this->field( $data, 'og_title' ) );
+        // referenced asset fields like "@seo:hero_image" use the container of the referenced field
+        $image = $this->value( $seo, 'image', $data, $fallbacks, $field );
+        $container = $containers[$image === null ? 'og_image' : (string) $field] ?? $this->container;
+        $image ??= ( $seo['image'] ?? null ) === false ? null : $this->field( $data, 'og_image' );
+        $fileId = $image !== null && ( $asset = Assets::asset( $image, $container ) ) !== '' ? ( $this->image )( $asset ) : null;
 
         // relative canonical URLs point to the old site and are left out
-        if( ( $url = $this->value( $seo, 'canonical_url', $data, $fallbacks ) ) !== null && preg_match( '#^https?://#i', $url ) && Utils::isValidUrl( $url, strict: false ) ) {
-            $meta['canonical'] = ['type' => 'canonical', 'data' => ['url' => $url], 'files' => []];
-        }
+        $url = $this->value( $seo, 'canonical_url', $data, $fallbacks );
+        $url = $url !== null && Elements::isCanonical( $url, false ) ? $url : null;
 
-        $robots = $this->robots( $seo );
-
-        if( $robots && ( $element = Elements::robots( implode( ', ', $robots ) ) ) ) {
-            $meta['robots'] = $element;
-        }
+        $meta = Elements::meta(
+            description: $description,
+            socialTitle: $socialTitle !== null || $fileId ? $socialTitle ?? $plainTitle ?? $seoTitle ?? $title : null,
+            // SEO Pro has no Open Graph description and uses the meta description for Open Graph
+            socialDescription: $this->field( $data, 'og_description' ) ?? $description,
+            fileId: $fileId,
+            canonical: $url,
+            robots: implode( ', ', $this->robots( $seo ) )
+        );
 
         return [
             'title' => $seoTitle !== null ? Str::limit( $seoTitle, Elements::TITLE_SIZE, '…', true ) : null,
             'meta' => $meta,
-            'fileIds' => $fileIds,
+            'fileIds' => $meta['social-media']['files'] ?? [],
         ];
     }
 
@@ -128,18 +116,6 @@ class Meta
         }
 
         return $value;
-    }
-
-
-    /**
-     * Tests if the SEO Pro value is disabled.
-     *
-     * @param array<string, mixed> $seo SEO Pro settings of the entry
-     * @param string $key Name of the SEO Pro setting
-     */
-    protected function disabled( array $seo, string $key ): bool
-    {
-        return ( $seo[$key] ?? null ) === false;
     }
 
 
@@ -213,26 +189,31 @@ class Meta
      * @param string $key Name of the SEO Pro setting
      * @param array<string, mixed> $data Decoded entry data
      * @param array<int, array<string, mixed>> $fallbacks SEO Pro section and site defaults used for empty referenced fields
+     * @param string|null $field Set to the handle of the referenced field the value is taken from or NULL if it's no reference
      */
-    protected function value( array $seo, string $key, array $data, array $fallbacks = [] ): ?string
+    protected function value( array $seo, string $key, array $data, array $fallbacks = [], ?string &$field = null ): ?string
     {
         $value = $seo[$key] ?? null;
+        $field = null;
 
         if( !is_string( $value ) || !preg_match( '/^@seo:([\w-]+)$/', trim( $value ), $match ) ) {
             return $this->field( [$key => $value], $key );
         }
 
-        if( ( $result = $this->field( [$key => $this->text( $data[$match[1]] ?? null )], $key ) ) !== null ) {
+        if( ( $result = $this->field( [$key => $this->text( $data[$match[1]] ?? null )], $key ) ) !== null )
+        {
+            $field = $match[1];
             return $result;
         }
 
         foreach( $fallbacks as $defaults )
         {
-            if( ( $default = $defaults[$key] ?? null ) !== null && $default !== $value && ( $result = $this->value( [$key => $default], $key, $data ) ) !== null ) {
+            if( ( $default = $defaults[$key] ?? null ) !== null && $default !== $value && ( $result = $this->value( [$key => $default], $key, $data, [], $field ) ) !== null ) {
                 return $result;
             }
         }
 
+        $field = null;
         return null;
     }
 
@@ -254,6 +235,6 @@ class Meta
             $value = html_entity_decode( strip_tags( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
         }
 
-        return is_string( $value ) ? trim( (string) preg_replace( '/\s+/', ' ', $value ) ) : $value;
+        return is_string( $value ) ? Tags::collapse( $value ) : $value;
     }
 }

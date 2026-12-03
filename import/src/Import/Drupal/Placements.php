@@ -13,6 +13,9 @@ namespace Aimeos\Cms\Import\Drupal;
  */
 class Placements
 {
+    /** Prefix of the configuration names of the block placements */
+    protected const PREFIX = 'block.block.';
+
     /** @var array<int, string> Order of the regions of Drupal's core themes, other regions are sorted after them */
     protected array $regions = [
         'page_top', 'header', 'primary_menu', 'secondary_menu', 'hero', 'highlighted', 'featured_top', 'breadcrumb', 'social',
@@ -24,6 +27,8 @@ class Placements
     protected ?array $list = null;
     /** @var array<string, array{front: bool, regex: string|null}> Compiled path patterns of the request_path conditions by their patterns */
     protected array $patterns = [];
+    /** Machine name of the default theme or NULL if not read yet */
+    protected ?string $theme = null;
 
 
     /**
@@ -63,8 +68,8 @@ class Placements
             return $this->list;
         }
 
-        $theme = (string) ( $this->data->config( 'system.theme' )['default'] ?? '' );
-        $placements = array_filter( $this->data->configs(), fn( $config, $name ) => str_starts_with( $name, 'block.block.' )
+        $theme = $this->theme();
+        $placements = array_filter( $this->data->schema()->configs(), fn( $config, $name ) => str_starts_with( $name, self::PREFIX )
             && ( $config['theme'] ?? '' ) === $theme && ( $config['status'] ?? true ), ARRAY_FILTER_USE_BOTH );
 
         // blocks in the content region are shown before the node content if their weight is lower
@@ -78,10 +83,12 @@ class Placements
 
         foreach( $placements as $name => $config )
         {
+            $key = substr( $name, strlen( self::PREFIX ) );
+
             if( !preg_match( '/^block_content:(.+)$/', $plugin = (string) ( $config['plugin'] ?? '' ), $m ) )
             {
                 if( !in_array( $plugin, $themed, true ) ) {
-                    $skipped[] = substr( $name, 12 ) . " ({$plugin})";
+                    $skipped[] = $key . " ({$plugin})";
                 }
 
                 continue;
@@ -89,10 +96,10 @@ class Placements
 
             $region = (string) ( $config['region'] ?? '' );
             $weight = (int) ( $config['weight'] ?? 0 );
-            $footer = (bool) preg_match( '/footer|sidebar|bottom/i', $region );
+            $footer = $this->footer( $region );
 
             $blocks[] = [
-                'key' => substr( $name, 12 ),
+                'key' => $key,
                 'uuid' => $m[1],
                 'region' => $region,
                 'weight' => $weight,
@@ -144,7 +151,7 @@ class Placements
                 'entity_bundle:node', 'node_type' => isset( ( (array) ( $condition['bundles'] ?? [] ) )[$node->type] ),
                 'language' => isset( ( (array) ( $condition['langcodes'] ?? [] ) )[$langcode] ),
                 'user_role' => isset( ( (array) ( $condition['roles'] ?? [] ) )['anonymous'] ),
-                'current_theme' => ( $condition['theme'] ?? '' ) === ( $this->data->config( 'system.theme' )['default'] ?? '' ),
+                'current_theme' => ( $condition['theme'] ?? '' ) === $this->theme(),
                 'response_status' => $codes === [] || in_array( 200, $codes, true ),
                 'domain' => $this->domain !== '' ? isset( ( (array) ( $condition['domains'] ?? [] ) )[$this->domain] ) : null,
                 default => str_starts_with( $type, 'entity_bundle:' ) ? false : null,
@@ -169,7 +176,7 @@ class Placements
      * Tests if the URL alias or system path of the node matches one of the path patterns.
      *
      * Like Drupal's request_path condition, patterns are separated by new lines, "*" is a wildcard,
-     * "<front>" matches the front page and no patterns match all pages.
+     * "<front>" matches the front page configured in Drupal and no patterns match all pages.
      *
      * @param string $pages Path patterns, e.g. "/about\n/blog/*"
      * @param object{nid: int} $node
@@ -182,7 +189,8 @@ class Placements
 
         $compiled = $this->patterns[$pages] ??= $this->compile( $pages );
 
-        if( $compiled['front'] && $node->nid === $this->urls->front() ) {
+        // the configured front page also if it isn't imported into the root page, e.g. if the root page already existed
+        if( $compiled['front'] && (int) $node->nid === $this->urls->configuredFront() ) {
             return true;
         }
 
@@ -209,7 +217,13 @@ class Placements
                 continue;
             }
 
-            $front = $front || $pattern === '<front>';
+            // the front page is matched by its flag, not as path
+            if( $pattern === '<front>' )
+            {
+                $front = true;
+                continue;
+            }
+
             $list[] = str_replace( '\*', '.*', preg_quote( $pattern, '#' ) );
         }
 
@@ -227,7 +241,27 @@ class Placements
         }
 
         // regions of other themes like "top_bar" are shown with the header regions
-        return preg_match( '/^(?!.*(footer|sidebar|bottom)).*(header|top|hero|highlight|banner|breadcrumb|above|menu|nav)/i', $region )
+        return !$this->footer( $region ) && preg_match( '/header|top|hero|highlight|banner|breadcrumb|above|menu|nav/i', $region )
             ? (int) array_search( 'header', $this->regions, true ) : count( $this->regions );
+    }
+
+
+    /**
+     * Tests if the blocks of the region are added to the footer section, e.g. of the footer and sidebar regions.
+     *
+     * @param string $region Machine name of the region, e.g. "footer_first"
+     */
+    protected function footer( string $region ): bool
+    {
+        return (bool) preg_match( '/footer|sidebar|bottom/i', $region );
+    }
+
+
+    /**
+     * Returns the machine name of the default theme.
+     */
+    protected function theme(): string
+    {
+        return $this->theme ??= (string) ( $this->data->schema()->config( 'system.theme' )['default'] ?? '' );
     }
 }

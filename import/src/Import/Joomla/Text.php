@@ -46,7 +46,7 @@ final readonly class Text
         return new self(
             Value::text( $row->introtext ?? null ),
             Value::text( $row->fulltext ?? null ),
-            Article::images( $row ),
+            Texts::images( $row ),
             Value::decode( $row->urls ?? null ),
             Value::decode( $row->attribs ?? null )
         );

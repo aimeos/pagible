@@ -9,6 +9,7 @@ namespace Aimeos\Cms\Concerns\Typo3;
 
 use Aimeos\Cms\Import\Pages;
 use Aimeos\Cms\Import\Typo3;
+use Aimeos\Cms\Import\Variants;
 use Aimeos\Cms\Models\PageView;
 use Illuminate\Support\Collection;
 
@@ -34,18 +35,24 @@ trait Translations
      * Only the URL paths of the translations are kept for the links to them, the other
      * columns are fetched for the upcoming pages when they are imported.
      *
-     * @return int Number of translations in the known languages
+     * @param Collection<int, object> $pages Imported TYPO3 pages in default language
+     * @return int Number of translations of the imported pages in the known languages
      */
-    protected function loadTranslations(): int
+    protected function loadTranslations( Collection $pages ): int
     {
-        ['slugs' => $this->translated, 'count' => $count, 'unknown' => $unknown] = $this->languages->translations( $this->reader->translatedSlugs() );
+        // the languages of the site configurations are per site like for the import of the translations
+        $root = fn( int $uid ) => $this->site->siteRoot( (object) ['uid' => $uid] );
+        ['slugs' => $this->translated, 'unknown' => $unknown] = $this->languages->translations( $this->reader->translatedSlugs(), $root );
         $this->translations = [];
 
         if( $unknown !== [] ) {
-            $this->warn( 'Skipping translations of unknown TYPO3 languages [' . implode( ', ', $unknown ) . '], add --language=<uid>:<code> to import them.' );
+            $this->warn( Variants::unknown( $unknown, 'TYPO3', '<uid>' ) );
         }
 
-        return $count;
+        // translations of pages which aren't imported like folders aren't counted
+        $uids = $pages->mapWithKeys( fn( $page ) => [(int) ( $page->uid ?? 0 ) => true] )->all();
+
+        return array_sum( array_map( 'count', array_intersect_key( $this->translated, $uids ) ) );
     }
 
 
@@ -61,14 +68,12 @@ trait Translations
         $records = $this->translationRecords( $t3Page );
         // the variants of all languages including trashed ones are fetched at once
         $variants = $records->isNotEmpty() && !$new ? $this->variants( $page ) : [];
+        $languages = $this->site->translationLanguages( $t3Page, $records->pluck( 'sys_language_uid' ) );
         $translations = [];
 
         foreach( $records->unique( 'sys_language_uid' ) as $record )
         {
-            $langUid = (int) ( $record->sys_language_uid ?? 0 );
-            $language = $this->languages->get( $langUid, $this->siteRoot( $t3Page ) );
-
-            if( !$language || $language['lang'] === ( $pageData['lang'] ?? $this->lang ) ) {
+            if( !( $language = $languages[$langUid = (int) ( $record->sys_language_uid ?? 0 )] ?? null ) ) {
                 continue;
             }
 
@@ -76,31 +81,30 @@ trait Translations
                 continue;
             }
 
-            $translations[] = [$record, $langUid, $language, $this->records->page( $t3Page, $langUid )];
+            $translations[] = ['record' => $record, 'langUid' => $langUid, 'language' => $language, 'content' => $this->records->page( $t3Page, $langUid )];
         }
 
         // the file references and files of all languages are fetched at once before the converters are copied
-        if( $this->typo3 && $translations )
+        if( $translations )
         {
-            $all = Collection::make( array_column( $translations, 3 ) )->flatten( 1 );
-            $this->typo3->prefetch( $all );
-            $this->prefetchFiles( $this->files->paths( $this->typo3->references(), $this->typo3->texts( $all ) ), false );
+            $all = Collection::make( array_column( $translations, 'content' ) )->flatten( 1 );
+            $this->prefetchFiles( $this->prefetchRecords( $this->typo3, $all ), false );
         }
 
         $this->currentPage = $t3Page;
 
-        foreach( $translations as [$record, $langUid, $language, $contentRecords] )
+        foreach( $translations as ['record' => $record, 'langUid' => $langUid, 'language' => $language, 'content' => $contentRecords] )
         {
             // links in the content point to the translated pages or the ones in the fallback languages
-            $chain = $this->site->chain( $langUid, $this->siteRoot( $t3Page ) );
+            $chain = $this->site->chain( $langUid, $this->site->siteRoot( $t3Page ) );
             $translation = [
                 'uid' => $langUid,
                 'source' => $language['domain'] !== '' && $language['domain'] !== $sourceDomain ? $sourceDomain : '',
                 'chain' => $chain,
             ];
-            $typo3 = $this->typo3?->withRewriter( $this->rewriter( $translation ) );
+            $typo3 = $this->typo3->withRewriter( $this->rewriter( $translation ) );
 
-            $content = $this->withMeta( $this->buildContent( $contentRecords, $typo3, $language['lang'] ), $record, ['uid' => $langUid, 'source' => '', 'chain' => $chain] );
+            $content = $this->withMeta( $this->buildContent( $contentRecords, $typo3, $language['lang'] ), $record, $translation );
             $data = array_replace( $this->buildPageData( $record, '', '', $this->translatedRedirect( $t3Page, $record, $translation ) ), [
                 'tag' => $pageData['tag'] ?? Pages::TAG_PAGE,
                 'lang' => $language['lang'],
@@ -122,7 +126,7 @@ trait Translations
     {
         $page = $t3Page;
 
-        if( (int) ( $t3Page->doktype ?? 1 ) === 3 && trim( $url = (string) ( $record->url ?? '' ) ) !== '' ) {
+        if( (int) ( $t3Page->doktype ?? 1 ) === Typo3\Tree::EXTERNAL && trim( $url = (string) ( $record->url ?? '' ) ) !== '' ) {
             $page = (object) ( ['url' => $url] + get_object_vars( $t3Page ) );
         }
 
@@ -156,25 +160,17 @@ trait Translations
             return null;
         }
 
-        return $this->isImported( $page ) && !isset( $this->usedPages[$page->id ?? ''] ) && !$this->unchangedPage( $t3Page ) ? $page : null;
+        return $this->claimable( $page, $this->site->langOf( $t3Page ) ) && !$this->unchangedPage( $t3Page ) ? $page : null;
     }
 
 
     /**
-     * Saves the translation of the page and remembers its URL for the next sibling pages.
+     * Remembers the URL of the saved translation for the next sibling pages.
      *
-     * @param array{lang: string, domain: string} $language Language code and domain of the translation
-     * @param array<string, mixed> $pageData Page data from pageData()
-     * @param array{elements: array<int, array<string, mixed>>, fileIds: array<int, string>, elementIds?: array<int, string>, meta?: array<string, mixed>} $content Content elements, file IDs, shared element IDs and meta data
-     * @param PageView|false|null $existing Variant in the language including trashed ones if already loaded, NULL if there's none or FALSE to load it
-     * @return PageView|null Saved variant or NULL if its URL is already used
+     * @param PageView $variant Saved variant
      */
-    protected function saveVariant( PageView $page, array $language, string $slug, array $pageData, array $content, PageView|false|null $existing = false ): ?PageView
+    protected function variantSaved( PageView $variant ): void
     {
-        if( $variant = parent::saveVariant( $page, $language, $slug, $pageData, $content, $existing ) ) {
-            $this->savedPath( (string) $variant->domain, (string) $variant->path );
-        }
-
-        return $variant;
+        $this->savedPath( (string) $variant->domain, (string) $variant->path );
     }
 }

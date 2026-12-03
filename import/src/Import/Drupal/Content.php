@@ -22,6 +22,8 @@ class Content
 {
     /** @var array<int, string> Field types which aren't content or are imported as meta data */
     protected array $ignoredTypes = ['comment', 'entity_reference:taxonomy_term', 'layout_section', 'metatag', 'path'];
+    /** Layout Builder sections of the nodes */
+    protected Layouts $layouts;
 
 
     /**
@@ -32,12 +34,12 @@ class Content
      * @param Site $site URLs of the Drupal site
      * @param Files $files Imports the files of the Drupal site
      * @param Filters $filters Applies the filters of the Drupal text formats and rewrites the links
-     * @param Layout $layout Reads the Layout Builder sections of the nodes
      * @param Formatter $formatter Formats the values of simple fields as HTML
      * @param Converters $converters Converts the HTML to content elements and tracks the removed HTML
      * @param Media $media Renders the media entities, files and videos
      * @param \Closure(int, string, bool, int): ?ContentElements $block Returns the content of the custom block by ID, language code, fallback and depth
      * @param \Closure(string, string): void $warnOnce Shows the warning of the key only once
+     * @param (\Closure(string): void)|null $warn Shows a warning, e.g. if a regular expression fails and the HTML is kept
      */
     public function __construct(
         protected Data $data,
@@ -45,13 +47,14 @@ class Content
         protected Site $site,
         protected Files $files,
         protected Filters $filters,
-        protected Layout $layout,
         protected Formatter $formatter,
         protected Converters $converters,
         protected Media $media,
         protected \Closure $block,
-        protected \Closure $warnOnce
+        protected \Closure $warnOnce,
+        protected ?\Closure $warn = null
     ) {
+        $this->layouts = new Layouts( $data );
     }
 
 
@@ -67,11 +70,13 @@ class Content
      * @param \Closure(int, string, bool, int): ?ContentElements $block Returns the content of the custom block by ID, language code, fallback and depth
      * @param \Closure(string): void $warn Shows a warning
      * @param \Closure(string, string): void $warnOnce Shows the warning of the key only once
+     * @param (\Closure(int, string): bool)|null $restricted Tests if the access to the node is restricted for anonymous users by node ID and language code, ignored if NULL
      */
     public static function create( Data $data, Languages $languages, Urls $urls, Site $site, Files $files,
-        Meta $meta, \Closure $block, \Closure $warn, \Closure $warnOnce ): self
+        Meta $meta, \Closure $block, \Closure $warn, \Closure $warnOnce, ?\Closure $restricted = null ): self
     {
-        $formatter = new Formatter( $data, $urls, $warn );
+        // embedded and referenced nodes whose access is restricted aren't shown
+        $formatter = new Formatter( $data, $urls, $warn, $restricted );
         $embeds = null;
 
         // embedded entities can contain formatted texts with embedded entities again
@@ -79,8 +84,8 @@ class Content
         $media = new Media( $data, $files, $converters, $warnOnce );
         $embeds = new Embeds( $data, $files, $meta, $formatter, $media, $converters, $warn, $warnOnce );
 
-        return new self( $data, $urls, $site, $files, new Filters( $data, $languages, $urls, $site ), new Layout( $data ),
-            $formatter, $converters, $media, $block, $warnOnce );
+        return new self( $data, $urls, $site, $files, new Filters( $data->schema(), $languages, $urls, $site, $warn ),
+            $formatter, $converters, $media, $block, $warnOnce, $warn );
     }
 
 
@@ -109,7 +114,7 @@ class Content
      */
     public function render( object $node, string $langcode, bool $fallback, ?int $vid = null ): array
     {
-        if( ( $sections = $this->layout->sections( $node, $langcode, $vid ) ) !== null ) {
+        if( ( $sections = $this->layouts->sections( $node, $langcode, $vid ) ) !== null ) {
             return $this->renderSections( $sections, $node, $langcode, $fallback, $vid );
         }
 
@@ -129,10 +134,10 @@ class Content
     protected function renderSections( array $sections, object $node, string $langcode, bool $fallback, ?int $vid = null ): array
     {
         $parts = [];
-        $components = $this->layout->components( $sections );
+        $components = $this->layouts->components( $sections );
 
         // the inline and reusable blocks of the layout are fetched at once, the ones of custom layouts already with the other nodes
-        [$revisions, $uuids] = $this->layout->blocks( $components );
+        [$revisions, $uuids] = $this->layouts->blocks( $components );
 
         $this->data->prefetchRevisions( 'block_content', $revisions );
         $this->data->prefetchBlocks( $uuids );
@@ -175,7 +180,7 @@ class Content
     {
         return Elements::merge( ...array_map(
             fn( $field ) => $this->renderField( $entityType, $field, $id, $langcode, $fallback, $revision, $depth, $bundle ),
-            $this->data->displayFields( $entityType, $bundle )
+            $this->data->schema()->displayFields( $entityType, $bundle )
         ) );
     }
 
@@ -195,7 +200,7 @@ class Content
      */
     protected function renderField( string $entityType, string $field, int|string $id, string $langcode, bool $fallback, bool $revision = false, int $depth = 0, string $bundle = '' ): ?array
     {
-        if( !( $storage = $this->data->storage( $entityType, $field ) ) || $depth > 10 ) {
+        if( !( $storage = $this->data->schema()->storage( $entityType, $field ) ) || $depth > Schema::MAX_DEPTH ) {
             return null;
         }
 
@@ -204,13 +209,14 @@ class Content
         $parts = $texts = $images = $links = [];
 
         if( in_array( $storage['type'], ['image', 'file', 'media', 'entity_reference', 'entity_reference_revisions'], true ) ) {
-            $this->data->prefetchTargets( $this->data->fieldTable( $entityType, $field, $revision ), $field, in_array( $storage['type'], ['image', 'file', 'media'], true ) ? 'file' : $target );
-        } elseif( in_array( $storage['type'], ['text', 'text_long', 'text_with_summary'], true ) ) {
+            $this->data->prefetchTargets( $this->data->schema()->fieldTable( $entityType, $field, $revision ), $field,
+                in_array( $storage['type'], ['image', 'file', 'media'], true ) ? 'file' : $target, $revision && $this->paragraphRevisions() );
+        } elseif( in_array( $storage['type'], Schema::TEXT_TYPES, true ) ) {
             // media embedded into the texts of all fetched entities are fetched at once
-            $this->media->prefetch( $this->data->fetchedRows( $this->data->fieldTable( $entityType, $field, $revision ) ), $field );
+            $this->media->prefetch( $this->data->fetchedRows( $this->data->schema()->fieldTable( $entityType, $field, $revision ) ), $field );
         } elseif( $storage['type'] === 'link' ) {
             // terms linked by the fields of all fetched entities are fetched at once
-            $this->media->prefetchLinks( $this->data->fetchedRows( $this->data->fieldTable( $entityType, $field, $revision ) ), $field );
+            $this->media->prefetchLinks( $this->data->fetchedRows( $this->data->schema()->fieldTable( $entityType, $field, $revision ) ), $field );
         }
 
         foreach( $rows as $row )
@@ -250,7 +256,10 @@ class Content
                 continue;
             }
 
-            $parts[] = $this->renderValue( $entityType, $field, $storage['type'], $target, $value, $langcode, $fallback, $depth );
+            // images before other values keep their order like the links
+            $parts[] = $this->renderImages( $images );
+            $parts[] = $this->renderValue( $entityType, $field, $storage['type'], $target, $value, $langcode, $fallback, $depth, $revision );
+            $images = [];
         }
 
         $parts[] = $this->linkList( $links, $langcode );
@@ -332,9 +341,10 @@ class Content
      * @param string $langcode Drupal language code
      * @param bool $fallback TRUE to use the default language if no translation exists
      * @param int $depth Nesting level of the rendered entities
+     * @param bool $revision TRUE if the field values belong to a revision, e.g. of a draft, whose paragraph revisions are rendered
      * @return array{elements: array<int, array<string, mixed>>, fileIds?: array<int, string>}|null
      */
-    protected function renderValue( string $entityType, string $field, string $type, string $target, \Closure $value, string $langcode, bool $fallback, int $depth ): ?array
+    protected function renderValue( string $entityType, string $field, string $type, string $target, \Closure $value, string $langcode, bool $fallback, int $depth, bool $revision = false ): ?array
     {
         return match( $type ) {
             'text', 'text_long', 'text_with_summary' => $this->renderText( (string) $value( 'value' ), (string) $value( 'format' ), $langcode ),
@@ -349,7 +359,7 @@ class Content
                 default => $this->unsupported( "entity_reference:{$target}", "{$entityType}.{$field}" ),
             },
             'entity_reference_revisions' => $target === 'paragraph'
-                ? $this->renderParagraph( (int) $value( 'target_id' ), $langcode, $fallback, $depth + 1 )
+                ? $this->renderParagraph( (int) $value( 'target_id' ), $revision ? (int) $value( 'target_revision_id' ) : 0, $langcode, $fallback, $depth + 1 )
                 : $this->unsupported( "entity_reference_revisions:{$target}", "{$entityType}.{$field}" ),
             default => $this->unsupported( $type, "{$entityType}.{$field}" ),
         };
@@ -359,17 +369,39 @@ class Content
     /**
      * Returns the content of a published paragraph of the Paragraphs module.
      *
+     * Drafts reference their own paragraph revisions whose values differ from the current ones,
+     * so the referenced revision is rendered if the Drupal database contains the paragraph revisions.
+     *
+     * @param int $id Paragraph ID
+     * @param int $vid Paragraph revision ID or 0 to render the current values
+     * @param string $langcode Drupal language code
+     * @param bool $fallback TRUE to use the values of another language if none exist for the language
+     * @param int $depth Nesting level of paragraphs and blocks
      * @return ContentElements|null
      */
-    protected function renderParagraph( int $id, string $langcode, bool $fallback, int $depth ): ?array
+    protected function renderParagraph( int $id, int $vid, string $langcode, bool $fallback, int $depth ): ?array
     {
         $paragraph = $this->data->entity( 'paragraphs_item_field_data', 'id', $id, $langcode );
 
-        if( !$paragraph || ( isset( $paragraph->status ) && !$paragraph->status ) ) {
+        $revision = $vid && $this->paragraphRevisions();
+
+        // the bundle isn't revisionable, so only the status is read from the revision
+        $status = $revision ? $this->data->entity( 'paragraphs_item_revision_field_data', 'revision_id', $vid, $langcode ) : $paragraph;
+
+        if( !$paragraph || ( isset( $status->status ) && !$status->status ) ) {
             return null;
         }
 
-        return $this->renderFields( 'paragraph', (string) $paragraph->type, $id, $langcode, $fallback, depth: $depth );
+        return $this->renderFields( 'paragraph', (string) $paragraph->type, $revision ? $vid : $id, $langcode, $fallback, $revision, $depth );
+    }
+
+
+    /**
+     * Tests if the Drupal database contains the revisions of the paragraphs.
+     */
+    protected function paragraphRevisions(): bool
+    {
+        return $this->data->schema()->hasTable( 'paragraphs_item_revision_field_data' );
     }
 
 
@@ -411,11 +443,8 @@ class Content
 
         $this->converters->track( $html );
 
-        // paragraphs only containing a link to a file are parsed separately to become file elements
-        if( $base = $this->site->base() )
-        {
-            $pattern = '#<p\b[^>]*>\s*<a\b[^>]*\shref=(["\'])' . preg_quote( $base, '#' ) . '/(?:sites/[^/]+/files|system/files)/[^"\']+\1[^>]*>(?:(?!</a>).)*</a>\s*</p>#is';
-            $html = (string) preg_replace( $pattern, "\n\n\$0\n\n", $html );
+        if( $base = $this->site->base() ) {
+            $html = $this->fileParagraphs( $html, $base );
         }
 
         return $this->html( $langcode )->elements( $html );
@@ -423,9 +452,30 @@ class Content
 
 
     /**
+     * Separates the paragraphs only containing a link to a file, so they are parsed separately to become file elements.
+     *
+     * If the regular expression fails, e.g. by the backtrack limit, the HTML is kept unchanged instead of being lost.
+     *
+     * @param string $html HTML of the formatted text
+     * @param string $base Base URL of the Drupal site
+     * @return string HTML with empty lines around the paragraphs of file links
+     */
+    protected function fileParagraphs( string $html, string $base ): string
+    {
+        $pattern = '#<p\b[^>]*>\s*<a\b[^>]*\shref=(["\'])' . preg_quote( $base, '#' ) . '/' . $this->site->filesPath() . '/[^"\']+\1[^>]*>(?:(?!</a>).)*</a>\s*</p>#is';
+
+        if( ( $result = preg_replace( $pattern, "\n\n\$0\n\n", $html ) ) === null && $this->warn ) {
+            ( $this->warn )( '  Failed to separate the file links of a text, kept it unchanged: ' . preg_last_error_msg() );
+        }
+
+        return $result ?? $html;
+    }
+
+
+    /**
      * Returns the HTML link of a link field value.
      *
-     * @param string $uri Link URI, e.g. "entity:node/42", "internal:/about" or "https://example.com"
+     * @param string $uri Link URI, e.g. "entity:node/42", "internal:/about", "base:sites/default/files/a.pdf" or "https://example.com"
      * @param string $title Link text
      * @param string $langcode Drupal language code of the linking content
      * @param array<int|string, mixed> $attributes Link attributes, only "target" with "_blank" and "title" are used
@@ -433,15 +483,18 @@ class Content
      */
     protected function linkHtml( string $uri, string $title, string $langcode, array $attributes = [] ): string
     {
-        $node = Urls::nodeUri( $uri );
+        // term URIs are checked first because they are internal paths too
         $url = match( true ) {
-            $node !== null => ( $path = $this->urls->node( $node[0], $langcode ) ) !== null ? $path . $node[1] : null,
-            (bool) preg_match( '/^(?:entity:taxonomy_term\/|internal:\/taxonomy\/term\/)(\d+)(?:[?#]|$)/', $uri, $m ) => $this->urls->term( (int) $m[1], $langcode ),
-            $uri === 'internal:/<front>' || $uri === 'route:<front>' => '/',
-            str_starts_with( $uri, 'internal:/' ) => '/' . ltrim( substr( $uri, 10 ), '/' ),
+            ( $tid = Urls::termUri( $uri ) ) !== null => $this->urls->term( $tid, $langcode ),
+            ( $target = Urls::uriTarget( $uri, fn( int $nid ) => $this->urls->node( $nid, $langcode ) ) ) !== null => $target,
             str_starts_with( $uri, 'route:' ) || str_starts_with( $uri, 'entity:' ) => null,
             default => $uri,
         };
+
+        // links to files become absolute URLs of the Drupal site like the file links in texts
+        if( $url && $this->site->isFile( $url ) && ( $base = $this->site->base() ) ) {
+            $url = $base . $url;
+        }
 
         $attrs = ( ( $attributes['target'] ?? '' ) === '_blank' ? ' target="_blank"' : '' )
             . ( is_string( $text = $attributes['title'] ?? null ) && trim( $text ) !== '' ? ' title="' . e( trim( $text ) ) . '"' : '' );
@@ -492,6 +545,27 @@ class Content
     public function html( string $langcode ): Html
     {
         return $this->converters->html( $langcode );
+    }
+
+
+    /**
+     * Executes the function with its own list of the removed HTML tags, e.g. to report them for a nested block.
+     *
+     * The tags removed from the content rendered before are kept for the report of that content.
+     *
+     * @template T
+     * @param \Closure(): T $fn Function rendering the content
+     * @return T Result of the function
+     */
+    public function separately( \Closure $fn ): mixed
+    {
+        $removed = $this->converters->removed();
+
+        try {
+            return $fn();
+        } finally {
+            $this->converters->restore( $removed );
+        }
     }
 
 

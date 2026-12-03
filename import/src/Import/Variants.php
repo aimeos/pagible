@@ -14,7 +14,6 @@ use Aimeos\Cms\Resource\Support\PageRows;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Translation\Sync;
 use Aimeos\Cms\Utils;
-use Illuminate\Support\Collection;
 
 
 /**
@@ -23,23 +22,6 @@ use Illuminate\Support\Collection;
 class Variants
 {
     /**
-     * Splits the translated records into the ones of known languages and the codes of the unknown languages.
-     *
-     * @template T
-     * @param Collection<int, T> $rows Translated records
-     * @param \Closure(T): (int|string) $code Returns the language code or ID of the record
-     * @param \Closure(int|string): bool $known Tests if the language code or ID is known
-     * @return array{rows: Collection<int, T>, unknown: array<int, int|string>} Records of known languages and the unknown codes
-     */
-    public static function known( Collection $rows, \Closure $code, \Closure $known ) : array
-    {
-        $unknown = $rows->map( $code )->unique()->reject( $known )->values()->all();
-
-        return ['rows' => $rows->filter( fn( $row ) => $known( $code( $row ) ) ), 'unknown' => $unknown];
-    }
-
-
-    /**
      * Returns the language code with the domain from its base.
      *
      * The base is an URL like "https://example.de/" if the variants are on a separate domain.
@@ -47,7 +29,7 @@ class Variants
      * @param string $code Language code
      * @param string|null $base URL of the language or NULL for the domain of the source pages
      * @return array{lang: string, domain: string} Language code and domain or an empty string for the source domain
-     * @throws \InvalidArgumentException If the base isn't an URL with a host
+     * @throws InvalidOption If the base isn't an URL with a host
      */
     public static function language( string $code, ?string $base = null ) : array
     {
@@ -56,7 +38,7 @@ class Variants
         }
 
         if( !is_string( $host = parse_url( $base, PHP_URL_HOST ) ) || $host === '' ) {
-            throw new \InvalidArgumentException( "Invalid language URL: {$base}" );
+            throw new InvalidOption( "Invalid language URL: {$base}" );
         }
 
         return ['lang' => $code, 'domain' => $host];
@@ -70,7 +52,7 @@ class Variants
      * @param string $system Name of the imported system used in the error message
      * @param string $keyPattern Regular expression the key must match
      * @return array<string, array{lang: string, domain: string}> Languages keyed by the key of the values
-     * @throws \InvalidArgumentException If a value is invalid
+     * @throws InvalidOption If a value is invalid
      */
     public static function options( array $values, string $system, string $keyPattern = '/^.+$/sD' ) : array
     {
@@ -81,13 +63,27 @@ class Variants
             $parts = explode( ':', is_string( $value ) ? $value : '', 3 );
 
             if( count( $parts ) < 2 || !preg_match( $keyPattern, $parts[0] ) || !Utils::isValidLang( $parts[1] ) ) {
-                throw new \InvalidArgumentException( "Invalid {$system} language: {$value}" );
+                throw new InvalidOption( "Invalid {$system} language: {$value}" );
             }
 
             $languages[$parts[0]] = self::language( $parts[1], $parts[2] ?? null );
         }
 
         return $languages;
+    }
+
+
+    /**
+     * Returns the warning about the skipped translations in languages which aren't known.
+     *
+     * @param array<int|string> $keys Keys of the unknown languages in the imported system
+     * @param string $system Name of the imported system used in the message
+     * @param string $key Placeholder of the key in the --language option, e.g. "<uid>"
+     * @return string Warning message
+     */
+    public static function unknown( array $keys, string $system, string $key ) : string
+    {
+        return "Skipping translations of unknown {$system} languages [" . implode( ', ', $keys ) . "], add --language={$key}:<code> to import them.";
     }
 
 
@@ -160,23 +156,18 @@ class Variants
      * @param array<string, mixed> $data Page data of the variant
      * @param array{elements: array<int, array<string, mixed>>, fileIds?: array<string>, elementIds?: array<string>, meta?: array<string, mixed>} $content Translated content and meta data
      * @param string $editor Editor name
-     * @param PageView|false|null $variant Variant in the language including trashed ones if already loaded, NULL if there's none or FALSE to load it
-     * @param array{page: PageView, content: array<int, array<string, mixed>>, hashes: array<string, string>}|null $prepared Result of source() for the page or NULL to get it
+     * @param PageView|null $variant Variant in the language including trashed ones or NULL if there's none
+     * @param array{page: PageView, content: array<int, array<string, mixed>>, hashes: array<string, string>} $prepared Result of source() for the page
      * @return PageView|null Published page variant or NULL if the URL is used by another page
      */
     public static function save( PageView $page, array $language, string $slug, array $data, array $content, string $editor,
-        PageView|false|null $variant = false, ?array $prepared = null ) : ?PageView
+        ?PageView $variant, array $prepared ) : ?PageView
     {
-        $prepared ??= self::source( $page );
         $source = $prepared['page'];
         $linked = self::pair( $prepared['content'], $content['elements'] );
 
         $lang = $language['lang'];
         $domain = $language['domain'] !== '' ? $language['domain'] : (string) $source->domain;
-
-        if( $variant === false ) {
-            $variant = PageView::withTrashed()->language( $lang, true )->whereKey( $page->id )->first();
-        }
 
         $path = trim( $slug, '/' );
 
@@ -191,7 +182,7 @@ class Variants
         $data = array_replace( $data, ['domain' => $domain, 'path' => $path, 'lang' => $lang] );
         $hashes = $linked !== null ? $prepared['hashes'] : [];
 
-        $aux = ['content' => $linked ?? $content['elements']] + ( !empty( $content['meta'] ) ? ['meta' => $content['meta']] : [] );
+        $aux = Pages::aux( $linked ?? $content['elements'], $content['meta'] ?? [] );
 
         if( $variant )
         {
@@ -213,7 +204,8 @@ class Variants
         }
         else
         {
-            $variant = PageRows::insert( $source, $data + ['status' => Pages::STATUS_PUBLISHED], $hashes, $linked === null, $editor );
+            // the new variant is inserted with the values published below
+            $variant = Pages::created( PageRows::insert( $source, $data + ['status' => Pages::STATUS_PUBLISHED], $hashes, $linked === null, $editor, Pages::published( $aux ) ) );
         }
 
         Pages::publish( $variant, $data, $aux, $content['fileIds'] ?? [], $content['elementIds'] ?? [], $lang, $editor );

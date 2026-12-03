@@ -14,8 +14,8 @@ use Aimeos\Cms\Import\Pages;
 /**
  * Reports the Joomla articles, menu items and redirects of dry runs, the failures are shown by Commands::summary().
  *
- * Requires the Shared, Changes, Home, Menu, Redirects and Vanished traits used by the same class, the methods
- * of JoomlaImport it calls like startRun() and articleChunks() are declared by Shared.
+ * Requires the Translations (run and wiring), Changes, Home, Menu and Vanished traits used by the same class and the
+ * methods startRun(), updatesRoot(), chunks(), articleChunks(), skippedRedirects() and redirectTarget() of JoomlaImport.
  */
 trait Reports
 {
@@ -74,10 +74,16 @@ trait Reports
         // and the pages of the kept articles aren't rendered again like the kept articles aren't listed
         $articleIds = $kept + ( $homeRoot !== null && ( $id = $this->run->home->articleId ) !== null ? [$id => true] : [] );
 
-        foreach( $this->wiring->menu->tree() as $node )
+        foreach( $this->wiring->menu->tree() as [$item] )
         {
-            if( !( $homeRoot !== null && $this->run->home->is( $node->item ) ) && $this->importsMenuItem( $node->item, $articleIds ) ) {
-                $this->line( '  Menu item ' . Joomla\Row::label( $node->item ) );
+            if( $homeRoot !== null && $this->run->home->is( $item ) ) {
+                continue;
+            }
+
+            if( ( $imported = $this->importsMenuItem( $item, $articleIds ) ) !== null )
+            {
+                $articleIds += $imported;
+                $this->line( '  Menu item ' . Joomla\Row::label( $item ) );
             }
         }
 
@@ -91,7 +97,7 @@ trait Reports
         // the pages of previous imports whose Joomla records aren't imported any more would be disabled
         $this->printVanished();
 
-        $this->info( 'Dry run complete. No changes were made.' );
+        $this->info( static::DRY_RUN );
     }
 
 
@@ -104,7 +110,7 @@ trait Reports
      */
     protected function updatesHomeRoot( \stdClass $menuItem, bool $rootImported ): ?bool
     {
-        return match( $this->homeMode( Joomla\MenuLink::of( $menuItem ) ) ) {
+        return match( $this->homeMode( Joomla\MenuItem::of( $menuItem ) ) ) {
             // only root pages which were imported before are updated, see updateHomeRoot()
             Joomla\HomeMode::Category, Joomla\HomeMode::Root => $rootImported,
             // the article is only imported into the root page if the run decided so, see importArticleHome()
@@ -121,19 +127,19 @@ trait Reports
      * whose page was imported by an earlier menu item or is kept with the --since option only reuse that page, so they
      * aren't listed.
      *
-     * @param array<int|string, bool> $articleIds IDs of the articles imported by earlier menu items or kept, the article of the menu item is added
+     * @param array<int|string, bool> $articleIds IDs of the articles imported by earlier menu items or kept
+     * @return array<int, bool>|null IDs of the articles imported by the menu item (empty if none) or NULL if nothing is imported
      */
-    protected function importsMenuItem( \stdClass $menuItem, array &$articleIds ): bool
+    protected function importsMenuItem( \stdClass $menuItem, array $articleIds ): ?array
     {
-        $link = Joomla\MenuLink::of( $menuItem );
+        $link = Joomla\MenuItem::of( $menuItem );
 
         return match( $this->menuItemMode( $link, $this->wiring->site->access->restriction( $menuItem ) ) ) {
-            Joomla\MenuItemMode::Heading => true,
-            Joomla\MenuItemMode::Link => $this->run->links->menuItemLink( $menuItem ) !== null,
-            Joomla\MenuItemMode::Article => $this->importsArticle( (int) $link->article(), $articleIds ),
-            Joomla\MenuItemMode::Category => $this->wiring->site->category( (int) $link->category() ) !== null
-                && $this->wiring->categoryItems->hasMenuPage( $menuItem->id ),
-            Joomla\MenuItemMode::Restricted, Joomla\MenuItemMode::Unsupported => false,
+            Joomla\MenuItemMode::Heading => [],
+            Joomla\MenuItemMode::Link => $this->run->links->menuItemLink( $menuItem ) !== null ? [] : null,
+            Joomla\MenuItemMode::Article => $this->importsArticle( $id = (int) $link->articleId(), $articleIds ) ? [$id => true] : null,
+            Joomla\MenuItemMode::Category => $this->menuCategory( $menuItem ) !== null ? [] : null,
+            Joomla\MenuItemMode::Restricted, Joomla\MenuItemMode::Unsupported => null,
         };
     }
 
@@ -141,17 +147,11 @@ trait Reports
     /**
      * Tests if an import imports the article of a menu item, which isn't the case if an earlier menu item imported it already.
      *
-     * The article is remembered, so the later menu items linking to it aren't listed.
-     *
      * @param int $id ID of the article linked by the menu item
-     * @param array<int|string, bool> $articleIds IDs of the articles imported by earlier menu items or kept, the article is added
+     * @param array<int|string, bool> $articleIds IDs of the articles imported by earlier menu items or kept
      */
-    protected function importsArticle( int $id, array &$articleIds ): bool
+    protected function importsArticle( int $id, array $articleIds ): bool
     {
-        if( !isset( $this->run->articles->categoryIds[$id] ) || isset( $articleIds[$id] ) ) {
-            return false;
-        }
-
-        return $articleIds[$id] = true;
+        return $this->run->articles->imports( $id ) && !isset( $articleIds[$id] );
     }
 }

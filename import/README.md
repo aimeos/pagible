@@ -1,7 +1,7 @@
 # Pagible Import
 
 CMS importers for [Pagible CMS](https://pagible.com). Import content from
-WordPress, TYPO3 and Statamic installations.
+WordPress, TYPO3, Statamic, Drupal and Joomla installations.
 
 For installation, use:
 
@@ -16,16 +16,12 @@ at your own risk!
 
 ## cms:t3-import
 
-<<<<<<< Updated upstream
 Imports a TYPO3 page tree and its content into Pagible CMS. The importer
 supports stock TYPO3 content and the content elements of the Bootstrap Package.
 TYPO3 9 or newer is required because older versions don't store the URLs of
 the pages.
 
 ### Command
-=======
-Imports a TYPO3 page tree and its content into Pagible CMS.
->>>>>>> Stashed changes
 
 ```bash
 php artisan cms:t3-import \
@@ -38,25 +34,19 @@ php artisan cms:t3-import \
 | Option | Default | Description |
 |--------|---------|-------------|
 | `--connection` | `typo3` | Database connection name for the TYPO3 database |
-<<<<<<< Updated upstream
-| `--domain` | Auto-detected | Domain name, optionally followed by its root page UID; repeatable |
-| `--lang` | `en` | Language code for imported content, otherwise the default language of the site configuration is used |
-=======
 | `--domain` | Auto-detected | Domain name, optionally followed by its root page UID (e.g. `example.org:1`); repeatable |
-| `--lang` | `en` | Language code for imported content |
->>>>>>> Stashed changes
+| `--lang` | `en` | Language code for imported content, otherwise the default language of the site configuration is used |
 | `--tenant` | | Tenant ID for multi-tenant setups |
 | `--editor` | `t3-import` | Editor name for imported records |
 | `--theme` | | Pagible theme assigned to imported pages |
 | `--file-base` | Domain `/fileadmin` URL | Base URL or local path for TYPO3 files |
-| `--path` | | Path to the TYPO3 installation for the site configurations and TSconfig files, e.g. `/var/www/typo3` |
+| `--path` | | Path to the TYPO3 installation for the site configurations and local files, e.g. `/var/www/typo3` |
 | `--group` | `main` | Element group of the content in a TYPO3 column, e.g. `1:sidebar`; repeatable |
 | `--page` | | Import or update only this TYPO3 page UID; repeatable |
 | `--since` | | Only import the pages changed since the date, e.g. `2026-01-31` |
 | `--language` | From `sys_language` | TYPO3 language UID imported as translation, e.g. `1:de` or `2:fr:https://example.fr/`; repeatable |
 | `--dry-run` | | Show selected pages without making changes |
 
-<<<<<<< Updated upstream
 Use `--page` to re-import individual pages for page tree with root UID "1":
 
 ```bash
@@ -75,9 +65,6 @@ or expiring due to their start and end times.
 ### TYPO3 Database Connection
 
 Add a TYPO3 database connection to `config/database.php`:
-=======
-Add the TYPO3 database to `config/database.php`:
->>>>>>> Stashed changes
 
 ```php
 'typo3' => [
@@ -89,7 +76,6 @@ Add the TYPO3 database to `config/database.php`:
 ],
 ```
 
-<<<<<<< Updated upstream
 ### Site Configurations
 
 With `--path`, the site configurations in `config/sites/*/config.yaml` (or
@@ -110,17 +96,16 @@ translated content and links like in TYPO3. Languages with the same code on the
 same domain, like `de_DE` and `de_CH`, use the regional code (`de-CH`) from
 `hreflang` or `locale` for all but the first one.
 
-The global PageTSconfig of the extensions (`Configuration/page.tsconfig` and
-the `page.tsconfig` files of site sets) and of the sites is also read for the
-backend layouts. Without `--path`, only the PageTSconfig of the pages is used.
-
 ### Supported TYPO3 Content
 
-The importer preserves page hierarchy, redirects, backend-layout ordering,
-shared content references and referenced files. Content in columns which
-aren't part of the backend layout isn't shown by TYPO3 and is skipped with a
-warning. Content of EXT:container and gridelements containers follows its
-container in the order of the container columns. It converts:
+The importer preserves page hierarchy, redirects, the column order of the
+backend layouts stored in the database, shared content references and
+referenced files. Content in columns which aren't part of the backend layout
+isn't shown by TYPO3 and is skipped with a warning. Backend layouts defined in
+PageTSconfig (`pagets__…`) aren't read, so the content of their pages is ordered
+main column first, then by column. Content of EXT:container and gridelements
+containers follows its container in the order of the container columns. It
+converts:
 
 - Stock header, text, text-with-image, text-and-media, image, HTML and shortcut elements
 - Bullet lists to text (or HTML for definition lists)
@@ -236,17 +221,6 @@ Like in TYPO3, pages hidden in the default language (`l18n_cfg`) are only
 linked from their translations and pages hidden if not translated aren't
 linked from languages without translation. Translations of pages hidden in the
 default language aren't imported.
-=======
-The importer keeps the page hierarchy, redirects, backend layout order, shared
-content and referenced files. It converts stock TYPO3 content elements and
-Bootstrap Package accordions and carousels. Other content types are only
-imported if they contain a heading or text; plugin behavior isn't migrated.
-
-Translated pages become language variants of the imported pages. Their URLs are
-imported as they are, without a language prefix, on the domain of the source
-pages unless a URL is given with `--language`. Translations whose URL is
-already used by another page are skipped with a warning.
->>>>>>> Stashed changes
 
 ## cms:wp-import
 
@@ -371,6 +345,166 @@ already used by another page are skipped with a warning.
 **Caution:** Pages of previous imports are disabled if their entries aren't
 part of the current run. Use a different `--editor` value for each run if you
 import collections in separate runs.
+
+## cms:drupal-import
+
+Imports the nodes of Drupal 7 or newer into Pagible CMS pages.
+
+```bash
+php artisan cms:drupal-import [options]
+```
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--connection` | `drupal` | Database connection name for the Drupal 7 or newer database |
+| `--domain` | | Domain name for the imported pages |
+| `--drupal-domain` | | Machine name or ID of the Domain Access domain whose nodes are imported, import each domain separately with its own `--domain` |
+| `--lang` | `en` | Language code for the imported pages |
+| `--tenant` | | Tenant ID for multi-tenant setups |
+| `--editor` | `drupal-import` | Editor name for imported records |
+| `--file-base` | | Base URL for Drupal files (e.g. `https://example.com/sites/default/files`) |
+| `--types` | `page,article,book` | Comma-separated list of Drupal content types to import |
+| `--menu` | `main` (`main-menu` for Drupal 7) | Machine name of the Drupal menu used for the page hierarchy |
+| `--language` | | Drupal language code imported as page translation with its code and optional URL of a separate domain (e.g. `de:de` or `fr:fr:https://example.fr/`); repeatable |
+| `--unpublished` | | Import unpublished nodes and translations as disabled pages |
+| `--node-redirects` | | Create redirects from the `/node/{nid}` paths to the imported pages |
+| `--role` | | Drupal role imported as page access value with another name (e.g. `premium_member:premium`); repeatable |
+| `--prune` | | Move the pages, translations, shared elements and files of previous imports which were not updated to the trash, use the same options as before |
+| `--since` | | Only render the nodes changed since the date (e.g. `2026-01-31`), the pages of the others are kept as imported before; can't be used with `--prune` |
+| `--terms` | | Comma-separated list of Drupal vocabularies whose terms with URL alias are imported as hidden pages listing their newest 100 nodes |
+| `--dry-run` | | Show what would be imported without making changes |
+
+Add the Drupal database to `config/database.php`:
+
+```php
+'drupal' => [
+    'driver' => 'mysql',
+    'host' => env('DRUPAL_DB_HOST', '127.0.0.1'),
+    'database' => env('DRUPAL_DB_DATABASE', 'drupal'),
+    'username' => env('DRUPAL_DB_USERNAME', 'root'),
+    'password' => env('DRUPAL_DB_PASSWORD', ''),
+],
+```
+
+Without `--file-base`, the imported files only have relative paths and can't be
+downloaded.
+
+The page hierarchy is taken from the menu, the book outlines and the URL
+aliases. Menu links to other targets become redirect pages and menu links to
+Views pages become disabled placeholder pages, whose content must be added in
+Pagible. The front page node is imported into the root page if the import
+created the root page, otherwise it's imported as normal page with a warning.
+
+The fields of the nodes, paragraphs, media and custom blocks are rendered as
+content elements, including the filters of the text formats and the media and
+entities embedded into the texts. Custom blocks of the theme regions and the
+ones referenced by fields become shared elements. Meta data is imported from
+the Metatag module, the body summary and the taxonomy terms. In Drupal 7,
+translations of the Content Translation and Entity Translation modules are
+supported and field collections become paragraphs.
+
+The redirects of the Redirect module and, with `--node-redirects`, the
+`/node/{nid}` paths become hidden redirect pages. The access values of the
+pages are taken from the view grants of the node access modules and pages of
+restricted nodes which failed to import are disabled. Newer draft revisions
+and scheduled publications become pending page versions, which are published
+by `php artisan cms:publish` at their date.
+
+Translations in the languages given by `--language` become language variants
+of the imported pages. If Drupal detects the language by the URL path, its
+prefix is added to the URLs of the translations unless the language has its
+own domain. Translations in unknown languages are skipped with a warning.
+
+Sites using the Domain Access module are imported into one site unless the
+domains are imported separately with `--drupal-domain` and `--domain`. Pages,
+translations and shared elements of previous imports which weren't updated by
+the import are reported and only moved to the trash with `--prune`.
+
+## cms:joomla-import
+
+Imports Joomla articles into Pagible CMS pages.
+
+```bash
+php artisan cms:joomla-import [options]
+```
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--connection` | `joomla` | Database connection name for the Joomla database |
+| `--domain` | | Domain name for the imported pages |
+| `--lang` | `en` | Language code for the imported pages |
+| `--tenant` | | Tenant ID for multi-tenant setups |
+| `--editor` | `joomla-import` | Editor name for imported records |
+| `--file-base` | | Base URL for Joomla files (e.g. `https://example.com`) |
+| `--prefix` | `#__` | Joomla database table prefix |
+| `--menu` | `mainmenu` | Menu type used for the page hierarchy |
+| `--language` | | Joomla language tag imported as page translation with its code and optional URL of a separate domain (e.g. `de-DE:de` or `fr-FR:fr:https://example.fr/`); repeatable |
+| `--suffix` | | Joomla adds `.html` to the URLs (the `sef_suffix` setting), the suffix is removed from the URLs of the redirects |
+| `--timezone` | UTC | Time zone of the Joomla site (the `offset` setting) the dates of calendar fields are shown in (e.g. `Europe/Berlin`) |
+| `--since` | | Only import the articles changed since the date (e.g. `2026-01-31`) including their translations, the pages of the others are kept as imported before |
+| `--sql-fields` | | Run the queries of custom SQL fields to show the option texts of their values instead of the stored values |
+| `--dry-run` | | Show what would be imported without making changes |
+
+Add the Joomla database to `config/database.php` and use `--prefix` instead
+of a `prefix` setting for the connection:
+
+```php
+'joomla' => [
+    'driver' => 'mysql',
+    'host' => env('JOOMLA_DB_HOST', '127.0.0.1'),
+    'database' => env('JOOMLA_DB_DATABASE', 'joomla'),
+    'username' => env('JOOMLA_DB_USERNAME', 'root'),
+    'password' => env('JOOMLA_DB_PASSWORD', ''),
+],
+```
+
+The home menu item is imported into the root page and the menu items of the
+imported menu become pages. Categories without menu item become folder pages
+and the articles are imported below the pages of their categories. Rows guests
+can't see because of their access levels or publishing dates are imported as
+disabled pages, because Pagible can't restrict them to the Joomla users or
+publish them at that time. Pages of previous imports whose Joomla articles,
+categories or menu items aren't imported any more, e.g. because they were
+deleted, trashed or unpublished, are disabled.
+
+The article texts and category descriptions are converted to content elements
+like Joomla renders them, including the content plugins, module shortcodes,
+custom fields, tags and the links of the "Images and Links" tab. Embedded
+iframes like videos or maps are kept and links to Joomla pages point to the
+imported pages. The redirects of the Joomla "Redirect" component become hidden
+link pages below the root page.
+
+Associated articles, categories and menu items in the languages given by
+`--language` become translations of the imported pages.
+
+Custom fields of the "SQL" type show their stored values unless `--sql-fields`
+is given. With `--sql-fields`, their queries are run on the Joomla database in
+a read-only transaction which is rolled back afterwards and stopped after ten
+seconds (MySQL, MariaDB and PostgreSQL). The queries are written by the Joomla
+administrators, so use a database user with read privileges only for the
+Joomla connection, e.g. without the `FILE` privilege on MySQL, because
+read-only transactions may not prevent `SELECT ... INTO OUTFILE`. The Joomla
+connection must be another one than the one of Pagible (`cms.db`), e.g. a
+second connection with the same database settings, because the import runs
+in a transaction of the Pagible connection, and it must not
+emulate prepared statements (`PDO::ATTR_EMULATE_PREPARES`), which would run
+several statements of a query. Otherwise, the stored values are shown with a
+warning. Only queries starting with `SELECT`, `WITH` or `VALUES` are run, the
+stored values of fields with other statements like `SET`, `BEGIN` or `PRAGMA`
+are shown with a warning. Leading comments are skipped, but queries with
+executable comments (`/*! ... */` of MySQL, `/*M! ... */` of MariaDB) anywhere
+or nested block comments before the statement aren't run either. Rolling back the transaction doesn't undo changes of
+the session state, which functions called by a query can still make, e.g.
+`GET_LOCK()` on MySQL, so use a separate database user and connection with
+read privileges only for `--sql-fields`.
+
+With `--since`, articles published or expired since the date count as
+changed, also by the publishing dates of the menu items linking to them or
+their categories, as do articles whose category or one of its parents was
+saved since. The date is in the `--timezone` of the Joomla site. Other changes
+of menu item options or modules, state changes Joomla doesn't record as
+modification and articles whose import failed in a previous run need an
+import without `--since`.
 
 ## License
 

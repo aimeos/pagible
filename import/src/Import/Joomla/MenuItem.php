@@ -10,9 +10,31 @@ namespace Aimeos\Cms\Import\Joomla;
 
 /**
  * Classifies the Joomla menu items by what they show.
+ *
+ * Objects of the class are what a Joomla menu item shows, parsed once from its type and link. The parsed links are
+ * cached per menu item and parsed again if the type or link of the menu item changes, see of().
  */
 class MenuItem
 {
+    /** Kinds of the menu items */
+    public const KIND_FOLDER = 'folder';
+    public const KIND_LINK = 'link';
+    public const KIND_ARTICLE = 'article';
+    public const KIND_CATEGORY = 'category';
+    public const KIND_CATEGORIES = 'categories';
+    /** Kind of the menu items of other views, components and types */
+    public const KIND_OTHER = '';
+
+    /** Kinds of the menu items showing a category or listing its subcategories */
+    public const CATEGORY_KINDS = [self::KIND_CATEGORY, self::KIND_CATEGORIES];
+
+    /** Kinds of the menu items of the views of the articles component with ID by view */
+    public const VIEW_KINDS = [
+        self::VIEW_ARTICLE => self::KIND_ARTICLE,
+        self::VIEW_CATEGORY => self::KIND_CATEGORY,
+        self::VIEW_CATEGORIES => self::KIND_CATEGORIES,
+    ];
+
     /** Types of the menu items of the components, URLs and aliases of other menu items */
     public const TYPE_COMPONENT = 'component';
     public const TYPE_URL = 'url';
@@ -48,6 +70,117 @@ class MenuItem
     /** Links of URL menu items which are used as parents of their children */
     protected const EMPTY_LINKS = ['', '#'];
 
+    /** @var \WeakMap<\stdClass, array{0: mixed, 1: mixed, 2: self}>|null Parsed links with the type and link they were parsed from by menu item */
+    private static ?\WeakMap $parsed = null;
+
+
+    /**
+     * Initializes the object.
+     *
+     * @param string $kind Kind of the menu item, one of the KIND_* constants
+     * @param int|null $id ID of the article or category or NULL if there's none
+     * @param string|null $view View of the articles component like "article" or "featured" or NULL if the menu item shows none
+     * @param string $layout Layout of the view like "blog" or an empty string for the default layout
+     */
+    public function __construct(
+        public readonly string $kind,
+        public readonly ?int $id = null,
+        public readonly ?string $view = null,
+        public readonly string $layout = ''
+    ) {
+    }
+
+
+    /**
+     * Parses what the menu item shows.
+     *
+     * Headings, separators and URL menu items without URL are folders, the other URL and alias menu items are links.
+     * Menu items of the article, category and categories views of the articles component get the ID of the article
+     * or category. Lists of the root category have no ID because it's 1 in the database but 0 or missing in the links
+     * of most menu items. Other views like the featured articles are of kind KIND_OTHER.
+     *
+     * The parsed link is cached for the menu item as long as its type and link don't change.
+     */
+    public static function of( \stdClass $menuItem ): self
+    {
+        $cache = self::$parsed ??= new \WeakMap();
+
+        $type = $menuItem->type ?? null;
+        $link = $menuItem->link ?? null;
+
+        if( isset( $cache[$menuItem] ) && $cache[$menuItem][0] === $type && $cache[$menuItem][1] === $link ) {
+            return $cache[$menuItem][2];
+        }
+
+        $parsed = self::parse( $menuItem );
+        $cache[$menuItem] = [$type, $link, $parsed];
+
+        return $parsed;
+    }
+
+
+    /**
+     * Forgets the parsed links of all menu items, e.g. of a previous run of the command.
+     */
+    public static function reset(): void
+    {
+        self::$parsed = null;
+    }
+
+
+    /**
+     * Parses what the menu item shows from its type and link.
+     */
+    protected static function parse( \stdClass $menuItem ): self
+    {
+        $type = self::type( $menuItem );
+
+        if( self::folderType( $menuItem ) ) {
+            return new self( self::KIND_FOLDER );
+        }
+
+        if( in_array( $type, self::LINK_TYPES, true ) ) {
+            return new self( self::KIND_LINK );
+        }
+
+        // the query is parsed once, it contains the view, the ID and the layout, other types than components show no view
+        $query = self::query( $menuItem );
+        $view = $type === self::TYPE_COMPONENT ? self::queryView( $query ) : null;
+        $layout = is_string( $value = $query['layout'] ?? null ) ? self::normalLayout( $value ) : '';
+
+        if( ( $kind = self::VIEW_KINDS[(string) $view] ?? null ) === null ) {
+            return new self( self::KIND_OTHER, null, $view, $layout );
+        }
+
+        $id = Uri::id( $query['id'] ?? null );
+        // the list of the subcategories of the root category lists all categories
+        $valid = $id > 0 && ( $kind !== self::KIND_CATEGORIES || $id !== Row::ROOT_ID );
+
+        return new self( $kind, $valid ? $id : null, $view, $layout );
+    }
+
+
+    /**
+     * Returns the ID of the article the parsed menu item shows.
+     *
+     * @return int|null Article ID or NULL if the menu item shows no article
+     */
+    public function articleId(): ?int
+    {
+        return $this->kind === self::KIND_ARTICLE ? $this->id : null;
+    }
+
+
+    /**
+     * Returns the ID of the category the parsed menu item shows or lists the subcategories of.
+     *
+     * @return int|null Category ID or NULL if the menu item shows no category or lists the root category
+     */
+    public function categoryId(): ?int
+    {
+        return in_array( $this->kind, self::CATEGORY_KINDS, true ) ? $this->id : null;
+    }
+
 
     /**
      * Returns the query parameters of the link of the menu item.
@@ -71,7 +204,7 @@ class MenuItem
      */
     public static function view( ?\stdClass $menuItem ): ?string
     {
-        return $menuItem ? MenuLink::of( $menuItem )->view : null;
+        return $menuItem ? self::of( $menuItem )->view : null;
     }
 
 
@@ -105,7 +238,7 @@ class MenuItem
      */
     public static function layout( ?\stdClass $menuItem ): string
     {
-        return $menuItem ? MenuLink::of( $menuItem )->layout : '';
+        return $menuItem ? self::of( $menuItem )->layout : '';
     }
 
 
@@ -128,7 +261,7 @@ class MenuItem
      */
     public static function article( \stdClass $menuItem ): ?int
     {
-        return MenuLink::of( $menuItem )->article();
+        return self::of( $menuItem )->articleId();
     }
 
 
@@ -139,7 +272,7 @@ class MenuItem
      */
     public static function category( \stdClass $menuItem ): ?int
     {
-        return MenuLink::of( $menuItem )->category();
+        return self::of( $menuItem )->categoryId();
     }
 
 

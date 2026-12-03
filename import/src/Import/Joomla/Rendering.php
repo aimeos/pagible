@@ -30,12 +30,14 @@ final readonly class Rendering
      * @param array<int|string, list<string>> $values Custom field values of the article or category by field ID
      * @param string $language Joomla language tag of the article or category
      * @param int $itemId ID of the menu item Joomla shows the article or category in, 0 for none
+     * @param string $label Article or category for messages like "article [1] About", empty if unknown
      */
     private function __construct(
         private string $kind,
         public array $values,
         public string $language,
-        public int $itemId
+        public int $itemId,
+        public string $label = ''
     ) {
     }
 
@@ -46,10 +48,11 @@ final readonly class Rendering
      * @param array<int|string, list<string>> $values Custom field values of the article by field ID
      * @param string $language Joomla language tag of the article
      * @param int $itemId ID of the menu item Joomla shows the article in, 0 for none
+     * @param string $label Article for messages like "article [1] About", empty if unknown
      */
-    public static function article( array $values, string $language, int $itemId ): self
+    public static function article( array $values, string $language, int $itemId, string $label = '' ): self
     {
-        return new self( self::ARTICLE, $values, $language, $itemId );
+        return new self( self::ARTICLE, $values, $language, $itemId, $label );
     }
 
 
@@ -59,10 +62,11 @@ final readonly class Rendering
      * @param array<int|string, list<string>> $values Custom field values of the category by field ID
      * @param string $language Joomla language tag of the category
      * @param int $itemId ID of the menu item Joomla shows the category in, 0 for none
+     * @param string $label Category for messages like "category [2] News", empty if unknown
      */
-    public static function category( array $values, string $language, int $itemId ): self
+    public static function category( array $values, string $language, int $itemId, string $label = '' ): self
     {
-        return new self( self::DESCRIPTION, $values, $language, $itemId );
+        return new self( self::DESCRIPTION, $values, $language, $itemId, $label );
     }
 
 
@@ -78,15 +82,14 @@ final readonly class Rendering
      */
     public function teaser(): self
     {
-        return new self( self::TEASER, $this->values, $this->language, $this->itemId );
+        return new self( self::TEASER, $this->values, $this->language, $this->itemId, $this->label );
     }
 
 
     /**
      * Returns the Joomla component context of the custom fields, Fields::ARTICLE_CONTEXT or Fields::CATEGORY_CONTEXT.
      *
-     * This is the value of the "context" column of the Joomla fields like "com_content.article", unlike FieldContext,
-     * which describes how the field values are rendered.
+     * This is the value of the "context" column of the Joomla fields like "com_content.article".
      */
     public function componentContext(): string
     {
@@ -99,11 +102,11 @@ final readonly class Rendering
      *
      * The language and menu item of the page are kept because they select the modules. The differences of the
      * "mod_custom.content" context of Joomla's mod_custom, i.e. removed field shortcodes and kept page breaks,
-     * aren't part of the rendering but applied by ModulePreparer::module().
+     * aren't part of the rendering but applied by Prepare::module(). The label is kept for the messages too.
      */
     public function embedded(): self
     {
-        return self::article( [], $this->language, $this->itemId );
+        return self::article( [], $this->language, $this->itemId, $this->label );
     }
 
 

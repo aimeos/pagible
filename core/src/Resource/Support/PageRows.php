@@ -150,15 +150,16 @@ final class PageRows
      * @param array<string, string> $hashes Hashes of the new variant
      * @param bool $stale If the new variant needs an update
      * @param string $editor Name of the editing user
+     * @param array<string, mixed> $values Additional variant values, e.g. the content and latest version ID of a version published right away
      * @return PageView Page with the new variant
      */
-    public static function insert( PageView $source, array $data, array $hashes, bool $stale, string $editor ) : PageView
+    public static function insert( PageView $source, array $data, array $hashes, bool $stale, string $editor, array $values = [] ) : PageView
     {
         $variant = self::row( (string) $source->id, self::data( $data ) + [
             'hashes' => $hashes,
             'stale' => $stale,
             'editor' => $editor,
-        ] );
+        ] + $values );
 
         PageVariant::withoutGlobalScopes()->toBase()->insert( $variant );
 

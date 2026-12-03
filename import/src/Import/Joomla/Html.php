@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Import\Joomla;
 
 use Aimeos\Cms\Import\Html as BaseHtml;
+use Aimeos\Cms\Import\Tags;
 
 
 /**
@@ -43,7 +44,7 @@ class Html extends BaseHtml
      * Returns the sources of the images in the HTML like the ones imported, so the prefetched files are found again.
      *
      * The sources are the ones of imageSource(): decoded, trimmed and without the suffix of the Joomla 4+ media field.
-     * The lazy load attributes like "data-src" are preferred over "src" like by BaseHtml::source().
+     * The lazy load attributes like "data-src" are preferred over "src" like by Tags::source().
      *
      * @return list<string> Decoded sources in the order of the images, empty ones and inline images are skipped
      */
@@ -58,19 +59,19 @@ class Html extends BaseHtml
     /**
      * Returns the source and alternative text of the HTML image tag which is imported.
      *
-     * The decoded source of BaseHtml::decodedSource() is normalized like the images of the articles and
-     * categories, see Image::source().
+     * The decoded source of Tags::decodedSource() is normalized like the images of the articles and
+     * categories, see Texts::source().
      *
      * @param string $tag HTML image tag with a source like " images/a.jpg"
      * @return array{src: string, alt: string}|null Trimmed source like "images/a.jpg" and alternative text, NULL without source or for inline images
      */
     public static function imageSource( string $tag ): ?array
     {
-        if( !( $source = parent::decodedSource( $tag ) ) ) {
+        if( !( $source = Tags::decodedSource( $tag ) ) ) {
             return null;
         }
 
-        $src = Image::source( $source['src'] );
+        $src = Texts::source( $source['src'] );
         return $src !== '' ? ['src' => $src, 'alt' => $source['alt']] : null;
     }
 
@@ -108,7 +109,7 @@ class Html extends BaseHtml
     protected function iframeRemoved( string $tag ): void
     {
         if( $this->warnOnce ) {
-            ( $this->warnOnce )( strtr( self::IFRAME_REMOVED, [':src' => self::decodedAttribute( $tag, 'src' )] ) );
+            ( $this->warnOnce )( strtr( self::IFRAME_REMOVED, [':src' => Tags::decodedAttribute( $tag, 'src' )] ) );
         }
     }
 }

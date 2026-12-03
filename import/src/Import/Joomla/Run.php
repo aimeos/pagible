@@ -22,8 +22,18 @@ final class Run
     private array $articlePages = [];
     /** @var array<int|string, bool> IDs of the articles handled without page as keys, e.g. the articles whose import failed */
     private array $handled = [];
-    /** Articles and translations of the chunk imported next, replaced by every prefetch() */
-    private ChunkRows $chunk;
+    /** @var array<int|string, bool> IDs of the pending articles of the chunk imported next as keys, also if they don't exist any more, replaced by every prefetch() */
+    private array $prefetched = [];
+    /**
+     * Articles and translations of the chunk imported next by ID, replaced by every prefetch().
+     *
+     * Miss policy: unlike ChunkCache, which fetches the values of articles that weren't prefetched on their own, nothing
+     * is fetched here. Reading a pending article which wasn't prefetched throws by article() because it would be imported
+     * without its translations, texts and pages, while row() and translations() return NULL or skip rows which weren't fetched.
+     *
+     * @var array<int|string, \stdClass>
+     */
+    private array $rows = [];
     /** @var array<int|string, bool> IDs of the articles of the chunk imported next whose pages are kept as imported before, replaced by every prefetch() */
     private array $kept = [];
 
@@ -34,7 +44,7 @@ final class Run
      * @param Reader $reader Reader for the articles of the chunks
      * @param Articles $articles Imported articles with their categories, translations, menu items and URL paths
      * @param Folders $folders Visible categories and the translations of the categories and menu items
-     * @param HomeRoot $home Home menu item of the site and the article imported into the root page
+     * @param Home $home Home menu item of the site and the article imported into the root page
      * @param Urls $urls Assigned URL paths of the pages
      * @param Links $links Resolves the Joomla links to the URL paths of the pages
      * @param Extras $extras Fetches the tags and custom field values of the articles and categories
@@ -46,15 +56,14 @@ final class Run
         private readonly Reader $reader,
         public readonly Articles $articles,
         public readonly Folders $folders,
-        public readonly HomeRoot $home,
+        public readonly Home $home,
         public readonly Urls $urls,
         public readonly Links $links,
         public readonly Extras $extras,
-        private readonly Texts $texts,
+        public readonly Texts $texts,
         public readonly Content $content,
         public readonly Pages $pages
     ) {
-        $this->chunk = ChunkRows::none();
     }
 
 
@@ -134,7 +143,7 @@ final class Run
     /**
      * Fetches the pending articles imported next and their translations, replacing the ones of the previous chunk.
      *
-     * The article of the root page and its translations are reused from HomeRoot if they are within the IDs,
+     * The article of the root page and its translations are reused from Home if they are within the IDs,
      * only the other articles are fetched.
      *
      * @param array<int|string> $ids IDs of the pending articles
@@ -144,18 +153,12 @@ final class Run
         $others = array_values( array_filter( $ids, fn( $id ) => !$this->home->isArticle( $id ) ) );
         $home = count( $others ) < count( $ids ) ? $this->home->rows() ?? [] : [];
 
-        if( $home !== [] )
-        {
-            // the article of the root page and its translations were already fetched to check if it's imported into the root page
-            $rows = $home + ( $others !== [] ? $this->reader->articles( $this->withTranslations( $others ) ) : [] );
-        }
-        else
-        {
-            // without the article of the root page or if it wasn't fetched before, all articles of the chunk are fetched
-            $rows = $ids !== [] ? $this->reader->articles( $this->withTranslations( $ids ) ) : [];
-        }
+        // the article of the root page and its translations were already fetched to check if it's imported into the root page
+        $fetch = $home !== [] ? $others : $ids;
+        $rows = $home + ( $fetch !== [] ? $this->reader->articles( $this->withTranslations( $fetch ) ) : [] );
 
-        $this->chunk = new ChunkRows( $ids, $rows );
+        $this->prefetched = array_fill_keys( $ids, true );
+        $this->rows = $rows;
         $this->kept = [];
     }
 
@@ -200,19 +203,10 @@ final class Run
 
 
     /**
-     * Returns the paths and URLs of the images of the categories whose files are imported, see Texts::categoryImagePaths().
-     *
-     * @param iterable<\stdClass> $categories Joomla categories
-     * @return array<int, string> Paths and URLs of the images
-     */
-    public function categoryImagePaths( iterable $categories ): array
-    {
-        return $this->texts->categoryImagePaths( $categories );
-    }
-
-
-    /**
      * Returns the pending article fetched for the current chunk.
+     *
+     * Pending articles are only imported from the chunk they were fetched for. Reading an article which wasn't fetched
+     * would import it without its translations, texts and pages, so it's a programming error instead of a missing row.
      *
      * @param int|string $id ID of a pending article
      * @return \stdClass|null Article or NULL if it doesn't exist any more
@@ -220,7 +214,11 @@ final class Run
      */
     public function article( int|string $id ): ?\stdClass
     {
-        return $this->chunk->article( $id );
+        if( !isset( $this->prefetched[$id] ) ) {
+            throw new \LogicException( sprintf( 'Article "%1$s" must be prefetched before', $id ) );
+        }
+
+        return $this->rows[$id] ?? null;
     }
 
 
@@ -232,18 +230,18 @@ final class Run
      */
     public function row( int|string $id ): ?\stdClass
     {
-        return $this->chunk->row( $id );
+        return $this->rows[$id] ?? null;
     }
 
 
     /**
      * Returns the fetched translations of the article.
      *
-     * @return list<\stdClass> Associated articles in other languages
+     * @return list<\stdClass> Associated articles in other languages fetched for the current chunk, missing ones are skipped
      */
     public function translations( \stdClass $article ): array
     {
-        return $this->chunk->pick( $this->articles->translations[$article->id] ?? [] );
+        return Row::pick( $this->rows, $this->articles->translations[$article->id] ?? [] );
     }
 
 
@@ -297,7 +295,7 @@ final class Run
                 continue;
             }
 
-            if( $row = $this->chunk->row( $id ) ) {
+            if( $row = $this->rows[$id] ?? null ) {
                 $articles[$id] = $row;
             } else {
                 $missing[$id] = $id;

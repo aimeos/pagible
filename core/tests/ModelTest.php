@@ -222,6 +222,26 @@ class ModelTest extends CoreTestAbstract
     }
 
 
+    public function testUnknownContentDoesNotKeepSvgExtension(): void
+    {
+        Storage::fake( 'public' );
+
+        // detected as text/x-c++ which has no known extension and isn't sanitized as SVG
+        $svg = "<!--\ntemplate <class T>\n-->\n<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>";
+        $path = tempnam( sys_get_temp_dir(), 'cms' );
+        file_put_contents( $path, $svg );
+
+        try {
+            $file = ( new File() )->addFile( new UploadedFile( $path, 'evil.svg', null, null, true ) );
+        } finally {
+            unlink( $path );
+        }
+
+        $this->assertStringEndsWith( '.bin', $file->path );
+        Storage::disk( 'public' )->assertExists( $file->path );
+    }
+
+
     public function testRemotePreviewHonorsUploadLimit(): void
     {
         config( ['cms.allow-internal' => true, 'cms.upload.filesize' => 0.001] );
@@ -290,6 +310,82 @@ class ModelTest extends CoreTestAbstract
         $this->expectExceptionMessage( 'Image exceeds the maximum size of 10000000 pixels' );
 
         ( new File( ['name' => 'remote.png'] ) )->addPreviews( 'http://127.0.0.1/remote.png' );
+    }
+
+
+    public function testPreviewRejectsCanvasPixelLimit(): void
+    {
+        $max = config( 'cms.upload.maxpixels' );
+        config( ['cms.upload.maxpixels' => 99] );
+        Storage::fake( 'public' );
+
+        try
+        {
+            $upload = UploadedFile::fake()->createWithContent( 'anim.gif', UploadsTest::gif( 1 ) );
+
+            $this->expectException( \Aimeos\Cms\Exceptions\InvalidInputException::class );
+            $this->expectExceptionMessage( 'Image exceeds the maximum size of 99 pixels' );
+
+            ( new File( ['name' => 'anim.gif'] ) )->addPreviews( $upload );
+        }
+        finally
+        {
+            config( ['cms.upload.maxpixels' => $max] );
+        }
+    }
+
+
+    public function testPreviewDecodesFirstFrameOverPixelLimit(): void
+    {
+        // 10x10 pixels are decoded for each of the 6 frames
+        $this->assertEquals( 1, $this->previewFrames( 6 ) );
+    }
+
+
+    public function testPreviewAllowsAnimationWithinPixelLimit(): void
+    {
+        $this->assertEquals( 5, $this->previewFrames( 5 ) );
+    }
+
+
+    /**
+     * Creates the previews of an animated 10x10 GIF image and returns the number of frames of the largest preview.
+     */
+    protected function previewFrames( int $frames ) : int
+    {
+        $driver = config( 'cms.image.driver' );
+        $max = config( 'cms.upload.maxpixels' );
+        Storage::fake( 'public' );
+
+        try
+        {
+            config( ['cms.upload.maxpixels' => 500] );
+
+            $upload = UploadedFile::fake()->createWithContent( 'anim.gif', UploadsTest::gif( $frames ) );
+            $file = ( new File( ['name' => 'anim.gif'] ) )->addPreviews( $upload );
+
+            $this->assertNotEmpty( $file->previews );
+
+            if( !extension_loaded( 'imagick' ) ) {
+                $this->markTestSkipped( 'Imagick extension is required to count the frames of the previews' );
+            }
+
+            // only Imagick stores animated previews
+            config( ['cms.image.driver' => 'imagick'] );
+
+            $file = ( new File( ['name' => 'anim.gif'] ) )->addPreviews( $upload );
+            $previews = (array) $file->previews;
+            krsort( $previews );
+
+            $imagick = new \Imagick();
+            $imagick->readImageBlob( (string) Storage::disk( 'public' )->get( (string) reset( $previews ) ) );
+
+            return $imagick->getNumberImages();
+        }
+        finally
+        {
+            config( ['cms.image.driver' => $driver, 'cms.upload.maxpixels' => $max] );
+        }
     }
 
 

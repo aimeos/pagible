@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Import\Drupal;
 
 use Aimeos\Cms\Import\Database;
+use Aimeos\Cms\Import\Tables;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Str;
 
@@ -19,19 +20,29 @@ class V7Db
 {
     /** Drupal language code of the default language */
     protected ?string $langcode = null;
-    /** @var array<string, mixed> Drupal 7 variables by name */
-    protected array $variables = [];
-    /** @var array<string, bool> Existing Drupal 7 tables and columns */
-    protected array $tables = [];
+    /** Names of the Drupal 7 variables used by the import, which are fetched by one query */
+    protected const VARIABLES = ['context_status', 'date_default_timezone', 'file_public_path', 'language_default', 'language_negotiation_language',
+        'locale_language_negotiation_url_part', 'site_frontpage', 'site_name', 'site_slogan', 'theme_default', 'user_admin_role'];
+
+    /** @var array<string, mixed>|null Drupal 7 variables by name */
+    protected ?array $variables = null;
+    /** Tables and columns of the Drupal 7 database */
+    protected Tables $tables;
+    /** @var array<int, string>|null Unique Drupal 8 role IDs by Drupal 7 role ID */
+    protected ?array $roles = null;
+    /** @var array<int|string, string> Unique Drupal 8 role IDs of the roles missing in the role table by role ID or name */
+    protected array $missing = [];
     /** @var array<string, bool> Text groups which have strings in the locales_source table */
     protected array $groups = [];
 
 
     /**
      * @param Connection $db Drupal 7 database connection
+     * @param Tables|null $tables Tables of the Drupal 7 database if they are already listed
      */
-    public function __construct( protected Connection $db )
+    public function __construct( protected Connection $db, ?Tables $tables = null )
     {
+        $this->tables = $tables ?? new Tables( $db );
     }
 
 
@@ -40,7 +51,7 @@ class V7Db
      */
     public function column( string $table, string $column ): bool
     {
-        return $this->tables["{$table}.{$column}"] ??= $this->exists( $table ) && $this->db->getSchemaBuilder()->hasColumn( $table, $column );
+        return $this->tables->hasColumn( $table, $column );
     }
 
 
@@ -49,7 +60,7 @@ class V7Db
      */
     public function exists( string $table ): bool
     {
-        return $this->tables[$table] ??= $this->db->getSchemaBuilder()->hasTable( $table );
+        return $this->tables->has( $table );
     }
 
 
@@ -118,8 +129,49 @@ class V7Db
 
     /**
      * Returns the Drupal 8 role ID of a Drupal 7 role.
+     *
+     * Roles whose names result in the same ID, e.g. "Editor" and "editor", get their role ID appended
+     * to all but the first one, so they don't overwrite each other. If the suffixed ID is taken too,
+     * e.g. by a role named "editor 5", a counter is appended until the ID is unique. Roles missing in
+     * the role table get unique IDs too.
      */
     public function role( int $rid, string $name ): string
+    {
+        if( $this->roles === null )
+        {
+            $this->roles = [];
+            $names = $this->exists( 'role' ) ? $this->db->table( 'role' )->orderBy( 'rid' )->pluck( 'name', 'rid' )->all() : [];
+
+            foreach( $names as $id => $label ) {
+                $this->roles[(int) $id] = $this->uniqueRole( (int) $id, (string) $label );
+            }
+        }
+
+        // roles referenced by name only have no role ID
+        return $this->roles[$rid] ?? ( $this->missing[$rid ?: ':' . $name] ??= $this->uniqueRole( $rid, $name ) );
+    }
+
+
+    /**
+     * Returns the Drupal 8 role ID of a Drupal 7 role which isn't used by another role yet.
+     */
+    protected function uniqueRole( int $rid, string $name ): string
+    {
+        $used = array_flip( [...array_values( $this->roles ?? [] ), ...array_values( $this->missing )] );
+        $role = $base = $this->roleId( $rid, $name );
+
+        for( $i = 0; isset( $used[$role] ); $i++ ) {
+            $role = $base . '_' . $rid . ( $i ? '_' . $i : '' );
+        }
+
+        return $role;
+    }
+
+
+    /**
+     * Returns the Drupal 8 role ID of a Drupal 7 role created from its name.
+     */
+    protected function roleId( int $rid, string $name ): string
     {
         return match( $rid ) {
             1 => 'anonymous',
@@ -134,6 +186,15 @@ class V7Db
      */
     public function variable( string $name ): mixed
     {
+        // the variables used by the import are fetched at once
+        if( $this->variables === null )
+        {
+            $this->variables = $this->exists( 'variable' )
+                ? $this->db->table( 'variable' )->whereIn( 'name', self::VARIABLES )->pluck( 'value', 'name' )->map( fn( $value ) => Database::unserialize( $value ) )->all()
+                : [];
+            $this->variables += array_fill_keys( self::VARIABLES, null );
+        }
+
         if( !array_key_exists( $name, $this->variables ) )
         {
             $value = $this->exists( 'variable' ) ? $this->db->table( 'variable' )->where( 'name', $name )->value( 'value' ) : null;

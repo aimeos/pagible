@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Import\Joomla;
 
+use Aimeos\Cms\Import\Html as BaseHtml;
 use Illuminate\Support\Collection;
 
 
@@ -22,7 +23,7 @@ class Links
     /** URLs with a supported scheme */
     protected const SUPPORTED_SCHEME_PATTERN = '#^(?:' . self::SUPPORTED_SCHEMES . ')#i';
     /** URLs with another scheme, e.g. "javascript:" */
-    protected const UNSUPPORTED_SCHEME_PATTERN = '#^(?!' . self::SUPPORTED_SCHEMES . ')[a-z][a-z0-9+.-]*:#i';
+    protected const UNSUPPORTED_SCHEME_PATTERN = '#^(?!' . self::SUPPORTED_SCHEMES . ')' . BaseHtml::SCHEME . '#i';
 
     /** Query parameter of the Joomla links containing the language, ignored when comparing the links with the menu items */
     protected const LANG_PARAM = 'lang';
@@ -36,14 +37,16 @@ class Links
     protected const ALIAS_OPTION = 'aliasoptions';
     /** Query parameters Joomla casts to integers, so "05" and "5abc" are the same as "5" */
     protected const ID_PARAMS = [self::ID_PARAM => true, 'catid' => true, MenuItem::ITEM_ID => true];
+    /** Query parameters selecting the page shown by a menu item, others like "format" are ignored when comparing the links with the menu items */
+    protected const ROUTE_PARAMS = ['option' => true, self::VIEW_PARAM => true, self::ID_PARAM => true, self::LAYOUT_PARAM => true, 'catid' => true];
     /** Pseudo view of the links without query parameters, which show the home page */
     protected const VIEW_HOME = '';
 
     /** @var array<int, true> IDs of the menu items whose targets are resolved, URL menu items can link to each other */
     protected array $resolving = [];
-    /** @var \WeakMap<\stdClass, bool> Results of menuLinkable() by URL or alias menu item */
+    /** @var \WeakMap<\stdClass, bool> Results of LinkCheck::menuLinkable() by URL or alias menu item */
     protected \WeakMap $menuLinkable;
-    /** @var \WeakMap<\stdClass, bool> Results of targetLinkable() by target menu item */
+    /** @var \WeakMap<\stdClass, bool> Results of LinkCheck::targetLinkable() by target menu item */
     protected \WeakMap $targetLinkable;
     /** Rewrites the links of the texts to the sites of the Joomla site, created by replace() */
     protected ?HtmlUrls $htmlUrls = null;
@@ -60,14 +63,16 @@ class Links
      * @param Router $router Joomla routes of the imported language and the languages of the translations
      * @param Menu $menu Menu items of the imported menu
      * @param Origin $origin Recognizes the URLs of the Joomla site
+     * @param (\Closure(string): void)|null $warn Shows the warnings about texts whose links can't be replaced, ignored if NULL
      */
     public function __construct(
         protected Site $site,
         protected Collection $menuItems,
-        protected Urls $urls,
+        public readonly Urls $urls,
         protected Router $router,
         protected Menu $menu,
-        protected Origin $origin
+        protected Origin $origin,
+        protected ?\Closure $warn = null
     ) {
         $this->menuLinkable = new \WeakMap();
         $this->targetLinkable = new \WeakMap();
@@ -82,7 +87,8 @@ class Links
      * "index.php?Itemid=3" or "index.php?option=com_content&view=featured&Itemid=3" if the menu item shows the same page.
      * Like Joomla, links to the views without ID use the menu items of the language of the content containing them
      * and links without query parameters like "index.php?" show the home page of that language. Links with the language
-     * only like "index.php?lang=de", e.g. of the language switcher, show the home page of that language, see langTag().
+     * only like "index.php?lang=de", e.g. of the language switcher, show the home page of that language and the language of
+     * other links like "index.php?option=com_content&view=featured&lang=de" replaces the one of the content, see queryLanguage().
      *
      * @param array<array-key, mixed> $params Query parameters of the link
      * @param string $tag Joomla language tag of the content containing the link, e.g. of a translated article, or Languages::ALL
@@ -90,23 +96,17 @@ class Links
      */
     public function resolve( array $params, string $tag ): ?string
     {
+        [$params, $tag] = self::queryLanguage( $params, $tag, $this->site->languages );
         $id = Uri::id( $params[self::ID_PARAM] ?? null );
 
-        // like the language filter, the language of the link replaces the one of the content, unknown languages don't
-        if( isset( $params[self::LANG_PARAM] ) && array_diff_key( $params, [self::LANG_PARAM => true] ) === [] )
-        {
-            $tag = $this->langTag( Value::string( $params[self::LANG_PARAM] ) ) ?? $tag;
-            $params = [];
-        }
-
-        // the same decisions as queryLinkable(), so the link pages and the resolved links can't diverge
-        return match( self::directView( $params ) ) {
+        // the same decisions as LinkCheck::queryLinkable(), so the link pages and the resolved links can't diverge
+        return match( self::directView( $params, $id ) ) {
             // like Joomla, the script without query parameters shows the home page, the one of the language with language filter
-            self::VIEW_HOME => ( $this->site->onSite( $tag ) ? null : $this->urls->homeUrl( $tag ) ) ?? '/',
+            self::VIEW_HOME => ( $this->site->onSite( $tag ) ? null : $this->urls->paths->homeUrl( $tag ) ) ?? '/',
             MenuItem::VIEW_CATEGORIES => $this->urls->listUrl( $id ),
             MenuItem::VIEW_ARTICLE => $this->urls->articleUrl( $id ),
             MenuItem::VIEW_CATEGORY => $this->urls->categoryUrl( $id ),
-            default => ( $itemId = self::queryItemId( $params, $tag, $this->menu, $this->menuItems, $this->router ) ) > 0 ? $this->byItemId( $itemId ) : null,
+            default => ( $itemId = self::queryItemId( $params, $tag, $this->check() ) ) > 0 ? $this->byItemId( $itemId ) : null,
         };
     }
 
@@ -118,11 +118,12 @@ class Links
      * lists of categories use the pages of the articles and categories, see resolve().
      *
      * @param array<array-key, mixed> $params Query parameters of the link
+     * @param int|null $id ID parameter of the link already parsed by Uri::id() or NULL to parse it from the parameters
      * @return string|null VIEW_HOME, the categories, article or category view or NULL if the link needs a menu item
      */
-    protected static function directView( array $params ): ?string
+    public static function directView( array $params, ?int $id = null ): ?string
     {
-        $id = Uri::id( $params[self::ID_PARAM] ?? null );
+        $id ??= Uri::id( $params[self::ID_PARAM] ?? null );
         $view = MenuItem::queryView( $params );
 
         return match( true ) {
@@ -143,18 +144,16 @@ class Links
      *
      * @param array<array-key, mixed> $params Query parameters of the link
      * @param string $tag Joomla language tag of the content containing the link
-     * @param Menu $menu Menu items of the imported menu
-     * @param Collection<array-key, \stdClass> $menuItems Published menu items of all menus by ID
-     * @param Router $router Joomla routes returning the menu items of the links to views without ID
+     * @param LinkCheck $check Menu items and routes returning the menu items of the links to views without ID
      * @return int ID of the menu item or 0 if there's none, it shows another page or the ID is invalid
      */
-    protected static function queryItemId( array $params, string $tag, Menu $menu, Collection $menuItems, Router $router ): int
+    public static function queryItemId( array $params, string $tag, LinkCheck $check ): int
     {
         $view = MenuItem::queryView( $params );
 
         if( !isset( $params[MenuItem::ITEM_ID] ) && in_array( $view, MenuItem::VIEWS_WITHOUT_ID, true ) )
         {
-            $item = $router->linkRoutes( $tag )->viewItem( (string) $view, Value::string( $params[self::LAYOUT_PARAM] ?? null ) );
+            $item = $check->router->linkRoutes( $tag )->viewItem( (string) $view, Value::string( $params[self::LAYOUT_PARAM] ?? null ) );
             return $item ? (int) $item->id : 0;
         }
 
@@ -164,7 +163,7 @@ class Links
         }
 
         if( ( isset( $params[self::VIEW_PARAM] ) || isset( $params[self::ID_PARAM] ) )
-            && !self::sameQuery( $params, self::findItem( $itemId, $menu, $menuItems ) )
+            && !self::sameQuery( $params, $check->item( $itemId ) )
         ) {
             return 0;
         }
@@ -174,22 +173,49 @@ class Links
 
 
     /**
+     * Returns the query parameters and the language tag of the content the link is resolved with.
+     *
+     * Like the language filter, the language parameter of the link replaces the language of the content if it's
+     * known, unknown languages don't, see langTag(). Links with the language parameter only like "index.php?lang=de"
+     * have no other query parameters, so they show the home page of the language, see directView().
+     *
+     * @param array<array-key, mixed> $params Query parameters of the link
+     * @param string $tag Joomla language tag of the content containing the link or Languages::ALL
+     * @param Languages $languages Languages of the Joomla site
+     * @return array{0: array<array-key, mixed>, 1: string} Query parameters and Joomla language tag
+     */
+    public static function queryLanguage( array $params, string $tag, Languages $languages ): array
+    {
+        if( !isset( $params[self::LANG_PARAM] ) ) {
+            return [$params, $tag];
+        }
+
+        $tag = self::langTag( $languages, Value::string( $params[self::LANG_PARAM] ) ) ?? $tag;
+        return [array_diff_key( $params, [self::LANG_PARAM => true] ) === [] ? [] : $params, $tag];
+    }
+
+
+    /**
      * Returns the Joomla language tag of the language parameter of a link like "index.php?lang=de".
      *
-     * The language filter uses the URL codes of the content languages, which are the language codes of the
-     * imported languages, see Languages::language(), so "de" is "de-DE". Like Joomla, the language tags
-     * themselves like "de-DE" are accepted too and the codes are compared case-insensitively.
+     * The language filter uses the URL codes of the content languages like "cn" for "zh-CN", which are usually
+     * the language codes of the imported languages, see Languages::language(), so "de" is "de-DE" too. Like Joomla,
+     * the language tags themselves like "de-DE" are accepted too and the codes are compared case-insensitively.
      *
+     * @param Languages $languages Languages of the Joomla site
      * @param string $code URL code or language tag of the language, e.g. "de" or "de-DE"
      * @return string|null Joomla language tag of a usable content language or NULL if it's unknown
      */
-    protected function langTag( string $code ): ?string
+    protected static function langTag( Languages $languages, string $code ): ?string
     {
         $code = strtolower( trim( $code ) );
-        $languages = $this->site->languages;
 
         if( $code === '' ) {
             return null;
+        }
+
+        if( ( $tag = $languages->sefTag( $code ) ) !== null ) {
+            return $tag;
         }
 
         foreach( $languages->tags() as $tag )
@@ -221,46 +247,9 @@ class Links
      */
     public function replace( string $html, string $tag ): string
     {
-        $this->htmlUrls ??= new HtmlUrls( $this->origin->sites() );
+        $this->htmlUrls ??= new HtmlUrls( $this->origin->sites(), $this->warn );
         $html = $this->htmlUrls->links( $html, fn( array $params ) => $this->resolve( $params, $tag ) );
-        return $this->site->plugins->sef() ? HtmlUrls::absolute( $html ) : $html;
-    }
-
-
-    /**
-     * Tests if the target of the URL or alias menu item can be supported, before the URLs of the pages are known.
-     *
-     * CategoryItems selects the link pages by this check, so only the URL and alias menu items which
-     * menuItemLink() can resolve claim URL paths. URL menu items with anchors, without link or with other
-     * schemes like "javascript:" aren't supported. Internal links like "index.php?option=com_content&view=featured"
-     * are tested like resolve() handles them, see queryLinkable(). Alias menu items must point to another known
-     * menu item, which is tested like byMenuItem() resolves it, see targetLinkable(). Aliases and URLs pointing
-     * back to a menu item of the chain aren't supported. Whether the article or category of the target is imported
-     * isn't known yet, so these targets can still be unresolved by menuItemLink().
-     *
-     * @param \stdClass $menuItem URL or alias menu item
-     * @param LinkCheck $check Menu items and routes the target is tested with
-     * @param array<int|string, true> $seen IDs of the URL and alias menu items of the chain already tested as keys
-     */
-    public static function linkable( \stdClass $menuItem, LinkCheck $check, array $seen = [] ): bool
-    {
-        $seen[$menuItem->id ?? 0] = true;
-
-        if( MenuItem::type( $menuItem ) === MenuItem::TYPE_ALIAS )
-        {
-            return self::itemLinkable( self::aliasId( $menuItem ), $check, $seen );
-        }
-
-        $link = trim( (string) ( $menuItem->link ?? '' ) );
-
-        // Joomla URLs with query string like "index.php?option=com_content&view=article&id=5", see urlTarget()
-        if( ( $query = self::indexQuery( $link ) ) !== null )
-        {
-            $params = Uri::query( $query[0] );
-            return self::queryLinkable( $params, Row::language( $menuItem ), $check, $seen );
-        }
-
-        return self::supportedUrl( $link );
+        return $this->site->plugins->sef() ? HtmlUrls::absolute( $html, $this->warn ) : $html;
     }
 
 
@@ -275,7 +264,7 @@ class Links
      * @return array{0: string, 1: string}|null Query string without "?" and the fragment with "#" or an empty string if there's none,
      *  NULL if it's no Joomla URL routed by the script
      */
-    protected static function indexQuery( string $url ): ?array
+    public static function indexQuery( string $url ): ?array
     {
         if( !preg_match( '#^' . Origin::indexUrlFragment() . '([^\#]*)(\#.*)?$#is', $url, $match ) ) {
             return null;
@@ -286,14 +275,14 @@ class Links
 
 
     /**
-     * Tests if the URL without Joomla query string can be a link target, see linkable() and urlTarget().
+     * Tests if the URL without Joomla query string can be a link target, see LinkCheck::linkable() and urlTarget().
      *
      * Empty URLs, anchors only like "#top" and URLs with other schemes than SUPPORTED_SCHEMES like "javascript:" or
      * "ftp:" aren't supported, URL paths and URLs of other sites with a supported scheme or without scheme are.
      *
      * @param string $url Trimmed URL, e.g. "https://example.com/", "new-page" or "//example.com/page"
      */
-    protected static function supportedUrl( string $url ): bool
+    public static function supportedUrl( string $url ): bool
     {
         return $url !== '' && !str_starts_with( $url, '#' ) && !preg_match( self::UNSUPPORTED_SCHEME_PATTERN, $url );
     }
@@ -304,7 +293,7 @@ class Links
      *
      * URL menu items must link to an absolute URL, an e-mail address, a phone number or an URL path.
      * Their links are resolved in the language of the menu item. Menu items whose targets aren't supported
-     * by linkable() have no target, the same ones get no link pages. Translated menu items of other menus can also
+     * by LinkCheck::linkable() have no target, the same ones get no link pages. Translated menu items of other menus can also
      * point to the page variants of other translated menu items, the menu items of the imported menu can't because
      * CategoryItems selects their pages before the variants are known.
      *
@@ -313,7 +302,7 @@ class Links
     public function menuItemLink( \stdClass $menuItem ): ?string
     {
         // the whole chain of the menu item is validated only once, also if it's part of the chains of other menu items
-        $linkable = $this->menuLinkable[$menuItem] ??= self::menuLinkable( $menuItem, $this->check() );
+        $linkable = $this->menuLinkable[$menuItem] ??= $this->check()->menuLinkable( $menuItem );
 
         if( !$linkable ) {
             return null;
@@ -328,42 +317,10 @@ class Links
 
 
     /**
-     * Tests if linkable() supports the target of the URL or alias menu item, also pointing to page variants if it's allowed to.
-     *
-     * Only menu items which aren't part of the imported menu can point to the page variants of translated menu items,
-     * the ones of the imported menu can't because CategoryItems selects their pages before the variants are known.
-     * The same check selects the translations with page variants, see CategoryItems::translationPaged(), and
-     * resolves the targets, see menuItemLink(), so both can't diverge.
-     *
-     * @param \stdClass $menuItem URL or alias menu item
-     * @param LinkCheck $check Menu items and routes the target is tested with, including the test for page variants
-     */
-    public static function menuLinkable( \stdClass $menuItem, LinkCheck $check ): bool
-    {
-        return self::linkable( $menuItem, $check->for( $menuItem ) );
-    }
-
-
-    /**
-     * Tests if the translated menu item gets a page variant like its URL path was claimed for.
-     *
-     * Only forwards to Urls::menuTranslated() because Pages gets the links but not the URLs, which
-     * are only used through the links there, so the check isn't passed to Pages separately.
-     *
-     * @param \stdClass $menuItem Translated menu item, usually one of another menu
-     * @see CategoryItems::translationPaged()
-     */
-    public function menuTranslated( \stdClass $menuItem ): bool
-    {
-        return $this->urls->menuTranslated( $menuItem );
-    }
-
-
-    /**
      * Returns the link target of a Joomla URL, e.g. the new URL of a redirect or the URL of a menu item.
      *
      * Joomla routes internal links and the SEF plugin makes relative links relative to the site. Absolute
-     * URLs of the Joomla site are handled like URL paths. Like linkable(), empty URLs, anchors only and URLs with
+     * URLs of the Joomla site are handled like URL paths. Like LinkCheck::linkable(), empty URLs, anchors only and URLs with
      * unsupported schemes like "javascript:" or "ftp:" have no target, see supportedUrl(). The fragments of the
      * Joomla URLs are kept like the browser keeps them when following the routed URL, e.g. "/about#top".
      *
@@ -427,7 +384,7 @@ class Links
     /**
      * Returns the URL path of the page an alias menu item points to.
      *
-     * Aliases pointing to themselves are ruled out by linkable() before.
+     * Aliases pointing to themselves are ruled out by LinkCheck::linkable() before.
      *
      * @return string|null URL path or NULL if the target isn't supported or not imported
      */
@@ -442,7 +399,7 @@ class Links
      *
      * @return int ID of the menu item or 0 if the option isn't an ID
      */
-    protected static function aliasId( \stdClass $menuItem ): int
+    public static function aliasId( \stdClass $menuItem ): int
     {
         return Uri::id( Row::params( $menuItem )[self::ALIAS_OPTION] ?? null );
     }
@@ -457,7 +414,7 @@ class Links
      */
     protected function byItemId( int $id ): ?string
     {
-        if( isset( $this->resolving[$id] ) || !( $target = $this->menuItem( $id ) ) ) {
+        if( isset( $this->resolving[$id] ) || !( $target = $this->check()->item( $id ) ) ) {
             return null;
         }
 
@@ -475,7 +432,7 @@ class Links
      * Returns the URL path of the page of the menu item.
      *
      * Supported are the home pages, articles, URLs, the pages of the imported menu items and the pages
-     * of the categories menu items of other menus show or list the subcategories of. Targets targetLinkable() doesn't
+     * of the categories menu items of other menus show or list the subcategories of. Targets LinkCheck::targetLinkable() doesn't
      * support, e.g. alias menu items with unsupported targets, have no URL path. Like Joomla, which links every home
      * menu item to the home page, home menu items without own page return "/" even if the root page doesn't show their
      * article or category, e.g. home menu items of other menus or ones of unknown languages.
@@ -488,7 +445,7 @@ class Links
         // it validates the chain of the target on its own with a fresh set of seen menu items, independent of the
         // menu items currently resolved, which byItemId() stops if they link back. Pages of other menu items can always
         // be page variants here, URL targets are restricted again by menuItemLink() if they are part of the imported menu
-        $linkable = $this->targetLinkable[$target] ??= self::targetLinkable( $target, $this->check(), [] );
+        $linkable = $this->targetLinkable[$target] ??= $this->check()->targetLinkable( $target );
 
         if( !$linkable ) {
             return null;
@@ -501,18 +458,18 @@ class Links
             $other = !$this->site->onSite( $tag );
 
             // home menu items of categories guests can't see have own pages, unknown languages use the home page of the imported language
-            return ( $other ? $this->urls->homeUrl( $tag ) : $this->urls->menuUrl( $target ) ) ?? '/';
+            return ( $other ? $this->urls->paths->homeUrl( $tag ) : $this->urls->menuUrl( $target ) ) ?? '/';
         }
 
         // only imported articles and their translations have pages
-        $link = MenuLink::of( $target );
+        $link = MenuItem::of( $target );
 
-        if( $articleId = $link->article() ) {
+        if( $articleId = $link->articleId() ) {
             return $this->urls->articleUrl( $articleId );
         }
 
         // URL menu items with a link, the ones without link or with "#" are folders handled below like headings
-        if( $link->kind === MenuLink::KIND_LINK && MenuItem::type( $target ) === MenuItem::TYPE_URL ) {
+        if( $link->kind === MenuItem::KIND_LINK && MenuItem::type( $target ) === MenuItem::TYPE_URL ) {
             return $this->menuItemLink( $target );
         }
 
@@ -522,7 +479,7 @@ class Links
         }
 
         // categories of other menu items are shown by the pages of their categories like the ones listing their subcategories
-        $catId = $link->category();
+        $catId = $link->categoryId();
         return $catId ? $this->urls->categoryUrl( $catId ) : null;
     }
 
@@ -534,7 +491,7 @@ class Links
      */
     protected static function pathLike( string $url ): bool
     {
-        return $url !== '' && !preg_match( '#^(?:[?\#]|//|[a-z][a-z0-9+.-]*:)#i', $url );
+        return $url !== '' && !preg_match( '#^(?:[?\#]|//|' . BaseHtml::SCHEME . ')#i', $url );
     }
 
 
@@ -611,7 +568,8 @@ class Links
     /**
      * Tests if the menu item links to the same page as the query parameters.
      *
-     * Like Joomla, IDs like "5:about" or "05" are the same as their integer value, see queryValue().
+     * Like Joomla, IDs like "5:about" or "05" are the same as their integer value, see queryValue(). Only the
+     * parameters selecting the page are compared, see ROUTE_PARAMS.
      *
      * @param array<array-key, mixed> $params Query parameters of the link
      * @param \stdClass|null $item Menu item of the link or NULL if it's unknown
@@ -620,7 +578,8 @@ class Links
     {
         $query = MenuItem::query( $item );
 
-        foreach( array_diff_key( $params, [MenuItem::ITEM_ID => true, self::LANG_PARAM => true] ) as $name => $value )
+        // like the router of Joomla, other parameters like "format" or "limitstart" don't change the page
+        foreach( array_intersect_key( $params, self::ROUTE_PARAMS ) as $name => $value )
         {
             if( self::queryValue( $name, $query[$name] ?? null ) !== self::queryValue( $name, $value ) ) {
                 return false;
@@ -652,76 +611,6 @@ class Links
 
 
     /**
-     * Tests if resolve() can resolve the query parameters of an internal link, before the URLs of the pages are known.
-     *
-     * Like resolve(), links without query parameters to the home page and links to articles, categories and category
-     * lists are supported, whether their pages are imported isn't known yet, see directView(). Links to views without ID
-     * like the featured articles need the menu item Joomla uses for the view, other links like the ones of other components
-     * need a known menu item showing the same, see queryItemId(). Unlike resolve(), links with the language only like
-     * "index.php?lang=de" aren't supported because the languages of the language filter aren't passed.
-     *
-     * @param array<array-key, mixed> $params Query parameters of the link
-     * @param string $tag Joomla language tag of the menu item containing the link
-     * @param LinkCheck $check Menu items and routes the target is tested with
-     * @param array<int|string, true> $seen IDs of the URL and alias menu items of the chain already tested as keys
-     */
-    protected static function queryLinkable( array $params, string $tag, LinkCheck $check, array $seen ): bool
-    {
-        if( self::directView( $params ) !== null ) {
-            return true;
-        }
-
-        $itemId = self::queryItemId( $params, $tag, $check->menu, $check->menuItems, $check->router );
-        return $itemId > 0 && self::itemLinkable( $itemId, $check, $seen );
-    }
-
-
-    /**
-     * Tests if byItemId() can resolve the menu item with the ID, before the URLs of the pages are known.
-     *
-     * @param int $id ID of the menu item of the imported menu or another menu
-     * @param LinkCheck $check Menu items and routes the target is tested with
-     * @param array<int|string, true> $seen IDs of the URL and alias menu items of the chain already tested as keys
-     */
-    protected static function itemLinkable( int $id, LinkCheck $check, array $seen ): bool
-    {
-        if( isset( $seen[$id] ) || !( $target = $check->item( $id ) ) ) {
-            return false;
-        }
-
-        return self::targetLinkable( $target, $check, $seen );
-    }
-
-
-    /**
-     * Tests if byMenuItem() can resolve the target menu item, before the URLs of the pages are known.
-     *
-     * Home pages, articles and categories are supported, URL menu items are tested themselves. Folders, lists of
-     * all categories and alias menu items only have own pages if they are part of the imported menu, alias menu
-     * items only if they are linkable themselves. Like Urls::menuUrl(), the translations of these menu items
-     * use their page variants if they have ones. URL menu items without link or with "#" are folders.
-     *
-     * @param \stdClass $target Menu item of the imported menu or another menu
-     * @param LinkCheck $check Menu items and routes the target is tested with
-     * @param array<int|string, true> $seen IDs of the URL and alias menu items of the chain already tested as keys
-     */
-    protected static function targetLinkable( \stdClass $target, LinkCheck $check, array $seen ): bool
-    {
-        $link = MenuLink::of( $target );
-        $paged = $check->paged( $target );
-
-        return match( true ) {
-            MenuItem::home( $target ), $link->article() !== null => true,
-            $link->kind === MenuLink::KIND_FOLDER => $paged,
-            MenuItem::type( $target ) === MenuItem::TYPE_URL => self::linkable( $target, $check, $seen ),
-            $link->kind === MenuLink::KIND_LINK => $paged && self::linkable( $target, $check, $seen ),
-            $link->kind === MenuLink::KIND_CATEGORIES && $link->id === null => $paged,
-            default => $link->category() !== null,
-        };
-    }
-
-
-    /**
      * Returns the menu items and routes the targets of the URL and alias menu items are tested with.
      *
      * Translated menu items of other menus can point to the page variants of other translated menu items.
@@ -729,30 +618,5 @@ class Links
     protected function check(): LinkCheck
     {
         return $this->linkCheck ??= new LinkCheck( $this->menu, $this->menuItems, $this->router, $this->urls->menuVariant( ... ) );
-    }
-
-
-    /**
-     * Returns the published menu item of the imported menu or another menu.
-     *
-     * @return \stdClass|null Menu item or NULL if there's no published one
-     */
-    protected function menuItem( int $id ): ?\stdClass
-    {
-        return self::findItem( $id, $this->menu, $this->menuItems );
-    }
-
-
-    /**
-     * Returns the published menu item of the imported menu or another menu, the one of the imported menu first.
-     *
-     * @param int $id ID of the menu item
-     * @param Menu $menu Menu items of the imported menu
-     * @param Collection<array-key, \stdClass> $menuItems Published menu items of all menus by ID
-     * @return \stdClass|null Menu item or NULL if there's no published one
-     */
-    protected static function findItem( int $id, Menu $menu, Collection $menuItems ): ?\stdClass
-    {
-        return $menu->item( $id ) ?? $menuItems->get( $id );
     }
 }

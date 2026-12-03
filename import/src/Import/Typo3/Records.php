@@ -20,6 +20,12 @@ class Records
     /** Maximum number of cached content records referenced by shortcuts */
     protected const CACHE_SIZE = 10000;
 
+    /** Maximum nesting level of content shortcuts, deeper ones aren't expanded */
+    protected const MAX_DEPTH = 50;
+
+    /** Maximum number of records shown by the content shortcuts of a page, e.g. against shortcuts referencing each other repeatedly */
+    protected const MAX_EXPANDED = 5000;
+
     /** @var array<int, mixed> Content records in default language referenced by shortcuts or NULL by UID */
     protected array $targetRecords = [];
 
@@ -56,23 +62,36 @@ class Records
     /** TYPO3 page whose content records are returned by page() */
     protected ?object $current = null;
 
+    /** @var Collection<int, mixed> Content shortcuts in default language with their UIDs, pages and targets */
+    protected Collection $shortcuts;
+
+    /** @var array<int, list<int>> UIDs of the pages visited until the page whose content is shown by UID of the "content_from_pid" source pages */
+    protected array $sourceUids = [];
+
+    /** @var array<int, bool> If the content of the page isn't visible for all visitors by page UID, see hiddenPage() */
+    protected array $hiddenPages = [];
+
+    /** Number of records the content shortcuts of the current page can still show, see expand() */
+    protected int $expandable = self::MAX_EXPANDED;
+
+    /** If expanding the content shortcuts of the current page was stopped and reported already */
+    protected bool $stopped = false;
+
 
     /**
      * The content records are fetched for a limited number of pages because all content of large sites doesn't fit into memory.
      *
-     * @param Collection<int, mixed> $pages TYPO3 pages keyed by UID
-     * @param \Closure(array<int, int>): Collection<int, mixed> $content Fetches the content records of the page UIDs in default language ordered by sorting
-     * @param \Closure(array<int, int>): Collection<int, mixed> $translated Fetches the translated content records of all languages of the page UIDs ordered by sorting
-     * @param \Closure(array<int, int>): Collection<int, mixed> $records Fetches the content records in default language keyed by UID
-     * @param Collection<int, mixed> $shortcuts Content shortcuts in default language with their UIDs, pages and targets
+     * @param Tree $tree TYPO3 page tree with the pages whose content is imported, see sourcePage()
+     * @param Reader $reader Reads the content records of the TYPO3 installation
      * @param Layouts $layouts Orders the content records by the backend layouts of the pages
-     * @param (\Closure(int, ?object): string)|null $mode Returns the TYPO3 fallback type ("strict", "fallback" or "free") of the language UID in the site of the TYPO3 page, "strict" by default
-     * @param (\Closure(array<int, int>, int): Collection<int, mixed>)|null $overlays Fetches the translations of the content records in default language in the language keyed by their UID
+     * @param array<int, int> $langUids UIDs of the TYPO3 languages whose translated content records are imported
+     * @param Site|null $site Returns the TYPO3 fallback type ("strict", "fallback" or "free") of the languages in the sites of the pages, "strict" by default
+     * @param (\Closure(string): void)|null $warn Reports content shortcuts which aren't expanded completely
      */
-    public function __construct( protected Collection $pages, protected \Closure $content, protected \Closure $translated,
-        protected \Closure $records, protected Collection $shortcuts, protected Layouts $layouts,
-        protected ?\Closure $mode = null, protected ?\Closure $overlays = null )
+    public function __construct( protected Tree $tree, protected Reader $reader, protected Layouts $layouts,
+        protected array $langUids = [], protected ?Site $site = null, protected ?\Closure $warn = null )
     {
+        $this->shortcuts = $reader->shortcuts();
     }
 
 
@@ -87,19 +106,26 @@ class Records
     {
         $pids = $translatedPids = [];
 
-        foreach( $t3Pages as $t3Page ) {
-            $pids[$this->sourcePage( $t3Page )] = true;
+        // pages showing the content of hidden or restricted pages have no content
+        foreach( $t3Pages as $t3Page )
+        {
+            if( !$this->hiddenSource( $t3Page ) ) {
+                $pids[$this->sourcePage( $t3Page )] = true;
+            }
         }
 
-        foreach( $translatedPages as $t3Page ) {
-            $translatedPids[$this->sourcePage( $t3Page )] = true;
+        foreach( $translatedPages as $t3Page )
+        {
+            if( !$this->hiddenSource( $t3Page ) ) {
+                $translatedPids[$this->sourcePage( $t3Page )] = true;
+            }
         }
 
         $this->contents = array_fill_keys( array_keys( $pids ), Collection::make() );
         $this->translations = array_fill_keys( array_keys( $translatedPids ), Collection::make() );
 
-        $records = $pids ? ( $this->content )( array_keys( $pids ) ) : Collection::make();
-        $translated = $translatedPids ? ( $this->translated )( array_keys( $translatedPids ) ) : Collection::make();
+        $records = $pids ? $this->reader->content( array_keys( $pids ) ) : Collection::make();
+        $translated = $translatedPids ? $this->reader->translatedContent( array_keys( $translatedPids ), $this->langUids ) : Collection::make();
 
         foreach( $records->groupBy( fn( $record ) => (int) ( $record->pid ?? 0 ) ) as $pid => $list ) {
             $this->contents[$pid] = $list->values();
@@ -173,27 +199,34 @@ class Records
     {
         $uid = $this->sourcePage( $t3Page );
 
-        return $uid === $this->lastPage || isset( $this->contents[$uid] );
+        return $uid === $this->lastPage || isset( $this->contents[$uid] ) || $this->hiddenSource( $t3Page );
     }
 
 
     /**
-     * Returns the expanded content records of a TYPO3 page.
+     * Returns the expanded content records of a TYPO3 page with the records of the containers after their container.
      *
      * For translations, the translated records and the records for all languages are returned.
+     * The records are copies with the TYPO3 column of their outermost container in "_pagible_column"
+     * and containers are marked by "_pagible_container". Pages showing the content of a hidden or
+     * restricted page have no content like in TYPO3.
      *
      * @param int|null $langUid TYPO3 language UID of the translation or NULL for the default language
      * @return Collection<int, mixed>
      */
     public function page( object $t3Page, ?int $langUid = null ): Collection
     {
+        if( $this->hiddenSource( $t3Page ) ) {
+            return Collection::make();
+        }
+
         $contentPageUid = $this->sourcePage( $t3Page );
         $this->current = $t3Page;
 
         // the translations of a page use the records for all languages of the page fetched before
         if( $this->lastPage !== $contentPageUid )
         {
-            $this->lastRecords = $this->contents[$contentPageUid] ?? ( $this->content )( [$contentPageUid] );
+            $this->lastRecords = $this->contents[$contentPageUid] ?? $this->reader->content( [$contentPageUid] );
             $this->lastTranslated = isset( $this->translations[$contentPageUid] ) ? $this->group( $this->translations[$contentPageUid] ) : null;
             $this->lastPage = $contentPageUid;
         }
@@ -203,13 +236,112 @@ class Records
         if( $langUid !== null )
         {
             // the translated records of all languages are fetched once when the first translation is imported
-            $this->lastTranslated ??= $this->group( ( $this->translated )( [$contentPageUid] ) );
+            $this->lastTranslated ??= $this->group( $this->reader->translatedContent( [$contentPageUid], $this->langUids ) );
 
             $records = $this->overlay( $records, $this->lastTranslated->get( $langUid ) ?? Collection::make(), $langUid );
         }
 
         // records shown on other pages are marked as shared by expand() because their page is a content source
-        return $this->expand( $this->layouts->sort( $records, $t3Page ), $langUid );
+        return $this->nest( $this->expand( $this->layouts->sort( $records, $t3Page ), $langUid ) );
+    }
+
+
+    /**
+     * Orders the content records of containers directly after their container, e.g. of EXT:container or EXT:gridelements.
+     *
+     * The children are ordered by the column of the container and their sorting. Children whose
+     * container isn't shown, e.g. because it's hidden, aren't shown by TYPO3 either.
+     * Translated children reference the container in default language.
+     *
+     * @param Collection<int, mixed> $records Content records in their order
+     * @return Collection<int, mixed> Copies of the content records in their order with the children after their container
+     */
+    protected function nest( Collection $records ): Collection
+    {
+        $uids = $byUid = $children = $list = [];
+
+        foreach( $records as $record )
+        {
+            $byUid[$uid = (int) ( $record->uid ?? 0 )] = $record;
+            $uids[$uid] = $uid;
+
+            if( $source = (int) ( $record->l18n_parent ?? 0 ) ) {
+                $uids[$source] ??= $uid;
+            }
+        }
+
+        foreach( $records as $record )
+        {
+            if( !( $parent = $this->container( $record ) ) ) {
+                $list[] = $record;
+            } elseif( isset( $uids[$parent] ) && $uids[$parent] !== (int) ( $record->uid ?? 0 ) ) {
+                $children[$uids[$parent]][] = $record;
+            }
+        }
+
+        foreach( $children as $parent => $items )
+        {
+            usort( $items, fn( $a, $b ) => [$this->containerColumn( $a ), (int) ( $a->sorting ?? 0 ), (int) ( $a->uid ?? 0 )]
+                <=> [$this->containerColumn( $b ), (int) ( $b->sorting ?? 0 ), (int) ( $b->uid ?? 0 )] );
+            $children[$parent] = $items;
+        }
+
+        // the column of the outermost container is the TYPO3 column of the content inside containers
+        // translated children reference the container in default language, so its translation is used
+        $column = function( object $record ) use ( $byUid, $uids ) {
+            for( $depth = 0; $depth < 20 && ( $parent = $byUid[$uids[$this->container( $record )] ?? 0] ?? null ); $depth++ ) {
+                $record = $parent;
+            }
+
+            return (int) ( $record->colPos ?? 0 );
+        };
+
+        // records shown several times like targets of shortcuts are kept, the containers they are in only guard against cycles
+        $result = [];
+        $add = function( \stdClass $record, array $seen = [] ) use ( &$add, &$result, $children, $column ) {
+            if( isset( $seen[$uid = (int) ( $record->uid ?? 0 )] ) ) {
+                return;
+            }
+
+            // the records are shared by the pages and languages whose columns and containers differ
+            $seen[$uid] = true;
+            $result[] = $copy = clone $record;
+            $copy->_pagible_column = $column( $record );
+
+            // containers have no content of their own and aren't reported as unknown content types
+            if( !empty( $children[$uid] ) ) {
+                $copy->_pagible_container = true;
+            }
+
+            foreach( $children[$uid] ?? [] as $child ) {
+                $add( $child, $seen );
+            }
+        };
+
+        foreach( $list as $record ) {
+            $add( $record );
+        }
+
+        return Collection::make( $result );
+    }
+
+
+    /**
+     * Returns the column of the content record inside its container.
+     */
+    protected function containerColumn( object $record ): int
+    {
+        return (int) ( !empty( $record->tx_gridelements_container ) && empty( $record->tx_container_parent )
+            ? $record->tx_gridelements_columns ?? 0 : $record->colPos ?? 0 );
+    }
+
+
+    /**
+     * Returns the UID of the container of the content record or 0 if it's not inside a container.
+     */
+    protected function container( object $record ): int
+    {
+        return (int) ( ( $record->tx_container_parent ?? 0 ) ?: ( $record->tx_gridelements_container ?? 0 ) );
     }
 
 
@@ -266,28 +398,65 @@ class Records
      */
     protected function expand( Collection $records, ?int $langUid = null ): Collection
     {
-        if( $this->referenced === null || $this->sourcePages === null )
+        $this->sources();
+        $targets = $this->fetch( $records );
+
+        if( $langUid !== null ) {
+            $this->fetchOverlays( $targets, $langUid );
+        }
+
+        // the budget is shared by all shortcuts of the page, so nested shortcuts can't multiply the records unlimited
+        $this->expandable = static::MAX_EXPANDED;
+        $this->stopped = false;
+
+        return $records->flatMap( fn( $record ) => $this->expandRecord( $record, langUid: $langUid ) )->values();
+    }
+
+
+    /**
+     * Returns the content records which are stored as shared Pagible elements because other pages show them.
+     *
+     * These are the records referenced by content shortcuts and the records of the pages whose content
+     * is shown by other pages, so the shared elements of the upcoming pages can be fetched at once.
+     *
+     * @param iterable<object> $records Content records, e.g. returned by prefetch()
+     * @return Collection<int, object> Shared content records except shortcuts
+     */
+    public function shared( iterable $records ): Collection
+    {
+        $this->sources();
+
+        return Collection::make( $records )->filter( fn( $record ) => (string) ( $record->CType ?? '' ) !== 'shortcut' && (
+            isset( $this->referenced[(int) ( $record->l18n_parent ?? 0 ) ?: (int) ( $record->uid ?? 0 )] )
+            || isset( $this->sourcePages[(int) ( $record->pid ?? 0 )] )
+        ) )->values();
+    }
+
+
+    /**
+     * Collects the UIDs of the content records referenced by shortcuts and of the pages whose content is shown by other pages once.
+     */
+    protected function sources(): void
+    {
+        if( $this->referenced !== null && $this->sourcePages !== null ) {
+            return;
+        }
+
+        $this->referenced = $this->sourcePages = [];
+
+        foreach( $this->shortcuts as $record )
         {
-            $this->referenced = $this->sourcePages = [];
-
-            foreach( $this->shortcuts as $record )
-            {
-                foreach( $this->targets( $record ) as $uid ) {
-                    $this->referenced[$uid] = true;
-                }
-            }
-
-            foreach( $this->pages as $page )
-            {
-                if( (int) ( $page->content_from_pid ?? 0 ) > 0 ) {
-                    $this->sourcePages[$this->sourcePage( $page )] = true;
-                }
+            foreach( $this->targets( $record ) as $uid ) {
+                $this->referenced[$uid] = true;
             }
         }
 
-        $this->fetch( $records );
-
-        return $records->flatMap( fn( $record ) => $this->expandRecord( $record, langUid: $langUid ) )->values();
+        foreach( $this->tree->pages() as $page )
+        {
+            if( (int) ( $page->content_from_pid ?? 0 ) > 0 && !$this->hiddenSource( $page ) ) {
+                $this->sourcePages[$this->sourcePage( $page )] = true;
+            }
+        }
     }
 
 
@@ -309,6 +478,12 @@ class Records
                 return [];
             }
 
+            if( count( $seen ) >= static::MAX_DEPTH )
+            {
+                $this->stop( $uid, sprintf( 'they are nested more than %d levels', static::MAX_DEPTH ) );
+                return [];
+            }
+
             $seen[$uid] = true;
             $placement ??= $record;
             $kind ??= (string) ( $record->_pagible_shared ?? 'reference' );
@@ -318,6 +493,12 @@ class Records
             {
                 if( !( $target = $this->target( $targetUid ) ) || $targetUid === $uid || !( $target = $this->translation( $target, $langUid ) ) ) {
                     continue;
+                }
+
+                if( $this->expandable-- <= 0 )
+                {
+                    $this->stop( $uid, sprintf( 'they show more than %d records', static::MAX_EXPANDED ) );
+                    break;
                 }
 
                 array_push( $result, ...$this->expandRecord( $target, $placement, $kind, $seen, $langUid ) );
@@ -343,6 +524,14 @@ class Records
             $placement = get_object_vars( $placement );
             $data['colPos'] = (int) ( $placement['colPos'] ?? $data['colPos'] ?? 0 );
             $data['sorting'] = (int) ( $placement['sorting'] ?? $data['sorting'] ?? 0 );
+
+            // the target is shown in the container of the shortcut, not in its own one which isn't on the page
+            foreach( ['tx_container_parent', 'tx_gridelements_container', 'tx_gridelements_columns'] as $name )
+            {
+                if( isset( $data[$name] ) || isset( $placement[$name] ) ) {
+                    $data[$name] = (int) ( $placement[$name] ?? 0 );
+                }
+            }
         }
 
         if( $kind !== '' )
@@ -355,6 +544,21 @@ class Records
         return [(object) $data];
     }
 
+
+    /**
+     * Reports once per page that its content shortcuts aren't expanded completely.
+     *
+     * @param int $uid UID of the content shortcut whose targets aren't expanded
+     * @param string $reason Reason why the targets aren't expanded
+     */
+    protected function stop( int $uid, string $reason ): void
+    {
+        if( !$this->stopped && $this->warn ) {
+            ( $this->warn )( sprintf( 'Stopped expanding content shortcut [%d] of page [%d] because %s', $uid, (int) ( $this->current->uid ?? 0 ), $reason ) );
+        }
+
+        $this->stopped = true;
+    }
 
 
     /**
@@ -381,7 +585,7 @@ class Records
             }
 
             $missing = array_values( array_filter( $uids, fn( $uid ) => !array_key_exists( $uid, $this->targetRecords ) ) );
-            $fetched = $missing ? ( $this->records )( $missing ) : Collection::make();
+            $fetched = $missing ? $this->targetRecords( $missing ) : Collection::make();
             $level = [];
 
             foreach( $uids as $uid )
@@ -400,16 +604,92 @@ class Records
 
 
     /**
+     * Fetches the translations of the shortcut targets in the language at once, so translation() doesn't fetch them one by one.
+     *
+     * @param Collection<int, mixed> $targets Target records of the shortcuts
+     * @param int $langUid TYPO3 language UID
+     */
+    protected function fetchOverlays( Collection $targets, int $langUid ): void
+    {
+        $uids = $targets->filter( fn( $record ) => (int) ( $record->sys_language_uid ?? 0 ) === 0 )
+            ->map( fn( $record ) => (int) ( $record->uid ?? 0 ) )
+            ->reject( fn( $uid ) => array_key_exists( $langUid . ':' . $uid, $this->targetOverlays ) )
+            ->unique()->values()->all();
+
+        if( !$uids ) {
+            return;
+        }
+
+        $overlays = $this->reader->contentTranslations( $uids, $langUid );
+
+        foreach( $uids as $uid ) {
+            $this->targetOverlays[$langUid . ':' . $uid] = $overlays->get( $uid );
+        }
+
+        $this->targetOverlays = Database::limit( $this->targetOverlays, static::CACHE_SIZE, count( $uids ) );
+    }
+
+
+    /**
      * Returns the content record in default language referenced by a shortcut.
      */
     protected function target( int $uid ): ?object
     {
         if( !array_key_exists( $uid, $this->targetRecords ) ) {
-            $this->targetRecords[$uid] = ( $this->records )( [$uid] )->get( $uid );
+            $this->targetRecords[$uid] = $this->targetRecords( [$uid] )->get( $uid );
             $this->targetRecords = Database::limit( $this->targetRecords, static::CACHE_SIZE );
         }
 
         return $this->targetRecords[$uid] ?? null;
+    }
+
+
+    /**
+     * Fetches the content records referenced by shortcuts which TYPO3 shows to all visitors.
+     *
+     * Like TYPO3, records on hidden or restricted pages aren't shown by shortcuts, also if the page isn't imported.
+     *
+     * @param array<int, int> $uids UIDs of the content records
+     * @return Collection<int, mixed> Content records keyed by UID
+     */
+    protected function targetRecords( array $uids ): Collection
+    {
+        return $this->reader->contentRecords( $uids )->reject( fn( $record ) => $this->hiddenPage( (int) ( $record->pid ?? 0 ) ) );
+    }
+
+
+    /**
+     * Tests if the content of the page isn't shown to all visitors, e.g. because it's hidden, restricted to
+     * frontend user groups including the restrictions of its parent pages, in a recycler or doesn't exist.
+     */
+    protected function hiddenPage( int $uid ): bool
+    {
+        if( !array_key_exists( $uid, $this->hiddenPages ) )
+        {
+            $page = $this->tree->page( $uid );
+            $this->hiddenPages[$uid] = !$page || !empty( $page->hidden ) || (int) ( $page->doktype ?? 1 ) === Tree::RECYCLER
+                || $this->tree->pid( $page ) === null || $this->tree->restriction( $page ) !== null;
+        }
+
+        return $this->hiddenPages[$uid];
+    }
+
+
+    /**
+     * Tests if the TYPO3 page shows the content of another page which isn't shown to all visitors, see hiddenPage().
+     *
+     * All pages visited to find the page whose content is shown must be visible, see sourceChain().
+     */
+    protected function hiddenSource( object $t3Page ): bool
+    {
+        foreach( $this->sourceChain( $t3Page ) as $uid )
+        {
+            if( $this->hiddenPage( $uid ) ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
 
@@ -425,7 +705,7 @@ class Records
      */
     protected function translation( object $record, ?int $langUid ): ?object
     {
-        if( $langUid === null || !$this->overlays || (int) ( $record->sys_language_uid ?? 0 ) !== 0 ) {
+        if( $langUid === null || (int) ( $record->sys_language_uid ?? 0 ) !== 0 ) {
             return $record;
         }
 
@@ -433,7 +713,7 @@ class Records
 
         if( !array_key_exists( $key = $langUid . ':' . $uid, $this->targetOverlays ) )
         {
-            $this->targetOverlays[$key] = ( $this->overlays )( [$uid], $langUid )->get( $uid );
+            $this->targetOverlays[$key] = $this->reader->contentTranslations( [$uid], $langUid )->get( $uid );
             $this->targetOverlays = Database::limit( $this->targetOverlays, static::CACHE_SIZE );
         }
 
@@ -452,7 +732,7 @@ class Records
      */
     protected function mode( int $langUid ): string
     {
-        return $this->mode ? ( $this->mode )( $langUid, $this->current ) : 'strict';
+        return $this->site ? $this->site->fallback( $langUid, $this->current ? $this->site->siteRoot( $this->current ) : null ) : 'strict';
     }
 
 
@@ -476,34 +756,50 @@ class Records
      */
     public function sourcePage( object $t3Page ): int
     {
+        $chain = $this->sourceChain( $t3Page );
+        return $chain ? (int) end( $chain ) : (int) ( $t3Page->uid ?? 0 );
+    }
+
+
+    /**
+     * Returns the UIDs of all pages visited to find the page whose content is shown for the TYPO3 page.
+     *
+     * The list starts with the "content_from_pid" source page, continues with the shortcut pages followed
+     * and ends with the page whose content is shown. It's empty if the content of the page itself is shown.
+     * In case of shortcut loops, the last UID is the first page visited twice.
+     *
+     * @return list<int> Page UIDs in the order they are visited
+     */
+    public function sourceChain( object $t3Page ): array
+    {
         $uid = (int) ( $t3Page->uid ?? 0 );
 
         if( ( $sourceUid = (int) ( $t3Page->content_from_pid ?? 0 ) ) <= 0 || $sourceUid === $uid ) {
-            return $uid;
+            return [];
         }
 
+        // the shortcuts of the source page are only followed once because the page is used several times while importing
+        if( isset( $this->sourceUids[$sourceUid] ) ) {
+            return $this->sourceUids[$sourceUid];
+        }
+
+        $start = $sourceUid;
+        $chain = [$sourceUid];
         $seen = [];
 
-        while( ( $source = $this->pages->get( $sourceUid ) ) && (int) ( $source->doktype ?? 1 ) === 4 && !isset( $seen[$sourceUid] ) )
+        while( ( $source = $this->tree->page( $sourceUid ) ) && (int) ( $source->doktype ?? 1 ) === Tree::SHORTCUT && !isset( $seen[$sourceUid] ) )
         {
             $seen[$sourceUid] = true;
-            $target = match( (int) ( $source->shortcut_mode ?? 0 ) ) {
-                0 => (int) ( $source->shortcut ?? 0 ),
-                1, 2 => (int) ( $this->pages->first( fn( $page ) => (int) ( $page->pid ?? 0 ) === ( (int) ( $source->shortcut ?? 0 ) ?: $sourceUid )
-                    && empty( $page->hidden ) && (int) ( $page->doktype ?? 1 ) < 199 && (int) ( $page->doktype ?? 1 ) !== Tree::BE_SECTION
-                    && Tree::restricted( $page ) === null )->uid ?? 0 ),
-                3 => (int) ( $source->pid ?? 0 ),
-                default => 0,
-            };
+            $target = $this->tree->shortcut( $source );
 
             if( $target <= 0 ) {
                 break;
             }
 
-            $sourceUid = $target;
+            $chain[] = $sourceUid = $target;
         }
 
-        return $sourceUid;
+        return $this->sourceUids[$start] = $chain;
     }
 
 

@@ -16,7 +16,7 @@ namespace Aimeos\Cms\Import\Joomla;
  * prefetched. This needs extra queries per article, so it's shown in the debug output. The size of the chunks is
  * limited by the caller, so the kept values stay small.
  *
- * Miss policy: unlike ChunkRows, which rejects pending articles that weren't prefetched as programming error, a miss
+ * Miss policy: unlike the rows of Run, which reject pending articles that weren't prefetched as programming error, a miss
  * here is fetched on its own because the values may be needed for articles outside of the chunk too. kept() never fetches and doesn't distinguish both cases of NULL
  * because its callers only use the kept values.
  *

@@ -20,6 +20,9 @@ class Meta
     /** Maximum length of the node summaries like the "[node:summary]" token of Drupal */
     protected const SUMMARY_SIZE = 300;
 
+    /** Meta tags with texts whose unresolved tokens are removed instead of leaving out the meta tag */
+    protected const TEXT_TAGS = ['title', 'description', 'keywords', 'og_title', 'og_description', 'twitter_cards_title', 'twitter_cards_description'];
+
     /** @var array<int, string> Titles of the drafts which are rendered by node ID */
     protected array $titles = [];
 
@@ -61,6 +64,8 @@ class Meta
     /**
      * Builds the meta data of the node from the Metatag field, the body summary and the taxonomy terms.
      *
+     * Without a Metatag description, the summary of the body or the beginning of its text is used.
+     *
      * Uses the description and keywords, the Open Graph title, description and image, the canonical
      * URL and the robots settings of the Metatag module.
      *
@@ -71,9 +76,8 @@ class Meta
      */
     public function build( object $node, string $langcode, bool $fallback ): array
     {
-        $tags = $this->tags( $node, $langcode );
-        $summary = $this->data->nodeValues( 'body', $node->nid, $langcode, $fallback )->first()->body_summary ?? '';
-        $description = $tags['description'] ?? trim( html_entity_decode( strip_tags( (string) $summary ), ENT_QUOTES, 'UTF-8' ) );
+        $tags = $this->tags( $node, $langcode, $fallback );
+        $description = $tags['description'] ?? $this->summary( $node->nid, $langcode, $fallback );
         $keywords = $tags['keywords'] ?? implode( ', ', $this->terms( $node, $langcode, $fallback ) );
         $meta = array_filter( ['meta-tags' => Elements::metaTags( $description, $keywords )] );
 
@@ -84,15 +88,11 @@ class Meta
 
         if( $title !== null || $fileId )
         {
-            $meta['social-media'] = ['type' => 'social-media', 'data' => array_filter( [
-                'title' => Str::limit( $title ?? $tags['title'] ?? $this->titles[$node->nid] ?? $node->title, Elements::SOCIAL_TITLE_SIZE, '…', true ),
-                'description' => Str::limit( (string) preg_replace( '/\s+/', ' ', $tags['og_description'] ?? $tags['twitter_cards_description'] ?? $description ), Elements::DESCRIPTION_SIZE, '…', true ),
-                'file' => $fileId ? Elements::file( $fileId ) : null,
-            ] ), 'files' => $fileId ? [$fileId] : []];
+            $meta['social-media'] = Elements::socialMedia( $title ?? $tags['title'] ?? $this->titles[$node->nid] ?? $node->title, $tags['og_description'] ?? $tags['twitter_cards_description'] ?? $description, $fileId );
         }
 
         if( ( $url = $tags['canonical_url'] ?? '' ) !== '' && ( str_starts_with( $url, '/' ) || filter_var( $url, FILTER_VALIDATE_URL ) ) ) {
-            $meta['canonical'] = ['type' => 'canonical', 'data' => ['url' => $url], 'files' => []];
+            $meta['canonical'] = Elements::canonical( $url );
         }
 
         if( $robots = Elements::robots( $tags['robots'] ?? '' ) ) {
@@ -107,28 +107,30 @@ class Meta
      * Returns the Metatag values of the node with resolved tokens.
      *
      * The values of the node override the defaults of its content type, which override the defaults
-     * of all nodes and the global defaults like in Drupal. Values with tokens which can't be resolved,
-     * e.g. "[node:url]", are left out.
+     * of all nodes and the global defaults like in Drupal. Tokens which can't be resolved, e.g. "[node:url]",
+     * are removed from the texts and values like URLs containing them are left out.
      *
      * @param object{nid: int, type: string, title: string} $node
+     * @param bool $fallback TRUE to use the body of another language for the summary token if none exists for the language
      * @return array<string, string> Meta tag values keyed by name, e.g. "description"
      */
-    public function tags( object $node, string $langcode ): array
+    public function tags( object $node, string $langcode, bool $fallback ): array
     {
         $tags = [];
 
         foreach( ['global', 'node', 'node__' . $node->type] as $name ) {
-            $tags = array_replace( $tags, $this->values( $this->data->config( 'metatag.metatag_defaults.' . $name, $langcode )['tags'] ?? null ) );
+            $tags = array_replace( $tags, $this->values( $this->data->schema()->config( 'metatag.metatag_defaults.' . $name, $langcode )['tags'] ?? null ) );
         }
 
-        $fields = array_filter( $this->data->entityFields( 'node', $node->type ), fn( $field ) => ( $this->data->storage( 'node', $field )['type'] ?? '' ) === 'metatag' );
+        $fields = array_filter( $this->data->schema()->entityFields( 'node', $node->type ), fn( $field ) => ( $this->data->schema()->storage( 'node', $field )['type'] ?? '' ) === 'metatag' );
 
-        if( !$fields && $this->data->hasTable( 'node__field_meta_tags' ) ) {
+        if( !$fields && $this->data->schema()->hasTable( 'node__field_meta_tags' ) ) {
             $fields = ['field_meta_tags'];
         }
 
         foreach( $fields as $field )
         {
+            // the meta tags of other languages are never used because their texts are in the wrong language
             $value = (string) ( $this->data->nodeValues( $field, $node->nid, $langcode )->first()->{$field . '_value'} ?? '' );
 
             // Metatag 2.x stores JSON, 1.x serialized arrays
@@ -142,7 +144,19 @@ class Meta
             }
         }
 
-        $tags = array_map( fn( $tag ) => trim( (string) preg_replace_callback( '/\[([\w-]+(?::[\w-]+)+)\]/', fn( $m ) => $this->token( $m[1], $node, $langcode ) ?? $m[0], $tag ) ), $tags );
+        foreach( $tags as $name => $tag )
+        {
+            $tag = (string) preg_replace_callback( '/\[([\w-]+(?::[\w-]+)+)\]/', fn( $m ) => $this->token( $m[1], $node, $langcode, $fallback ) ?? $m[0], $tag );
+
+            // like Drupal, unresolved tokens are removed from texts, e.g. "[node:title] | [site:name]" without site name
+            if( in_array( $name, static::TEXT_TAGS, true ) && preg_match( '/\[[\w-]+:[^\]]+\]/', $tag ) )
+            {
+                $tag = (string) preg_replace( '/\[[\w-]+:[^\]]+\]/', '', $tag );
+                $tag = (string) preg_replace( ['/\s+([|·•–—-])(?:\s*[|·•–—-])+\s+/u', '/^[\s|·•–—:,-]+|[\s|·•–—:,-]+$/u', '/\s{2,}/u'], [' $1 ', '', ' '], $tag );
+            }
+
+            $tags[$name] = trim( $tag );
+        }
 
         return array_filter( $tags, fn( $tag ) => $tag !== '' && !preg_match( '/\[[\w-]+:[^\]]+\]/', $tag ) );
     }
@@ -177,8 +191,9 @@ class Meta
      *
      * @param string $token Token without brackets, e.g. "node:title"
      * @param object{nid: int, title: string} $node
+     * @param bool $fallback TRUE to use the body of another language for the summary if none exists for the language
      */
-    protected function token( string $token, object $node, string $langcode ): ?string
+    protected function token( string $token, object $node, string $langcode, bool $fallback ): ?string
     {
         $parts = explode( ':', $token );
 
@@ -187,11 +202,12 @@ class Meta
             case $token === 'node:title' || $token === 'current-page:title':
                 return $this->titles[$node->nid] ?? $node->title;
             case $token === 'node:summary' || $token === 'node:body:summary':
-                return $this->summary( $node->nid, $langcode );
+                return $this->summary( $node->nid, $langcode, $fallback );
             case $token === 'site:name' || $token === 'site:slogan':
-                return ( $value = $this->data->config( 'system.site', $langcode )[$parts[1] === 'name' ? 'name' : 'slogan'] ?? '' ) ? (string) $value : null;
+                return ( $value = $this->data->schema()->config( 'system.site', $langcode )[$parts[1] === 'name' ? 'name' : 'slogan'] ?? '' ) ? (string) $value : null;
             case $parts[0] === 'node' && str_starts_with( $parts[1], 'field_' )
                 && in_array( implode( ':', array_slice( $parts, 2 ) ), ['', 'url', 'entity:url', '0:url', '0:entity:url'], true ):
+                // files are language neutral, so translations without own file use the one of another language
                 $row = $this->data->nodeValues( $parts[1], $node->nid, $langcode, true )->first();
                 $file = $this->data->fileRow( (int) ( $row->{$parts[1] . '_target_id'} ?? 0 ) );
                 return $file ? $this->files->url( (string) ( $file->uri ?? '' ) ) : null;
@@ -203,10 +219,15 @@ class Meta
 
     /**
      * Returns the summary of the node body or the beginning of its text like Drupal's "[node:summary]" token.
+     *
+     * @param int $nid Node ID
+     * @param string $langcode Drupal language code of the content
+     * @param bool $fallback TRUE to use the body of another language if none exists for the language
+     * @return string Plain text summary shortened to SUMMARY_SIZE characters
      */
-    public function summary( int $nid, string $langcode ): string
+    public function summary( int $nid, string $langcode, bool $fallback = true ): string
     {
-        $row = $this->data->nodeValues( 'body', $nid, $langcode, true )->first();
+        $row = $this->data->nodeValues( 'body', $nid, $langcode, $fallback )->first();
         $text = trim( (string) ( $row->body_summary ?? '' ) ) ?: (string) ( $row->body_value ?? '' );
         $text = strip_tags( (string) preg_replace( '/<(?:p|br|div|h[1-6]|li|td|th)\b/i', ' $0', $text ) );
         $text = trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) ) );
@@ -223,8 +244,8 @@ class Meta
      */
     protected function terms( object $node, string $langcode, bool $fallback ): array
     {
-        $fields = array_filter( $this->data->entityFields( 'node', $node->type ), function( $field ) {
-            $storage = $this->data->storage( 'node', $field );
+        $fields = array_filter( $this->data->schema()->entityFields( 'node', $node->type ), function( $field ) {
+            $storage = $this->data->schema()->storage( 'node', $field );
             return ( $storage['type'] ?? '' ) === 'entity_reference' && ( $storage['settings']['target_type'] ?? '' ) === 'taxonomy_term';
         } ) ?: ['field_tags'];
 
@@ -233,7 +254,7 @@ class Meta
         foreach( $fields as $field )
         {
             $rows = $this->data->nodeValues( $field, $node->nid, $langcode, $fallback );
-            $this->data->prefetchTargets( $this->data->fieldTable( 'node', $field ), $field, 'taxonomy_term' );
+            $this->data->prefetchTargets( $this->data->schema()->fieldTable( 'node', $field ), $field, 'taxonomy_term' );
 
             foreach( $rows as $row )
             {

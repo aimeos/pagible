@@ -11,14 +11,21 @@ namespace Aimeos\Cms\Import\Joomla;
 /**
  * Returns which Joomla plugins are enabled and the options of the plugins the import uses.
  *
- * The plugins are fetched on first use and cached by the extensions reader, so only the used ones are fetched.
- * Like Joomla, plugins whose access level guests can't see aren't loaded.
+ * All plugins are fetched at once from the extensions table on first use and the enabled ones are cached with their options.
+ * Like Joomla, plugins which aren't installed aren't loaded and neither are plugins whose access level guests can't see.
  *
  * If the installed extensions are unknown, e.g. without extensions table, all plugins count as disabled.
  * The only exception are the item associations, which are used then, see itemAssociations().
+ *
+ * @phpstan-type Plugin array{access: int, params: array<array-key, mixed>}
  */
 class Plugins
 {
+    /** Extension type of the plugins */
+    protected const TYPE_PLUGIN = 'plugin';
+    /** Joomla extension states of the installed plugins, discovered ones have -1 */
+    protected const INSTALLED_STATES = [0, 1];
+
     /** Joomla plugin groups of the content, system and custom field plugins */
     protected const GROUP_CONTENT = 'content';
     protected const GROUP_SYSTEM = 'system';
@@ -50,11 +57,14 @@ class Plugins
     /** Option of the "System - Language Filter" plugin for using the associations as translations */
     protected const ITEM_ASSOCIATIONS = 'item_associations';
 
+    /** @var array<string, Plugin>|null Access level and options of the installed and enabled plugins by group and name, fetched at once */
+    protected ?array $plugins = null;
+
 
     /**
      * Initializes the object.
      *
-     * @param Extensions $extensions Reads the plugins from the Joomla database
+     * @param Extensions $extensions Extensions table the plugins are read from
      * @param Levels $levels View levels for checking if guests can see the plugins
      */
     public function __construct( protected Extensions $extensions, protected Levels $levels )
@@ -136,7 +146,7 @@ class Plugins
     public function style(): string
     {
         $style = $this->params( self::GROUP_CONTENT, self::LOAD_MODULE )[self::MODULE_STYLE] ?? null;
-        return is_string( $style ) ? $style : Shortcodes::NO_STYLE;
+        return is_string( $style ) ? $style : Prepare::NO_STYLE;
     }
 
 
@@ -219,12 +229,47 @@ class Plugins
      */
     protected function params( string $group, string $name ): ?array
     {
-        $plugin = $this->extensions->plugin( $group, $name );
+        $plugin = $this->plugin( $group, $name );
 
-        if( $plugin === null || !$this->levels->isPublic( $plugin->access ) ) {
+        if( $plugin === null || !$this->levels->isPublic( $plugin['access'] ) ) {
             return null;
         }
 
-        return $plugin->params;
+        return $plugin['params'];
+    }
+
+
+    /**
+     * Returns the access level and the options of the Joomla plugin if it's installed and enabled, fetched once.
+     *
+     * Like Joomla, plugins which aren't installed aren't loaded, their access level is checked by params().
+     *
+     * @param string $group Plugin group, e.g. "system"
+     * @param string $name Plugin name, e.g. "languagefilter"
+     * @return Plugin|null Access level and options or NULL if the plugin isn't enabled or the installed extensions are unknown
+     */
+    public function plugin( string $group, string $name ): ?array
+    {
+        // the enabled plugins are fetched at once together with the other extensions instead of one query per plugin
+        if( $this->plugins === null )
+        {
+            $rows = $this->extensions->rows( self::TYPE_PLUGIN );
+            $states = in_array( 'state', $this->extensions->columns( ['state'] ), true ) ? self::INSTALLED_STATES : null;
+            $this->plugins = [];
+
+            foreach( $rows as $row )
+            {
+                if( (int) $row->enabled === Extensions::ENABLED && ( $states === null || in_array( (int) $row->state, $states, true ) ) )
+                {
+                    // plugins without access level are public like in Joomla versions without the column
+                    $this->plugins[(string) $row->folder . '/' . (string) $row->element] ??= [
+                        'access' => isset( $row->access ) ? (int) $row->access : Levels::PUBLIC_LEVEL,
+                        'params' => Row::params( $row ),
+                    ];
+                }
+            }
+        }
+
+        return $this->plugins[$group . '/' . $name] ?? null;
     }
 }

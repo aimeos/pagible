@@ -59,6 +59,9 @@ final class Publication
 
     private PublishReferences $references;
 
+    /** @var array<class-string<Base>, array<string, bool>> Whether the models were new and unused by published content */
+    private array $unreferenced = [];
+
     /** @var array<string, Version> */
     private array $versions = [];
 
@@ -78,8 +81,14 @@ final class Publication
      */
     public function apply( Base $model, Version $version ) : void
     {
-        if( $version->published ) {
+        // versions inserted as published still need to be applied to their models
+        if( $version->published && !$version->publishing ) {
             return;
+        }
+
+        // a failed publication can only roll back the version inserted as published within its transaction
+        if( $version->publishing && !$version->getConnection()->transactionLevel() ) {
+            throw new \LogicException( 'CMS version inserted as published must be published within a transaction.' );
         }
 
         $this->prepare( collect( [$version] ) );
@@ -94,13 +103,11 @@ final class Publication
     public function flush( ?string $editor = null ) : void
     {
         // Pages show the published content of shared elements and files
-        Invalidation::refs(
-            array_map( strval( ... ), array_keys( $this->models[Element::class] ?? [] ) ),
-            array_map( strval( ... ), array_keys( $this->models[File::class] ?? [] ) ),
-        );
+        Invalidation::refs( $this->referenced( Element::class ), $this->referenced( File::class ) );
 
-        // translations whose source changed need an update
-        Sync::markStale( PageRows::views( $this->models[PageView::class] ?? [] ) );
+        // translations whose source changed need an update, new pages have no translations yet
+        $pages = array_diff_key( $this->models[PageView::class] ?? [], array_filter( $this->unreferenced[PageView::class] ?? [] ) );
+        Sync::markStale( PageRows::views( $pages ) );
 
         foreach( $this->models as $model => $items )
         {
@@ -117,6 +124,7 @@ final class Publication
         $this->elements = [];
         $this->models = [];
         $this->projected = [];
+        $this->unreferenced = [];
     }
 
 
@@ -131,6 +139,13 @@ final class Publication
 
         foreach( $publication->projected as $model => $items ) {
             $this->projected[$model] = ( $this->projected[$model] ?? [] ) + $items;
+        }
+
+        foreach( $publication->unreferenced as $model => $items )
+        {
+            foreach( $items as $id => $flag ) {
+                $this->unreferenced[$model][$id] = $flag && ( $this->unreferenced[$model][$id] ?? true );
+            }
         }
     }
 
@@ -147,7 +162,7 @@ final class Publication
             throw new \LogicException( 'CMS version does not belong to the model.' );
         }
 
-        if( $version->published ) {
+        if( $version->published && !$version->publishing ) {
             return;
         }
 
@@ -637,11 +652,16 @@ final class Publication
      */
     private function publishVersions() : void
     {
-        foreach( array_chunk( array_keys( $this->versions ), DB::IN_SIZE ) as $ids ) {
-            Version::whereIn( 'id', $ids )->update( ['published' => true] );
+        // versions inserted as published are already stored that way
+        $ids = array_keys( array_filter( $this->versions, fn( Version $version ) => !$version->publishing ) );
+
+        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
+            Version::whereIn( 'id', $chunk )->update( ['published' => true] );
         }
 
-        foreach( $this->versions as $version ) {
+        foreach( $this->versions as $version )
+        {
+            $version->publishing = false;
             $version->syncChanges()->syncOriginal();
         }
 
@@ -696,6 +716,28 @@ final class Publication
 
 
     /**
+     * Returns the IDs of the published models of the given class which may be used by published content.
+     *
+     * @param class-string<Base> $model Model class
+     * @return array<string> Model IDs
+     */
+    private function referenced( string $model ) : array
+    {
+        $ids = [];
+
+        foreach( array_keys( $this->models[$model] ?? [] ) as $id )
+        {
+            // new models can't be used by published content yet
+            if( !( $this->unreferenced[$model][$id] ?? false ) ) {
+                $ids[] = (string) $id;
+            }
+        }
+
+        return $ids;
+    }
+
+
+    /**
      * Retains a changed model and fills relations already resolved during publication.
      */
     private function track( Base $model, Version $version ) : void
@@ -717,5 +759,6 @@ final class Publication
 
         $this->models[$model::class][$id] = $model;
         $this->projected[$model::class][$id] = $projection;
+        $this->unreferenced[$model::class][$id] = $version->unreferenced && ( $this->unreferenced[$model::class][$id] ?? true );
     }
 }

@@ -45,7 +45,8 @@ trait StoresFiles
         $disk = $this->storage();
         $dir = $this->dir();
 
-        $name = $this->filename( $upload->getClientOriginalName(), $upload->guessExtension() );
+        // the client extension (e.g. .svg) of unknown content would bypass the SVG sanitization
+        $name = $this->filename( $upload->getClientOriginalName(), $upload->guessExtension() ?? 'bin' );
         $path = $dir . '/' . $name;
 
         if( $upload->getMimeType() === 'image/svg+xml' )

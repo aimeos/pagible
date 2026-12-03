@@ -23,16 +23,18 @@ class V8 extends Reader
     protected const LIKE_SIZE = 50;
     /** @var int Maximum number of entities whose texts are read at once when searching for UUIDs */
     protected const TEXT_SIZE = 100;
+    /** @var array<string, array<int, string>> Used columns of the entity tables with large columns, e.g. term descriptions, besides "status" */
+    protected const ENTITY_COLUMNS = ['taxonomy_term_field_data' => ['tid', 'langcode', 'name', 'default_langcode']];
 
     /** @var array<string, array<string, mixed>>|null Configuration by name */
     protected ?array $configs = null;
     /** Node columns used by the import */
     protected const NODE_COLUMNS = ['nid', 'vid', 'type', 'langcode', 'title', 'status', 'created', 'changed', 'default_langcode', 'publish_on', 'unpublish_on'];
 
-    /** @var array<string, bool> Existing tables and columns */
-    protected array $tables = [];
     /** @var array<int, string>|null Existing node columns used by the import */
     protected ?array $nodeColumns = null;
+    /** @var array<int, array<int, int|string>> IDs of the custom blocks changed since the timestamp */
+    protected array $changedBlocks = [];
 
 
     /**
@@ -111,29 +113,50 @@ class V8 extends Reader
 
         if( $this->hasColumn( 'node_field_data', 'changed' ) )
         {
-            $rows = Database::chunked( $nids, fn( $ids ) => $this->db->table( 'node_field_data' )->whereIn( 'nid', $ids )
-                ->groupBy( 'nid' )->select( 'nid', DB::raw( 'MAX(changed) AS changed' ) )->get() );
-
-            foreach( $rows as $row ) {
-                $changed[(int) $row->nid] = max( $changed[(int) $row->nid] ?? 0, (int) $row->changed );
-            }
+            $changed = $this->mergeMax( $changed, Database::chunked( $nids, fn( $ids ) => $this->db->table( 'node_field_data' )->whereIn( 'nid', $ids )
+                ->groupBy( 'nid' )->select( 'nid', DB::raw( 'MAX(changed) AS changed' ) )->get() ) );
         }
 
         // only revisions newer than the current ones (drafts) can be changed later, older ones are covered by node_field_data
         if( $this->hasColumn( 'node_field_revision', 'changed' ) )
         {
-            $rows = Database::chunked( $nids, fn( $ids ) => $this->db->table( 'node_field_revision as r' )
-                ->join( 'node_field_data as d', fn( $join ) => $join->on( 'd.nid', '=', 'r.nid' )->on( 'd.langcode', '=', 'r.langcode' ) )
-                ->whereIn( 'r.nid', $ids )
-                ->whereColumn( 'r.vid', '>', 'd.vid' )
-                ->groupBy( 'r.nid' )->select( 'r.nid', DB::raw( 'MAX(r.changed) AS changed' ) )->get() );
-
-            foreach( $rows as $row ) {
-                $changed[(int) $row->nid] = max( $changed[(int) $row->nid] ?? 0, (int) $row->changed );
-            }
+            $changed = $this->mergeMax( $changed, Database::chunked( $nids, fn( $ids ) => $this->newerRevisions( $ids )
+                ->groupBy( 'r.nid' )->select( 'r.nid', DB::raw( 'MAX(r.changed) AS changed' ) )->get() ) );
         }
 
         return $changed;
+    }
+
+
+    /**
+     * Adds the timestamps of the rows to the timestamps by node ID, keeping the latest one per node.
+     *
+     * @param array<int, int> $changed Timestamps by node ID
+     * @param iterable<int, \stdClass> $rows Rows with "nid" and "changed"
+     * @return array<int, int> Timestamps by node ID
+     */
+    protected function mergeMax( array $changed, iterable $rows ): array
+    {
+        foreach( $rows as $row ) {
+            $changed[(int) $row->nid] = max( $changed[(int) $row->nid] ?? 0, (int) $row->changed );
+        }
+
+        return $changed;
+    }
+
+
+    /**
+     * Returns the query for the revisions which are newer than the current revisions of the nodes.
+     *
+     * @param array<int, int|string> $nids Node IDs
+     * @return Builder Query on the revisions as "r" joined with the current node records as "d"
+     */
+    protected function newerRevisions( array $nids ): Builder
+    {
+        return $this->db->table( 'node_field_revision as r' )
+            ->join( 'node_field_data as d', fn( $join ) => $join->on( 'd.nid', '=', 'r.nid' )->on( 'd.langcode', '=', 'r.langcode' ) )
+            ->whereIn( 'r.nid', $nids )
+            ->whereColumn( 'r.vid', '>', 'd.vid' );
     }
 
 
@@ -149,10 +172,20 @@ class V8 extends Reader
             return [];
         }
 
-        $ids = $this->db->table( 'block_content_field_data' )->where( 'changed', '>=', $since )->distinct()->pluck( 'id' )->all();
-
-        return Database::chunked( $ids, fn( $chunk ) => $this->db->table( 'block_content' )->whereIn( 'id', $chunk )->select( 'uuid' )->get() )
+        return Database::chunked( $this->changedBlockIds( $since ), fn( $chunk ) => $this->db->table( 'block_content' )->whereIn( 'id', $chunk )->select( 'uuid' )->get() )
             ->pluck( 'uuid' )->map( strval( ... ) )->all();
+    }
+
+
+    /**
+     * Returns the IDs of the custom blocks changed since the time, fetched only once for the changed nodes and blocks.
+     *
+     * @param int $since Unix timestamp
+     * @return array<int, int|string> Block IDs
+     */
+    protected function changedBlockIds( int $since ): array
+    {
+        return $this->changedBlocks[$since] ??= $this->db->table( 'block_content_field_data' )->where( 'changed', '>=', $since )->distinct()->pluck( 'id' )->all();
     }
 
 
@@ -163,7 +196,7 @@ class V8 extends Reader
      * @param int $since Unix timestamp
      * @return Collection<int, \stdClass>
      */
-    public function changedLinks( string $menu, int $since ): Collection
+    protected function changedLinks( string $menu, int $since ): Collection
     {
         if( !$this->hasColumn( 'menu_link_content_data', 'changed' ) ) {
             return Collection::make();
@@ -254,10 +287,7 @@ class V8 extends Reader
      */
     public function drafts( array $nids ): Collection
     {
-        return Database::chunked( $nids, fn( $chunk ) => $this->db->table( 'node_field_revision as r' )
-            ->join( 'node_field_data as d', fn( $join ) => $join->on( 'd.nid', '=', 'r.nid' )->on( 'd.langcode', '=', 'r.langcode' ) )
-            ->whereIn( 'r.nid', $chunk )
-            ->whereColumn( 'r.vid', '>', 'd.vid' )
+        return Database::chunked( $nids, fn( $chunk ) => $this->newerRevisions( $chunk )
             ->when( $this->hasColumn( 'node_field_revision', 'revision_translation_affected' ), fn( $query ) => $query->where( 'r.revision_translation_affected', 1 ) )
             ->orderBy( 'r.vid' )
             ->get( ['r.nid', 'r.langcode', 'r.vid', 'r.title'] )
@@ -275,9 +305,9 @@ class V8 extends Reader
      */
     public function entities( string $table, string $column, array $values ): Collection
     {
-        // only the used columns of the terms are fetched because their descriptions can be large
-        $columns = $table === 'taxonomy_term_field_data'
-            ? ['tid', 'langcode', 'name', 'default_langcode', ...( $this->hasColumn( $table, 'status' ) ? ['status'] : [] )]
+        // only the used columns are fetched from tables with large columns
+        $columns = isset( self::ENTITY_COLUMNS[$table] )
+            ? [...self::ENTITY_COLUMNS[$table], ...( $this->hasColumn( $table, 'status' ) ? ['status'] : [] )]
             : ['*'];
 
         return $this->db->table( $table )->whereIn( $column, $values )->get( $columns );
@@ -319,7 +349,7 @@ class V8 extends Reader
 
         $grants = [];
         $rows = Database::chunked( $nids, fn( $ids ) => $this->db->table( 'node_access' )
-            ->whereIn( 'nid', $ids )->where( 'grant_view', '>', 0 )->get( ['nid', 'langcode', 'gid', 'realm'] ) );
+            ->whereIn( 'nid', $ids )->where( 'grant_view', '>', 0 )->get( ['nid', 'langcode', 'fallback', 'gid', 'realm'] ) );
 
         foreach( $rows as $row ) {
             $grants[(int) $row->nid][] = $row;
@@ -334,7 +364,7 @@ class V8 extends Reader
      */
     public function has( string $table ): bool
     {
-        return $this->tables[$table] ??= $this->db->getSchemaBuilder()->hasTable( $table );
+        return $this->tables->has( $table );
     }
 
 
@@ -343,12 +373,14 @@ class V8 extends Reader
      */
     public function hasColumn( string $table, string $column ): bool
     {
-        return $this->tables["{$table}.{$column}"] ??= $this->has( $table ) && $this->db->getSchemaBuilder()->hasColumn( $table, $column );
+        return $this->tables->hasColumn( $table, $column );
     }
 
 
     /**
-     * Fetches the enabled links of the menu ordered by weight and title.
+     * Fetches the links of the menu ordered by weight and title.
+     *
+     * Disabled links are fetched too because Drupal doesn't show the links below them either, see Tree.
      *
      * @param string $name Menu name, e.g. "main"
      * @return Collection<int, \stdClass>
@@ -361,7 +393,6 @@ class V8 extends Reader
 
         return $this->db->table( 'menu_link_content_data' )
             ->where( 'menu_name', $name )
-            ->where( 'enabled', 1 )
             ->orderBy( 'weight', 'asc' )
             ->orderBy( 'title', 'asc' )
             ->get();
@@ -391,15 +422,35 @@ class V8 extends Reader
     /**
      * Fetches the enabled redirects of the Redirect module.
      *
-     * The redirects are read in chunks, so all of them aren't kept in memory at once.
+     * The redirects are read in chunks, so all of them aren't kept in memory at once. Redirects of URLs with
+     * query strings like "foo?x=1" are skipped because Pagible pages only match the URL path.
      *
-     * @return iterable<int, \stdClass> Rows with "redirect_source__path", "redirect_redirect__uri" and "language"
+     * @return \Generator<int, \stdClass> Rows with "redirect_source__path", "redirect_redirect__uri" and "language"
      */
-    public function redirects(): iterable
+    public function redirects(): \Generator
     {
-        return $this->db->table( 'redirect' )
+        $query = $this->hasColumn( 'redirect', 'redirect_source__query' ) ? ['redirect_source__query'] : [];
+        $rows = $this->db->table( 'redirect' )
             ->when( $this->hasColumn( 'redirect', 'enabled' ), fn( $query ) => $query->where( 'enabled', 1 ) )
-            ->select( ['rid', 'language', 'redirect_source__path', 'redirect_redirect__uri'] )->lazyById( 1000, 'rid' );
+            ->select( ['rid', 'language', 'redirect_source__path', 'redirect_redirect__uri', ...$query] )->lazyById( 1000, 'rid' );
+        $count = 0;
+
+        foreach( $rows as $row )
+        {
+            // the query is stored serialized like "a:1:{s:1:"x";s:1:"1";}" or as NULL/"a:0:{}" without query
+            if( !empty( Database::unserializeArray( $row->redirect_source__query ?? null ) ) )
+            {
+                $count++;
+                continue;
+            }
+
+            unset( $row->redirect_source__query );
+            yield $row;
+        }
+
+        if( $count ) {
+            ( $this->warn )( "Skipped {$count} redirects with query strings in their source URL, only redirects of URL paths are supported" );
+        }
     }
 
 
@@ -431,11 +482,32 @@ class V8 extends Reader
             : [];
 
         // custom blocks referenced by fields are shared elements updated when a referencing node is imported
-        $bids = $this->hasColumn( 'block_content_field_data', 'changed' )
-            ? $this->db->table( 'block_content_field_data' )->where( 'changed', '>=', $since )->distinct()->pluck( 'id' )->all()
-            : [];
+        $bids = $this->hasColumn( 'block_content_field_data', 'changed' ) ? $this->changedBlockIds( $since ) : [];
 
-        foreach( $mids || $bids ? $fields : [] as $table => [$type, $field, $target] )
+        if( $mids || $bids ) {
+            $ids = $this->referencedEntities( $ids, $fields, $mids, $bids, $uuids );
+        }
+
+        $ids['node'] = $this->paragraphParents( $ids['node'], array_keys( $ids['paragraph'] ) );
+        unset( $ids['node'][0] );
+
+        return array_keys( $ids['node'] );
+    }
+
+
+    /**
+     * Adds the IDs of the nodes and paragraphs which reference or embed the media or custom blocks.
+     *
+     * @param array{node: array<int, bool>, paragraph: array<int, bool>} $ids Node and paragraph IDs as keys
+     * @param array<string, array{0: string, 1: string, 2: string}> $fields Entity type, field name and "block_content", "media" or "text" by field table
+     * @param array<int, int|string> $mids IDs of the media
+     * @param array<int, int|string> $bids IDs of the custom blocks
+     * @param array<int, string> $uuids UUIDs of the media embedded in text fields
+     * @return array{node: array<int, bool>, paragraph: array<int, bool>} Node and paragraph IDs as keys including the referencing ones
+     */
+    protected function referencedEntities( array $ids, array $fields, array $mids, array $bids, array $uuids ): array
+    {
+        foreach( $fields as $table => [$type, $field, $target] )
         {
             if( !isset( $ids[$type] ) || !$this->has( $table ) ) {
                 continue;
@@ -452,10 +524,20 @@ class V8 extends Reader
             }
         }
 
-        // paragraphs can be nested in other paragraphs
-        $pids = array_keys( $ids['paragraph'] );
+        return $ids;
+    }
 
-        for( $level = 0; $pids && $level < 10 && $this->has( 'paragraphs_item_field_data' ); $level++ )
+
+    /**
+     * Adds the IDs of the nodes the paragraphs belong to, following paragraphs nested in other paragraphs.
+     *
+     * @param array<int, bool> $nids Node IDs as keys
+     * @param array<int, int|string> $pids Paragraph IDs
+     * @return array<int, bool> Node IDs as keys including the ones of the paragraphs
+     */
+    protected function paragraphParents( array $nids, array $pids ): array
+    {
+        for( $level = 0; $pids && $level < Schema::MAX_DEPTH && $this->has( 'paragraphs_item_field_data' ); $level++ )
         {
             $rows = Database::chunked( $pids, fn( $chunk ) => $this->db->table( 'paragraphs_item_field_data' )->whereIn( 'id', $chunk )
                 ->select( 'parent_id', 'parent_type' )->distinct()->get() );
@@ -464,16 +546,14 @@ class V8 extends Reader
             foreach( $rows as $row )
             {
                 if( $row->parent_type === 'node' ) {
-                    $ids['node'][(int) $row->parent_id] = true;
+                    $nids[(int) $row->parent_id] = true;
                 } elseif( $row->parent_type === 'paragraph' ) {
                     $pids[] = $row->parent_id;
                 }
             }
         }
 
-        unset( $ids['node'][0] );
-
-        return array_keys( $ids['node'] );
+        return $nids;
     }
 
 
@@ -488,11 +568,8 @@ class V8 extends Reader
      */
     protected function distinctIds( array $ids, array $values, \Closure $query, string $column ): array
     {
-        foreach( array_chunk( array_values( array_unique( $values ) ), \Aimeos\Cms\DB::IN_SIZE ) as $chunk )
-        {
-            foreach( $query( $chunk )->distinct()->pluck( $column ) as $id ) {
-                $ids[(int) $id] = true;
-            }
+        foreach( Database::chunked( $values, fn( $chunk ) => $query( $chunk )->distinct()->pluck( $column ) ) as $id ) {
+            $ids[(int) $id] = true;
         }
 
         return $ids;
@@ -507,8 +584,8 @@ class V8 extends Reader
      */
     public function termIds( array $vocabularies ): array
     {
-        return $this->db->table( 'taxonomy_term_field_data' )->where( 'default_langcode', 1 )->whereIn( 'vid', $vocabularies )
-            ->when( $this->hasColumn( 'taxonomy_term_field_data', 'status' ), fn( $query ) => $query->where( 'status', 1 ) )
+        return $this->termIds[implode( "\0", $vocabularies )] ??= $this->db->table( 'taxonomy_term_field_data' )->where( 'default_langcode', 1 )->whereIn( 'vid', $vocabularies )
+            ->tap( fn( $query ) => $this->publishedTerms( $query ) )
             ->orderBy( 'tid' )->pluck( 'tid' )->map( fn( $tid ) => (int) $tid )->all();
     }
 
@@ -517,7 +594,8 @@ class V8 extends Reader
      * Streams the nodes tagged with the terms, sticky and newest first.
      *
      * The rows are streamed instead of fetched at once because terms can tag lots of nodes. If the rows
-     * are limited, each term is fetched on its own so not more rows than the limit are transferred per term.
+     * are limited, terms tagging more nodes than the limit are fetched on their own so not more rows than the
+     * limit are transferred per term, the others are fetched together.
      *
      * @param array<int, int> $tids Term IDs
      * @param int|null $limit Maximum number of rows fetched per term or NULL for all
@@ -581,20 +659,40 @@ class V8 extends Reader
     {
         return Database::chunked( $tids, fn( $ids ) => $this->db->table( 'taxonomy_term_field_data' )
             ->where( 'default_langcode', 0 )->whereIn( 'tid', $ids )
-            ->when( $this->hasColumn( 'taxonomy_term_field_data', 'status' ), fn( $query ) => $query->where( 'status', 1 ) )
+            ->tap( fn( $query ) => $this->publishedTerms( $query ) )
             ->orderBy( 'langcode' )->get() );
     }
 
 
     /**
-     * Returns the tracker which detects the changes by the modification dates.
+     * Restricts the query to the published terms if the terms have a status.
      *
+     * @param Builder $query Query of the taxonomy_term_field_data table
+     */
+    protected function publishedTerms( Builder $query ): Builder
+    {
+        return $query->when( $this->hasColumn( 'taxonomy_term_field_data', 'status' ), fn( $query ) => $query->where( 'status', 1 ) );
+    }
+
+
+    /**
+     * Returns the IDs of the nodes whose menu links, terms, media or custom blocks changed since the time.
+     *
+     * Media and custom blocks are found by the reference fields of the nodes and their paragraphs
+     * and by their UUIDs embedded in the text fields.
+     *
+     * @param int $since Unix timestamp of the --since option
      * @param string $menu Name of the menu used for the page hierarchy
      * @param \Closure(\stdClass): ?int $nodeId Returns the node ID of a menu link
+     * @param array<string, array{0: string, 1: string, 2: string}> $fields Entity type, field name and "block_content", "media" or "text" by field table
+     * @return array<int, int> Node IDs
      */
-    public function tracker( string $menu, \Closure $nodeId ): Tracker
+    public function changedNodes( int $since, string $menu, \Closure $nodeId, array $fields ): array
     {
-        return new V8Tracker( $this, $menu, $nodeId );
+        // the titles of the menu links are used as page names
+        $linked = $this->changedLinks( $menu, $since )->map( $nodeId )->all();
+
+        return array_values( array_unique( array_map( intval( ... ), array_filter( [...$linked, ...$this->referencing( $since, $fields )] ) ) ) );
     }
 
 
@@ -649,20 +747,24 @@ class V8 extends Reader
      */
     protected function embedding( string $table, string $field, array $uuids ): array
     {
+        if( !$uuids ) {
+            return [];
+        }
+
+        $deleted = $this->hasColumn( $table, 'deleted' );
+
         if( count( $uuids ) <= self::LIKE_SIZE )
         {
-            return $uuids ? $this->db->table( $table )->where( function( $query ) use ( $uuids, $field ) {
+            return $this->db->table( $table )->where( function( $query ) use ( $uuids, $field ) {
                 foreach( $uuids as $uuid ) {
                     $query->orWhere( "{$field}_value", 'like', "%{$uuid}%" );
                 }
-            } )->pluck( 'entity_id' )->all() : [];
+            } )->when( $deleted, fn( $query ) => $query->where( 'deleted', 0 ) )->pluck( 'entity_id' )->all();
         }
 
         // the words in the texts are looked up instead of testing each text for all UUIDs
         $set = array_flip( array_map( strtolower( ... ), $uuids ) );
         $ids = [];
-
-        $deleted = $this->hasColumn( $table, 'deleted' );
         $last = null;
 
         do
@@ -711,7 +813,7 @@ class V8 extends Reader
      */
     protected function nodeColumns(): array
     {
-        return $this->nodeColumns ??= array_values( array_intersect( self::NODE_COLUMNS, $this->db->getSchemaBuilder()->getColumnListing( 'node_field_data' ) ) );
+        return $this->nodeColumns ??= array_values( array_filter( self::NODE_COLUMNS, fn( $column ) => $this->hasColumn( 'node_field_data', $column ) ) );
     }
 
 

@@ -7,14 +7,35 @@
 
 namespace Aimeos\Cms\Import\Statamic;
 
+use Aimeos\Cms\Import\Elements;
+use Aimeos\Cms\Import\Tags;
+use Aimeos\Cms\Utils;
+
 
 /**
- * Converts Statamic Bard ProseMirror nodes into Markdown and plain text.
+ * Converts Statamic Bard ProseMirror nodes into Pagible content elements, Markdown and plain text.
+ *
+ * @phpstan-import-type ContentElements from Elements
  */
 class Bard
 {
-    /** Regular expression matching the characters with a meaning in Markdown text */
-    protected const ESCAPE_PATTERN = '/([\\\\`*_\[\]<>~|])/';
+    /** Types of the Bard nodes at the top level of Bard content */
+    protected const BARD_TYPES = ['paragraph', 'heading', 'bulletList', 'orderedList', 'blockquote', 'codeBlock', 'set', 'image', 'horizontalRule', 'table', 'doc'];
+
+    /** Keys of Bard nodes, Replicator sets have other fields */
+    protected const BARD_KEYS = ['type', 'attrs', 'content', 'marks', 'text'];
+
+    /** Types of the Bard nodes at the top level of inline Bard content, which has no paragraphs */
+    protected const INLINE_TYPES = ['text', 'hardBreak'];
+
+    /** Pagible languages of the Statamic Code field modes which differ */
+    protected const CODE_LANGUAGES = [
+        'htmlmixed' => 'html', 'text/x-java' => 'java', 'gfm' => 'markdown', 'jsx' => 'javascript',
+        'yaml-frontmatter' => 'yaml', 'text/x-objectivec' => 'objectivec', 'clike' => 'c',
+    ];
+
+    /** Regular expression matching the characters with a meaning in Markdown text and the ampersands of entity-like text like "&copy;" */
+    protected const ESCAPE_PATTERN = '/([\\\\`*_\[\]<>~|]|&(?=#?[a-z0-9]+;))/i';
 
     /** HTML tags of the marks used if their Markdown syntax directly follows the closing syntax of other marks */
     protected const HTML_TAGS = ['bold' => ['<strong>', '</strong>'], 'italic' => ['<em>', '</em>'], 'strike' => ['<del>', '</del>']];
@@ -24,9 +45,85 @@ class Bard
      * Initializes the converter.
      *
      * @param \Closure(string): ?string $link Returns the URL of the link target or NULL if it can't be linked
+     * @param (\Closure(string, string): ?string)|null $image Imports the image by the "src" and alt text of a Bard image node and returns the file ID
+     * @param (\Closure(array<mixed>): ?ContentElements)|null $set Converts the values of a Bard set including its type into content elements
+     * @param (\Closure(string, string): void)|null $warn Shows a warning only once for the key
      */
-    public function __construct( protected \Closure $link )
+    public function __construct( protected \Closure $link, protected ?\Closure $image = null, protected ?\Closure $set = null, protected ?\Closure $warn = null )
     {
+    }
+
+
+    /**
+     * Converts Bard ProseMirror content into Pagible content elements.
+     *
+     * @param array<mixed> $value Bard doc node, list of Bard nodes or inline Bard content
+     * @return ContentElements
+     */
+    public function content( array $value ): array
+    {
+        $contents = [];
+        $buffer = '';
+
+        foreach( self::unwrap( $value ) as $node )
+        {
+            if( !is_array( $node ) ) {
+                continue;
+            }
+
+            // images are inline nodes in Bard paragraphs, the paragraph is split at the images
+            if( ( $node['type'] ?? '' ) === 'paragraph' && $this->hasImage( $node, false ) )
+            {
+                array_push( $contents, ...$this->paragraphContent( $node, $buffer ) );
+                continue;
+            }
+
+            if( $this->warn && !in_array( $node['type'] ?? '', ['paragraph', 'image', 'set'], true ) && $this->hasImage( $node, true ) ) {
+                ( $this->warn )( 'bard:image', "Images in Bard lists, quotes and tables aren't imported, only images in paragraphs" );
+            }
+
+            $content = match( $node['type'] ?? '' ) {
+                'heading' => self::heading( $node['attrs']['level'] ?? 2, $this->text( $node ) ),
+                'codeBlock' => Elements::content( Elements::create( 'code', [
+                    'language' => self::language( (string) ( $node['attrs']['language'] ?? '' ) ),
+                    'text' => $this->text( $node ),
+                ] ) ),
+                // disabled sets are hidden by Statamic
+                'set' => ( $node['attrs']['enabled'] ?? true ) !== false && $this->set ? ( $this->set )( (array) ( $node['attrs']['values'] ?? [] ) ) ?? Elements::content() : Elements::content(),
+                'image' => $this->imageContent( $node ) ?? Elements::content(),
+                'horizontalRule' => Elements::content( Elements::create( 'html', ['text' => '<hr>'] ) ),
+                'table' => ( $table = $this->table( $node ) ) ? Elements::content( Elements::create( 'table', ['title' => '', 'header' => $table['header'], 'table' => $table['rows']] ) ) : Elements::content(),
+                default => null,
+            };
+
+            if( $content === null ) {
+                $buffer .= $this->markdown( $node );
+                continue;
+            }
+
+            $contents[] = $this->flush( $buffer );
+            $contents[] = $content;
+        }
+
+        $contents[] = $this->flush( $buffer );
+
+        return Elements::merge( ...$contents );
+    }
+
+
+    /**
+     * Returns a text element for the Markdown text or an HTML element if it contains superscript or subscript text.
+     *
+     * @param string $markdown Markdown text converted from Bard nodes
+     * @return array<string, mixed> Content element
+     */
+    public static function element( string $markdown ): array
+    {
+        if( self::hasHtml( $markdown ) ) {
+            return Elements::create( 'html', ['text' => trim( Utils::html( Markdown::gfm( $markdown ) ) )] );
+        }
+
+        return Elements::create( 'text', ['text' => $markdown] );
     }
 
 
@@ -40,7 +137,9 @@ class Bard
         return match( $node['type'] ?? '' ) {
             'text' => $this->inline( ['content' => [$node]] ),
             'paragraph' => $this->paragraph( $node ),
-            'heading' => str_repeat( '#', self::level( $node['attrs']['level'] ?? 2 ) ) . ' ' . trim( $this->inline( $node ) ) . "\n\n",
+            // line breaks would end the heading, so they are spaces, and "#" at the end would be the closing sequence
+            'heading' => str_repeat( '#', self::level( $node['attrs']['level'] ?? 2 ) ) . ' '
+                . (string) preg_replace( '/(^|\s)#(?=#*$)/', '$1\\\\#', trim( (string) preg_replace( '/[ \t]*\n\s*/', ' ', $this->inline( $node ) ) ) ) . "\n\n",
             'bulletList' => $this->list( $node, fn( int $idx ) => '- ' ),
             'orderedList' => $this->list( $node, fn( int $idx ) => ( (int) ( $node['attrs']['start'] ?? $node['attrs']['order'] ?? 1 ) + $idx ) . '. ' ),
             'blockquote' => $this->blockquote( $node ),
@@ -57,13 +156,51 @@ class Bard
     /**
      * Tests if the Markdown text contains HTML tags added by the converter for marks without Markdown syntax.
      *
-     * Tags in the text of the Bard nodes are escaped, so only the tags of the marks are found.
+     * Tags in the text of the Bard nodes are escaped, so only the tags of the marks are found. Code blocks and
+     * code spans aren't escaped because Markdown shows their text as it is, so they are removed before.
      *
      * @param string $markdown Markdown text
      */
     public static function hasHtml( string $markdown ): bool
     {
+        // fenced code blocks, also indented in lists and unclosed ones up to the end, and code spans
+        $markdown = (string) preg_replace( '/^[ \t>]*(`{3,}(?=[^`\n]*$)|~{3,}).*?(?:^[ \t>]*\1[`~]*[ \t]*$|\z)/ms', '', $markdown );
+        $markdown = (string) preg_replace( '/(?<![\\\\`])(`+)(?!`).+?(?<!`)\1(?!`)/s', '', $markdown );
+
         return preg_match( '/(?<!\\\\)<(?:su[bp]>|u>|small>|strong>|em>|del>|a\s)/', $markdown ) === 1;
+    }
+
+
+    /**
+     * Tests if the value looks like Bard ProseMirror content.
+     *
+     * Replicator sets can be named like Bard nodes, e.g. "image", but have other fields than Bard nodes.
+     *
+     * @param array<mixed> $value Field value
+     */
+    public static function isBard( array $value ): bool
+    {
+        if( ( $value['type'] ?? null ) === 'doc' ) {
+            return true;
+        }
+
+        $first = $value[0] ?? null;
+
+        return array_is_list( $value ) && is_array( $first ) && in_array( $first['type'] ?? null, static::BARD_TYPES, true )
+            && array_diff( array_keys( $first ), static::BARD_KEYS ) === [] || self::isInline( $value );
+    }
+
+
+    /**
+     * Returns the Pagible language of the Statamic Code field mode.
+     *
+     * @param string $mode Code field mode like "htmlmixed" or "php"
+     * @return string Pagible language like "html" or "php"
+     */
+    public static function language( string $mode ): string
+    {
+        $mode = strtolower( trim( $mode ) );
+        return static::CODE_LANGUAGES[$mode] ?? $mode;
     }
 
 
@@ -81,6 +218,19 @@ class Bard
         }
 
         return min( max( is_numeric( $level ) ? (int) $level : 2, 1 ), 6 );
+    }
+
+
+    /**
+     * Returns a heading element with the title in a single line.
+     *
+     * @param mixed $level Heading level like 2 or "h2", see level()
+     * @param string $title Title of the heading
+     * @return ContentElements
+     */
+    public static function heading( mixed $level, string $title ): array
+    {
+        return Elements::content( Elements::create( 'heading', ['level' => self::level( $level ), 'title' => Tags::collapse( $title )] ) );
     }
 
 
@@ -216,9 +366,37 @@ class Bard
      */
     protected function blockquote( array $node ): string
     {
-        $lines = explode( "\n", trim( $this->inline( $node ) ) );
+        return self::quote( trim( $this->inline( $node ) ) ) . "\n\n";
+    }
 
-        return implode( "\n", array_map( fn( $line ) => rtrim( '> ' . $line ), $lines ) ) . "\n\n";
+
+    /**
+     * Prefixes the lines of the Markdown text with "> " to make it a blockquote.
+     *
+     * @param string $md Markdown text
+     * @return string Markdown blockquote without trailing spaces
+     */
+    public static function quote( string $md ): string
+    {
+        return implode( "\n", array_map( fn( $line ) => rtrim( '> ' . $line ), explode( "\n", $md ) ) );
+    }
+
+
+    /**
+     * Returns the Markdown link destination of the URL in angle brackets.
+     *
+     * Backslashes before punctuation would be removed and entities like "&copy;" decoded when the Markdown is
+     * rendered, and backslash escapes don't prevent decoding entities in link destinations. Line breaks would end
+     * the link destination, so tabs and line breaks are removed like browsers do and other control characters encoded.
+     *
+     * @param string $url Link target
+     * @return string Link destination like "<https://example.com/a%20b>"
+     */
+    public static function destination( string $url ): string
+    {
+        $url = (string) preg_replace_callback( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', fn( $m ) => rawurlencode( $m[0] ), str_replace( ["\t", "\n", "\r"], '', $url ) );
+        $url = str_replace( ['\\', '<', '>', ' '], ['\\\\', '%3C', '%3E', '%20'], $url );
+        return '<' . (string) preg_replace( '/&(?=#?[a-z0-9]+;)/i', '&amp;', $url ) . '>';
     }
 
 
@@ -238,11 +416,11 @@ class Bard
             if( is_array( $child ) ) {
                 $parts[] = trim( in_array( $child['type'] ?? '', ['paragraph', 'heading'], true )
                     ? $this->paragraph( ['content' => $child['content'] ?? []] )
-                    : $this->escape( $this->text( $child ) ) );
+                    : self::escape( $this->text( $child ) ) );
             }
         }
 
-        return trim( (string) preg_replace( '/\s+/', ' ', implode( ' ', array_filter( $parts, fn( $part ) => $part !== '' ) ) ) );
+        return Tags::collapse( implode( ' ', array_filter( $parts, fn( $part ) => $part !== '' ) ) );
     }
 
 
@@ -251,7 +429,7 @@ class Bard
      *
      * @param string $text Plain text
      */
-    protected function escape( string $text ): string
+    public static function escape( string $text ): string
     {
         return static::unlink( (string) preg_replace( self::ESCAPE_PATTERN, '\\\\$1', $text ) );
     }
@@ -284,10 +462,23 @@ class Bard
      */
     protected function code( string $code ): string
     {
-        preg_match_all( '/`+/', $code, $matches );
-        $fence = str_repeat( '`', max( [3, ...array_map( fn( $ticks ) => strlen( $ticks ) + 1, $matches[0] )] ) );
+        $fence = self::fence( $code, 3 );
 
         return $fence . "\n" . $code . "\n" . $fence . "\n\n";
+    }
+
+
+    /**
+     * Returns the backticks enclosing the code, longer than the longest sequence of backticks in the code.
+     *
+     * @param string $code Code text
+     * @param int $min Minimum number of backticks, 3 for code blocks and 1 for code spans
+     * @return string Backticks
+     */
+    protected static function fence( string $code, int $min ): string
+    {
+        preg_match_all( '/`+/', $code, $matches );
+        return str_repeat( '`', max( [$min, ...array_map( fn( $ticks ) => strlen( $ticks ) + 1, $matches[0] )] ) );
     }
 
 
@@ -440,12 +631,11 @@ class Bard
 
         // code isn't escaped because Markdown shows its text as it is, the backticks are longer than the ones in the code
         if( array_filter( $marks, fn( $mark ) => ( $mark['type'] ?? '' ) === 'code' ) ) {
-            preg_match_all( '/`+/', $text, $matches );
-            $ticks = str_repeat( '`', max( [1, ...array_map( fn( $run ) => strlen( $run ) + 1, $matches[0] )] ) );
+            $ticks = self::fence( $text, 1 );
             return $ticks . ( str_starts_with( $text, '`' ) || str_ends_with( $text, '`' ) ? " {$text} " : $text ) . $ticks;
         }
 
-        return $this->escape( $text );
+        return self::escape( $text );
     }
 
 
@@ -504,9 +694,9 @@ class Bard
             return null;
         }
 
-        $title = is_string( $title = $mark['attrs']['title'] ?? null ) ? trim( (string) preg_replace( '/\s+/', ' ', $title ) ) : '';
+        $title = is_string( $title = $mark['attrs']['title'] ?? null ) ? Tags::collapse( $title ) : '';
 
-        $rel = is_string( $rel = $mark['attrs']['rel'] ?? null ) ? trim( (string) preg_replace( '/\s+/', ' ', strtolower( $rel ) ) ) : '';
+        $rel = is_string( $rel = $mark['attrs']['rel'] ?? null ) ? Tags::collapse( strtolower( $rel ) ) : '';
         $blank = ( $mark['attrs']['target'] ?? null ) === '_blank';
 
         if( $blank || $rel !== '' )
@@ -517,7 +707,7 @@ class Bard
 
         $title = $title !== '' ? ' "' . str_replace( ['\\', '"'], ['\\\\', '\\"'], $title ) . '"' : '';
 
-        return ['[', '](<' . str_replace( ['<', '>', ' '], ['%3C', '%3E', '%20'], $url ) . '>' . $title . ')'];
+        return ['[', '](' . self::destination( $url ) . $title . ')'];
     }
 
 
@@ -531,8 +721,165 @@ class Bard
      */
     protected function paragraph( array $node ): string
     {
-        $md = (string) preg_replace( ['/^(\s*)([#>+=-])/m', '/^(\s*\d+)([.)])/m'], ['$1\\\\$2', '$1\\\\$2'], $this->inline( $node ) );
+        return self::escapeStarts( $this->inline( $node ) ) . "\n\n";
+    }
 
-        return $md . "\n\n";
+
+    /**
+     * Escapes the characters at the start of the lines which would make the text a heading, list or quote.
+     *
+     * The line before a heading underlined by "=" or "-" is protected too.
+     *
+     * @param string $md Inline Markdown text
+     * @return string Markdown text which stays a paragraph
+     */
+    public static function escapeStarts( string $md ): string
+    {
+        return (string) preg_replace( ['/^(\s*)([#>+=-])/m', '/^(\s*\d+)([.)])/m'], ['$1\\\\$2', '$1\\\\$2'], $md );
+    }
+
+
+    /**
+     * Returns the accumulated Markdown text as text element and empties the buffer.
+     *
+     * @param string $buffer Markdown text
+     * @return ContentElements|null
+     */
+    protected function flush( string &$buffer ): ?array
+    {
+        $text = trim( $buffer );
+        $buffer = '';
+
+        return $text !== '' ? Elements::content( self::element( $text ) ) : null;
+    }
+
+
+    /**
+     * Tests if the Bard node contains images.
+     *
+     * @param array<mixed> $node Bard node
+     * @param bool $deep TRUE to test all descendants, FALSE to test the child nodes only
+     */
+    protected function hasImage( array $node, bool $deep ): bool
+    {
+        foreach( (array) ( $node['content'] ?? [] ) as $child )
+        {
+            if( is_array( $child ) && ( ( $child['type'] ?? '' ) === 'image' || $deep && $this->hasImage( $child, true ) ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Converts a Bard image node into a Pagible image element.
+     *
+     * @param array<mixed> $node Bard image node
+     * @return ContentElements|null
+     */
+    protected function imageContent( array $node ): ?array
+    {
+        $src = $node['attrs']['src'] ?? '';
+
+        if( !is_string( $src ) || !$this->image ) {
+            return null;
+        }
+
+        return Elements::imageContent( ( $this->image )( $src, (string) ( $node['attrs']['alt'] ?? '' ) ) );
+    }
+
+
+    /**
+     * Tests if the value looks like inline Bard content, i.e. text nodes without paragraphs.
+     *
+     * Bard fields with the "inline" option store their text nodes and line breaks only.
+     *
+     * @param array<mixed> $value Field value
+     */
+    protected static function isInline( array $value ): bool
+    {
+        return self::listOf( $value, fn( $node ) => is_array( $node ) && in_array( $node['type'] ?? null, static::INLINE_TYPES, true )
+            && array_diff( array_keys( $node ), static::BARD_KEYS ) === [] && ( $node['type'] !== 'text' || is_string( $node['text'] ?? null ) ) );
+    }
+
+
+    /**
+     * Tests if the value is a non-empty list whose items all pass the test.
+     *
+     * @param array<mixed> $value Field value
+     * @param \Closure(mixed): bool $test Tests an item of the list
+     */
+    public static function listOf( array $value, \Closure $test ): bool
+    {
+        if( $value === [] || !array_is_list( $value ) ) {
+            return false;
+        }
+
+        foreach( $value as $item )
+        {
+            if( !$test( $item ) ) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Converts a Bard paragraph containing images into text and image elements.
+     *
+     * The text before an image is added to the buffer and returned with the image element, the text
+     * after the last image remains in the buffer.
+     *
+     * @param array<mixed> $node Bard paragraph node
+     * @param string $buffer Markdown text which isn't converted yet
+     * @return array<int, ContentElements|null> Text and image elements
+     */
+    protected function paragraphContent( array $node, string &$buffer ): array
+    {
+        $contents = [];
+        $part = [];
+
+        foreach( (array) ( $node['content'] ?? [] ) as $child )
+        {
+            if( !is_array( $child ) || ( $child['type'] ?? '' ) !== 'image' )
+            {
+                $part[] = $child;
+                continue;
+            }
+
+            if( $part !== [] ) {
+                $buffer .= $this->markdown( ['content' => $part] + $node );
+                $part = [];
+            }
+
+            $contents[] = $this->flush( $buffer );
+            $contents[] = $this->imageContent( $child );
+        }
+
+        if( $part !== [] ) {
+            $buffer .= $this->markdown( ['content' => $part] + $node );
+        }
+
+        return $contents;
+    }
+
+
+    /**
+     * Returns the content of a Bard doc node or the Bard nodes, inline Bard content wrapped in a paragraph.
+     *
+     * @param array<mixed> $value Bard doc node or list of Bard nodes
+     * @return array<mixed> Bard nodes
+     */
+    public static function unwrap( array $value ): array
+    {
+        if( self::isInline( $value ) ) {
+            return [['type' => 'paragraph', 'content' => $value]];
+        }
+
+        return ( $value['type'] ?? null ) === 'doc' ? (array) ( $value['content'] ?? [] ) : $value;
     }
 }

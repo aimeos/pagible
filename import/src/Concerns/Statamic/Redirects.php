@@ -7,9 +7,7 @@
 
 namespace Aimeos\Cms\Concerns\Statamic;
 
-use Aimeos\Cms\Import\Statamic\Content;
-use Aimeos\Cms\Import\Status;
-use Aimeos\Cms\Models\PageView;
+use Aimeos\Cms\Import\Statamic\Assets;
 
 
 /**
@@ -19,8 +17,10 @@ trait Redirects
 {
     /** @var array<string, int|string|null> IDs of the first child entries used by "@child" redirects by ID of the entries in the trees */
     protected array $childIds = [];
-    /** @var array{0: int|string|null|false, 1: string|null} First child entry and site handle of the converted entry for "@child" links */
-    protected array $current = [false, null];
+    /** ID of the first child entry of the converted entry for "@child" links or FALSE if the entry isn't in a tree */
+    protected int|string|null|false $linkChild = false;
+    /** Site handle of the converted translation whose links refer to its site or NULL for entries of the default site */
+    protected ?string $linkSite = null;
 
 
     /**
@@ -28,6 +28,7 @@ trait Redirects
      *
      * Redirects can point to URLs, entries like "entry::ID", assets or the first child entry by "@child".
      * Redirects to "404" show the not found page and the entries are disabled by status() instead.
+     * Links to entries use the site and child set by entryPage().
      *
      * @param array<string, mixed> $data Decoded entry data
      * @param int|string|null|false $child ID of the first child entry in the tree or FALSE if the entry isn't in a tree
@@ -37,9 +38,6 @@ trait Redirects
      */
     protected function redirect( array $data, int|string|null|false $child, string $title, ?string $site = null ): ?string
     {
-        // redirects are resolved before the content, so links to entries must use the site of this entry
-        $this->current = [$child, $site];
-
         if( ( $value = $this->redirectValue( $data ) ) === null || $this->notFound( $data, $child ) !== null ) {
             return null;
         }
@@ -58,10 +56,42 @@ trait Redirects
 
 
     /**
+     * Tests if the entries which the redirects point to exist and are published at once.
+     *
+     * @param array<int, array<string, mixed>> $data Decoded data of the entries
+     */
+    protected function prefetchTargets( array $data ): void
+    {
+        $ids = [];
+
+        foreach( $data as $entry )
+        {
+            if( ( $id = $this->entryId( $this->redirectValue( $entry ) ) ) !== null && !isset( $this->paths[$id] ) ) {
+                $ids[] = $id;
+            }
+        }
+
+        $this->reader->prefetchEntries( $ids );
+    }
+
+
+    /**
+     * Returns the ID of the entry the redirect value refers to.
+     *
+     * @param string|null $value Redirect value like "entry::ID" or "statamic://entry::ID"
+     * @return string|null Entry ID or NULL if the value doesn't refer to an entry
+     */
+    protected function entryId( ?string $value ): ?string
+    {
+        return $value !== null && preg_match( '/^(?:statamic:\/\/)?entry::(.+)$/s', $value, $match ) ? $match[1] : null;
+    }
+
+
+    /**
      * Returns why Statamic shows the not found page instead of redirecting.
      *
      * Statamic shows the not found page for entries redirecting to "404" and if the redirect target doesn't
-     * exist, e.g. "@child" redirects of entries without children or links to deleted entries.
+     * exist, e.g. "@child" redirects of entries without children or links to deleted entries or drafts.
      *
      * @param array<string, mixed> $data Decoded entry data
      * @param int|string|null|false $child ID of the first child entry used by "@child" redirects or FALSE if the entry isn't in a tree
@@ -83,8 +113,8 @@ trait Redirects
             return 'it redirects to its first child but isn\'t in a page tree, so Statamic can\'t resolve the redirect';
         }
 
-        if( $value !== null && preg_match( '/^(?:statamic:\/\/)?entry::(.+)$/s', $value, $match ) && !isset( $this->paths[$match[1]] ) && !$this->reader->hasEntry( $match[1] ) ) {
-            return "its redirect target \"{$value}\" doesn't exist, so Statamic shows the not found page";
+        if( ( $id = $this->entryId( $value ) ) !== null && !isset( $this->paths[$id] ) && !$this->reader->hasEntry( $id ) ) {
+            return "its redirect target \"{$value}\" doesn't exist or isn't published, so Statamic shows the not found page";
         }
 
         return null;
@@ -125,7 +155,8 @@ trait Redirects
 
         $local = $site !== null ? $this->localIds[$site][(string) $child] ?? null : null;
 
-        return ( $local !== null ? $this->localUrl( $local ) : null ) ?? ( isset( $this->paths[$child] ) ? '/' . $this->paths[$child] : null );
+        // the page of the default site is linked absolutely from translations with an own domain
+        return ( $local !== null ? $this->localUrl( $local ) : null ) ?? $this->pageUrl( (string) $child );
     }
 
 
@@ -144,72 +175,28 @@ trait Redirects
     protected function reference( string $ref, bool $localize = true ): ?string
     {
         if( $ref === '@child' ) {
-            return $this->childUrl( ...$this->current );
+            return $this->childUrl( $this->linkChild, $this->linkSite );
         }
 
         if( preg_match( '/^entry::(.+)$/s', $ref, $match ) )
         {
-            $site = $this->current[1];
+            $site = $this->linkSite;
             $root = $this->roots[$match[1]] ?? $match[1];
             $local = $localize && $site !== null ? $this->localIds[$site][$root] ?? null : null;
-            $url = $localize ? ( $site !== null ? ( $local !== null ? $this->localUrl( $local ) : null ) : $this->pageUrl( $root ) ) : null;
+            $url = match( true ) {
+                !$localize => null,
+                $site === null => $this->pageUrl( $root ),
+                $local !== null => $this->localUrl( $local ),
+                default => null,
+            };
 
             // links to entries without localized entry in the site refer to the linked entry
             return $url ?? $this->pageUrl( $match[1] ) ?? $this->localUrl( $match[1] );
         }
 
-        $url = $this->fileUrl( Content::asset( $ref, $this->container ) );
+        $url = $this->assets->url( Assets::asset( $ref, $this->container ) );
 
         // asset URLs without base URL can't be linked
         return preg_match( '#^(?:https?://|/)#i', $url ) ? $url : null;
-    }
-
-
-    /**
-     * Creates the redirect page or updates the one of a previous import.
-     *
-     * The page of an entry imported before the entry became a redirect becomes the redirect page.
-     *
-     * @param string $slug URL path of the redirect
-     * @param array<string, mixed> $pageData Page data from pageData() including the link target
-     * @param PageView $parent Parent page
-     * @return array{page: PageView, status: Status}|null Saved page and its status or NULL if the URL is used by another page
-     */
-    protected function saveRedirect( string $slug, array $pageData, PageView $parent ): ?array
-    {
-        $page = $this->pageByPath( $slug );
-
-        if( $page && $page->to === '' && $this->isImported( $page ) && !isset( $this->usedPages[$page->id ?? ''] ) ) {
-            return $this->storeLink( $pageData, $parent, $page );
-        }
-
-        return $this->saveLink( $slug, $pageData, $parent );
-    }
-
-
-    /**
-     * Returns the page of the entry or the redirect page of a previous import which uses the URL path.
-     *
-     * Entries which were redirects before replace their redirect pages.
-     *
-     * @param string $path URL path of the page
-     * @return PageView|null Page restored if it was trashed or NULL if no page uses the URL
-     * @throws \RuntimeException If the URL is used by a page which wasn't imported, was changed since or was saved by this import
-     */
-    #[\Override]
-    protected function previousPage( string $path ): ?PageView
-    {
-        $page = $this->pageByPath( $path );
-
-        if( $page && $page->to !== '' && $this->linkOwned( $page, ['lang' => $this->lang] ) && !isset( $this->usedPages[$page->id ?? ''] ) )
-        {
-            $this->usedPages[$page->id ?? ''] = true;
-            return $this->restore( $page );
-        }
-
-        // the fetched page is used by the parent method instead of fetching it again
-        $this->prefetchedPages[trim( $path, '/' )] = $page;
-
-        return parent::previousPage( $path );
     }
 }

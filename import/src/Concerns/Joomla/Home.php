@@ -15,7 +15,8 @@ use Aimeos\Cms\Models\PageView;
 /**
  * Imports the Joomla home menu item into the root page and the home menu items of the other languages into its variants.
  *
- * Requires the Shared trait used by the same class for the objects of the run and the shared methods.
+ * Requires the Translations trait used by the same class for the objects of the run (run and wiring),
+ * saveTranslations(), saveTranslation() and formerTranslations().
  */
 trait Home
 {
@@ -30,7 +31,7 @@ trait Home
      */
     protected function importHome( \stdClass $menuItem, PageView $root, bool $newRoot ): bool
     {
-        $link = Joomla\MenuLink::of( $menuItem );
+        $link = Joomla\MenuItem::of( $menuItem );
         $mode = $this->homeMode( $link );
 
         if( $mode === Joomla\HomeMode::Category )
@@ -47,11 +48,11 @@ trait Home
         }
 
         if( $mode === Joomla\HomeMode::Article ) {
-            return $this->importArticleHome( $menuItem, (int) $link->article(), $root, $newRoot );
+            return $this->importArticleHome( $menuItem, (int) $link->articleId(), $root, $newRoot );
         }
 
         // the reason is NULL if the article doesn't exist, the message isn't shown then
-        if( ( $id = $link->article() ) && ( $article = $this->pendingArticle( $id ) ) ) {
+        if( ( $id = $link->articleId() ) && ( $article = $this->pendingArticle( $id ) ) ) {
             $this->notice( 'Imported home page as normal page', Joomla\Row::label( $article ), $this->run->home->reason );
         }
 
@@ -65,22 +66,22 @@ trait Home
      * Home items of restricted or archived categories aren't shown on the home page by Joomla, so they are imported like
      * the other menu items and their pages are disabled.
      *
-     * @param Joomla\MenuLink $link Link of the home menu item
+     * @param Joomla\MenuItem $link Link of the home menu item
      * @return Joomla\HomeMode|null How the root page is used or NULL if the home menu item is imported like the other menu items
      */
-    protected function homeMode( Joomla\MenuLink $link ): ?Joomla\HomeMode
+    protected function homeMode( Joomla\MenuItem $link ): ?Joomla\HomeMode
     {
         // home menu items listing the subcategories show no category themselves, the home category is only known if Joomla shows it to guests
-        if( $link->kind === Joomla\MenuLink::KIND_CATEGORY && $link->id ) {
+        if( $link->kind === Joomla\MenuItem::KIND_CATEGORY && $link->id ) {
             return $this->wiring->categoryItems->homeCatId() === $link->id ? Joomla\HomeMode::Category : null;
         }
 
-        if( !( $id = $link->article() ) ) {
+        if( !( $id = $link->articleId() ) ) {
             return Joomla\HomeMode::Root;
         }
 
         // the run decided once if the imported article is shown by the root page, e.g. not if the root page was changed in Pagible
-        return isset( $this->run->articles->categoryIds[$id] ) && $this->run->home->isArticle( $id ) ? Joomla\HomeMode::Article : null;
+        return $this->run->articles->imports( $id ) && $this->run->home->isArticle( $id ) ? Joomla\HomeMode::Article : null;
     }
 
 
@@ -213,7 +214,7 @@ trait Home
      */
     protected function saveHomeTranslations( PageView $root, array $rows, Joomla\Kind $kind ): void
     {
-        $homes = $this->wiring->homes->otherHomes();
+        $homes = $this->wiring->otherHomes;
         $rows = array_values( array_filter( $rows, fn( $row ) => !isset( $homes[Joomla\Row::language( $row )] ) ) );
         // each language is saved once, so the variants of all languages are fetched once too
         $variants = $rows !== [] || $homes !== [] ? $this->variants( $root ) : [];

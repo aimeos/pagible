@@ -10,7 +10,10 @@ namespace Tests\Joomla;
 use Aimeos\Cms\Import\Files;
 use Aimeos\Cms\Import\Html;
 use Aimeos\Cms\Import\Joomla;
+use Aimeos\Cms\Import\Tags;
+use Illuminate\Database\MariaDbConnection;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\SQLiteConnection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -68,33 +71,33 @@ class ContentTest extends TestAbstract
         $this->assertNull( Joomla\Html::imageSource( '<img src=" data:image/png;base64,AAAA">' ) );
         // the HTML entities of the sources are decoded once
         $this->assertSame( ['images/a b.jpg?x=1&y=2', 'images/c&amp;d.jpg'], Joomla\Html::sources( '<img src="images/a&#32;b.jpg?x=1&amp;y=2"><img src="images/c&amp;amp;d.jpg">' ) );
-        $this->assertSame( ['src' => 'a.jpg?x=1&y=2', 'alt' => 'A & B'], Html::decodedSource( '<img src="a.jpg?x=1&amp;y=2" alt="A &amp; B">' ) );
-        $this->assertNull( Html::decodedSource( '<img alt="A">' ) );
+        $this->assertSame( ['src' => 'a.jpg?x=1&y=2', 'alt' => 'A & B'], Tags::decodedSource( '<img src="a.jpg?x=1&amp;y=2" alt="A &amp; B">' ) );
+        $this->assertNull( Tags::decodedSource( '<img alt="A">' ) );
 
-        $this->assertSame( '<p>A</p><h2>Part 2</h2><p>B</p><h2>Page 3</h2><p>C</p>', Joomla\PageBreaks::headings( '<p>A</p><hr title="Part 2" class="system-pagebreak" /><p>B</p><HR CLASS="SYSTEM-PAGEBREAK"><p>C</p>' ) );
+        $this->assertSame( '<p>A</p><h2>Part 2</h2><p>B</p><h2>Page 3</h2><p>C</p>', Joomla\Prepare::headings( '<p>A</p><hr title="Part 2" class="system-pagebreak" /><p>B</p><HR CLASS="SYSTEM-PAGEBREAK"><p>C</p>' ) );
         // like Joomla, only the class in double quotes without other classes is a page break
-        $this->assertSame( '<hr class="x system-pagebreak"><hr class=\'system-pagebreak\'>', Joomla\PageBreaks::headings( '<hr class="x system-pagebreak"><hr class=\'system-pagebreak\'>' ) );
-        $this->assertSame( '<hr class="pagebreak">', Joomla\PageBreaks::headings( '<hr class="pagebreak">' ) );
+        $this->assertSame( '<hr class="x system-pagebreak"><hr class=\'system-pagebreak\'>', Joomla\Prepare::headings( '<hr class="x system-pagebreak"><hr class=\'system-pagebreak\'>' ) );
+        $this->assertSame( '<hr class="pagebreak">', Joomla\Prepare::headings( '<hr class="pagebreak">' ) );
         // like Joomla's default layout, a non-empty alternative text is used before the title, empty ones are skipped
-        $this->assertSame( '<h2>0</h2><h2>Next</h2><h2>Part 4</h2><h2>Last</h2><h2>Page 6</h2>', Joomla\PageBreaks::headings( '<hr class="system-pagebreak" title="T" alt=" 0 "><hr class="system-pagebreak" alt=" " title="Next">'
+        $this->assertSame( '<h2>0</h2><h2>Next</h2><h2>Part 4</h2><h2>Last</h2><h2>Page 6</h2>', Joomla\Prepare::headings( '<hr class="system-pagebreak" title="T" alt=" 0 "><hr class="system-pagebreak" alt=" " title="Next">'
             . '<hr class="system-pagebreak" alt="" title="Part 4"><hr class="system-pagebreak" data-alt="x" title="Last"><hr class="system-pagebreak" alt="">' ) );
         // like Joomla's Utility::parseAttributes(), only double-quoted values with lower case names are read and the last one is used
-        $this->assertSame( '<h2>T</h2><h2>Page 3</h2><h2>B</h2><h2>Double</h2>', Joomla\PageBreaks::headings( '<hr class="system-pagebreak" alt=\'X\' title="T"><hr class="system-pagebreak" ALT="X" Title="Y">'
+        $this->assertSame( '<h2>T</h2><h2>Page 3</h2><h2>B</h2><h2>Double</h2>', Joomla\Prepare::headings( '<hr class="system-pagebreak" alt=\'X\' title="T"><hr class="system-pagebreak" ALT="X" Title="Y">'
             . '<hr class="system-pagebreak" alt="A" alt="B"><hr class="system-pagebreak" title=\'Single\' alt = "Double">' ) );
         // titles of non-breaking or other white space only are no titles
-        $this->assertSame( '<h2>Page 2</h2><h2>Page 3</h2><h2>A</h2>', Joomla\PageBreaks::headings( '<hr class="system-pagebreak" title="&nbsp;"><hr class="system-pagebreak" alt="&#160; " title=" &#x2003;"><hr class="system-pagebreak" title="&nbsp;A&nbsp;">' ) );
-        $this->assertSame( 'a &amp; b', Html::attribute( '<img data-alt="x" ALT=\'a &amp; b\' title="t">', 'alt' ) );
-        $this->assertSame( '', Html::attribute( '<img src="a.jpg">', 'alt' ) );
-        $this->assertSame( '', Html::attribute( '<img data-x="1">', 'data.x' ) );
+        $this->assertSame( '<h2>Page 2</h2><h2>Page 3</h2><h2>A</h2>', Joomla\Prepare::headings( '<hr class="system-pagebreak" title="&nbsp;"><hr class="system-pagebreak" alt="&#160; " title=" &#x2003;"><hr class="system-pagebreak" title="&nbsp;A&nbsp;">' ) );
+        $this->assertSame( 'a &amp; b', Tags::attribute( '<img data-alt="x" ALT=\'a &amp; b\' title="t">', 'alt' ) );
+        $this->assertSame( '', Tags::attribute( '<img src="a.jpg">', 'alt' ) );
+        $this->assertSame( '', Tags::attribute( '<img data-x="1">', 'data.x' ) );
         // spaces around the equal sign are allowed like in HTML
-        $this->assertSame( 'a b', Html::attribute( '<img src="x.jpg" alt = "a b">', 'alt' ) );
+        $this->assertSame( 'a b', Tags::attribute( '<img src="x.jpg" alt = "a b">', 'alt' ) );
 
         $calls = [];
         $replace = function( Joomla\Shortcode $shortcode ) use ( &$calls ) {
             $calls[] = [$shortcode->name, $shortcode->args, $shortcode->raw];
             return $shortcode->raw === 'keep' ? null : "[{$shortcode->name}]";
         };
-        $shortcodes = fn( string $html, \Closure $replace, string $style = 'none' ) => Joomla\Shortcodes::modules( Joomla\Shortcodes::fields( $html, $replace ), $replace, $style );
+        $shortcodes = fn( string $html, \Closure $replace, string $style = 'none' ) => Joomla\Prepare::modules( Joomla\Prepare::fields( $html, $replace ), $replace, $style );
 
         // the field shortcodes are replaced first, Joomla only searches for module shortcodes in lower case but replaces them in any case
         $this->assertSame( '[loadposition]{EMAILCLOAK=off}<p>a [loadmodule] b</p>[field] {other x} {field} [loadmodule] <p>{loadposition keep}</p>',
@@ -160,9 +163,70 @@ class ContentTest extends TestAbstract
         $this->assertSame( [['loadposition', ['position' => 'top', 'style' => 'none'], 'top'], ['loadmodule', ['type' => 'mod_custom', 'title' => '', 'style' => 'none'], 'mod_custom'], ['loadmoduleid', ['id' => '5', 'style' => 'none'], '5']], $calls );
 
         $calls = [];
-        $this->assertSame( '[field] {loadposition a}', Joomla\Shortcodes::fields( '{field 1} {loadposition a}', $replace ) );
-        $this->assertSame( '{field 1} [loadposition]', Joomla\Shortcodes::modules( '{field 1} {loadposition a}', $replace ) );
+        $this->assertSame( '[field] {loadposition a}', Joomla\Prepare::fields( '{field 1} {loadposition a}', $replace ) );
+        $this->assertSame( '{field 1} [loadposition]', Joomla\Prepare::modules( '{field 1} {loadposition a}', $replace ) );
         $this->assertSame( [['field', ['id' => '1'], '1'], ['loadposition', ['position' => 'a', 'style' => 'none'], 'a']], $calls );
+    }
+
+
+    public function testRegexFailuresKeepTheText(): void
+    {
+        $html = '<p>{field 1}</p>' . str_repeat( '<p>{field ' . str_repeat( ' ', 50 ), 5 );
+        $sql = "SELECT * FROM #__content WHERE title = '" . str_repeat( 'a', 500 );
+        $schema = new Joomla\Schema( DB::connection( 'joomla' ), 'jos_' );
+        $ini = ['pcre.jit' => ini_get( 'pcre.jit' ), 'pcre.backtrack_limit' => ini_get( 'pcre.backtrack_limit' )];
+
+        $this->extraTables();
+        DB::connection( 'joomla' )->table( 'extensions' )->insert( ['type' => 'plugin', 'folder' => 'content', 'element' => 'pagebreak', 'params' => '{}'] );
+        $reader = $this->reader();
+        $site = $this->site( $reader->categories(), reader: $reader );
+        // the plugins are read before the regular expressions are limited
+        $site->plugins->pageBreak();
+
+        try
+        {
+            ini_set( 'pcre.jit', '0' );
+            ini_set( 'pcre.backtrack_limit', '10' );
+
+            // the text is kept unchanged instead of being lost if the regular expression fails
+            $this->assertSame( $html, Joomla\Prepare::fields( $html, fn() => 'X' ) );
+            $this->assertSame( $sql, $schema->sql( $sql ) );
+
+            // and the kept shortcodes and page breaks are reported
+            ini_set( 'pcre.backtrack_limit', '1' );
+            $warnings = [];
+            $warn = function( string $msg ) use ( &$warnings ) {
+                $warnings[] = $msg;
+            };
+            $breaks = '<hr class="system-pagebreak" title="A">';
+            $modules = '<p>{loadposition a}</p>';
+
+            $this->assertSame( $html, Joomla\Prepare::fields( $html, fn() => 'X', $warn ) );
+            $this->assertSame( $modules, Joomla\Prepare::modules( $modules, fn() => 'X', 'none', $warn ) );
+            $this->assertSame( $breaks, Joomla\Prepare::headings( $breaks, 'en', $warn ) );
+            $this->assertCount( 3, $warnings );
+            $this->assertStringContainsString( 'Kept the shortcodes', $warnings[0] );
+            $this->assertStringContainsString( 'Kept the shortcodes', $warnings[1] );
+            $this->assertStringContainsString( 'Kept the page breaks', $warnings[2] );
+
+            // the warnings of the importer name the text and are shown for each one instead of once
+            $warnings = [];
+            $preparer = new Joomla\Prepare( $site, new Joomla\Modules( $site, $reader, fn( string $msg ) => null ), $warn );
+
+            $this->assertSame( $breaks, $preparer->prepare( $breaks, Joomla\Rendering::article( [], 'en-GB', 5, 'article [1] About' ), pageBreaks: true ) );
+            $this->assertSame( $breaks, $preparer->prepare( $breaks, Joomla\Rendering::article( [], 'en-GB', 0, 'article [2] News' ), pageBreaks: true ) );
+            $this->assertSame( $breaks, $preparer->prepare( $breaks, Joomla\Rendering::category( [], 'de-DE', 0 ), pageBreaks: true ) );
+            $this->assertCount( 3, $warnings );
+            $this->assertStringStartsWith( '  Article [1] About (en-GB, menu item 5): Kept the page breaks of the text because', $warnings[0] );
+            $this->assertStringStartsWith( '  Article [2] News (en-GB): Kept the page breaks', $warnings[1] );
+            $this->assertStringStartsWith( '  Text (de-DE): Kept the page breaks', $warnings[2] );
+        }
+        finally
+        {
+            foreach( $ini as $name => $value ) {
+                ini_set( $name, (string) $value );
+            }
+        }
     }
 
 
@@ -184,35 +248,35 @@ class ContentTest extends TestAbstract
         ] );
         $values = [1 => ['g', 'r', 'b', ' '], 2 => ['<b>Bold</b>'], 3 => ['a.jpg', '-1', '0'], 4 => ['b.png'], 5 => ['{"row":1}'], 6 => ['images/logo.png'], 7 => ['<i>'], 8 => ['x'], 9 => [], 10 => [''], 11 => ['5']];
 
-        $this->assertSame( '<ul class="fields"><li><strong>Colors: </strong>Red, g</li></ul>', $fields->position( Joomla\Fields::AFTER_TITLE, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<ul class="fields"><li><b>Bold</b></li><li><strong>Note: </strong>&lt;&lt;i&gt; cm</li></ul>', $fields->position( Joomla\Fields::BEFORE_CONTENT, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<ul class="fields"><li><strong>Colors: </strong>Red, g</li></ul>', $fields->positioned( Joomla\Fields::ARTICLE_CONTEXT, Joomla\Fields::AFTER_TITLE, $values ) );
+        $this->assertSame( '<ul class="fields"><li><b>Bold</b></li><li><strong>Note: </strong>&lt;&lt;i&gt; cm</li></ul>', $fields->positioned( Joomla\Fields::ARTICLE_CONTEXT, Joomla\Fields::BEFORE_CONTENT, $values ) );
         // fields without key aren't shown for the article
-        $this->assertSame( '<ul class="fields"><li><b>Bold</b></li></ul>', $fields->position( Joomla\Fields::BEFORE_CONTENT, new Joomla\FieldContext( array_diff_key( $values, [7 => true] ) ) ) );
-        $this->assertSame( '', $fields->field( 7, new Joomla\FieldContext( array_diff_key( $values, [7 => true] ) ) ) );
+        $this->assertSame( '<ul class="fields"><li><b>Bold</b></li></ul>', $fields->positioned( Joomla\Fields::ARTICLE_CONTEXT, Joomla\Fields::BEFORE_CONTENT, array_diff_key( $values, [7 => true] ) ) );
+        $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 7, array_diff_key( $values, [7 => true] ) ) );
         $this->assertSame( '<ul class="fields"><li><strong>Gallery: </strong><img src="images/photos/a.jpg" alt=""></li>'
             . '<li><strong>Root: </strong><img src="images/b.png" alt=""></li><li><strong>Logo: </strong><img src="images/logo.png"></li></ul>',
-            $fields->position( Joomla\Fields::AFTER_CONTENT, new Joomla\FieldContext( $values ) ) );
+            $fields->positioned( Joomla\Fields::ARTICLE_CONTEXT, Joomla\Fields::AFTER_CONTENT, $values ) );
         // like Joomla, the alternative text of media fields is only added if there's one or it's marked as empty
-        $this->assertStringContainsString( '<img src="images/a.png" alt="A">', $fields->field( 6, new Joomla\FieldContext( [6 => ['{"imagefile":"images/a.png","alt_text":"A"}']] ) ) );
-        $this->assertStringContainsString( '<img src="images/a.png" alt="">', $fields->field( 6, new Joomla\FieldContext( [6 => ['{"imagefile":"images/a.png","alt_text":"","alt_empty":1}']] ) ) );
-        $this->assertStringContainsString( '<img src="images/a.png">', $fields->field( 6, new Joomla\FieldContext( [6 => ['{"imagefile":"images/a.png","alt_text":""}']] ) ) );
-        $this->assertSame( '', $fields->position( Joomla\Fields::AFTER_CONTENT, new Joomla\FieldContext( [] ) ) );
+        $this->assertStringContainsString( '<img src="images/a.png" alt="A">', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 6, [6 => ['{"imagefile":"images/a.png","alt_text":"A"}']] ) );
+        $this->assertStringContainsString( '<img src="images/a.png" alt="">', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 6, [6 => ['{"imagefile":"images/a.png","alt_text":"","alt_empty":1}']] ) );
+        $this->assertStringContainsString( '<img src="images/a.png">', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 6, [6 => ['{"imagefile":"images/a.png","alt_text":""}']] ) );
+        $this->assertSame( '', $fields->positioned( Joomla\Fields::ARTICLE_CONTEXT, Joomla\Fields::AFTER_CONTENT, [] ) );
 
-        $this->assertSame( '<p><strong>Colors: </strong>Red, g</p>', $fields->field( 1, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '', $fields->field( 5, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '', $fields->field( 99, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p><strong>Colors: </strong>Red, g</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 1, $values ) );
+        $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 5, $values ) );
+        $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 99, $values ) );
         // like Joomla, prefixes and suffixes like "0" aren't shown
-        $this->assertSame( '<p>5</p>', $fields->field( 11, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<ul class="fields"><li><strong>Colors: </strong>Red, g</li><li><b>Bold</b></li></ul>', $fields->group( 2, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '', $fields->group( 4, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p>5</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 11, $values ) );
+        $this->assertSame( '<ul class="fields"><li><strong>Colors: </strong>Red, g</li><li><b>Bold</b></li></ul>', $fields->group( Joomla\Fields::ARTICLE_CONTEXT, 2, $values ) );
+        $this->assertSame( '', $fields->group( Joomla\Fields::ARTICLE_CONTEXT, 4, $values ) );
 
         // the default value is used if the article has no value, other values replace it
-        $this->assertSame( '<ul class="fields"><li><strong>Size: </strong>M</li></ul>', $fields->group( 3, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<ul class="fields"><li><strong>Size: </strong>L</li></ul>', $fields->group( 3, new Joomla\FieldContext( [9 => ['', 'L'], 10 => []] ) ) );
-        $this->assertSame( '', $fields->group( 3, new Joomla\FieldContext( [10 => []] ) ) );
+        $this->assertSame( '<ul class="fields"><li><strong>Size: </strong>M</li></ul>', $fields->group( Joomla\Fields::ARTICLE_CONTEXT, 3, $values ) );
+        $this->assertSame( '<ul class="fields"><li><strong>Size: </strong>L</li></ul>', $fields->group( Joomla\Fields::ARTICLE_CONTEXT, 3, [9 => ['', 'L'], 10 => []] ) );
+        $this->assertSame( '', $fields->group( Joomla\Fields::ARTICLE_CONTEXT, 3, [10 => []] ) );
 
         // all fields are shown for "{fieldgroup *}"
-        $this->assertSame( '<ul class="fields"><li><strong>Colors: </strong>Red, g</li><li><strong>Size: </strong>M</li></ul>', $fields->group( '*', new Joomla\FieldContext( [1 => $values[1], 9 => []] ) ) );
+        $this->assertSame( '<ul class="fields"><li><strong>Colors: </strong>Red, g</li><li><strong>Size: </strong>M</li></ul>', $fields->group( Joomla\Fields::ARTICLE_CONTEXT, '*', [1 => $values[1], 9 => []] ) );
     }
 
 
@@ -222,7 +286,7 @@ class ContentTest extends TestAbstract
         $list = array_map( fn( int $id ) => (object) ['id' => $id, 'title' => 'F' . $id, 'type' => 'url', 'params' => '{"showlabel":"0"}', 'fieldparams' => '{}'], array_keys( $urls ) );
         $values = array_map( fn( string $url ) => [$url], $urls );
         $internal = function( Joomla\Fields $fields ) use ( $urls, $values ) {
-            return array_map( fn( int $id ) => !str_contains( $fields->field( $id, new Joomla\FieldContext( $values ) ), 'target="_blank"' ), array_keys( $urls ) );
+            return array_map( fn( int $id ) => !str_contains( $fields->field( Joomla\Fields::ARTICLE_CONTEXT, $id, $values ), 'target="_blank"' ), array_keys( $urls ) );
         };
 
         // the http URLs of the domain are internal, other hosts like lookalike ones aren't, relative URLs always are
@@ -239,7 +303,7 @@ class ContentTest extends TestAbstract
             $images[] = [$path, $alt];
             return null;
         } );
-        $content = $this->wiring( $this->site( collect() ), host: $host )->assemble( articles: $this->articles(), folders: new Joomla\Folders(), home: new Joomla\HomeRoot(), redirects: [] )->content;
+        $content = $this->wiring( $this->site( collect() ), host: $host )->assemble( articles: $this->articles(), folders: new Joomla\Folders(), home: new Joomla\Home(), redirects: [] )->content;
 
         // the entities of the image tags in the texts and the ones built for media fields are decoded once
         $html = '<p><img src="images/a.jpg?x=1&amp;y=2" alt="A &amp; B"><img src="images/b&amp;amp;c.jpg" alt="&lt;b&gt;"></p>' . Joomla\Markup::image( 'images/d&e.jpg', 'D & E' );
@@ -256,7 +320,7 @@ class ContentTest extends TestAbstract
             return null;
         } );
         $origin = new Joomla\Origin( 'example.com', 'https://example.com/joomla/' );
-        $content = $this->wiring( $this->site( collect() ), host: $host, origin: $origin )->assemble( articles: $this->articles(), folders: new Joomla\Folders(), home: new Joomla\HomeRoot(), redirects: [] )->content;
+        $content = $this->wiring( $this->site( collect() ), host: $host, origin: $origin )->assemble( articles: $this->articles(), folders: new Joomla\Folders(), home: new Joomla\Home(), redirects: [] )->content;
 
         // root-relative sources contain the directory of the site which is also part of the file base and must be removed once
         $html = '<p><img src="/joomla/images/a.jpg"><img src="images/b.jpg"><img src="/other/c.jpg"><img src="//cdn.test/d.jpg"><img src="https://cdn.test/e.jpg">'
@@ -433,93 +497,95 @@ class ContentTest extends TestAbstract
             29 => ['http://site.test/index.php?x=1'], 30 => ['https://site.test\\page'], 31 => ['index.php?x="1"'],
             32 => ['index.php?x=a b'], 33 => ['docs/index.php'], 34 => ['https://site.te/page'], 35 => ['https://site.test:8080/page'],
         ];
-        $fields = $this->fields( $list, new Joomla\Origin( fileBase: 'https://site.test/' ), reader: $this->reader( $db, 'jos_' ) );
+        $fields = $this->fields( $list, new Joomla\Origin( fileBase: 'https://site.test/' ), reader: $this->reader( $db, 'jos_', sqlFields: true ) );
 
         // the names of the users are fetched in chunks of IDs
-        $db->enableQueryLog();
-        $this->assertSame( [1 => 'Alice', 2 => 'Bob <b>'], ( $this->reader( $db, 'jos_' ) )->users( [...range( 3, 2 + \Aimeos\Cms\DB::IN_SIZE ), 2, 1] ) );
-        $this->assertCount( 2, array_filter( $db->getQueryLog(), fn( $query ) => str_contains( $query['query'], '"jos_users"' ) ) );
-        $db->disableQueryLog();
-        $db->flushQueryLog();
+        $queries = $this->logged( $db, fn() => $this->assertSame( [1 => 'Alice', 2 => 'Bob <b>'], ( $this->reader( $db, 'jos_' ) )->users( [...range( 3, 2 + \Aimeos\Cms\DB::IN_SIZE ), 2, 1] ) ) );
+        $this->assertCount( 2, $queries->filter( fn( $query ) => str_contains( $query['query'], '"jos_users"' ) ) );
         $prepare = fn( string $html ) => str_replace( '{loadmodule x}', 'Module', $html );
 
         // text areas and editors aren't escaped and their shortcodes are replaced by the content plugins, block values aren't nested in paragraphs
-        $this->assertSame( "<div><p>A Module</p>\n<p>B</p></div>", $fields->field( 1, new Joomla\FieldContext( $values, $prepare ) ) );
-        $this->assertSame( '<div><p>{loadmodule x}</p></div>', $fields->field( 18, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<div><p>Module</p></div>', $fields->field( 18, new Joomla\FieldContext( $values, $prepare ) ) );
+        $this->assertSame( "<div><p>A Module</p>\n<p>B</p></div>", $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 1, $values, $prepare ) );
+        $this->assertSame( '<div><p>{loadmodule x}</p></div>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 18, $values ) );
+        $this->assertSame( '<div><p>Module</p></div>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 18, $values, $prepare ) );
         // dates are shown in the default format of Joomla, with time if configured
-        $this->assertSame( '<p>2024-05-01</p>', $fields->field( 2, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p>2024-05-01 13:45</p>', $fields->field( 3, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p>2024-05-01</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 2, $values ) );
+        $this->assertSame( '<p>2024-05-01 13:45</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 3, $values ) );
         // the formats are translated to the language like the Joomla date formats
         app( 'translator' )->addLines( ['*.Y-m-d' => 'd.m.Y', '*.Y-m-d H:i' => 'd.m.Y H:i'], 'de' );
         try {
-            $this->assertSame( '<p>01.05.2024</p>', $fields->field( 2, new Joomla\FieldContext( $values, locale: 'de' ) ) );
-            $this->assertSame( '<p>01.05.2024 13:45</p>', $fields->field( 3, new Joomla\FieldContext( $values, locale: 'de' ) ) );
+            $this->assertSame( '<p>01.05.2024</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 2, $values, locale: 'de' ) );
+            $this->assertSame( '<p>01.05.2024 13:45</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 3, $values, locale: 'de' ) );
         } finally {
             app( 'translator' )->addLines( ['*.Y-m-d' => 'Y-m-d', '*.Y-m-d H:i' => 'Y-m-d H:i'], 'de' );
         }
         // Joomla stores the dates in UTC and shows them in the time zone of the site
         $local = $this->fields( $list, timezone: new \DateTimeZone( 'Pacific/Auckland' ) );
-        $this->assertSame( '<p>2024-05-02</p>', $local->field( 2, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p>2024-05-02 01:45</p>', $local->field( 3, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p>no &lt;date&gt;</p>', $fields->field( 4, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p>2024-05-02</p>', $local->field( Joomla\Fields::ARTICLE_CONTEXT, 2, $values ) );
+        $this->assertSame( '<p>2024-05-02 01:45</p>', $local->field( Joomla\Fields::ARTICLE_CONTEXT, 3, $values ) );
+        $this->assertSame( '<p>no &lt;date&gt;</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 4, $values ) );
         // URLs are linked by the texts of Joomla, external ones open in a new window
-        $this->assertSame( '<p><a href="https://example.org/" rel="noopener noreferrer" target="_blank">Visit Website</a></p>', $fields->field( 5, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p><a href="https://example.org/" rel="noopener noreferrer" target="_blank">Visit Website</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 5, $values ) );
         // relative URLs and the ones of the hosts of the site are internal
-        $this->assertSame( '<p><a href="/contact">Visit Link</a></p>', $fields->field( 6, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p><a href="http-docs/page">Visit Link</a></p>', $fields->field( 19, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p><a href="docs/index.php">Visit Link</a></p>', $fields->field( 33, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p><a href="index.php?Itemid=5">Visit Link</a></p>', $fields->field( 21, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p><a href="https://site.test/page">Visit Link</a></p>', $fields->field( 22, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p><a href="https://site.tester/page" rel="noopener noreferrer" target="_blank">Visit Website</a></p>', $fields->field( 23, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p><a href="/contact">Visit Link</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 6, $values ) );
+        $this->assertSame( '<p><a href="http-docs/page">Visit Link</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 19, $values ) );
+        $this->assertSame( '<p><a href="docs/index.php">Visit Link</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 33, $values ) );
+        $this->assertSame( '<p><a href="index.php?Itemid=5">Visit Link</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 21, $values ) );
+        $this->assertSame( '<p><a href="https://site.test/page">Visit Link</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 22, $values ) );
+        $this->assertSame( '<p><a href="https://site.tester/page" rel="noopener noreferrer" target="_blank">Visit Website</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 23, $values ) );
         // URLs without scheme, with other cases or the http scheme are internal if the host is the one of the site
         foreach( [24 => '//site.test/index.php?x=1', 25 => '//site.test/page', 28 => 'https://SITE.test/page', 29 => 'http://site.test/index.php?x=1'] as $id => $url ) {
-            $this->assertSame( '<p><a href="' . e( $url ) . '">Visit Link</a></p>', $fields->field( $id, new Joomla\FieldContext( $values ) ) );
+            $this->assertSame( '<p><a href="' . e( $url ) . '">Visit Link</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, $id, $values ) );
         }
         // other ports than the default ones are other sites
-        $this->assertSame( '<p><a href="https://site.test:8080/page" rel="noopener noreferrer" target="_blank">Visit Website</a></p>', $fields->field( 35, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p><a href="https://site.test:8080/page" rel="noopener noreferrer" target="_blank">Visit Website</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 35, $values ) );
         // the link texts are translated to the language of the article
         app( 'translator' )->addLines( ['*.Visit Website' => 'Website & mehr', '*.Visit Link' => 'Link besuchen'], 'de' );
-        $this->assertSame( '<p><a href="https://example.org/" rel="noopener noreferrer" target="_blank">Website &amp; mehr</a></p>', $fields->field( 5, new Joomla\FieldContext( $values, null, 'de' ) ) );
-        $this->assertSame( '<ul class="fields"><li><a href="index.php?Itemid=5">Link besuchen</a></li></ul>', $fields->group( '*', new Joomla\FieldContext( array_intersect_key( $values, [21 => true] ), null, 'de' ) ) );
-        $this->assertSame( '<p><a href="index.php?Itemid=5">Visit Link</a></p>', $fields->field( 21, new Joomla\FieldContext( $values, null, 'en' ) ) );
-        $this->assertSame( '<p><a href="https://site.test">Visit Link</a></p>', $fields->field( 26, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p><a href="https://site.test\\page">Visit Link</a></p>', $fields->field( 30, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p><a href="https://example.org/" rel="noopener noreferrer" target="_blank">Website &amp; mehr</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 5, $values, null, 'de' ) );
+        $this->assertSame( '<ul class="fields"><li><a href="index.php?Itemid=5">Link besuchen</a></li></ul>', $fields->group( Joomla\Fields::ARTICLE_CONTEXT, '*', array_intersect_key( $values, [21 => true] ), null, 'de' ) );
+        $this->assertSame( '<p><a href="index.php?Itemid=5">Visit Link</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 21, $values, null, 'en' ) );
+        $this->assertSame( '<p><a href="https://site.test">Visit Link</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 26, $values ) );
+        $this->assertSame( '<p><a href="https://site.test\\page">Visit Link</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 30, $values ) );
         // URLs with spaces or quotes and the ones of other hosts aren't internal
         foreach( [27, 31, 32, 34] as $id ) {
-            $this->assertStringContainsString( 'target="_blank">Visit Website</a>', $fields->field( $id, new Joomla\FieldContext( $values ) ) );
+            $this->assertStringContainsString( 'target="_blank">Visit Website</a>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, $id, $values ) );
         }
-        $this->assertSame( '<p><a href="https://example.org/?a=1&amp;b=2" rel="noopener noreferrer" target="_blank">https://example.org/?a=1&amp;b=2</a></p>', $fields->field( 7, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p>12</p>', $fields->field( 8, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p><a href="https://example.org/?a=1&amp;b=2" rel="noopener noreferrer" target="_blank">https://example.org/?a=1&amp;b=2</a></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 7, $values ) );
+        $this->assertSame( '<p>12</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 8, $values ) );
         // values of integer fields not starting with a number aren't shown instead of "0"
-        $this->assertSame( '', $fields->field( 8, new Joomla\FieldContext( [8 => ['abc']] ) ) );
-        $this->assertSame( '<p>-3</p>', $fields->field( 8, new Joomla\FieldContext( [8 => [' -3']] ) ) );
+        $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 8, [8 => ['abc']] ) );
+        $this->assertSame( '<p>-3</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 8, [8 => [' -3']] ) );
         // users are shown by their names, unknown ones by empty names like Joomla does
-        $this->assertSame( '<p>Bob &lt;b&gt;, , Alice</p>', $fields->field( 9, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '', $fields->field( 9, new Joomla\FieldContext( [9 => ['99']] ) ) );
+        $this->assertSame( '<p>Bob &lt;b&gt;, , Alice</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 9, $values ) );
+        $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 9, [9 => ['99']] ) );
+        $this->assertSame( '<p>Alice</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 9, [9 => ['01']] ) );
         // user groups and options of SQL fields are shown in the order of Joomla, unknown values are skipped
-        $this->assertSame( '<p>Guest, Registered</p>', $fields->field( 10, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p>Bob &lt;b&gt;, Alice</p>', $fields->field( 11, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p>Guest, Registered</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 10, $values ) );
+        $this->assertSame( '<p>Bob &lt;b&gt;, Alice</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 11, $values ) );
         // the table prefix is replaced and the first text of duplicate values is used like Joomla does
-        $this->assertSame( '<p>First</p>', $fields->field( 20, new Joomla\FieldContext( $values ) ) );
-        // only single SELECT queries without INTO are run, failing queries show nothing
-        foreach( [12, 13, 14, 15] as $id ) {
-            $this->assertSame( '', $fields->field( $id, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p>First</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 20, $values ) );
+        // other statements than SELECT, WITH and VALUES aren't run and show the stored values
+        $this->assertSame( '<p>1</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 12, $values ) );
+        // queries with side effects fail in the read-only transaction, failing queries show nothing
+        foreach( [13, 14] as $id ) {
+            $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, $id, $values ) );
         }
+        // prepared statements run the first statement only (SQLite) or reject several ones (MySQL, PostgreSQL)
+        $this->assertSame( '<p>1</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 15, $values ) );
         $this->assertSame( 2, $db->table( 'jos_users' )->count() );
         // images are shown without separator
-        $this->assertSame( '<p><img src="images/a.jpg" alt=""><img src="images/b.jpg" alt=""></p>', $fields->field( 16, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '', $fields->field( 17, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p><img src="images/a.jpg" alt=""><img src="images/b.jpg" alt=""></p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 16, $values ) );
+        $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 17, $values ) );
 
         // users, user groups and options of SQL fields are fetched only once
         $db->table( 'jos_users' )->delete();
         $db->table( 'jos_usergroups' )->delete();
-        $this->assertSame( '<p>Bob &lt;b&gt;, , Alice</p>', $fields->field( 9, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p>Guest, Registered</p>', $fields->field( 10, new Joomla\FieldContext( $values ) ) );
-        $this->assertSame( '<p>Bob &lt;b&gt;, Alice</p>', $fields->field( 11, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p>Bob &lt;b&gt;, , Alice</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 9, $values ) );
+        $this->assertSame( '<p>Guest, Registered</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 10, $values ) );
+        $this->assertSame( '<p>Bob &lt;b&gt;, Alice</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 11, $values ) );
         // unknown users are remembered too and not fetched again
         $db->table( 'jos_users' )->insert( ['id' => 99, 'name' => 'Late'] );
-        $this->assertSame( '', $fields->field( 9, new Joomla\FieldContext( [9 => ['99']] ) ) );
+        $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 9, [9 => ['99']] ) );
     }
 
 
@@ -532,60 +598,308 @@ class ContentTest extends TestAbstract
         } );
         $db->table( 'users' )->insert( [['id' => 1, 'name' => 'Alice'], ['id' => 2, 'name' => 'Bob']] );
         $warnings = [];
-        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; } );
+        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; }, true );
 
-        // functions known to be harmless, conditions, the table prefix and quoted keywords as aliases are allowed
-        $this->assertSame( ['1' => 'ALICE'], $reader->sqlOptions()->fetch( 'SELECT id AS value, UPPER( name ) AS text FROM #__users WHERE id IN (1)' ) );
-        $this->assertSame( ['2' => 'Bob'], $reader->sqlOptions()->fetch( 'SELECT id AS value, name AS text, 0 AS "into" FROM #__users WHERE name = \'Bob\'' ) );
-        $this->assertSame( ['1' => 'select; --'], $reader->sqlOptions()->fetch( 'SELECT 1 AS value, \'select; --\' AS text' ) );
+        // functions, conditions, comments, the table prefix and subqueries are allowed
+        $this->assertSame( ['1' => 'ALICE'], $reader->sqlOptions( 'SELECT id AS value, UPPER( name ) AS text FROM #__users WHERE id IN (1)' ) );
+        $this->assertSame( ['2' => 'Bob'], $reader->sqlOptions( 'SELECT id AS value, name AS text, 0 AS "into" FROM #__users WHERE name = \'Bob\' -- comment' ) );
+        $this->assertSame( ['1' => 'select; --'], $reader->sqlOptions( 'SELECT 1 AS value, \'select; --\' AS text;' ) );
+        $this->assertSame( ['2' => '2', '1' => '1'], $reader->sqlOptions( 'SELECT 2 AS value UNION SELECT id FROM #__users WHERE id IN (SELECT id FROM #__users) ORDER BY value DESC' ) );
         $this->assertSame( [], $warnings );
 
-        // statements with side effects, subqueries, comments, variables, locks and unknown functions are rejected with a warning
-        $rejected = [
+        // statements with side effects fail in the read-only transaction with a warning
+        $failing = [
             'DELETE FROM #__users',
-            'SELECT id AS value FROM #__users; DELETE FROM #__users',
-            'SELECT id AS value FROM #__users FOR UPDATE',
-            'SELECT id AS value FROM #__users LOCK IN SHARE MODE',
-            'SELECT id AS value FROM #__users INTO OUTFILE \'/tmp/users\'',
-            'SELECT SLEEP(5) AS value',
-            'SELECT BENCHMARK(1000000, MD5(1)) AS value',
-            'SELECT id AS value FROM #__users WHERE id IN (SELECT id FROM #__users)',
-            'SELECT id AS value FROM #__users -- comment',
-            'SELECT id AS value FROM #__users # comment',
-            'SELECT id AS value /* comment */ FROM #__users',
-            'SELECT @a := 1 AS value',
-            'SELECT \'\\\' AS value',
+            'UPDATE #__users SET name = \'x\'',
+            'INSERT INTO #__users (id, name) VALUES (3, \'x\')',
+            'DROP TABLE #__users',
             'SELECT \'open AS value',
-            // quoted identifiers can be the names of any function
-            'select `sleep`(10) as value',
-            'SELECT `get_lock`(\'a\', 10) AS value',
-            'select "x"(1) as value',
-            'SELECT `concat` ( 1 ) AS value',
-            'SELECT `sleep`(1) AS value',
-            'SELECT `sleep` (1) AS value',
-            // backslashes inside strings can escape the closing quote depending on the SQL mode
-            'SELECT \'a\\\'b\' AS value',
-            'SELECT \'a\\\\\' AS value FROM #__users',
-            // SELECTs after UNION mustn't contain subqueries either
-            'SELECT id AS value FROM #__users UNION (SELECT id FROM #__users)',
-            'SELECT id AS value FROM #__users UNION SELECT id FROM (SELECT id FROM #__users) t',
-            'SELECT id AS value FROM #__users UNION SELECT id FROM #__users WHERE id IN ( SELECT id FROM #__users )',
-            'SELECT id AS value FROM #__users UNION TABLE #__users',
         ];
-        foreach( $rejected as $sql ) {
-            $this->assertSame( [], $reader->sqlOptions()->fetch( $sql ), $sql );
+        foreach( $failing as $sql ) {
+            $this->assertSame( [], $reader->sqlOptions( $sql ), $sql );
         }
-        $this->assertCount( count( $rejected ), $warnings );
-        $this->assertStringContainsString( 'only single SELECT queries without side effects', $warnings[0] );
-        $this->assertSame( 2, $db->table( 'users' )->count() );
+        $this->assertCount( count( $failing ), $warnings );
+        $this->assertStringContainsString( 'its query failed', $warnings[0] );
+        $this->assertSame( ['Alice', 'Bob'], $db->table( 'users' )->orderBy( 'id' )->pluck( 'name' )->all() );
 
-        // failing queries are shown as warning too
-        $this->assertSame( [], $reader->sqlOptions()->fetch( 'SELECT value FROM #__missing' ) );
-        $this->assertStringContainsString( 'its query failed', end( $warnings ) );
+        // the connection can write again afterwards
+        $db->table( 'users' )->insert( ['id' => 3, 'name' => 'Carol'] );
+        $this->assertSame( 3, $db->table( 'users' )->count() );
 
         // the warnings name the field if it's known
-        $reader->sqlOptions()->fetch( 'DELETE FROM #__users', '[3] Color' );
-        $this->assertStringStartsWith( '  Ignored the options of custom SQL field [3] Color because', end( $warnings ) );
+        $reader->sqlOptions( 'DELETE FROM #__users', '[3] Color' );
+        $this->assertStringStartsWith( '  Ignored the options of custom SQL field [3] Color because its query failed', end( $warnings ) );
+
+        // queries aren't run in transactions of the connection, which wouldn't be read-only
+        $warnings = [];
+        $db->beginTransaction();
+        $this->assertSame( [], $reader->sqlOptions( 'SELECT 1 AS value' ) );
+        $db->rollBack();
+        $this->assertStringContainsString( 'is in a transaction', $warnings[0] );
+    }
+
+
+    public function testSqlFieldQueriesAreOnlyRunIfEnabled(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $db->getSchemaBuilder()->create( 'users', function( Blueprint $table ) {
+            $table->integer( 'id' );
+            $table->string( 'name' );
+        } );
+        $db->table( 'users' )->insert( [['id' => 1, 'name' => 'Alice']] );
+        $warnings = [];
+        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; } );
+        $field = (object) ['id' => 1, 'title' => 'F1', 'type' => 'sql', 'params' => '{"showlabel":"0"}', 'fieldparams' => '{"query":"SELECT id AS value, name AS text FROM #__users"}'];
+        $fields = $this->fields( [$field], new Joomla\Origin(), reader: $reader );
+
+        // the stored values are shown and the warning is shown once
+        $this->assertSame( '<p>1, 5</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 1, [1 => ['1', '5']] ) );
+        $this->assertSame( '<p>1</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 1, [1 => ['1']] ) );
+        $this->assertNull( $reader->fieldOptions( 2, 'SELECT 1 AS value' ) );
+        $this->assertSame( ['  Showing the stored values of custom SQL fields because their queries are only run with --sql-fields'], $warnings );
+    }
+
+
+    public function testSqlFieldOptionsStopAfterTheRowLimit(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $db->getSchemaBuilder()->create( 'users', function( Blueprint $table ) {
+            $table->integer( 'id' );
+        } );
+        $db->table( 'users' )->insert( array_map( fn( $id ) => ['id' => $id], range( 1, 101 ) ) );
+        $warnings = [];
+        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; }, true );
+
+        // joins without conditions return the first rows only
+        $options = $reader->sqlOptions( 'SELECT a.id * 1000 + b.id AS value FROM #__users a, #__users b ORDER BY a.id, b.id', '[3] Color' );
+        $this->assertCount( 10000, $options );
+        $this->assertSame( 1001, array_key_first( $options ) );
+        $this->assertSame( ['  Ignored the options of custom SQL field [3] Color after the first 10000 rows returned by its query'], $warnings );
+
+        // repeated values keep the text of their first row
+        $warnings = [];
+        $options = $reader->sqlOptions( 'SELECT a.id AS value, b.id AS text FROM #__users a, #__users b ORDER BY a.id, b.id' );
+        $this->assertCount( 100, $options );
+        $this->assertSame( '1', $options['1'] );
+        $this->assertCount( 1, $warnings );
+    }
+
+
+    public function testSqlFieldsShowTheStoredValuesInTransactionsOfTheConnection(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $warnings = [];
+        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; }, true );
+
+        // e.g. if the Joomla connection is the one of Pagible, whose import runs in a transaction
+        $db->beginTransaction();
+
+        try
+        {
+            $this->assertNull( $reader->fieldOptions( 1, 'SELECT 1 AS value' ) );
+            $this->assertNull( $reader->fieldOptions( 2, 'SELECT 2 AS value' ) );
+        }
+        finally
+        {
+            $db->rollBack();
+        }
+
+        // the queries aren't run for the rest of the import and the warning is shown once
+        $this->assertNull( $reader->fieldOptions( 3, 'SELECT 3 AS value' ) );
+        $this->assertCount( 1, $warnings );
+        $this->assertStringStartsWith( '  Showing the stored values of custom SQL fields because the Joomla database connection is in a transaction', $warnings[0] );
+    }
+
+
+    public function testSqlFieldsAreNotRunWithEmulatedPreparedStatements(): void
+    {
+        // emulated prepared statements would run several statements of a query, e.g. "SELECT 1 AS value; COMMIT; DELETE ..."
+        $pdo = new class( 'sqlite::memory:' ) extends \PDO {
+            public function getAttribute( int $attribute ): mixed
+            {
+                return $attribute === \PDO::ATTR_EMULATE_PREPARES ? true : parent::getAttribute( $attribute );
+            }
+        };
+        $pdo->setAttribute( \PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION );
+        $db = new SQLiteConnection( $pdo, ':memory:', '', ['driver' => 'sqlite', 'name' => 'emulated'] );
+        $warnings = [];
+        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; }, true );
+
+        $this->assertSame( [], $reader->sqlOptions( 'SELECT 1 AS value' ) );
+        $this->assertNull( $reader->fieldOptions( 1, 'SELECT 1 AS value' ) );
+        $this->assertNull( $reader->fieldOptions( 2, 'SELECT 2 AS value' ) );
+        $this->assertCount( 2, $warnings );
+        $this->assertStringContainsString( 'its query failed: The Joomla database connection emulates prepared statements', $warnings[0] );
+        $this->assertStringStartsWith( '  Showing the stored values of custom SQL fields because the Joomla database connection emulates prepared statements', $warnings[1] );
+    }
+
+
+    public function testSqlFieldsCantAttachOrCreateSqliteDatabases(): void
+    {
+        $file = sys_get_temp_dir() . '/pagible-sql-field-' . uniqid() . '.db';
+        $db = DB::connection( 'joomla' );
+        $warnings = [];
+        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; }, true );
+
+        try
+        {
+            // the "query_only" pragma doesn't prevent these statements
+            $refused = [
+                "ATTACH '{$file}' AS x",
+                " ( /* c */ -- c\n attach database '{$file}' AS x",
+                "VACUUM INTO '{$file}'",
+                'DETACH x',
+                'PRAGMA query_only = 0',
+            ];
+            foreach( $refused as $sql ) {
+                $this->assertSame( [], $reader->sqlOptions( $sql ), $sql );
+            }
+
+            $this->assertFileDoesNotExist( $file );
+            $this->assertCount( 1, $db->select( 'PRAGMA database_list' ) );
+            $this->assertCount( count( $refused ), $warnings );
+            $this->assertStringContainsString( 'its query failed: Only SELECT, WITH and VALUES queries are allowed', $warnings[0] );
+
+            // other queries containing the words are run
+            $this->assertSame( ['1' => 'attach'], $reader->sqlOptions( "SELECT 1 AS value, 'attach' AS text" ) );
+        }
+        finally
+        {
+            $db->statement( 'PRAGMA query_only = 0' );
+            @unlink( $file );
+        }
+    }
+
+
+    public function testSqlFieldsOnlyRunSelectQueriesAndShowTheStoredValuesOtherwise(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $db->getSchemaBuilder()->create( 'users', function( Blueprint $table ) {
+            $table->integer( 'id' );
+            $table->string( 'name' );
+        } );
+        $db->table( 'users' )->insert( [['id' => 1, 'name' => 'Alice']] );
+        $warnings = [];
+        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; }, true );
+
+        // statements changing the state of the connection, e.g. starting a transaction which would lock the database, aren't run
+        $this->assertNull( $reader->fieldOptions( 1, 'BEGIN', '[1] Start' ) );
+        $this->assertNull( $reader->fieldOptions( 2, ' /* c */ SAVEPOINT x' ) );
+        $this->assertNull( $reader->fieldOptions( 1, 'BEGIN', '[1] Start' ) );
+        $this->assertFalse( $db->getPdo()->inTransaction() );
+        $this->assertSame( [
+            '  Showing the stored values of custom SQL field [1] Start because only SELECT, WITH and VALUES queries are run',
+            '  Showing the stored values of a custom SQL field because only SELECT, WITH and VALUES queries are run',
+        ], $warnings );
+
+        // the queries of the other fields are still run
+        $this->assertSame( ['1' => 'Alice'], $reader->fieldOptions( 3, " -- c\n SELECT id AS value, name AS text FROM #__users" ) );
+        $this->assertSame( ['1' => 'x'], $reader->fieldOptions( 4, "/* c */ WITH t AS ( SELECT 1 AS value, 'x' AS text ) SELECT * FROM t" ) );
+        $this->assertCount( 2, $warnings );
+    }
+
+
+    public function testSqlFieldsRefuseExecutableAndNestedComments(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $warnings = [];
+        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; }, true );
+
+        // MySQL and MariaDB run executable comments and PostgreSQL nests block comments, so the statements aren't SELECT queries
+        $refused = [
+            "/*!SET SESSION sql_select_limit=1, @x=*/(SELECT 1)",
+            "/*M!SET SESSION sql_mode='ANSI', @x=*/(SELECT 1)",
+            "/* /* */ SELECT */ COMMIT",
+            "SELECT 1 AS value /*!, 2 */",
+        ];
+        foreach( $refused as $idx => $sql ) {
+            $this->assertNull( $reader->fieldOptions( $idx, $sql ), $sql );
+        }
+        $this->assertCount( count( $refused ), $warnings );
+        $this->assertStringEndsWith( 'because only SELECT, WITH and VALUES queries are run', $warnings[0] );
+
+        $this->assertSame( [], $reader->sqlOptions( "/*!SET SESSION sql_select_limit=1, @x=*/(SELECT 1)" ) );
+        $this->assertStringContainsString( 'its query failed: Only SELECT, WITH and VALUES queries are allowed', end( $warnings ) );
+
+        // simple comments are still skipped and fields without query get an accurate warning
+        $warnings = [];
+        $this->assertSame( ['1' => 'x'], $reader->fieldOptions( 10, "/* c\n */ -- c\n SELECT 1 AS value, 'x' AS text" ) );
+        $this->assertNull( $reader->fieldOptions( 11, ' ', '[11] Empty' ) );
+        $this->assertSame( ['  Showing the stored values of custom SQL field [11] Empty because it has no query'], $warnings );
+    }
+
+
+    public function testSqlFieldsRollBackTransactionsStartedOnSqlite(): void
+    {
+        $db = DB::connection( 'joomla' );
+        $reader = new class( $db, '', fn() => null, true ) extends Joomla\Reader {
+            public function run( \Closure $fn ): void
+            {
+                $this->readOnly( $fn );
+            }
+        };
+
+        // a transaction left open would lock the database and refuse the queries of the following fields
+        $reader->run( fn() => $db->unprepared( 'BEGIN' ) );
+        $this->assertFalse( $db->getPdo()->inTransaction() );
+        $this->assertSame( [], $reader->sqlOptions( 'SELECT 1 AS value WHERE 0' ) );
+    }
+
+
+    public function testSqlFieldsRestoreTheMariaDbTimeout(): void
+    {
+        $pdo = new \PDO( 'sqlite::memory:' );
+        $pdo->setAttribute( \PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION );
+
+        // records the session statements, which SQLite doesn't support, and rejects strings like MariaDB for its DOUBLE variables
+        $db = new class( $pdo, ':memory:', '', ['driver' => 'mariadb', 'name' => 'maria'] ) extends MariaDbConnection {
+            /** @var list<mixed> */
+            public array $log = [];
+            public bool $failRestore = false;
+
+            public function selectOne( $query, $bindings = [], $useReadPdo = true )
+            {
+                return str_contains( $query, '@@SESSION' ) ? (object) ['t' => '0.500000'] : parent::selectOne( $query, $bindings, $useReadPdo );
+            }
+
+            public function unprepared( $query )
+            {
+                $this->log[] = $query;
+                return true;
+            }
+
+            public function statement( $query, $bindings = [] )
+            {
+                foreach( $bindings as $value )
+                {
+                    if( !is_int( $value ) || $this->failRestore ) {
+                        throw new \PDOException( 'ERROR 1232: Incorrect argument type to variable max_statement_time' );
+                    }
+                }
+
+                $this->log[] = [$query, $bindings];
+                return true;
+            }
+        };
+        $warnings = [];
+        $reader = $this->reader( $db, '', function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; }, true );
+
+        $this->assertSame( ['1' => 'A'], $reader->sqlOptions( "SELECT 1 AS value, 'A' AS text" ) );
+        $this->assertSame( [], $warnings );
+        $this->assertSame( [
+            'SET SESSION max_statement_time = 10',
+            'SET TRANSACTION READ ONLY',
+            ['SET SESSION max_statement_time = ? * 0.000001', [500000]],
+        ], $db->log );
+
+        // a failing restore closes the connection and doesn't hide the error of the query
+        $db->failRestore = true;
+        $this->assertSame( [], $reader->sqlOptions( 'SELECT value FROM missing' ) );
+        $this->assertCount( 2, $warnings );
+        $this->assertStringStartsWith( '  Reconnecting to the Joomla database because restoring the statement timeout failed: ERROR 1232', $warnings[0] );
+        $this->assertStringContainsString( 'its query failed: ', $warnings[1] );
+        $this->assertStringContainsString( 'no such table: missing', $warnings[1] );
+        $this->assertNull( $db->getRawPdo() );
     }
 
 
@@ -598,6 +912,42 @@ class ContentTest extends TestAbstract
         $this->assertSame( '<a href="/docs/a.pdf">A</a> <img src="/images/x.jpg" srcset="/images/x.jpg 1x, /images/y.jpg 2x, https://e.com/z.jpg 3x" data-src="images/d.jpg">'
             . ' <video poster="/images/p.jpg"></video> <a href="/abs">B</a> <a href="#top">C</a> <a href="mailto:a@b.c">D</a> <a href=\'rel\'>E</a> <a href="https://x">F</a> <a href="\'+url+\'">G</a>',
             Joomla\HtmlUrls::absolute( $html ) );
+
+        // image sets are split like browsers do, commas within URLs don't separate them
+        $this->assertSame( '<img srcset="/a.jpg 1x , /b.jpg 2x,/c.jpg, /d.jpg,e.jpg 3x">', Joomla\HtmlUrls::absolute( '<img srcset="a.jpg 1x , b.jpg 2x,c.jpg, d.jpg,e.jpg 3x">' ) );
+    }
+
+
+    public function testUrlRegexFailuresKeepTheText(): void
+    {
+        $warnings = [];
+        $warn = function( string $msg ) use ( &$warnings ) {
+            $warnings[] = $msg;
+        };
+        $html = '<a href="index.php?option=com_content&amp;view=article&amp;id=5">A</a> <img src="images/x.jpg" srcset="images/x.jpg 1x">';
+        $ini = ['pcre.jit' => ini_get( 'pcre.jit' ), 'pcre.backtrack_limit' => ini_get( 'pcre.backtrack_limit' )];
+
+        try
+        {
+            ini_set( 'pcre.jit', '0' );
+            ini_set( 'pcre.backtrack_limit', '1' );
+
+            // the text is kept unchanged instead of being lost if the regular expressions fail
+            $links = ( new Joomla\HtmlUrls( [], $warn ) )->links( $html, fn( array $params ) => '/article' );
+            $absolute = Joomla\HtmlUrls::absolute( $html, $warn );
+        }
+        finally
+        {
+            foreach( $ini as $name => $value ) {
+                ini_set( $name, (string) $value );
+            }
+        }
+
+        $this->assertSame( $html, $links );
+        $this->assertSame( $html, $absolute );
+        $this->assertCount( 2, $warnings );
+        $this->assertStringStartsWith( '  Kept the links of the text', $warnings[0] );
+        $this->assertStringStartsWith( '  Kept the relative URLs of the text', $warnings[1] );
     }
 
 
@@ -605,47 +955,47 @@ class ContentTest extends TestAbstract
     {
         $this->assertSame( '<p><a href="mailto:a.b+c@x-y.example.org">a.b+c@x-y.example.org</a>, <a href="mailto:me@x.de">mail</a> '
             . '<a href="/x">me@x.de</a><script>s@x.de</script> @x.de a@b x@y.c</p>',
-            Joomla\Emails::emails( '<p>a.b+c@x-y.example.org, <a href="mailto:me@x.de">mail</a> <a href="/x">me@x.de</a><script>s@x.de</script> @x.de a@b x@y.c</p>' ) );
-        $this->assertSame( '<A HREF="/">t@x.de</A> <a href="mailto:u@x.de">u@x.de</a>', Joomla\Emails::emails( '<A HREF="/">t@x.de</A> u@x.de' ) );
+            Joomla\Prepare::emails( '<p>a.b+c@x-y.example.org, <a href="mailto:me@x.de">mail</a> <a href="/x">me@x.de</a><script>s@x.de</script> @x.de a@b x@y.c</p>' ) );
+        $this->assertSame( '<A HREF="/">t@x.de</A> <a href="mailto:u@x.de">u@x.de</a>', Joomla\Prepare::emails( '<A HREF="/">t@x.de</A> u@x.de' ) );
         // like Joomla, addresses can contain letters of all languages, apostrophes and digits in the top level domain
         $this->assertSame( '<p><a href="mailto:jörg@müller.de">jörg@müller.de</a> <a href="mailto:o\'brien@x.de">o\'brien@x.de</a> <a href="mailto:a@x.c0m">a@x.c0m</a></p>',
-            Joomla\Emails::emails( '<p>jörg@müller.de o\'brien@x.de a@x.c0m</p>' ) );
+            Joomla\Prepare::emails( '<p>jörg@müller.de o\'brien@x.de a@x.c0m</p>' ) );
         // like Joomla, underscores aren't part of the addresses
-        $this->assertSame( 'a_<a href="mailto:b@x.de">b@x.de</a>', Joomla\Emails::emails( 'a_b@x.de' ) );
+        $this->assertSame( 'a_<a href="mailto:b@x.de">b@x.de</a>', Joomla\Prepare::emails( 'a_b@x.de' ) );
 
         // if the addresses are shown as text, the links to them are replaced by their link text like Joomla does
         $this->assertSame( '<p>a@x.de Mail me Write <span class="m">Us</span> <strong>Us</strong> <img src="m.png"> <img src="m.png">Mail</p>',
-            Joomla\Emails::unlinkEmails( '<p>a@x.de <A class="m" HREF="mailto:a@x.de?subject=Hi">Mail</A> <a href = "mailto:a@x.de">me</a> <a title="x" href="mailto:a@x.de">Write</a> '
+            Joomla\Prepare::unlinkEmails( '<p>a@x.de <A class="m" HREF="mailto:a@x.de?subject=Hi">Mail</A> <a href = "mailto:a@x.de">me</a> <a title="x" href="mailto:a@x.de">Write</a> '
                 . '<a href="mailto:a@x.de"><span class="m">Us</span></a> <a href="mailto:a@x.de"><strong>Us</strong></a> <a href="mailto:a@x.de"><img src="m.png"></a> '
                 . '<a href="mailto:a@x.de"><img src="m.png">Mail</a></p>' ) );
         // links with other link texts, single quotes, encoded addresses or no addresses are kept
         $html = '<p><a href="mailto:a@x.de"><b>Mail</b></a> <a href=\'mailto:a@x.de\'>Mail</a> <a href="mailto:b%40x.de">Mail</a> <a href="/x">c@x.de</a> '
             . '<a href="mailto:me&amp;you">me &amp; you</a> <a href="mailto:a@x.de">M</a></p>';
-        $this->assertSame( $html, Joomla\Emails::unlinkEmails( $html ) );
+        $this->assertSame( $html, Joomla\Prepare::unlinkEmails( $html ) );
 
         // like Joomla, link texts starting with any character except controls are replaced, e.g. other scripts, symbols or the no-break space
         $this->assertSame( '<p>Почта Ελλάδα メール € x</p>',
-            Joomla\Emails::unlinkEmails( '<p><a href="mailto:a@x.de">Почта</a> <a href="mailto:a@x.de">Ελλάδα</a> <a href="mailto:a@x.de">メール</a> <a href="mailto:a@x.de">€ x</a></p>' ) );
-        $this->assertSame( "<p>\u{A0}x</p>", Joomla\Emails::unlinkEmails( "<p><a href=\"mailto:a@x.de\">\u{A0}x</a></p>" ) );
+            Joomla\Prepare::unlinkEmails( '<p><a href="mailto:a@x.de">Почта</a> <a href="mailto:a@x.de">Ελλάδα</a> <a href="mailto:a@x.de">メール</a> <a href="mailto:a@x.de">€ x</a></p>' ) );
+        $this->assertSame( "<p>\u{A0}x</p>", Joomla\Prepare::unlinkEmails( "<p><a href=\"mailto:a@x.de\">\u{A0}x</a></p>" ) );
         // texts starting with a "<" which isn't a tag are searched for addresses too
-        $this->assertSame( '<p>a</p>< <a href="mailto:b@x.de">b@x.de</a>', Joomla\Emails::emails( '<p>a</p>< b@x.de' ) );
+        $this->assertSame( '<p>a</p>< <a href="mailto:b@x.de">b@x.de</a>', Joomla\Prepare::emails( '<p>a</p>< b@x.de' ) );
         // stray "<" don't hide the following tags, so links aren't nested
-        $this->assertSame( 'a < b <a href="/x">in@x.com</a> <a href="mailto:c@x.com">c@x.com</a>', Joomla\Emails::emails( 'a < b <a href="/x">in@x.com</a> c@x.com' ) );
-        $this->assertSame( 'a <3 <a href="mailto:b@x.com">b@x.com</a> <=> <a href="mailto:c@x.com">c@x.com</a>', Joomla\Emails::emails( 'a <3 b@x.com <=> c@x.com' ) );
+        $this->assertSame( 'a < b <a href="/x">in@x.com</a> <a href="mailto:c@x.com">c@x.com</a>', Joomla\Prepare::emails( 'a < b <a href="/x">in@x.com</a> c@x.com' ) );
+        $this->assertSame( 'a <3 <a href="mailto:b@x.com">b@x.com</a> <=> <a href="mailto:c@x.com">c@x.com</a>', Joomla\Prepare::emails( 'a <3 b@x.com <=> c@x.com' ) );
         // the content of scripts and styles is raw text, "<" in it doesn't start a tag and the closing tag ends it
-        $this->assertSame( '<script>if(a<b){x="s@x.com"}</script> <a href="mailto:t@x.com">t@x.com</a>', Joomla\Emails::emails( '<script>if(a<b){x="s@x.com"}</script> t@x.com' ) );
-        $this->assertSame( '<style>a</b{}</style><SCRIPT type="x">a<b</SCRIPT > <a href="mailto:t@x.com">t@x.com</a>', Joomla\Emails::emails( '<style>a</b{}</style><SCRIPT type="x">a<b</SCRIPT > t@x.com' ) );
+        $this->assertSame( '<script>if(a<b){x="s@x.com"}</script> <a href="mailto:t@x.com">t@x.com</a>', Joomla\Prepare::emails( '<script>if(a<b){x="s@x.com"}</script> t@x.com' ) );
+        $this->assertSame( '<style>a</b{}</style><SCRIPT type="x">a<b</SCRIPT > <a href="mailto:t@x.com">t@x.com</a>', Joomla\Prepare::emails( '<style>a</b{}</style><SCRIPT type="x">a<b</SCRIPT > t@x.com' ) );
         // comments aren't searched and unclosed scripts hide the rest like in browsers
-        $this->assertSame( '<!-- <a> s@x.com --> <a href="mailto:t@x.com">t@x.com</a>', Joomla\Emails::emails( '<!-- <a> s@x.com --> t@x.com' ) );
-        $this->assertSame( 'x <script>a<b t@x.com', Joomla\Emails::emails( 'x <script>a<b t@x.com' ) );
+        $this->assertSame( '<!-- <a> s@x.com --> <a href="mailto:t@x.com">t@x.com</a>', Joomla\Prepare::emails( '<!-- <a> s@x.com --> t@x.com' ) );
+        $this->assertSame( 'x <script>a<b t@x.com', Joomla\Prepare::emails( 'x <script>a<b t@x.com' ) );
         // quotes in unquoted attribute values don't start quoted values like in browsers, quoted values may contain ">"
         $this->assertSame( '<p title=it\'s>mail <a href="mailto:a@example.com">a@example.com</a></p><p>Don\'t <a href="mailto:b@example.com">b@example.com</a></p>',
-            Joomla\Emails::emails( '<p title=it\'s>mail a@example.com</p><p>Don\'t b@example.com</p>' ) );
+            Joomla\Prepare::emails( '<p title=it\'s>mail a@example.com</p><p>Don\'t b@example.com</p>' ) );
         $this->assertSame( '<a href=/x title=it\'s>a@x.com</a> <p data-x = \'a>b\'><a href="mailto:b@x.com">b@x.com</a></p>',
-            Joomla\Emails::emails( '<a href=/x title=it\'s>a@x.com</a> <p data-x = \'a>b\'>b@x.com</p>' ) );
+            Joomla\Prepare::emails( '<a href=/x title=it\'s>a@x.com</a> <p data-x = \'a>b\'>b@x.com</p>' ) );
         // invalid UTF-8 doesn't erase the text, the ASCII addresses and link texts are still converted
-        $this->assertSame( "<p>Caf\xE9 <a href=\"mailto:info@example.com\">info@example.com</a> text</p>", Joomla\Emails::emails( "<p>Caf\xE9 info@example.com text</p>" ) );
-        $this->assertSame( "<p>Caf\xE9 Mail</p>", Joomla\Emails::unlinkEmails( "<p>Caf\xE9 <a href=\"mailto:a@b.de\">Mail</a></p>" ) );
+        $this->assertSame( "<p>Caf\xE9 <a href=\"mailto:info@example.com\">info@example.com</a> text</p>", Joomla\Prepare::emails( "<p>Caf\xE9 info@example.com text</p>" ) );
+        $this->assertSame( "<p>Caf\xE9 Mail</p>", Joomla\Prepare::unlinkEmails( "<p>Caf\xE9 <a href=\"mailto:a@b.de\">Mail</a></p>" ) );
     }
 
 
@@ -655,8 +1005,8 @@ class ContentTest extends TestAbstract
         $values = [1 => ['https://example.com/page']];
 
         // like the links in the texts, URLs of the domain the pages are imported for are internal
-        $this->assertSame( '<p><a href="https://example.com/page">Visit Link</a></p>', $this->fields( [$field], new Joomla\Origin( 'example.com', 'https://files.test/' ) )->field( 1, new Joomla\FieldContext( $values ) ) );
-        $this->assertStringContainsString( 'target="_blank">Visit Website</a>', $this->fields( [$field], new Joomla\Origin( fileBase: 'https://files.test/' ) )->field( 1, new Joomla\FieldContext( $values ) ) );
+        $this->assertSame( '<p><a href="https://example.com/page">Visit Link</a></p>', $this->fields( [$field], new Joomla\Origin( 'example.com', 'https://files.test/' ) )->field( Joomla\Fields::ARTICLE_CONTEXT, 1, $values ) );
+        $this->assertStringContainsString( 'target="_blank">Visit Website</a>', $this->fields( [$field], new Joomla\Origin( fileBase: 'https://files.test/' ) )->field( Joomla\Fields::ARTICLE_CONTEXT, 1, $values ) );
     }
 
 
@@ -668,20 +1018,20 @@ class ContentTest extends TestAbstract
 
         // Joomla 3 always shows the URL as link text
         $this->setJoomlaVersion( 3 );
-        $this->assertStringContainsString( '>https://example.org/</a>', $this->fields( [$field] )->field( 1, new Joomla\FieldContext( $values ) ) );
+        $this->assertStringContainsString( '>https://example.org/</a>', $this->fields( [$field] )->field( Joomla\Fields::ARTICLE_CONTEXT, 1, $values ) );
         $this->setJoomlaVersion( null );
-        $this->assertStringContainsString( '>Visit Website</a>', $this->fields( [$field] )->field( 1, new Joomla\FieldContext( $values ) ) );
+        $this->assertStringContainsString( '>Visit Website</a>', $this->fields( [$field] )->field( Joomla\Fields::ARTICLE_CONTEXT, 1, $values ) );
 
         // only missing or empty values use the default value, values with spaces show nothing
         $fields = $this->fields( [$size] );
-        $this->assertSame( '<p>M</p>', $fields->field( 2, new Joomla\FieldContext( [2 => []] ) ) );
-        $this->assertSame( '<p>M</p>', $fields->field( 2, new Joomla\FieldContext( [2 => ['']] ) ) );
-        $this->assertSame( '', $fields->field( 2, new Joomla\FieldContext( [2 => [' ']] ) ) );
-        $this->assertSame( '', $fields->field( 2, new Joomla\FieldContext( [2 => ['', ' ']] ) ) );
+        $this->assertSame( '<p>M</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 2, [2 => []] ) );
+        $this->assertSame( '<p>M</p>', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 2, [2 => ['']] ) );
+        $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 2, [2 => [' ']] ) );
+        $this->assertSame( '', $fields->field( Joomla\Fields::ARTICLE_CONTEXT, 2, [2 => ['', ' ']] ) );
 
         // fields without type have no field plugin which renders them
         unset( $size->type );
-        $this->assertSame( '', $this->fields( [$size] )->field( 2, new Joomla\FieldContext( [2 => ['L']] ) ) );
+        $this->assertSame( '', $this->fields( [$size] )->field( Joomla\Fields::ARTICLE_CONTEXT, 2, [2 => ['L']] ) );
     }
 
 
@@ -738,13 +1088,7 @@ class ContentTest extends TestAbstract
         $content = $run->content;
         $article = fn( int $id ) => (object) ['id' => $id, 'catid' => 0, 'language' => '*'];
         $tags = fn( int $id ) => (string) json_encode( $content->articleTags( $article( $id ), '*' ) );
-        $count = function( \Closure $fn ) use ( $db ) {
-            $db->flushQueryLog();
-            $db->enableQueryLog();
-            $fn();
-            $db->disableQueryLog();
-            return count( $db->getQueryLog() );
-        };
+        $count = fn( \Closure $fn ) => $this->logged( $db, $fn )->count();
 
         // the tables, fields and tag options are checked once
         $content->articleRendering( $article( 0 ), '*', 0 )->values;
@@ -795,12 +1139,11 @@ class ContentTest extends TestAbstract
         // the fields of the articles are checked once
         $extras->prefetch( [5] );
 
-        $db->enableQueryLog();
-        $extras->prefetch( [1, 2] );
-        $this->assertSame( [], $extras->articleValues( 1 ) );
-        $this->assertSame( [], $extras->articleTags( 2 ) );
-        $queries = array_column( $db->getQueryLog(), 'query' );
-        $db->disableQueryLog();
+        $queries = $this->logged( $db, function() use ( $extras ) {
+            $extras->prefetch( [1, 2] );
+            $this->assertSame( [], $extras->articleValues( 1 ) );
+            $this->assertSame( [], $extras->articleTags( 2 ) );
+        } )->pluck( 'query' )->all();
 
         // only the tags are fetched
         $this->assertCount( 1, $queries );
@@ -1136,6 +1479,163 @@ class ContentTest extends TestAbstract
     }
 
 
+    public function testModuleWarningsAreDroppedIfTheShortcodesAreKept(): void
+    {
+        $this->extraTables();
+        $db = DB::connection( 'joomla' );
+        $db->table( 'modules' )->insert( [
+            ['id' => 1, 'title' => 'Custom', 'module' => 'mod_custom', 'position' => 'top', 'content' => '<p>Custom</p>', 'showtitle' => 0, 'ordering' => 1, 'params' => '{}'],
+            ['id' => 2, 'title' => 'Menu', 'module' => 'mod_menu', 'position' => 'top', 'content' => '', 'showtitle' => 1, 'ordering' => 2, 'params' => '{}'],
+        ] );
+        $reader = $this->reader( $db );
+        $site = $this->site( $reader->categories(), reader: $reader );
+        $warnings = [];
+        $modules = new Joomla\Modules( $site, $reader, function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; } );
+        $rendering = Joomla\Rendering::article( [], '*', 0 );
+        $top = new Joomla\Shortcode( 'loadposition', ['position' => 'top', 'style' => 'none'], 'top,none' );
+        $replace = function( ?string $result ) use ( $modules, $rendering, $top ) {
+            return $modules->guard( function() use ( $modules, $rendering, $top, $result ) {
+                // the nested shortcode of the module loading at the moment is kept
+                $modules->shortcode( $top, $rendering, fn( $html ) => $html . $modules->shortcode( $top, $rendering, fn( $html ) => $html ) );
+                return $result;
+            } );
+        };
+
+        // failed replacements keep the HTML, so their warnings and kept shortcodes are dropped
+        $this->assertNull( $replace( null ) );
+        $this->assertSame( [[], 0], [$warnings, $modules->kept()] );
+
+        $this->assertSame( 'ok', $replace( 'ok' ) );
+        $this->assertSame( 1, $modules->kept() );
+        $this->assertSame( ['  Removed module [2] Menu of shortcode {loadposition top,none} because only custom modules are supported'], $warnings );
+    }
+
+
+    public function testModulesWithDroppedWarningsShowThemWhenReused(): void
+    {
+        $this->extraTables();
+        $db = DB::connection( 'joomla' );
+        $db->table( 'modules' )->insert( [
+            ['id' => 1, 'title' => 'Outer', 'module' => 'mod_custom', 'position' => 'top', 'content' => '<p>{loadposition nav}</p>', 'showtitle' => 0, 'ordering' => 1, 'params' => '{"prepare_content":1}'],
+            ['id' => 2, 'title' => 'Menu', 'module' => 'mod_menu', 'position' => 'nav', 'content' => '', 'showtitle' => 1, 'ordering' => 2, 'params' => '{}'],
+        ] );
+        $reader = $this->reader( $db );
+        $site = $this->site( $reader->categories(), reader: $reader );
+        $warnings = [];
+        $warn = function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; };
+        $modules = new Joomla\Modules( $site, $reader, $warn );
+        $preparer = new class( $site, $modules, $warn ) extends Joomla\Prepare {
+            public bool $fail = false;
+
+            protected function module( string $html, Joomla\Rendering $rendering ): string
+            {
+                $result = parent::module( $html, $rendering );
+
+                // the following shortcodes of the text can't be matched any more
+                if( $this->fail ) {
+                    ini_set( 'pcre.backtrack_limit', '1' );
+                }
+
+                return $result;
+            }
+        };
+        $ini = ['pcre.jit' => ini_get( 'pcre.jit' ), 'pcre.backtrack_limit' => ini_get( 'pcre.backtrack_limit' )];
+        $html = '<p>{loadposition top}</p><p>{loadposition top}</p>';
+
+        try
+        {
+            // the text fails after the module was prepared, so it's kept and the warning about the nested module is dropped
+            ini_set( 'pcre.jit', '0' );
+            $preparer->fail = true;
+            $this->assertSame( $html, $preparer->prepare( $html, Joomla\Rendering::article( [], 'en-GB', 0, 'article [1] About' ) ) );
+        }
+        finally
+        {
+            $preparer->fail = false;
+
+            foreach( $ini as $name => $value ) {
+                ini_set( $name, (string) $value );
+            }
+        }
+
+        $this->assertCount( 1, $warnings );
+        $this->assertStringContainsString( 'Kept the shortcodes of the text', $warnings[0] );
+
+        // the module is reused from the failed text together with its warning, which is shown for the next one where it's removed
+        $warnings = [];
+        $this->assertSame( '', trim( strip_tags( $preparer->prepare( '<p>{loadposition top}</p>', Joomla\Rendering::article( [], 'en-GB', 0, 'article [2] News' ) ) ) ) );
+        $this->assertSame( ['  Removed module [2] Menu of shortcode {loadposition nav} because only custom modules are supported'], $warnings );
+    }
+
+
+    public function testFailedReplacementsInModulesAreReportedForEachText(): void
+    {
+        $this->extraTables();
+        $db = DB::connection( 'joomla' );
+        $db->table( 'modules' )->insert( [
+            ['id' => 1, 'title' => 'Outer', 'module' => 'mod_custom', 'position' => 'top', 'content' => '<p>{loadposition nav}</p>', 'showtitle' => 0, 'ordering' => 1, 'params' => '{"prepare_content":1}'],
+            ['id' => 2, 'title' => 'Inner', 'module' => 'mod_custom', 'position' => 'nav', 'content' => '<p>Inner</p>', 'showtitle' => 0, 'ordering' => 2, 'params' => '{}'],
+        ] );
+        $reader = $this->reader( $db );
+        $site = $this->site( $reader->categories(), reader: $reader );
+        $warnings = [];
+        $warn = function( string $msg ) use ( &$warnings ) { $warnings[] = $msg; };
+        $preparer = new class( $site, new Joomla\Modules( $site, $reader, $warn ), $warn ) extends Joomla\Prepare {
+            public bool $fail = false;
+
+            protected function module( string $html, Joomla\Rendering $rendering ): string
+            {
+                // the shortcodes in the module content can't be matched
+                $limit = (string) ini_get( 'pcre.backtrack_limit' );
+                ini_set( 'pcre.backtrack_limit', '1' );
+
+                try {
+                    $result = parent::module( $html, $rendering );
+                } finally {
+                    ini_set( 'pcre.backtrack_limit', $limit );
+                }
+
+                // the following shortcodes of the text can't be matched any more
+                if( $this->fail ) {
+                    ini_set( 'pcre.backtrack_limit', '1' );
+                }
+
+                return $result;
+            }
+        };
+        $ini = ['pcre.jit' => ini_get( 'pcre.jit' ), 'pcre.backtrack_limit' => ini_get( 'pcre.backtrack_limit' )];
+        $html = '<p>{loadposition top}</p><p>{loadposition top}</p>';
+
+        try
+        {
+            ini_set( 'pcre.jit', '0' );
+
+            // the failed module isn't reused, so the warning is shown for each text containing it
+            foreach( ['article [1] About', 'article [2] News'] as $label )
+            {
+                $warnings = [];
+                $this->assertSame( '<p>{loadposition nav}</p>', $preparer->prepare( '<p>{loadposition top}</p>', Joomla\Rendering::article( [], 'en-GB', 0, $label ) ) );
+                $this->assertCount( 1, $warnings );
+                $this->assertStringContainsString( ucfirst( $label ) . ' (en-GB): Kept the shortcodes of the text', $warnings[0] );
+            }
+
+            // the warning of the module is dropped if the text around it fails too
+            $warnings = [];
+            $preparer->fail = true;
+            $this->assertSame( $html, $preparer->prepare( $html, Joomla\Rendering::article( [], 'en-GB', 0, 'article [3] Blog' ) ) );
+            $this->assertCount( 1, $warnings );
+        }
+        finally
+        {
+            $preparer->fail = false;
+
+            foreach( $ini as $name => $value ) {
+                ini_set( $name, (string) $value );
+            }
+        }
+    }
+
+
     public function testModuleTypesAreCaseSensitiveLikeJoomla(): void
     {
         $this->extraTables();
@@ -1164,10 +1664,10 @@ class ContentTest extends TestAbstract
     public function testPageBreakTitlesAreEscaped(): void
     {
         // titles with entities are decoded once and escaped again, tags are escaped
-        $this->assertSame( '<h2>A &amp; B &lt;b&gt;</h2>', Joomla\PageBreaks::headings( '<hr class="system-pagebreak" title="A &amp; B &lt;b&gt;">' ) );
-        $this->assertSame( '<h2>&quot;Q&quot;</h2>', Joomla\PageBreaks::headings( '<hr class="system-pagebreak" alt="&quot;Q&quot;">' ) );
+        $this->assertSame( '<h2>A &amp; B &lt;b&gt;</h2>', Joomla\Prepare::headings( '<hr class="system-pagebreak" title="A &amp; B &lt;b&gt;">' ) );
+        $this->assertSame( '<h2>&quot;Q&quot;</h2>', Joomla\Prepare::headings( '<hr class="system-pagebreak" alt="&quot;Q&quot;">' ) );
         // the pages without title are numbered from 2 like in Joomla
-        $this->assertSame( '<h2>Page 2</h2><h2>Page 3</h2>', Joomla\PageBreaks::headings( '<hr class="system-pagebreak"><hr class="system-pagebreak">', 'en' ) );
+        $this->assertSame( '<h2>Page 2</h2><h2>Page 3</h2>', Joomla\Prepare::headings( '<hr class="system-pagebreak"><hr class="system-pagebreak">', 'en' ) );
     }
 
 
@@ -1176,9 +1676,10 @@ class ContentTest extends TestAbstract
         $field = (object) ['id' => 3, 'type' => 'text', 'name' => 'color', 'params' => '{}', 'fieldparams' => '{}'];
         $fields = $this->fields( [$field] );
 
-        $this->assertSame( $field, $fields->get( 3 ) );
-        $this->assertSame( $field, $fields->get( '3' ) );
-        $this->assertNull( $fields->get( 4 ) );
+        $this->assertSame( $field, $fields->get( Joomla\Fields::ARTICLE_CONTEXT, 3 ) );
+        $this->assertSame( $field, $fields->get( Joomla\Fields::ARTICLE_CONTEXT, '3' ) );
+        $this->assertNull( $fields->get( Joomla\Fields::ARTICLE_CONTEXT, 4 ) );
+        $this->assertNull( $fields->get( Joomla\Fields::CATEGORY_CONTEXT, 3 ) );
         $this->assertTrue( Joomla\Fields::renderable( $field ) );
         $this->assertSame( 'text', Joomla\Fields::type( $field ) );
         $this->assertFalse( Joomla\Fields::renderable( (object) ['type' => 'subform'] ) );
@@ -1192,7 +1693,7 @@ class ContentTest extends TestAbstract
     {
         $sources = [];
         $html = new Html( function( string $tag ) use ( &$sources ) {
-            $source = Html::source( $tag );
+            $source = Tags::source( $tag );
             $sources[] = $source['src'] ?? null;
             return $source && $source['src'] !== 'images/fail.jpg' ? 'F' . count( $sources ) : null;
         } );

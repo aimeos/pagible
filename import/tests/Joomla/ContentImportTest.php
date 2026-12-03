@@ -45,11 +45,8 @@ class ContentImportTest extends TestAbstract
 
         $run = function(): array {
             $cms = \Aimeos\Cms\DB::connection();
-            $cms->enableQueryLog();
-            $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) );
-            $queries = $this->queries( $cms )->filter( fn( $query ) => str_starts_with( $query['query'], 'select * from "cms_files" where "path"' ) );
-            $cms->flushQueryLog();
-            $cms->disableQueryLog();
+            $queries = $this->logged( $cms, fn() => $this->assertSame( 0, Artisan::call( 'cms:joomla-import', ['--domain' => 'example.com'] ) ) )
+                ->filter( fn( $query ) => str_starts_with( $query['query'], 'select * from "cms_files" where "path"' ) );
 
             return $queries->map( fn( $query ) => array_slice( $query['bindings'], 0, -1 ) )->values()->all();
         };
@@ -1124,10 +1121,10 @@ class ContentImportTest extends TestAbstract
         $db->table( 'extensions' )->where( 'folder', 'fields' )->where( 'element', 'imagelist' )->update( ['params' => '{"directory":"photos"}'] );
 
         $field = (object) ['id' => 4, 'title' => 'Gallery', 'type' => 'imagelist', 'params' => '{"showlabel":"0"}', 'fieldparams' => '{"directory":""}'];
-        $this->assertSame( '<p><img src="images/photos/a.jpg" alt=""></p>', $this->fields( [$field] )->field( 4, new Joomla\FieldContext( [4 => ['a.jpg']] ) ) );
+        $this->assertSame( '<p><img src="images/photos/a.jpg" alt=""></p>', $this->fields( [$field] )->field( Joomla\Fields::ARTICLE_CONTEXT, 4, [4 => ['a.jpg']] ) );
         // options set by the fields are used before the ones of the field plugins
         $field->fieldparams = '{"directory":"logos"}';
-        $this->assertSame( '<p><img src="images/logos/a.jpg" alt=""></p>', $this->fields( [$field] )->field( 4, new Joomla\FieldContext( [4 => ['a.jpg']] ) ) );
+        $this->assertSame( '<p><img src="images/logos/a.jpg" alt=""></p>', $this->fields( [$field] )->field( Joomla\Fields::ARTICLE_CONTEXT, 4, [4 => ['a.jpg']] ) );
     }
 
 

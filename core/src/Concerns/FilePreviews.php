@@ -251,10 +251,8 @@ trait FilePreviews
      */
     protected function storePreviews( mixed $resource, array $map, string $filename ) : array
     {
-        Uploads::checkPixels( $resource );
-
         $manager = $this->imageManager();
-        $image = $manager->read( $resource );
+        $image = Uploads::image( $manager, $resource );
         $ext = $manager->driver()->supports( 'image/webp' ) ? 'webp' : 'jpg';
         $quality = (int) config( 'cms.image.quality', 75 );
         $disk = $this->storage();

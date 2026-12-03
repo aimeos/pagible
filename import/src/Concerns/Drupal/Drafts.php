@@ -24,6 +24,15 @@ trait Drafts
 
 
     /**
+     * Resets the draft revisions of a previous run of the command.
+     */
+    protected function resetDrafts(): void
+    {
+        $this->drafts = null;
+    }
+
+
+    /**
      * Creates the scheduled versions of the Scheduler module and the newer draft of the Content Moderation module.
      *
      * The publication and unpublication dates of the Scheduler module become versions which are
@@ -76,7 +85,7 @@ trait Drafts
         $vid = (int) $revision->vid;
         $title = (string) $revision->title;
         // meta title like "[node:title] | [site:name]" of the draft revision
-        $metaTitle = $this->revision( $node->nid, $vid, $title, fn() => $this->metaTitle( $node, $langcode ) );
+        $metaTitle = $this->revision( $node->nid, $vid, $title, fn() => $this->metaTitle( $node, $langcode, $fallback ) );
         $draft = array_replace( $data, array_filter( [
             'name' => $data['name'] === $node->title ? $title : null,
             'title' => $metaTitle !== '' ? $metaTitle : $title,
@@ -107,7 +116,7 @@ trait Drafts
 
         $this->drafts = [];
 
-        if( !$this->data->hasTable( 'node_field_revision' ) || !$this->data->hasColumn( 'node_field_data', 'vid' ) ) {
+        if( !$this->schema->hasTable( 'node_field_revision' ) || !$this->schema->hasColumn( 'node_field_data', 'vid' ) ) {
             return $this->drafts;
         }
 
