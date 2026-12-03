@@ -223,6 +223,18 @@ class UtilsTest extends CoreTestAbstract
     }
 
 
+    public function testText()
+    {
+        config( ['cms.locales' => []] );
+
+        $this->assertEquals( 'Hallo', Utils::text( (object) ['de' => 'Hallo'], 'de-CH' ) );
+        $this->assertEquals( 'Hallo', Utils::text( ['de' => 'Hallo'], 'de' ) );
+        $this->assertNull( Utils::text( (object) ['en' => 'Hello'], 'de' ) );
+        $this->assertNull( Utils::text( [], 'de' ) );
+        $this->assertNull( Utils::text( null, 'de' ) );
+    }
+
+
     public function testChainLocales()
     {
         // fallback languages which aren't configured are skipped, the language itself is kept

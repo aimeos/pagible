@@ -295,12 +295,15 @@ class Utils
     /**
      * Returns the first text available in the language or its fallback languages.
      *
-     * @param object|null $texts Texts by language code
+     * @param object|array<string, mixed>|null $texts Texts by language code
      * @param string $lang Language code
      * @return mixed Text or NULL if none is available
      */
-    public static function text( ?object $texts, string $lang ) : mixed
+    public static function text( object|array|null $texts, string $lang ) : mixed
     {
+        // empty texts are stored as JSON array "[]" by older versions
+        $texts = is_array( $texts ) ? (object) $texts : $texts;
+
         foreach( self::chain( $lang ) as $code )
         {
             if( isset( $texts->{$code} ) ) {
