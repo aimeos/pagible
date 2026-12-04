@@ -266,8 +266,9 @@ return [
     | "sample" (0.0-1.0) keeps that fraction of high-volume read entries (page
     | requests, frontend search, JSON:API); audit streams (content, auth, contact)
     | are always complete.
-    | "anonymize" SHA-256 hashes personal data (email, IP, user agent) in auth and
-    | contact entries before logging; set FALSE to store raw values.
+    | "anonymize" pseudonymizes personal data (email, IP, user agent) in auth,
+    | user, permission and contact entries with a SHA-256 HMAC keyed by the
+    | application key before logging; set FALSE to store raw values.
     |
     */
     'watch' => [

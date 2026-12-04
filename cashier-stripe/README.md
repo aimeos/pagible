@@ -1,15 +1,20 @@
 # Pagible Cashier Stripe
 
-Stripe provider package for
-[Pagible Cashier](https://github.com/aimeos/pagible-cashier).
+Stripe provider package for [Pagible Cashier](https://github.com/aimeos/pagible-cashier). It requires Laravel Cashier Stripe and conflicts with all other Pagible and upstream Cashier providers, so only one provider package can be installed per application.
+
+## Installation
 
 ```bash
 composer require aimeos/pagible-cashier-stripe
 ```
 
-Add `Aimeos\Cms\Concerns\CashierAccess` and `Laravel\Cashier\Billable` to the
-application user model. Configure the public application URL and Stripe API
-credentials first:
+## User model
+
+Add `Aimeos\Cms\Concerns\CashierAccess` and `Laravel\Cashier\Billable` to the application user model as described in the [Pagible Cashier guide](https://github.com/aimeos/pagible-cashier).
+
+## Environment
+
+Configure the public application URL and the Stripe API credentials:
 
 ```dotenv
 APP_URL=https://example.com
@@ -17,29 +22,46 @@ STRIPE_KEY=pk_...
 STRIPE_SECRET=sk_...
 ```
 
-Then run the installer. It publishes and runs the migrations, validates the
-Stripe prerequisites, displays the registered webhook URL, and interactively
-offers to create the endpoint with **yes** as the default:
+## Install command
+
+The installer publishes and runs the migrations. In interactive runs, it validates the Stripe prerequisites, displays the registered webhook URL, and offers to create the endpoint with **yes** as the default:
 
 ```bash
 php artisan cms:install:cashier
 ```
 
-For an automated deployment, webhook creation is skipped unless it is requested
-explicitly. `--webhook` creates it without a second prompt:
+For an automated deployment, webhook creation is skipped unless it is requested explicitly. `--webhook` creates it without a second prompt:
 
 ```bash
 php artisan cms:install:cashier --webhook --no-interaction
 ```
 
-The adapter adds all Pagible payment, subscription, refund, and dispute events
-to Cashier's webhook event list before this command creates the endpoint.
-Retrieve its signing secret from the Stripe dashboard, configure it, and reload
-the application's configuration:
+## Webhooks
+
+Checkout and webhook processing remain unavailable until `STRIPE_WEBHOOK_SECRET` is configured.
+
+Instead of the installer, you can also use Cashier's own `php artisan cashier:webhook` command. The package adds the events it requires to `cashier.webhook.events`, so the endpoint created by that command includes them too.
+
+To create the endpoint manually in the Stripe dashboard instead, point it to `https://example.com/stripe/webhook`. Select Cashier's default webhook events (see the [Laravel Cashier documentation](https://laravel.com/docs/billing#handling-stripe-webhooks)) and ensure it also includes these events:
+
+* `checkout.session.completed`
+* `checkout.session.async_payment_succeeded`
+* `customer.subscription.created`
+* `customer.subscription.updated`
+* `customer.subscription.deleted`
+* `invoice.paid`
+* `charge.refunded`
+* `charge.dispute.created`
+
+Retrieve the endpoint's signing secret from the Stripe dashboard and configure it:
 
 ```dotenv
 STRIPE_WEBHOOK_SECRET=whsec_...
 ```
+
+See the Pagible Cashier guide for the [webhook behaviour](https://github.com/aimeos/pagible-cashier#webhooks).
+
+## Verify
 
 Reload cached configuration, then verify the local setup:
 
@@ -48,22 +70,20 @@ php artisan config:clear
 php artisan cms:cashier:check
 ```
 
-The installer and readiness check finish with a **Developer next steps** section
-containing failed local checks and the remaining Stripe dashboard and
-purchase-flow tasks.
+The installer and readiness check finish with a **Developer next steps** section containing failed local checks and the remaining Stripe dashboard and purchase-flow tasks.
 
-Checkout and webhook processing remain unavailable until
-`STRIPE_WEBHOOK_SECRET` is configured. Pricing **Payment reference** values are
-Stripe price IDs (`price_...`) and **Payment type** must match whether each Stripe
-price is recurring or one-time.
-Webhook handling and its `users.access` mutation are synchronous. A processing
-failure returns a non-success response so Stripe can retry the event. Monitor
-the endpoint and exhausted Stripe webhook deliveries because there is no
-separate reconciliation job.
+## Pricing fields
 
-The package owns the Stripe driver and lifecycle listeners, requires Laravel
-Cashier Stripe, and conflicts with all other Pagible and upstream Cashier
-providers.
+* **Payment reference:** A Stripe price ID (`price_...`).
+* **Payment type:** Must match whether the Stripe price is recurring (`subscription`) or one-time (`once`).
+* **Billing interval:** Not used.
 
-See the [Pagible Cashier guide](https://github.com/aimeos/pagible-cashier) for
-the access catalog, pricing element, and restricted-page workflow.
+See the [Pagible Cashier guide](https://github.com/aimeos/pagible-cashier) for the access catalog, pricing element, and restricted-page workflow.
+
+## Checkout
+
+Checkout opens Stripe's hosted checkout page.
+
+## License
+
+MIT

@@ -1,18 +1,14 @@
 # Pagible Pulse
 
-Laravel Pulse dashboard integration for [Pagible CMS](https://pagible.com), covering GraphQL, MCP, search, contact forms, page requests, and JSON:API requests.
+Laravel Pulse dashboard integration for [PagibleAI CMS](https://pagible.com), covering GraphQL, MCP, search, contact forms, page requests, JSON:API requests, and CDN purges.
 
-This package is an optional add-on for the [Pagible CMS monorepo](https://github.com/aimeos/pagible). Install it separately when Laravel Pulse metrics are needed.
+This package is an optional add-on for the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible). Install it separately when Laravel Pulse metrics are needed.
 
-## Requirements
-
-- PHP 8.2 or newer
-- A working Pagible CMS installation (`aimeos/pagible-core`)
-- Laravel Pulse 1.7 or newer, installed automatically as a dependency
-
-## Setup
+## Installation
 
 ### 1. Install the package
+
+The package requires PHP 8.2 or newer and a working PagibleAI CMS installation (`aimeos/pagible-core`). Laravel Pulse 1.7 or newer is installed automatically as a dependency:
 
 ```bash
 composer require aimeos/pagible-pulse
@@ -37,41 +33,47 @@ Pulse can be switched off entirely with `PULSE_ENABLED=false`. For higher-traffi
 php artisan cms:install:pulse
 ```
 
-This publishes:
+`php artisan cms:install` of `aimeos/pagible` runs this command automatically if the package is installed.
 
-| Publish tag | Target | Description |
-|-------------|--------|-------------|
-| `cms-pulse-dashboard` | `resources/views/vendor/pulse/dashboard.blade.php` | Pulse dashboard containing the CMS cards |
-| `cms-pulse-views` | `resources/views/vendor/cms-pulse` | Shared CMS metric-card view |
+This publishes the Pulse dashboard containing the CMS cards to `resources/views/vendor/pulse/dashboard.blade.php` (tag `cms-pulse-dashboard`).
 
-The assets can also be published individually:
+The published dashboard replaces the default cards of Laravel Pulse with the CMS cards. If `resources/views/vendor/pulse/dashboard.blade.php` already exists, it isn't overwritten. In this case, add the CMS cards to your existing dashboard instead, one per configured card, e.g.:
+
+```blade
+<livewire:cms-metric-card metric="graphql" cols="4" />
+```
+
+To customize the shared metric-card view, publish it to `resources/views/vendor/cms-pulse`:
 
 ```bash
-php artisan vendor:publish --tag=cms-pulse-dashboard
 php artisan vendor:publish --tag=cms-pulse-views
 ```
+
+As long as the copy exists, it's used instead of the package view, so updates of the package view don't apply.
+
+The dashboard is available at `/pulse` of your application.
 
 ### 4. Grant dashboard access
 
 The `viewPulse` gate requires the authenticated user to hold the `pulse:view` CMS permission and have access to the current tenant.
 
-```php
-$user->cmsperms = ['admin'];
-// or
-$user->cmsperms = ['editor', 'pulse:view'];
+```bash
+php artisan cms:user -a admin editor@example.com
+# or
+php artisan cms:user -a editor -a pulse:view editor@example.com
 ```
 
-Applications can define their own `viewPulse` gate before this provider boots.
+To use your own rules instead, define the `viewPulse` gate in the `boot()` method of any service provider. This package only defines the gate if none exists or if it's the default gate of Laravel Pulse.
 
 ## How metrics are collected
 
-Every monitored CMS interface emits the neutral `Aimeos\Cms\Events\Observed` event from `pagible-core`. One Pulse recorder converts those events into tenant-scoped `cms_<source>` metrics. Pulse is independent of the structured audit log, so `cms.watch.channel` does not need to be enabled.
+Metrics are recorded per tenant as `cms_<source>` Pulse entries. Pulse is independent of the structured audit log, so `cms.watch.channel` does not need to be enabled.
 
-High-volume page, search, and JSON:API observations use `cms.watch.sample`; audit events apply their sampling independently.
+High-volume page, search, and JSON:API observations are sampled with `cms.watch.sample` (`CMS_WATCH_SAMPLE`, default `1.0`, i.e. all requests). GraphQL, MCP, contact and CDN metrics are always recorded completely, like the content, auth and contact entries of the audit log.
 
 | Card | Metrics |
 |------|---------|
-| Requests | Page views by path, domain and HTTP status, including latency |
+| Page requests | Page views by path, domain and HTTP status, including latency |
 | Search | Search activity by domain and language, including latency |
 | Contact | Contact-form submissions and latency |
 | JSON:API | Read and search activity by domain, including latency |
@@ -83,13 +85,21 @@ Metrics are collected from the time the package is installed; existing activity 
 
 ## Configuring cards
 
-Publish `config/cms/pulse.php` with the shared CMS config tag:
+Publish `config/cms/pulse.php` to change the cards:
 
 ```bash
-php artisan vendor:publish --tag=cms-config
+php artisan vendor:publish --provider="Aimeos\Cms\PulseServiceProvider" --tag=cms-config
 ```
 
-Cards are keyed by observation source and rendered in configuration order. Each reads the corresponding `cms_<source>` metric with count, average duration, and maximum duration. The group defaults to `action`; the optional `requires` list hides cards whose producer package is not installed.
+Cards are keyed by observation source and rendered in configuration order. Each reads the corresponding `cms_<source>` metric with count, average duration, and maximum duration. Remove an entry to hide a card. The options per card are:
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `title` | | Heading shown on the card |
+| `group` | `action` | Field the rows are grouped by |
+| `details` | `[]` | Fields shown in the detail line of each row |
+| `success` | `false` | Adds the success rate to the detail line |
+| `requires` | `[]` | Class names that must exist for the card to appear, e.g. the service provider of the producing package |
 
 ```php
 'cards' => [
@@ -110,6 +120,8 @@ Cards are keyed by observation source and rendered in configuration order. Each 
 Emit the matching observation from the producing package:
 
 ```php
+use Aimeos\Cms\Watch;
+
 Watch::observe(
     source: 'custom',
     action: 'import',
@@ -118,16 +130,6 @@ Watch::observe(
 );
 ```
 
-## Commands
-
-### `cms:install:pulse`
-
-Publishes the CMS Pulse dashboard and shared card view:
-
-```bash
-php artisan cms:install:pulse
-```
-
 ## License
 
-MIT
+[MIT](LICENSE)

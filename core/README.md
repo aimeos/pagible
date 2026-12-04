@@ -1,12 +1,23 @@
 # Pagible Core
 
-Core package for [Pagible CMS](https://pagible.com) providing models, permissions, tenancy, utilities, and migrations.
+Core package for [PagibleAI CMS](https://pagible.com) providing models, permissions, tenancy, utilities, and migrations.
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible). For full installation, use:
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible). For full installation, use:
 
 ```bash
 composer require aimeos/pagible
 ```
+
+## Contents
+
+- [Configuration](#configuration)
+- [Commands](#commands)
+- [Permissions](#permissions)
+- [Multi-tenancy](#multi-tenancy)
+- [PHP API](#php-api)
+- [Testing](#testing)
+- [Upgrading](#upgrading)
+- [License](#license)
 
 ## Configuration
 
@@ -14,78 +25,217 @@ After installation, the configuration is available in `config/cms.php`:
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `roles` | `['admin' => ['*'], ...]` | Named role definitions mapping to permission sets. Supports wildcards (`page:*`, `*:view`, `*`) and denials (`!page:purge`) |
-| `broadcast` | `false` | Enable real-time broadcasting via Laravel Reverb so other editors see changes immediately |
+| `roles` | `['admin' => ['*'], ...]` | Named role definitions mapping to permission sets, see [Permissions](#permissions) |
+| `allow-internal` | `false` | Allow fetching remote URLs (e.g. file imports by URL) whose host resolves to a private or reserved IP address (`CMS_ALLOW_INTERNAL`). Keep it disabled if untrusted users can enter URLs |
+| `broadcast` | `false` | Enable real-time broadcasting via Laravel Reverb so other editors see changes immediately (`CMS_BROADCAST`) |
+| `broadcast-middleware` | `['web', 'auth', 'throttle:cms-broadcast']` | Middleware of the `/broadcasting/auth` route. Add your tenancy initialization middleware in multi-tenant setups |
 | `db` | `sqlite` | Database connection name from `CMS_DB_CONNECTION`, falling back to `DB_CONNECTION` |
 | `disks.public.name` | `public` | Filesystem disk for public uploads (`CMS_DISK`) |
 | `disks.private.name` | `local` | Filesystem disk for page-access-protected uploads (`CMS_PRIVATE_DISK`) |
 | `disks.private.ttl` | `300` | Lifetime in seconds of temporary private storage URLs (`CMS_PRIVATE_TTL`) |
-| `image.driver` | `gd` | Intervention Image driver used for image processing (`CMS_IMAGE_DRIVER`) |
-| `image.quality` | `75` | Quality (1-100) of the WebP/JPEG preview images |
-| `image.preview-sizes` | `[480, 720, 960, 1920]` | Preview image widths in pixels for uploaded images |
+| `image.driver` | `gd` | Intervention Image driver used for image processing, `gd` or `imagick` (`CMS_IMAGE_DRIVER`) |
+| `image.quality` | `75` | Quality (1-100) of the WebP/JPEG preview images (`CMS_IMAGE_QUALITY`) |
+| `image.preview-sizes` | `480x270`, `720x405`, `960x540`, `1920x1080` | List of `['width' => ..., 'height' => ...]` pairs with the maximum width and height of the previews generated for uploaded images |
 | `locales` | `APP_LOCALE` (`en`) | Comma-separated ISO language codes (env `CMS_LOCALES`), e.g. `en,de,fr`. First locale is the default for new content. With only one locale, the admin hides all translation features |
-| `lock` | `30` | Page-tree write-lock lifetime and maximum acquisition wait in seconds (`CMS_LOCK`) |
-| `multidomain` | `false` | Enable domain-based page routing |
-| `navdepth` | `2` | Maximum depth of the navigation tree menu |
-| `prune` | `30` | Days before soft-deleted items are permanently removed. Set to `false` to disable |
-| `upload.filesize` | `50` | Maximum file upload size in MB |
-| `upload.mimetypes` | See below | Allowed MIME types or prefixes for all CMS interfaces |
-| `versions` | `10` | Maximum number of versions to retain per page, element, or file |
+| `lock` | `30` | Timeout in seconds for page tree changes, which are done one after another to keep the tree consistent (`CMS_LOCK`) |
+| `multidomain` | `false` | Use separate page trees per domain instead of sharing the pages across all domains (`CMS_MULTIDOMAIN`) |
+| `navdepth` | `2` | Maximum depth of the navigation tree menu (`CMS_NAVDEPTH`) |
+| `prune` | `30` | Days before trashed pages, elements and files are permanently removed. Set to `false` to disable (`CMS_PRUNE`) |
+| `queue.connection` | default connection | Queue connection for the CMS background jobs (`CMS_QUEUE_CONNECTION`) |
+| `queue.name` | default queue | Queue name for the CMS background jobs (`CMS_QUEUE`) |
+| `translate.fallback` | `hide` | How menus, breadcrumbs and page lists show pages without a visible variant in the current language: `hide` leaves them out together with their sub-pages, `source` shows the source language variant (`CMS_TRANSLATE_FALLBACK`) |
+| `translate.chains` | `[]` | Fallback languages replacing the default ones, e.g. `['de-CH' => ['de'], 'lb' => ['de', 'fr']]`. Without an entry, regional languages fall back to their parent language (`de-CH` to `de`). Keep the chains short for fast page queries |
+| `upload.filesize` | `50` | Maximum file upload size in MB (`CMS_UPLOAD_FILESIZE`) |
+| `upload.maxpixels` | `16777216` | Maximum decoded size of uploaded images in pixels, 4096 x 4096 by default (`CMS_UPLOAD_MAXPIXELS`) |
+| `upload.mimetypes` | See below | Allowed MIME types or prefixes for all CMS interfaces (`CMS_UPLOAD_MIMETYPES`) |
+| `versions` | `10` | Maximum number of versions to retain per page, element, or file (`CMS_VERSIONS`) |
+| `watch.channel` | none | Laravel log channel for structured audit and monitoring entries (`CMS_LOG_CHANNEL`, e.g. `cms`). Logging is disabled if empty. If the channel isn't defined in `config/logging.php`, a daily JSON log channel with that name is registered |
+| `watch.sample` | `1.0` | Fraction (0.0-1.0) of high-volume read entries to log, i.e. page requests, frontend search and JSON:API requests (`CMS_WATCH_SAMPLE`). Content, auth and contact entries are always logged |
+| `watch.anonymize` | `true` | Replace IP addresses and user agents in auth, user change, permission change and contact entries as well as email addresses in auth and contact entries by an HMAC-SHA256 hash keyed with `APP_KEY` (`CMS_WATCH_ANONYMIZE`). Set to `false` to log the raw values |
 
-Set the upload policy with `CMS_UPLOAD_FILESIZE` and the comma-separated `CMS_UPLOAD_MIMETYPES`. The default MIME types are `application/gzip`, `application/pdf`, `application/vnd.*`, `application/zip`, `audio/*`, `image/*`, `text/*`, and `video/*`.
+The configuration files of all installed CMS packages can be published again with `php artisan vendor:publish --tag=cms-config`.
 
-Uploads are public by default. File fields can opt into page access protection, which stores the file on the private disk and authorizes delivery against the page using it. The public and private disk names must be different.
+### Languages
 
-Managed originals, previews, and historical version objects are stored below
-`cms/{tenant}/{file-uuid}/` (or `cms/{file-uuid}/` for the default tenant).
-Named tenant IDs must contain 1-100 ASCII letters, digits, underscores, or hyphens and must not
-be UUIDs; invalid IDs are rejected when the tenant context is resolved.
-The storage migration copies and verifies legacy objects before changing their database paths
-and leaves remote hot-link URLs unchanged. Run upgrades from the CLI during a maintenance window
-with CMS file writes stopped; remote object stores may require several requests per managed path.
+Add the languages of your content as comma-separated list to the `.env` file, e.g. `CMS_LOCALES="en,de,fr"`. The first one is the default language for new content. With only one language, the admin panel hides all translation features.
 
-Relocation of existing files requires `file:relocate` (uploading a new file to the private disk only needs `file:add`), is synchronous, and accepts at most 100 unique File IDs per request. Use smaller batches
-for large originals or deep File histories. Remote private disks that provide temporary URLs let
-clients download large protected media directly; local private files are streamed by the application.
+### Files
 
-### Default Roles
+Uploads are stored on the Laravel disk set by `CMS_DISK`. `CMS_UPLOAD_MIMETYPES` is a comma-separated list. The default MIME types are `application/gzip`, `application/pdf`, `application/vnd.*`, `application/zip`, `audio/*`, `image/*`, `text/*`, and `video/*`.
+
+Uploads are public by default. File fields can opt into page access protection, which stores the file on the private disk and authorizes delivery against the page using it. Protected files are delivered by the `cmsasset/{page}/{file}/{variant?}` route (named `cms.asset`) after checking the access rules of the page. The private disk is the `local` disk by default, set `CMS_PRIVATE_DISK` only to use another non-public disk. The public and private disk names must be different.
+
+Relocating existing files between the public and private disk requires `file:relocate` (uploading a new file to the private disk only needs `file:add`) and accepts at most 100 files per request.
+
+### Rate limiters
+
+The core package registers these rate limiters for the `throttle` middleware. They count the requests per minute and user, or per IP address for guests:
+
+| Name | Requests per minute | Used by |
+|------|---------------------|---------|
+| `cms-asset` | `300` | Delivery of protected files by the `cms.asset` route |
+| `cms-broadcast` | `120` | The `/broadcasting/auth` route (`broadcast-middleware` setting) |
+| `cms-copy` | `10` | Page copies through the GraphQL API and MCP |
+
+To change a limit, register a limiter with the same name by `RateLimiter::for()` in the `boot()` method of your application service provider.
+
+### Queue and scheduler
+
+Run a queue worker for the CMS jobs, e.g. `php artisan queue:work`, which updates the search index (with `SCOUT_QUEUE=true`), removes stored files and executes queued event listeners. Use an asynchronous queue connection in production, the `sync` connection executes these jobs during the request. Set `CMS_QUEUE_CONNECTION` and `CMS_QUEUE` to use a different queue connection or queue name than the default ones.
+
+The core package schedules `cms:publish` every 30 minutes and `model:prune` daily to remove trashed pages, elements and files after `cms.prune` days, so the Laravel scheduler must run:
+
+```
+* * * * * cd /path-to-your-project && php artisan schedule:run >> /dev/null 2>&1
+```
+
+### Search index
+
+The search index is updated after pages, elements and files have been changed. In production, set `SCOUT_QUEUE=true` so indexing runs in queued jobs instead of during the request, and run a queue worker (see [Queue and scheduler](#queue-and-scheduler)).
+
+Pages are indexed once per language variant. For page searches with language fallback, external Scout engines (Meilisearch, Typesense, Algolia) filter by the `langs` field, or by `langs_trashed` when trashed items are included. Add both fields to the filterable attributes of the engine's page index and reindex the pages after changing `cms.locales`. Page lists filtered by translation state also need the `lang`, `stale` and `editor` fields as filterable attributes.
+
+## Commands
+
+### cms:install:core
+
+Installs the PagibleAI CMS core package. `php artisan cms:install` of the `aimeos/pagible` package already runs it together with the installers of all other installed CMS packages (`cms:install:*`) and passes `--seed` to the installers supporting it.
+
+```bash
+php artisan cms:install:core [--seed]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--seed` | Add example pages to the database |
+
+Publishes `config/cms.php` (tag `cms-config`) and updates an existing one to the current format, creates the SQLite database file if it doesn't exist, runs the migrations, optionally seeds example content, and creates the `public/storage` link (`storage:link --force`).
+
+### cms:user
+
+Authorization for CMS users.
+
+```bash
+php artisan cms:user [email] [options]
+```
+
+| Option | Description |
+|--------|-------------|
+| `email` | Email address of the user (creates if new) |
+| `-a`, `--add=ENTRY` | Add roles, permissions or wildcards like `page:*` (repeatable) |
+| `-d`, `--disable` | Disables the user by removing all roles and permissions |
+| `-e`, `--enable` | Enables the user with all permissions (`*`) |
+| `-l`, `--list` | List all permissions of the user |
+| `--langs=LANG` | Restrict writes to these language codes (repeatable, replaces the current ones), `--langs=*` for all languages (default) or `--langs=` for none |
+| `-p`, `--password=PWD` | Set password (prompts if omitted during creation) |
+| `-r`, `--remove=ENTRY` | Remove assigned roles, permissions or wildcards, others are denied by a `!ENTRY` entry (repeatable) |
+| `--roles` | List all available roles and their permissions |
+
+### cms:publish
+
+Publishes scheduled versions where `publish_at` has passed. Registered to run automatically every 30 minutes if the Laravel scheduler runs.
+
+```bash
+php artisan cms:publish [--tenant=ID]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--tenant=ID` | Only publish versions of this tenant (`--tenant=` for the default, empty tenant); all tenants if omitted |
+
+If tenants are managed by stancl/tenancy, use `php artisan tenants:run cms:publish` to process all tenants.
+
+### cms:previews
+
+Creates missing preview images for the sizes configured in `cms.image.preview-sizes` and removes previews of sizes no longer configured. Only images supported by the image driver are updated, previews of other files (e.g. PDFs or videos) are kept. The new previews are saved as a new file version, which is published if the latest version was.
+
+```bash
+php artisan cms:previews [--tenant=ID] [--id=ID]... [--force]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--tenant=ID` | Only update files of this tenant (`--tenant=` for the default, empty tenant); all tenants if omitted |
+| `--id=ID` | Only update the files with these IDs (can be used multiple times) |
+| `--force` | Replace all previews, e.g. after changing the image driver, format or quality |
+
+If the command is stopped, run it again to update the remaining files. Only one instance runs at a time. Files changed while the command is running are skipped and updated by the next run. Skipped and failed files are logged as `cms.previews` warnings, failures make the command fail. If tenants are managed by stancl/tenancy, use `php artisan tenants:run cms:previews` to process all tenants.
+
+## Permissions
+
+The CMS permissions of a user are stored as list of roles, permissions and deny entries in the `cmsperms` column of the user, e.g. assigned by the [cms:user](#cmsuser) command. Permissions are named `group:action`:
+
+| Group | Actions | Available with |
+|-------|---------|----------------|
+| `page` | `view`, `add`, `save`, `move`, `publish`, `drop`, `keep`, `purge`, `access`, `config` | Core |
+| `page` | `chat`, `refine` | [AI](../ai/README.md) |
+| `page` | `metrics` | [Metrics](../metrics/README.md) |
+| `variant` | `add`, `drop`, `keep`, `purge` | Core |
+| `element` | `view`, `add`, `save`, `publish`, `drop`, `keep`, `purge` | Core |
+| `element` | `chat` | AI |
+| `file` | `view`, `add`, `save`, `publish`, `relocate`, `drop`, `keep`, `purge` | Core |
+| `file` | `chat`, `describe` | AI |
+| `image` | `imagine`, `inpaint`, `repaint`, `erase`, `isolate`, `uncrop`, `upscale` | AI |
+| `audio` | `transcribe` | AI |
+| `text` | `write`, `translate` | AI |
+| `access` | `view`, `add`, `delete` | Core, if an [access catalog](#access-catalog) is configured |
+| `user` | `access` | Core, if the access catalog manages user assignments |
+| `user` | `create`, `permission` | [GraphQL](../graphql/README.md) |
+| `cache` | `clear` | GraphQL |
+| `config` | `webhook` | [Webhooks](../webhooks/README.md) |
+| `pulse` | `view` | [Pulse](../pulse/README.md) |
+
+- `drop` moves items to the trash, `keep` restores them from the trash and `purge` deletes them permanently
+- `page:access` reads and changes the [frontend access](#frontend-page-access) restrictions of pages, `page:config` changes the page configuration
+- `file:relocate` moves existing files between the public and private disk
+- `variant` actions change single language variants of pages and are also granted by the `page` action of the same name, e.g. `page:drop` allows `variant:drop`
+- `user:create` creates users, `user:permission` assigns CMS roles and permissions to them and `cache:clear` removes cached frontend pages
+
+The AI actions are described in the [AI package](../ai/README.md).
+
+Entries can contain wildcards and deny other entries:
+
+| Entry | Grants |
+|-------|--------|
+| `page:view` | A single permission |
+| `page:*` | All actions of a group |
+| `*:view` | The action in all groups |
+| `*` | All permissions |
+| `editor` | All permissions of the role |
+| `!page:purge`, `!*:purge`, `!page:*` | Denies the permissions, applied after all grants |
+
+Entries can be combined, e.g. `["editor", "image:imagine"]` or `["admin", "!page:purge"]`. Wildcards also include the permissions registered by packages installed later.
+
+### Default roles
+
+The roles are defined in the `roles` setting of `config/cms.php`:
 
 | Role | Permissions |
 |------|-------------|
 | `admin` | All permissions (`*`) |
-| `viewer` | View-only access |
-| `publisher` | All content permissions, including publish, purge, relocation, and page access changes |
-| `editor` | Publisher permissions except publish, purge, and immediate page access changes |
+| `viewer` | `page:view`, `element:view`, `file:view` |
+| `publisher` | All `page`, `element`, `file`, `image`, `audio` and `text` actions and `cache:clear`, which includes all variant actions |
+| `editor` | Publisher permissions except `*:publish`, `*:purge`, `page:config` and `page:access` |
+| `translator` | `page:view`, `page:save`, `page:publish`, `variant:*`, `element:*` and `file:*` except `element:purge` and `file:purge`, and `text:translate` |
 
-### Stancl tenancy mode
+Only `admin` grants the `access`, `user`, `config` and `pulse` permissions.
 
-Pagible remains usable without tenancy and with custom integrations that pass a callback returning the current tenant ID to `\Aimeos\Cms\Tenancy::valueUsing()`. Applications using `stancl/tenancy` in single-database mode can additionally connect Stancl's tenant lifecycle to Pagible from an application service provider:
+Users can be restricted to write only in some languages (`cmslangs` column), e.g. by `php artisan cms:user --langs=de --langs=fr editor@example.com`. Their writes to pages, elements and files are limited to these languages. Combine it with the `translator` role, which grants the per-language variant actions instead of the page actions affecting all languages.
 
-```php
-\Aimeos\Cms\Tenancy::stancl();
-```
+### Custom permissions
 
-Stancl remains the source of tenant identification. Its initialization and termination events replace Pagible's scoped `Tenancy` and `Access` instances, so tenant-specific access catalogs and permission-package scopes cannot survive a tenant switch within the same CLI or worker lifecycle. Disable Stancl's `DatabaseTenancyBootstrapper`; Pagible applies its own `tenant_id` query scopes on the shared database.
-
-Initialize Stancl tenancy before any Pagible middleware or controller queries CMS models. This is especially important for the theme's complete-page cache middleware, which intentionally runs before Laravel's `web` middleware. Prefer applying Stancl's initialization middleware globally before the CMS routes. If only the catch-all page route needs domain initialization, add it to the outer page route group in the application's `config/cms/theme.php`:
+Register additional permission names for your own actions in a service provider, so they can be assigned to users and roles, are included in wildcards like `*` and can be checked by `Permission::can()` and Laravel Gate:
 
 ```php
-'pageroute' => [
-    'middleware' => [
-        \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
-    ],
-],
+use Aimeos\Cms\Permission;
+
+Permission::register( ['report:view', 'report:export'] );
+Permission::unregister( 'report:export' );
 ```
-
-Route-group middleware wraps the built-in `ServeCachedPage` middleware, so `Tenancy::value()` is populated before a cache key or page query is evaluated. Initializing tenancy in `web`, in a controller, or in middleware that runs after `ServeCachedPage` is too late. Apply the same ordering to the search, sitemap, contact, and CSRF routes when those endpoints are tenant-aware.
-
-Enable Stancl's `QueueTenancyBootstrapper` for tenant-aware queued index synchronization. Sync jobs retain an explicit tenant ID for generic integrations. In Stancl mode, the payload initialized by Stancl must match that ID or the job fails before querying. The Scout queue connection must not be marked with Stancl's `central => true` option, and transactions using `afterCommit()` must commit before a `$tenant->run()` context ends.
-
-Tenant scopes protect newly built queries and new CMS models receive the active `tenant_id`. Already-loaded models are not rebound after a tenant switch: ordinary Eloquent saves, deletes, relationship mutations, publishing, and storage cleanup continue to use their stored keys and paths. Do not retain CMS model instances across tenant contexts.
 
 ### Access catalog
 
-The access catalog is independent from CMS editor permissions and from any single protected resource. It owns the available values and resolves them through Laravel Gate; page restrictions are one consumer. The normalized catalog is memoized for the current request by tenant, while effective grants are memoized by user and tenant. The underlying provider remains responsible for longer-lived caching:
+The access catalog contains the values used to restrict frontend pages, e.g. `members`. It is independent from the CMS editor permissions and the values are checked through Laravel Gate. Configure it with your own callbacks in a service provider:
 
 ```php
 use Aimeos\Cms\Access;
@@ -101,11 +251,24 @@ Access::using(
 );
 ```
 
-`Permission::has('access:view')` reports whether a catalog or package adapter has been configured, and `Access::list()` returns its normalized values. The `add`, `delete`, `grants`, and `userAccess` callbacks are optional; without catalog write callbacks the catalog remains read-only, and `userAccess` enables user assignment management. The admin access route requires `access:view`; its Users tab appears when the editor can create users, manage frontend access, or manage CMS permissions. Direct frontend assignment reads and writes require `user:access`. The callback receives the user and either `null` to read direct assignments or the complete desired array to replace them atomically, then returns the refreshed direct assignments. Pagible serializes replacements for persisted Eloquent users; non-Eloquent integrations must provide their own atomic replacement. Effective grants remain the responsibility of `grants` or Laravel Gate. The complete catalog must contain no more than `cms.access.limit` distinct values. Pagible stops reading at the next distinct value and rejects an oversized catalog; additions are rejected before invoking the write callback when the limit has already been reached. Catalog membership and autocomplete search use the memoized bounded list.
+Only `list` is required. Without `add` and `delete`, the catalog is read-only, and `userAccess` enables managing the values assigned to users. It receives the user and either `null` to read the direct assignments or the complete list of values to replace them, and returns the current direct assignments. Pass `null` as the `list` callback to reset the configuration.
 
-A grant resolver must return all effective frontend-access values for the user, including direct and role-derived values in the active tenant and guard. Its result avoids Gate calls for each candidate but is filtered through the configured catalog. Return `null` for users whose permissions cannot be enumerated, such as blanket access implemented only through `Gate::before()`; Pagible then preserves the catalog-and-Gate fallback. Pass `null` as the list callback to reset custom configuration.
+`grants` must return all effective access values of the user, including values from roles. It avoids a Gate call for each catalog value. Return `null` for users whose permissions can't be enumerated, e.g. if access is granted by `Gate::before()`, and PagibleAI checks each value through Gate instead.
 
-For a supported permission package, call its adapter once from an application service provider instead. Spatie must have its teams migration and `permission.teams` enabled for tenant-specific assignments; Laratrust must have its teams migration and `laratrust.teams.enabled` enabled. Bouncer's adapter selects its built-in tenant scope. Laratrust permission checks are exposed as tenant-aware Laravel Gate definitions:
+Use the `Access` instance to read and change the catalog from your own code:
+
+```php
+$access = app( Access::class );
+
+$access->list();                         // all catalog values
+$access->add( 'members' );               // add a value
+$access->delete( ['members'] );          // remove up to 250 values
+$access->set( $user, ['members'] );      // replace the direct assignments of a user
+```
+
+These methods don't check the permissions of the current user, so check `access:add`, `access:delete` or `user:access` in your own controllers first. Deleting a value doesn't change the page restrictions using it, which deny access until they are changed.
+
+For a supported permission package, call its adapter once from an application service provider instead:
 
 ```php
 Access::spatie();
@@ -113,59 +276,79 @@ Access::bouncer();
 Access::laratrust();
 ```
 
-Each package adapter accepts the same optional effective-grants resolver, for example `Access::spatie(grants: fn( $user ) => ...)`. Pagible does not derive grants from package assignment APIs automatically because those APIs can bypass application-level `Gate::before()` rules and explicit denials. Applications that can enumerate their complete effective result should provide the callback. It avoids Gate calls for each catalog value and must return the complete result—never truncate it. When no authoritative result can be enumerated, return `null`; Pagible retains Gate evaluation. Page rendering, navigation, pricing checkout, and JSON:API use the same database-side access predicate so collection totals and pagination remain exact.
+Spatie must have its teams migration and `permission.teams` enabled for tenant-specific assignments, Laratrust its teams migration and `laratrust.teams.enabled`. Bouncer uses its built-in tenant scope. Without teams, permissions assigned in one tenant also grant the value in other tenants. Each adapter accepts the same optional `grants` resolver, e.g. `Access::spatie(grants: fn( $user ) => ...)`, which must return the complete result or `null`.
 
 The adapters require these package versions at minimum:
 
-| Adapter | Minimum package version | API used by Pagible |
-|---------|-------------------------|---------------------|
-| Spatie | `spatie/laravel-permission` 6.2.0 | Permission model, `syncPermissions()`, model cache events, teams, and `PermissionRegistrar::setPermissionsTeamId()` |
-| Bouncer | `silber/bouncer` 1.0.2 | Global ability model, direct ability methods, `scope()->to()`, and targeted cache refresh |
-| Laratrust | `santigarcor/laratrust` 8.3.0 | Permission model, direct permission methods, teams, `isAbleTo()`, and permission gates |
+| Adapter | Minimum package version |
+|---------|-------------------------|
+| Spatie | `spatie/laravel-permission` 6.2.0 |
+| Bouncer | `silber/bouncer` 1.0.2 |
+| Laratrust | `santigarcor/laratrust` 8.3.0 |
 
-These are runtime contracts, not compatibility probes: calling an adapter without its package, with an older release, or without the documented team configuration is an application configuration error. Applications must install a package release compatible with their Laravel version; the APIs above remain required.
+Choose exactly one adapter. It uses the package's permission or ability model as access catalog, so use custom callbacks if the model also contains unrelated permissions. Bouncer only uses global abilities and Spatie only permissions of the default guard. Spatie and Laratrust permission definitions are global even if assignments are team-scoped, so grant `access:add` and `access:delete` only to editors allowed to change them for all tenants.
 
-Pagible does not validate the package's team configuration when an adapter is registered. If Spatie teams or Laratrust teams are disabled, permission checks are evaluated globally even though the current user is still required to belong to the active Pagible tenant. A permission assigned for one tenant can therefore authorize the same catalog value in another tenant. This risk applies only to misconfigured installations; with teams enabled, the required migrations installed, and assignments associated with the correct tenant, permission checks remain tenant-scoped.
-
-Choose exactly one adapter. Each adapter exposes and manages the configured package's permission or ability model as the access catalog, so the provider catalog must be dedicated to access values. Use explicit custom callbacks when a provider model is shared with unrelated authorization permissions. Bouncer exposes only global abilities and leaves model-bound abilities untouched. Spatie reads and deletes only permissions for the configured default guard and uses the package's `findOrCreate()` and model events so its cache hooks remain active. Custom Spatie permission models must retain those package contracts and events.
-
-Spatie and Laratrust permission definitions can remain global even when their assignments are team-scoped. Their `access:add` and `access:delete` capabilities therefore authorize management of the shared definition catalog, not merely the current team's assignments. Grant those capabilities only to editors allowed to make that global change.
-
-The scoped `Access` instance activates Spatie or Bouncer lazily before its first operation in each tenant context. It clears its catalog and per-user grant results whenever the tenant changes. The fallback path preserves package hooks, `Gate::before()` rules, and explicit denials. The Spatie adapter also clears the user's loaded `roles` and `permissions` relations before its first grant resolution or Gate check in each tenant context, preventing relations from the previous tenant from being reused.
-
-Configured catalogs register `access:view` for catalog discovery. Writable catalogs additionally register `access:add` and `access:delete`. Configurations supporting direct assignment lookup, addition, and removal register `user:access`; `access:*` expands to the catalog capabilities currently available. `Access::add()` creates an immutable value and `Access::delete()` removes up to 250 values. `Access::set()` verifies tenant ownership before and after locking a persisted user, replaces up to 250 known values, and returns the refreshed direct assignments. Deleting a value does not rewrite references held by consumers.
+A configured catalog registers the `access:view` permission, writable catalogs also `access:add` and `access:delete`, and catalogs with `userAccess` the `user:access` permission for managing user assignments. `access:*` grants all available catalog permissions. The admin access screen requires `access:view`.
 
 ### Frontend page access
 
-`page:access` is a standard page permission for reading and replacing immediate page restrictions and listing the catalog names needed by the page detail and bulk access dialogs. It is independent from the `Access` catalog permissions and does not expand through `access:*`. The dedicated access-catalog screen still requires only `access:view`. The boolean restricted state remains available to page viewers without disclosing the configured names.
+`page:access` allows reading and changing the access restrictions of pages. It is independent from the access catalog permissions and isn't included in `access:*`. Page viewers only see whether a page is restricted, not the configured values.
 
-Frontend restrictions are stored independently in `cms_page_access`, with one row per access value and `(page_id, value)` as its composite primary key. Each row also stores `tenant_id`. No rows for a page mean public access, one row with an empty value permits an authenticated user accepted by `Tenancy::allows()` for the current tenant, and one or more non-empty values permit such a user when Laravel Gate grants any one of them. Page models are deliberately not passed to Gate.
+A page without restrictions is public. A restriction with an empty value allows all users logged in to the current tenant, and restrictions with access values allow logged-in users whom Laravel Gate grants at least one of them. Restrictions can't be added while no access catalog is configured, but existing ones can still be removed. Configure a `list` callback returning an empty list to use login-only restrictions without access values.
 
-Restriction writes are rejected while the access catalog is unavailable; releasing existing restrictions remains possible. Configure a callback returning an empty list to enable authentication-only restrictions without named access values. Deleting a catalog value does not rewrite existing page restrictions, which continue to fail closed until they are changed explicitly.
-
-Use `PageAccess::set()` as the supported write API. It applies database-first, chunked changes so public page caches and external search documents are updated consistently:
+Use `PageAccess::set()` to change the restrictions, which also updates the page caches and search index. It checks the `page:access` permission of the passed user, so calls without user must run inside `Permission::system()`:
 
 ```php
-\Aimeos\Cms\Models\PageAccess::set( [$page->id], ['members'], auth()->user() );
-\Aimeos\Cms\Models\PageAccess::set( [$page->id], null );
-\Aimeos\Cms\Models\PageAccess::set( [$page->id], [], auth()->user(), descendants: true );
+use Aimeos\Cms\Models\PageAccess;
+use Aimeos\Cms\Permission;
+
+PageAccess::set( [$page->id], ['members'], $request->user() );
+PageAccess::set( [$page->id], [], $request->user(), descendants: true );
+Permission::system( fn() => PageAccess::set( [$page->id], null ) );
 ```
 
-Access-value lists are trimmed, must contain only registered non-empty strings, deduplicated, sorted, and limited to 250 entries of at most 100 characters. An empty list is stored as one empty value for authentication-only access.
+`null` removes the restrictions and an empty list allows all logged-in users. Values must exist in the access catalog, and up to 250 values of at most 100 characters are allowed. Up to 1,000 pages can be changed at once, which also applies to the pages of a subtree with `descendants: true`, which requires exactly one page ID. Don't save or delete `PageAccess` models directly because caches and the search index wouldn't be updated.
 
-After access records have been committed, indexed Laravel Scout drivers are refreshed by queued jobs from the current page state. Bulk page, element, and file publication, deletion, restoration, and edits use the same queued reconciliation for the Pagible `cms` engine and external Scout engines. The `collection` and Laravel `database` drivers query model tables directly and need no index job. Jobs carry only the tenant, model class, and bounded ID list, then hydrate current state when handled. File-version pruning and purging also queue physical storage cleanup after commit. Run a queue worker with an asynchronous queue connection in production; the `sync` connection executes these jobs inline.
+## Multi-tenancy
 
-Pages are indexed once per language variant. For page searches with language fallback, external Scout engines (Meilisearch, Typesense, Algolia) filter by the `langs` field, or by `langs_trashed` when trashed items are included. These fields list the languages a variant is shown for: its own language and, for the source variant, the languages from `cms.locales` without a variant. Add both fields to the filterable attributes of the engine's page index and reindex the pages after changing `cms.locales`. Page lists filtered by translation state also need the `lang`, `stale` and `editor` fields as filterable attributes.
+Without configuration, all content belongs to a single default tenant. For custom integrations, pass a callback returning the ID of the current tenant to `Tenancy::valueUsing()` in a service provider. Named tenant IDs must contain 1-100 ASCII letters, digits, underscores, or hyphens, optionally separated by dots (e.g. domain names), and must not be UUIDs.
 
-Access changes don't modify page-tree coordinates, so they acquire neither the tenant page-tree lock nor page row locks. They load the target pages and current canonical access values once, then update only pages whose values changed in one database transaction. SQL writes remain bounded, while cache invalidation and index synchronization dispatch afterward. Rolled-back changes dispatch nothing. Core emits a lightweight `PageInvalidated` event with affected paths grouped by domain without depending on a rendered-page cache; the theme package invalidates those rendered routes synchronously after commit. Redis, database, and Memcached stores use bounded native batch deletion, while other stores use Laravel's per-key fallback. Redis page keys use bounded tenant-specific cluster hash slots and asynchronous `UNLINK` calls, avoiding one hot tenant slot without issuing cross-slot commands. Keep `scout.queue` enabled with an asynchronous queue connection in production so external search indexing doesn't extend the write request.
+By default, users may only access the tenant stored in their `tenant_id` property, while users of other tenants get no CMS permissions and no access to restricted pages. If users can belong to several tenants, decide it with `Tenancy::allowsUsing()`, which receives the user and the tenant ID:
 
-Page bulk operations are limited to 1,000 unique pages. Recursive calls also fail before writing if the resolved subtree exceeds 1,000 pages. Larger queued operations must split explicit page IDs into batches of at most 1,000.
+```php
+use Aimeos\Cms\Tenancy;
 
-Subtree operations require exactly one root ID belonging to the current tenant and fail before writing when it does not.
+Tenancy::valueUsing( fn() => (string) session( 'tenant', '' ) );
+Tenancy::allowsUsing( fn( $user, string $tenant ) => $user->tenants()->whereKey( $tenant )->exists() );
+```
 
-Operations compare canonical values and skip unchanged pages. Only changed page routes are invalidated, and search documents are refreshed only when access switches between public and restricted.
+Passing `null` to `allowsUsing()` restores the default check, while `null` for `valueUsing()` disables tenancy.
 
-Do not persist or delete `PageAccess` instances directly. Those low-level writes deliberately have no cache or search side effects; use `PageAccess::set()` instead.
+### Stancl tenancy mode
+
+Applications using `stancl/tenancy` in single-database mode can connect Stancl's tenant lifecycle to PagibleAI from an application service provider instead of calling `valueUsing()`:
+
+```php
+\Aimeos\Cms\Tenancy::stancl();
+```
+
+Stancl remains the source of tenant identification and PagibleAI follows its tenant switches. Disable Stancl's `DatabaseTenancyBootstrapper`; PagibleAI applies its own `tenant_id` query scopes on the shared database.
+
+Initialize Stancl tenancy before any PagibleAI middleware or controller queries CMS models. This is especially important for the theme's complete-page cache middleware, which intentionally runs before Laravel's `web` middleware. Prefer applying Stancl's initialization middleware globally before the CMS routes. If only the catch-all page route needs domain initialization, add it to the outer page route group in the application's `config/cms/theme.php`:
+
+```php
+'pageroute' => [
+    'middleware' => [
+        \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
+    ],
+],
+```
+
+Route-group middleware wraps the built-in `ServeCachedPage` middleware, so `Tenancy::value()` is populated before a cache key or page query is evaluated. Initializing tenancy in `web`, in a controller, or in middleware that runs after `ServeCachedPage` is too late. Apply the same ordering to the search, sitemap, contact, and CSRF routes when those endpoints are tenant-aware.
+
+Enable Stancl's `QueueTenancyBootstrapper` for queued CMS jobs and don't mark the Scout queue connection with Stancl's `central => true` option.
+
+Already-loaded models keep their tenant after a tenant switch, so don't retain CMS model instances across tenant contexts.
 
 ## PHP API
 
@@ -242,9 +425,9 @@ $page = $pages->publish( $page->id, at: '2030-01-01 00:00:00' );
 Variants::as( $request->user() )->add( $page->id, 'de' );
 ```
 
-It calls the methods of the resource with the user as named `user` argument, so optional arguments must be named too. Calls with `as( null )` are anonymous and throw a `PermissionException` unless they run inside `Permission::system()`. Mocks created by `shouldReceive()` receive the user like in direct calls.
+It calls the methods of the resource with the user as named `user` argument, so optional arguments must be named too. Calls with `as( null )` are anonymous and throw a `PermissionException` unless they run inside `Permission::system()`.
 
-### Permissions
+### Permission checks
 
 Each method checks the permission of its action for the passed user, e.g. `page:save` for `Pages::save()` or `file:relocate` for `Files::relocate()`, and throws a `PermissionException` if the user lacks it. If no user is passed (`null`), the call is anonymous and throws a `PermissionException` too. For system changes in commands, jobs, seeders or payment webhooks, wrap the calls in `Permission::system()`:
 
@@ -299,9 +482,9 @@ The classes in `Aimeos\Cms\Resource\Support` and methods marked `@internal` aren
 
 ### Events
 
-The resource methods dispatch these events from `Aimeos\Cms\Events` after the database transaction is committed, so rolled back changes are never announced. The content events are only built if broadcasting is enabled (`cms.broadcast`) or a listener is registered for them, which includes `Event::fake()` in tests:
+The resource methods dispatch the events from `Aimeos\Cms\Events` listed below after the database transaction is committed, so rolled back changes are never announced.
 
-Operations on one item dispatch the event of the action, e.g. `Published`, while operations on several items dispatch a single `Bulk` event instead. To handle every changed item regardless of how it was changed, use `Change::listen()`, which calls the listener once per item for both kinds of events:
+Operations on one item dispatch the event of the action, e.g. `Published`, while operations on several items dispatch a single `Bulk` event instead. The page variant actions `translated`, `source` and `ignored` have no event of their own and always dispatch `Bulk`, also for a single page. To handle every changed item regardless of how it was changed, use `Change::listen()`, which calls the listener once per item for both kinds of events:
 
 ```php
 use Aimeos\Cms\ContentType;
@@ -316,7 +499,7 @@ $stop = Change::listen( 'published', function( Change $change ) {
 $stop(); // removes the listener again
 ```
 
-Instead of a closure, the name of a listener class with a `handle( Change $change )` method can be passed, which is resolved from the service container. If the class implements `ShouldQueue`, the changed items of each event are passed to it in one queued `Aimeos\Cms\Jobs\HandleChanges` job. It uses the `cms.queue` connection and queue name unless the listener class defines its own `$connection` or `$queue` property:
+Instead of a closure, the name of a listener class with a `handle( Change $change )` method can be passed, which is resolved from the service container. If the class implements `ShouldQueue`, the changed items of each event are passed to it in one queued job. It uses the `cms.queue` connection and queue name unless the listener class defines its own `$connection` or `$queue` property:
 
 ```php
 use Aimeos\Cms\Events\Change;
@@ -346,7 +529,7 @@ It accepts one or more action names (`added`, `saved`, `moved`, `published`, `dr
 | `Dropped` | An item was moved to the trash |
 | `Restored` | A trashed item was restored |
 | `Purged` | An item was permanently deleted |
-| `Bulk` | Several items were changed by one call (e.g. `bulk()` or `publishMany()`), instead of one event per item |
+| `Bulk` | Several items were changed by one call (e.g. `bulk()` or `publishMany()`) instead of one event per item, or a page variant was translated, set as source or ignored |
 | `PageInvalidated` | Rendered pages must be removed from caches, e.g. after publishing, moving or trashing them |
 | `FilesRemoved` | Stored files aren't served from the public disk any more, e.g. to remove them from a CDN |
 | `PermissionChanged` | The CMS permissions of a user were changed by `Permission::set()` |
@@ -365,7 +548,11 @@ It accepts one or more action names (`added`, `saved`, `moved`, `published`, `dr
 | `tenant` | Tenant ID |
 | `source` | Interface which caused the change: `graphql`, `mcp` or `cli` |
 
-`Bulk` contains the `contentType` (`type()` returns the enum case), the changed `ids`, the new `latest` version IDs by item ID, the shared `data`, the `editor`, the `action` (`saved` for `bulk()` calls, otherwise `published`, `dropped`, `translated`, etc.) and the page variant languages by page ID in `langs`. Single item events and `Bulk` events are broadcast as `{contentType}.{action}`, e.g. `page.saved`, and `Bulk` payloads contain `ids` instead of `id`. `PageInvalidated` contains the `tenant`, `domain` and the URL `paths`, and `FilesRemoved` contains the `tenant` and the storage `paths`.
+`Bulk` contains the `contentType` (`type()` returns the enum case), the changed `ids`, the new `latest` version IDs by item ID, the shared `data`, the `editor`, the `action` (`saved` for `bulk()` calls, otherwise `published`, `dropped`, `translated`, etc.) and the page variant languages by page ID in `langs`. `PageInvalidated` contains the `tenant`, `domain` and the URL `paths`, and `FilesRemoved` contains the `tenant` and the storage `paths`.
+
+#### Broadcasting
+
+If `cms.broadcast` is enabled, the single item and `Bulk` events are broadcast as `{contentType}.{action}`, e.g. `page.saved`. `Bulk` payloads contain `ids` instead of `id`.
 
 ### Reading content
 
@@ -396,9 +583,9 @@ Without user, only public pages are returned, and the language defaults to the c
 
 Every variant has its own URL path, e.g. `about` and `ueber-uns`, so look up pages by their URL with `allVariants()->where( 'path', $path )` like the theme package does. Use the page ID or `tag` to get the same page in different languages.
 
-Drafts are stored in the latest version: `$page->latest?->data` contains the page properties and `$page->latest?->aux` the `content`, `meta` and `config` of the draft. Pages are nested sets, so `children`, `ancestors` and `descendants` as well as the query methods of [aimeos/laravel-nestedset](https://github.com/aimeos/laravel-nestedset) are available too. The `Aimeos\Cms\Models\Element` and `Aimeos\Cms\Models\File` models of shared elements and files also contain the published data and their draft in `latest`. The theme package renders the pages, see [Pagible Theme](../theme/README.md) to change the output.
+The unpublished draft of a page, including its page properties, content, meta data and configuration, is available in its latest version (`latest` relation). Pages are nested sets, so `children`, `ancestors` and `descendants` as well as the query methods of [aimeos/laravel-nestedset](https://github.com/aimeos/laravel-nestedset) are available too. The `Aimeos\Cms\Models\Element` and `Aimeos\Cms\Models\File` models of shared elements and files also contain the published data and their draft in `latest`. The theme package renders the pages, see [PagibleAI CMS Theme](../theme/README.md) to change the output.
 
-### Testing
+## Testing
 
 The CMS operations work against any database supported by Laravel, so tests can use an in-memory SQLite database with the `RefreshDatabase` trait (or Orchestra Testbench for packages). The factories of `PageView`, `Element` and `File` create the items through the facades as system user, so they get versions, search index entries and events like items created by editors:
 
@@ -418,7 +605,7 @@ Element::factory()->published()->create( ['data' => ['type' => 'text', 'text' =>
 File::factory()->private()->create( ['file' => UploadedFile::fake()->createWithContent( 'doc.pdf', '%PDF-1.4' )] );
 ```
 
-Without `published()`, only the draft is created and pages stay inactive on the live site. Pages are visible by default after publishing, `hidden()` hides them in the navigation and `inactive()` disables them. Files are fake 100x100 PNG images unless an uploaded file or URL is passed in `file`.
+Without `published()`, only the draft is created and pages stay inactive on the live site. Pages are visible by default after publishing, `hidden()` hides them in the navigation and `inactive()` disables them. Files are fake 100x100 PNG images unless an uploaded file or URL is passed in `file`. For a complete page tree, `$this->artisan( 'cms:demo' )` of the theme package creates published demo pages.
 
 Add the `HasCmsPermissions` traits to the user model and its factory to create editors in tests:
 
@@ -444,116 +631,33 @@ $this->assertEquals( ['editor', '!page:drop'], $editor->cmsPermissions() );
 `cms()` stores the roles, permissions and deny entries directly, while `$user->setCmsPermissions( $entries )` validates them like `Permission::set()`. Wrap the facade calls in `Permission::system()` to skip the permission checks or pass an editor to test them:
 
 ```php
-use Aimeos\Cms\Events\Published;
 use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Facades\Pages;
 use Aimeos\Cms\Permission;
-use Illuminate\Support\Facades\Event;
 
-public function testPublish() : void
-{
-    $page = PageView::factory()->create();
+$page = PageView::factory()->create();
+Permission::system( fn() => Pages::publish( $page->id ) );
 
-    Event::fake( [Published::class] );
-
-    Permission::system( fn() => Pages::publish( $page->id ) );
-
-    Event::assertDispatched( Published::class, fn( Published $event ) => $event->id === $page->id );
-}
-
-public function testPermission() : void
-{
-    $page = PageView::factory()->create();
-
-    $this->expectException( PermissionException::class );
-    Pages::publish( $page->id, User::factory()->cms( 'editor' )->create() );
-}
+$this->expectException( PermissionException::class );
+Pages::publish( $page->id, User::factory()->cms( 'editor' )->create() );
 ```
 
-For a complete page tree, `$this->artisan( 'cms:demo' )` of the theme package creates published demo pages.
+To test your event handling, register a listener by `Change::listen()` and collect the passed `Change` objects (see [Events](#events)).
 
-Events are only dispatched if `cms.broadcast` is enabled, listeners for them are registered or `Event::fake()` is used. Alternatively, register a listener by `Change::listen()` and collect the passed `Change` objects. `Bulk` events are dispatched instead of the per-item events if several items are changed at once, e.g. by `publishMany()`.
+## Upgrading
 
-The facades in `Aimeos\Cms\Facades` (`Pages`, `Elements`, `Files` and `Variants`) support `shouldReceive()` and `spy()` like all Laravel facades:
-
-```php
-use Aimeos\Cms\Facades\Pages;
-
-// application code
-Pages::publish( $id, $request->user() );
-
-// test
-Pages::shouldReceive( 'publish' )->once()->with( 'page-id', $user )->andReturn( $page );
-```
-
-The built-in admin, GraphQL, MCP and AI APIs use the facades too, so mocks also replace the operations they call.
-
-## Commands
-
-### cms:install:core
-
-Installs the Pagible CMS core package.
+After updating the packages with `composer update`, run the new migrations and publish the admin assets again, because the admin panel serves a published copy of them:
 
 ```bash
-php artisan cms:install:core [--seed]
+php artisan migrate
+php artisan vendor:publish --tag=cms-admin --force
+php artisan vendor:publish --tag=cms-graphql --force
 ```
 
-| Option | Description |
-|--------|-------------|
-| `--seed` | Add example pages to the database |
+The last command updates the published GraphQL schema files used by the admin panel.
 
-Publishes config, creates the SQLite database if needed, runs migrations, and optionally seeds example content.
-
-### cms:user
-
-Manages CMS user authorization.
-
-```bash
-php artisan cms:user [email] [options]
-```
-
-| Option | Description |
-|--------|-------------|
-| `email` | Email address of the user (creates if new) |
-| `-a`, `--add=ENTRY` | Add roles, permissions or wildcards like `page:*` (repeatable) |
-| `-d`, `--disable` | Disable all permissions |
-| `-e`, `--enable` | Enable all permissions (`*`) |
-| `-l`, `--list` | List all permissions of the user |
-| `--langs=LANG` | Restrict writes to these language codes (repeatable, replaces the current ones), `--langs=*` for all languages (default) or `--langs=` for none |
-| `-p`, `--password=PWD` | Set password (prompts if omitted during creation) |
-| `-r`, `--remove=ENTRY` | Remove assigned roles, permissions or wildcards, others are denied by a `!ENTRY` entry (repeatable) |
-| `--roles` | List all available roles and their permissions |
-
-### cms:publish
-
-Publishes scheduled versions where `publish_at` has passed. Registered to run automatically every 30 minutes.
-
-```bash
-php artisan cms:publish [--tenant=ID]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--tenant=ID` | Only publish versions of this tenant (`--tenant=` for the default, empty tenant); all tenants if omitted |
-
-If tenants are managed by stancl/tenancy, use `php artisan tenants:run cms:publish` to process all tenants.
-
-### cms:previews
-
-Creates missing preview images for the sizes configured in `cms.image.preview-sizes` and removes previews of sizes no longer configured. Only images supported by the image driver are updated, previews of other files (e.g. PDFs or videos) are kept. The previews are generated from the latest version of each file and stored in a new version (editor `cms:previews`), which is published if the latest version was. Replaced previews aren't deleted directly but when the older versions referencing them are pruned.
-
-```bash
-php artisan cms:previews [--tenant=ID] [--id=ID]... [--force]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--tenant=ID` | Only update files of this tenant (`--tenant=` for the default, empty tenant); all tenants if omitted |
-| `--id=ID` | Only update the files with these IDs (can be used multiple times) |
-| `--force` | Replace all previews, e.g. after changing the image driver, format or quality |
-
-If the command is stopped, run it again to update the remaining files. Only one instance runs at a time (per tenant for tenants managed by stancl/tenancy); the lock expires after one day if the command has been killed and is stored in the cache, so use a cache store shared by all servers if it can be started on more than one. Files changed or locked while the command is running are skipped and updated by the next run. If the storage is locked, e.g. by a running backup, the tenant is stopped. Skipped files, files which can't be updated and stopped tenants are logged as `cms.previews` warning, only the latter two make the command fail. If tenants are managed by stancl/tenancy, use `php artisan tenants:run cms:previews` to process all tenants.
+The former `disk` setting in `config/cms.php` has been replaced by `disks.public` and `disks.private`. `php artisan cms:install:core` (also run by `cms:install`) converts an existing `disk` entry automatically.
 
 ## License
 
-MIT
+PagibleAI CMS Core is licensed under the [MIT](LICENSE) license.

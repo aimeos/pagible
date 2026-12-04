@@ -1,8 +1,8 @@
 # Torque Theme
 
-Workshop-grade design for car repair shops, garages, tyre centres and used car dealers with graphite, concrete and signal red tones, condensed uppercase headings, hazard stripes, vehicle spec strips and service coupons for [Pagible CMS](https://pagible.com).
+Workshop-grade design for car repair shops, garages, tyre centres and used car dealers with graphite, concrete and signal red tones, condensed uppercase headings, hazard stripes, vehicle spec strips and service coupons for [PagibleAI CMS](https://pagible.com).
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -10,6 +10,8 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 composer require aimeos/pagible-themes-torque
 php artisan vendor:publish --tag=cms-theme
 ```
+
+Select *Torque* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
 
 ## Design
 
@@ -66,12 +68,17 @@ Theme colors and properties can be customized in the admin panel:
 | `--pico-primary` | `#C8102E` | Primary accent and filled buttons (signal red) |
 | `--pico-secondary` | `#2B3036` | Secondary accent (graphite) |
 | `--pico-border-radius` | `0.25rem` | Base border radius |
+| `--pico-font-family-sans-serif` | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
 
 ## Demo
 
 ```bash
 php artisan cms:demo --theme=torque
 ```
+
+Without `--tenant`, the demo is created for the `torque` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
@@ -86,7 +93,6 @@ php artisan cms:demo --theme=torque
 │   ├── cms.css          Base styles, header, footer and action bar
 │   ├── i18n/            Admin translations of the config fields
 │   └── *.css            Content element and layout styles
-├── tests/
 └── views/
     └── layouts/
         └── main.blade.php

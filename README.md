@@ -35,14 +35,14 @@ PagibleAI scales with your needs.
 * **Versioning** - Save, publish, schedule and revert drafts with a full history
 * **Extensible Elements** - Define new content elements in seconds
 * **APIs** - Fast JSON:API for the frontend, GraphQL for the admin and 40+ MCP tools for AI agents
-* **Multi-language** - Translations with language fallbacks
+* **Multi-language** - Translations with language fallbacks (see [languages](#languages))
 * **Multi-domain & Multi-tenancy** - Several sites and customers in one application
 * **Frontend Access** - Restrict pages and files to logged-in users or roles
 * **Paid Page Access** - Sell subscriptions and one-time access via Stripe, Paddle or Mollie
 * **Page Metrics** - Views, visits, conversions, search queries and keyword research
 * **Full-text Search** - On SQLite, MySQL/MariaDB, PostgreSQL and SQL Server
 * **Webhooks & CDN** - Signed webhooks and CDN purging when content changes
-* **Importers** - Import from WordPress, TYPO3, Drupal and Joomla
+* **Importers** - Import from WordPress, TYPO3, Statamic, Drupal and Joomla
 * **Themes** - Ready-to-use themes for many industries
 * **Open Source** - MIT licensed
 
@@ -55,7 +55,7 @@ PagibleAI scales with your needs.
 | **Vue.js 3** | Admin panel frontend |
 | **Vuetify** | Admin UI component library |
 | **Lighthouse** | GraphQL API |
-| **Prisma PHP** | Provider-neutral AI/LLM integration |
+| **PHP Prisma** | Provider-neutral AI/LLM integration |
 | **Laravel Scout** | Full-text search |
 | **Laravel MCP** | MCP server |
 | **Vite** | Frontend build tool |
@@ -66,85 +66,106 @@ PagibleAI CMS is a modular monorepo split into focused sub-packages. `aimeos/pag
 the core, admin, AI, GraphQL, search, JSON:API, MCP, metrics and theme packages, all others are
 optional:
 
-* **Core** provides the data models (Page, Element, File, Version), multi-tenancy, permissions, and migrations
-* **Admin** delivers the Vue.js-based admin panel with drag & drop page management
-* **GraphQL** exposes the admin API via Lighthouse for content editing
-* **JSON:API** provides a read-only frontend API for content delivery
-* **AI** integrates LLM providers through Prisma PHP for chat, content generation, image manipulation, transcription and translation
-* **Search** implements a custom Laravel Scout engine supporting FTS5 (SQLite), MATCH/AGAINST (MySQL/MariaDB), tsvector (PostgreSQL), and CONTAINSTABLE (SQL Server)
-* **MCP** offers 40+ tools for LLM-driven content management
-* **Metrics** adds page metrics and keyword research to the admin panel, GraphQL and MCP
-* **Backup** provides per-tenant backup and restore with media files, integrity verification, and cross-tenant support
-* **Import** provides importers from external CMS platforms (WordPress, TYPO3, Drupal, Joomla)
-* **Cashier** sells frontend page access through subscriptions or one-time payments using Stripe, Paddle, or Mollie
-* **CDN** purges changed pages and removed files from Cloudflare, Fastly, Nginx, Varnish and Symfony HttpCache
-* **Webhooks** delivers signed, tenant-scoped notifications for CMS events through the Laravel queue
-* **Pulse** adds CMS metrics to the Laravel Pulse dashboard
-* **Theme** handles frontend rendering, navigation, search, sitemaps and complete-page caching with Blade templates
+* **[Core](core/README.md)** provides the data models (Page, Element, File, Version), multi-tenancy, permissions, and migrations. Its README describes the configuration, permissions and access, multi-tenancy, PHP API, events, commands and testing
+* **[Admin](admin/README.md)** delivers the Vue.js-based admin panel with drag & drop page management
+* **[GraphQL](graphql/README.md)** exposes the admin API via Lighthouse for content editing
+* **[JSON:API](jsonapi/README.md)** provides a read-only frontend API for content delivery
+* **[AI](ai/README.md)** integrates LLM providers through PHP Prisma for chat, content generation, image manipulation, transcription and translation
+* **[Search](search/README.md)** implements a Laravel Scout engine using the full-text search of SQLite, MySQL/MariaDB, PostgreSQL and SQL Server
+* **[MCP](mcp/README.md)** offers 40+ tools for LLM-driven content management
+* **[Metrics](metrics/README.md)** adds page metrics and keyword research to the admin panel, GraphQL and MCP
+* **[Backup](backup/README.md)** provides per-tenant backup and restore with media files, integrity verification, and cross-tenant support
+* **[Import](import/README.md)** provides importers from external CMS platforms (WordPress, TYPO3, Statamic, Drupal, Joomla)
+* **[Cashier](cashier/README.md)** sells frontend page access through subscriptions or one-time payments using Stripe, Paddle, or Mollie
+* **[CDN](cdn/README.md)** purges changed pages and removed files from Cloudflare, Fastly, Nginx, Varnish and Symfony HttpCache
+* **[Webhooks](webhooks/README.md)** delivers signed, tenant-scoped notifications for CMS events through the Laravel queue
+* **[Pulse](pulse/README.md)** adds CMS metrics to the Laravel Pulse dashboard
+* **[Theme](theme/README.md)** handles frontend rendering, navigation, search, sitemaps and complete-page caching with Blade templates
 * **Themes** contains high-quality frontend themes
 
-Pages are organized as a nested set tree. All content changes are tracked as immutable version snapshots — editors see the latest draft while the public sees the published version. Anonymous page responses are cached completely and invalidated automatically when pages are published, deleted or their access rules change.
+Pages are organized in a tree. All content changes are saved as versions, editors see the latest draft while visitors see the published version. Anonymous page responses are cached completely and invalidated automatically when pages are published, deleted or their access rules change.
 
 ## Installation
 
-Requirements: PHP 8.2+ and Laravel 11, 12 or 13. If you don't have a Laravel application yet,
-create one first:
+Requirements:
+
+* PHP 8.2+ with the GD extension, or Imagick if you set `CMS_IMAGE_DRIVER=imagick`
+* Laravel 11, 12 or 13
+* SQLite, MySQL/MariaDB, PostgreSQL or SQL Server
+* Optional: Laravel Reverb for real-time updates between editors (`CMS_BROADCAST=true`)
+
+If you don't have a Laravel application yet, create one first:
 
 ```bash
 composer create-project laravel/laravel pagible
 cd pagible
 ```
 
-Then install PagibleAI CMS and give a user access to the admin panel (the user is created if it
-doesn't exist):
+Then install PagibleAI CMS and create an admin user with all permissions (the user is created if it doesn't exist):
 
 ```bash
 composer req aimeos/pagible
 php artisan cms:install
-php artisan cms:user -e editor@example.com
+php artisan cms:user -e admin@example.com
 ```
 
-Set `APP_URL` in your `.env` file to your domain. For a quick local test, use
-`APP_URL=http://localhost:8000`, start the web server with `php artisan cms:serve` and open
-`http://localhost:8000/cmsadmin`. On your own domain, the admin panel is available at
-`https://mydomain.tld/cmsadmin`.
+Use `php artisan cms:install --seed` instead to add example pages too. The command runs the installers of all CMS packages (`cms:install:*`), and each package README lists its own `cms:*` commands.
 
-Roles and permissions are described on the
-[authorization and permissions](https://pagible.com/authorization-and-permissions) page.
+Set `APP_URL` in your `.env` file to your domain. For a quick local test, use `APP_URL=http://localhost:8000`, start the web server with `php artisan cms:serve` and open `http://localhost:8000/cmsadmin`. `cms:serve` works like `php artisan serve` but allows uploads up to 100MB and serves the uploaded files from the public storage. On your own domain, the admin panel is available at `https://mydomain.tld/cmsadmin`.
 
-Make sure the Laravel scheduler runs so scheduled pages get published and deleted items get
-removed after 30 days:
+Roles and permissions are described in the [core README](core/README.md#permissions) and on the [authorization and permissions](https://pagible.com/authorization-and-permissions) page.
 
+Make sure the Laravel scheduler and a queue worker run, so scheduled pages get published, queued jobs like search index updates are executed and deleted items are removed after 30 days, see [queue and scheduler](core/README.md#queue-and-scheduler).
+
+### Upgrading
+
+After updating the packages, run the new migrations and publish the admin assets and the GraphQL schema again. The admin panel serves a published copy of its assets, so without `--force` the old version stays active:
+
+```bash
+composer update
+php artisan migrate
+php artisan vendor:publish --tag=cms-admin --force
+php artisan vendor:publish --tag=cms-graphql --force
 ```
-* * * * * cd /path-to-your-project && php artisan schedule:run >> /dev/null 2>&1
-```
+
+See the [upgrading notes](core/README.md#upgrading) of the core package for changed settings.
 
 ## Configuration
 
+The sections below list the most important settings. All options of the core package are described in the [core README](core/README.md#configuration).
+
+### Languages
+
+Add the languages of your content to the `.env` file, e.g. `CMS_LOCALES="en,de,fr"`, see [languages](core/README.md#languages).
+
 ### AI providers
 
-Configure API keys only for the AI providers you want to use. By default, PagibleAI uses Google
-Gemini, OpenAI, Clipdrop and DeepL:
+Each AI feature needs its own API key and there's no shared fallback, so features without a key
+don't work. By default, PagibleAI uses Google Gemini, OpenAI, DeepL and Clipdrop. Add the
+keys of the features you want to use:
 
 ```
-GEMINI_API_KEY="..."
-OPENAI_API_KEY="..."
-CLIPDROP_API_KEY="..."
-DEEPL_API_KEY="..."
-
-CMS_AI_WRITE_API_KEY="${GEMINI_API_KEY}"
-CMS_AI_REFINE_API_KEY="${OPENAI_API_KEY}"
-CMS_AI_TRANSLATE_API_KEY="${DEEPL_API_KEY}"
+CMS_AI_WRITE_API_KEY="..."       # Gemini: content generation and AI chat
+CMS_AI_DESCRIBE_API_KEY="..."    # Gemini: file descriptions
+CMS_AI_IMAGINE_API_KEY="..."     # Gemini: image generation
+CMS_AI_INPAINT_API_KEY="..."     # Gemini: image inpainting
+CMS_AI_REPAINT_API_KEY="..."     # Gemini: image repainting
+CMS_AI_REFINE_API_KEY="..."      # OpenAI: content refinement
+CMS_AI_TRANSCRIBE_API_KEY="..."  # OpenAI: audio transcription
+CMS_AI_TRANSLATE_API_KEY="..."   # DeepL: translation
+CMS_AI_ERASE_API_KEY="..."       # Clipdrop: object removal
+CMS_AI_ISOLATE_API_KEY="..."     # Clipdrop: background removal
+CMS_AI_UNCROP_API_KEY="..."      # Clipdrop: image extension
+CMS_AI_UPSCALE_API_KEY="..."     # Clipdrop: image upscaling
 ```
 
 Each AI feature can use any provider and model supported by
-[Prisma](https://php-prisma.org/#supported-providers), e.g. `CMS_AI_WRITE=anthropic`. All
+[PHP Prisma](https://php-prisma.org/#supported-providers), e.g. `CMS_AI_WRITE=anthropic`. All
 features and settings are listed in the [AI package](ai/README.md).
 
 ### Files
 
-Uploads are stored on the Laravel disk set by `CMS_DISK`. To protect files by page access, set
-`CMS_PRIVATE_DISK` to a non-public disk.
+Uploads are stored on the Laravel disk set by `CMS_DISK`, protected files on `CMS_PRIVATE_DISK`, see [files](core/README.md#files).
 
 ### Multi-domain and multi-tenancy
 
@@ -163,11 +184,13 @@ Add these optional packages to `aimeos/pagible` if you need them:
 | Package | Purpose |
 |---|---|
 | [aimeos/pagible-backup](backup/README.md) | Backup and restore including media files |
-| [aimeos/pagible-import](import/README.md) | Import content from WordPress, TYPO3, Drupal and Joomla |
-| [aimeos/pagible-cashier-stripe](cashier/README.md) | Sell page access via Stripe (also `-paddle` and `-mollie`) |
+| [aimeos/pagible-import](import/README.md) | Import content from WordPress, TYPO3, Statamic, Drupal and Joomla |
+| [aimeos/pagible-cashier-stripe](cashier-stripe/README.md) | Sell page access via Stripe (also [-paddle](cashier-paddle/README.md) and [-mollie](cashier-mollie/README.md)) |
 | [aimeos/pagible-cdn](cdn/README.md) | Purge changed pages from CDNs and caching proxies |
 | [aimeos/pagible-webhooks](webhooks/README.md) | Signed webhooks for CMS events |
 | [aimeos/pagible-pulse](pulse/README.md) | CMS cards for the Laravel Pulse dashboard |
+
+`php artisan cms:install` also runs the `cms:install:*` commands of the installed optional packages.
 
 ## Themes
 
