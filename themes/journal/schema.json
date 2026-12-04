@@ -78,7 +78,7 @@
                 "--pico-primary-background": {
                     "type": "color",
                     "hint": "Background color of primary buttons and highlights",
-                    "default": "#8C620C14"
+                    "default": "#8C620C"
                 },
                 "--pico-primary-hover": {
                     "type": "color",
@@ -88,7 +88,7 @@
                 "--pico-primary-hover-background": {
                     "type": "color",
                     "hint": "Primary background color when hovering or focusing an element",
-                    "default": "#76550A1A"
+                    "default": "#76550A"
                 },
                 "--pico-secondary": {
                     "type": "color",
@@ -98,7 +98,7 @@
                 "--pico-secondary-background": {
                     "type": "color",
                     "hint": "Background color of secondary buttons",
-                    "default": "#4C555814"
+                    "default": "#4C5558"
                 },
                 "--pico-secondary-hover": {
                     "type": "color",
@@ -108,7 +108,7 @@
                 "--pico-secondary-hover-background": {
                     "type": "color",
                     "hint": "Secondary background color when hovering or focusing an element",
-                    "default": "#24292B1A"
+                    "default": "#24292B"
                 },
                 "--pico-border-radius": {
                     "type": "string",

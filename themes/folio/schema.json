@@ -83,7 +83,7 @@
                 "--pico-font-family-sans-serif": {
                     "type": "string",
                     "hint": "Comma separated list of fonts used for the text",
-                    "default": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+                    "default": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
                 },
                 "--pico-color": {
                     "type": "color",

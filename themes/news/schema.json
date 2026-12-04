@@ -1,6 +1,6 @@
 {
     "label": "News",
-    "description": "Dense financial-newspaper design with a compact serif masthead, restrained lead-story grid, ruled story columns, and a continuous light-grey newsprint surface",
+    "description": "Dense financial-newspaper design with a compact serif masthead, restrained lead-story grid, ruled story columns, and a continuous near-white newsprint surface",
     "maintainer": "Aimeos",
     "email": "info@aimeos.org",
     "website": "https://pagible.com",
@@ -43,72 +43,72 @@
                 "--pico-color": {
                     "type": "color",
                     "hint": "Default text color",
-                    "default": "#172126"
+                    "default": "#262A2C"
                 },
                 "--pico-background-color": {
                     "type": "color",
                     "hint": "Background color of the pages",
-                    "default": "#ECEFF1"
+                    "default": "#F8FBFF"
                 },
                 "--pico-text-selection-color": {
                     "type": "color",
                     "hint": "Background color of selected text",
-                    "default": "#D8E4E9"
+                    "default": "#CCDADD"
                 },
                 "--pico-contrast": {
                     "type": "color",
                     "hint": "Color of elements with strong contrast to the background",
-                    "default": "#172126"
+                    "default": "#262A2C"
                 },
                 "--pico-contrast-hover": {
                     "type": "color",
                     "hint": "Contrast color when hovering or focusing an element",
-                    "default": "#050708"
+                    "default": "#080A0B"
                 },
                 "--pico-contrast-inverse": {
                     "type": "color",
                     "hint": "Text color on elements using the contrast color",
-                    "default": "#F8F9FA"
+                    "default": "#FFFFFF"
                 },
                 "--pico-primary": {
                     "type": "color",
                     "hint": "Main brand color used for links and buttons",
-                    "default": "#A02B33"
+                    "default": "#8B1538"
                 },
                 "--pico-primary-background": {
                     "type": "color",
                     "hint": "Background color of primary buttons and highlights",
-                    "default": "#A02B3314"
+                    "default": "#8B1538"
                 },
                 "--pico-primary-hover": {
                     "type": "color",
                     "hint": "Primary color when hovering or focusing an element",
-                    "default": "#7F1F27"
+                    "default": "#660C29"
                 },
                 "--pico-primary-hover-background": {
                     "type": "color",
                     "hint": "Primary background color when hovering or focusing an element",
-                    "default": "#7F1F271A"
+                    "default": "#660C29"
                 },
                 "--pico-secondary": {
                     "type": "color",
                     "hint": "Additional color used for less important links and buttons",
-                    "default": "#35566A"
+                    "default": "#0D4851"
                 },
                 "--pico-secondary-background": {
                     "type": "color",
                     "hint": "Background color of secondary buttons",
-                    "default": "#35566A14"
+                    "default": "#0D4851"
                 },
                 "--pico-secondary-hover": {
                     "type": "color",
                     "hint": "Secondary color when hovering or focusing an element",
-                    "default": "#203B4B"
+                    "default": "#07343B"
                 },
                 "--pico-secondary-hover-background": {
                     "type": "color",
                     "hint": "Secondary background color when hovering or focusing an element",
-                    "default": "#203B4B1A"
+                    "default": "#07343B"
                 },
                 "--pico-border-radius": {
                     "type": "string",
