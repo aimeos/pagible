@@ -42,6 +42,44 @@ class CheckSchemaTest extends ThemeTestAbstract
     }
 
 
+    public function testColors() : void
+    {
+        $dir = sys_get_temp_dir() . '/cms-check-' . uniqid();
+        mkdir( $dir . '/public', 0777, true );
+        file_put_contents( $dir . '/public/cms.css', '/* :root { --pico-color: #000; } */
+            :root[data-theme="light"] { --pico-color: #222; --pico-primary: var(--pico-color); }
+            @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --pico-color: #EEEEEE; } }' );
+        file_put_contents( $dir . '/schema.json', json_encode( ['config' => [
+            'theme' => ['fields' => [
+                '--pico-color' => ['type' => 'color', 'default' => '#111111'],
+                '--pico-primary' => ['type' => 'color', 'default' => '#333333'],
+            ]],
+            'theme-dark' => ['fields' => [
+                '--pico-color' => ['type' => 'color', 'default' => '#eee'],
+            ]],
+        ]] ) );
+
+        try
+        {
+            Schema::register( $dir, 'colors' );
+
+            $this->artisan( 'cms:schema:check', ['theme' => ['colors']] )
+                ->expectsOutput( 'colors: "colors::theme.--pico-color" has the default "#111111" but cms.css uses "#222222"' )
+                ->doesntExpectOutputToContain( '--pico-primary' )
+                ->doesntExpectOutputToContain( 'theme-dark' )
+                ->expectsOutput( 'No errors found' )
+                ->assertExitCode( 0 );
+        }
+        finally
+        {
+            unlink( $dir . '/public/cms.css' );
+            unlink( $dir . '/schema.json' );
+            rmdir( $dir . '/public' );
+            rmdir( $dir );
+        }
+    }
+
+
     public function testRegistered() : void
     {
         $this->artisan( 'cms:schema:check' )->expectsOutput( 'No errors found' )->assertExitCode( 0 );
