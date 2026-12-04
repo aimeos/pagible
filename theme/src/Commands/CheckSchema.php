@@ -57,6 +57,10 @@ class CheckSchema extends Command
             foreach( $errors as $error ) {
                 $this->error( $theme . ': ' . $error );
             }
+
+            foreach( $this->warnings( $data ) as $warning ) {
+                $this->warn( $theme . ': ' . $warning );
+            }
         }
 
         if( $count ) {
@@ -163,6 +167,59 @@ class CheckSchema extends Command
 
 
     /**
+     * Returns the literal color values of the custom properties in the :root rules of the CSS file.
+     *
+     * @return array<string, array<string, string>> Color values by mode ("light", "dark") and property name
+     */
+    protected function colors( string $file ) : array
+    {
+        $result = ['light' => [], 'dark' => []];
+        $css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) @file_get_contents( $file ) );
+
+        preg_match_all( '/([^{}]+)\{([^{}]*)\}/', $css, $rules, PREG_SET_ORDER );
+
+        foreach( $rules as [, $selectors, $body] )
+        {
+            foreach( array_map( fn( $sel ) => (string) preg_replace( '/[\s"\']+/', '', $sel ), explode( ',', $selectors ) ) as $selector )
+            {
+                $mode = match( $selector ) {
+                    ':root', ':root[data-theme=light]', ':root:not([data-theme=dark])' => 'light',
+                    ':root[data-theme=dark]', ':root:not([data-theme=light])' => 'dark',
+                    default => null,
+                };
+
+                if( $mode )
+                {
+                    preg_match_all( '/(--[a-z0-9-]+)\s*:\s*(#[0-9a-f]{3,8})\s*(?:;|$)/i', $body, $decls, PREG_SET_ORDER );
+
+                    foreach( $decls as [, $name, $value] ) {
+                        $result[$mode][$name] = $this->hex( $value );
+                    }
+                    break;
+                }
+            }
+        }
+
+        return $result;
+    }
+
+
+    /**
+     * Returns the color in the long, upper case hex notation for comparison.
+     */
+    protected function hex( string $color ) : string
+    {
+        $color = strtoupper( trim( $color ) );
+
+        if( preg_match( '/^#([0-9A-F]{3,4})$/', $color, $match ) ) {
+            $color = '#' . implode( '', array_map( fn( $c ) => $c . $c, str_split( $match[1] ) ) );
+        }
+
+        return strlen( $color ) === 9 && str_ends_with( $color, 'FF' ) ? substr( $color, 0, 7 ) : $color;
+    }
+
+
+    /**
      * Tests if one of the views Theme::names() resolves for the schema exists.
      */
     protected function view( string $theme, string $key ) : bool
@@ -170,5 +227,52 @@ class CheckSchema extends Command
         $names = Theme::names( new PageView( ['theme' => $theme] ), (object) ['type' => $key] );
 
         return collect( $names )->contains( fn( $name ) => View::exists( $name ) );
+    }
+
+
+    /**
+     * Returns warnings for theme color defaults that differ from the colors in the theme's cms.css file.
+     *
+     * The defaults are shown in the admin panel and used for the browser theme color
+     * while the page is styled by the cms.css file until an editor changes the colors.
+     *
+     * @param array<string, mixed> $data Theme data
+     * @return array<int, string> Warning messages
+     */
+    protected function warnings( array $data ) : array
+    {
+        $file = ( $data['path'] ?? '' ) . '/public/cms.css';
+
+        if( !isset( $data['path'] ) || !is_file( $file ) ) {
+            return [];
+        }
+
+        $colors = $this->colors( $file );
+        $warnings = [];
+
+        foreach( (array) ( $data['config'] ?? [] ) as $key => $schema )
+        {
+            $mode = match( preg_replace( '/^.*::/', '', (string) $key ) ) {
+                'theme' => 'light',
+                'theme-dark' => 'dark',
+                default => null,
+            };
+
+            if( !$mode ) {
+                continue;
+            }
+
+            foreach( (array) ( $schema['fields'] ?? [] ) as $name => $field )
+            {
+                $default = is_array( $field ) && ( $field['type'] ?? null ) === 'color' ? $this->hex( (string) ( $field['default'] ?? '' ) ) : '';
+                $css = $colors[$mode][$name] ?? null;
+
+                if( $default !== '' && $css !== null && $css !== $default ) {
+                    $warnings[] = sprintf( '"%s.%s" has the default "%s" but cms.css uses "%s"', $key, $name, $default, $css );
+                }
+            }
+        }
+
+        return $warnings;
     }
 }
