@@ -1,5 +1,6 @@
 # Export ignores for sub-packages (not shipped with meta-package)
 /.circleci/      export-ignore
+/.github/        export-ignore
 /.potrans/       export-ignore
 /admin/          export-ignore
 /ai/             export-ignore
@@ -16,11 +17,18 @@
 /import/         export-ignore
 /jsonapi/        export-ignore
 /mcp/            export-ignore
+/metrics/        export-ignore
 /pulse/          export-ignore
 /search/         export-ignore
+/skills/         export-ignore
 /theme/          export-ignore
 /tests/          export-ignore
 /themes/         export-ignore
 /webhooks/       export-ignore
 phpunit.xml      export-ignore
 phpstan.neon.dist export-ignore
+.gitattributes   export-ignore
+.gitignore       export-ignore
+package.json     export-ignore
+package-lock.json export-ignore
+testbench.yaml   export-ignore
