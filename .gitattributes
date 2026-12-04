@@ -6,6 +6,7 @@
 /backup/         export-ignore
 /benchmark/      export-ignore
 /bin/            export-ignore
+/release         export-ignore
 /cashier/        export-ignore
 /cashier-mollie/ export-ignore
 /cashier-paddle/ export-ignore
