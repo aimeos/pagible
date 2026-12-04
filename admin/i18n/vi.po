@@ -2045,6 +2045,18 @@ msgstr ""
 "AI có thể tạo trang và nội dung dựa trên đầu vào của bạn và thêm trang vào "
 "cây trang."
 
+msgid "usage"
+msgstr "sử dụng"
+
+msgid "Used by pages"
+msgstr "Được trang sử dụng"
+
+msgid "Unused"
+msgstr "Chưa dùng"
+
+msgid "verified"
+msgstr "đã xác minh"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Lượt xem và lượt truy cập"
 

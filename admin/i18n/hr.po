@@ -2091,6 +2091,18 @@ msgstr ""
 "AI može stvoriti stranicu i sadržaj na temelju Vašeg unosa i dodati ih u "
 "stablo stranica"
 
+msgid "usage"
+msgstr "korištenje"
+
+msgid "Used by pages"
+msgstr "Korišteno na stranicama"
+
+msgid "Unused"
+msgstr "Nekorišteno"
+
+msgid "verified"
+msgstr "potvrđeno"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Pregledi i posjeti"
 

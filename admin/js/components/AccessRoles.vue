@@ -26,7 +26,9 @@ export default {
 
   props: {
     items: { type: Array, default: () => [] },
-    loading: { type: Boolean, default: false }
+    loading: { type: Boolean, default: false },
+    // values allowed by the aside filter, NULL shows all values
+    shown: { type: Set, default: null }
   },
 
   emits: ['update:items'],
@@ -54,12 +56,13 @@ export default {
       return this.filtered.length > 0 && this.filtered.every((value) => this.checked.has(value))
     },
 
+    // values matching the search term and the filter of the aside
     filtered() {
       const term = this.term?.trim().toLocaleLowerCase()
 
-      return term
-        ? this.items.filter((value) => value.toLocaleLowerCase().includes(term))
-        : this.items
+      return this.items.filter((value) => {
+        return (!term || value.toLocaleLowerCase().includes(term)) && (!this.shown || this.shown.has(value))
+      })
     },
 
     selection() {

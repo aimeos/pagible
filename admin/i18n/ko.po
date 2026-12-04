@@ -2023,6 +2023,18 @@ msgstr ""
 "AI는 사용자의 입력에 따라 페이지와 콘텐츠를 생성하여 페이지 트리에 추가할 수 "
 "있습니다."
 
+msgid "usage"
+msgstr "사용"
+
+msgid "Used by pages"
+msgstr "페이지에서 사용 중"
+
+msgid "Unused"
+msgstr "사용 안 함"
+
+msgid "verified"
+msgstr "인증됨"
+
 #~ msgid "Views & Visits"
 #~ msgstr "조회수 및 방문 수"
 

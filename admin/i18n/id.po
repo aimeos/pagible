@@ -2042,6 +2042,18 @@ msgstr ""
 "AI dapat membuat halaman dan konten berdasarkan masukan Anda dan "
 "menambahkannya ke pohon halaman"
 
+msgid "usage"
+msgstr "penggunaan"
+
+msgid "Used by pages"
+msgstr "Digunakan oleh halaman"
+
+msgid "Unused"
+msgstr "Tidak digunakan"
+
+msgid "verified"
+msgstr "terverifikasi"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Tampilan dan kunjungan"
 

@@ -2103,6 +2103,18 @@ msgstr ""
 "ИИ может создать страницу и контент на основе ваших данных и добавить их в "
 "дерево страниц"
 
+msgid "usage"
+msgstr "использование"
+
+msgid "Used by pages"
+msgstr "Используются страницами"
+
+msgid "Unused"
+msgstr "Не используются"
+
+msgid "verified"
+msgstr "подтверждено"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Просмотры и посещения"
 

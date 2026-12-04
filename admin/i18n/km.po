@@ -2016,6 +2016,18 @@ msgid ""
 "tree"
 msgstr "AI អាចបង្កើតទំព័រ និងមាតិកាដោយផ្អែកលើការបញ្ចូលរបស់អ្នក ហើយបន្ថែមវាទៅមែកធាងទំព័រ"
 
+msgid "usage"
+msgstr "ការប្រើប្រាស់"
+
+msgid "Used by pages"
+msgstr "ប្រើដោយទំព័រ"
+
+msgid "Unused"
+msgstr "មិនបានប្រើ"
+
+msgid "verified"
+msgstr "បានផ្ទៀងផ្ទាត់"
+
 #~ msgid "Views & Visits"
 #~ msgstr "ការមើល & ការចូលមើល"
 

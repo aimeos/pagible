@@ -2123,6 +2123,18 @@ msgstr ""
 "Umetna inteligenca lahko na podlagi vaših podatkov ustvari stran in vsebino "
 "ter jo doda v drevo strani."
 
+msgid "usage"
+msgstr "uporaba"
+
+msgid "Used by pages"
+msgstr "Uporabljeno na straneh"
+
+msgid "Unused"
+msgstr "Neuporabljeno"
+
+msgid "verified"
+msgstr "potrjeno"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Ogledi in obiski"
 

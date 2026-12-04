@@ -2064,6 +2064,18 @@ msgstr ""
 "KI kan 'n bladsy en inhoud op grond van u invoer skep en dit by die "
 "bladsyboom voeg"
 
+msgid "usage"
+msgstr "gebruik"
+
+msgid "Used by pages"
+msgstr "Deur bladsye gebruik"
+
+msgid "Unused"
+msgstr "Ongebruik"
+
+msgid "verified"
+msgstr "geverifieer"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Kyke en besoeke"
 

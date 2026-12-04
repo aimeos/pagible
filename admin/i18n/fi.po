@@ -2067,6 +2067,18 @@ msgstr ""
 "Tekoäly voi luoda sivun ja sisällön syöttösi perusteella ja lisätä sen "
 "sivupuuhun."
 
+msgid "usage"
+msgstr "käyttö"
+
+msgid "Used by pages"
+msgstr "Sivujen käytössä"
+
+msgid "Unused"
+msgstr "Käyttämättömät"
+
+msgid "verified"
+msgstr "vahvistettu"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Katselukerrat ja vierailut"
 

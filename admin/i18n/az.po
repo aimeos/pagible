@@ -2076,6 +2076,18 @@ msgstr ""
 "AI daxil etdiyiniz məlumatlara əsasən səhifə və məzmun yarada və onu səhifə "
 "ağacına əlavə edə bilər"
 
+msgid "usage"
+msgstr "istifadə"
+
+msgid "Used by pages"
+msgstr "Səhifələrdə istifadə olunur"
+
+msgid "Unused"
+msgstr "İstifadə olunmur"
+
+msgid "verified"
+msgstr "təsdiqlənib"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Baxışlar və ziyarətlər"
 

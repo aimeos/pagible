@@ -2019,3 +2019,15 @@ msgid ""
 "AI can create a page and content based on your input and add it to the page "
 "tree"
 msgstr ""
+
+msgid "usage"
+msgstr ""
+
+msgid "Used by pages"
+msgstr ""
+
+msgid "Unused"
+msgstr ""
+
+msgid "verified"
+msgstr ""

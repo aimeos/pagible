@@ -32,6 +32,7 @@ export default {
 
       const dates = {
         created_at: this.$gettext('created'),
+        email_verified_at: this.$gettext('verified'),
         updated_at: this.$gettext('updated'),
         deleted_at: this.$gettext('deleted')
       }

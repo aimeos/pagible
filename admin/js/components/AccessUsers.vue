@@ -11,6 +11,9 @@ const USER_DATA = gql`
   fragment CmsUserDataFields on CmsUserData {
     id
     email
+    email_verified_at
+    created_at
+    updated_at
     access @include(if: $withAccess)
     permissions @include(if: $withPermissions)
     langs @include(if: $withPermissions)
@@ -42,6 +45,8 @@ export default {
     roles: { type: Array, default: () => [] },
     rolesLoading: { type: Boolean, default: false }
   },
+
+  emits: ['found'],
 
   setup() {
     return {
@@ -81,6 +86,13 @@ export default {
 
     searchEmail() {
       return this.email?.trim().toLocaleLowerCase() || ''
+    }
+  },
+
+  watch: {
+    // emits the found user or NULL if there's none
+    result(value) {
+      this.$emit('found', value || null)
     }
   },
 

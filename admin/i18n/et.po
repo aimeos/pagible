@@ -2059,6 +2059,18 @@ msgstr ""
 "Tehisintellekt saab teie sisendi põhjal luua lehekülje ja sisu ning lisada "
 "selle lehekülgede puusse"
 
+msgid "usage"
+msgstr "kasutus"
+
+msgid "Used by pages"
+msgstr "Lehtedel kasutusel"
+
+msgid "Unused"
+msgstr "Kasutamata"
+
+msgid "verified"
+msgstr "kinnitatud"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Vaatamised ja külastused"
 

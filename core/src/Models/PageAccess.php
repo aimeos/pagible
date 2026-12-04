@@ -176,6 +176,19 @@ class PageAccess extends Model
 
 
     /**
+     * Returns the access values used by page restrictions of the current tenant.
+     *
+     * Rules of trashed pages are included because they apply again when the page is restored.
+     *
+     * @return array<int, string> Sorted access values without the empty value requiring authentication only
+     */
+    public static function used() : array
+    {
+        return self::where( 'value', '!=', '' )->distinct()->orderBy( 'value' )->pluck( 'value' )->map( strval( ... ) )->all();
+    }
+
+
+    /**
      * Returns the canonical frontend access state for explicit rules.
      *
      * @param iterable<int, PageAccess> $rules
