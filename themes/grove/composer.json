@@ -16,7 +16,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "aimeos/pagible-theme": "0.14.*"
+        "aimeos/pagible-theme": "*@dev"
     },
     "autoload": {
         "psr-4": {

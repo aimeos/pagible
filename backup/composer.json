@@ -7,7 +7,7 @@
     "require": {
         "php": "^8.2",
         "ext-zip": "*",
-        "aimeos/pagible-core": "0.14.*"
+        "aimeos/pagible-core": "*@dev"
     },
     "require-dev": {
         "orchestra/testbench": "^10.0||^11.0"
