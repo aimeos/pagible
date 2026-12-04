@@ -1,12 +1,45 @@
 # Pagible MCP
 
-MCP server for [Pagible CMS](https://pagible.com) with 43 tools for managing pages, elements, files, frontend access (32 core tools), and AI-powered content operations (11 tools provided by the AI package). See [MCP.md](MCP.md) for setup and usage.
+MCP server for [PagibleAI CMS](https://pagible.com) with tools for managing pages, elements, files and frontend access. Other Pagible packages add their own tools when installed:
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible). For full installation, use:
+- **AI**: content refinement, translation, file descriptions, audio transcription and image generation and editing
+- **Metrics**: page metrics, keyword volume and related keywords
+
+See [MCP.md](MCP.md) for setup and usage.
+
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible). For full installation, use:
 
 ```bash
 composer require aimeos/pagible
 ```
+
+## Route
+
+Register the server in `routes/ai.php` with the authentication guard of your application and the `cms-mcp` rate limiter (120 requests per minute and user):
+
+```php
+use Laravel\Mcp\Facades\Mcp;
+
+Mcp::oauthRoutes();
+Mcp::web('/mcp/cms', \Aimeos\Cms\Mcp\CmsServer::class)->middleware(['auth:api', 'throttle:cms-mcp']);
+```
+
+The `auth:api` guard and `Mcp::oauthRoutes()` require Laravel Passport, which lets MCP clients sign in by OAuth. Set it up as described in [MCP.md](MCP.md#server-setup) or use another authentication guard of your application instead.
+
+To change the limit, register a limiter with the same name by `RateLimiter::for('cms-mcp', ...)` in the `boot()` method of your application service provider.
+
+## Tools
+
+The package provides these tools, which are only offered to users with the required [permissions](../core/README.md#permissions):
+
+| Area | Tools |
+|------|-------|
+| General | `get-access`, `get-locales`, `get-schemas` |
+| Pages | `get-page`, `get-page-tree`, `get-page-history`, `search-pages`, `add-page`, `save-page`, `set-page-access`, `publish-page`, `drop-page`, `drop-page-variant`, `restore-page`, `restore-page-variant`, `move-page`, `copy-page` |
+| Elements | `get-element`, `search-elements`, `add-element`, `save-element`, `publish-element`, `drop-element`, `restore-element` |
+| Files | `get-file`, `search-files`, `add-file`, `relocate-file`, `save-file`, `publish-file`, `drop-file`, `restore-file` |
+
+Each tool requires the `<resource>:<action>` permission of its name, e.g. `page:save` for `save-page` or `file:publish` for `publish-file`. Exceptions are the read tools of pages, elements and files (`get-page`, `get-page-tree`, `get-page-history`, `search-pages`, etc.), which need `page:view`, `element:view` or `file:view`, `restore-*` (`page:keep`, `element:keep`, `file:keep`), `copy-page` (`page:add`), `set-page-access` (`page:access`), `get-access` (`access:view`) and the variant tools (`variant:drop`, `variant:keep`, also granted by `page:drop` and `page:keep`). `get-locales` and `get-schemas` are available to all users with any CMS permission.
 
 ## Custom tools
 
@@ -73,8 +106,8 @@ Installs the Pagible MCP package.
 php artisan cms:install:mcp
 ```
 
-Publishes the Laravel MCP routes.
+Publishes the Laravel MCP routes file `routes/ai.php`. It doesn't add the server route, so add the `Mcp::web()` line from [Route](#route) yourself.
 
 ## License
 
-MIT
+[MIT](LICENSE)

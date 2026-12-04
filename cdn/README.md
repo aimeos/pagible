@@ -1,10 +1,10 @@
 # Pagible CDN
 
-Purges changed pages and removed files of [Pagible CMS](https://pagible.com) from CDNs and caching
+Purges changed pages and removed files of [PagibleAI CMS](https://pagible.com) from CDNs and caching
 proxies using [FOSHttpCache](https://foshttpcache.readthedocs.io). Supported are all its proxy clients:
 Cloudflare, Fastly, Nginx, Symfony HttpCache and Varnish.
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Contents
 
@@ -16,6 +16,7 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 - [Protected content](#protected-content)
 - [Failures](#failures)
 - [Metrics](#metrics)
+- [License](#license)
 
 ## Installation
 
@@ -23,6 +24,8 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 composer require aimeos/pagible-cdn
 php artisan vendor:publish --provider="Aimeos\Cms\CdnServiceProvider"
 ```
+
+This publishes the configuration to `config/cms/cdn.php` (tag `cms-config`).
 
 Purge requests are sent by queued jobs on the CMS queue (`CMS_QUEUE_CONNECTION`, `CMS_QUEUE`), so run a
 queue worker:
@@ -55,14 +58,16 @@ FOSHttpCache. Clients for Nginx and Symfony HttpCache are added to the `clients`
 ],
 ```
 
+Varnish, Nginx and Symfony HttpCache must be configured to accept `PURGE` requests from the application servers, see the
+[FOSHttpCache proxy configuration](https://foshttpcache.readthedocs.io/en/latest/proxy-configuration.html).
+
+Adding `'refresh' => true` to a client fetches the purged URLs again instead of only removing them, so the next visitor
+doesn't wait for the page to be rendered. This requires a driver supporting refreshes (Fastly, Nginx,
+Symfony HttpCache and Varnish), for Varnish together with `queries`, the URLs are banned and refreshed.
+
 Run `php artisan cms:cdn:check` after deploying to check the configuration of all clients without
 sending requests. With `--send`, it also purges the test URL `/cms-cdn-check` of each client, which
 shows if the credentials and servers work.
-
-Since 0.14, the Cloudflare and Fastly settings use the option names of FOSHttpCache. If you've published
-`config/cms/cdn.php` before, publish it again or rename `token` to `options.authentication_token`, `zone` to
-`options.zone_identifier`, `service` to `options.service_identifier` and `soft` to `options.soft_purge`, and add
-the API URL as `servers` (`https://api.cloudflare.com` or `https://api.fastly.com`).
 
 Further settings:
 
@@ -84,9 +89,6 @@ the CDN can keep pages longer, e.g. `CMS_CDN_MAXAGE=86400`. `CMS_CDN_STALE=60` a
 one or if your server is unavailable. If `CMS_CDN_MAXAGE` is set, the `Expires` header is removed so
 the CDN can't use the shorter lifetime of the page instead.
 
-Varnish, Nginx and Symfony HttpCache must be configured to accept `PURGE` requests from the application servers, see the
-[FOSHttpCache proxy configuration](https://foshttpcache.readthedocs.io/en/latest/proxy-configuration.html).
-
 ### Stacked caches
 
 If a CDN caches the responses of Varnish, the inner cache must be purged first, otherwise
@@ -94,10 +96,6 @@ the CDN fetches the outdated page from the inner cache again. Add `'after' => 'v
 client, so it's purged after the purge of Varnish succeeded, also by `cms:cdn:purge`. Several clients
 can be stacked this way. If the purge of the inner cache fails after all retries, the outer clients
 aren't purged at all, because they would fetch the outdated page again anyway.
-
-`'refresh' => true` fetches the purged URLs again instead of only removing them, so the next visitor
-doesn't wait for the page to be rendered. This requires a driver supporting refreshes (Fastly, Nginx,
-Symfony HttpCache and Varnish), for Varnish together with `queries`, the URLs are banned and refreshed.
 
 ### Batched purges
 
@@ -108,8 +106,7 @@ one per change. This saves API requests counting against the rate limit of the C
 
 The URLs are collected in the default cache store, so it must be shared by the application servers and
 queue workers and support locks, like Redis, Memcached or the database store. With the `null` cache
-store, the `sync` queue or a delay of `0`, each change is purged on its own. Batches with more than 2000
-URLs or rejected by the cache store are purged at once, so the cache entry stays small.
+store, the `sync` queue or a delay of `0`, each change is purged on its own.
 
 ### Several zones or services
 
@@ -187,7 +184,7 @@ Not purged are:
 * other pages which show the changed page, e.g. in the navigation. They are updated when their CDN
   cache expires, so keep the cache lifetime of HTML pages short
 
-Editors can purge a page and all its subpages with the "Clear cache" action of the admin panel. For
+Editors can purge a page and all its subpages with the "Clear cache" action of the admin panel, which requires the `cache:clear` [permission](../core/README.md#permissions). For
 the root page, this purges the whole site and large sites remove all content at once.
 
 ## Commands
@@ -219,28 +216,7 @@ Event::listen( function( FilesRemoved $event ) {
 } );
 ```
 
-Queue a job in the listeners, so slow CDN APIs don't delay the editors. To purge URLs of your own routes from the configured clients, e.g. product pages showing CMS content, pass the absolute URLs to `Aimeos\Cms\Cdn::purge()`, which queues the same jobs as the CMS. Bind your own `Http\Client\HttpAsyncClient` as `cms.cdn.http` in the container to send the purge requests through it, e.g. with a proxy or a mock client in tests.
-
-## Other CDNs and URLs
-
-The supported clients are fixed. For another CDN, e.g. Amazon CloudFront, listen to the same events of the core package which this package uses, after the database transaction is committed:
-
-```php
-use Aimeos\Cms\Events\FilesRemoved;
-use Aimeos\Cms\Events\PageInvalidated;
-use Illuminate\Support\Facades\Event;
-
-Event::listen( function( PageInvalidated $event ) {
-    // $event->paths: page paths of the $event->domain (empty for pages without domain) and $event->tenant
-    // URL::route( 'cms.page', ['path' => $path], false ) returns the relative URL of each path
-} );
-
-Event::listen( function( FilesRemoved $event ) {
-    // $event->paths: paths of the files on the public disk
-} );
-```
-
-Queue a job in the listeners, so slow CDN APIs don't delay the editors. To purge URLs of your own routes from the configured clients, e.g. product pages showing CMS content, pass the absolute URLs to `Aimeos\Cms\Cdn::purge()`, which queues the same jobs as the CMS. Bind your own `Http\Client\HttpAsyncClient` as `cms.cdn.http` in the container to send the purge requests through it, e.g. with a proxy or a mock client in tests.
+Queue a job in the listeners, so slow CDN APIs don't delay the editors. To purge URLs of your own routes from the configured clients, e.g. product pages showing CMS content, pass the absolute URLs to `Aimeos\Cms\Cdn::purge()`, which queues the same jobs as the CMS. To send the purge requests through your own HTTP client, e.g. a proxy or a mock in tests, bind an `Http\Client\HttpAsyncClient` as `cms.cdn.http`.
 
 ## Protected content
 
@@ -261,9 +237,8 @@ Failed purges are retried after 10 seconds, 1, 5 and 15 minutes, also if the CDN
 because of its rate limit. Purges which failed after the last retry are stored as failed jobs by Laravel.
 Purges of clients with invalid configurations, e.g. missing options, fail at once without retries.
 Each client uses its own jobs, so a failing CDN doesn't delay the others, and clients with several
-`servers` use one job per server, so only the failed servers are retried. The job only contains the
-client name and URLs; credentials are read from the configuration when the job runs, so changed
-credentials apply to queued purges too and removed clients or servers don't receive them any more.
+`servers` use one job per server, so only the failed servers are retried. Changed credentials apply to
+queued purges too.
 
 Purges which failed after the last retry also log a `cms.cdn.purge_failed` warning with the client,
 server and exception class to the `cms.watch.channel` log channel or the default one, at most once
@@ -277,3 +252,7 @@ Failed purges are only reported then and not retried, so use a real queue in pro
 Each purge request records its client, duration and success as `cdn` observation, which the
 `aimeos/pagible-pulse` package shows as "CDN purges" card. Full clears are recorded as
 `cdn:clear`, URL purges as `cdn:purge`.
+
+## License
+
+[MIT](LICENSE)

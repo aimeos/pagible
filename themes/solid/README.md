@@ -1,8 +1,8 @@
 # Solid Theme
 
-Dependable design for builders, renovation companies and general contractors with charcoal surfaces, safety yellow accents, condensed bold headings and square edges for [Pagible CMS](https://pagible.com).
+Dependable design for builders, renovation companies and general contractors with charcoal surfaces, safety yellow accents, condensed bold headings and square edges for [PagibleAI CMS](https://pagible.com).
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -10,6 +10,8 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 composer require aimeos/pagible-themes-solid
 php artisan vendor:publish --tag=cms-theme
 ```
+
+Select *Solid* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
 
 ## Design
 
@@ -51,12 +53,17 @@ Theme colors and properties can be customized in the admin panel:
 | `--pico-primary` | `#F2B705` | Primary accent (safety yellow) |
 | `--pico-secondary` | `#3A3F46` | Secondary accent (graphite) |
 | `--pico-border-radius` | `0` | Base border radius |
+| `--pico-font-family-sans-serif` | `system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
 
 ## Demo
 
 ```bash
 php artisan cms:demo --theme=solid
 ```
+
+Without `--tenant`, the demo is created for the `solid` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
@@ -71,7 +78,6 @@ php artisan cms:demo --theme=solid
 │   ├── cms.css          Base styles, header, footer and call button
 │   ├── i18n/            Admin translations of the config fields
 │   └── *.css            Content element and layout styles
-├── tests/
 └── views/
     └── layouts/
         └── main.blade.php

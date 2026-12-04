@@ -1,8 +1,8 @@
 # Paws Theme
 
-Warm, friendly design for veterinary clinics and animal hospitals with navy, coral and cream colors, serif headings, rounded cards and soft wave edges for [Pagible CMS](https://pagible.com).
+Warm, friendly design for veterinary clinics and animal hospitals with navy, coral and cream colors, serif headings, rounded cards and soft wave edges for [PagibleAI CMS](https://pagible.com).
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -10,6 +10,8 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 composer require aimeos/pagible-themes-paws
 php artisan vendor:publish --tag=cms-theme
 ```
+
+Select *Paws* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
 
 ## Design
 
@@ -55,12 +57,17 @@ Theme colors and properties can be customized in the admin panel:
 | `--pico-primary` | `#C2412B` | Primary accent (coral) |
 | `--pico-secondary` | `#F4C6A8` | Secondary accent (peach) |
 | `--pico-border-radius` | `1rem` | Base border radius |
+| `--pico-font-family-sans-serif` | `system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
 
 ## Demo
 
 ```bash
 php artisan cms:demo --theme=paws
 ```
+
+Without `--tenant`, the demo is created for the `paws` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
@@ -75,7 +82,6 @@ php artisan cms:demo --theme=paws
 │   ├── cms.css          Base styles, header, footer and action bar
 │   ├── i18n/            Admin translations of the config fields
 │   └── *.css            Content element and layout styles
-├── tests/
 └── views/
     └── layouts/
         └── main.blade.php

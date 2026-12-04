@@ -1,8 +1,8 @@
 # Manual Theme
 
-Software documentation design for [Pagible CMS](https://pagible.com), modeled on the docs of Stripe, Tailwind CSS, Starlight, Mintlify, VitePress and Laravel. It switches between light and dark mode automatically and uses a sticky three-column layout: grouped sidebar navigation, the article, and an "On this page" outline that highlights the section you're reading. Pages get previous and next links and dark code blocks with copy buttons. You also get GitHub-style callouts, numbered steps, reference tables, a version badge, a repository link and a `Ctrl K` search shortcut.
+Software documentation design for [PagibleAI CMS](https://pagible.com), modeled on the docs of Stripe, Tailwind CSS, Starlight, Mintlify, VitePress and Laravel. It switches between light and dark mode automatically and uses a sticky three-column layout: grouped sidebar navigation, the article, and an "On this page" outline that highlights the section you're reading. Pages get previous and next links and dark code blocks with copy buttons. You also get GitHub-style callouts, numbered steps, reference tables, a version badge, a repository link and a `Ctrl K` search shortcut.
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -10,6 +10,8 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 composer require aimeos/pagible-themes-manual
 php artisan vendor:publish --tag=cms-theme
 ```
+
+Select *Manual* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
 
 ## Design
 
@@ -19,7 +21,7 @@ php artisan vendor:publish --tag=cms-theme
   - an "On this page" outline built from the H2 and H3 headings (from `1280px`)
 - **Navigation**: Previous and next links follow the sidebar order. An eyebrow above the title names the parent page, and "Last updated" shows the date of the latest change. Hovering an H2 or H3 reveals a `#` anchor link
 - **Colors**: Slate neutrals (`#0F172A`, `#334155`, `#64748B`, `#E2E8F0`) and blue (`#2563EB`, `#60A5FA` in dark mode) for links and the active page. The dark background is `#0B1120`. Code blocks are always dark
-- **Typography**: The system sans-serif and monospace fonts, because the CSP doesn't allow remote fonts. Text is set at `1rem` with a comfortable line height and tight headings
+- **Typography**: Inter if installed, otherwise the system sans-serif, and the system monospace font, because the CSP doesn't allow remote fonts. Text is set at `1rem` with a comfortable line height and tight headings
 - **CSS framework**: Pico CSS with `--pico-*` custom property overrides
 
 ## Page Types
@@ -64,6 +66,9 @@ Theme colors and properties can be customized in the admin panel:
 | `--pico-primary` | `#2563EB` | `#60A5FA` | Links and the active page |
 | `--pico-secondary` | `#64748B` | `#94A3B8` | Muted text |
 | `--pico-border-radius` | `0.5rem` | `0.5rem` | Base border radius |
+| `--pico-font-family-sans-serif` | `'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | `'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
 
 ## Demo
 
@@ -72,6 +77,8 @@ php artisan cms:demo --theme=manual
 ```
 
 The demo builds the documentation of "Waypoint", a fictional audit log package for Laravel. It contains a landing page, getting started pages (installation, quickstart, configuration), guides (custom events, pruning, testing), an API reference (Auditable trait, Activity model, Waypoint facade, Artisan commands) and a changelog.
+
+Without `--tenant`, the demo is created for the `manual` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
@@ -88,7 +95,6 @@ The demo builds the documentation of "Waypoint", a fictional audit log package f
 │   ├── manual.js        Search shortcut, copy buttons, heading anchors and scroll spy
 │   ├── i18n/            Admin translations of the config fields
 │   └── *.css            Content element styles
-├── tests/
 └── views/
     ├── code.blade.php   Code block with copy button
     ├── text.blade.php   Markdown with callouts

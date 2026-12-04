@@ -1,8 +1,8 @@
 # Medical Theme
 
-Calm, clean design for medical and dental practices with navy, teal and mint accents, a white header, rounded cards, plus markers and soft dot backgrounds for [Pagible CMS](https://pagible.com).
+Calm, clean design for medical and dental practices with navy, teal and mint accents, a white header, rounded cards, plus markers and soft dot backgrounds for [PagibleAI CMS](https://pagible.com).
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -10,6 +10,8 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 composer require aimeos/pagible-themes-medical
 php artisan vendor:publish --tag=cms-theme
 ```
+
+Select *Medical* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
 
 ## Design
 
@@ -55,12 +57,17 @@ Theme colors and properties can be customized in the admin panel:
 | `--pico-primary` | `#0A7782` | Primary accent (teal) |
 | `--pico-secondary` | `#8DD8C8` | Secondary accent (mint) |
 | `--pico-border-radius` | `0.75rem` | Base border radius |
+| `--pico-font-family-sans-serif` | `system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
 
 ## Demo
 
 ```bash
 php artisan cms:demo --theme=medical
 ```
+
+Without `--tenant`, the demo is created for the `medical` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
@@ -75,7 +82,6 @@ php artisan cms:demo --theme=medical
 │   ├── cms.css          Base styles, header, footer and call button
 │   ├── i18n/            Admin translations of the config fields
 │   └── *.css            Content element and layout styles
-├── tests/
 └── views/
     └── layouts/
         └── main.blade.php

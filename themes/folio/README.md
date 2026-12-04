@@ -1,8 +1,8 @@
 # Folio Theme
 
-Personal developer blog and portfolio design for [Pagible CMS](https://pagible.com), modeled on leerob.com, overreacted.io, brittanychiang.com and antfu.me. Posts are set in a narrow reading column with a serif body and warm neutrals with one green accent. The theme follows the light or dark mode of the system, and visitors can switch it with a toggle. Writing is grouped by year, and posts show the reading time, a sticky "On this page" outline, an author box and previous and next links. Project tiles carry tech pills, an experience timeline lists your jobs and `Person` markup describes you to search engines.
+Personal developer blog and portfolio design for [PagibleAI CMS](https://pagible.com), modeled on leerob.com, overreacted.io, brittanychiang.com and antfu.me. Posts are set in a narrow reading column with a serif body and warm neutrals with one green accent. The theme follows the light or dark mode of the system, and visitors can switch it with a toggle. Writing is grouped by year, and posts show the reading time, a sticky "On this page" outline, an author box and previous and next links. Project tiles carry tech pills, an experience timeline lists your jobs and `Person` markup describes you to search engines.
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -10,6 +10,8 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 composer require aimeos/pagible-themes-folio
 php artisan vendor:publish --tag=cms-theme
 ```
+
+Select *Folio* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
 
 ## Design
 
@@ -64,6 +66,9 @@ Theme colors and properties can be customized in the admin panel:
 | `--pico-primary` | `#1F7A4D` | `#4FBF87` | Links |
 | `--pico-secondary` | `#6B665E` | `#9A948A` | Muted text |
 | `--pico-border-radius` | `0.5rem` | `0.5rem` | Base border radius |
+| `--pico-font-family-sans-serif` | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
 
 ## Demo
 
@@ -72,6 +77,8 @@ php artisan cms:demo --theme=folio
 ```
 
 The demo builds the website of Lena Hartmann, a fictional staff engineer in Berlin. It contains a home page, six posts about Laravel, databases and queues, and the Projects, About, Uses and Now pages.
+
+Without `--tenant`, the demo is created for the `folio` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
@@ -89,7 +96,6 @@ The demo builds the website of Lena Hartmann, a fictional staff engineer in Berl
 │   ├── folio.js         Mode switch, search shortcut, copy buttons, heading anchors and outline
 │   ├── i18n/            Admin translations of the config fields
 │   └── *.css            Content element styles
-├── tests/
 └── views/
     ├── article.blade.php  Post header with date and reading time
     ├── blog.blade.php     Post list grouped by year or as cards

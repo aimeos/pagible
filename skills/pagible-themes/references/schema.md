@@ -107,9 +107,10 @@ The admin panel translates labels, hints, descriptions, groups and option labels
 ```json
 {"de": {
     "Promotion": {"st": "Aktion"},
+    "app::promo": {"st": "Aktion"},
     "Highlighted offer with image and button": {"sd": "Hervorgehobenes Angebot mit Bild und Button"},
     "Name of the feature": {"fh": "Name des Features"}
 }}
 ```
 
-Contexts: `st` element name, `sd` element description, `sg` group, `fn` field name, `fh` field hint, `op` option label. Strings the admin or the base theme already translate don't need an entry.
+Contexts: `st` element name (the `label` in the element selector and history, the type like `app::promo` in element lists, so add both if the element has a label), `sd` element description, `sg` group, `fn` field name, `fh` field hint, `op` option label. Strings the admin or the base theme already translate don't need an entry.

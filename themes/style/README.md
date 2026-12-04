@@ -1,8 +1,8 @@
 # Style Theme
 
-Fashion-commerce editorial design inspired by [Luxury Pro](https://luxury-pro.vercel.app/) for [Pagible CMS](https://pagible.com).
+Fashion-commerce editorial design for [PagibleAI CMS](https://pagible.com).
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -11,14 +11,15 @@ composer require aimeos/pagible-themes-style
 php artisan vendor:publish --tag=cms-theme
 ```
 
+Select *Style* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
+
 ## Design
 
-- **Style**: Editorial fashion storefront with oversized condensed display type, sharp grids, image-led hero sections and compact commercial navigation
-- **Colors**: Cream base (`#F4EEE6`), ink text (`#17120F`), white product surfaces, deep red accents (`#B41622`) and restrained cool-gray supporting tones
-- **Typography**: Condensed heavy display stack for headlines and brand text; clean geometric sans-serif for body copy, labels and controls
-- **Borders**: Sharp, zero-radius layout with hairline rules and crisp image frames
-- **Surfaces**: Alternating cream, white and ink sections, with black footer treatment for shop/about link groups
-- **Interaction**: Ink buttons and links reveal the deep red accent on hover and focus
+- **Style**: Editorial fashion storefront with oversized headlines, image-led hero sections and compact commercial navigation
+- **Colors**: Deep-indigo canvas (`#262642`) with white text and accents; muted tones are translucent mixes of the text color
+- **Typography**: System sans-serif for body copy and controls; large uppercase headlines and call-to-actions
+- **Shapes**: Rounded surfaces and pill-shaped buttons
+- **Interaction**: Filled white buttons with subtle translucent hover states
 - **CSS framework**: Pico CSS with `--pico-*` custom property overrides
 
 ## Page Types
@@ -35,40 +36,39 @@ Theme colors and properties can be customized in the admin panel:
 
 | Property | Default | Description |
 |----------|---------|-------------|
-| `--pico-color` | `#17120F` | Body text color |
-| `--pico-background-color` | `#F4EEE6` | Page background |
-| `--pico-primary` | `#17120F` | Primary links and CTA fill |
-| `--pico-primary-hover` | `#B41622` | Red hover accent |
-| `--pico-secondary` | `#B41622` | Decorative accent |
-| `--pico-border-radius` | `0` | Base border radius |
+| `--pico-color` | `#FFFFFF` | Text color; muted colors are derived from it |
+| `--pico-background-color` | `#262642` | Page background |
+| `--pico-primary` | `#FFFFFF` | Primary links and button fill |
+| `--pico-secondary` | `#FFFFFF` | Secondary accent |
+| `--pico-border-radius` | `0.5rem` | Base border radius |
+| `--pico-font-family-sans-serif` | `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
+
+## Demo
+
+```bash
+php artisan cms:demo --theme=style
+```
+
+The demo creates the site of Veyra, a fictional independent fashion label, with its collection, atelier and journal articles.
+
+Without `--tenant`, the demo is created for the `style` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
 ```
 ├── composer.json
 ├── schema.json          Theme configuration schema
+├── database/seeders/    StyleDemo seeder
 ├── src/
 │   └── StyleServiceProvider.php
-├── public/              CSS files published to public/vendor/cms/style/
+├── public/              CSS and admin translations published to public/vendor/cms/style/
 │   ├── cms.css          Base styles and layout
-│   ├── cms-lazy.css     Lazy-loaded component styles
-│   ├── hero.css         Hero section
-│   ├── cards.css        Card grid
-│   ├── blog.css         Blog components
-│   ├── article.css      Article content
-│   ├── slideshow.css    Image slideshow
-│   ├── questions.css    FAQ accordion
-│   ├── contact.css      Contact form
-│   ├── image.css        Image component
-│   ├── image-text.css   Image with text
-│   ├── pricing.css      Pricing tables
-│   ├── table.css        Data tables
-│   ├── toc.css          Table of contents
-│   ├── video.css        Video component
-│   ├── layout-page.css  Page layout
-│   ├── layout-blog.css  Blog layout
-│   └── layout-docs.css  Documentation layout
+│   ├── i18n/            Admin translations of the config fields
+│   └── *.css            Content element and layout styles
 └── views/
+    ├── hero.blade.php   Hero with background and multiple images
     └── layouts/
         └── main.blade.php
 ```

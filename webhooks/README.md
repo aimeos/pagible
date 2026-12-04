@@ -1,10 +1,9 @@
 # Pagible Webhooks
 
-Signed, tenant-scoped webhook notifications for [Pagible CMS](https://pagible.com) lifecycle events,
-delivered through the Laravel queue. The core package doesn't need an event bus, an outbox or any
-webhook dependency.
+Signed, tenant-scoped webhook notifications for [PagibleAI CMS](https://pagible.com) lifecycle events,
+delivered through the Laravel queue.
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -13,6 +12,20 @@ composer require aimeos/pagible-webhooks
 php artisan cms:install:webhooks
 php artisan migrate
 ```
+
+`php artisan cms:install` of `aimeos/pagible` runs `cms:install:webhooks` automatically if the package is installed.
+
+`cms:install:webhooks` publishes the configuration file to `config/cms/webhooks.php` and the admin
+panel assets to `public/vendor/cms/webhooks`, then clears the Lighthouse schema cache so the GraphQL
+operations become available. The migration creating the `cms_webhooks` table is loaded from the
+package.
+
+The GraphQL operations require the `aimeos/pagible-graphql` package and the admin panel requires
+`aimeos/pagible-admin`. Without them, subscriptions can only be managed
+[in code](#managing-subscriptions-in-code).
+
+Editors need the `config:webhook` [permission](../core/README.md#permissions) to see the webhook panel in the admin and to use the
+GraphQL operations.
 
 Enable webhooks and run a dedicated worker on an asynchronous queue connection:
 
@@ -28,6 +41,14 @@ php artisan queue:work redis --queue=cms-webhooks
 
 The `sync` driver delivers immediately without a worker, but failed deliveries aren't retried. The
 `null` driver queues nothing and logs `cms.webhook.delivery_blocked` with the reason `invalid_queue`.
+
+### Updating
+
+After updating the package with `composer update`, publish the admin panel assets again so the browser loads the new version:
+
+```bash
+php artisan vendor:publish --tag=cms-admin --force
+```
 
 ## Configuration
 
@@ -69,14 +90,7 @@ Each destination is a separate job and a slow endpoint occupies a worker for up 
 timeout. Monitor queue depth, oldest job age and failed jobs, and add workers if scheduled
 publications create bursts.
 
-Workers abort a delivery after `timeout` + 13 seconds for connecting, resolving the host name and
-recording the result (23 seconds by default). Set the queue's `retry_after` higher, otherwise
-running deliveries are released twice.
-
-Resolving the host name uses up the response time, and a single DNS query can't be interrupted.
-Configure short resolver timeouts on the worker hosts, e.g. `options timeout:1 attempts:2` in
-`/etc/resolv.conf`. Otherwise unresponsive name servers keep deliveries running until the worker
-aborts them without recording the failure.
+Workers abort a delivery that takes much longer than `timeout`, so keep the queue's `retry_after` above it (`cms:webhooks:check` reports a value that's too low), otherwise running deliveries are released twice. Configure short DNS resolver timeouts on the worker hosts, because slow name servers count against the delivery time.
 
 ### Retries
 
@@ -92,9 +106,7 @@ including 4xx, resets the backoff and resumes all deliveries. Responses like 400
 terminal and never retried. Unexpected errors, e.g. database errors, go to the exception handler and
 are retried with the same delays.
 
-Deliveries still queued after 24 hours are dropped. A delivery that would only resume after
-it expires comes back one minute before instead, and is sent if the pause was lifted in the
-meantime (e.g. by a successful test event), otherwise it's recorded as failed.
+Deliveries still queued after 24 hours are dropped and logged as `cms.webhook.delivery_expired`.
 
 The pause state lives in the application cache, which must be shared by all servers and workers.
 Without it, deliveries are retried one by one.
@@ -107,8 +119,7 @@ encrypted queue messages and HTTP requests.
 
 ### Log entries
 
-`delivery_retried`, `delivery_expired`, `delivery_blocked`, `endpoint_invalid`, `extra_dropped` and `extra_failed` are logged at most
-once every 10 minutes for the same problem and destination:
+Entries are written to the log channel configured in `cms.watch.channel` (`CMS_LOG_CHANNEL`). Warnings fall back to the default log channel if it isn't set, while informational entries like `cms.webhook.delivered` are only logged if it's set. `delivery_retried`, `delivery_expired`, `delivery_blocked`, `endpoint_invalid`, `extra_dropped` and `extra_failed` are logged at most once every 10 minutes for the same problem and destination:
 
 | Entry | Logged when |
 |-------|-------------|
@@ -124,7 +135,20 @@ once every 10 minutes for the same problem and destination:
 
 ## Subscriptions
 
-Tenants manage their subscriptions in the admin panel or through GraphQL.
+Tenants manage their subscriptions in the admin panel or through GraphQL. All operations require
+the `config:webhook` permission:
+
+| Operation | Type | Description |
+|-----------|------|-------------|
+| `cmsWebhooks` | Query | Subscriptions of the current tenant |
+| `cmsWebhookEvents` | Query | Event names that can be subscribed to |
+| `cmsWebhookServer` | Query | Server status, e.g. if webhooks are disabled or blocked |
+| `addWebhook` | Mutation | Create a subscription, returns the secret |
+| `saveWebhook` | Mutation | Change events, status and name |
+| `rotateWebhook` | Mutation | Create a new secret, returns it |
+| `pingWebhook` | Mutation | Send a test event |
+| `purgeWebhook` | Mutation | Delete up to 100 subscriptions |
+
 
 * New subscriptions are inactive unless created with `status: true`.
 * The secret is only returned by the create and rotate operations, store it then.
@@ -148,11 +172,11 @@ Tenants manage their subscriptions in the admin panel or through GraphQL.
 
 ### Health
 
-After each attempt, `last_success_at` (updated at most once a minute) or `last_error` (reason, HTTP
+After each attempt, `last_success_at` or `last_error` (reason, HTTP
 status and time) is updated. The admin panel shows the last error, paused subscriptions with the end
 of the pause (`paused_until`), and a warning above the list if webhooks are disabled or blocked
 (`cmsWebhookServer` in GraphQL). Response bodies aren't read, only the HTTP status
-counts. Health updates don't change `updated_at`.
+counts.
 
 | Reason | Meaning |
 |--------|---------|
@@ -204,7 +228,14 @@ WebhookConfig::payload( function( array $changes, string $event ) {
 } );
 ```
 
-The fields are added as `extra` object to the data of each change, so they never collide with the fields of the CMS. Changes without fields have no `extra` key. Each delivery is queued as a separate job containing the whole payload and bulk events contain up to 1000 changes, so the fields of a change are limited to 1 KB as JSON. Larger ones and fields which can't be encoded as JSON, e.g. due to invalid UTF-8, are dropped and logged as `cms.webhook.extra_dropped`, the fields of the other changes are kept. Add IDs or short values receivers can look up instead of content, because queues limit the job size too, e.g. Amazon SQS to 256 KB. The callback runs after the database transaction is committed but before the deliveries are queued, so keep it fast. If it throws an exception, the event is delivered without the fields and the error is logged as `cms.webhook.extra_failed`. The callback runs in the tenant of the changes, so `Tenancy::value()` and the CMS models use the right tenant even in commands and queue workers. Limit queries of your own models to `$change->tenant` if they don't use the CMS tenancy. The fields are readable by everyone with the `config:webhook` permission, who can send the payloads to any URL, and by all operator endpoints, so only add fields these users are allowed to see in your application. All subscriptions of the tenant and all endpoints receive the same payload and webhook URLs usually point to other systems, so don't add confidential or personal data like names and e-mail addresses of editors or customers. `WebhookConfig::payload( null )` removes the callback.
+* The fields are added as `extra` object to the data of each change, so they never collide with the fields of the CMS. Changes without fields have no `extra` key.
+* Each delivery is queued as a separate job containing the whole payload and bulk events contain up to 1000 changes, so the fields of a change are limited to 1 KB as JSON. Larger ones and fields which can't be encoded as JSON, e.g. due to invalid UTF-8, are dropped and logged as `cms.webhook.extra_dropped`, the fields of the other changes are kept.
+* Add IDs or short values receivers can look up instead of content, because queues limit the job size too.
+* The callback runs after the database transaction is committed but before the deliveries are queued, so keep it fast. If it throws an exception, the event is delivered without the fields and the error is logged as `cms.webhook.extra_failed`.
+* The callback runs in the tenant of the changes, so `Tenancy::value()` and the CMS models use the right tenant even in commands and queue workers. Limit queries of your own models to `$change->tenant` if they don't use the CMS tenancy.
+* The fields are readable by everyone with the `config:webhook` permission, who can send the payloads to any URL, and by all operator endpoints, so only add fields these users are allowed to see in your application.
+* All subscriptions of the tenant and all endpoints receive the same payload and webhook URLs usually point to other systems, so don't add confidential or personal data like names and e-mail addresses of editors or customers.
+* `WebhookConfig::payload( null )` removes the callback.
 
 ### Reacting in the same application
 
@@ -330,9 +361,8 @@ events you don't handle, e.g. `webhook.ping`, so they aren't recorded as failed.
 | `deny_cidrs` | Blocked | Blocked |
 | Host names from `/etc/hosts` | No | Yes |
 
-For both, redirects and environment proxies are disabled. DNS is resolved right before each call and
-the allowed addresses are pinned in cURL, which falls back to the next one if a server is unreachable.
-The delivery is rejected if no allowed address remains.
+For both, redirects and environment proxies are disabled. The host name is resolved right before each
+call and the delivery is rejected if it resolves to no allowed address.
 
 ## Operator endpoints
 
@@ -380,30 +410,6 @@ subscriptions.
 Subscriptions are stored in the `cms_webhooks` table by `tenant_id`, so delete them together with the
 other data of the tenant. Queued deliveries of deleted subscriptions are dropped.
 
-## Admin translations
+## License
 
-The webhook panel keeps its gettext sources in `admin/i18n`. Use `$pgettext('webhooks', ...)` for UI
-strings, then update and build the catalogs:
-
-```bash
-cd admin
-npm run gettext:extract
-npm run build
-```
-
-The compiled JSON catalogs are staged in the ignored `admin/public/i18n` directory and published to
-`admin/dist/i18n` with the panel bundle. Commit the PO sources and `admin/dist`, not the staging copies.
-
-## Admin tests
-
-The component tests in `admin/cypress` run with the Cypress setup of the Pagible admin package, so
-they only work in the monorepo and its npm dependencies must be installed with `npm install` in the
-root directory of the repository first:
-
-```bash
-cd admin
-npm run test:unit
-```
-
-The tests also mount the committed `admin/dist` bundle and CI fails if it doesn't match the sources,
-so rebuild and commit it together with every change in `admin/src` or `admin/i18n`.
+[MIT](LICENSE)

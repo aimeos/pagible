@@ -1,8 +1,8 @@
 # Pagible Theme
 
-Dark, immersive design with blue-purple gradient accents, sharp edges, and a deep navy background for [Pagible CMS](https://pagible.com).
+Dark, immersive design with blue-purple gradient accents, sharp edges, and a deep navy background for [PagibleAI CMS](https://pagible.com).
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -11,11 +11,13 @@ composer require aimeos/pagible-themes-pagible
 php artisan vendor:publish --tag=cms-theme
 ```
 
+Select *Pagible* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
+
 ## Design
 
 - **Style**: Dark-only theme with radial gradient backgrounds and translucent surfaces
 - **Colors**: Deep navy (#080040), blue (#0868D0) and purple (#B008C8) gradient accents
-- **Typography**: Helvetica Neue / system font, normal weight
+- **Typography**: System sans-serif (`ui-sans-serif`), normal weight
 - **Borders**: Sharp edges (0 border-radius), pill buttons (2rem)
 - **Buttons**: Pill-shaped with linear gradient (blue to purple)
 - **CSS framework**: Pico CSS with `--pico-*` custom property overrides
@@ -45,36 +47,37 @@ Theme colors and properties can be customized in the admin panel:
 | `--pico-primary` | `#0868D0` | Primary accent (blue) |
 | `--pico-secondary` | `#B008C8` | Secondary accent (purple) |
 | `--pico-border-radius` | `0` | Base border radius |
+| `--pico-font-family-sans-serif` | `ui-sans-serif, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
+
+## Demo
+
+```bash
+php artisan cms:demo --theme=pagible
+```
+
+The demo creates a product site for PagibleAI CMS with journal articles and documentation.
+
+Without `--tenant`, the demo is created for the `pagible` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
 ```
 ├── composer.json
 ├── schema.json          Theme configuration schema
+├── database/seeders/    PagibleDemo seeder
 ├── src/
 │   └── PagibleServiceProvider.php
-├── public/              CSS files published to public/vendor/cms/pagible/
+├── public/              CSS, images and admin translations published to public/vendor/cms/pagible/
 │   ├── cms.css          Base styles and layout
-│   ├── cms-lazy.css     Lazy-loaded component styles
-│   ├── text-trio.css    Three-part text statement
-│   ├── hero.css         Hero section
-│   ├── cards.css        Card grid
-│   ├── blog.css         Blog components
-│   ├── article.css      Article content
-│   ├── slideshow.css    Image slideshow
-│   ├── questions.css    FAQ accordion
-│   ├── contact.css      Contact form
-│   ├── image.css        Image component
-│   ├── image-text.css   Image with text
-│   ├── pricing.css      Pricing tables
-│   ├── table.css        Data tables
-│   ├── toc.css          Table of contents
-│   ├── video.css        Video component
-│   ├── layout-page.css  Page layout
-│   ├── layout-blog.css  Blog layout
-│   └── layout-docs.css  Documentation layout
+│   ├── code-background.svg  Background image of code blocks
+│   ├── i18n/            Admin translations of the config fields
+│   └── *.css            Content element and layout styles
 └── views/
-    ├── text-trio.blade.php
+    ├── image.blade.php      Image with theme-specific sizes
+    ├── slideshow.blade.php  Slideshow with theme-specific sizes
+    ├── text-trio.blade.php  Three-part text statement
     └── layouts/
         └── main.blade.php
 ```

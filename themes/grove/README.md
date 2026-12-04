@@ -1,8 +1,8 @@
 # Grove Theme
 
-Natural design for gardeners, landscapers, garden designers and garden maintenance companies with moss green, cream and terracotta tones, elegant serif headings, full width garden photos in the heroes, curved section edges and leaf details for [Pagible CMS](https://pagible.com).
+Natural design for gardeners, landscapers, garden designers and garden maintenance companies with moss green, cream and terracotta tones, elegant serif headings, full width garden photos in the heroes, curved section edges and leaf details for [PagibleAI CMS](https://pagible.com).
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -10,6 +10,8 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 composer require aimeos/pagible-themes-grove
 php artisan vendor:publish --tag=cms-theme
 ```
+
+Select *Grove* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
 
 ## Design
 
@@ -63,12 +65,17 @@ Theme colors and properties can be customized in the admin panel:
 | `--pico-primary` | `#3F6B3A` | Primary accent and filled buttons (moss green) |
 | `--pico-secondary` | `#A0532D` | Secondary accent (terracotta) |
 | `--pico-border-radius` | `1rem` | Base border radius |
+| `--pico-font-family-sans-serif` | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
 
 ## Demo
 
 ```bash
 php artisan cms:demo --theme=grove
 ```
+
+Without `--tenant`, the demo is created for the `grove` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
@@ -83,7 +90,6 @@ php artisan cms:demo --theme=grove
 │   ├── cms.css          Base styles, header, footer and action bar
 │   ├── i18n/            Admin translations of the config fields
 │   └── *.css            Content element and layout styles
-├── tests/
 └── views/
     └── layouts/
         └── main.blade.php

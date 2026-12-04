@@ -1,8 +1,8 @@
 # Aura Theme
 
-Expressive portfolio and blog design for [Pagible CMS](https://pagible.com) with the polish of rauno.me, paco.me, joshwcomeau.com and linear.app. A slowly drifting violet and pink aurora with fine grain sits behind glass surfaces, and sections rise into view while you scroll. Projects fill a bento grid with spotlight cards, skills run as an endless marquee, figures count up and the floating pill header shows your availability with a glowing dot. Posts get a reading progress bar, a drop cap, a sticky outline and an author card. The theme follows the light or dark mode of the system, visitors can switch it with an animated toggle, and every effect respects reduced motion.
+Portfolio and blog theme for [PagibleAI CMS](https://pagible.com). A slowly drifting violet and pink aurora with fine grain sits behind glass surfaces, and sections rise into view while you scroll. Projects fill a bento grid with spotlight cards, skills run as an endless marquee, figures count up and the floating pill header shows your availability with a glowing dot. Posts get a reading progress bar, a drop cap, a sticky outline and an author card. The theme follows the light or dark mode of the system, visitors can switch it with an animated toggle, and every effect respects reduced motion.
 
-This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pagible).
+This package is part of the [PagibleAI CMS monorepo](https://github.com/aimeos/pagible).
 
 ## Installation
 
@@ -10,6 +10,8 @@ This package is part of the [Pagible CMS monorepo](https://github.com/aimeos/pag
 composer require aimeos/pagible-themes-aura
 php artisan vendor:publish --tag=cms-theme
 ```
+
+Select *Aura* as **Theme** in the page properties of the root page; new subpages inherit it, existing pages can be switched with the bulk edit dialog.
 
 ## Design
 
@@ -69,6 +71,9 @@ Theme colors and properties can be customized in the admin panel:
 | `--pico-primary` | `#5B3DF5` | `#A193FF` | Links and accents |
 | `--pico-secondary` | `#6A687C` | `#8D8BA3` | Muted text |
 | `--pico-border-radius` | `1rem` | `1rem` | Base border radius |
+| `--pico-font-family-sans-serif` | `'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | `'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` | Body font stack |
+
+Further `--pico-*` variables (hover colors, selection color, …) are available in the admin panel.
 
 ## Demo
 
@@ -77,6 +82,8 @@ php artisan cms:demo --theme=aura
 ```
 
 The demo builds the portfolio of Noa Lindqvist, a fictional design engineer in Copenhagen. It contains a home page, the Work, Writing and About pages and five posts about CSS, motion and design systems.
+
+Without `--tenant`, the demo is created for the `aura` tenant; use `--tenant=` on single-tenant sites. Seeding replaces all existing content of the tenant, see [cms:demo](../../theme/README.md#cmsdemo).
 
 ## Structure
 
@@ -94,7 +101,6 @@ The demo builds the portfolio of Noa Lindqvist, a fictional design engineer in C
 │   ├── aura.js          Mode switch, search shortcut, spotlights, copy buttons and outline
 │   ├── i18n/            Admin translations of the config fields
 │   └── *.css            Content element styles
-├── tests/
 └── views/
     ├── article.blade.php  Post header with date and reading time
     ├── blog.blade.php     Post rows or cards

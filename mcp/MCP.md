@@ -1,21 +1,12 @@
-# PagibleAI MCP Server
+# Pagible MCP Server
 
 PagibleAI CMS provides an [MCP](https://modelcontextprotocol.io/) server with tools for managing pages, shared content elements, media files, and AI-powered content operations. Any MCP-compatible client (ChatGPT, Claude, Codex, VS Code Copilot, etc.) can connect and manage your CMS content.
 
 ## Server Setup
 
-### 1. Laravel Breeze for authentication
+### 1. Web login
 
-```bash
-composer require laravel/breeze
-php artisan breeze:install blade --dark
-```
-
-**Important:** CSS/JS builds are not added to Git by default when using version control. Use:
-
-```bash
-git add -f ./public/build/
-```
+The OAuth authorization screen requires a web login, e.g. a Laravel starter kit, Breeze or Fortify.
 
 ### 2. OAuth with Laravel Passport
 
@@ -25,22 +16,16 @@ php artisan install:api --passport
 
 #### Update User model
 
-Update `./app/Models/User.php` file with:
+Add the `OAuthenticatable` interface and the `HasApiTokens` trait to your existing `./app/Models/User.php` and keep its other traits and casts:
 
 ```php
-<?php
-
-namespace App\Models;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 
 class User extends Authenticatable implements OAuthenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens;
+    // existing traits, properties and casts
 }
 ```
 
@@ -79,35 +64,33 @@ PASSPORT_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----
 -----END PUBLIC KEY-----"
 ```
 
-In Kubernetes, create secrets for the private/public key:
+#### Kubernetes (optional)
+
+When deploying to Kubernetes, you can store the keys as secrets:
 
 ```bash
 kubectl create secret generic pagible-oauth-private --from-file=oauth-private=storage/oauth-private.key -n <namespace>
 kubectl create secret generic pagible-oauth-public --from-file=oauth-public=storage/oauth-public.key -n <namespace>
 ```
 
-Use secrets in Kubernetes YAML file as environment variables:
+And use them as environment variables in the deployment:
 
 ```yml
         - name: PASSPORT_PRIVATE_KEY
           valueFrom:
             secretKeyRef:
-              name: pagible-dev-oauth-private
+              name: pagible-oauth-private
               key: oauth-private
         - name: PASSPORT_PUBLIC_KEY
           valueFrom:
             secretKeyRef:
-              name: pagible-dev-oauth-public
+              name: pagible-oauth-public
               key: oauth-public
 ```
 
-### 3. Install Laravel MCP
+### 3. Register the MCP server
 
-```bash
-php artisan vendor:publish --provider=Laravel\\Mcp\\Server\\McpServiceProvider
-```
-
-In `./routes/ai.php`:
+`php artisan cms:install:mcp` (also run by `php artisan cms:install`) publishes `./routes/ai.php` of Laravel MCP. Add the CMS server there:
 
 ```php
 Mcp::oauthRoutes();
@@ -133,6 +116,16 @@ public function boot(): void
 }
 ```
 
+### 4. Grant CMS permissions
+
+Users signing in by OAuth need CMS permissions, otherwise no tools are offered to them. To grant all permissions, use:
+
+```bash
+php artisan cms:user -e editor@example.com
+```
+
+Or assign a role like `editor` by `-a editor` instead. See [Permissions](../core/README.md#permissions) for details.
+
 ## Client Configuration
 
 The MCP server URL is `https://example.com/mcp/cms/` for example. Replace `example.com` with your actual server domain.
@@ -153,14 +146,14 @@ claude mcp add --transport http --scope user pagible https://example.com/mcp/cms
 
 ### Claude Desktop
 
-In `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`, Windows: `%APPDATA%\Claude\`):
+In Claude Desktop, go to **Settings → Connectors → Add custom connector**. Paste the MCP server URL and complete the OAuth flow. The `claude_desktop_config.json` file only supports local servers, so use the `mcp-remote` bridge there if you must configure the server by file:
 
 ```json
 {
   "mcpServers": {
     "pagible": {
-      "type": "http",
-      "url": "https://example.com/mcp/cms/"
+      "command": "npx",
+      "args": ["mcp-remote", "https://example.com/mcp/cms/"]
     }
   }
 }
@@ -202,6 +195,6 @@ In `.vscode/mcp.json` in your project root:
 
 **Frontend access:** Page access is immediate and independent from page versions. `get-page` always returns the `restricted` state; callers with `page:access` additionally receive `null` for public access, an empty access list for authenticated users, or named access values. Use `get-access` with `access:view` for general catalog discovery and `set-page-access` to replace page state, optionally for one complete subtree. Page restriction reads and changes require `page:access`; this fixed page permission is not part of `access:*`.
 
-**Permissions:** Each tool requires a specific permission (e.g. `page:view`, `page:add`, `file:relocate`). Mutation permissions authorize their result without a separate same-resource `*:view` permission. Cross-resource reads and publication dependencies retain their own permissions. The user's `cmsperms` JSON array column controls access. See `Permission.php` for the full list.
+**Permissions:** Each tool requires a specific permission (e.g. `page:view`, `page:add`, `file:relocate`). A tool's own permission is enough to see its result; reading other items still requires their view permission. The user's `cmsperms` JSON array column controls access. See [Permissions](../core/README.md#permissions) for the full list.
 
 **Multi-tenancy:** All operations are scoped to the authenticated user's tenant. Content from other tenants is never visible or modifiable.
