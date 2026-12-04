@@ -2027,6 +2027,18 @@ msgstr ""
 "AIは、あなたの入力に基づいてページとコンテンツを作成し、ページツリーに追加す"
 "ることができます。"
 
+msgid "usage"
+msgstr "使用状況"
+
+msgid "Used by pages"
+msgstr "ページで使用中"
+
+msgid "Unused"
+msgstr "未使用"
+
+msgid "verified"
+msgstr "確認済み"
+
 #~ msgid "Views & Visits"
 #~ msgstr "閲覧数と訪問数"
 

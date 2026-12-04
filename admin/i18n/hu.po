@@ -2081,6 +2081,18 @@ msgstr ""
 "A mesterséges intelligencia képes létrehozni egy oldalt és tartalmat az Ön "
 "által megadott adatok alapján, és hozzáadni az oldalfához."
 
+msgid "usage"
+msgstr "használat"
+
+msgid "Used by pages"
+msgstr "Oldalak által használt"
+
+msgid "Unused"
+msgstr "Nem használt"
+
+msgid "verified"
+msgstr "megerősítve"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Megtekintések és látogatások"
 

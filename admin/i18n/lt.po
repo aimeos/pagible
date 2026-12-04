@@ -2094,6 +2094,18 @@ msgstr ""
 "AI gali sukurti puslapį ir turinį pagal jūsų įvestį ir pridėti jį prie "
 "puslapio medžio"
 
+msgid "usage"
+msgstr "naudojimas"
+
+msgid "Used by pages"
+msgstr "Naudojama puslapiuose"
+
+msgid "Unused"
+msgstr "Nenaudojama"
+
+msgid "verified"
+msgstr "patvirtinta"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Peržiūros ir apsilankymai"
 

@@ -578,6 +578,31 @@ class PageAccessTest extends CoreTestAbstract
     }
 
 
+    public function testUsedReturnsSortedRestrictionValues(): void
+    {
+        $authenticated = PageView::where( 'path', 'hidden' )->firstOrFail();
+        $restricted = PageView::where( 'path', 'blog' )->firstOrFail();
+        $root = PageView::where( 'tag', 'root' )->firstOrFail();
+
+        Permission::system( fn() => PageAccess::set( [$authenticated->id], [] ) );
+        Permission::system( fn() => PageAccess::set( [$restricted->id], ['beta', 'alpha'] ) );
+        Permission::system( fn() => PageAccess::set( [$root->id], ['alpha'] ) );
+
+        $this->assertSame( ['alpha', 'beta'], PageAccess::used() );
+    }
+
+
+    public function testUsedIgnoresValuesOfOtherTenants(): void
+    {
+        $page = PageView::where( 'path', 'blog' )->firstOrFail();
+        Permission::system( fn() => PageAccess::set( [$page->id], ['alpha'] ) );
+
+        app()->instance( \Aimeos\Cms\Tenancy::class, new \Aimeos\Cms\Tenancy( 'other' ) );
+
+        $this->assertSame( [], PageAccess::used() );
+    }
+
+
     /**
      * @param array<int, string> $paths
      */

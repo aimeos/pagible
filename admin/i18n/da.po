@@ -2055,6 +2055,18 @@ msgstr ""
 "AI kan oprette en side og indhold baseret på dit input og tilføje det til "
 "sidetræet"
 
+msgid "usage"
+msgstr "brug"
+
+msgid "Used by pages"
+msgstr "Brugt af sider"
+
+msgid "Unused"
+msgstr "Ubrugt"
+
+msgid "verified"
+msgstr "bekræftet"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Visninger og besøg"
 

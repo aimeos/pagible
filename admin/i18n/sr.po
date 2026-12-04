@@ -2088,6 +2088,18 @@ msgstr ""
 "AI може да креира страницу и садржај на основу Вашег уноса и да их дода у "
 "стабло страница"
 
+msgid "usage"
+msgstr "употреба"
+
+msgid "Used by pages"
+msgstr "Користе их странице"
+
+msgid "Unused"
+msgstr "Некоришћено"
+
+msgid "verified"
+msgstr "потврђено"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Прегледи и посете"
 

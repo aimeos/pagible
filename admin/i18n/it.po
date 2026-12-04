@@ -2088,6 +2088,18 @@ msgstr ""
 "L'intelligenza artificiale può creare una pagina e dei contenuti in base "
 "alle tue indicazioni e aggiungerli all'albero delle pagine."
 
+msgid "usage"
+msgstr "utilizzo"
+
+msgid "Used by pages"
+msgstr "Usati dalle pagine"
+
+msgid "Unused"
+msgstr "Non usati"
+
+msgid "verified"
+msgstr "verificato"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Visualizzazioni e visite"
 

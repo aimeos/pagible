@@ -2008,6 +2008,18 @@ msgid ""
 "tree"
 msgstr "AI 可根据您的输入创建页面和内容，并将其添加到页面树中"
 
+msgid "usage"
+msgstr "使用情况"
+
+msgid "Used by pages"
+msgstr "被页面使用"
+
+msgid "Unused"
+msgstr "未使用"
+
+msgid "verified"
+msgstr "已验证"
+
 #~ msgid "Views & Visits"
 #~ msgstr "浏览量和访问量"
 

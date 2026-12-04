@@ -83,6 +83,27 @@ class GraphqlPageAccessTest extends GraphqlTestAbstract
     }
 
 
+    public function testReturnsUsedAccessValues(): void
+    {
+        $page = PageView::where( 'path', 'blog' )->firstOrFail();
+        Permission::system( fn() => PageAccess::set( [$page->id], ['alpha'] ) );
+
+        $this->user->cmsperms = ['access:view'];
+
+        $this->actingAs( $this->user )->graphQL( '{ accessUsed }' )
+            ->assertExactJson( ['data' => ['accessUsed' => ['alpha']]] );
+    }
+
+
+    public function testUsedAccessValuesRequireAccessViewPermission(): void
+    {
+        $this->user->cmsperms = ['page:access'];
+
+        $this->actingAs( $this->user )->graphQL( '{ accessUsed }' )
+            ->assertGraphQLErrorMessage( 'Insufficient permissions' );
+    }
+
+
     public function testAccessValuesRequirePageAccessPermission(): void
     {
         $page = PageView::where( 'path', 'hidden' )->firstOrFail();

@@ -2098,6 +2098,18 @@ msgstr ""
 "ШІ може створити сторінку та вміст на основі ваших даних і додати їх до "
 "дерева сторінок"
 
+msgid "usage"
+msgstr "використання"
+
+msgid "Used by pages"
+msgstr "Використовуються сторінками"
+
+msgid "Unused"
+msgstr "Не використовуються"
+
+msgid "verified"
+msgstr "підтверджено"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Перегляди та відвідування"
 

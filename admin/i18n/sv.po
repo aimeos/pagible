@@ -2055,6 +2055,18 @@ msgstr ""
 "AI kan skapa en sida och innehåll baserat på dina instruktioner och lägga "
 "till det i sidträdet"
 
+msgid "usage"
+msgstr "användning"
+
+msgid "Used by pages"
+msgstr "Används av sidor"
+
+msgid "Unused"
+msgstr "Oanvända"
+
+msgid "verified"
+msgstr "verifierad"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Sidvisningar och besök"
 

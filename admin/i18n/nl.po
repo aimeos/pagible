@@ -2081,6 +2081,18 @@ msgstr ""
 "AI kan een pagina en inhoud maken op basis van jouw invoer en deze toevoegen "
 "aan de paginaboom"
 
+msgid "usage"
+msgstr "gebruik"
+
+msgid "Used by pages"
+msgstr "Gebruikt door pagina's"
+
+msgid "Unused"
+msgstr "Ongebruikt"
+
+msgid "verified"
+msgstr "geverifieerd"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Weergaven en bezoeken"
 

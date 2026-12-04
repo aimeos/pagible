@@ -2077,6 +2077,18 @@ msgstr ""
 "Yapay zeka, girdilerinize göre bir sayfa ve içerik oluşturabilir ve bunları "
 "sayfa ağacına ekleyebilir"
 
+msgid "usage"
+msgstr "kullanım"
+
+msgid "Used by pages"
+msgstr "Sayfalarda kullanılıyor"
+
+msgid "Unused"
+msgstr "Kullanılmıyor"
+
+msgid "verified"
+msgstr "doğrulandı"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Görüntülemeler ve ziyaretler"
 

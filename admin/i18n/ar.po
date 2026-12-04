@@ -2164,6 +2164,18 @@ msgstr ""
 "يمكن للذكاء الاصطناعي إنشاء صفحة ومحتوى بناءً على مدخلاتك وإضافتها إلى شجرة "
 "الصفحات"
 
+msgid "usage"
+msgstr "الاستخدام"
+
+msgid "Used by pages"
+msgstr "مستخدمة في الصفحات"
+
+msgid "Unused"
+msgstr "غير مستخدمة"
+
+msgid "verified"
+msgstr "تم التحقق"
+
 #~ msgid "Views & Visits"
 #~ msgstr "المشاهدات والزيارات"
 
