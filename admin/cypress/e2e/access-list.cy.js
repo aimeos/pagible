@@ -127,7 +127,7 @@ function setupIntercept({
 
       if (/^\s*access\s*$/m.test(query)) {
         requests.access++
-        return { data: { access: values, accessUsed: used } }
+        return { data: { access: values, restrictions: used } }
       }
 
       return {

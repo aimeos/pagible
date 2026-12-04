@@ -90,8 +90,8 @@ class GraphqlPageAccessTest extends GraphqlTestAbstract
 
         $this->user->cmsperms = ['access:view'];
 
-        $this->actingAs( $this->user )->graphQL( '{ accessUsed }' )
-            ->assertExactJson( ['data' => ['accessUsed' => ['alpha']]] );
+        $this->actingAs( $this->user )->graphQL( '{ restrictions }' )
+            ->assertExactJson( ['data' => ['restrictions' => ['alpha']]] );
     }
 
 
@@ -99,7 +99,7 @@ class GraphqlPageAccessTest extends GraphqlTestAbstract
     {
         $this->user->cmsperms = ['page:access'];
 
-        $this->actingAs( $this->user )->graphQL( '{ accessUsed }' )
+        $this->actingAs( $this->user )->graphQL( '{ restrictions }' )
             ->assertGraphQLErrorMessage( 'Insufficient permissions' );
     }
 

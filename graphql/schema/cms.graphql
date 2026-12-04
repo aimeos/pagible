@@ -102,7 +102,7 @@ extend type Query {
     @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AccessResolver@catalog")
 
   "Get the access values used by page restrictions"
-  accessUsed: [String!]!
+  restrictions: [String!]!
     @guard
     @cmsPermission(action: "access:view")
     @throttle(name: "cms-graphql")

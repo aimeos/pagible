@@ -17,7 +17,7 @@ const DEFAULTS = { used: null }
 const FETCH_ACCESS = gql`
   query {
     access
-    accessUsed
+    restrictions
   }
 `
 
@@ -140,7 +140,7 @@ export default {
         })
 
         this.items = response.data.access
-        this.usedValues = response.data.accessUsed
+        this.usedValues = response.data.restrictions
       } catch (error) {
         this.messages.error(this.$gettext('Error fetching access roles'), error)
       } finally {
