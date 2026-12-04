@@ -1,2 +1,3 @@
 /tests/         export-ignore
 .gitattributes  export-ignore
+/i18n/          export-ignore

@@ -3,3 +3,14 @@ phpunit.xml     export-ignore
 .gitattributes  export-ignore
 .gitignore      export-ignore
 .github/        export-ignore
+/cypress/       export-ignore
+/i18n/          export-ignore
+/js/            export-ignore
+/public/        export-ignore
+/cypress.config.js export-ignore
+/eslint.config.js export-ignore
+/gettext.config.mjs export-ignore
+/index.html     export-ignore
+/package.json   export-ignore
+/.prettierrc.json export-ignore
+/vite.config.js export-ignore
