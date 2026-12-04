@@ -23,6 +23,10 @@ class AdminServiceProvider extends Provider
 
         $this->publishes( [$basedir . '/dist' => public_path( 'vendor/cms/admin' )], 'cms-admin' );
         $this->publishes( [$basedir . '/config/cms/admin.php' => config_path( 'cms/admin.php' )], 'cms-config' );
+
+        if( $this->app->runningInConsole() ) {
+            $this->commands( [\Aimeos\Cms\Commands\InstallAdmin::class] );
+        }
     }
 
 
