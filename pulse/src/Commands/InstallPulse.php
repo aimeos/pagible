@@ -28,8 +28,6 @@ class InstallPulse extends Command
      */
     public function handle() : int
     {
-        return $this->call( 'vendor:publish', [
-            '--tag' => ['cms-pulse-dashboard', 'cms-pulse-views'],
-        ] );
+        return $this->call( 'vendor:publish', ['--tag' => 'cms-pulse-dashboard'] );
     }
 }
