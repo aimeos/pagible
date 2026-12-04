@@ -8,7 +8,7 @@
     "require": {
         "php": "^8.2",
         "ext-zlib": "*",
-        "aimeos/pagible-core": "0.14.*",
+        "aimeos/pagible-core": "*@dev",
         "league/commonmark": "^2.6"
     },
     "require-dev": {

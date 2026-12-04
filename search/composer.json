@@ -7,7 +7,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "aimeos/pagible-core": "0.14.*",
+        "aimeos/pagible-core": "*@dev",
         "laravel/scout": "^10.20||^11.1"
     },
     "require-dev": {
