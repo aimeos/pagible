@@ -1470,6 +1470,23 @@ class ThemeTest extends ThemeTestAbstract
 	}
 
 
+	public function testTocGroup() : void
+	{
+		$page = ( new PageView() )->forceFill( ['id' => 'page', 'content' => [
+			['id' => 'toc', 'type' => 'toc', 'group' => 'main', 'data' => []],
+			['id' => 'main', 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Main']],
+			['id' => 'footer', 'type' => 'heading', 'group' => 'footer', 'data' => ['level' => 2, 'title' => 'Footer']],
+			['id' => 'none', 'type' => 'heading', 'data' => ['level' => 2, 'title' => 'None']],
+			['id' => 'last', 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 3, 'title' => 'Last']],
+		]] );
+		$page->setRelation( 'elements', collect() );
+
+		$tree = ( new \Aimeos\Cms\Actions\Toc() )( request(), $page, (object) ['id' => 'toc'] );
+
+		$this->assertSame( [['id' => 'main', 'title' => 'Main', 'children' => [['id' => 'last', 'title' => 'Last', 'children' => []]]]], $tree );
+	}
+
+
 	public function testNames()
 	{
 		$page = new \Aimeos\Cms\Models\PageView();
