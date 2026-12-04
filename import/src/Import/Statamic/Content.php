@@ -672,13 +672,15 @@ class Content
      */
     protected function html(): Html
     {
+        $warn = $this->warn;
+
         return $this->html ??= new Html( function( string $tag ) {
             if( !( $source = Tags::decodedSource( $tag ) ) || ( $src = Assets::asset( $source['src'], $this->container ) ) === '' ) {
                 return null;
             }
 
             return ( $this->asset )( $src, $source['alt'] );
-        }, $this->warn ? fn( string $msg ) => ( $this->warn )( $msg, $msg ) : null );
+        }, $warn ? fn( string $msg ) => $warn( $msg, $msg ) : null );
     }
 
 
