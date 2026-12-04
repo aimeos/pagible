@@ -6,7 +6,7 @@
 :root[data-theme=dark] {
     --pico-font-family-sans-serif: ui-sans-serif, sans-serif;
     --pico-font-family-display: var(--pico-font-family-sans-serif);
-    --pico-font-family-monospace: ui-monospace, , monospace;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --pico-nav-breadcrumb-divider: '/';
     --pico-block-spacing-vertical: 0;
     --pico-nav-element-spacing-horizontal: 1rem;
