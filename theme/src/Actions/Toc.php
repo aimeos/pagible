@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class Toc
 {
     /**
-     * Returns a nested tree of heading elements after the TOC element.
+     * Returns a nested tree of heading elements after the TOC element within the same content group.
      *
      * @param \Illuminate\Http\Request $request
      * @param \Aimeos\Cms\Models\PageView $page
@@ -26,12 +26,17 @@ class Toc
     {
         $content = array_values( (array) cms( $page, 'content' ) );
 
-        foreach( $content as $idx => $el )
+        foreach( $content as $idx => $entry )
         {
-            $el = cmsref( $page, $el );
+            $el = cmsref( $page, $entry );
 
-            if( ( $el->type ?? null ) === 'toc' && ( $el->id ?? null ) === ( $item->id ?? null ) ) {
-                return $this->tree( Theme::headings( $page, array_slice( $content, $idx + 1 ) ) );
+            if( ( $el->type ?? null ) === 'toc' && ( $el->id ?? null ) === ( $item->id ?? null ) )
+            {
+                // the group is stored in the page content, not in shared elements
+                $group = $entry->group ?? null;
+                $items = array_filter( array_slice( $content, $idx + 1 ), fn( $next ) => ( $next->group ?? null ) === $group );
+
+                return $this->tree( Theme::headings( $page, $items ) );
             }
         }
 
