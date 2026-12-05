@@ -2045,6 +2045,18 @@ msgid ""
 msgstr ""
 "בינה מלאכותית יכולה ליצור דף ותוכן על סמך הקלט שלך ולהוסיף אותם לעץ הדפים"
 
+msgid "usage"
+msgstr "שימוש"
+
+msgid "Used by pages"
+msgstr "בשימוש בדפים"
+
+msgid "Unused"
+msgstr "לא בשימוש"
+
+msgid "verified"
+msgstr "אומת"
+
 #~ msgid "Views & Visits"
 #~ msgstr "צפיות וביקורים"
 

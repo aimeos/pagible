@@ -2105,6 +2105,18 @@ msgstr ""
 "Sztuczna inteligencja może utworzyć stronę i zawartość na podstawie danych "
 "wprowadzonych przez użytkownika i dodać je do drzewa stron"
 
+msgid "usage"
+msgstr "użycie"
+
+msgid "Used by pages"
+msgstr "Używane przez strony"
+
+msgid "Unused"
+msgstr "Nieużywane"
+
+msgid "verified"
+msgstr "zweryfikowano"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Odsłony i wizyty"
 

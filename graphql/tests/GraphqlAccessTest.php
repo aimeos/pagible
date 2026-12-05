@@ -172,6 +172,22 @@ class GraphqlAccessTest extends GraphqlTestAbstract
     }
 
 
+    public function testReturnsUserAccountData(): void
+    {
+        $member = $this->frontend( 'member@example.com' );
+        $member->forceFill( ['email_verified_at' => '2026-01-02 03:04:05'] )->save();
+        $this->user->cmsperms = ['user:access'];
+
+        $this->actingAs( $this->user )->graphQL( '
+            query { cmsUser(email: "member@example.com") { email_verified_at created_at updated_at } }
+        ' )->assertExactJson( ['data' => ['cmsUser' => [
+            'email_verified_at' => '2026-01-02 03:04:05',
+            'created_at' => (string) $member->created_at,
+            'updated_at' => (string) $member->updated_at,
+        ]]] );
+    }
+
+
     public function testUserAssignmentFieldsHaveIndependentPermissions(): void
     {
         $this->frontend( 'member@example.com', ['viewer'] );

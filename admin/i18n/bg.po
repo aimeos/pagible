@@ -2079,6 +2079,18 @@ msgstr ""
 "AI може да създаде страница и съдържание въз основа на въведените от вас "
 "данни и да ги добави в дървото на страниците"
 
+msgid "usage"
+msgstr "използване"
+
+msgid "Used by pages"
+msgstr "Използвани от страници"
+
+msgid "Unused"
+msgstr "Неизползвани"
+
+msgid "verified"
+msgstr "потвърден"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Прегледи и посещения"
 

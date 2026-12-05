@@ -2032,6 +2032,18 @@ msgid ""
 "tree"
 msgstr ""
 
+msgid "usage"
+msgstr "usage"
+
+msgid "Used by pages"
+msgstr "Used by pages"
+
+msgid "Unused"
+msgstr "Unused"
+
+msgid "verified"
+msgstr "verified"
+
 #~ msgid "Google Search: Click-through rate"
 #~ msgstr "Google Search: Click-through rate"
 

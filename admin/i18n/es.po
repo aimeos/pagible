@@ -2085,6 +2085,18 @@ msgstr ""
 "La IA puede crear una página y su contenido a partir de sus indicaciones y "
 "añadirla al árbol de páginas"
 
+msgid "usage"
+msgstr "uso"
+
+msgid "Used by pages"
+msgstr "Usados en páginas"
+
+msgid "Unused"
+msgstr "Sin usar"
+
+msgid "verified"
+msgstr "verificado"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Visualizaciones y visitas"
 

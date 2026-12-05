@@ -2058,6 +2058,18 @@ msgstr ""
 "AI kan opprette en side og innhold basert på dine innspill og legge det til "
 "i sidetreet"
 
+msgid "usage"
+msgstr "bruk"
+
+msgid "Used by pages"
+msgstr "Brukt av sider"
+
+msgid "Unused"
+msgstr "Ubrukt"
+
+msgid "verified"
+msgstr "bekreftet"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Visninger og besøk"
 

@@ -2009,6 +2009,18 @@ msgid ""
 "tree"
 msgstr "AI 可依據您的輸入建立頁面和內容，並將其新增至頁面樹狀結構"
 
+msgid "usage"
+msgstr "使用情況"
+
+msgid "Used by pages"
+msgstr "被頁面使用"
+
+msgid "Unused"
+msgstr "未使用"
+
+msgid "verified"
+msgstr "已驗證"
+
 #~ msgid "Views & Visits"
 #~ msgstr "瀏覽與造訪"
 

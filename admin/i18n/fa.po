@@ -2062,6 +2062,18 @@ msgstr ""
 "هوش مصنوعی می‌تواند بر اساس ورودی شما یک صفحه و محتوای آن را ایجاد کرده و به "
 "درخت صفحات اضافه کند"
 
+msgid "usage"
+msgstr "استفاده"
+
+msgid "Used by pages"
+msgstr "استفاده‌شده در صفحات"
+
+msgid "Unused"
+msgstr "استفاده‌نشده"
+
+msgid "verified"
+msgstr "تأییدشده"
+
 #~ msgid "Views & Visits"
 #~ msgstr "بازدیدها و ویزیت‌ها"
 

@@ -2092,6 +2092,18 @@ msgstr ""
 "Umělá inteligence dokáže vytvořit stránku a obsah na základě vašeho zadání a "
 "přidat je do stromu stránek."
 
+msgid "usage"
+msgstr "použití"
+
+msgid "Used by pages"
+msgstr "Použité stránkami"
+
+msgid "Unused"
+msgstr "Nepoužité"
+
+msgid "verified"
+msgstr "ověřeno"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Zobrazení a návštěvy"
 

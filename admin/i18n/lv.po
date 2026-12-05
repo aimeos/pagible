@@ -2101,6 +2101,18 @@ msgstr ""
 "AI var izveidot lapu un saturu, pamatojoties uz jūsu ievadītajiem datiem, un "
 "pievienot to lapu kokam"
 
+msgid "usage"
+msgstr "lietojums"
+
+msgid "Used by pages"
+msgstr "Izmanto lapas"
+
+msgid "Unused"
+msgstr "Neizmantoti"
+
+msgid "verified"
+msgstr "apstiprināts"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Skatījumi un apmeklējumi"
 

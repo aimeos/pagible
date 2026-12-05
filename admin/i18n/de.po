@@ -2087,6 +2087,18 @@ msgstr ""
 "KI kann eine Seite und Inhalte auf der Grundlage Ihrer Eingaben erstellen "
 "und zum Seitenbaum hinzufügen"
 
+msgid "usage"
+msgstr "Verwendung"
+
+msgid "Used by pages"
+msgstr "Von Seiten verwendet"
+
+msgid "Unused"
+msgstr "Unbenutzt"
+
+msgid "verified"
+msgstr "Bestätigt"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Aufrufe & Besuche"
 

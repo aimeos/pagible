@@ -2014,6 +2014,18 @@ msgid ""
 "tree"
 msgstr "AI สามารถสร้างหน้าและเนื้อหาตามข้อมูลที่คุณป้อนและเพิ่มลงในโครงสร้างหน้าได้"
 
+msgid "usage"
+msgstr "การใช้งาน"
+
+msgid "Used by pages"
+msgstr "ใช้โดยหน้า"
+
+msgid "Unused"
+msgstr "ไม่ได้ใช้"
+
+msgid "verified"
+msgstr "ยืนยันแล้ว"
+
 #~ msgid "Views & Visits"
 #~ msgstr "จำนวนการดูและการเข้าชม"
 

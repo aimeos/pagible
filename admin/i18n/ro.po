@@ -2112,6 +2112,18 @@ msgstr ""
 "Inteligența artificială poate crea o pagină și conținut pe baza "
 "informațiilor furnizate de dvs. și le poate adăuga la arborele paginilor"
 
+msgid "usage"
+msgstr "utilizare"
+
+msgid "Used by pages"
+msgstr "Folosite de pagini"
+
+msgid "Unused"
+msgstr "Nefolosite"
+
+msgid "verified"
+msgstr "verificat"
+
 #~ msgid "Views & Visits"
 #~ msgstr "Vizualizări și vizite"
 
