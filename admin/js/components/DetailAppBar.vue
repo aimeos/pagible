@@ -30,6 +30,8 @@ export default {
     conflict: { type: Boolean, default: false },
     dirty: { type: Boolean, default: false },
     error: { type: Boolean, default: false },
+    // closes an open panel of the view on Esc first, returns true if one has been closed
+    escape: { type: Function, default: null },
     hasLatest: { type: Boolean, default: false },
     label: { type: String, required: true },
     lang: { type: [String, null], default: null },
@@ -58,7 +60,7 @@ export default {
   setup() {
     useShortcuts((vm) => ({
       aside: () => vm.drawer.toggle('aside'),
-      back: () => vm.goBack(),
+      back: () => vm.escape?.() || vm.goBack(),
       nextTab: () => vm.$emit('tab', 1),
       prevTab: () => vm.$emit('tab', -1),
       // checked when the shortcut is looked up, so it follows permission changes

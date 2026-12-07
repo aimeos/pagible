@@ -333,6 +333,14 @@ export default {
       this.drawer.aside = !!element
     },
 
+    // closes the element editor on Esc instead of going back to the list
+    escape() {
+      if (this.aside !== 'editor' || !this.drawer.aside) return false
+
+      this.drawer.aside = false
+      return true
+    },
+
     // IDs of the files referenced by the cleaned content, meta and config entries and the shared elements
     fileIds(content, meta, config) {
       const files = new Set()
