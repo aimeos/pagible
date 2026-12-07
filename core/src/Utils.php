@@ -7,7 +7,10 @@
 
 namespace Aimeos\Cms;
 
+use Aimeos\Cms\Models\PageVariant;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
@@ -149,6 +152,55 @@ class Utils
 
 
     /**
+     * Returns the page domains of the current tenant.
+     *
+     * The list is fresh for 60 seconds and refreshed in the background for another
+     * 5 minutes if the cache store supports locks, so concurrent requests don't
+     * rebuild it at the same time.
+     *
+     * @return array<int, string> Distinct page domains including the empty domain if used
+     */
+    public static function domains() : array
+    {
+        $tenant = Tenancy::value();
+        $key = self::domainsKey( $tenant );
+
+        // background refreshes run after the response, so the tenant must not change in between
+        $fn = fn() => PageVariant::withoutGlobalScope( \Aimeos\Cms\Scopes\Tenancy::class )
+            ->where( 'tenant_id', $tenant )
+            ->distinct()
+            ->pluck( 'domain' )
+            ->map( strval( ... ) )
+            ->all();
+
+        // background refreshes need locks, which some stores like APC don't support
+        return Cache::getStore() instanceof LockProvider
+            ? Cache::flexible( $key, [60, 360], $fn )
+            : Cache::remember( $key, 60, $fn );
+    }
+
+
+    /**
+     * Drops the cached page domains if the domain isn't part of them yet.
+     *
+     * @param string $domain Page domain
+     * @param string $tenant Tenant ID the domain belongs to
+     */
+    public static function knowDomain( string $domain, string $tenant ) : void
+    {
+        if( !self::multidomain() ) {
+            return;
+        }
+
+        $key = self::domainsKey( $tenant );
+
+        if( !in_array( $domain, (array) Cache::get( $key, [] ), true ) ) {
+            Cache::forget( $key );
+        }
+    }
+
+
+    /**
      * Tests if pages are served for multiple domains.
      *
      * @return bool TRUE if "cms.multidomain" is enabled
@@ -167,7 +219,7 @@ class Utils
      */
     public static function routeGroup( array $options = [] ) : array
     {
-        return ( self::multidomain() ? ['domain' => '{domain}', 'where' => ['domain' => '.+']] : [] ) + $options;
+        return ( self::multidomain() ? ['domain' => '{domain}', 'where' => ['domain' => '[a-z0-9._:\[\]-]+']] : [] ) + $options;
     }
 
 
@@ -349,5 +401,14 @@ class Utils
         }
 
         return $id;
+    }
+
+
+    /**
+     * Returns the cache key of the page domains of a tenant.
+     */
+    private static function domainsKey( string $tenant ) : string
+    {
+        return 'cms-domains:' . $tenant;
     }
 }
