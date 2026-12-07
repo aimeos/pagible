@@ -140,7 +140,8 @@ export default {
       }
 
       switch (msg.data) {
-        // save/publish shortcut pressed inside the preview
+        // save/publish/back shortcut pressed inside the preview
+        case 'back':
         case 'save':
         case 'publish':
           trigger(msg.data)
