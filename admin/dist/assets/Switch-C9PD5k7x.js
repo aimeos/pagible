@@ -1,1 +1,0 @@
-import{t as e}from"./VSwitch-C7DUOApo.js";import t from"./Checkbox-DOQmHEDn.js";var n={extends:t,tag:e,attrs:{color:`primary`,inset:!0}};export{n as default};
