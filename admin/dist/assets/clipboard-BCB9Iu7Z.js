@@ -1,1 +1,0 @@
-import{I as e,ot as t}from"./index-BLj3fGeK.js";function n(n){let r=e();return navigator.clipboard?navigator.clipboard.writeText(n).then(()=>(r.add(t.$gettext(`Copied to clipboard`),`success`),!0),e=>(r.error(t.$gettext(`Error copying to clipboard`),e),!1)):(r.add(t.$gettext(`Error copying to clipboard`),`error`),Promise.resolve(!1))}export{n as t};

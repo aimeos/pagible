@@ -1,1 +1,0 @@
-import{At as e,nr as t,vn as n}from"./tree-Bjgm36uV.js";import{Vt as r}from"./rules-DDXaJ7Re.js";function i(e,...t){requestAnimationFrame(()=>{let n=r();n&&n!==document.body&&(t.some(e=>e?.contains(n))||(e.value=!1))})}function a(r,i,a){let o=!1;n(r,t=>{t||(o=!0,e(()=>o=!1))}),n(i,e=>{!e||o?o=!1:t(a)&&(r.value=!0)})}export{a as n,i as t};
