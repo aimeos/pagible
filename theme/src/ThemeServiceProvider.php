@@ -6,6 +6,7 @@ use Aimeos\Cms\Events\CmsContact;
 use Aimeos\Cms\Events\CmsSearch;
 use Aimeos\Cms\Events\PageInvalidated;
 use Aimeos\Cms\Schema;
+use Aimeos\Cms\Utils;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,12 @@ class ThemeServiceProvider extends Provider
         Event::listen( PageInvalidated::class, function( PageInvalidated $event ) {
             try {
                 PageCache::invalidate( $event->domain, $event->paths, $event->tenant );
+            } catch( \Throwable $e ) {
+                report( $e );
+            }
+
+            try {
+                Utils::knowDomain( $event->domain, $event->tenant );
             } catch( \Throwable $e ) {
                 report( $e );
             }

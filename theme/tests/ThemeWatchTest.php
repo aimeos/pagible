@@ -19,6 +19,7 @@ use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -375,6 +376,25 @@ class ThemeWatchTest extends ThemeTestAbstract
         $this->assertSame( 'rendered-html', $response->getContent() );
         $this->assertTrue( $response->headers->hasCacheControlDirective( 'private' ) );
         $this->assertTrue( $response->headers->hasCacheControlDirective( 'no-store' ) );
+    }
+
+
+    public function testMultiDomainCacheRequiresKnownDomain() : void
+    {
+        config( [
+            'app.url' => 'https://app.example',
+            'cms.multidomain' => true,
+        ] );
+
+        $next = fn() => ( new Response( 'public-text', 200 ) )->header( 'Cache-Control', 'public, max-age=300' );
+
+        $known = ( new Origin() )->handle( Request::create( 'https://mydomain.tld/robots.txt', 'GET' ), $next );
+        $unknown = ( new Origin() )->handle( Request::create( 'https://evil.example/robots.txt', 'GET' ), $next );
+
+        $this->assertTrue( $known->headers->hasCacheControlDirective( 'public' ) );
+        $this->assertTrue( $unknown->headers->hasCacheControlDirective( 'private' ) );
+        $this->assertTrue( $unknown->headers->hasCacheControlDirective( 'no-store' ) );
+        $this->assertFalse( $unknown->headers->hasCacheControlDirective( 'public' ) );
     }
 
 
