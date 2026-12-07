@@ -17,10 +17,14 @@ if (window.self !== window.top) {
 
 
     // Forward the save/publish shortcuts to the admin instead of opening the browser's "Save page" dialog
+    // and Esc unless it's typed in a form field or closes an open dialog of the page
     window.addEventListener('keydown', e => {
         if((e.ctrlKey || e.metaKey) && !e.altKey && e.key?.toLowerCase() === 's') {
             e.preventDefault();
             e.repeat || window.parent.postMessage(e.shiftKey ? 'publish' : 'save', trustedOrigin || '*');
+        } else if(e.key === 'Escape' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey
+            && !e.target.closest?.('input, select, textarea, [contenteditable]') && !document.querySelector('dialog[open]')) {
+            window.parent.postMessage('back', trustedOrigin || '*');
         }
     }, true);
 
@@ -31,6 +35,7 @@ if (window.self !== window.top) {
      * -2: not cms content
      * 'save': save shortcut pressed
      * 'publish': publish shortcut pressed
+     * 'back': Esc pressed
      */
     document.addEventListener('DOMContentLoaded', () => {
 
