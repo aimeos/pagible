@@ -98,6 +98,31 @@ describe('ElementList', () => {
     })
   })
 
+  it('applies known filter values from the URL once', () => {
+    const replace = cy.stub()
+
+    cy.mount(ElementList, {
+      props: { type: 'element' },
+      global: {
+        stubs,
+        mocks: {
+          $route: { name: 'element:view', query: { editor: 'AI draft', unknown: 'x' } },
+          $router: { replace },
+        },
+        plugins: [{
+          install() {
+            useUserStore().me = { permission: {}, email: 'test@test.com', settings: {} }
+          }
+        }],
+      },
+    }).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(ElementList).vm
+      expect(vm.filter.editor).to.equal('AI draft')
+      expect(vm.filter).not.to.have.property('unknown')
+      expect(replace).to.have.been.calledWith({ query: {} })
+    })
+  })
+
   it('uses default filter when settings is null', () => {
     mountElementList().then(() => {
       const vm = Cypress.vueWrapper.findComponent(ElementList).vm

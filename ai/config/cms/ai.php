@@ -110,30 +110,21 @@ return [
     | AI agents
     |--------------------------------------------------------------------------
     |
-    | Agents run instructions on a schedule, after content changes or on demand
-    | in queued jobs. They save drafts only unless publishing is enabled for an
-    | agent. The "queue" is processed by its own workers, whose number limits
-    | how many agents run at once. The "cms:agents" command is scheduled every
-    | "interval" minutes to start due agents, "mininterval" is the minimum
-    | number of minutes between scheduled runs and the maximum time changes
-    | are collected. Events are collected until no change was made for
-    | "debounce" seconds. "maxruns" limits the runs per tenant and day (0 for
-    | no limit, scheduled runs beyond are skipped), agents are switched off
-    | after "maxfailures" failed runs in a row since they were last saved,
-    | "maxitems" changed items are passed to a run at most and runs are
-    | deleted after "retention" days.
+    | Agents run prompts on a schedule, after content changes or on demand in
+    | queued jobs and save drafts only, which editors review. The "queue" is
+    | processed by its own workers, whose number limits how many agents run
+    | at once. The "cms:agents" command is scheduled every "interval" minutes
+    | to start due agents. "maxruns" limits the runs per tenant and day (0 for
+    | no limit, scheduled runs beyond are skipped) and runs are deleted after
+    | "retention" days.
     |
     */
     'agents' => [
         'enabled' => (bool) env( 'CMS_AI_AGENTS', false ),
         'queue' => env( 'CMS_AI_AGENTS_QUEUE', 'cms-agents' ),
         'interval' => (int) env( 'CMS_AI_AGENTS_INTERVAL', 1 ),
-        'mininterval' => (int) env( 'CMS_AI_AGENTS_MININTERVAL', 15 ),
         'maxruns' => (int) env( 'CMS_AI_AGENTS_MAXRUNS', 100 ),
-        'maxfailures' => (int) env( 'CMS_AI_AGENTS_MAXFAILURES', 3 ),
-        'maxitems' => (int) env( 'CMS_AI_AGENTS_MAXITEMS', 20 ),
         'retention' => (int) env( 'CMS_AI_AGENTS_RETENTION', 90 ),
-        'debounce' => (int) env( 'CMS_AI_AGENTS_DEBOUNCE', 120 ),
     ],
 
 

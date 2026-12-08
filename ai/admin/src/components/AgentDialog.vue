@@ -2,7 +2,7 @@
 
 <script>
 import AgentRuns from "./AgentRuns.vue";
-import { blank, toForm, validSchedule } from "../agents";
+import { blank, serverDefaults, toForm, validSchedule } from "../agents";
 
 /**
  * Form for adding and editing an agent, existing agents show the history of their runs, too.
@@ -18,11 +18,10 @@ export default {
     // agent to edit, a new one is added if NULL
     agent: { type: Object, default: null },
     // agent settings of the server
-    server: {
-      type: Object,
-      default: () => ({ enabled: true, limited: false, publish: false, actions: [], events: [], mininterval: 15 }),
-    },
+    server: { type: Object, default: serverDefaults },
     saving: { type: Boolean, default: false },
+    // agent can be started now, checked by the parent
+    runnable: { type: Boolean, default: false },
   },
 
   emits: ["update:modelValue", "save", "run"],
@@ -41,16 +40,6 @@ export default {
   computed: {
     editable() {
       return this.server.actions.includes("save");
-    },
-
-    runnable() {
-      return (
-        !!this.agent &&
-        !this.agent.busy &&
-        this.server.enabled &&
-        !this.server.limited &&
-        this.server.actions.includes("run")
-      );
     },
 
     valid() {
@@ -128,7 +117,7 @@ export default {
         <v-textarea
           v-model="form.prompt"
           :label="$pgettext('agents', 'Task')"
-          :hint="$pgettext('agents', 'What the agent does in each run, e.g. “Check the new pages for missing meta descriptions and add them”')"
+          :hint="$pgettext('agents', 'What the agent does in each run and the rules it follows, e.g. “Check the new pages for missing meta descriptions and add them”')"
           :disabled="!editable"
           class="agent-prompt"
           variant="underlined"
@@ -136,25 +125,10 @@ export default {
           rows="4"
           auto-grow
         />
-        <v-textarea
-          v-model="form.instructions"
-          :label="$pgettext('agents', 'Instructions')"
-          :hint="$pgettext('agents', 'Optional role, tone or rules the agent follows')"
-          :disabled="!editable"
-          class="agent-instructions"
-          variant="underlined"
-          maxlength="10000"
-          rows="2"
-          auto-grow
-        />
         <v-text-field
           v-model="form.schedule"
           :label="$pgettext('agents', 'Schedule')"
-          :hint="
-            $pgettext('agents', 'Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00, at most every %{min} minutes', {
-              min: server.mininterval,
-            })
-          "
+          :hint="$pgettext('agents', 'Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00')"
           :rules="[(value) => validSchedule(value) || $pgettext('agents', 'Invalid schedule')]"
           :disabled="!editable"
           class="agent-schedule"
@@ -172,35 +146,6 @@ export default {
           multiple
           chips
         />
-        <v-text-field
-          v-if="form.events.length"
-          v-model="form.parentId"
-          :label="$pgettext('agents', 'Page ID')"
-          :hint="$pgettext('agents', 'Optional page whose subpages trigger the agent, only page changes are used then')"
-          :disabled="!editable"
-          class="agent-parent"
-          variant="underlined"
-          maxlength="36"
-        />
-        <div class="agent-publish">
-          <div class="label d-flex align-center font-weight-bold mb-1">
-            {{ $pgettext("agents", "Publish") }}
-          </div>
-          <v-switch
-            v-model="form.publish"
-            :aria-label="$pgettext('agents', 'Publish')"
-            :hint="
-              server.publish
-                ? $pgettext('agents', 'Agent may publish the pages and elements it changed, otherwise its changes are saved as drafts of “AI draft”')
-                : $pgettext('agents', 'You are not allowed to publish pages')
-            "
-            :disabled="!editable || !server.publish"
-            color="primary"
-            hide-details="auto"
-            persistent-hint
-            inset
-          />
-        </div>
         <p v-if="agent" class="agent-owner text-medium-emphasis mt-4">
           {{
             $pgettext("agents", "Acts as %{editor} with their permissions, saving makes you the editor the agent acts as", {
@@ -211,7 +156,7 @@ export default {
       </v-window-item>
 
       <v-window-item value="runs">
-        <AgentRuns v-if="agent && tab === 'runs'" :agent="agent" />
+        <AgentRuns v-if="agent && tab === 'runs'" :agent="agent" :editor="server.editor" />
       </v-window-item>
     </v-window>
 
@@ -219,7 +164,7 @@ export default {
       <v-btn
         class="btn-run"
         variant="outlined"
-        :disabled="saving || !runnable"
+        :disabled="!runnable"
         @click="$emit('run', agent)"
         active
         >{{ $pgettext("agents", "Run now") }}</v-btn

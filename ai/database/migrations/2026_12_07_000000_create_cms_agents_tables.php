@@ -31,13 +31,11 @@ return new class extends Migration
             $table->string( 'tenant_id', 250 );
             $table->smallInteger( 'status' )->default( 0 );
             $table->string( 'name', 100 );
-            $table->text( 'instructions' );
             $table->text( 'prompt' );
-            $table->boolean( 'publish' )->default( false );
             $table->string( 'schedule', 100 )->nullable();
             $table->json( 'events' );
-            // page whose subtree triggers the agent
-            $table->uuid( 'parent_id' )->nullable();
+            // next due time of the schedule, NULL if the agent is inactive or has no schedule
+            $table->timestamp( 'next_run_at' )->nullable();
             // owner the agent runs as, the user who saved it last
             $table->string( 'user_id', 64 );
             $table->string( 'user_type' );
@@ -46,6 +44,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index( ['tenant_id', 'name'], 'idx_cms_agents_tenant_name' );
+            $table->index( ['status', 'next_run_at'], 'idx_cms_agents_status_nextrun' );
         } );
 
         $schema->create( 'cms_agent_runs', function( Blueprint $table ) {
@@ -54,7 +53,7 @@ return new class extends Migration
             $table->foreignUuid( 'agent_id' )->constrained( 'cms_agents' )->cascadeOnDelete();
             // user the run acts as, only this user can see the results
             $table->string( 'user_id', 64 )->nullable();
-            $table->string( 'status', 10 );
+            $table->smallInteger( 'status' );
             $table->string( 'trigger', 10 );
             $table->integer( 'skipped' )->default( 0 );
             $table->json( 'items' )->nullable();
@@ -82,6 +81,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->primary( ['agent_id', 'item_type', 'item_id'] );
+            // newest changes of an agent for Collector::take() and the times for Collector::ready()
+            $table->index( ['agent_id', 'updated_at', 'created_at'], 'idx_cms_agent_changes_agent_updated_created' );
         } );
     }
 };

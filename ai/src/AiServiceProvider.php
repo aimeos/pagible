@@ -44,10 +44,6 @@ class AiServiceProvider extends Provider
         CmsTools\UncropImage::class,
         CmsTools\EraseImage::class,
         CmsTools\InpaintImage::class,
-        CmsTools\SearchAgents::class,
-        CmsTools\GetAgent::class,
-        CmsTools\SaveAgent::class,
-        CmsTools\DropAgent::class,
         CmsTools\RunAgent::class,
     ];
 
@@ -146,7 +142,7 @@ class AiServiceProvider extends Provider
             // stancl tenants are processed one after another, the others in one command
             $command = Tenancy::managed() ? $schedule->command( 'tenants:run cms:agents' ) : $schedule->command( 'cms:agents' );
 
-            $command->cron( '*/' . Dispatcher::interval() . ' * * * *' )->withoutOverlapping()->onOneServer();
+            $command->cron( '*/' . Agents::interval() . ' * * * *' )->withoutOverlapping()->onOneServer();
             $schedule->command( 'model:prune', ['--model' => [AgentRun::class]] )->daily();
         } );
     }

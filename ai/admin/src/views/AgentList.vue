@@ -15,7 +15,7 @@ import {
 } from "@mdi/js";
 import AgentDialog from "../components/AgentDialog.vue";
 import { ADD, DROP, LIST, RUN, SAVE } from "../graphql";
-import { DROP_BATCH, POLL_INTERVAL, statusColor, statusText as formatStatus, toInput } from "../agents";
+import { DROP_BATCH, POLL_INTERVAL, serverDefaults, statusColor, statusText as formatStatus, toInput } from "../agents";
 
 export default {
   name: "AgentList",
@@ -48,7 +48,7 @@ export default {
       selected: null,
       term: "",
       filter: this.pluginAside?.(() => this.asideContent, defaults) ?? defaults,
-      server: { enabled: true, limited: false, publish: false, actions: [], events: [], mininterval: 15 },
+      server: serverDefaults(),
       // counts local edits and list requests to ignore outdated responses
       edits: 0,
       loadSeq: 0,
@@ -101,13 +101,6 @@ export default {
         return this.$pgettext(
           "agents",
           "Agents are disabled by the server configuration, they don't run",
-        );
-      }
-
-      if (this.server.limited) {
-        return this.$pgettext(
-          "agents",
-          "The daily number of agent runs is reached, further runs start tomorrow",
         );
       }
 
@@ -169,9 +162,9 @@ export default {
 
   mounted() {
     this.load();
-    // shows the results of running agents without reloading the page
+    // shows the results of running agents without reloading the page, hidden tabs don't poll
     this.timer = setInterval(() => {
-      if (!this.loading && this.items.some((item) => item.busy)) this.load(true);
+      if (!document.hidden && !this.loading && this.items.some((item) => item.busy)) this.load(true);
     }, POLL_INTERVAL);
   },
 
@@ -226,11 +219,11 @@ export default {
               mutation: DROP,
               variables: { id: [...removed] },
             });
+
+            // deleted batches are removed also if a later batch fails
             this.items = this.items.filter((entry) => !removed.has(entry.id));
             this.edits++;
-            this.checked = new Set(
-              [...this.checked].filter((id) => !removed.has(id)),
-            );
+            this.checked = new Set([...this.checked].filter((id) => !removed.has(id)));
           }
         },
         this.$pgettext("agents", "Error deleting agent"),
@@ -342,7 +335,6 @@ export default {
         !this.saving &&
         !item.busy &&
         this.server.enabled &&
-        !this.server.limited &&
         this.server.actions.includes("run")
       );
     },
@@ -628,6 +620,7 @@ export default {
     :agent="selected"
     :server="server"
     :saving="saving"
+    :runnable="!!selected && runnable(selected)"
     @save="save($event)"
     @run="run($event)"
   />

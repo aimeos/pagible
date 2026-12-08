@@ -361,7 +361,7 @@ class Variants
         // translate outside of the transaction because the AI call is slow
         $result = Sync::translate( $source, $variant, $lang, $translate );
         $result['data'] = Validation::truncate( PageView::class, $result['data'] );
-        $editor = $result['translated'] ? Sync::EDITOR : Utils::editor( $user );
+        $editor = $result['translated'] ? Utils::AIDRAFT : Utils::editor( $user );
 
         // up to date variants need no new draft
         if( $variant && !$variant->stale && !Hashes::stale( $result['hashes'], (array) $variant->hashes ) ) {

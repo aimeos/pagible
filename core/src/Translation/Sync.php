@@ -25,8 +25,11 @@ use Illuminate\Support\Collection;
  */
 class Sync
 {
-    /** @var string Editor name of drafts created by AI translations */
-    public const EDITOR = 'AI draft';
+    /**
+     * @var string Editor name of drafts created by AI translations
+     * @deprecated Use Utils::AIDRAFT instead
+     */
+    public const EDITOR = Utils::AIDRAFT;
 
 
     /**

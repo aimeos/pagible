@@ -84,6 +84,23 @@ export default {
     }
   },
 
+  watch: {
+    // filter values in the URL, e.g. of links to the drafts of AI agents, are applied once
+    '$route.query': {
+      immediate: true,
+      handler(query) {
+        // kept-alive list views see the queries of the other lists too
+        if (!query || this.$route.name !== this.type + ':view') return
+
+        const keys = Object.keys(query).filter((key) => key in this.view.defaults)
+        if (!keys.length) return
+
+        keys.forEach((key) => (this.filter[key] = query[key]))
+        this.$router.replace({ query: {} })
+      }
+    }
+  },
+
   methods: {
     // items of the list changed, the page list refreshes its translation counts
     changed() {},

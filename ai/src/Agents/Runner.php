@@ -13,16 +13,17 @@ use Aimeos\Cms\Exception;
 use Aimeos\Cms\Models\Agent;
 use Aimeos\Cms\Models\AgentRun;
 use Aimeos\Cms\Toolset;
-use Aimeos\Cms\Translation\Sync;
 use Aimeos\Cms\Utils;
 use Aimeos\Cms\Watch;
+use Aimeos\Prisma\Contracts\Provider;
+use Aimeos\Prisma\Contracts\Text\Write;
 use Aimeos\Prisma\Exceptions\PrismaException;
 use Aimeos\Prisma\Responses\TextResponse;
 use Aimeos\Prisma\Tools\Step;
 
 
 /**
- * Runs the instructions of an agent with the chat tools as the current user.
+ * Runs the prompt of an agent with the chat tools as the current user.
  */
 final class Runner
 {
@@ -65,23 +66,17 @@ final class Runner
         $op = self::op();
         $steps = AiClient::steps();
         $system = AiClient::system(
-            view( 'cms::prompts.agent', ['publish' => $agent->publish] )->render(),
+            view( 'cms::prompts.agent' )->render(),
             view( 'cms::prompts.chat' )->render(),
             view( 'cms::prompts.write' )->render(),
-            trim( $agent->instructions ) !== '' ? "Agent instructions:\n" . $agent->instructions : null,
         );
 
-        $tools = Copied::wrap( Toolset::assist() );
-
-        if( $agent->publish ) {
-            $tools = [...$tools, ...Published::tools( Toolset::PUBLISH )];
-        }
-
-        $prisma = AiClient::prompt( $op, $system, $tools, $steps, Toolset::DISCOVERY, 'agent' );
+        /** @var Provider&Write $prisma */
+        $prisma = AiClient::prompt( $op, $system, Toolset::assist(), $steps, Toolset::DISCOVERY, 'agent' );
         $prompt = self::prompt( $agent, $run );
 
         $response = self::track( fn() => AiClient::lifted(
-            fn() => $prisma->write( $prompt, [], AiClient::options( $op ) ), // @phpstan-ignore-line method.notFound
+            fn() => $prisma->write( $prompt, [], AiClient::options( $op ) ),
             $steps
         ) );
 
@@ -140,7 +135,7 @@ final class Runner
 
 
     /**
-     * Executes the callback as agent and records the versions it saves.
+     * Executes the callback as agent and notes if it changed content.
      *
      * Retries start the agent from scratch without knowing what the failed attempt did, so they would
      * repeat its changes. Retryable errors after content was changed fail the run instead.
@@ -157,12 +152,12 @@ final class Runner
 
         app()->instance( Changes::class, $changes = new Changes() );
         // versions are stamped "AI draft" so editors and the AI filter find the changes of agents
-        $attributes->add( [Watch::SOURCE => self::SOURCE, Utils::EDITOR => Sync::EDITOR] );
+        $attributes->add( [Watch::SOURCE => self::SOURCE, Utils::EDITOR => Utils::AIDRAFT] );
 
         try {
             return $fn();
         } catch( \Throwable $e ) {
-            if( $changes->changed() && AiError::retryable( $e ) )
+            if( $changes->changed && AiError::retryable( $e ) )
             {
                 $error = $e instanceof PrismaException ? AiError::message( $e ) : __( 'The AI service isn\'t reachable' );
                 throw new Exception( __( ':error, the agent stopped and its changes are kept as drafts', ['error' => $error] ), 0, $e );

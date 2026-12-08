@@ -1,25 +1,23 @@
-import { blank, statusColor, statusText, toForm, toInput, triggerText, validSchedule } from '../../../src/agents'
+import { blank, draftLists, statusColor, statusText, toForm, toInput, triggerText, validSchedule } from '../../../src/agents'
 
 const $pgettext = (context, value) => value
 
 describe('agents', () => {
   it('converts agents to form values and back', () => {
     const item = {
-      name: 'SEO', prompt: 'Check', instructions: null, status: true, publish: false,
-      schedule: null, events: ['published'], parent_id: null
+      name: 'SEO', prompt: 'Check', status: true,
+      schedule: null, events: ['published']
     }
     const form = toForm(item)
 
     expect(form).to.deep.equal({ ...blank(), name: 'SEO', prompt: 'Check', status: true, events: ['published'] })
     expect(form.events).not.to.equal(item.events)
 
-    expect(toInput({ ...form, name: ' SEO ', schedule: ' 0 6 * * 1 ', parentId: ' p1 ' })).to.deep.equal({
-      name: 'SEO', prompt: 'Check', instructions: '', status: true, publish: false,
-      schedule: '0 6 * * 1', events: ['published'], parent_id: 'p1'
+    expect(toInput({ ...form, name: ' SEO ', schedule: ' 0 6 * * 1 ' })).to.deep.equal({
+      name: 'SEO', prompt: 'Check', status: true,
+      schedule: '0 6 * * 1', events: ['published']
     })
-    expect(toInput(blank())).to.include({ schedule: null, parent_id: null })
-    // the hidden page isn't saved without events
-    expect(toInput({ ...form, events: [], parentId: 'p1' })).to.include({ parent_id: null })
+    expect(toInput(blank())).to.include({ schedule: null })
   })
 
   it('validates schedules', () => {
@@ -38,5 +36,10 @@ describe('agents', () => {
     expect(triggerText($pgettext, null)).to.equal('')
     expect(statusColor('done')).to.equal('success')
     expect(statusColor('other')).to.equal(undefined)
+  })
+
+  it('returns the lists with the drafts of agents', () => {
+    expect(draftLists($pgettext).map((list) => list.type)).to.deep.equal(['page', 'element', 'file'])
+    expect(draftLists($pgettext)[0]).to.deep.equal({ type: 'page', path: '/pages', text: 'Pages' })
   })
 })

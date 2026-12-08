@@ -7,15 +7,23 @@
 
 namespace Aimeos\Cms\Notifications;
 
+use Aimeos\Cms\Utils;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 
 /**
  * Informs the owner of an agent about a failed run.
+ *
+ * Queued, so slow mail servers don't block the admin requests and the "cms:agents" command.
  */
-class AgentFailed extends Notification
+class AgentFailed extends Notification implements ShouldQueue
 {
+    use Queueable;
+
+
     /**
      * @param string $name Agent name
      * @param string $error Error message without internal details
@@ -23,6 +31,7 @@ class AgentFailed extends Notification
      */
     public function __construct( public string $name, public string $error, public bool $disabled = false )
     {
+        $this->onConnection( Utils::queue() )->onQueue( Utils::queueName() );
     }
 
 

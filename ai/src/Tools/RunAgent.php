@@ -19,7 +19,7 @@ use Laravel\Mcp\Request;
 
 #[Name('run-agent')]
 #[Title('Start an AI agent now')]
-#[Description('Starts the AI agent passed by ID now, also if it\'s switched off. The agent runs in the background as the editor who saved it last; use get-agent with runs to check the result. Fails if the agent is already running or the daily run limit is reached.')]
+#[Description('Starts the AI agent passed by ID now, also if it\'s switched off. The agent runs in the background as the editor who saved it last and its result is shown in the admin panel. Fails if the agent is already running or the daily run limit is reached.')]
 class RunAgent extends Tool
 {
     protected const PERMISSIONS = ['agent:run'];

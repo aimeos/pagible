@@ -1,24 +1,21 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 // maximum number of agents the server deletes at once, see dropAgent in the GraphQL schema
-export const DROP_BATCH = 100;
-
-// number of runs loaded at once
-export const RUNS_BATCH = 20;
+export const DROP_BATCH = 500;
 
 // milliseconds between the list updates while agents are running
 export const POLL_INTERVAL = 15000;
+
+// agent settings until the server returned them
+export const serverDefaults = () => ({ enabled: true, actions: [], events: [], editor: "" });
 
 // default values of the agent form
 export const blank = () => ({
   name: "",
   prompt: "",
-  instructions: "",
   status: false,
-  publish: false,
   schedule: "",
   events: [],
-  parentId: "",
 });
 
 // form values of an agent returned by the server
@@ -26,28 +23,56 @@ export function toForm(item) {
   return {
     name: item.name,
     prompt: item.prompt,
-    instructions: item.instructions ?? "",
     status: item.status,
-    publish: item.publish,
     schedule: item.schedule ?? "",
     events: [...item.events],
-    parentId: item.parent_id ?? "",
   };
 }
 
 // GraphQL input of the form values, empty optional values are removed on the server
-// the page limits the content changes and is hidden without events, so it's removed then
 export function toInput(form) {
   return {
     name: form.name.trim(),
     prompt: form.prompt.trim(),
-    instructions: form.instructions.trim(),
     status: form.status,
-    publish: form.publish,
     schedule: form.schedule.trim() || null,
     events: form.events,
-    parent_id: (form.events.length && form.parentId.trim()) || null,
   };
+}
+
+// JSON scalars are returned as strings by the server
+function json(value) {
+  if (typeof value !== "string") return value ?? null;
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
+// run returned by the server with parsed JSON fields
+export function toRun(run) {
+  return {
+    ...run,
+    items: json(run.items),
+    steps: json(run.steps),
+    usage: json(run.usage),
+  };
+}
+
+/**
+ * Lists with the drafts of agents, filtered by the editor name returned by the server
+ *
+ * @param {Function} $pgettext Translation function of the component
+ * @returns {Array} Lists with type, path and translated name
+ */
+export function draftLists($pgettext) {
+  return [
+    { type: "page", path: "/pages", text: $pgettext("agents", "Pages") },
+    { type: "element", path: "/elements", text: $pgettext("agents", "Elements") },
+    { type: "file", path: "/files", text: $pgettext("agents", "Files") },
+  ];
 }
 
 // cron expressions with five fields like "0 6 * * 1", checked by the server in detail

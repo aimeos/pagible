@@ -11,6 +11,18 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 msgctxt "agents"
+msgid "Pages"
+msgstr ""
+
+msgctxt "agents"
+msgid "Elements"
+msgstr ""
+
+msgctxt "agents"
+msgid "Files"
+msgstr ""
+
+msgctxt "agents"
 msgid "Running"
 msgstr ""
 
@@ -68,16 +80,8 @@ msgstr ""
 
 msgctxt "agents"
 msgid ""
-"What the agent does in each run, e.g. “Check the new pages for missing meta "
-"descriptions and add them”"
-msgstr ""
-
-msgctxt "agents"
-msgid "Instructions"
-msgstr ""
-
-msgctxt "agents"
-msgid "Optional role, tone or rules the agent follows"
+"What the agent does in each run and the rules it follows, e.g. “Check the "
+"new pages for missing meta descriptions and add them”"
 msgstr ""
 
 msgctxt "agents"
@@ -85,9 +89,7 @@ msgid "Schedule"
 msgstr ""
 
 msgctxt "agents"
-msgid ""
-"Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00, at "
-"most every %{min} minutes"
+msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
 msgstr ""
 
 msgctxt "agents"
@@ -96,30 +98,6 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
-
-msgctxt "agents"
-msgid "Page ID"
-msgstr ""
-
-msgctxt "agents"
-msgid ""
-"Optional page whose subpages trigger the agent, only page changes are used "
-"then"
-msgstr ""
-
-msgctxt "agents"
-msgid "Publish"
-msgstr ""
-
-msgctxt "agents"
-msgid ""
-"Agent may publish the pages and elements it changed, otherwise its changes "
-"are saved as drafts of “AI draft”"
-msgstr ""
-
-msgctxt "agents"
-msgid "You are not allowed to publish pages"
 msgstr ""
 
 msgctxt "agents"
@@ -149,6 +127,10 @@ msgid "%{count} tokens"
 msgstr ""
 
 msgctxt "agents"
+msgid "Review the drafts of the agents:"
+msgstr ""
+
+msgctxt "agents"
 msgid "Tools: %{tools}"
 msgstr ""
 
@@ -165,19 +147,11 @@ msgid "The agent didn't run yet"
 msgstr ""
 
 msgctxt "agents"
-msgid "Load more"
-msgstr ""
-
-msgctxt "agents"
 msgid "Agents"
 msgstr ""
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
-
-msgctxt "agents"
-msgid "The daily number of agent runs is reached, further runs start tomorrow"
 msgstr ""
 
 msgctxt "agents"
@@ -202,6 +176,14 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Error fetching agents"
+msgstr ""
+
+msgctxt "agents"
+msgid "Agent failed"
+msgstr ""
+
+msgctxt "agents"
+msgid "Agent finished"
 msgstr ""
 
 msgctxt "agents"

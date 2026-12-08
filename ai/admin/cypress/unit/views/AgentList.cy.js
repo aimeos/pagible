@@ -2,12 +2,12 @@ import AgentList from '../../../src/views/AgentList.vue'
 import pluginUi from '@/plugin'
 import '@/assets/base.css'
 
-const server = { enabled: true, limited: false, publish: true, actions: ['save', 'run', 'drop'], events: ['published', 'saved'], mininterval: 15 }
+const server = { enabled: true, actions: ['save', 'run', 'drop'], events: ['published', 'saved'], editor: 'AI draft' }
 
 function fixture(data = {}) {
   return {
-    id: 'a1', status: true, name: 'SEO check', instructions: '', prompt: 'Add missing meta descriptions',
-    publish: false, schedule: '0 6 * * 1', events: [], parent_id: null, next_run_at: null,
+    id: 'a1', status: true, name: 'SEO check', prompt: 'Add missing meta descriptions',
+    schedule: '0 6 * * 1', events: [], next_run_at: null,
     last_run_at: null, last_status: null, editor: 'editor@example.com', busy: false,
     ...data
   }
@@ -25,12 +25,12 @@ function mount(apollo) {
 describe('AgentList', () => {
   it('shows the agents and the server status', () => {
     const query = cy.stub().resolves({
-      data: { cmsAgents: [fixture({ busy: true })], cmsAgentServer: { ...server, limited: true } }
+      data: { cmsAgents: [fixture({ busy: true })], cmsAgentServer: { ...server, enabled: false } }
     })
 
     mount({ query })
 
-    cy.get('.agent-server').should('contain', 'The daily number of agent runs is reached')
+    cy.get('.agent-server').should('contain', 'Agents are disabled by the server configuration')
     cy.get('[role="listitem"] .item-title').should('have.text', 'SEO check')
     cy.get('[role="listitem"] .agent-busy').should('contain', 'Running')
     cy.get('[role="listitem"]').should('contain', '0 6 * * 1')
@@ -100,8 +100,8 @@ describe('AgentList', () => {
 
     cy.wrap(mutate).should('have.been.calledOnce').then(() => {
       expect(mutate.firstCall.args[0].variables.input).to.deep.equal({
-        name: 'News', prompt: 'Summarize the changes', instructions: '', status: false,
-        publish: false, schedule: null, events: [], parent_id: null
+        name: 'News', prompt: 'Summarize the changes', status: false,
+        schedule: null, events: []
       })
     })
     cy.get('.v-dialog.v-overlay--active').should('not.exist')
@@ -116,9 +116,10 @@ describe('AgentList', () => {
     query.withArgs(Cypress.sinon.match.has('variables')).resolves({
       data: {
         cmsAgentRuns: [{
-          id: 'r1', status: 'failed', trigger: 'manual', items: [{ type: 'page', id: 'p1', path: 'home', action: 'saved' }],
-          skipped: 2, output: 'Line 1\nLine 2', steps: [{ name: 'save-page' }], error: 'Timeout',
-          usage: { total: 1200 }, created_at: '2026-12-07T10:00:00Z', finished_at: null
+          // JSON scalars are sent as strings
+          id: 'r1', status: 'failed', trigger: 'manual', items: JSON.stringify([{ type: 'page', id: 'p1', path: 'home', action: 'saved' }]),
+          skipped: 2, output: 'Line 1\nLine 2', steps: JSON.stringify([{ name: 'save-page' }]), error: 'Timeout',
+          usage: JSON.stringify({ total: 1200 }), created_at: '2026-12-07T10:00:00Z', finished_at: null
         }]
       }
     })
@@ -137,6 +138,9 @@ describe('AgentList', () => {
     cy.get('.v-dialog:visible .agent-run .run-output').should('contain', 'Line 2')
     cy.get('.v-dialog:visible .agent-run .run-steps').should('contain', 'save-page')
     cy.get('.v-dialog:visible .agent-run .run-items').should('contain', 'page · saved · home').and('contain', '2 more changes')
+    cy.get('.v-dialog:visible .agent-run').should('contain', '1200 tokens')
+    cy.get('.v-dialog:visible .run-drafts .btn-drafts-page').should('contain', 'Pages')
+    cy.get('.v-dialog:visible .run-drafts .btn-drafts-file').should('contain', 'Files')
 
     cy.get('.v-dialog:visible .btn-run').click()
     cy.wrap(mutate).should('have.been.calledOnce').then(() => {
@@ -167,6 +171,7 @@ describe('AgentList', () => {
     cy.get('.v-dialog:visible .btn-run').should('not.be.disabled').click()
     cy.wrap(mutate).should('have.been.calledTwice').then(() => {
       expect(messages.add).to.have.been.calledWith('Agent finished', 'success')
+      expect(messages.add).not.to.have.been.calledWith('Agent started')
     })
     cy.get('.v-dialog:visible .btn-run').should('not.be.disabled')
     cy.get('[role="listitem"] .agent-busy').should('not.exist')

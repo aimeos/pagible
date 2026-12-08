@@ -13,6 +13,8 @@ use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Models\Agent;
 use Aimeos\Cms\Models\AgentRun;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Utils;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,7 +26,7 @@ final class AgentResolver
      */
     public function add( mixed $root, array $args ) : Agent
     {
-        return Manager::save( null, $args['input'], Auth::user() ?? throw new PermissionException( 'Insufficient permissions' ) );
+        return Manager::save( null, $args['input'], self::user() );
     }
 
 
@@ -47,12 +49,12 @@ final class AgentResolver
 
 
     /**
-     * @param array{agent: string, limit: int, offset: int} $args
+     * @param array{agent: string} $args
      * @return Collection<int, AgentRun>
      */
     public function runs( mixed $root, array $args ) : Collection
     {
-        return Manager::runs( $args['agent'], Auth::user(), $args['limit'], $args['offset'] );
+        return Manager::runs( $args['agent'], Auth::user() );
     }
 
 
@@ -61,7 +63,7 @@ final class AgentResolver
      */
     public function save( mixed $root, array $args ) : Agent
     {
-        return Manager::save( $args['id'], $args['input'], Auth::user() ?? throw new PermissionException( 'Insufficient permissions' ) );
+        return Manager::save( $args['id'], $args['input'], self::user() );
     }
 
 
@@ -77,7 +79,7 @@ final class AgentResolver
     /**
      * Returns the agent settings of the server.
      *
-     * @return array{enabled: bool, limited: bool, publish: bool, actions: list<string>, events: list<string>, mininterval: int}
+     * @return array{enabled: bool, actions: list<string>, events: list<string>, editor: string}
      */
     public function server() : array
     {
@@ -85,11 +87,20 @@ final class AgentResolver
 
         return [
             'enabled' => Dispatcher::enabled(),
-            'limited' => Dispatcher::limited(),
-            'publish' => Permission::can( 'page:publish', Auth::user() ),
             'actions' => $actions,
             'events' => Agent::EVENTS,
-            'mininterval' => Dispatcher::mininterval(),
+            'editor' => Utils::AIDRAFT,
         ];
+    }
+
+
+    /**
+     * Returns the current user, agents are owned by the user saving them.
+     *
+     * @throws PermissionException If no user is authenticated
+     */
+    private static function user() : Authenticatable
+    {
+        return Auth::user() ?? throw new PermissionException( 'Insufficient permissions' );
     }
 }

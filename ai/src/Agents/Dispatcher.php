@@ -14,6 +14,7 @@ use Aimeos\Cms\Jobs\RunAgent;
 use Aimeos\Cms\Models\Agent;
 use Aimeos\Cms\Models\AgentRun;
 use Aimeos\Cms\Notifications\AgentFailed;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 
 
@@ -23,38 +24,25 @@ use Illuminate\Support\Facades\Notification;
 final class Dispatcher
 {
     /**
+     * Failed runs in a row since the agent was saved after which it's switched off.
+     */
+    public const MAXFAILURES = 3;
+
+    /**
+     * Seconds after which an unfinished run is lost, long queues delay runs for hours.
+     *
+     * Runs of crashed workers aren't lost because the queue hands out their jobs again.
+     * Raised to the time all attempts of a job may take if longer, see RunAgent::maxtime().
+     */
+    private const LOST = 86400;
+
+
+    /**
      * Tests if agents are enabled.
      */
     public static function enabled() : bool
     {
         return (bool) config( 'cms.ai.agents.enabled', false );
-    }
-
-
-    /**
-     * Returns the minutes between the calls of the "cms:agents" command.
-     *
-     * The value is rounded down to a divisor of 60, otherwise the cron expression running every n minutes
-     * has a shorter gap at the full hour and the time windows of the checked schedules overlap, starting agents twice.
-     */
-    public static function interval() : int
-    {
-        $interval = min( 60, max( 1, (int) config( 'cms.ai.agents.interval', 1 ) ) );
-
-        while( 60 % $interval ) {
-            $interval--;
-        }
-
-        return $interval;
-    }
-
-
-    /**
-     * Returns the minimum minutes between scheduled runs, also the maximum wait for collected changes.
-     */
-    public static function mininterval() : int
-    {
-        return max( 1, (int) config( 'cms.ai.agents.mininterval', 15 ) );
     }
 
 
@@ -74,14 +62,11 @@ final class Dispatcher
             return;
         }
 
-        // saving the agent starts counting the failures again
-        $max = max( 1, (int) config( 'cms.ai.agents.maxfailures', 3 ) );
-        $statuses = $agent->runs()->where( 'created_at', '>=', $agent->updated_at )
-            ->orderByDesc( 'created_at' )->orderByDesc( 'id' )->limit( $max )->pluck( 'status' );
-        $disable = $agent->status && $statuses->count() === $max && $statuses->every( fn( $status ) => $status === AgentRun::FAILED );
+        $disable = self::exhausted( $agent );
 
         if( $disable ) {
-            Agent::whereKey( $agent->id )->update( ['status' => 0] );
+            // also drops the collected changes
+            $agent->update( ['status' => false] );
         }
 
         if( filter_var( $agent->editor, FILTER_VALIDATE_EMAIL ) )
@@ -108,6 +93,15 @@ final class Dispatcher
 
 
     /**
+     * Returns the time before which unfinished runs are lost.
+     */
+    public static function lostBefore() : Carbon
+    {
+        return now()->subSeconds( max( self::LOST, RunAgent::maxtime() ) );
+    }
+
+
+    /**
      * Starts the agent and passes the collected changes to the run.
      *
      * @param Agent $agent Agent to run
@@ -123,12 +117,17 @@ final class Dispatcher
         }
 
         // the locked agent row prevents two runs started at the same time
-        $run = DB::connection()->transaction( function() use ( $agent, $trigger ) {
+        [$run, $lost] = DB::connection()->transaction( function() use ( $agent, $trigger ) {
             if( !Agent::whereKey( $agent->id )->lockForUpdate()->first( ['id'] ) ) {
                 throw new Exception( __( 'Agent not found' ) );
             }
 
-            if( $agent->runs()->where( 'status', AgentRun::RUNNING )->exists() ) {
+            // runs whose job was lost, e.g. by clearing the queue, would block the agent forever
+            $before = self::lostBefore();
+            [$lost, $running] = $agent->runs()->where( 'status', AgentRun::RUNNING )->get( ['id', 'agent_id', 'created_at'] )
+                ->partition( fn( AgentRun $run ) => (bool) $run->created_at?->lt( $before ) );
+
+            if( $running->isNotEmpty() ) {
                 throw new Exception( __( 'The agent is already running' ) );
             }
 
@@ -138,14 +137,21 @@ final class Dispatcher
 
             $run = new AgentRun( ['trigger' => $trigger, 'user_id' => $agent->user_id] );
             $run->agent_id = (string) $agent->id;
-            self::takeChanges( $run );
+            Collector::take( $run );
             $run->save();
 
-            return $run;
+            return [$run, $lost];
         } );
 
+        // after the commit, so the owner isn't notified if starting fails
+        foreach( $lost as $lostRun ) {
+            self::failed( $lostRun, __( 'The agent run was lost' ) );
+        }
+
+        $job = new RunAgent( (string) $run->id, $run->tenant_id );
+
         try {
-            RunAgent::dispatch( (string) $run->id, $run->tenant_id );
+            dispatch( $job );
         } catch( \Throwable $e ) {
             // a run without job would block the agent until it's lost
             self::failed( $run, __( 'The agent run couldn\'t be queued' ) );
@@ -153,46 +159,26 @@ final class Dispatcher
         }
 
         // sync queues finish or delete the run before
-        return $run->fresh() ?? $run;
+        return config( "queue.connections.{$job->connection}.driver" ) === 'sync' ? ( $run->fresh() ?? $run ) : $run;
     }
 
 
     /**
-     * Moves the collected changes of the agent into the run, the newest "maxitems" items are passed.
+     * Tests if the active agent failed too often in a row since it was saved.
      *
-     * The read rows are locked, so changes saved meanwhile wait for the run to start and are passed to the next run.
-     *
-     * @param AgentRun $run New run
+     * @param Agent $agent Agent of the failed run
+     * @return bool TRUE if the last MAXFAILURES runs failed
      */
-    private static function takeChanges( AgentRun $run ) : void
+    private static function exhausted( Agent $agent ) : bool
     {
-        $query = DB::connection()->table( 'cms_agent_changes' )
-            ->where( 'agent_id', $run->agent_id );
-
-        // the locking read waits for uncommitted changes and returns their latest state
-        $rows = ( clone $query )->orderByDesc( 'updated_at' )->lockForUpdate()
-            ->get( ['item_type', 'item_id', 'item_path', 'item_action'] );
-
-        if( $rows->isEmpty() ) {
-            return;
+        if( !$agent->status ) {
+            return false;
         }
 
-        $max = max( 1, (int) config( 'cms.ai.agents.maxitems', 20 ) );
+        // saving the agent starts counting the failures again, running runs haven't failed (yet)
+        $statuses = $agent->runs()->where( 'created_at', '>=', $agent->updated_at )->where( 'status', '!=', AgentRun::RUNNING )
+            ->orderByDesc( 'created_at' )->orderByDesc( 'id' )->limit( self::MAXFAILURES )->pluck( 'status' );
 
-        $run->items = array_map( fn( object $row ) => [
-            'type' => (string) $row->item_type,
-            'id' => (string) $row->item_id,
-            'path' => isset( $row->item_path ) ? (string) $row->item_path : null,
-            'action' => (string) $row->item_action,
-        ], array_values( array_reverse( $rows->take( $max )->all() ) ) );
-        $run->skipped = max( 0, $rows->count() - $max );
-
-        // only the rows read are removed, changes saved in the meantime are left for the next run
-        foreach( $rows->groupBy( 'item_type' ) as $type => $items )
-        {
-            foreach( $items->pluck( 'item_id' )->chunk( DB::IN_SIZE ) as $ids ) {
-                ( clone $query )->where( 'item_type', $type )->whereIn( 'item_id', $ids->all() )->delete();
-            }
-        }
+        return $statuses->count() === self::MAXFAILURES && $statuses->every( fn( $status ) => $status === AgentRun::FAILED );
     }
 }

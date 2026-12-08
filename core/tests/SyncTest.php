@@ -58,7 +58,7 @@ class SyncTest extends CoreTestAbstract
         $source = PageView::with( 'latest' )->findOrFail( $page->id );
 
         $this->assertEquals( 'de', $de->lang );
-        $this->assertEquals( Sync::EDITOR, $de->latest->editor );
+        $this->assertEquals( Utils::AIDRAFT, $de->latest->editor );
         $this->assertEquals( 0, $variant->status );
         $this->assertFalse( $variant->stale );
         $this->assertEquals( Hashes::page( (array) $source->latest->data, $source->latest->aux->content,

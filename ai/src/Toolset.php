@@ -66,14 +66,6 @@ final class Toolset
         CmsTools\SaveElement::class,
     ];
 
-    /**
-     * Tools publishing pages and elements, wrap them in Agents\Published.
-     */
-    public const PUBLISH = [
-        CmsTools\PublishPage::class,
-        CmsTools\PublishElement::class,
-    ];
-
 
     /**
      * Returns the tools assisting editors including the wrapped draft tools.

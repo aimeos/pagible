@@ -7,12 +7,9 @@ const FIELDS = gql`
     id
     status
     name
-    instructions
     prompt
-    publish
     schedule
     events
-    parent_id
     next_run_at
     last_run_at
     last_status
@@ -28,19 +25,17 @@ export const LIST = gql`
     }
     cmsAgentServer {
       enabled
-      limited
-      publish
       actions
       events
-      mininterval
+      editor
     }
   }
   ${FIELDS}
 `;
 
 export const RUNS = gql`
-  query CmsAgentRuns($agent: ID!, $limit: Int, $offset: Int) {
-    cmsAgentRuns(agent: $agent, limit: $limit, offset: $offset) {
+  query CmsAgentRuns($agent: ID!) {
+    cmsAgentRuns(agent: $agent) {
       id
       status
       trigger

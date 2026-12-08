@@ -21,9 +21,9 @@ use Illuminate\Support\Str;
 final class Manager
 {
     /**
-     * Maximum number of runs returned at once.
+     * Number of latest runs returned.
      */
-    public const MAX_RUNS = 100;
+    public const MAX_RUNS = 20;
 
     /**
      * Run fields only returned to the user the run acted as, they may contain content the others can't access.
@@ -41,19 +41,6 @@ final class Manager
     {
         // runs and collected changes are deleted by the foreign keys
         return Agent::whereIn( 'id', array_filter( $ids, fn( $id ) => is_string( $id ) && Str::isUuid( $id ) ) )->delete();
-    }
-
-
-    /**
-     * Returns the agent.
-     *
-     * @param string $id Agent ID
-     * @return Agent|null Agent or NULL if it doesn't exist
-     */
-    public static function get( string $id ) : ?Agent
-    {
-        // other IDs fail in databases with UUID columns like PostgreSQL
-        return Str::isUuid( $id ) ? Agent::find( $id ) : null;
     }
 
 
@@ -76,11 +63,9 @@ final class Manager
      *
      * @param string $id Agent ID
      * @param Authenticatable|null $user Current user
-     * @param int $limit Maximum number of runs
-     * @param int $offset Number of runs to skip
      * @return Collection<int, AgentRun> Runs, newest first
      */
-    public static function runs( string $id, ?Authenticatable $user, int $limit = 20, int $offset = 0 ) : Collection
+    public static function runs( string $id, ?Authenticatable $user ) : Collection
     {
         if( !Str::isUuid( $id ) ) {
             return new Collection();
@@ -89,8 +74,7 @@ final class Manager
         return AgentRun::where( 'agent_id', $id )
             ->orderByDesc( 'created_at' )
             ->orderByDesc( 'id' )
-            ->skip( max( 0, $offset ) )
-            ->take( min( max( 1, $limit ), self::MAX_RUNS ) )
+            ->take( self::MAX_RUNS )
             ->get()
             ->each( fn( AgentRun $run ) => self::visible( $run, $user ) );
     }
@@ -109,24 +93,14 @@ final class Manager
     {
         $agent = $id !== null ? self::find( $id ) : new Agent();
 
-        // empty strings are converted to NULL by the request middleware
-        if( array_key_exists( 'instructions', $input ) ) {
-            $input['instructions'] = (string) $input['instructions'];
+        // empty strings are converted to NULL by Lighthouse's field middleware only if it's configured
+        if( array_key_exists( 'schedule', $input ) ) {
+            $input['schedule'] = $input['schedule'] ?: null;
         }
 
-        foreach( ['schedule', 'parent_id'] as $key )
-        {
-            if( array_key_exists( $key, $input ) ) {
-                $input[$key] = $input[$key] ?: null;
-            }
-        }
-
-        // NULL keeps the current value, the columns aren't nullable
-        foreach( ['status', 'publish'] as $key )
-        {
-            if( array_key_exists( $key, $input ) && $input[$key] === null ) {
-                unset( $input[$key] );
-            }
+        // NULL keeps the current value, the column isn't nullable
+        if( array_key_exists( 'status', $input ) && $input['status'] === null ) {
+            unset( $input['status'] );
         }
 
         if( array_key_exists( 'events', $input ) ) {
@@ -152,7 +126,8 @@ final class Manager
      */
     public static function search() : Collection
     {
-        return Agent::with( 'latestRun' )->orderBy( 'name' )->get();
+        // only the columns for busy, last_status and last_run_at, the steps and output may be large
+        return Agent::with( 'latestRun:id,agent_id,status,created_at' )->orderBy( 'name' )->get();
     }
 
 
@@ -188,6 +163,8 @@ final class Manager
      */
     private static function find( string $id ) : Agent
     {
-        return self::get( $id ) ?? throw ( new ModelNotFoundException() )->setModel( Agent::class, [$id] );
+        // other IDs fail in databases with UUID columns like PostgreSQL
+        return ( Str::isUuid( $id ) ? Agent::find( $id ) : null )
+            ?? throw ( new ModelNotFoundException() )->setModel( Agent::class, [$id] );
     }
 }

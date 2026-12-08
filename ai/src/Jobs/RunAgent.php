@@ -28,7 +28,7 @@ use Illuminate\Queue\Jobs\SyncJob;
  *
  * Agents are only started if they aren't running already (see Dispatcher), the number of workers of the agent queue limits
  * the runs of all agents. Rate limit, overload and connection errors are retried with growing delays,
- * other errors fail at once. Agents are switched off after "cms.ai.agents.maxfailures" failed runs in a row.
+ * other errors fail at once. Agents are switched off after Dispatcher::MAXFAILURES failed runs in a row.
  */
 class RunAgent implements ShouldQueue
 {
@@ -43,13 +43,21 @@ class RunAgent implements ShouldQueue
      */
     private const MARGIN = 60;
 
-
     /**
      * Retry delays in seconds.
-     *
-     * @var array<int, int>
      */
-    public array $backoff = [60, 300, 900];
+    private const BACKOFF = [60, 300, 900];
+
+    /**
+     * Number of attempts, provider errors are retried after the back-off delays.
+     */
+    private const TRIES = 4;
+
+
+    /**
+     * @var array<int, int> Retry delays, see BACKOFF
+     */
+    public array $backoff = self::BACKOFF;
 
     /**
      * Runs exceeding the timeout fail instead of being retried without limit.
@@ -57,9 +65,9 @@ class RunAgent implements ShouldQueue
     public bool $failOnTimeout = true;
 
     /**
-     * Number of attempts, provider errors are retried after the back-off delays.
+     * Number of attempts, see TRIES.
      */
-    public int $tries = 4;
+    public int $tries = self::TRIES;
 
     /**
      * Seconds the run may take.
@@ -85,6 +93,17 @@ class RunAgent implements ShouldQueue
     {
         // zero means no limit and must not become the margin
         return ( $duration = AiClient::duration( AiClient::steps() ) ) > 0 ? $duration + self::MARGIN : 0;
+    }
+
+
+    /**
+     * Returns the seconds all attempts of a run may take including the back-off delays.
+     *
+     * Runs without time limit (zero duration) only count the back-off delays.
+     */
+    public static function maxtime() : int
+    {
+        return self::TRIES * self::duration() + array_sum( self::BACKOFF );
     }
 
 
@@ -120,8 +139,7 @@ class RunAgent implements ShouldQueue
                 }
 
                 // runs queued before the agent was switched off are dropped
-                if( !$agent->status && $run->trigger !== AgentRun::MANUAL )
-                {
+                if( !$agent->status && $run->trigger !== AgentRun::MANUAL ) {
                     $run->delete();
                     return;
                 }
@@ -143,13 +161,11 @@ class RunAgent implements ShouldQueue
         }
         catch( \Throwable $e )
         {
-            // retried by the queue with back-off
-            if( !$this->sync() && AiError::retryable( $e ) ) {
-                throw $e;
-            }
-
             if( $this->sync() ) {
                 $this->failed( $e );
+            } elseif( AiError::retryable( $e ) ) {
+                // retried by the queue with back-off
+                throw $e;
             } else {
                 $this->fail( $e );
             }

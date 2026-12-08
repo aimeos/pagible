@@ -8,24 +8,31 @@
 namespace Aimeos\Cms\Listeners;
 
 use Aimeos\Cms\Agents\Changes;
+use Aimeos\Cms\Agents\Collector;
 use Aimeos\Cms\Agents\Runner;
-use Aimeos\Cms\DB;
 use Aimeos\Cms\Events\Bulk;
 use Aimeos\Cms\Events\Change;
 use Aimeos\Cms\Events\Event;
 use Aimeos\Cms\Models\Agent;
-use Aimeos\Cms\Models\Page;
-use Aimeos\Cms\Tenancy;
+use Aimeos\Cms\Permission;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Auth;
 
 
 /**
  * Collects the changed items for the agents triggered by content events.
  *
- * The "cms:agents" command passes the changes of an agent to one run after no changes
- * were made for "cms.ai.agents.debounce" seconds.
+ * The "cms:agents" command passes the changes of an agent to one run when they are ready,
+ * see Collector::ready(). Changes by editors with less permissions than the agent owner are ignored, see trusted().
  */
 class AgentListener
 {
+    /**
+     * Permissions of the draft tools an agent can use, see Toolset::DRAFTS.
+     */
+    private const ACTIONS = ['page:add', 'page:save', 'element:add', 'element:save'];
+
+
     /**
      * Stores the changed items for the agents listening to them.
      *
@@ -35,10 +42,14 @@ class AgentListener
     {
         $changes = $event->changes();
 
-        // changes of agents don't trigger agents but are recorded for publishing
+        // changes of agents don't trigger agents but are recorded, so failed runs aren't retried
+        // all changes of an event share the source because it's set per request or job
         if( ( $changes[0] ?? null )?->source === Runner::SOURCE )
         {
-            $this->track( $changes );
+            if( app()->bound( Changes::class ) ) {
+                app( Changes::class )->changed = true;
+            }
+
             return;
         }
 
@@ -49,124 +60,70 @@ class AgentListener
             return;
         }
 
-        $rows = [];
-        $now = now();
-        $tenant = Tenancy::value();
-        $bounds = $this->bounds( $agents, $changes );
-
-        foreach( $agents as $agent )
-        {
-            foreach( $changes as $change )
-            {
-                if( in_array( $change->contentType . '.' . $change->action, $agent['events'], true )
-                    && $this->within( $change, $agent['parent_id'], $bounds )
-                ) {
-                    // one row per item, the newest change wins
-                    $rows[$agent['id'] . ':' . $change->contentType . ':' . $change->id] = [
-                        'tenant_id' => $tenant,
-                        'agent_id' => $agent['id'],
-                        'item_type' => $change->contentType,
-                        'item_id' => $change->id,
-                        'item_path' => $change->path !== null ? mb_substr( $change->path, 0, 255 ) : null,
-                        'item_action' => $change->action,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ];
-                }
-            }
-        }
-
-        foreach( array_chunk( array_values( $rows ), DB::batchSize( 8 ) ) as $chunk )
-        {
-            DB::connection()->table( 'cms_agent_changes' )->upsert(
-                $chunk, ['agent_id', 'item_type', 'item_id'], ['item_path', 'item_action', 'updated_at']
-            );
-        }
+        Collector::record( $agents, $changes );
     }
 
 
     /**
-     * Returns the enabled agents of the tenant triggered by events.
+     * Returns the enabled agents of the tenant triggered by events which the current editor may trigger.
      *
-     * @return list<array{id: string, events: list<string>, parent_id: string|null}> Agents
+     * @return list<array{id: string, events: list<string>}> Agents
      */
     protected function agents() : array
     {
+        $owners = [];
+        $editor = Auth::user();
+
         return array_values( Agent::active()
-            ->get( ['id', 'events', 'parent_id'] )
-            ->filter( fn( Agent $agent ) => !empty( $agent->events ) )
-            ->map( fn( Agent $agent ) => ['id' => (string) $agent->id, 'events' => $agent->events, 'parent_id' => $agent->parent_id] )
-            ->all()
-        );
+            ->whereJsonLength( 'events', '>', 0 )
+            ->get( ['id', 'events', 'user_id', 'user_type', 'guard'] )
+            ->filter( function( Agent $agent ) use ( $editor, &$owners ) {
+                $key = $agent->guard . ':' . $agent->user_type . ':' . $agent->user_id;
+                return $this->trusted( $editor, $agent, $owners[$key] ??= $agent->findOwner() ?? false );
+            } )
+            ->map( fn( Agent $agent ) => ['id' => (string) $agent->id, 'events' => $agent->events] )
+            ->all() );
     }
 
 
     /**
-     * Returns the tree bounds of the parent pages of the agents and the changed pages.
+     * Tests if the editor may trigger the agent.
      *
-     * @param list<array{id: string, events: list<string>, parent_id: string|null}> $agents Agents
-     * @param array<int, Change> $changes Changed items
-     * @return array<string, array{0: int, 1: int}> Left and right values by page ID
-     */
-    protected function bounds( array $agents, array $changes ) : array
-    {
-        $parents = array_filter( array_column( $agents, 'parent_id' ) );
-
-        if( !$parents ) {
-            return [];
-        }
-
-        $pages = array_map( fn( Change $change ) => $change->id, array_filter( $changes, fn( Change $change ) => $change->contentType === 'page' ) );
-
-        if( !$pages ) {
-            return [];
-        }
-
-        return Page::withTrashed()->whereIn( 'id', array_values( array_unique( [...$parents, ...$pages] ) ) )
-            ->toBase()->get( ['id', '_lft', '_rgt'] )
-            ->mapWithKeys( fn( object $row ) => [(string) $row->id => [(int) $row->_lft, (int) $row->_rgt]] )
-            ->all();
-    }
-
-
-    /**
-     * Records the changes of the running agent, so it can only publish what it saved itself.
+     * Content of the changed items reaches the AI, which acts with the permissions of the agent owner. Editors
+     * with less permissions could make the agent save drafts they aren't allowed to save themselves (prompt
+     * injection), so their changes only trigger agents whose owners have no more write permissions and languages.
      *
-     * @param array<int, Change> $changes Changed items
+     * @param Authenticatable|null $editor Editor who changed the content, NULL for changes by the server, e.g. scheduled publishing
+     * @param Agent $agent Agent listening to the changes
+     * @param Authenticatable|false $owner Owner of the agent or FALSE if the owner doesn't exist anymore
+     * @return bool TRUE if the changes of the editor trigger the agent
      */
-    protected function track( array $changes ) : void
+    protected function trusted( ?Authenticatable $editor, Agent $agent, Authenticatable|false $owner ) : bool
     {
-        if( !app()->bound( Changes::class ) ) {
-            return;
-        }
-
-        $tracker = app( Changes::class );
-
-        foreach( $changes as $change ) {
-            $tracker->add( $change );
-        }
-    }
-
-
-    /**
-     * Tests if the changed item is within the subtree of the parent page.
-     *
-     * @param Change $change Changed item
-     * @param string|null $parentId ID of the parent page or NULL for all items
-     * @param array<string, array{0: int, 1: int}> $bounds Left and right values by page ID
-     * @return bool TRUE if the item is in the subtree or the agent has no parent page
-     */
-    protected function within( Change $change, ?string $parentId, array $bounds ) : bool
-    {
-        if( $parentId === null ) {
+        if( !$editor ) {
             return true;
         }
 
-        // only pages are part of the page tree
-        if( $change->contentType !== 'page' || !isset( $bounds[$parentId], $bounds[$change->id] ) ) {
+        if( get_class( $editor ) === $agent->user_type && (string) $editor->getAuthIdentifier() === $agent->user_id ) {
+            return true;
+        }
+
+        // agents of deleted owners fail when they run
+        if( !$owner ) {
             return false;
         }
 
-        return $bounds[$change->id][0] >= $bounds[$parentId][0] && $bounds[$change->id][1] <= $bounds[$parentId][1];
+        foreach( self::ACTIONS as $action )
+        {
+            if( Permission::can( $action, $owner ) && !Permission::can( $action, $editor ) ) {
+                return false;
+            }
+        }
+
+        // NULL is unrestricted
+        $owned = Permission::langs( $owner );
+        $langs = Permission::langs( $editor );
+
+        return $langs === null || $owned !== null && !array_diff( $owned, $langs );
     }
 }

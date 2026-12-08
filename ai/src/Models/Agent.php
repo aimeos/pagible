@@ -7,12 +7,11 @@
 
 namespace Aimeos\Cms\Models;
 
-use Aimeos\Cms\Agents\Dispatcher;
+use Aimeos\Cms\Agents\Collector;
 use Aimeos\Cms\Concerns\Connection;
 use Aimeos\Cms\Concerns\HasUuids;
 use Aimeos\Cms\Concerns\Tenancy;
 use Aimeos\Cms\Exception;
-use Aimeos\Cms\Permission;
 use Aimeos\Cms\Utils;
 use Cron\CronExpression;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -23,23 +22,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 
 /**
- * Tenant-scoped AI agent running instructions on a schedule, after content changes or on demand.
+ * Tenant-scoped AI agent running a prompt on a schedule, after content changes or on demand.
  *
  * @property string $id
  * @property string $tenant_id
  * @property bool $status
  * @property string $name
- * @property string $instructions
  * @property string $prompt
- * @property bool $publish
  * @property string|null $schedule
  * @property list<string> $events
- * @property string|null $parent_id
- * @property-read \Illuminate\Support\Carbon|null $next_run_at
+ * @property \Illuminate\Support\Carbon|null $next_run_at Next due time of the schedule, set when saving and by the "cms:agents" command
  * @property-read \Illuminate\Support\Carbon|null $last_run_at
  * @property-read string|null $last_status
  * @property-read bool $busy
@@ -68,23 +63,11 @@ class Agent extends Model
         'file.added', 'file.saved', 'file.published', 'file.dropped', 'file.restored',
     ];
 
-    /**
-     * Number of scheduled runs checked for the minimum interval.
-     */
-    private const SAMPLES = 50;
-
-    /**
-     * Fixed start of the checked runs, so the result doesn't depend on the current date.
-     */
-    private const SAMPLESTART = '2026-01-01 00:00:00';
-
 
     protected $table = 'cms_agents';
 
     protected $attributes = [
         'status' => 0,
-        'instructions' => '',
-        'publish' => false,
         'events' => '[]',
     ];
 
@@ -98,21 +81,46 @@ class Agent extends Model
     protected $fillable = [
         'status',
         'name',
-        'instructions',
         'prompt',
-        'publish',
         'schedule',
         'events',
-        'parent_id',
     ];
 
 
     /**
-     * Validates the agent before saving.
+     * Validates the agent and updates the next run before saving, drops the collected changes it doesn't listen to anymore.
      */
     protected static function booted() : void
     {
-        static::saving( fn( self $agent ) => $agent->validate() );
+        static::saving( function( self $agent ) {
+            $agent->validate();
+
+            if( $agent->isDirty( ['status', 'schedule'] ) ) {
+                $agent->next_run_at = $agent->status && $agent->schedule ? $agent->nextRun() : null;
+            }
+        } );
+
+        static::saved( function( self $agent ) {
+            // changes were checked against the permissions of the previous owner, see AgentListener::trusted()
+            if( $agent->wasChanged( ['status', 'events', 'user_id', 'user_type'] ) ) {
+                Collector::drop( $agent );
+            }
+        } );
+    }
+
+
+    /**
+     * Returns the owner the agent acts as.
+     *
+     * @return Authenticatable|null User or NULL if the user or the user provider of the guard doesn't exist anymore
+     */
+    public function findOwner() : ?Authenticatable
+    {
+        $provider = Auth::createUserProvider( config( "auth.guards.{$this->guard}.provider" ) );
+        $user = $provider?->retrieveById( $this->user_id );
+
+        // guards without own provider (e.g. Sanctum) may load another model
+        return $user && get_class( $user ) === $this->user_type ? $user : null;
     }
 
 
@@ -156,7 +164,7 @@ class Agent extends Model
      * Sets the user the agent runs as, the user saving the agent.
      *
      * Agents act with the permissions of their owner, so editors can't use agents saved by others
-     * to do what they aren't allowed to. Publishing is switched off if the owner can't publish.
+     * to do what they aren't allowed to.
      *
      * @param Authenticatable $user User saving the agent
      * @param string|null $guard Authentication guard of the user, the default guard if NULL
@@ -168,10 +176,6 @@ class Agent extends Model
         $this->user_type = get_class( $user );
         $this->guard = $guard ?? Auth::getDefaultDriver();
         $this->editor = Utils::editor( $user );
-
-        if( $this->publish && !Permission::can( 'page:publish', $user ) ) {
-            $this->publish = false;
-        }
 
         return $this;
     }
@@ -218,36 +222,11 @@ class Agent extends Model
             throw new Exception( __( 'Unknown agent events: :events', ['events' => implode( ', ', $unknown )] ) );
         }
 
-        // pages deleted later only stop triggering the agent
-        if( ( $parentId = $this->parent_id ) !== null && $this->isDirty( 'parent_id' )
-            && ( !Str::isUuid( $parentId ) || !PageView::whereKey( $parentId )->exists() )
-        ) {
-            throw new Exception( __( 'Page not found' ) );
-        }
-
-        // agents saved before the minimum interval was raised can still be changed and switched off
-        if( ( $schedule = (string) $this->schedule ) === '' || !$this->isDirty( 'schedule' ) && !( $this->isDirty( 'status' ) && $this->status ) ) {
-            return;
-        }
-
-        if( !CronExpression::isValidExpression( $schedule ) ) {
-            throw new Exception( __( 'Invalid schedule ":schedule"', ['schedule' => $schedule] ) );
-        }
-
-        $min = Dispatcher::mininterval();
-        // a fixed start finds short intervals of schedules running only at some hours or days, too
-        $dates = ( new CronExpression( $schedule ) )->getMultipleRunDates( self::SAMPLES, self::SAMPLESTART, false, true );
-
         // valid expressions like "0 0 30 2 *" are never due
-        if( count( $dates ) < 2 ) {
+        if( ( $schedule = (string) $this->schedule ) !== '' && $this->isDirty( 'schedule' )
+            && ( !CronExpression::isValidExpression( $schedule ) || !$this->nextRun() )
+        ) {
             throw new Exception( __( 'Invalid schedule ":schedule"', ['schedule' => $schedule] ) );
-        }
-
-        for( $i = 1; $i < count( $dates ); $i++ )
-        {
-            if( $dates[$i]->getTimestamp() - $dates[$i - 1]->getTimestamp() < $min * 60 ) {
-                throw new Exception( __( 'Agents can run every :min minutes at most', ['min' => $min] ) );
-            }
         }
     }
 
@@ -259,8 +238,8 @@ class Agent extends Model
     {
         return [
             'status' => 'boolean',
-            'publish' => 'boolean',
             'events' => 'array',
+            'next_run_at' => 'datetime',
         ];
     }
 
@@ -273,17 +252,6 @@ class Agent extends Model
     protected function busy() : Attribute
     {
         return Attribute::get( fn() => $this->latestRun?->status === AgentRun::RUNNING );
-    }
-
-
-    /**
-     * Returns the time of the next scheduled run if the agent is active.
-     *
-     * @return Attribute<\Illuminate\Support\Carbon|null, never>
-     */
-    protected function nextRunAt() : Attribute
-    {
-        return Attribute::get( fn() => $this->status && $this->schedule ? $this->nextRun() : null );
     }
 
 
@@ -305,6 +273,6 @@ class Agent extends Model
      */
     protected function lastStatus() : Attribute
     {
-        return Attribute::get( fn() => $this->latestRun?->status );
+        return Attribute::get( fn() => $this->latestRun?->statusName() );
     }
 }

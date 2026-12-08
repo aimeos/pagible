@@ -18,6 +18,7 @@ use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Facades\Pages;
 use Aimeos\Cms\Translation\Sync;
 use Aimeos\Cms\Tenancy;
+use Aimeos\Cms\Utils;
 use Aimeos\Prisma\Exceptions\OverloadedException;
 use Aimeos\Prisma\Exceptions\PrismaException;
 use Aimeos\Prisma\Exceptions\RateLimitException;
@@ -41,7 +42,7 @@ class TranslatePageTest extends TranslateTestAbstract
         $de = PageView::language( 'de' )->with( 'latest' )->findOrFail( $page->id );
 
         $this->assertCount( 1, $fake->calls() );
-        $this->assertEquals( Sync::EDITOR, $de->latest->editor );
+        $this->assertEquals( Utils::AIDRAFT, $de->latest->editor );
         $this->assertEquals( '[de] Title', $de->latest->data->title );
         $this->assertFalse( (bool) $de->stale );
     }
@@ -63,7 +64,7 @@ class TranslatePageTest extends TranslateTestAbstract
         $de = PageView::language( 'de' )->with( 'latest' )->findOrFail( $page->id );
 
         $this->assertCount( 1, $fake->calls() );
-        $this->assertEquals( Sync::EDITOR, $de->latest->editor );
+        $this->assertEquals( Utils::AIDRAFT, $de->latest->editor );
         $this->assertEquals( '[de] Title', $de->latest->data->title );
 
         // translations without user can't be started outside Permission::system()

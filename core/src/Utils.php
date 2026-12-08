@@ -16,8 +16,15 @@ class Utils
 {
     /**
      * Request attribute containing the editor name used instead of the user's, e.g. for AI agents.
+     *
+     * Name of the attribute, not an editor name like AIDRAFT.
      */
     public const EDITOR = 'cms-editor';
+
+    /**
+     * Editor name of the drafts saved by AI, e.g. translations and agents.
+     */
+    public const AIDRAFT = 'AI draft';
 
     private static ?\HTMLPurifier $purifier = null;
 

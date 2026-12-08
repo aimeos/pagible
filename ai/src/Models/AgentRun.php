@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $tenant_id
  * @property string $agent_id
  * @property string|null $user_id
- * @property string $status
+ * @property int $status
  * @property string $trigger
  * @property int $skipped
  * @property list<array{type: string, id: string, path?: string|null, action: string}>|null $items
@@ -43,15 +43,20 @@ class AgentRun extends Model
     use MassPrunable;
     use Tenancy;
 
-    public const RUNNING = 'running';
-    public const DONE = 'done';
-    public const FAILED = 'failed';
+    public const RUNNING = 0;
+    public const DONE = 1;
+    public const FAILED = 2;
 
     public const SCHEDULE = 'schedule';
     public const EVENT = 'event';
     public const MANUAL = 'manual';
 
     public const UPDATED_AT = null;
+
+    /**
+     * Names of the statuses returned by the APIs.
+     */
+    private const STATUSES = [self::RUNNING => 'running', self::DONE => 'done', self::FAILED => 'failed'];
 
 
     protected $table = 'cms_agent_runs';
@@ -81,6 +86,28 @@ class AgentRun extends Model
 
 
     /**
+     * Returns the name of the status, i.e. "running", "done" or "failed".
+     */
+    public function statusName() : string
+    {
+        return self::STATUSES[$this->status] ?? throw new \UnexpectedValueException( sprintf( 'Unknown agent run status "%s"', $this->status ) );
+    }
+
+
+    /**
+     * Returns the run as array with the name of the status like the GraphQL API.
+     *
+     * GraphQL doesn't use toArray(), its schema maps the status by @method(name: "statusName").
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray() : array
+    {
+        return array_replace( parent::toArray(), ['status' => $this->statusName()] );
+    }
+
+
+    /**
      * Returns the runs of all tenants older than "cms.ai.agents.retention" days.
      *
      * @return Builder<static>
@@ -98,6 +125,7 @@ class AgentRun extends Model
     protected function casts() : array
     {
         return [
+            'status' => 'integer',
             'skipped' => 'integer',
             'items' => 'array',
             'steps' => 'array',

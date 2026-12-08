@@ -2,7 +2,7 @@
 
 <script>
 import { RUNS } from "../graphql";
-import { RUNS_BATCH, statusColor, statusText, triggerText } from "../agents";
+import { draftLists, statusColor, statusText, toRun, triggerText } from "../agents";
 
 /**
  * History of the runs of an agent, newest first.
@@ -17,12 +17,13 @@ export default {
 
   props: {
     agent: { type: Object, required: true },
+    // editor name of the drafts saved by agents
+    editor: { type: String, required: true },
   },
 
   data() {
     return {
       runs: [],
-      more: false,
       loading: false,
       // ignores responses which arrive after newer requests or after closing
       loadSeq: 0,
@@ -30,7 +31,7 @@ export default {
   },
 
   setup() {
-    return { statusColor };
+    return { draftLists, statusColor };
   },
 
   mounted() {
@@ -50,26 +51,20 @@ export default {
       return [item.type, item.action, item.path || item.id].filter(Boolean).join(" · ");
     },
 
-    async load(append = false) {
+    async load() {
       const seq = ++this.loadSeq;
       this.loading = true;
 
       try {
         const { data } = await this.apollo.query({
           query: RUNS,
-          variables: {
-            agent: this.agent.id,
-            limit: RUNS_BATCH,
-            offset: append ? this.runs.length : 0,
-          },
+          variables: { agent: this.agent.id },
           fetchPolicy: "network-only",
         });
 
         if (seq !== this.loadSeq) return;
 
-        const list = data.cmsAgentRuns;
-        this.runs = append ? [...this.runs, ...list] : list;
-        this.more = list.length === RUNS_BATCH;
+        this.runs = data.cmsAgentRuns.map(toRun);
       } catch (error) {
         if (seq === this.loadSeq) {
           this.messages.error(this.$pgettext("agents", "Error fetching agent runs"), error);
@@ -106,6 +101,20 @@ export default {
 </script>
 
 <template>
+  <!-- the editor name is empty until the server returned it -->
+  <div v-if="editor" class="run-drafts d-flex flex-wrap align-center ga-1 mb-2">
+    <span class="text-medium-emphasis">{{ $pgettext("agents", "Review the drafts of the agents:") }}</span>
+    <v-btn
+      v-for="list in draftLists($pgettext)"
+      :key="list.type"
+      :to="{ path: list.path, query: { editor } }"
+      :class="'btn-drafts-' + list.type"
+      variant="text"
+      size="small"
+      >{{ list.text }}</v-btn
+    >
+  </div>
+
   <v-list class="agent-runs" role="list">
     <v-list-item
       v-for="run in runs"
@@ -148,11 +157,6 @@ export default {
   <p v-else-if="!runs.length" class="notfound">
     {{ $pgettext("agents", "The agent didn't run yet") }}
   </p>
-  <div v-else-if="more" class="btn-group">
-    <v-btn class="btn-more" variant="text" @click="load(true)">{{
-      $pgettext("agents", "Load more")
-    }}</v-btn>
-  </div>
 </template>
 
 <style scoped>
