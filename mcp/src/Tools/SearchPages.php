@@ -49,7 +49,7 @@ class SearchPages extends SearchTool
      * Creates the page list search including all page filters.
      *
      * @param array<string, mixed> $filter Validated filter values incl. "term"
-     * @return Builder<Model> Filtered search builder
+     * @return Builder<covariant Model> Filtered search builder
      */
     protected function search( array $filter ) : Builder
     {
@@ -60,9 +60,9 @@ class SearchPages extends SearchTool
     /**
      * Returns the search builder as is because search() already applies the page filters.
      *
-     * @param Builder<Model> $search Scout search builder
+     * @param Builder<covariant Model> $search Scout search builder
      * @param array<string, mixed> $filter Validated filter values
-     * @return Builder<Model> Filtered search builder
+     * @return Builder<covariant Model> Filtered search builder
      */
     protected function filter( Builder $search, array $filter ) : Builder
     {

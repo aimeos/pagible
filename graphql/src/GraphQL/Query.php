@@ -255,7 +255,7 @@ final class Query
      * Returns the search builder for the pages matching the arguments of the page list query.
      *
      * @param  array<string, mixed>  $args Arguments of the page list query ("filter", "lang", "publish", "trashed")
-     * @return \Laravel\Scout\Builder<\Illuminate\Database\Eloquent\Model> Unsorted search builder
+     * @return \Laravel\Scout\Builder<covariant \Illuminate\Database\Eloquent\Model> Unsorted search builder
      */
     private function search( array $args ) : \Laravel\Scout\Builder
     {
@@ -270,7 +270,7 @@ final class Query
     /**
      * Applies the allowlisted sort clauses and returns the requested page of results.
      *
-     * @param \Laravel\Scout\Builder<\Illuminate\Database\Eloquent\Model> $search
+     * @param \Laravel\Scout\Builder<covariant \Illuminate\Database\Eloquent\Model> $search
      * @param array<string, mixed> $args GraphQL arguments with "first", "page" and "sort"
      * @param array<int, string> $allowed Allowlisted column names
      * @param string $column Default sort column

@@ -175,7 +175,7 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase, 
     /**
      * Searches the draft content of the latest versions if the "draft" field is passed.
      *
-     * @param Builder<\Illuminate\Database\Eloquent\Model> $builder Scout search builder
+     * @param Builder<covariant \Illuminate\Database\Eloquent\Model> $builder Scout search builder
      * @param array<string> $fields Searchable fields like "content" or "draft"
      */
     public function searchFields( Builder $builder, array $fields ) : void

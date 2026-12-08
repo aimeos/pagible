@@ -18,7 +18,7 @@ interface SearchesFields
     /**
      * Limits the full-text search of the builder to the given fields.
      *
-     * @param Builder<\Illuminate\Database\Eloquent\Model> $builder Scout search builder
+     * @param Builder<covariant \Illuminate\Database\Eloquent\Model> $builder Scout search builder
      * @param array<string> $fields Searchable fields like "content" or "draft"
      */
     public function searchFields( Builder $builder, array $fields ) : void;
