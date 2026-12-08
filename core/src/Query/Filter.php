@@ -41,9 +41,9 @@ class Filter
     /**
      * Apply element-specific filters to a Scout builder.
      *
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @param array<string, mixed> $filter Validated filter values (may include 'publish' and 'trashed')
-     * @return Builder<Model>
+     * @return Builder<covariant Model>
      */
     public static function elements( Builder $builder, array $filter ) : Builder
     {
@@ -54,9 +54,9 @@ class Filter
     /**
      * Apply file-specific filters to a Scout builder.
      *
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @param array<string, mixed> $filter Validated filter values (may include 'publish' and 'trashed')
-     * @return Builder<Model>
+     * @return Builder<covariant Model>
      */
     public static function files( Builder $builder, array $filter ) : Builder
     {
@@ -71,9 +71,9 @@ class Filter
     /**
      * Apply page-specific filters to a Scout builder.
      *
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @param array<string, mixed> $filter Validated filter values (may include 'publish' and 'trashed')
-     * @return Builder<Model>
+     * @return Builder<covariant Model>
      */
     public static function pages( Builder $builder, array $filter ) : Builder
     {
@@ -103,7 +103,7 @@ class Filter
      * @param mixed $term Search term or path prefix starting with a slash, trimmed and limited to 200 characters
      * @param array<string, mixed> $filter Validated filter values incl. "translation", "publish" and "trashed"
      * @param mixed $lang Language code of the listed pages, NULL for all variants
-     * @return Builder<Model> Search builder for the pages
+     * @return Builder<covariant Model> Search builder for the pages
      */
     public static function pageList( mixed $term, array $filter, mixed $lang = null ) : Builder
     {
@@ -148,7 +148,7 @@ class Filter
      *
      * Scout keeps only one query callback, so a callback set before is called too.
      *
-     * @param Builder<Model> $search Search builder
+     * @param Builder<covariant Model> $search Search builder
      * @param array<string, mixed> $route Exact "path" and "domain" values
      * @param string $prefix Path prefix or empty string for none
      * @param string|null $lang Language of the listed pages
@@ -179,7 +179,7 @@ class Filter
     /**
      * Limits the search to a translation state by the indexed fields of external search engines.
      *
-     * @param Builder<Model> $search Search builder
+     * @param Builder<covariant Model> $search Search builder
      * @param string $lang Language code
      * @param mixed $state Translation state, "stale", "missing" or "ai"
      */
@@ -201,15 +201,14 @@ class Filter
     /**
      * Creates a Scout builder searching the draft texts of the given model.
      *
-     * @param class-string<Base> $class Model class, e.g. PageView::class
+     * @template TModel of Base
+     * @param class-string<TModel> $class Model class, e.g. PageView::class
      * @param mixed $term Search term, trimmed and limited to 200 characters
-     * @return Builder<Model>
+     * @return Builder<TModel>
      */
     public static function search( string $class, mixed $term ) : Builder
     {
-        /** @var Builder<Model> $search */
-        $search = $class::search( static::term( $term ) )->searchFields( 'draft' );
-        return $search;
+        return $class::search( static::term( $term ) )->searchFields( 'draft' );
     }
 
 
@@ -267,10 +266,10 @@ class Filter
     /**
      * Apply the ID, string field, publish-status and soft-delete filters.
      *
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @param array<string, mixed> $filter Validated filter values
      * @param array<int, string> $fields Names of the string fields to filter by
-     * @return Builder<Model>
+     * @return Builder<covariant Model>
      */
     protected static function common( Builder $builder, array $filter, array $fields ) : Builder
     {
@@ -319,7 +318,7 @@ class Filter
     /**
      * Apply publish-status filter.
      *
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @param string|null $publish PUBLISHED, DRAFT, or SCHEDULED
      */
     protected static function publish( Builder $builder, ?string $publish ) : void
@@ -349,7 +348,7 @@ class Filter
     /**
      * Apply soft-delete filter.
      *
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @param string|null $trashed without, with, or only
      */
     protected static function trashed( Builder $builder, ?string $trashed ) : void

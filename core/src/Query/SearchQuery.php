@@ -27,10 +27,10 @@ class SearchQuery
      */
     private const SKIP_FIELDS = ['latest', '__soft_deleted', 'tenant_id', 'langs', 'langs_trashed'];
 
-    /** @var \WeakMap<Builder<Model>, array{0: string, 1: bool, 2: bool}>|null Language fallbacks of the page searches */
+    /** @var \WeakMap<Builder<covariant Model>, array{0: string, 1: bool, 2: bool}>|null Language fallbacks of the page searches */
     private static ?\WeakMap $fallbacks = null;
 
-    /** @var \WeakMap<Builder<Model>, list<string>>|null Columns loaded by the searches */
+    /** @var \WeakMap<Builder<covariant Model>, list<string>>|null Columns loaded by the searches */
     private static ?\WeakMap $columns = null;
 
 
@@ -39,9 +39,9 @@ class SearchQuery
      * Apply draft-mode filters for the collection engine via callback.
      *
      * @param EloquentBuilder<Model> $query
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @param array<string> $fields The fields passed to searchFields(); only 'draft' triggers this path
-     * @return Builder<Model>
+     * @return Builder<covariant Model>
      */
     public static function collection( EloquentBuilder $query, Builder $builder, array $fields ) : Builder
     {
@@ -62,7 +62,7 @@ class SearchQuery
      * on the version table.
      *
      * @param EloquentBuilder<Model> $query
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      */
     public static function apply( EloquentBuilder $query, Builder $builder, bool $isDraft ) : void
     {
@@ -99,7 +99,7 @@ class SearchQuery
      * Applies the where/whereIn/whereNotIn filters of the Scout builder to the Eloquent query.
      *
      * @param EloquentBuilder<Model> $query
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @param \Closure(string): ?string $qualify Returns the qualified column of a field or NULL if unknown
      */
     private static function filter( EloquentBuilder $query, Builder $builder, \Closure $qualify ) : void
@@ -140,7 +140,7 @@ class SearchQuery
      *
      * The query callback runs again for paginated results, so qualified columns are skipped.
      *
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @param \Closure(string): ?string $qualify Returns the qualified column of a field or NULL if unknown
      */
     private static function order( Builder $builder, \Closure $qualify, string $table ) : void
@@ -193,7 +193,7 @@ class SearchQuery
      * Selects the page variants of the language the search is limited to and applies the language fallback.
      *
      * @param EloquentBuilder<Model> $query
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      */
     public static function variants( EloquentBuilder $query, Builder $builder ) : void
     {
@@ -215,10 +215,10 @@ class SearchQuery
      * Use "with" for the trashed filter of the search, the trashed variants are
      * handled by the fallback.
      *
-     * @param Builder<Model> $builder Page search
+     * @param Builder<covariant Model> $builder Page search
      * @param string $lang Language code
      * @param string|null $trashed NULL or "without" for available pages and variants only, "with" to include trashed ones, "only" for trashed ones
-     * @return Builder<Model> Page search with the language fallback
+     * @return Builder<covariant Model> Page search with the language fallback
      * @throws \InvalidArgumentException If the language code is invalid
      */
     public static function prefer( Builder $builder, string $lang, ?string $trashed = null ) : Builder
@@ -248,9 +248,9 @@ class SearchQuery
      * A query callback would do the same but makes Scout fetch the keys of all results again
      * to count them, so the columns are kept separately and applied when the models are loaded.
      *
-     * @param Builder<Model> $builder Search builder
+     * @param Builder<covariant Model> $builder Search builder
      * @param list<string> $columns Unqualified column names
-     * @return Builder<Model> Same search builder
+     * @return Builder<covariant Model> Same search builder
      */
     public static function select( Builder $builder, array $columns ) : Builder
     {
@@ -278,7 +278,7 @@ class SearchQuery
     /**
      * Returns the language the search is limited to.
      *
-     * @param Builder<Model> $builder
+     * @param Builder<covariant Model> $builder
      * @return string|null Language code or NULL if not filtered by one language
      */
     public static function language( Builder $builder ) : ?string

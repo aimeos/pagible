@@ -64,9 +64,9 @@ abstract class SearchTool extends Tool
     /**
      * Applies the model specific filters.
      *
-     * @param Builder<Model> $search Scout search builder
+     * @param Builder<covariant Model> $search Scout search builder
      * @param array<string, mixed> $filter Validated filter values
-     * @return Builder<Model> Filtered search builder
+     * @return Builder<covariant Model> Filtered search builder
      */
     abstract protected function filter( Builder $search, array $filter ) : Builder;
 
@@ -75,7 +75,7 @@ abstract class SearchTool extends Tool
      * Creates the search builder for the search term.
      *
      * @param array<string, mixed> $filter Validated filter values incl. "term"
-     * @return Builder<Model> Scout search builder
+     * @return Builder<covariant Model> Scout search builder
      */
     protected function search( array $filter ) : Builder
     {
