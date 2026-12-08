@@ -136,4 +136,31 @@ class FilesTest extends CoreTestAbstract
         $this->assertSame( 'result', $result );
         $this->assertTrue( $released );
     }
+
+
+    public function testStorageLockNested(): void
+    {
+        $released = false;
+        $lock = \Mockery::mock( \Illuminate\Contracts\Cache\Lock::class );
+        $lock->shouldReceive( 'block' )->once()->andReturnUsing( fn( int $seconds, \Closure $callback ) => $callback() );
+
+        // the nested call doesn't wait for the gate held by the outer call
+        Cache::shouldReceive( 'lock' )->once()->andReturn( $lock );
+
+        $result = FileStorage::storageLock( 'test', function() use ( &$released ) {
+            $inner = FileStorage::storageLock( 'test', function() use ( &$released ) {
+                FileStorage::deferStorage( 'test', function() use ( &$released ) {
+                    $released = true;
+                } );
+                return 'inner';
+            } );
+
+            // deferred work of the nested call runs after the outer call released the gate
+            $this->assertFalse( $released );
+            return $inner;
+        } );
+
+        $this->assertSame( 'inner', $result );
+        $this->assertTrue( $released );
+    }
 }

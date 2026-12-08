@@ -21,6 +21,12 @@ use Monolog\Formatter\JsonFormatter;
  */
 class Watch
 {
+    /**
+     * Request attribute containing the source of the changes, e.g. "graphql" or "mcp".
+     */
+    public const SOURCE = 'cms-source';
+
+
     private static function channel() : ?string
     {
         $channel = config( 'cms.watch.channel' );
@@ -220,10 +226,10 @@ class Watch
         $request = request();
 
         if( $source !== null ) {
-            $request->attributes->set( 'cms-source', $source );
+            $request->attributes->set( self::SOURCE, $source );
         }
 
-        $value = $request->attributes->get( 'cms-source', 'cli' );
+        $value = $request->attributes->get( self::SOURCE, 'cli' );
         return is_string( $value ) ? $value : 'cli';
     }
 

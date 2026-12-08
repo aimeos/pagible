@@ -1,0 +1,269 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "agents"
+msgid "Running"
+msgstr ""
+
+msgctxt "agents"
+msgid "Done"
+msgstr ""
+
+msgctxt "agents"
+msgid "Failed"
+msgstr ""
+
+msgctxt "agents"
+msgid "Scheduled"
+msgstr ""
+
+msgctxt "agents"
+msgid "Content changes"
+msgstr ""
+
+msgctxt "agents"
+msgid "Started manually"
+msgstr ""
+
+msgctxt "agents"
+msgid "Edit agent"
+msgstr ""
+
+msgctxt "agents"
+msgid "Add agent"
+msgstr ""
+
+msgctxt "agents"
+msgid "Settings"
+msgstr ""
+
+msgctxt "agents"
+msgid "Runs"
+msgstr ""
+
+msgctxt "agents"
+msgid "Active"
+msgstr ""
+
+msgctxt "agents"
+msgid "Inactive agents only run when started manually"
+msgstr ""
+
+msgctxt "agents"
+msgid "Name"
+msgstr ""
+
+msgctxt "agents"
+msgid "Task"
+msgstr ""
+
+msgctxt "agents"
+msgid ""
+"What the agent does in each run, e.g. “Check the new pages for missing meta "
+"descriptions and add them”"
+msgstr ""
+
+msgctxt "agents"
+msgid "Instructions"
+msgstr ""
+
+msgctxt "agents"
+msgid "Optional role, tone or rules the agent follows"
+msgstr ""
+
+msgctxt "agents"
+msgid "Schedule"
+msgstr ""
+
+msgctxt "agents"
+msgid ""
+"Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00, at "
+"most every %{min} minutes"
+msgstr ""
+
+msgctxt "agents"
+msgid "Invalid schedule"
+msgstr ""
+
+msgctxt "agents"
+msgid "Changes which start the agent, the changed items are passed to the run"
+msgstr ""
+
+msgctxt "agents"
+msgid "Page ID"
+msgstr ""
+
+msgctxt "agents"
+msgid ""
+"Optional page whose subpages trigger the agent, only page changes are used "
+"then"
+msgstr ""
+
+msgctxt "agents"
+msgid "Publish"
+msgstr ""
+
+msgctxt "agents"
+msgid ""
+"Agent may publish the pages and elements it changed, otherwise its changes "
+"are saved as drafts of “AI draft”"
+msgstr ""
+
+msgctxt "agents"
+msgid "You are not allowed to publish pages"
+msgstr ""
+
+msgctxt "agents"
+msgid ""
+"Acts as %{editor} with their permissions, saving makes you the editor the "
+"agent acts as"
+msgstr ""
+
+msgctxt "agents"
+msgid "Run now"
+msgstr ""
+
+msgctxt "agents"
+msgid "Cancel"
+msgstr ""
+
+msgctxt "agents"
+msgid "Save"
+msgstr ""
+
+msgctxt "agents"
+msgid "Error fetching agent runs"
+msgstr ""
+
+msgctxt "agents"
+msgid "%{count} tokens"
+msgstr ""
+
+msgctxt "agents"
+msgid "Tools: %{tools}"
+msgstr ""
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr ""
+
+msgctxt "agents"
+msgid "Loading"
+msgstr ""
+
+msgctxt "agents"
+msgid "The agent didn't run yet"
+msgstr ""
+
+msgctxt "agents"
+msgid "Load more"
+msgstr ""
+
+msgctxt "agents"
+msgid "Agents"
+msgstr ""
+
+msgctxt "agents"
+msgid "Agents are disabled by the server configuration, they don't run"
+msgstr ""
+
+msgctxt "agents"
+msgid "The daily number of agent runs is reached, further runs start tomorrow"
+msgstr ""
+
+msgctxt "agents"
+msgid "Status"
+msgstr ""
+
+msgctxt "agents"
+msgid "All"
+msgstr ""
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr ""
+
+msgctxt "agents"
+msgid "None"
+msgstr ""
+
+msgctxt "agents"
+msgid "Error deleting agent"
+msgstr ""
+
+msgctxt "agents"
+msgid "Error fetching agents"
+msgstr ""
+
+msgctxt "agents"
+msgid "Agent started"
+msgstr ""
+
+msgctxt "agents"
+msgid "Error starting agent"
+msgstr ""
+
+msgctxt "agents"
+msgid "Error saving agent"
+msgstr ""
+
+msgctxt "agents"
+msgid ""
+"Let AI agents work on your content on a schedule or when content changes."
+msgstr ""
+
+msgctxt "agents"
+msgid "Toggle selection"
+msgstr ""
+
+msgctxt "agents"
+msgid "Delete (%{count})"
+msgstr ""
+
+msgctxt "agents"
+msgid "Search for"
+msgstr ""
+
+msgctxt "agents"
+msgid "Refresh"
+msgstr ""
+
+msgctxt "agents"
+msgid "Edit"
+msgstr ""
+
+msgctxt "agents"
+msgid "Show"
+msgstr ""
+
+msgctxt "agents"
+msgid "Delete"
+msgstr ""
+
+msgctxt "agents"
+msgid "Manual runs only"
+msgstr ""
+
+msgctxt "agents"
+msgid "Last run: %{date}"
+msgstr ""
+
+msgctxt "agents"
+msgid "Next run: %{date}"
+msgstr ""
+
+msgctxt "agents"
+msgid "No entries found"
+msgstr ""
+
+msgctxt "agents"
+msgid "No agents configured."
+msgstr ""

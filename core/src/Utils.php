@@ -14,6 +14,11 @@ use Illuminate\Support\Facades\Route;
 
 class Utils
 {
+    /**
+     * Request attribute containing the editor name used instead of the user's, e.g. for AI agents.
+     */
+    public const EDITOR = 'cms-editor';
+
     private static ?\HTMLPurifier $purifier = null;
 
 
@@ -21,10 +26,14 @@ class Utils
      * Returns the editor identifier for the current user.
      *
      * @param object|null $user The authenticated user object
-     * @return string The user's email, "system" for calls without user inside Permission::system() or the request IP address
+     * @return string The editor set in the Utils::EDITOR request attribute, the user's email, "system" for calls without user inside Permission::system() or the request IP address
      */
     public static function editor( ?object $user = null ) : string
     {
+        if( is_string( $name = request()->attributes->get( self::EDITOR ) ) ) {
+            return $name;
+        }
+
         if( $user && isset( $user->email ) ) {
             return (string) $user->email;
         }

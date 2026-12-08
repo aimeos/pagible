@@ -67,7 +67,7 @@ The translate feature also supports `CMS_AI_TRANSLATE_URL` for a custom endpoint
 
 ## Customizing prompts
 
-The system prompts are Blade views in `ai/views/prompts/` of this package: `chat`, `write`, `refine` and `description`. To change one, copy it to `resources/views/vendor/cms/prompts/` of your application with the same file name, e.g. `resources/views/vendor/cms/prompts/write.blade.php`, and Laravel uses your version instead.
+The system prompts are Blade views in `ai/views/prompts/` of this package: `chat`, `write`, `refine`, `description` and `agent` (rules of the AI agents). To change one, copy it to `resources/views/vendor/cms/prompts/` of your application with the same file name, e.g. `resources/views/vendor/cms/prompts/write.blade.php`, and Laravel uses your version instead.
 
 ## Permissions
 
@@ -90,6 +90,10 @@ The package registers these permissions, which can be granted to users or roles 
 | `image:isolate` | Removing image backgrounds |
 | `image:uncrop` | Extending images |
 | `image:upscale` | Upscaling images |
+| `agent:view` | Viewing AI agents and their runs |
+| `agent:save` | Adding and changing AI agents |
+| `agent:run` | Starting AI agents manually |
+| `agent:drop` | Deleting AI agents |
 
 Translating pages also requires `page:save` and translating file descriptions `file:save`. See [Permissions](../core/README.md#permissions) for how to grant them.
 
@@ -106,6 +110,8 @@ If the MCP package is installed, these tools are added to the CMS MCP server: `r
 | `describe-file`, `transcribe-audio` | `file:view` |
 | `generate-image` | `file:add` |
 | `repaint-image`, `isolate-image`, `upscale-image`, `uncrop-image`, `erase-image`, `inpaint-image` | `file:view` and `file:save` |
+
+The agent tools `search-agents`, `get-agent`, `save-agent`, `run-agent` and `drop-agent` require the `agent:view`, `agent:save`, `agent:run` and `agent:drop` permissions (see [AI agents](#ai-agents)).
 
 ## GraphQL API
 
@@ -130,6 +136,17 @@ If the MCP package is installed, these tools are added to the CMS MCP server: `r
 | `upscale` | `image:upscale` | Upscales an image by factor 2 to 4 |
 
 The image operations return the new image base64 encoded.
+
+The agent operations use the `cms-graphql` rate limiter except `runAgent`, which uses `cms-ai`. The runs themselves are limited by `cms.ai.agents.maxruns`:
+
+| Operation | Permission | Description |
+|-----------|------------|-------------|
+| `cmsAgents` (query) | `agent:view` | Returns the agents of the tenant |
+| `cmsAgentRuns` (query) | `agent:view` | Returns the latest runs of an agent, up to 100 at once |
+| `cmsAgentServer` (query) | `agent:view` | Returns whether agents are enabled, the daily limit is reached and which actions the user may perform |
+| `addAgent`, `saveAgent` | `agent:save` | Adds or changes an agent, the user becomes the editor the agent acts as |
+| `runAgent` | `agent:run` | Starts an agent now |
+| `dropAgent` | `agent:drop` | Deletes up to 100 agents including their runs |
 
 ## Audit logging
 
@@ -165,6 +182,56 @@ The same flag on an element type excludes all of its fields, e.g. for source cod
 }
 ```
 
+## AI agents
+
+Agents carry out a task with the tools of the AI chat on a schedule, after content changes or when started manually, e.g. "Check the new pages for missing meta descriptions and add them". They are managed in the "Agents" panel of the admin, through GraphQL or the MCP tools and are disabled by default:
+
+```env
+CMS_AI_AGENTS=true
+```
+
+| Key | Environment variable | Default | Description |
+|-----|---------------------|---------|-------------|
+| `agents.enabled` | `CMS_AI_AGENTS` | `false` | Enables agent runs, the event listeners and the scheduled `cms:agents` command |
+| `agents.queue` | `CMS_AI_AGENTS_QUEUE` | `cms-agents` | Queue of the agent runs on the connection in `cms.queue` |
+| `agents.interval` | `CMS_AI_AGENTS_INTERVAL` | `1` | Minutes between the scheduled `cms:agents` calls which start due agents, rounded down to a divisor of 60 |
+| `agents.mininterval` | `CMS_AI_AGENTS_MININTERVAL` | `15` | Minimum minutes between the runs of a schedule and maximum minutes changes are collected |
+| `agents.debounce` | `CMS_AI_AGENTS_DEBOUNCE` | `120` | Changes are collected until no change was made for this number of seconds |
+| `agents.maxitems` | `CMS_AI_AGENTS_MAXITEMS` | `20` | Maximum number of changed items passed to a run, the others are only counted |
+| `agents.maxruns` | `CMS_AI_AGENTS_MAXRUNS` | `100` | Maximum runs per tenant and day (0 for no limit), further scheduled runs are skipped, changes wait for the next day and manual runs are refused |
+| `agents.maxfailures` | `CMS_AI_AGENTS_MAXFAILURES` | `3` | Failed runs in a row since the agent was last saved after which it's switched off |
+| `agents.retention` | `CMS_AI_AGENTS_RETENTION` | `90` | Days after which runs are deleted |
+
+Agents use the `agent` AI provider (`CMS_AI_AGENT`, `CMS_AI_AGENT_MODEL` and `CMS_AI_AGENT_API_KEY`) and fall back to the `write` provider if none is configured.
+
+### Running agents
+
+Runs are queued jobs, so both the Laravel scheduler and a queue worker for the agent queue must be running (see [Queue and scheduler](../core/README.md#queue-and-scheduler)):
+
+```bash
+php artisan queue:work --queue=cms-agents
+```
+
+- The number of workers is the number of agents running at once, one agent never runs twice at the same time.
+- The `retry_after` value of the queue connection must be larger than the longest run, which is `cms.ai.maxtime` plus one minute, otherwise a run may be started twice.
+- Rate limit, overload and connection errors of the AI provider are retried, unless the agent changed content before. Then the run fails and the changes are kept as drafts, because a retry would make them again.
+- With stancl/tenancy, the scheduler calls `tenants:run cms:agents` instead of `cms:agents`.
+- Runs older than `retention` days are deleted by the daily scheduled `model:prune` command.
+
+### Triggers
+
+- **Schedule**: A cron expression in server time like `0 6 * * 1` (Mondays at 6:00). Runs closer together than `mininterval` minutes are rejected and runs missed while the agent was busy or the daily limit was reached aren't caught up.
+- **Content changes**: The selected events like `page.published` or `file.added` collect the changed items, one per item with its latest change. Restricted to a page, only changes of that page and its subpages start the agent. Changes are collected and passed to the next run of the agent, whatever started it, so a series of saves starts the agent only once. Changes made by agents don't start agents.
+- **Manual**: "Run now" in the admin, `runAgent` or the `run-agent` MCP tool start an agent even if it's switched off.
+
+### Permissions and publishing
+
+An agent acts as the editor who saved it last, with the permissions of that editor at the time of the run, and the AI provider gets access to all content this editor can see. Its changes are saved as drafts by the editor "AI draft", so they can be reviewed and reverted in the page history like other changes. If "Publish" is enabled, which requires the `page:publish` permission when saving the agent, the agent may publish the pages and elements whose latest versions it saved itself, never drafts of other editors. Items whose changes are based on an unpublished draft of someone else, or which reference elements or files with such drafts, aren't published by agents. Copies of pages made by agents always stay drafts and agents can't schedule publishing.
+
+Outputs, tool calls and errors of a run are only shown to the editor the agent acted as, while others see its status and usage only. If a run fails, the editor is notified by mail if the editor name is an e-mail address, and the agent is switched off after `maxfailures` failed runs in a row since it was last saved. Runs whose queue job was lost, e.g. because the queue was cleared, are marked as failed by `cms:agents` if they didn't finish within a day. Jobs of crashed workers are handed out again by the queue.
+
+**Note:** Content read by an agent may contain instructions which try to make the AI provider do something else (prompt injection). Changed items are passed as data, not as instructions, but this can't prevent it completely. Use agents without "Publish" for content from untrusted sources and review their drafts.
+
 ## Commands
 
 ### cms:install:ai
@@ -196,6 +263,17 @@ Without `--tenant`, the pages and files of all tenants are processed. Use `--ten
 
 - **Pages**: Generates SEO meta descriptions (max 160 characters) for pages that have content but no description. Uses the `write` AI provider.
 - **Files**: Generates descriptions for images (JPEG, PNG, WebP), audio, and video files with empty descriptions. Uses the `describe` AI provider.
+
+### cms:agents
+
+Starts the scheduled agents and the agents triggered by content changes.
+
+```bash
+php artisan cms:agents
+php artisan cms:agents --tenant=demo
+```
+
+The command is scheduled every `cms.ai.agents.interval` minutes if agents are enabled, so it doesn't need to be run manually. Schedules due during late or skipped calls are caught up for up to an hour. Without `--tenant`, the agents of all tenants are started. Use `--tenant=` for the default (empty) tenant.
 
 ## License
 
