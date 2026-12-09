@@ -67,7 +67,7 @@ class Agents extends Command
         }
 
         // runs are lost after a day, checking once an hour is enough
-        if( now()->minute < self::interval() ) {
+        if( now()->minute === 0 ) {
             $this->lost( $tenant );
         }
 
@@ -75,24 +75,6 @@ class Agents extends Command
         $this->changes( $tenant );
 
         return self::SUCCESS;
-    }
-
-
-    /**
-     * Returns the minutes between the calls of the "cms:agents" command.
-     *
-     * The value is rounded down to a divisor of 60, otherwise the cron expression running every n minutes
-     * has a shorter gap at the full hour than between the other calls.
-     */
-    public static function interval() : int
-    {
-        $interval = min( 60, max( 1, (int) config( 'cms.ai.agents.interval', 1 ) ) );
-
-        while( 60 % $interval ) {
-            $interval--;
-        }
-
-        return $interval;
     }
 
 

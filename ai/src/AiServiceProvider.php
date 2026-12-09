@@ -142,7 +142,7 @@ class AiServiceProvider extends Provider
             // stancl tenants are processed one after another, the others in one command
             $command = Tenancy::managed() ? $schedule->command( 'tenants:run cms:agents' ) : $schedule->command( 'cms:agents' );
 
-            $command->cron( '*/' . Agents::interval() . ' * * * *' )->withoutOverlapping()->onOneServer();
+            $command->everyMinute()->withoutOverlapping()->onOneServer();
             $schedule->command( 'model:prune', ['--model' => [AgentRun::class]] )->daily();
         } );
     }

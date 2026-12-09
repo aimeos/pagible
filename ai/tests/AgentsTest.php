@@ -12,7 +12,6 @@ use Aimeos\Cms\Agents\Collector;
 use Aimeos\Cms\Agents\Dispatcher;
 use Aimeos\Cms\Agents\Manager;
 use Aimeos\Cms\Agents\Runner;
-use Aimeos\Cms\Commands\Agents as AgentsCommand;
 use Aimeos\Cms\Events\Saved;
 use Aimeos\Cms\Facades\Elements;
 use Aimeos\Cms\DB;
@@ -79,7 +78,6 @@ class AgentsTest extends AiTestAbstract
     {
         config( [
             'cms.ai.agents.enabled' => true,
-            'cms.ai.agents.interval' => 1,
             'cms.ai.agents.maxruns' => 100,
         ] );
 
@@ -119,18 +117,6 @@ class AgentsTest extends AiTestAbstract
     {
         $this->expectException( \Aimeos\Cms\Exception::class );
         $this->agent( ['schedule' => '0 0 30 2 *'] );
-    }
-
-
-    public function testInterval()
-    {
-        $expected = [0 => 1, 1 => 1, 5 => 5, 7 => 6, 45 => 30, 90 => 60];
-
-        foreach( $expected as $value => $interval )
-        {
-            config( ['cms.ai.agents.interval' => $value] );
-            $this->assertSame( $interval, AgentsCommand::interval() );
-        }
     }
 
 

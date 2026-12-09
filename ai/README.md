@@ -194,7 +194,6 @@ CMS_AI_AGENTS=true
 |-----|---------------------|---------|-------------|
 | `agents.enabled` | `CMS_AI_AGENTS` | `false` | Enables agent runs, the event listeners and the scheduled `cms:agents` command |
 | `agents.queue` | `CMS_AI_AGENTS_QUEUE` | `cms-agents` | Queue of the agent runs on the connection in `cms.queue` |
-| `agents.interval` | `CMS_AI_AGENTS_INTERVAL` | `1` | Minutes between the scheduled `cms:agents` calls which start due agents, rounded down to a divisor of 60 |
 | `agents.maxruns` | `CMS_AI_AGENTS_MAXRUNS` | `100` | Maximum runs per tenant and day (0 for no limit), further scheduled runs are skipped, changes wait for the next day and manual runs are refused |
 | `agents.retention` | `CMS_AI_AGENTS_RETENTION` | `90` | Days after which runs are deleted |
 
@@ -208,7 +207,7 @@ Runs are queued jobs, so both the Laravel scheduler and a queue worker for the a
 php artisan queue:work --queue=cms-agents
 ```
 
-- The number of workers is the number of agents running at once, one agent never runs twice at the same time.
+- The number of workers is the number of agents running at once, one agent never runs twice at the same time. It controls the server load of the agents, while `cms.ai.agents.maxruns` limits the costs of the AI provider.
 - The `retry_after` value of the queue connection must be larger than the longest run, which is `cms.ai.maxtime` plus one minute, otherwise a run may be started twice.
 - Rate limit, overload and connection errors of the AI provider are retried, unless the agent changed content before. Then the run fails and the changes are kept as drafts, because a retry would make them again.
 - With stancl/tenancy, the scheduler calls `tenants:run cms:agents` instead of `cms:agents`.
@@ -224,7 +223,7 @@ php artisan queue:work --queue=cms-agents
 
 An agent acts as the editor who saved it last, with the permissions of that editor at the time of the run, and the AI provider gets access to all content this editor can see. Its changes are saved as drafts by the editor "AI draft", so they can be reviewed, published or reverted in the page history like other changes. Agents can't publish, move, delete or restore content.
 
-Items, outputs, tool calls and errors of a run are only shown to the editor the agent acted as, while others see its status and usage only. If a run fails, the editor is notified by mail if the editor name is an e-mail address, and the agent is switched off after three failed runs in a row since it was last saved. Runs whose queue job was lost, e.g. because the queue was cleared, are marked as failed when the agent starts the next time if they didn't finish within a day, or longer if all retries of a run may take longer. Jobs of crashed workers are handed out again by the queue.
+Items, outputs, tool calls and errors of a run are only shown to the editor the agent acted as, while others see its status and usage only. If a run fails, the editor is notified by mail if the editor name is an e-mail address, and the agent is switched off after three failed runs in a row since it was last saved. Runs whose queue job was lost, e.g. because the queue was cleared, are marked as failed when the agent starts the next time or by the hourly check of `cms:agents` if they didn't finish within a day, or longer if all retries of a run may take longer. Jobs of crashed workers are handed out again by the queue.
 
 **Note:** Content read by an agent may contain instructions which try to make the AI provider do something else (prompt injection). Changed items are passed as data, not as instructions, but this can't prevent it completely, so review the drafts of agents before publishing them. Therefore, content changes only trigger an agent if the editor who made them has at least the permissions of the agent owner to add and save pages and elements (`page:add`, `page:save`, `element:add`, `element:save`) and may write the same languages. Changes by the owner and by the server, e.g. scheduled publishing, always trigger the agent, also if an editor with fewer permissions saved the published version and scheduled its publishing. Changes collected before another editor saves the agent are discarded.
 
@@ -275,7 +274,7 @@ php artisan cms:agents
 php artisan cms:agents --tenant=demo
 ```
 
-The command is scheduled every `cms.ai.agents.interval` minutes if agents are enabled, so it doesn't need to be run manually. Without `--tenant`, the agents of all tenants are started. Use `--tenant=` for the default (empty) tenant.
+The command is scheduled every minute if agents are enabled, so it doesn't need to be run manually. Calling it less often doesn't reduce the number of runs, it only delays them. Without `--tenant`, the agents of all tenants are started. Use `--tenant=` for the default (empty) tenant.
 
 ## License
 

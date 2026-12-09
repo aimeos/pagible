@@ -113,8 +113,8 @@ return [
     | Agents run prompts on a schedule, after content changes or on demand in
     | queued jobs and save drafts only, which editors review. The "queue" is
     | processed by its own workers, whose number limits how many agents run
-    | at once. The "cms:agents" command is scheduled every "interval" minutes
-    | to start due agents. "maxruns" limits the runs per tenant and day (0 for
+    | at once. The "cms:agents" command is scheduled every minute to start due
+    | agents. "maxruns" limits the runs per tenant and day (0 for
     | no limit, scheduled runs beyond are skipped) and runs are deleted after
     | "retention" days.
     |
@@ -122,7 +122,6 @@ return [
     'agents' => [
         'enabled' => (bool) env( 'CMS_AI_AGENTS', false ),
         'queue' => env( 'CMS_AI_AGENTS_QUEUE', 'cms-agents' ),
-        'interval' => (int) env( 'CMS_AI_AGENTS_INTERVAL', 1 ),
         'maxruns' => (int) env( 'CMS_AI_AGENTS_MAXRUNS', 100 ),
         'retention' => (int) env( 'CMS_AI_AGENTS_RETENTION', 90 ),
     ],
