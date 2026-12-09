@@ -9,7 +9,7 @@ namespace Aimeos\Cms\Query;
 
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Scout;
-use Aimeos\Cms\Translation\Sync;
+use Aimeos\Cms\Utils;
 use Laravel\Scout\Builder;
 use Aimeos\Cms\Models\Base;
 use Aimeos\Cms\Models\PageView;
@@ -34,7 +34,7 @@ class Filter
     private const STATES = [
         'missing' => ['lang' => false],
         'stale' => ['lang' => true, 'stale' => true],
-        'ai' => ['lang' => true, 'editor' => Sync::EDITOR],
+        'ai' => ['lang' => true, 'editor' => Utils::AIDRAFT],
     ];
 
 

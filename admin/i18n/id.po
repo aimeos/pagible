@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Kesalahan saat mentranskripsikan file"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Kesalahan dalam menerjemahkan teks"
 
@@ -30,11 +33,20 @@ msgstr "Kesalahan mengganti bahasa"
 msgid "The chat assistant is not available."
 msgstr "Asisten obrolan tidak tersedia."
 
+msgid "Session expired"
+msgstr "Sesi berakhir"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Sebuah respons sedang dibuat. Mohon tunggu hingga selesai."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Terlalu banyak permintaan. Harap tunggu sebentar dan coba lagi."
+
+msgid "Error copying to clipboard"
+msgstr "Kesalahan menyalin ke papan klip"
+
+msgid "Copied to clipboard"
+msgstr "Telah disalin ke papan klip"
 
 msgid "Open commands"
 msgstr "Buka perintah"
@@ -84,59 +96,54 @@ msgstr "Potong halaman"
 msgid "Paste page"
 msgstr "Tempel halaman"
 
-msgid "Pages"
-msgstr "Halaman"
+msgid "Error adding access value"
+msgstr "Terjadi kesalahan saat menambahkan nilai akses"
 
-msgid "Go to pages"
-msgstr "Buka halaman"
+msgid "Add access value"
+msgstr "Tambahkan nilai akses"
 
-msgid "Media"
-msgstr "Media"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Buka media"
+msgid "Access value"
+msgstr "Nilai akses"
 
-msgid "Shared elements"
-msgstr "Elemen bersama"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Nama peran yang dapat diberikan ke halaman dan pengguna"
 
-msgid "Go to shared elements"
-msgstr "Buka elemen bersama"
+msgid "Cancel"
+msgstr "Batal"
 
-msgid "Users"
-msgstr "Pengguna"
+msgid "Add"
+msgstr "Tambahkan"
 
-msgid "Go to users"
-msgstr "Buka pengguna"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Pembatasan yang ada tidak diubah dan akan terus merujuk pada nilai akses "
+"yang dihapus permanen."
 
-msgid "All languages"
-msgstr "Semua bahasa"
+msgid "Error purging access values"
+msgstr "Kesalahan saat menghapus nilai akses secara permanen"
 
-msgid "Selected languages"
-msgstr "Bahasa terpilih"
+msgid "Toggle selection"
+msgstr "Aktifkan/nonaktifkan pilihan"
 
-msgid "No languages"
-msgstr "Tidak ada bahasa"
+msgid "Purge"
+msgstr "Hapus permanen"
 
-msgid "Access roles updated"
-msgstr "Peran akses diperbarui"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Peran backend diperbarui"
-
-msgid "Error updating access roles"
-msgstr "Gagal memperbarui peran akses"
-
-msgid "Error updating CMS permissions"
-msgstr "Kesalahan saat memperbarui izin CMS"
-
-msgid "User created"
-msgstr "Pengguna dibuat"
+msgid "No entries found"
+msgstr "Tidak ada entri yang ditemukan"
 
 msgid "Error creating user"
 msgstr "Gagal membuat pengguna"
 
-msgid "Error fetching access roles"
-msgstr "Kesalahan saat mengambil peran akses"
+msgid "User created"
+msgstr "Pengguna dibuat"
 
 msgid "Error fetching user access roles"
 msgstr "Kesalahan saat mengambil peran akses pengguna"
@@ -183,14 +190,17 @@ msgstr "Bahasa yang dapat diubah"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "Bahasa halaman, elemen, dan file yang dapat diubah pengguna"
 
-msgid "No entries found"
-msgstr "Tidak ada entri yang ditemukan"
+msgid "Selected languages"
+msgstr "Bahasa terpilih"
 
 msgid "Actions"
 msgstr "Tindakan"
 
 msgid "Close"
 msgstr "Tutup"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Apa yang bisa saya lakukan untuk Anda?"
@@ -207,11 +217,26 @@ msgstr "Tampilkan bantuan"
 msgid "Send"
 msgstr "Kirim"
 
-msgid "Dictate"
-msgstr "Dikte"
-
 msgid "Help"
 msgstr "Bantuan"
+
+msgid "Failed to load user"
+msgstr "Gagal memuat pengguna"
+
+msgid "Logout failed"
+msgstr "Gagal keluar"
+
+msgid "Toggle light/dark mode"
+msgstr "Ganti mode terang/gelap"
+
+msgid "Switch language"
+msgstr "Ganti bahasa"
+
+msgid "User menu"
+msgstr "Menu pengguna"
+
+msgid "Logout"
+msgstr "Keluar"
 
 msgid "Used elements"
 msgstr "Elemen yang digunakan"
@@ -234,6 +259,9 @@ msgstr "editor"
 msgid "created"
 msgstr "dibuat"
 
+msgid "verified"
+msgstr "terverifikasi"
+
 msgid "updated"
 msgstr "diperbarui"
 
@@ -255,6 +283,9 @@ msgstr "Konfigurasi"
 msgid "Content"
 msgstr "Konten"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Konflik dari %{editor}"
 
@@ -267,12 +298,6 @@ msgstr "Kembalikan"
 msgid "Changes"
 msgstr "Perubahan"
 
-msgid "Removed"
-msgstr "Dihapus"
-
-msgid "Added"
-msgstr "Ditambahkan"
-
 msgid "Use theirs"
 msgstr "Gunakan milik mereka"
 
@@ -282,27 +307,11 @@ msgstr "Pertahankan milik saya"
 msgid "Merge both"
 msgstr "Gabungkan keduanya"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Respons terputus dan mungkin tidak lengkap."
-
-msgid "Sorry, something went wrong."
-msgstr "Maaf, ada yang tidak beres."
-
-msgid "Done"
-msgstr "Selesai"
-
 msgid "AI Assistant"
 msgstr "Asisten AI"
 
 msgid "New chat"
 msgstr "Obrolan baru"
-
-msgid "Thinking ..."
-msgstr "Berpikir ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Salin"
 
 msgid "Send a message ..."
 msgstr "Kirim pesan..."
@@ -313,11 +322,30 @@ msgstr "Pesan obrolan"
 msgid "Stop"
 msgstr "Hentikan"
 
+msgid "Thinking ..."
+msgstr "Berpikir ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Salin"
+
 msgid "Go to"
 msgstr "Buka"
 
+msgid "Pages"
+msgstr "Halaman"
+
+msgid "Media"
+msgstr "Media"
+
+msgid "Shared elements"
+msgstr "Elemen bersama"
+
 msgid "New"
 msgstr "Baru"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Perintah"
@@ -337,9 +365,6 @@ msgstr "Pencarian gagal, silakan coba lagi"
 msgid "No results"
 msgstr "Tidak ada hasil"
 
-msgid "Purge"
-msgstr "Hapus permanen"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -347,11 +372,11 @@ msgid_plural ""
 msgstr[0] ""
 "%{num} entri berikut akan dihapus permanen dan tidak dapat dipulihkan:"
 
-msgid "Cancel"
-msgstr "Batal"
-
 msgid "Menu"
 msgstr "Menu"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Lihat riwayat"
@@ -359,20 +384,35 @@ msgstr "Lihat riwayat"
 msgid "View merge changes"
 msgstr "Lihat perubahan penggabungan"
 
-msgid "Publish"
-msgstr "Terbitkan"
-
-msgid "Publish & Close"
-msgstr "Terbitkan & tutup"
-
-msgid "Schedule"
-msgstr "Jadwalkan"
-
-msgid "Schedule & Close"
-msgstr "Jadwalkan & tutup"
-
 msgid "Toggle side menu"
 msgstr "Tampilkan/sembunyikan menu samping"
+
+msgid "Name"
+msgstr "Nama"
+
+msgid "Type"
+msgstr "Jenis"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Elemen"
+
+msgid "Versions"
+msgstr "Versi"
+
+msgid "Published"
+msgstr "Diterbitkan"
+
+msgid "Element"
+msgstr "Elemen"
+
+msgid "File"
+msgstr "File"
+
+msgid "Page"
+msgstr "Halaman"
 
 msgid "yes"
 msgstr "ya"
@@ -380,29 +420,23 @@ msgstr "ya"
 msgid "no"
 msgstr "tidak"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Kesalahan mengambil referensi"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Nama"
 
 msgid "Restricted"
 msgstr "Terbatas"
 
-msgid "Elements"
-msgstr "Elemen"
+msgid "Used by"
+msgstr "Digunakan oleh"
 
-msgid "Type"
-msgstr "Jenis"
+msgid "Error recording audio"
+msgstr "Kesalahan merekam audio"
 
-msgid "Versions"
-msgstr "Versi"
-
-msgid "Published"
-msgstr "Diterbitkan"
+msgid "Dictate"
+msgstr "Dikte"
 
 msgid "Edit properties"
 msgstr "Edit properti"
@@ -429,44 +463,17 @@ msgstr "Bahasa konten elemen, pilih tidak ada jika digunakan di semua bahasa"
 msgid "Error adding shared element"
 msgstr "Kesalahan menambahkan elemen bersama"
 
-msgid "Error trashing shared element"
-msgstr "Kesalahan saat memindahkan elemen bersama ke sampah"
-
-msgid "Error restoring shared element"
-msgstr "Kesalahan memulihkan elemen bersama"
-
-msgid "Error publishing shared element"
-msgstr "Kesalahan menerbitkan elemen bersama"
-
-msgid "Error purging shared element"
-msgstr "Kesalahan saat menghapus elemen bersama secara permanen"
-
-msgid "Error saving shared element"
-msgstr "Terjadi kesalahan saat menyimpan elemen bersama"
-
-msgid "Error fetching shared elements"
-msgstr "Kesalahan mengambil elemen bersama"
-
-msgid "Toggle selection"
-msgstr "Aktifkan/nonaktifkan pilihan"
+msgid "Reload elements"
+msgstr "Muat ulang elemen"
 
 msgid "Add element"
 msgstr "Tambahkan elemen"
-
-msgid "Reload elements"
-msgstr "Muat ulang elemen"
 
 msgid "Translate"
 msgstr "Terjemahkan"
 
 msgid "Generate text"
 msgstr "Hasilkan teks"
-
-msgid "Updated by other editor"
-msgstr "Diedit oleh editor lain"
-
-msgid "Overwritten"
-msgstr "Tertimpa"
 
 msgid "Mobile"
 msgstr "Seluler"
@@ -504,8 +511,35 @@ msgstr "Edit"
 msgid "Remove"
 msgstr "Lepas"
 
-msgid "Error adding file %{path}"
-msgstr "Kesalahan saat menambahkan file %{path}"
+msgid "Unsupported file type"
+msgstr "Jenis file tidak didukung"
+
+msgid "Add files"
+msgstr "Tambahkan file"
+
+msgid "Add file"
+msgstr "Tambahkan file"
+
+msgid "Add files from URLs"
+msgstr "Tambahkan file dari URL"
+
+msgid "Add file from URL"
+msgstr "Tambahkan file dari URL"
+
+msgid "Create file"
+msgstr "Buat file"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Unggah file"
+
+msgid "Drop files here"
+msgstr "Letakkan file di sini"
+
+msgid "Drop file here to upload"
+msgstr "Letakkan file di sini untuk diunggah"
 
 msgid "Error creating file"
 msgstr "Kesalahan membuat file"
@@ -531,38 +565,11 @@ msgstr "Gambar yang digunakan"
 msgid "Select images"
 msgstr "Pilih gambar"
 
-msgid "Error copying to clipboard"
-msgstr "Kesalahan menyalin ke papan klip"
-
-msgid "Copied to clipboard"
-msgstr "Telah disalin ke papan klip"
-
 msgid "Error describing file"
 msgstr "Kesalahan dalam mendeskripsikan file"
 
-msgid "Error saving file"
-msgstr "Kesalahan menyimpan file"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Transkripsi hanya tersedia untuk file audio dan video"
-
-msgid "Name to find the file in the media list"
-msgstr "Nama untuk menemukan file dalam daftar media"
-
-msgid "Language of the file content, choose none if used in all languages"
-msgstr "Bahasa konten file, pilih tidak ada jika digunakan di semua bahasa"
-
-msgid "Copy URL"
-msgstr "Salin URL"
-
 msgid "Descriptions"
 msgstr "Deskripsi"
-
-msgid "Translate text"
-msgstr "Terjemahkan teks"
-
-msgid "Generate description"
-msgstr "Hasilkan deskripsi"
 
 msgid "Description (%{lang})"
 msgstr "Deskripsi (%{lang})"
@@ -573,94 +580,32 @@ msgstr ""
 "Teks alternatif untuk pembaca layar dan mesin pencari, juga digunakan "
 "sebagai keterangan"
 
-msgid "Transcriptions"
-msgstr "Transkripsi"
+msgid "Translate text"
+msgstr "Terjemahkan teks"
 
-msgid "Transcribe file content"
-msgstr "Transkripsikan konten file"
+msgid "Generate description"
+msgstr "Hasilkan deskripsi"
 
-msgid "Transcription (%{lang})"
-msgstr "Transkripsi (%{lang})"
+msgid "Error saving file"
+msgstr "Kesalahan menyimpan file"
 
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"Teks ucapan dalam format WebVTT, ditampilkan sebagai subtitle dan transkrip"
+msgid "Name to find the file in the media list"
+msgstr "Nama untuk menemukan file dalam daftar media"
 
-msgid "Original ratio"
-msgstr "Rasio asli"
+msgid "Language of the file content, choose none if used in all languages"
+msgstr "Bahasa konten file, pilih tidak ada jika digunakan di semua bahasa"
 
-msgid "No ratio"
-msgstr "Tidak ada rasio"
-
-msgid "Square"
-msgstr "Persegi"
+msgid "Copy URL"
+msgstr "Salin URL"
 
 msgid "Error downloading image"
 msgstr "Kesalahan saat mengunduh gambar"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Kesalahan pengeditan gambar"
-
-msgid "Select area"
-msgstr "Pilih area"
-
-msgid "Crop selected area"
-msgstr "Pangkas area yang dipilih"
-
-msgid "Erase selected area"
-msgstr "Hapus area yang dipilih"
-
-msgid "Edit image"
-msgstr "Edit gambar"
-
-msgid "Describe the changes"
-msgstr "Jelaskan perubahannya"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr ""
-"Jelaskan apa yang harus diubah pada gambar, misalnya buat langit menjadi biru"
-
-msgid "Remove background"
-msgstr "Hapus latar belakang"
-
-msgid "Expand image"
-msgstr "Perluas gambar"
-
-msgid "Upscale image"
-msgstr "Tingkatkan resolusi gambar"
-
-msgid "Scale %{factor}"
-msgstr "Skala %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Putar berlawanan arah jarum jam"
-
-msgid "Rotate clockwise"
-msgstr "Putar searah jarum jam"
-
-msgid "Flip horizontally"
-msgstr "Balik secara horizontal"
-
-msgid "Flip vertically"
-msgstr "Balik secara vertikal"
-
-msgid "Convert to monochrome"
-msgstr "Ubah menjadi monokrom"
-
-msgid "Download"
-msgstr "Unduh"
-
-msgid "Undo"
-msgstr "Urungkan"
-
-msgid "Previous edit"
-msgstr "Hasil edit sebelumnya"
-
-msgid "Original"
-msgstr "Asli"
-
-msgid "No video element found"
-msgstr "Tidak ditemukan elemen video"
 
 msgid "Video not loaded yet"
 msgstr "Video belum dimuat"
@@ -689,42 +634,75 @@ msgstr "Gunakan sebagai gambar sampul"
 msgid "Upload cover image"
 msgstr "Unggah gambar sampul"
 
-msgid "Error trashing file"
-msgstr "Kesalahan saat memindahkan file ke sampah"
+msgid "Original ratio"
+msgstr "Rasio asli"
 
-msgid "Error restoring file"
-msgstr "Kesalahan memulihkan file"
+msgid "No ratio"
+msgstr "Tidak ada rasio"
 
-msgid "Error publishing file"
-msgstr "Kesalahan penerbitan file"
+msgid "Square"
+msgstr "Persegi"
 
-msgid "Error purging file"
-msgstr "Kesalahan saat menghapus file secara permanen"
+msgid "Rotate counter-clockwise"
+msgstr "Putar berlawanan arah jarum jam"
 
-msgid "Error fetching files"
-msgstr "Kesalahan mengambil file"
+msgid "Rotate clockwise"
+msgstr "Putar searah jarum jam"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "Deskripsi %{num} file diterjemahkan"
+msgid "Flip horizontally"
+msgstr "Balik secara horizontal"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Kesalahan menerjemahkan deskripsi setelah %{done} dari %{total} file"
+msgid "Flip vertically"
+msgstr "Balik secara vertikal"
 
-msgid "Error translating descriptions"
-msgstr "Kesalahan menerjemahkan deskripsi"
+msgid "Convert to monochrome"
+msgstr "Ubah menjadi monokrom"
 
-msgid "No missing descriptions to translate"
-msgstr "Tidak ada deskripsi yang hilang untuk diterjemahkan"
+msgid "Select area"
+msgstr "Pilih area"
 
-msgid "Translate descriptions"
-msgstr "Terjemahkan deskripsi"
+msgid "Crop selected area"
+msgstr "Pangkas area yang dipilih"
+
+msgid "Erase selected area"
+msgstr "Hapus area yang dipilih"
+
+msgid "Edit image"
+msgstr "Edit gambar"
+
+msgid "Remove background"
+msgstr "Hapus latar belakang"
+
+msgid "Expand image"
+msgstr "Perluas gambar"
+
+msgid "Upscale image"
+msgstr "Tingkatkan resolusi gambar"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Unduh"
+
+msgid "Undo"
+msgstr "Urungkan"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Asli"
 
 msgid "Reload files"
 msgstr "Muat ulang file"
 
 msgid "Grid view"
 msgstr "Tampilan kisi"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
 
 msgid "Protect access"
 msgstr "Lindungi dengan akses halaman"
@@ -734,8 +712,27 @@ msgstr ""
 "Hanya pengunjung yang diizinkan melihat halaman yang menggunakan file "
 "tersebut yang dapat mengunduhnya"
 
-msgid "Add files"
-msgstr "Tambahkan file"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Transkripsi"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkripsi (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Teks ucapan dalam format WebVTT, ditampilkan sebagai subtitle dan transkrip"
+
+msgid "Transcribe file content"
+msgstr "Transkripsikan konten file"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Setidaknya satu URL memiliki panjang lebih dari 255 karakter"
@@ -746,23 +743,20 @@ msgstr "Setidaknya satu file tidak bertipe \"%{mime}*\""
 msgid "The file is not of type \"%{mime}*\""
 msgstr "File tersebut bukan dari jenis \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "Tambahkan file dari URL"
-
-msgid "Add file"
-msgstr "Tambahkan file"
+msgid "Error adding file %{path}"
+msgstr "Kesalahan saat menambahkan file %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Masukkan satu URL per baris"
+
+msgid "Enter URL"
+msgstr "Masukkan URL"
 
 msgid "URLs"
 msgstr "URL"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "File diunduh dari URL ini dan ditambahkan ke daftar media"
-
-msgid "Enter URL"
-msgstr "Masukkan URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "File diunduh dari URL ini dan ditambahkan ke daftar media"
@@ -848,12 +842,6 @@ msgstr "Blok ditambahkan"
 msgid "Block removed"
 msgstr "Blok dihapus"
 
-msgid "Keep current position"
-msgstr "Pertahankan posisi saat ini"
-
-msgid "Keep current value"
-msgstr "Pertahankan nilai saat ini"
-
 msgid "Previous version: Latest saved version"
 msgstr "Versi sebelumnya: Versi tersimpan terbaru"
 
@@ -868,6 +856,12 @@ msgstr "Kembalikan perubahan yang dipilih"
 
 msgid "Restore previous version"
 msgstr "Pulihkan versi sebelumnya"
+
+msgid "Keep current position"
+msgstr "Pertahankan posisi saat ini"
+
+msgid "Keep current value"
+msgstr "Pertahankan nilai saat ini"
 
 msgid "Previous value"
 msgstr "Nilai sebelumnya"
@@ -890,6 +884,9 @@ msgstr "Pratinjau gambar"
 msgid "Close preview"
 msgstr "Tutup pratinjau"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Pratinjau tabel"
 
@@ -897,17 +894,37 @@ msgid "%{num} row omitted"
 msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} baris tidak ditampilkan"
 
+msgid "Describe the changes"
+msgstr "Jelaskan perubahannya"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr ""
+"Jelaskan apa yang harus diubah pada gambar, misalnya buat langit menjadi biru"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Jumlah piksel yang ditambahkan pada sisi gambar ini"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Atas"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Kiri"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Kanan"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Bawah"
+
 msgid "Close navigation"
 msgstr "Tutup navigasi"
 
 msgid "Open navigation"
 msgstr "Buka navigasi"
-
-msgid "Delete"
-msgstr "Hapus"
-
-msgid "Restore"
-msgstr "Pulihkan"
 
 msgid "Updated by another user"
 msgstr "Diperbarui oleh pengguna lain"
@@ -958,6 +975,9 @@ msgstr "Pintasan keyboard"
 msgid "Error changing page access"
 msgstr "Terjadi kesalahan saat mengubah akses halaman"
 
+msgid "Error fetching access roles"
+msgstr "Kesalahan saat mengambil peran akses"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "Perubahan akses berlaku segera setelah masa berlaku cache habis"
 
@@ -984,15 +1004,16 @@ msgid "Only visitors with one of these roles can view the page"
 msgstr ""
 "Hanya pengunjung dengan salah satu peran ini yang dapat melihat halaman"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Perubahan massal halaman dibatasi hingga %{count} halaman"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
 
-msgid "Apply recursively"
-msgstr "Terapkan secara rekursif"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Terapkan pengaturan akses ke %{num} halaman."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Terapkan properti yang dipilih ke %{num} halaman."
+msgid "Error fetching content elements"
+msgstr "Kesalahan saat mengambil elemen konten"
 
 msgid "Change status"
 msgstr "Ubah status"
@@ -1063,37 +1084,32 @@ msgstr "Domain"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Domain tempat halaman tersedia, misalnya example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Aktifkan"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Terapkan properti yang dipilih ke %{num} halaman."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Nonaktifkan"
+msgid "Make shared"
+msgstr "Jadikan bersama"
 
-msgid "Clear cache"
-msgstr "Bersihkan cache"
+msgid "Replace with local copy"
+msgstr "Ganti dengan salinan lokal"
 
-msgid "Ignore changes"
-msgstr "Abaikan perubahan"
+msgctxt "text element"
+msgid "Split"
+msgstr "Pisahkan"
 
-msgid "Delete this language"
-msgstr "Hapus bahasa ini"
+msgid "Merge"
+msgstr "Gabungkan"
 
-msgid "Restore this language"
-msgstr "Pulihkan bahasa ini"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Potong"
 
-msgid "Purge language"
-msgstr "Hapus permanen bahasa"
+msgid "Paste"
+msgstr "Tempel"
 
 msgid "Content element not found"
 msgstr "Elemen konten tidak ditemukan"
-
-msgid "Not available for this content element"
-msgstr "Tidak tersedia untuk elemen konten ini"
-
-msgid "Error splitting text"
-msgstr "Kesalahan memisahkan teks"
 
 msgid "Describe the task you want to perform"
 msgstr "Jelaskan tugas yang ingin Anda lakukan"
@@ -1110,40 +1126,8 @@ msgstr "AI dapat menambah atau meningkatkan konten berdasarkan masukan Anda"
 msgid "It can take a long time depending on the task and content size"
 msgstr "Ini bisa memakan waktu lama, tergantung pada tugas dan ukuran konten"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Potong"
-
-msgid "Paste"
-msgstr "Tempel"
-
-msgid "Merge"
-msgstr "Gabungkan"
-
 msgid "Move element"
 msgstr "Pindahkan elemen"
-
-msgid "Paste before"
-msgstr "Tempel sebelum"
-
-msgid "Paste after"
-msgstr "Tempel setelah"
-
-msgid "Insert before"
-msgstr "Sisipkan sebelum"
-
-msgid "Insert after"
-msgstr "Sisipkan setelah"
-
-msgid "Make shared"
-msgstr "Jadikan bersama"
-
-msgid "Replace with local copy"
-msgstr "Ganti dengan salinan lokal"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Pisahkan"
 
 msgid "Double-click to edit"
 msgstr "Klik dua kali untuk mengedit"
@@ -1153,6 +1137,9 @@ msgstr "Mode pratinjau"
 
 msgid "Not CMS content"
 msgstr "Bukan konten CMS"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Detail"
@@ -1223,6 +1210,20 @@ msgstr "Terbaru"
 msgid "Error fetching translation states"
 msgstr "Kesalahan mengambil status terjemahan"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Gunakan tombol panah untuk menavigasi. Tekan tombol Alt bersama tombol panah "
+"untuk mengatur ulang urutan."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Dipindahkan ke posisi %{position} dari %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Inden dikurangi ke tingkat %{level}, posisi %{position} dari %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Inden ditambah ke tingkat %{level}, posisi %{position} dari %{total}"
+
 msgid "Error adding root page"
 msgstr "Kesalahan menambahkan halaman root"
 
@@ -1238,6 +1239,15 @@ msgstr "Kesalahan saat mengambil halaman"
 msgid "Error searching pages"
 msgstr "Kesalahan saat mencari halaman"
 
+msgid "Reload page tree"
+msgstr "Muat ulang pohon halaman"
+
+msgid "Add page"
+msgstr "Tambahkan halaman"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Menerjemahkan %{done} dari %{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} menit"
@@ -1245,41 +1255,17 @@ msgstr[0] "%{num} menit"
 msgid "Translating into %{langs}"
 msgstr "Menerjemahkan ke %{langs}"
 
-msgid "Add page"
-msgstr "Tambahkan halaman"
-
-msgid "Reload page tree"
-msgstr "Muat ulang pohon halaman"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Menerjemahkan %{done} dari %{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"Gunakan tombol panah untuk menavigasi. Tekan tombol Alt bersama tombol panah "
-"untuk mengatur ulang urutan."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "Dipindahkan ke posisi %{position} dari %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "Inden dikurangi ke tingkat %{level}, posisi %{position} dari %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "Inden ditambah ke tingkat %{level}, posisi %{position} dari %{total}"
-
 msgid "Toggle child nodes"
 msgstr "Buka/tutup node anak"
 
 msgid "Hidden in navigation"
 msgstr "Tersembunyi dalam navigasi"
 
+msgid "Restore"
+msgstr "Pulihkan"
+
 msgid "Create"
 msgstr "Buat"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Terapkan pengaturan akses ke %{num} halaman."
 
 msgid "Password"
 msgstr "Kata sandi"
@@ -1290,14 +1276,20 @@ msgstr "Sembunyikan kata sandi"
 msgid "Show password"
 msgstr "Tampilkan kata sandi"
 
+msgid "Publish"
+msgstr "Terbitkan"
+
+msgid "Publish & Close"
+msgstr "Terbitkan & tutup"
+
+msgid "Schedule"
+msgstr "Jadwalkan"
+
+msgid "Schedule & Close"
+msgstr "Jadwalkan & tutup"
+
 msgid "You are not signed in yet"
 msgstr "Anda belum masuk"
-
-msgid "Session expired"
-msgstr "Sesi berakhir"
-
-msgid "Logout"
-msgstr "Keluar"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1334,9 +1326,6 @@ msgstr "Hanya elemen dalam %{lang}"
 
 msgid "Uncategorized"
 msgstr "Tanpa kategori"
-
-msgid "Error fetching content elements"
-msgstr "Kesalahan saat mengambil elemen konten"
 
 msgid "General"
 msgstr "Umum"
@@ -1392,6 +1381,9 @@ msgstr "Baris baru"
 msgid "Recall previous messages"
 msgstr "Panggil kembali pesan sebelumnya"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Baris %{row}, kolom %{col}"
+
 msgid "Translate into"
 msgstr "Terjemahkan ke"
 
@@ -1430,20 +1422,17 @@ msgstr "Buang"
 msgid "Save & leave"
 msgstr "Simpan & keluar"
 
-msgid "Failed to load user"
-msgstr "Gagal memuat pengguna"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Gagal keluar"
+msgid "Not available for this content element"
+msgstr "Tidak tersedia untuk elemen konten ini"
 
-msgid "Toggle light/dark mode"
-msgstr "Ganti mode terang/gelap"
+msgid "Error splitting text"
+msgstr "Kesalahan memisahkan teks"
 
-msgid "Switch language"
-msgstr "Ganti bahasa"
-
-msgid "User menu"
-msgstr "Menu pengguna"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Elemen yang berubah selama penyempurnaan dibiarkan tanpa perubahan"
@@ -1451,11 +1440,14 @@ msgstr "Elemen yang berubah selama penyempurnaan dibiarkan tanpa perubahan"
 msgid "Error refining content"
 msgstr "Kesalahan memperbaiki konten"
 
-msgid "Element not found"
-msgstr "Elemen tidak ditemukan"
-
 msgid "Element is already shared"
 msgstr "Elemen sudah dibagikan"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Tidak dapat membuat elemen dibagikan"
@@ -1463,20 +1455,32 @@ msgstr "Tidak dapat membuat elemen dibagikan"
 msgid "Element is not shared"
 msgstr "Elemen tidak dibagikan"
 
-msgid "Element published successfully"
-msgstr "Elemen berhasil diterbitkan"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Elemen dijadwalkan terbit pada %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Kesalahan saat menerbitkan elemen"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Kesalahan menerbitkan elemen bersama"
+
+msgid "Error fetching file"
+msgstr "Terjadi kesalahan saat mengambil file"
 
 msgid "File published successfully"
 msgstr "File berhasil diterbitkan"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "File dijadwalkan terbit pada %{date}"
+
+msgid "Error publishing file"
+msgstr "Kesalahan penerbitan file"
+
+msgid "Error fetching page"
+msgstr "Kesalahan saat mengambil halaman"
 
 msgid "Page published successfully"
 msgstr "Halaman berhasil diterbitkan"
@@ -1499,26 +1503,14 @@ msgstr "Tidak ada data versi yang tersedia"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Ada kolom yang tidak valid, harap selesaikan kesalahan terlebih dahulu"
 
-msgid "Error recording audio"
-msgstr "Kesalahan merekam audio"
-
 msgid "Value must be a hex color code"
 msgstr "Nilai harus berupa kode warna heksa"
 
 msgid "File is required"
 msgstr "Diperlukan file"
 
-msgid "Add file from URL"
-msgstr "Tambahkan file dari URL"
-
-msgid "Create file"
-msgstr "Buat file"
-
-msgid "Upload file"
-msgstr "Unggah file"
-
-msgid "Drop file here to upload"
-msgstr "Letakkan file di sini untuk diunggah"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "Nama"
@@ -1526,20 +1518,35 @@ msgstr "Nama"
 msgid "description"
 msgstr "Deskripsi"
 
-msgid "Drop files here"
-msgstr "Letakkan file di sini"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Lokasi peta"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Klik peta untuk menetapkan lokasi"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Hapus lokasi"
 
 msgid "Value has invalid format"
 msgstr "Nilai memiliki format yang tidak valid"
+
+msgid "Insert before"
+msgstr "Sisipkan sebelum"
+
+msgid "Insert after"
+msgstr "Sisipkan setelah"
 
 msgid "Move column"
 msgstr "Pindahkan kolom"
@@ -1550,11 +1557,11 @@ msgstr "Tindakan kolom"
 msgid "Move row"
 msgstr "Pindahkan baris"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Baris %{row}, kolom %{col}"
-
 msgid "Row actions"
 msgstr "Tindakan baris"
+
+msgid "Not a valid URL"
+msgstr "Bukan URL yang valid"
 
 msgid "None"
 msgstr "Tidak ada"
@@ -1565,9 +1572,6 @@ msgstr "Bersponsor"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Bukan URL yang valid"
-
 msgid "Invalid URL schema configuration"
 msgstr "Konfigurasi skema URL tidak valid"
 
@@ -1577,33 +1581,33 @@ msgstr "Tidak ada halaman yang ditemukan"
 msgid "Link attribute"
 msgstr "Atribut tautan"
 
-msgid "Unsupported file type"
-msgstr "Jenis file tidak didukung"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Terjemahkan deskripsi"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Deskripsi %{num} file diterjemahkan"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Kesalahan menerjemahkan deskripsi setelah %{done} dari %{total} file"
+
+msgid "Error translating descriptions"
+msgstr "Kesalahan menerjemahkan deskripsi"
+
+msgid "No missing descriptions to translate"
+msgstr "Tidak ada deskripsi yang hilang untuk diterjemahkan"
 
 msgid "Connection failed, please try again"
 msgstr "Koneksi gagal, silakan coba lagi"
 
 msgid "Login failed"
 msgstr "Gagal masuk"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Jumlah piksel yang ditambahkan pada sisi gambar ini"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Atas"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Kiri"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Kanan"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Bawah"
 
 msgid "Error erasing image part"
 msgstr "Kesalahan menghapus bagian gambar"
@@ -1620,15 +1624,101 @@ msgstr "Kesalahan saat memperluas gambar"
 msgid "Error upscaling image"
 msgstr "Kesalahan saat meningkatkan resolusi gambar"
 
+msgid "Error trashing page"
+msgstr "Kesalahan saat memindahkan halaman ke sampah"
+
+msgid "Error restoring page"
+msgstr "Kesalahan saat memulihkan halaman"
+
+msgid "Error purging page"
+msgstr "Kesalahan saat menghapus halaman secara permanen"
+
+msgid "Error saving page"
+msgstr "Kesalahan saat menyimpan halaman"
+
+msgid "Error trashing shared element"
+msgstr "Kesalahan saat memindahkan elemen bersama ke sampah"
+
+msgid "Error restoring shared element"
+msgstr "Kesalahan memulihkan elemen bersama"
+
+msgid "Error purging shared element"
+msgstr "Kesalahan saat menghapus elemen bersama secara permanen"
+
+msgid "Error saving shared element"
+msgstr "Terjadi kesalahan saat menyimpan elemen bersama"
+
+msgid "Error fetching shared elements"
+msgstr "Kesalahan mengambil elemen bersama"
+
+msgid "Error trashing file"
+msgstr "Kesalahan saat memindahkan file ke sampah"
+
+msgid "Error restoring file"
+msgstr "Kesalahan memulihkan file"
+
+msgid "Error purging file"
+msgstr "Kesalahan saat menghapus file secara permanen"
+
+msgid "Error fetching files"
+msgstr "Kesalahan mengambil file"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "%{num} entri dipindahkan ke tempat sampah"
 
-msgid "publish"
-msgstr "Penerbitan"
+msgid "Delete"
+msgstr "Hapus"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI dapat membuat halaman dan konten berdasarkan masukan Anda dan "
+"menambahkannya ke pohon halaman"
+
+msgid "Generate page based on prompt"
+msgstr "Hasilkan halaman berdasarkan permintaan"
+
+msgid "view"
+msgstr "Tampilan"
+
+msgid "List"
+msgstr "Daftar"
+
+msgid "status"
+msgstr "Status"
 
 msgid "All"
 msgstr "Semua"
+
+msgid "Enabled"
+msgstr "Diaktifkan"
+
+msgid "Hidden"
+msgstr "Tersembunyi"
+
+msgid "Disabled"
+msgstr "Dinonaktifkan"
+
+msgid "cache"
+msgstr "Cache"
+
+msgid "No cache"
+msgstr "Tidak ada cache"
+
+msgid "translation"
+msgstr "Terjemahan"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"AI dapat menemukan dan mengelola elemen bersama berdasarkan masukan Anda"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "AI dapat menemukan dan mengelola file media berdasarkan masukan Anda"
+
+msgid "publish"
+msgstr "Penerbitan"
 
 msgid "Scheduled"
 msgstr "Terjadwal"
@@ -1648,45 +1738,54 @@ msgstr "Hanya di sampah"
 msgid "Edited by me"
 msgstr "Diedit oleh saya"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "Bahasa"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Digabungkan dengan perubahan dari %{editor}"
 
-msgid "No cache"
-msgstr "Tidak ada cache"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} jam"
 
-msgid "Disabled"
-msgstr "Dinonaktifkan"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Aktifkan"
 
-msgid "Enabled"
-msgstr "Diaktifkan"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Nonaktifkan"
 
-msgid "Error saving page"
-msgstr "Kesalahan saat menyimpan halaman"
+msgid "Clear cache"
+msgstr "Bersihkan cache"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Halaman hanya dihapus sebagai halaman utuh dalam bahasa sumbernya"
 
-msgid "Error trashing page"
-msgstr "Kesalahan saat memindahkan halaman ke sampah"
+msgid "Ignore changes"
+msgstr "Abaikan perubahan"
+
+msgid "Delete this language"
+msgstr "Hapus bahasa ini"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr ""
+"Halaman dalam bahasa sumbernya hanya dapat dihapus sebagai halaman utuh"
+
+msgid "Restore this language"
+msgstr "Pulihkan bahasa ini"
+
+msgid "Purge language"
+msgstr "Hapus permanen bahasa"
 
 msgid "Error restoring language"
 msgstr "Kesalahan memulihkan bahasa"
 
-msgid "Error restoring page"
-msgstr "Kesalahan saat memulihkan halaman"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Semua subhalaman dari halaman-halaman ini juga akan dihapus permanen."
-
-msgid "Error purging page"
-msgstr "Kesalahan saat menghapus halaman secara permanen"
 
 msgid "Cache cleared"
 msgstr "Cache dibersihkan"
@@ -1701,6 +1800,9 @@ msgstr "Terjadi kesalahan saat membersihkan cache"
 msgid "%{num} page could not be updated"
 msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num} halaman tidak dapat diperbarui"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Perubahan massal halaman dibatasi hingga %{count} halaman"
 
 msgid "Insert"
 msgstr "Sisipkan"
@@ -1717,9 +1819,6 @@ msgstr "Setelah"
 msgid "Error inserting page"
 msgstr "Kesalahan memasukkan halaman"
 
-msgid "Error fetching page"
-msgstr "Kesalahan saat mengambil halaman"
-
 msgid "Error copying page"
 msgstr "Kesalahan saat menyalin halaman"
 
@@ -1728,6 +1827,33 @@ msgstr "Kesalahan memindahkan halaman"
 
 msgid "Page moved"
 msgstr "Halaman dipindahkan"
+
+msgid "Paste before"
+msgstr "Tempel sebelum"
+
+msgid "Paste after"
+msgstr "Tempel setelah"
+
+msgid "Access roles updated"
+msgstr "Peran akses diperbarui"
+
+msgid "Error updating access roles"
+msgstr "Gagal memperbarui peran akses"
+
+msgid "Backend roles updated"
+msgstr "Peran backend diperbarui"
+
+msgid "Error updating CMS permissions"
+msgstr "Kesalahan saat memperbarui izin CMS"
+
+msgid "All languages"
+msgstr "Semua bahasa"
+
+msgid "No languages"
+msgstr "Tidak ada bahasa"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Kesalahan saat memeriksa sesi, silakan coba lagi"
@@ -1765,6 +1891,18 @@ msgid "At most %{num} row is allowed"
 msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "Maksimal %{num} baris diizinkan"
 
+msgid "Done"
+msgstr "Selesai"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Respons terputus dan mungkin tidak lengkap."
+
+msgid "Sorry, something went wrong."
+msgstr "Maaf, ada yang tidak beres."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Izin ditolak"
 
@@ -1786,6 +1924,21 @@ msgstr[0] "%{num} terjemahan gagal"
 
 msgid "Translation finished"
 msgstr "Terjemahan selesai"
+
+msgid "Users"
+msgstr "Pengguna"
+
+msgid "Go to pages"
+msgstr "Buka halaman"
+
+msgid "Go to media"
+msgstr "Buka media"
+
+msgid "Go to shared elements"
+msgstr "Buka elemen bersama"
+
+msgid "Go to users"
+msgstr "Buka pengguna"
 
 msgctxt "cs"
 msgid "main"
@@ -1867,10 +2020,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Sudah ada"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr ""
-"Halaman dalam bahasa sumbernya hanya dapat dihapus sebagai halaman utuh"
-
 msgid "Delete language"
 msgstr "Hapus bahasa"
 
@@ -1909,36 +2058,17 @@ msgstr ""
 "Tidak ada yang perlu diterjemahkan, halaman sudah terbaru atau sedang "
 "diterjemahkan"
 
-msgid "Error adding access value"
-msgstr "Terjadi kesalahan saat menambahkan nilai akses"
+msgid "usage"
+msgstr "penggunaan"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Pembatasan yang ada tidak diubah dan akan terus merujuk pada nilai akses "
-"yang dihapus permanen."
+msgid "Used by pages"
+msgstr "Digunakan oleh halaman"
 
-msgid "Error purging access values"
-msgstr "Kesalahan saat menghapus nilai akses secara permanen"
+msgid "Unused"
+msgstr "Tidak digunakan"
 
 msgid "Roles"
 msgstr "Peran"
-
-msgid "Add access value"
-msgstr "Tambahkan nilai akses"
-
-msgid "Access value"
-msgstr "Nilai akses"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Nama peran yang dapat diberikan ke halaman dan pengguna"
-
-msgid "Add"
-msgstr "Tambahkan"
-
-msgid "Error fetching element"
-msgstr "Kesalahan saat mengambil elemen"
 
 msgid "Element saved successfully"
 msgstr "Elemen berhasil disimpan"
@@ -1946,35 +2076,16 @@ msgstr "Elemen berhasil disimpan"
 msgid "Error saving element"
 msgstr "Kesalahan saat menyimpan elemen"
 
-msgid "Element"
-msgstr "Elemen"
+msgid "File saved successfully"
+msgstr "File berhasil disimpan"
 
-msgid "Used by"
-msgstr "Digunakan oleh"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"AI dapat menemukan dan mengelola elemen bersama berdasarkan masukan Anda"
+msgid "Replace file"
+msgstr "Ganti file"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Tekan Enter atau panah untuk membuka asisten AI dan menyempurnakan konten "
 "dalam obrolan"
-
-msgid "Error fetching file"
-msgstr "Terjadi kesalahan saat mengambil file"
-
-msgid "File saved successfully"
-msgstr "File berhasil disimpan"
-
-msgid "File"
-msgstr "File"
-
-msgid "Replace file"
-msgstr "Ganti file"
-
-msgid "AI can find and manage media files based on your input"
-msgstr "AI dapat menemukan dan mengelola file media berdasarkan masukan Anda"
 
 msgid "Invalid e-mail address"
 msgstr "Alamat email tidak valid"
@@ -2001,9 +2112,6 @@ msgstr "Harap tunggu hingga bahasa dialihkan"
 msgid "Page saved successfully"
 msgstr "Halaman berhasil disimpan"
 
-msgid "Page"
-msgstr "Halaman"
-
 msgid "Source"
 msgstr "Sumber"
 
@@ -2014,45 +2122,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
 
-msgid "view"
-msgstr "Tampilan"
+#~ msgid "Removed"
+#~ msgstr "Dihapus"
 
-msgid "List"
-msgstr "Daftar"
+#~ msgid "Added"
+#~ msgstr "Ditambahkan"
 
-msgid "status"
-msgstr "Status"
+#~ msgid "Updated by other editor"
+#~ msgstr "Diedit oleh editor lain"
 
-msgid "Hidden"
-msgstr "Tersembunyi"
+#~ msgid "Overwritten"
+#~ msgstr "Tertimpa"
 
-msgid "cache"
-msgstr "Cache"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Transkripsi hanya tersedia untuk file audio dan video"
 
-msgid "translation"
-msgstr "Terjemahan"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Skala %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Hasilkan halaman berdasarkan permintaan"
+#~ msgid "Previous edit"
+#~ msgstr "Hasil edit sebelumnya"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"AI dapat membuat halaman dan konten berdasarkan masukan Anda dan "
-"menambahkannya ke pohon halaman"
+#~ msgid "No video element found"
+#~ msgstr "Tidak ditemukan elemen video"
 
-msgid "usage"
-msgstr "penggunaan"
+#~ msgid "Apply recursively"
+#~ msgstr "Terapkan secara rekursif"
 
-msgid "Used by pages"
-msgstr "Digunakan oleh halaman"
+#~ msgid "Element not found"
+#~ msgstr "Elemen tidak ditemukan"
 
-msgid "Unused"
-msgstr "Tidak digunakan"
+#~ msgid "Element published successfully"
+#~ msgstr "Elemen berhasil diterbitkan"
 
-msgid "verified"
-msgstr "terverifikasi"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Elemen dijadwalkan terbit pada %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Kesalahan saat menerbitkan elemen"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Kesalahan saat mengambil elemen"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Tampilan dan kunjungan"

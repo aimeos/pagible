@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "ファイルの文字起こしエラー"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "テキストの翻訳エラー"
 
@@ -30,11 +33,20 @@ msgstr "言語切り替えエラー"
 msgid "The chat assistant is not available."
 msgstr "チャットアシスタントは利用できません。"
 
+msgid "Session expired"
+msgstr "セッションの有効期限が切れました"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "応答を生成中です。完了するまでお待ちください。"
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "リクエストが多すぎます。しばらく待ってから、もう一度試してください。"
+
+msgid "Error copying to clipboard"
+msgstr "クリップボードへのコピーエラー"
+
+msgid "Copied to clipboard"
+msgstr "クリップボードにコピーしました"
 
 msgid "Open commands"
 msgstr "コマンドを開く"
@@ -84,59 +96,53 @@ msgstr "ページをカット"
 msgid "Paste page"
 msgstr "ページをペースト"
 
-msgid "Pages"
-msgstr "ページ"
+msgid "Error adding access value"
+msgstr "アクセス値の追加中にエラーが発生しました"
 
-msgid "Go to pages"
-msgstr "ページへ移動"
+msgid "Add access value"
+msgstr "アクセス値の追加"
 
-msgid "Media"
-msgstr "メディア"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "メディアへ移動"
+msgid "Access value"
+msgstr "アクセス値"
 
-msgid "Shared elements"
-msgstr "共有要素"
+msgid "Role name which can be assigned to pages and users"
+msgstr "ページやユーザーに割り当てられるロール名"
 
-msgid "Go to shared elements"
-msgstr "共有要素へ移動"
+msgid "Cancel"
+msgstr "キャンセル"
 
-msgid "Users"
-msgstr "ユーザー"
+msgid "Add"
+msgstr "追加"
 
-msgid "Go to users"
-msgstr "ユーザーへ移動"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"既存の制限は変更されず、完全に削除されたアクセス値を引き続き参照します。"
 
-msgid "All languages"
-msgstr "すべての言語"
+msgid "Error purging access values"
+msgstr "アクセス値の完全削除中にエラーが発生しました"
 
-msgid "Selected languages"
-msgstr "選択した言語"
+msgid "Toggle selection"
+msgstr "選択を切り替える"
 
-msgid "No languages"
-msgstr "言語なし"
+msgid "Purge"
+msgstr "完全に削除"
 
-msgid "Access roles updated"
-msgstr "アクセスロールを更新しました"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "バックエンドのロールを更新しました"
-
-msgid "Error updating access roles"
-msgstr "アクセスロールの更新中にエラーが発生しました"
-
-msgid "Error updating CMS permissions"
-msgstr "CMS権限の更新中にエラーが発生しました"
-
-msgid "User created"
-msgstr "ユーザーを作成しました"
+msgid "No entries found"
+msgstr "エントリーが見つかりません"
 
 msgid "Error creating user"
 msgstr "ユーザーの作成中にエラーが発生しました"
 
-msgid "Error fetching access roles"
-msgstr "アクセスロールの取得エラー"
+msgid "User created"
+msgstr "ユーザーを作成しました"
 
 msgid "Error fetching user access roles"
 msgstr "ユーザーのアクセスロールの取得中にエラーが発生しました"
@@ -183,14 +189,17 @@ msgstr "編集可能な言語"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "ユーザーが変更できるページ、要素、ファイルの言語"
 
-msgid "No entries found"
-msgstr "エントリーが見つかりません"
+msgid "Selected languages"
+msgstr "選択した言語"
 
 msgid "Actions"
 msgstr "操作"
 
 msgid "Close"
 msgstr "閉じる"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "何をお手伝いしましょうか？"
@@ -207,11 +216,26 @@ msgstr "ヘルプを表示"
 msgid "Send"
 msgstr "送信"
 
-msgid "Dictate"
-msgstr "ディクテーション"
-
 msgid "Help"
 msgstr "ヘルプ"
+
+msgid "Failed to load user"
+msgstr "ユーザーのロードに失敗しました"
+
+msgid "Logout failed"
+msgstr "ログアウトに失敗しました"
+
+msgid "Toggle light/dark mode"
+msgstr "明暗モードの切り替え"
+
+msgid "Switch language"
+msgstr "言語を切り替える"
+
+msgid "User menu"
+msgstr "ユーザーメニュー"
+
+msgid "Logout"
+msgstr "ログアウト"
 
 msgid "Used elements"
 msgstr "使用された要素"
@@ -234,6 +258,9 @@ msgstr "編集者"
 msgid "created"
 msgstr "作成日時"
 
+msgid "verified"
+msgstr "確認済み"
+
 msgid "updated"
 msgstr "更新日時"
 
@@ -255,6 +282,9 @@ msgstr "設定"
 msgid "Content"
 msgstr "内容"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "%{editor} からの競合"
 
@@ -267,12 +297,6 @@ msgstr "変更を取り消す"
 msgid "Changes"
 msgstr "変更点"
 
-msgid "Removed"
-msgstr "削除されました"
-
-msgid "Added"
-msgstr "追加されました"
-
 msgid "Use theirs"
 msgstr "相手の変更を使用"
 
@@ -282,27 +306,11 @@ msgstr "自分の変更を保持"
 msgid "Merge both"
 msgstr "両方を結合する"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "応答が中断されたため、不完全な可能性があります。"
-
-msgid "Sorry, something went wrong."
-msgstr "申し訳ありませんが、問題が発生しました。"
-
-msgid "Done"
-msgstr "完了"
-
 msgid "AI Assistant"
 msgstr "AIアシスタント"
 
 msgid "New chat"
 msgstr "新しいチャット"
-
-msgid "Thinking ..."
-msgstr "考え中 ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "コピー"
 
 msgid "Send a message ..."
 msgstr "メッセージを入力 ..."
@@ -313,11 +321,30 @@ msgstr "チャットメッセージ"
 msgid "Stop"
 msgstr "停止"
 
+msgid "Thinking ..."
+msgstr "考え中 ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "コピー"
+
 msgid "Go to"
 msgstr "移動"
 
+msgid "Pages"
+msgstr "ページ"
+
+msgid "Media"
+msgstr "メディア"
+
+msgid "Shared elements"
+msgstr "共有要素"
+
 msgid "New"
 msgstr "新規"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "コマンド"
@@ -337,20 +364,17 @@ msgstr "検索に失敗しました。もう一度お試しください"
 msgid "No results"
 msgstr "結果がありません"
 
-msgid "Purge"
-msgstr "完全に削除"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
 "restored:"
 msgstr[0] "次の%{num}件の項目は完全に削除され、復元できません："
 
-msgid "Cancel"
-msgstr "キャンセル"
-
 msgid "Menu"
 msgstr "メニュー"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "履歴を見る"
@@ -358,20 +382,35 @@ msgstr "履歴を見る"
 msgid "View merge changes"
 msgstr "マージの変更を確認する"
 
-msgid "Publish"
-msgstr "公開"
-
-msgid "Publish & Close"
-msgstr "公開して閉じる"
-
-msgid "Schedule"
-msgstr "予約"
-
-msgid "Schedule & Close"
-msgstr "予約して閉じる"
-
 msgid "Toggle side menu"
 msgstr "サイドメニューの切り替え"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Type"
+msgstr "タイプ"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "要素"
+
+msgid "Versions"
+msgstr "バージョン"
+
+msgid "Published"
+msgstr "公開済み"
+
+msgid "Element"
+msgstr "要素"
+
+msgid "File"
+msgstr "ファイル"
+
+msgid "Page"
+msgstr "ページ"
 
 msgid "yes"
 msgstr "はい"
@@ -379,29 +418,23 @@ msgstr "はい"
 msgid "no"
 msgstr "いいえ"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "参照の取得エラー"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "名称"
 
 msgid "Restricted"
 msgstr "制限付き"
 
-msgid "Elements"
-msgstr "要素"
+msgid "Used by"
+msgstr "使用箇所"
 
-msgid "Type"
-msgstr "タイプ"
+msgid "Error recording audio"
+msgstr "録音エラー"
 
-msgid "Versions"
-msgstr "バージョン"
-
-msgid "Published"
-msgstr "公開済み"
+msgid "Dictate"
+msgstr "ディクテーション"
 
 msgid "Edit properties"
 msgstr "プロパティを編集"
@@ -428,44 +461,17 @@ msgstr "要素のコンテンツの言語。すべての言語で使用する場
 msgid "Error adding shared element"
 msgstr "共有要素の追加エラー"
 
-msgid "Error trashing shared element"
-msgstr "共有要素をゴミ箱に移動中にエラーが発生しました"
-
-msgid "Error restoring shared element"
-msgstr "共有要素の復元エラー"
-
-msgid "Error publishing shared element"
-msgstr "共有要素の公開エラー"
-
-msgid "Error purging shared element"
-msgstr "共有要素の完全削除中にエラーが発生しました"
-
-msgid "Error saving shared element"
-msgstr "共有要素の保存中にエラーが発生しました"
-
-msgid "Error fetching shared elements"
-msgstr "共有要素の取得エラー"
-
-msgid "Toggle selection"
-msgstr "選択を切り替える"
+msgid "Reload elements"
+msgstr "要素を再読み込み"
 
 msgid "Add element"
 msgstr "要素を追加する"
-
-msgid "Reload elements"
-msgstr "要素を再読み込み"
 
 msgid "Translate"
 msgstr "翻訳する"
 
 msgid "Generate text"
 msgstr "テキストの生成"
-
-msgid "Updated by other editor"
-msgstr "別の編集者によって更新されました"
-
-msgid "Overwritten"
-msgstr "上書きされました"
 
 msgid "Mobile"
 msgstr "モバイル"
@@ -503,8 +509,35 @@ msgstr "編集"
 msgid "Remove"
 msgstr "取り除く"
 
-msgid "Error adding file %{path}"
-msgstr "ファイル %{path} の追加エラー"
+msgid "Unsupported file type"
+msgstr "サポートされていないファイル形式"
+
+msgid "Add files"
+msgstr "ファイルの追加"
+
+msgid "Add file"
+msgstr "ファイルを追加する"
+
+msgid "Add files from URLs"
+msgstr "URLからファイルを追加する"
+
+msgid "Add file from URL"
+msgstr "URLからファイルを追加"
+
+msgid "Create file"
+msgstr "ファイル作成"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "ファイルのアップロード"
+
+msgid "Drop files here"
+msgstr "ここにファイルをドロップします"
+
+msgid "Drop file here to upload"
+msgstr "ここにファイルをドロップしてアップロードします"
 
 msgid "Error creating file"
 msgstr "ファイル作成エラー"
@@ -530,38 +563,11 @@ msgstr "使用画像"
 msgid "Select images"
 msgstr "画像を選択"
 
-msgid "Error copying to clipboard"
-msgstr "クリップボードへのコピーエラー"
-
-msgid "Copied to clipboard"
-msgstr "クリップボードにコピーしました"
-
 msgid "Error describing file"
 msgstr "ファイルの説明エラー"
 
-msgid "Error saving file"
-msgstr "ファイル保存エラー"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "文字起こしはオーディオファイルとビデオファイルでのみ利用できます。"
-
-msgid "Name to find the file in the media list"
-msgstr "メディアリストでファイルを見つけるための名前"
-
-msgid "Language of the file content, choose none if used in all languages"
-msgstr "ファイルのコンテンツの言語。すべての言語で使用する場合は「なし」を選択"
-
-msgid "Copy URL"
-msgstr "URLをコピー"
-
 msgid "Descriptions"
 msgstr "説明"
-
-msgid "Translate text"
-msgstr "テキストを翻訳する"
-
-msgid "Generate description"
-msgstr "説明文の作成"
 
 msgid "Description (%{lang})"
 msgstr "説明 (%{lang})"
@@ -572,92 +578,32 @@ msgstr ""
 "スクリーンリーダーや検索エンジン向けの代替テキスト。キャプションとしても使用"
 "されます"
 
-msgid "Transcriptions"
-msgstr "文字起こし"
+msgid "Translate text"
+msgstr "テキストを翻訳する"
 
-msgid "Transcribe file content"
-msgstr "ファイルの内容を文字起こし"
+msgid "Generate description"
+msgstr "説明文の作成"
 
-msgid "Transcription (%{lang})"
-msgstr "文字起こし (%{lang})"
+msgid "Error saving file"
+msgstr "ファイル保存エラー"
 
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr "WebVTT形式の音声テキスト。字幕とトランスクリプトとして表示されます"
+msgid "Name to find the file in the media list"
+msgstr "メディアリストでファイルを見つけるための名前"
 
-msgid "Original ratio"
-msgstr "オリジナル比率"
+msgid "Language of the file content, choose none if used in all languages"
+msgstr "ファイルのコンテンツの言語。すべての言語で使用する場合は「なし」を選択"
 
-msgid "No ratio"
-msgstr "比率なし"
-
-msgid "Square"
-msgstr "正方形"
+msgid "Copy URL"
+msgstr "URLをコピー"
 
 msgid "Error downloading image"
 msgstr "画像のダウンロード中にエラーが発生しました"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "画像編集エラー"
-
-msgid "Select area"
-msgstr "エリアを選択"
-
-msgid "Crop selected area"
-msgstr "選択範囲を切り抜く"
-
-msgid "Erase selected area"
-msgstr "選択領域の消去"
-
-msgid "Edit image"
-msgstr "画像を編集する"
-
-msgid "Describe the changes"
-msgstr "変更内容を記述"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "画像で変更する内容を記述してください。例: 空を青くする"
-
-msgid "Remove background"
-msgstr "背景を取り除く"
-
-msgid "Expand image"
-msgstr "画像を拡張"
-
-msgid "Upscale image"
-msgstr "画像を高解像度化"
-
-msgid "Scale %{factor}"
-msgstr "スケール%{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "反時計回りに回転"
-
-msgid "Rotate clockwise"
-msgstr "時計回りに回転させる"
-
-msgid "Flip horizontally"
-msgstr "水平に反転"
-
-msgid "Flip vertically"
-msgstr "垂直に反転"
-
-msgid "Convert to monochrome"
-msgstr "モノクロに変換する"
-
-msgid "Download"
-msgstr "ダウンロード"
-
-msgid "Undo"
-msgstr "元に戻す"
-
-msgid "Previous edit"
-msgstr "前回の編集"
-
-msgid "Original"
-msgstr "オリジナル"
-
-msgid "No video element found"
-msgstr "ビデオ要素が見つかりません"
 
 msgid "Video not loaded yet"
 msgstr "動画はまだ読み込まれていません"
@@ -686,36 +632,65 @@ msgstr "カバー画像として使用"
 msgid "Upload cover image"
 msgstr "カバー画像のアップロード"
 
-msgid "Error trashing file"
-msgstr "ファイルをゴミ箱に移動中にエラーが発生しました"
+msgid "Original ratio"
+msgstr "オリジナル比率"
 
-msgid "Error restoring file"
-msgstr "ファイルの復元エラー"
+msgid "No ratio"
+msgstr "比率なし"
 
-msgid "Error publishing file"
-msgstr "ファイル公開エラー"
+msgid "Square"
+msgstr "正方形"
 
-msgid "Error purging file"
-msgstr "ファイルの完全削除中にエラーが発生しました"
+msgid "Rotate counter-clockwise"
+msgstr "反時計回りに回転"
 
-msgid "Error fetching files"
-msgstr "ファイル取得エラー"
+msgid "Rotate clockwise"
+msgstr "時計回りに回転させる"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "%{num} 件のファイルの説明を翻訳しました"
+msgid "Flip horizontally"
+msgstr "水平に反転"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "%{done} / %{total} 件のファイルの後に説明の翻訳エラーが発生しました"
+msgid "Flip vertically"
+msgstr "垂直に反転"
 
-msgid "Error translating descriptions"
-msgstr "説明の翻訳エラー"
+msgid "Convert to monochrome"
+msgstr "モノクロに変換する"
 
-msgid "No missing descriptions to translate"
-msgstr "翻訳が必要な未設定の説明はありません"
+msgid "Select area"
+msgstr "エリアを選択"
 
-msgid "Translate descriptions"
-msgstr "説明を翻訳"
+msgid "Crop selected area"
+msgstr "選択範囲を切り抜く"
+
+msgid "Erase selected area"
+msgstr "選択領域の消去"
+
+msgid "Edit image"
+msgstr "画像を編集する"
+
+msgid "Remove background"
+msgstr "背景を取り除く"
+
+msgid "Expand image"
+msgstr "画像を拡張"
+
+msgid "Upscale image"
+msgstr "画像を高解像度化"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "ダウンロード"
+
+msgid "Undo"
+msgstr "元に戻す"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "オリジナル"
 
 msgid "Reload files"
 msgstr "ファイルを再読み込み"
@@ -723,14 +698,36 @@ msgstr "ファイルを再読み込み"
 msgid "Grid view"
 msgstr "グリッドビュー"
 
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+
 msgid "Protect access"
 msgstr "ページのアクセス権で保護"
 
 msgid "Only visitors allowed to view the page using the file can download it"
 msgstr "ファイルを含むページの閲覧が許可された訪問者のみがダウンロードできます"
 
-msgid "Add files"
-msgstr "ファイルの追加"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "文字起こし"
+
+msgid "Transcription (%{lang})"
+msgstr "文字起こし (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "WebVTT形式の音声テキスト。字幕とトランスクリプトとして表示されます"
+
+msgid "Transcribe file content"
+msgstr "ファイルの内容を文字起こし"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "少なくとも1つのURLが255文字を超えています"
@@ -741,14 +738,14 @@ msgstr "少なくとも1つのファイルが \"%{mime}*\" 型ではありませ
 msgid "The file is not of type \"%{mime}*\""
 msgstr "ファイルのタイプが \"%{mime}*\" ではありません。"
 
-msgid "Add files from URLs"
-msgstr "URLからファイルを追加する"
-
-msgid "Add file"
-msgstr "ファイルを追加する"
+msgid "Error adding file %{path}"
+msgstr "ファイル %{path} の追加エラー"
 
 msgid "Enter one URL per line"
 msgstr "1行に1つのURLを入力"
+
+msgid "Enter URL"
+msgstr "URLを入力"
 
 msgid "URLs"
 msgstr "URL"
@@ -756,9 +753,6 @@ msgstr "URL"
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr ""
 "これらのURLからファイルがダウンロードされ、メディアリストに追加されます"
-
-msgid "Enter URL"
-msgstr "URLを入力"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "このURLからファイルがダウンロードされ、メディアリストに追加されます"
@@ -844,12 +838,6 @@ msgstr "ブロックが追加されました"
 msgid "Block removed"
 msgstr "ブロックが削除されました"
 
-msgid "Keep current position"
-msgstr "現在位置を維持する"
-
-msgid "Keep current value"
-msgstr "現在の値を維持する"
-
 msgid "Previous version: Latest saved version"
 msgstr "以前のバージョン: 最新の保存バージョン"
 
@@ -864,6 +852,12 @@ msgstr "選択した変更を元に戻す"
 
 msgid "Restore previous version"
 msgstr "以前のバージョンを復元する"
+
+msgid "Keep current position"
+msgstr "現在位置を維持する"
+
+msgid "Keep current value"
+msgstr "現在の値を維持する"
 
 msgid "Previous value"
 msgstr "以前の値"
@@ -886,6 +880,9 @@ msgstr "画像プレビュー"
 msgid "Close preview"
 msgstr "プレビューを閉じる"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "テーブルのプレビュー"
 
@@ -893,17 +890,36 @@ msgid "%{num} row omitted"
 msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} 行が省略されました"
 
+msgid "Describe the changes"
+msgstr "変更内容を記述"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "画像で変更する内容を記述してください。例: 空を青くする"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "画像のこの辺に追加するピクセル数"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "上"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "左"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "右"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "下"
+
 msgid "Close navigation"
 msgstr "ナビゲーションを閉じる"
 
 msgid "Open navigation"
 msgstr "ナビゲーションを開く"
-
-msgid "Delete"
-msgstr "削除"
-
-msgid "Restore"
-msgstr "復元"
 
 msgid "Updated by another user"
 msgstr "別のユーザーによって更新されました"
@@ -954,6 +970,9 @@ msgstr "キーボードショートカット"
 msgid "Error changing page access"
 msgstr "ページアクセス変更時のエラー"
 
+msgid "Error fetching access roles"
+msgstr "アクセスロールの取得エラー"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "アクセスの変更はキャッシュの有効期限が切れた直後に有効になります"
 
@@ -979,15 +998,16 @@ msgstr "アクセス"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "これらのロールのいずれかを持つ訪問者のみがページを閲覧できます"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "ページの一括変更は %{count} ページに制限されています"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
 
-msgid "Apply recursively"
-msgstr "再帰的に適用する"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "%{num} ページにアクセス設定を適用します。"
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "選択したプロパティを %{num} ページに適用します。"
+msgid "Error fetching content elements"
+msgstr "コンテンツ要素の取得中にエラーが発生しました"
 
 msgid "Change status"
 msgstr "ステータス変更"
@@ -1056,37 +1076,32 @@ msgstr "ドメイン"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "ページが公開されるドメイン。例: example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "有効にする"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "選択したプロパティを %{num} ページに適用します。"
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "無効にする"
+msgid "Make shared"
+msgstr "共有する"
 
-msgid "Clear cache"
-msgstr "キャッシュをクリア"
+msgid "Replace with local copy"
+msgstr "ローカルコピーに置き換える"
 
-msgid "Ignore changes"
-msgstr "変更を無視"
+msgctxt "text element"
+msgid "Split"
+msgstr "分割"
 
-msgid "Delete this language"
-msgstr "この言語を削除"
+msgid "Merge"
+msgstr "マージ"
 
-msgid "Restore this language"
-msgstr "この言語を復元"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "カット"
 
-msgid "Purge language"
-msgstr "言語を完全に削除"
+msgid "Paste"
+msgstr "ペースト"
 
 msgid "Content element not found"
 msgstr "コンテンツ要素が見つかりません"
-
-msgid "Not available for this content element"
-msgstr "このコンテンツ要素では使用できません。"
-
-msgid "Error splitting text"
-msgstr "テキストの分割エラー"
 
 msgid "Describe the task you want to perform"
 msgstr "実行したいタスクを記述してください"
@@ -1103,40 +1118,8 @@ msgstr "AIは入力内容に基づいてコンテンツを追加・改善でき�
 msgid "It can take a long time depending on the task and content size"
 msgstr "タスクやコンテンツのサイズによっては、長い時間がかかることがあります。"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "カット"
-
-msgid "Paste"
-msgstr "ペースト"
-
-msgid "Merge"
-msgstr "マージ"
-
 msgid "Move element"
 msgstr "要素を移動"
-
-msgid "Paste before"
-msgstr "前に貼り付け"
-
-msgid "Paste after"
-msgstr "後に貼り付け"
-
-msgid "Insert before"
-msgstr "前に挿入"
-
-msgid "Insert after"
-msgstr "後に挿入"
-
-msgid "Make shared"
-msgstr "共有する"
-
-msgid "Replace with local copy"
-msgstr "ローカルコピーに置き換える"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "分割"
 
 msgid "Double-click to edit"
 msgstr "ダブルクリックで編集"
@@ -1146,6 +1129,9 @@ msgstr "プレビューモード"
 
 msgid "Not CMS content"
 msgstr "CMSコンテンツではない"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "詳細"
@@ -1216,37 +1202,6 @@ msgstr "最新"
 msgid "Error fetching translation states"
 msgstr "翻訳状態の取得エラー"
 
-msgid "Error adding root page"
-msgstr "ルートページの追加エラー"
-
-msgid "Error translating page"
-msgstr "ページの翻訳エラー"
-
-msgid "Error adding language"
-msgstr "言語の追加エラー"
-
-msgid "Error fetching pages"
-msgstr "ページ取得エラー"
-
-msgid "Error searching pages"
-msgstr "ページの検索中にエラーが発生しました"
-
-msgid "%{num} minute"
-msgid_plural "%{num} minutes"
-msgstr[0] "%{num} 分"
-
-msgid "Translating into %{langs}"
-msgstr "%{langs} に翻訳中"
-
-msgid "Add page"
-msgstr "ページ追加"
-
-msgid "Reload page tree"
-msgstr "ページツリーの再読み込み"
-
-msgid "Translating %{done} of %{total}"
-msgstr "翻訳中 %{done} / %{total}"
-
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "移動には矢印キーを使用してください。順序を変更するには、Altキーと矢印キーを同"
@@ -1262,18 +1217,48 @@ msgstr ""
 msgid "Indented to level %{level}, position %{position} of %{total}"
 msgstr "レベル %{level} にインデントしました（%{total} 件中 %{position} 番目）"
 
+msgid "Error adding root page"
+msgstr "ルートページの追加エラー"
+
+msgid "Error translating page"
+msgstr "ページの翻訳エラー"
+
+msgid "Error adding language"
+msgstr "言語の追加エラー"
+
+msgid "Error fetching pages"
+msgstr "ページ取得エラー"
+
+msgid "Error searching pages"
+msgstr "ページの検索中にエラーが発生しました"
+
+msgid "Reload page tree"
+msgstr "ページツリーの再読み込み"
+
+msgid "Add page"
+msgstr "ページ追加"
+
+msgid "Translating %{done} of %{total}"
+msgstr "翻訳中 %{done} / %{total}"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} 分"
+
+msgid "Translating into %{langs}"
+msgstr "%{langs} に翻訳中"
+
 msgid "Toggle child nodes"
 msgstr "子ノードの切り替え"
 
 msgid "Hidden in navigation"
 msgstr "ナビゲーションで非表示"
 
+msgid "Restore"
+msgstr "復元"
+
 msgid "Create"
 msgstr "作成"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "%{num} ページにアクセス設定を適用します。"
 
 msgid "Password"
 msgstr "パスワード"
@@ -1284,14 +1269,20 @@ msgstr "パスワードを非表示にする"
 msgid "Show password"
 msgstr "パスワードを表示"
 
+msgid "Publish"
+msgstr "公開"
+
+msgid "Publish & Close"
+msgstr "公開して閉じる"
+
+msgid "Schedule"
+msgstr "予約"
+
+msgid "Schedule & Close"
+msgstr "予約して閉じる"
+
 msgid "You are not signed in yet"
 msgstr "まだサインインしていません"
-
-msgid "Session expired"
-msgstr "セッションの有効期限が切れました"
-
-msgid "Logout"
-msgstr "ログアウト"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1326,9 +1317,6 @@ msgstr "%{lang} の要素のみ"
 
 msgid "Uncategorized"
 msgstr "未分類"
-
-msgid "Error fetching content elements"
-msgstr "コンテンツ要素の取得中にエラーが発生しました"
 
 msgid "General"
 msgstr "一般"
@@ -1384,6 +1372,9 @@ msgstr "改行"
 msgid "Recall previous messages"
 msgstr "以前のメッセージを呼び出す"
 
+msgid "Row %{row}, column %{col}"
+msgstr "%{row}行目、%{col}列目"
+
 msgid "Translate into"
 msgstr "翻訳先"
 
@@ -1420,20 +1411,17 @@ msgstr "破棄"
 msgid "Save & leave"
 msgstr "保存して退出"
 
-msgid "Failed to load user"
-msgstr "ユーザーのロードに失敗しました"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "ログアウトに失敗しました"
+msgid "Not available for this content element"
+msgstr "このコンテンツ要素では使用できません。"
 
-msgid "Toggle light/dark mode"
-msgstr "明暗モードの切り替え"
+msgid "Error splitting text"
+msgstr "テキストの分割エラー"
 
-msgid "Switch language"
-msgstr "言語を切り替える"
-
-msgid "User menu"
-msgstr "ユーザーメニュー"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "改善中に変更された要素はそのまま保持されました"
@@ -1441,11 +1429,14 @@ msgstr "改善中に変更された要素はそのまま保持されました"
 msgid "Error refining content"
 msgstr "コンテンツの改善エラー"
 
-msgid "Element not found"
-msgstr "要素が見つかりません"
-
 msgid "Element is already shared"
 msgstr "要素はすでに共有されています"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "要素を共有にできません"
@@ -1453,20 +1444,32 @@ msgstr "要素を共有にできません"
 msgid "Element is not shared"
 msgstr "要素は共有されていません"
 
-msgid "Element published successfully"
-msgstr "要素を公開しました"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "要素は %{date} に公開予定です"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "要素の公開中にエラーが発生しました"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "共有要素の公開エラー"
+
+msgid "Error fetching file"
+msgstr "ファイルの取得に失敗しました"
 
 msgid "File published successfully"
 msgstr "ファイルを公開しました"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "ファイルは %{date} に公開予定です"
+
+msgid "Error publishing file"
+msgstr "ファイル公開エラー"
+
+msgid "Error fetching page"
+msgstr "ページ取得エラー"
 
 msgid "Page published successfully"
 msgstr "ページを公開しました"
@@ -1489,26 +1492,14 @@ msgstr "バージョンデータがありません"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "無効なフィールドがあります。先にエラーを解決してください"
 
-msgid "Error recording audio"
-msgstr "録音エラー"
-
 msgid "Value must be a hex color code"
 msgstr "値は16進数のカラーコードでなければなりません。"
 
 msgid "File is required"
 msgstr "ファイルが必要"
 
-msgid "Add file from URL"
-msgstr "URLからファイルを追加"
-
-msgid "Create file"
-msgstr "ファイル作成"
-
-msgid "Upload file"
-msgstr "ファイルのアップロード"
-
-msgid "Drop file here to upload"
-msgstr "ここにファイルをドロップしてアップロードします"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "名称"
@@ -1516,20 +1507,35 @@ msgstr "名称"
 msgid "description"
 msgstr "説明"
 
-msgid "Drop files here"
-msgstr "ここにファイルをドロップします"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "地図上の位置"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "地図をクリックして位置を設定してください"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "位置をクリア"
 
 msgid "Value has invalid format"
 msgstr "値の形式が無効です"
+
+msgid "Insert before"
+msgstr "前に挿入"
+
+msgid "Insert after"
+msgstr "後に挿入"
 
 msgid "Move column"
 msgstr "列を移動する"
@@ -1540,11 +1546,11 @@ msgstr "列の操作"
 msgid "Move row"
 msgstr "行を移動"
 
-msgid "Row %{row}, column %{col}"
-msgstr "%{row}行目、%{col}列目"
-
 msgid "Row actions"
 msgstr "行操作"
+
+msgid "Not a valid URL"
+msgstr "有効なURLではありません"
 
 msgid "None"
 msgstr "なし"
@@ -1555,9 +1561,6 @@ msgstr "スポンサー"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "有効なURLではありません"
-
 msgid "Invalid URL schema configuration"
 msgstr "無効なURLスキーマ設定"
 
@@ -1567,33 +1570,33 @@ msgstr "該当するページはありません"
 msgid "Link attribute"
 msgstr "リンク属性"
 
-msgid "Unsupported file type"
-msgstr "サポートされていないファイル形式"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "説明を翻訳"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "%{num} 件のファイルの説明を翻訳しました"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "%{done} / %{total} 件のファイルの後に説明の翻訳エラーが発生しました"
+
+msgid "Error translating descriptions"
+msgstr "説明の翻訳エラー"
+
+msgid "No missing descriptions to translate"
+msgstr "翻訳が必要な未設定の説明はありません"
 
 msgid "Connection failed, please try again"
 msgstr "接続に失敗しました。もう一度お試しください"
 
 msgid "Login failed"
 msgstr "ログインに失敗しました"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "画像のこの辺に追加するピクセル数"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "上"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "左"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "右"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "下"
 
 msgid "Error erasing image part"
 msgstr "画像部分消去エラー"
@@ -1610,15 +1613,100 @@ msgstr "画像の拡張中にエラーが発生しました"
 msgid "Error upscaling image"
 msgstr "画像の高解像度化中にエラーが発生しました"
 
+msgid "Error trashing page"
+msgstr "ページをゴミ箱に移動中にエラーが発生しました"
+
+msgid "Error restoring page"
+msgstr "ページの復元エラー"
+
+msgid "Error purging page"
+msgstr "ページの完全削除中にエラーが発生しました"
+
+msgid "Error saving page"
+msgstr "ページ保存エラー"
+
+msgid "Error trashing shared element"
+msgstr "共有要素をゴミ箱に移動中にエラーが発生しました"
+
+msgid "Error restoring shared element"
+msgstr "共有要素の復元エラー"
+
+msgid "Error purging shared element"
+msgstr "共有要素の完全削除中にエラーが発生しました"
+
+msgid "Error saving shared element"
+msgstr "共有要素の保存中にエラーが発生しました"
+
+msgid "Error fetching shared elements"
+msgstr "共有要素の取得エラー"
+
+msgid "Error trashing file"
+msgstr "ファイルをゴミ箱に移動中にエラーが発生しました"
+
+msgid "Error restoring file"
+msgstr "ファイルの復元エラー"
+
+msgid "Error purging file"
+msgstr "ファイルの完全削除中にエラーが発生しました"
+
+msgid "Error fetching files"
+msgstr "ファイル取得エラー"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "%{num} 件をゴミ箱に移動しました"
 
-msgid "publish"
-msgstr "公開"
+msgid "Delete"
+msgstr "削除"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AIは、あなたの入力に基づいてページとコンテンツを作成し、ページツリーに追加す"
+"ることができます。"
+
+msgid "Generate page based on prompt"
+msgstr "プロンプトに基づいてページを生成する"
+
+msgid "view"
+msgstr "ビュー"
+
+msgid "List"
+msgstr "リスト"
+
+msgid "status"
+msgstr "ステータス"
 
 msgid "All"
 msgstr "すべて"
+
+msgid "Enabled"
+msgstr "有効"
+
+msgid "Hidden"
+msgstr "非表示"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "cache"
+msgstr "キャッシュ"
+
+msgid "No cache"
+msgstr "キャッシュなし"
+
+msgid "translation"
+msgstr "翻訳"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr "AIは入力内容に基づいて共有要素を検索・管理できます"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "AIは入力内容に基づいてメディアファイルを検索・管理できます"
+
+msgid "publish"
+msgstr "公開"
 
 msgid "Scheduled"
 msgstr "予約済み"
@@ -1638,45 +1726,53 @@ msgstr "ゴミ箱のみ"
 msgid "Edited by me"
 msgstr "自分が編集"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "言語"
 
 msgid "Merged with changes from %{editor}"
 msgstr "%{editor} からの変更をマージしました"
 
-msgid "No cache"
-msgstr "キャッシュなし"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} 時間"
 
-msgid "Disabled"
-msgstr "無効"
+msgctxt "page status"
+msgid "Enable"
+msgstr "有効にする"
 
-msgid "Enabled"
-msgstr "有効"
+msgctxt "page status"
+msgid "Disable"
+msgstr "無効にする"
 
-msgid "Error saving page"
-msgstr "ページ保存エラー"
+msgid "Clear cache"
+msgstr "キャッシュをクリア"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "ページ全体の削除は原語でのみ可能です"
 
-msgid "Error trashing page"
-msgstr "ページをゴミ箱に移動中にエラーが発生しました"
+msgid "Ignore changes"
+msgstr "変更を無視"
+
+msgid "Delete this language"
+msgstr "この言語を削除"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "原語のページはページ全体としてのみ削除されます"
+
+msgid "Restore this language"
+msgstr "この言語を復元"
+
+msgid "Purge language"
+msgstr "言語を完全に削除"
 
 msgid "Error restoring language"
 msgstr "言語の復元エラー"
 
-msgid "Error restoring page"
-msgstr "ページの復元エラー"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "これらのページのすべてのサブページも完全に削除されます。"
-
-msgid "Error purging page"
-msgstr "ページの完全削除中にエラーが発生しました"
 
 msgid "Cache cleared"
 msgstr "キャッシュがクリアされました"
@@ -1691,6 +1787,9 @@ msgstr "キャッシュクリアエラー"
 msgid "%{num} page could not be updated"
 msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num} ページを更新できませんでした"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "ページの一括変更は %{count} ページに制限されています"
 
 msgid "Insert"
 msgstr "挿入"
@@ -1707,9 +1806,6 @@ msgstr "後"
 msgid "Error inserting page"
 msgstr "ページ挿入エラー"
 
-msgid "Error fetching page"
-msgstr "ページ取得エラー"
-
 msgid "Error copying page"
 msgstr "ページのコピーエラー"
 
@@ -1718,6 +1814,33 @@ msgstr "ページ移動エラー"
 
 msgid "Page moved"
 msgstr "ページを移動しました"
+
+msgid "Paste before"
+msgstr "前に貼り付け"
+
+msgid "Paste after"
+msgstr "後に貼り付け"
+
+msgid "Access roles updated"
+msgstr "アクセスロールを更新しました"
+
+msgid "Error updating access roles"
+msgstr "アクセスロールの更新中にエラーが発生しました"
+
+msgid "Backend roles updated"
+msgstr "バックエンドのロールを更新しました"
+
+msgid "Error updating CMS permissions"
+msgstr "CMS権限の更新中にエラーが発生しました"
+
+msgid "All languages"
+msgstr "すべての言語"
+
+msgid "No languages"
+msgstr "言語なし"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "セッションの確認中にエラーが発生しました。もう一度お試しください"
@@ -1755,6 +1878,18 @@ msgid "At most %{num} row is allowed"
 msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "最大 %{num} 行まで許可されています"
 
+msgid "Done"
+msgstr "完了"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "応答が中断されたため、不完全な可能性があります。"
+
+msgid "Sorry, something went wrong."
+msgstr "申し訳ありませんが、問題が発生しました。"
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "権限がありません"
 
@@ -1776,6 +1911,21 @@ msgstr[0] "%{num} 件の翻訳に失敗しました"
 
 msgid "Translation finished"
 msgstr "翻訳が完了しました"
+
+msgid "Users"
+msgstr "ユーザー"
+
+msgid "Go to pages"
+msgstr "ページへ移動"
+
+msgid "Go to media"
+msgstr "メディアへ移動"
+
+msgid "Go to shared elements"
+msgstr "共有要素へ移動"
+
+msgid "Go to users"
+msgstr "ユーザーへ移動"
 
 msgctxt "cs"
 msgid "main"
@@ -1857,9 +2007,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "すでに存在します"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "原語のページはページ全体としてのみ削除されます"
-
 msgid "Delete language"
 msgstr "言語を削除"
 
@@ -1896,35 +2043,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "翻訳するものはありません。ページは最新か、すでに翻訳中です"
 
-msgid "Error adding access value"
-msgstr "アクセス値の追加中にエラーが発生しました"
+msgid "usage"
+msgstr "使用状況"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"既存の制限は変更されず、完全に削除されたアクセス値を引き続き参照します。"
+msgid "Used by pages"
+msgstr "ページで使用中"
 
-msgid "Error purging access values"
-msgstr "アクセス値の完全削除中にエラーが発生しました"
+msgid "Unused"
+msgstr "未使用"
 
 msgid "Roles"
 msgstr "ロール"
-
-msgid "Add access value"
-msgstr "アクセス値の追加"
-
-msgid "Access value"
-msgstr "アクセス値"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "ページやユーザーに割り当てられるロール名"
-
-msgid "Add"
-msgstr "追加"
-
-msgid "Error fetching element"
-msgstr "要素の取得エラー"
 
 msgid "Element saved successfully"
 msgstr "要素を保存しました"
@@ -1932,34 +2061,16 @@ msgstr "要素を保存しました"
 msgid "Error saving element"
 msgstr "要素の保存中にエラーが発生しました"
 
-msgid "Element"
-msgstr "要素"
+msgid "File saved successfully"
+msgstr "ファイルを保存しました"
 
-msgid "Used by"
-msgstr "使用箇所"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr "AIは入力内容に基づいて共有要素を検索・管理できます"
+msgid "Replace file"
+msgstr "ファイルを置き換え"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Enterキーまたは矢印を押してAIアシスタントを開き、チャットでコンテンツを調整し"
 "ます"
-
-msgid "Error fetching file"
-msgstr "ファイルの取得に失敗しました"
-
-msgid "File saved successfully"
-msgstr "ファイルを保存しました"
-
-msgid "File"
-msgstr "ファイル"
-
-msgid "Replace file"
-msgstr "ファイルを置き換え"
-
-msgid "AI can find and manage media files based on your input"
-msgstr "AIは入力内容に基づいてメディアファイルを検索・管理できます"
 
 msgid "Invalid e-mail address"
 msgstr "無効なメールアドレス"
@@ -1986,9 +2097,6 @@ msgstr "言語が切り替わるまでお待ちください"
 msgid "Page saved successfully"
 msgstr "ページを保存しました"
 
-msgid "Page"
-msgstr "ページ"
-
 msgid "Source"
 msgstr "原語"
 
@@ -1999,45 +2107,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "エディター"
 
-msgid "view"
-msgstr "ビュー"
+#~ msgid "Removed"
+#~ msgstr "削除されました"
 
-msgid "List"
-msgstr "リスト"
+#~ msgid "Added"
+#~ msgstr "追加されました"
 
-msgid "status"
-msgstr "ステータス"
+#~ msgid "Updated by other editor"
+#~ msgstr "別の編集者によって更新されました"
 
-msgid "Hidden"
-msgstr "非表示"
+#~ msgid "Overwritten"
+#~ msgstr "上書きされました"
 
-msgid "cache"
-msgstr "キャッシュ"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "文字起こしはオーディオファイルとビデオファイルでのみ利用できます。"
 
-msgid "translation"
-msgstr "翻訳"
+#~ msgid "Scale %{factor}"
+#~ msgstr "スケール%{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "プロンプトに基づいてページを生成する"
+#~ msgid "Previous edit"
+#~ msgstr "前回の編集"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"AIは、あなたの入力に基づいてページとコンテンツを作成し、ページツリーに追加す"
-"ることができます。"
+#~ msgid "No video element found"
+#~ msgstr "ビデオ要素が見つかりません"
 
-msgid "usage"
-msgstr "使用状況"
+#~ msgid "Apply recursively"
+#~ msgstr "再帰的に適用する"
 
-msgid "Used by pages"
-msgstr "ページで使用中"
+#~ msgid "Element not found"
+#~ msgstr "要素が見つかりません"
 
-msgid "Unused"
-msgstr "未使用"
+#~ msgid "Element published successfully"
+#~ msgstr "要素を公開しました"
 
-msgid "verified"
-msgstr "確認済み"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "要素は %{date} に公開予定です"
+
+#~ msgid "Error publishing element"
+#~ msgstr "要素の公開中にエラーが発生しました"
+
+#~ msgid "Error fetching element"
+#~ msgstr "要素の取得エラー"
 
 #~ msgid "Views & Visits"
 #~ msgstr "閲覧数と訪問数"

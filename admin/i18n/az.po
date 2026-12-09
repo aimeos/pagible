@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Fayl transkripsiya edilərkən xəta baş verdi"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Mətnlər tərcümə edilərkən xəta baş verdi"
 
@@ -30,12 +33,21 @@ msgstr "Dil dəyişdirilərkən xəta baş verdi"
 msgid "The chat assistant is not available."
 msgstr "Çat köməkçisi əlçatan deyil."
 
+msgid "Session expired"
+msgstr "Sessiyanın müddəti bitdi"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Cavab artıq yaradılır. Zəhmət olmasa, onun bitməsini gözləyin."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr ""
 "Həddindən artıq sorğu. Zəhmət olmasa, bir az gözləyin və yenidən cəhd edin."
+
+msgid "Error copying to clipboard"
+msgstr "Mübadilə buferinə kopyalanarkən xəta baş verdi"
+
+msgid "Copied to clipboard"
+msgstr "Mübadilə buferinə kopyalandı"
 
 msgid "Open commands"
 msgstr "Əmrləri aç"
@@ -85,59 +97,54 @@ msgstr "Səhifəni kəs"
 msgid "Paste page"
 msgstr "Səhifəni yapışdır"
 
-msgid "Pages"
-msgstr "Səhifələr"
+msgid "Error adding access value"
+msgstr "Giriş dəyəri əlavə edilərkən xəta baş verdi"
 
-msgid "Go to pages"
-msgstr "Səhifələrə keç"
+msgid "Add access value"
+msgstr "Giriş dəyəri əlavə et"
 
-msgid "Media"
-msgstr "Media"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Mediaya keç"
+msgid "Access value"
+msgstr "Giriş dəyəri"
 
-msgid "Shared elements"
-msgstr "Paylaşılan elementlər"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Səhifələrə və istifadəçilərə təyin edilə bilən rol adı"
 
-msgid "Go to shared elements"
-msgstr "Paylaşılan elementlərə keç"
+msgid "Cancel"
+msgstr "Ləğv et"
 
-msgid "Users"
-msgstr "İstifadəçilər"
+msgid "Add"
+msgstr "Əlavə et"
 
-msgid "Go to users"
-msgstr "İstifadəçilərə keç"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Mövcud məhdudiyyətlər dəyişdirilmir və həmişəlik silinmiş giriş dəyərlərinə "
+"istinad etməyə davam edəcək."
 
-msgid "All languages"
-msgstr "Bütün dillər"
+msgid "Error purging access values"
+msgstr "Giriş dəyərləri həmişəlik silinərkən xəta baş verdi"
 
-msgid "Selected languages"
-msgstr "Seçilmiş dillər"
+msgid "Toggle selection"
+msgstr "Seçimi dəyiş"
 
-msgid "No languages"
-msgstr "Dil yoxdur"
+msgid "Purge"
+msgstr "Həmişəlik sil"
 
-msgid "Access roles updated"
-msgstr "Giriş rolları yeniləndi"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Backend rolları yeniləndi"
-
-msgid "Error updating access roles"
-msgstr "Giriş rolları yenilənərkən xəta baş verdi"
-
-msgid "Error updating CMS permissions"
-msgstr "CMS icazələri yenilənərkən xəta baş verdi"
-
-msgid "User created"
-msgstr "İstifadəçi yaradıldı"
+msgid "No entries found"
+msgstr "Heç bir qeyd tapılmadı"
 
 msgid "Error creating user"
 msgstr "İstifadəçi yaradılarkən xəta baş verdi"
 
-msgid "Error fetching access roles"
-msgstr "Giriş rolları alınarkən xəta baş verdi"
+msgid "User created"
+msgstr "İstifadəçi yaradıldı"
 
 msgid "Error fetching user access roles"
 msgstr "İstifadəçi giriş rolları alınarkən xəta baş verdi"
@@ -185,14 +192,17 @@ msgid "Languages of the pages, elements and files the user can change"
 msgstr ""
 "İstifadəçinin dəyişə biləcəyi səhifələrin, elementlərin və faylların dilləri"
 
-msgid "No entries found"
-msgstr "Heç bir qeyd tapılmadı"
+msgid "Selected languages"
+msgstr "Seçilmiş dillər"
 
 msgid "Actions"
 msgstr "Əməliyyatlar"
 
 msgid "Close"
 msgstr "Bağla"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Sizin üçün nə edim?"
@@ -209,11 +219,26 @@ msgstr "Yardımı göstər"
 msgid "Send"
 msgstr "Göndər"
 
-msgid "Dictate"
-msgstr "Diktə et"
-
 msgid "Help"
 msgstr "Yardım"
+
+msgid "Failed to load user"
+msgstr "İstifadəçini yükləmək alınmadı"
+
+msgid "Logout failed"
+msgstr "Çıxış alınmadı"
+
+msgid "Toggle light/dark mode"
+msgstr "İşıqlı/qaranlıq rejimi dəyiş"
+
+msgid "Switch language"
+msgstr "Dili dəyiş"
+
+msgid "User menu"
+msgstr "İstifadəçi menyusu"
+
+msgid "Logout"
+msgstr "Çıxış"
 
 msgid "Used elements"
 msgstr "İstifadə olunan elementlər"
@@ -236,6 +261,9 @@ msgstr "Redaktor"
 msgid "created"
 msgstr "Yaradılıb"
 
+msgid "verified"
+msgstr "təsdiqlənib"
+
 msgid "updated"
 msgstr "Yenilənib"
 
@@ -257,6 +285,9 @@ msgstr "Konfiqurasiya"
 msgid "Content"
 msgstr "Məzmun"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "%{editor} tərəfindən ziddiyyətlər"
 
@@ -269,12 +300,6 @@ msgstr "Geri qaytar"
 msgid "Changes"
 msgstr "Dəyişikliklər"
 
-msgid "Removed"
-msgstr "Silindi"
-
-msgid "Added"
-msgstr "Əlavə edildi"
-
 msgid "Use theirs"
 msgstr "Onların versiyasını götür"
 
@@ -284,27 +309,11 @@ msgstr "Mənimkini saxla"
 msgid "Merge both"
 msgstr "Hər ikisini birləşdir"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Cavab kəsildi və natamam ola bilər."
-
-msgid "Sorry, something went wrong."
-msgstr "Üzr istəyirik, nəsə səhv getdi."
-
-msgid "Done"
-msgstr "Hazırdır"
-
 msgid "AI Assistant"
 msgstr "AI köməkçisi"
 
 msgid "New chat"
 msgstr "Yeni çat"
-
-msgid "Thinking ..."
-msgstr "Düşünür ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Kopyala"
 
 msgid "Send a message ..."
 msgstr "Mesaj göndərin ..."
@@ -315,11 +324,30 @@ msgstr "Söhbət mesajı"
 msgid "Stop"
 msgstr "Dayandır"
 
+msgid "Thinking ..."
+msgstr "Düşünür ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopyala"
+
 msgid "Go to"
 msgstr "Keç"
 
+msgid "Pages"
+msgstr "Səhifələr"
+
+msgid "Media"
+msgstr "Media"
+
+msgid "Shared elements"
+msgstr "Paylaşılan elementlər"
+
 msgid "New"
 msgstr "Yeni"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Əmrlər"
@@ -339,9 +367,6 @@ msgstr "Axtarış uğursuz oldu, zəhmət olmasa, yenidən cəhd edin"
 msgid "No results"
 msgstr "Nəticə yoxdur"
 
-msgid "Purge"
-msgstr "Həmişəlik sil"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -349,11 +374,11 @@ msgid_plural ""
 msgstr[0] "Aşağıdakı qeyd həmişəlik silinəcək və bərpa edilə bilməz:"
 msgstr[1] "Aşağıdakı %{num} qeyd həmişəlik silinəcək və bərpa edilə bilməz:"
 
-msgid "Cancel"
-msgstr "Ləğv et"
-
 msgid "Menu"
 msgstr "Menyu"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Tarixçəyə bax"
@@ -361,20 +386,35 @@ msgstr "Tarixçəyə bax"
 msgid "View merge changes"
 msgstr "Birləşdirmə dəyişikliklərinə bax"
 
-msgid "Publish"
-msgstr "Dərc et"
-
-msgid "Publish & Close"
-msgstr "Dərc et və bağla"
-
-msgid "Schedule"
-msgstr "Planlaşdır"
-
-msgid "Schedule & Close"
-msgstr "Planlaşdır və bağla"
-
 msgid "Toggle side menu"
 msgstr "Yan menyunu göstər/gizlət"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Type"
+msgstr "Növ"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Elementlər"
+
+msgid "Versions"
+msgstr "Versiyalar"
+
+msgid "Published"
+msgstr "Dərc edilib"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "File"
+msgstr "Fayl"
+
+msgid "Page"
+msgstr "Səhifə"
 
 msgid "yes"
 msgstr "Bəli"
@@ -382,29 +422,23 @@ msgstr "Bəli"
 msgid "no"
 msgstr "Xeyr"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "İstinadlar alınarkən xəta baş verdi"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Ad"
 
 msgid "Restricted"
 msgstr "Məhdud"
 
-msgid "Elements"
-msgstr "Elementlər"
+msgid "Used by"
+msgstr "İstifadə edənlər"
 
-msgid "Type"
-msgstr "Növ"
+msgid "Error recording audio"
+msgstr "Səs yazılarkən xəta baş verdi"
 
-msgid "Versions"
-msgstr "Versiyalar"
-
-msgid "Published"
-msgstr "Dərc edilib"
+msgid "Dictate"
+msgstr "Diktə et"
 
 msgid "Edit properties"
 msgstr "Xüsusiyyətləri redaktə et"
@@ -434,44 +468,17 @@ msgstr ""
 msgid "Error adding shared element"
 msgstr "Paylaşılan element əlavə edilərkən xəta baş verdi"
 
-msgid "Error trashing shared element"
-msgstr "Paylaşılan element zibil qutusuna köçürülərkən xəta baş verdi"
-
-msgid "Error restoring shared element"
-msgstr "Paylaşılan element bərpa edilərkən xəta baş verdi"
-
-msgid "Error publishing shared element"
-msgstr "Paylaşılan element dərc edilərkən xəta baş verdi"
-
-msgid "Error purging shared element"
-msgstr "Paylaşılan element həmişəlik silinərkən xəta baş verdi"
-
-msgid "Error saving shared element"
-msgstr "Paylaşılan element yadda saxlanılarkən xəta baş verdi"
-
-msgid "Error fetching shared elements"
-msgstr "Paylaşılan elementlər alınarkən xəta baş verdi"
-
-msgid "Toggle selection"
-msgstr "Seçimi dəyiş"
+msgid "Reload elements"
+msgstr "Elementləri yenidən yüklə"
 
 msgid "Add element"
 msgstr "Element əlavə et"
-
-msgid "Reload elements"
-msgstr "Elementləri yenidən yüklə"
 
 msgid "Translate"
 msgstr "Tərcümə et"
 
 msgid "Generate text"
 msgstr "Mətn yarat"
-
-msgid "Updated by other editor"
-msgstr "Başqa redaktor tərəfindən yenilənib"
-
-msgid "Overwritten"
-msgstr "Üzərinə yazılıb"
 
 msgid "Mobile"
 msgstr "Mobil"
@@ -509,8 +516,35 @@ msgstr "Redaktə et"
 msgid "Remove"
 msgstr "Çıxar"
 
-msgid "Error adding file %{path}"
-msgstr "%{path} faylı əlavə edilərkən xəta baş verdi"
+msgid "Unsupported file type"
+msgstr "Fayl növü dəstəklənmir"
+
+msgid "Add files"
+msgstr "Fayllar əlavə et"
+
+msgid "Add file"
+msgstr "Fayl əlavə et"
+
+msgid "Add files from URLs"
+msgstr "URL-lərdən fayllar əlavə et"
+
+msgid "Add file from URL"
+msgstr "URL-dən fayl əlavə et"
+
+msgid "Create file"
+msgstr "Fayl yarat"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Fayl yüklə"
+
+msgid "Drop files here"
+msgstr "Faylları bura buraxın"
+
+msgid "Drop file here to upload"
+msgstr "Yükləmək üçün faylı bura buraxın"
 
 msgid "Error creating file"
 msgstr "Fayl yaradılarkən xəta baş verdi"
@@ -536,20 +570,29 @@ msgstr "İstifadə olunan şəkillər"
 msgid "Select images"
 msgstr "Şəkilləri seç"
 
-msgid "Error copying to clipboard"
-msgstr "Mübadilə buferinə kopyalanarkən xəta baş verdi"
-
-msgid "Copied to clipboard"
-msgstr "Mübadilə buferinə kopyalandı"
-
 msgid "Error describing file"
 msgstr "Fayl təsvir edilərkən xəta baş verdi"
 
+msgid "Descriptions"
+msgstr "Təsvirlər"
+
+msgid "Description (%{lang})"
+msgstr "Təsvir (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Ekran oxuyucuları və axtarış sistemləri üçün alternativ mətn, həmçinin "
+"şəkilaltı yazı kimi istifadə olunur"
+
+msgid "Translate text"
+msgstr "Mətni tərcümə et"
+
+msgid "Generate description"
+msgstr "Təsvir yarat"
+
 msgid "Error saving file"
 msgstr "Fayl yadda saxlanılarkən xəta baş verdi"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Transkripsiya yalnız audio və video fayllar üçün mövcuddur"
 
 msgid "Name to find the file in the media list"
 msgstr "Faylı media siyahısında tapmaq üçün ad"
@@ -561,111 +604,14 @@ msgstr ""
 msgid "Copy URL"
 msgstr "URL-i kopyala"
 
-msgid "Descriptions"
-msgstr "Təsvirlər"
-
-msgid "Translate text"
-msgstr "Mətni tərcümə et"
-
-msgid "Generate description"
-msgstr "Təsvir yarat"
-
-msgid "Description (%{lang})"
-msgstr "Təsvir (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr ""
-"Ekran oxuyucuları və axtarış sistemləri üçün alternativ mətn, həmçinin "
-"şəkilaltı yazı kimi istifadə olunur"
-
-msgid "Transcriptions"
-msgstr "Transkripsiyalar"
-
-msgid "Transcribe file content"
-msgstr "Fayl məzmununu transkripsiya et"
-
-msgid "Transcription (%{lang})"
-msgstr "Transkripsiya (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr "WebVTT formatında danışıq mətni, subtitr və transkript kimi göstərilir"
-
-msgid "Original ratio"
-msgstr "Orijinal nisbət"
-
-msgid "No ratio"
-msgstr "Nisbətsiz"
-
-msgid "Square"
-msgstr "Kvadrat"
-
 msgid "Error downloading image"
 msgstr "Şəkli endirərkən xəta"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Şəkil redaktə edilərkən xəta baş verdi"
-
-msgid "Select area"
-msgstr "Sahəni seç"
-
-msgid "Crop selected area"
-msgstr "Seçilmiş sahəyə görə kəs"
-
-msgid "Erase selected area"
-msgstr "Seçilmiş sahəni sil"
-
-msgid "Edit image"
-msgstr "Şəkli redaktə et"
-
-msgid "Describe the changes"
-msgstr "Dəyişiklikləri təsvir edin"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr ""
-"Şəkildə nəyin dəyişdirilməli olduğunu təsvir edin, məs. səmanı mavi edin"
-
-msgid "Remove background"
-msgstr "Fonu sil"
-
-msgid "Expand image"
-msgstr "Şəkli genişləndir"
-
-msgid "Upscale image"
-msgstr "Şəklin ölçüsünü böyüt"
-
-msgid "Scale %{factor}"
-msgstr "Miqyas %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Saat əqrəbinin əksinə fırlat"
-
-msgid "Rotate clockwise"
-msgstr "Saat əqrəbi istiqamətində fırlat"
-
-msgid "Flip horizontally"
-msgstr "Üfüqi çevir"
-
-msgid "Flip vertically"
-msgstr "Şaquli çevir"
-
-msgid "Convert to monochrome"
-msgstr "Ağ-qaraya çevir"
-
-msgid "Download"
-msgstr "Endir"
-
-msgid "Undo"
-msgstr "Geri al"
-
-msgid "Previous edit"
-msgstr "Əvvəlki redaktə"
-
-msgid "Original"
-msgstr "Orijinal"
-
-msgid "No video element found"
-msgstr "Video elementi tapılmadı"
 
 msgid "Video not loaded yet"
 msgstr "Video hələ yüklənməyib"
@@ -694,45 +640,76 @@ msgstr "Örtük şəkli kimi istifadə et"
 msgid "Upload cover image"
 msgstr "Örtük şəkli yüklə"
 
-msgid "Error trashing file"
-msgstr "Fayl zibil qutusuna köçürülərkən xəta baş verdi"
+msgid "Original ratio"
+msgstr "Orijinal nisbət"
 
-msgid "Error restoring file"
-msgstr "Fayl bərpa edilərkən xəta baş verdi"
+msgid "No ratio"
+msgstr "Nisbətsiz"
 
-msgid "Error publishing file"
-msgstr "Fayl dərc edilərkən xəta baş verdi"
+msgid "Square"
+msgstr "Kvadrat"
 
-msgid "Error purging file"
-msgstr "Fayl həmişəlik silinərkən xəta baş verdi"
+msgid "Rotate counter-clockwise"
+msgstr "Saat əqrəbinin əksinə fırlat"
 
-msgid "Error fetching files"
-msgstr "Fayllar alınarkən xəta baş verdi"
+msgid "Rotate clockwise"
+msgstr "Saat əqrəbi istiqamətində fırlat"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "%{num} faylın təsvirləri tərcümə edildi"
-msgstr[1] "%{num} faylın təsvirləri tərcümə edildi"
+msgid "Flip horizontally"
+msgstr "Üfüqi çevir"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
+msgid "Flip vertically"
+msgstr "Şaquli çevir"
+
+msgid "Convert to monochrome"
+msgstr "Ağ-qaraya çevir"
+
+msgid "Select area"
+msgstr "Sahəni seç"
+
+msgid "Crop selected area"
+msgstr "Seçilmiş sahəyə görə kəs"
+
+msgid "Erase selected area"
+msgstr "Seçilmiş sahəni sil"
+
+msgid "Edit image"
+msgstr "Şəkli redaktə et"
+
+msgid "Remove background"
+msgstr "Fonu sil"
+
+msgid "Expand image"
+msgstr "Şəkli genişləndir"
+
+msgid "Upscale image"
+msgstr "Şəklin ölçüsünü böyüt"
+
+msgid "Scale %{factor}x"
 msgstr ""
-"%{total} fayldan %{done} fayldan sonra təsvirlər tərcümə edilərkən xəta baş "
-"verdi"
 
-msgid "Error translating descriptions"
-msgstr "Təsvirlər tərcümə edilərkən xəta baş verdi"
+msgid "Download"
+msgstr "Endir"
 
-msgid "No missing descriptions to translate"
-msgstr "Tərcümə ediləcək çatışmayan təsvir yoxdur"
+msgid "Undo"
+msgstr "Geri al"
 
-msgid "Translate descriptions"
-msgstr "Təsvirləri tərcümə et"
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Orijinal"
 
 msgid "Reload files"
 msgstr "Faylları yenidən yüklə"
 
 msgid "Grid view"
 msgstr "Şəbəkə görünüşü"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Protect access"
 msgstr "Girişi qoru"
@@ -742,8 +719,26 @@ msgstr ""
 "Faylı yalnız ondan istifadə edən səhifəyə baxmaq icazəsi olan ziyarətçilər "
 "endirə bilər"
 
-msgid "Add files"
-msgstr "Fayllar əlavə et"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Transkripsiyalar"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkripsiya (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "WebVTT formatında danışıq mətni, subtitr və transkript kimi göstərilir"
+
+msgid "Transcribe file content"
+msgstr "Fayl məzmununu transkripsiya et"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Ən azı bir URL 255 simvoldan uzundur"
@@ -754,23 +749,20 @@ msgstr "Ən azı bir fayl \"%{mime}*\" növündə deyil"
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Fayl \"%{mime}*\" növündə deyil"
 
-msgid "Add files from URLs"
-msgstr "URL-lərdən fayllar əlavə et"
-
-msgid "Add file"
-msgstr "Fayl əlavə et"
+msgid "Error adding file %{path}"
+msgstr "%{path} faylı əlavə edilərkən xəta baş verdi"
 
 msgid "Enter one URL per line"
 msgstr "Hər sətirdə bir URL daxil edin"
+
+msgid "Enter URL"
+msgstr "URL daxil edin"
 
 msgid "URLs"
 msgstr "URL-lər"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "Fayllar bu URL-lərdən endirilir və media siyahısına əlavə olunur"
-
-msgid "Enter URL"
-msgstr "URL daxil edin"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "Fayl bu URL-dən endirilir və media siyahısına əlavə olunur"
@@ -862,12 +854,6 @@ msgstr "Blok əlavə edildi"
 msgid "Block removed"
 msgstr "Blok silindi"
 
-msgid "Keep current position"
-msgstr "Cari mövqeyi saxla"
-
-msgid "Keep current value"
-msgstr "Cari dəyəri saxla"
-
 msgid "Previous version: Latest saved version"
 msgstr "Əvvəlki versiya: son yadda saxlanılan versiya"
 
@@ -882,6 +868,12 @@ msgstr "Seçilmiş dəyişiklikləri geri qaytar"
 
 msgid "Restore previous version"
 msgstr "Əvvəlki versiyanı bərpa et"
+
+msgid "Keep current position"
+msgstr "Cari mövqeyi saxla"
+
+msgid "Keep current value"
+msgstr "Cari dəyəri saxla"
 
 msgid "Previous value"
 msgstr "Əvvəlki dəyər"
@@ -904,6 +896,9 @@ msgstr "Şəkil önizləməsi"
 msgid "Close preview"
 msgstr "Önizləməni bağla"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Cədvəl önizləməsi"
 
@@ -912,17 +907,37 @@ msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} sətir buraxıldı"
 msgstr[1] "%{num} sətir buraxıldı"
 
+msgid "Describe the changes"
+msgstr "Dəyişiklikləri təsvir edin"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr ""
+"Şəkildə nəyin dəyişdirilməli olduğunu təsvir edin, məs. səmanı mavi edin"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Şəklin bu tərəfinə əlavə edilən piksellərin sayı"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Yuxarı"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Sol"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Sağ"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Aşağı"
+
 msgid "Close navigation"
 msgstr "Naviqasiyanı bağla"
 
 msgid "Open navigation"
 msgstr "Naviqasiyanı aç"
-
-msgid "Delete"
-msgstr "Sil"
-
-msgid "Restore"
-msgstr "Bərpa et"
 
 msgid "Updated by another user"
 msgstr "Başqa istifadəçi tərəfindən yenilənib"
@@ -973,6 +988,9 @@ msgstr "Klaviatura qısayolları"
 msgid "Error changing page access"
 msgstr "Səhifəyə giriş dəyişdirilərkən xəta baş verdi"
 
+msgid "Error fetching access roles"
+msgstr "Giriş rolları alınarkən xəta baş verdi"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr ""
 "Giriş dəyişiklikləri keşin müddəti bitdikdən dərhal sonra qüvvəyə minir"
@@ -999,16 +1017,18 @@ msgstr "Giriş"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "Səhifəyə yalnız bu rollardan birinə malik ziyarətçilər baxa bilər"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Səhifələrdə toplu dəyişikliklər %{count} səhifə ilə məhdudlaşır"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Apply recursively"
-msgstr "Rekursiv tətbiq et"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Giriş parametrlərini %{num} səhifəyə tətbiq et."
+msgstr[1] "Giriş parametrlərini %{num} səhifəyə tətbiq et."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Seçilmiş xüsusiyyətləri %{num} səhifəyə tətbiq et."
-msgstr[1] "Seçilmiş xüsusiyyətləri %{num} səhifəyə tətbiq et."
+msgid "Error fetching content elements"
+msgstr "Məzmun elementləri alınarkən xəta baş verdi"
 
 msgid "Change status"
 msgstr "Statusu dəyiş"
@@ -1078,37 +1098,33 @@ msgstr "Domen"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Səhifənin əlçatan olduğu domen, məs. example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Aktivləşdir"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Seçilmiş xüsusiyyətləri %{num} səhifəyə tətbiq et."
+msgstr[1] "Seçilmiş xüsusiyyətləri %{num} səhifəyə tətbiq et."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Deaktiv et"
+msgid "Make shared"
+msgstr "Paylaşılan et"
 
-msgid "Clear cache"
-msgstr "Keşi təmizlə"
+msgid "Replace with local copy"
+msgstr "Yerli nüsxə ilə əvəz et"
 
-msgid "Ignore changes"
-msgstr "Dəyişiklikləri nəzərə alma"
+msgctxt "text element"
+msgid "Split"
+msgstr "Böl"
 
-msgid "Delete this language"
-msgstr "Bu dili sil"
+msgid "Merge"
+msgstr "Birləşdir"
 
-msgid "Restore this language"
-msgstr "Bu dili bərpa et"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Kəs"
 
-msgid "Purge language"
-msgstr "Dili həmişəlik sil"
+msgid "Paste"
+msgstr "Yapışdır"
 
 msgid "Content element not found"
 msgstr "Məzmun elementi tapılmadı"
-
-msgid "Not available for this content element"
-msgstr "Bu məzmun elementi üçün mövcud deyil"
-
-msgid "Error splitting text"
-msgstr "Mətn bölünərkən xəta baş verdi"
 
 msgid "Describe the task you want to perform"
 msgstr "Yerinə yetirmək istədiyiniz tapşırığı təsvir edin"
@@ -1127,40 +1143,8 @@ msgstr ""
 msgid "It can take a long time depending on the task and content size"
 msgstr "Tapşırıqdan və məzmunun həcmindən asılı olaraq bu, uzun çəkə bilər"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Kəs"
-
-msgid "Paste"
-msgstr "Yapışdır"
-
-msgid "Merge"
-msgstr "Birləşdir"
-
 msgid "Move element"
 msgstr "Elementi köçür"
-
-msgid "Paste before"
-msgstr "Əvvəlinə yapışdır"
-
-msgid "Paste after"
-msgstr "Sonrasına yapışdır"
-
-msgid "Insert before"
-msgstr "Əvvəlinə daxil et"
-
-msgid "Insert after"
-msgstr "Sonrasına daxil et"
-
-msgid "Make shared"
-msgstr "Paylaşılan et"
-
-msgid "Replace with local copy"
-msgstr "Yerli nüsxə ilə əvəz et"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Böl"
 
 msgid "Double-click to edit"
 msgstr "Redaktə etmək üçün iki dəfə klikləyin"
@@ -1170,6 +1154,9 @@ msgstr "Önizləmə rejimi"
 
 msgid "Not CMS content"
 msgstr "CMS məzmunu deyil"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Təfərrüat"
@@ -1240,6 +1227,20 @@ msgstr "Aktualdır"
 msgid "Error fetching translation states"
 msgstr "Tərcümə vəziyyətləri alınarkən xəta baş verdi"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Naviqasiya üçün ox düymələrindən istifadə edin. Sıranı dəyişmək üçün Alt və "
+"ox düymələrini basın."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "%{total} mövqedən %{position} mövqeyinə köçürüldü"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "%{level} səviyyəsinə çıxarıldı, mövqe %{position} / %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "%{level} səviyyəsinə içəri çəkildi, mövqe %{position} / %{total}"
+
 msgid "Error adding root page"
 msgstr "Kök səhifə əlavə edilərkən xəta baş verdi"
 
@@ -1255,6 +1256,15 @@ msgstr "Səhifələr alınarkən xəta baş verdi"
 msgid "Error searching pages"
 msgstr "Səhifələr axtarılarkən xəta baş verdi"
 
+msgid "Reload page tree"
+msgstr "Səhifə ağacını yenidən yüklə"
+
+msgid "Add page"
+msgstr "Səhifə əlavə et"
+
+msgid "Translating %{done} of %{total}"
+msgstr "%{total} elementdən %{done} tərcümə edilir"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} dəqiqə"
@@ -1263,42 +1273,17 @@ msgstr[1] "%{num} dəqiqə"
 msgid "Translating into %{langs}"
 msgstr "%{langs} dilinə tərcümə edilir"
 
-msgid "Add page"
-msgstr "Səhifə əlavə et"
-
-msgid "Reload page tree"
-msgstr "Səhifə ağacını yenidən yüklə"
-
-msgid "Translating %{done} of %{total}"
-msgstr "%{total} elementdən %{done} tərcümə edilir"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"Naviqasiya üçün ox düymələrindən istifadə edin. Sıranı dəyişmək üçün Alt və "
-"ox düymələrini basın."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "%{total} mövqedən %{position} mövqeyinə köçürüldü"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "%{level} səviyyəsinə çıxarıldı, mövqe %{position} / %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "%{level} səviyyəsinə içəri çəkildi, mövqe %{position} / %{total}"
-
 msgid "Toggle child nodes"
 msgstr "Alt düyünləri aç/bağla"
 
 msgid "Hidden in navigation"
 msgstr "Naviqasiyada gizli"
 
+msgid "Restore"
+msgstr "Bərpa et"
+
 msgid "Create"
 msgstr "Yarat"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Giriş parametrlərini %{num} səhifəyə tətbiq et."
-msgstr[1] "Giriş parametrlərini %{num} səhifəyə tətbiq et."
 
 msgid "Password"
 msgstr "Şifrə"
@@ -1309,14 +1294,20 @@ msgstr "Şifrəni gizlət"
 msgid "Show password"
 msgstr "Şifrəni göstər"
 
+msgid "Publish"
+msgstr "Dərc et"
+
+msgid "Publish & Close"
+msgstr "Dərc et və bağla"
+
+msgid "Schedule"
+msgstr "Planlaşdır"
+
+msgid "Schedule & Close"
+msgstr "Planlaşdır və bağla"
+
 msgid "You are not signed in yet"
 msgstr "Siz hələ daxil olmamısınız"
-
-msgid "Session expired"
-msgstr "Sessiyanın müddəti bitdi"
-
-msgid "Logout"
-msgstr "Çıxış"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1353,9 +1344,6 @@ msgstr "Yalnız %{lang} dilindəki elementlər"
 
 msgid "Uncategorized"
 msgstr "Kateqoriyasız"
-
-msgid "Error fetching content elements"
-msgstr "Məzmun elementləri alınarkən xəta baş verdi"
 
 msgid "General"
 msgstr "Ümumi"
@@ -1411,6 +1399,9 @@ msgstr "Yeni sətir"
 msgid "Recall previous messages"
 msgstr "Əvvəlki mesajları geri çağır"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Sətir %{row}, sütun %{col}"
+
 msgid "Translate into"
 msgstr "Bu dilə tərcümə et"
 
@@ -1449,20 +1440,17 @@ msgstr "İmtina et"
 msgid "Save & leave"
 msgstr "Yadda saxla və çıx"
 
-msgid "Failed to load user"
-msgstr "İstifadəçini yükləmək alınmadı"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Çıxış alınmadı"
+msgid "Not available for this content element"
+msgstr "Bu məzmun elementi üçün mövcud deyil"
 
-msgid "Toggle light/dark mode"
-msgstr "İşıqlı/qaranlıq rejimi dəyiş"
+msgid "Error splitting text"
+msgstr "Mətn bölünərkən xəta baş verdi"
 
-msgid "Switch language"
-msgstr "Dili dəyiş"
-
-msgid "User menu"
-msgstr "İstifadəçi menyusu"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Təkmilləşdirmə zamanı dəyişdirilən elementlər dəyişməz saxlanıldı"
@@ -1470,11 +1458,14 @@ msgstr "Təkmilləşdirmə zamanı dəyişdirilən elementlər dəyişməz saxla
 msgid "Error refining content"
 msgstr "Məzmun təkmilləşdirilərkən xəta baş verdi"
 
-msgid "Element not found"
-msgstr "Element tapılmadı"
-
 msgid "Element is already shared"
 msgstr "Element artıq paylaşılıb"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Elementi paylaşılan etmək mümkün deyil"
@@ -1482,20 +1473,32 @@ msgstr "Elementi paylaşılan etmək mümkün deyil"
 msgid "Element is not shared"
 msgstr "Element paylaşılmayıb"
 
-msgid "Element published successfully"
-msgstr "Element uğurla dərc edildi"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Element %{date} tarixində dərc olunmaq üçün planlaşdırıldı"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Element dərc edilərkən xəta baş verdi"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Paylaşılan element dərc edilərkən xəta baş verdi"
+
+msgid "Error fetching file"
+msgstr "Fayl alınarkən xəta baş verdi"
 
 msgid "File published successfully"
 msgstr "Fayl uğurla dərc edildi"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Fayl %{date} tarixində dərc olunmaq üçün planlaşdırıldı"
+
+msgid "Error publishing file"
+msgstr "Fayl dərc edilərkən xəta baş verdi"
+
+msgid "Error fetching page"
+msgstr "Səhifə alınarkən xəta baş verdi"
 
 msgid "Page published successfully"
 msgstr "Səhifə uğurla dərc edildi"
@@ -1519,26 +1522,14 @@ msgstr "Versiya məlumatı mövcud deyil"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Yanlış sahələr var, zəhmət olmasa, əvvəlcə xətaları düzəldin"
 
-msgid "Error recording audio"
-msgstr "Səs yazılarkən xəta baş verdi"
-
 msgid "Value must be a hex color code"
 msgstr "Dəyər hex rəng kodu olmalıdır"
 
 msgid "File is required"
 msgstr "Fayl tələb olunur"
 
-msgid "Add file from URL"
-msgstr "URL-dən fayl əlavə et"
-
-msgid "Create file"
-msgstr "Fayl yarat"
-
-msgid "Upload file"
-msgstr "Fayl yüklə"
-
-msgid "Drop file here to upload"
-msgstr "Yükləmək üçün faylı bura buraxın"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "Ad"
@@ -1546,20 +1537,35 @@ msgstr "Ad"
 msgid "description"
 msgstr "Təsvir"
 
-msgid "Drop files here"
-msgstr "Faylları bura buraxın"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Xəritədə yer"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Məkanı təyin etmək üçün xəritəyə klikləyin"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Məkanı təmizlə"
 
 msgid "Value has invalid format"
 msgstr "Dəyərin formatı yanlışdır"
+
+msgid "Insert before"
+msgstr "Əvvəlinə daxil et"
+
+msgid "Insert after"
+msgstr "Sonrasına daxil et"
 
 msgid "Move column"
 msgstr "Sütunu köçür"
@@ -1570,11 +1576,11 @@ msgstr "Sütun əməliyyatları"
 msgid "Move row"
 msgstr "Sətri köçür"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Sətir %{row}, sütun %{col}"
-
 msgid "Row actions"
 msgstr "Sətir əməliyyatları"
+
+msgid "Not a valid URL"
+msgstr "Etibarlı URL deyil"
 
 msgid "None"
 msgstr "Heç biri"
@@ -1585,9 +1591,6 @@ msgstr "Sponsorlu"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Etibarlı URL deyil"
-
 msgid "Invalid URL schema configuration"
 msgstr "Yanlış URL sxemi konfiqurasiyası"
 
@@ -1597,33 +1600,36 @@ msgstr "Heç bir səhifə tapılmadı"
 msgid "Link attribute"
 msgstr "Keçid atributu"
 
-msgid "Unsupported file type"
-msgstr "Fayl növü dəstəklənmir"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Təsvirləri tərcümə et"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "%{num} faylın təsvirləri tərcümə edildi"
+msgstr[1] "%{num} faylın təsvirləri tərcümə edildi"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr ""
+"%{total} fayldan %{done} fayldan sonra təsvirlər tərcümə edilərkən xəta baş "
+"verdi"
+
+msgid "Error translating descriptions"
+msgstr "Təsvirlər tərcümə edilərkən xəta baş verdi"
+
+msgid "No missing descriptions to translate"
+msgstr "Tərcümə ediləcək çatışmayan təsvir yoxdur"
 
 msgid "Connection failed, please try again"
 msgstr "Bağlantı alınmadı, zəhmət olmasa yenidən cəhd edin"
 
 msgid "Login failed"
 msgstr "Daxil olmaq alınmadı"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Şəklin bu tərəfinə əlavə edilən piksellərin sayı"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Yuxarı"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Sol"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Sağ"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Aşağı"
 
 msgid "Error erasing image part"
 msgstr "Şəklin hissəsi silinərkən xəta baş verdi"
@@ -1640,16 +1646,105 @@ msgstr "Şəkil genişləndirilərkən xəta baş verdi"
 msgid "Error upscaling image"
 msgstr "Şəklin ölçüsü böyüdülərkən xəta baş verdi"
 
+msgid "Error trashing page"
+msgstr "Səhifə zibil qutusuna köçürülərkən xəta baş verdi"
+
+msgid "Error restoring page"
+msgstr "Səhifə bərpa edilərkən xəta baş verdi"
+
+msgid "Error purging page"
+msgstr "Səhifə həmişəlik silinərkən xəta baş verdi"
+
+msgid "Error saving page"
+msgstr "Səhifə yadda saxlanılarkən xəta baş verdi"
+
+msgid "Error trashing shared element"
+msgstr "Paylaşılan element zibil qutusuna köçürülərkən xəta baş verdi"
+
+msgid "Error restoring shared element"
+msgstr "Paylaşılan element bərpa edilərkən xəta baş verdi"
+
+msgid "Error purging shared element"
+msgstr "Paylaşılan element həmişəlik silinərkən xəta baş verdi"
+
+msgid "Error saving shared element"
+msgstr "Paylaşılan element yadda saxlanılarkən xəta baş verdi"
+
+msgid "Error fetching shared elements"
+msgstr "Paylaşılan elementlər alınarkən xəta baş verdi"
+
+msgid "Error trashing file"
+msgstr "Fayl zibil qutusuna köçürülərkən xəta baş verdi"
+
+msgid "Error restoring file"
+msgstr "Fayl bərpa edilərkən xəta baş verdi"
+
+msgid "Error purging file"
+msgstr "Fayl həmişəlik silinərkən xəta baş verdi"
+
+msgid "Error fetching files"
+msgstr "Fayllar alınarkən xəta baş verdi"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "Zibil qutusuna köçürüldü"
 msgstr[1] "%{num} qeyd zibil qutusuna köçürüldü"
 
-msgid "publish"
-msgstr "Dərc"
+msgid "Delete"
+msgstr "Sil"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI daxil etdiyiniz məlumatlara əsasən səhifə və məzmun yarada və onu səhifə "
+"ağacına əlavə edə bilər"
+
+msgid "Generate page based on prompt"
+msgstr "Sorğuya əsasən səhifə yarat"
+
+msgid "view"
+msgstr "Görünüş"
+
+msgid "List"
+msgstr "Siyahı"
+
+msgid "status"
+msgstr "Status"
 
 msgid "All"
 msgstr "Hamısı"
+
+msgid "Enabled"
+msgstr "Aktiv"
+
+msgid "Hidden"
+msgstr "Gizli"
+
+msgid "Disabled"
+msgstr "Deaktiv"
+
+msgid "cache"
+msgstr "Keş"
+
+msgid "No cache"
+msgstr "Keşsiz"
+
+msgid "translation"
+msgstr "Tərcümə"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"AI daxil etdiyiniz məlumatlara əsasən paylaşılan elementləri tapa və idarə "
+"edə bilər"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"AI daxil etdiyiniz məlumatlara əsasən media fayllarını tapa və idarə edə "
+"bilər"
+
+msgid "publish"
+msgstr "Dərc"
 
 msgid "Scheduled"
 msgstr "Planlaşdırılmış"
@@ -1669,46 +1764,54 @@ msgstr "Yalnız zibil qutusundakılar"
 msgid "Edited by me"
 msgstr "Mənim redaktə etdiklərim"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "Dillər"
 
 msgid "Merged with changes from %{editor}"
 msgstr "%{editor} tərəfindən edilən dəyişikliklərlə birləşdirildi"
 
-msgid "No cache"
-msgstr "Keşsiz"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} saat"
 msgstr[1] "%{num} saat"
 
-msgid "Disabled"
-msgstr "Deaktiv"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Aktivləşdir"
 
-msgid "Enabled"
-msgstr "Aktiv"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Deaktiv et"
 
-msgid "Error saving page"
-msgstr "Səhifə yadda saxlanılarkən xəta baş verdi"
+msgid "Clear cache"
+msgstr "Keşi təmizlə"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Səhifələr yalnız mənbə dilində bütöv səhifə kimi silinir"
 
-msgid "Error trashing page"
-msgstr "Səhifə zibil qutusuna köçürülərkən xəta baş verdi"
+msgid "Ignore changes"
+msgstr "Dəyişiklikləri nəzərə alma"
+
+msgid "Delete this language"
+msgstr "Bu dili sil"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Mənbə dilindəki səhifələr yalnız bütöv səhifə kimi silinir"
+
+msgid "Restore this language"
+msgstr "Bu dili bərpa et"
+
+msgid "Purge language"
+msgstr "Dili həmişəlik sil"
 
 msgid "Error restoring language"
 msgstr "Dil bərpa edilərkən xəta baş verdi"
 
-msgid "Error restoring page"
-msgstr "Səhifə bərpa edilərkən xəta baş verdi"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Bu səhifələrin bütün alt səhifələri də həmişəlik silinəcək."
-
-msgid "Error purging page"
-msgstr "Səhifə həmişəlik silinərkən xəta baş verdi"
 
 msgid "Cache cleared"
 msgstr "Keş təmizləndi"
@@ -1726,6 +1829,9 @@ msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num} səhifə yenilənə bilmədi"
 msgstr[1] "%{num} səhifə yenilənə bilmədi"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Səhifələrdə toplu dəyişikliklər %{count} səhifə ilə məhdudlaşır"
+
 msgid "Insert"
 msgstr "Daxil et"
 
@@ -1741,9 +1847,6 @@ msgstr "Sonra"
 msgid "Error inserting page"
 msgstr "Səhifə daxil edilərkən xəta baş verdi"
 
-msgid "Error fetching page"
-msgstr "Səhifə alınarkən xəta baş verdi"
-
 msgid "Error copying page"
 msgstr "Səhifə kopyalanarkən xəta baş verdi"
 
@@ -1752,6 +1855,33 @@ msgstr "Səhifə köçürülərkən xəta baş verdi"
 
 msgid "Page moved"
 msgstr "Səhifə köçürüldü"
+
+msgid "Paste before"
+msgstr "Əvvəlinə yapışdır"
+
+msgid "Paste after"
+msgstr "Sonrasına yapışdır"
+
+msgid "Access roles updated"
+msgstr "Giriş rolları yeniləndi"
+
+msgid "Error updating access roles"
+msgstr "Giriş rolları yenilənərkən xəta baş verdi"
+
+msgid "Backend roles updated"
+msgstr "Backend rolları yeniləndi"
+
+msgid "Error updating CMS permissions"
+msgstr "CMS icazələri yenilənərkən xəta baş verdi"
+
+msgid "All languages"
+msgstr "Bütün dillər"
+
+msgid "No languages"
+msgstr "Dil yoxdur"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Sessiya yoxlanılarkən xəta baş verdi, yenidən cəhd edin"
@@ -1795,6 +1925,18 @@ msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "Ən çoxu %{num} sətirə icazə verilir"
 msgstr[1] "Ən çoxu %{num} sətirə icazə verilir"
 
+msgid "Done"
+msgstr "Hazırdır"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Cavab kəsildi və natamam ola bilər."
+
+msgid "Sorry, something went wrong."
+msgstr "Üzr istəyirik, nəsə səhv getdi."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "İcazə verilmədi"
 
@@ -1817,6 +1959,21 @@ msgstr[1] "%{num} tərcümə uğursuz oldu"
 
 msgid "Translation finished"
 msgstr "Tərcümə tamamlandı"
+
+msgid "Users"
+msgstr "İstifadəçilər"
+
+msgid "Go to pages"
+msgstr "Səhifələrə keç"
+
+msgid "Go to media"
+msgstr "Mediaya keç"
+
+msgid "Go to shared elements"
+msgstr "Paylaşılan elementlərə keç"
+
+msgid "Go to users"
+msgstr "İstifadəçilərə keç"
 
 msgctxt "cs"
 msgid "main"
@@ -1898,9 +2055,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Artıq mövcuddur"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "Mənbə dilindəki səhifələr yalnız bütöv səhifə kimi silinir"
-
 msgid "Delete language"
 msgstr "Dili sil"
 
@@ -1940,36 +2094,17 @@ msgid ""
 msgstr ""
 "Tərcümə ediləcək heç nə yoxdur, səhifə aktualdır və ya artıq tərcümə olunur"
 
-msgid "Error adding access value"
-msgstr "Giriş dəyəri əlavə edilərkən xəta baş verdi"
+msgid "usage"
+msgstr "istifadə"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Mövcud məhdudiyyətlər dəyişdirilmir və həmişəlik silinmiş giriş dəyərlərinə "
-"istinad etməyə davam edəcək."
+msgid "Used by pages"
+msgstr "Səhifələrdə istifadə olunur"
 
-msgid "Error purging access values"
-msgstr "Giriş dəyərləri həmişəlik silinərkən xəta baş verdi"
+msgid "Unused"
+msgstr "İstifadə olunmur"
 
 msgid "Roles"
 msgstr "Rollar"
-
-msgid "Add access value"
-msgstr "Giriş dəyəri əlavə et"
-
-msgid "Access value"
-msgstr "Giriş dəyəri"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Səhifələrə və istifadəçilərə təyin edilə bilən rol adı"
-
-msgid "Add"
-msgstr "Əlavə et"
-
-msgid "Error fetching element"
-msgstr "Element alınarkən xəta baş verdi"
 
 msgid "Element saved successfully"
 msgstr "Element uğurla yadda saxlanıldı"
@@ -1977,38 +2112,16 @@ msgstr "Element uğurla yadda saxlanıldı"
 msgid "Error saving element"
 msgstr "Element yadda saxlanılarkən xəta baş verdi"
 
-msgid "Element"
-msgstr "Element"
+msgid "File saved successfully"
+msgstr "Fayl uğurla yadda saxlanıldı"
 
-msgid "Used by"
-msgstr "İstifadə edənlər"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"AI daxil etdiyiniz məlumatlara əsasən paylaşılan elementləri tapa və idarə "
-"edə bilər"
+msgid "Replace file"
+msgstr "Faylı əvəz et"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "AI köməkçisini açmaq və çatda təkmilləşdirmək üçün Enter düyməsini və ya oxu "
 "basın"
-
-msgid "Error fetching file"
-msgstr "Fayl alınarkən xəta baş verdi"
-
-msgid "File saved successfully"
-msgstr "Fayl uğurla yadda saxlanıldı"
-
-msgid "File"
-msgstr "Fayl"
-
-msgid "Replace file"
-msgstr "Faylı əvəz et"
-
-msgid "AI can find and manage media files based on your input"
-msgstr ""
-"AI daxil etdiyiniz məlumatlara əsasən media fayllarını tapa və idarə edə "
-"bilər"
 
 msgid "Invalid e-mail address"
 msgstr "Yanlış e-poçt ünvanı"
@@ -2035,9 +2148,6 @@ msgstr "Zəhmət olmasa dil dəyişənə qədər gözləyin"
 msgid "Page saved successfully"
 msgstr "Səhifə uğurla yadda saxlanıldı"
 
-msgid "Page"
-msgstr "Səhifə"
-
 msgid "Source"
 msgstr "Mənbə"
 
@@ -2048,45 +2158,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redaktə aləti"
 
-msgid "view"
-msgstr "Görünüş"
+#~ msgid "Removed"
+#~ msgstr "Silindi"
 
-msgid "List"
-msgstr "Siyahı"
+#~ msgid "Added"
+#~ msgstr "Əlavə edildi"
 
-msgid "status"
-msgstr "Status"
+#~ msgid "Updated by other editor"
+#~ msgstr "Başqa redaktor tərəfindən yenilənib"
 
-msgid "Hidden"
-msgstr "Gizli"
+#~ msgid "Overwritten"
+#~ msgstr "Üzərinə yazılıb"
 
-msgid "cache"
-msgstr "Keş"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Transkripsiya yalnız audio və video fayllar üçün mövcuddur"
 
-msgid "translation"
-msgstr "Tərcümə"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Miqyas %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Sorğuya əsasən səhifə yarat"
+#~ msgid "Previous edit"
+#~ msgstr "Əvvəlki redaktə"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"AI daxil etdiyiniz məlumatlara əsasən səhifə və məzmun yarada və onu səhifə "
-"ağacına əlavə edə bilər"
+#~ msgid "No video element found"
+#~ msgstr "Video elementi tapılmadı"
 
-msgid "usage"
-msgstr "istifadə"
+#~ msgid "Apply recursively"
+#~ msgstr "Rekursiv tətbiq et"
 
-msgid "Used by pages"
-msgstr "Səhifələrdə istifadə olunur"
+#~ msgid "Element not found"
+#~ msgstr "Element tapılmadı"
 
-msgid "Unused"
-msgstr "İstifadə olunmur"
+#~ msgid "Element published successfully"
+#~ msgstr "Element uğurla dərc edildi"
 
-msgid "verified"
-msgstr "təsdiqlənib"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Element %{date} tarixində dərc olunmaq üçün planlaşdırıldı"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Element dərc edilərkən xəta baş verdi"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Element alınarkən xəta baş verdi"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Baxışlar və ziyarətlər"

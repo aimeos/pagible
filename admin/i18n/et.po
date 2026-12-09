@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Viga faili transkribeerimisel"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Viga tekstide tõlkimisel"
 
@@ -30,11 +33,20 @@ msgstr "Viga keele vahetamisel"
 msgid "The chat assistant is not available."
 msgstr "Vestlusassistent pole saadaval."
 
+msgid "Session expired"
+msgstr "Seanss aegus"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Vastus on juba genereerimisel. Palun oodake, kuni see lõpeb."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Liiga palju taotlusi. Palun oodake veidi ja proovige uuesti."
+
+msgid "Error copying to clipboard"
+msgstr "Viga lõikelauale kopeerimisel"
+
+msgid "Copied to clipboard"
+msgstr "Kopeeritud lõikelauale"
 
 msgid "Open commands"
 msgstr "Ava käsud"
@@ -84,59 +96,54 @@ msgstr "Lõika lehekülg"
 msgid "Paste page"
 msgstr "Kleebi lehekülg"
 
-msgid "Pages"
-msgstr "Leheküljed"
+msgid "Error adding access value"
+msgstr "Viga juurdepääsuväärtuse lisamisel"
 
-msgid "Go to pages"
-msgstr "Mine lehekülgedele"
+msgid "Add access value"
+msgstr "Lisa juurdepääsuväärtus"
 
-msgid "Media"
-msgstr "Meedia"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Mine meediasse"
+msgid "Access value"
+msgstr "Juurdepääsuväärtus"
 
-msgid "Shared elements"
-msgstr "Jagatud elemendid"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Rolli nimi, mida saab määrata lehekülgedele ja kasutajatele"
 
-msgid "Go to shared elements"
-msgstr "Mine jagatud elementide juurde"
+msgid "Cancel"
+msgstr "Tühista"
 
-msgid "Users"
-msgstr "Kasutajad"
+msgid "Add"
+msgstr "Lisa"
 
-msgid "Go to users"
-msgstr "Mine kasutajate juurde"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Olemasolevaid piiranguid ei muudeta ja need viitavad jätkuvalt jäädavalt "
+"kustutatud juurdepääsuväärtustele."
 
-msgid "All languages"
-msgstr "Kõik keeled"
+msgid "Error purging access values"
+msgstr "Viga juurdepääsuväärtuste jäädaval kustutamisel"
 
-msgid "Selected languages"
-msgstr "Valitud keeled"
+msgid "Toggle selection"
+msgstr "Lülita valik"
 
-msgid "No languages"
-msgstr "Keeli pole"
+msgid "Purge"
+msgstr "Kustuta jäädavalt"
 
-msgid "Access roles updated"
-msgstr "Juurdepääsurollid on uuendatud"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Taustarollid on uuendatud"
-
-msgid "Error updating access roles"
-msgstr "Juurdepääsurollide uuendamisel tekkis viga"
-
-msgid "Error updating CMS permissions"
-msgstr "Viga CMS-i õiguste uuendamisel"
-
-msgid "User created"
-msgstr "Kasutaja on loodud"
+msgid "No entries found"
+msgstr "Kirjeid ei leitud"
 
 msgid "Error creating user"
 msgstr "Kasutaja loomisel tekkis viga"
 
-msgid "Error fetching access roles"
-msgstr "Viga juurdepääsurollide toomisel"
+msgid "User created"
+msgstr "Kasutaja on loodud"
 
 msgid "Error fetching user access roles"
 msgstr "Viga kasutaja juurdepääsurollide toomisel"
@@ -183,14 +190,17 @@ msgstr "Muudetavad keeled"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "Lehtede, elementide ja failide keeled, mida kasutaja saab muuta"
 
-msgid "No entries found"
-msgstr "Kirjeid ei leitud"
+msgid "Selected languages"
+msgstr "Valitud keeled"
 
 msgid "Actions"
 msgstr "Toimingud"
 
 msgid "Close"
 msgstr "Sulge"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Mida saan teie heaks teha?"
@@ -207,11 +217,26 @@ msgstr "Näita abi"
 msgid "Send"
 msgstr "Saada"
 
-msgid "Dictate"
-msgstr "Dikteeri"
-
 msgid "Help"
 msgstr "Abi"
+
+msgid "Failed to load user"
+msgstr "Kasutaja laadimine ebaõnnestus"
+
+msgid "Logout failed"
+msgstr "Väljalogimine ebaõnnestus"
+
+msgid "Toggle light/dark mode"
+msgstr "Vaheta heledat/tumedat režiimi"
+
+msgid "Switch language"
+msgstr "Vaheta keelt"
+
+msgid "User menu"
+msgstr "Kasutaja menüü"
+
+msgid "Logout"
+msgstr "Logi välja"
 
 msgid "Used elements"
 msgstr "Kasutatud elemendid"
@@ -234,6 +259,9 @@ msgstr "toimetaja"
 msgid "created"
 msgstr "loodud"
 
+msgid "verified"
+msgstr "kinnitatud"
+
 msgid "updated"
 msgstr "uuendatud"
 
@@ -255,6 +283,9 @@ msgstr "Seadistused"
 msgid "Content"
 msgstr "Sisu"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Konfliktid kasutajalt %{editor}"
 
@@ -267,12 +298,6 @@ msgstr "Ennista"
 msgid "Changes"
 msgstr "Muudatused"
 
-msgid "Removed"
-msgstr "Eemaldatud"
-
-msgid "Added"
-msgstr "Lisatud"
-
 msgid "Use theirs"
 msgstr "Kasuta nende oma"
 
@@ -282,27 +307,11 @@ msgstr "Jäta minu oma"
 msgid "Merge both"
 msgstr "Ühenda mõlemad"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Vastus katkes ja võib olla puudulik."
-
-msgid "Sorry, something went wrong."
-msgstr "Kahjuks läks midagi valesti."
-
-msgid "Done"
-msgstr "Valmis"
-
 msgid "AI Assistant"
 msgstr "AI assistent"
 
 msgid "New chat"
 msgstr "Uus vestlus"
-
-msgid "Thinking ..."
-msgstr "Mõtleb ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Kopeeri"
 
 msgid "Send a message ..."
 msgstr "Saada sõnum..."
@@ -313,11 +322,30 @@ msgstr "Vestluse sõnum"
 msgid "Stop"
 msgstr "Peata"
 
+msgid "Thinking ..."
+msgstr "Mõtleb ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopeeri"
+
 msgid "Go to"
 msgstr "Mine"
 
+msgid "Pages"
+msgstr "Leheküljed"
+
+msgid "Media"
+msgstr "Meedia"
+
+msgid "Shared elements"
+msgstr "Jagatud elemendid"
+
 msgid "New"
 msgstr "Uus"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Käsud"
@@ -337,9 +365,6 @@ msgstr "Otsing ebaõnnestus, palun proovige uuesti"
 msgid "No results"
 msgstr "Tulemusi pole"
 
-msgid "Purge"
-msgstr "Kustuta jäädavalt"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -348,11 +373,11 @@ msgstr[0] "Järgmine kirje kustutatakse jäädavalt ja seda ei saa taastada:"
 msgstr[1] ""
 "Järgmised %{num} kirjet kustutatakse jäädavalt ja neid ei saa taastada:"
 
-msgid "Cancel"
-msgstr "Tühista"
-
 msgid "Menu"
 msgstr "Menüü"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Vaata ajalugu"
@@ -360,20 +385,35 @@ msgstr "Vaata ajalugu"
 msgid "View merge changes"
 msgstr "Vaata ühendamise muudatusi"
 
-msgid "Publish"
-msgstr "Avalda"
-
-msgid "Publish & Close"
-msgstr "Avalda ja sulge"
-
-msgid "Schedule"
-msgstr "Ajasta"
-
-msgid "Schedule & Close"
-msgstr "Ajasta ja sulge"
-
 msgid "Toggle side menu"
 msgstr "Lülita külgmenüü"
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Type"
+msgstr "Tüüp"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Elemendid"
+
+msgid "Versions"
+msgstr "Versioonid"
+
+msgid "Published"
+msgstr "Avaldatud"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "File"
+msgstr "Fail"
+
+msgid "Page"
+msgstr "Lehekülg"
 
 msgid "yes"
 msgstr "jah"
@@ -381,29 +421,23 @@ msgstr "jah"
 msgid "no"
 msgstr "ei"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Viga viidete toomisel"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Nimi"
 
 msgid "Restricted"
 msgstr "Piiratud"
 
-msgid "Elements"
-msgstr "Elemendid"
+msgid "Used by"
+msgstr "Kasutuskohad"
 
-msgid "Type"
-msgstr "Tüüp"
+msgid "Error recording audio"
+msgstr "Viga heli salvestamisel"
 
-msgid "Versions"
-msgstr "Versioonid"
-
-msgid "Published"
-msgstr "Avaldatud"
+msgid "Dictate"
+msgstr "Dikteeri"
 
 msgid "Edit properties"
 msgstr "Muuda omadusi"
@@ -431,44 +465,17 @@ msgstr "Elemendi sisu keel, valige „puudub“, kui kasutatakse kõigis keeltes
 msgid "Error adding shared element"
 msgstr "Viga jagatud elemendi lisamisel"
 
-msgid "Error trashing shared element"
-msgstr "Viga jagatud elemendi prügikasti teisaldamisel"
-
-msgid "Error restoring shared element"
-msgstr "Viga jagatud elemendi taastamisel"
-
-msgid "Error publishing shared element"
-msgstr "Viga jagatud elemendi avaldamisel"
-
-msgid "Error purging shared element"
-msgstr "Viga jagatud elemendi jäädaval kustutamisel"
-
-msgid "Error saving shared element"
-msgstr "Viga jagatud elemendi salvestamisel"
-
-msgid "Error fetching shared elements"
-msgstr "Viga jagatud elementide toomisel"
-
-msgid "Toggle selection"
-msgstr "Lülita valik"
+msgid "Reload elements"
+msgstr "Laadi elemendid uuesti"
 
 msgid "Add element"
 msgstr "Lisa element"
-
-msgid "Reload elements"
-msgstr "Laadi elemendid uuesti"
 
 msgid "Translate"
 msgstr "Tõlgi"
 
 msgid "Generate text"
 msgstr "Genereeri tekst"
-
-msgid "Updated by other editor"
-msgstr "Uuendas teine toimetaja"
-
-msgid "Overwritten"
-msgstr "Üle kirjutatud"
 
 msgid "Mobile"
 msgstr "Mobiil"
@@ -506,8 +513,35 @@ msgstr "Muuda"
 msgid "Remove"
 msgstr "Eemalda"
 
-msgid "Error adding file %{path}"
-msgstr "Viga faili lisamisel %{path}"
+msgid "Unsupported file type"
+msgstr "Toetamata failitüüp"
+
+msgid "Add files"
+msgstr "Lisa failid"
+
+msgid "Add file"
+msgstr "Lisa fail"
+
+msgid "Add files from URLs"
+msgstr "Lisa failid URL-idelt"
+
+msgid "Add file from URL"
+msgstr "Lisa fail URL-ilt"
+
+msgid "Create file"
+msgstr "Loo fail"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Laadi fail üles"
+
+msgid "Drop files here"
+msgstr "Pukseerige failid siia"
+
+msgid "Drop file here to upload"
+msgstr "Üleslaadimiseks pukseerige fail siia"
 
 msgid "Error creating file"
 msgstr "Viga faili loomisel"
@@ -533,38 +567,11 @@ msgstr "Kasutatud pildid"
 msgid "Select images"
 msgstr "Valige pildid"
 
-msgid "Error copying to clipboard"
-msgstr "Viga lõikelauale kopeerimisel"
-
-msgid "Copied to clipboard"
-msgstr "Kopeeritud lõikelauale"
-
 msgid "Error describing file"
 msgstr "Viga faili kirjeldamisel"
 
-msgid "Error saving file"
-msgstr "Viga faili salvestamisel"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Transkriptsioon on saadaval ainult audio- ja videofailide puhul"
-
-msgid "Name to find the file in the media list"
-msgstr "Nimi, millega leida fail meedia loendist"
-
-msgid "Language of the file content, choose none if used in all languages"
-msgstr "Faili sisu keel, valige „puudub“, kui kasutatakse kõigis keeltes"
-
-msgid "Copy URL"
-msgstr "Kopeeri URL"
-
 msgid "Descriptions"
 msgstr "Kirjeldused"
-
-msgid "Translate text"
-msgstr "Tõlgi tekst"
-
-msgid "Generate description"
-msgstr "Genereeri kirjeldus"
 
 msgid "Description (%{lang})"
 msgstr "Kirjeldus (%{lang})"
@@ -575,93 +582,32 @@ msgstr ""
 "Alternatiivtekst ekraanilugejatele ja otsingumootoritele, kasutatakse ka "
 "pealdisena"
 
-msgid "Transcriptions"
-msgstr "Transkriptsioonid"
+msgid "Translate text"
+msgstr "Tõlgi tekst"
 
-msgid "Transcribe file content"
-msgstr "Transkribeeri faili sisu"
+msgid "Generate description"
+msgstr "Genereeri kirjeldus"
 
-msgid "Transcription (%{lang})"
-msgstr "Transkriptsioon (%{lang})"
+msgid "Error saving file"
+msgstr "Viga faili salvestamisel"
 
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"Räägitud tekst WebVTT vormingus, kuvatakse subtiitrite ja transkriptsioonina"
+msgid "Name to find the file in the media list"
+msgstr "Nimi, millega leida fail meedia loendist"
 
-msgid "Original ratio"
-msgstr "Algne suhe"
+msgid "Language of the file content, choose none if used in all languages"
+msgstr "Faili sisu keel, valige „puudub“, kui kasutatakse kõigis keeltes"
 
-msgid "No ratio"
-msgstr "Suhe puudub"
-
-msgid "Square"
-msgstr "Ruut"
+msgid "Copy URL"
+msgstr "Kopeeri URL"
 
 msgid "Error downloading image"
 msgstr "Viga pildi allalaadimisel"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Viga pildi redigeerimisel"
-
-msgid "Select area"
-msgstr "Vali ala"
-
-msgid "Crop selected area"
-msgstr "Kärbi valitud ala"
-
-msgid "Erase selected area"
-msgstr "Kustuta valitud ala"
-
-msgid "Edit image"
-msgstr "Redigeeri pilti"
-
-msgid "Describe the changes"
-msgstr "Kirjeldage muutusi"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "Kirjeldage, mida pildil tuleks muuta, nt muutke taevas siniseks"
-
-msgid "Remove background"
-msgstr "Eemalda taust"
-
-msgid "Expand image"
-msgstr "Laienda pilti"
-
-msgid "Upscale image"
-msgstr "Suurenda pildi eraldusvõimet"
-
-msgid "Scale %{factor}"
-msgstr "Suurenda %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Pööra vastupäeva"
-
-msgid "Rotate clockwise"
-msgstr "Pööra päripäeva"
-
-msgid "Flip horizontally"
-msgstr "Peegelda horisontaalselt"
-
-msgid "Flip vertically"
-msgstr "Peegelda vertikaalselt"
-
-msgid "Convert to monochrome"
-msgstr "Muuda mustvalgeks"
-
-msgid "Download"
-msgstr "Laadi alla"
-
-msgid "Undo"
-msgstr "Võta tagasi"
-
-msgid "Previous edit"
-msgstr "Eelmine muudatus"
-
-msgid "Original"
-msgstr "Originaal"
-
-msgid "No video element found"
-msgstr "Videoelementi ei leitud"
 
 msgid "Video not loaded yet"
 msgstr "Video pole veel laaditud"
@@ -690,43 +636,76 @@ msgstr "Kasuta kaanepildina"
 msgid "Upload cover image"
 msgstr "Laadi kaanepilt üles"
 
-msgid "Error trashing file"
-msgstr "Viga faili prügikasti teisaldamisel"
+msgid "Original ratio"
+msgstr "Algne suhe"
 
-msgid "Error restoring file"
-msgstr "Viga faili taastamisel"
+msgid "No ratio"
+msgstr "Suhe puudub"
 
-msgid "Error publishing file"
-msgstr "Viga faili avaldamisel"
+msgid "Square"
+msgstr "Ruut"
 
-msgid "Error purging file"
-msgstr "Viga faili jäädaval kustutamisel"
+msgid "Rotate counter-clockwise"
+msgstr "Pööra vastupäeva"
 
-msgid "Error fetching files"
-msgstr "Viga failide toomisel"
+msgid "Rotate clockwise"
+msgstr "Pööra päripäeva"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "%{num} faili kirjeldused tõlgitud"
-msgstr[1] "%{num} faili kirjeldused tõlgitud"
+msgid "Flip horizontally"
+msgstr "Peegelda horisontaalselt"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Viga kirjelduste tõlkimisel pärast %{done} faili %{total}-st"
+msgid "Flip vertically"
+msgstr "Peegelda vertikaalselt"
 
-msgid "Error translating descriptions"
-msgstr "Viga kirjelduste tõlkimisel"
+msgid "Convert to monochrome"
+msgstr "Muuda mustvalgeks"
 
-msgid "No missing descriptions to translate"
-msgstr "Puuduvaid kirjeldusi tõlkimiseks pole"
+msgid "Select area"
+msgstr "Vali ala"
 
-msgid "Translate descriptions"
-msgstr "Tõlgi kirjeldused"
+msgid "Crop selected area"
+msgstr "Kärbi valitud ala"
+
+msgid "Erase selected area"
+msgstr "Kustuta valitud ala"
+
+msgid "Edit image"
+msgstr "Redigeeri pilti"
+
+msgid "Remove background"
+msgstr "Eemalda taust"
+
+msgid "Expand image"
+msgstr "Laienda pilti"
+
+msgid "Upscale image"
+msgstr "Suurenda pildi eraldusvõimet"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Laadi alla"
+
+msgid "Undo"
+msgstr "Võta tagasi"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Originaal"
 
 msgid "Reload files"
 msgstr "Laadi failid uuesti"
 
 msgid "Grid view"
 msgstr "Ruudustiku vaade"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Protect access"
 msgstr "Kaitse lehe juurdepääsuga"
@@ -736,8 +715,27 @@ msgstr ""
 "Faili saavad alla laadida ainult külastajad, kellel on õigus faili "
 "sisaldavat lehekülge vaadata"
 
-msgid "Add files"
-msgstr "Lisa failid"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Transkriptsioonid"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkriptsioon (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Räägitud tekst WebVTT vormingus, kuvatakse subtiitrite ja transkriptsioonina"
+
+msgid "Transcribe file content"
+msgstr "Transkribeeri faili sisu"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Vähemalt üks URL on pikem kui 255 tähemärki"
@@ -748,23 +746,20 @@ msgstr "Vähemalt üks fail ei ole tüüpi \"%{mime}*\""
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Faili tüüp ei ole \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "Lisa failid URL-idelt"
-
-msgid "Add file"
-msgstr "Lisa fail"
+msgid "Error adding file %{path}"
+msgstr "Viga faili lisamisel %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Sisestage üks URL iga rea kohta"
+
+msgid "Enter URL"
+msgstr "Sisestage URL"
 
 msgid "URLs"
 msgstr "URL-id"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "Failid laaditakse alla nendelt URL-idelt ja lisatakse meedia loendisse"
-
-msgid "Enter URL"
-msgstr "Sisestage URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "Fail laaditakse alla sellelt URL-ilt ja lisatakse meedia loendisse"
@@ -856,12 +851,6 @@ msgstr "Plokk lisatud"
 msgid "Block removed"
 msgstr "Plokk eemaldatud"
 
-msgid "Keep current position"
-msgstr "Säilita praegune asukoht"
-
-msgid "Keep current value"
-msgstr "Säilita praegune väärtus"
-
 msgid "Previous version: Latest saved version"
 msgstr "Eelmine versioon: viimane salvestatud versioon"
 
@@ -876,6 +865,12 @@ msgstr "Ennista valitud muudatused"
 
 msgid "Restore previous version"
 msgstr "Taasta eelmine versioon"
+
+msgid "Keep current position"
+msgstr "Säilita praegune asukoht"
+
+msgid "Keep current value"
+msgstr "Säilita praegune väärtus"
 
 msgid "Previous value"
 msgstr "Eelmine väärtus"
@@ -898,6 +893,9 @@ msgstr "Pildi eelvaade"
 msgid "Close preview"
 msgstr "Sule eelvaade"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Tabeli eelvaade"
 
@@ -906,17 +904,36 @@ msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} rida on välja jäetud"
 msgstr[1] "%{num} rida on välja jäetud"
 
+msgid "Describe the changes"
+msgstr "Kirjeldage muutusi"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "Kirjeldage, mida pildil tuleks muuta, nt muutke taevas siniseks"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Pildi sellele küljele lisatud pikslite arv"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Üleval"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Vasakul"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Paremal"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "All"
+
 msgid "Close navigation"
 msgstr "Sulge navigatsioon"
 
 msgid "Open navigation"
 msgstr "Ava navigatsioon"
-
-msgid "Delete"
-msgstr "Kustuta"
-
-msgid "Restore"
-msgstr "Taasta"
 
 msgid "Updated by another user"
 msgstr "Uuendas teine kasutaja"
@@ -967,6 +984,9 @@ msgstr "Kiirklahvid"
 msgid "Error changing page access"
 msgstr "Viga lehekülje juurdepääsu muutmisel"
 
+msgid "Error fetching access roles"
+msgstr "Viga juurdepääsurollide toomisel"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "Juurdepääsu muudatused jõustuvad kohe pärast vahemälu aegumist"
 
@@ -993,16 +1013,18 @@ msgid "Only visitors with one of these roles can view the page"
 msgstr ""
 "Ainult külastajad, kellel on üks neist rollidest, saavad lehekülge vaadata"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Lehekülgede hulgimuudatused on piiratud %{count} leheküljega"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Apply recursively"
-msgstr "Rakenda rekursiivselt"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Rakenda juurdepääsuseaded %{num} leheküljele."
+msgstr[1] "Rakenda juurdepääsuseaded %{num} leheküljele."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Rakenda valitud omadused %{num} leheküljele."
-msgstr[1] "Rakenda valitud omadused %{num} leheküljele."
+msgid "Error fetching content elements"
+msgstr "Viga sisuelementide toomisel"
 
 msgid "Change status"
 msgstr "Muuda olekut"
@@ -1071,37 +1093,33 @@ msgstr "Domeen"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Domeen, kus lehekülg on saadaval, nt example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Luba"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Rakenda valitud omadused %{num} leheküljele."
+msgstr[1] "Rakenda valitud omadused %{num} leheküljele."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Keela"
+msgid "Make shared"
+msgstr "Muuda jagatuks"
 
-msgid "Clear cache"
-msgstr "Tühjenda vahemälu"
+msgid "Replace with local copy"
+msgstr "Asenda kohaliku koopiaga"
 
-msgid "Ignore changes"
-msgstr "Ignoreeri muudatusi"
+msgctxt "text element"
+msgid "Split"
+msgstr "Poolita"
 
-msgid "Delete this language"
-msgstr "Kustuta see keel"
+msgid "Merge"
+msgstr "Ühenda"
 
-msgid "Restore this language"
-msgstr "Taasta see keel"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Lõika"
 
-msgid "Purge language"
-msgstr "Kustuta keel jäädavalt"
+msgid "Paste"
+msgstr "Kleebi"
 
 msgid "Content element not found"
 msgstr "Sisuelementi ei leitud"
-
-msgid "Not available for this content element"
-msgstr "Ei ole selle sisuelemendi jaoks saadaval"
-
-msgid "Error splitting text"
-msgstr "Viga teksti jagamisel"
 
 msgid "Describe the task you want to perform"
 msgstr "Kirjeldage ülesannet, mida soovite täita"
@@ -1118,40 +1136,8 @@ msgstr "Tehisintellekt saab teie sisendi põhjal sisu lisada või täiustada"
 msgid "It can take a long time depending on the task and content size"
 msgstr "Sõltuvalt ülesandest ja sisu suurusest võib see võtta kaua aega."
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Lõika"
-
-msgid "Paste"
-msgstr "Kleebi"
-
-msgid "Merge"
-msgstr "Ühenda"
-
 msgid "Move element"
 msgstr "Liiguta elementi"
-
-msgid "Paste before"
-msgstr "Kleebi enne"
-
-msgid "Paste after"
-msgstr "Kleebi pärast"
-
-msgid "Insert before"
-msgstr "Sisesta enne"
-
-msgid "Insert after"
-msgstr "Sisesta pärast"
-
-msgid "Make shared"
-msgstr "Muuda jagatuks"
-
-msgid "Replace with local copy"
-msgstr "Asenda kohaliku koopiaga"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Poolita"
 
 msgid "Double-click to edit"
 msgstr "Topeltklõpsake redigeerimiseks"
@@ -1161,6 +1147,9 @@ msgstr "Eelvaate režiim"
 
 msgid "Not CMS content"
 msgstr "Ei ole CMS-i sisu"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Üksikasjad"
@@ -1231,6 +1220,20 @@ msgstr "Ajakohane"
 msgid "Error fetching translation states"
 msgstr "Viga tõlkeolekute toomisel"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Liikumiseks kasutage nooleklahve. Järjestuse muutmiseks kasutage Alt-klahvi "
+"koos nooleklahvidega."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Teisaldatud positsioonile %{position} / %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Taane vähendatud tasemele %{level}, positsioon %{position} / %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Taane suurendatud tasemele %{level}, positsioon %{position} / %{total}"
+
 msgid "Error adding root page"
 msgstr "Viga juurlehekülje lisamisel"
 
@@ -1246,6 +1249,15 @@ msgstr "Viga lehekülgede toomisel"
 msgid "Error searching pages"
 msgstr "Viga lehekülgede otsimisel"
 
+msgid "Reload page tree"
+msgstr "Laadi lehekülgede puu uuesti"
+
+msgid "Add page"
+msgstr "Lisa lehekülg"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Tõlgitakse %{done}/%{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} minut"
@@ -1254,42 +1266,17 @@ msgstr[1] "%{num} minutit"
 msgid "Translating into %{langs}"
 msgstr "Tõlgitakse keelde %{langs}"
 
-msgid "Add page"
-msgstr "Lisa lehekülg"
-
-msgid "Reload page tree"
-msgstr "Laadi lehekülgede puu uuesti"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Tõlgitakse %{done}/%{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"Liikumiseks kasutage nooleklahve. Järjestuse muutmiseks kasutage Alt-klahvi "
-"koos nooleklahvidega."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "Teisaldatud positsioonile %{position} / %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "Taane vähendatud tasemele %{level}, positsioon %{position} / %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "Taane suurendatud tasemele %{level}, positsioon %{position} / %{total}"
-
 msgid "Toggle child nodes"
 msgstr "Ava/sulge alamsõlmed"
 
 msgid "Hidden in navigation"
 msgstr "Navigatsioonis peidetud"
 
+msgid "Restore"
+msgstr "Taasta"
+
 msgid "Create"
 msgstr "Loo"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Rakenda juurdepääsuseaded %{num} leheküljele."
-msgstr[1] "Rakenda juurdepääsuseaded %{num} leheküljele."
 
 msgid "Password"
 msgstr "Parool"
@@ -1300,14 +1287,20 @@ msgstr "Peida parool"
 msgid "Show password"
 msgstr "Näita parooli"
 
+msgid "Publish"
+msgstr "Avalda"
+
+msgid "Publish & Close"
+msgstr "Avalda ja sulge"
+
+msgid "Schedule"
+msgstr "Ajasta"
+
+msgid "Schedule & Close"
+msgstr "Ajasta ja sulge"
+
 msgid "You are not signed in yet"
 msgstr "Te pole veel sisse logitud"
-
-msgid "Session expired"
-msgstr "Seanss aegus"
-
-msgid "Logout"
-msgstr "Logi välja"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1343,9 +1336,6 @@ msgstr "Ainult elemendid keeles %{lang}"
 
 msgid "Uncategorized"
 msgstr "Kategoriseerimata"
-
-msgid "Error fetching content elements"
-msgstr "Viga sisuelementide toomisel"
 
 msgid "General"
 msgstr "Üldine"
@@ -1401,6 +1391,9 @@ msgstr "Uus rida"
 msgid "Recall previous messages"
 msgstr "Too tagasi varasemad sõnumid"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Rida %{row}, veerg %{col}"
+
 msgid "Translate into"
 msgstr "Tõlgi keelde"
 
@@ -1437,20 +1430,17 @@ msgstr "Loobu"
 msgid "Save & leave"
 msgstr "Salvesta ja lahku"
 
-msgid "Failed to load user"
-msgstr "Kasutaja laadimine ebaõnnestus"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Väljalogimine ebaõnnestus"
+msgid "Not available for this content element"
+msgstr "Ei ole selle sisuelemendi jaoks saadaval"
 
-msgid "Toggle light/dark mode"
-msgstr "Vaheta heledat/tumedat režiimi"
+msgid "Error splitting text"
+msgstr "Viga teksti jagamisel"
 
-msgid "Switch language"
-msgstr "Vaheta keelt"
-
-msgid "User menu"
-msgstr "Kasutaja menüü"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Täiustamise ajal muudetud elemendid jäeti muutmata"
@@ -1458,11 +1448,14 @@ msgstr "Täiustamise ajal muudetud elemendid jäeti muutmata"
 msgid "Error refining content"
 msgstr "Viga sisu täpsustamisel"
 
-msgid "Element not found"
-msgstr "Elementi ei leitud"
-
 msgid "Element is already shared"
 msgstr "Element on juba jagatud"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Elementi ei saa jagatuks muuta"
@@ -1470,20 +1463,32 @@ msgstr "Elementi ei saa jagatuks muuta"
 msgid "Element is not shared"
 msgstr "Element ei ole jagatud"
 
-msgid "Element published successfully"
-msgstr "Element edukalt avaldatud"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Elemendi avaldamine on ajastatud %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Viga elemendi avaldamisel"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Viga jagatud elemendi avaldamisel"
+
+msgid "Error fetching file"
+msgstr "Viga faili toomisel"
 
 msgid "File published successfully"
 msgstr "Fail edukalt avaldatud"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Faili avaldamine on ajastatud %{date}"
+
+msgid "Error publishing file"
+msgstr "Viga faili avaldamisel"
+
+msgid "Error fetching page"
+msgstr "Viga lehekülje toomisel"
 
 msgid "Page published successfully"
 msgstr "Lehekülg edukalt avaldatud"
@@ -1506,26 +1511,14 @@ msgstr "Versiooni andmed puuduvad"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Mõned väljad on vigased, palun parandage esmalt vead"
 
-msgid "Error recording audio"
-msgstr "Viga heli salvestamisel"
-
 msgid "Value must be a hex color code"
 msgstr "Väärtus peab olema HEX-värvikood"
 
 msgid "File is required"
 msgstr "Fail on nõutav"
 
-msgid "Add file from URL"
-msgstr "Lisa fail URL-ilt"
-
-msgid "Create file"
-msgstr "Loo fail"
-
-msgid "Upload file"
-msgstr "Laadi fail üles"
-
-msgid "Drop file here to upload"
-msgstr "Üleslaadimiseks pukseerige fail siia"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "nimi"
@@ -1533,20 +1526,35 @@ msgstr "nimi"
 msgid "description"
 msgstr "kirjeldus"
 
-msgid "Drop files here"
-msgstr "Pukseerige failid siia"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Asukoht kaardil"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Asukoha määramiseks klõpsake kaardil"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Eemalda asukoht"
 
 msgid "Value has invalid format"
 msgstr "Väärtuse vorming on vale"
+
+msgid "Insert before"
+msgstr "Sisesta enne"
+
+msgid "Insert after"
+msgstr "Sisesta pärast"
 
 msgid "Move column"
 msgstr "Liiguta veergu"
@@ -1557,11 +1565,11 @@ msgstr "Veerutoimingud"
 msgid "Move row"
 msgstr "Liiguta rida"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Rida %{row}, veerg %{col}"
-
 msgid "Row actions"
 msgstr "Reatoimingud"
+
+msgid "Not a valid URL"
+msgstr "Ei ole kehtiv URL"
 
 msgid "None"
 msgstr "Puudub"
@@ -1572,9 +1580,6 @@ msgstr "Sponsoreeritud"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Ei ole kehtiv URL"
-
 msgid "Invalid URL schema configuration"
 msgstr "URL-skeemi vale konfiguratsioon"
 
@@ -1584,33 +1589,34 @@ msgstr "Lehekülgi ei leitud"
 msgid "Link attribute"
 msgstr "Lingi atribuut"
 
-msgid "Unsupported file type"
-msgstr "Toetamata failitüüp"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Tõlgi kirjeldused"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "%{num} faili kirjeldused tõlgitud"
+msgstr[1] "%{num} faili kirjeldused tõlgitud"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Viga kirjelduste tõlkimisel pärast %{done} faili %{total}-st"
+
+msgid "Error translating descriptions"
+msgstr "Viga kirjelduste tõlkimisel"
+
+msgid "No missing descriptions to translate"
+msgstr "Puuduvaid kirjeldusi tõlkimiseks pole"
 
 msgid "Connection failed, please try again"
 msgstr "Ühendus ebaõnnestus, palun proovige uuesti"
 
 msgid "Login failed"
 msgstr "Sisselogimine ebaõnnestus"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Pildi sellele küljele lisatud pikslite arv"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Üleval"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Vasakul"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Paremal"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "All"
 
 msgid "Error erasing image part"
 msgstr "Viga pildiosa kustutamisel"
@@ -1627,16 +1633,102 @@ msgstr "Viga pildi laiendamisel"
 msgid "Error upscaling image"
 msgstr "Viga pildi eraldusvõime suurendamisel"
 
+msgid "Error trashing page"
+msgstr "Viga lehekülje prügikasti teisaldamisel"
+
+msgid "Error restoring page"
+msgstr "Viga lehekülje taastamisel"
+
+msgid "Error purging page"
+msgstr "Viga lehekülje jäädaval kustutamisel"
+
+msgid "Error saving page"
+msgstr "Viga lehekülje salvestamisel"
+
+msgid "Error trashing shared element"
+msgstr "Viga jagatud elemendi prügikasti teisaldamisel"
+
+msgid "Error restoring shared element"
+msgstr "Viga jagatud elemendi taastamisel"
+
+msgid "Error purging shared element"
+msgstr "Viga jagatud elemendi jäädaval kustutamisel"
+
+msgid "Error saving shared element"
+msgstr "Viga jagatud elemendi salvestamisel"
+
+msgid "Error fetching shared elements"
+msgstr "Viga jagatud elementide toomisel"
+
+msgid "Error trashing file"
+msgstr "Viga faili prügikasti teisaldamisel"
+
+msgid "Error restoring file"
+msgstr "Viga faili taastamisel"
+
+msgid "Error purging file"
+msgstr "Viga faili jäädaval kustutamisel"
+
+msgid "Error fetching files"
+msgstr "Viga failide toomisel"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "Teisaldatud prügikasti"
 msgstr[1] "%{num} kirjet teisaldati prügikasti"
 
-msgid "publish"
-msgstr "avaldamine"
+msgid "Delete"
+msgstr "Kustuta"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"Tehisintellekt saab teie sisendi põhjal luua lehekülje ja sisu ning lisada "
+"selle lehekülgede puusse"
+
+msgid "Generate page based on prompt"
+msgstr "Loo lehekülg viiba põhjal"
+
+msgid "view"
+msgstr "vaade"
+
+msgid "List"
+msgstr "Loend"
+
+msgid "status"
+msgstr "olek"
 
 msgid "All"
 msgstr "Kõik"
+
+msgid "Enabled"
+msgstr "Lubatud"
+
+msgid "Hidden"
+msgstr "Peidetud"
+
+msgid "Disabled"
+msgstr "Keelatud"
+
+msgid "cache"
+msgstr "vahemälu"
+
+msgid "No cache"
+msgstr "Vahemäluta"
+
+msgid "translation"
+msgstr "tõlge"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"Tehisintellekt saab teie sisendi põhjal jagatud elemente leida ja hallata"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "Tehisintellekt saab teie sisendi põhjal meediafaile leida ja hallata"
+
+msgid "publish"
+msgstr "avaldamine"
 
 msgid "Scheduled"
 msgstr "Ajastatud"
@@ -1656,46 +1748,54 @@ msgstr "Ainult prügikastis"
 msgid "Edited by me"
 msgstr "Minu muudetud"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "keeled"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Ühendatud kasutaja %{editor} muudatustega"
 
-msgid "No cache"
-msgstr "Vahemäluta"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} tund"
 msgstr[1] "%{num} tundi"
 
-msgid "Disabled"
-msgstr "Keelatud"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Luba"
 
-msgid "Enabled"
-msgstr "Lubatud"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Keela"
 
-msgid "Error saving page"
-msgstr "Viga lehekülje salvestamisel"
+msgid "Clear cache"
+msgstr "Tühjenda vahemälu"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Lehed kustutatakse tervete lehtedena ainult nende lähtekeeles"
 
-msgid "Error trashing page"
-msgstr "Viga lehekülje prügikasti teisaldamisel"
+msgid "Ignore changes"
+msgstr "Ignoreeri muudatusi"
+
+msgid "Delete this language"
+msgstr "Kustuta see keel"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Lähtekeeles lehekülgi kustutatakse ainult tervete lehekülgedena"
+
+msgid "Restore this language"
+msgstr "Taasta see keel"
+
+msgid "Purge language"
+msgstr "Kustuta keel jäädavalt"
 
 msgid "Error restoring language"
 msgstr "Viga keele taastamisel"
 
-msgid "Error restoring page"
-msgstr "Viga lehekülje taastamisel"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Kõik nende lehekülgede alamlehed kustutatakse samuti jäädavalt."
-
-msgid "Error purging page"
-msgstr "Viga lehekülje jäädaval kustutamisel"
 
 msgid "Cache cleared"
 msgstr "Vahemälu tühjendatud"
@@ -1713,6 +1813,9 @@ msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num} lehekülge ei saanud uuendada"
 msgstr[1] "%{num} lehekülge ei saanud uuendada"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Lehekülgede hulgimuudatused on piiratud %{count} leheküljega"
+
 msgid "Insert"
 msgstr "Sisesta"
 
@@ -1728,9 +1831,6 @@ msgstr "Pärast"
 msgid "Error inserting page"
 msgstr "Viga lehekülje sisestamisel"
 
-msgid "Error fetching page"
-msgstr "Viga lehekülje toomisel"
-
 msgid "Error copying page"
 msgstr "Viga lehekülje kopeerimisel"
 
@@ -1739,6 +1839,33 @@ msgstr "Viga lehekülje teisaldamisel"
 
 msgid "Page moved"
 msgstr "Lehekülg teisaldatud"
+
+msgid "Paste before"
+msgstr "Kleebi enne"
+
+msgid "Paste after"
+msgstr "Kleebi pärast"
+
+msgid "Access roles updated"
+msgstr "Juurdepääsurollid on uuendatud"
+
+msgid "Error updating access roles"
+msgstr "Juurdepääsurollide uuendamisel tekkis viga"
+
+msgid "Backend roles updated"
+msgstr "Taustarollid on uuendatud"
+
+msgid "Error updating CMS permissions"
+msgstr "Viga CMS-i õiguste uuendamisel"
+
+msgid "All languages"
+msgstr "Kõik keeled"
+
+msgid "No languages"
+msgstr "Keeli pole"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Viga seansi kontrollimisel, proovige uuesti"
@@ -1782,6 +1909,18 @@ msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "Lubatud on kõige rohkem %{num} rida"
 msgstr[1] "Lubatud on kõige rohkem %{num} rida"
 
+msgid "Done"
+msgstr "Valmis"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Vastus katkes ja võib olla puudulik."
+
+msgid "Sorry, something went wrong."
+msgstr "Kahjuks läks midagi valesti."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Luba keelatud"
 
@@ -1804,6 +1943,21 @@ msgstr[1] "%{num} tõlget ebaõnnestus"
 
 msgid "Translation finished"
 msgstr "Tõlkimine lõpetatud"
+
+msgid "Users"
+msgstr "Kasutajad"
+
+msgid "Go to pages"
+msgstr "Mine lehekülgedele"
+
+msgid "Go to media"
+msgstr "Mine meediasse"
+
+msgid "Go to shared elements"
+msgstr "Mine jagatud elementide juurde"
+
+msgid "Go to users"
+msgstr "Mine kasutajate juurde"
 
 msgctxt "cs"
 msgid "main"
@@ -1885,9 +2039,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Juba olemas"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "Lähtekeeles lehekülgi kustutatakse ainult tervete lehekülgedena"
-
 msgid "Delete language"
 msgstr "Kustuta keel"
 
@@ -1926,36 +2077,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Pole midagi tõlkida, leht on ajakohane või seda juba tõlgitakse"
 
-msgid "Error adding access value"
-msgstr "Viga juurdepääsuväärtuse lisamisel"
+msgid "usage"
+msgstr "kasutus"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Olemasolevaid piiranguid ei muudeta ja need viitavad jätkuvalt jäädavalt "
-"kustutatud juurdepääsuväärtustele."
+msgid "Used by pages"
+msgstr "Lehtedel kasutusel"
 
-msgid "Error purging access values"
-msgstr "Viga juurdepääsuväärtuste jäädaval kustutamisel"
+msgid "Unused"
+msgstr "Kasutamata"
 
 msgid "Roles"
 msgstr "Rollid"
-
-msgid "Add access value"
-msgstr "Lisa juurdepääsuväärtus"
-
-msgid "Access value"
-msgstr "Juurdepääsuväärtus"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Rolli nimi, mida saab määrata lehekülgedele ja kasutajatele"
-
-msgid "Add"
-msgstr "Lisa"
-
-msgid "Error fetching element"
-msgstr "Viga elemendi toomisel"
 
 msgid "Element saved successfully"
 msgstr "Element edukalt salvestatud"
@@ -1963,35 +2095,16 @@ msgstr "Element edukalt salvestatud"
 msgid "Error saving element"
 msgstr "Viga elemendi salvestamisel"
 
-msgid "Element"
-msgstr "Element"
+msgid "File saved successfully"
+msgstr "Fail edukalt salvestatud"
 
-msgid "Used by"
-msgstr "Kasutuskohad"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"Tehisintellekt saab teie sisendi põhjal jagatud elemente leida ja hallata"
+msgid "Replace file"
+msgstr "Asenda fail"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Vajutage sisestusklahvi või noolt, et avada tehisintellekti assistent ja "
 "täpsustada sisu vestluses"
-
-msgid "Error fetching file"
-msgstr "Viga faili toomisel"
-
-msgid "File saved successfully"
-msgstr "Fail edukalt salvestatud"
-
-msgid "File"
-msgstr "Fail"
-
-msgid "Replace file"
-msgstr "Asenda fail"
-
-msgid "AI can find and manage media files based on your input"
-msgstr "Tehisintellekt saab teie sisendi põhjal meediafaile leida ja hallata"
 
 msgid "Invalid e-mail address"
 msgstr "Kehtetu e-posti aadress"
@@ -2018,9 +2131,6 @@ msgstr "Palun oodake, kuni keel vahetatakse"
 msgid "Page saved successfully"
 msgstr "Lehekülg edukalt salvestatud"
 
-msgid "Page"
-msgstr "Lehekülg"
-
 msgid "Source"
 msgstr "Lähtekeel"
 
@@ -2031,45 +2141,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redaktor"
 
-msgid "view"
-msgstr "vaade"
+#~ msgid "Removed"
+#~ msgstr "Eemaldatud"
 
-msgid "List"
-msgstr "Loend"
+#~ msgid "Added"
+#~ msgstr "Lisatud"
 
-msgid "status"
-msgstr "olek"
+#~ msgid "Updated by other editor"
+#~ msgstr "Uuendas teine toimetaja"
 
-msgid "Hidden"
-msgstr "Peidetud"
+#~ msgid "Overwritten"
+#~ msgstr "Üle kirjutatud"
 
-msgid "cache"
-msgstr "vahemälu"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Transkriptsioon on saadaval ainult audio- ja videofailide puhul"
 
-msgid "translation"
-msgstr "tõlge"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Suurenda %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Loo lehekülg viiba põhjal"
+#~ msgid "Previous edit"
+#~ msgstr "Eelmine muudatus"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"Tehisintellekt saab teie sisendi põhjal luua lehekülje ja sisu ning lisada "
-"selle lehekülgede puusse"
+#~ msgid "No video element found"
+#~ msgstr "Videoelementi ei leitud"
 
-msgid "usage"
-msgstr "kasutus"
+#~ msgid "Apply recursively"
+#~ msgstr "Rakenda rekursiivselt"
 
-msgid "Used by pages"
-msgstr "Lehtedel kasutusel"
+#~ msgid "Element not found"
+#~ msgstr "Elementi ei leitud"
 
-msgid "Unused"
-msgstr "Kasutamata"
+#~ msgid "Element published successfully"
+#~ msgstr "Element edukalt avaldatud"
 
-msgid "verified"
-msgstr "kinnitatud"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Elemendi avaldamine on ajastatud %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Viga elemendi avaldamisel"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Viga elemendi toomisel"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Vaatamised ja külastused"

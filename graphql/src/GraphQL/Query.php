@@ -13,7 +13,6 @@ use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Query\SearchQuery;
-use Aimeos\Cms\Translation\Sync;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\Utils;
 use Aimeos\Nestedset\NestedSet;
@@ -195,7 +194,7 @@ final class Query
             // the latest version is unique so the variants are still counted once
             ->leftJoin( 'cms_versions as v', fn( $join ) => $join
                 ->on( 'v.id', '=', 'cms_page_variants.latest_id' )
-                ->where( 'v.editor', '=', Sync::EDITOR )
+                ->where( 'v.editor', '=', Utils::AIDRAFT )
             )
             ->whereNull( 'p.deleted_at' )
             ->whereIn( 'cms_page_variants.lang', $langs )

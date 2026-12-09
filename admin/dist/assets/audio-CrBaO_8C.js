@@ -1,0 +1,14 @@
+import{n as e}from"./vtt-8FzDtG4k.js";var t=180,n=16e3;function r(){let e,n,r,i,a=!1,o=!1,s=[],c=0,l;async function u(){let t=e,a=l;r?.getTracks().forEach(e=>e.stop()),n?.disconnect(),i?.disconnect(),e=n=r=i=l=null,a&&URL.revokeObjectURL(a),await t?.close().catch(()=>{})}async function d(){let a=new Blob([`
+      class RecorderProcessor extends AudioWorkletProcessor {
+        process(inputs) {
+          const input = inputs[0]
+          if (input && input[0]) this.port.postMessage(input[0])
+          return true
+        }
+      }
+      registerProcessor('recorder-processor', RecorderProcessor)
+    `],{type:`application/javascript`});e=new AudioContext,l=URL.createObjectURL(a),await e.audioWorklet.addModule(l),i=new AudioWorkletNode(e,`recorder-processor`);let o=e.sampleRate*t;i.port.onmessage=e=>{c<o&&(s.push(new Float32Array(e.data)),c+=e.data.length)},r=await navigator.mediaDevices.getUserMedia({audio:!0}),n=e.createMediaStreamSource(r),n.connect(i)}return{async start(){if(a)return o=!1,this;a=!0;try{await d()}catch(e){throw a=o=!1,s=[],c=0,await u(),e}return o&&(a=o=!1,s=[],c=0,await u()),this},async stop(){if(a&&(!i||!n))return o=!0,null;if(!a)return null;a=!1;let t=e.sampleRate;await u();let r=new Float32Array(c),l=0;for(let e of s)r.set(e,l),l+=e.length;if(s=[],c=0,!r.length)return null;let d=new AudioBuffer({length:r.length,numberOfChannels:1,sampleRate:t});return d.getChannelData(0).set(r),d}}}async function i(e){let t=[],r;if(!e)throw Error(`toMp3(): No audio input`);if(e instanceof AudioBuffer)r=e;else{let t;if(e instanceof ArrayBuffer)t=e;else if(typeof e==`string`||e instanceof URL){let n=await fetch(e);if(!n.ok)throw Error(`toMp3(): Fetching audio failed with status ${n.status}`);t=await n.arrayBuffer()}else if(e instanceof Blob)t=await e.arrayBuffer();else throw Error(`toMp3(): Unsupported input type. Expected URL, Blob, ArrayBuffer, or AudioBuffer.`);r=await new OfflineAudioContext(1,1,n).decodeAudioData(t),t=null}for(let e=0;e<r.numberOfChannels;e++)t.push(r.getChannelData(e));let i=new Worker(new URL(new URL(`worker-DpRVQVgB.js`,import.meta.url).href,``+import.meta.url),{type:`module`});return new Promise((e,n)=>{i.onmessage=t=>{i.terminate(),t.data?.error?n(Error(t.data.error)):e(t.data?.mp3)},i.onerror=e=>{i.terminate(),n(Error(e.message||`Audio conversion failed`))},i.postMessage({channels:t,length:r.length,sampleRate:r.sampleRate},t.map(e=>e.buffer))})}function a(t=[]){return{asText(e=`
+`){return t.map(e=>e.text??``).join(e)},asVTT(){return`WEBVTT
+
+`+t.map((t,n)=>{let{start:r=0,end:i=0}=t,a=e(t.text),o=e=>{let t=Math.floor(e%1*1e3),n=Math.floor(e);return`${String(Math.floor(n/3600)).padStart(2,`0`)}:${String(Math.floor(n%3600/60)).padStart(2,`0`)}:${String(n%60).padStart(2,`0`)}.${String(t).padStart(3,`0`)}`};return`${n+1}\n${o(r)} --> ${o(i)}\n${a}\n`}).join(`
+`)}}}export{r as recording,i as toMp3,a as transcription};

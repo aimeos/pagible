@@ -157,6 +157,9 @@ class FileStorage
     /**
      * Runs a callback while backup/restore and tenant media mutations are serialized.
      *
+     * Nested calls for the same tenant run the callback directly because the gate is held already,
+     * their deferred work runs after the outermost call released the gate.
+     *
      * @template T
      * @param string $tenant Tenant ID owning the storage namespace
      * @param \Closure(): T $callback Work that reads or changes the media catalog
@@ -166,6 +169,11 @@ class FileStorage
     public static function storageLock( string $tenant, \Closure $callback, int $wait = 30 ) : mixed
     {
         $id = hash( 'sha256', $tenant );
+
+        if( isset( Hooks::get()->storage[$id] ) ) {
+            return $callback();
+        }
+
         $owner = new \stdClass();
 
         try {

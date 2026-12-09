@@ -16,6 +16,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Kļūda, transkribējot failu"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Kļūda, tulkojot tekstus"
 
@@ -31,11 +34,20 @@ msgstr "Kļūda, pārslēdzot valodu"
 msgid "The chat assistant is not available."
 msgstr "Tērzēšanas palīgs nav pieejams."
 
+msgid "Session expired"
+msgstr "Sesija ir beigusies"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Atbilde jau tiek ģenerēta. Lūdzu, uzgaidiet, līdz tā būs pabeigta."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Pārāk daudz pieprasījumu. Lūdzu, uzgaidiet brīdi un mēģiniet vēlreiz."
+
+msgid "Error copying to clipboard"
+msgstr "Kļūda, kopējot starpliktuvē"
+
+msgid "Copied to clipboard"
+msgstr "Kopēts uz starpliktuvi"
 
 msgid "Open commands"
 msgstr "Atvērt komandas"
@@ -85,59 +97,54 @@ msgstr "Izgriezt lapu"
 msgid "Paste page"
 msgstr "Ielīmēt lapu"
 
-msgid "Pages"
-msgstr "Lapas"
+msgid "Error adding access value"
+msgstr "Pievienojot piekļuves vērtību, radās kļūda"
 
-msgid "Go to pages"
-msgstr "Pāriet uz lapām"
+msgid "Add access value"
+msgstr "Pievienot piekļuves vērtību"
 
-msgid "Media"
-msgstr "Multivide"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Pāriet uz multividi"
+msgid "Access value"
+msgstr "Piekļuves vērtība"
 
-msgid "Shared elements"
-msgstr "Koplietojamie elementi"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Lomas nosaukums, ko var piešķirt lapām un lietotājiem"
 
-msgid "Go to shared elements"
-msgstr "Pāriet uz koplietojamajiem elementiem"
+msgid "Cancel"
+msgstr "Atcelt"
 
-msgid "Users"
-msgstr "Lietotāji"
+msgid "Add"
+msgstr "Pievienot"
 
-msgid "Go to users"
-msgstr "Pāriet uz lietotājiem"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Esošie ierobežojumi netiek mainīti un turpinās atsaukties uz neatgriezeniski "
+"dzēstajām piekļuves vērtībām."
 
-msgid "All languages"
-msgstr "Visas valodas"
+msgid "Error purging access values"
+msgstr "Kļūda, neatgriezeniski dzēšot piekļuves vērtības"
 
-msgid "Selected languages"
-msgstr "Atlasītās valodas"
+msgid "Toggle selection"
+msgstr "Pārslēgt atlasi"
 
-msgid "No languages"
-msgstr "Nav valodu"
+msgid "Purge"
+msgstr "Dzēst neatgriezeniski"
 
-msgid "Access roles updated"
-msgstr "Piekļuves lomas atjauninātas"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Aizmugursistēmas lomas atjauninātas"
-
-msgid "Error updating access roles"
-msgstr "Kļūda, atjauninot piekļuves lomas"
-
-msgid "Error updating CMS permissions"
-msgstr "Kļūda, atjauninot CMS atļaujas"
-
-msgid "User created"
-msgstr "Lietotājs izveidots"
+msgid "No entries found"
+msgstr "Nav atrasts neviens ieraksts"
 
 msgid "Error creating user"
 msgstr "Kļūda, izveidojot lietotāju"
 
-msgid "Error fetching access roles"
-msgstr "Kļūda, ielādējot piekļuves lomas"
+msgid "User created"
+msgstr "Lietotājs izveidots"
 
 msgid "Error fetching user access roles"
 msgstr "Kļūda, ielādējot lietotāja piekļuves lomas"
@@ -184,14 +191,17 @@ msgstr "Rediģējamās valodas"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "Lapu, elementu un failu valodas, kuras lietotājs var mainīt"
 
-msgid "No entries found"
-msgstr "Nav atrasts neviens ieraksts"
+msgid "Selected languages"
+msgstr "Atlasītās valodas"
 
 msgid "Actions"
 msgstr "Darbības"
 
 msgid "Close"
 msgstr "Aizvērt"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Kā varu jums palīdzēt?"
@@ -208,11 +218,26 @@ msgstr "Rādīt palīdzību"
 msgid "Send"
 msgstr "Sūtīt"
 
-msgid "Dictate"
-msgstr "Diktēt"
-
 msgid "Help"
 msgstr "Palīdzība"
+
+msgid "Failed to load user"
+msgstr "Neizdevās ielādēt lietotāju"
+
+msgid "Logout failed"
+msgstr "Neizdevās izrakstīties"
+
+msgid "Toggle light/dark mode"
+msgstr "Pārslēgt gaismas/tumsas režīmu"
+
+msgid "Switch language"
+msgstr "Pārslēgt valodu"
+
+msgid "User menu"
+msgstr "Lietotāja izvēlne"
+
+msgid "Logout"
+msgstr "Izrakstīties"
 
 msgid "Used elements"
 msgstr "Izmantotie elementi"
@@ -235,6 +260,9 @@ msgstr "redaktors"
 msgid "created"
 msgstr "izveidots"
 
+msgid "verified"
+msgstr "apstiprināts"
+
 msgid "updated"
 msgstr "atjaunināts"
 
@@ -256,6 +284,9 @@ msgstr "Konfigurācija"
 msgid "Content"
 msgstr "Saturs"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Konflikti no „%{editor}“"
 
@@ -268,12 +299,6 @@ msgstr "Atgriezt"
 msgid "Changes"
 msgstr "Izmaiņas"
 
-msgid "Removed"
-msgstr "Noņemts"
-
-msgid "Added"
-msgstr "Pievienots"
-
 msgid "Use theirs"
 msgstr "Izmantot viņu versiju"
 
@@ -283,27 +308,11 @@ msgstr "Paturēt manu versiju"
 msgid "Merge both"
 msgstr "Apvienot abus"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Atbilde tika pārtraukta un var būt nepilnīga."
-
-msgid "Sorry, something went wrong."
-msgstr "Atvainojiet, kaut kas nogāja greizi."
-
-msgid "Done"
-msgstr "Gatavs"
-
 msgid "AI Assistant"
 msgstr "AI palīgs"
 
 msgid "New chat"
 msgstr "Jauna tērzēšana"
-
-msgid "Thinking ..."
-msgstr "Domā ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Kopēt"
 
 msgid "Send a message ..."
 msgstr "Nosūtīt ziņu..."
@@ -314,11 +323,30 @@ msgstr "Tērzēšanas ziņa"
 msgid "Stop"
 msgstr "Apturēt"
 
+msgid "Thinking ..."
+msgstr "Domā ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopēt"
+
 msgid "Go to"
 msgstr "Pāriet uz"
 
+msgid "Pages"
+msgstr "Lapas"
+
+msgid "Media"
+msgstr "Multivide"
+
+msgid "Shared elements"
+msgstr "Koplietojamie elementi"
+
 msgid "New"
 msgstr "Jauns"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Komandas"
@@ -338,9 +366,6 @@ msgstr "Meklēšana neizdevās, lūdzu, mēģiniet vēlreiz"
 msgid "No results"
 msgstr "Nav rezultātu"
 
-msgid "Purge"
-msgstr "Dzēst neatgriezeniski"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -352,11 +377,11 @@ msgstr[1] ""
 msgstr[2] ""
 "Šie %{num} ieraksti tiks neatgriezeniski dzēsti, un tos nevarēs atjaunot:"
 
-msgid "Cancel"
-msgstr "Atcelt"
-
 msgid "Menu"
 msgstr "Izvēlne"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Skatīt vēsturi"
@@ -364,20 +389,35 @@ msgstr "Skatīt vēsturi"
 msgid "View merge changes"
 msgstr "Skatīt apvienošanas izmaiņas"
 
-msgid "Publish"
-msgstr "Publicēt"
-
-msgid "Publish & Close"
-msgstr "Publicēt un aizvērt"
-
-msgid "Schedule"
-msgstr "Ieplānot"
-
-msgid "Schedule & Close"
-msgstr "Ieplānot un aizvērt"
-
 msgid "Toggle side menu"
 msgstr "Pārslēgt sānu izvēlni"
+
+msgid "Name"
+msgstr "Nosaukums"
+
+msgid "Type"
+msgstr "Tips"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Elementi"
+
+msgid "Versions"
+msgstr "Versijas"
+
+msgid "Published"
+msgstr "Publicēts"
+
+msgid "Element"
+msgstr "Elements"
+
+msgid "File"
+msgstr "Fails"
+
+msgid "Page"
+msgstr "Lapa"
 
 msgid "yes"
 msgstr "jā"
@@ -385,29 +425,23 @@ msgstr "jā"
 msgid "no"
 msgstr "nē"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Kļūda, ielādējot atsauces"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Nosaukums"
 
 msgid "Restricted"
 msgstr "Ierobežots"
 
-msgid "Elements"
-msgstr "Elementi"
+msgid "Used by"
+msgstr "Izmanto"
 
-msgid "Type"
-msgstr "Tips"
+msgid "Error recording audio"
+msgstr "Kļūda, ierakstot audio"
 
-msgid "Versions"
-msgstr "Versijas"
-
-msgid "Published"
-msgstr "Publicēts"
+msgid "Dictate"
+msgstr "Diktēt"
 
 msgid "Edit properties"
 msgstr "Rediģēt rekvizītus"
@@ -436,44 +470,17 @@ msgstr "Elementa satura valoda, izvēlieties nav, ja izmanto visās valodās"
 msgid "Error adding shared element"
 msgstr "Kļūda, pievienojot koplietojamo elementu"
 
-msgid "Error trashing shared element"
-msgstr "Kļūda, pārvietojot koplietojamo elementu uz atkritni"
-
-msgid "Error restoring shared element"
-msgstr "Kļūda koplietojamā elementa atjaunošanā"
-
-msgid "Error publishing shared element"
-msgstr "Kļūda koplietojamā elementa publicēšanā"
-
-msgid "Error purging shared element"
-msgstr "Kļūda, neatgriezeniski dzēšot koplietojamo elementu"
-
-msgid "Error saving shared element"
-msgstr "Saglabājot koplietojamo elementu, radās kļūda"
-
-msgid "Error fetching shared elements"
-msgstr "Kļūda, ielādējot koplietojamos elementus"
-
-msgid "Toggle selection"
-msgstr "Pārslēgt atlasi"
+msgid "Reload elements"
+msgstr "Atkārtoti ielādēt elementus"
 
 msgid "Add element"
 msgstr "Pievienot elementu"
-
-msgid "Reload elements"
-msgstr "Atkārtoti ielādēt elementus"
 
 msgid "Translate"
 msgstr "Tulkot"
 
 msgid "Generate text"
 msgstr "Ģenerēt tekstu"
-
-msgid "Updated by other editor"
-msgstr "Atjaunināja cits redaktors"
-
-msgid "Overwritten"
-msgstr "Pārrakstīts"
 
 msgid "Mobile"
 msgstr "Mobilais"
@@ -511,8 +518,35 @@ msgstr "Rediģēt"
 msgid "Remove"
 msgstr "Noņemt"
 
-msgid "Error adding file %{path}"
-msgstr "Kļūda, pievienojot failu %{path}"
+msgid "Unsupported file type"
+msgstr "Neatbalstīts faila tips"
+
+msgid "Add files"
+msgstr "Pievienot failus"
+
+msgid "Add file"
+msgstr "Pievienot failu"
+
+msgid "Add files from URLs"
+msgstr "Pievienot failus no URL"
+
+msgid "Add file from URL"
+msgstr "Pievienot failu no URL"
+
+msgid "Create file"
+msgstr "Izveidot failu"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Augšupielādēt failu"
+
+msgid "Drop files here"
+msgstr "Nometiet failus šeit"
+
+msgid "Drop file here to upload"
+msgstr "Nometiet failu šeit, lai augšupielādētu"
 
 msgid "Error creating file"
 msgstr "Kļūda, veidojot failu"
@@ -538,38 +572,11 @@ msgstr "Izmantotie attēli"
 msgid "Select images"
 msgstr "Atlasiet attēlus"
 
-msgid "Error copying to clipboard"
-msgstr "Kļūda, kopējot starpliktuvē"
-
-msgid "Copied to clipboard"
-msgstr "Kopēts uz starpliktuvi"
-
 msgid "Error describing file"
 msgstr "Kļūda, aprakstot failu"
 
-msgid "Error saving file"
-msgstr "Kļūda, saglabājot failu"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Transkripcija ir pieejama tikai audio un video failiem"
-
-msgid "Name to find the file in the media list"
-msgstr "Nosaukums, pēc kura atrast failu multivides sarakstā"
-
-msgid "Language of the file content, choose none if used in all languages"
-msgstr "Faila satura valoda, izvēlieties nav, ja izmanto visās valodās"
-
-msgid "Copy URL"
-msgstr "Kopēt URL"
-
 msgid "Descriptions"
 msgstr "Apraksti"
-
-msgid "Translate text"
-msgstr "Tulkot tekstu"
-
-msgid "Generate description"
-msgstr "Ģenerēt aprakstu"
 
 msgid "Description (%{lang})"
 msgstr "Apraksts (%{lang})"
@@ -580,93 +587,32 @@ msgstr ""
 "Alternatīvais teksts ekrāna lasītājiem un meklētājprogrammām, izmantots arī "
 "kā paraksts"
 
-msgid "Transcriptions"
-msgstr "Transkripcijas"
+msgid "Translate text"
+msgstr "Tulkot tekstu"
 
-msgid "Transcribe file content"
-msgstr "Transkribēt faila saturu"
+msgid "Generate description"
+msgstr "Ģenerēt aprakstu"
 
-msgid "Transcription (%{lang})"
-msgstr "Transkripcija (%{lang})"
+msgid "Error saving file"
+msgstr "Kļūda, saglabājot failu"
 
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"Runātais teksts WebVTT formātā, tiek rādīts kā subtitri un transkripcija"
+msgid "Name to find the file in the media list"
+msgstr "Nosaukums, pēc kura atrast failu multivides sarakstā"
 
-msgid "Original ratio"
-msgstr "Sākotnējā attiecība"
+msgid "Language of the file content, choose none if used in all languages"
+msgstr "Faila satura valoda, izvēlieties nav, ja izmanto visās valodās"
 
-msgid "No ratio"
-msgstr "Bez attiecības"
-
-msgid "Square"
-msgstr "Kvadrāts"
+msgid "Copy URL"
+msgstr "Kopēt URL"
 
 msgid "Error downloading image"
 msgstr "Kļūda, lejupielādējot attēlu"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Kļūda, rediģējot attēlu"
-
-msgid "Select area"
-msgstr "Atlasīt apgabalu"
-
-msgid "Crop selected area"
-msgstr "Apgriezt atlasīto apgabalu"
-
-msgid "Erase selected area"
-msgstr "Izdzēst atlasīto apgabalu"
-
-msgid "Edit image"
-msgstr "Rediģēt attēlu"
-
-msgid "Describe the changes"
-msgstr "Aprakstiet izmaiņas"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "Aprakstiet, kas jāmaina attēlā, piemēram, padariet debesis zilas"
-
-msgid "Remove background"
-msgstr "Noņemt fonu"
-
-msgid "Expand image"
-msgstr "Paplašināt attēlu"
-
-msgid "Upscale image"
-msgstr "Palielināt attēla izšķirtspēju"
-
-msgid "Scale %{factor}"
-msgstr "Mērogs %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Pagriezt pretēji pulksteņrādītāja virzienam"
-
-msgid "Rotate clockwise"
-msgstr "Pagriezt pulksteņrādītāja virzienā"
-
-msgid "Flip horizontally"
-msgstr "Apvērst horizontāli"
-
-msgid "Flip vertically"
-msgstr "Apvērst vertikāli"
-
-msgid "Convert to monochrome"
-msgstr "Pārvērst melnbaltā attēlā"
-
-msgid "Download"
-msgstr "Lejupielādēt"
-
-msgid "Undo"
-msgstr "Atsaukt"
-
-msgid "Previous edit"
-msgstr "Iepriekšējā rediģēšana"
-
-msgid "Original"
-msgstr "Oriģināls"
-
-msgid "No video element found"
-msgstr "Nav atrasts neviens video elements"
 
 msgid "Video not loaded yet"
 msgstr "Video vēl nav ielādēts"
@@ -695,44 +641,77 @@ msgstr "Izmantot kā vāka attēlu"
 msgid "Upload cover image"
 msgstr "Augšupielādēt vāka attēlu"
 
-msgid "Error trashing file"
-msgstr "Kļūda, pārvietojot failu uz atkritni"
+msgid "Original ratio"
+msgstr "Sākotnējā attiecība"
 
-msgid "Error restoring file"
-msgstr "Kļūda, atjaunojot failu"
+msgid "No ratio"
+msgstr "Bez attiecības"
 
-msgid "Error publishing file"
-msgstr "Kļūda, publicējot failu"
+msgid "Square"
+msgstr "Kvadrāts"
 
-msgid "Error purging file"
-msgstr "Kļūda, neatgriezeniski dzēšot failu"
+msgid "Rotate counter-clockwise"
+msgstr "Pagriezt pretēji pulksteņrādītāja virzienam"
 
-msgid "Error fetching files"
-msgstr "Kļūda, ielādējot failus"
+msgid "Rotate clockwise"
+msgstr "Pagriezt pulksteņrādītāja virzienā"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "Iztulkots %{num} faila apraksts"
-msgstr[1] "Iztulkoti %{num} failu apraksti"
-msgstr[2] "Iztulkoti %{num} failu apraksti"
+msgid "Flip horizontally"
+msgstr "Apvērst horizontāli"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Kļūda, tulkojot aprakstus pēc %{done} no %{total} failiem"
+msgid "Flip vertically"
+msgstr "Apvērst vertikāli"
 
-msgid "Error translating descriptions"
-msgstr "Kļūda, tulkojot aprakstus"
+msgid "Convert to monochrome"
+msgstr "Pārvērst melnbaltā attēlā"
 
-msgid "No missing descriptions to translate"
-msgstr "Nav trūkstošu aprakstu, ko tulkot"
+msgid "Select area"
+msgstr "Atlasīt apgabalu"
 
-msgid "Translate descriptions"
-msgstr "Tulkot aprakstus"
+msgid "Crop selected area"
+msgstr "Apgriezt atlasīto apgabalu"
+
+msgid "Erase selected area"
+msgstr "Izdzēst atlasīto apgabalu"
+
+msgid "Edit image"
+msgstr "Rediģēt attēlu"
+
+msgid "Remove background"
+msgstr "Noņemt fonu"
+
+msgid "Expand image"
+msgstr "Paplašināt attēlu"
+
+msgid "Upscale image"
+msgstr "Palielināt attēla izšķirtspēju"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Lejupielādēt"
+
+msgid "Undo"
+msgstr "Atsaukt"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Oriģināls"
 
 msgid "Reload files"
 msgstr "Atkārtoti ielādēt failus"
 
 msgid "Grid view"
 msgstr "Režģa skats"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Protect access"
 msgstr "Aizsargāt ar lapas piekļuvi"
@@ -742,8 +721,27 @@ msgstr ""
 "Failu var lejupielādēt tikai apmeklētāji, kuriem ir atļauts skatīt lapu ar "
 "šo failu"
 
-msgid "Add files"
-msgstr "Pievienot failus"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Transkripcijas"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkripcija (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Runātais teksts WebVTT formātā, tiek rādīts kā subtitri un transkripcija"
+
+msgid "Transcribe file content"
+msgstr "Transkribēt faila saturu"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Vismaz viens URL ir garāks par 255 rakstzīmēm"
@@ -754,14 +752,14 @@ msgstr "Vismaz viens fails nav \"%{mime}*\" tipa"
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Fails nav \"%{mime}*\" tipa"
 
-msgid "Add files from URLs"
-msgstr "Pievienot failus no URL"
-
-msgid "Add file"
-msgstr "Pievienot failu"
+msgid "Error adding file %{path}"
+msgstr "Kļūda, pievienojot failu %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Ievadiet vienu URL katrā rindā"
+
+msgid "Enter URL"
+msgstr "Ievadiet URL"
 
 msgid "URLs"
 msgstr "URL adreses"
@@ -769,9 +767,6 @@ msgstr "URL adreses"
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr ""
 "Faili tiek lejupielādēti no šiem URL un pievienoti multivides sarakstam"
-
-msgid "Enter URL"
-msgstr "Ievadiet URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "Fails tiek lejupielādēts no šī URL un pievienots multivides sarakstam"
@@ -869,12 +864,6 @@ msgstr "Bloks ir pievienots"
 msgid "Block removed"
 msgstr "Bloks noņemts"
 
-msgid "Keep current position"
-msgstr "Saglabāt pašreizējo pozīciju"
-
-msgid "Keep current value"
-msgstr "Saglabāt pašreizējo vērtību"
-
 msgid "Previous version: Latest saved version"
 msgstr "Iepriekšējā versija: jaunākā saglabātā versija"
 
@@ -889,6 +878,12 @@ msgstr "Atgriezt atlasītās izmaiņas"
 
 msgid "Restore previous version"
 msgstr "Atjaunot iepriekšējo versiju"
+
+msgid "Keep current position"
+msgstr "Saglabāt pašreizējo pozīciju"
+
+msgid "Keep current value"
+msgstr "Saglabāt pašreizējo vērtību"
 
 msgid "Previous value"
 msgstr "Iepriekšējā vērtība"
@@ -911,6 +906,9 @@ msgstr "Attēla priekšskatījums"
 msgid "Close preview"
 msgstr "Aizvērt priekšskatījumu"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Tabulas priekšskatījums"
 
@@ -920,17 +918,36 @@ msgstr[0] "%{num} rinda ir izlaista"
 msgstr[1] "%{num} rindas ir izlaistas"
 msgstr[2] "%{num} rindas ir izlaistas"
 
+msgid "Describe the changes"
+msgstr "Aprakstiet izmaiņas"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "Aprakstiet, kas jāmaina attēlā, piemēram, padariet debesis zilas"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Šai attēla malai pievienoto pikseļu skaits"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Augšā"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Pa kreisi"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Pa labi"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Apakšā"
+
 msgid "Close navigation"
 msgstr "Aizvērt navigāciju"
 
 msgid "Open navigation"
 msgstr "Atvērt navigāciju"
-
-msgid "Delete"
-msgstr "Dzēst"
-
-msgid "Restore"
-msgstr "Atjaunot"
 
 msgid "Updated by another user"
 msgstr "Atjaunināja cits lietotājs"
@@ -981,6 +998,9 @@ msgstr "Īsinājumtaustiņi"
 msgid "Error changing page access"
 msgstr "Mainot piekļuvi lapai, radās kļūda"
 
+msgid "Error fetching access roles"
+msgstr "Kļūda, ielādējot piekļuves lomas"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr ""
 "Piekļuves izmaiņas stājas spēkā tūlīt pēc kešatmiņas derīguma termiņa beigām"
@@ -1007,17 +1027,20 @@ msgstr "Piekļuve"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "Lapu var skatīt tikai apmeklētāji ar kādu no šīm lomām"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Lapu lielapjoma izmaiņas ir ierobežotas līdz %{count} lapām"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-msgid "Apply recursively"
-msgstr "Lietot rekursīvi"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Lietot piekļuves iestatījumus %{num} lapai."
+msgstr[1] "Lietot piekļuves iestatījumus %{num} lapām."
+msgstr[2] "Lietot piekļuves iestatījumus %{num} lapām."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Lietot atlasītos rekvizītus %{num} lapai."
-msgstr[1] "Lietot atlasītos rekvizītus %{num} lapām."
-msgstr[2] "Lietot atlasītos rekvizītus %{num} lapām."
+msgid "Error fetching content elements"
+msgstr "Kļūda, ielādējot satura elementus"
 
 msgid "Change status"
 msgstr "Mainīt statusu"
@@ -1088,37 +1111,34 @@ msgstr "Domēns"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Domēns, kurā lapa ir pieejama, piemēram, example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Iespējot"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Lietot atlasītos rekvizītus %{num} lapai."
+msgstr[1] "Lietot atlasītos rekvizītus %{num} lapām."
+msgstr[2] "Lietot atlasītos rekvizītus %{num} lapām."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Atspējot"
+msgid "Make shared"
+msgstr "Padarīt koplietojamu"
 
-msgid "Clear cache"
-msgstr "Notīrīt kešatmiņu"
+msgid "Replace with local copy"
+msgstr "Aizstāt ar lokālu kopiju"
 
-msgid "Ignore changes"
-msgstr "Ignorēt izmaiņas"
+msgctxt "text element"
+msgid "Split"
+msgstr "Sadalīt"
 
-msgid "Delete this language"
-msgstr "Dzēst šo valodu"
+msgid "Merge"
+msgstr "Apvienot"
 
-msgid "Restore this language"
-msgstr "Atjaunot šo valodu"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Izgriezt"
 
-msgid "Purge language"
-msgstr "Dzēst valodu neatgriezeniski"
+msgid "Paste"
+msgstr "Ielīmēt"
 
 msgid "Content element not found"
 msgstr "Satura elements nav atrasts"
-
-msgid "Not available for this content element"
-msgstr "Nav pieejams šim satura elementam"
-
-msgid "Error splitting text"
-msgstr "Kļūda, sadalot tekstu"
 
 msgid "Describe the task you want to perform"
 msgstr "Aprakstiet uzdevumu, ko vēlaties veikt"
@@ -1137,40 +1157,8 @@ msgstr ""
 msgid "It can take a long time depending on the task and content size"
 msgstr "Tas var aizņemt ilgu laiku atkarībā no uzdevuma un satura apjoma"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Izgriezt"
-
-msgid "Paste"
-msgstr "Ielīmēt"
-
-msgid "Merge"
-msgstr "Apvienot"
-
 msgid "Move element"
 msgstr "Pārvietot elementu"
-
-msgid "Paste before"
-msgstr "Ielīmēt pirms"
-
-msgid "Paste after"
-msgstr "Ielīmēt pēc"
-
-msgid "Insert before"
-msgstr "Ievietot pirms"
-
-msgid "Insert after"
-msgstr "Ievietot pēc"
-
-msgid "Make shared"
-msgstr "Padarīt koplietojamu"
-
-msgid "Replace with local copy"
-msgstr "Aizstāt ar lokālu kopiju"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Sadalīt"
 
 msgid "Double-click to edit"
 msgstr "Divreiz noklikšķiniet, lai rediģētu"
@@ -1180,6 +1168,9 @@ msgstr "Priekšskatījuma režīms"
 
 msgid "Not CMS content"
 msgstr "Nav CMS saturs"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Detalizēta informācija"
@@ -1250,39 +1241,6 @@ msgstr "Aktuāls"
 msgid "Error fetching translation states"
 msgstr "Kļūda, ielādējot tulkojumu statusus"
 
-msgid "Error adding root page"
-msgstr "Kļūda, pievienojot saknes lapu"
-
-msgid "Error translating page"
-msgstr "Kļūda, tulkojot lapu"
-
-msgid "Error adding language"
-msgstr "Kļūda, pievienojot valodu"
-
-msgid "Error fetching pages"
-msgstr "Kļūda, ielādējot lapas"
-
-msgid "Error searching pages"
-msgstr "Kļūda, meklējot lapas"
-
-msgid "%{num} minute"
-msgid_plural "%{num} minutes"
-msgstr[0] "%{num} minūte"
-msgstr[1] "%{num} minūtes"
-msgstr[2] "%{num} minūšu"
-
-msgid "Translating into %{langs}"
-msgstr "Tiek tulkots uz %{langs}"
-
-msgid "Add page"
-msgstr "Pievienot lapu"
-
-msgid "Reload page tree"
-msgstr "Atkārtoti ielādēt lapu koku"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Tulko %{done} no %{total}"
-
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Lai pārvietotos, izmantojiet bultu taustiņus. Lai mainītu secību, nospiediet "
@@ -1299,20 +1257,50 @@ msgid "Indented to level %{level}, position %{position} of %{total}"
 msgstr ""
 "Atkāpe palielināta līdz %{level}. līmenim, %{position}. pozīcija no %{total}"
 
+msgid "Error adding root page"
+msgstr "Kļūda, pievienojot saknes lapu"
+
+msgid "Error translating page"
+msgstr "Kļūda, tulkojot lapu"
+
+msgid "Error adding language"
+msgstr "Kļūda, pievienojot valodu"
+
+msgid "Error fetching pages"
+msgstr "Kļūda, ielādējot lapas"
+
+msgid "Error searching pages"
+msgstr "Kļūda, meklējot lapas"
+
+msgid "Reload page tree"
+msgstr "Atkārtoti ielādēt lapu koku"
+
+msgid "Add page"
+msgstr "Pievienot lapu"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Tulko %{done} no %{total}"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} minūte"
+msgstr[1] "%{num} minūtes"
+msgstr[2] "%{num} minūšu"
+
+msgid "Translating into %{langs}"
+msgstr "Tiek tulkots uz %{langs}"
+
 msgid "Toggle child nodes"
 msgstr "Pārslēgt bērnu mezglus"
 
 msgid "Hidden in navigation"
 msgstr "Slēpts navigācijā"
 
+msgid "Restore"
+msgstr "Atjaunot"
+
 msgid "Create"
 msgstr "Izveidot"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Lietot piekļuves iestatījumus %{num} lapai."
-msgstr[1] "Lietot piekļuves iestatījumus %{num} lapām."
-msgstr[2] "Lietot piekļuves iestatījumus %{num} lapām."
 
 msgid "Password"
 msgstr "Parole"
@@ -1323,14 +1311,20 @@ msgstr "Paslēpt paroli"
 msgid "Show password"
 msgstr "Rādīt paroli"
 
+msgid "Publish"
+msgstr "Publicēt"
+
+msgid "Publish & Close"
+msgstr "Publicēt un aizvērt"
+
+msgid "Schedule"
+msgstr "Ieplānot"
+
+msgid "Schedule & Close"
+msgstr "Ieplānot un aizvērt"
+
 msgid "You are not signed in yet"
 msgstr "Jūs vēl neesat pieteicies"
-
-msgid "Session expired"
-msgstr "Sesija ir beigusies"
-
-msgid "Logout"
-msgstr "Izrakstīties"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1367,9 +1361,6 @@ msgstr "Tikai elementi valodā %{lang}"
 
 msgid "Uncategorized"
 msgstr "Neklasificēts"
-
-msgid "Error fetching content elements"
-msgstr "Kļūda, ielādējot satura elementus"
 
 msgid "General"
 msgstr "Vispārīgi"
@@ -1425,6 +1416,9 @@ msgstr "Jauna rinda"
 msgid "Recall previous messages"
 msgstr "Izsaukt iepriekšējās ziņas"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Rinda %{row}, kolonna %{col}"
+
 msgid "Translate into"
 msgstr "Tulkot uz"
 
@@ -1463,20 +1457,17 @@ msgstr "Atmest"
 msgid "Save & leave"
 msgstr "Saglabāt un aiziet"
 
-msgid "Failed to load user"
-msgstr "Neizdevās ielādēt lietotāju"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Neizdevās izrakstīties"
+msgid "Not available for this content element"
+msgstr "Nav pieejams šim satura elementam"
 
-msgid "Toggle light/dark mode"
-msgstr "Pārslēgt gaismas/tumsas režīmu"
+msgid "Error splitting text"
+msgstr "Kļūda, sadalot tekstu"
 
-msgid "Switch language"
-msgstr "Pārslēgt valodu"
-
-msgid "User menu"
-msgstr "Lietotāja izvēlne"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Uzlabošanas laikā mainītie elementi tika saglabāti nemainīti"
@@ -1484,11 +1475,14 @@ msgstr "Uzlabošanas laikā mainītie elementi tika saglabāti nemainīti"
 msgid "Error refining content"
 msgstr "Kļūda, precizējot saturu"
 
-msgid "Element not found"
-msgstr "Nav atrasts elements"
-
 msgid "Element is already shared"
 msgstr "Elements jau ir koplietojams"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Nevar padarīt elementu koplietojamu"
@@ -1496,20 +1490,32 @@ msgstr "Nevar padarīt elementu koplietojamu"
 msgid "Element is not shared"
 msgstr "Elements nav koplietojams"
 
-msgid "Element published successfully"
-msgstr "Elements veiksmīgi publicēts"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Elements ieplānots publicēšanai %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Kļūda, publicējot elementu"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Kļūda koplietojamā elementa publicēšanā"
+
+msgid "Error fetching file"
+msgstr "Kļūda, ielādējot failu"
 
 msgid "File published successfully"
 msgstr "Fails veiksmīgi publicēts"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Fails ieplānots publicēšanai %{date}"
+
+msgid "Error publishing file"
+msgstr "Kļūda, publicējot failu"
+
+msgid "Error fetching page"
+msgstr "Kļūda, ielādējot lapu"
 
 msgid "Page published successfully"
 msgstr "Lapa publicēta veiksmīgi"
@@ -1532,26 +1538,14 @@ msgstr "Nav pieejami versijas dati"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Ir nederīgi lauki, lūdzu, vispirms novērsiet kļūdas"
 
-msgid "Error recording audio"
-msgstr "Kļūda, ierakstot audio"
-
 msgid "Value must be a hex color code"
 msgstr "Vērtībai jābūt heksadecimālam krāsas kodam"
 
 msgid "File is required"
 msgstr "Fails ir obligāts"
 
-msgid "Add file from URL"
-msgstr "Pievienot failu no URL"
-
-msgid "Create file"
-msgstr "Izveidot failu"
-
-msgid "Upload file"
-msgstr "Augšupielādēt failu"
-
-msgid "Drop file here to upload"
-msgstr "Nometiet failu šeit, lai augšupielādētu"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "nosaukums"
@@ -1559,20 +1553,35 @@ msgstr "nosaukums"
 msgid "description"
 msgstr "apraksts"
 
-msgid "Drop files here"
-msgstr "Nometiet failus šeit"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Atrašanās vieta kartē"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Noklikšķiniet uz kartes, lai iestatītu atrašanās vietu"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Notīrīt atrašanās vietu"
 
 msgid "Value has invalid format"
 msgstr "Vērtībai ir nederīgs formāts"
+
+msgid "Insert before"
+msgstr "Ievietot pirms"
+
+msgid "Insert after"
+msgstr "Ievietot pēc"
 
 msgid "Move column"
 msgstr "Pārvietot kolonnu"
@@ -1583,11 +1592,11 @@ msgstr "Kolonnu darbības"
 msgid "Move row"
 msgstr "Pārvietot rindu"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Rinda %{row}, kolonna %{col}"
-
 msgid "Row actions"
 msgstr "Rindu darbības"
+
+msgid "Not a valid URL"
+msgstr "Nav derīgs URL"
 
 msgid "None"
 msgstr "Nav"
@@ -1598,9 +1607,6 @@ msgstr "Sponsorēts"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Nav derīgs URL"
-
 msgid "Invalid URL schema configuration"
 msgstr "Nederīga URL shēmas konfigurācija"
 
@@ -1610,33 +1616,35 @@ msgstr "Lapas nav atrastas"
 msgid "Link attribute"
 msgstr "Saites atribūts"
 
-msgid "Unsupported file type"
-msgstr "Neatbalstīts faila tips"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Tulkot aprakstus"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Iztulkots %{num} faila apraksts"
+msgstr[1] "Iztulkoti %{num} failu apraksti"
+msgstr[2] "Iztulkoti %{num} failu apraksti"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Kļūda, tulkojot aprakstus pēc %{done} no %{total} failiem"
+
+msgid "Error translating descriptions"
+msgstr "Kļūda, tulkojot aprakstus"
+
+msgid "No missing descriptions to translate"
+msgstr "Nav trūkstošu aprakstu, ko tulkot"
 
 msgid "Connection failed, please try again"
 msgstr "Savienojums neizdevās, lūdzu, mēģiniet vēlreiz"
 
 msgid "Login failed"
 msgstr "Pieteikšanās neizdevās"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Šai attēla malai pievienoto pikseļu skaits"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Augšā"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Pa kreisi"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Pa labi"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Apakšā"
 
 msgid "Error erasing image part"
 msgstr "Kļūda, dzēšot attēla daļu"
@@ -1653,17 +1661,106 @@ msgstr "Kļūda, paplašinot attēlu"
 msgid "Error upscaling image"
 msgstr "Kļūda, palielinot attēla izšķirtspēju"
 
+msgid "Error trashing page"
+msgstr "Kļūda, pārvietojot lapu uz atkritni"
+
+msgid "Error restoring page"
+msgstr "Kļūda, atjaunojot lapu"
+
+msgid "Error purging page"
+msgstr "Kļūda, neatgriezeniski dzēšot lapu"
+
+msgid "Error saving page"
+msgstr "Kļūda, saglabājot lapu"
+
+msgid "Error trashing shared element"
+msgstr "Kļūda, pārvietojot koplietojamo elementu uz atkritni"
+
+msgid "Error restoring shared element"
+msgstr "Kļūda koplietojamā elementa atjaunošanā"
+
+msgid "Error purging shared element"
+msgstr "Kļūda, neatgriezeniski dzēšot koplietojamo elementu"
+
+msgid "Error saving shared element"
+msgstr "Saglabājot koplietojamo elementu, radās kļūda"
+
+msgid "Error fetching shared elements"
+msgstr "Kļūda, ielādējot koplietojamos elementus"
+
+msgid "Error trashing file"
+msgstr "Kļūda, pārvietojot failu uz atkritni"
+
+msgid "Error restoring file"
+msgstr "Kļūda, atjaunojot failu"
+
+msgid "Error purging file"
+msgstr "Kļūda, neatgriezeniski dzēšot failu"
+
+msgid "Error fetching files"
+msgstr "Kļūda, ielādējot failus"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "%{num} ieraksts pārvietots uz atkritni"
 msgstr[1] "%{num} ieraksti pārvietoti uz atkritni"
 msgstr[2] "%{num} ieraksti pārvietoti uz atkritni"
 
-msgid "publish"
-msgstr "publicēšana"
+msgid "Delete"
+msgstr "Dzēst"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI var izveidot lapu un saturu, pamatojoties uz jūsu ievadītajiem datiem, un "
+"pievienot to lapu kokam"
+
+msgid "Generate page based on prompt"
+msgstr "Ģenerēt lapu, pamatojoties uz uzvedni"
+
+msgid "view"
+msgstr "Skats"
+
+msgid "List"
+msgstr "Saraksts"
+
+msgid "status"
+msgstr "statuss"
 
 msgid "All"
 msgstr "Visi"
+
+msgid "Enabled"
+msgstr "Iespējots"
+
+msgid "Hidden"
+msgstr "Slēpts"
+
+msgid "Disabled"
+msgstr "Atspējots"
+
+msgid "cache"
+msgstr "kešatmiņa"
+
+msgid "No cache"
+msgstr "Bez kešatmiņas"
+
+msgid "translation"
+msgstr "tulkojums"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"Mākslīgais intelekts var atrast un pārvaldīt koplietojamos elementus, "
+"pamatojoties uz jūsu ievadītajiem datiem"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"Mākslīgais intelekts var atrast un pārvaldīt multivides failus, pamatojoties "
+"uz jūsu ievadītajiem datiem"
+
+msgid "publish"
+msgstr "publicēšana"
 
 msgid "Scheduled"
 msgstr "Ieplānotie"
@@ -1683,14 +1780,14 @@ msgstr "Tikai atkritnē"
 msgid "Edited by me"
 msgstr "Manis rediģētie"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "valodas"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Apvienots ar izmaiņām no %{editor}"
-
-msgid "No cache"
-msgstr "Bez kešatmiņas"
 
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
@@ -1698,32 +1795,40 @@ msgstr[0] "%{num} stunda"
 msgstr[1] "%{num} stundas"
 msgstr[2] "%{num} stundu"
 
-msgid "Disabled"
-msgstr "Atspējots"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Iespējot"
 
-msgid "Enabled"
-msgstr "Iespējots"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Atspējot"
 
-msgid "Error saving page"
-msgstr "Kļūda, saglabājot lapu"
+msgid "Clear cache"
+msgstr "Notīrīt kešatmiņu"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Lapas tiek dzēstas kā veselas lapas tikai to avota valodā"
 
-msgid "Error trashing page"
-msgstr "Kļūda, pārvietojot lapu uz atkritni"
+msgid "Ignore changes"
+msgstr "Ignorēt izmaiņas"
+
+msgid "Delete this language"
+msgstr "Dzēst šo valodu"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Lapas to avota valodā tiek dzēstas tikai kā veselas lapas"
+
+msgid "Restore this language"
+msgstr "Atjaunot šo valodu"
+
+msgid "Purge language"
+msgstr "Dzēst valodu neatgriezeniski"
 
 msgid "Error restoring language"
 msgstr "Kļūda, atjaunojot valodu"
 
-msgid "Error restoring page"
-msgstr "Kļūda, atjaunojot lapu"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Arī visas šo lapu apakšlapas tiks neatgriezeniski dzēstas."
-
-msgid "Error purging page"
-msgstr "Kļūda, neatgriezeniski dzēšot lapu"
 
 msgid "Cache cleared"
 msgstr "Kešatmiņa notīrīta"
@@ -1743,6 +1848,9 @@ msgstr[0] "%{num} lapu nevarēja atjaunināt"
 msgstr[1] "%{num} lapas nevarēja atjaunināt"
 msgstr[2] "%{num} lapas nevarēja atjaunināt"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Lapu lielapjoma izmaiņas ir ierobežotas līdz %{count} lapām"
+
 msgid "Insert"
 msgstr "Ievietot"
 
@@ -1758,9 +1866,6 @@ msgstr "Pēc"
 msgid "Error inserting page"
 msgstr "Kļūda, ievietojot lapu"
 
-msgid "Error fetching page"
-msgstr "Kļūda, ielādējot lapu"
-
 msgid "Error copying page"
 msgstr "Kļūda, kopējot lapu"
 
@@ -1769,6 +1874,33 @@ msgstr "Kļūda, pārvietojot lapu"
 
 msgid "Page moved"
 msgstr "Lapa pārvietota"
+
+msgid "Paste before"
+msgstr "Ielīmēt pirms"
+
+msgid "Paste after"
+msgstr "Ielīmēt pēc"
+
+msgid "Access roles updated"
+msgstr "Piekļuves lomas atjauninātas"
+
+msgid "Error updating access roles"
+msgstr "Kļūda, atjauninot piekļuves lomas"
+
+msgid "Backend roles updated"
+msgstr "Aizmugursistēmas lomas atjauninātas"
+
+msgid "Error updating CMS permissions"
+msgstr "Kļūda, atjauninot CMS atļaujas"
+
+msgid "All languages"
+msgstr "Visas valodas"
+
+msgid "No languages"
+msgstr "Nav valodu"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Kļūda, pārbaudot sesiju, lūdzu, mēģiniet vēlreiz"
@@ -1818,6 +1950,18 @@ msgstr[0] "Atļauta ne vairāk kā %{num} rinda"
 msgstr[1] "Atļautas ne vairāk kā %{num} rindas"
 msgstr[2] "Atļautas ne vairāk kā %{num} rindas"
 
+msgid "Done"
+msgstr "Gatavs"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Atbilde tika pārtraukta un var būt nepilnīga."
+
+msgid "Sorry, something went wrong."
+msgstr "Atvainojiet, kaut kas nogāja greizi."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Atļauja liegta"
 
@@ -1841,6 +1985,21 @@ msgstr[2] "%{num} tulkojumi neizdevās"
 
 msgid "Translation finished"
 msgstr "Tulkošana pabeigta"
+
+msgid "Users"
+msgstr "Lietotāji"
+
+msgid "Go to pages"
+msgstr "Pāriet uz lapām"
+
+msgid "Go to media"
+msgstr "Pāriet uz multividi"
+
+msgid "Go to shared elements"
+msgstr "Pāriet uz koplietojamajiem elementiem"
+
+msgid "Go to users"
+msgstr "Pāriet uz lietotājiem"
 
 msgctxt "cs"
 msgid "main"
@@ -1922,9 +2081,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Jau pastāv"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "Lapas to avota valodā tiek dzēstas tikai kā veselas lapas"
-
 msgid "Delete language"
 msgstr "Dzēst valodu"
 
@@ -1965,36 +2121,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Nav ko tulkot, lapa ir aktuāla vai jau tiek tulkota"
 
-msgid "Error adding access value"
-msgstr "Pievienojot piekļuves vērtību, radās kļūda"
+msgid "usage"
+msgstr "lietojums"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Esošie ierobežojumi netiek mainīti un turpinās atsaukties uz neatgriezeniski "
-"dzēstajām piekļuves vērtībām."
+msgid "Used by pages"
+msgstr "Izmanto lapas"
 
-msgid "Error purging access values"
-msgstr "Kļūda, neatgriezeniski dzēšot piekļuves vērtības"
+msgid "Unused"
+msgstr "Neizmantoti"
 
 msgid "Roles"
 msgstr "Lomas"
-
-msgid "Add access value"
-msgstr "Pievienot piekļuves vērtību"
-
-msgid "Access value"
-msgstr "Piekļuves vērtība"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Lomas nosaukums, ko var piešķirt lapām un lietotājiem"
-
-msgid "Add"
-msgstr "Pievienot"
-
-msgid "Error fetching element"
-msgstr "Kļūda, ielādējot elementu"
 
 msgid "Element saved successfully"
 msgstr "Elements veiksmīgi saglabāts"
@@ -2002,38 +2139,16 @@ msgstr "Elements veiksmīgi saglabāts"
 msgid "Error saving element"
 msgstr "Kļūda, saglabājot elementu"
 
-msgid "Element"
-msgstr "Elements"
+msgid "File saved successfully"
+msgstr "Fails ir veiksmīgi saglabāts"
 
-msgid "Used by"
-msgstr "Izmanto"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"Mākslīgais intelekts var atrast un pārvaldīt koplietojamos elementus, "
-"pamatojoties uz jūsu ievadītajiem datiem"
+msgid "Replace file"
+msgstr "Aizstāt failu"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Nospiediet Enter vai bultiņu, lai atvērtu AI palīgu un precizētu saturu "
 "tērzēšanā"
-
-msgid "Error fetching file"
-msgstr "Kļūda, ielādējot failu"
-
-msgid "File saved successfully"
-msgstr "Fails ir veiksmīgi saglabāts"
-
-msgid "File"
-msgstr "Fails"
-
-msgid "Replace file"
-msgstr "Aizstāt failu"
-
-msgid "AI can find and manage media files based on your input"
-msgstr ""
-"Mākslīgais intelekts var atrast un pārvaldīt multivides failus, pamatojoties "
-"uz jūsu ievadītajiem datiem"
 
 msgid "Invalid e-mail address"
 msgstr "Nederīga e-pasta adrese"
@@ -2060,9 +2175,6 @@ msgstr "Lūdzu, uzgaidiet, līdz valoda tiek pārslēgta"
 msgid "Page saved successfully"
 msgstr "Lapa veiksmīgi saglabāta"
 
-msgid "Page"
-msgstr "Lapa"
-
 msgid "Source"
 msgstr "Avots"
 
@@ -2073,45 +2185,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redaktors"
 
-msgid "view"
-msgstr "Skats"
+#~ msgid "Removed"
+#~ msgstr "Noņemts"
 
-msgid "List"
-msgstr "Saraksts"
+#~ msgid "Added"
+#~ msgstr "Pievienots"
 
-msgid "status"
-msgstr "statuss"
+#~ msgid "Updated by other editor"
+#~ msgstr "Atjaunināja cits redaktors"
 
-msgid "Hidden"
-msgstr "Slēpts"
+#~ msgid "Overwritten"
+#~ msgstr "Pārrakstīts"
 
-msgid "cache"
-msgstr "kešatmiņa"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Transkripcija ir pieejama tikai audio un video failiem"
 
-msgid "translation"
-msgstr "tulkojums"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Mērogs %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Ģenerēt lapu, pamatojoties uz uzvedni"
+#~ msgid "Previous edit"
+#~ msgstr "Iepriekšējā rediģēšana"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"AI var izveidot lapu un saturu, pamatojoties uz jūsu ievadītajiem datiem, un "
-"pievienot to lapu kokam"
+#~ msgid "No video element found"
+#~ msgstr "Nav atrasts neviens video elements"
 
-msgid "usage"
-msgstr "lietojums"
+#~ msgid "Apply recursively"
+#~ msgstr "Lietot rekursīvi"
 
-msgid "Used by pages"
-msgstr "Izmanto lapas"
+#~ msgid "Element not found"
+#~ msgstr "Nav atrasts elements"
 
-msgid "Unused"
-msgstr "Neizmantoti"
+#~ msgid "Element published successfully"
+#~ msgstr "Elements veiksmīgi publicēts"
 
-msgid "verified"
-msgstr "apstiprināts"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Elements ieplānots publicēšanai %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Kļūda, publicējot elementu"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Kļūda, ielādējot elementu"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Skatījumi un apmeklējumi"

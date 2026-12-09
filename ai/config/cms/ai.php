@@ -107,6 +107,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | AI agents
+    |--------------------------------------------------------------------------
+    |
+    | Agents run prompts on a schedule, after content changes or on demand in
+    | queued jobs and save drafts only, which editors review. The "queue" is
+    | processed by its own workers, whose number limits how many agents run
+    | at once. The "cms:agents" command is scheduled every minute to start due
+    | agents. "maxruns" limits the runs per tenant and day (0 for
+    | no limit, scheduled runs beyond are skipped) and runs are deleted after
+    | "retention" days.
+    |
+    */
+    'agents' => [
+        'enabled' => (bool) env( 'CMS_AI_AGENTS', false ),
+        'queue' => env( 'CMS_AI_AGENTS_QUEUE', 'cms-agents' ),
+        'maxruns' => (int) env( 'CMS_AI_AGENTS_MAXRUNS', 100 ),
+        'retention' => (int) env( 'CMS_AI_AGENTS_RETENTION', 90 ),
+    ],
+
+
+    /*
+    |--------------------------------------------------------------------------
     | AI tools
     |--------------------------------------------------------------------------
     |
@@ -121,6 +143,11 @@ return [
         'provider' => env( 'CMS_AI_WRITE', 'gemini' ),
         'model' => env( 'CMS_AI_WRITE_MODEL' ),
         'api_key' => env( 'CMS_AI_WRITE_API_KEY' ),
+    ],
+    'agent' => [ // Run AI agents, uses "write" if no provider is set
+        'provider' => env( 'CMS_AI_AGENT' ),
+        'model' => env( 'CMS_AI_AGENT_MODEL' ),
+        'api_key' => env( 'CMS_AI_AGENT_API_KEY' ),
     ],
     'refine' => [ // Return content in a defined structure
         'provider' => env( 'CMS_AI_REFINE', 'openai' ),

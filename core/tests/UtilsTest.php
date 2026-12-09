@@ -31,6 +31,20 @@ class UtilsTest extends CoreTestAbstract
     }
 
 
+    public function testEditorAttribute()
+    {
+        request()->attributes->set( Utils::EDITOR, 'AI draft' );
+
+        try {
+            $this->assertSame( 'AI draft', Utils::editor( (object) ['email' => 'editor@example.com'] ) );
+        } finally {
+            request()->attributes->remove( Utils::EDITOR );
+        }
+
+        $this->assertSame( 'editor@example.com', Utils::editor( (object) ['email' => 'editor@example.com'] ) );
+    }
+
+
     public function testIsValidUrlNull()
     {
         $this->assertTrue( Utils::isValidUrl( null ) );

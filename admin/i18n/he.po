@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "שגיאה בתמלול הקובץ"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "שגיאה בתרגום טקסטים"
 
@@ -30,11 +33,20 @@ msgstr "שגיאה בהחלפת השפה"
 msgid "The chat assistant is not available."
 msgstr "עוזר הצ'אט אינו זמין."
 
+msgid "Session expired"
+msgstr "פג תוקף ההתחברות"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "כבר נוצרת תגובה. אנא המתן עד שזה יסתיים."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "יותר מדי בקשות. אנא המתן רגע ונסה שוב."
+
+msgid "Error copying to clipboard"
+msgstr "שגיאה בהעתקה ללוח"
+
+msgid "Copied to clipboard"
+msgstr "הועתק ללוח"
 
 msgid "Open commands"
 msgstr "פתח פקודות"
@@ -84,59 +96,53 @@ msgstr "גזור דף"
 msgid "Paste page"
 msgstr "הדבק דף"
 
-msgid "Pages"
-msgstr "דפים"
+msgid "Error adding access value"
+msgstr "שגיאה בהוספת ערך גישה"
 
-msgid "Go to pages"
-msgstr "עבור לדפים"
+msgid "Add access value"
+msgstr "הוסף ערך גישה"
 
-msgid "Media"
-msgstr "מדיה"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "עבור למדיה"
+msgid "Access value"
+msgstr "ערך גישה"
 
-msgid "Shared elements"
-msgstr "אלמנטים משותפים"
+msgid "Role name which can be assigned to pages and users"
+msgstr "שם התפקיד שניתן להקצות לדפים ולמשתמשים"
 
-msgid "Go to shared elements"
-msgstr "עבור לאלמנטים משותפים"
+msgid "Cancel"
+msgstr "ביטול"
 
-msgid "Users"
-msgstr "משתמשים"
+msgid "Add"
+msgstr "הוסף"
 
-msgid "Go to users"
-msgstr "עבור למשתמשים"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"ההגבלות הקיימות אינן משתנות וימשיכו להתייחס לערכי הגישה שנמחקו לצמיתות."
 
-msgid "All languages"
-msgstr "כל השפות"
+msgid "Error purging access values"
+msgstr "שגיאה במחיקה לצמיתות של ערכי הגישה"
 
-msgid "Selected languages"
-msgstr "שפות נבחרות"
+msgid "Toggle selection"
+msgstr "סמן/בטל סימון"
 
-msgid "No languages"
-msgstr "ללא שפות"
+msgid "Purge"
+msgstr "מחיקה לצמיתות"
 
-msgid "Access roles updated"
-msgstr "תפקידי הגישה עודכנו"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "תפקידי הממשק האחורי עודכנו"
-
-msgid "Error updating access roles"
-msgstr "שגיאה בעדכון תפקידי הגישה"
-
-msgid "Error updating CMS permissions"
-msgstr "שגיאה בעדכון הרשאות CMS"
-
-msgid "User created"
-msgstr "המשתמש נוצר"
+msgid "No entries found"
+msgstr "לא נמצאו רשומות"
 
 msgid "Error creating user"
 msgstr "שגיאה ביצירת המשתמש"
 
-msgid "Error fetching access roles"
-msgstr "שגיאה באחזור תפקידי הגישה"
+msgid "User created"
+msgstr "המשתמש נוצר"
 
 msgid "Error fetching user access roles"
 msgstr "שגיאה באחזור תפקידי הגישה של המשתמש"
@@ -183,14 +189,17 @@ msgstr "שפות הניתנות לעריכה"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "שפות הדפים, הרכיבים והקבצים שהמשתמש יכול לשנות"
 
-msgid "No entries found"
-msgstr "לא נמצאו רשומות"
+msgid "Selected languages"
+msgstr "שפות נבחרות"
 
 msgid "Actions"
 msgstr "פעולות"
 
 msgid "Close"
 msgstr "סגור"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "מה אוכל לעשות עבורך?"
@@ -207,11 +216,26 @@ msgstr "הצג עזרה"
 msgid "Send"
 msgstr "שלח"
 
-msgid "Dictate"
-msgstr "הכתבה"
-
 msgid "Help"
 msgstr "עזרה"
+
+msgid "Failed to load user"
+msgstr "לא ניתן לטעון את המשתמש"
+
+msgid "Logout failed"
+msgstr "היציאה נכשלה"
+
+msgid "Toggle light/dark mode"
+msgstr "החלף מצב בהיר/כהה"
+
+msgid "Switch language"
+msgstr "החלף שפה"
+
+msgid "User menu"
+msgstr "תפריט משתמש"
+
+msgid "Logout"
+msgstr "התנתק"
 
 msgid "Used elements"
 msgstr "אלמנטים בשימוש"
@@ -234,6 +258,9 @@ msgstr "עורך"
 msgid "created"
 msgstr "נוצר"
 
+msgid "verified"
+msgstr "אומת"
+
 msgid "updated"
 msgstr "עודכן"
 
@@ -255,6 +282,9 @@ msgstr "הגדרות"
 msgid "Content"
 msgstr "תוכן"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "התנגשויות מאת %{editor}"
 
@@ -267,12 +297,6 @@ msgstr "החזר"
 msgid "Changes"
 msgstr "שינויים"
 
-msgid "Removed"
-msgstr "הוסר"
-
-msgid "Added"
-msgstr "נוסף"
-
 msgid "Use theirs"
 msgstr "השתמש בשלהם"
 
@@ -282,27 +306,11 @@ msgstr "שמור את שלי"
 msgid "Merge both"
 msgstr "מזג את שניהם"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "התשובה נקטעה וייתכן שאינה שלמה."
-
-msgid "Sorry, something went wrong."
-msgstr "מצטערים, משהו השתבש."
-
-msgid "Done"
-msgstr "בוצע"
-
 msgid "AI Assistant"
 msgstr "עוזר בינה מלאכותית"
 
 msgid "New chat"
 msgstr "צ'אט חדש"
-
-msgid "Thinking ..."
-msgstr "חושב ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "העתק"
 
 msgid "Send a message ..."
 msgstr "שלח הודעה..."
@@ -313,11 +321,30 @@ msgstr "הודעת צ׳אט"
 msgid "Stop"
 msgstr "עצור"
 
+msgid "Thinking ..."
+msgstr "חושב ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "העתק"
+
 msgid "Go to"
 msgstr "מעבר אל"
 
+msgid "Pages"
+msgstr "דפים"
+
+msgid "Media"
+msgstr "מדיה"
+
+msgid "Shared elements"
+msgstr "אלמנטים משותפים"
+
 msgid "New"
 msgstr "חדש"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "פקודות"
@@ -337,9 +364,6 @@ msgstr "החיפוש נכשל, נסה שוב"
 msgid "No results"
 msgstr "אין תוצאות"
 
-msgid "Purge"
-msgstr "מחיקה לצמיתות"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -347,11 +371,11 @@ msgid_plural ""
 msgstr[0] "הרשומה הבאה תימחק לצמיתות ולא ניתן יהיה לשחזר אותה:"
 msgstr[1] "%{num} הרשומות הבאות יימחקו לצמיתות ולא ניתן יהיה לשחזר אותן:"
 
-msgid "Cancel"
-msgstr "ביטול"
-
 msgid "Menu"
 msgstr "תפריט"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "הצג היסטוריה"
@@ -359,20 +383,35 @@ msgstr "הצג היסטוריה"
 msgid "View merge changes"
 msgstr "הצג שינויים במיזוג"
 
-msgid "Publish"
-msgstr "פרסם"
-
-msgid "Publish & Close"
-msgstr "פרסם וסגור"
-
-msgid "Schedule"
-msgstr "תזמון"
-
-msgid "Schedule & Close"
-msgstr "תזמן וסגור"
-
 msgid "Toggle side menu"
 msgstr "הצג/הסתר תפריט צד"
+
+msgid "Name"
+msgstr "שם"
+
+msgid "Type"
+msgstr "סוג"
+
+msgid "URL"
+msgstr "כתובת URL"
+
+msgid "Elements"
+msgstr "אלמנטים"
+
+msgid "Versions"
+msgstr "גרסאות"
+
+msgid "Published"
+msgstr "פורסם"
+
+msgid "Element"
+msgstr "אלמנט"
+
+msgid "File"
+msgstr "קובץ"
+
+msgid "Page"
+msgstr "דף"
 
 msgid "yes"
 msgstr "כן"
@@ -380,29 +419,23 @@ msgstr "כן"
 msgid "no"
 msgstr "לא"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "שגיאה באחזור הפניות"
-
-msgid "URL"
-msgstr "כתובת URL"
-
-msgid "Name"
-msgstr "שם"
 
 msgid "Restricted"
 msgstr "מוגבל"
 
-msgid "Elements"
-msgstr "אלמנטים"
+msgid "Used by"
+msgstr "משמש על ידי"
 
-msgid "Type"
-msgstr "סוג"
+msgid "Error recording audio"
+msgstr "שגיאה בהקלטת שמע"
 
-msgid "Versions"
-msgstr "גרסאות"
-
-msgid "Published"
-msgstr "פורסם"
+msgid "Dictate"
+msgstr "הכתבה"
 
 msgid "Edit properties"
 msgstr "עריכת מאפיינים"
@@ -430,44 +463,17 @@ msgstr "שפת תוכן האלמנט, בחר \"אין\" אם הוא בשימוש
 msgid "Error adding shared element"
 msgstr "שגיאה בהוספת אלמנט משותף"
 
-msgid "Error trashing shared element"
-msgstr "שגיאה בהעברת האלמנט המשותף לאשפה"
-
-msgid "Error restoring shared element"
-msgstr "שגיאה בשחזור אלמנט משותף"
-
-msgid "Error publishing shared element"
-msgstr "שגיאה בפרסום אלמנט משותף"
-
-msgid "Error purging shared element"
-msgstr "שגיאה במחיקה לצמיתות של האלמנט המשותף"
-
-msgid "Error saving shared element"
-msgstr "שגיאה בשמירת האלמנט המשותף"
-
-msgid "Error fetching shared elements"
-msgstr "שגיאה באחזור אלמנטים משותפים"
-
-msgid "Toggle selection"
-msgstr "סמן/בטל סימון"
+msgid "Reload elements"
+msgstr "טען מחדש את האלמנטים"
 
 msgid "Add element"
 msgstr "הוסף אלמנט"
-
-msgid "Reload elements"
-msgstr "טען מחדש את האלמנטים"
 
 msgid "Translate"
 msgstr "תרגם"
 
 msgid "Generate text"
 msgstr "יצירת טקסט"
-
-msgid "Updated by other editor"
-msgstr "עודכן על ידי עורך אחר"
-
-msgid "Overwritten"
-msgstr "נדרס"
 
 msgid "Mobile"
 msgstr "נייד"
@@ -505,8 +511,35 @@ msgstr "ערוך"
 msgid "Remove"
 msgstr "הסר"
 
-msgid "Error adding file %{path}"
-msgstr "שגיאה בהוספת קובץ %{path}"
+msgid "Unsupported file type"
+msgstr "סוג קובץ לא נתמך"
+
+msgid "Add files"
+msgstr "הוסף קבצים"
+
+msgid "Add file"
+msgstr "הוסף קובץ"
+
+msgid "Add files from URLs"
+msgstr "הוספת קבצים מכתובות URL"
+
+msgid "Add file from URL"
+msgstr "הוסף קובץ מכתובת URL"
+
+msgid "Create file"
+msgstr "צור קובץ"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "העלה קובץ"
+
+msgid "Drop files here"
+msgstr "שחרר קבצים כאן"
+
+msgid "Drop file here to upload"
+msgstr "שחרר את הקובץ כאן כדי להעלות"
 
 msgid "Error creating file"
 msgstr "שגיאה ביצירת הקובץ"
@@ -532,20 +565,27 @@ msgstr "תמונות בשימוש"
 msgid "Select images"
 msgstr "בחר תמונות"
 
-msgid "Error copying to clipboard"
-msgstr "שגיאה בהעתקה ללוח"
-
-msgid "Copied to clipboard"
-msgstr "הועתק ללוח"
-
 msgid "Error describing file"
 msgstr "שגיאה בתיאור הקובץ"
 
+msgid "Descriptions"
+msgstr "תיאורים"
+
+msgid "Description (%{lang})"
+msgstr "תיאור (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr "טקסט חלופי לקוראי מסך ומנועי חיפוש, המשמש גם ככיתוב"
+
+msgid "Translate text"
+msgstr "תרגם טקסט"
+
+msgid "Generate description"
+msgstr "צור תיאור"
+
 msgid "Error saving file"
 msgstr "שגיאה בשמירת הקובץ"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "תמלול זמין רק עבור קבצי אודיו ווידאו"
 
 msgid "Name to find the file in the media list"
 msgstr "שם לאיתור הקובץ ברשימת המדיה"
@@ -556,108 +596,14 @@ msgstr "שפת תוכן הקובץ, בחר \"אין\" אם הוא בשימוש �
 msgid "Copy URL"
 msgstr "העתק את כתובת ה-URL"
 
-msgid "Descriptions"
-msgstr "תיאורים"
-
-msgid "Translate text"
-msgstr "תרגם טקסט"
-
-msgid "Generate description"
-msgstr "צור תיאור"
-
-msgid "Description (%{lang})"
-msgstr "תיאור (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr "טקסט חלופי לקוראי מסך ומנועי חיפוש, המשמש גם ככיתוב"
-
-msgid "Transcriptions"
-msgstr "תמלולים"
-
-msgid "Transcribe file content"
-msgstr "תמלל את תוכן הקובץ"
-
-msgid "Transcription (%{lang})"
-msgstr "תמלול (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr "הטקסט המדובר בפורמט WebVTT, מוצג ככתוביות ותמלול"
-
-msgid "Original ratio"
-msgstr "יחס מקורי"
-
-msgid "No ratio"
-msgstr "אין יחס"
-
-msgid "Square"
-msgstr "ריבוע"
-
 msgid "Error downloading image"
 msgstr "שגיאה בהורדת התמונה"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "שגיאה בעריכת תמונה"
-
-msgid "Select area"
-msgstr "בחר אזור"
-
-msgid "Crop selected area"
-msgstr "חתוך את האזור הנבחר"
-
-msgid "Erase selected area"
-msgstr "מחק את האזור הנבחר"
-
-msgid "Edit image"
-msgstr "ערוך תמונה"
-
-msgid "Describe the changes"
-msgstr "תאר את השינויים"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "תאר מה יש לשנות בתמונה, למשל הפוך את השמיים לכחולים"
-
-msgid "Remove background"
-msgstr "הסר רקע"
-
-msgid "Expand image"
-msgstr "הרחב תמונה"
-
-msgid "Upscale image"
-msgstr "הגדל את רזולוציית התמונה"
-
-msgid "Scale %{factor}"
-msgstr "הגדלה פי %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "סובב נגד כיוון השעון"
-
-msgid "Rotate clockwise"
-msgstr "סובב עם כיוון השעון"
-
-msgid "Flip horizontally"
-msgstr "הפוך אופקית"
-
-msgid "Flip vertically"
-msgstr "הפוך אנכית"
-
-msgid "Convert to monochrome"
-msgstr "המר למונוכרום"
-
-msgid "Download"
-msgstr "הורדה"
-
-msgid "Undo"
-msgstr "בטל"
-
-msgid "Previous edit"
-msgstr "עריכה קודמת"
-
-msgid "Original"
-msgstr "המקורי"
-
-msgid "No video element found"
-msgstr "לא נמצא אלמנט וידאו"
 
 msgid "Video not loaded yet"
 msgstr "הסרטון עדיין לא נטען"
@@ -686,37 +632,65 @@ msgstr "השתמש כתמונת שער"
 msgid "Upload cover image"
 msgstr "העלה תמונת שער"
 
-msgid "Error trashing file"
-msgstr "שגיאה בהעברת הקובץ לאשפה"
+msgid "Original ratio"
+msgstr "יחס מקורי"
 
-msgid "Error restoring file"
-msgstr "שגיאה בשחזור הקובץ"
+msgid "No ratio"
+msgstr "אין יחס"
 
-msgid "Error publishing file"
-msgstr "שגיאה בפרסום הקובץ"
+msgid "Square"
+msgstr "ריבוע"
 
-msgid "Error purging file"
-msgstr "שגיאה במחיקה לצמיתות של הקובץ"
+msgid "Rotate counter-clockwise"
+msgstr "סובב נגד כיוון השעון"
 
-msgid "Error fetching files"
-msgstr "שגיאה באחזור קבצים"
+msgid "Rotate clockwise"
+msgstr "סובב עם כיוון השעון"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "התיאורים של קובץ %{num} תורגמו"
-msgstr[1] "התיאורים של %{num} קבצים תורגמו"
+msgid "Flip horizontally"
+msgstr "הפוך אופקית"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "שגיאה בתרגום התיאורים לאחר %{done} מתוך %{total} קבצים"
+msgid "Flip vertically"
+msgstr "הפוך אנכית"
 
-msgid "Error translating descriptions"
-msgstr "שגיאה בתרגום התיאורים"
+msgid "Convert to monochrome"
+msgstr "המר למונוכרום"
 
-msgid "No missing descriptions to translate"
-msgstr "אין תיאורים חסרים לתרגום"
+msgid "Select area"
+msgstr "בחר אזור"
 
-msgid "Translate descriptions"
-msgstr "תרגם תיאורים"
+msgid "Crop selected area"
+msgstr "חתוך את האזור הנבחר"
+
+msgid "Erase selected area"
+msgstr "מחק את האזור הנבחר"
+
+msgid "Edit image"
+msgstr "ערוך תמונה"
+
+msgid "Remove background"
+msgstr "הסר רקע"
+
+msgid "Expand image"
+msgstr "הרחב תמונה"
+
+msgid "Upscale image"
+msgstr "הגדל את רזולוציית התמונה"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "הורדה"
+
+msgid "Undo"
+msgstr "בטל"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "המקורי"
 
 msgid "Reload files"
 msgstr "טען מחדש את הקבצים"
@@ -724,14 +698,37 @@ msgstr "טען מחדש את הקבצים"
 msgid "Grid view"
 msgstr "תצוגת רשת"
 
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Protect access"
 msgstr "גישה מוגנת"
 
 msgid "Only visitors allowed to view the page using the file can download it"
 msgstr "רק מבקרים שמורשים לצפות בדף המשתמש בקובץ יכולים להוריד אותו"
 
-msgid "Add files"
-msgstr "הוסף קבצים"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "תמלולים"
+
+msgid "Transcription (%{lang})"
+msgstr "תמלול (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "הטקסט המדובר בפורמט WebVTT, מוצג ככתוביות ותמלול"
+
+msgid "Transcribe file content"
+msgstr "תמלל את תוכן הקובץ"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "לפחות כתובת URL אחת ארוכה מ-255 תווים"
@@ -742,23 +739,20 @@ msgstr "לפחות קובץ אחד אינו מסוג \"%{mime}*\""
 msgid "The file is not of type \"%{mime}*\""
 msgstr "הקובץ אינו מסוג \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "הוספת קבצים מכתובות URL"
-
-msgid "Add file"
-msgstr "הוסף קובץ"
+msgid "Error adding file %{path}"
+msgstr "שגיאה בהוספת קובץ %{path}"
 
 msgid "Enter one URL per line"
 msgstr "הזן כתובת URL אחת בכל שורה"
+
+msgid "Enter URL"
+msgstr "הזן כתובת URL"
 
 msgid "URLs"
 msgstr "כתובות URL"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "הקבצים מורדים מכתובות ה-URL האלה ומתווספים לרשימת המדיה"
-
-msgid "Enter URL"
-msgstr "הזן כתובת URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "הקובץ מורד מכתובת ה-URL הזו ומתווסף לרשימת המדיה"
@@ -850,12 +844,6 @@ msgstr "בלוק נוסף"
 msgid "Block removed"
 msgstr "בלוק הוסר"
 
-msgid "Keep current position"
-msgstr "שמור על המיקום הנוכחי"
-
-msgid "Keep current value"
-msgstr "שמור על הערך הנוכחי"
-
 msgid "Previous version: Latest saved version"
 msgstr "גרסה קודמת: הגרסה האחרונה שנשמרה"
 
@@ -870,6 +858,12 @@ msgstr "החזר את השינויים שנבחרו"
 
 msgid "Restore previous version"
 msgstr "שחזר את הגרסה הקודמת"
+
+msgid "Keep current position"
+msgstr "שמור על המיקום הנוכחי"
+
+msgid "Keep current value"
+msgstr "שמור על הערך הנוכחי"
 
 msgid "Previous value"
 msgstr "ערך קודם"
@@ -892,6 +886,9 @@ msgstr "תצוגה מקדימה של תמונה"
 msgid "Close preview"
 msgstr "סגור תצוגה מקדימה"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "תצוגה מקדימה של טבלה"
 
@@ -900,17 +897,36 @@ msgid_plural "%{num} rows omitted"
 msgstr[0] "שורה אחת הושמטה"
 msgstr[1] "%{num} שורות הושמטו"
 
+msgid "Describe the changes"
+msgstr "תאר את השינויים"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "תאר מה יש לשנות בתמונה, למשל הפוך את השמיים לכחולים"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "מספר הפיקסלים שנוספו בצד זה של התמונה"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "למעלה"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "שמאלה"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "ימינה"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "למטה"
+
 msgid "Close navigation"
 msgstr "סגור ניווט"
 
 msgid "Open navigation"
 msgstr "פתח ניווט"
-
-msgid "Delete"
-msgstr "מחיקה"
-
-msgid "Restore"
-msgstr "שחזור"
 
 msgid "Updated by another user"
 msgstr "עודכן על ידי משתמש אחר"
@@ -961,6 +977,9 @@ msgstr "קיצורי מקלדת"
 msgid "Error changing page access"
 msgstr "שגיאה בשינוי הגישה לדף"
 
+msgid "Error fetching access roles"
+msgstr "שגיאה באחזור תפקידי הגישה"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "שינויי הגישה נכנסים לתוקף מיד לאחר פקיעת תוקף המטמון"
 
@@ -986,16 +1005,18 @@ msgstr "גישה"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "רק מבקרים בעלי אחד מהתפקידים האלה יכולים לצפות בדף"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "שינויים בכמות גדולה של דפים מוגבלים ל-%{count} דפים"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Apply recursively"
-msgstr "החל באופן רקורסיבי"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "החל את הגדרות הגישה על %{num} דף."
+msgstr[1] "החל את הגדרות הגישה על %{num} דפים."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "החל את המאפיינים שנבחרו על דף אחד."
-msgstr[1] "החל את המאפיינים שנבחרו על %{num} דפים."
+msgid "Error fetching content elements"
+msgstr "שגיאה באחזור אלמנטי התוכן"
 
 msgid "Change status"
 msgstr "שנה סטטוס"
@@ -1063,37 +1084,33 @@ msgstr "דומיין"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "הדומיין שבו הדף זמין, למשל example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "הפעל"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "החל את המאפיינים שנבחרו על דף אחד."
+msgstr[1] "החל את המאפיינים שנבחרו על %{num} דפים."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "השבת"
+msgid "Make shared"
+msgstr "הפוך למשותף"
 
-msgid "Clear cache"
-msgstr "ניקוי המטמון"
+msgid "Replace with local copy"
+msgstr "החלפה בעותק מקומי"
 
-msgid "Ignore changes"
-msgstr "התעלם מהשינויים"
+msgctxt "text element"
+msgid "Split"
+msgstr "פיצול"
 
-msgid "Delete this language"
-msgstr "מחק שפה זו"
+msgid "Merge"
+msgstr "מיזוג"
 
-msgid "Restore this language"
-msgstr "שחזר שפה זו"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "גזור"
 
-msgid "Purge language"
-msgstr "מחק שפה לצמיתות"
+msgid "Paste"
+msgstr "הדבק"
 
 msgid "Content element not found"
 msgstr "אלמנט תוכן לא נמצא"
-
-msgid "Not available for this content element"
-msgstr "לא זמין עבור אלמנט תוכן זה"
-
-msgid "Error splitting text"
-msgstr "שגיאה בפיצול הטקסט"
 
 msgid "Describe the task you want to perform"
 msgstr "תאר את המשימה שברצונך לבצע"
@@ -1110,40 +1127,8 @@ msgstr "בינה מלאכותית יכולה להוסיף או לשפר תוכן
 msgid "It can take a long time depending on the task and content size"
 msgstr "זה יכול לקחת זמן רב, בהתאם למשימה ולגודל התוכן"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "גזור"
-
-msgid "Paste"
-msgstr "הדבק"
-
-msgid "Merge"
-msgstr "מיזוג"
-
 msgid "Move element"
 msgstr "הזז אלמנט"
-
-msgid "Paste before"
-msgstr "הדבק לפני"
-
-msgid "Paste after"
-msgstr "הדבק אחרי"
-
-msgid "Insert before"
-msgstr "הכנס לפני"
-
-msgid "Insert after"
-msgstr "הכנס אחרי"
-
-msgid "Make shared"
-msgstr "הפוך למשותף"
-
-msgid "Replace with local copy"
-msgstr "החלפה בעותק מקומי"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "פיצול"
 
 msgid "Double-click to edit"
 msgstr "לחץ פעמיים כדי לערוך"
@@ -1153,6 +1138,9 @@ msgstr "מצב תצוגה מקדימה"
 
 msgid "Not CMS content"
 msgstr "לא תוכן CMS"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "פרטים"
@@ -1223,6 +1211,20 @@ msgstr "מעודכן"
 msgid "Error fetching translation states"
 msgstr "שגיאה בטעינת מצבי התרגום"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"השתמש במקשי החצים כדי לנווט. לחץ על מקש Alt יחד עם מקשי החצים כדי לשנות את "
+"הסדר."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "הועבר למיקום %{position} מתוך %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "ההזחה הוקטנה לרמה %{level}, מיקום %{position} מתוך %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "ההזחה הוגדלה לרמה %{level}, מיקום %{position} מתוך %{total}"
+
 msgid "Error adding root page"
 msgstr "שגיאה בהוספת דף שורש"
 
@@ -1238,6 +1240,15 @@ msgstr "שגיאה באחזור הדפים"
 msgid "Error searching pages"
 msgstr "שגיאה בחיפוש דפים"
 
+msgid "Reload page tree"
+msgstr "טען מחדש את עץ הדפים"
+
+msgid "Add page"
+msgstr "הוסף דף"
+
+msgid "Translating %{done} of %{total}"
+msgstr "מתרגם %{done} מתוך %{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} דקה"
@@ -1246,42 +1257,17 @@ msgstr[1] "%{num} דקות"
 msgid "Translating into %{langs}"
 msgstr "מתרגם ל-%{langs}"
 
-msgid "Add page"
-msgstr "הוסף דף"
-
-msgid "Reload page tree"
-msgstr "טען מחדש את עץ הדפים"
-
-msgid "Translating %{done} of %{total}"
-msgstr "מתרגם %{done} מתוך %{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"השתמש במקשי החצים כדי לנווט. לחץ על מקש Alt יחד עם מקשי החצים כדי לשנות את "
-"הסדר."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "הועבר למיקום %{position} מתוך %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "ההזחה הוקטנה לרמה %{level}, מיקום %{position} מתוך %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "ההזחה הוגדלה לרמה %{level}, מיקום %{position} מתוך %{total}"
-
 msgid "Toggle child nodes"
 msgstr "הצג/הסתר צמתי משנה"
 
 msgid "Hidden in navigation"
 msgstr "מוסתר בניווט"
 
+msgid "Restore"
+msgstr "שחזור"
+
 msgid "Create"
 msgstr "צור"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "החל את הגדרות הגישה על %{num} דף."
-msgstr[1] "החל את הגדרות הגישה על %{num} דפים."
 
 msgid "Password"
 msgstr "סיסמה"
@@ -1292,14 +1278,20 @@ msgstr "הסתר סיסמה"
 msgid "Show password"
 msgstr "הצג סיסמה"
 
+msgid "Publish"
+msgstr "פרסם"
+
+msgid "Publish & Close"
+msgstr "פרסם וסגור"
+
+msgid "Schedule"
+msgstr "תזמון"
+
+msgid "Schedule & Close"
+msgstr "תזמן וסגור"
+
 msgid "You are not signed in yet"
 msgstr "עדיין לא התחברת"
-
-msgid "Session expired"
-msgstr "פג תוקף ההתחברות"
-
-msgid "Logout"
-msgstr "התנתק"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1334,9 +1326,6 @@ msgstr "רק אלמנטים ב%{lang}"
 
 msgid "Uncategorized"
 msgstr "ללא קטגוריה"
-
-msgid "Error fetching content elements"
-msgstr "שגיאה באחזור אלמנטי התוכן"
 
 msgid "General"
 msgstr "כללי"
@@ -1392,6 +1381,9 @@ msgstr "שורה חדשה"
 msgid "Recall previous messages"
 msgstr "שחזר הודעות קודמות"
 
+msgid "Row %{row}, column %{col}"
+msgstr "שורה %{row}, עמודה %{col}"
+
 msgid "Translate into"
 msgstr "תרגם ל"
 
@@ -1427,20 +1419,17 @@ msgstr "בטל שינויים"
 msgid "Save & leave"
 msgstr "שמור ועזוב"
 
-msgid "Failed to load user"
-msgstr "לא ניתן לטעון את המשתמש"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "היציאה נכשלה"
+msgid "Not available for this content element"
+msgstr "לא זמין עבור אלמנט תוכן זה"
 
-msgid "Toggle light/dark mode"
-msgstr "החלף מצב בהיר/כהה"
+msgid "Error splitting text"
+msgstr "שגיאה בפיצול הטקסט"
 
-msgid "Switch language"
-msgstr "החלף שפה"
-
-msgid "User menu"
-msgstr "תפריט משתמש"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "אלמנטים ששונו במהלך השיפור נשמרו ללא שינוי"
@@ -1448,11 +1437,14 @@ msgstr "אלמנטים ששונו במהלך השיפור נשמרו ללא שי
 msgid "Error refining content"
 msgstr "שגיאה בשיפור התוכן"
 
-msgid "Element not found"
-msgstr "אלמנט לא נמצא"
-
 msgid "Element is already shared"
 msgstr "האלמנט כבר משותף"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "לא ניתן לשתף את האלמנט"
@@ -1460,20 +1452,32 @@ msgstr "לא ניתן לשתף את האלמנט"
 msgid "Element is not shared"
 msgstr "האלמנט אינו משותף"
 
-msgid "Element published successfully"
-msgstr "האלמנט פורסם בהצלחה"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "האלמנט מתוזמן לפרסום ב-%{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "שגיאה בפרסום אלמנט"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "שגיאה בפרסום אלמנט משותף"
+
+msgid "Error fetching file"
+msgstr "שגיאה באחזור הקובץ"
 
 msgid "File published successfully"
 msgstr "הקובץ פורסם בהצלחה"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "הקובץ מתוזמן לפרסום ב-%{date}"
+
+msgid "Error publishing file"
+msgstr "שגיאה בפרסום הקובץ"
+
+msgid "Error fetching page"
+msgstr "שגיאה באחזור הדף"
 
 msgid "Page published successfully"
 msgstr "הדף פורסם בהצלחה"
@@ -1496,26 +1500,14 @@ msgstr "אין נתוני גרסה זמינים"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "יש שדות לא חוקיים, אנא תקן את השגיאות תחילה"
 
-msgid "Error recording audio"
-msgstr "שגיאה בהקלטת שמע"
-
 msgid "Value must be a hex color code"
 msgstr "הערך חייב להיות קוד צבע הקסדצימלי"
 
 msgid "File is required"
 msgstr "הקובץ נדרש"
 
-msgid "Add file from URL"
-msgstr "הוסף קובץ מכתובת URL"
-
-msgid "Create file"
-msgstr "צור קובץ"
-
-msgid "Upload file"
-msgstr "העלה קובץ"
-
-msgid "Drop file here to upload"
-msgstr "שחרר את הקובץ כאן כדי להעלות"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "שם"
@@ -1523,20 +1515,35 @@ msgstr "שם"
 msgid "description"
 msgstr "תיאור"
 
-msgid "Drop files here"
-msgstr "שחרר קבצים כאן"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "מיקום במפה"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "לחץ על המפה כדי להגדיר את המיקום"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "נקה מיקום"
 
 msgid "Value has invalid format"
 msgstr "לערך יש פורמט לא חוקי"
+
+msgid "Insert before"
+msgstr "הכנס לפני"
+
+msgid "Insert after"
+msgstr "הכנס אחרי"
 
 msgid "Move column"
 msgstr "הזז עמודה"
@@ -1547,11 +1554,11 @@ msgstr "פעולות עמודה"
 msgid "Move row"
 msgstr "הזז שורה"
 
-msgid "Row %{row}, column %{col}"
-msgstr "שורה %{row}, עמודה %{col}"
-
 msgid "Row actions"
 msgstr "פעולות בשורה"
+
+msgid "Not a valid URL"
+msgstr "כתובת URL לא חוקית"
 
 msgid "None"
 msgstr "אין"
@@ -1562,9 +1569,6 @@ msgstr "ממומן"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "כתובת URL לא חוקית"
-
 msgid "Invalid URL schema configuration"
 msgstr "תצורת URL לא חוקית"
 
@@ -1574,33 +1578,34 @@ msgstr "לא נמצאו דפים"
 msgid "Link attribute"
 msgstr "מאפיין קישור"
 
-msgid "Unsupported file type"
-msgstr "סוג קובץ לא נתמך"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "תרגם תיאורים"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "התיאורים של קובץ %{num} תורגמו"
+msgstr[1] "התיאורים של %{num} קבצים תורגמו"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "שגיאה בתרגום התיאורים לאחר %{done} מתוך %{total} קבצים"
+
+msgid "Error translating descriptions"
+msgstr "שגיאה בתרגום התיאורים"
+
+msgid "No missing descriptions to translate"
+msgstr "אין תיאורים חסרים לתרגום"
 
 msgid "Connection failed, please try again"
 msgstr "החיבור נכשל, אנא נסה שוב"
 
 msgid "Login failed"
 msgstr "ההתחברות נכשלה"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "מספר הפיקסלים שנוספו בצד זה של התמונה"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "למעלה"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "שמאלה"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "ימינה"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "למטה"
 
 msgid "Error erasing image part"
 msgstr "שגיאה במחיקת חלק מהתמונה"
@@ -1617,16 +1622,100 @@ msgstr "שגיאה בהרחבת התמונה"
 msgid "Error upscaling image"
 msgstr "שגיאה בהגדלת רזולוציית התמונה"
 
+msgid "Error trashing page"
+msgstr "שגיאה בהעברת הדף לאשפה"
+
+msgid "Error restoring page"
+msgstr "שגיאה בשחזור הדף"
+
+msgid "Error purging page"
+msgstr "שגיאה במחיקה לצמיתות של הדף"
+
+msgid "Error saving page"
+msgstr "שגיאה בשמירת הדף"
+
+msgid "Error trashing shared element"
+msgstr "שגיאה בהעברת האלמנט המשותף לאשפה"
+
+msgid "Error restoring shared element"
+msgstr "שגיאה בשחזור אלמנט משותף"
+
+msgid "Error purging shared element"
+msgstr "שגיאה במחיקה לצמיתות של האלמנט המשותף"
+
+msgid "Error saving shared element"
+msgstr "שגיאה בשמירת האלמנט המשותף"
+
+msgid "Error fetching shared elements"
+msgstr "שגיאה באחזור אלמנטים משותפים"
+
+msgid "Error trashing file"
+msgstr "שגיאה בהעברת הקובץ לאשפה"
+
+msgid "Error restoring file"
+msgstr "שגיאה בשחזור הקובץ"
+
+msgid "Error purging file"
+msgstr "שגיאה במחיקה לצמיתות של הקובץ"
+
+msgid "Error fetching files"
+msgstr "שגיאה באחזור קבצים"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "הועבר לאשפה"
 msgstr[1] "%{num} רשומות הועברו לאשפה"
 
-msgid "publish"
-msgstr "פרסום"
+msgid "Delete"
+msgstr "מחיקה"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"בינה מלאכותית יכולה ליצור דף ותוכן על סמך הקלט שלך ולהוסיף אותם לעץ הדפים"
+
+msgid "Generate page based on prompt"
+msgstr "צור דף בהתבסס על ההנחיה"
+
+msgid "view"
+msgstr "תצוגה"
+
+msgid "List"
+msgstr "רשימה"
+
+msgid "status"
+msgstr "סטטוס"
 
 msgid "All"
 msgstr "הכל"
+
+msgid "Enabled"
+msgstr "מופעל"
+
+msgid "Hidden"
+msgstr "מוסתר"
+
+msgid "Disabled"
+msgstr "מושבת"
+
+msgid "cache"
+msgstr "מטמון"
+
+msgid "No cache"
+msgstr "ללא מטמון"
+
+msgid "translation"
+msgstr "תרגום"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr "בינה מלאכותית יכולה למצוא ולנהל אלמנטים משותפים על סמך הקלט שלך"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "בינה מלאכותית יכולה למצוא ולנהל קבצי מדיה על סמך הקלט שלך"
+
+msgid "publish"
+msgstr "פרסום"
 
 msgid "Scheduled"
 msgstr "מתוזמן"
@@ -1646,46 +1735,54 @@ msgstr "רק באשפה"
 msgid "Edited by me"
 msgstr "נערך על ידיי"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "שפות"
 
 msgid "Merged with changes from %{editor}"
 msgstr "מוזג עם השינויים של %{editor}"
 
-msgid "No cache"
-msgstr "ללא מטמון"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} שעה"
 msgstr[1] "%{num} שעות"
 
-msgid "Disabled"
-msgstr "מושבת"
+msgctxt "page status"
+msgid "Enable"
+msgstr "הפעל"
 
-msgid "Enabled"
-msgstr "מופעל"
+msgctxt "page status"
+msgid "Disable"
+msgstr "השבת"
 
-msgid "Error saving page"
-msgstr "שגיאה בשמירת הדף"
+msgid "Clear cache"
+msgstr "ניקוי המטמון"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "דפים נמחקים כדפים שלמים רק בשפת המקור שלהם"
 
-msgid "Error trashing page"
-msgstr "שגיאה בהעברת הדף לאשפה"
+msgid "Ignore changes"
+msgstr "התעלם מהשינויים"
+
+msgid "Delete this language"
+msgstr "מחק שפה זו"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "דפים בשפת המקור שלהם נמחקים רק כדפים שלמים"
+
+msgid "Restore this language"
+msgstr "שחזר שפה זו"
+
+msgid "Purge language"
+msgstr "מחק שפה לצמיתות"
 
 msgid "Error restoring language"
 msgstr "שגיאה בשחזור השפה"
 
-msgid "Error restoring page"
-msgstr "שגיאה בשחזור הדף"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "כל דפי המשנה של דפים אלה יימחקו גם הם לצמיתות."
-
-msgid "Error purging page"
-msgstr "שגיאה במחיקה לצמיתות של הדף"
 
 msgid "Cache cleared"
 msgstr "המטמון נוקה"
@@ -1703,6 +1800,9 @@ msgid_plural "%{num} pages could not be updated"
 msgstr[0] "לא ניתן היה לעדכן דף אחד"
 msgstr[1] "לא ניתן היה לעדכן %{num} דפים"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "שינויים בכמות גדולה של דפים מוגבלים ל-%{count} דפים"
+
 msgid "Insert"
 msgstr "הכנס"
 
@@ -1718,9 +1818,6 @@ msgstr "אחרי"
 msgid "Error inserting page"
 msgstr "שגיאה בהכנסת הדף"
 
-msgid "Error fetching page"
-msgstr "שגיאה באחזור הדף"
-
 msgid "Error copying page"
 msgstr "שגיאה בהעתקת הדף"
 
@@ -1729,6 +1826,33 @@ msgstr "שגיאה בהעברת הדף"
 
 msgid "Page moved"
 msgstr "הדף הועבר"
+
+msgid "Paste before"
+msgstr "הדבק לפני"
+
+msgid "Paste after"
+msgstr "הדבק אחרי"
+
+msgid "Access roles updated"
+msgstr "תפקידי הגישה עודכנו"
+
+msgid "Error updating access roles"
+msgstr "שגיאה בעדכון תפקידי הגישה"
+
+msgid "Backend roles updated"
+msgstr "תפקידי הממשק האחורי עודכנו"
+
+msgid "Error updating CMS permissions"
+msgstr "שגיאה בעדכון הרשאות CMS"
+
+msgid "All languages"
+msgstr "כל השפות"
+
+msgid "No languages"
+msgstr "ללא שפות"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "שגיאה בבדיקת ההפעלה, נסו שוב"
@@ -1772,6 +1896,18 @@ msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "מותרת לכל היותר שורה אחת"
 msgstr[1] "מותרות לכל היותר %{num} שורות"
 
+msgid "Done"
+msgstr "בוצע"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "התשובה נקטעה וייתכן שאינה שלמה."
+
+msgid "Sorry, something went wrong."
+msgstr "מצטערים, משהו השתבש."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "הגישה נדחתה"
 
@@ -1794,6 +1930,21 @@ msgstr[1] "%{num} תרגומים נכשלו"
 
 msgid "Translation finished"
 msgstr "התרגום הסתיים"
+
+msgid "Users"
+msgstr "משתמשים"
+
+msgid "Go to pages"
+msgstr "עבור לדפים"
+
+msgid "Go to media"
+msgstr "עבור למדיה"
+
+msgid "Go to shared elements"
+msgstr "עבור לאלמנטים משותפים"
+
+msgid "Go to users"
+msgstr "עבור למשתמשים"
 
 msgctxt "cs"
 msgid "main"
@@ -1875,9 +2026,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "כבר קיים"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "דפים בשפת המקור שלהם נמחקים רק כדפים שלמים"
-
 msgid "Delete language"
 msgstr "מחק שפה"
 
@@ -1916,35 +2064,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "אין מה לתרגם, הדף עדכני או כבר מתורגם"
 
-msgid "Error adding access value"
-msgstr "שגיאה בהוספת ערך גישה"
+msgid "usage"
+msgstr "שימוש"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"ההגבלות הקיימות אינן משתנות וימשיכו להתייחס לערכי הגישה שנמחקו לצמיתות."
+msgid "Used by pages"
+msgstr "בשימוש בדפים"
 
-msgid "Error purging access values"
-msgstr "שגיאה במחיקה לצמיתות של ערכי הגישה"
+msgid "Unused"
+msgstr "לא בשימוש"
 
 msgid "Roles"
 msgstr "תפקידים"
-
-msgid "Add access value"
-msgstr "הוסף ערך גישה"
-
-msgid "Access value"
-msgstr "ערך גישה"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "שם התפקיד שניתן להקצות לדפים ולמשתמשים"
-
-msgid "Add"
-msgstr "הוסף"
-
-msgid "Error fetching element"
-msgstr "שגיאה באחזור האלמנט"
 
 msgid "Element saved successfully"
 msgstr "האלמנט נשמר בהצלחה"
@@ -1952,33 +2082,15 @@ msgstr "האלמנט נשמר בהצלחה"
 msgid "Error saving element"
 msgstr "שגיאה בשמירת אלמנט"
 
-msgid "Element"
-msgstr "אלמנט"
-
-msgid "Used by"
-msgstr "משמש על ידי"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr "בינה מלאכותית יכולה למצוא ולנהל אלמנטים משותפים על סמך הקלט שלך"
-
-msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
-msgstr ""
-"לחץ על Enter או על החץ כדי לפתוח את עוזר הבינה המלאכותית ולשפר את התוכן בצ׳אט"
-
-msgid "Error fetching file"
-msgstr "שגיאה באחזור הקובץ"
-
 msgid "File saved successfully"
 msgstr "הקובץ נשמר בהצלחה"
-
-msgid "File"
-msgstr "קובץ"
 
 msgid "Replace file"
 msgstr "החלפת קובץ"
 
-msgid "AI can find and manage media files based on your input"
-msgstr "בינה מלאכותית יכולה למצוא ולנהל קבצי מדיה על סמך הקלט שלך"
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr ""
+"לחץ על Enter או על החץ כדי לפתוח את עוזר הבינה המלאכותית ולשפר את התוכן בצ׳אט"
 
 msgid "Invalid e-mail address"
 msgstr "כתובת דוא״ל לא חוקית"
@@ -2005,9 +2117,6 @@ msgstr "נא להמתין עד שהשפה תוחלף"
 msgid "Page saved successfully"
 msgstr "הדף נשמר בהצלחה"
 
-msgid "Page"
-msgstr "דף"
-
 msgid "Source"
 msgstr "מקור"
 
@@ -2018,44 +2127,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "עורך תוכן"
 
-msgid "view"
-msgstr "תצוגה"
+#~ msgid "Removed"
+#~ msgstr "הוסר"
 
-msgid "List"
-msgstr "רשימה"
+#~ msgid "Added"
+#~ msgstr "נוסף"
 
-msgid "status"
-msgstr "סטטוס"
+#~ msgid "Updated by other editor"
+#~ msgstr "עודכן על ידי עורך אחר"
 
-msgid "Hidden"
-msgstr "מוסתר"
+#~ msgid "Overwritten"
+#~ msgstr "נדרס"
 
-msgid "cache"
-msgstr "מטמון"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "תמלול זמין רק עבור קבצי אודיו ווידאו"
 
-msgid "translation"
-msgstr "תרגום"
+#~ msgid "Scale %{factor}"
+#~ msgstr "הגדלה פי %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "צור דף בהתבסס על ההנחיה"
+#~ msgid "Previous edit"
+#~ msgstr "עריכה קודמת"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"בינה מלאכותית יכולה ליצור דף ותוכן על סמך הקלט שלך ולהוסיף אותם לעץ הדפים"
+#~ msgid "No video element found"
+#~ msgstr "לא נמצא אלמנט וידאו"
 
-msgid "usage"
-msgstr "שימוש"
+#~ msgid "Apply recursively"
+#~ msgstr "החל באופן רקורסיבי"
 
-msgid "Used by pages"
-msgstr "בשימוש בדפים"
+#~ msgid "Element not found"
+#~ msgstr "אלמנט לא נמצא"
 
-msgid "Unused"
-msgstr "לא בשימוש"
+#~ msgid "Element published successfully"
+#~ msgstr "האלמנט פורסם בהצלחה"
 
-msgid "verified"
-msgstr "אומת"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "האלמנט מתוזמן לפרסום ב-%{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "שגיאה בפרסום אלמנט"
+
+#~ msgid "Error fetching element"
+#~ msgstr "שגיאה באחזור האלמנט"
 
 #~ msgid "Views & Visits"
 #~ msgstr "צפיות וביקורים"

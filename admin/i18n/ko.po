@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "파일 전사 오류"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "텍스트 번역 오류"
 
@@ -30,11 +33,20 @@ msgstr "언어 전환 중 오류"
 msgid "The chat assistant is not available."
 msgstr "채팅 도우미를 사용할 수 없습니다."
 
+msgid "Session expired"
+msgstr "세션이 만료되었습니다"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "응답이 이미 생성되고 있습니다. 완료될 때까지 기다려 주십시오."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "요청이 너무 많습니다. 잠시 후에 다시 시도해 주세요."
+
+msgid "Error copying to clipboard"
+msgstr "클립보드에 복사하는 중 오류"
+
+msgid "Copied to clipboard"
+msgstr "클립보드에 복사됨"
 
 msgid "Open commands"
 msgstr "명령 열기"
@@ -84,59 +96,53 @@ msgstr "페이지 잘라내기"
 msgid "Paste page"
 msgstr "페이지 붙여넣기"
 
-msgid "Pages"
-msgstr "페이지"
+msgid "Error adding access value"
+msgstr "액세스 값을 추가하는 중에 오류가 발생했습니다."
 
-msgid "Go to pages"
-msgstr "페이지로 이동"
+msgid "Add access value"
+msgstr "액세스 값 추가"
 
-msgid "Media"
-msgstr "미디어"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "미디어로 이동"
+msgid "Access value"
+msgstr "액세스 값"
 
-msgid "Shared elements"
-msgstr "공유 요소"
+msgid "Role name which can be assigned to pages and users"
+msgstr "페이지와 사용자에게 할당할 수 있는 역할 이름"
 
-msgid "Go to shared elements"
-msgstr "공유 요소로 이동"
+msgid "Cancel"
+msgstr "취소"
 
-msgid "Users"
-msgstr "사용자"
+msgid "Add"
+msgstr "추가"
 
-msgid "Go to users"
-msgstr "사용자로 이동"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"기존 제한사항은 변경되지 않으며 영구 삭제된 액세스 값을 계속 참조합니다."
 
-msgid "All languages"
-msgstr "모든 언어"
+msgid "Error purging access values"
+msgstr "액세스 값 영구 삭제 중 오류가 발생했습니다"
 
-msgid "Selected languages"
-msgstr "선택한 언어"
+msgid "Toggle selection"
+msgstr "선택 상태 전환"
 
-msgid "No languages"
-msgstr "언어 없음"
+msgid "Purge"
+msgstr "영구 삭제"
 
-msgid "Access roles updated"
-msgstr "액세스 역할이 업데이트되었습니다"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "백엔드 역할이 업데이트되었습니다"
-
-msgid "Error updating access roles"
-msgstr "액세스 역할을 업데이트하는 중 오류가 발생했습니다"
-
-msgid "Error updating CMS permissions"
-msgstr "CMS 권한 업데이트 중 오류"
-
-msgid "User created"
-msgstr "사용자가 생성되었습니다"
+msgid "No entries found"
+msgstr "항목을 찾을 수 없습니다."
 
 msgid "Error creating user"
 msgstr "사용자를 생성하는 중 오류가 발생했습니다"
 
-msgid "Error fetching access roles"
-msgstr "액세스 역할을 가져오는 중 오류가 발생했습니다"
+msgid "User created"
+msgstr "사용자가 생성되었습니다"
 
 msgid "Error fetching user access roles"
 msgstr "사용자 액세스 역할을 가져오는 중 오류가 발생했습니다"
@@ -183,14 +189,17 @@ msgstr "편집 가능한 언어"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "사용자가 변경할 수 있는 페이지, 요소 및 파일의 언어"
 
-msgid "No entries found"
-msgstr "항목을 찾을 수 없습니다."
+msgid "Selected languages"
+msgstr "선택한 언어"
 
 msgid "Actions"
 msgstr "작업"
 
 msgid "Close"
 msgstr "닫기"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "무엇을 도와드릴까요?"
@@ -207,11 +216,26 @@ msgstr "도움말 표시"
 msgid "Send"
 msgstr "보내기"
 
-msgid "Dictate"
-msgstr "받아쓰기"
-
 msgid "Help"
 msgstr "도움말"
+
+msgid "Failed to load user"
+msgstr "사용자를 로드하지 못했습니다."
+
+msgid "Logout failed"
+msgstr "로그아웃 실패"
+
+msgid "Toggle light/dark mode"
+msgstr "밝음/어두움 모드 전환"
+
+msgid "Switch language"
+msgstr "언어 전환"
+
+msgid "User menu"
+msgstr "사용자 메뉴"
+
+msgid "Logout"
+msgstr "로그아웃"
 
 msgid "Used elements"
 msgstr "사용된 요소"
@@ -234,6 +258,9 @@ msgstr "편집자"
 msgid "created"
 msgstr "생성일"
 
+msgid "verified"
+msgstr "인증됨"
+
 msgid "updated"
 msgstr "수정일"
 
@@ -255,6 +282,9 @@ msgstr "구성"
 msgid "Content"
 msgstr "콘텐츠"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "%{editor} 님의 변경 사항과 충돌"
 
@@ -267,12 +297,6 @@ msgstr "되돌리기"
 msgid "Changes"
 msgstr "변경 사항"
 
-msgid "Removed"
-msgstr "제거됨"
-
-msgid "Added"
-msgstr "추가됨"
-
 msgid "Use theirs"
 msgstr "상대방 변경 사항 사용"
 
@@ -282,27 +306,11 @@ msgstr "내 변경 사항 유지"
 msgid "Merge both"
 msgstr "둘 다 병합"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "응답이 중단되어 불완전할 수 있습니다."
-
-msgid "Sorry, something went wrong."
-msgstr "죄송합니다. 문제가 발생했습니다."
-
-msgid "Done"
-msgstr "완료"
-
 msgid "AI Assistant"
 msgstr "AI 어시스턴트"
 
 msgid "New chat"
 msgstr "새 채팅"
-
-msgid "Thinking ..."
-msgstr "생각 중 ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "복사"
 
 msgid "Send a message ..."
 msgstr "메시지 보내기 ..."
@@ -313,11 +321,30 @@ msgstr "채팅 메시지"
 msgid "Stop"
 msgstr "중지"
 
+msgid "Thinking ..."
+msgstr "생각 중 ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "복사"
+
 msgid "Go to"
 msgstr "이동"
 
+msgid "Pages"
+msgstr "페이지"
+
+msgid "Media"
+msgstr "미디어"
+
+msgid "Shared elements"
+msgstr "공유 요소"
+
 msgid "New"
 msgstr "새 항목"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "명령"
@@ -337,20 +364,17 @@ msgstr "검색에 실패했습니다. 다시 시도해 주세요"
 msgid "No results"
 msgstr "결과 없음"
 
-msgid "Purge"
-msgstr "영구 삭제"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
 "restored:"
 msgstr[0] "다음 %{num}개 항목이 영구 삭제되며 복원할 수 없습니다:"
 
-msgid "Cancel"
-msgstr "취소"
-
 msgid "Menu"
 msgstr "메뉴"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "기록 보기"
@@ -358,20 +382,35 @@ msgstr "기록 보기"
 msgid "View merge changes"
 msgstr "병합 변경 내용 보기"
 
-msgid "Publish"
-msgstr "게시"
-
-msgid "Publish & Close"
-msgstr "게시 후 닫기"
-
-msgid "Schedule"
-msgstr "예약"
-
-msgid "Schedule & Close"
-msgstr "예약 후 닫기"
-
 msgid "Toggle side menu"
 msgstr "사이드 메뉴 토글"
+
+msgid "Name"
+msgstr "이름"
+
+msgid "Type"
+msgstr "유형"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "요소"
+
+msgid "Versions"
+msgstr "버전"
+
+msgid "Published"
+msgstr "게시됨"
+
+msgid "Element"
+msgstr "요소"
+
+msgid "File"
+msgstr "파일"
+
+msgid "Page"
+msgstr "페이지"
 
 msgid "yes"
 msgstr "예"
@@ -379,29 +418,23 @@ msgstr "예"
 msgid "no"
 msgstr "아니요"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "참조 가져오기 오류"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "이름"
 
 msgid "Restricted"
 msgstr "제한됨"
 
-msgid "Elements"
-msgstr "요소"
+msgid "Used by"
+msgstr "사용처"
 
-msgid "Type"
-msgstr "유형"
+msgid "Error recording audio"
+msgstr "오디오 녹음 중 오류"
 
-msgid "Versions"
-msgstr "버전"
-
-msgid "Published"
-msgstr "게시됨"
+msgid "Dictate"
+msgstr "받아쓰기"
 
 msgid "Edit properties"
 msgstr "속성 편집"
@@ -428,44 +461,17 @@ msgstr "요소 콘텐츠의 언어이며, 모든 언어에서 사용하는 경�
 msgid "Error adding shared element"
 msgstr "공유 요소 추가 중 오류"
 
-msgid "Error trashing shared element"
-msgstr "공유 요소를 휴지통으로 이동하는 중 오류가 발생했습니다"
-
-msgid "Error restoring shared element"
-msgstr "공유 요소 복원 중 오류 발생"
-
-msgid "Error publishing shared element"
-msgstr "공유 요소 게시 중 오류 발생"
-
-msgid "Error purging shared element"
-msgstr "공유 요소 영구 삭제 중 오류가 발생했습니다"
-
-msgid "Error saving shared element"
-msgstr "공유 요소를 저장하는 중에 오류가 발생했습니다."
-
-msgid "Error fetching shared elements"
-msgstr "공유 요소 가져오기 오류"
-
-msgid "Toggle selection"
-msgstr "선택 상태 전환"
+msgid "Reload elements"
+msgstr "요소 다시 불러오기"
 
 msgid "Add element"
 msgstr "요소 추가"
-
-msgid "Reload elements"
-msgstr "요소 다시 불러오기"
 
 msgid "Translate"
 msgstr "번역"
 
 msgid "Generate text"
 msgstr "텍스트 생성"
-
-msgid "Updated by other editor"
-msgstr "다른 편집자가 수정함"
-
-msgid "Overwritten"
-msgstr "덮어쓰기됨"
 
 msgid "Mobile"
 msgstr "모바일"
@@ -503,8 +509,35 @@ msgstr "편집"
 msgid "Remove"
 msgstr "제거"
 
-msgid "Error adding file %{path}"
-msgstr "파일 %{path} 추가 오류"
+msgid "Unsupported file type"
+msgstr "지원되지 않는 파일 형식"
+
+msgid "Add files"
+msgstr "파일 추가"
+
+msgid "Add file"
+msgstr "파일 추가"
+
+msgid "Add files from URLs"
+msgstr "URL에서 파일 추가"
+
+msgid "Add file from URL"
+msgstr "URL에서 파일 추가"
+
+msgid "Create file"
+msgstr "파일 만들기"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "파일 업로드"
+
+msgid "Drop files here"
+msgstr "여기에 파일을 드롭하세요."
+
+msgid "Drop file here to upload"
+msgstr "업로드하려면 여기에 파일을 드롭하세요."
 
 msgid "Error creating file"
 msgstr "파일 생성 오류"
@@ -530,20 +563,27 @@ msgstr "사용된 이미지"
 msgid "Select images"
 msgstr "이미지 선택"
 
-msgid "Error copying to clipboard"
-msgstr "클립보드에 복사하는 중 오류"
-
-msgid "Copied to clipboard"
-msgstr "클립보드에 복사됨"
-
 msgid "Error describing file"
 msgstr "파일 설명 오류"
 
+msgid "Descriptions"
+msgstr "설명"
+
+msgid "Description (%{lang})"
+msgstr "설명 (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr "스크린 리더와 검색 엔진을 위한 대체 텍스트이며, 캡션으로도 사용됩니다"
+
+msgid "Translate text"
+msgstr "텍스트 번역"
+
+msgid "Generate description"
+msgstr "설명 생성"
+
 msgid "Error saving file"
 msgstr "파일 저장 오류"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "전사는 오디오 및 비디오 파일에서만 사용할 수 있습니다."
 
 msgid "Name to find the file in the media list"
 msgstr "미디어 목록에서 파일을 찾기 위한 이름"
@@ -554,108 +594,14 @@ msgstr "파일 콘텐츠의 언어이며, 모든 언어에서 사용하는 경�
 msgid "Copy URL"
 msgstr "URL 복사"
 
-msgid "Descriptions"
-msgstr "설명"
-
-msgid "Translate text"
-msgstr "텍스트 번역"
-
-msgid "Generate description"
-msgstr "설명 생성"
-
-msgid "Description (%{lang})"
-msgstr "설명 (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr "스크린 리더와 검색 엔진을 위한 대체 텍스트이며, 캡션으로도 사용됩니다"
-
-msgid "Transcriptions"
-msgstr "전사"
-
-msgid "Transcribe file content"
-msgstr "파일 콘텐츠 전사"
-
-msgid "Transcription (%{lang})"
-msgstr "전사 (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr "WebVTT 형식의 음성 텍스트로, 자막과 대본으로 표시됩니다"
-
-msgid "Original ratio"
-msgstr "원본 비율"
-
-msgid "No ratio"
-msgstr "비율 없음"
-
-msgid "Square"
-msgstr "정사각형"
-
 msgid "Error downloading image"
 msgstr "이미지 다운로드 오류"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "이미지 편집 오류"
-
-msgid "Select area"
-msgstr "영역 선택"
-
-msgid "Crop selected area"
-msgstr "선택 영역 자르기"
-
-msgid "Erase selected area"
-msgstr "선택한 영역 지우기"
-
-msgid "Edit image"
-msgstr "이미지 편집"
-
-msgid "Describe the changes"
-msgstr "변경 사항 설명"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "이미지에서 변경할 내용을 설명하세요. 예: 하늘을 파란색으로 변경"
-
-msgid "Remove background"
-msgstr "배경 제거"
-
-msgid "Expand image"
-msgstr "이미지 확장"
-
-msgid "Upscale image"
-msgstr "이미지 해상도 높이기"
-
-msgid "Scale %{factor}"
-msgstr "배율 %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "시계 반대 방향으로 회전"
-
-msgid "Rotate clockwise"
-msgstr "시계 방향으로 회전"
-
-msgid "Flip horizontally"
-msgstr "가로로 뒤집기"
-
-msgid "Flip vertically"
-msgstr "세로로 뒤집기"
-
-msgid "Convert to monochrome"
-msgstr "흑백으로 변환"
-
-msgid "Download"
-msgstr "다운로드"
-
-msgid "Undo"
-msgstr "실행 취소"
-
-msgid "Previous edit"
-msgstr "이전 수정"
-
-msgid "Original"
-msgstr "원본"
-
-msgid "No video element found"
-msgstr "동영상 요소를 찾을 수 없습니다."
 
 msgid "Video not loaded yet"
 msgstr "동영상이 아직 로드되지 않았습니다"
@@ -684,42 +630,75 @@ msgstr "표지 이미지로 사용"
 msgid "Upload cover image"
 msgstr "표지 이미지 업로드"
 
-msgid "Error trashing file"
-msgstr "파일을 휴지통으로 이동하는 중 오류가 발생했습니다"
+msgid "Original ratio"
+msgstr "원본 비율"
 
-msgid "Error restoring file"
-msgstr "파일 복원 중 오류 발생"
+msgid "No ratio"
+msgstr "비율 없음"
 
-msgid "Error publishing file"
-msgstr "파일 게시 오류"
+msgid "Square"
+msgstr "정사각형"
 
-msgid "Error purging file"
-msgstr "파일 영구 삭제 중 오류가 발생했습니다"
+msgid "Rotate counter-clockwise"
+msgstr "시계 반대 방향으로 회전"
 
-msgid "Error fetching files"
-msgstr "파일 가져오기 오류"
+msgid "Rotate clockwise"
+msgstr "시계 방향으로 회전"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "파일 %{num}개의 설명이 번역되었습니다"
+msgid "Flip horizontally"
+msgstr "가로로 뒤집기"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "파일 %{total}개 중 %{done}개 처리 후 설명 번역 오류"
+msgid "Flip vertically"
+msgstr "세로로 뒤집기"
 
-msgid "Error translating descriptions"
-msgstr "설명 번역 오류"
+msgid "Convert to monochrome"
+msgstr "흑백으로 변환"
 
-msgid "No missing descriptions to translate"
-msgstr "번역할 누락된 설명이 없습니다"
+msgid "Select area"
+msgstr "영역 선택"
 
-msgid "Translate descriptions"
-msgstr "설명 번역"
+msgid "Crop selected area"
+msgstr "선택 영역 자르기"
+
+msgid "Erase selected area"
+msgstr "선택한 영역 지우기"
+
+msgid "Edit image"
+msgstr "이미지 편집"
+
+msgid "Remove background"
+msgstr "배경 제거"
+
+msgid "Expand image"
+msgstr "이미지 확장"
+
+msgid "Upscale image"
+msgstr "이미지 해상도 높이기"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "다운로드"
+
+msgid "Undo"
+msgstr "실행 취소"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "원본"
 
 msgid "Reload files"
 msgstr "파일 다시 불러오기"
 
 msgid "Grid view"
 msgstr "그리드 보기"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
 
 msgid "Protect access"
 msgstr "페이지 접근 권한으로 보호"
@@ -728,8 +707,26 @@ msgid "Only visitors allowed to view the page using the file can download it"
 msgstr ""
 "파일이 포함된 페이지를 볼 수 있는 방문자만 파일을 다운로드할 수 있습니다"
 
-msgid "Add files"
-msgstr "파일 추가"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "전사"
+
+msgid "Transcription (%{lang})"
+msgstr "전사 (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "WebVTT 형식의 음성 텍스트로, 자막과 대본으로 표시됩니다"
+
+msgid "Transcribe file content"
+msgstr "파일 콘텐츠 전사"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "하나 이상의 URL이 255자보다 깁니다."
@@ -740,23 +737,20 @@ msgstr "하나 이상의 파일이 \"%{mime}*\" 형식이 아닙니다."
 msgid "The file is not of type \"%{mime}*\""
 msgstr "파일이 \"%{mime}*\" 형식이 아닙니다."
 
-msgid "Add files from URLs"
-msgstr "URL에서 파일 추가"
-
-msgid "Add file"
-msgstr "파일 추가"
+msgid "Error adding file %{path}"
+msgstr "파일 %{path} 추가 오류"
 
 msgid "Enter one URL per line"
 msgstr "한 줄에 하나의 URL 입력"
+
+msgid "Enter URL"
+msgstr "URL 입력"
 
 msgid "URLs"
 msgstr "URL"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "파일이 이 URL에서 다운로드되어 미디어 목록에 추가됩니다"
-
-msgid "Enter URL"
-msgstr "URL 입력"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "파일이 이 URL에서 다운로드되어 미디어 목록에 추가됩니다"
@@ -842,12 +836,6 @@ msgstr "블록이 추가됨"
 msgid "Block removed"
 msgstr "블록이 제거됨"
 
-msgid "Keep current position"
-msgstr "현재 위치 유지"
-
-msgid "Keep current value"
-msgstr "현재 값 유지"
-
 msgid "Previous version: Latest saved version"
 msgstr "이전 버전: 최근 저장된 버전"
 
@@ -862,6 +850,12 @@ msgstr "선택한 변경사항 되돌리기"
 
 msgid "Restore previous version"
 msgstr "이전 버전 복원"
+
+msgid "Keep current position"
+msgstr "현재 위치 유지"
+
+msgid "Keep current value"
+msgstr "현재 값 유지"
 
 msgid "Previous value"
 msgstr "이전 값"
@@ -884,6 +878,9 @@ msgstr "이미지 미리보기"
 msgid "Close preview"
 msgstr "미리보기 닫기"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "테이블 미리보기"
 
@@ -891,17 +888,36 @@ msgid "%{num} row omitted"
 msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num}행 생략됨"
 
+msgid "Describe the changes"
+msgstr "변경 사항 설명"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "이미지에서 변경할 내용을 설명하세요. 예: 하늘을 파란색으로 변경"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "이미지의 이쪽 면에 추가되는 픽셀 수"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "위"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "왼쪽"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "오른쪽"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "아래"
+
 msgid "Close navigation"
 msgstr "탐색 닫기"
 
 msgid "Open navigation"
 msgstr "탐색 열기"
-
-msgid "Delete"
-msgstr "삭제"
-
-msgid "Restore"
-msgstr "복원"
 
 msgid "Updated by another user"
 msgstr "다른 사용자가 업데이트함"
@@ -952,6 +968,9 @@ msgstr "키보드 단축키"
 msgid "Error changing page access"
 msgstr "페이지 액세스를 변경하는 중에 오류가 발생했습니다."
 
+msgid "Error fetching access roles"
+msgstr "액세스 역할을 가져오는 중 오류가 발생했습니다"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "액세스 변경사항은 캐시 만료 후 즉시 적용됩니다."
 
@@ -977,15 +996,16 @@ msgstr "액세스"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "이 역할 중 하나를 가진 방문자만 페이지를 볼 수 있습니다"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "페이지 일괄 변경은 %{count}페이지로 제한됩니다."
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
 
-msgid "Apply recursively"
-msgstr "재귀적으로 적용"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "%{num}개 페이지에 액세스 설정을 적용합니다."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "선택한 속성을 %{num}개 페이지에 적용합니다."
+msgid "Error fetching content elements"
+msgstr "콘텐츠 요소를 가져오는 중 오류가 발생했습니다"
 
 msgid "Change status"
 msgstr "상태 변경"
@@ -1054,37 +1074,32 @@ msgstr "도메인"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "페이지가 제공되는 도메인입니다. 예: example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "활성화"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "선택한 속성을 %{num}개 페이지에 적용합니다."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "비활성화"
+msgid "Make shared"
+msgstr "공유 요소로 만들기"
 
-msgid "Clear cache"
-msgstr "캐시 지우기"
+msgid "Replace with local copy"
+msgstr "로컬 복사본으로 바꾸기"
 
-msgid "Ignore changes"
-msgstr "변경 사항 무시"
+msgctxt "text element"
+msgid "Split"
+msgstr "분할"
 
-msgid "Delete this language"
-msgstr "이 언어 삭제"
+msgid "Merge"
+msgstr "병합"
 
-msgid "Restore this language"
-msgstr "이 언어 복원"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "잘라내기"
 
-msgid "Purge language"
-msgstr "언어 영구 삭제"
+msgid "Paste"
+msgstr "붙여넣기"
 
 msgid "Content element not found"
 msgstr "콘텐츠 요소를 찾을 수 없습니다."
-
-msgid "Not available for this content element"
-msgstr "이 콘텐츠 요소에는 사용할 수 없습니다."
-
-msgid "Error splitting text"
-msgstr "텍스트 분할 중 오류"
 
 msgid "Describe the task you want to perform"
 msgstr "수행하려는 작업을 설명하세요."
@@ -1101,40 +1116,8 @@ msgstr "AI는 사용자의 입력에 따라 콘텐츠를 추가하거나 개선�
 msgid "It can take a long time depending on the task and content size"
 msgstr "작업 및 콘텐츠 크기에 따라 시간이 오래 걸릴 수 있습니다."
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "잘라내기"
-
-msgid "Paste"
-msgstr "붙여넣기"
-
-msgid "Merge"
-msgstr "병합"
-
 msgid "Move element"
 msgstr "요소 이동"
-
-msgid "Paste before"
-msgstr "앞에 붙여넣기"
-
-msgid "Paste after"
-msgstr "뒤에 붙여넣기"
-
-msgid "Insert before"
-msgstr "앞에 삽입"
-
-msgid "Insert after"
-msgstr "뒤에 삽입"
-
-msgid "Make shared"
-msgstr "공유 요소로 만들기"
-
-msgid "Replace with local copy"
-msgstr "로컬 복사본으로 바꾸기"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "분할"
 
 msgid "Double-click to edit"
 msgstr "두 번 클릭하여 편집"
@@ -1144,6 +1127,9 @@ msgstr "미리보기 모드"
 
 msgid "Not CMS content"
 msgstr "CMS 콘텐츠가 아님"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "세부 정보"
@@ -1214,6 +1200,20 @@ msgstr "최신 상태"
 msgid "Error fetching translation states"
 msgstr "번역 상태를 가져오는 중 오류 발생"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"화살표 키를 사용하여 이동하세요. Alt 키와 화살표 키를 함께 누르면 순서를 바"
+"꿀 수 있습니다."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "%{total}개 중 %{position}번째 위치로 이동됨"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "%{level} 레벨로 내어쓰기, %{total}개 중 %{position}번째 위치"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "%{level} 레벨로 들여쓰기, %{total}개 중 %{position}번째 위치"
+
 msgid "Error adding root page"
 msgstr "루트 페이지 추가 오류"
 
@@ -1229,6 +1229,15 @@ msgstr "페이지 불러오기 오류"
 msgid "Error searching pages"
 msgstr "페이지 검색 중 오류"
 
+msgid "Reload page tree"
+msgstr "페이지 트리 다시 불러오기"
+
+msgid "Add page"
+msgstr "페이지 추가"
+
+msgid "Translating %{done} of %{total}"
+msgstr "%{total}개 중 %{done}개 번역 중"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} 분"
@@ -1236,41 +1245,17 @@ msgstr[0] "%{num} 분"
 msgid "Translating into %{langs}"
 msgstr "%{langs}(으)로 번역 중"
 
-msgid "Add page"
-msgstr "페이지 추가"
-
-msgid "Reload page tree"
-msgstr "페이지 트리 다시 불러오기"
-
-msgid "Translating %{done} of %{total}"
-msgstr "%{total}개 중 %{done}개 번역 중"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"화살표 키를 사용하여 이동하세요. Alt 키와 화살표 키를 함께 누르면 순서를 바"
-"꿀 수 있습니다."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "%{total}개 중 %{position}번째 위치로 이동됨"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "%{level} 레벨로 내어쓰기, %{total}개 중 %{position}번째 위치"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "%{level} 레벨로 들여쓰기, %{total}개 중 %{position}번째 위치"
-
 msgid "Toggle child nodes"
 msgstr "하위 노드 토글"
 
 msgid "Hidden in navigation"
 msgstr "내비게이션에 숨겨져 있음"
 
+msgid "Restore"
+msgstr "복원"
+
 msgid "Create"
 msgstr "생성"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "%{num}개 페이지에 액세스 설정을 적용합니다."
 
 msgid "Password"
 msgstr "비밀번호"
@@ -1281,14 +1266,20 @@ msgstr "비밀번호 숨기기"
 msgid "Show password"
 msgstr "비밀번호 표시"
 
+msgid "Publish"
+msgstr "게시"
+
+msgid "Publish & Close"
+msgstr "게시 후 닫기"
+
+msgid "Schedule"
+msgstr "예약"
+
+msgid "Schedule & Close"
+msgstr "예약 후 닫기"
+
 msgid "You are not signed in yet"
 msgstr "아직 로그인하지 않았습니다"
-
-msgid "Session expired"
-msgstr "세션이 만료되었습니다"
-
-msgid "Logout"
-msgstr "로그아웃"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1323,9 +1314,6 @@ msgstr "%{lang} 요소만"
 
 msgid "Uncategorized"
 msgstr "분류되지 않음"
-
-msgid "Error fetching content elements"
-msgstr "콘텐츠 요소를 가져오는 중 오류가 발생했습니다"
 
 msgid "General"
 msgstr "일반"
@@ -1381,6 +1369,9 @@ msgstr "줄 바꿈"
 msgid "Recall previous messages"
 msgstr "이전 메시지 불러오기"
 
+msgid "Row %{row}, column %{col}"
+msgstr "%{row}행, %{col}열"
+
 msgid "Translate into"
 msgstr "번역 대상"
 
@@ -1417,20 +1408,17 @@ msgstr "버리기"
 msgid "Save & leave"
 msgstr "저장하고 나가기"
 
-msgid "Failed to load user"
-msgstr "사용자를 로드하지 못했습니다."
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "로그아웃 실패"
+msgid "Not available for this content element"
+msgstr "이 콘텐츠 요소에는 사용할 수 없습니다."
 
-msgid "Toggle light/dark mode"
-msgstr "밝음/어두움 모드 전환"
+msgid "Error splitting text"
+msgstr "텍스트 분할 중 오류"
 
-msgid "Switch language"
-msgstr "언어 전환"
-
-msgid "User menu"
-msgstr "사용자 메뉴"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "개선 중에 변경된 요소는 그대로 유지되었습니다"
@@ -1438,11 +1426,14 @@ msgstr "개선 중에 변경된 요소는 그대로 유지되었습니다"
 msgid "Error refining content"
 msgstr "콘텐츠 다듬기 오류"
 
-msgid "Element not found"
-msgstr "요소를 찾을 수 없음"
-
 msgid "Element is already shared"
 msgstr "요소가 이미 공유되었습니다."
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "요소를 공유할 수 없습니다."
@@ -1450,20 +1441,32 @@ msgstr "요소를 공유할 수 없습니다."
 msgid "Element is not shared"
 msgstr "요소가 공유되어 있지 않습니다."
 
-msgid "Element published successfully"
-msgstr "요소 게시 성공"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "요소가 %{date}에 게시될 예정입니다"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "요소 게시 중 오류가 발생했습니다"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "공유 요소 게시 중 오류 발생"
+
+msgid "Error fetching file"
+msgstr "파일 가져오기 오류"
 
 msgid "File published successfully"
 msgstr "파일 게시 성공"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "파일이 %{date}에 게시될 예정입니다"
+
+msgid "Error publishing file"
+msgstr "파일 게시 오류"
+
+msgid "Error fetching page"
+msgstr "페이지 불러오기 오류"
 
 msgid "Page published successfully"
 msgstr "페이지가 성공적으로 게시되었습니다."
@@ -1486,26 +1489,14 @@ msgstr "사용 가능한 버전 데이터가 없습니다"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "유효하지 않은 필드가 있습니다. 먼저 오류를 해결하세요."
 
-msgid "Error recording audio"
-msgstr "오디오 녹음 중 오류"
-
 msgid "Value must be a hex color code"
 msgstr "값은 16진수 색상 코드여야 합니다."
 
 msgid "File is required"
 msgstr "파일이 필요합니다."
 
-msgid "Add file from URL"
-msgstr "URL에서 파일 추가"
-
-msgid "Create file"
-msgstr "파일 만들기"
-
-msgid "Upload file"
-msgstr "파일 업로드"
-
-msgid "Drop file here to upload"
-msgstr "업로드하려면 여기에 파일을 드롭하세요."
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "이름"
@@ -1513,20 +1504,35 @@ msgstr "이름"
 msgid "description"
 msgstr "설명"
 
-msgid "Drop files here"
-msgstr "여기에 파일을 드롭하세요."
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "지도 위치"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "지도를 클릭하여 위치를 설정하세요"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "위치 지우기"
 
 msgid "Value has invalid format"
 msgstr "값의 형식이 잘못되었습니다."
+
+msgid "Insert before"
+msgstr "앞에 삽입"
+
+msgid "Insert after"
+msgstr "뒤에 삽입"
 
 msgid "Move column"
 msgstr "열 이동"
@@ -1537,11 +1543,11 @@ msgstr "열 작업"
 msgid "Move row"
 msgstr "행 이동"
 
-msgid "Row %{row}, column %{col}"
-msgstr "%{row}행, %{col}열"
-
 msgid "Row actions"
 msgstr "행 작업"
+
+msgid "Not a valid URL"
+msgstr "유효한 URL이 아닙니다."
 
 msgid "None"
 msgstr "없음"
@@ -1552,9 +1558,6 @@ msgstr "스폰서"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "유효한 URL이 아닙니다."
-
 msgid "Invalid URL schema configuration"
 msgstr "잘못된 URL 스키마 구성"
 
@@ -1564,33 +1567,33 @@ msgstr "해당 페이지를 찾을 수 없습니다"
 msgid "Link attribute"
 msgstr "링크 속성"
 
-msgid "Unsupported file type"
-msgstr "지원되지 않는 파일 형식"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "설명 번역"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "파일 %{num}개의 설명이 번역되었습니다"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "파일 %{total}개 중 %{done}개 처리 후 설명 번역 오류"
+
+msgid "Error translating descriptions"
+msgstr "설명 번역 오류"
+
+msgid "No missing descriptions to translate"
+msgstr "번역할 누락된 설명이 없습니다"
 
 msgid "Connection failed, please try again"
 msgstr "연결에 실패했습니다. 다시 시도하세요"
 
 msgid "Login failed"
 msgstr "로그인 실패"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "이미지의 이쪽 면에 추가되는 픽셀 수"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "위"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "왼쪽"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "오른쪽"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "아래"
 
 msgid "Error erasing image part"
 msgstr "이미지 부분 지우기 오류"
@@ -1607,15 +1610,100 @@ msgstr "이미지 확장 중 오류가 발생했습니다"
 msgid "Error upscaling image"
 msgstr "이미지 해상도를 높이는 중 오류가 발생했습니다"
 
+msgid "Error trashing page"
+msgstr "페이지를 휴지통으로 이동하는 중 오류가 발생했습니다"
+
+msgid "Error restoring page"
+msgstr "페이지 복원 중 오류 발생"
+
+msgid "Error purging page"
+msgstr "페이지 영구 삭제 중 오류가 발생했습니다"
+
+msgid "Error saving page"
+msgstr "페이지 저장 중 오류"
+
+msgid "Error trashing shared element"
+msgstr "공유 요소를 휴지통으로 이동하는 중 오류가 발생했습니다"
+
+msgid "Error restoring shared element"
+msgstr "공유 요소 복원 중 오류 발생"
+
+msgid "Error purging shared element"
+msgstr "공유 요소 영구 삭제 중 오류가 발생했습니다"
+
+msgid "Error saving shared element"
+msgstr "공유 요소를 저장하는 중에 오류가 발생했습니다."
+
+msgid "Error fetching shared elements"
+msgstr "공유 요소 가져오기 오류"
+
+msgid "Error trashing file"
+msgstr "파일을 휴지통으로 이동하는 중 오류가 발생했습니다"
+
+msgid "Error restoring file"
+msgstr "파일 복원 중 오류 발생"
+
+msgid "Error purging file"
+msgstr "파일 영구 삭제 중 오류가 발생했습니다"
+
+msgid "Error fetching files"
+msgstr "파일 가져오기 오류"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "%{num}개 항목을 휴지통으로 이동했습니다"
 
-msgid "publish"
-msgstr "게시"
+msgid "Delete"
+msgstr "삭제"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI는 사용자의 입력에 따라 페이지와 콘텐츠를 생성하여 페이지 트리에 추가할 수 "
+"있습니다."
+
+msgid "Generate page based on prompt"
+msgstr "프롬프트에 따라 페이지 생성"
+
+msgid "view"
+msgstr "보기"
+
+msgid "List"
+msgstr "목록"
+
+msgid "status"
+msgstr "상태"
 
 msgid "All"
 msgstr "모두"
+
+msgid "Enabled"
+msgstr "활성화됨"
+
+msgid "Hidden"
+msgstr "숨김"
+
+msgid "Disabled"
+msgstr "비활성화됨"
+
+msgid "cache"
+msgstr "캐시"
+
+msgid "No cache"
+msgstr "캐시 없음"
+
+msgid "translation"
+msgstr "번역"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr "AI는 사용자의 입력에 따라 공유 요소를 찾고 관리할 수 있습니다."
+
+msgid "AI can find and manage media files based on your input"
+msgstr "AI는 사용자의 입력에 따라 미디어 파일을 찾고 관리할 수 있습니다."
+
+msgid "publish"
+msgstr "게시"
 
 msgid "Scheduled"
 msgstr "예약됨"
@@ -1635,45 +1723,53 @@ msgstr "휴지통만"
 msgid "Edited by me"
 msgstr "내가 편집함"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "언어"
 
 msgid "Merged with changes from %{editor}"
 msgstr "%{editor}의 변경 사항을 병합했습니다."
 
-msgid "No cache"
-msgstr "캐시 없음"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} 시간"
 
-msgid "Disabled"
-msgstr "비활성화됨"
+msgctxt "page status"
+msgid "Enable"
+msgstr "활성화"
 
-msgid "Enabled"
-msgstr "활성화됨"
+msgctxt "page status"
+msgid "Disable"
+msgstr "비활성화"
 
-msgid "Error saving page"
-msgstr "페이지 저장 중 오류"
+msgid "Clear cache"
+msgstr "캐시 지우기"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "페이지는 원본 언어에서만 전체 페이지로 삭제됩니다"
 
-msgid "Error trashing page"
-msgstr "페이지를 휴지통으로 이동하는 중 오류가 발생했습니다"
+msgid "Ignore changes"
+msgstr "변경 사항 무시"
+
+msgid "Delete this language"
+msgstr "이 언어 삭제"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "원본 언어의 페이지는 페이지 전체로만 삭제됩니다"
+
+msgid "Restore this language"
+msgstr "이 언어 복원"
+
+msgid "Purge language"
+msgstr "언어 영구 삭제"
 
 msgid "Error restoring language"
 msgstr "언어 복원 중 오류 발생"
 
-msgid "Error restoring page"
-msgstr "페이지 복원 중 오류 발생"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "이 페이지들의 모든 하위 페이지도 영구 삭제됩니다."
-
-msgid "Error purging page"
-msgstr "페이지 영구 삭제 중 오류가 발생했습니다"
 
 msgid "Cache cleared"
 msgstr "캐시가 삭제되었습니다."
@@ -1688,6 +1784,9 @@ msgstr "캐시를 지우는 중에 오류가 발생했습니다."
 msgid "%{num} page could not be updated"
 msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num}개 페이지를 업데이트할 수 없습니다."
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "페이지 일괄 변경은 %{count}페이지로 제한됩니다."
 
 msgid "Insert"
 msgstr "삽입"
@@ -1704,9 +1803,6 @@ msgstr "뒤"
 msgid "Error inserting page"
 msgstr "페이지 삽입 중 오류"
 
-msgid "Error fetching page"
-msgstr "페이지 불러오기 오류"
-
 msgid "Error copying page"
 msgstr "페이지 복사 중 오류"
 
@@ -1715,6 +1811,33 @@ msgstr "페이지 이동 중 오류 발생"
 
 msgid "Page moved"
 msgstr "페이지를 이동했습니다"
+
+msgid "Paste before"
+msgstr "앞에 붙여넣기"
+
+msgid "Paste after"
+msgstr "뒤에 붙여넣기"
+
+msgid "Access roles updated"
+msgstr "액세스 역할이 업데이트되었습니다"
+
+msgid "Error updating access roles"
+msgstr "액세스 역할을 업데이트하는 중 오류가 발생했습니다"
+
+msgid "Backend roles updated"
+msgstr "백엔드 역할이 업데이트되었습니다"
+
+msgid "Error updating CMS permissions"
+msgstr "CMS 권한 업데이트 중 오류"
+
+msgid "All languages"
+msgstr "모든 언어"
+
+msgid "No languages"
+msgstr "언어 없음"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "세션 확인 중 오류가 발생했습니다. 다시 시도하세요"
@@ -1752,6 +1875,18 @@ msgid "At most %{num} row is allowed"
 msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "최대 %{num}개의 행만 허용됩니다"
 
+msgid "Done"
+msgstr "완료"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "응답이 중단되어 불완전할 수 있습니다."
+
+msgid "Sorry, something went wrong."
+msgstr "죄송합니다. 문제가 발생했습니다."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "권한 거부됨"
 
@@ -1773,6 +1908,21 @@ msgstr[0] "번역 %{num}개 실패"
 
 msgid "Translation finished"
 msgstr "번역 완료"
+
+msgid "Users"
+msgstr "사용자"
+
+msgid "Go to pages"
+msgstr "페이지로 이동"
+
+msgid "Go to media"
+msgstr "미디어로 이동"
+
+msgid "Go to shared elements"
+msgstr "공유 요소로 이동"
+
+msgid "Go to users"
+msgstr "사용자로 이동"
 
 msgctxt "cs"
 msgid "main"
@@ -1854,9 +2004,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "이미 존재"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "원본 언어의 페이지는 페이지 전체로만 삭제됩니다"
-
 msgid "Delete language"
 msgstr "언어 삭제"
 
@@ -1893,35 +2040,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "번역할 내용이 없습니다. 페이지가 최신 상태이거나 이미 번역 중입니다"
 
-msgid "Error adding access value"
-msgstr "액세스 값을 추가하는 중에 오류가 발생했습니다."
+msgid "usage"
+msgstr "사용"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"기존 제한사항은 변경되지 않으며 영구 삭제된 액세스 값을 계속 참조합니다."
+msgid "Used by pages"
+msgstr "페이지에서 사용 중"
 
-msgid "Error purging access values"
-msgstr "액세스 값 영구 삭제 중 오류가 발생했습니다"
+msgid "Unused"
+msgstr "사용 안 함"
 
 msgid "Roles"
 msgstr "역할"
-
-msgid "Add access value"
-msgstr "액세스 값 추가"
-
-msgid "Access value"
-msgstr "액세스 값"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "페이지와 사용자에게 할당할 수 있는 역할 이름"
-
-msgid "Add"
-msgstr "추가"
-
-msgid "Error fetching element"
-msgstr "요소 가져오기 오류"
 
 msgid "Element saved successfully"
 msgstr "요소가 성공적으로 저장되었습니다."
@@ -1929,33 +2058,15 @@ msgstr "요소가 성공적으로 저장되었습니다."
 msgid "Error saving element"
 msgstr "요소 저장 중 오류가 발생했습니다"
 
-msgid "Element"
-msgstr "요소"
-
-msgid "Used by"
-msgstr "사용처"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr "AI는 사용자의 입력에 따라 공유 요소를 찾고 관리할 수 있습니다."
-
-msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
-msgstr ""
-"Enter 키 또는 화살표를 눌러 AI 어시스턴트를 열고 채팅에서 콘텐츠를 다듬으세요"
-
-msgid "Error fetching file"
-msgstr "파일 가져오기 오류"
-
 msgid "File saved successfully"
 msgstr "파일 저장 성공"
-
-msgid "File"
-msgstr "파일"
 
 msgid "Replace file"
 msgstr "파일 교체"
 
-msgid "AI can find and manage media files based on your input"
-msgstr "AI는 사용자의 입력에 따라 미디어 파일을 찾고 관리할 수 있습니다."
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr ""
+"Enter 키 또는 화살표를 눌러 AI 어시스턴트를 열고 채팅에서 콘텐츠를 다듬으세요"
 
 msgid "Invalid e-mail address"
 msgstr "잘못된 이메일 주소"
@@ -1982,9 +2093,6 @@ msgstr "언어가 전환될 때까지 기다려 주세요"
 msgid "Page saved successfully"
 msgstr "페이지가 성공적으로 저장되었습니다."
 
-msgid "Page"
-msgstr "페이지"
-
 msgid "Source"
 msgstr "원본"
 
@@ -1995,45 +2103,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "편집기"
 
-msgid "view"
-msgstr "보기"
+#~ msgid "Removed"
+#~ msgstr "제거됨"
 
-msgid "List"
-msgstr "목록"
+#~ msgid "Added"
+#~ msgstr "추가됨"
 
-msgid "status"
-msgstr "상태"
+#~ msgid "Updated by other editor"
+#~ msgstr "다른 편집자가 수정함"
 
-msgid "Hidden"
-msgstr "숨김"
+#~ msgid "Overwritten"
+#~ msgstr "덮어쓰기됨"
 
-msgid "cache"
-msgstr "캐시"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "전사는 오디오 및 비디오 파일에서만 사용할 수 있습니다."
 
-msgid "translation"
-msgstr "번역"
+#~ msgid "Scale %{factor}"
+#~ msgstr "배율 %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "프롬프트에 따라 페이지 생성"
+#~ msgid "Previous edit"
+#~ msgstr "이전 수정"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"AI는 사용자의 입력에 따라 페이지와 콘텐츠를 생성하여 페이지 트리에 추가할 수 "
-"있습니다."
+#~ msgid "No video element found"
+#~ msgstr "동영상 요소를 찾을 수 없습니다."
 
-msgid "usage"
-msgstr "사용"
+#~ msgid "Apply recursively"
+#~ msgstr "재귀적으로 적용"
 
-msgid "Used by pages"
-msgstr "페이지에서 사용 중"
+#~ msgid "Element not found"
+#~ msgstr "요소를 찾을 수 없음"
 
-msgid "Unused"
-msgstr "사용 안 함"
+#~ msgid "Element published successfully"
+#~ msgstr "요소 게시 성공"
 
-msgid "verified"
-msgstr "인증됨"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "요소가 %{date}에 게시될 예정입니다"
+
+#~ msgid "Error publishing element"
+#~ msgstr "요소 게시 중 오류가 발생했습니다"
+
+#~ msgid "Error fetching element"
+#~ msgstr "요소 가져오기 오류"
 
 #~ msgid "Views & Visits"
 #~ msgstr "조회수 및 방문 수"

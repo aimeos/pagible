@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Lỗi khi chép lời tệp"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Lỗi trong quá trình dịch văn bản"
 
@@ -30,11 +33,20 @@ msgstr "Lỗi khi chuyển ngôn ngữ"
 msgid "The chat assistant is not available."
 msgstr "Trợ lý trò chuyện không có sẵn."
 
+msgid "Session expired"
+msgstr "Phiên đã hết hạn"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Một phản hồi đang được tạo. Vui lòng đợi cho đến khi hoàn tất."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Quá nhiều yêu cầu. Vui lòng đợi một lát và thử lại."
+
+msgid "Error copying to clipboard"
+msgstr "Lỗi khi sao chép vào bảng nhớ tạm"
+
+msgid "Copied to clipboard"
+msgstr "Đã sao chép vào khay nhớ tạm"
 
 msgid "Open commands"
 msgstr "Mở lệnh"
@@ -84,59 +96,54 @@ msgstr "Cắt trang"
 msgid "Paste page"
 msgstr "Dán trang"
 
-msgid "Pages"
-msgstr "Trang"
+msgid "Error adding access value"
+msgstr "Lỗi khi thêm giá trị truy cập"
 
-msgid "Go to pages"
-msgstr "Đi tới trang"
+msgid "Add access value"
+msgstr "Thêm giá trị truy cập"
 
-msgid "Media"
-msgstr "Phương tiện"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Đi tới phương tiện"
+msgid "Access value"
+msgstr "Giá trị truy cập"
 
-msgid "Shared elements"
-msgstr "Phần tử dùng chung"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Tên vai trò có thể gán cho trang và người dùng"
 
-msgid "Go to shared elements"
-msgstr "Đi tới phần tử dùng chung"
+msgid "Cancel"
+msgstr "Hủy"
 
-msgid "Users"
-msgstr "Người dùng"
+msgid "Add"
+msgstr "Thêm"
 
-msgid "Go to users"
-msgstr "Đi tới người dùng"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Các hạn chế hiện tại không thay đổi và sẽ tiếp tục tham chiếu các giá trị "
+"truy cập đã bị xóa vĩnh viễn."
 
-msgid "All languages"
-msgstr "Tất cả ngôn ngữ"
+msgid "Error purging access values"
+msgstr "Lỗi khi xóa giá trị truy cập vĩnh viễn"
 
-msgid "Selected languages"
-msgstr "Ngôn ngữ đã chọn"
+msgid "Toggle selection"
+msgstr "Chuyển đổi lựa chọn"
 
-msgid "No languages"
-msgstr "Không có ngôn ngữ"
+msgid "Purge"
+msgstr "Xóa vĩnh viễn"
 
-msgid "Access roles updated"
-msgstr "Đã cập nhật các vai trò truy cập"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Đã cập nhật vai trò backend"
-
-msgid "Error updating access roles"
-msgstr "Lỗi khi cập nhật các vai trò truy cập"
-
-msgid "Error updating CMS permissions"
-msgstr "Lỗi khi cập nhật quyền CMS"
-
-msgid "User created"
-msgstr "Đã tạo người dùng"
+msgid "No entries found"
+msgstr "Không tìm thấy kết quả nào."
 
 msgid "Error creating user"
 msgstr "Lỗi khi tạo người dùng"
 
-msgid "Error fetching access roles"
-msgstr "Lỗi khi tải các vai trò truy cập"
+msgid "User created"
+msgstr "Đã tạo người dùng"
 
 msgid "Error fetching user access roles"
 msgstr "Lỗi khi tải các vai trò truy cập của người dùng"
@@ -183,14 +190,17 @@ msgstr "Ngôn ngữ có thể chỉnh sửa"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "Ngôn ngữ của các trang, phần tử và tệp mà người dùng có thể thay đổi"
 
-msgid "No entries found"
-msgstr "Không tìm thấy kết quả nào."
+msgid "Selected languages"
+msgstr "Ngôn ngữ đã chọn"
 
 msgid "Actions"
 msgstr "Thao tác"
 
 msgid "Close"
 msgstr "Đóng"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Tôi có thể giúp gì cho bạn?"
@@ -207,11 +217,26 @@ msgstr "Hiển thị trợ giúp"
 msgid "Send"
 msgstr "Gửi"
 
-msgid "Dictate"
-msgstr "Đọc chính tả"
-
 msgid "Help"
 msgstr "Trợ giúp"
+
+msgid "Failed to load user"
+msgstr "Không thể tải người dùng"
+
+msgid "Logout failed"
+msgstr "Đăng xuất thất bại"
+
+msgid "Toggle light/dark mode"
+msgstr "Bật/tắt chế độ sáng/tối"
+
+msgid "Switch language"
+msgstr "Chuyển đổi ngôn ngữ"
+
+msgid "User menu"
+msgstr "Menu người dùng"
+
+msgid "Logout"
+msgstr "Đăng xuất"
 
 msgid "Used elements"
 msgstr "Các phần tử đã sử dụng"
@@ -234,6 +259,9 @@ msgstr "Biên tập viên"
 msgid "created"
 msgstr "Ngày tạo"
 
+msgid "verified"
+msgstr "đã xác minh"
+
 msgid "updated"
 msgstr "Ngày cập nhật"
 
@@ -255,6 +283,9 @@ msgstr "Cấu hình"
 msgid "Content"
 msgstr "Nội dung"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Các xung đột từ %{editor}"
 
@@ -267,12 +298,6 @@ msgstr "Hoàn nguyên"
 msgid "Changes"
 msgstr "Những thay đổi"
 
-msgid "Removed"
-msgstr "Đã xóa"
-
-msgid "Added"
-msgstr "Đã thêm"
-
 msgid "Use theirs"
 msgstr "Dùng thay đổi của họ"
 
@@ -282,27 +307,11 @@ msgstr "Giữ thay đổi của tôi"
 msgid "Merge both"
 msgstr "Hợp nhất cả hai"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Phản hồi đã bị gián đoạn và có thể chưa đầy đủ."
-
-msgid "Sorry, something went wrong."
-msgstr "Rất tiếc, đã xảy ra lỗi."
-
-msgid "Done"
-msgstr "Xong"
-
 msgid "AI Assistant"
 msgstr "Trợ lý AI"
 
 msgid "New chat"
 msgstr "Trò chuyện mới"
-
-msgid "Thinking ..."
-msgstr "Đang suy nghĩ ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Sao chép"
 
 msgid "Send a message ..."
 msgstr "Gửi tin nhắn..."
@@ -313,11 +322,30 @@ msgstr "Tin nhắn trò chuyện"
 msgid "Stop"
 msgstr "Dừng lại"
 
+msgid "Thinking ..."
+msgstr "Đang suy nghĩ ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Sao chép"
+
 msgid "Go to"
 msgstr "Đi tới"
 
+msgid "Pages"
+msgstr "Trang"
+
+msgid "Media"
+msgstr "Phương tiện"
+
+msgid "Shared elements"
+msgstr "Phần tử dùng chung"
+
 msgid "New"
 msgstr "Mới"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Lệnh"
@@ -337,20 +365,17 @@ msgstr "Tìm kiếm thất bại, vui lòng thử lại"
 msgid "No results"
 msgstr "Không có kết quả"
 
-msgid "Purge"
-msgstr "Xóa vĩnh viễn"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
 "restored:"
 msgstr[0] "%{num} mục sau sẽ bị xóa vĩnh viễn và không thể khôi phục:"
 
-msgid "Cancel"
-msgstr "Hủy"
-
 msgid "Menu"
 msgstr "Menu"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Xem lịch sử"
@@ -358,20 +383,35 @@ msgstr "Xem lịch sử"
 msgid "View merge changes"
 msgstr "Xem các thay đổi sau khi hợp nhất"
 
-msgid "Publish"
-msgstr "Xuất bản"
-
-msgid "Publish & Close"
-msgstr "Xuất bản & đóng"
-
-msgid "Schedule"
-msgstr "Lên lịch"
-
-msgid "Schedule & Close"
-msgstr "Lên lịch & đóng"
-
 msgid "Toggle side menu"
 msgstr "Bật/tắt menu bên"
+
+msgid "Name"
+msgstr "Tên"
+
+msgid "Type"
+msgstr "Loại"
+
+msgid "URL"
+msgstr "Địa chỉ URL"
+
+msgid "Elements"
+msgstr "Các phần tử"
+
+msgid "Versions"
+msgstr "Phiên bản"
+
+msgid "Published"
+msgstr "Đã xuất bản"
+
+msgid "Element"
+msgstr "Phần tử"
+
+msgid "File"
+msgstr "Tệp"
+
+msgid "Page"
+msgstr "Trang"
 
 msgid "yes"
 msgstr "Có"
@@ -379,29 +419,23 @@ msgstr "Có"
 msgid "no"
 msgstr "Không"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Lỗi khi lấy các tham chiếu"
-
-msgid "URL"
-msgstr "Địa chỉ URL"
-
-msgid "Name"
-msgstr "Tên"
 
 msgid "Restricted"
 msgstr "Bị hạn chế"
 
-msgid "Elements"
-msgstr "Các phần tử"
+msgid "Used by"
+msgstr "Được sử dụng bởi"
 
-msgid "Type"
-msgstr "Loại"
+msgid "Error recording audio"
+msgstr "Lỗi khi ghi âm"
 
-msgid "Versions"
-msgstr "Phiên bản"
-
-msgid "Published"
-msgstr "Đã xuất bản"
+msgid "Dictate"
+msgstr "Đọc chính tả"
 
 msgid "Edit properties"
 msgstr "Chỉnh sửa thuộc tính"
@@ -428,44 +462,17 @@ msgstr "Ngôn ngữ của nội dung phần tử, chọn không có nếu dùng 
 msgid "Error adding shared element"
 msgstr "Lỗi khi thêm phần tử dùng chung"
 
-msgid "Error trashing shared element"
-msgstr "Lỗi khi chuyển phần tử dùng chung vào thùng rác"
-
-msgid "Error restoring shared element"
-msgstr "Lỗi khôi phục phần tử dùng chung"
-
-msgid "Error publishing shared element"
-msgstr "Lỗi khi xuất bản phần tử dùng chung"
-
-msgid "Error purging shared element"
-msgstr "Lỗi khi xóa vĩnh viễn phần tử dùng chung"
-
-msgid "Error saving shared element"
-msgstr "Lỗi khi lưu phần tử dùng chung"
-
-msgid "Error fetching shared elements"
-msgstr "Lỗi khi lấy các phần tử dùng chung"
-
-msgid "Toggle selection"
-msgstr "Chuyển đổi lựa chọn"
+msgid "Reload elements"
+msgstr "Tải lại các phần tử"
 
 msgid "Add element"
 msgstr "Thêm phần tử"
-
-msgid "Reload elements"
-msgstr "Tải lại các phần tử"
 
 msgid "Translate"
 msgstr "Dịch"
 
 msgid "Generate text"
 msgstr "Tạo văn bản"
-
-msgid "Updated by other editor"
-msgstr "Được cập nhật bởi một biên tập viên khác"
-
-msgid "Overwritten"
-msgstr "Đã bị ghi đè"
 
 msgid "Mobile"
 msgstr "Di động"
@@ -503,8 +510,35 @@ msgstr "Chỉnh sửa"
 msgid "Remove"
 msgstr "Gỡ bỏ"
 
-msgid "Error adding file %{path}"
-msgstr "Lỗi khi thêm tệp %{path}"
+msgid "Unsupported file type"
+msgstr "Loại tệp không được hỗ trợ"
+
+msgid "Add files"
+msgstr "Thêm tệp"
+
+msgid "Add file"
+msgstr "Thêm tệp"
+
+msgid "Add files from URLs"
+msgstr "Thêm tệp từ các URL"
+
+msgid "Add file from URL"
+msgstr "Thêm tệp từ URL"
+
+msgid "Create file"
+msgstr "Tạo tệp"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Tải lên tệp"
+
+msgid "Drop files here"
+msgstr "Thả tệp vào đây"
+
+msgid "Drop file here to upload"
+msgstr "Thả tệp vào đây để tải lên"
 
 msgid "Error creating file"
 msgstr "Lỗi khi tạo tệp"
@@ -530,38 +564,11 @@ msgstr "Hình ảnh được sử dụng"
 msgid "Select images"
 msgstr "Chọn hình ảnh"
 
-msgid "Error copying to clipboard"
-msgstr "Lỗi khi sao chép vào bảng nhớ tạm"
-
-msgid "Copied to clipboard"
-msgstr "Đã sao chép vào khay nhớ tạm"
-
 msgid "Error describing file"
 msgstr "Lỗi mô tả tệp"
 
-msgid "Error saving file"
-msgstr "Lỗi khi lưu tệp"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Chép lời chỉ khả dụng cho các tệp âm thanh và video."
-
-msgid "Name to find the file in the media list"
-msgstr "Tên để tìm tệp trong danh sách phương tiện"
-
-msgid "Language of the file content, choose none if used in all languages"
-msgstr "Ngôn ngữ của nội dung tệp, chọn không có nếu dùng cho mọi ngôn ngữ"
-
-msgid "Copy URL"
-msgstr "Sao chép URL"
-
 msgid "Descriptions"
 msgstr "Mô tả"
-
-msgid "Translate text"
-msgstr "Dịch văn bản"
-
-msgid "Generate description"
-msgstr "Tạo mô tả"
 
 msgid "Description (%{lang})"
 msgstr "Mô tả (%{lang})"
@@ -572,95 +579,32 @@ msgstr ""
 "Văn bản thay thế cho trình đọc màn hình và công cụ tìm kiếm, cũng được dùng "
 "làm chú thích"
 
-msgid "Transcriptions"
-msgstr "Bản chép lời"
+msgid "Translate text"
+msgstr "Dịch văn bản"
 
-msgid "Transcribe file content"
-msgstr "Chép lời nội dung tệp"
+msgid "Generate description"
+msgstr "Tạo mô tả"
 
-msgid "Transcription (%{lang})"
-msgstr "Bản chép lời (%{lang})"
+msgid "Error saving file"
+msgstr "Lỗi khi lưu tệp"
 
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"Văn bản lời nói ở định dạng WebVTT, hiển thị dưới dạng phụ đề và bản ghi"
+msgid "Name to find the file in the media list"
+msgstr "Tên để tìm tệp trong danh sách phương tiện"
 
-msgid "Original ratio"
-msgstr "Tỷ lệ gốc"
+msgid "Language of the file content, choose none if used in all languages"
+msgstr "Ngôn ngữ của nội dung tệp, chọn không có nếu dùng cho mọi ngôn ngữ"
 
-msgid "No ratio"
-msgstr "Không có tỷ lệ"
-
-msgid "Square"
-msgstr "Hình vuông"
+msgid "Copy URL"
+msgstr "Sao chép URL"
 
 msgid "Error downloading image"
 msgstr "Lỗi khi tải xuống hình ảnh"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Lỗi khi chỉnh sửa hình ảnh"
-
-msgid "Select area"
-msgstr "Chọn khu vực"
-
-msgid "Crop selected area"
-msgstr "Cắt xén vùng đã chọn"
-
-msgid "Erase selected area"
-msgstr "Xóa vùng đã chọn"
-
-msgid "Edit image"
-msgstr "Chỉnh sửa hình ảnh"
-
-msgid "Describe the changes"
-msgstr "Mô tả các thay đổi"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr ""
-"Mô tả những gì cần thay đổi trong hình ảnh, ví dụ làm cho bầu trời có màu "
-"xanh"
-
-msgid "Remove background"
-msgstr "Xóa nền"
-
-msgid "Expand image"
-msgstr "Mở rộng hình ảnh"
-
-msgid "Upscale image"
-msgstr "Tăng độ phân giải hình ảnh"
-
-msgid "Scale %{factor}"
-msgstr "Tỷ lệ %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Xoay ngược chiều kim đồng hồ"
-
-msgid "Rotate clockwise"
-msgstr "Xoay theo chiều kim đồng hồ"
-
-msgid "Flip horizontally"
-msgstr "Lật ngang"
-
-msgid "Flip vertically"
-msgstr "Lật dọc"
-
-msgid "Convert to monochrome"
-msgstr "Chuyển sang chế độ đơn sắc"
-
-msgid "Download"
-msgstr "Tải xuống"
-
-msgid "Undo"
-msgstr "Hoàn tác"
-
-msgid "Previous edit"
-msgstr "Lần chỉnh sửa trước"
-
-msgid "Original"
-msgstr "Bản gốc"
-
-msgid "No video element found"
-msgstr "Không tìm thấy thành phần video."
 
 msgid "Video not loaded yet"
 msgstr "Video chưa được tải"
@@ -689,42 +633,75 @@ msgstr "Sử dụng làm hình ảnh bìa"
 msgid "Upload cover image"
 msgstr "Tải lên hình ảnh bìa"
 
-msgid "Error trashing file"
-msgstr "Lỗi khi chuyển tệp vào thùng rác"
+msgid "Original ratio"
+msgstr "Tỷ lệ gốc"
 
-msgid "Error restoring file"
-msgstr "Lỗi khôi phục tệp"
+msgid "No ratio"
+msgstr "Không có tỷ lệ"
 
-msgid "Error publishing file"
-msgstr "Lỗi khi xuất bản tệp"
+msgid "Square"
+msgstr "Hình vuông"
 
-msgid "Error purging file"
-msgstr "Lỗi khi xóa tệp vĩnh viễn"
+msgid "Rotate counter-clockwise"
+msgstr "Xoay ngược chiều kim đồng hồ"
 
-msgid "Error fetching files"
-msgstr "Lỗi khi lấy tệp"
+msgid "Rotate clockwise"
+msgstr "Xoay theo chiều kim đồng hồ"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "Đã dịch mô tả của %{num} tệp"
+msgid "Flip horizontally"
+msgstr "Lật ngang"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Lỗi khi dịch mô tả sau %{done} trên %{total} tệp"
+msgid "Flip vertically"
+msgstr "Lật dọc"
 
-msgid "Error translating descriptions"
-msgstr "Lỗi khi dịch mô tả"
+msgid "Convert to monochrome"
+msgstr "Chuyển sang chế độ đơn sắc"
 
-msgid "No missing descriptions to translate"
-msgstr "Không có mô tả nào bị thiếu cần dịch"
+msgid "Select area"
+msgstr "Chọn khu vực"
 
-msgid "Translate descriptions"
-msgstr "Dịch mô tả"
+msgid "Crop selected area"
+msgstr "Cắt xén vùng đã chọn"
+
+msgid "Erase selected area"
+msgstr "Xóa vùng đã chọn"
+
+msgid "Edit image"
+msgstr "Chỉnh sửa hình ảnh"
+
+msgid "Remove background"
+msgstr "Xóa nền"
+
+msgid "Expand image"
+msgstr "Mở rộng hình ảnh"
+
+msgid "Upscale image"
+msgstr "Tăng độ phân giải hình ảnh"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Tải xuống"
+
+msgid "Undo"
+msgstr "Hoàn tác"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Bản gốc"
 
 msgid "Reload files"
 msgstr "Tải lại tệp"
 
 msgid "Grid view"
 msgstr "Chế độ xem lưới"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
 
 msgid "Protect access"
 msgstr "Bảo vệ bằng quyền truy cập trang"
@@ -733,8 +710,27 @@ msgid "Only visitors allowed to view the page using the file can download it"
 msgstr ""
 "Chỉ những khách truy cập được phép xem trang chứa tệp mới có thể tải xuống"
 
-msgid "Add files"
-msgstr "Thêm tệp"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Bản chép lời"
+
+msgid "Transcription (%{lang})"
+msgstr "Bản chép lời (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Văn bản lời nói ở định dạng WebVTT, hiển thị dưới dạng phụ đề và bản ghi"
+
+msgid "Transcribe file content"
+msgstr "Chép lời nội dung tệp"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Ít nhất một URL có độ dài vượt quá 255 ký tự."
@@ -745,14 +741,14 @@ msgstr "Ít nhất một tệp không có loại \"%{mime}*\""
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Tệp không phải là loại \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "Thêm tệp từ các URL"
-
-msgid "Add file"
-msgstr "Thêm tệp"
+msgid "Error adding file %{path}"
+msgstr "Lỗi khi thêm tệp %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Nhập một URL vào mỗi dòng."
+
+msgid "Enter URL"
+msgstr "Nhập URL"
 
 msgid "URLs"
 msgstr "URL"
@@ -760,9 +756,6 @@ msgstr "URL"
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr ""
 "Các tệp được tải xuống từ những URL này và thêm vào danh sách phương tiện"
-
-msgid "Enter URL"
-msgstr "Nhập URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "Tệp được tải xuống từ URL này và thêm vào danh sách phương tiện"
@@ -848,12 +841,6 @@ msgstr "Đã thêm khối"
 msgid "Block removed"
 msgstr "Đã xóa khối"
 
-msgid "Keep current position"
-msgstr "Giữ vị trí hiện tại"
-
-msgid "Keep current value"
-msgstr "Giữ giá trị hiện tại"
-
 msgid "Previous version: Latest saved version"
 msgstr "Phiên bản trước: Phiên bản đã lưu mới nhất"
 
@@ -868,6 +855,12 @@ msgstr "Hoàn nguyên các thay đổi đã chọn"
 
 msgid "Restore previous version"
 msgstr "Khôi phục phiên bản trước"
+
+msgid "Keep current position"
+msgstr "Giữ vị trí hiện tại"
+
+msgid "Keep current value"
+msgstr "Giữ giá trị hiện tại"
 
 msgid "Previous value"
 msgstr "Giá trị trước đó"
@@ -890,6 +883,9 @@ msgstr "Xem trước hình ảnh"
 msgid "Close preview"
 msgstr "Đóng bản xem trước"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Xem trước bảng"
 
@@ -897,17 +893,38 @@ msgid "%{num} row omitted"
 msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} hàng bị ẩn"
 
+msgid "Describe the changes"
+msgstr "Mô tả các thay đổi"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr ""
+"Mô tả những gì cần thay đổi trong hình ảnh, ví dụ làm cho bầu trời có màu "
+"xanh"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Số pixel được thêm vào cạnh này của hình ảnh"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Trên"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Bên trái"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Bên phải"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Dưới"
+
 msgid "Close navigation"
 msgstr "Đóng thanh điều hướng"
 
 msgid "Open navigation"
 msgstr "Mở thanh điều hướng"
-
-msgid "Delete"
-msgstr "Xóa"
-
-msgid "Restore"
-msgstr "Khôi phục"
 
 msgid "Updated by another user"
 msgstr "Được cập nhật bởi người dùng khác"
@@ -958,6 +975,9 @@ msgstr "Phím tắt"
 msgid "Error changing page access"
 msgstr "Lỗi thay đổi quyền truy cập trang"
 
+msgid "Error fetching access roles"
+msgstr "Lỗi khi tải các vai trò truy cập"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr ""
 "Các thay đổi về quyền truy cập có hiệu lực ngay sau khi bộ nhớ đệm hết hạn"
@@ -984,15 +1004,16 @@ msgstr "Quyền truy cập"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "Chỉ khách truy cập có một trong các vai trò này mới có thể xem trang"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Thay đổi hàng loạt trang được giới hạn ở %{count} trang"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
 
-msgid "Apply recursively"
-msgstr "Áp dụng đệ quy"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Áp dụng cài đặt quyền truy cập cho %{num} trang."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Áp dụng các thuộc tính đã chọn cho %{num} trang."
+msgid "Error fetching content elements"
+msgstr "Lỗi khi tải các phần tử nội dung"
 
 msgid "Change status"
 msgstr "Thay đổi trạng thái"
@@ -1061,37 +1082,32 @@ msgstr "Tên miền"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Tên miền mà trang có thể truy cập, ví dụ example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Bật"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Áp dụng các thuộc tính đã chọn cho %{num} trang."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Vô hiệu hóa"
+msgid "Make shared"
+msgstr "Chuyển thành dùng chung"
 
-msgid "Clear cache"
-msgstr "Xóa bộ nhớ đệm"
+msgid "Replace with local copy"
+msgstr "Thay bằng bản sao cục bộ"
 
-msgid "Ignore changes"
-msgstr "Bỏ qua thay đổi"
+msgctxt "text element"
+msgid "Split"
+msgstr "Phân chia"
 
-msgid "Delete this language"
-msgstr "Xóa ngôn ngữ này"
+msgid "Merge"
+msgstr "Ghép"
 
-msgid "Restore this language"
-msgstr "Khôi phục ngôn ngữ này"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Cắt"
 
-msgid "Purge language"
-msgstr "Xóa vĩnh viễn ngôn ngữ"
+msgid "Paste"
+msgstr "Dán"
 
 msgid "Content element not found"
 msgstr "Không tìm thấy phần tử nội dung"
-
-msgid "Not available for this content element"
-msgstr "Không khả dụng cho phần tử nội dung này."
-
-msgid "Error splitting text"
-msgstr "Lỗi khi tách văn bản"
 
 msgid "Describe the task you want to perform"
 msgstr "Mô tả công việc bạn muốn thực hiện."
@@ -1112,40 +1128,8 @@ msgstr ""
 "Thời gian thực hiện có thể kéo dài tùy thuộc vào tính chất công việc và kích "
 "thước nội dung."
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Cắt"
-
-msgid "Paste"
-msgstr "Dán"
-
-msgid "Merge"
-msgstr "Ghép"
-
 msgid "Move element"
 msgstr "Di chuyển phần tử"
-
-msgid "Paste before"
-msgstr "Dán trước"
-
-msgid "Paste after"
-msgstr "Dán sau"
-
-msgid "Insert before"
-msgstr "Chèn trước"
-
-msgid "Insert after"
-msgstr "Chèn sau"
-
-msgid "Make shared"
-msgstr "Chuyển thành dùng chung"
-
-msgid "Replace with local copy"
-msgstr "Thay bằng bản sao cục bộ"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Phân chia"
 
 msgid "Double-click to edit"
 msgstr "Nhấp đúp chuột để chỉnh sửa"
@@ -1155,6 +1139,9 @@ msgstr "Chế độ xem trước"
 
 msgid "Not CMS content"
 msgstr "Không phải nội dung CMS"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Chi tiết"
@@ -1225,37 +1212,6 @@ msgstr "Đã cập nhật"
 msgid "Error fetching translation states"
 msgstr "Lỗi khi tải trạng thái bản dịch"
 
-msgid "Error adding root page"
-msgstr "Lỗi khi thêm trang gốc"
-
-msgid "Error translating page"
-msgstr "Lỗi khi dịch trang"
-
-msgid "Error adding language"
-msgstr "Lỗi khi thêm ngôn ngữ"
-
-msgid "Error fetching pages"
-msgstr "Lỗi khi tải trang"
-
-msgid "Error searching pages"
-msgstr "Lỗi tìm kiếm trang"
-
-msgid "%{num} minute"
-msgid_plural "%{num} minutes"
-msgstr[0] "%{num} phút"
-
-msgid "Translating into %{langs}"
-msgstr "Đang dịch sang %{langs}"
-
-msgid "Add page"
-msgstr "Thêm trang"
-
-msgid "Reload page tree"
-msgstr "Tải lại cây trang"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Đang dịch %{done} trên %{total}"
-
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Sử dụng các phím mũi tên để di chuyển. Nhấn phím Alt cùng với các phím mũi "
@@ -1272,18 +1228,48 @@ msgid "Indented to level %{level}, position %{position} of %{total}"
 msgstr ""
 "Đã tăng thụt lề lên cấp %{level}, vị trí %{position} trong tổng số %{total}"
 
+msgid "Error adding root page"
+msgstr "Lỗi khi thêm trang gốc"
+
+msgid "Error translating page"
+msgstr "Lỗi khi dịch trang"
+
+msgid "Error adding language"
+msgstr "Lỗi khi thêm ngôn ngữ"
+
+msgid "Error fetching pages"
+msgstr "Lỗi khi tải trang"
+
+msgid "Error searching pages"
+msgstr "Lỗi tìm kiếm trang"
+
+msgid "Reload page tree"
+msgstr "Tải lại cây trang"
+
+msgid "Add page"
+msgstr "Thêm trang"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Đang dịch %{done} trên %{total}"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} phút"
+
+msgid "Translating into %{langs}"
+msgstr "Đang dịch sang %{langs}"
+
 msgid "Toggle child nodes"
 msgstr "Bật/tắt các nút con"
 
 msgid "Hidden in navigation"
 msgstr "Ẩn trong thanh điều hướng"
 
+msgid "Restore"
+msgstr "Khôi phục"
+
 msgid "Create"
 msgstr "Tạo"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Áp dụng cài đặt quyền truy cập cho %{num} trang."
 
 msgid "Password"
 msgstr "Mật khẩu"
@@ -1294,14 +1280,20 @@ msgstr "Ẩn mật khẩu"
 msgid "Show password"
 msgstr "Hiển thị mật khẩu"
 
+msgid "Publish"
+msgstr "Xuất bản"
+
+msgid "Publish & Close"
+msgstr "Xuất bản & đóng"
+
+msgid "Schedule"
+msgstr "Lên lịch"
+
+msgid "Schedule & Close"
+msgstr "Lên lịch & đóng"
+
 msgid "You are not signed in yet"
 msgstr "Bạn chưa đăng nhập"
-
-msgid "Session expired"
-msgstr "Phiên đã hết hạn"
-
-msgid "Logout"
-msgstr "Đăng xuất"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1338,9 +1330,6 @@ msgstr "Chỉ các phần tử bằng %{lang}"
 
 msgid "Uncategorized"
 msgstr "Chưa phân loại"
-
-msgid "Error fetching content elements"
-msgstr "Lỗi khi tải các phần tử nội dung"
 
 msgid "General"
 msgstr "Chung"
@@ -1396,6 +1385,9 @@ msgstr "Xuống dòng"
 msgid "Recall previous messages"
 msgstr "Gọi lại tin nhắn trước"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Hàng %{row}, cột %{col}"
+
 msgid "Translate into"
 msgstr "Dịch sang"
 
@@ -1433,20 +1425,17 @@ msgstr "Bỏ đi"
 msgid "Save & leave"
 msgstr "Lưu và thoát"
 
-msgid "Failed to load user"
-msgstr "Không thể tải người dùng"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Đăng xuất thất bại"
+msgid "Not available for this content element"
+msgstr "Không khả dụng cho phần tử nội dung này."
 
-msgid "Toggle light/dark mode"
-msgstr "Bật/tắt chế độ sáng/tối"
+msgid "Error splitting text"
+msgstr "Lỗi khi tách văn bản"
 
-msgid "Switch language"
-msgstr "Chuyển đổi ngôn ngữ"
-
-msgid "User menu"
-msgstr "Menu người dùng"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Các phần tử đã thay đổi trong quá trình tinh chỉnh được giữ nguyên"
@@ -1454,11 +1443,14 @@ msgstr "Các phần tử đã thay đổi trong quá trình tinh chỉnh đượ
 msgid "Error refining content"
 msgstr "Lỗi trong quá trình tinh chỉnh nội dung"
 
-msgid "Element not found"
-msgstr "Không tìm thấy phần tử"
-
 msgid "Element is already shared"
 msgstr "Phần tử đã được dùng chung."
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Không thể chuyển phần tử thành dùng chung"
@@ -1466,20 +1458,32 @@ msgstr "Không thể chuyển phần tử thành dùng chung"
 msgid "Element is not shared"
 msgstr "Phần tử không phải là phần tử dùng chung"
 
-msgid "Element published successfully"
-msgstr "Phần tử đã được xuất bản thành công."
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Phần tử được lên lịch xuất bản vào lúc %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Lỗi khi xuất bản phần tử"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Lỗi khi xuất bản phần tử dùng chung"
+
+msgid "Error fetching file"
+msgstr "Lỗi khi tải tệp"
 
 msgid "File published successfully"
 msgstr "Tệp đã được xuất bản thành công."
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Tệp được lên lịch xuất bản vào lúc %{date}"
+
+msgid "Error publishing file"
+msgstr "Lỗi khi xuất bản tệp"
+
+msgid "Error fetching page"
+msgstr "Lỗi khi tải trang"
 
 msgid "Page published successfully"
 msgstr "Trang đã được xuất bản thành công."
@@ -1502,26 +1506,14 @@ msgstr "Không có dữ liệu phiên bản"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Có các trường không hợp lệ, vui lòng khắc phục các lỗi trước."
 
-msgid "Error recording audio"
-msgstr "Lỗi khi ghi âm"
-
 msgid "Value must be a hex color code"
 msgstr "Giá trị phải là mã màu hex."
 
 msgid "File is required"
 msgstr "Tệp là bắt buộc."
 
-msgid "Add file from URL"
-msgstr "Thêm tệp từ URL"
-
-msgid "Create file"
-msgstr "Tạo tệp"
-
-msgid "Upload file"
-msgstr "Tải lên tệp"
-
-msgid "Drop file here to upload"
-msgstr "Thả tệp vào đây để tải lên"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "Tên"
@@ -1529,20 +1521,35 @@ msgstr "Tên"
 msgid "description"
 msgstr "Mô tả"
 
-msgid "Drop files here"
-msgstr "Thả tệp vào đây"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Vị trí trên bản đồ"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Nhấp vào bản đồ để đặt vị trí"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Xóa vị trí"
 
 msgid "Value has invalid format"
 msgstr "Giá trị có định dạng không hợp lệ"
+
+msgid "Insert before"
+msgstr "Chèn trước"
+
+msgid "Insert after"
+msgstr "Chèn sau"
 
 msgid "Move column"
 msgstr "Di chuyển cột"
@@ -1553,11 +1560,11 @@ msgstr "Các thao tác trên cột"
 msgid "Move row"
 msgstr "Di chuyển hàng"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Hàng %{row}, cột %{col}"
-
 msgid "Row actions"
 msgstr "Các thao tác trên hàng"
+
+msgid "Not a valid URL"
+msgstr "Đây không phải là một URL hợp lệ."
 
 msgid "None"
 msgstr "Không có"
@@ -1568,9 +1575,6 @@ msgstr "Được tài trợ"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Đây không phải là một URL hợp lệ."
-
 msgid "Invalid URL schema configuration"
 msgstr "Cấu hình lược đồ URL không hợp lệ"
 
@@ -1580,33 +1584,33 @@ msgstr "Không tìm thấy trang nào"
 msgid "Link attribute"
 msgstr "Thuộc tính liên kết"
 
-msgid "Unsupported file type"
-msgstr "Loại tệp không được hỗ trợ"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Dịch mô tả"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Đã dịch mô tả của %{num} tệp"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Lỗi khi dịch mô tả sau %{done} trên %{total} tệp"
+
+msgid "Error translating descriptions"
+msgstr "Lỗi khi dịch mô tả"
+
+msgid "No missing descriptions to translate"
+msgstr "Không có mô tả nào bị thiếu cần dịch"
 
 msgid "Connection failed, please try again"
 msgstr "Kết nối thất bại, vui lòng thử lại"
 
 msgid "Login failed"
 msgstr "Đăng nhập thất bại"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Số pixel được thêm vào cạnh này của hình ảnh"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Trên"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Bên trái"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Bên phải"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Dưới"
 
 msgid "Error erasing image part"
 msgstr "Lỗi khi xóa phần hình ảnh"
@@ -1623,15 +1627,104 @@ msgstr "Lỗi khi mở rộng hình ảnh"
 msgid "Error upscaling image"
 msgstr "Lỗi khi tăng độ phân giải hình ảnh"
 
+msgid "Error trashing page"
+msgstr "Lỗi khi chuyển trang vào thùng rác"
+
+msgid "Error restoring page"
+msgstr "Lỗi khôi phục trang"
+
+msgid "Error purging page"
+msgstr "Lỗi khi xóa trang vĩnh viễn"
+
+msgid "Error saving page"
+msgstr "Lỗi khi lưu trang"
+
+msgid "Error trashing shared element"
+msgstr "Lỗi khi chuyển phần tử dùng chung vào thùng rác"
+
+msgid "Error restoring shared element"
+msgstr "Lỗi khôi phục phần tử dùng chung"
+
+msgid "Error purging shared element"
+msgstr "Lỗi khi xóa vĩnh viễn phần tử dùng chung"
+
+msgid "Error saving shared element"
+msgstr "Lỗi khi lưu phần tử dùng chung"
+
+msgid "Error fetching shared elements"
+msgstr "Lỗi khi lấy các phần tử dùng chung"
+
+msgid "Error trashing file"
+msgstr "Lỗi khi chuyển tệp vào thùng rác"
+
+msgid "Error restoring file"
+msgstr "Lỗi khôi phục tệp"
+
+msgid "Error purging file"
+msgstr "Lỗi khi xóa tệp vĩnh viễn"
+
+msgid "Error fetching files"
+msgstr "Lỗi khi lấy tệp"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "Đã chuyển %{num} mục vào thùng rác"
 
-msgid "publish"
-msgstr "xuất bản"
+msgid "Delete"
+msgstr "Xóa"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI có thể tạo trang và nội dung dựa trên đầu vào của bạn và thêm trang vào "
+"cây trang."
+
+msgid "Generate page based on prompt"
+msgstr "Tạo trang dựa trên lời nhắc"
+
+msgid "view"
+msgstr "Chế độ xem"
+
+msgid "List"
+msgstr "Danh sách"
+
+msgid "status"
+msgstr "trạng thái"
 
 msgid "All"
 msgstr "Tất cả"
+
+msgid "Enabled"
+msgstr "Đã bật"
+
+msgid "Hidden"
+msgstr "Ẩn"
+
+msgid "Disabled"
+msgstr "Đã tắt"
+
+msgid "cache"
+msgstr "bộ nhớ đệm"
+
+msgid "No cache"
+msgstr "Không lưu vào bộ nhớ đệm"
+
+msgid "translation"
+msgstr "bản dịch"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"Trí tuệ nhân tạo (AI) có thể tìm và quản lý các phần tử dùng chung dựa trên "
+"đầu vào của bạn."
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"Trí tuệ nhân tạo (AI) có thể tìm và quản lý các tệp phương tiện dựa trên đầu "
+"vào của bạn."
+
+msgid "publish"
+msgstr "xuất bản"
 
 msgid "Scheduled"
 msgstr "Đã lên lịch"
@@ -1651,45 +1744,53 @@ msgstr "Chỉ trong thùng rác"
 msgid "Edited by me"
 msgstr "Do tôi chỉnh sửa"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "ngôn ngữ"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Đã hợp nhất các thay đổi từ %{editor}"
 
-msgid "No cache"
-msgstr "Không lưu vào bộ nhớ đệm"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} giờ"
 
-msgid "Disabled"
-msgstr "Đã tắt"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Bật"
 
-msgid "Enabled"
-msgstr "Đã bật"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Vô hiệu hóa"
 
-msgid "Error saving page"
-msgstr "Lỗi khi lưu trang"
+msgid "Clear cache"
+msgstr "Xóa bộ nhớ đệm"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Chỉ có thể xóa toàn bộ trang ở ngôn ngữ nguồn của trang"
 
-msgid "Error trashing page"
-msgstr "Lỗi khi chuyển trang vào thùng rác"
+msgid "Ignore changes"
+msgstr "Bỏ qua thay đổi"
+
+msgid "Delete this language"
+msgstr "Xóa ngôn ngữ này"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Các trang ở ngôn ngữ nguồn chỉ có thể bị xóa toàn bộ trang"
+
+msgid "Restore this language"
+msgstr "Khôi phục ngôn ngữ này"
+
+msgid "Purge language"
+msgstr "Xóa vĩnh viễn ngôn ngữ"
 
 msgid "Error restoring language"
 msgstr "Lỗi khôi phục ngôn ngữ"
 
-msgid "Error restoring page"
-msgstr "Lỗi khôi phục trang"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Tất cả trang con của các trang này cũng sẽ bị xóa vĩnh viễn."
-
-msgid "Error purging page"
-msgstr "Lỗi khi xóa trang vĩnh viễn"
 
 msgid "Cache cleared"
 msgstr "Đã xóa bộ nhớ đệm"
@@ -1704,6 +1805,9 @@ msgstr "Lỗi xóa bộ nhớ đệm"
 msgid "%{num} page could not be updated"
 msgid_plural "%{num} pages could not be updated"
 msgstr[0] "Không thể cập nhật %{num} trang"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Thay đổi hàng loạt trang được giới hạn ở %{count} trang"
 
 msgid "Insert"
 msgstr "Chèn"
@@ -1720,9 +1824,6 @@ msgstr "Sau"
 msgid "Error inserting page"
 msgstr "Lỗi khi chèn trang"
 
-msgid "Error fetching page"
-msgstr "Lỗi khi tải trang"
-
 msgid "Error copying page"
 msgstr "Lỗi sao chép trang"
 
@@ -1731,6 +1832,33 @@ msgstr "Lỗi di chuyển trang"
 
 msgid "Page moved"
 msgstr "Đã di chuyển trang"
+
+msgid "Paste before"
+msgstr "Dán trước"
+
+msgid "Paste after"
+msgstr "Dán sau"
+
+msgid "Access roles updated"
+msgstr "Đã cập nhật các vai trò truy cập"
+
+msgid "Error updating access roles"
+msgstr "Lỗi khi cập nhật các vai trò truy cập"
+
+msgid "Backend roles updated"
+msgstr "Đã cập nhật vai trò backend"
+
+msgid "Error updating CMS permissions"
+msgstr "Lỗi khi cập nhật quyền CMS"
+
+msgid "All languages"
+msgstr "Tất cả ngôn ngữ"
+
+msgid "No languages"
+msgstr "Không có ngôn ngữ"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Lỗi khi kiểm tra phiên, vui lòng thử lại"
@@ -1768,6 +1896,18 @@ msgid "At most %{num} row is allowed"
 msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "Cho phép tối đa %{num} hàng"
 
+msgid "Done"
+msgstr "Xong"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Phản hồi đã bị gián đoạn và có thể chưa đầy đủ."
+
+msgid "Sorry, something went wrong."
+msgstr "Rất tiếc, đã xảy ra lỗi."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Quyền truy cập bị từ chối"
 
@@ -1789,6 +1929,21 @@ msgstr[0] "%{num} bản dịch thất bại"
 
 msgid "Translation finished"
 msgstr "Đã dịch xong"
+
+msgid "Users"
+msgstr "Người dùng"
+
+msgid "Go to pages"
+msgstr "Đi tới trang"
+
+msgid "Go to media"
+msgstr "Đi tới phương tiện"
+
+msgid "Go to shared elements"
+msgstr "Đi tới phần tử dùng chung"
+
+msgid "Go to users"
+msgstr "Đi tới người dùng"
 
 msgctxt "cs"
 msgid "main"
@@ -1870,9 +2025,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Đã tồn tại"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "Các trang ở ngôn ngữ nguồn chỉ có thể bị xóa toàn bộ trang"
-
 msgid "Delete language"
 msgstr "Xóa ngôn ngữ"
 
@@ -1909,36 +2061,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Không có gì để dịch, trang đã được cập nhật hoặc đang được dịch"
 
-msgid "Error adding access value"
-msgstr "Lỗi khi thêm giá trị truy cập"
+msgid "usage"
+msgstr "sử dụng"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Các hạn chế hiện tại không thay đổi và sẽ tiếp tục tham chiếu các giá trị "
-"truy cập đã bị xóa vĩnh viễn."
+msgid "Used by pages"
+msgstr "Được trang sử dụng"
 
-msgid "Error purging access values"
-msgstr "Lỗi khi xóa giá trị truy cập vĩnh viễn"
+msgid "Unused"
+msgstr "Chưa dùng"
 
 msgid "Roles"
 msgstr "Vai trò"
-
-msgid "Add access value"
-msgstr "Thêm giá trị truy cập"
-
-msgid "Access value"
-msgstr "Giá trị truy cập"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Tên vai trò có thể gán cho trang và người dùng"
-
-msgid "Add"
-msgstr "Thêm"
-
-msgid "Error fetching element"
-msgstr "Lỗi khi lấy phần tử"
 
 msgid "Element saved successfully"
 msgstr "Phần tử đã được lưu thành công."
@@ -1946,38 +2079,16 @@ msgstr "Phần tử đã được lưu thành công."
 msgid "Error saving element"
 msgstr "Lỗi khi lưu phần tử"
 
-msgid "Element"
-msgstr "Phần tử"
+msgid "File saved successfully"
+msgstr "Tệp đã được lưu thành công."
 
-msgid "Used by"
-msgstr "Được sử dụng bởi"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"Trí tuệ nhân tạo (AI) có thể tìm và quản lý các phần tử dùng chung dựa trên "
-"đầu vào của bạn."
+msgid "Replace file"
+msgstr "Thay thế tệp"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Nhấn Enter hoặc mũi tên để mở trợ lý AI và tinh chỉnh nội dung trong cuộc "
 "trò chuyện"
-
-msgid "Error fetching file"
-msgstr "Lỗi khi tải tệp"
-
-msgid "File saved successfully"
-msgstr "Tệp đã được lưu thành công."
-
-msgid "File"
-msgstr "Tệp"
-
-msgid "Replace file"
-msgstr "Thay thế tệp"
-
-msgid "AI can find and manage media files based on your input"
-msgstr ""
-"Trí tuệ nhân tạo (AI) có thể tìm và quản lý các tệp phương tiện dựa trên đầu "
-"vào của bạn."
 
 msgid "Invalid e-mail address"
 msgstr "Địa chỉ email không hợp lệ"
@@ -2004,9 +2115,6 @@ msgstr "Vui lòng đợi cho đến khi ngôn ngữ được chuyển"
 msgid "Page saved successfully"
 msgstr "Trang đã được lưu thành công."
 
-msgid "Page"
-msgstr "Trang"
-
 msgid "Source"
 msgstr "Nguồn"
 
@@ -2017,45 +2125,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Trình biên tập"
 
-msgid "view"
-msgstr "Chế độ xem"
+#~ msgid "Removed"
+#~ msgstr "Đã xóa"
 
-msgid "List"
-msgstr "Danh sách"
+#~ msgid "Added"
+#~ msgstr "Đã thêm"
 
-msgid "status"
-msgstr "trạng thái"
+#~ msgid "Updated by other editor"
+#~ msgstr "Được cập nhật bởi một biên tập viên khác"
 
-msgid "Hidden"
-msgstr "Ẩn"
+#~ msgid "Overwritten"
+#~ msgstr "Đã bị ghi đè"
 
-msgid "cache"
-msgstr "bộ nhớ đệm"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Chép lời chỉ khả dụng cho các tệp âm thanh và video."
 
-msgid "translation"
-msgstr "bản dịch"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Tỷ lệ %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Tạo trang dựa trên lời nhắc"
+#~ msgid "Previous edit"
+#~ msgstr "Lần chỉnh sửa trước"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"AI có thể tạo trang và nội dung dựa trên đầu vào của bạn và thêm trang vào "
-"cây trang."
+#~ msgid "No video element found"
+#~ msgstr "Không tìm thấy thành phần video."
 
-msgid "usage"
-msgstr "sử dụng"
+#~ msgid "Apply recursively"
+#~ msgstr "Áp dụng đệ quy"
 
-msgid "Used by pages"
-msgstr "Được trang sử dụng"
+#~ msgid "Element not found"
+#~ msgstr "Không tìm thấy phần tử"
 
-msgid "Unused"
-msgstr "Chưa dùng"
+#~ msgid "Element published successfully"
+#~ msgstr "Phần tử đã được xuất bản thành công."
 
-msgid "verified"
-msgstr "đã xác minh"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Phần tử được lên lịch xuất bản vào lúc %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Lỗi khi xuất bản phần tử"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Lỗi khi lấy phần tử"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Lượt xem và lượt truy cập"

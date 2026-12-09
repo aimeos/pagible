@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Virhe tiedoston puhtaaksikirjoituksessa"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Virhe tekstien kääntämisessä"
 
@@ -30,11 +33,20 @@ msgstr "Virhe kielen vaihtamisessa"
 msgid "The chat assistant is not available."
 msgstr "Chat-avustaja ei ole käytettävissä."
 
+msgid "Session expired"
+msgstr "Istunto vanhentui"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Vastausta luodaan jo. Odota sen päättymistä."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Liikaa pyyntöjä. Odota hetki ja yritä uudelleen."
+
+msgid "Error copying to clipboard"
+msgstr "Virhe leikepöydälle kopioinnissa"
+
+msgid "Copied to clipboard"
+msgstr "Kopioitu leikepöydälle"
 
 msgid "Open commands"
 msgstr "Avaa komennot"
@@ -84,59 +96,54 @@ msgstr "Leikkaa sivu"
 msgid "Paste page"
 msgstr "Liitä sivu"
 
-msgid "Pages"
-msgstr "Sivut"
+msgid "Error adding access value"
+msgstr "Virhe lisättäessä käyttöoikeusarvoa"
 
-msgid "Go to pages"
-msgstr "Siirry sivuihin"
+msgid "Add access value"
+msgstr "Lisää käyttöoikeusarvo"
 
-msgid "Media"
-msgstr "Media"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Siirry mediaan"
+msgid "Access value"
+msgstr "Käyttöoikeusarvo"
 
-msgid "Shared elements"
-msgstr "Jaetut elementit"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Roolin nimi, joka voidaan määrittää sivuille ja käyttäjille"
 
-msgid "Go to shared elements"
-msgstr "Siirry jaettuihin elementteihin"
+msgid "Cancel"
+msgstr "Peruuta"
 
-msgid "Users"
-msgstr "Käyttäjät"
+msgid "Add"
+msgstr "Lisää"
 
-msgid "Go to users"
-msgstr "Siirry käyttäjiin"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Nykyiset rajoitukset eivät muutu, ja ne viittaavat edelleen pysyvästi "
+"poistettuihin käyttöoikeusarvoihin."
 
-msgid "All languages"
-msgstr "Kaikki kielet"
+msgid "Error purging access values"
+msgstr "Virhe käyttöoikeusarvojen pysyvässä poistamisessa"
 
-msgid "Selected languages"
-msgstr "Valitut kielet"
+msgid "Toggle selection"
+msgstr "Vaihda valintaa"
 
-msgid "No languages"
-msgstr "Ei kieliä"
+msgid "Purge"
+msgstr "Poista pysyvästi"
 
-msgid "Access roles updated"
-msgstr "Käyttöoikeusroolit päivitetty"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Taustaroolit päivitetty"
-
-msgid "Error updating access roles"
-msgstr "Virhe käyttöoikeusroolien päivittämisessä"
-
-msgid "Error updating CMS permissions"
-msgstr "Virhe CMS-käyttöoikeuksien päivittämisessä"
-
-msgid "User created"
-msgstr "Käyttäjä luotu"
+msgid "No entries found"
+msgstr "Merkintöjä ei löytynyt"
 
 msgid "Error creating user"
 msgstr "Virhe käyttäjän luomisessa"
 
-msgid "Error fetching access roles"
-msgstr "Virhe haettaessa käyttöoikeusrooleja"
+msgid "User created"
+msgstr "Käyttäjä luotu"
 
 msgid "Error fetching user access roles"
 msgstr "Virhe haettaessa käyttäjän käyttöoikeusrooleja"
@@ -183,14 +190,17 @@ msgstr "Muokattavat kielet"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "Sivujen, elementtien ja tiedostojen kielet, joita käyttäjä voi muuttaa"
 
-msgid "No entries found"
-msgstr "Merkintöjä ei löytynyt"
+msgid "Selected languages"
+msgstr "Valitut kielet"
 
 msgid "Actions"
 msgstr "Toimet"
 
 msgid "Close"
 msgstr "Sulje"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Mitä voin tehdä hyväksesi?"
@@ -207,11 +217,26 @@ msgstr "Näytä ohje"
 msgid "Send"
 msgstr "Lähetä"
 
-msgid "Dictate"
-msgstr "Sanele"
-
 msgid "Help"
 msgstr "Ohje"
+
+msgid "Failed to load user"
+msgstr "Käyttäjän lataaminen epäonnistui"
+
+msgid "Logout failed"
+msgstr "Uloskirjautuminen epäonnistui"
+
+msgid "Toggle light/dark mode"
+msgstr "Vaihda vaalea/tumma tila"
+
+msgid "Switch language"
+msgstr "Vaihda kieltä"
+
+msgid "User menu"
+msgstr "Käyttäjän valikko"
+
+msgid "Logout"
+msgstr "Kirjaudu ulos"
 
 msgid "Used elements"
 msgstr "Käytetyt elementit"
@@ -234,6 +259,9 @@ msgstr "toimittaja"
 msgid "created"
 msgstr "luotu"
 
+msgid "verified"
+msgstr "vahvistettu"
+
 msgid "updated"
 msgstr "päivitetty"
 
@@ -255,6 +283,9 @@ msgstr "Asetukset"
 msgid "Content"
 msgstr "Sisältö"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Ristiriidat käyttäjän %{editor} muutoksissa"
 
@@ -267,12 +298,6 @@ msgstr "Peru"
 msgid "Changes"
 msgstr "Muutokset"
 
-msgid "Removed"
-msgstr "Poistettu"
-
-msgid "Added"
-msgstr "Lisätty"
-
 msgid "Use theirs"
 msgstr "Käytä heidän versiotaan"
 
@@ -282,27 +307,11 @@ msgstr "Pidä oma versioni"
 msgid "Merge both"
 msgstr "Yhdistä molemmat"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Vastaus keskeytyi ja voi olla puutteellinen."
-
-msgid "Sorry, something went wrong."
-msgstr "Valitettavasti jotain meni pieleen."
-
-msgid "Done"
-msgstr "Valmis"
-
 msgid "AI Assistant"
 msgstr "Tekoälyavustaja"
 
 msgid "New chat"
 msgstr "Uusi chat"
-
-msgid "Thinking ..."
-msgstr "Ajattelee ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Kopioi"
 
 msgid "Send a message ..."
 msgstr "Lähetä viesti..."
@@ -313,11 +322,30 @@ msgstr "Keskusteluviesti"
 msgid "Stop"
 msgstr "Pysäytä"
 
+msgid "Thinking ..."
+msgstr "Ajattelee ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopioi"
+
 msgid "Go to"
 msgstr "Siirry"
 
+msgid "Pages"
+msgstr "Sivut"
+
+msgid "Media"
+msgstr "Media"
+
+msgid "Shared elements"
+msgstr "Jaetut elementit"
+
 msgid "New"
 msgstr "Uusi"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Komennot"
@@ -337,9 +365,6 @@ msgstr "Haku epäonnistui, yritä uudelleen"
 msgid "No results"
 msgstr "Ei tuloksia"
 
-msgid "Purge"
-msgstr "Poista pysyvästi"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -348,11 +373,11 @@ msgstr[0] "Seuraava kohde poistetaan pysyvästi, eikä sitä voi palauttaa:"
 msgstr[1] ""
 "Seuraavat %{num} kohdetta poistetaan pysyvästi, eikä niitä voi palauttaa:"
 
-msgid "Cancel"
-msgstr "Peruuta"
-
 msgid "Menu"
 msgstr "Valikko"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Näytä historia"
@@ -360,20 +385,35 @@ msgstr "Näytä historia"
 msgid "View merge changes"
 msgstr "Tarkastele yhdistämismuutoksia"
 
-msgid "Publish"
-msgstr "Julkaise"
-
-msgid "Publish & Close"
-msgstr "Julkaise ja sulje"
-
-msgid "Schedule"
-msgstr "Ajasta"
-
-msgid "Schedule & Close"
-msgstr "Ajasta ja sulje"
-
 msgid "Toggle side menu"
 msgstr "Näytä tai piilota sivuvalikko"
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Type"
+msgstr "Tyyppi"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Elementit"
+
+msgid "Versions"
+msgstr "Versiot"
+
+msgid "Published"
+msgstr "Julkaistu"
+
+msgid "Element"
+msgstr "Elementti"
+
+msgid "File"
+msgstr "Tiedosto"
+
+msgid "Page"
+msgstr "Sivu"
 
 msgid "yes"
 msgstr "kyllä"
@@ -381,29 +421,23 @@ msgstr "kyllä"
 msgid "no"
 msgstr "ei"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Virhe viittausten noutamisessa"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Nimi"
 
 msgid "Restricted"
 msgstr "Rajoitettu"
 
-msgid "Elements"
-msgstr "Elementit"
+msgid "Used by"
+msgstr "Käyttökohteet"
 
-msgid "Type"
-msgstr "Tyyppi"
+msgid "Error recording audio"
+msgstr "Virhe äänen tallentamisessa"
 
-msgid "Versions"
-msgstr "Versiot"
-
-msgid "Published"
-msgstr "Julkaistu"
+msgid "Dictate"
+msgstr "Sanele"
 
 msgid "Edit properties"
 msgstr "Muokkaa ominaisuuksia"
@@ -432,44 +466,17 @@ msgstr ""
 msgid "Error adding shared element"
 msgstr "Virhe jaetun elementin lisäämisessä"
 
-msgid "Error trashing shared element"
-msgstr "Virhe jaetun elementin siirtämisessä roskakoriin"
-
-msgid "Error restoring shared element"
-msgstr "Virhe jaetun elementin palauttamisessa"
-
-msgid "Error publishing shared element"
-msgstr "Virhe jaetun elementin julkaisemisessa"
-
-msgid "Error purging shared element"
-msgstr "Virhe jaetun elementin pysyvässä poistamisessa"
-
-msgid "Error saving shared element"
-msgstr "Virhe tallennettaessa jaettua elementtiä"
-
-msgid "Error fetching shared elements"
-msgstr "Virhe jaettujen elementtien noutamisessa"
-
-msgid "Toggle selection"
-msgstr "Vaihda valintaa"
+msgid "Reload elements"
+msgstr "Lataa elementit uudelleen"
 
 msgid "Add element"
 msgstr "Lisää elementti"
-
-msgid "Reload elements"
-msgstr "Lataa elementit uudelleen"
 
 msgid "Translate"
 msgstr "Käännä"
 
 msgid "Generate text"
 msgstr "Luo tekstiä"
-
-msgid "Updated by other editor"
-msgstr "Toisen toimittajan päivittämä"
-
-msgid "Overwritten"
-msgstr "Korvattu"
 
 msgid "Mobile"
 msgstr "Mobiili"
@@ -507,8 +514,35 @@ msgstr "Muokkaa"
 msgid "Remove"
 msgstr "Irrota"
 
-msgid "Error adding file %{path}"
-msgstr "Virhe lisättäessä tiedostoa %{path}"
+msgid "Unsupported file type"
+msgstr "Tiedostotyyppiä ei tueta"
+
+msgid "Add files"
+msgstr "Lisää tiedostoja"
+
+msgid "Add file"
+msgstr "Lisää tiedosto"
+
+msgid "Add files from URLs"
+msgstr "Lisää tiedostoja URL-osoitteista"
+
+msgid "Add file from URL"
+msgstr "Lisää tiedosto URL-osoitteesta"
+
+msgid "Create file"
+msgstr "Luo tiedosto"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Lähetä tiedosto"
+
+msgid "Drop files here"
+msgstr "Pudota tiedostot tähän"
+
+msgid "Drop file here to upload"
+msgstr "Pudota tiedosto tähän lähettääksesi"
 
 msgid "Error creating file"
 msgstr "Virhe tiedoston luomisessa"
@@ -534,20 +568,29 @@ msgstr "Käytetyt kuvat"
 msgid "Select images"
 msgstr "Valitse kuvat"
 
-msgid "Error copying to clipboard"
-msgstr "Virhe leikepöydälle kopioinnissa"
-
-msgid "Copied to clipboard"
-msgstr "Kopioitu leikepöydälle"
-
 msgid "Error describing file"
 msgstr "Virhe tiedoston kuvaamisessa"
 
+msgid "Descriptions"
+msgstr "Kuvaukset"
+
+msgid "Description (%{lang})"
+msgstr "Kuvaus (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Vaihtoehtoinen teksti ruudunlukijoille ja hakukoneille, käytetään myös "
+"kuvatekstinä"
+
+msgid "Translate text"
+msgstr "Käännä teksti"
+
+msgid "Generate description"
+msgstr "Luo kuvaus"
+
 msgid "Error saving file"
 msgstr "Virhe tiedoston tallentamisessa"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Transkriptio on saatavilla vain ääni- ja videotiedostoille"
 
 msgid "Name to find the file in the media list"
 msgstr "Nimi, jolla tiedosto löytyy medialuettelosta"
@@ -559,111 +602,14 @@ msgstr ""
 msgid "Copy URL"
 msgstr "Kopioi URL-osoite"
 
-msgid "Descriptions"
-msgstr "Kuvaukset"
-
-msgid "Translate text"
-msgstr "Käännä teksti"
-
-msgid "Generate description"
-msgstr "Luo kuvaus"
-
-msgid "Description (%{lang})"
-msgstr "Kuvaus (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr ""
-"Vaihtoehtoinen teksti ruudunlukijoille ja hakukoneille, käytetään myös "
-"kuvatekstinä"
-
-msgid "Transcriptions"
-msgstr "Transkriptiot"
-
-msgid "Transcribe file content"
-msgstr "Kirjoita tiedoston sisältö puhtaaksi"
-
-msgid "Transcription (%{lang})"
-msgstr "Transkriptio (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"Puhuttu teksti WebVTT-muodossa, näytetään tekstityksinä ja transkriptiona"
-
-msgid "Original ratio"
-msgstr "Alkuperäinen suhde"
-
-msgid "No ratio"
-msgstr "Ei suhdelukua"
-
-msgid "Square"
-msgstr "Neliö"
-
 msgid "Error downloading image"
 msgstr "Virhe kuvan lataamisessa"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Virhe kuvan muokkaamisessa"
-
-msgid "Select area"
-msgstr "Valitse alue"
-
-msgid "Crop selected area"
-msgstr "Rajaa valittu alue"
-
-msgid "Erase selected area"
-msgstr "Pyyhi valittu alue"
-
-msgid "Edit image"
-msgstr "Muokkaa kuvaa"
-
-msgid "Describe the changes"
-msgstr "Kuvaile muutoksia"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "Kuvaile, mitä kuvassa pitäisi muuttaa, esim. tee taivaasta sininen"
-
-msgid "Remove background"
-msgstr "Poista tausta"
-
-msgid "Expand image"
-msgstr "Laajenna kuva"
-
-msgid "Upscale image"
-msgstr "Suurenna kuvan tarkkuutta"
-
-msgid "Scale %{factor}"
-msgstr "Skaalaa %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Kierrä vastapäivään"
-
-msgid "Rotate clockwise"
-msgstr "Kierrä myötäpäivään"
-
-msgid "Flip horizontally"
-msgstr "Peilaa vaakasuunnassa"
-
-msgid "Flip vertically"
-msgstr "Peilaa pystysuunnassa"
-
-msgid "Convert to monochrome"
-msgstr "Muunna mustavalkoiseksi"
-
-msgid "Download"
-msgstr "Lataa"
-
-msgid "Undo"
-msgstr "Kumoa"
-
-msgid "Previous edit"
-msgstr "Edellinen muokkaus"
-
-msgid "Original"
-msgstr "Alkuperäinen"
-
-msgid "No video element found"
-msgstr "Videoelementtiä ei löytynyt"
 
 msgid "Video not loaded yet"
 msgstr "Videota ei ole vielä ladattu"
@@ -692,43 +638,76 @@ msgstr "Käytä kansikuvana"
 msgid "Upload cover image"
 msgstr "Lähetä kansikuva"
 
-msgid "Error trashing file"
-msgstr "Virhe tiedoston siirtämisessä roskakoriin"
+msgid "Original ratio"
+msgstr "Alkuperäinen suhde"
 
-msgid "Error restoring file"
-msgstr "Virhe tiedoston palauttamisessa"
+msgid "No ratio"
+msgstr "Ei suhdelukua"
 
-msgid "Error publishing file"
-msgstr "Virhe tiedoston julkaisemisessa"
+msgid "Square"
+msgstr "Neliö"
 
-msgid "Error purging file"
-msgstr "Virhe tiedoston pysyvässä poistamisessa"
+msgid "Rotate counter-clockwise"
+msgstr "Kierrä vastapäivään"
 
-msgid "Error fetching files"
-msgstr "Virhe tiedostojen noutamisessa"
+msgid "Rotate clockwise"
+msgstr "Kierrä myötäpäivään"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "%{num} tiedoston kuvaukset käännetty"
-msgstr[1] "%{num} tiedoston kuvaukset käännetty"
+msgid "Flip horizontally"
+msgstr "Peilaa vaakasuunnassa"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Virhe kuvausten kääntämisessä %{done}/%{total} tiedoston jälkeen"
+msgid "Flip vertically"
+msgstr "Peilaa pystysuunnassa"
 
-msgid "Error translating descriptions"
-msgstr "Virhe kuvausten kääntämisessä"
+msgid "Convert to monochrome"
+msgstr "Muunna mustavalkoiseksi"
 
-msgid "No missing descriptions to translate"
-msgstr "Ei puuttuvia kuvauksia käännettäväksi"
+msgid "Select area"
+msgstr "Valitse alue"
 
-msgid "Translate descriptions"
-msgstr "Käännä kuvaukset"
+msgid "Crop selected area"
+msgstr "Rajaa valittu alue"
+
+msgid "Erase selected area"
+msgstr "Pyyhi valittu alue"
+
+msgid "Edit image"
+msgstr "Muokkaa kuvaa"
+
+msgid "Remove background"
+msgstr "Poista tausta"
+
+msgid "Expand image"
+msgstr "Laajenna kuva"
+
+msgid "Upscale image"
+msgstr "Suurenna kuvan tarkkuutta"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Lataa"
+
+msgid "Undo"
+msgstr "Kumoa"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Alkuperäinen"
 
 msgid "Reload files"
 msgstr "Lataa tiedostot uudelleen"
 
 msgid "Grid view"
 msgstr "Ruudukkonäkymä"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Protect access"
 msgstr "Rajoita pääsyä"
@@ -738,8 +717,27 @@ msgstr ""
 "Vain vierailijat, joilla on oikeus nähdä tiedoston sisältävä sivu, voivat "
 "ladata sen"
 
-msgid "Add files"
-msgstr "Lisää tiedostoja"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Transkriptiot"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkriptio (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Puhuttu teksti WebVTT-muodossa, näytetään tekstityksinä ja transkriptiona"
+
+msgid "Transcribe file content"
+msgstr "Kirjoita tiedoston sisältö puhtaaksi"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Ainakin yksi URL-osoite on yli 255 merkkiä pitkä"
@@ -750,23 +748,20 @@ msgstr "Ainakin yksi tiedosto ei ole tyyppiä \"%{mime}*\""
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Tiedosto ei ole tyypiltään \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "Lisää tiedostoja URL-osoitteista"
-
-msgid "Add file"
-msgstr "Lisää tiedosto"
+msgid "Error adding file %{path}"
+msgstr "Virhe lisättäessä tiedostoa %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Kirjoita yksi URL-osoite riviä kohti"
+
+msgid "Enter URL"
+msgstr "Syötä URL-osoite"
 
 msgid "URLs"
 msgstr "URL-osoitteet"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "Tiedostot ladataan näistä URL-osoitteista ja lisätään medialuetteloon"
-
-msgid "Enter URL"
-msgstr "Syötä URL-osoite"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "Tiedosto ladataan tästä URL-osoitteesta ja lisätään medialuetteloon"
@@ -858,12 +853,6 @@ msgstr "Lohko lisätty"
 msgid "Block removed"
 msgstr "Lohko poistettu"
 
-msgid "Keep current position"
-msgstr "Säilytä nykyinen sijainti"
-
-msgid "Keep current value"
-msgstr "Säilytä nykyinen arvo"
-
 msgid "Previous version: Latest saved version"
 msgstr "Edellinen versio: Viimeisin tallennettu versio"
 
@@ -878,6 +867,12 @@ msgstr "Peru valitut muutokset"
 
 msgid "Restore previous version"
 msgstr "Palauta edellinen versio"
+
+msgid "Keep current position"
+msgstr "Säilytä nykyinen sijainti"
+
+msgid "Keep current value"
+msgstr "Säilytä nykyinen arvo"
 
 msgid "Previous value"
 msgstr "Edellinen arvo"
@@ -900,6 +895,9 @@ msgstr "Kuvan esikatselu"
 msgid "Close preview"
 msgstr "Sulje esikatselu"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Taulukon esikatselu"
 
@@ -908,17 +906,36 @@ msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} rivi jätetty pois"
 msgstr[1] "%{num} riviä jätetty pois"
 
+msgid "Describe the changes"
+msgstr "Kuvaile muutoksia"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "Kuvaile, mitä kuvassa pitäisi muuttaa, esim. tee taivaasta sininen"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Kuvan tälle puolelle lisättyjen pikselien määrä"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Yläreuna"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Vasen reuna"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Oikea reuna"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Alareuna"
+
 msgid "Close navigation"
 msgstr "Sulje navigointi"
 
 msgid "Open navigation"
 msgstr "Avaa navigointi"
-
-msgid "Delete"
-msgstr "Poista"
-
-msgid "Restore"
-msgstr "Palauta"
 
 msgid "Updated by another user"
 msgstr "Toisen käyttäjän päivittämä"
@@ -969,6 +986,9 @@ msgstr "Pikanäppäimet"
 msgid "Error changing page access"
 msgstr "Virhe muutettaessa sivun käyttöoikeutta"
 
+msgid "Error fetching access roles"
+msgstr "Virhe haettaessa käyttöoikeusrooleja"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr ""
 "Käyttöoikeusmuutokset tulevat voimaan välittömästi välimuistin vanhenemisen "
@@ -996,16 +1016,18 @@ msgstr "Käyttöoikeudet"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "Vain vierailijat, joilla on jokin näistä rooleista, voivat nähdä sivun"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Sivujen joukkomuutosten enimmäismäärä on %{count} sivua"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Apply recursively"
-msgstr "Käytä rekursiivisesti"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Käytä käyttöoikeusasetuksia %{num} sivulle."
+msgstr[1] "Käytä käyttöoikeusasetuksia %{num} sivulle."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Käytä valittuja ominaisuuksia %{num} sivulle."
-msgstr[1] "Käytä valittuja ominaisuuksia %{num} sivulle."
+msgid "Error fetching content elements"
+msgstr "Virhe sisältöelementtien noutamisessa"
 
 msgid "Change status"
 msgstr "Muuta tilaa"
@@ -1075,37 +1097,33 @@ msgstr "Verkkotunnus"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Verkkotunnus, jossa sivu on saatavilla, esim. example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Ota käyttöön"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Käytä valittuja ominaisuuksia %{num} sivulle."
+msgstr[1] "Käytä valittuja ominaisuuksia %{num} sivulle."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Poista käytöstä"
+msgid "Make shared"
+msgstr "Tee jaetuksi"
 
-msgid "Clear cache"
-msgstr "Tyhjennä välimuisti"
+msgid "Replace with local copy"
+msgstr "Korvaa paikallisella kopiolla"
 
-msgid "Ignore changes"
-msgstr "Ohita muutokset"
+msgctxt "text element"
+msgid "Split"
+msgstr "Jaa osiin"
 
-msgid "Delete this language"
-msgstr "Poista tämä kieli"
+msgid "Merge"
+msgstr "Yhdistä"
 
-msgid "Restore this language"
-msgstr "Palauta tämä kieli"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Leikkaa"
 
-msgid "Purge language"
-msgstr "Poista kieli pysyvästi"
+msgid "Paste"
+msgstr "Liitä"
 
 msgid "Content element not found"
 msgstr "Sisältöelementtiä ei löydy"
-
-msgid "Not available for this content element"
-msgstr "Ei käytettävissä tälle sisältöelementille"
-
-msgid "Error splitting text"
-msgstr "Virhe tekstin jakamisessa"
 
 msgid "Describe the task you want to perform"
 msgstr "Kuvaile tehtävä, jonka haluat suorittaa"
@@ -1123,40 +1141,8 @@ msgstr ""
 msgid "It can take a long time depending on the task and content size"
 msgstr "Se voi kestää kauan riippuen tehtävästä ja sisällön koosta."
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Leikkaa"
-
-msgid "Paste"
-msgstr "Liitä"
-
-msgid "Merge"
-msgstr "Yhdistä"
-
 msgid "Move element"
 msgstr "Siirrä elementti"
-
-msgid "Paste before"
-msgstr "Liitä ennen"
-
-msgid "Paste after"
-msgstr "Liitä jälkeen"
-
-msgid "Insert before"
-msgstr "Lisää ennen"
-
-msgid "Insert after"
-msgstr "Lisää jälkeen"
-
-msgid "Make shared"
-msgstr "Tee jaetuksi"
-
-msgid "Replace with local copy"
-msgstr "Korvaa paikallisella kopiolla"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Jaa osiin"
 
 msgid "Double-click to edit"
 msgstr "Muokkaa kaksoisnapsauttamalla"
@@ -1166,6 +1152,9 @@ msgstr "Esikatselutila"
 
 msgid "Not CMS content"
 msgstr "Ei CMS-sisältöä"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Tiedot"
@@ -1236,6 +1225,20 @@ msgstr "Ajan tasalla"
 msgid "Error fetching translation states"
 msgstr "Virhe käännösten tilojen hakemisessa"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Liiku nuolinäppäimillä. Järjestä uudelleen painamalla Alt-näppäintä ja "
+"nuolinäppäimiä."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Siirretty kohtaan %{position} / %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Sisennystä vähennetty tasolle %{level}, kohta %{position} / %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Sisennystä lisätty tasolle %{level}, kohta %{position} / %{total}"
+
 msgid "Error adding root page"
 msgstr "Virhe juurisivun lisäämisessä"
 
@@ -1251,6 +1254,15 @@ msgstr "Virhe sivujen noutamisessa"
 msgid "Error searching pages"
 msgstr "Virhe sivujen haussa"
 
+msgid "Reload page tree"
+msgstr "Lataa sivupuu uudelleen"
+
+msgid "Add page"
+msgstr "Lisää sivu"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Käännetään %{done}/%{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} minuutti"
@@ -1259,42 +1271,17 @@ msgstr[1] "%{num} minuuttia"
 msgid "Translating into %{langs}"
 msgstr "Käännetään kielelle %{langs}"
 
-msgid "Add page"
-msgstr "Lisää sivu"
-
-msgid "Reload page tree"
-msgstr "Lataa sivupuu uudelleen"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Käännetään %{done}/%{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"Liiku nuolinäppäimillä. Järjestä uudelleen painamalla Alt-näppäintä ja "
-"nuolinäppäimiä."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "Siirretty kohtaan %{position} / %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "Sisennystä vähennetty tasolle %{level}, kohta %{position} / %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "Sisennystä lisätty tasolle %{level}, kohta %{position} / %{total}"
-
 msgid "Toggle child nodes"
 msgstr "Näytä tai piilota alasolmut"
 
 msgid "Hidden in navigation"
 msgstr "Piilotettu navigaatiosta"
 
+msgid "Restore"
+msgstr "Palauta"
+
 msgid "Create"
 msgstr "Luo"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Käytä käyttöoikeusasetuksia %{num} sivulle."
-msgstr[1] "Käytä käyttöoikeusasetuksia %{num} sivulle."
 
 msgid "Password"
 msgstr "Salasana"
@@ -1305,14 +1292,20 @@ msgstr "Piilota salasana"
 msgid "Show password"
 msgstr "Näytä salasana"
 
+msgid "Publish"
+msgstr "Julkaise"
+
+msgid "Publish & Close"
+msgstr "Julkaise ja sulje"
+
+msgid "Schedule"
+msgstr "Ajasta"
+
+msgid "Schedule & Close"
+msgstr "Ajasta ja sulje"
+
 msgid "You are not signed in yet"
 msgstr "Et ole vielä kirjautunut sisään"
-
-msgid "Session expired"
-msgstr "Istunto vanhentui"
-
-msgid "Logout"
-msgstr "Kirjaudu ulos"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1348,9 +1341,6 @@ msgstr "Vain elementit kielellä %{lang}"
 
 msgid "Uncategorized"
 msgstr "Luokittelematon"
-
-msgid "Error fetching content elements"
-msgstr "Virhe sisältöelementtien noutamisessa"
 
 msgid "General"
 msgstr "Yleiset"
@@ -1406,6 +1396,9 @@ msgstr "Uusi rivi"
 msgid "Recall previous messages"
 msgstr "Hae aiemmat viestit"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Rivi %{row}, sarake %{col}"
+
 msgid "Translate into"
 msgstr "Käännä kielelle"
 
@@ -1443,20 +1436,17 @@ msgstr "Hylkää"
 msgid "Save & leave"
 msgstr "Tallenna ja poistu"
 
-msgid "Failed to load user"
-msgstr "Käyttäjän lataaminen epäonnistui"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Uloskirjautuminen epäonnistui"
+msgid "Not available for this content element"
+msgstr "Ei käytettävissä tälle sisältöelementille"
 
-msgid "Toggle light/dark mode"
-msgstr "Vaihda vaalea/tumma tila"
+msgid "Error splitting text"
+msgstr "Virhe tekstin jakamisessa"
 
-msgid "Switch language"
-msgstr "Vaihda kieltä"
-
-msgid "User menu"
-msgstr "Käyttäjän valikko"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Parannuksen aikana muutetut elementit säilytettiin ennallaan"
@@ -1464,11 +1454,14 @@ msgstr "Parannuksen aikana muutetut elementit säilytettiin ennallaan"
 msgid "Error refining content"
 msgstr "Virhe sisällön tarkentamisessa"
 
-msgid "Element not found"
-msgstr "Elementtiä ei löydy"
-
 msgid "Element is already shared"
 msgstr "Elementti on jo jaettu"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Elementtiä ei voida tehdä jaetuksi"
@@ -1476,20 +1469,32 @@ msgstr "Elementtiä ei voida tehdä jaetuksi"
 msgid "Element is not shared"
 msgstr "Elementti ei ole jaettu"
 
-msgid "Element published successfully"
-msgstr "Elementti julkaistu onnistuneesti"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Elementti on ajastettu julkaistavaksi %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Virhe elementin julkaisemisessa"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Virhe jaetun elementin julkaisemisessa"
+
+msgid "Error fetching file"
+msgstr "Virhe tiedoston noutamisessa"
 
 msgid "File published successfully"
 msgstr "Tiedosto julkaistu onnistuneesti"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Tiedosto on ajastettu julkaistavaksi %{date}"
+
+msgid "Error publishing file"
+msgstr "Virhe tiedoston julkaisemisessa"
+
+msgid "Error fetching page"
+msgstr "Virhe sivun noutamisessa"
 
 msgid "Page published successfully"
 msgstr "Sivu julkaistu onnistuneesti"
@@ -1512,26 +1517,14 @@ msgstr "Versiotietoja ei ole saatavilla"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Joissakin kentissä on virheitä, korjaa ne ensin"
 
-msgid "Error recording audio"
-msgstr "Virhe äänen tallentamisessa"
-
 msgid "Value must be a hex color code"
 msgstr "Arvon on oltava heksavärikoodi"
 
 msgid "File is required"
 msgstr "Tiedosto on pakollinen"
 
-msgid "Add file from URL"
-msgstr "Lisää tiedosto URL-osoitteesta"
-
-msgid "Create file"
-msgstr "Luo tiedosto"
-
-msgid "Upload file"
-msgstr "Lähetä tiedosto"
-
-msgid "Drop file here to upload"
-msgstr "Pudota tiedosto tähän lähettääksesi"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "nimi"
@@ -1539,20 +1532,35 @@ msgstr "nimi"
 msgid "description"
 msgstr "kuvaus"
 
-msgid "Drop files here"
-msgstr "Pudota tiedostot tähän"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Sijainti kartalla"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Aseta sijainti napsauttamalla karttaa"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Tyhjennä sijainti"
 
 msgid "Value has invalid format"
 msgstr "Arvon muoto on virheellinen"
+
+msgid "Insert before"
+msgstr "Lisää ennen"
+
+msgid "Insert after"
+msgstr "Lisää jälkeen"
 
 msgid "Move column"
 msgstr "Siirrä saraketta"
@@ -1563,11 +1571,11 @@ msgstr "Saraketoiminnot"
 msgid "Move row"
 msgstr "Siirrä riviä"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Rivi %{row}, sarake %{col}"
-
 msgid "Row actions"
 msgstr "Rivitoiminnot"
+
+msgid "Not a valid URL"
+msgstr "Ei kelvollinen URL-osoite"
 
 msgid "None"
 msgstr "Ei mitään"
@@ -1578,9 +1586,6 @@ msgstr "Sponsoroitu"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Ei kelvollinen URL-osoite"
-
 msgid "Invalid URL schema configuration"
 msgstr "Virheellinen URL-skeeman määritys"
 
@@ -1590,33 +1595,34 @@ msgstr "Sivuja ei löytynyt"
 msgid "Link attribute"
 msgstr "Linkin määrite"
 
-msgid "Unsupported file type"
-msgstr "Tiedostotyyppiä ei tueta"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Käännä kuvaukset"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "%{num} tiedoston kuvaukset käännetty"
+msgstr[1] "%{num} tiedoston kuvaukset käännetty"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Virhe kuvausten kääntämisessä %{done}/%{total} tiedoston jälkeen"
+
+msgid "Error translating descriptions"
+msgstr "Virhe kuvausten kääntämisessä"
+
+msgid "No missing descriptions to translate"
+msgstr "Ei puuttuvia kuvauksia käännettäväksi"
 
 msgid "Connection failed, please try again"
 msgstr "Yhteys epäonnistui, yritä uudelleen"
 
 msgid "Login failed"
 msgstr "Kirjautuminen epäonnistui"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Kuvan tälle puolelle lisättyjen pikselien määrä"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Yläreuna"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Vasen reuna"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Oikea reuna"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Alareuna"
 
 msgid "Error erasing image part"
 msgstr "Virhe kuvan osan pyyhkimisessä"
@@ -1633,16 +1639,104 @@ msgstr "Virhe kuvan laajentamisessa"
 msgid "Error upscaling image"
 msgstr "Virhe kuvan tarkkuuden suurentamisessa"
 
+msgid "Error trashing page"
+msgstr "Virhe sivun siirtämisessä roskakoriin"
+
+msgid "Error restoring page"
+msgstr "Virhe sivun palauttamisessa"
+
+msgid "Error purging page"
+msgstr "Virhe sivun pysyvässä poistamisessa"
+
+msgid "Error saving page"
+msgstr "Virhe sivun tallentamisessa"
+
+msgid "Error trashing shared element"
+msgstr "Virhe jaetun elementin siirtämisessä roskakoriin"
+
+msgid "Error restoring shared element"
+msgstr "Virhe jaetun elementin palauttamisessa"
+
+msgid "Error purging shared element"
+msgstr "Virhe jaetun elementin pysyvässä poistamisessa"
+
+msgid "Error saving shared element"
+msgstr "Virhe tallennettaessa jaettua elementtiä"
+
+msgid "Error fetching shared elements"
+msgstr "Virhe jaettujen elementtien noutamisessa"
+
+msgid "Error trashing file"
+msgstr "Virhe tiedoston siirtämisessä roskakoriin"
+
+msgid "Error restoring file"
+msgstr "Virhe tiedoston palauttamisessa"
+
+msgid "Error purging file"
+msgstr "Virhe tiedoston pysyvässä poistamisessa"
+
+msgid "Error fetching files"
+msgstr "Virhe tiedostojen noutamisessa"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "Siirretty roskakoriin"
 msgstr[1] "%{num} merkintää siirretty roskakoriin"
 
-msgid "publish"
-msgstr "julkaisu"
+msgid "Delete"
+msgstr "Poista"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"Tekoäly voi luoda sivun ja sisällön syöttösi perusteella ja lisätä sen "
+"sivupuuhun."
+
+msgid "Generate page based on prompt"
+msgstr "Luo sivu kehotteen perusteella"
+
+msgid "view"
+msgstr "Näkymä"
+
+msgid "List"
+msgstr "Luettelo"
+
+msgid "status"
+msgstr "tila"
 
 msgid "All"
 msgstr "Kaikki"
+
+msgid "Enabled"
+msgstr "Käytössä"
+
+msgid "Hidden"
+msgstr "Piilotettu"
+
+msgid "Disabled"
+msgstr "Pois käytöstä"
+
+msgid "cache"
+msgstr "välimuisti"
+
+msgid "No cache"
+msgstr "Ei välimuistia"
+
+msgid "translation"
+msgstr "käännös"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"Tekoäly voi etsiä ja hallita jaettuja elementtejä antamiesi tietojen "
+"perusteella."
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"Tekoäly voi etsiä ja hallita mediatiedostoja antamiesi tietojen perusteella."
+
+msgid "publish"
+msgstr "julkaisu"
 
 msgid "Scheduled"
 msgstr "Ajastettu"
@@ -1662,46 +1756,54 @@ msgstr "Vain roskakorissa"
 msgid "Edited by me"
 msgstr "Minun muokkaamani"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "kielet"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Yhdistetty käyttäjän %{editor} muutoksiin"
 
-msgid "No cache"
-msgstr "Ei välimuistia"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} tunti"
 msgstr[1] "%{num} tuntia"
 
-msgid "Disabled"
-msgstr "Pois käytöstä"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Ota käyttöön"
 
-msgid "Enabled"
-msgstr "Käytössä"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Poista käytöstä"
 
-msgid "Error saving page"
-msgstr "Virhe sivun tallentamisessa"
+msgid "Clear cache"
+msgstr "Tyhjennä välimuisti"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Sivut poistetaan kokonaisina sivuina vain niiden lähdekielellä"
 
-msgid "Error trashing page"
-msgstr "Virhe sivun siirtämisessä roskakoriin"
+msgid "Ignore changes"
+msgstr "Ohita muutokset"
+
+msgid "Delete this language"
+msgstr "Poista tämä kieli"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Lähdekielellään olevat sivut poistetaan vain kokonaisina sivuina"
+
+msgid "Restore this language"
+msgstr "Palauta tämä kieli"
+
+msgid "Purge language"
+msgstr "Poista kieli pysyvästi"
 
 msgid "Error restoring language"
 msgstr "Virhe kielen palauttamisessa"
 
-msgid "Error restoring page"
-msgstr "Virhe sivun palauttamisessa"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Myös kaikki näiden sivujen alasivut poistetaan pysyvästi."
-
-msgid "Error purging page"
-msgstr "Virhe sivun pysyvässä poistamisessa"
 
 msgid "Cache cleared"
 msgstr "Välimuisti tyhjennetty"
@@ -1719,6 +1821,9 @@ msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num} sivua ei voitu päivittää"
 msgstr[1] "%{num} sivua ei voitu päivittää"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Sivujen joukkomuutosten enimmäismäärä on %{count} sivua"
+
 msgid "Insert"
 msgstr "Lisää"
 
@@ -1734,9 +1839,6 @@ msgstr "Jälkeen"
 msgid "Error inserting page"
 msgstr "Virhe sivun lisäämisessä"
 
-msgid "Error fetching page"
-msgstr "Virhe sivun noutamisessa"
-
 msgid "Error copying page"
 msgstr "Virhe sivun kopioinnissa"
 
@@ -1745,6 +1847,33 @@ msgstr "Virhe sivun siirtämisessä"
 
 msgid "Page moved"
 msgstr "Sivu siirretty"
+
+msgid "Paste before"
+msgstr "Liitä ennen"
+
+msgid "Paste after"
+msgstr "Liitä jälkeen"
+
+msgid "Access roles updated"
+msgstr "Käyttöoikeusroolit päivitetty"
+
+msgid "Error updating access roles"
+msgstr "Virhe käyttöoikeusroolien päivittämisessä"
+
+msgid "Backend roles updated"
+msgstr "Taustaroolit päivitetty"
+
+msgid "Error updating CMS permissions"
+msgstr "Virhe CMS-käyttöoikeuksien päivittämisessä"
+
+msgid "All languages"
+msgstr "Kaikki kielet"
+
+msgid "No languages"
+msgstr "Ei kieliä"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Virhe istunnon tarkistuksessa, yritä uudelleen"
@@ -1788,6 +1917,18 @@ msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "Enintään %{num} rivi sallitaan"
 msgstr[1] "Enintään %{num} riviä sallitaan"
 
+msgid "Done"
+msgstr "Valmis"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Vastaus keskeytyi ja voi olla puutteellinen."
+
+msgid "Sorry, something went wrong."
+msgstr "Valitettavasti jotain meni pieleen."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Lupa evätty"
 
@@ -1810,6 +1951,21 @@ msgstr[1] "%{num} käännöstä epäonnistui"
 
 msgid "Translation finished"
 msgstr "Käännös valmis"
+
+msgid "Users"
+msgstr "Käyttäjät"
+
+msgid "Go to pages"
+msgstr "Siirry sivuihin"
+
+msgid "Go to media"
+msgstr "Siirry mediaan"
+
+msgid "Go to shared elements"
+msgstr "Siirry jaettuihin elementteihin"
+
+msgid "Go to users"
+msgstr "Siirry käyttäjiin"
 
 msgctxt "cs"
 msgid "main"
@@ -1891,9 +2047,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Jo olemassa"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "Lähdekielellään olevat sivut poistetaan vain kokonaisina sivuina"
-
 msgid "Delete language"
 msgstr "Poista kieli"
 
@@ -1932,36 +2085,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Ei käännettävää, sivu on ajan tasalla tai sitä käännetään jo"
 
-msgid "Error adding access value"
-msgstr "Virhe lisättäessä käyttöoikeusarvoa"
+msgid "usage"
+msgstr "käyttö"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Nykyiset rajoitukset eivät muutu, ja ne viittaavat edelleen pysyvästi "
-"poistettuihin käyttöoikeusarvoihin."
+msgid "Used by pages"
+msgstr "Sivujen käytössä"
 
-msgid "Error purging access values"
-msgstr "Virhe käyttöoikeusarvojen pysyvässä poistamisessa"
+msgid "Unused"
+msgstr "Käyttämättömät"
 
 msgid "Roles"
 msgstr "Roolit"
-
-msgid "Add access value"
-msgstr "Lisää käyttöoikeusarvo"
-
-msgid "Access value"
-msgstr "Käyttöoikeusarvo"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Roolin nimi, joka voidaan määrittää sivuille ja käyttäjille"
-
-msgid "Add"
-msgstr "Lisää"
-
-msgid "Error fetching element"
-msgstr "Virhe elementin noutamisessa"
 
 msgid "Element saved successfully"
 msgstr "Elementti tallennettu onnistuneesti"
@@ -1969,37 +2103,16 @@ msgstr "Elementti tallennettu onnistuneesti"
 msgid "Error saving element"
 msgstr "Virhe elementin tallentamisessa"
 
-msgid "Element"
-msgstr "Elementti"
+msgid "File saved successfully"
+msgstr "Tiedosto tallennettu onnistuneesti"
 
-msgid "Used by"
-msgstr "Käyttökohteet"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"Tekoäly voi etsiä ja hallita jaettuja elementtejä antamiesi tietojen "
-"perusteella."
+msgid "Replace file"
+msgstr "Korvaa tiedosto"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Avaa tekoälyavustaja ja tarkenna sisältöä keskustelussa painamalla Enter-"
 "näppäintä tai nuolta"
-
-msgid "Error fetching file"
-msgstr "Virhe tiedoston noutamisessa"
-
-msgid "File saved successfully"
-msgstr "Tiedosto tallennettu onnistuneesti"
-
-msgid "File"
-msgstr "Tiedosto"
-
-msgid "Replace file"
-msgstr "Korvaa tiedosto"
-
-msgid "AI can find and manage media files based on your input"
-msgstr ""
-"Tekoäly voi etsiä ja hallita mediatiedostoja antamiesi tietojen perusteella."
 
 msgid "Invalid e-mail address"
 msgstr "Virheellinen sähköpostiosoite"
@@ -2026,9 +2139,6 @@ msgstr "Odota, kunnes kieli on vaihdettu"
 msgid "Page saved successfully"
 msgstr "Sivu tallennettu onnistuneesti"
 
-msgid "Page"
-msgstr "Sivu"
-
 msgid "Source"
 msgstr "Lähde"
 
@@ -2039,45 +2149,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editori"
 
-msgid "view"
-msgstr "Näkymä"
+#~ msgid "Removed"
+#~ msgstr "Poistettu"
 
-msgid "List"
-msgstr "Luettelo"
+#~ msgid "Added"
+#~ msgstr "Lisätty"
 
-msgid "status"
-msgstr "tila"
+#~ msgid "Updated by other editor"
+#~ msgstr "Toisen toimittajan päivittämä"
 
-msgid "Hidden"
-msgstr "Piilotettu"
+#~ msgid "Overwritten"
+#~ msgstr "Korvattu"
 
-msgid "cache"
-msgstr "välimuisti"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Transkriptio on saatavilla vain ääni- ja videotiedostoille"
 
-msgid "translation"
-msgstr "käännös"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Skaalaa %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Luo sivu kehotteen perusteella"
+#~ msgid "Previous edit"
+#~ msgstr "Edellinen muokkaus"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"Tekoäly voi luoda sivun ja sisällön syöttösi perusteella ja lisätä sen "
-"sivupuuhun."
+#~ msgid "No video element found"
+#~ msgstr "Videoelementtiä ei löytynyt"
 
-msgid "usage"
-msgstr "käyttö"
+#~ msgid "Apply recursively"
+#~ msgstr "Käytä rekursiivisesti"
 
-msgid "Used by pages"
-msgstr "Sivujen käytössä"
+#~ msgid "Element not found"
+#~ msgstr "Elementtiä ei löydy"
 
-msgid "Unused"
-msgstr "Käyttämättömät"
+#~ msgid "Element published successfully"
+#~ msgstr "Elementti julkaistu onnistuneesti"
 
-msgid "verified"
-msgstr "vahvistettu"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Elementti on ajastettu julkaistavaksi %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Virhe elementin julkaisemisessa"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Virhe elementin noutamisessa"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Katselukerrat ja vierailut"

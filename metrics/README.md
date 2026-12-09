@@ -4,7 +4,7 @@ Page metrics and keyword research for [PagibleAI CMS](https://pagible.com). It a
 
 - a **Metrics** tab to the page editor of the admin panel (views, visits, conversions, Google Search queries and page speed), requires `aimeos/pagible-admin`
 - the `metrics` GraphQL mutation used by the admin panel, requires `aimeos/pagible-graphql`
-- the `get-page-metrics`, `get-keyword-volume` and `get-related-keywords` MCP tools, require `aimeos/pagible-mcp`; only `get-page-metrics` is also available in the AI chat of the admin panel
+- the `get-page-metrics`, `get-keyword-volume` and `get-related-keywords` MCP tools, require `aimeos/pagible-mcp`; all three are also available in the AI chat of the admin panel
 
 Page metrics come from the [Laravel Analytics Bridge](https://github.com/aimeos/laravel-analytics-bridge) and keyword data from the [Laravel Keywords Bridge](https://github.com/aimeos/laravel-keywords-bridge).
 
@@ -18,18 +18,14 @@ composer require aimeos/pagible
 
 The analytics driver and its credentials are configured in `config/analytics-bridge.php`, published by `cms:install:metrics`. The default driver is `none`, set `ANALYTICS_DRIVER` to `cloudflare`, `ga4` or `matomo` and add the credentials of the driver, e.g. `MATOMO_URL`, `MATOMO_TOKEN` and `MATOMO_SITEID`. Google Search data uses `GOOGLE_AUTH` (base64 encoded JSON credentials of a Google service account) and page speed data `CRUX_API_KEY`.
 
-The keyword bridge configuration (`config/keywords-bridge.php`, default driver `none`) must be published separately:
-
-```bash
-php artisan vendor:publish --provider="Aimeos\KeywordsBridge\ServiceProvider"
-```
-
-For keyword research, install one of the drivers and configure it as described in the documentation of the keywords bridge:
+For keyword research, install one of the drivers and set `KEYWORDS_DRIVER` and its credentials in `.env`, e.g. `KEYWORDS_DRIVER=semrush` and `SEMRUSH_API_KEY`. The keywords bridge reads its settings from the environment, so publishing `config/keywords-bridge.php` is optional:
 
 ```bash
 composer require aimeos/laravel-keywords-google
 # or aimeos/laravel-keywords-ahrefs, aimeos/laravel-keywords-semrush
 ```
+
+The analytics drivers are separate packages too, e.g. `aimeos/laravel-analytics-matomo`. The `cloudflare` driver expects the Zone ID of the domain in `CLOUDFLARE_SITETAG` and an API token with the Zone Analytics Read permission in `CLOUDFLARE_TOKEN`; it reads the HTTP traffic of the zone, so the site must be proxied through Cloudflare. The full setup of each service is described in [Install the Metrics Package](https://pagible.com/install-metrics-package).
 
 ## Caching
 

@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Fel vid transkribering av fil"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Fel vid översättning av texter"
 
@@ -30,11 +33,20 @@ msgstr "Fel vid byte av språk"
 msgid "The chat assistant is not available."
 msgstr "Chattassistenten är inte tillgänglig."
 
+msgid "Session expired"
+msgstr "Sessionen har gått ut"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Ett svar genereras redan. Vänta tills det är klart."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "För många förfrågningar. Vänta ett ögonblick och försök igen."
+
+msgid "Error copying to clipboard"
+msgstr "Fel vid kopiering till urklipp"
+
+msgid "Copied to clipboard"
+msgstr "Kopierat till urklipp"
 
 msgid "Open commands"
 msgstr "Öppna kommandon"
@@ -84,59 +96,54 @@ msgstr "Klipp ut sida"
 msgid "Paste page"
 msgstr "Klistra in sida"
 
-msgid "Pages"
-msgstr "Sidor"
+msgid "Error adding access value"
+msgstr "Det gick inte att lägga till åtkomstvärde"
 
-msgid "Go to pages"
-msgstr "Gå till sidor"
+msgid "Add access value"
+msgstr "Lägg till åtkomstvärde"
 
-msgid "Media"
-msgstr "Media"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Gå till media"
+msgid "Access value"
+msgstr "Åtkomstvärde"
 
-msgid "Shared elements"
-msgstr "Delade element"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Rollnamn som kan tilldelas sidor och användare"
 
-msgid "Go to shared elements"
-msgstr "Gå till delade element"
+msgid "Cancel"
+msgstr "Avbryt"
 
-msgid "Users"
-msgstr "Användare"
+msgid "Add"
+msgstr "Lägg till"
 
-msgid "Go to users"
-msgstr "Gå till användare"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Befintliga begränsningar ändras inte och kommer att fortsätta att referera "
+"till de permanent borttagna åtkomstvärdena."
 
-msgid "All languages"
-msgstr "Alla språk"
+msgid "Error purging access values"
+msgstr "Fel vid permanent borttagning av åtkomstvärden"
 
-msgid "Selected languages"
-msgstr "Valda språk"
+msgid "Toggle selection"
+msgstr "Växla val"
 
-msgid "No languages"
-msgstr "Inga språk"
+msgid "Purge"
+msgstr "Radera permanent"
 
-msgid "Access roles updated"
-msgstr "Åtkomstroller uppdaterade"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Backend-roller uppdaterade"
-
-msgid "Error updating access roles"
-msgstr "Fel vid uppdatering av åtkomstroller"
-
-msgid "Error updating CMS permissions"
-msgstr "Fel vid uppdatering av CMS-behörigheter"
-
-msgid "User created"
-msgstr "Användare skapad"
+msgid "No entries found"
+msgstr "Inga poster hittades"
 
 msgid "Error creating user"
 msgstr "Fel när användaren skapades"
 
-msgid "Error fetching access roles"
-msgstr "Det gick inte att hämta åtkomstroller"
+msgid "User created"
+msgstr "Användare skapad"
 
 msgid "Error fetching user access roles"
 msgstr "Fel vid hämtning av användarens åtkomstroller"
@@ -183,14 +190,17 @@ msgstr "Redigerbara språk"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "Språk för de sidor, element och filer som användaren kan ändra"
 
-msgid "No entries found"
-msgstr "Inga poster hittades"
+msgid "Selected languages"
+msgstr "Valda språk"
 
 msgid "Actions"
 msgstr "Åtgärder"
 
 msgid "Close"
 msgstr "Stäng"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Vad kan jag göra för dig?"
@@ -207,11 +217,26 @@ msgstr "Visa hjälp"
 msgid "Send"
 msgstr "Skicka"
 
-msgid "Dictate"
-msgstr "Diktera"
-
 msgid "Help"
 msgstr "Hjälp"
+
+msgid "Failed to load user"
+msgstr "Det gick inte att ladda användaren"
+
+msgid "Logout failed"
+msgstr "Utloggningen misslyckades"
+
+msgid "Toggle light/dark mode"
+msgstr "Växla mellan ljus- och mörkerläge"
+
+msgid "Switch language"
+msgstr "Byt språk"
+
+msgid "User menu"
+msgstr "Användarmeny"
+
+msgid "Logout"
+msgstr "Logga ut"
 
 msgid "Used elements"
 msgstr "Använda element"
@@ -234,6 +259,9 @@ msgstr "Redaktör"
 msgid "created"
 msgstr "skapad"
 
+msgid "verified"
+msgstr "verifierad"
+
 msgid "updated"
 msgstr "uppdaterad"
 
@@ -255,6 +283,9 @@ msgstr "Konfiguration"
 msgid "Content"
 msgstr "Innehåll"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Konflikter från %{editor}"
 
@@ -267,12 +298,6 @@ msgstr "Ångra ändring"
 msgid "Changes"
 msgstr "Ändringar"
 
-msgid "Removed"
-msgstr "Borttaget"
-
-msgid "Added"
-msgstr "Tillagt"
-
 msgid "Use theirs"
 msgstr "Använd deras"
 
@@ -282,27 +307,11 @@ msgstr "Behåll min"
 msgid "Merge both"
 msgstr "Slå ihop båda"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Svaret avbröts och kan vara ofullständigt."
-
-msgid "Sorry, something went wrong."
-msgstr "Tyvärr, något gick fel."
-
-msgid "Done"
-msgstr "Klart"
-
 msgid "AI Assistant"
 msgstr "AI-assistent"
 
 msgid "New chat"
 msgstr "Ny chatt"
-
-msgid "Thinking ..."
-msgstr "Tänker ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Kopiera"
 
 msgid "Send a message ..."
 msgstr "Skicka ett meddelande..."
@@ -313,11 +322,30 @@ msgstr "Chattmeddelande"
 msgid "Stop"
 msgstr "Stoppa"
 
+msgid "Thinking ..."
+msgstr "Tänker ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopiera"
+
 msgid "Go to"
 msgstr "Gå till"
 
+msgid "Pages"
+msgstr "Sidor"
+
+msgid "Media"
+msgstr "Media"
+
+msgid "Shared elements"
+msgstr "Delade element"
+
 msgid "New"
 msgstr "Ny"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Kommandon"
@@ -337,9 +365,6 @@ msgstr "Sökningen misslyckades, försök igen"
 msgid "No results"
 msgstr "Inga resultat"
 
-msgid "Purge"
-msgstr "Radera permanent"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -347,11 +372,11 @@ msgid_plural ""
 msgstr[0] "Följande post tas bort permanent och kan inte återställas:"
 msgstr[1] "Följande %{num} poster tas bort permanent och kan inte återställas:"
 
-msgid "Cancel"
-msgstr "Avbryt"
-
 msgid "Menu"
 msgstr "Meny"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Visa historik"
@@ -359,20 +384,35 @@ msgstr "Visa historik"
 msgid "View merge changes"
 msgstr "Visa sammanfogningsändringar"
 
-msgid "Publish"
-msgstr "Publicera"
-
-msgid "Publish & Close"
-msgstr "Publicera och stäng"
-
-msgid "Schedule"
-msgstr "Schemalägg"
-
-msgid "Schedule & Close"
-msgstr "Schemalägg och stäng"
-
 msgid "Toggle side menu"
 msgstr "Växla sidomeny"
+
+msgid "Name"
+msgstr "Namn"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Element"
+
+msgid "Versions"
+msgstr "Versioner"
+
+msgid "Published"
+msgstr "Publicerad"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "File"
+msgstr "Fil"
+
+msgid "Page"
+msgstr "Sida"
 
 msgid "yes"
 msgstr "ja"
@@ -380,29 +420,23 @@ msgstr "ja"
 msgid "no"
 msgstr "nej"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Fel vid hämtning av referenser"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Namn"
 
 msgid "Restricted"
 msgstr "Begränsad"
 
-msgid "Elements"
-msgstr "Element"
+msgid "Used by"
+msgstr "Används av"
 
-msgid "Type"
-msgstr "Typ"
+msgid "Error recording audio"
+msgstr "Fel vid ljudinspelning"
 
-msgid "Versions"
-msgstr "Versioner"
-
-msgid "Published"
-msgstr "Publicerad"
+msgid "Dictate"
+msgstr "Diktera"
 
 msgid "Edit properties"
 msgstr "Redigera egenskaper"
@@ -430,44 +464,17 @@ msgstr "Språk för elementets innehåll, välj ingen om det används på alla s
 msgid "Error adding shared element"
 msgstr "Fel vid tillägg av delat element"
 
-msgid "Error trashing shared element"
-msgstr "Fel vid flytt av det delade elementet till papperskorgen"
-
-msgid "Error restoring shared element"
-msgstr "Fel vid återställning av delat element"
-
-msgid "Error publishing shared element"
-msgstr "Fel vid publicering av delat element"
-
-msgid "Error purging shared element"
-msgstr "Fel vid permanent borttagning av det delade elementet"
-
-msgid "Error saving shared element"
-msgstr "Det gick inte att spara delat element"
-
-msgid "Error fetching shared elements"
-msgstr "Fel vid hämtning av delade element"
-
-msgid "Toggle selection"
-msgstr "Växla val"
+msgid "Reload elements"
+msgstr "Ladda om element"
 
 msgid "Add element"
 msgstr "Lägg till element"
-
-msgid "Reload elements"
-msgstr "Ladda om element"
 
 msgid "Translate"
 msgstr "Översätt"
 
 msgid "Generate text"
 msgstr "Generera text"
-
-msgid "Updated by other editor"
-msgstr "Uppdaterad av en annan redaktör"
-
-msgid "Overwritten"
-msgstr "Överskriven"
 
 msgid "Mobile"
 msgstr "Mobil"
@@ -505,8 +512,35 @@ msgstr "Redigera"
 msgid "Remove"
 msgstr "Ta bort"
 
-msgid "Error adding file %{path}"
-msgstr "Fel vid tillägg av fil %{path}"
+msgid "Unsupported file type"
+msgstr "Filtypen stöds inte"
+
+msgid "Add files"
+msgstr "Lägg till filer"
+
+msgid "Add file"
+msgstr "Lägg till fil"
+
+msgid "Add files from URLs"
+msgstr "Lägg till filer från URL:er"
+
+msgid "Add file from URL"
+msgstr "Lägg till fil från URL"
+
+msgid "Create file"
+msgstr "Skapa fil"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Ladda upp fil"
+
+msgid "Drop files here"
+msgstr "Släpp filer här"
+
+msgid "Drop file here to upload"
+msgstr "Släpp filen här för att ladda upp"
 
 msgid "Error creating file"
 msgstr "Fel vid skapande av fil"
@@ -532,20 +566,28 @@ msgstr "Bilder som används"
 msgid "Select images"
 msgstr "Välj bilder"
 
-msgid "Error copying to clipboard"
-msgstr "Fel vid kopiering till urklipp"
-
-msgid "Copied to clipboard"
-msgstr "Kopierat till urklipp"
-
 msgid "Error describing file"
 msgstr "Fel vid beskrivning av fil"
 
+msgid "Descriptions"
+msgstr "Beskrivningar"
+
+msgid "Description (%{lang})"
+msgstr "Beskrivning (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Alternativ text för skärmläsare och sökmotorer, används även som bildtext"
+
+msgid "Translate text"
+msgstr "Översätt text"
+
+msgid "Generate description"
+msgstr "Generera beskrivning"
+
 msgid "Error saving file"
 msgstr "Fel vid lagring av fil"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Transkription är endast tillgänglig för ljud- och videofiler"
 
 msgid "Name to find the file in the media list"
 msgstr "Namn för att hitta filen i medielistan"
@@ -556,109 +598,14 @@ msgstr "Språk för filens innehåll, välj ingen om det används på alla språ
 msgid "Copy URL"
 msgstr "Kopiera URL"
 
-msgid "Descriptions"
-msgstr "Beskrivningar"
-
-msgid "Translate text"
-msgstr "Översätt text"
-
-msgid "Generate description"
-msgstr "Generera beskrivning"
-
-msgid "Description (%{lang})"
-msgstr "Beskrivning (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr ""
-"Alternativ text för skärmläsare och sökmotorer, används även som bildtext"
-
-msgid "Transcriptions"
-msgstr "Transkriptioner"
-
-msgid "Transcribe file content"
-msgstr "Transkribera filinnehåll"
-
-msgid "Transcription (%{lang})"
-msgstr "Transkription (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr "Talad text i WebVTT-format, visas som undertexter och transkription"
-
-msgid "Original ratio"
-msgstr "Ursprungligt förhållande"
-
-msgid "No ratio"
-msgstr "Inget förhållande"
-
-msgid "Square"
-msgstr "Kvadratisk"
-
 msgid "Error downloading image"
 msgstr "Fel vid nedladdning av bild"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Fel vid redigering av bild"
-
-msgid "Select area"
-msgstr "Välj område"
-
-msgid "Crop selected area"
-msgstr "Beskär markerat område"
-
-msgid "Erase selected area"
-msgstr "Radera valt område"
-
-msgid "Edit image"
-msgstr "Redigera bild"
-
-msgid "Describe the changes"
-msgstr "Beskriv ändringarna"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "Beskriv vad som ska ändras i bilden, t.ex. gör himlen blå"
-
-msgid "Remove background"
-msgstr "Ta bort bakgrund"
-
-msgid "Expand image"
-msgstr "Utöka bilden"
-
-msgid "Upscale image"
-msgstr "Öka bildens upplösning"
-
-msgid "Scale %{factor}"
-msgstr "Skala %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Rotera moturs"
-
-msgid "Rotate clockwise"
-msgstr "Rotera medurs"
-
-msgid "Flip horizontally"
-msgstr "Vänd horisontellt"
-
-msgid "Flip vertically"
-msgstr "Vänd vertikalt"
-
-msgid "Convert to monochrome"
-msgstr "Konvertera till svartvitt"
-
-msgid "Download"
-msgstr "Ladda ner"
-
-msgid "Undo"
-msgstr "Ångra"
-
-msgid "Previous edit"
-msgstr "Föregående redigering"
-
-msgid "Original"
-msgstr "Original"
-
-msgid "No video element found"
-msgstr "Inget videoelement hittades"
 
 msgid "Video not loaded yet"
 msgstr "Videon har inte lästs in än"
@@ -687,43 +634,76 @@ msgstr "Använd som omslagsbild"
 msgid "Upload cover image"
 msgstr "Ladda upp omslagsbild"
 
-msgid "Error trashing file"
-msgstr "Fel vid flytt av filen till papperskorgen"
+msgid "Original ratio"
+msgstr "Ursprungligt förhållande"
 
-msgid "Error restoring file"
-msgstr "Fel vid återställning av fil"
+msgid "No ratio"
+msgstr "Inget förhållande"
 
-msgid "Error publishing file"
-msgstr "Fel vid publicering av fil"
+msgid "Square"
+msgstr "Kvadratisk"
 
-msgid "Error purging file"
-msgstr "Fel vid permanent borttagning av filen"
+msgid "Rotate counter-clockwise"
+msgstr "Rotera moturs"
 
-msgid "Error fetching files"
-msgstr "Fel vid hämtning av filer"
+msgid "Rotate clockwise"
+msgstr "Rotera medurs"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "Beskrivningar för %{num} fil översatta"
-msgstr[1] "Beskrivningar för %{num} filer översatta"
+msgid "Flip horizontally"
+msgstr "Vänd horisontellt"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Fel vid översättning av beskrivningar efter %{done} av %{total} filer"
+msgid "Flip vertically"
+msgstr "Vänd vertikalt"
 
-msgid "Error translating descriptions"
-msgstr "Fel vid översättning av beskrivningar"
+msgid "Convert to monochrome"
+msgstr "Konvertera till svartvitt"
 
-msgid "No missing descriptions to translate"
-msgstr "Inga saknade beskrivningar att översätta"
+msgid "Select area"
+msgstr "Välj område"
 
-msgid "Translate descriptions"
-msgstr "Översätt beskrivningar"
+msgid "Crop selected area"
+msgstr "Beskär markerat område"
+
+msgid "Erase selected area"
+msgstr "Radera valt område"
+
+msgid "Edit image"
+msgstr "Redigera bild"
+
+msgid "Remove background"
+msgstr "Ta bort bakgrund"
+
+msgid "Expand image"
+msgstr "Utöka bilden"
+
+msgid "Upscale image"
+msgstr "Öka bildens upplösning"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Ladda ner"
+
+msgid "Undo"
+msgstr "Ångra"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Original"
 
 msgid "Reload files"
 msgstr "Ladda om filer"
 
 msgid "Grid view"
 msgstr "Rutnätsvy"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Protect access"
 msgstr "Skydda med sidåtkomst"
@@ -732,8 +712,26 @@ msgid "Only visitors allowed to view the page using the file can download it"
 msgstr ""
 "Endast besökare som har behörighet att visa sidan med filen kan ladda ner den"
 
-msgid "Add files"
-msgstr "Lägg till filer"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Transkriptioner"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkription (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "Talad text i WebVTT-format, visas som undertexter och transkription"
+
+msgid "Transcribe file content"
+msgstr "Transkribera filinnehåll"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Åtminstone en URL är längre än 255 tecken"
@@ -744,23 +742,20 @@ msgstr "Minst en fil är inte av typen \"%{mime}*\""
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Filen är inte av typen \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "Lägg till filer från URL:er"
-
-msgid "Add file"
-msgstr "Lägg till fil"
+msgid "Error adding file %{path}"
+msgstr "Fel vid tillägg av fil %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Ange en URL per rad"
+
+msgid "Enter URL"
+msgstr "Ange URL"
 
 msgid "URLs"
 msgstr "URL:er"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "Filerna laddas ner från dessa URL:er och läggs till i medielistan"
-
-msgid "Enter URL"
-msgstr "Ange URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "Filen laddas ner från denna URL och läggs till i medielistan"
@@ -852,12 +847,6 @@ msgstr "Blocket har lagts till"
 msgid "Block removed"
 msgstr "Blocket har tagits bort"
 
-msgid "Keep current position"
-msgstr "Behåll nuvarande position"
-
-msgid "Keep current value"
-msgstr "Behåll nuvarande värde"
-
 msgid "Previous version: Latest saved version"
 msgstr "Tidigare version: Senast sparad version"
 
@@ -872,6 +861,12 @@ msgstr "Återställ valda ändringar"
 
 msgid "Restore previous version"
 msgstr "Återställ tidigare version"
+
+msgid "Keep current position"
+msgstr "Behåll nuvarande position"
+
+msgid "Keep current value"
+msgstr "Behåll nuvarande värde"
 
 msgid "Previous value"
 msgstr "Tidigare värde"
@@ -894,6 +889,9 @@ msgstr "Förhandsvisning av bild"
 msgid "Close preview"
 msgstr "Stäng förhandsvisning"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Förhandsvisning av tabell"
 
@@ -902,17 +900,36 @@ msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} rad visas inte"
 msgstr[1] "%{num} rader visas inte"
 
+msgid "Describe the changes"
+msgstr "Beskriv ändringarna"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "Beskriv vad som ska ändras i bilden, t.ex. gör himlen blå"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Antal pixlar som läggs till på denna sida av bilden"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Upptill"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Vänster"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Höger"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Nedtill"
+
 msgid "Close navigation"
 msgstr "Stäng navigering"
 
 msgid "Open navigation"
 msgstr "Öppna navigering"
-
-msgid "Delete"
-msgstr "Radera"
-
-msgid "Restore"
-msgstr "Återställ"
 
 msgid "Updated by another user"
 msgstr "Uppdaterad av en annan användare"
@@ -963,6 +980,9 @@ msgstr "Kortkommandon"
 msgid "Error changing page access"
 msgstr "Det gick inte att ändra sidåtkomst"
 
+msgid "Error fetching access roles"
+msgstr "Det gick inte att hämta åtkomstroller"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "Åtkomständringar träder i kraft omedelbart efter cacheminnets utgång"
 
@@ -988,16 +1008,18 @@ msgstr "Åtkomst"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "Endast besökare med en av dessa roller kan se sidan"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Massändringar av sidor är begränsade till %{count} sidor"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Apply recursively"
-msgstr "Tillämpa rekursivt"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Tillämpa åtkomstinställningarna på %{num} sida."
+msgstr[1] "Tillämpa åtkomstinställningarna på %{num} sidor."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Tillämpa de valda egenskaperna på %{num} sida."
-msgstr[1] "Tillämpa de valda egenskaperna på %{num} sidor."
+msgid "Error fetching content elements"
+msgstr "Fel vid hämtning av innehållselement"
 
 msgid "Change status"
 msgstr "Ändra status"
@@ -1066,37 +1088,33 @@ msgstr "Domän"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Domänen där sidan är tillgänglig, t.ex. example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Aktivera"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Tillämpa de valda egenskaperna på %{num} sida."
+msgstr[1] "Tillämpa de valda egenskaperna på %{num} sidor."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Inaktivera"
+msgid "Make shared"
+msgstr "Gör delad"
 
-msgid "Clear cache"
-msgstr "Rensa cache"
+msgid "Replace with local copy"
+msgstr "Ersätt med lokal kopia"
 
-msgid "Ignore changes"
-msgstr "Ignorera ändringar"
+msgctxt "text element"
+msgid "Split"
+msgstr "Dela"
 
-msgid "Delete this language"
-msgstr "Radera detta språk"
+msgid "Merge"
+msgstr "Slå ihop"
 
-msgid "Restore this language"
-msgstr "Återställ detta språk"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Klipp ut"
 
-msgid "Purge language"
-msgstr "Radera språk permanent"
+msgid "Paste"
+msgstr "Klistra in"
 
 msgid "Content element not found"
 msgstr "Innehållselementet hittades inte"
-
-msgid "Not available for this content element"
-msgstr "Ej tillgängligt för detta innehållselement"
-
-msgid "Error splitting text"
-msgstr "Fel vid delning av text"
 
 msgid "Describe the task you want to perform"
 msgstr "Beskriv den uppgift du vill utföra"
@@ -1114,40 +1132,8 @@ msgstr ""
 msgid "It can take a long time depending on the task and content size"
 msgstr "Det kan ta lång tid beroende på uppgiften och innehållets storlek"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Klipp ut"
-
-msgid "Paste"
-msgstr "Klistra in"
-
-msgid "Merge"
-msgstr "Slå ihop"
-
 msgid "Move element"
 msgstr "Flytta element"
-
-msgid "Paste before"
-msgstr "Klistra in före"
-
-msgid "Paste after"
-msgstr "Klistra in efter"
-
-msgid "Insert before"
-msgstr "Infoga före"
-
-msgid "Insert after"
-msgstr "Infoga efter"
-
-msgid "Make shared"
-msgstr "Gör delad"
-
-msgid "Replace with local copy"
-msgstr "Ersätt med lokal kopia"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Dela"
 
 msgid "Double-click to edit"
 msgstr "Dubbelklicka för att redigera"
@@ -1157,6 +1143,9 @@ msgstr "Förhandsvisningsläge"
 
 msgid "Not CMS content"
 msgstr "Inte CMS-innehåll"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Detalj"
@@ -1227,6 +1216,20 @@ msgstr "Aktuell"
 msgid "Error fetching translation states"
 msgstr "Fel vid hämtning av översättningsstatus"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Använd piltangenterna för att navigera. Tryck på Alt och piltangenterna för "
+"att ändra ordningen."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Flyttad till position %{position} av %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Indrag minskat till nivå %{level}, position %{position} av %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Indrag ökat till nivå %{level}, position %{position} av %{total}"
+
 msgid "Error adding root page"
 msgstr "Fel vid tillägg av rotsida"
 
@@ -1242,6 +1245,15 @@ msgstr "Fel vid hämtning av sidor"
 msgid "Error searching pages"
 msgstr "Fel vid sökning av sidor"
 
+msgid "Reload page tree"
+msgstr "Ladda om sidträdet"
+
+msgid "Add page"
+msgstr "Lägg till sida"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Översätter %{done} av %{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} minut"
@@ -1250,42 +1262,17 @@ msgstr[1] "%{num} minuter"
 msgid "Translating into %{langs}"
 msgstr "Översätter till %{langs}"
 
-msgid "Add page"
-msgstr "Lägg till sida"
-
-msgid "Reload page tree"
-msgstr "Ladda om sidträdet"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Översätter %{done} av %{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"Använd piltangenterna för att navigera. Tryck på Alt och piltangenterna för "
-"att ändra ordningen."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "Flyttad till position %{position} av %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "Indrag minskat till nivå %{level}, position %{position} av %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "Indrag ökat till nivå %{level}, position %{position} av %{total}"
-
 msgid "Toggle child nodes"
 msgstr "Visa/dölj underordnade noder"
 
 msgid "Hidden in navigation"
 msgstr "Dold i navigering"
 
+msgid "Restore"
+msgstr "Återställ"
+
 msgid "Create"
 msgstr "Skapa"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Tillämpa åtkomstinställningarna på %{num} sida."
-msgstr[1] "Tillämpa åtkomstinställningarna på %{num} sidor."
 
 msgid "Password"
 msgstr "Lösenord"
@@ -1296,14 +1283,20 @@ msgstr "Dölj lösenordet"
 msgid "Show password"
 msgstr "Visa lösenord"
 
+msgid "Publish"
+msgstr "Publicera"
+
+msgid "Publish & Close"
+msgstr "Publicera och stäng"
+
+msgid "Schedule"
+msgstr "Schemalägg"
+
+msgid "Schedule & Close"
+msgstr "Schemalägg och stäng"
+
 msgid "You are not signed in yet"
 msgstr "Du är inte inloggad ännu"
-
-msgid "Session expired"
-msgstr "Sessionen har gått ut"
-
-msgid "Logout"
-msgstr "Logga ut"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1338,9 +1331,6 @@ msgstr "Endast element på %{lang}"
 
 msgid "Uncategorized"
 msgstr "Okategoriserad"
-
-msgid "Error fetching content elements"
-msgstr "Fel vid hämtning av innehållselement"
 
 msgid "General"
 msgstr "Allmänt"
@@ -1396,6 +1386,9 @@ msgstr "Ny rad"
 msgid "Recall previous messages"
 msgstr "Hämta tidigare meddelanden"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Rad %{row}, kolumn %{col}"
+
 msgid "Translate into"
 msgstr "Översätt till"
 
@@ -1434,20 +1427,17 @@ msgstr "Förkasta"
 msgid "Save & leave"
 msgstr "Spara och lämna"
 
-msgid "Failed to load user"
-msgstr "Det gick inte att ladda användaren"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Utloggningen misslyckades"
+msgid "Not available for this content element"
+msgstr "Ej tillgängligt för detta innehållselement"
 
-msgid "Toggle light/dark mode"
-msgstr "Växla mellan ljus- och mörkerläge"
+msgid "Error splitting text"
+msgstr "Fel vid delning av text"
 
-msgid "Switch language"
-msgstr "Byt språk"
-
-msgid "User menu"
-msgstr "Användarmeny"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Element som ändrades under förbättringen behölls oförändrade"
@@ -1455,11 +1445,14 @@ msgstr "Element som ändrades under förbättringen behölls oförändrade"
 msgid "Error refining content"
 msgstr "Fel vid förbättring av innehåll"
 
-msgid "Element not found"
-msgstr "Elementet hittades inte"
-
 msgid "Element is already shared"
 msgstr "Elementet är redan delat"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Kan inte göra elementet delat"
@@ -1467,20 +1460,32 @@ msgstr "Kan inte göra elementet delat"
 msgid "Element is not shared"
 msgstr "Elementet är inte delat"
 
-msgid "Element published successfully"
-msgstr "Elementet har publicerats"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Elementet är schemalagt för publicering %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Fel vid publicering av element"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Fel vid publicering av delat element"
+
+msgid "Error fetching file"
+msgstr "Fel vid hämtning av fil"
 
 msgid "File published successfully"
 msgstr "Filen har publicerats"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Filen är schemalagd för publicering %{date}"
+
+msgid "Error publishing file"
+msgstr "Fel vid publicering av fil"
+
+msgid "Error fetching page"
+msgstr "Fel vid hämtning av sida"
 
 msgid "Page published successfully"
 msgstr "Sidan har publicerats"
@@ -1503,26 +1508,14 @@ msgstr "Inga versionsdata tillgängliga"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Det finns ogiltiga fält, vänligen åtgärda felen först"
 
-msgid "Error recording audio"
-msgstr "Fel vid ljudinspelning"
-
 msgid "Value must be a hex color code"
 msgstr "Värdet måste vara en hexfärgkod"
 
 msgid "File is required"
 msgstr "Fil krävs"
 
-msgid "Add file from URL"
-msgstr "Lägg till fil från URL"
-
-msgid "Create file"
-msgstr "Skapa fil"
-
-msgid "Upload file"
-msgstr "Ladda upp fil"
-
-msgid "Drop file here to upload"
-msgstr "Släpp filen här för att ladda upp"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "namn"
@@ -1530,20 +1523,35 @@ msgstr "namn"
 msgid "description"
 msgstr "beskrivning"
 
-msgid "Drop files here"
-msgstr "Släpp filer här"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Plats på kartan"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Klicka på kartan för att ange platsen"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Rensa plats"
 
 msgid "Value has invalid format"
 msgstr "Värdet har ogiltigt format"
+
+msgid "Insert before"
+msgstr "Infoga före"
+
+msgid "Insert after"
+msgstr "Infoga efter"
 
 msgid "Move column"
 msgstr "Flytta kolumn"
@@ -1554,11 +1562,11 @@ msgstr "Kolumnåtgärder"
 msgid "Move row"
 msgstr "Flytta rad"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Rad %{row}, kolumn %{col}"
-
 msgid "Row actions"
 msgstr "Radåtgärder"
+
+msgid "Not a valid URL"
+msgstr "Inte en giltig URL"
 
 msgid "None"
 msgstr "Ingen"
@@ -1569,9 +1577,6 @@ msgstr "Sponsrad"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Inte en giltig URL"
-
 msgid "Invalid URL schema configuration"
 msgstr "Ogiltig konfiguration av URL-schema"
 
@@ -1581,33 +1586,34 @@ msgstr "Inga sidor hittades"
 msgid "Link attribute"
 msgstr "Länkattribut"
 
-msgid "Unsupported file type"
-msgstr "Filtypen stöds inte"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Översätt beskrivningar"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Beskrivningar för %{num} fil översatta"
+msgstr[1] "Beskrivningar för %{num} filer översatta"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Fel vid översättning av beskrivningar efter %{done} av %{total} filer"
+
+msgid "Error translating descriptions"
+msgstr "Fel vid översättning av beskrivningar"
+
+msgid "No missing descriptions to translate"
+msgstr "Inga saknade beskrivningar att översätta"
 
 msgid "Connection failed, please try again"
 msgstr "Anslutningen misslyckades, försök igen"
 
 msgid "Login failed"
 msgstr "Inloggningen misslyckades"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Antal pixlar som läggs till på denna sida av bilden"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Upptill"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Vänster"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Höger"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Nedtill"
 
 msgid "Error erasing image part"
 msgstr "Fel vid radering av bilddel"
@@ -1624,16 +1630,101 @@ msgstr "Fel vid utökning av bilden"
 msgid "Error upscaling image"
 msgstr "Fel vid ökning av bildens upplösning"
 
+msgid "Error trashing page"
+msgstr "Fel vid flytt av sidan till papperskorgen"
+
+msgid "Error restoring page"
+msgstr "Fel vid återställning av sida"
+
+msgid "Error purging page"
+msgstr "Fel vid permanent borttagning av sidan"
+
+msgid "Error saving page"
+msgstr "Fel vid lagring av sida"
+
+msgid "Error trashing shared element"
+msgstr "Fel vid flytt av det delade elementet till papperskorgen"
+
+msgid "Error restoring shared element"
+msgstr "Fel vid återställning av delat element"
+
+msgid "Error purging shared element"
+msgstr "Fel vid permanent borttagning av det delade elementet"
+
+msgid "Error saving shared element"
+msgstr "Det gick inte att spara delat element"
+
+msgid "Error fetching shared elements"
+msgstr "Fel vid hämtning av delade element"
+
+msgid "Error trashing file"
+msgstr "Fel vid flytt av filen till papperskorgen"
+
+msgid "Error restoring file"
+msgstr "Fel vid återställning av fil"
+
+msgid "Error purging file"
+msgstr "Fel vid permanent borttagning av filen"
+
+msgid "Error fetching files"
+msgstr "Fel vid hämtning av filer"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "Flyttad till papperskorgen"
 msgstr[1] "%{num} poster flyttade till papperskorgen"
 
-msgid "publish"
-msgstr "publicering"
+msgid "Delete"
+msgstr "Radera"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI kan skapa en sida och innehåll baserat på dina instruktioner och lägga "
+"till det i sidträdet"
+
+msgid "Generate page based on prompt"
+msgstr "Generera sida baserat på prompt"
+
+msgid "view"
+msgstr "Vy"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "status"
+msgstr "status"
 
 msgid "All"
 msgstr "Alla"
+
+msgid "Enabled"
+msgstr "Aktiverad"
+
+msgid "Hidden"
+msgstr "Dold"
+
+msgid "Disabled"
+msgstr "Inaktiverad"
+
+msgid "cache"
+msgstr "cache"
+
+msgid "No cache"
+msgstr "Ingen cache"
+
+msgid "translation"
+msgstr "översättning"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr "AI kan hitta och hantera delade element baserat på dina instruktioner"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "AI kan hitta och hantera mediefiler baserat på dina instruktioner"
+
+msgid "publish"
+msgstr "publicering"
 
 msgid "Scheduled"
 msgstr "Schemalagd"
@@ -1653,46 +1744,54 @@ msgstr "Endast i papperskorgen"
 msgid "Edited by me"
 msgstr "Redigerad av mig"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "språk"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Sammanfogad med ändringar från %{editor}"
 
-msgid "No cache"
-msgstr "Ingen cache"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} timme"
 msgstr[1] "%{num} timmar"
 
-msgid "Disabled"
-msgstr "Inaktiverad"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Aktivera"
 
-msgid "Enabled"
-msgstr "Aktiverad"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Inaktivera"
 
-msgid "Error saving page"
-msgstr "Fel vid lagring av sida"
+msgid "Clear cache"
+msgstr "Rensa cache"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Sidor raderas bara som hela sidor på sitt källspråk"
 
-msgid "Error trashing page"
-msgstr "Fel vid flytt av sidan till papperskorgen"
+msgid "Ignore changes"
+msgstr "Ignorera ändringar"
+
+msgid "Delete this language"
+msgstr "Radera detta språk"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Sidor på sitt källspråk raderas endast som hela sidor"
+
+msgid "Restore this language"
+msgstr "Återställ detta språk"
+
+msgid "Purge language"
+msgstr "Radera språk permanent"
 
 msgid "Error restoring language"
 msgstr "Fel vid återställning av språk"
 
-msgid "Error restoring page"
-msgstr "Fel vid återställning av sida"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Alla undersidor till dessa sidor tas också bort permanent."
-
-msgid "Error purging page"
-msgstr "Fel vid permanent borttagning av sidan"
 
 msgid "Cache cleared"
 msgstr "Cache rensad"
@@ -1710,6 +1809,9 @@ msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num} sida kunde inte uppdateras"
 msgstr[1] "%{num} sidor kunde inte uppdateras"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Massändringar av sidor är begränsade till %{count} sidor"
+
 msgid "Insert"
 msgstr "Infoga"
 
@@ -1725,9 +1827,6 @@ msgstr "Efter"
 msgid "Error inserting page"
 msgstr "Fel vid infogning av sida"
 
-msgid "Error fetching page"
-msgstr "Fel vid hämtning av sida"
-
 msgid "Error copying page"
 msgstr "Fel vid kopiering av sida"
 
@@ -1736,6 +1835,33 @@ msgstr "Fel vid flyttning av sida"
 
 msgid "Page moved"
 msgstr "Sidan flyttad"
+
+msgid "Paste before"
+msgstr "Klistra in före"
+
+msgid "Paste after"
+msgstr "Klistra in efter"
+
+msgid "Access roles updated"
+msgstr "Åtkomstroller uppdaterade"
+
+msgid "Error updating access roles"
+msgstr "Fel vid uppdatering av åtkomstroller"
+
+msgid "Backend roles updated"
+msgstr "Backend-roller uppdaterade"
+
+msgid "Error updating CMS permissions"
+msgstr "Fel vid uppdatering av CMS-behörigheter"
+
+msgid "All languages"
+msgstr "Alla språk"
+
+msgid "No languages"
+msgstr "Inga språk"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Fel vid kontroll av sessionen, försök igen"
@@ -1779,6 +1905,18 @@ msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "Högst %{num} rad tillåts"
 msgstr[1] "Högst %{num} rader tillåts"
 
+msgid "Done"
+msgstr "Klart"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Svaret avbröts och kan vara ofullständigt."
+
+msgid "Sorry, something went wrong."
+msgstr "Tyvärr, något gick fel."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Behörighet nekad"
 
@@ -1801,6 +1939,21 @@ msgstr[1] "%{num} översättningar misslyckades"
 
 msgid "Translation finished"
 msgstr "Översättningen är klar"
+
+msgid "Users"
+msgstr "Användare"
+
+msgid "Go to pages"
+msgstr "Gå till sidor"
+
+msgid "Go to media"
+msgstr "Gå till media"
+
+msgid "Go to shared elements"
+msgstr "Gå till delade element"
+
+msgid "Go to users"
+msgstr "Gå till användare"
 
 msgctxt "cs"
 msgid "main"
@@ -1882,9 +2035,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Finns redan"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "Sidor på sitt källspråk raderas endast som hela sidor"
-
 msgid "Delete language"
 msgstr "Radera språk"
 
@@ -1923,36 +2073,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Inget att översätta, sidan är aktuell eller översätts redan"
 
-msgid "Error adding access value"
-msgstr "Det gick inte att lägga till åtkomstvärde"
+msgid "usage"
+msgstr "användning"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Befintliga begränsningar ändras inte och kommer att fortsätta att referera "
-"till de permanent borttagna åtkomstvärdena."
+msgid "Used by pages"
+msgstr "Används av sidor"
 
-msgid "Error purging access values"
-msgstr "Fel vid permanent borttagning av åtkomstvärden"
+msgid "Unused"
+msgstr "Oanvända"
 
 msgid "Roles"
 msgstr "Roller"
-
-msgid "Add access value"
-msgstr "Lägg till åtkomstvärde"
-
-msgid "Access value"
-msgstr "Åtkomstvärde"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Rollnamn som kan tilldelas sidor och användare"
-
-msgid "Add"
-msgstr "Lägg till"
-
-msgid "Error fetching element"
-msgstr "Fel vid hämtning av element"
 
 msgid "Element saved successfully"
 msgstr "Elementet har sparats"
@@ -1960,34 +2091,16 @@ msgstr "Elementet har sparats"
 msgid "Error saving element"
 msgstr "Fel vid lagring av element"
 
-msgid "Element"
-msgstr "Element"
+msgid "File saved successfully"
+msgstr "Filen har sparats"
 
-msgid "Used by"
-msgstr "Används av"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr "AI kan hitta och hantera delade element baserat på dina instruktioner"
+msgid "Replace file"
+msgstr "Ersätt fil"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Tryck på Enter eller pilen för att öppna AI-assistenten och finslipa "
 "innehållet i en chatt"
-
-msgid "Error fetching file"
-msgstr "Fel vid hämtning av fil"
-
-msgid "File saved successfully"
-msgstr "Filen har sparats"
-
-msgid "File"
-msgstr "Fil"
-
-msgid "Replace file"
-msgstr "Ersätt fil"
-
-msgid "AI can find and manage media files based on your input"
-msgstr "AI kan hitta och hantera mediefiler baserat på dina instruktioner"
 
 msgid "Invalid e-mail address"
 msgstr "Ogiltig e-postadress"
@@ -2014,9 +2127,6 @@ msgstr "Vänta tills språket har bytts"
 msgid "Page saved successfully"
 msgstr "Sidan har sparats"
 
-msgid "Page"
-msgstr "Sida"
-
 msgid "Source"
 msgstr "Källa"
 
@@ -2027,45 +2137,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redigerare"
 
-msgid "view"
-msgstr "Vy"
+#~ msgid "Removed"
+#~ msgstr "Borttaget"
 
-msgid "List"
-msgstr "Lista"
+#~ msgid "Added"
+#~ msgstr "Tillagt"
 
-msgid "status"
-msgstr "status"
+#~ msgid "Updated by other editor"
+#~ msgstr "Uppdaterad av en annan redaktör"
 
-msgid "Hidden"
-msgstr "Dold"
+#~ msgid "Overwritten"
+#~ msgstr "Överskriven"
 
-msgid "cache"
-msgstr "cache"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Transkription är endast tillgänglig för ljud- och videofiler"
 
-msgid "translation"
-msgstr "översättning"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Skala %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Generera sida baserat på prompt"
+#~ msgid "Previous edit"
+#~ msgstr "Föregående redigering"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"AI kan skapa en sida och innehåll baserat på dina instruktioner och lägga "
-"till det i sidträdet"
+#~ msgid "No video element found"
+#~ msgstr "Inget videoelement hittades"
 
-msgid "usage"
-msgstr "användning"
+#~ msgid "Apply recursively"
+#~ msgstr "Tillämpa rekursivt"
 
-msgid "Used by pages"
-msgstr "Används av sidor"
+#~ msgid "Element not found"
+#~ msgstr "Elementet hittades inte"
 
-msgid "Unused"
-msgstr "Oanvända"
+#~ msgid "Element published successfully"
+#~ msgstr "Elementet har publicerats"
 
-msgid "verified"
-msgstr "verifierad"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Elementet är schemalagt för publicering %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Fel vid publicering av element"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Fel vid hämtning av element"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Sidvisningar och besök"

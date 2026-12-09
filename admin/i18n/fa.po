@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "خطا در رونویسی فایل"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "خطا در ترجمه متن‌ها"
 
@@ -30,11 +33,20 @@ msgstr "خطا در تغییر زبان"
 msgid "The chat assistant is not available."
 msgstr "دستیار گفتگو در دسترس نیست."
 
+msgid "Session expired"
+msgstr "نشست منقضی شد"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "پاسخی در حال تولید است. لطفاً تا پایان آن صبر کنید."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "تعداد درخواست‌ها بیش از حد است. لطفاً کمی صبر کنید و دوباره تلاش کنید."
+
+msgid "Error copying to clipboard"
+msgstr "خطا در کپی به کلیپ‌بورد"
+
+msgid "Copied to clipboard"
+msgstr "در کلیپ‌بورد کپی شد"
 
 msgid "Open commands"
 msgstr "باز کردن فرمان‌ها"
@@ -84,59 +96,54 @@ msgstr "برش صفحه"
 msgid "Paste page"
 msgstr "جای‌گذاری صفحه"
 
-msgid "Pages"
-msgstr "صفحه‌ها"
+msgid "Error adding access value"
+msgstr "خطا در افزودن مقدار دسترسی"
 
-msgid "Go to pages"
-msgstr "رفتن به صفحه‌ها"
+msgid "Add access value"
+msgstr "افزودن مقدار دسترسی"
 
-msgid "Media"
-msgstr "رسانه"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "رفتن به رسانه"
+msgid "Access value"
+msgstr "مقدار دسترسی"
 
-msgid "Shared elements"
-msgstr "عناصر مشترک"
+msgid "Role name which can be assigned to pages and users"
+msgstr "نام نقشی که می‌توان به صفحه‌ها و کاربران اختصاص داد"
 
-msgid "Go to shared elements"
-msgstr "رفتن به عناصر مشترک"
+msgid "Cancel"
+msgstr "لغو"
 
-msgid "Users"
-msgstr "کاربران"
+msgid "Add"
+msgstr "افزودن"
 
-msgid "Go to users"
-msgstr "رفتن به کاربران"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"محدودیت‌های موجود تغییر نمی‌کنند و همچنان به مقادیر دسترسیِ حذف‌شده ارجاع خواهند "
+"داد."
 
-msgid "All languages"
-msgstr "همه زبان‌ها"
+msgid "Error purging access values"
+msgstr "خطا در حذف دائمی مقادیر دسترسی"
 
-msgid "Selected languages"
-msgstr "زبان‌های انتخاب‌شده"
+msgid "Toggle selection"
+msgstr "تغییر وضعیت انتخاب"
 
-msgid "No languages"
-msgstr "هیچ زبانی"
+msgid "Purge"
+msgstr "حذف دائمی"
 
-msgid "Access roles updated"
-msgstr "نقش‌های دسترسی به‌روزرسانی شد"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "نقش‌های بخش مدیریت به‌روزرسانی شد"
-
-msgid "Error updating access roles"
-msgstr "خطا در به‌روزرسانی نقش‌های دسترسی"
-
-msgid "Error updating CMS permissions"
-msgstr "خطا در به‌روزرسانی مجوزهای CMS"
-
-msgid "User created"
-msgstr "کاربر ایجاد شد"
+msgid "No entries found"
+msgstr "موردی یافت نشد"
 
 msgid "Error creating user"
 msgstr "خطا در ایجاد کاربر"
 
-msgid "Error fetching access roles"
-msgstr "خطا در دریافت نقش‌های دسترسی"
+msgid "User created"
+msgstr "کاربر ایجاد شد"
 
 msgid "Error fetching user access roles"
 msgstr "خطا در دریافت نقش‌های دسترسی کاربر"
@@ -184,14 +191,17 @@ msgstr "زبان‌های قابل ویرایش"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "زبان‌های صفحات، عناصر و فایل‌هایی که کاربر می‌تواند تغییر دهد"
 
-msgid "No entries found"
-msgstr "موردی یافت نشد"
+msgid "Selected languages"
+msgstr "زبان‌های انتخاب‌شده"
 
 msgid "Actions"
 msgstr "عملیات"
 
 msgid "Close"
 msgstr "بستن"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "چه کاری می‌توانم برای شما انجام دهم؟"
@@ -208,11 +218,26 @@ msgstr "نمایش راهنما"
 msgid "Send"
 msgstr "ارسال"
 
-msgid "Dictate"
-msgstr "دیکته"
-
 msgid "Help"
 msgstr "راهنما"
+
+msgid "Failed to load user"
+msgstr "بارگذاری کاربر ناموفق بود"
+
+msgid "Logout failed"
+msgstr "خروج ناموفق بود"
+
+msgid "Toggle light/dark mode"
+msgstr "تغییر حالت روشن/تیره"
+
+msgid "Switch language"
+msgstr "تغییر زبان"
+
+msgid "User menu"
+msgstr "منوی کاربر"
+
+msgid "Logout"
+msgstr "خروج"
 
 msgid "Used elements"
 msgstr "عناصر استفاده‌شده"
@@ -235,6 +260,9 @@ msgstr "ویرایشگر"
 msgid "created"
 msgstr "ایجاد شده"
 
+msgid "verified"
+msgstr "تأییدشده"
+
 msgid "updated"
 msgstr "به‌روزرسانی شده"
 
@@ -256,6 +284,9 @@ msgstr "پیکربندی"
 msgid "Content"
 msgstr "محتوا"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "تعارض‌ها از سوی %{editor}"
 
@@ -268,12 +299,6 @@ msgstr "بازگرداندن"
 msgid "Changes"
 msgstr "تغییرات"
 
-msgid "Removed"
-msgstr "حذف‌شده"
-
-msgid "Added"
-msgstr "افزوده‌شده"
-
 msgid "Use theirs"
 msgstr "استفاده از نسخه دیگر"
 
@@ -283,27 +308,11 @@ msgstr "حفظ نسخه من"
 msgid "Merge both"
 msgstr "ادغام هر دو"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "پاسخ قطع شد و ممکن است ناقص باشد."
-
-msgid "Sorry, something went wrong."
-msgstr "متأسفیم، مشکلی پیش آمد."
-
-msgid "Done"
-msgstr "انجام شد"
-
 msgid "AI Assistant"
 msgstr "دستیار هوش مصنوعی"
 
 msgid "New chat"
 msgstr "گفتگوی جدید"
-
-msgid "Thinking ..."
-msgstr "در حال فکر کردن ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "کپی"
 
 msgid "Send a message ..."
 msgstr "پیامی بفرستید ..."
@@ -314,11 +323,30 @@ msgstr "پیام گفتگو"
 msgid "Stop"
 msgstr "توقف"
 
+msgid "Thinking ..."
+msgstr "در حال فکر کردن ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "کپی"
+
 msgid "Go to"
 msgstr "رفتن به"
 
+msgid "Pages"
+msgstr "صفحه‌ها"
+
+msgid "Media"
+msgstr "رسانه"
+
+msgid "Shared elements"
+msgstr "عناصر مشترک"
+
 msgid "New"
 msgstr "جدید"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "فرمان‌ها"
@@ -338,9 +366,6 @@ msgstr "جستجو ناموفق بود، لطفاً دوباره تلاش کنی
 msgid "No results"
 msgstr "نتیجه‌ای یافت نشد"
 
-msgid "Purge"
-msgstr "حذف دائمی"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -348,11 +373,11 @@ msgid_plural ""
 msgstr[0] "مورد زیر برای همیشه حذف می‌شود و قابل بازیابی نیست:"
 msgstr[1] "%{num} مورد زیر برای همیشه حذف می‌شوند و قابل بازیابی نیستند:"
 
-msgid "Cancel"
-msgstr "لغو"
-
 msgid "Menu"
 msgstr "منو"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "مشاهده تاریخچه"
@@ -360,20 +385,35 @@ msgstr "مشاهده تاریخچه"
 msgid "View merge changes"
 msgstr "مشاهده تغییرات ادغام"
 
-msgid "Publish"
-msgstr "انتشار"
-
-msgid "Publish & Close"
-msgstr "انتشار و بستن"
-
-msgid "Schedule"
-msgstr "زمان‌بندی"
-
-msgid "Schedule & Close"
-msgstr "زمان‌بندی و بستن"
-
 msgid "Toggle side menu"
 msgstr "نمایش/پنهان کردن منوی کناری"
+
+msgid "Name"
+msgstr "نام"
+
+msgid "Type"
+msgstr "نوع"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "عناصر"
+
+msgid "Versions"
+msgstr "نسخه‌ها"
+
+msgid "Published"
+msgstr "منتشرشده"
+
+msgid "Element"
+msgstr "عنصر"
+
+msgid "File"
+msgstr "فایل"
+
+msgid "Page"
+msgstr "صفحه"
 
 msgid "yes"
 msgstr "بله"
@@ -381,29 +421,23 @@ msgstr "بله"
 msgid "no"
 msgstr "خیر"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "خطا در دریافت ارجاع‌ها"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "نام"
 
 msgid "Restricted"
 msgstr "محدودشده"
 
-msgid "Elements"
-msgstr "عناصر"
+msgid "Used by"
+msgstr "استفاده‌شده در"
 
-msgid "Type"
-msgstr "نوع"
+msgid "Error recording audio"
+msgstr "خطا در ضبط صدا"
 
-msgid "Versions"
-msgstr "نسخه‌ها"
-
-msgid "Published"
-msgstr "منتشرشده"
+msgid "Dictate"
+msgstr "دیکته"
 
 msgid "Edit properties"
 msgstr "ویرایش ویژگی‌ها"
@@ -432,44 +466,17 @@ msgstr ""
 msgid "Error adding shared element"
 msgstr "خطا در افزودن عنصر مشترک"
 
-msgid "Error trashing shared element"
-msgstr "خطا در انتقال عنصر مشترک به سطل زباله"
-
-msgid "Error restoring shared element"
-msgstr "خطا در بازیابی عنصر مشترک"
-
-msgid "Error publishing shared element"
-msgstr "خطا در انتشار عنصر مشترک"
-
-msgid "Error purging shared element"
-msgstr "خطا در حذف دائمی عنصر مشترک"
-
-msgid "Error saving shared element"
-msgstr "خطا در ذخیره عنصر مشترک"
-
-msgid "Error fetching shared elements"
-msgstr "خطا در دریافت عناصر مشترک"
-
-msgid "Toggle selection"
-msgstr "تغییر وضعیت انتخاب"
+msgid "Reload elements"
+msgstr "بارگذاری مجدد عناصر"
 
 msgid "Add element"
 msgstr "افزودن عنصر"
-
-msgid "Reload elements"
-msgstr "بارگذاری مجدد عناصر"
 
 msgid "Translate"
 msgstr "ترجمه"
 
 msgid "Generate text"
 msgstr "تولید متن"
-
-msgid "Updated by other editor"
-msgstr "به‌روزرسانی‌شده توسط ویرایشگر دیگر"
-
-msgid "Overwritten"
-msgstr "بازنویسی‌شده"
 
 msgid "Mobile"
 msgstr "موبایل"
@@ -507,8 +514,35 @@ msgstr "ویرایش"
 msgid "Remove"
 msgstr "برداشتن"
 
-msgid "Error adding file %{path}"
-msgstr "خطا در افزودن فایل %{path}"
+msgid "Unsupported file type"
+msgstr "نوع فایل پشتیبانی نمی‌شود"
+
+msgid "Add files"
+msgstr "افزودن فایل‌ها"
+
+msgid "Add file"
+msgstr "افزودن فایل"
+
+msgid "Add files from URLs"
+msgstr "افزودن فایل‌ها از URLها"
+
+msgid "Add file from URL"
+msgstr "افزودن فایل از URL"
+
+msgid "Create file"
+msgstr "ایجاد فایل"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "بارگذاری فایل"
+
+msgid "Drop files here"
+msgstr "فایل‌ها را اینجا رها کنید"
+
+msgid "Drop file here to upload"
+msgstr "فایل را برای بارگذاری اینجا رها کنید"
 
 msgid "Error creating file"
 msgstr "خطا در ایجاد فایل"
@@ -534,20 +568,29 @@ msgstr "تصاویر استفاده‌شده"
 msgid "Select images"
 msgstr "انتخاب تصاویر"
 
-msgid "Error copying to clipboard"
-msgstr "خطا در کپی به کلیپ‌بورد"
-
-msgid "Copied to clipboard"
-msgstr "در کلیپ‌بورد کپی شد"
-
 msgid "Error describing file"
 msgstr "خطا در توصیف فایل"
 
+msgid "Descriptions"
+msgstr "توضیحات"
+
+msgid "Description (%{lang})"
+msgstr "توضیحات (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"متن جایگزین برای صفحه‌خوان‌ها و موتورهای جستجو، که به‌عنوان زیرنویس تصویر نیز "
+"استفاده می‌شود"
+
+msgid "Translate text"
+msgstr "ترجمه متن"
+
+msgid "Generate description"
+msgstr "تولید توضیحات"
+
 msgid "Error saving file"
 msgstr "خطا در ذخیره فایل"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "رونویسی فقط برای فایل‌های صوتی و ویدیویی در دسترس است"
 
 msgid "Name to find the file in the media list"
 msgstr "نامی برای یافتن فایل در فهرست رسانه"
@@ -559,111 +602,14 @@ msgstr ""
 msgid "Copy URL"
 msgstr "کپی URL"
 
-msgid "Descriptions"
-msgstr "توضیحات"
-
-msgid "Translate text"
-msgstr "ترجمه متن"
-
-msgid "Generate description"
-msgstr "تولید توضیحات"
-
-msgid "Description (%{lang})"
-msgstr "توضیحات (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr ""
-"متن جایگزین برای صفحه‌خوان‌ها و موتورهای جستجو، که به‌عنوان زیرنویس تصویر نیز "
-"استفاده می‌شود"
-
-msgid "Transcriptions"
-msgstr "رونویسی‌ها"
-
-msgid "Transcribe file content"
-msgstr "رونویسی محتوای فایل"
-
-msgid "Transcription (%{lang})"
-msgstr "رونویسی (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"متن گفتاری در قالب WebVTT، که به‌صورت زیرنویس و متن پیاده‌شده نمایش داده می‌شود"
-
-msgid "Original ratio"
-msgstr "نسبت اصلی"
-
-msgid "No ratio"
-msgstr "بدون نسبت"
-
-msgid "Square"
-msgstr "مربع"
-
 msgid "Error downloading image"
 msgstr "خطا در دانلود تصویر"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "خطا در ویرایش تصویر"
-
-msgid "Select area"
-msgstr "انتخاب ناحیه"
-
-msgid "Crop selected area"
-msgstr "برش ناحیه انتخاب‌شده"
-
-msgid "Erase selected area"
-msgstr "پاک کردن ناحیه انتخاب‌شده"
-
-msgid "Edit image"
-msgstr "ویرایش تصویر"
-
-msgid "Describe the changes"
-msgstr "تغییرات را توصیف کنید"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "توصیف کنید چه چیزی در تصویر باید تغییر کند، مثلاً آسمان را آبی کن"
-
-msgid "Remove background"
-msgstr "حذف پس‌زمینه"
-
-msgid "Expand image"
-msgstr "گسترش تصویر"
-
-msgid "Upscale image"
-msgstr "افزایش وضوح تصویر"
-
-msgid "Scale %{factor}"
-msgstr "مقیاس %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "چرخش پادساعتگرد"
-
-msgid "Rotate clockwise"
-msgstr "چرخش ساعتگرد"
-
-msgid "Flip horizontally"
-msgstr "قرینه افقی"
-
-msgid "Flip vertically"
-msgstr "قرینه عمودی"
-
-msgid "Convert to monochrome"
-msgstr "تبدیل به سیاه‌وسفید"
-
-msgid "Download"
-msgstr "دانلود"
-
-msgid "Undo"
-msgstr "واگرد"
-
-msgid "Previous edit"
-msgstr "ویرایش قبلی"
-
-msgid "Original"
-msgstr "اصلی"
-
-msgid "No video element found"
-msgstr "هیچ عنصر ویدیویی یافت نشد"
 
 msgid "Video not loaded yet"
 msgstr "ویدیو هنوز بارگذاری نشده است"
@@ -692,43 +638,76 @@ msgstr "استفاده به‌عنوان تصویر جلد"
 msgid "Upload cover image"
 msgstr "بارگذاری تصویر جلد"
 
-msgid "Error trashing file"
-msgstr "خطا در انتقال فایل به سطل زباله"
+msgid "Original ratio"
+msgstr "نسبت اصلی"
 
-msgid "Error restoring file"
-msgstr "خطا در بازیابی فایل"
+msgid "No ratio"
+msgstr "بدون نسبت"
 
-msgid "Error publishing file"
-msgstr "خطا در انتشار فایل"
+msgid "Square"
+msgstr "مربع"
 
-msgid "Error purging file"
-msgstr "خطا در حذف دائمی فایل"
+msgid "Rotate counter-clockwise"
+msgstr "چرخش پادساعتگرد"
 
-msgid "Error fetching files"
-msgstr "خطا در دریافت فایل‌ها"
+msgid "Rotate clockwise"
+msgstr "چرخش ساعتگرد"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "توضیحات %{num} فایل ترجمه شد"
-msgstr[1] "توضیحات %{num} فایل ترجمه شد"
+msgid "Flip horizontally"
+msgstr "قرینه افقی"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "خطا در ترجمه توضیحات پس از %{done} از %{total} فایل"
+msgid "Flip vertically"
+msgstr "قرینه عمودی"
 
-msgid "Error translating descriptions"
-msgstr "خطا در ترجمه توضیحات"
+msgid "Convert to monochrome"
+msgstr "تبدیل به سیاه‌وسفید"
 
-msgid "No missing descriptions to translate"
-msgstr "هیچ توضیح ناموجودی برای ترجمه وجود ندارد"
+msgid "Select area"
+msgstr "انتخاب ناحیه"
 
-msgid "Translate descriptions"
-msgstr "ترجمه توضیحات"
+msgid "Crop selected area"
+msgstr "برش ناحیه انتخاب‌شده"
+
+msgid "Erase selected area"
+msgstr "پاک کردن ناحیه انتخاب‌شده"
+
+msgid "Edit image"
+msgstr "ویرایش تصویر"
+
+msgid "Remove background"
+msgstr "حذف پس‌زمینه"
+
+msgid "Expand image"
+msgstr "گسترش تصویر"
+
+msgid "Upscale image"
+msgstr "افزایش وضوح تصویر"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "دانلود"
+
+msgid "Undo"
+msgstr "واگرد"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "اصلی"
 
 msgid "Reload files"
 msgstr "بارگذاری مجدد فایل‌ها"
 
 msgid "Grid view"
 msgstr "نمای شبکه‌ای"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Protect access"
 msgstr "محافظت از دسترسی"
@@ -738,8 +717,27 @@ msgstr ""
 "فقط بازدیدکنندگانی که اجازه مشاهده صفحه حاوی این فایل را دارند می‌توانند آن "
 "را دانلود کنند"
 
-msgid "Add files"
-msgstr "افزودن فایل‌ها"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "رونویسی‌ها"
+
+msgid "Transcription (%{lang})"
+msgstr "رونویسی (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"متن گفتاری در قالب WebVTT، که به‌صورت زیرنویس و متن پیاده‌شده نمایش داده می‌شود"
+
+msgid "Transcribe file content"
+msgstr "رونویسی محتوای فایل"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "دست‌کم یکی از URLها بیش از ۲۵۵ نویسه است"
@@ -750,23 +748,20 @@ msgstr "دست‌کم یکی از فایل‌ها از نوع \"%{mime}*\" نی�
 msgid "The file is not of type \"%{mime}*\""
 msgstr "فایل از نوع \"%{mime}*\" نیست"
 
-msgid "Add files from URLs"
-msgstr "افزودن فایل‌ها از URLها"
-
-msgid "Add file"
-msgstr "افزودن فایل"
+msgid "Error adding file %{path}"
+msgstr "خطا در افزودن فایل %{path}"
 
 msgid "Enter one URL per line"
 msgstr "در هر خط یک URL وارد کنید"
+
+msgid "Enter URL"
+msgstr "URL را وارد کنید"
 
 msgid "URLs"
 msgstr "URLها"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "فایل‌ها از این URLها دانلود و به فهرست رسانه افزوده می‌شوند"
-
-msgid "Enter URL"
-msgstr "URL را وارد کنید"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "فایل از این URL دانلود و به فهرست رسانه افزوده می‌شود"
@@ -858,12 +853,6 @@ msgstr "بلوک افزوده شد"
 msgid "Block removed"
 msgstr "بلوک حذف شد"
 
-msgid "Keep current position"
-msgstr "حفظ موقعیت فعلی"
-
-msgid "Keep current value"
-msgstr "حفظ مقدار فعلی"
-
 msgid "Previous version: Latest saved version"
 msgstr "نسخه قبلی: آخرین نسخه ذخیره‌شده"
 
@@ -878,6 +867,12 @@ msgstr "بازگرداندن تغییرات انتخاب‌شده"
 
 msgid "Restore previous version"
 msgstr "بازیابی نسخه قبلی"
+
+msgid "Keep current position"
+msgstr "حفظ موقعیت فعلی"
+
+msgid "Keep current value"
+msgstr "حفظ مقدار فعلی"
 
 msgid "Previous value"
 msgstr "مقدار قبلی"
@@ -900,6 +895,9 @@ msgstr "پیش‌نمایش تصویر"
 msgid "Close preview"
 msgstr "بستن پیش‌نمایش"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "پیش‌نمایش جدول"
 
@@ -908,17 +906,36 @@ msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} ردیف نمایش داده نشد"
 msgstr[1] "%{num} ردیف نمایش داده نشد"
 
+msgid "Describe the changes"
+msgstr "تغییرات را توصیف کنید"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "توصیف کنید چه چیزی در تصویر باید تغییر کند، مثلاً آسمان را آبی کن"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "تعداد پیکسل‌هایی که به این سمت تصویر افزوده می‌شود"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "بالا"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "چپ"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "راست"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "پایین"
+
 msgid "Close navigation"
 msgstr "بستن ناوبری"
 
 msgid "Open navigation"
 msgstr "باز کردن ناوبری"
-
-msgid "Delete"
-msgstr "حذف"
-
-msgid "Restore"
-msgstr "بازیابی"
 
 msgid "Updated by another user"
 msgstr "به‌روزرسانی‌شده توسط کاربر دیگر"
@@ -969,6 +986,9 @@ msgstr "میان‌برهای صفحه‌کلید"
 msgid "Error changing page access"
 msgstr "خطا در تغییر دسترسی صفحه"
 
+msgid "Error fetching access roles"
+msgstr "خطا در دریافت نقش‌های دسترسی"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "تغییرات دسترسی بلافاصله پس از انقضای کش اعمال می‌شوند"
 
@@ -995,16 +1015,18 @@ msgid "Only visitors with one of these roles can view the page"
 msgstr ""
 "فقط بازدیدکنندگانی که یکی از این نقش‌ها را دارند می‌توانند صفحه را ببینند"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "تغییرات گروهی صفحات به %{count} صفحه محدود است"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Apply recursively"
-msgstr "اعمال بازگشتی"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "اعمال تنظیمات دسترسی بر %{num} صفحه."
+msgstr[1] "اعمال تنظیمات دسترسی بر %{num} صفحه."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "اعمال ویژگی‌های انتخاب‌شده بر %{num} صفحه."
-msgstr[1] "اعمال ویژگی‌های انتخاب‌شده بر %{num} صفحه."
+msgid "Error fetching content elements"
+msgstr "خطا در دریافت عناصر محتوا"
 
 msgid "Change status"
 msgstr "تغییر وضعیت"
@@ -1073,37 +1095,33 @@ msgstr "دامنه"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "دامنه‌ای که صفحه در آن در دسترس است، مثلاً example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "فعال کردن"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "اعمال ویژگی‌های انتخاب‌شده بر %{num} صفحه."
+msgstr[1] "اعمال ویژگی‌های انتخاب‌شده بر %{num} صفحه."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "غیرفعال کردن"
+msgid "Make shared"
+msgstr "مشترک کردن"
 
-msgid "Clear cache"
-msgstr "پاک کردن کش"
+msgid "Replace with local copy"
+msgstr "جایگزینی با نسخه محلی"
 
-msgid "Ignore changes"
-msgstr "نادیده گرفتن تغییرات"
+msgctxt "text element"
+msgid "Split"
+msgstr "تقسیم"
 
-msgid "Delete this language"
-msgstr "حذف این زبان"
+msgid "Merge"
+msgstr "ادغام"
 
-msgid "Restore this language"
-msgstr "بازیابی این زبان"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "برش"
 
-msgid "Purge language"
-msgstr "حذف دائمی زبان"
+msgid "Paste"
+msgstr "جای‌گذاری"
 
 msgid "Content element not found"
 msgstr "عنصر محتوا یافت نشد"
-
-msgid "Not available for this content element"
-msgstr "برای این عنصر محتوا در دسترس نیست"
-
-msgid "Error splitting text"
-msgstr "خطا در تقسیم متن"
 
 msgid "Describe the task you want to perform"
 msgstr "کاری را که می‌خواهید انجام شود توصیف کنید"
@@ -1120,40 +1138,8 @@ msgstr "هوش مصنوعی می‌تواند بر اساس ورودی شما م
 msgid "It can take a long time depending on the task and content size"
 msgstr "بسته به کار و حجم محتوا، ممکن است زمان زیادی طول بکشد"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "برش"
-
-msgid "Paste"
-msgstr "جای‌گذاری"
-
-msgid "Merge"
-msgstr "ادغام"
-
 msgid "Move element"
 msgstr "جابه‌جایی عنصر"
-
-msgid "Paste before"
-msgstr "جای‌گذاری قبل از"
-
-msgid "Paste after"
-msgstr "جای‌گذاری بعد از"
-
-msgid "Insert before"
-msgstr "درج قبل از"
-
-msgid "Insert after"
-msgstr "درج بعد از"
-
-msgid "Make shared"
-msgstr "مشترک کردن"
-
-msgid "Replace with local copy"
-msgstr "جایگزینی با نسخه محلی"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "تقسیم"
 
 msgid "Double-click to edit"
 msgstr "برای ویرایش دوبار کلیک کنید"
@@ -1163,6 +1149,9 @@ msgstr "حالت پیش‌نمایش"
 
 msgid "Not CMS content"
 msgstr "محتوای CMS نیست"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "جزئیات"
@@ -1233,38 +1222,6 @@ msgstr "به‌روز"
 msgid "Error fetching translation states"
 msgstr "خطا در دریافت وضعیت ترجمه‌ها"
 
-msgid "Error adding root page"
-msgstr "خطا در افزودن صفحه ریشه"
-
-msgid "Error translating page"
-msgstr "خطا در ترجمه صفحه"
-
-msgid "Error adding language"
-msgstr "خطا در افزودن زبان"
-
-msgid "Error fetching pages"
-msgstr "خطا در دریافت صفحه‌ها"
-
-msgid "Error searching pages"
-msgstr "خطا در جستجوی صفحه‌ها"
-
-msgid "%{num} minute"
-msgid_plural "%{num} minutes"
-msgstr[0] "%{num} دقیقه"
-msgstr[1] "%{num} دقیقه"
-
-msgid "Translating into %{langs}"
-msgstr "در حال ترجمه به %{langs}"
-
-msgid "Add page"
-msgstr "افزودن صفحه"
-
-msgid "Reload page tree"
-msgstr "بارگذاری مجدد درخت صفحات"
-
-msgid "Translating %{done} of %{total}"
-msgstr "در حال ترجمه %{done} از %{total}"
-
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "برای پیمایش از کلیدهای جهت‌نما استفاده کنید. برای تغییر ترتیب، Alt را همراه "
@@ -1281,19 +1238,49 @@ msgid "Indented to level %{level}, position %{position} of %{total}"
 msgstr ""
 "با افزایش تورفتگی به سطح %{level}، موقعیت %{position} از %{total} منتقل شد"
 
+msgid "Error adding root page"
+msgstr "خطا در افزودن صفحه ریشه"
+
+msgid "Error translating page"
+msgstr "خطا در ترجمه صفحه"
+
+msgid "Error adding language"
+msgstr "خطا در افزودن زبان"
+
+msgid "Error fetching pages"
+msgstr "خطا در دریافت صفحه‌ها"
+
+msgid "Error searching pages"
+msgstr "خطا در جستجوی صفحه‌ها"
+
+msgid "Reload page tree"
+msgstr "بارگذاری مجدد درخت صفحات"
+
+msgid "Add page"
+msgstr "افزودن صفحه"
+
+msgid "Translating %{done} of %{total}"
+msgstr "در حال ترجمه %{done} از %{total}"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} دقیقه"
+msgstr[1] "%{num} دقیقه"
+
+msgid "Translating into %{langs}"
+msgstr "در حال ترجمه به %{langs}"
+
 msgid "Toggle child nodes"
 msgstr "باز/بستن گره‌های فرزند"
 
 msgid "Hidden in navigation"
 msgstr "پنهان در ناوبری"
 
+msgid "Restore"
+msgstr "بازیابی"
+
 msgid "Create"
 msgstr "ایجاد"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "اعمال تنظیمات دسترسی بر %{num} صفحه."
-msgstr[1] "اعمال تنظیمات دسترسی بر %{num} صفحه."
 
 msgid "Password"
 msgstr "رمز عبور"
@@ -1304,14 +1291,20 @@ msgstr "پنهان کردن رمز عبور"
 msgid "Show password"
 msgstr "نمایش رمز عبور"
 
+msgid "Publish"
+msgstr "انتشار"
+
+msgid "Publish & Close"
+msgstr "انتشار و بستن"
+
+msgid "Schedule"
+msgstr "زمان‌بندی"
+
+msgid "Schedule & Close"
+msgstr "زمان‌بندی و بستن"
+
 msgid "You are not signed in yet"
 msgstr "شما هنوز وارد نشده‌اید"
-
-msgid "Session expired"
-msgstr "نشست منقضی شد"
-
-msgid "Logout"
-msgstr "خروج"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1346,9 +1339,6 @@ msgstr "فقط عناصر به %{lang}"
 
 msgid "Uncategorized"
 msgstr "دسته‌بندی‌نشده"
-
-msgid "Error fetching content elements"
-msgstr "خطا در دریافت عناصر محتوا"
 
 msgid "General"
 msgstr "عمومی"
@@ -1404,6 +1394,9 @@ msgstr "خط جدید"
 msgid "Recall previous messages"
 msgstr "فراخوانی پیام‌های قبلی"
 
+msgid "Row %{row}, column %{col}"
+msgstr "ردیف %{row}، ستون %{col}"
+
 msgid "Translate into"
 msgstr "ترجمه به"
 
@@ -1440,20 +1433,17 @@ msgstr "صرف‌نظر کردن"
 msgid "Save & leave"
 msgstr "ذخیره و خروج"
 
-msgid "Failed to load user"
-msgstr "بارگذاری کاربر ناموفق بود"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "خروج ناموفق بود"
+msgid "Not available for this content element"
+msgstr "برای این عنصر محتوا در دسترس نیست"
 
-msgid "Toggle light/dark mode"
-msgstr "تغییر حالت روشن/تیره"
+msgid "Error splitting text"
+msgstr "خطا در تقسیم متن"
 
-msgid "Switch language"
-msgstr "تغییر زبان"
-
-msgid "User menu"
-msgstr "منوی کاربر"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "عناصری که در حین بهبود تغییر کردند بدون تغییر حفظ شدند"
@@ -1461,11 +1451,14 @@ msgstr "عناصری که در حین بهبود تغییر کردند بدون 
 msgid "Error refining content"
 msgstr "خطا در بهبود محتوا"
 
-msgid "Element not found"
-msgstr "عنصر یافت نشد"
-
 msgid "Element is already shared"
 msgstr "عنصر از قبل مشترک است"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "امکان مشترک کردن عنصر وجود ندارد"
@@ -1473,20 +1466,32 @@ msgstr "امکان مشترک کردن عنصر وجود ندارد"
 msgid "Element is not shared"
 msgstr "عنصر مشترک نیست"
 
-msgid "Element published successfully"
-msgstr "عنصر با موفقیت منتشر شد"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "عنصر برای انتشار در %{date} زمان‌بندی شد"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "خطا در انتشار عنصر"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "خطا در انتشار عنصر مشترک"
+
+msgid "Error fetching file"
+msgstr "خطا در دریافت فایل"
 
 msgid "File published successfully"
 msgstr "فایل با موفقیت منتشر شد"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "فایل برای انتشار در %{date} زمان‌بندی شد"
+
+msgid "Error publishing file"
+msgstr "خطا در انتشار فایل"
+
+msgid "Error fetching page"
+msgstr "خطا در دریافت صفحه"
 
 msgid "Page published successfully"
 msgstr "صفحه با موفقیت منتشر شد"
@@ -1509,26 +1514,14 @@ msgstr "داده‌ای برای نسخه موجود نیست"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "فیلدهای نامعتبری وجود دارد، لطفاً ابتدا خطاها را برطرف کنید"
 
-msgid "Error recording audio"
-msgstr "خطا در ضبط صدا"
-
 msgid "Value must be a hex color code"
 msgstr "مقدار باید کد رنگ هگز باشد"
 
 msgid "File is required"
 msgstr "فایل الزامی است"
 
-msgid "Add file from URL"
-msgstr "افزودن فایل از URL"
-
-msgid "Create file"
-msgstr "ایجاد فایل"
-
-msgid "Upload file"
-msgstr "بارگذاری فایل"
-
-msgid "Drop file here to upload"
-msgstr "فایل را برای بارگذاری اینجا رها کنید"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "نام"
@@ -1536,20 +1529,35 @@ msgstr "نام"
 msgid "description"
 msgstr "توضیحات"
 
-msgid "Drop files here"
-msgstr "فایل‌ها را اینجا رها کنید"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "موقعیت روی نقشه"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "برای تعیین مکان روی نقشه کلیک کنید"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "پاک کردن مکان"
 
 msgid "Value has invalid format"
 msgstr "قالب مقدار نامعتبر است"
+
+msgid "Insert before"
+msgstr "درج قبل از"
+
+msgid "Insert after"
+msgstr "درج بعد از"
 
 msgid "Move column"
 msgstr "جابه‌جایی ستون"
@@ -1560,11 +1568,11 @@ msgstr "عملیات ستون"
 msgid "Move row"
 msgstr "جابه‌جایی ردیف"
 
-msgid "Row %{row}, column %{col}"
-msgstr "ردیف %{row}، ستون %{col}"
-
 msgid "Row actions"
 msgstr "عملیات ردیف"
+
+msgid "Not a valid URL"
+msgstr "URL معتبر نیست"
 
 msgid "None"
 msgstr "هیچ‌کدام"
@@ -1575,9 +1583,6 @@ msgstr "حمایت‌شده"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "URL معتبر نیست"
-
 msgid "Invalid URL schema configuration"
 msgstr "پیکربندی طرح URL نامعتبر است"
 
@@ -1587,33 +1592,34 @@ msgstr "هیچ صفحه‌ای یافت نشد"
 msgid "Link attribute"
 msgstr "ویژگی پیوند"
 
-msgid "Unsupported file type"
-msgstr "نوع فایل پشتیبانی نمی‌شود"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "ترجمه توضیحات"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "توضیحات %{num} فایل ترجمه شد"
+msgstr[1] "توضیحات %{num} فایل ترجمه شد"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "خطا در ترجمه توضیحات پس از %{done} از %{total} فایل"
+
+msgid "Error translating descriptions"
+msgstr "خطا در ترجمه توضیحات"
+
+msgid "No missing descriptions to translate"
+msgstr "هیچ توضیح ناموجودی برای ترجمه وجود ندارد"
 
 msgid "Connection failed, please try again"
 msgstr "اتصال برقرار نشد، لطفاً دوباره تلاش کنید"
 
 msgid "Login failed"
 msgstr "ورود ناموفق بود"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "تعداد پیکسل‌هایی که به این سمت تصویر افزوده می‌شود"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "بالا"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "چپ"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "راست"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "پایین"
 
 msgid "Error erasing image part"
 msgstr "خطا در پاک کردن بخشی از تصویر"
@@ -1630,16 +1636,102 @@ msgstr "خطا در گسترش تصویر"
 msgid "Error upscaling image"
 msgstr "خطا در افزایش وضوح تصویر"
 
+msgid "Error trashing page"
+msgstr "خطا در انتقال صفحه به سطل زباله"
+
+msgid "Error restoring page"
+msgstr "خطا در بازیابی صفحه"
+
+msgid "Error purging page"
+msgstr "خطا در حذف دائمی صفحه"
+
+msgid "Error saving page"
+msgstr "خطا در ذخیره صفحه"
+
+msgid "Error trashing shared element"
+msgstr "خطا در انتقال عنصر مشترک به سطل زباله"
+
+msgid "Error restoring shared element"
+msgstr "خطا در بازیابی عنصر مشترک"
+
+msgid "Error purging shared element"
+msgstr "خطا در حذف دائمی عنصر مشترک"
+
+msgid "Error saving shared element"
+msgstr "خطا در ذخیره عنصر مشترک"
+
+msgid "Error fetching shared elements"
+msgstr "خطا در دریافت عناصر مشترک"
+
+msgid "Error trashing file"
+msgstr "خطا در انتقال فایل به سطل زباله"
+
+msgid "Error restoring file"
+msgstr "خطا در بازیابی فایل"
+
+msgid "Error purging file"
+msgstr "خطا در حذف دائمی فایل"
+
+msgid "Error fetching files"
+msgstr "خطا در دریافت فایل‌ها"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "به سطل زباله منتقل شد"
 msgstr[1] "%{num} مورد به سطل زباله منتقل شد"
 
-msgid "publish"
-msgstr "انتشار"
+msgid "Delete"
+msgstr "حذف"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"هوش مصنوعی می‌تواند بر اساس ورودی شما یک صفحه و محتوای آن را ایجاد کرده و به "
+"درخت صفحات اضافه کند"
+
+msgid "Generate page based on prompt"
+msgstr "تولید صفحه بر اساس درخواست"
+
+msgid "view"
+msgstr "نما"
+
+msgid "List"
+msgstr "فهرست"
+
+msgid "status"
+msgstr "وضعیت"
 
 msgid "All"
 msgstr "همه"
+
+msgid "Enabled"
+msgstr "فعال"
+
+msgid "Hidden"
+msgstr "پنهان"
+
+msgid "Disabled"
+msgstr "غیرفعال"
+
+msgid "cache"
+msgstr "کش"
+
+msgid "No cache"
+msgstr "بدون کش"
+
+msgid "translation"
+msgstr "ترجمه"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr "هوش مصنوعی می‌تواند بر اساس ورودی شما عناصر مشترک را پیدا و مدیریت کند"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"هوش مصنوعی می‌تواند بر اساس ورودی شما فایل‌های رسانه را پیدا و مدیریت کند"
+
+msgid "publish"
+msgstr "انتشار"
 
 msgid "Scheduled"
 msgstr "زمان‌بندی‌شده"
@@ -1659,46 +1751,54 @@ msgstr "فقط موارد سطل زباله"
 msgid "Edited by me"
 msgstr "ویرایش‌شده توسط من"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "زبان‌ها"
 
 msgid "Merged with changes from %{editor}"
 msgstr "با تغییرات %{editor} ادغام شد"
 
-msgid "No cache"
-msgstr "بدون کش"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} ساعت"
 msgstr[1] "%{num} ساعت"
 
-msgid "Disabled"
-msgstr "غیرفعال"
+msgctxt "page status"
+msgid "Enable"
+msgstr "فعال کردن"
 
-msgid "Enabled"
-msgstr "فعال"
+msgctxt "page status"
+msgid "Disable"
+msgstr "غیرفعال کردن"
 
-msgid "Error saving page"
-msgstr "خطا در ذخیره صفحه"
+msgid "Clear cache"
+msgstr "پاک کردن کش"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "صفحات فقط به صورت کامل و در زبان مبدأ خود حذف می‌شوند"
 
-msgid "Error trashing page"
-msgstr "خطا در انتقال صفحه به سطل زباله"
+msgid "Ignore changes"
+msgstr "نادیده گرفتن تغییرات"
+
+msgid "Delete this language"
+msgstr "حذف این زبان"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "صفحه‌ها در زبان مبدأ خود فقط به‌صورت کامل حذف می‌شوند"
+
+msgid "Restore this language"
+msgstr "بازیابی این زبان"
+
+msgid "Purge language"
+msgstr "حذف دائمی زبان"
 
 msgid "Error restoring language"
 msgstr "خطا در بازیابی زبان"
 
-msgid "Error restoring page"
-msgstr "خطا در بازیابی صفحه"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "همه زیرصفحه‌های این صفحات نیز برای همیشه حذف خواهند شد."
-
-msgid "Error purging page"
-msgstr "خطا در حذف دائمی صفحه"
 
 msgid "Cache cleared"
 msgstr "کش پاک شد"
@@ -1716,6 +1816,9 @@ msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num} صفحه به‌روزرسانی نشد"
 msgstr[1] "%{num} صفحه به‌روزرسانی نشد"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "تغییرات گروهی صفحات به %{count} صفحه محدود است"
+
 msgid "Insert"
 msgstr "درج"
 
@@ -1731,9 +1834,6 @@ msgstr "بعد از"
 msgid "Error inserting page"
 msgstr "خطا در درج صفحه"
 
-msgid "Error fetching page"
-msgstr "خطا در دریافت صفحه"
-
 msgid "Error copying page"
 msgstr "خطا در کپی صفحه"
 
@@ -1742,6 +1842,33 @@ msgstr "خطا در انتقال صفحه"
 
 msgid "Page moved"
 msgstr "صفحه منتقل شد"
+
+msgid "Paste before"
+msgstr "جای‌گذاری قبل از"
+
+msgid "Paste after"
+msgstr "جای‌گذاری بعد از"
+
+msgid "Access roles updated"
+msgstr "نقش‌های دسترسی به‌روزرسانی شد"
+
+msgid "Error updating access roles"
+msgstr "خطا در به‌روزرسانی نقش‌های دسترسی"
+
+msgid "Backend roles updated"
+msgstr "نقش‌های بخش مدیریت به‌روزرسانی شد"
+
+msgid "Error updating CMS permissions"
+msgstr "خطا در به‌روزرسانی مجوزهای CMS"
+
+msgid "All languages"
+msgstr "همه زبان‌ها"
+
+msgid "No languages"
+msgstr "هیچ زبانی"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "خطا در بررسی نشست، لطفاً دوباره تلاش کنید"
@@ -1785,6 +1912,18 @@ msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "حداکثر %{num} ردیف مجاز است"
 msgstr[1] "حداکثر %{num} ردیف مجاز است"
 
+msgid "Done"
+msgstr "انجام شد"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "پاسخ قطع شد و ممکن است ناقص باشد."
+
+msgid "Sorry, something went wrong."
+msgstr "متأسفیم، مشکلی پیش آمد."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "دسترسی رد شد"
 
@@ -1807,6 +1946,21 @@ msgstr[1] "%{num} ترجمه ناموفق بودند"
 
 msgid "Translation finished"
 msgstr "ترجمه به پایان رسید"
+
+msgid "Users"
+msgstr "کاربران"
+
+msgid "Go to pages"
+msgstr "رفتن به صفحه‌ها"
+
+msgid "Go to media"
+msgstr "رفتن به رسانه"
+
+msgid "Go to shared elements"
+msgstr "رفتن به عناصر مشترک"
+
+msgid "Go to users"
+msgstr "رفتن به کاربران"
 
 msgctxt "cs"
 msgid "main"
@@ -1888,9 +2042,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "از قبل وجود دارد"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "صفحه‌ها در زبان مبدأ خود فقط به‌صورت کامل حذف می‌شوند"
-
 msgid "Delete language"
 msgstr "حذف زبان"
 
@@ -1929,36 +2080,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "چیزی برای ترجمه نیست، صفحه به‌روز است یا در حال ترجمه است"
 
-msgid "Error adding access value"
-msgstr "خطا در افزودن مقدار دسترسی"
+msgid "usage"
+msgstr "استفاده"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"محدودیت‌های موجود تغییر نمی‌کنند و همچنان به مقادیر دسترسیِ حذف‌شده ارجاع خواهند "
-"داد."
+msgid "Used by pages"
+msgstr "استفاده‌شده در صفحات"
 
-msgid "Error purging access values"
-msgstr "خطا در حذف دائمی مقادیر دسترسی"
+msgid "Unused"
+msgstr "استفاده‌نشده"
 
 msgid "Roles"
 msgstr "نقش‌ها"
-
-msgid "Add access value"
-msgstr "افزودن مقدار دسترسی"
-
-msgid "Access value"
-msgstr "مقدار دسترسی"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "نام نقشی که می‌توان به صفحه‌ها و کاربران اختصاص داد"
-
-msgid "Add"
-msgstr "افزودن"
-
-msgid "Error fetching element"
-msgstr "خطا در دریافت عنصر"
 
 msgid "Element saved successfully"
 msgstr "عنصر با موفقیت ذخیره شد"
@@ -1966,35 +2098,16 @@ msgstr "عنصر با موفقیت ذخیره شد"
 msgid "Error saving element"
 msgstr "خطا در ذخیره عنصر"
 
-msgid "Element"
-msgstr "عنصر"
+msgid "File saved successfully"
+msgstr "فایل با موفقیت ذخیره شد"
 
-msgid "Used by"
-msgstr "استفاده‌شده در"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr "هوش مصنوعی می‌تواند بر اساس ورودی شما عناصر مشترک را پیدا و مدیریت کند"
+msgid "Replace file"
+msgstr "جایگزینی فایل"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "برای باز کردن دستیار هوش مصنوعی و بهبود محتوا در گفتگو، Enter یا پیکان را "
 "فشار دهید"
-
-msgid "Error fetching file"
-msgstr "خطا در دریافت فایل"
-
-msgid "File saved successfully"
-msgstr "فایل با موفقیت ذخیره شد"
-
-msgid "File"
-msgstr "فایل"
-
-msgid "Replace file"
-msgstr "جایگزینی فایل"
-
-msgid "AI can find and manage media files based on your input"
-msgstr ""
-"هوش مصنوعی می‌تواند بر اساس ورودی شما فایل‌های رسانه را پیدا و مدیریت کند"
 
 msgid "Invalid e-mail address"
 msgstr "نشانی ایمیل نامعتبر است"
@@ -2021,9 +2134,6 @@ msgstr "لطفاً تا تغییر زبان صبر کنید"
 msgid "Page saved successfully"
 msgstr "صفحه با موفقیت ذخیره شد"
 
-msgid "Page"
-msgstr "صفحه"
-
 msgid "Source"
 msgstr "مبدأ"
 
@@ -2034,45 +2144,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "ویرایشگر"
 
-msgid "view"
-msgstr "نما"
+#~ msgid "Removed"
+#~ msgstr "حذف‌شده"
 
-msgid "List"
-msgstr "فهرست"
+#~ msgid "Added"
+#~ msgstr "افزوده‌شده"
 
-msgid "status"
-msgstr "وضعیت"
+#~ msgid "Updated by other editor"
+#~ msgstr "به‌روزرسانی‌شده توسط ویرایشگر دیگر"
 
-msgid "Hidden"
-msgstr "پنهان"
+#~ msgid "Overwritten"
+#~ msgstr "بازنویسی‌شده"
 
-msgid "cache"
-msgstr "کش"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "رونویسی فقط برای فایل‌های صوتی و ویدیویی در دسترس است"
 
-msgid "translation"
-msgstr "ترجمه"
+#~ msgid "Scale %{factor}"
+#~ msgstr "مقیاس %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "تولید صفحه بر اساس درخواست"
+#~ msgid "Previous edit"
+#~ msgstr "ویرایش قبلی"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"هوش مصنوعی می‌تواند بر اساس ورودی شما یک صفحه و محتوای آن را ایجاد کرده و به "
-"درخت صفحات اضافه کند"
+#~ msgid "No video element found"
+#~ msgstr "هیچ عنصر ویدیویی یافت نشد"
 
-msgid "usage"
-msgstr "استفاده"
+#~ msgid "Apply recursively"
+#~ msgstr "اعمال بازگشتی"
 
-msgid "Used by pages"
-msgstr "استفاده‌شده در صفحات"
+#~ msgid "Element not found"
+#~ msgstr "عنصر یافت نشد"
 
-msgid "Unused"
-msgstr "استفاده‌نشده"
+#~ msgid "Element published successfully"
+#~ msgstr "عنصر با موفقیت منتشر شد"
 
-msgid "verified"
-msgstr "تأییدشده"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "عنصر برای انتشار در %{date} زمان‌بندی شد"
+
+#~ msgid "Error publishing element"
+#~ msgstr "خطا در انتشار عنصر"
+
+#~ msgid "Error fetching element"
+#~ msgstr "خطا در دریافت عنصر"
 
 #~ msgid "Views & Visits"
 #~ msgstr "بازدیدها و ویزیت‌ها"

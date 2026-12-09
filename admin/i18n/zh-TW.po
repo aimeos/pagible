@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "轉錄檔案時發生錯誤"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "翻譯文字時發生錯誤"
 
@@ -30,11 +33,20 @@ msgstr "切換語言時發生錯誤"
 msgid "The chat assistant is not available."
 msgstr "聊天助理目前無法使用。"
 
+msgid "Session expired"
+msgstr "工作階段已過期"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "正在產生回覆，請等候完成。"
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "請求次數過多，請稍候再試。"
+
+msgid "Error copying to clipboard"
+msgstr "複製到剪貼簿時發生錯誤"
+
+msgid "Copied to clipboard"
+msgstr "已複製到剪貼簿"
 
 msgid "Open commands"
 msgstr "開啟指令"
@@ -84,59 +96,52 @@ msgstr "剪下頁面"
 msgid "Paste page"
 msgstr "貼上頁面"
 
-msgid "Pages"
-msgstr "頁面"
+msgid "Error adding access value"
+msgstr "新增存取值時發生錯誤"
 
-msgid "Go to pages"
-msgstr "前往頁面"
+msgid "Add access value"
+msgstr "新增存取值"
 
-msgid "Media"
-msgstr "媒體"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "前往媒體"
+msgid "Access value"
+msgstr "存取值"
 
-msgid "Shared elements"
-msgstr "共用元素"
+msgid "Role name which can be assigned to pages and users"
+msgstr "可指派給頁面和使用者的角色名稱"
 
-msgid "Go to shared elements"
-msgstr "前往共用元素"
+msgid "Cancel"
+msgstr "取消"
 
-msgid "Users"
-msgstr "使用者"
+msgid "Add"
+msgstr "新增"
 
-msgid "Go to users"
-msgstr "前往使用者"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr "現有的限制不會變更，並將繼續參照已永久刪除的存取值。"
 
-msgid "All languages"
-msgstr "所有語言"
+msgid "Error purging access values"
+msgstr "永久刪除存取值時發生錯誤"
 
-msgid "Selected languages"
-msgstr "所選語言"
+msgid "Toggle selection"
+msgstr "切換選取"
 
-msgid "No languages"
-msgstr "無語言"
+msgid "Purge"
+msgstr "永久刪除"
 
-msgid "Access roles updated"
-msgstr "存取角色已更新"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "已更新後台角色"
-
-msgid "Error updating access roles"
-msgstr "更新存取角色時發生錯誤"
-
-msgid "Error updating CMS permissions"
-msgstr "更新 CMS 權限時發生錯誤"
-
-msgid "User created"
-msgstr "使用者已建立"
+msgid "No entries found"
+msgstr "找不到項目"
 
 msgid "Error creating user"
 msgstr "建立使用者時發生錯誤"
 
-msgid "Error fetching access roles"
-msgstr "取得存取角色時發生錯誤"
+msgid "User created"
+msgstr "使用者已建立"
 
 msgid "Error fetching user access roles"
 msgstr "取得使用者存取角色時發生錯誤"
@@ -183,14 +188,17 @@ msgstr "可編輯語言"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "使用者可以變更的頁面、元素和檔案的語言"
 
-msgid "No entries found"
-msgstr "找不到項目"
+msgid "Selected languages"
+msgstr "所選語言"
 
 msgid "Actions"
 msgstr "操作"
 
 msgid "Close"
 msgstr "關閉"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "有什麼我可以為您效勞的嗎？"
@@ -207,11 +215,26 @@ msgstr "顯示說明"
 msgid "Send"
 msgstr "傳送"
 
-msgid "Dictate"
-msgstr "語音輸入"
-
 msgid "Help"
 msgstr "說明"
+
+msgid "Failed to load user"
+msgstr "載入使用者失敗"
+
+msgid "Logout failed"
+msgstr "登出失敗"
+
+msgid "Toggle light/dark mode"
+msgstr "切換淺色/深色模式"
+
+msgid "Switch language"
+msgstr "切換語言"
+
+msgid "User menu"
+msgstr "使用者選單"
+
+msgid "Logout"
+msgstr "登出"
 
 msgid "Used elements"
 msgstr "已使用的元素"
@@ -234,6 +257,9 @@ msgstr "編輯者"
 msgid "created"
 msgstr "建立時間"
 
+msgid "verified"
+msgstr "已驗證"
+
 msgid "updated"
 msgstr "更新時間"
 
@@ -255,6 +281,9 @@ msgstr "設定"
 msgid "Content"
 msgstr "內容"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "來自 %{editor} 的衝突"
 
@@ -267,12 +296,6 @@ msgstr "回復"
 msgid "Changes"
 msgstr "變更"
 
-msgid "Removed"
-msgstr "已移除"
-
-msgid "Added"
-msgstr "已新增"
-
 msgid "Use theirs"
 msgstr "使用對方的版本"
 
@@ -282,27 +305,11 @@ msgstr "保留我的版本"
 msgid "Merge both"
 msgstr "合併兩者"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "回應已中斷，內容可能不完整。"
-
-msgid "Sorry, something went wrong."
-msgstr "很抱歉，發生錯誤。"
-
-msgid "Done"
-msgstr "完成"
-
 msgid "AI Assistant"
 msgstr "AI 助理"
 
 msgid "New chat"
 msgstr "新對話"
-
-msgid "Thinking ..."
-msgstr "思考中 ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "複製"
 
 msgid "Send a message ..."
 msgstr "傳送訊息..."
@@ -313,11 +320,30 @@ msgstr "聊天訊息"
 msgid "Stop"
 msgstr "停止"
 
+msgid "Thinking ..."
+msgstr "思考中 ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "複製"
+
 msgid "Go to"
 msgstr "前往"
 
+msgid "Pages"
+msgstr "頁面"
+
+msgid "Media"
+msgstr "媒體"
+
+msgid "Shared elements"
+msgstr "共用元素"
+
 msgid "New"
 msgstr "新項目"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "指令"
@@ -337,20 +363,17 @@ msgstr "搜尋失敗，請再試一次"
 msgid "No results"
 msgstr "沒有結果"
 
-msgid "Purge"
-msgstr "永久刪除"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
 "restored:"
 msgstr[0] "以下 %{num} 個項目將被永久刪除且無法復原："
 
-msgid "Cancel"
-msgstr "取消"
-
 msgid "Menu"
 msgstr "選單"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "檢視歷史記錄"
@@ -358,20 +381,35 @@ msgstr "檢視歷史記錄"
 msgid "View merge changes"
 msgstr "檢視合併變更"
 
-msgid "Publish"
-msgstr "發佈"
-
-msgid "Publish & Close"
-msgstr "發佈並關閉"
-
-msgid "Schedule"
-msgstr "排程"
-
-msgid "Schedule & Close"
-msgstr "排程並關閉"
-
 msgid "Toggle side menu"
 msgstr "切換側邊選單"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "Type"
+msgstr "類型"
+
+msgid "URL"
+msgstr "網址"
+
+msgid "Elements"
+msgstr "元素"
+
+msgid "Versions"
+msgstr "版本"
+
+msgid "Published"
+msgstr "已發佈"
+
+msgid "Element"
+msgstr "元素"
+
+msgid "File"
+msgstr "檔案"
+
+msgid "Page"
+msgstr "頁面"
 
 msgid "yes"
 msgstr "是"
@@ -379,29 +417,23 @@ msgstr "是"
 msgid "no"
 msgstr "否"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "取得參照時發生錯誤"
-
-msgid "URL"
-msgstr "網址"
-
-msgid "Name"
-msgstr "名稱"
 
 msgid "Restricted"
 msgstr "受限"
 
-msgid "Elements"
-msgstr "元素"
+msgid "Used by"
+msgstr "使用位置"
 
-msgid "Type"
-msgstr "類型"
+msgid "Error recording audio"
+msgstr "錄音時發生錯誤"
 
-msgid "Versions"
-msgstr "版本"
-
-msgid "Published"
-msgstr "已發佈"
+msgid "Dictate"
+msgstr "語音輸入"
 
 msgid "Edit properties"
 msgstr "編輯屬性"
@@ -428,44 +460,17 @@ msgstr "元素內容的語言，若用於所有語言請選擇「無」"
 msgid "Error adding shared element"
 msgstr "新增共用元素時發生錯誤"
 
-msgid "Error trashing shared element"
-msgstr "將共用元素移至垃圾桶時發生錯誤"
-
-msgid "Error restoring shared element"
-msgstr "還原共用元素時發生錯誤"
-
-msgid "Error publishing shared element"
-msgstr "發佈共用元素時發生錯誤"
-
-msgid "Error purging shared element"
-msgstr "永久刪除共用元素時發生錯誤"
-
-msgid "Error saving shared element"
-msgstr "儲存共用元素時發生錯誤"
-
-msgid "Error fetching shared elements"
-msgstr "取得共用元素時發生錯誤"
-
-msgid "Toggle selection"
-msgstr "切換選取"
+msgid "Reload elements"
+msgstr "重新載入元素"
 
 msgid "Add element"
 msgstr "新增元素"
-
-msgid "Reload elements"
-msgstr "重新載入元素"
 
 msgid "Translate"
 msgstr "翻譯"
 
 msgid "Generate text"
 msgstr "產生文字"
-
-msgid "Updated by other editor"
-msgstr "已由其他編輯者更新"
-
-msgid "Overwritten"
-msgstr "已被覆寫"
 
 msgid "Mobile"
 msgstr "手機"
@@ -503,8 +508,35 @@ msgstr "編輯"
 msgid "Remove"
 msgstr "移除"
 
-msgid "Error adding file %{path}"
-msgstr "新增檔案 %{path} 時發生錯誤"
+msgid "Unsupported file type"
+msgstr "不支援的檔案類型"
+
+msgid "Add files"
+msgstr "新增檔案"
+
+msgid "Add file"
+msgstr "新增檔案"
+
+msgid "Add files from URLs"
+msgstr "從網址新增檔案"
+
+msgid "Add file from URL"
+msgstr "從網址新增檔案"
+
+msgid "Create file"
+msgstr "建立檔案"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "上傳檔案"
+
+msgid "Drop files here"
+msgstr "將檔案拖放至此處"
+
+msgid "Drop file here to upload"
+msgstr "將檔案拖放至此處以上傳"
 
 msgid "Error creating file"
 msgstr "建立檔案時發生錯誤"
@@ -530,20 +562,27 @@ msgstr "使用的圖片"
 msgid "Select images"
 msgstr "選取圖片"
 
-msgid "Error copying to clipboard"
-msgstr "複製到剪貼簿時發生錯誤"
-
-msgid "Copied to clipboard"
-msgstr "已複製到剪貼簿"
-
 msgid "Error describing file"
 msgstr "描述檔案時發生錯誤"
 
+msgid "Descriptions"
+msgstr "說明"
+
+msgid "Description (%{lang})"
+msgstr "說明（%{lang}）"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr "供螢幕閱讀器和搜尋引擎使用的替代文字，也會用作圖說"
+
+msgid "Translate text"
+msgstr "翻譯文字"
+
+msgid "Generate description"
+msgstr "產生說明"
+
 msgid "Error saving file"
 msgstr "儲存檔案時發生錯誤"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "轉錄僅適用於音訊和影片檔案"
 
 msgid "Name to find the file in the media list"
 msgstr "用於在媒體清單中尋找檔案的名稱"
@@ -554,108 +593,14 @@ msgstr "檔案內容的語言，若用於所有語言請選擇「無」"
 msgid "Copy URL"
 msgstr "複製網址"
 
-msgid "Descriptions"
-msgstr "說明"
-
-msgid "Translate text"
-msgstr "翻譯文字"
-
-msgid "Generate description"
-msgstr "產生說明"
-
-msgid "Description (%{lang})"
-msgstr "說明（%{lang}）"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr "供螢幕閱讀器和搜尋引擎使用的替代文字，也會用作圖說"
-
-msgid "Transcriptions"
-msgstr "轉錄"
-
-msgid "Transcribe file content"
-msgstr "轉錄檔案內容"
-
-msgid "Transcription (%{lang})"
-msgstr "轉錄（%{lang}）"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr "WebVTT 格式的語音文字，顯示為字幕和逐字稿"
-
-msgid "Original ratio"
-msgstr "原始比例"
-
-msgid "No ratio"
-msgstr "不限比例"
-
-msgid "Square"
-msgstr "正方形"
-
 msgid "Error downloading image"
 msgstr "下載圖片時發生錯誤"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "編輯圖片時發生錯誤"
-
-msgid "Select area"
-msgstr "選取區域"
-
-msgid "Crop selected area"
-msgstr "裁切選取區域"
-
-msgid "Erase selected area"
-msgstr "擦除選取區域"
-
-msgid "Edit image"
-msgstr "編輯圖片"
-
-msgid "Describe the changes"
-msgstr "描述變更內容"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "描述圖片中要變更的內容，例如：把天空變成藍色"
-
-msgid "Remove background"
-msgstr "移除背景"
-
-msgid "Expand image"
-msgstr "擴展圖片"
-
-msgid "Upscale image"
-msgstr "提高圖片解析度"
-
-msgid "Scale %{factor}"
-msgstr "放大 %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "逆時針旋轉"
-
-msgid "Rotate clockwise"
-msgstr "順時針旋轉"
-
-msgid "Flip horizontally"
-msgstr "水平翻轉"
-
-msgid "Flip vertically"
-msgstr "垂直翻轉"
-
-msgid "Convert to monochrome"
-msgstr "轉換為單色"
-
-msgid "Download"
-msgstr "下載"
-
-msgid "Undo"
-msgstr "復原"
-
-msgid "Previous edit"
-msgstr "上一次編輯"
-
-msgid "Original"
-msgstr "原始版本"
-
-msgid "No video element found"
-msgstr "找不到影片元素"
 
 msgid "Video not loaded yet"
 msgstr "影片尚未載入"
@@ -684,36 +629,65 @@ msgstr "用作封面圖片"
 msgid "Upload cover image"
 msgstr "上傳封面圖片"
 
-msgid "Error trashing file"
-msgstr "將檔案移至垃圾桶時發生錯誤"
+msgid "Original ratio"
+msgstr "原始比例"
 
-msgid "Error restoring file"
-msgstr "還原檔案時發生錯誤"
+msgid "No ratio"
+msgstr "不限比例"
 
-msgid "Error publishing file"
-msgstr "發佈檔案時發生錯誤"
+msgid "Square"
+msgstr "正方形"
 
-msgid "Error purging file"
-msgstr "永久刪除檔案時發生錯誤"
+msgid "Rotate counter-clockwise"
+msgstr "逆時針旋轉"
 
-msgid "Error fetching files"
-msgstr "取得檔案時發生錯誤"
+msgid "Rotate clockwise"
+msgstr "順時針旋轉"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "已翻譯 %{num} 個檔案的說明"
+msgid "Flip horizontally"
+msgstr "水平翻轉"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "翻譯說明時發生錯誤（已完成 %{done}/%{total} 個檔案）"
+msgid "Flip vertically"
+msgstr "垂直翻轉"
 
-msgid "Error translating descriptions"
-msgstr "翻譯說明時發生錯誤"
+msgid "Convert to monochrome"
+msgstr "轉換為單色"
 
-msgid "No missing descriptions to translate"
-msgstr "沒有缺少的說明需要翻譯"
+msgid "Select area"
+msgstr "選取區域"
 
-msgid "Translate descriptions"
-msgstr "翻譯說明"
+msgid "Crop selected area"
+msgstr "裁切選取區域"
+
+msgid "Erase selected area"
+msgstr "擦除選取區域"
+
+msgid "Edit image"
+msgstr "編輯圖片"
+
+msgid "Remove background"
+msgstr "移除背景"
+
+msgid "Expand image"
+msgstr "擴展圖片"
+
+msgid "Upscale image"
+msgstr "提高圖片解析度"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "下載"
+
+msgid "Undo"
+msgstr "復原"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "原始版本"
 
 msgid "Reload files"
 msgstr "重新載入檔案"
@@ -721,14 +695,36 @@ msgstr "重新載入檔案"
 msgid "Grid view"
 msgstr "格狀檢視"
 
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+
 msgid "Protect access"
 msgstr "保護存取"
 
 msgid "Only visitors allowed to view the page using the file can download it"
 msgstr "只有獲准檢視使用此檔案之頁面的訪客才能下載"
 
-msgid "Add files"
-msgstr "新增檔案"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "轉錄"
+
+msgid "Transcription (%{lang})"
+msgstr "轉錄（%{lang}）"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "WebVTT 格式的語音文字，顯示為字幕和逐字稿"
+
+msgid "Transcribe file content"
+msgstr "轉錄檔案內容"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "至少有一個網址超過 255 個字元"
@@ -739,23 +735,20 @@ msgstr "至少有一個檔案的類型不是「%{mime}*」"
 msgid "The file is not of type \"%{mime}*\""
 msgstr "檔案類型不是「%{mime}*」"
 
-msgid "Add files from URLs"
-msgstr "從網址新增檔案"
-
-msgid "Add file"
-msgstr "新增檔案"
+msgid "Error adding file %{path}"
+msgstr "新增檔案 %{path} 時發生錯誤"
 
 msgid "Enter one URL per line"
 msgstr "每行輸入一個網址"
+
+msgid "Enter URL"
+msgstr "輸入網址"
 
 msgid "URLs"
 msgstr "網址"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "將從這些網址下載檔案並新增至媒體清單"
-
-msgid "Enter URL"
-msgstr "輸入網址"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "將從此網址下載檔案並新增至媒體清單"
@@ -841,12 +834,6 @@ msgstr "已新增區塊"
 msgid "Block removed"
 msgstr "已移除區塊"
 
-msgid "Keep current position"
-msgstr "保留目前位置"
-
-msgid "Keep current value"
-msgstr "保留目前的值"
-
 msgid "Previous version: Latest saved version"
 msgstr "上一個版本：最近儲存的版本"
 
@@ -861,6 +848,12 @@ msgstr "回復選取的變更"
 
 msgid "Restore previous version"
 msgstr "還原上一個版本"
+
+msgid "Keep current position"
+msgstr "保留目前位置"
+
+msgid "Keep current value"
+msgstr "保留目前的值"
 
 msgid "Previous value"
 msgstr "先前的值"
@@ -883,6 +876,9 @@ msgstr "圖片預覽"
 msgid "Close preview"
 msgstr "關閉預覽"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "表格預覽"
 
@@ -890,17 +886,36 @@ msgid "%{num} row omitted"
 msgid_plural "%{num} rows omitted"
 msgstr[0] "已省略 %{num} 列"
 
+msgid "Describe the changes"
+msgstr "描述變更內容"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "描述圖片中要變更的內容，例如：把天空變成藍色"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "在圖片此側新增的像素數"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "上"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "左"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "右"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "下"
+
 msgid "Close navigation"
 msgstr "關閉導覽"
 
 msgid "Open navigation"
 msgstr "開啟導覽"
-
-msgid "Delete"
-msgstr "刪除"
-
-msgid "Restore"
-msgstr "還原"
 
 msgid "Updated by another user"
 msgstr "已由其他使用者更新"
@@ -951,6 +966,9 @@ msgstr "鍵盤快速鍵"
 msgid "Error changing page access"
 msgstr "變更頁面存取權限時發生錯誤"
 
+msgid "Error fetching access roles"
+msgstr "取得存取角色時發生錯誤"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "存取權限變更會在快取過期後生效"
 
@@ -975,15 +993,16 @@ msgstr "存取權限"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "只有具備其中一個角色的訪客才能檢視此頁面"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "頁面批次變更以 %{count} 頁為上限"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
 
-msgid "Apply recursively"
-msgstr "遞迴套用"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "將存取設定套用至 %{num} 個頁面。"
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "將選取的屬性套用至 %{num} 個頁面。"
+msgid "Error fetching content elements"
+msgstr "取得內容元素時發生錯誤"
 
 msgid "Change status"
 msgstr "變更狀態"
@@ -1050,37 +1069,32 @@ msgstr "網域"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "頁面所在的網域，例如 example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "啟用"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "將選取的屬性套用至 %{num} 個頁面。"
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "停用"
+msgid "Make shared"
+msgstr "設為共用"
 
-msgid "Clear cache"
-msgstr "清除快取"
+msgid "Replace with local copy"
+msgstr "替換為頁面內的副本"
 
-msgid "Ignore changes"
-msgstr "忽略變更"
+msgctxt "text element"
+msgid "Split"
+msgstr "分割"
 
-msgid "Delete this language"
-msgstr "刪除此語言"
+msgid "Merge"
+msgstr "合併"
 
-msgid "Restore this language"
-msgstr "還原此語言"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "剪下"
 
-msgid "Purge language"
-msgstr "永久刪除語言"
+msgid "Paste"
+msgstr "貼上"
 
 msgid "Content element not found"
 msgstr "找不到內容元素"
-
-msgid "Not available for this content element"
-msgstr "此內容元素無法使用"
-
-msgid "Error splitting text"
-msgstr "分割文字時發生錯誤"
 
 msgid "Describe the task you want to perform"
 msgstr "描述您要執行的工作"
@@ -1097,40 +1111,8 @@ msgstr "AI 可依據您的輸入新增或改善內容"
 msgid "It can take a long time depending on the task and content size"
 msgstr "視工作與內容大小而定，可能需要較長時間"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "剪下"
-
-msgid "Paste"
-msgstr "貼上"
-
-msgid "Merge"
-msgstr "合併"
-
 msgid "Move element"
 msgstr "移動元素"
-
-msgid "Paste before"
-msgstr "貼到前方"
-
-msgid "Paste after"
-msgstr "貼到後方"
-
-msgid "Insert before"
-msgstr "插入到前方"
-
-msgid "Insert after"
-msgstr "插入到後方"
-
-msgid "Make shared"
-msgstr "設為共用"
-
-msgid "Replace with local copy"
-msgstr "替換為頁面內的副本"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "分割"
 
 msgid "Double-click to edit"
 msgstr "按兩下以編輯"
@@ -1140,6 +1122,9 @@ msgstr "預覽模式"
 
 msgid "Not CMS content"
 msgstr "非 CMS 內容"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "詳細資料"
@@ -1210,6 +1195,18 @@ msgstr "已是最新"
 msgid "Error fetching translation states"
 msgstr "取得翻譯狀態時發生錯誤"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr "使用方向鍵瀏覽，按 Alt 加方向鍵可重新排序。"
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "已移至第 %{position} 個位置，共 %{total} 個"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "已減少縮排至第 %{level} 層，第 %{position} 個位置，共 %{total} 個"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "已增加縮排至第 %{level} 層，第 %{position} 個位置，共 %{total} 個"
+
 msgid "Error adding root page"
 msgstr "新增根頁面時發生錯誤"
 
@@ -1225,6 +1222,15 @@ msgstr "取得頁面時發生錯誤"
 msgid "Error searching pages"
 msgstr "搜尋頁面時發生錯誤"
 
+msgid "Reload page tree"
+msgstr "重新載入頁面樹狀結構"
+
+msgid "Add page"
+msgstr "新增頁面"
+
+msgid "Translating %{done} of %{total}"
+msgstr "正在翻譯 %{done}/%{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} 分鐘"
@@ -1232,39 +1238,17 @@ msgstr[0] "%{num} 分鐘"
 msgid "Translating into %{langs}"
 msgstr "正在翻譯為 %{langs}"
 
-msgid "Add page"
-msgstr "新增頁面"
-
-msgid "Reload page tree"
-msgstr "重新載入頁面樹狀結構"
-
-msgid "Translating %{done} of %{total}"
-msgstr "正在翻譯 %{done}/%{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr "使用方向鍵瀏覽，按 Alt 加方向鍵可重新排序。"
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "已移至第 %{position} 個位置，共 %{total} 個"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "已減少縮排至第 %{level} 層，第 %{position} 個位置，共 %{total} 個"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "已增加縮排至第 %{level} 層，第 %{position} 個位置，共 %{total} 個"
-
 msgid "Toggle child nodes"
 msgstr "展開或收合子節點"
 
 msgid "Hidden in navigation"
 msgstr "在導覽中隱藏"
 
+msgid "Restore"
+msgstr "還原"
+
 msgid "Create"
 msgstr "建立"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "將存取設定套用至 %{num} 個頁面。"
 
 msgid "Password"
 msgstr "密碼"
@@ -1275,14 +1259,20 @@ msgstr "隱藏密碼"
 msgid "Show password"
 msgstr "顯示密碼"
 
+msgid "Publish"
+msgstr "發佈"
+
+msgid "Publish & Close"
+msgstr "發佈並關閉"
+
+msgid "Schedule"
+msgstr "排程"
+
+msgid "Schedule & Close"
+msgstr "排程並關閉"
+
 msgid "You are not signed in yet"
 msgstr "您尚未登入"
-
-msgid "Session expired"
-msgstr "工作階段已過期"
-
-msgid "Logout"
-msgstr "登出"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1315,9 +1305,6 @@ msgstr "僅限 %{lang} 的元素"
 
 msgid "Uncategorized"
 msgstr "未分類"
-
-msgid "Error fetching content elements"
-msgstr "取得內容元素時發生錯誤"
 
 msgid "General"
 msgstr "一般"
@@ -1373,6 +1360,9 @@ msgstr "換行"
 msgid "Recall previous messages"
 msgstr "叫回先前的訊息"
 
+msgid "Row %{row}, column %{col}"
+msgstr "第 %{row} 列，第 %{col} 欄"
+
 msgid "Translate into"
 msgstr "翻譯為"
 
@@ -1407,20 +1397,17 @@ msgstr "捨棄"
 msgid "Save & leave"
 msgstr "儲存並離開"
 
-msgid "Failed to load user"
-msgstr "載入使用者失敗"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "登出失敗"
+msgid "Not available for this content element"
+msgstr "此內容元素無法使用"
 
-msgid "Toggle light/dark mode"
-msgstr "切換淺色/深色模式"
+msgid "Error splitting text"
+msgstr "分割文字時發生錯誤"
 
-msgid "Switch language"
-msgstr "切換語言"
-
-msgid "User menu"
-msgstr "使用者選單"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "優化期間變更的元素已保持不變"
@@ -1428,11 +1415,14 @@ msgstr "優化期間變更的元素已保持不變"
 msgid "Error refining content"
 msgstr "優化內容時發生錯誤"
 
-msgid "Element not found"
-msgstr "找不到元素"
-
 msgid "Element is already shared"
 msgstr "元素已是共用元素"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "無法將元素設為共用"
@@ -1440,20 +1430,32 @@ msgstr "無法將元素設為共用"
 msgid "Element is not shared"
 msgstr "元素不是共用元素"
 
-msgid "Element published successfully"
-msgstr "元素已成功發佈"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "元素已排程於 %{date} 發佈"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "發佈元素時發生錯誤"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "發佈共用元素時發生錯誤"
+
+msgid "Error fetching file"
+msgstr "取得檔案時發生錯誤"
 
 msgid "File published successfully"
 msgstr "檔案已成功發佈"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "檔案已排程於 %{date} 發佈"
+
+msgid "Error publishing file"
+msgstr "發佈檔案時發生錯誤"
+
+msgid "Error fetching page"
+msgstr "取得頁面時發生錯誤"
 
 msgid "Page published successfully"
 msgstr "頁面已成功發佈"
@@ -1476,26 +1478,14 @@ msgstr "沒有可用的版本資料"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "有無效的欄位，請先修正錯誤"
 
-msgid "Error recording audio"
-msgstr "錄音時發生錯誤"
-
 msgid "Value must be a hex color code"
 msgstr "值必須是十六進位色碼"
 
 msgid "File is required"
 msgstr "必須提供檔案"
 
-msgid "Add file from URL"
-msgstr "從網址新增檔案"
-
-msgid "Create file"
-msgstr "建立檔案"
-
-msgid "Upload file"
-msgstr "上傳檔案"
-
-msgid "Drop file here to upload"
-msgstr "將檔案拖放至此處以上傳"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "名稱"
@@ -1503,20 +1493,35 @@ msgstr "名稱"
 msgid "description"
 msgstr "說明"
 
-msgid "Drop files here"
-msgstr "將檔案拖放至此處"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "地圖位置"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "點擊地圖以設定位置"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "清除位置"
 
 msgid "Value has invalid format"
 msgstr "值的格式無效"
+
+msgid "Insert before"
+msgstr "插入到前方"
+
+msgid "Insert after"
+msgstr "插入到後方"
 
 msgid "Move column"
 msgstr "移動欄"
@@ -1527,11 +1532,11 @@ msgstr "欄操作"
 msgid "Move row"
 msgstr "移動列"
 
-msgid "Row %{row}, column %{col}"
-msgstr "第 %{row} 列，第 %{col} 欄"
-
 msgid "Row actions"
 msgstr "列操作"
+
+msgid "Not a valid URL"
+msgstr "不是有效的網址"
 
 msgid "None"
 msgstr "無"
@@ -1542,9 +1547,6 @@ msgstr "贊助"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "不是有效的網址"
-
 msgid "Invalid URL schema configuration"
 msgstr "網址協定設定無效"
 
@@ -1554,33 +1556,33 @@ msgstr "找不到頁面"
 msgid "Link attribute"
 msgstr "連結屬性"
 
-msgid "Unsupported file type"
-msgstr "不支援的檔案類型"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "翻譯說明"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "已翻譯 %{num} 個檔案的說明"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "翻譯說明時發生錯誤（已完成 %{done}/%{total} 個檔案）"
+
+msgid "Error translating descriptions"
+msgstr "翻譯說明時發生錯誤"
+
+msgid "No missing descriptions to translate"
+msgstr "沒有缺少的說明需要翻譯"
 
 msgid "Connection failed, please try again"
 msgstr "連線失敗，請再試一次"
 
 msgid "Login failed"
 msgstr "登入失敗"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "在圖片此側新增的像素數"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "上"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "左"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "右"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "下"
 
 msgid "Error erasing image part"
 msgstr "擦除圖片區域時發生錯誤"
@@ -1597,15 +1599,98 @@ msgstr "擴展圖片時發生錯誤"
 msgid "Error upscaling image"
 msgstr "提高圖片解析度時發生錯誤"
 
+msgid "Error trashing page"
+msgstr "將頁面移至垃圾桶時發生錯誤"
+
+msgid "Error restoring page"
+msgstr "還原頁面時發生錯誤"
+
+msgid "Error purging page"
+msgstr "永久刪除頁面時發生錯誤"
+
+msgid "Error saving page"
+msgstr "儲存頁面時發生錯誤"
+
+msgid "Error trashing shared element"
+msgstr "將共用元素移至垃圾桶時發生錯誤"
+
+msgid "Error restoring shared element"
+msgstr "還原共用元素時發生錯誤"
+
+msgid "Error purging shared element"
+msgstr "永久刪除共用元素時發生錯誤"
+
+msgid "Error saving shared element"
+msgstr "儲存共用元素時發生錯誤"
+
+msgid "Error fetching shared elements"
+msgstr "取得共用元素時發生錯誤"
+
+msgid "Error trashing file"
+msgstr "將檔案移至垃圾桶時發生錯誤"
+
+msgid "Error restoring file"
+msgstr "還原檔案時發生錯誤"
+
+msgid "Error purging file"
+msgstr "永久刪除檔案時發生錯誤"
+
+msgid "Error fetching files"
+msgstr "取得檔案時發生錯誤"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "已將 %{num} 個項目移至垃圾桶"
 
-msgid "publish"
-msgstr "發佈"
+msgid "Delete"
+msgstr "刪除"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr "AI 可依據您的輸入建立頁面和內容，並將其新增至頁面樹狀結構"
+
+msgid "Generate page based on prompt"
+msgstr "依據提示詞產生頁面"
+
+msgid "view"
+msgstr "檢視"
+
+msgid "List"
+msgstr "清單"
+
+msgid "status"
+msgstr "狀態"
 
 msgid "All"
 msgstr "全部"
+
+msgid "Enabled"
+msgstr "已啟用"
+
+msgid "Hidden"
+msgstr "已隱藏"
+
+msgid "Disabled"
+msgstr "已停用"
+
+msgid "cache"
+msgstr "快取"
+
+msgid "No cache"
+msgstr "不快取"
+
+msgid "translation"
+msgstr "翻譯"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr "AI 可依據您的輸入尋找及管理共用元素"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "AI 可依據您的輸入尋找及管理媒體檔案"
+
+msgid "publish"
+msgstr "發佈"
 
 msgid "Scheduled"
 msgstr "已排程"
@@ -1625,45 +1710,53 @@ msgstr "僅限垃圾桶中的項目"
 msgid "Edited by me"
 msgstr "由我編輯"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "語言"
 
 msgid "Merged with changes from %{editor}"
 msgstr "已與 %{editor} 的變更合併"
 
-msgid "No cache"
-msgstr "不快取"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} 小時"
 
-msgid "Disabled"
-msgstr "已停用"
+msgctxt "page status"
+msgid "Enable"
+msgstr "啟用"
 
-msgid "Enabled"
-msgstr "已啟用"
+msgctxt "page status"
+msgid "Disable"
+msgstr "停用"
 
-msgid "Error saving page"
-msgstr "儲存頁面時發生錯誤"
+msgid "Clear cache"
+msgstr "清除快取"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "頁面只能在其來源語言中整體刪除"
 
-msgid "Error trashing page"
-msgstr "將頁面移至垃圾桶時發生錯誤"
+msgid "Ignore changes"
+msgstr "忽略變更"
+
+msgid "Delete this language"
+msgstr "刪除此語言"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "來源語言的頁面只能整頁刪除"
+
+msgid "Restore this language"
+msgstr "還原此語言"
+
+msgid "Purge language"
+msgstr "永久刪除語言"
 
 msgid "Error restoring language"
 msgstr "還原語言時發生錯誤"
 
-msgid "Error restoring page"
-msgstr "還原頁面時發生錯誤"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "這些頁面的所有子頁面也會一併永久刪除。"
-
-msgid "Error purging page"
-msgstr "永久刪除頁面時發生錯誤"
 
 msgid "Cache cleared"
 msgstr "快取已清除"
@@ -1678,6 +1771,9 @@ msgstr "清除快取時發生錯誤"
 msgid "%{num} page could not be updated"
 msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num} 個頁面無法更新"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "頁面批次變更以 %{count} 頁為上限"
 
 msgid "Insert"
 msgstr "插入"
@@ -1694,9 +1790,6 @@ msgstr "之後"
 msgid "Error inserting page"
 msgstr "插入頁面時發生錯誤"
 
-msgid "Error fetching page"
-msgstr "取得頁面時發生錯誤"
-
 msgid "Error copying page"
 msgstr "複製頁面時發生錯誤"
 
@@ -1705,6 +1798,33 @@ msgstr "移動頁面時發生錯誤"
 
 msgid "Page moved"
 msgstr "頁面已移動"
+
+msgid "Paste before"
+msgstr "貼到前方"
+
+msgid "Paste after"
+msgstr "貼到後方"
+
+msgid "Access roles updated"
+msgstr "存取角色已更新"
+
+msgid "Error updating access roles"
+msgstr "更新存取角色時發生錯誤"
+
+msgid "Backend roles updated"
+msgstr "已更新後台角色"
+
+msgid "Error updating CMS permissions"
+msgstr "更新 CMS 權限時發生錯誤"
+
+msgid "All languages"
+msgstr "所有語言"
+
+msgid "No languages"
+msgstr "無語言"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "檢查工作階段時發生錯誤，請重試"
@@ -1742,6 +1862,18 @@ msgid "At most %{num} row is allowed"
 msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "最多允許 %{num} 列"
 
+msgid "Done"
+msgstr "完成"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "回應已中斷，內容可能不完整。"
+
+msgid "Sorry, something went wrong."
+msgstr "很抱歉，發生錯誤。"
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "權限遭拒"
 
@@ -1763,6 +1895,21 @@ msgstr[0] "%{num} 個翻譯失敗"
 
 msgid "Translation finished"
 msgstr "翻譯完成"
+
+msgid "Users"
+msgstr "使用者"
+
+msgid "Go to pages"
+msgstr "前往頁面"
+
+msgid "Go to media"
+msgstr "前往媒體"
+
+msgid "Go to shared elements"
+msgstr "前往共用元素"
+
+msgid "Go to users"
+msgstr "前往使用者"
 
 msgctxt "cs"
 msgid "main"
@@ -1844,9 +1991,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "已存在"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "來源語言的頁面只能整頁刪除"
-
 msgid "Delete language"
 msgstr "刪除語言"
 
@@ -1883,34 +2027,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "沒有需要翻譯的內容，頁面已是最新或正在翻譯中"
 
-msgid "Error adding access value"
-msgstr "新增存取值時發生錯誤"
+msgid "usage"
+msgstr "使用情況"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr "現有的限制不會變更，並將繼續參照已永久刪除的存取值。"
+msgid "Used by pages"
+msgstr "被頁面使用"
 
-msgid "Error purging access values"
-msgstr "永久刪除存取值時發生錯誤"
+msgid "Unused"
+msgstr "未使用"
 
 msgid "Roles"
 msgstr "角色"
-
-msgid "Add access value"
-msgstr "新增存取值"
-
-msgid "Access value"
-msgstr "存取值"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "可指派給頁面和使用者的角色名稱"
-
-msgid "Add"
-msgstr "新增"
-
-msgid "Error fetching element"
-msgstr "取得元素時發生錯誤"
 
 msgid "Element saved successfully"
 msgstr "元素已成功儲存"
@@ -1918,32 +2045,14 @@ msgstr "元素已成功儲存"
 msgid "Error saving element"
 msgstr "儲存元素時發生錯誤"
 
-msgid "Element"
-msgstr "元素"
-
-msgid "Used by"
-msgstr "使用位置"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr "AI 可依據您的輸入尋找及管理共用元素"
-
-msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
-msgstr "按 Enter 或箭頭開啟 AI 助理，並在對話中進一步優化"
-
-msgid "Error fetching file"
-msgstr "取得檔案時發生錯誤"
-
 msgid "File saved successfully"
 msgstr "檔案已成功儲存"
-
-msgid "File"
-msgstr "檔案"
 
 msgid "Replace file"
 msgstr "取代檔案"
 
-msgid "AI can find and manage media files based on your input"
-msgstr "AI 可依據您的輸入尋找及管理媒體檔案"
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr "按 Enter 或箭頭開啟 AI 助理，並在對話中進一步優化"
 
 msgid "Invalid e-mail address"
 msgstr "無效的電子郵件地址"
@@ -1970,9 +2079,6 @@ msgstr "請等待語言切換完成"
 msgid "Page saved successfully"
 msgstr "頁面已成功儲存"
 
-msgid "Page"
-msgstr "頁面"
-
 msgid "Source"
 msgstr "來源"
 
@@ -1983,43 +2089,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "編輯器"
 
-msgid "view"
-msgstr "檢視"
+#~ msgid "Removed"
+#~ msgstr "已移除"
 
-msgid "List"
-msgstr "清單"
+#~ msgid "Added"
+#~ msgstr "已新增"
 
-msgid "status"
-msgstr "狀態"
+#~ msgid "Updated by other editor"
+#~ msgstr "已由其他編輯者更新"
 
-msgid "Hidden"
-msgstr "已隱藏"
+#~ msgid "Overwritten"
+#~ msgstr "已被覆寫"
 
-msgid "cache"
-msgstr "快取"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "轉錄僅適用於音訊和影片檔案"
 
-msgid "translation"
-msgstr "翻譯"
+#~ msgid "Scale %{factor}"
+#~ msgstr "放大 %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "依據提示詞產生頁面"
+#~ msgid "Previous edit"
+#~ msgstr "上一次編輯"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr "AI 可依據您的輸入建立頁面和內容，並將其新增至頁面樹狀結構"
+#~ msgid "No video element found"
+#~ msgstr "找不到影片元素"
 
-msgid "usage"
-msgstr "使用情況"
+#~ msgid "Apply recursively"
+#~ msgstr "遞迴套用"
 
-msgid "Used by pages"
-msgstr "被頁面使用"
+#~ msgid "Element not found"
+#~ msgstr "找不到元素"
 
-msgid "Unused"
-msgstr "未使用"
+#~ msgid "Element published successfully"
+#~ msgstr "元素已成功發佈"
 
-msgid "verified"
-msgstr "已驗證"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "元素已排程於 %{date} 發佈"
+
+#~ msgid "Error publishing element"
+#~ msgstr "發佈元素時發生錯誤"
+
+#~ msgid "Error fetching element"
+#~ msgstr "取得元素時發生錯誤"
 
 #~ msgid "Views & Visits"
 #~ msgstr "瀏覽與造訪"

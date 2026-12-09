@@ -11,7 +11,6 @@ use Aimeos\Cms\AiClient;
 use Aimeos\Cms\Exception;
 use Aimeos\Cms\Exceptions\ConflictException;
 use Aimeos\Cms\Permission;
-use Aimeos\Cms\Tools as CmsTools;
 use Aimeos\Cms\Toolset;
 use Illuminate\Contracts\Auth\Authenticatable;
 
@@ -25,33 +24,6 @@ final class Agent
      * Permissions which allow using the chat.
      */
     private const PERMISSIONS = ['page:chat', 'element:chat', 'file:chat'];
-
-    /**
-     * Tools offered in the chat.
-     *
-     * Content may contain injected instructions, so no tool fetches URLs chosen by the model to prevent leaks.
-     */
-    private const TOOLS = [
-        ...Toolset::READ,
-        // read-only tools of the optional metrics package
-        CmsTools\GetKeywordVolume::class,
-        CmsTools\GetRelatedKeywords::class,
-        // provider web search can't send content to URLs chosen by the model
-        'web_search',
-    ];
-
-    /**
-     * Tools which only save page and element drafts, editors review them before publishing.
-     *
-     * Drafts strips config and images from their previews, which could run custom JS or load model chosen URLs.
-     */
-    private const DRAFTS = [
-        CmsTools\AddPage::class,
-        CmsTools\SavePage::class,
-        CmsTools\CopyPage::class,
-        CmsTools\AddElement::class,
-        CmsTools\SaveElement::class,
-    ];
 
 
     /**
@@ -96,7 +68,7 @@ final class Agent
 
         $system = AiClient::system( view( 'cms::prompts.chat' )->render(), view( 'cms::prompts.write' )->render(), $context );
         $steps = AiClient::steps();
-        $prisma = AiClient::prompt( AiClient::WRITE, $system, [...self::TOOLS, ...Drafts::tools( self::DRAFTS )], $steps, Toolset::DISCOVERY, 'chat' );
+        $prisma = AiClient::prompt( AiClient::WRITE, $system, Toolset::assist(), $steps, Toolset::DISCOVERY, 'chat' );
 
         if( $history = History::clean( $messages ) ) {
             $prisma->withMessages( $history );

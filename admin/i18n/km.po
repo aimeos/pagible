@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "កំហុសក្នុងការចម្លងឯកសារជាអត្ថបទ"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "កំហុសក្នុងការបកប្រែអត្ថបទ"
 
@@ -30,11 +33,20 @@ msgstr "កំហុសក្នុងការប្តូរភាសា"
 msgid "The chat assistant is not available."
 msgstr "ជំនួយការជជែកមិនអាចប្រើបានទេ។"
 
+msgid "Session expired"
+msgstr "វគ្គបានផុតកំណត់"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "ចម្លើយកំពុងត្រូវបានបង្កើតរួចហើយ។ សូមរង់ចាំរហូតដល់វាបញ្ចប់។"
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "សំណើច្រើនពេក។ សូមរង់ចាំបន្តិច ហើយព្យាយាមម្តងទៀត។"
+
+msgid "Error copying to clipboard"
+msgstr "កំហុសក្នុងការចម្លងទៅក្ដារតម្បៀតខ្ទាស់"
+
+msgid "Copied to clipboard"
+msgstr "បានចម្លងទៅក្តារតម្បៀតខ្ទាស់"
 
 msgid "Open commands"
 msgstr "បើកពាក្យបញ្ជា"
@@ -84,59 +96,53 @@ msgstr "កាត់ទំព័រ"
 msgid "Paste page"
 msgstr "បិទភ្ជាប់ទំព័រ"
 
-msgid "Pages"
-msgstr "ទំព័រ"
+msgid "Error adding access value"
+msgstr "កំហុសក្នុងការបន្ថែមតម្លៃចូលប្រើ"
 
-msgid "Go to pages"
-msgstr "ទៅកាន់ទំព័រ"
+msgid "Add access value"
+msgstr "បន្ថែមតម្លៃចូលប្រើ"
 
-msgid "Media"
-msgstr "មេឌៀ"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "ទៅកាន់មេឌៀ"
+msgid "Access value"
+msgstr "តម្លៃចូលប្រើ"
 
-msgid "Shared elements"
-msgstr "ធាតុរួម"
+msgid "Role name which can be assigned to pages and users"
+msgstr "ឈ្មោះតួនាទីដែលអាចផ្តល់ទៅទំព័រ និងអ្នកប្រើប្រាស់"
 
-msgid "Go to shared elements"
-msgstr "ទៅកាន់ធាតុរួម"
+msgid "Cancel"
+msgstr "បោះបង់"
 
-msgid "Users"
-msgstr "អ្នកប្រើប្រាស់"
+msgid "Add"
+msgstr "បន្ថែម"
 
-msgid "Go to users"
-msgstr "ទៅកាន់អ្នកប្រើប្រាស់"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"ការដាក់កំហិតដែលមានស្រាប់មិនត្រូវបានផ្លាស់ប្តូរទេ ហើយនឹងបន្តយោងទៅតម្លៃចូលប្រើដែលបានលុបជាអចិន្ត្រៃយ៍។"
 
-msgid "All languages"
-msgstr "ភាសាទាំងអស់"
+msgid "Error purging access values"
+msgstr "កំហុសក្នុងការលុបតម្លៃចូលប្រើជាអចិន្ត្រៃយ៍"
 
-msgid "Selected languages"
-msgstr "ភាសាដែលបានជ្រើស"
+msgid "Toggle selection"
+msgstr "បិទ/បើកការជ្រើសរើស"
 
-msgid "No languages"
-msgstr "គ្មានភាសា"
+msgid "Purge"
+msgstr "លុបជាអចិន្ត្រៃយ៍"
 
-msgid "Access roles updated"
-msgstr "បានធ្វើបច្ចុប្បន្នភាពតួនាទីចូលប្រើ"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "តួនាទី Backend ត្រូវបានធ្វើបច្ចុប្បន្នភាព"
-
-msgid "Error updating access roles"
-msgstr "កំហុសក្នុងការធ្វើបច្ចុប្បន្នភាពតួនាទីចូលប្រើ"
-
-msgid "Error updating CMS permissions"
-msgstr "កំហុសក្នុងការធ្វើបច្ចុប្បន្នភាពការអនុញ្ញាត CMS"
-
-msgid "User created"
-msgstr "បានបង្កើតអ្នកប្រើប្រាស់"
+msgid "No entries found"
+msgstr "រកមិនឃើញធាតុបញ្ចូលទេ"
 
 msgid "Error creating user"
 msgstr "កំហុសក្នុងការបង្កើតអ្នកប្រើប្រាស់"
 
-msgid "Error fetching access roles"
-msgstr "កំហុសក្នុងការទាញយកតួនាទីចូលប្រើ"
+msgid "User created"
+msgstr "បានបង្កើតអ្នកប្រើប្រាស់"
 
 msgid "Error fetching user access roles"
 msgstr "កំហុសក្នុងការទាញយកតួនាទីចូលប្រើរបស់អ្នកប្រើប្រាស់"
@@ -183,14 +189,17 @@ msgstr "ភាសាដែលអាចកែប្រែបាន"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "ភាសានៃទំព័រ ធាតុ និងឯកសារដែលអ្នកប្រើអាចផ្លាស់ប្តូរបាន"
 
-msgid "No entries found"
-msgstr "រកមិនឃើញធាតុបញ្ចូលទេ"
+msgid "Selected languages"
+msgstr "ភាសាដែលបានជ្រើស"
 
 msgid "Actions"
 msgstr "សកម្មភាព"
 
 msgid "Close"
 msgstr "បិទ"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "តើខ្ញុំអាចជួយអ្វីអ្នកបាន?"
@@ -207,11 +216,26 @@ msgstr "បង្ហាញជំនួយ"
 msgid "Send"
 msgstr "ផ្ញើ"
 
-msgid "Dictate"
-msgstr "បញ្ចូលដោយសំឡេង"
-
 msgid "Help"
 msgstr "ជំនួយ"
+
+msgid "Failed to load user"
+msgstr "មិនអាចផ្ទុកអ្នកប្រើប្រាស់បានទេ"
+
+msgid "Logout failed"
+msgstr "ការចាកចេញបានបរាជ័យ"
+
+msgid "Toggle light/dark mode"
+msgstr "បិទ/បើករបៀបភ្លឺ/ងងឹត"
+
+msgid "Switch language"
+msgstr "ប្តូរភាសា"
+
+msgid "User menu"
+msgstr "ម៉ឺនុយអ្នកប្រើប្រាស់"
+
+msgid "Logout"
+msgstr "ចាកចេញ"
 
 msgid "Used elements"
 msgstr "ធាតុដែលបានប្រើ"
@@ -234,6 +258,9 @@ msgstr "អ្នកកែសម្រួល"
 msgid "created"
 msgstr "បានបង្កើត"
 
+msgid "verified"
+msgstr "បានផ្ទៀងផ្ទាត់"
+
 msgid "updated"
 msgstr "បានធ្វើបច្ចុប្បន្នភាព"
 
@@ -255,6 +282,9 @@ msgstr "ការកំណត់រចនាសម្ព័ន្ធ"
 msgid "Content"
 msgstr "មាតិកា"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "ការប៉ះទង្គិចពី %{editor}"
 
@@ -267,12 +297,6 @@ msgstr "ត្រឡប់វិញ"
 msgid "Changes"
 msgstr "ការផ្លាស់ប្តូរ"
 
-msgid "Removed"
-msgstr "បានដកចេញ"
-
-msgid "Added"
-msgstr "បានបន្ថែម"
-
 msgid "Use theirs"
 msgstr "ប្រើកំណែរបស់គេ"
 
@@ -282,27 +306,11 @@ msgstr "រក្សាកំណែរបស់ខ្ញុំ"
 msgid "Merge both"
 msgstr "បញ្ចូលទាំងពីរ"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "ការឆ្លើយតបត្រូវបានរំខាន ហើយអាចមិនពេញលេញ។"
-
-msgid "Sorry, something went wrong."
-msgstr "សូមអភ័យទោស មានបញ្ហាអ្វីមួយកើតឡើង។"
-
-msgid "Done"
-msgstr "រួចរាល់"
-
 msgid "AI Assistant"
 msgstr "ជំនួយការ AI"
 
 msgid "New chat"
 msgstr "ការជជែកថ្មី"
-
-msgid "Thinking ..."
-msgstr "កំពុងគិត ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "ចម្លង"
 
 msgid "Send a message ..."
 msgstr "ផ្ញើសារ ..."
@@ -313,11 +321,30 @@ msgstr "សារជជែក"
 msgid "Stop"
 msgstr "បញ្ឈប់"
 
+msgid "Thinking ..."
+msgstr "កំពុងគិត ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "ចម្លង"
+
 msgid "Go to"
 msgstr "ទៅកាន់"
 
+msgid "Pages"
+msgstr "ទំព័រ"
+
+msgid "Media"
+msgstr "មេឌៀ"
+
+msgid "Shared elements"
+msgstr "ធាតុរួម"
+
 msgid "New"
 msgstr "ថ្មី"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "ពាក្យបញ្ជា"
@@ -337,20 +364,17 @@ msgstr "ការស្វែងរកបានបរាជ័យ សូមព�
 msgid "No results"
 msgstr "គ្មានលទ្ធផល"
 
-msgid "Purge"
-msgstr "លុបជាអចិន្ត្រៃយ៍"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
 "restored:"
 msgstr[0] "ធាតុបញ្ចូល %{num} ខាងក្រោមនឹងត្រូវលុបជាអចិន្ត្រៃយ៍ ហើយមិនអាចស្ដារវិញបានទេ៖"
 
-msgid "Cancel"
-msgstr "បោះបង់"
-
 msgid "Menu"
 msgstr "ម៉ឺនុយ"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "មើលប្រវត្តិ"
@@ -358,20 +382,35 @@ msgstr "មើលប្រវត្តិ"
 msgid "View merge changes"
 msgstr "មើលការផ្លាស់ប្តូរនៃការបញ្ចូលគ្នា"
 
-msgid "Publish"
-msgstr "បោះផ្សាយ"
-
-msgid "Publish & Close"
-msgstr "បោះផ្សាយ & បិទ"
-
-msgid "Schedule"
-msgstr "កំណត់ពេល"
-
-msgid "Schedule & Close"
-msgstr "កំណត់ពេល & បិទ"
-
 msgid "Toggle side menu"
 msgstr "បិទ/បើកម៉ឺនុយចំហៀង"
+
+msgid "Name"
+msgstr "ឈ្មោះ"
+
+msgid "Type"
+msgstr "ប្រភេទ"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "ធាតុ"
+
+msgid "Versions"
+msgstr "កំណែ"
+
+msgid "Published"
+msgstr "បានបោះផ្សាយ"
+
+msgid "Element"
+msgstr "ធាតុ"
+
+msgid "File"
+msgstr "ឯកសារ"
+
+msgid "Page"
+msgstr "ទំព័រ"
 
 msgid "yes"
 msgstr "បាទ/ចាស"
@@ -379,29 +418,23 @@ msgstr "បាទ/ចាស"
 msgid "no"
 msgstr "ទេ"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "កំហុសក្នុងការទាញយកឯកសារយោង"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "ឈ្មោះ"
 
 msgid "Restricted"
 msgstr "បានដាក់កំហិត"
 
-msgid "Elements"
-msgstr "ធាតុ"
+msgid "Used by"
+msgstr "ប្រើដោយ"
 
-msgid "Type"
-msgstr "ប្រភេទ"
+msgid "Error recording audio"
+msgstr "កំហុសក្នុងការថតសំឡេង"
 
-msgid "Versions"
-msgstr "កំណែ"
-
-msgid "Published"
-msgstr "បានបោះផ្សាយ"
+msgid "Dictate"
+msgstr "បញ្ចូលដោយសំឡេង"
 
 msgid "Edit properties"
 msgstr "កែសម្រួលលក្ខណៈសម្បត្តិ"
@@ -428,44 +461,17 @@ msgstr "ភាសានៃមាតិកាធាតុ ជ្រើសរើ�
 msgid "Error adding shared element"
 msgstr "កំហុសក្នុងការបន្ថែមធាតុរួម"
 
-msgid "Error trashing shared element"
-msgstr "កំហុសក្នុងការផ្លាស់ទីធាតុរួមទៅធុងសំរាម"
-
-msgid "Error restoring shared element"
-msgstr "កំហុសក្នុងការស្ដារធាតុរួម"
-
-msgid "Error publishing shared element"
-msgstr "កំហុសក្នុងការបោះផ្សាយធាតុរួម"
-
-msgid "Error purging shared element"
-msgstr "កំហុសក្នុងការលុបធាតុរួមជាអចិន្ត្រៃយ៍"
-
-msgid "Error saving shared element"
-msgstr "កំហុសក្នុងការរក្សាទុកធាតុរួម"
-
-msgid "Error fetching shared elements"
-msgstr "កំហុសក្នុងការទាញយកធាតុរួម"
-
-msgid "Toggle selection"
-msgstr "បិទ/បើកការជ្រើសរើស"
+msgid "Reload elements"
+msgstr "ផ្ទុកធាតុឡើងវិញ"
 
 msgid "Add element"
 msgstr "បន្ថែមធាតុ"
-
-msgid "Reload elements"
-msgstr "ផ្ទុកធាតុឡើងវិញ"
 
 msgid "Translate"
 msgstr "បកប្រែ"
 
 msgid "Generate text"
 msgstr "បង្កើតអត្ថបទ"
-
-msgid "Updated by other editor"
-msgstr "បានធ្វើបច្ចុប្បន្នភាពដោយអ្នកកែសម្រួលផ្សេង"
-
-msgid "Overwritten"
-msgstr "បានសរសេរជាន់ពីលើ"
 
 msgid "Mobile"
 msgstr "ទូរស័ព្ទ"
@@ -503,8 +509,35 @@ msgstr "កែសម្រួល"
 msgid "Remove"
 msgstr "ដកចេញ"
 
-msgid "Error adding file %{path}"
-msgstr "កំហុសក្នុងការបន្ថែមឯកសារ %{path}"
+msgid "Unsupported file type"
+msgstr "ប្រភេទឯកសារមិនត្រូវបានគាំទ្រ"
+
+msgid "Add files"
+msgstr "បន្ថែមឯកសារ"
+
+msgid "Add file"
+msgstr "បន្ថែមឯកសារ"
+
+msgid "Add files from URLs"
+msgstr "បន្ថែមឯកសារពី URL"
+
+msgid "Add file from URL"
+msgstr "បន្ថែមឯកសារពី URL"
+
+msgid "Create file"
+msgstr "បង្កើតឯកសារ"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "ផ្ទុកឯកសារឡើង"
+
+msgid "Drop files here"
+msgstr "ទម្លាក់ឯកសារនៅទីនេះ"
+
+msgid "Drop file here to upload"
+msgstr "ទម្លាក់ឯកសារនៅទីនេះដើម្បីផ្ទុកឡើង"
 
 msgid "Error creating file"
 msgstr "កំហុសក្នុងការបង្កើតឯកសារ"
@@ -530,20 +563,27 @@ msgstr "រូបភាពដែលបានប្រើ"
 msgid "Select images"
 msgstr "ជ្រើសរើសរូបភាព"
 
-msgid "Error copying to clipboard"
-msgstr "កំហុសក្នុងការចម្លងទៅក្ដារតម្បៀតខ្ទាស់"
-
-msgid "Copied to clipboard"
-msgstr "បានចម្លងទៅក្តារតម្បៀតខ្ទាស់"
-
 msgid "Error describing file"
 msgstr "កំហុសក្នុងការពិពណ៌នាឯកសារ"
 
+msgid "Descriptions"
+msgstr "ការពិពណ៌នា"
+
+msgid "Description (%{lang})"
+msgstr "ការពិពណ៌នា (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr "អត្ថបទជំនួសសម្រាប់កម្មវិធីអានអេក្រង់ និងម៉ាស៊ីនស្វែងរក ក៏ប្រើជាចំណងជើងរូបភាពផងដែរ"
+
+msgid "Translate text"
+msgstr "បកប្រែអត្ថបទ"
+
+msgid "Generate description"
+msgstr "បង្កើតការពិពណ៌នា"
+
 msgid "Error saving file"
 msgstr "កំហុសក្នុងការរក្សាទុកឯកសារ"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "ការចម្លងជាអត្ថបទអាចប្រើបានសម្រាប់តែឯកសារសំឡេង និងវីដេអូប៉ុណ្ណោះ"
 
 msgid "Name to find the file in the media list"
 msgstr "ឈ្មោះសម្រាប់ស្វែងរកឯកសារនៅក្នុងបញ្ជីមេឌៀ"
@@ -554,108 +594,14 @@ msgstr "ភាសានៃមាតិកាឯកសារ ជ្រើសរ�
 msgid "Copy URL"
 msgstr "ចម្លង URL"
 
-msgid "Descriptions"
-msgstr "ការពិពណ៌នា"
-
-msgid "Translate text"
-msgstr "បកប្រែអត្ថបទ"
-
-msgid "Generate description"
-msgstr "បង្កើតការពិពណ៌នា"
-
-msgid "Description (%{lang})"
-msgstr "ការពិពណ៌នា (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr "អត្ថបទជំនួសសម្រាប់កម្មវិធីអានអេក្រង់ និងម៉ាស៊ីនស្វែងរក ក៏ប្រើជាចំណងជើងរូបភាពផងដែរ"
-
-msgid "Transcriptions"
-msgstr "ការចម្លងជាអត្ថបទ"
-
-msgid "Transcribe file content"
-msgstr "ចម្លងមាតិកាឯកសារជាអត្ថបទ"
-
-msgid "Transcription (%{lang})"
-msgstr "ការចម្លងជាអត្ថបទ (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr "អត្ថបទនិយាយក្នុងទម្រង់ WebVTT បង្ហាញជាចំណងជើងរង និងប្រតិចារិក"
-
-msgid "Original ratio"
-msgstr "សមាមាត្រដើម"
-
-msgid "No ratio"
-msgstr "គ្មានសមាមាត្រ"
-
-msgid "Square"
-msgstr "ការ៉េ"
-
 msgid "Error downloading image"
 msgstr "កំហុសក្នុងការទាញយករូបភាព"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "កំហុសក្នុងការកែសម្រួលរូបភាព"
-
-msgid "Select area"
-msgstr "ជ្រើសរើសតំបន់"
-
-msgid "Crop selected area"
-msgstr "ច្រឹបតំបន់ដែលបានជ្រើសរើស"
-
-msgid "Erase selected area"
-msgstr "លុបតំបន់ដែលបានជ្រើសរើស"
-
-msgid "Edit image"
-msgstr "កែសម្រួលរូបភាព"
-
-msgid "Describe the changes"
-msgstr "ពិពណ៌នាការផ្លាស់ប្តូរ"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "ពិពណ៌នាអ្វីដែលគួរផ្លាស់ប្តូរក្នុងរូបភាព ឧ. ធ្វើឱ្យមេឃពណ៌ខៀវ"
-
-msgid "Remove background"
-msgstr "ដកផ្ទៃខាងក្រោយចេញ"
-
-msgid "Expand image"
-msgstr "ពង្រីករូបភាព"
-
-msgid "Upscale image"
-msgstr "បង្កើនគុណភាពរូបភាព"
-
-msgid "Scale %{factor}"
-msgstr "ពង្រីក %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "បង្វិលច្រាសទ្រនិចនាឡិកា"
-
-msgid "Rotate clockwise"
-msgstr "បង្វិលតាមទ្រនិចនាឡិកា"
-
-msgid "Flip horizontally"
-msgstr "ត្រឡប់ផ្ដេក"
-
-msgid "Flip vertically"
-msgstr "ត្រឡប់បញ្ឈរ"
-
-msgid "Convert to monochrome"
-msgstr "បម្លែងទៅជាសខ្មៅ"
-
-msgid "Download"
-msgstr "ទាញយក"
-
-msgid "Undo"
-msgstr "មិនធ្វើវិញ"
-
-msgid "Previous edit"
-msgstr "ការកែសម្រួលមុន"
-
-msgid "Original"
-msgstr "ដើម"
-
-msgid "No video element found"
-msgstr "រកមិនឃើញធាតុវីដេអូទេ"
 
 msgid "Video not loaded yet"
 msgstr "វីដេអូមិនទាន់បានផ្ទុកនៅឡើយទេ"
@@ -684,42 +630,75 @@ msgstr "ប្រើជារូបក្រប"
 msgid "Upload cover image"
 msgstr "ផ្ទុកឡើងរូបក្រប"
 
-msgid "Error trashing file"
-msgstr "កំហុសក្នុងការផ្លាស់ទីឯកសារទៅធុងសំរាម"
+msgid "Original ratio"
+msgstr "សមាមាត្រដើម"
 
-msgid "Error restoring file"
-msgstr "កំហុសក្នុងការស្ដារឯកសារ"
+msgid "No ratio"
+msgstr "គ្មានសមាមាត្រ"
 
-msgid "Error publishing file"
-msgstr "កំហុសក្នុងការបោះផ្សាយឯកសារ"
+msgid "Square"
+msgstr "ការ៉េ"
 
-msgid "Error purging file"
-msgstr "កំហុសក្នុងការលុបឯកសារជាអចិន្ត្រៃយ៍"
+msgid "Rotate counter-clockwise"
+msgstr "បង្វិលច្រាសទ្រនិចនាឡិកា"
 
-msgid "Error fetching files"
-msgstr "កំហុសក្នុងការទាញយកឯកសារ"
+msgid "Rotate clockwise"
+msgstr "បង្វិលតាមទ្រនិចនាឡិកា"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "បានបកប្រែការពិពណ៌នានៃឯកសារ %{num}"
+msgid "Flip horizontally"
+msgstr "ត្រឡប់ផ្ដេក"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "កំហុសក្នុងការបកប្រែការពិពណ៌នាបន្ទាប់ពីឯកសារ %{done} នៃ %{total}"
+msgid "Flip vertically"
+msgstr "ត្រឡប់បញ្ឈរ"
 
-msgid "Error translating descriptions"
-msgstr "កំហុសក្នុងការបកប្រែការពិពណ៌នា"
+msgid "Convert to monochrome"
+msgstr "បម្លែងទៅជាសខ្មៅ"
 
-msgid "No missing descriptions to translate"
-msgstr "គ្មានការពិពណ៌នាដែលខ្វះសម្រាប់បកប្រែទេ"
+msgid "Select area"
+msgstr "ជ្រើសរើសតំបន់"
 
-msgid "Translate descriptions"
-msgstr "បកប្រែការពិពណ៌នា"
+msgid "Crop selected area"
+msgstr "ច្រឹបតំបន់ដែលបានជ្រើសរើស"
+
+msgid "Erase selected area"
+msgstr "លុបតំបន់ដែលបានជ្រើសរើស"
+
+msgid "Edit image"
+msgstr "កែសម្រួលរូបភាព"
+
+msgid "Remove background"
+msgstr "ដកផ្ទៃខាងក្រោយចេញ"
+
+msgid "Expand image"
+msgstr "ពង្រីករូបភាព"
+
+msgid "Upscale image"
+msgstr "បង្កើនគុណភាពរូបភាព"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "ទាញយក"
+
+msgid "Undo"
+msgstr "មិនធ្វើវិញ"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "ដើម"
 
 msgid "Reload files"
 msgstr "ផ្ទុកឯកសារឡើងវិញ"
 
 msgid "Grid view"
 msgstr "ទិដ្ឋភាពក្រឡាចត្រង្គ"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
 
 msgid "Protect access"
 msgstr "ការពារការចូលប្រើ"
@@ -728,8 +707,26 @@ msgid "Only visitors allowed to view the page using the file can download it"
 msgstr ""
 "មានតែអ្នកទស្សនាដែលត្រូវបានអនុញ្ញាតឱ្យមើលទំព័រដែលប្រើឯកសារនេះប៉ុណ្ណោះ ទើបអាចទាញយកវាបាន"
 
-msgid "Add files"
-msgstr "បន្ថែមឯកសារ"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "ការចម្លងជាអត្ថបទ"
+
+msgid "Transcription (%{lang})"
+msgstr "ការចម្លងជាអត្ថបទ (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "អត្ថបទនិយាយក្នុងទម្រង់ WebVTT បង្ហាញជាចំណងជើងរង និងប្រតិចារិក"
+
+msgid "Transcribe file content"
+msgstr "ចម្លងមាតិកាឯកសារជាអត្ថបទ"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "មាន URL យ៉ាងហោចណាស់មួយវែងជាង 255 តួអក្សរ"
@@ -740,23 +737,20 @@ msgstr "មានឯកសារយ៉ាងហោចណាស់មួយមិ
 msgid "The file is not of type \"%{mime}*\""
 msgstr "ឯកសារនេះមិនមែនជាប្រភេទ \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "បន្ថែមឯកសារពី URL"
-
-msgid "Add file"
-msgstr "បន្ថែមឯកសារ"
+msgid "Error adding file %{path}"
+msgstr "កំហុសក្នុងការបន្ថែមឯកសារ %{path}"
 
 msgid "Enter one URL per line"
 msgstr "បញ្ចូល URL មួយក្នុងមួយបន្ទាត់"
+
+msgid "Enter URL"
+msgstr "បញ្ចូល URL"
 
 msgid "URLs"
 msgstr "URL"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "ឯកសារត្រូវបានទាញយកពី URL ទាំងនេះ ហើយបន្ថែមទៅក្នុងបញ្ជីមេឌៀ"
-
-msgid "Enter URL"
-msgstr "បញ្ចូល URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "ឯកសារត្រូវបានទាញយកពី URL នេះ ហើយបន្ថែមទៅក្នុងបញ្ជីមេឌៀ"
@@ -842,12 +836,6 @@ msgstr "បានបន្ថែមប្លុក"
 msgid "Block removed"
 msgstr "បានដកប្លុកចេញ"
 
-msgid "Keep current position"
-msgstr "រក្សាទីតាំងបច្ចុប្បន្ន"
-
-msgid "Keep current value"
-msgstr "រក្សាតម្លៃបច្ចុប្បន្ន"
-
 msgid "Previous version: Latest saved version"
 msgstr "កំណែមុន៖ កំណែដែលបានរក្សាទុកចុងក្រោយ"
 
@@ -862,6 +850,12 @@ msgstr "ត្រឡប់ការផ្លាស់ប្តូរដែលប
 
 msgid "Restore previous version"
 msgstr "ស្ដារកំណែមុន"
+
+msgid "Keep current position"
+msgstr "រក្សាទីតាំងបច្ចុប្បន្ន"
+
+msgid "Keep current value"
+msgstr "រក្សាតម្លៃបច្ចុប្បន្ន"
 
 msgid "Previous value"
 msgstr "តម្លៃមុន"
@@ -884,6 +878,9 @@ msgstr "ការមើលរូបភាពជាមុន"
 msgid "Close preview"
 msgstr "បិទការមើលជាមុន"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "ការមើលតារាងជាមុន"
 
@@ -891,17 +888,36 @@ msgid "%{num} row omitted"
 msgid_plural "%{num} rows omitted"
 msgstr[0] "បានរំលងជួរដេក %{num}"
 
+msgid "Describe the changes"
+msgstr "ពិពណ៌នាការផ្លាស់ប្តូរ"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "ពិពណ៌នាអ្វីដែលគួរផ្លាស់ប្តូរក្នុងរូបភាព ឧ. ធ្វើឱ្យមេឃពណ៌ខៀវ"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "ចំនួនភីកសែលដែលបន្ថែមនៅផ្នែកនេះនៃរូបភាព"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "លើ"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "ឆ្វេង"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "ស្តាំ"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "ក្រោម"
+
 msgid "Close navigation"
 msgstr "បិទការរុករក"
 
 msgid "Open navigation"
 msgstr "បើកការរុករក"
-
-msgid "Delete"
-msgstr "លុប"
-
-msgid "Restore"
-msgstr "ស្ដារ"
 
 msgid "Updated by another user"
 msgstr "បានធ្វើបច្ចុប្បន្នភាពដោយអ្នកប្រើប្រាស់ផ្សេង"
@@ -952,6 +968,9 @@ msgstr "ផ្លូវកាត់ក្តារចុច"
 msgid "Error changing page access"
 msgstr "កំហុសក្នុងការផ្លាស់ប្តូរការចូលប្រើទំព័រ"
 
+msgid "Error fetching access roles"
+msgstr "កំហុសក្នុងការទាញយកតួនាទីចូលប្រើ"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "ការផ្លាស់ប្តូរការចូលប្រើមានប្រសិទ្ធភាពភ្លាមៗបន្ទាប់ពីឃ្លាំងសម្ងាត់ផុតកំណត់"
 
@@ -977,15 +996,16 @@ msgstr "ការចូលប្រើ"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "មានតែអ្នកទស្សនាដែលមានតួនាទីមួយក្នុងចំណោមតួនាទីទាំងនេះប៉ុណ្ណោះ ទើបអាចមើលទំព័របាន"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "ការផ្លាស់ប្តូរទំព័រជាបណ្តុំត្រូវបានកំណត់ត្រឹម %{count} ទំព័រ"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
 
-msgid "Apply recursively"
-msgstr "អនុវត្តទៅទំព័ររងទាំងអស់ផងដែរ"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "អនុវត្តការកំណត់ការចូលប្រើទៅលើ %{num} ទំព័រ។"
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "អនុវត្តលក្ខណៈសម្បត្តិដែលបានជ្រើសរើសទៅលើ %{num} ទំព័រ។"
+msgid "Error fetching content elements"
+msgstr "កំហុសក្នុងការទាញយកធាតុមាតិកា"
 
 msgid "Change status"
 msgstr "ប្តូរស្ថានភាព"
@@ -1053,37 +1073,32 @@ msgstr "ដែន"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "ដែនដែលទំព័រអាចចូលប្រើបាន ឧ. example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "បើក"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "អនុវត្តលក្ខណៈសម្បត្តិដែលបានជ្រើសរើសទៅលើ %{num} ទំព័រ។"
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "បិទ"
+msgid "Make shared"
+msgstr "ធ្វើជាធាតុរួម"
 
-msgid "Clear cache"
-msgstr "សម្អាតឃ្លាំងសម្ងាត់"
+msgid "Replace with local copy"
+msgstr "ជំនួសដោយច្បាប់ចម្លងមូលដ្ឋាន"
 
-msgid "Ignore changes"
-msgstr "មិនអើពើការផ្លាស់ប្ដូរ"
+msgctxt "text element"
+msgid "Split"
+msgstr "បំបែក"
 
-msgid "Delete this language"
-msgstr "លុបភាសានេះ"
+msgid "Merge"
+msgstr "បញ្ចូលគ្នា"
 
-msgid "Restore this language"
-msgstr "ស្ដារភាសានេះ"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "កាត់"
 
-msgid "Purge language"
-msgstr "លុបភាសាជាអចិន្ត្រៃយ៍"
+msgid "Paste"
+msgstr "បិទភ្ជាប់"
 
 msgid "Content element not found"
 msgstr "រកមិនឃើញធាតុមាតិកាទេ"
-
-msgid "Not available for this content element"
-msgstr "មិនអាចប្រើបានសម្រាប់ធាតុមាតិកានេះទេ"
-
-msgid "Error splitting text"
-msgstr "កំហុសក្នុងការបំបែកអត្ថបទ"
 
 msgid "Describe the task you want to perform"
 msgstr "ពិពណ៌នាកិច្ចការដែលអ្នកចង់ធ្វើ"
@@ -1100,40 +1115,8 @@ msgstr "AI អាចបន្ថែម ឬកែលម្អមាតិកា�
 msgid "It can take a long time depending on the task and content size"
 msgstr "វាអាចចំណាយពេលយូរ អាស្រ័យលើកិច្ចការ និងទំហំមាតិកា"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "កាត់"
-
-msgid "Paste"
-msgstr "បិទភ្ជាប់"
-
-msgid "Merge"
-msgstr "បញ្ចូលគ្នា"
-
 msgid "Move element"
 msgstr "ផ្លាស់ទីធាតុ"
-
-msgid "Paste before"
-msgstr "បិទភ្ជាប់នៅពីមុខ"
-
-msgid "Paste after"
-msgstr "បិទភ្ជាប់នៅពីក្រោយ"
-
-msgid "Insert before"
-msgstr "បញ្ចូលនៅពីមុខ"
-
-msgid "Insert after"
-msgstr "បញ្ចូលនៅពីក្រោយ"
-
-msgid "Make shared"
-msgstr "ធ្វើជាធាតុរួម"
-
-msgid "Replace with local copy"
-msgstr "ជំនួសដោយច្បាប់ចម្លងមូលដ្ឋាន"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "បំបែក"
 
 msgid "Double-click to edit"
 msgstr "ចុចពីរដងដើម្បីកែសម្រួល"
@@ -1143,6 +1126,9 @@ msgstr "របៀបមើលជាមុន"
 
 msgid "Not CMS content"
 msgstr "មិនមែនជាមាតិកា CMS"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "ព័ត៌មានលម្អិត"
@@ -1213,6 +1199,18 @@ msgstr "ទាន់សម័យ"
 msgid "Error fetching translation states"
 msgstr "កំហុសក្នុងការទាញយកស្ថានភាពការបកប្រែ"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr "ប្រើគ្រាប់ចុចព្រួញដើម្បីរុករក។ Alt បូកគ្រាប់ចុចព្រួញដើម្បីតម្រៀបឡើងវិញ។"
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "បានផ្លាស់ទីទៅទីតាំង %{position} នៃ %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "បានបន្ថយការចូលបន្ទាត់ទៅកម្រិត %{level} ទីតាំង %{position} នៃ %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "បានចូលបន្ទាត់ទៅកម្រិត %{level} ទីតាំង %{position} នៃ %{total}"
+
 msgid "Error adding root page"
 msgstr "កំហុសក្នុងការបន្ថែមទំព័រឫស"
 
@@ -1228,6 +1226,15 @@ msgstr "កំហុសក្នុងការទាញយកទំព័រ"
 msgid "Error searching pages"
 msgstr "កំហុសក្នុងការស្វែងរកទំព័រ"
 
+msgid "Reload page tree"
+msgstr "ផ្ទុកមែកធាងទំព័រឡើងវិញ"
+
+msgid "Add page"
+msgstr "បន្ថែមទំព័រ"
+
+msgid "Translating %{done} of %{total}"
+msgstr "កំពុងបកប្រែ %{done} នៃ %{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} នាទី"
@@ -1235,39 +1242,17 @@ msgstr[0] "%{num} នាទី"
 msgid "Translating into %{langs}"
 msgstr "កំពុងបកប្រែទៅ %{langs}"
 
-msgid "Add page"
-msgstr "បន្ថែមទំព័រ"
-
-msgid "Reload page tree"
-msgstr "ផ្ទុកមែកធាងទំព័រឡើងវិញ"
-
-msgid "Translating %{done} of %{total}"
-msgstr "កំពុងបកប្រែ %{done} នៃ %{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr "ប្រើគ្រាប់ចុចព្រួញដើម្បីរុករក។ Alt បូកគ្រាប់ចុចព្រួញដើម្បីតម្រៀបឡើងវិញ។"
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "បានផ្លាស់ទីទៅទីតាំង %{position} នៃ %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "បានបន្ថយការចូលបន្ទាត់ទៅកម្រិត %{level} ទីតាំង %{position} នៃ %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "បានចូលបន្ទាត់ទៅកម្រិត %{level} ទីតាំង %{position} នៃ %{total}"
-
 msgid "Toggle child nodes"
 msgstr "បង្ហាញ/លាក់ថ្នាំងកូន"
 
 msgid "Hidden in navigation"
 msgstr "លាក់ក្នុងការរុករក"
 
+msgid "Restore"
+msgstr "ស្ដារ"
+
 msgid "Create"
 msgstr "បង្កើត"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "អនុវត្តការកំណត់ការចូលប្រើទៅលើ %{num} ទំព័រ។"
 
 msgid "Password"
 msgstr "ពាក្យសម្ងាត់"
@@ -1278,14 +1263,20 @@ msgstr "លាក់ពាក្យសម្ងាត់"
 msgid "Show password"
 msgstr "បង្ហាញពាក្យសម្ងាត់"
 
+msgid "Publish"
+msgstr "បោះផ្សាយ"
+
+msgid "Publish & Close"
+msgstr "បោះផ្សាយ & បិទ"
+
+msgid "Schedule"
+msgstr "កំណត់ពេល"
+
+msgid "Schedule & Close"
+msgstr "កំណត់ពេល & បិទ"
+
 msgid "You are not signed in yet"
 msgstr "អ្នកមិនទាន់បានចូលនៅឡើយទេ"
-
-msgid "Session expired"
-msgstr "វគ្គបានផុតកំណត់"
-
-msgid "Logout"
-msgstr "ចាកចេញ"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1320,9 +1311,6 @@ msgstr "តែធាតុជា %{lang}"
 
 msgid "Uncategorized"
 msgstr "មិនបានចាត់ថ្នាក់"
-
-msgid "Error fetching content elements"
-msgstr "កំហុសក្នុងការទាញយកធាតុមាតិកា"
 
 msgid "General"
 msgstr "ទូទៅ"
@@ -1378,6 +1366,9 @@ msgstr "បន្ទាត់ថ្មី"
 msgid "Recall previous messages"
 msgstr "ហៅសារមុនៗមកវិញ"
 
+msgid "Row %{row}, column %{col}"
+msgstr "ជួរដេក %{row} ជួរឈរ %{col}"
+
 msgid "Translate into"
 msgstr "បកប្រែទៅជា"
 
@@ -1413,20 +1404,17 @@ msgstr "បោះបង់ចោល"
 msgid "Save & leave"
 msgstr "រក្សាទុក & ចាកចេញ"
 
-msgid "Failed to load user"
-msgstr "មិនអាចផ្ទុកអ្នកប្រើប្រាស់បានទេ"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "ការចាកចេញបានបរាជ័យ"
+msgid "Not available for this content element"
+msgstr "មិនអាចប្រើបានសម្រាប់ធាតុមាតិកានេះទេ"
 
-msgid "Toggle light/dark mode"
-msgstr "បិទ/បើករបៀបភ្លឺ/ងងឹត"
+msgid "Error splitting text"
+msgstr "កំហុសក្នុងការបំបែកអត្ថបទ"
 
-msgid "Switch language"
-msgstr "ប្តូរភាសា"
-
-msgid "User menu"
-msgstr "ម៉ឺនុយអ្នកប្រើប្រាស់"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "ធាតុដែលបានផ្លាស់ប្តូរអំឡុងពេលកែលម្អត្រូវបានរក្សាទុកដដែល"
@@ -1434,11 +1422,14 @@ msgstr "ធាតុដែលបានផ្លាស់ប្តូរអំឡ
 msgid "Error refining content"
 msgstr "កំហុសក្នុងការកែលម្អមាតិកា"
 
-msgid "Element not found"
-msgstr "រកមិនឃើញធាតុទេ"
-
 msgid "Element is already shared"
 msgstr "ធាតុត្រូវបានចែករំលែករួចហើយ"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "មិនអាចធ្វើឱ្យធាតុក្លាយជាធាតុរួមបានទេ"
@@ -1446,20 +1437,32 @@ msgstr "មិនអាចធ្វើឱ្យធាតុក្លាយជា
 msgid "Element is not shared"
 msgstr "ធាតុមិនត្រូវបានចែករំលែកទេ"
 
-msgid "Element published successfully"
-msgstr "បានបោះផ្សាយធាតុដោយជោគជ័យ"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "ធាតុត្រូវបានកំណត់ពេលបោះផ្សាយនៅ %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "កំហុសក្នុងការបោះផ្សាយធាតុ"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "កំហុសក្នុងការបោះផ្សាយធាតុរួម"
+
+msgid "Error fetching file"
+msgstr "កំហុសក្នុងការទាញយកឯកសារ"
 
 msgid "File published successfully"
 msgstr "បានបោះផ្សាយឯកសារដោយជោគជ័យ"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "ឯកសារត្រូវបានកំណត់ពេលបោះផ្សាយនៅ %{date}"
+
+msgid "Error publishing file"
+msgstr "កំហុសក្នុងការបោះផ្សាយឯកសារ"
+
+msgid "Error fetching page"
+msgstr "កំហុសក្នុងការទាញយកទំព័រ"
 
 msgid "Page published successfully"
 msgstr "បានបោះផ្សាយទំព័រដោយជោគជ័យ"
@@ -1482,26 +1485,14 @@ msgstr "មិនមានទិន្នន័យកំណែទេ"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "មានវាលមិនត្រឹមត្រូវ សូមដោះស្រាយកំហុសជាមុនសិន"
 
-msgid "Error recording audio"
-msgstr "កំហុសក្នុងការថតសំឡេង"
-
 msgid "Value must be a hex color code"
 msgstr "តម្លៃត្រូវតែជាលេខកូដពណ៌ hex"
 
 msgid "File is required"
 msgstr "ត្រូវការឯកសារ"
 
-msgid "Add file from URL"
-msgstr "បន្ថែមឯកសារពី URL"
-
-msgid "Create file"
-msgstr "បង្កើតឯកសារ"
-
-msgid "Upload file"
-msgstr "ផ្ទុកឯកសារឡើង"
-
-msgid "Drop file here to upload"
-msgstr "ទម្លាក់ឯកសារនៅទីនេះដើម្បីផ្ទុកឡើង"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "ឈ្មោះ"
@@ -1509,20 +1500,35 @@ msgstr "ឈ្មោះ"
 msgid "description"
 msgstr "ការពិពណ៌នា"
 
-msgid "Drop files here"
-msgstr "ទម្លាក់ឯកសារនៅទីនេះ"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "ទីតាំងលើផែនទី"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "ចុចលើផែនទីដើម្បីកំណត់ទីតាំង"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "សម្អាតទីតាំង"
 
 msgid "Value has invalid format"
 msgstr "តម្លៃមានទម្រង់មិនត្រឹមត្រូវ"
+
+msgid "Insert before"
+msgstr "បញ្ចូលនៅពីមុខ"
+
+msgid "Insert after"
+msgstr "បញ្ចូលនៅពីក្រោយ"
 
 msgid "Move column"
 msgstr "ផ្លាស់ទីជួរឈរ"
@@ -1533,11 +1539,11 @@ msgstr "សកម្មភាពជួរឈរ"
 msgid "Move row"
 msgstr "ផ្លាស់ទីជួរដេក"
 
-msgid "Row %{row}, column %{col}"
-msgstr "ជួរដេក %{row} ជួរឈរ %{col}"
-
 msgid "Row actions"
 msgstr "សកម្មភាពជួរដេក"
+
+msgid "Not a valid URL"
+msgstr "មិនមែនជា URL ត្រឹមត្រូវទេ"
 
 msgid "None"
 msgstr "គ្មាន"
@@ -1548,9 +1554,6 @@ msgstr "ឧបត្ថម្ភ"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "មិនមែនជា URL ត្រឹមត្រូវទេ"
-
 msgid "Invalid URL schema configuration"
 msgstr "ការកំណត់រចនាសម្ព័ន្ធគ្រោងការណ៍ URL មិនត្រឹមត្រូវ"
 
@@ -1560,33 +1563,33 @@ msgstr "រកមិនឃើញទំព័រទេ"
 msgid "Link attribute"
 msgstr "គុណលក្ខណៈតំណ"
 
-msgid "Unsupported file type"
-msgstr "ប្រភេទឯកសារមិនត្រូវបានគាំទ្រ"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "បកប្រែការពិពណ៌នា"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "បានបកប្រែការពិពណ៌នានៃឯកសារ %{num}"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "កំហុសក្នុងការបកប្រែការពិពណ៌នាបន្ទាប់ពីឯកសារ %{done} នៃ %{total}"
+
+msgid "Error translating descriptions"
+msgstr "កំហុសក្នុងការបកប្រែការពិពណ៌នា"
+
+msgid "No missing descriptions to translate"
+msgstr "គ្មានការពិពណ៌នាដែលខ្វះសម្រាប់បកប្រែទេ"
 
 msgid "Connection failed, please try again"
 msgstr "ការតភ្ជាប់បានបរាជ័យ សូមព្យាយាមម្តងទៀត"
 
 msgid "Login failed"
 msgstr "ការចូលបានបរាជ័យ"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "ចំនួនភីកសែលដែលបន្ថែមនៅផ្នែកនេះនៃរូបភាព"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "លើ"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "ឆ្វេង"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "ស្តាំ"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "ក្រោម"
 
 msgid "Error erasing image part"
 msgstr "កំហុសក្នុងការលុបផ្នែករូបភាព"
@@ -1603,15 +1606,98 @@ msgstr "កំហុសក្នុងការពង្រីករូបភា
 msgid "Error upscaling image"
 msgstr "កំហុសក្នុងការបង្កើនគុណភាពរូបភាព"
 
+msgid "Error trashing page"
+msgstr "កំហុសក្នុងការផ្លាស់ទីទំព័រទៅធុងសំរាម"
+
+msgid "Error restoring page"
+msgstr "កំហុសក្នុងការស្ដារទំព័រ"
+
+msgid "Error purging page"
+msgstr "កំហុសក្នុងការលុបទំព័រជាអចិន្ត្រៃយ៍"
+
+msgid "Error saving page"
+msgstr "កំហុសក្នុងការរក្សាទុកទំព័រ"
+
+msgid "Error trashing shared element"
+msgstr "កំហុសក្នុងការផ្លាស់ទីធាតុរួមទៅធុងសំរាម"
+
+msgid "Error restoring shared element"
+msgstr "កំហុសក្នុងការស្ដារធាតុរួម"
+
+msgid "Error purging shared element"
+msgstr "កំហុសក្នុងការលុបធាតុរួមជាអចិន្ត្រៃយ៍"
+
+msgid "Error saving shared element"
+msgstr "កំហុសក្នុងការរក្សាទុកធាតុរួម"
+
+msgid "Error fetching shared elements"
+msgstr "កំហុសក្នុងការទាញយកធាតុរួម"
+
+msgid "Error trashing file"
+msgstr "កំហុសក្នុងការផ្លាស់ទីឯកសារទៅធុងសំរាម"
+
+msgid "Error restoring file"
+msgstr "កំហុសក្នុងការស្ដារឯកសារ"
+
+msgid "Error purging file"
+msgstr "កំហុសក្នុងការលុបឯកសារជាអចិន្ត្រៃយ៍"
+
+msgid "Error fetching files"
+msgstr "កំហុសក្នុងការទាញយកឯកសារ"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "បានផ្លាស់ទីធាតុបញ្ចូល %{num} ទៅធុងសំរាម"
 
-msgid "publish"
-msgstr "ការបោះផ្សាយ"
+msgid "Delete"
+msgstr "លុប"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr "AI អាចបង្កើតទំព័រ និងមាតិកាដោយផ្អែកលើការបញ្ចូលរបស់អ្នក ហើយបន្ថែមវាទៅមែកធាងទំព័រ"
+
+msgid "Generate page based on prompt"
+msgstr "បង្កើតទំព័រដោយផ្អែកលើការណែនាំ"
+
+msgid "view"
+msgstr "ទិដ្ឋភាព"
+
+msgid "List"
+msgstr "បញ្ជី"
+
+msgid "status"
+msgstr "ស្ថានភាព"
 
 msgid "All"
 msgstr "ទាំងអស់"
+
+msgid "Enabled"
+msgstr "បានបើក"
+
+msgid "Hidden"
+msgstr "បានលាក់"
+
+msgid "Disabled"
+msgstr "បានបិទ"
+
+msgid "cache"
+msgstr "ឃ្លាំងសម្ងាត់"
+
+msgid "No cache"
+msgstr "គ្មានឃ្លាំងសម្ងាត់"
+
+msgid "translation"
+msgstr "ការបកប្រែ"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr "AI អាចស្វែងរក និងគ្រប់គ្រងធាតុរួមដោយផ្អែកលើការបញ្ចូលរបស់អ្នក"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "AI អាចស្វែងរក និងគ្រប់គ្រងឯកសារមេឌៀដោយផ្អែកលើការបញ្ចូលរបស់អ្នក"
+
+msgid "publish"
+msgstr "ការបោះផ្សាយ"
 
 msgid "Scheduled"
 msgstr "បានកំណត់ពេល"
@@ -1631,45 +1717,53 @@ msgstr "តែក្នុងធុងសំរាមប៉ុណ្ណោះ"
 msgid "Edited by me"
 msgstr "កែសម្រួលដោយខ្ញុំ"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "ភាសា"
 
 msgid "Merged with changes from %{editor}"
 msgstr "បានបញ្ចូលគ្នាជាមួយការផ្លាស់ប្តូរពី %{editor}"
 
-msgid "No cache"
-msgstr "គ្មានឃ្លាំងសម្ងាត់"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} ម៉ោង"
 
-msgid "Disabled"
-msgstr "បានបិទ"
+msgctxt "page status"
+msgid "Enable"
+msgstr "បើក"
 
-msgid "Enabled"
-msgstr "បានបើក"
+msgctxt "page status"
+msgid "Disable"
+msgstr "បិទ"
 
-msgid "Error saving page"
-msgstr "កំហុសក្នុងការរក្សាទុកទំព័រ"
+msgid "Clear cache"
+msgstr "សម្អាតឃ្លាំងសម្ងាត់"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "ទំព័រត្រូវបានលុបជាទំព័រទាំងមូលតែក្នុងភាសាប្រភពរបស់វាប៉ុណ្ណោះ"
 
-msgid "Error trashing page"
-msgstr "កំហុសក្នុងការផ្លាស់ទីទំព័រទៅធុងសំរាម"
+msgid "Ignore changes"
+msgstr "មិនអើពើការផ្លាស់ប្ដូរ"
+
+msgid "Delete this language"
+msgstr "លុបភាសានេះ"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "ទំព័រជាភាសាដើមរបស់វាត្រូវបានលុបតែជាទំព័រទាំងមូលប៉ុណ្ណោះ"
+
+msgid "Restore this language"
+msgstr "ស្ដារភាសានេះ"
+
+msgid "Purge language"
+msgstr "លុបភាសាជាអចិន្ត្រៃយ៍"
 
 msgid "Error restoring language"
 msgstr "កំហុសក្នុងការស្ដារភាសា"
 
-msgid "Error restoring page"
-msgstr "កំហុសក្នុងការស្ដារទំព័រ"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "ទំព័ររងទាំងអស់នៃទំព័រទាំងនេះក៏នឹងត្រូវលុបជាអចិន្ត្រៃយ៍ផងដែរ។"
-
-msgid "Error purging page"
-msgstr "កំហុសក្នុងការលុបទំព័រជាអចិន្ត្រៃយ៍"
 
 msgid "Cache cleared"
 msgstr "បានសម្អាតឃ្លាំងសម្ងាត់"
@@ -1684,6 +1778,9 @@ msgstr "កំហុសក្នុងការសម្អាតឃ្លាំ
 msgid "%{num} page could not be updated"
 msgid_plural "%{num} pages could not be updated"
 msgstr[0] "មិនអាចធ្វើបច្ចុប្បន្នភាព %{num} ទំព័របានទេ"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "ការផ្លាស់ប្តូរទំព័រជាបណ្តុំត្រូវបានកំណត់ត្រឹម %{count} ទំព័រ"
 
 msgid "Insert"
 msgstr "បញ្ចូល"
@@ -1700,9 +1797,6 @@ msgstr "នៅពីក្រោយ"
 msgid "Error inserting page"
 msgstr "កំហុសក្នុងការបញ្ចូលទំព័រ"
 
-msgid "Error fetching page"
-msgstr "កំហុសក្នុងការទាញយកទំព័រ"
-
 msgid "Error copying page"
 msgstr "កំហុសក្នុងការចម្លងទំព័រ"
 
@@ -1711,6 +1805,33 @@ msgstr "កំហុសក្នុងការផ្លាស់ទីទំព
 
 msgid "Page moved"
 msgstr "បានផ្លាស់ទីទំព័រ"
+
+msgid "Paste before"
+msgstr "បិទភ្ជាប់នៅពីមុខ"
+
+msgid "Paste after"
+msgstr "បិទភ្ជាប់នៅពីក្រោយ"
+
+msgid "Access roles updated"
+msgstr "បានធ្វើបច្ចុប្បន្នភាពតួនាទីចូលប្រើ"
+
+msgid "Error updating access roles"
+msgstr "កំហុសក្នុងការធ្វើបច្ចុប្បន្នភាពតួនាទីចូលប្រើ"
+
+msgid "Backend roles updated"
+msgstr "តួនាទី Backend ត្រូវបានធ្វើបច្ចុប្បន្នភាព"
+
+msgid "Error updating CMS permissions"
+msgstr "កំហុសក្នុងការធ្វើបច្ចុប្បន្នភាពការអនុញ្ញាត CMS"
+
+msgid "All languages"
+msgstr "ភាសាទាំងអស់"
+
+msgid "No languages"
+msgstr "គ្មានភាសា"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "កំហុសក្នុងការពិនិត្យសម័យ សូមព្យាយាមម្តងទៀត"
@@ -1748,6 +1869,18 @@ msgid "At most %{num} row is allowed"
 msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "អនុញ្ញាតច្រើនបំផុត %{num} ជួរដេក"
 
+msgid "Done"
+msgstr "រួចរាល់"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "ការឆ្លើយតបត្រូវបានរំខាន ហើយអាចមិនពេញលេញ។"
+
+msgid "Sorry, something went wrong."
+msgstr "សូមអភ័យទោស មានបញ្ហាអ្វីមួយកើតឡើង។"
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "ការអនុញ្ញាតត្រូវបានបដិសេធ"
 
@@ -1769,6 +1902,21 @@ msgstr[0] "ការបកប្រែ %{num} បានបរាជ័យ"
 
 msgid "Translation finished"
 msgstr "ការបកប្រែបានបញ្ចប់"
+
+msgid "Users"
+msgstr "អ្នកប្រើប្រាស់"
+
+msgid "Go to pages"
+msgstr "ទៅកាន់ទំព័រ"
+
+msgid "Go to media"
+msgstr "ទៅកាន់មេឌៀ"
+
+msgid "Go to shared elements"
+msgstr "ទៅកាន់ធាតុរួម"
+
+msgid "Go to users"
+msgstr "ទៅកាន់អ្នកប្រើប្រាស់"
 
 msgctxt "cs"
 msgid "main"
@@ -1850,9 +1998,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "មានរួចហើយ"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "ទំព័រជាភាសាដើមរបស់វាត្រូវបានលុបតែជាទំព័រទាំងមូលប៉ុណ្ណោះ"
-
 msgid "Delete language"
 msgstr "លុបភាសា"
 
@@ -1889,35 +2034,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "គ្មានអ្វីត្រូវបកប្រែទេ ទំព័រទាន់សម័យ ឬកំពុងត្រូវបានបកប្រែរួចហើយ"
 
-msgid "Error adding access value"
-msgstr "កំហុសក្នុងការបន្ថែមតម្លៃចូលប្រើ"
+msgid "usage"
+msgstr "ការប្រើប្រាស់"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"ការដាក់កំហិតដែលមានស្រាប់មិនត្រូវបានផ្លាស់ប្តូរទេ ហើយនឹងបន្តយោងទៅតម្លៃចូលប្រើដែលបានលុបជាអចិន្ត្រៃយ៍។"
+msgid "Used by pages"
+msgstr "ប្រើដោយទំព័រ"
 
-msgid "Error purging access values"
-msgstr "កំហុសក្នុងការលុបតម្លៃចូលប្រើជាអចិន្ត្រៃយ៍"
+msgid "Unused"
+msgstr "មិនបានប្រើ"
 
 msgid "Roles"
 msgstr "តួនាទី"
-
-msgid "Add access value"
-msgstr "បន្ថែមតម្លៃចូលប្រើ"
-
-msgid "Access value"
-msgstr "តម្លៃចូលប្រើ"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "ឈ្មោះតួនាទីដែលអាចផ្តល់ទៅទំព័រ និងអ្នកប្រើប្រាស់"
-
-msgid "Add"
-msgstr "បន្ថែម"
-
-msgid "Error fetching element"
-msgstr "កំហុសក្នុងការទាញយកធាតុ"
 
 msgid "Element saved successfully"
 msgstr "បានរក្សាទុកធាតុដោយជោគជ័យ"
@@ -1925,32 +2052,14 @@ msgstr "បានរក្សាទុកធាតុដោយជោគជ័យ
 msgid "Error saving element"
 msgstr "កំហុសក្នុងការរក្សាទុកធាតុ"
 
-msgid "Element"
-msgstr "ធាតុ"
-
-msgid "Used by"
-msgstr "ប្រើដោយ"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr "AI អាចស្វែងរក និងគ្រប់គ្រងធាតុរួមដោយផ្អែកលើការបញ្ចូលរបស់អ្នក"
-
-msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
-msgstr "ចុច Enter ឬព្រួញ ដើម្បីបើកជំនួយការ AI និងកែលម្អក្នុងការជជែក"
-
-msgid "Error fetching file"
-msgstr "កំហុសក្នុងការទាញយកឯកសារ"
-
 msgid "File saved successfully"
 msgstr "បានរក្សាទុកឯកសារដោយជោគជ័យ"
-
-msgid "File"
-msgstr "ឯកសារ"
 
 msgid "Replace file"
 msgstr "ជំនួសឯកសារ"
 
-msgid "AI can find and manage media files based on your input"
-msgstr "AI អាចស្វែងរក និងគ្រប់គ្រងឯកសារមេឌៀដោយផ្អែកលើការបញ្ចូលរបស់អ្នក"
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr "ចុច Enter ឬព្រួញ ដើម្បីបើកជំនួយការ AI និងកែលម្អក្នុងការជជែក"
 
 msgid "Invalid e-mail address"
 msgstr "អាសយដ្ឋានអ៊ីមែលមិនត្រឹមត្រូវ"
@@ -1977,9 +2086,6 @@ msgstr "សូមរង់ចាំរហូតដល់ភាសាត្រូ
 msgid "Page saved successfully"
 msgstr "បានរក្សាទុកទំព័រដោយជោគជ័យ"
 
-msgid "Page"
-msgstr "ទំព័រ"
-
 msgid "Source"
 msgstr "ប្រភព"
 
@@ -1990,43 +2096,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "កម្មវិធីកែសម្រួល"
 
-msgid "view"
-msgstr "ទិដ្ឋភាព"
+#~ msgid "Removed"
+#~ msgstr "បានដកចេញ"
 
-msgid "List"
-msgstr "បញ្ជី"
+#~ msgid "Added"
+#~ msgstr "បានបន្ថែម"
 
-msgid "status"
-msgstr "ស្ថានភាព"
+#~ msgid "Updated by other editor"
+#~ msgstr "បានធ្វើបច្ចុប្បន្នភាពដោយអ្នកកែសម្រួលផ្សេង"
 
-msgid "Hidden"
-msgstr "បានលាក់"
+#~ msgid "Overwritten"
+#~ msgstr "បានសរសេរជាន់ពីលើ"
 
-msgid "cache"
-msgstr "ឃ្លាំងសម្ងាត់"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "ការចម្លងជាអត្ថបទអាចប្រើបានសម្រាប់តែឯកសារសំឡេង និងវីដេអូប៉ុណ្ណោះ"
 
-msgid "translation"
-msgstr "ការបកប្រែ"
+#~ msgid "Scale %{factor}"
+#~ msgstr "ពង្រីក %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "បង្កើតទំព័រដោយផ្អែកលើការណែនាំ"
+#~ msgid "Previous edit"
+#~ msgstr "ការកែសម្រួលមុន"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr "AI អាចបង្កើតទំព័រ និងមាតិកាដោយផ្អែកលើការបញ្ចូលរបស់អ្នក ហើយបន្ថែមវាទៅមែកធាងទំព័រ"
+#~ msgid "No video element found"
+#~ msgstr "រកមិនឃើញធាតុវីដេអូទេ"
 
-msgid "usage"
-msgstr "ការប្រើប្រាស់"
+#~ msgid "Apply recursively"
+#~ msgstr "អនុវត្តទៅទំព័ររងទាំងអស់ផងដែរ"
 
-msgid "Used by pages"
-msgstr "ប្រើដោយទំព័រ"
+#~ msgid "Element not found"
+#~ msgstr "រកមិនឃើញធាតុទេ"
 
-msgid "Unused"
-msgstr "មិនបានប្រើ"
+#~ msgid "Element published successfully"
+#~ msgstr "បានបោះផ្សាយធាតុដោយជោគជ័យ"
 
-msgid "verified"
-msgstr "បានផ្ទៀងផ្ទាត់"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "ធាតុត្រូវបានកំណត់ពេលបោះផ្សាយនៅ %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "កំហុសក្នុងការបោះផ្សាយធាតុ"
+
+#~ msgid "Error fetching element"
+#~ msgstr "កំហុសក្នុងការទាញយកធាតុ"
 
 #~ msgid "Views & Visits"
 #~ msgstr "ការមើល & ការចូលមើល"

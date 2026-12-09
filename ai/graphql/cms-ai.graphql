@@ -72,3 +72,102 @@ type TranslateProgress {
   "Number of failed translations"
   failed: Int!
 }
+
+"AI agent running a prompt on a schedule, after content changes or on demand"
+type CmsAgent {
+  id: ID!
+  "Agent runs automatically if enabled, manual runs are always possible"
+  status: Boolean!
+  name: String!
+  "Task the agent performs in each run and the rules it follows"
+  prompt: String!
+  "Cron expression of the scheduled runs or null"
+  schedule: String
+  "Content changes triggering the agent, e.g. page.published"
+  events: [String!]!
+  next_run_at: DateTime
+  last_run_at: DateTime
+  "Status of the latest run, running, done or failed"
+  last_status: String
+  "Owner the agent acts as, the user who saved the agent last"
+  editor: String!
+  "Agent is running"
+  busy: Boolean!
+  created_at: DateTime
+  updated_at: DateTime
+}
+
+"Run of an AI agent; output, steps, items and error are only returned to the user the run acted as"
+type CmsAgentRun {
+  id: ID!
+  agent_id: ID!
+  "running, done or failed"
+  status: String! @method(name: "statusName")
+  "schedule, event or manual"
+  trigger: String!
+  "Changed items passed to the run"
+  items: JSON
+  "Number of changed items not passed to the run"
+  skipped: Int!
+  "Answer of the agent"
+  output: String
+  "Tool calls of the agent"
+  steps: JSON
+  error: String
+  "Used prompt, completion and total tokens"
+  usage: JSON
+  created_at: DateTime
+  finished_at: DateTime
+}
+
+"Agent settings of the server"
+type CmsAgentServer {
+  "Agents are enabled by the server configuration"
+  enabled: Boolean!
+  "Agent actions the current user may perform: save, run and drop"
+  actions: [String!]!
+  "Content changes which can trigger agents"
+  events: [String!]!
+  "Editor name of the drafts saved by agents"
+  editor: String!
+}
+
+input CmsAgentInput {
+  status: Boolean
+  name: String @rules(apply: ["max:100"])
+  prompt: String @rules(apply: ["max:10000"])
+  schedule: String @rules(apply: ["nullable", "max:100"])
+  events: [String!] @rules(apply: ["max:30"]) @rulesForArray(apply: ["max:20"])
+}
+
+extend type Query {
+  "Get the agents of the site"
+  cmsAgents: [CmsAgent!]! @guard @cmsPermission(action: "agent:view") @throttle(name: "cms-graphql")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AgentResolver@search")
+
+  "Get the latest 20 runs of an agent, newest first"
+  cmsAgentRuns(agent: ID! @rules(apply: ["max:36"])): [CmsAgentRun!]! @guard @cmsPermission(action: "agent:view") @throttle(name: "cms-graphql")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AgentResolver@runs")
+
+  "Get the agent settings of the server"
+  cmsAgentServer: CmsAgentServer! @guard @cmsPermission(action: "agent:view") @throttle(name: "cms-graphql")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AgentResolver@server")
+}
+
+extend type Mutation {
+  "Add an agent, the current user becomes the owner the agent acts as"
+  addAgent(input: CmsAgentInput!): CmsAgent! @guard @cmsPermission(action: "agent:save") @throttle(name: "cms-graphql")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AgentResolver@add")
+
+  "Update an agent, the current user becomes the owner the agent acts as"
+  saveAgent(id: ID! @rules(apply: ["max:36"]), input: CmsAgentInput!): CmsAgent! @guard @cmsPermission(action: "agent:save") @throttle(name: "cms-graphql")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AgentResolver@save")
+
+  "Delete agents including their runs"
+  dropAgent(id: [ID!]! @rules(apply: ["max:36"]) @rulesForArray(apply: ["min:1", "max:500"])): Int! @guard @cmsPermission(action: "agent:drop") @throttle(name: "cms-graphql")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AgentResolver@drop")
+
+  "Start an agent now as its owner"
+  runAgent(id: ID! @rules(apply: ["max:36"])): CmsAgentRun! @guard @cmsPermission(action: "agent:run") @throttle(name: "cms-ai")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AgentResolver@run")
+}

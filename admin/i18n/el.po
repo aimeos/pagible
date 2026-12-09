@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Σφάλμα μεταγραφής αρχείου"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Σφάλμα μετάφρασης κειμένων"
 
@@ -30,11 +33,20 @@ msgstr "Σφάλμα αλλαγής γλώσσας"
 msgid "The chat assistant is not available."
 msgstr "Ο βοηθός συνομιλίας δεν είναι διαθέσιμος."
 
+msgid "Session expired"
+msgstr "Η συνεδρία έληξε"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Μια απάντηση δημιουργείται ήδη. Περιμένετε να τελειώσει."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Πάρα πολλά αιτήματα. Περιμένετε λίγο και προσπαθήστε ξανά."
+
+msgid "Error copying to clipboard"
+msgstr "Σφάλμα αντιγραφής στο πρόχειρο"
+
+msgid "Copied to clipboard"
+msgstr "Αντιγράφηκε στο πρόχειρο"
 
 msgid "Open commands"
 msgstr "Άνοιγμα εντολών"
@@ -84,59 +96,54 @@ msgstr "Αποκοπή σελίδας"
 msgid "Paste page"
 msgstr "Επικόλληση σελίδας"
 
-msgid "Pages"
-msgstr "Σελίδες"
+msgid "Error adding access value"
+msgstr "Σφάλμα κατά την προσθήκη τιμής πρόσβασης"
 
-msgid "Go to pages"
-msgstr "Μετάβαση στις σελίδες"
+msgid "Add access value"
+msgstr "Προσθήκη τιμής πρόσβασης"
 
-msgid "Media"
-msgstr "Πολυμέσα"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Μετάβαση στα πολυμέσα"
+msgid "Access value"
+msgstr "Τιμή πρόσβασης"
 
-msgid "Shared elements"
-msgstr "Κοινά στοιχεία"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Όνομα ρόλου που μπορεί να εκχωρηθεί σε σελίδες και χρήστες"
 
-msgid "Go to shared elements"
-msgstr "Μετάβαση στα κοινά στοιχεία"
+msgid "Cancel"
+msgstr "Ακύρωση"
 
-msgid "Users"
-msgstr "Χρήστες"
+msgid "Add"
+msgstr "Προσθήκη"
 
-msgid "Go to users"
-msgstr "Μετάβαση στους χρήστες"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Οι υπάρχοντες περιορισμοί δεν αλλάζουν και θα συνεχίσουν να αναφέρονται στις "
+"οριστικά διαγραμμένες τιμές πρόσβασης."
 
-msgid "All languages"
-msgstr "Όλες οι γλώσσες"
+msgid "Error purging access values"
+msgstr "Σφάλμα κατά την οριστική διαγραφή των τιμών πρόσβασης"
 
-msgid "Selected languages"
-msgstr "Επιλεγμένες γλώσσες"
+msgid "Toggle selection"
+msgstr "Εναλλαγή επιλογής"
 
-msgid "No languages"
-msgstr "Καμία γλώσσα"
+msgid "Purge"
+msgstr "Οριστική διαγραφή"
 
-msgid "Access roles updated"
-msgstr "Οι ρόλοι πρόσβασης ενημερώθηκαν"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Οι ρόλοι διαχείρισης ενημερώθηκαν"
-
-msgid "Error updating access roles"
-msgstr "Σφάλμα κατά την ενημέρωση των ρόλων πρόσβασης"
-
-msgid "Error updating CMS permissions"
-msgstr "Σφάλμα κατά την ενημέρωση των δικαιωμάτων CMS"
-
-msgid "User created"
-msgstr "Ο χρήστης δημιουργήθηκε"
+msgid "No entries found"
+msgstr "Δεν βρέθηκαν καταχωρήσεις"
 
 msgid "Error creating user"
 msgstr "Σφάλμα κατά τη δημιουργία χρήστη"
 
-msgid "Error fetching access roles"
-msgstr "Σφάλμα κατά την ανάκτηση ρόλων πρόσβασης"
+msgid "User created"
+msgstr "Ο χρήστης δημιουργήθηκε"
 
 msgid "Error fetching user access roles"
 msgstr "Σφάλμα κατά την ανάκτηση ρόλων πρόσβασης χρήστη"
@@ -185,14 +192,17 @@ msgid "Languages of the pages, elements and files the user can change"
 msgstr ""
 "Γλώσσες των σελίδων, στοιχείων και αρχείων που μπορεί να αλλάξει ο χρήστης"
 
-msgid "No entries found"
-msgstr "Δεν βρέθηκαν καταχωρήσεις"
+msgid "Selected languages"
+msgstr "Επιλεγμένες γλώσσες"
 
 msgid "Actions"
 msgstr "Ενέργειες"
 
 msgid "Close"
 msgstr "Κλείσιμο"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Τι μπορώ να κάνω για εσάς;"
@@ -209,11 +219,26 @@ msgstr "Εμφάνιση βοήθειας"
 msgid "Send"
 msgstr "Αποστολή"
 
-msgid "Dictate"
-msgstr "Υπαγόρευση"
-
 msgid "Help"
 msgstr "Βοήθεια"
+
+msgid "Failed to load user"
+msgstr "Αποτυχία φόρτωσης χρήστη"
+
+msgid "Logout failed"
+msgstr "Η αποσύνδεση απέτυχε"
+
+msgid "Toggle light/dark mode"
+msgstr "Εναλλαγή φωτεινής/σκοτεινής λειτουργίας"
+
+msgid "Switch language"
+msgstr "Αλλαγή γλώσσας"
+
+msgid "User menu"
+msgstr "Μενού χρήστη"
+
+msgid "Logout"
+msgstr "Αποσύνδεση"
 
 msgid "Used elements"
 msgstr "Χρησιμοποιημένα στοιχεία"
@@ -236,6 +261,9 @@ msgstr "συντάκτης"
 msgid "created"
 msgstr "δημιουργήθηκε"
 
+msgid "verified"
+msgstr "επαληθεύτηκε"
+
 msgid "updated"
 msgstr "ενημερώθηκε"
 
@@ -257,6 +285,9 @@ msgstr "Ρυθμίσεις"
 msgid "Content"
 msgstr "Περιεχόμενο"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Συγκρούσεις από %{editor}"
 
@@ -269,12 +300,6 @@ msgstr "Επιστροφή"
 msgid "Changes"
 msgstr "Αλλαγές"
 
-msgid "Removed"
-msgstr "Αφαιρέθηκε"
-
-msgid "Added"
-msgstr "Προστέθηκε"
-
 msgid "Use theirs"
 msgstr "Χρήση των δικών τους"
 
@@ -284,27 +309,11 @@ msgstr "Διατήρηση των δικών μου"
 msgid "Merge both"
 msgstr "Συγχώνευση και των δύο"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Η απάντηση διακόπηκε και ενδέχεται να είναι ελλιπής."
-
-msgid "Sorry, something went wrong."
-msgstr "Λυπούμαστε, κάτι πήγε στραβά."
-
-msgid "Done"
-msgstr "Έγινε"
-
 msgid "AI Assistant"
 msgstr "Βοηθός AI"
 
 msgid "New chat"
 msgstr "Νέα συνομιλία"
-
-msgid "Thinking ..."
-msgstr "Σκέφτεται ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Αντιγραφή"
 
 msgid "Send a message ..."
 msgstr "Στείλτε μήνυμα..."
@@ -315,11 +324,30 @@ msgstr "Μήνυμα συνομιλίας"
 msgid "Stop"
 msgstr "Διακοπή"
 
+msgid "Thinking ..."
+msgstr "Σκέφτεται ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Αντιγραφή"
+
 msgid "Go to"
 msgstr "Μετάβαση σε"
 
+msgid "Pages"
+msgstr "Σελίδες"
+
+msgid "Media"
+msgstr "Πολυμέσα"
+
+msgid "Shared elements"
+msgstr "Κοινά στοιχεία"
+
 msgid "New"
 msgstr "Νέο"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Εντολές"
@@ -339,9 +367,6 @@ msgstr "Η αναζήτηση απέτυχε, δοκιμάστε ξανά"
 msgid "No results"
 msgstr "Κανένα αποτέλεσμα"
 
-msgid "Purge"
-msgstr "Οριστική διαγραφή"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -352,11 +377,11 @@ msgstr[1] ""
 "Οι ακόλουθες %{num} καταχωρήσεις θα διαγραφούν οριστικά και δεν μπορούν να "
 "επαναφερθούν:"
 
-msgid "Cancel"
-msgstr "Ακύρωση"
-
 msgid "Menu"
 msgstr "Μενού"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Προβολή ιστορικού"
@@ -364,20 +389,35 @@ msgstr "Προβολή ιστορικού"
 msgid "View merge changes"
 msgstr "Προβολή αλλαγών συγχώνευσης"
 
-msgid "Publish"
-msgstr "Δημοσίευση"
-
-msgid "Publish & Close"
-msgstr "Δημοσίευση & κλείσιμο"
-
-msgid "Schedule"
-msgstr "Προγραμματισμός"
-
-msgid "Schedule & Close"
-msgstr "Προγραμματισμός & κλείσιμο"
-
 msgid "Toggle side menu"
 msgstr "Εναλλαγή πλευρικού μενού"
+
+msgid "Name"
+msgstr "Όνομα"
+
+msgid "Type"
+msgstr "Τύπος"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Στοιχεία"
+
+msgid "Versions"
+msgstr "Εκδόσεις"
+
+msgid "Published"
+msgstr "Δημοσιευμένο"
+
+msgid "Element"
+msgstr "Στοιχείο"
+
+msgid "File"
+msgstr "Αρχείο"
+
+msgid "Page"
+msgstr "Σελίδα"
 
 msgid "yes"
 msgstr "ναι"
@@ -385,29 +425,23 @@ msgstr "ναι"
 msgid "no"
 msgstr "όχι"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Σφάλμα ανάκτησης αναφορών"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Όνομα"
 
 msgid "Restricted"
 msgstr "Περιορισμένη"
 
-msgid "Elements"
-msgstr "Στοιχεία"
+msgid "Used by"
+msgstr "Χρησιμοποιείται από"
 
-msgid "Type"
-msgstr "Τύπος"
+msgid "Error recording audio"
+msgstr "Σφάλμα εγγραφής ήχου"
 
-msgid "Versions"
-msgstr "Εκδόσεις"
-
-msgid "Published"
-msgstr "Δημοσιευμένο"
+msgid "Dictate"
+msgstr "Υπαγόρευση"
 
 msgid "Edit properties"
 msgstr "Επεξεργασία ιδιοτήτων"
@@ -437,44 +471,17 @@ msgstr ""
 msgid "Error adding shared element"
 msgstr "Σφάλμα προσθήκης κοινού στοιχείου"
 
-msgid "Error trashing shared element"
-msgstr "Σφάλμα κατά τη μετακίνηση κοινού στοιχείου στον κάδο"
-
-msgid "Error restoring shared element"
-msgstr "Σφάλμα επαναφοράς κοινού στοιχείου"
-
-msgid "Error publishing shared element"
-msgstr "Σφάλμα δημοσίευσης κοινού στοιχείου"
-
-msgid "Error purging shared element"
-msgstr "Σφάλμα κατά την οριστική διαγραφή κοινού στοιχείου"
-
-msgid "Error saving shared element"
-msgstr "Σφάλμα κατά την αποθήκευση κοινού στοιχείου"
-
-msgid "Error fetching shared elements"
-msgstr "Σφάλμα ανάκτησης κοινών στοιχείων"
-
-msgid "Toggle selection"
-msgstr "Εναλλαγή επιλογής"
+msgid "Reload elements"
+msgstr "Επαναφόρτωση στοιχείων"
 
 msgid "Add element"
 msgstr "Προσθήκη στοιχείου"
-
-msgid "Reload elements"
-msgstr "Επαναφόρτωση στοιχείων"
 
 msgid "Translate"
 msgstr "Μετάφραση"
 
 msgid "Generate text"
 msgstr "Δημιουργία κειμένου"
-
-msgid "Updated by other editor"
-msgstr "Ενημερώθηκε από άλλο συντάκτη"
-
-msgid "Overwritten"
-msgstr "Αντικαταστάθηκε"
 
 msgid "Mobile"
 msgstr "Κινητό"
@@ -512,8 +519,35 @@ msgstr "Επεξεργασία"
 msgid "Remove"
 msgstr "Αφαίρεση"
 
-msgid "Error adding file %{path}"
-msgstr "Σφάλμα προσθήκης αρχείου %{path}"
+msgid "Unsupported file type"
+msgstr "Μη υποστηριζόμενος τύπος αρχείου"
+
+msgid "Add files"
+msgstr "Προσθήκη αρχείων"
+
+msgid "Add file"
+msgstr "Προσθήκη αρχείου"
+
+msgid "Add files from URLs"
+msgstr "Προσθήκη αρχείων από διευθύνσεις URL"
+
+msgid "Add file from URL"
+msgstr "Προσθήκη αρχείου από URL"
+
+msgid "Create file"
+msgstr "Δημιουργία αρχείου"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Μεταφόρτωση αρχείου"
+
+msgid "Drop files here"
+msgstr "Απόθεση αρχείων εδώ"
+
+msgid "Drop file here to upload"
+msgstr "Αποθέστε το αρχείο εδώ για μεταφόρτωση"
 
 msgid "Error creating file"
 msgstr "Σφάλμα δημιουργίας αρχείου"
@@ -540,20 +574,29 @@ msgstr "Εικόνες που χρησιμοποιήθηκαν"
 msgid "Select images"
 msgstr "Επιλέξτε εικόνες"
 
-msgid "Error copying to clipboard"
-msgstr "Σφάλμα αντιγραφής στο πρόχειρο"
-
-msgid "Copied to clipboard"
-msgstr "Αντιγράφηκε στο πρόχειρο"
-
 msgid "Error describing file"
 msgstr "Σφάλμα περιγραφής αρχείου"
 
+msgid "Descriptions"
+msgstr "Περιγραφές"
+
+msgid "Description (%{lang})"
+msgstr "Περιγραφή (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Εναλλακτικό κείμενο για αναγνώστες οθόνης και μηχανές αναζήτησης, "
+"χρησιμοποιείται και ως λεζάντα"
+
+msgid "Translate text"
+msgstr "Μετάφραση κειμένου"
+
+msgid "Generate description"
+msgstr "Δημιουργία περιγραφής"
+
 msgid "Error saving file"
 msgstr "Σφάλμα αποθήκευσης αρχείου"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Η μεταγραφή είναι διαθέσιμη μόνο για αρχεία ήχου και βίντεο"
 
 msgid "Name to find the file in the media list"
 msgstr "Όνομα για την εύρεση του αρχείου στη λίστα πολυμέσων"
@@ -566,112 +609,14 @@ msgstr ""
 msgid "Copy URL"
 msgstr "Αντιγραφή διεύθυνσης URL"
 
-msgid "Descriptions"
-msgstr "Περιγραφές"
-
-msgid "Translate text"
-msgstr "Μετάφραση κειμένου"
-
-msgid "Generate description"
-msgstr "Δημιουργία περιγραφής"
-
-msgid "Description (%{lang})"
-msgstr "Περιγραφή (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr ""
-"Εναλλακτικό κείμενο για αναγνώστες οθόνης και μηχανές αναζήτησης, "
-"χρησιμοποιείται και ως λεζάντα"
-
-msgid "Transcriptions"
-msgstr "Μεταγραφές"
-
-msgid "Transcribe file content"
-msgstr "Μεταγραφή περιεχομένου αρχείου"
-
-msgid "Transcription (%{lang})"
-msgstr "Μεταγραφή (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"Προφορικό κείμενο σε μορφή WebVTT, εμφανίζεται ως υπότιτλοι και μεταγραφή"
-
-msgid "Original ratio"
-msgstr "Αρχική αναλογία"
-
-msgid "No ratio"
-msgstr "Καμία αναλογία"
-
-msgid "Square"
-msgstr "Τετράγωνο"
-
 msgid "Error downloading image"
 msgstr "Σφάλμα λήψης εικόνας"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Σφάλμα επεξεργασίας εικόνας"
-
-msgid "Select area"
-msgstr "Επιλέξτε περιοχή"
-
-msgid "Crop selected area"
-msgstr "Περικοπή επιλεγμένης περιοχής"
-
-msgid "Erase selected area"
-msgstr "Διαγραφή επιλεγμένης περιοχής"
-
-msgid "Edit image"
-msgstr "Επεξεργασία εικόνας"
-
-msgid "Describe the changes"
-msgstr "Περιγράψτε τις αλλαγές"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr ""
-"Περιγράψτε τι πρέπει να αλλάξει στην εικόνα, π.χ. κάντε τον ουρανό μπλε"
-
-msgid "Remove background"
-msgstr "Αφαίρεση φόντου"
-
-msgid "Expand image"
-msgstr "Επέκταση εικόνας"
-
-msgid "Upscale image"
-msgstr "Αύξηση ανάλυσης εικόνας"
-
-msgid "Scale %{factor}"
-msgstr "Κλίμακα %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Περιστροφή αριστερόστροφα"
-
-msgid "Rotate clockwise"
-msgstr "Περιστροφή δεξιόστροφα"
-
-msgid "Flip horizontally"
-msgstr "Αναστροφή οριζόντια"
-
-msgid "Flip vertically"
-msgstr "Αναστροφή κάθετα"
-
-msgid "Convert to monochrome"
-msgstr "Μετατροπή σε ασπρόμαυρη εικόνα"
-
-msgid "Download"
-msgstr "Λήψη"
-
-msgid "Undo"
-msgstr "Αναίρεση"
-
-msgid "Previous edit"
-msgstr "Προηγούμενη επεξεργασία"
-
-msgid "Original"
-msgstr "Πρωτότυπο"
-
-msgid "No video element found"
-msgstr "Δεν βρέθηκε στοιχείο βίντεο"
 
 msgid "Video not loaded yet"
 msgstr "Το βίντεο δεν έχει φορτωθεί ακόμα"
@@ -700,43 +645,76 @@ msgstr "Χρήση ως εικόνα εξωφύλλου"
 msgid "Upload cover image"
 msgstr "Μεταφόρτωση εικόνας εξωφύλλου"
 
-msgid "Error trashing file"
-msgstr "Σφάλμα κατά τη μετακίνηση αρχείου στον κάδο"
+msgid "Original ratio"
+msgstr "Αρχική αναλογία"
 
-msgid "Error restoring file"
-msgstr "Σφάλμα επαναφοράς αρχείου"
+msgid "No ratio"
+msgstr "Καμία αναλογία"
 
-msgid "Error publishing file"
-msgstr "Σφάλμα δημοσίευσης αρχείου"
+msgid "Square"
+msgstr "Τετράγωνο"
 
-msgid "Error purging file"
-msgstr "Σφάλμα κατά την οριστική διαγραφή αρχείου"
+msgid "Rotate counter-clockwise"
+msgstr "Περιστροφή αριστερόστροφα"
 
-msgid "Error fetching files"
-msgstr "Σφάλμα ανάκτησης αρχείων"
+msgid "Rotate clockwise"
+msgstr "Περιστροφή δεξιόστροφα"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "Οι περιγραφές %{num} αρχείου μεταφράστηκαν"
-msgstr[1] "Οι περιγραφές %{num} αρχείων μεταφράστηκαν"
+msgid "Flip horizontally"
+msgstr "Αναστροφή οριζόντια"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Σφάλμα μετάφρασης περιγραφών μετά από %{done} από %{total} αρχεία"
+msgid "Flip vertically"
+msgstr "Αναστροφή κάθετα"
 
-msgid "Error translating descriptions"
-msgstr "Σφάλμα μετάφρασης περιγραφών"
+msgid "Convert to monochrome"
+msgstr "Μετατροπή σε ασπρόμαυρη εικόνα"
 
-msgid "No missing descriptions to translate"
-msgstr "Δεν υπάρχουν περιγραφές που λείπουν για μετάφραση"
+msgid "Select area"
+msgstr "Επιλέξτε περιοχή"
 
-msgid "Translate descriptions"
-msgstr "Μετάφραση περιγραφών"
+msgid "Crop selected area"
+msgstr "Περικοπή επιλεγμένης περιοχής"
+
+msgid "Erase selected area"
+msgstr "Διαγραφή επιλεγμένης περιοχής"
+
+msgid "Edit image"
+msgstr "Επεξεργασία εικόνας"
+
+msgid "Remove background"
+msgstr "Αφαίρεση φόντου"
+
+msgid "Expand image"
+msgstr "Επέκταση εικόνας"
+
+msgid "Upscale image"
+msgstr "Αύξηση ανάλυσης εικόνας"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Λήψη"
+
+msgid "Undo"
+msgstr "Αναίρεση"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Πρωτότυπο"
 
 msgid "Reload files"
 msgstr "Επαναφόρτωση αρχείων"
 
 msgid "Grid view"
 msgstr "Προβολή πλέγματος"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Protect access"
 msgstr "Προστασία με πρόσβαση σελίδας"
@@ -746,8 +724,27 @@ msgstr ""
 "Μόνο οι επισκέπτες που επιτρέπεται να δουν τη σελίδα με το αρχείο μπορούν να "
 "το κατεβάσουν"
 
-msgid "Add files"
-msgstr "Προσθήκη αρχείων"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Μεταγραφές"
+
+msgid "Transcription (%{lang})"
+msgstr "Μεταγραφή (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Προφορικό κείμενο σε μορφή WebVTT, εμφανίζεται ως υπότιτλοι και μεταγραφή"
+
+msgid "Transcribe file content"
+msgstr "Μεταγραφή περιεχομένου αρχείου"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Τουλάχιστον μία διεύθυνση URL είναι μεγαλύτερη από 255 χαρακτήρες"
@@ -758,14 +755,14 @@ msgstr "Τουλάχιστον ένα αρχείο δεν είναι τύπου 
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Το αρχείο δεν είναι τύπου \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "Προσθήκη αρχείων από διευθύνσεις URL"
-
-msgid "Add file"
-msgstr "Προσθήκη αρχείου"
+msgid "Error adding file %{path}"
+msgstr "Σφάλμα προσθήκης αρχείου %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Εισάγετε ένα URL ανά γραμμή"
+
+msgid "Enter URL"
+msgstr "Εισάγετε τη διεύθυνση URL"
 
 msgid "URLs"
 msgstr "URL"
@@ -773,9 +770,6 @@ msgstr "URL"
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr ""
 "Τα αρχεία λαμβάνονται από αυτά τα URL και προστίθενται στη λίστα πολυμέσων"
-
-msgid "Enter URL"
-msgstr "Εισάγετε τη διεύθυνση URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr ""
@@ -868,12 +862,6 @@ msgstr "Προστέθηκε μπλοκ"
 msgid "Block removed"
 msgstr "Αφαιρέθηκε μπλοκ"
 
-msgid "Keep current position"
-msgstr "Διατηρήστε την τρέχουσα θέση"
-
-msgid "Keep current value"
-msgstr "Διατηρήστε την τρέχουσα τιμή"
-
 msgid "Previous version: Latest saved version"
 msgstr "Προηγούμενη έκδοση: Τελευταία αποθηκευμένη έκδοση"
 
@@ -888,6 +876,12 @@ msgstr "Αναίρεση επιλεγμένων αλλαγών"
 
 msgid "Restore previous version"
 msgstr "Επαναφορά της προηγούμενης έκδοσης"
+
+msgid "Keep current position"
+msgstr "Διατηρήστε την τρέχουσα θέση"
+
+msgid "Keep current value"
+msgstr "Διατηρήστε την τρέχουσα τιμή"
 
 msgid "Previous value"
 msgstr "Προηγούμενη τιμή"
@@ -910,6 +904,9 @@ msgstr "Προεπισκόπηση εικόνας"
 msgid "Close preview"
 msgstr "Κλείσιμο προεπισκόπησης"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Προεπισκόπηση πίνακα"
 
@@ -918,17 +915,37 @@ msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} σειρά παραλείφθηκε"
 msgstr[1] "%{num} σειρές παραλείφθηκαν"
 
+msgid "Describe the changes"
+msgstr "Περιγράψτε τις αλλαγές"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr ""
+"Περιγράψτε τι πρέπει να αλλάξει στην εικόνα, π.χ. κάντε τον ουρανό μπλε"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Αριθμός pixel που προστίθενται σε αυτήν την πλευρά της εικόνας"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Επάνω"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Αριστερά"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Δεξιά"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Κάτω"
+
 msgid "Close navigation"
 msgstr "Κλείσιμο πλοήγησης"
 
 msgid "Open navigation"
 msgstr "Άνοιγμα πλοήγησης"
-
-msgid "Delete"
-msgstr "Διαγραφή"
-
-msgid "Restore"
-msgstr "Επαναφορά"
 
 msgid "Updated by another user"
 msgstr "Ενημερώθηκε από άλλο χρήστη"
@@ -979,6 +996,9 @@ msgstr "Συντομεύσεις πληκτρολογίου"
 msgid "Error changing page access"
 msgstr "Σφάλμα κατά την αλλαγή της πρόσβασης στη σελίδα"
 
+msgid "Error fetching access roles"
+msgstr "Σφάλμα κατά την ανάκτηση ρόλων πρόσβασης"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr ""
 "Οι αλλαγές πρόσβασης τίθενται σε ισχύ αμέσως μετά τη λήξη της προσωρινής "
@@ -1007,16 +1027,18 @@ msgid "Only visitors with one of these roles can view the page"
 msgstr ""
 "Μόνο επισκέπτες με έναν από αυτούς τους ρόλους μπορούν να δουν τη σελίδα"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Οι μαζικές αλλαγές σελίδων περιορίζονται σε %{count} σελίδες"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Apply recursively"
-msgstr "Εφαρμογή αναδρομικά"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Εφαρμογή ρυθμίσεων πρόσβασης σε %{num} σελίδα."
+msgstr[1] "Εφαρμογή ρυθμίσεων πρόσβασης σε %{num} σελίδες."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Εφαρμογή των επιλεγμένων ιδιοτήτων σε %{num} σελίδα."
-msgstr[1] "Εφαρμογή των επιλεγμένων ιδιοτήτων σε %{num} σελίδες."
+msgid "Error fetching content elements"
+msgstr "Σφάλμα κατά την ανάκτηση των στοιχείων περιεχομένου"
 
 msgid "Change status"
 msgstr "Αλλαγή κατάστασης"
@@ -1088,37 +1110,33 @@ msgstr "Τομέας"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Τομέας στον οποίο είναι διαθέσιμη η σελίδα, π.χ. example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Ενεργοποίηση"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Εφαρμογή των επιλεγμένων ιδιοτήτων σε %{num} σελίδα."
+msgstr[1] "Εφαρμογή των επιλεγμένων ιδιοτήτων σε %{num} σελίδες."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Απενεργοποίηση"
+msgid "Make shared"
+msgstr "Μετατροπή σε κοινό"
 
-msgid "Clear cache"
-msgstr "Εκκαθάριση προσωρινής μνήμης"
+msgid "Replace with local copy"
+msgstr "Αντικατάσταση με τοπικό αντίγραφο"
 
-msgid "Ignore changes"
-msgstr "Παράβλεψη αλλαγών"
+msgctxt "text element"
+msgid "Split"
+msgstr "Διαχωρισμός"
 
-msgid "Delete this language"
-msgstr "Διαγραφή αυτής της γλώσσας"
+msgid "Merge"
+msgstr "Συγχώνευση"
 
-msgid "Restore this language"
-msgstr "Επαναφορά αυτής της γλώσσας"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Αποκοπή"
 
-msgid "Purge language"
-msgstr "Οριστική διαγραφή γλώσσας"
+msgid "Paste"
+msgstr "Επικόλληση"
 
 msgid "Content element not found"
 msgstr "Το στοιχείο περιεχομένου δεν βρέθηκε"
-
-msgid "Not available for this content element"
-msgstr "Δεν είναι διαθέσιμο για αυτό το στοιχείο περιεχομένου"
-
-msgid "Error splitting text"
-msgstr "Σφάλμα διαχωρισμού κειμένου"
 
 msgid "Describe the task you want to perform"
 msgstr "Περιγράψτε την εργασία που θέλετε να εκτελέσετε"
@@ -1139,40 +1157,8 @@ msgstr ""
 "Μπορεί να πάρει πολύ χρόνο ανάλογα με την εργασία και το μέγεθος του "
 "περιεχομένου"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Αποκοπή"
-
-msgid "Paste"
-msgstr "Επικόλληση"
-
-msgid "Merge"
-msgstr "Συγχώνευση"
-
 msgid "Move element"
 msgstr "Μετακίνηση στοιχείου"
-
-msgid "Paste before"
-msgstr "Επικόλληση πριν"
-
-msgid "Paste after"
-msgstr "Επικόλληση μετά"
-
-msgid "Insert before"
-msgstr "Εισαγωγή πριν"
-
-msgid "Insert after"
-msgstr "Εισαγωγή μετά"
-
-msgid "Make shared"
-msgstr "Μετατροπή σε κοινό"
-
-msgid "Replace with local copy"
-msgstr "Αντικατάσταση με τοπικό αντίγραφο"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Διαχωρισμός"
 
 msgid "Double-click to edit"
 msgstr "Διπλό κλικ για επεξεργασία"
@@ -1182,6 +1168,9 @@ msgstr "Λειτουργία προεπισκόπησης"
 
 msgid "Not CMS content"
 msgstr "Δεν είναι περιεχόμενο CMS"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Λεπτομέρειες"
@@ -1254,6 +1243,20 @@ msgstr "Ενημερωμένο"
 msgid "Error fetching translation states"
 msgstr "Σφάλμα ανάκτησης καταστάσεων μετάφρασης"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Χρησιμοποιήστε τα βελάκια για να περιηγηθείτε. Πατήστε το πλήκτρο Alt μαζί "
+"με τα βελάκια για να αλλάξετε τη σειρά."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Μετακινήθηκε στη θέση %{position} από %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Μειώθηκε η εσοχή στο επίπεδο %{level}, θέση %{position} από %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Αυξήθηκε η εσοχή στο επίπεδο %{level}, θέση %{position} από %{total}"
+
 msgid "Error adding root page"
 msgstr "Σφάλμα προσθήκης ριζικής σελίδας"
 
@@ -1269,6 +1272,15 @@ msgstr "Σφάλμα ανάκτησης σελίδων"
 msgid "Error searching pages"
 msgstr "Σφάλμα αναζήτησης σελίδων"
 
+msgid "Reload page tree"
+msgstr "Επαναφόρτωση του δέντρου σελίδων"
+
+msgid "Add page"
+msgstr "Προσθήκη σελίδας"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Μετάφραση %{done} από %{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} λεπτό"
@@ -1277,42 +1289,17 @@ msgstr[1] "%{num} λεπτά"
 msgid "Translating into %{langs}"
 msgstr "Μετάφραση σε %{langs}"
 
-msgid "Add page"
-msgstr "Προσθήκη σελίδας"
-
-msgid "Reload page tree"
-msgstr "Επαναφόρτωση του δέντρου σελίδων"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Μετάφραση %{done} από %{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"Χρησιμοποιήστε τα βελάκια για να περιηγηθείτε. Πατήστε το πλήκτρο Alt μαζί "
-"με τα βελάκια για να αλλάξετε τη σειρά."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "Μετακινήθηκε στη θέση %{position} από %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "Μειώθηκε η εσοχή στο επίπεδο %{level}, θέση %{position} από %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "Αυξήθηκε η εσοχή στο επίπεδο %{level}, θέση %{position} από %{total}"
-
 msgid "Toggle child nodes"
 msgstr "Εναλλαγή θυγατρικών κόμβων"
 
 msgid "Hidden in navigation"
 msgstr "Κρυμμένο στην πλοήγηση"
 
+msgid "Restore"
+msgstr "Επαναφορά"
+
 msgid "Create"
 msgstr "Δημιουργία"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Εφαρμογή ρυθμίσεων πρόσβασης σε %{num} σελίδα."
-msgstr[1] "Εφαρμογή ρυθμίσεων πρόσβασης σε %{num} σελίδες."
 
 msgid "Password"
 msgstr "Κωδικός πρόσβασης"
@@ -1323,14 +1310,20 @@ msgstr "Απόκρυψη κωδικού πρόσβασης"
 msgid "Show password"
 msgstr "Εμφάνιση κωδικού πρόσβασης"
 
+msgid "Publish"
+msgstr "Δημοσίευση"
+
+msgid "Publish & Close"
+msgstr "Δημοσίευση & κλείσιμο"
+
+msgid "Schedule"
+msgstr "Προγραμματισμός"
+
+msgid "Schedule & Close"
+msgstr "Προγραμματισμός & κλείσιμο"
+
 msgid "You are not signed in yet"
 msgstr "Δεν έχετε συνδεθεί ακόμη"
-
-msgid "Session expired"
-msgstr "Η συνεδρία έληξε"
-
-msgid "Logout"
-msgstr "Αποσύνδεση"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1367,9 +1360,6 @@ msgstr "Μόνο στοιχεία σε %{lang}"
 
 msgid "Uncategorized"
 msgstr "Χωρίς κατηγορία"
-
-msgid "Error fetching content elements"
-msgstr "Σφάλμα κατά την ανάκτηση των στοιχείων περιεχομένου"
 
 msgid "General"
 msgstr "Γενικά"
@@ -1425,6 +1415,9 @@ msgstr "Νέα γραμμή"
 msgid "Recall previous messages"
 msgstr "Ανάκληση προηγούμενων μηνυμάτων"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Γραμμή %{row}, στήλη %{col}"
+
 msgid "Translate into"
 msgstr "Μετάφραση σε"
 
@@ -1465,20 +1458,17 @@ msgstr "Απόρριψη"
 msgid "Save & leave"
 msgstr "Αποθήκευση & έξοδος"
 
-msgid "Failed to load user"
-msgstr "Αποτυχία φόρτωσης χρήστη"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Η αποσύνδεση απέτυχε"
+msgid "Not available for this content element"
+msgstr "Δεν είναι διαθέσιμο για αυτό το στοιχείο περιεχομένου"
 
-msgid "Toggle light/dark mode"
-msgstr "Εναλλαγή φωτεινής/σκοτεινής λειτουργίας"
+msgid "Error splitting text"
+msgstr "Σφάλμα διαχωρισμού κειμένου"
 
-msgid "Switch language"
-msgstr "Αλλαγή γλώσσας"
-
-msgid "User menu"
-msgstr "Μενού χρήστη"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Τα στοιχεία που άλλαξαν κατά τη βελτίωση διατηρήθηκαν αμετάβλητα"
@@ -1486,11 +1476,14 @@ msgstr "Τα στοιχεία που άλλαξαν κατά τη βελτίωσ
 msgid "Error refining content"
 msgstr "Σφάλμα βελτίωσης περιεχομένου"
 
-msgid "Element not found"
-msgstr "Το στοιχείο δεν βρέθηκε"
-
 msgid "Element is already shared"
 msgstr "Το στοιχείο είναι ήδη κοινό"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Δεν είναι δυνατή η κοινή χρήση του στοιχείου"
@@ -1498,20 +1491,32 @@ msgstr "Δεν είναι δυνατή η κοινή χρήση του στοι�
 msgid "Element is not shared"
 msgstr "Το στοιχείο δεν είναι κοινό"
 
-msgid "Element published successfully"
-msgstr "Το στοιχείο δημοσιεύτηκε με επιτυχία"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Το στοιχείο προγραμματίστηκε για δημοσίευση στις %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Σφάλμα κατά τη δημοσίευση στοιχείου"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Σφάλμα δημοσίευσης κοινού στοιχείου"
+
+msgid "Error fetching file"
+msgstr "Σφάλμα ανάκτησης αρχείου"
 
 msgid "File published successfully"
 msgstr "Το αρχείο δημοσιεύτηκε με επιτυχία"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Το αρχείο προγραμματίστηκε για δημοσίευση στις %{date}"
+
+msgid "Error publishing file"
+msgstr "Σφάλμα δημοσίευσης αρχείου"
+
+msgid "Error fetching page"
+msgstr "Σφάλμα ανάκτησης σελίδας"
 
 msgid "Page published successfully"
 msgstr "Η σελίδα δημοσιεύτηκε με επιτυχία"
@@ -1534,26 +1539,14 @@ msgstr "Δεν υπάρχουν διαθέσιμα δεδομένα έκδοση
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Υπάρχουν μη έγκυρα πεδία, επιλύστε πρώτα τα σφάλματα"
 
-msgid "Error recording audio"
-msgstr "Σφάλμα εγγραφής ήχου"
-
 msgid "Value must be a hex color code"
 msgstr "Η τιμή πρέπει να είναι ένας δεκαεξαδικός κωδικός χρώματος"
 
 msgid "File is required"
 msgstr "Απαιτείται αρχείο"
 
-msgid "Add file from URL"
-msgstr "Προσθήκη αρχείου από URL"
-
-msgid "Create file"
-msgstr "Δημιουργία αρχείου"
-
-msgid "Upload file"
-msgstr "Μεταφόρτωση αρχείου"
-
-msgid "Drop file here to upload"
-msgstr "Αποθέστε το αρχείο εδώ για μεταφόρτωση"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "όνομα"
@@ -1561,20 +1554,35 @@ msgstr "όνομα"
 msgid "description"
 msgstr "περιγραφή"
 
-msgid "Drop files here"
-msgstr "Απόθεση αρχείων εδώ"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Τοποθεσία χάρτη"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Κάντε κλικ στον χάρτη για να ορίσετε την τοποθεσία"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Εκκαθάριση τοποθεσίας"
 
 msgid "Value has invalid format"
 msgstr "Η τιμή έχει μη έγκυρη μορφή"
+
+msgid "Insert before"
+msgstr "Εισαγωγή πριν"
+
+msgid "Insert after"
+msgstr "Εισαγωγή μετά"
 
 msgid "Move column"
 msgstr "Μετακίνηση στήλης"
@@ -1585,11 +1593,11 @@ msgstr "Ενέργειες στη στήλη"
 msgid "Move row"
 msgstr "Μετακίνηση σειράς"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Γραμμή %{row}, στήλη %{col}"
-
 msgid "Row actions"
 msgstr "Ενέργειες σειράς"
+
+msgid "Not a valid URL"
+msgstr "Δεν είναι έγκυρο URL"
 
 msgid "None"
 msgstr "Κανένα"
@@ -1600,9 +1608,6 @@ msgstr "Χορηγούμενος"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Δεν είναι έγκυρο URL"
-
 msgid "Invalid URL schema configuration"
 msgstr "Μη έγκυρη διαμόρφωση σχήματος URL"
 
@@ -1612,33 +1617,34 @@ msgstr "Δεν βρέθηκαν σελίδες"
 msgid "Link attribute"
 msgstr "Χαρακτηριστικό συνδέσμου"
 
-msgid "Unsupported file type"
-msgstr "Μη υποστηριζόμενος τύπος αρχείου"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Μετάφραση περιγραφών"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Οι περιγραφές %{num} αρχείου μεταφράστηκαν"
+msgstr[1] "Οι περιγραφές %{num} αρχείων μεταφράστηκαν"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Σφάλμα μετάφρασης περιγραφών μετά από %{done} από %{total} αρχεία"
+
+msgid "Error translating descriptions"
+msgstr "Σφάλμα μετάφρασης περιγραφών"
+
+msgid "No missing descriptions to translate"
+msgstr "Δεν υπάρχουν περιγραφές που λείπουν για μετάφραση"
 
 msgid "Connection failed, please try again"
 msgstr "Η σύνδεση απέτυχε, δοκιμάστε ξανά"
 
 msgid "Login failed"
 msgstr "Η σύνδεση απέτυχε"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Αριθμός pixel που προστίθενται σε αυτήν την πλευρά της εικόνας"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Επάνω"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Αριστερά"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Δεξιά"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Κάτω"
 
 msgid "Error erasing image part"
 msgstr "Σφάλμα διαγραφής τμήματος εικόνας"
@@ -1655,16 +1661,105 @@ msgstr "Σφάλμα κατά την επέκταση εικόνας"
 msgid "Error upscaling image"
 msgstr "Σφάλμα κατά την αύξηση ανάλυσης εικόνας"
 
+msgid "Error trashing page"
+msgstr "Σφάλμα κατά τη μετακίνηση σελίδας στον κάδο"
+
+msgid "Error restoring page"
+msgstr "Σφάλμα επαναφοράς σελίδας"
+
+msgid "Error purging page"
+msgstr "Σφάλμα κατά την οριστική διαγραφή σελίδας"
+
+msgid "Error saving page"
+msgstr "Σφάλμα αποθήκευσης σελίδας"
+
+msgid "Error trashing shared element"
+msgstr "Σφάλμα κατά τη μετακίνηση κοινού στοιχείου στον κάδο"
+
+msgid "Error restoring shared element"
+msgstr "Σφάλμα επαναφοράς κοινού στοιχείου"
+
+msgid "Error purging shared element"
+msgstr "Σφάλμα κατά την οριστική διαγραφή κοινού στοιχείου"
+
+msgid "Error saving shared element"
+msgstr "Σφάλμα κατά την αποθήκευση κοινού στοιχείου"
+
+msgid "Error fetching shared elements"
+msgstr "Σφάλμα ανάκτησης κοινών στοιχείων"
+
+msgid "Error trashing file"
+msgstr "Σφάλμα κατά τη μετακίνηση αρχείου στον κάδο"
+
+msgid "Error restoring file"
+msgstr "Σφάλμα επαναφοράς αρχείου"
+
+msgid "Error purging file"
+msgstr "Σφάλμα κατά την οριστική διαγραφή αρχείου"
+
+msgid "Error fetching files"
+msgstr "Σφάλμα ανάκτησης αρχείων"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "Μετακινήθηκε στον κάδο"
 msgstr[1] "%{num} καταχωρήσεις μετακινήθηκαν στον κάδο"
 
-msgid "publish"
-msgstr "δημοσίευση"
+msgid "Delete"
+msgstr "Διαγραφή"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"Η τεχνητή νοημοσύνη μπορεί να δημιουργήσει μια σελίδα με περιεχόμενο με βάση "
+"τις δικές σας πληροφορίες και να την προσθέσει στο δέντρο σελίδων"
+
+msgid "Generate page based on prompt"
+msgstr "Δημιουργία σελίδας με βάση την προτροπή"
+
+msgid "view"
+msgstr "Προβολή"
+
+msgid "List"
+msgstr "Λίστα"
+
+msgid "status"
+msgstr "κατάσταση"
 
 msgid "All"
 msgstr "Όλα"
+
+msgid "Enabled"
+msgstr "Ενεργοποιημένο"
+
+msgid "Hidden"
+msgstr "Κρυφό"
+
+msgid "Disabled"
+msgstr "Απενεργοποιημένο"
+
+msgid "cache"
+msgstr "προσωρινή μνήμη"
+
+msgid "No cache"
+msgstr "Χωρίς προσωρινή αποθήκευση"
+
+msgid "translation"
+msgstr "μετάφραση"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"Η τεχνητή νοημοσύνη μπορεί να βρει και να διαχειριστεί κοινά στοιχεία με "
+"βάση τις δικές σας πληροφορίες"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"Η τεχνητή νοημοσύνη μπορεί να βρει και να διαχειριστεί αρχεία πολυμέσων με "
+"βάση τις δικές σας πληροφορίες"
+
+msgid "publish"
+msgstr "δημοσίευση"
 
 msgid "Scheduled"
 msgstr "Προγραμματισμένο"
@@ -1684,47 +1779,56 @@ msgstr "Μόνο στον κάδο"
 msgid "Edited by me"
 msgstr "Επεξεργάστηκε από εμένα"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "γλώσσες"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Ενσωματώθηκαν οι αλλαγές από %{editor}"
 
-msgid "No cache"
-msgstr "Χωρίς προσωρινή αποθήκευση"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} ώρα"
 msgstr[1] "%{num} ώρες"
 
-msgid "Disabled"
-msgstr "Απενεργοποιημένο"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Ενεργοποίηση"
 
-msgid "Enabled"
-msgstr "Ενεργοποιημένο"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Απενεργοποίηση"
 
-msgid "Error saving page"
-msgstr "Σφάλμα αποθήκευσης σελίδας"
+msgid "Clear cache"
+msgstr "Εκκαθάριση προσωρινής μνήμης"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr ""
 "Οι σελίδες διαγράφονται ως ολόκληρες σελίδες μόνο στη γλώσσα προέλευσής τους"
 
-msgid "Error trashing page"
-msgstr "Σφάλμα κατά τη μετακίνηση σελίδας στον κάδο"
+msgid "Ignore changes"
+msgstr "Παράβλεψη αλλαγών"
+
+msgid "Delete this language"
+msgstr "Διαγραφή αυτής της γλώσσας"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr ""
+"Οι σελίδες στη γλώσσα προέλευσής τους διαγράφονται μόνο ως ολόκληρες σελίδες"
+
+msgid "Restore this language"
+msgstr "Επαναφορά αυτής της γλώσσας"
+
+msgid "Purge language"
+msgstr "Οριστική διαγραφή γλώσσας"
 
 msgid "Error restoring language"
 msgstr "Σφάλμα επαναφοράς γλώσσας"
 
-msgid "Error restoring page"
-msgstr "Σφάλμα επαναφοράς σελίδας"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Όλες οι υποσελίδες αυτών των σελίδων θα διαγραφούν επίσης οριστικά."
-
-msgid "Error purging page"
-msgstr "Σφάλμα κατά την οριστική διαγραφή σελίδας"
 
 msgid "Cache cleared"
 msgstr "Η προσωρινή μνήμη διαγράφηκε"
@@ -1742,6 +1846,9 @@ msgid_plural "%{num} pages could not be updated"
 msgstr[0] "Δεν ήταν δυνατή η ενημέρωση %{num} σελίδας"
 msgstr[1] "Δεν ήταν δυνατή η ενημέρωση %{num} σελίδων"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Οι μαζικές αλλαγές σελίδων περιορίζονται σε %{count} σελίδες"
+
 msgid "Insert"
 msgstr "Εισαγωγή"
 
@@ -1757,9 +1864,6 @@ msgstr "Μετά"
 msgid "Error inserting page"
 msgstr "Σφάλμα εισαγωγής σελίδας"
 
-msgid "Error fetching page"
-msgstr "Σφάλμα ανάκτησης σελίδας"
-
 msgid "Error copying page"
 msgstr "Σφάλμα αντιγραφής σελίδας"
 
@@ -1768,6 +1872,33 @@ msgstr "Σφάλμα μετακίνησης σελίδας"
 
 msgid "Page moved"
 msgstr "Η σελίδα μετακινήθηκε"
+
+msgid "Paste before"
+msgstr "Επικόλληση πριν"
+
+msgid "Paste after"
+msgstr "Επικόλληση μετά"
+
+msgid "Access roles updated"
+msgstr "Οι ρόλοι πρόσβασης ενημερώθηκαν"
+
+msgid "Error updating access roles"
+msgstr "Σφάλμα κατά την ενημέρωση των ρόλων πρόσβασης"
+
+msgid "Backend roles updated"
+msgstr "Οι ρόλοι διαχείρισης ενημερώθηκαν"
+
+msgid "Error updating CMS permissions"
+msgstr "Σφάλμα κατά την ενημέρωση των δικαιωμάτων CMS"
+
+msgid "All languages"
+msgstr "Όλες οι γλώσσες"
+
+msgid "No languages"
+msgstr "Καμία γλώσσα"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Σφάλμα κατά τον έλεγχο της συνεδρίας, δοκιμάστε ξανά"
@@ -1811,6 +1942,18 @@ msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "Επιτρέπεται το πολύ %{num} σειρά"
 msgstr[1] "Επιτρέπονται το πολύ %{num} σειρές"
 
+msgid "Done"
+msgstr "Έγινε"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Η απάντηση διακόπηκε και ενδέχεται να είναι ελλιπής."
+
+msgid "Sorry, something went wrong."
+msgstr "Λυπούμαστε, κάτι πήγε στραβά."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Δεν επιτρέπεται η πρόσβαση"
 
@@ -1833,6 +1976,21 @@ msgstr[1] "%{num} μεταφράσεις απέτυχαν"
 
 msgid "Translation finished"
 msgstr "Η μετάφραση ολοκληρώθηκε"
+
+msgid "Users"
+msgstr "Χρήστες"
+
+msgid "Go to pages"
+msgstr "Μετάβαση στις σελίδες"
+
+msgid "Go to media"
+msgstr "Μετάβαση στα πολυμέσα"
+
+msgid "Go to shared elements"
+msgstr "Μετάβαση στα κοινά στοιχεία"
+
+msgid "Go to users"
+msgstr "Μετάβαση στους χρήστες"
 
 msgctxt "cs"
 msgid "main"
@@ -1914,10 +2072,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Υπάρχει ήδη"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr ""
-"Οι σελίδες στη γλώσσα προέλευσής τους διαγράφονται μόνο ως ολόκληρες σελίδες"
-
 msgid "Delete language"
 msgstr "Διαγραφή γλώσσας"
 
@@ -1958,36 +2112,17 @@ msgstr ""
 "Δεν υπάρχει τίποτα για μετάφραση, η σελίδα είναι ενημερωμένη ή μεταφράζεται "
 "ήδη"
 
-msgid "Error adding access value"
-msgstr "Σφάλμα κατά την προσθήκη τιμής πρόσβασης"
+msgid "usage"
+msgstr "χρήση"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Οι υπάρχοντες περιορισμοί δεν αλλάζουν και θα συνεχίσουν να αναφέρονται στις "
-"οριστικά διαγραμμένες τιμές πρόσβασης."
+msgid "Used by pages"
+msgstr "Χρησιμοποιούνται από σελίδες"
 
-msgid "Error purging access values"
-msgstr "Σφάλμα κατά την οριστική διαγραφή των τιμών πρόσβασης"
+msgid "Unused"
+msgstr "Αχρησιμοποίητες"
 
 msgid "Roles"
 msgstr "Ρόλοι"
-
-msgid "Add access value"
-msgstr "Προσθήκη τιμής πρόσβασης"
-
-msgid "Access value"
-msgstr "Τιμή πρόσβασης"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Όνομα ρόλου που μπορεί να εκχωρηθεί σε σελίδες και χρήστες"
-
-msgid "Add"
-msgstr "Προσθήκη"
-
-msgid "Error fetching element"
-msgstr "Σφάλμα ανάκτησης στοιχείου"
 
 msgid "Element saved successfully"
 msgstr "Το στοιχείο αποθηκεύτηκε με επιτυχία"
@@ -1995,38 +2130,16 @@ msgstr "Το στοιχείο αποθηκεύτηκε με επιτυχία"
 msgid "Error saving element"
 msgstr "Σφάλμα αποθήκευσης στοιχείου"
 
-msgid "Element"
-msgstr "Στοιχείο"
+msgid "File saved successfully"
+msgstr "Το αρχείο αποθηκεύτηκε με επιτυχία"
 
-msgid "Used by"
-msgstr "Χρησιμοποιείται από"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"Η τεχνητή νοημοσύνη μπορεί να βρει και να διαχειριστεί κοινά στοιχεία με "
-"βάση τις δικές σας πληροφορίες"
+msgid "Replace file"
+msgstr "Αντικατάσταση αρχείου"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Πατήστε Enter ή το βέλος για να ανοίξετε τον βοηθό AI και να βελτιώσετε το "
 "περιεχόμενο σε μια συνομιλία"
-
-msgid "Error fetching file"
-msgstr "Σφάλμα ανάκτησης αρχείου"
-
-msgid "File saved successfully"
-msgstr "Το αρχείο αποθηκεύτηκε με επιτυχία"
-
-msgid "File"
-msgstr "Αρχείο"
-
-msgid "Replace file"
-msgstr "Αντικατάσταση αρχείου"
-
-msgid "AI can find and manage media files based on your input"
-msgstr ""
-"Η τεχνητή νοημοσύνη μπορεί να βρει και να διαχειριστεί αρχεία πολυμέσων με "
-"βάση τις δικές σας πληροφορίες"
 
 msgid "Invalid e-mail address"
 msgstr "Μη έγκυρη διεύθυνση ηλεκτρονικού ταχυδρομείου"
@@ -2053,9 +2166,6 @@ msgstr "Περιμένετε μέχρι να αλλάξει η γλώσσα"
 msgid "Page saved successfully"
 msgstr "Η σελίδα αποθηκεύτηκε με επιτυχία"
 
-msgid "Page"
-msgstr "Σελίδα"
-
 msgid "Source"
 msgstr "Προέλευση"
 
@@ -2066,45 +2176,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Επεξεργαστής"
 
-msgid "view"
-msgstr "Προβολή"
+#~ msgid "Removed"
+#~ msgstr "Αφαιρέθηκε"
 
-msgid "List"
-msgstr "Λίστα"
+#~ msgid "Added"
+#~ msgstr "Προστέθηκε"
 
-msgid "status"
-msgstr "κατάσταση"
+#~ msgid "Updated by other editor"
+#~ msgstr "Ενημερώθηκε από άλλο συντάκτη"
 
-msgid "Hidden"
-msgstr "Κρυφό"
+#~ msgid "Overwritten"
+#~ msgstr "Αντικαταστάθηκε"
 
-msgid "cache"
-msgstr "προσωρινή μνήμη"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Η μεταγραφή είναι διαθέσιμη μόνο για αρχεία ήχου και βίντεο"
 
-msgid "translation"
-msgstr "μετάφραση"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Κλίμακα %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Δημιουργία σελίδας με βάση την προτροπή"
+#~ msgid "Previous edit"
+#~ msgstr "Προηγούμενη επεξεργασία"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"Η τεχνητή νοημοσύνη μπορεί να δημιουργήσει μια σελίδα με περιεχόμενο με βάση "
-"τις δικές σας πληροφορίες και να την προσθέσει στο δέντρο σελίδων"
+#~ msgid "No video element found"
+#~ msgstr "Δεν βρέθηκε στοιχείο βίντεο"
 
-msgid "usage"
-msgstr "χρήση"
+#~ msgid "Apply recursively"
+#~ msgstr "Εφαρμογή αναδρομικά"
 
-msgid "Used by pages"
-msgstr "Χρησιμοποιούνται από σελίδες"
+#~ msgid "Element not found"
+#~ msgstr "Το στοιχείο δεν βρέθηκε"
 
-msgid "Unused"
-msgstr "Αχρησιμοποίητες"
+#~ msgid "Element published successfully"
+#~ msgstr "Το στοιχείο δημοσιεύτηκε με επιτυχία"
 
-msgid "verified"
-msgstr "επαληθεύτηκε"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Το στοιχείο προγραμματίστηκε για δημοσίευση στις %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Σφάλμα κατά τη δημοσίευση στοιχείου"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Σφάλμα ανάκτησης στοιχείου"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Προβολές και επισκέψεις"

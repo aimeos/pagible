@@ -16,6 +16,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "خطأ في تحويل الملف إلى نص"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "خطأ في ترجمة النصوص"
 
@@ -31,11 +34,20 @@ msgstr "خطأ في تبديل اللغة"
 msgid "The chat assistant is not available."
 msgstr "مساعد الدردشة غير متوفر."
 
+msgid "Session expired"
+msgstr "انتهت الجلسة"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "يتم بالفعل إنشاء استجابة. يرجى الانتظار حتى تنتهي."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "طلبات كثيرة جدًا. الرجاء الانتظار لحظة وحاول مرة أخرى."
+
+msgid "Error copying to clipboard"
+msgstr "خطأ في النسخ إلى الحافظة"
+
+msgid "Copied to clipboard"
+msgstr "تم النسخ إلى الحافظة"
 
 msgid "Open commands"
 msgstr "فتح الأوامر"
@@ -85,59 +97,54 @@ msgstr "قص الصفحة"
 msgid "Paste page"
 msgstr "لصق الصفحة"
 
-msgid "Pages"
-msgstr "الصفحات"
+msgid "Error adding access value"
+msgstr "حدث خطأ أثناء إضافة قيمة الوصول"
 
-msgid "Go to pages"
-msgstr "الانتقال إلى الصفحات"
+msgid "Add access value"
+msgstr "إضافة قيمة الوصول"
 
-msgid "Media"
-msgstr "الوسائط"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "الانتقال إلى الوسائط"
+msgid "Access value"
+msgstr "قيمة الوصول"
 
-msgid "Shared elements"
-msgstr "العناصر المشتركة"
+msgid "Role name which can be assigned to pages and users"
+msgstr "اسم الدور الذي يمكن تعيينه للصفحات والمستخدمين"
 
-msgid "Go to shared elements"
-msgstr "الانتقال إلى العناصر المشتركة"
+msgid "Cancel"
+msgstr "إلغاء"
 
-msgid "Users"
-msgstr "المستخدمون"
+msgid "Add"
+msgstr "إضافة"
 
-msgid "Go to users"
-msgstr "الانتقال إلى المستخدمين"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"لم يتم تغيير القيود الحالية وستستمر في الإشارة إلى قيم الوصول المحذوفة "
+"نهائيًا."
 
-msgid "All languages"
-msgstr "كل اللغات"
+msgid "Error purging access values"
+msgstr "خطأ في حذف قيم الوصول نهائيًا"
 
-msgid "Selected languages"
-msgstr "اللغات المحددة"
+msgid "Toggle selection"
+msgstr "تبديل التحديد"
 
-msgid "No languages"
-msgstr "لا توجد لغات"
+msgid "Purge"
+msgstr "حذف نهائيًا"
 
-msgid "Access roles updated"
-msgstr "تم تحديث أدوار الوصول"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "تم تحديث أدوار الواجهة الخلفية"
-
-msgid "Error updating access roles"
-msgstr "خطأ في تحديث أدوار الوصول"
-
-msgid "Error updating CMS permissions"
-msgstr "خطأ في تحديث أذونات نظام إدارة المحتوى"
-
-msgid "User created"
-msgstr "تم إنشاء المستخدم"
+msgid "No entries found"
+msgstr "لم يتم العثور على إدخالات"
 
 msgid "Error creating user"
 msgstr "خطأ في إنشاء المستخدم"
 
-msgid "Error fetching access roles"
-msgstr "حدث خطأ أثناء جلب أدوار الوصول"
+msgid "User created"
+msgstr "تم إنشاء المستخدم"
 
 msgid "Error fetching user access roles"
 msgstr "خطأ في جلب أدوار الوصول الخاصة بالمستخدم"
@@ -184,14 +191,17 @@ msgstr "اللغات القابلة للكتابة"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "لغات الصفحات والعناصر والملفات التي يمكن للمستخدم تغييرها"
 
-msgid "No entries found"
-msgstr "لم يتم العثور على إدخالات"
+msgid "Selected languages"
+msgstr "اللغات المحددة"
 
 msgid "Actions"
 msgstr "الإجراءات"
 
 msgid "Close"
 msgstr "إغلاق"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "ماذا يمكنني أن أفعل من أجلك؟"
@@ -208,11 +218,26 @@ msgstr "عرض المساعدة"
 msgid "Send"
 msgstr "إرسال"
 
-msgid "Dictate"
-msgstr "إملاء"
-
 msgid "Help"
 msgstr "مساعدة"
+
+msgid "Failed to load user"
+msgstr "فشل تحميل المستخدم"
+
+msgid "Logout failed"
+msgstr "فشل تسجيل الخروج"
+
+msgid "Toggle light/dark mode"
+msgstr "تبديل الوضع الفاتح/الداكن"
+
+msgid "Switch language"
+msgstr "تبديل اللغة"
+
+msgid "User menu"
+msgstr "قائمة المستخدم"
+
+msgid "Logout"
+msgstr "تسجيل الخروج"
 
 msgid "Used elements"
 msgstr "العناصر المستخدمة"
@@ -235,6 +260,9 @@ msgstr "محرر"
 msgid "created"
 msgstr "تم الإنشاء"
 
+msgid "verified"
+msgstr "تم التحقق"
+
 msgid "updated"
 msgstr "تم التحديث"
 
@@ -256,6 +284,9 @@ msgstr "الإعدادات"
 msgid "Content"
 msgstr "المحتوى"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "التعارضات من %{editor}"
 
@@ -268,12 +299,6 @@ msgstr "إرجاع"
 msgid "Changes"
 msgstr "التغييرات"
 
-msgid "Removed"
-msgstr "تمت الإزالة"
-
-msgid "Added"
-msgstr "تمت الإضافة"
-
 msgid "Use theirs"
 msgstr "استخدام نسختهم"
 
@@ -283,27 +308,11 @@ msgstr "الاحتفاظ بنسختي"
 msgid "Merge both"
 msgstr "دمج الاثنين"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "تمت مقاطعة الرد وقد يكون غير مكتمل."
-
-msgid "Sorry, something went wrong."
-msgstr "عذرًا، حدث خطأ ما."
-
-msgid "Done"
-msgstr "تم"
-
 msgid "AI Assistant"
 msgstr "مساعد الذكاء الاصطناعي"
 
 msgid "New chat"
 msgstr "دردشة جديدة"
-
-msgid "Thinking ..."
-msgstr "جارٍ التفكير ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "نسخ"
 
 msgid "Send a message ..."
 msgstr "أرسل رسالة..."
@@ -314,11 +323,30 @@ msgstr "رسالة الدردشة"
 msgid "Stop"
 msgstr "إيقاف"
 
+msgid "Thinking ..."
+msgstr "جارٍ التفكير ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "نسخ"
+
 msgid "Go to"
 msgstr "الانتقال إلى"
 
+msgid "Pages"
+msgstr "الصفحات"
+
+msgid "Media"
+msgstr "الوسائط"
+
+msgid "Shared elements"
+msgstr "العناصر المشتركة"
+
 msgid "New"
 msgstr "جديد"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "الأوامر"
@@ -338,9 +366,6 @@ msgstr "فشل البحث، يرجى المحاولة مرة أخرى"
 msgid "No results"
 msgstr "لا توجد نتائج"
 
-msgid "Purge"
-msgstr "حذف نهائيًا"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -352,11 +377,11 @@ msgstr[3] "سيتم حذف الإدخالات التالية (%{num}) نهائي
 msgstr[4] "سيتم حذف الإدخالات التالية (%{num}) نهائيًا ولا يمكن استعادتها:"
 msgstr[5] "سيتم حذف الإدخالات التالية (%{num}) نهائيًا ولا يمكن استعادتها:"
 
-msgid "Cancel"
-msgstr "إلغاء"
-
 msgid "Menu"
 msgstr "القائمة"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "عرض السجل"
@@ -364,20 +389,35 @@ msgstr "عرض السجل"
 msgid "View merge changes"
 msgstr "عرض تغييرات الدمج"
 
-msgid "Publish"
-msgstr "نشر"
-
-msgid "Publish & Close"
-msgstr "نشر وإغلاق"
-
-msgid "Schedule"
-msgstr "جدولة"
-
-msgid "Schedule & Close"
-msgstr "جدولة وإغلاق"
-
 msgid "Toggle side menu"
 msgstr "تبديل القائمة الجانبية"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Type"
+msgstr "النوع"
+
+msgid "URL"
+msgstr "عنوان URL"
+
+msgid "Elements"
+msgstr "العناصر"
+
+msgid "Versions"
+msgstr "الإصدارات"
+
+msgid "Published"
+msgstr "منشور"
+
+msgid "Element"
+msgstr "العنصر"
+
+msgid "File"
+msgstr "ملف"
+
+msgid "Page"
+msgstr "الصفحة"
 
 msgid "yes"
 msgstr "نعم"
@@ -385,29 +425,23 @@ msgstr "نعم"
 msgid "no"
 msgstr "لا"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "خطأ في جلب المراجع"
-
-msgid "URL"
-msgstr "عنوان URL"
-
-msgid "Name"
-msgstr "الاسم"
 
 msgid "Restricted"
 msgstr "مقيد"
 
-msgid "Elements"
-msgstr "العناصر"
+msgid "Used by"
+msgstr "مستخدم في"
 
-msgid "Type"
-msgstr "النوع"
+msgid "Error recording audio"
+msgstr "خطأ في تسجيل الصوت"
 
-msgid "Versions"
-msgstr "الإصدارات"
-
-msgid "Published"
-msgstr "منشور"
+msgid "Dictate"
+msgstr "إملاء"
 
 msgid "Edit properties"
 msgstr "تعديل الخصائص"
@@ -439,44 +473,17 @@ msgstr "لغة محتوى العنصر، اختر \"لا يوجد\" إذا اس�
 msgid "Error adding shared element"
 msgstr "خطأ في إضافة عنصر مشترك"
 
-msgid "Error trashing shared element"
-msgstr "خطأ في نقل العنصر المشترك إلى سلة المهملات"
-
-msgid "Error restoring shared element"
-msgstr "خطأ في استعادة العنصر المشترك"
-
-msgid "Error publishing shared element"
-msgstr "خطأ في نشر عنصر مشترك"
-
-msgid "Error purging shared element"
-msgstr "خطأ في حذف العنصر المشترك نهائيًا"
-
-msgid "Error saving shared element"
-msgstr "حدث خطأ أثناء حفظ العنصر المشترك"
-
-msgid "Error fetching shared elements"
-msgstr "خطأ في جلب العناصر المشتركة"
-
-msgid "Toggle selection"
-msgstr "تبديل التحديد"
+msgid "Reload elements"
+msgstr "إعادة تحميل العناصر"
 
 msgid "Add element"
 msgstr "إضافة عنصر"
-
-msgid "Reload elements"
-msgstr "إعادة تحميل العناصر"
 
 msgid "Translate"
 msgstr "ترجمة"
 
 msgid "Generate text"
 msgstr "إنشاء نص"
-
-msgid "Updated by other editor"
-msgstr "تم تحديثه بواسطة محرر آخر"
-
-msgid "Overwritten"
-msgstr "تم استبداله"
 
 msgid "Mobile"
 msgstr "الهاتف المحمول"
@@ -514,8 +521,35 @@ msgstr "تحرير"
 msgid "Remove"
 msgstr "إزالة"
 
-msgid "Error adding file %{path}"
-msgstr "خطأ في إضافة الملف %{path}"
+msgid "Unsupported file type"
+msgstr "نوع الملف غير مدعوم"
+
+msgid "Add files"
+msgstr "إضافة ملفات"
+
+msgid "Add file"
+msgstr "إضافة ملف"
+
+msgid "Add files from URLs"
+msgstr "إضافة ملفات من عناوين URL"
+
+msgid "Add file from URL"
+msgstr "إضافة ملف من URL"
+
+msgid "Create file"
+msgstr "إنشاء ملف"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "تحميل الملف"
+
+msgid "Drop files here"
+msgstr "قم بإسقاط الملفات هنا"
+
+msgid "Drop file here to upload"
+msgstr "أسقط الملف هنا للتحميل"
 
 msgid "Error creating file"
 msgstr "خطأ في إنشاء الملف"
@@ -541,20 +575,27 @@ msgstr "الصور المستخدمة"
 msgid "Select images"
 msgstr "تحديد الصور"
 
-msgid "Error copying to clipboard"
-msgstr "خطأ في النسخ إلى الحافظة"
-
-msgid "Copied to clipboard"
-msgstr "تم النسخ إلى الحافظة"
-
 msgid "Error describing file"
 msgstr "خطأ في وصف الملف"
 
+msgid "Descriptions"
+msgstr "الأوصاف"
+
+msgid "Description (%{lang})"
+msgstr "الوصف (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr "نص بديل لقارئات الشاشة ومحركات البحث، يُستخدم أيضًا كتسمية توضيحية"
+
+msgid "Translate text"
+msgstr "ترجمة النص"
+
+msgid "Generate description"
+msgstr "إنشاء الوصف"
+
 msgid "Error saving file"
 msgstr "خطأ في حفظ الملف"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "التحويل إلى نص متاح لملفات الصوت والفيديو فقط"
 
 msgid "Name to find the file in the media list"
 msgstr "الاسم للعثور على الملف في قائمة الوسائط"
@@ -565,108 +606,14 @@ msgstr "لغة محتوى الملف، اختر \"لا يوجد\" إذا است�
 msgid "Copy URL"
 msgstr "نسخ الرابط"
 
-msgid "Descriptions"
-msgstr "الأوصاف"
-
-msgid "Translate text"
-msgstr "ترجمة النص"
-
-msgid "Generate description"
-msgstr "إنشاء الوصف"
-
-msgid "Description (%{lang})"
-msgstr "الوصف (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr "نص بديل لقارئات الشاشة ومحركات البحث، يُستخدم أيضًا كتسمية توضيحية"
-
-msgid "Transcriptions"
-msgstr "التفريغات النصية"
-
-msgid "Transcribe file content"
-msgstr "تحويل محتوى الملف إلى نص"
-
-msgid "Transcription (%{lang})"
-msgstr "التفريغ النصي (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr "النص المنطوق بتنسيق WebVTT، يُعرض كترجمة ونص مكتوب"
-
-msgid "Original ratio"
-msgstr "النسبة الأصلية"
-
-msgid "No ratio"
-msgstr "لا توجد نسبة"
-
-msgid "Square"
-msgstr "مربع"
-
 msgid "Error downloading image"
 msgstr "خطأ في تنزيل الصورة"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "خطأ في تحرير الصورة"
-
-msgid "Select area"
-msgstr "تحديد المنطقة"
-
-msgid "Crop selected area"
-msgstr "اقتصاص المنطقة المحددة"
-
-msgid "Erase selected area"
-msgstr "مسح المنطقة المحددة"
-
-msgid "Edit image"
-msgstr "تحرير الصورة"
-
-msgid "Describe the changes"
-msgstr "وصف التغييرات"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "صف ما يجب تغييره في الصورة، مثلاً اجعل السماء زرقاء"
-
-msgid "Remove background"
-msgstr "إزالة الخلفية"
-
-msgid "Expand image"
-msgstr "توسيع الصورة"
-
-msgid "Upscale image"
-msgstr "رفع دقة الصورة"
-
-msgid "Scale %{factor}"
-msgstr "المقياس %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "تدوير عكس اتجاه عقارب الساعة"
-
-msgid "Rotate clockwise"
-msgstr "تدوير في اتجاه عقارب الساعة"
-
-msgid "Flip horizontally"
-msgstr "قلب أفقيًا"
-
-msgid "Flip vertically"
-msgstr "قلب عموديًا"
-
-msgid "Convert to monochrome"
-msgstr "تحويل إلى صورة أحادية اللون"
-
-msgid "Download"
-msgstr "تنزيل"
-
-msgid "Undo"
-msgstr "تراجع"
-
-msgid "Previous edit"
-msgstr "التعديل السابق"
-
-msgid "Original"
-msgstr "الأصلي"
-
-msgid "No video element found"
-msgstr "لم يتم العثور على عنصر فيديو"
 
 msgid "Video not loaded yet"
 msgstr "لم يتم تحميل الفيديو بعد"
@@ -695,41 +642,65 @@ msgstr "استخدام كصورة غلاف"
 msgid "Upload cover image"
 msgstr "تحميل صورة الغلاف"
 
-msgid "Error trashing file"
-msgstr "خطأ في نقل الملف إلى سلة المهملات"
+msgid "Original ratio"
+msgstr "النسبة الأصلية"
 
-msgid "Error restoring file"
-msgstr "خطأ في استعادة الملف"
+msgid "No ratio"
+msgstr "لا توجد نسبة"
 
-msgid "Error publishing file"
-msgstr "خطأ في نشر الملف"
+msgid "Square"
+msgstr "مربع"
 
-msgid "Error purging file"
-msgstr "خطأ في حذف الملف نهائيًا"
+msgid "Rotate counter-clockwise"
+msgstr "تدوير عكس اتجاه عقارب الساعة"
 
-msgid "Error fetching files"
-msgstr "خطأ في جلب الملفات"
+msgid "Rotate clockwise"
+msgstr "تدوير في اتجاه عقارب الساعة"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "تمت ترجمة أوصاف %{num} ملف"
-msgstr[1] "تمت ترجمة وصف ملف واحد (%{num})"
-msgstr[2] "تمت ترجمة أوصاف ملفين (%{num})"
-msgstr[3] "تمت ترجمة أوصاف %{num} ملفات"
-msgstr[4] "تمت ترجمة أوصاف %{num} ملفًا"
-msgstr[5] "تمت ترجمة أوصاف %{num} ملف"
+msgid "Flip horizontally"
+msgstr "قلب أفقيًا"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "خطأ في ترجمة الأوصاف بعد %{done} من %{total} ملفات"
+msgid "Flip vertically"
+msgstr "قلب عموديًا"
 
-msgid "Error translating descriptions"
-msgstr "خطأ في ترجمة الأوصاف"
+msgid "Convert to monochrome"
+msgstr "تحويل إلى صورة أحادية اللون"
 
-msgid "No missing descriptions to translate"
-msgstr "لا توجد أوصاف مفقودة للترجمة"
+msgid "Select area"
+msgstr "تحديد المنطقة"
 
-msgid "Translate descriptions"
-msgstr "ترجمة الأوصاف"
+msgid "Crop selected area"
+msgstr "اقتصاص المنطقة المحددة"
+
+msgid "Erase selected area"
+msgstr "مسح المنطقة المحددة"
+
+msgid "Edit image"
+msgstr "تحرير الصورة"
+
+msgid "Remove background"
+msgstr "إزالة الخلفية"
+
+msgid "Expand image"
+msgstr "توسيع الصورة"
+
+msgid "Upscale image"
+msgstr "رفع دقة الصورة"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "تنزيل"
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "الأصلي"
 
 msgid "Reload files"
 msgstr "إعادة تحميل الملفات"
@@ -737,14 +708,41 @@ msgstr "إعادة تحميل الملفات"
 msgid "Grid view"
 msgstr "عرض الشبكة"
 
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
 msgid "Protect access"
 msgstr "حماية بواسطة صلاحيات الوصول إلى الصفحة"
 
 msgid "Only visitors allowed to view the page using the file can download it"
 msgstr "يمكن للزوار المسموح لهم بعرض الصفحة التي تحتوي على الملف تنزيله فقط"
 
-msgid "Add files"
-msgstr "إضافة ملفات"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "التفريغات النصية"
+
+msgid "Transcription (%{lang})"
+msgstr "التفريغ النصي (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "النص المنطوق بتنسيق WebVTT، يُعرض كترجمة ونص مكتوب"
+
+msgid "Transcribe file content"
+msgstr "تحويل محتوى الملف إلى نص"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "عنوان URL واحد على الأقل أطول من 255 حرفاً"
@@ -755,23 +753,20 @@ msgstr "ملف واحد على الأقل ليس من النوع \"%{mime}*\""
 msgid "The file is not of type \"%{mime}*\""
 msgstr "الملف ليس من النوع \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "إضافة ملفات من عناوين URL"
-
-msgid "Add file"
-msgstr "إضافة ملف"
+msgid "Error adding file %{path}"
+msgstr "خطأ في إضافة الملف %{path}"
 
 msgid "Enter one URL per line"
 msgstr "أدخل عنوان URL واحد لكل سطر"
+
+msgid "Enter URL"
+msgstr "أدخل عنوان URL"
 
 msgid "URLs"
 msgstr "عناوين URL"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "يتم تنزيل الملفات من عناوين URL هذه وإضافتها إلى قائمة الوسائط"
-
-msgid "Enter URL"
-msgstr "أدخل عنوان URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "يتم تنزيل الملف من عنوان URL هذا وإضافته إلى قائمة الوسائط"
@@ -887,12 +882,6 @@ msgstr "تمت إضافة الكتلة"
 msgid "Block removed"
 msgstr "تمت إزالة الكتلة"
 
-msgid "Keep current position"
-msgstr "الحفاظ على الموضع الحالي"
-
-msgid "Keep current value"
-msgstr "الحفاظ على القيمة الحالية"
-
 msgid "Previous version: Latest saved version"
 msgstr "الإصدار السابق: أحدث إصدار محفوظ"
 
@@ -907,6 +896,12 @@ msgstr "التراجع عن التغييرات المحددة"
 
 msgid "Restore previous version"
 msgstr "استعادة الإصدار السابق"
+
+msgid "Keep current position"
+msgstr "الحفاظ على الموضع الحالي"
+
+msgid "Keep current value"
+msgstr "الحفاظ على القيمة الحالية"
 
 msgid "Previous value"
 msgstr "القيمة السابقة"
@@ -929,6 +924,9 @@ msgstr "معاينة الصورة"
 msgid "Close preview"
 msgstr "إغلاق المعاينة"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "معاينة الجدول"
 
@@ -941,17 +939,36 @@ msgstr[3] "تم إخفاء %{num} صفوف"
 msgstr[4] "تم إخفاء %{num} صفًا"
 msgstr[5] "تم إخفاء %{num} صف"
 
+msgid "Describe the changes"
+msgstr "وصف التغييرات"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "صف ما يجب تغييره في الصورة، مثلاً اجعل السماء زرقاء"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "عدد وحدات البكسل المضافة على هذا الجانب من الصورة"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "أعلى"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "يسار"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "يمين"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "أسفل"
+
 msgid "Close navigation"
 msgstr "إغلاق التنقل"
 
 msgid "Open navigation"
 msgstr "فتح التنقل"
-
-msgid "Delete"
-msgstr "حذف"
-
-msgid "Restore"
-msgstr "استعادة"
 
 msgid "Updated by another user"
 msgstr "تم التحديث بواسطة مستخدم آخر"
@@ -1002,6 +1019,9 @@ msgstr "اختصارات لوحة المفاتيح"
 msgid "Error changing page access"
 msgstr "حدث خطأ أثناء تغيير الوصول إلى الصفحة"
 
+msgid "Error fetching access roles"
+msgstr "حدث خطأ أثناء جلب أدوار الوصول"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr "تدخل تغييرات الوصول حيز التنفيذ فور انتهاء صلاحية ذاكرة التخزين المؤقت"
 
@@ -1027,20 +1047,26 @@ msgstr "الوصول"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "يمكن فقط للزوار الذين لديهم أحد هذه الأدوار عرض الصفحة"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "تقتصر التغييرات المجمعة للصفحات على %{count} صفحة"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
-msgid "Apply recursively"
-msgstr "تطبيق مع الصفحات الفرعية"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "تطبيق إعدادات الوصول على %{num} صفحة."
+msgstr[1] "تطبيق إعدادات الوصول على %{num} صفحة."
+msgstr[2] "تطبيق إعدادات الوصول على %{num} صفحتين."
+msgstr[3] "تطبيق إعدادات الوصول على %{num} صفحات."
+msgstr[4] "تطبيق إعدادات الوصول على %{num} صفحة."
+msgstr[5] "تطبيق إعدادات الوصول على %{num} صفحة."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
-msgstr[1] "قم بتطبيق الخصائص المحددة على %{num} صفحة."
-msgstr[2] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
-msgstr[3] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
-msgstr[4] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
-msgstr[5] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
+msgid "Error fetching content elements"
+msgstr "خطأ في جلب عناصر المحتوى"
 
 msgid "Change status"
 msgstr "تغيير الحالة"
@@ -1109,37 +1135,37 @@ msgstr "النطاق"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "النطاق الذي تتوفر عليه الصفحة، مثلاً example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "تمكين"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
+msgstr[1] "قم بتطبيق الخصائص المحددة على %{num} صفحة."
+msgstr[2] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
+msgstr[3] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
+msgstr[4] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
+msgstr[5] "قم بتطبيق الخصائص المحددة على %{num} من الصفحات."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "تعطيل"
+msgid "Make shared"
+msgstr "جعله مشتركًا"
 
-msgid "Clear cache"
-msgstr "مسح ذاكرة التخزين المؤقت"
+msgid "Replace with local copy"
+msgstr "استبدال بنسخة محلية"
 
-msgid "Ignore changes"
-msgstr "تجاهل التغييرات"
+msgctxt "text element"
+msgid "Split"
+msgstr "تقسيم"
 
-msgid "Delete this language"
-msgstr "حذف هذه اللغة"
+msgid "Merge"
+msgstr "دمج"
 
-msgid "Restore this language"
-msgstr "استعادة هذه اللغة"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "قص"
 
-msgid "Purge language"
-msgstr "حذف اللغة نهائيًا"
+msgid "Paste"
+msgstr "لصق"
 
 msgid "Content element not found"
 msgstr "عنصر المحتوى غير موجود"
-
-msgid "Not available for this content element"
-msgstr "غير متوفر لعنصر المحتوى هذا"
-
-msgid "Error splitting text"
-msgstr "خطأ في تقسيم النص"
 
 msgid "Describe the task you want to perform"
 msgstr "وصف المهمة التي تريد القيام بها"
@@ -1156,40 +1182,8 @@ msgstr "يمكن للذكاء الاصطناعي إضافة محتوى أو تح
 msgid "It can take a long time depending on the task and content size"
 msgstr "يمكن أن يستغرق الأمر وقتًا طويلاً حسب المهمة وحجم المحتوى"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "قص"
-
-msgid "Paste"
-msgstr "لصق"
-
-msgid "Merge"
-msgstr "دمج"
-
 msgid "Move element"
 msgstr "نقل العنصر"
-
-msgid "Paste before"
-msgstr "لصق قبل"
-
-msgid "Paste after"
-msgstr "لصق بعد"
-
-msgid "Insert before"
-msgstr "إدراج قبل"
-
-msgid "Insert after"
-msgstr "إدراج بعد"
-
-msgid "Make shared"
-msgstr "جعله مشتركًا"
-
-msgid "Replace with local copy"
-msgstr "استبدال بنسخة محلية"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "تقسيم"
 
 msgid "Double-click to edit"
 msgstr "انقر نقرًا مزدوجًا للتعديل"
@@ -1199,6 +1193,9 @@ msgstr "وضع المعاينة"
 
 msgid "Not CMS content"
 msgstr "ليس محتوى نظام إدارة المحتوى"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "التفاصيل"
@@ -1269,42 +1266,6 @@ msgstr "محدَّث"
 msgid "Error fetching translation states"
 msgstr "خطأ في جلب حالات الترجمة"
 
-msgid "Error adding root page"
-msgstr "خطأ في إضافة صفحة الجذر"
-
-msgid "Error translating page"
-msgstr "خطأ في ترجمة الصفحة"
-
-msgid "Error adding language"
-msgstr "خطأ في إضافة اللغة"
-
-msgid "Error fetching pages"
-msgstr "خطأ في جلب الصفحات"
-
-msgid "Error searching pages"
-msgstr "خطأ في البحث عن الصفحات"
-
-msgid "%{num} minute"
-msgid_plural "%{num} minutes"
-msgstr[0] "%{num} دقيقة"
-msgstr[1] "%{num} دقيقة"
-msgstr[2] "%{num} دقيقتان"
-msgstr[3] "%{num} دقائق"
-msgstr[4] "%{num} دقيقة"
-msgstr[5] "%{num} دقيقة"
-
-msgid "Translating into %{langs}"
-msgstr "جارٍ الترجمة إلى %{langs}"
-
-msgid "Add page"
-msgstr "إضافة صفحة"
-
-msgid "Reload page tree"
-msgstr "إعادة تحميل شجرة الصفحات"
-
-msgid "Translating %{done} of %{total}"
-msgstr "جارٍ ترجمة %{done} من %{total}"
-
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "استخدم مفاتيح الأسهم للتنقل. اضغط على مفتاح Alt مع مفاتيح الأسهم لإعادة "
@@ -1323,23 +1284,53 @@ msgstr ""
 "تمت زيادة المسافة البادئة إلى المستوى %{level}، الموضع %{position} من أصل %"
 "{total}"
 
+msgid "Error adding root page"
+msgstr "خطأ في إضافة صفحة الجذر"
+
+msgid "Error translating page"
+msgstr "خطأ في ترجمة الصفحة"
+
+msgid "Error adding language"
+msgstr "خطأ في إضافة اللغة"
+
+msgid "Error fetching pages"
+msgstr "خطأ في جلب الصفحات"
+
+msgid "Error searching pages"
+msgstr "خطأ في البحث عن الصفحات"
+
+msgid "Reload page tree"
+msgstr "إعادة تحميل شجرة الصفحات"
+
+msgid "Add page"
+msgstr "إضافة صفحة"
+
+msgid "Translating %{done} of %{total}"
+msgstr "جارٍ ترجمة %{done} من %{total}"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} دقيقة"
+msgstr[1] "%{num} دقيقة"
+msgstr[2] "%{num} دقيقتان"
+msgstr[3] "%{num} دقائق"
+msgstr[4] "%{num} دقيقة"
+msgstr[5] "%{num} دقيقة"
+
+msgid "Translating into %{langs}"
+msgstr "جارٍ الترجمة إلى %{langs}"
+
 msgid "Toggle child nodes"
 msgstr "تبديل العقد الفرعية"
 
 msgid "Hidden in navigation"
 msgstr "مخفي في التنقل"
 
+msgid "Restore"
+msgstr "استعادة"
+
 msgid "Create"
 msgstr "إنشاء"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "تطبيق إعدادات الوصول على %{num} صفحة."
-msgstr[1] "تطبيق إعدادات الوصول على %{num} صفحة."
-msgstr[2] "تطبيق إعدادات الوصول على %{num} صفحتين."
-msgstr[3] "تطبيق إعدادات الوصول على %{num} صفحات."
-msgstr[4] "تطبيق إعدادات الوصول على %{num} صفحة."
-msgstr[5] "تطبيق إعدادات الوصول على %{num} صفحة."
 
 msgid "Password"
 msgstr "كلمة المرور"
@@ -1350,14 +1341,20 @@ msgstr "إخفاء كلمة المرور"
 msgid "Show password"
 msgstr "إظهار كلمة المرور"
 
+msgid "Publish"
+msgstr "نشر"
+
+msgid "Publish & Close"
+msgstr "نشر وإغلاق"
+
+msgid "Schedule"
+msgstr "جدولة"
+
+msgid "Schedule & Close"
+msgstr "جدولة وإغلاق"
+
 msgid "You are not signed in yet"
 msgstr "لم تقم بتسجيل الدخول بعد"
-
-msgid "Session expired"
-msgstr "انتهت الجلسة"
-
-msgid "Logout"
-msgstr "تسجيل الخروج"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1393,9 +1390,6 @@ msgstr "العناصر بلغة %{lang} فقط"
 
 msgid "Uncategorized"
 msgstr "غير مصنف"
-
-msgid "Error fetching content elements"
-msgstr "خطأ في جلب عناصر المحتوى"
 
 msgid "General"
 msgstr "عام"
@@ -1451,6 +1445,9 @@ msgstr "سطر جديد"
 msgid "Recall previous messages"
 msgstr "استدعاء الرسائل السابقة"
 
+msgid "Row %{row}, column %{col}"
+msgstr "الصف %{row}، العمود %{col}"
+
 msgid "Translate into"
 msgstr "ترجمة إلى"
 
@@ -1490,20 +1487,17 @@ msgstr "تجاهل"
 msgid "Save & leave"
 msgstr "حفظ ومغادرة"
 
-msgid "Failed to load user"
-msgstr "فشل تحميل المستخدم"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "فشل تسجيل الخروج"
+msgid "Not available for this content element"
+msgstr "غير متوفر لعنصر المحتوى هذا"
 
-msgid "Toggle light/dark mode"
-msgstr "تبديل الوضع الفاتح/الداكن"
+msgid "Error splitting text"
+msgstr "خطأ في تقسيم النص"
 
-msgid "Switch language"
-msgstr "تبديل اللغة"
-
-msgid "User menu"
-msgstr "قائمة المستخدم"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "تم الإبقاء على العناصر التي تغيرت أثناء التحسين دون تغيير"
@@ -1511,11 +1505,14 @@ msgstr "تم الإبقاء على العناصر التي تغيرت أثناء
 msgid "Error refining content"
 msgstr "خطأ في تحسين المحتوى"
 
-msgid "Element not found"
-msgstr "لم يتم العثور على العنصر"
-
 msgid "Element is already shared"
 msgstr "العنصر مشترك بالفعل"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "تعذر جعل العنصر مشتركًا"
@@ -1523,20 +1520,32 @@ msgstr "تعذر جعل العنصر مشتركًا"
 msgid "Element is not shared"
 msgstr "العنصر غير مشترك"
 
-msgid "Element published successfully"
-msgstr "تم نشر العنصر بنجاح"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "تمت جدولة نشر العنصر في %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "خطأ في نشر العنصر"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "خطأ في نشر عنصر مشترك"
+
+msgid "Error fetching file"
+msgstr "خطأ في جلب الملف"
 
 msgid "File published successfully"
 msgstr "تم نشر الملف بنجاح"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "تمت جدولة نشر الملف في %{date}"
+
+msgid "Error publishing file"
+msgstr "خطأ في نشر الملف"
+
+msgid "Error fetching page"
+msgstr "خطأ في جلب الصفحة"
 
 msgid "Page published successfully"
 msgstr "تم نشر الصفحة بنجاح"
@@ -1559,26 +1568,14 @@ msgstr "لا توجد بيانات إصدار متاحة"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "هناك حقول غير صالحة، يرجى حل الأخطاء أولاً"
 
-msgid "Error recording audio"
-msgstr "خطأ في تسجيل الصوت"
-
 msgid "Value must be a hex color code"
 msgstr "يجب أن تكون القيمة رمزاً لونياً سداسي عشرياً"
 
 msgid "File is required"
 msgstr "الملف مطلوب"
 
-msgid "Add file from URL"
-msgstr "إضافة ملف من URL"
-
-msgid "Create file"
-msgstr "إنشاء ملف"
-
-msgid "Upload file"
-msgstr "تحميل الملف"
-
-msgid "Drop file here to upload"
-msgstr "أسقط الملف هنا للتحميل"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "الاسم"
@@ -1586,20 +1583,35 @@ msgstr "الاسم"
 msgid "description"
 msgstr "الوصف"
 
-msgid "Drop files here"
-msgstr "قم بإسقاط الملفات هنا"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "موقع الخريطة"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "انقر على الخريطة لتحديد الموقع"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "مسح الموقع"
 
 msgid "Value has invalid format"
 msgstr "القيمة لها تنسيق غير صالح"
+
+msgid "Insert before"
+msgstr "إدراج قبل"
+
+msgid "Insert after"
+msgstr "إدراج بعد"
 
 msgid "Move column"
 msgstr "نقل العمود"
@@ -1610,11 +1622,11 @@ msgstr "إجراءات الأعمدة"
 msgid "Move row"
 msgstr "نقل الصف"
 
-msgid "Row %{row}, column %{col}"
-msgstr "الصف %{row}، العمود %{col}"
-
 msgid "Row actions"
 msgstr "إجراءات الصفوف"
+
+msgid "Not a valid URL"
+msgstr "عنوان URL غير صالح"
 
 msgid "None"
 msgstr "لا يوجد"
@@ -1625,9 +1637,6 @@ msgstr "مموَّل"
 msgid "Nofollow"
 msgstr "عدم التتبّع (nofollow)"
 
-msgid "Not a valid URL"
-msgstr "عنوان URL غير صالح"
-
 msgid "Invalid URL schema configuration"
 msgstr "تكوين مخطط عنوان URL غير صالح"
 
@@ -1637,33 +1646,38 @@ msgstr "لم يتم العثور على أي صفحات"
 msgid "Link attribute"
 msgstr "سمة الرابط"
 
-msgid "Unsupported file type"
-msgstr "نوع الملف غير مدعوم"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "ترجمة الأوصاف"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "تمت ترجمة أوصاف %{num} ملف"
+msgstr[1] "تمت ترجمة وصف ملف واحد (%{num})"
+msgstr[2] "تمت ترجمة أوصاف ملفين (%{num})"
+msgstr[3] "تمت ترجمة أوصاف %{num} ملفات"
+msgstr[4] "تمت ترجمة أوصاف %{num} ملفًا"
+msgstr[5] "تمت ترجمة أوصاف %{num} ملف"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "خطأ في ترجمة الأوصاف بعد %{done} من %{total} ملفات"
+
+msgid "Error translating descriptions"
+msgstr "خطأ في ترجمة الأوصاف"
+
+msgid "No missing descriptions to translate"
+msgstr "لا توجد أوصاف مفقودة للترجمة"
 
 msgid "Connection failed, please try again"
 msgstr "فشل الاتصال، يرجى المحاولة مرة أخرى"
 
 msgid "Login failed"
 msgstr "فشل تسجيل الدخول"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "عدد وحدات البكسل المضافة على هذا الجانب من الصورة"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "أعلى"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "يسار"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "يمين"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "أسفل"
 
 msgid "Error erasing image part"
 msgstr "خطأ في مسح جزء من الصورة"
@@ -1680,6 +1694,45 @@ msgstr "خطأ في توسيع الصورة"
 msgid "Error upscaling image"
 msgstr "خطأ في رفع دقة الصورة"
 
+msgid "Error trashing page"
+msgstr "خطأ في نقل الصفحة إلى سلة المهملات"
+
+msgid "Error restoring page"
+msgstr "خطأ في استعادة الصفحة"
+
+msgid "Error purging page"
+msgstr "خطأ في حذف الصفحة نهائيًا"
+
+msgid "Error saving page"
+msgstr "خطأ في حفظ الصفحة"
+
+msgid "Error trashing shared element"
+msgstr "خطأ في نقل العنصر المشترك إلى سلة المهملات"
+
+msgid "Error restoring shared element"
+msgstr "خطأ في استعادة العنصر المشترك"
+
+msgid "Error purging shared element"
+msgstr "خطأ في حذف العنصر المشترك نهائيًا"
+
+msgid "Error saving shared element"
+msgstr "حدث خطأ أثناء حفظ العنصر المشترك"
+
+msgid "Error fetching shared elements"
+msgstr "خطأ في جلب العناصر المشتركة"
+
+msgid "Error trashing file"
+msgstr "خطأ في نقل الملف إلى سلة المهملات"
+
+msgid "Error restoring file"
+msgstr "خطأ في استعادة الملف"
+
+msgid "Error purging file"
+msgstr "خطأ في حذف الملف نهائيًا"
+
+msgid "Error fetching files"
+msgstr "خطأ في جلب الملفات"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "تم نقل %{num} إدخال إلى سلة المهملات"
@@ -1689,11 +1742,59 @@ msgstr[3] "تم نقل %{num} إدخالات إلى سلة المهملات"
 msgstr[4] "تم نقل %{num} إدخالًا إلى سلة المهملات"
 msgstr[5] "تم نقل %{num} إدخال إلى سلة المهملات"
 
-msgid "publish"
-msgstr "النشر"
+msgid "Delete"
+msgstr "حذف"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"يمكن للذكاء الاصطناعي إنشاء صفحة ومحتوى بناءً على مدخلاتك وإضافتها إلى شجرة "
+"الصفحات"
+
+msgid "Generate page based on prompt"
+msgstr "إنشاء صفحة بناءً على المطالبة"
+
+msgid "view"
+msgstr "عرض"
+
+msgid "List"
+msgstr "القائمة"
+
+msgid "status"
+msgstr "الحالة"
 
 msgid "All"
 msgstr "الكل"
+
+msgid "Enabled"
+msgstr "ممكّن"
+
+msgid "Hidden"
+msgstr "مخفي"
+
+msgid "Disabled"
+msgstr "معطّل"
+
+msgid "cache"
+msgstr "ذاكرة التخزين المؤقت"
+
+msgid "No cache"
+msgstr "لا توجد ذاكرة تخزين مؤقت"
+
+msgid "translation"
+msgstr "الترجمة"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"يمكن للذكاء الاصطناعي العثور على العناصر المشتركة وإدارتها بناءً على مدخلاتك"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"يمكن للذكاء الاصطناعي العثور على ملفات الوسائط وإدارتها بناءً على مدخلاتك"
+
+msgid "publish"
+msgstr "النشر"
 
 msgid "Scheduled"
 msgstr "مجدول"
@@ -1713,14 +1814,14 @@ msgstr "في سلة المهملات فقط"
 msgid "Edited by me"
 msgstr "تم التعديل بواسطتي"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "اللغات"
 
 msgid "Merged with changes from %{editor}"
 msgstr "تم الدمج مع التغييرات من %{editor}"
-
-msgid "No cache"
-msgstr "لا توجد ذاكرة تخزين مؤقت"
 
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
@@ -1731,32 +1832,40 @@ msgstr[3] "%{num} ساعات"
 msgstr[4] "%{num} ساعة"
 msgstr[5] "%{num} ساعة"
 
-msgid "Disabled"
-msgstr "معطّل"
+msgctxt "page status"
+msgid "Enable"
+msgstr "تمكين"
 
-msgid "Enabled"
-msgstr "ممكّن"
+msgctxt "page status"
+msgid "Disable"
+msgstr "تعطيل"
 
-msgid "Error saving page"
-msgstr "خطأ في حفظ الصفحة"
+msgid "Clear cache"
+msgstr "مسح ذاكرة التخزين المؤقت"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "تُحذف الصفحات كصفحات كاملة بلغتها المصدر فقط"
 
-msgid "Error trashing page"
-msgstr "خطأ في نقل الصفحة إلى سلة المهملات"
+msgid "Ignore changes"
+msgstr "تجاهل التغييرات"
+
+msgid "Delete this language"
+msgstr "حذف هذه اللغة"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "تُحذف الصفحات بلغتها المصدر كصفحات كاملة فقط"
+
+msgid "Restore this language"
+msgstr "استعادة هذه اللغة"
+
+msgid "Purge language"
+msgstr "حذف اللغة نهائيًا"
 
 msgid "Error restoring language"
 msgstr "خطأ في استعادة اللغة"
 
-msgid "Error restoring page"
-msgstr "خطأ في استعادة الصفحة"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "سيتم أيضًا حذف جميع الصفحات الفرعية لهذه الصفحات نهائيًا."
-
-msgid "Error purging page"
-msgstr "خطأ في حذف الصفحة نهائيًا"
 
 msgid "Cache cleared"
 msgstr "تم مسح ذاكرة التخزين المؤقت"
@@ -1782,6 +1891,9 @@ msgstr[3] "تعذر تحديث %{num} من الصفحات"
 msgstr[4] "تعذر تحديث %{num} من الصفحات"
 msgstr[5] "تعذر تحديث %{num} من الصفحات"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "تقتصر التغييرات المجمعة للصفحات على %{count} صفحة"
+
 msgid "Insert"
 msgstr "إدراج"
 
@@ -1797,9 +1909,6 @@ msgstr "بعد"
 msgid "Error inserting page"
 msgstr "خطأ في إدراج الصفحة"
 
-msgid "Error fetching page"
-msgstr "خطأ في جلب الصفحة"
-
 msgid "Error copying page"
 msgstr "خطأ في نسخ الصفحة"
 
@@ -1808,6 +1917,33 @@ msgstr "خطأ في نقل الصفحة"
 
 msgid "Page moved"
 msgstr "تم نقل الصفحة"
+
+msgid "Paste before"
+msgstr "لصق قبل"
+
+msgid "Paste after"
+msgstr "لصق بعد"
+
+msgid "Access roles updated"
+msgstr "تم تحديث أدوار الوصول"
+
+msgid "Error updating access roles"
+msgstr "خطأ في تحديث أدوار الوصول"
+
+msgid "Backend roles updated"
+msgstr "تم تحديث أدوار الواجهة الخلفية"
+
+msgid "Error updating CMS permissions"
+msgstr "خطأ في تحديث أذونات نظام إدارة المحتوى"
+
+msgid "All languages"
+msgstr "كل اللغات"
+
+msgid "No languages"
+msgstr "لا توجد لغات"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "خطأ في التحقق من الجلسة، يرجى المحاولة مرة أخرى"
@@ -1875,6 +2011,18 @@ msgstr[3] "يُسمح بـ %{num} صفوف كحد أقصى"
 msgstr[4] "يُسمح بـ %{num} صفًا كحد أقصى"
 msgstr[5] "يُسمح بـ %{num} صف كحد أقصى"
 
+msgid "Done"
+msgstr "تم"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "تمت مقاطعة الرد وقد يكون غير مكتمل."
+
+msgid "Sorry, something went wrong."
+msgstr "عذرًا، حدث خطأ ما."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "تم رفض الإذن"
 
@@ -1901,6 +2049,21 @@ msgstr[5] "فشلت %{num} ترجمة"
 
 msgid "Translation finished"
 msgstr "اكتملت الترجمة"
+
+msgid "Users"
+msgstr "المستخدمون"
+
+msgid "Go to pages"
+msgstr "الانتقال إلى الصفحات"
+
+msgid "Go to media"
+msgstr "الانتقال إلى الوسائط"
+
+msgid "Go to shared elements"
+msgstr "الانتقال إلى العناصر المشتركة"
+
+msgid "Go to users"
+msgstr "الانتقال إلى المستخدمين"
 
 msgctxt "cs"
 msgid "main"
@@ -1982,9 +2145,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "موجود بالفعل"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "تُحذف الصفحات بلغتها المصدر كصفحات كاملة فقط"
-
 msgid "Delete language"
 msgstr "حذف اللغة"
 
@@ -2031,36 +2191,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "لا يوجد ما يُترجم، الصفحة محدثة أو قيد الترجمة بالفعل"
 
-msgid "Error adding access value"
-msgstr "حدث خطأ أثناء إضافة قيمة الوصول"
+msgid "usage"
+msgstr "الاستخدام"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"لم يتم تغيير القيود الحالية وستستمر في الإشارة إلى قيم الوصول المحذوفة "
-"نهائيًا."
+msgid "Used by pages"
+msgstr "مستخدمة في الصفحات"
 
-msgid "Error purging access values"
-msgstr "خطأ في حذف قيم الوصول نهائيًا"
+msgid "Unused"
+msgstr "غير مستخدمة"
 
 msgid "Roles"
 msgstr "الأدوار"
-
-msgid "Add access value"
-msgstr "إضافة قيمة الوصول"
-
-msgid "Access value"
-msgstr "قيمة الوصول"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "اسم الدور الذي يمكن تعيينه للصفحات والمستخدمين"
-
-msgid "Add"
-msgstr "إضافة"
-
-msgid "Error fetching element"
-msgstr "خطأ في جلب العنصر"
 
 msgid "Element saved successfully"
 msgstr "تم حفظ العنصر بنجاح"
@@ -2068,35 +2209,15 @@ msgstr "تم حفظ العنصر بنجاح"
 msgid "Error saving element"
 msgstr "خطأ في حفظ العنصر"
 
-msgid "Element"
-msgstr "العنصر"
-
-msgid "Used by"
-msgstr "مستخدم في"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"يمكن للذكاء الاصطناعي العثور على العناصر المشتركة وإدارتها بناءً على مدخلاتك"
-
-msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
-msgstr ""
-"اضغط Enter أو السهم لفتح مساعد الذكاء الاصطناعي وتحسين المحتوى في محادثة"
-
-msgid "Error fetching file"
-msgstr "خطأ في جلب الملف"
-
 msgid "File saved successfully"
 msgstr "تم حفظ الملف بنجاح"
-
-msgid "File"
-msgstr "ملف"
 
 msgid "Replace file"
 msgstr "استبدال الملف"
 
-msgid "AI can find and manage media files based on your input"
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
-"يمكن للذكاء الاصطناعي العثور على ملفات الوسائط وإدارتها بناءً على مدخلاتك"
+"اضغط Enter أو السهم لفتح مساعد الذكاء الاصطناعي وتحسين المحتوى في محادثة"
 
 msgid "Invalid e-mail address"
 msgstr "عنوان بريد إلكتروني غير صالح"
@@ -2123,9 +2244,6 @@ msgstr "يرجى الانتظار حتى يتم تبديل اللغة"
 msgid "Page saved successfully"
 msgstr "تم حفظ الصفحة بنجاح"
 
-msgid "Page"
-msgstr "الصفحة"
-
 msgid "Source"
 msgstr "المصدر"
 
@@ -2136,45 +2254,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "محرر المحتوى"
 
-msgid "view"
-msgstr "عرض"
+#~ msgid "Removed"
+#~ msgstr "تمت الإزالة"
 
-msgid "List"
-msgstr "القائمة"
+#~ msgid "Added"
+#~ msgstr "تمت الإضافة"
 
-msgid "status"
-msgstr "الحالة"
+#~ msgid "Updated by other editor"
+#~ msgstr "تم تحديثه بواسطة محرر آخر"
 
-msgid "Hidden"
-msgstr "مخفي"
+#~ msgid "Overwritten"
+#~ msgstr "تم استبداله"
 
-msgid "cache"
-msgstr "ذاكرة التخزين المؤقت"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "التحويل إلى نص متاح لملفات الصوت والفيديو فقط"
 
-msgid "translation"
-msgstr "الترجمة"
+#~ msgid "Scale %{factor}"
+#~ msgstr "المقياس %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "إنشاء صفحة بناءً على المطالبة"
+#~ msgid "Previous edit"
+#~ msgstr "التعديل السابق"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"يمكن للذكاء الاصطناعي إنشاء صفحة ومحتوى بناءً على مدخلاتك وإضافتها إلى شجرة "
-"الصفحات"
+#~ msgid "No video element found"
+#~ msgstr "لم يتم العثور على عنصر فيديو"
 
-msgid "usage"
-msgstr "الاستخدام"
+#~ msgid "Apply recursively"
+#~ msgstr "تطبيق مع الصفحات الفرعية"
 
-msgid "Used by pages"
-msgstr "مستخدمة في الصفحات"
+#~ msgid "Element not found"
+#~ msgstr "لم يتم العثور على العنصر"
 
-msgid "Unused"
-msgstr "غير مستخدمة"
+#~ msgid "Element published successfully"
+#~ msgstr "تم نشر العنصر بنجاح"
 
-msgid "verified"
-msgstr "تم التحقق"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "تمت جدولة نشر العنصر في %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "خطأ في نشر العنصر"
+
+#~ msgid "Error fetching element"
+#~ msgstr "خطأ في جلب العنصر"
 
 #~ msgid "Views & Visits"
 #~ msgstr "المشاهدات والزيارات"

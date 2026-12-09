@@ -16,6 +16,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Помилка транскрибування файлу"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Помилка перекладу текстів"
 
@@ -31,12 +34,21 @@ msgstr "Помилка при зміні мови"
 msgid "The chat assistant is not available."
 msgstr "Помічник чату недоступний."
 
+msgid "Session expired"
+msgstr "Сеанс закінчився"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr ""
 "Відповідь уже генерується. Будь ласка, зачекайте, поки вона завершиться."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Забагато запитів. Будь ласка, зачекайте трохи і спробуйте ще раз."
+
+msgid "Error copying to clipboard"
+msgstr "Помилка при копіюванні в буфер обміну"
+
+msgid "Copied to clipboard"
+msgstr "Скопійовано в буфер обміну"
 
 msgid "Open commands"
 msgstr "Відкрити команди"
@@ -86,59 +98,54 @@ msgstr "Вирізати сторінку"
 msgid "Paste page"
 msgstr "Вставити сторінку"
 
-msgid "Pages"
-msgstr "Сторінки"
+msgid "Error adding access value"
+msgstr "Помилка додавання значення доступу"
 
-msgid "Go to pages"
-msgstr "Перейти до сторінок"
+msgid "Add access value"
+msgstr "Додати значення доступу"
 
-msgid "Media"
-msgstr "Медіа"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Перейти до медіа"
+msgid "Access value"
+msgstr "Значення доступу"
 
-msgid "Shared elements"
-msgstr "Спільні елементи"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Назва ролі, яку можна призначити сторінкам і користувачам"
 
-msgid "Go to shared elements"
-msgstr "Перейти до спільних елементів"
+msgid "Cancel"
+msgstr "Скасувати"
 
-msgid "Users"
-msgstr "Користувачі"
+msgid "Add"
+msgstr "Додати"
 
-msgid "Go to users"
-msgstr "Перейти до користувачів"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Існуючі обмеження не змінюються й надалі посилатимуться на остаточно "
+"видалені значення доступу."
 
-msgid "All languages"
-msgstr "Усі мови"
+msgid "Error purging access values"
+msgstr "Помилка під час остаточного видалення значень доступу"
 
-msgid "Selected languages"
-msgstr "Вибрані мови"
+msgid "Toggle selection"
+msgstr "Увімкнути/вимкнути вибір"
 
-msgid "No languages"
-msgstr "Без мов"
+msgid "Purge"
+msgstr "Видалити назавжди"
 
-msgid "Access roles updated"
-msgstr "Ролі доступу оновлено"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Ролі бекенду оновлено"
-
-msgid "Error updating access roles"
-msgstr "Помилка під час оновлення ролей доступу"
-
-msgid "Error updating CMS permissions"
-msgstr "Помилка під час оновлення дозволів CMS"
-
-msgid "User created"
-msgstr "Користувача створено"
+msgid "No entries found"
+msgstr "Не знайдено жодного запису"
 
 msgid "Error creating user"
 msgstr "Помилка під час створення користувача"
 
-msgid "Error fetching access roles"
-msgstr "Помилка отримання ролей доступу"
+msgid "User created"
+msgstr "Користувача створено"
 
 msgid "Error fetching user access roles"
 msgstr "Помилка під час отримання ролей доступу користувача"
@@ -185,14 +192,17 @@ msgstr "Редаговані мови"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "Мови сторінок, елементів і файлів, які користувач може змінювати"
 
-msgid "No entries found"
-msgstr "Не знайдено жодного запису"
+msgid "Selected languages"
+msgstr "Вибрані мови"
 
 msgid "Actions"
 msgstr "Дії"
 
 msgid "Close"
 msgstr "Закрити"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Що я можу для вас зробити?"
@@ -209,11 +219,26 @@ msgstr "Показати допомогу"
 msgid "Send"
 msgstr "Надіслати"
 
-msgid "Dictate"
-msgstr "Диктувати"
-
 msgid "Help"
 msgstr "Допомога"
+
+msgid "Failed to load user"
+msgstr "Не вдалося завантажити користувача"
+
+msgid "Logout failed"
+msgstr "Не вдалося вийти"
+
+msgid "Toggle light/dark mode"
+msgstr "Перемикання світлого/темного режиму"
+
+msgid "Switch language"
+msgstr "Перемкнути мову"
+
+msgid "User menu"
+msgstr "Меню користувача"
+
+msgid "Logout"
+msgstr "Вийти з системи"
 
 msgid "Used elements"
 msgstr "Використані елементи"
@@ -236,6 +261,9 @@ msgstr "редактор"
 msgid "created"
 msgstr "створено"
 
+msgid "verified"
+msgstr "підтверджено"
+
 msgid "updated"
 msgstr "оновлено"
 
@@ -257,6 +285,9 @@ msgstr "Налаштування"
 msgid "Content"
 msgstr "Вміст"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Конфлікти від %{editor}"
 
@@ -269,12 +300,6 @@ msgstr "Повернути зміни"
 msgid "Changes"
 msgstr "Зміни"
 
-msgid "Removed"
-msgstr "Видалено"
-
-msgid "Added"
-msgstr "Додано"
-
 msgid "Use theirs"
 msgstr "Використати їхнє"
 
@@ -284,27 +309,11 @@ msgstr "Залишити моє"
 msgid "Merge both"
 msgstr "Об'єднати обидва"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Відповідь було перервано, і вона може бути неповною."
-
-msgid "Sorry, something went wrong."
-msgstr "Вибачте, щось пішло не так."
-
-msgid "Done"
-msgstr "Готово"
-
 msgid "AI Assistant"
 msgstr "ШІ-помічник"
 
 msgid "New chat"
 msgstr "Новий чат"
-
-msgid "Thinking ..."
-msgstr "Думаю ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Копіювати"
 
 msgid "Send a message ..."
 msgstr "Надіслати повідомлення..."
@@ -315,11 +324,30 @@ msgstr "Повідомлення чату"
 msgid "Stop"
 msgstr "Стоп"
 
+msgid "Thinking ..."
+msgstr "Думаю ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Копіювати"
+
 msgid "Go to"
 msgstr "Перейти до"
 
+msgid "Pages"
+msgstr "Сторінки"
+
+msgid "Media"
+msgstr "Медіа"
+
+msgid "Shared elements"
+msgstr "Спільні елементи"
+
 msgid "New"
 msgstr "Новий"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Команди"
@@ -339,9 +367,6 @@ msgstr "Помилка пошуку, спробуйте ще раз"
 msgid "No results"
 msgstr "Нічого не знайдено"
 
-msgid "Purge"
-msgstr "Видалити назавжди"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -353,11 +378,11 @@ msgstr[1] ""
 msgstr[2] ""
 "Наступні %{num} записів буде видалено назавжди без можливості відновлення:"
 
-msgid "Cancel"
-msgstr "Скасувати"
-
 msgid "Menu"
 msgstr "Меню"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Переглянути історію"
@@ -365,20 +390,35 @@ msgstr "Переглянути історію"
 msgid "View merge changes"
 msgstr "Переглянути зміни після злиття"
 
-msgid "Publish"
-msgstr "Опублікувати"
-
-msgid "Publish & Close"
-msgstr "Опублікувати й закрити"
-
-msgid "Schedule"
-msgstr "Запланувати"
-
-msgid "Schedule & Close"
-msgstr "Запланувати й закрити"
-
 msgid "Toggle side menu"
 msgstr "Перемкнути бічне меню"
+
+msgid "Name"
+msgstr "Назва"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Елементи"
+
+msgid "Versions"
+msgstr "Версії"
+
+msgid "Published"
+msgstr "Опубліковано"
+
+msgid "Element"
+msgstr "Елемент"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "Page"
+msgstr "Сторінка"
 
 msgid "yes"
 msgstr "так"
@@ -386,29 +426,23 @@ msgstr "так"
 msgid "no"
 msgstr "ні"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Помилка при отриманні посилань"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Назва"
 
 msgid "Restricted"
 msgstr "Обмежений доступ"
 
-msgid "Elements"
-msgstr "Елементи"
+msgid "Used by"
+msgstr "Використовується"
 
-msgid "Type"
-msgstr "Тип"
+msgid "Error recording audio"
+msgstr "Помилка при записі звуку"
 
-msgid "Versions"
-msgstr "Версії"
-
-msgid "Published"
-msgstr "Опубліковано"
+msgid "Dictate"
+msgstr "Диктувати"
 
 msgid "Edit properties"
 msgstr "Редагувати властивості"
@@ -438,44 +472,17 @@ msgstr ""
 msgid "Error adding shared element"
 msgstr "Помилка при додаванні спільного елемента"
 
-msgid "Error trashing shared element"
-msgstr "Помилка під час переміщення спільного елемента в кошик"
-
-msgid "Error restoring shared element"
-msgstr "Помилка відновлення спільного елемента"
-
-msgid "Error publishing shared element"
-msgstr "Помилка публікації спільного елемента"
-
-msgid "Error purging shared element"
-msgstr "Помилка під час остаточного видалення спільного елемента"
-
-msgid "Error saving shared element"
-msgstr "Помилка збереження спільного елемента"
-
-msgid "Error fetching shared elements"
-msgstr "Помилка при отриманні спільних елементів"
-
-msgid "Toggle selection"
-msgstr "Увімкнути/вимкнути вибір"
+msgid "Reload elements"
+msgstr "Оновити елементи"
 
 msgid "Add element"
 msgstr "Додати елемент"
-
-msgid "Reload elements"
-msgstr "Оновити елементи"
 
 msgid "Translate"
 msgstr "Перекласти"
 
 msgid "Generate text"
 msgstr "Згенерувати текст"
-
-msgid "Updated by other editor"
-msgstr "Оновлено іншим редактором"
-
-msgid "Overwritten"
-msgstr "Перезаписано"
 
 msgid "Mobile"
 msgstr "Мобільний"
@@ -513,8 +520,35 @@ msgstr "Редагувати"
 msgid "Remove"
 msgstr "Прибрати"
 
-msgid "Error adding file %{path}"
-msgstr "Помилка додавання файлу %{path}"
+msgid "Unsupported file type"
+msgstr "Непідтримуваний тип файлу"
+
+msgid "Add files"
+msgstr "Додати файли"
+
+msgid "Add file"
+msgstr "Додати файл"
+
+msgid "Add files from URLs"
+msgstr "Додавання файлів з URL-адрес"
+
+msgid "Add file from URL"
+msgstr "Додати файл з URL-адреси"
+
+msgid "Create file"
+msgstr "Створити файл"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Завантажити файл"
+
+msgid "Drop files here"
+msgstr "Перетягніть файли сюди"
+
+msgid "Drop file here to upload"
+msgstr "Перетягніть файл сюди, щоб завантажити"
 
 msgid "Error creating file"
 msgstr "Помилка створення файлу"
@@ -540,20 +574,29 @@ msgstr "Використані зображення"
 msgid "Select images"
 msgstr "Виберіть зображення"
 
-msgid "Error copying to clipboard"
-msgstr "Помилка при копіюванні в буфер обміну"
-
-msgid "Copied to clipboard"
-msgstr "Скопійовано в буфер обміну"
-
 msgid "Error describing file"
 msgstr "Помилка при описі файлу"
 
+msgid "Descriptions"
+msgstr "Описи"
+
+msgid "Description (%{lang})"
+msgstr "Опис (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Альтернативний текст для програм читання з екрана та пошукових систем, також "
+"використовується як підпис"
+
+msgid "Translate text"
+msgstr "Перекласти текст"
+
+msgid "Generate description"
+msgstr "Згенерувати опис"
+
 msgid "Error saving file"
 msgstr "Помилка збереження файлу"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Транскрипція доступна лише для аудіо- та відеофайлів"
 
 msgid "Name to find the file in the media list"
 msgstr "Назва для пошуку файлу у списку медіа"
@@ -565,112 +608,14 @@ msgstr ""
 msgid "Copy URL"
 msgstr "Скопіювати URL-адресу"
 
-msgid "Descriptions"
-msgstr "Описи"
-
-msgid "Translate text"
-msgstr "Перекласти текст"
-
-msgid "Generate description"
-msgstr "Згенерувати опис"
-
-msgid "Description (%{lang})"
-msgstr "Опис (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr ""
-"Альтернативний текст для програм читання з екрана та пошукових систем, також "
-"використовується як підпис"
-
-msgid "Transcriptions"
-msgstr "Транскрипції"
-
-msgid "Transcribe file content"
-msgstr "Транскрибувати вміст файлу"
-
-msgid "Transcription (%{lang})"
-msgstr "Транскрипція (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"Озвучений текст у форматі WebVTT, показується як субтитри та транскрипт"
-
-msgid "Original ratio"
-msgstr "Початкове співвідношення"
-
-msgid "No ratio"
-msgstr "Без співвідношення"
-
-msgid "Square"
-msgstr "Квадрат"
-
 msgid "Error downloading image"
 msgstr "Помилка завантаження зображення"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Помилка редагування зображення"
-
-msgid "Select area"
-msgstr "Виділити область"
-
-msgid "Crop selected area"
-msgstr "Обрізати виділену область"
-
-msgid "Erase selected area"
-msgstr "Стерти виділену область"
-
-msgid "Edit image"
-msgstr "Редагувати зображення"
-
-msgid "Describe the changes"
-msgstr "Опишіть зміни"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr ""
-"Опишіть, що потрібно змінити на зображенні, наприклад, зробити небо синім"
-
-msgid "Remove background"
-msgstr "Видалити фон"
-
-msgid "Expand image"
-msgstr "Розширити зображення"
-
-msgid "Upscale image"
-msgstr "Підвищити роздільну здатність зображення"
-
-msgid "Scale %{factor}"
-msgstr "Масштаб %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Повернути проти годинникової стрілки"
-
-msgid "Rotate clockwise"
-msgstr "Повернути за годинниковою стрілкою"
-
-msgid "Flip horizontally"
-msgstr "Віддзеркалити по горизонталі"
-
-msgid "Flip vertically"
-msgstr "Віддзеркалити по вертикалі"
-
-msgid "Convert to monochrome"
-msgstr "Перетворити на чорно-біле зображення"
-
-msgid "Download"
-msgstr "Завантажити"
-
-msgid "Undo"
-msgstr "Відмінити"
-
-msgid "Previous edit"
-msgstr "Попереднє редагування"
-
-msgid "Original"
-msgstr "Оригінал"
-
-msgid "No video element found"
-msgstr "Не знайдено жодного відеоелемента"
 
 msgid "Video not loaded yet"
 msgstr "Відео ще не завантажено"
@@ -699,44 +644,77 @@ msgstr "Використати як обкладинку"
 msgid "Upload cover image"
 msgstr "Завантажити зображення обкладинки"
 
-msgid "Error trashing file"
-msgstr "Помилка під час переміщення файлу в кошик"
+msgid "Original ratio"
+msgstr "Початкове співвідношення"
 
-msgid "Error restoring file"
-msgstr "Помилка при відновленні файлу"
+msgid "No ratio"
+msgstr "Без співвідношення"
 
-msgid "Error publishing file"
-msgstr "Помилка публікації файлу"
+msgid "Square"
+msgstr "Квадрат"
 
-msgid "Error purging file"
-msgstr "Помилка під час остаточного видалення файлу"
+msgid "Rotate counter-clockwise"
+msgstr "Повернути проти годинникової стрілки"
 
-msgid "Error fetching files"
-msgstr "Помилка при завантаженні файлів"
+msgid "Rotate clockwise"
+msgstr "Повернути за годинниковою стрілкою"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "Описи %{num} файлу перекладено"
-msgstr[1] "Описи %{num} файлів перекладено"
-msgstr[2] "Описи %{num} файлів перекладено"
+msgid "Flip horizontally"
+msgstr "Віддзеркалити по горизонталі"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Помилка перекладу описів після %{done} з %{total} файлів"
+msgid "Flip vertically"
+msgstr "Віддзеркалити по вертикалі"
 
-msgid "Error translating descriptions"
-msgstr "Помилка перекладу описів"
+msgid "Convert to monochrome"
+msgstr "Перетворити на чорно-біле зображення"
 
-msgid "No missing descriptions to translate"
-msgstr "Немає відсутніх описів для перекладу"
+msgid "Select area"
+msgstr "Виділити область"
 
-msgid "Translate descriptions"
-msgstr "Перекласти описи"
+msgid "Crop selected area"
+msgstr "Обрізати виділену область"
+
+msgid "Erase selected area"
+msgstr "Стерти виділену область"
+
+msgid "Edit image"
+msgstr "Редагувати зображення"
+
+msgid "Remove background"
+msgstr "Видалити фон"
+
+msgid "Expand image"
+msgstr "Розширити зображення"
+
+msgid "Upscale image"
+msgstr "Підвищити роздільну здатність зображення"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Завантажити"
+
+msgid "Undo"
+msgstr "Відмінити"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Оригінал"
 
 msgid "Reload files"
 msgstr "Оновити файли"
 
 msgid "Grid view"
 msgstr "Перегляд сітки"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Protect access"
 msgstr "Захистити доступ"
@@ -746,8 +724,27 @@ msgstr ""
 "Завантажити файл можуть лише відвідувачі, яким дозволено переглядати "
 "сторінку з цим файлом"
 
-msgid "Add files"
-msgstr "Додати файли"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Транскрипції"
+
+msgid "Transcription (%{lang})"
+msgstr "Транскрипція (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Озвучений текст у форматі WebVTT, показується як субтитри та транскрипт"
+
+msgid "Transcribe file content"
+msgstr "Транскрибувати вміст файлу"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Принаймні одна URL-адреса довша за 255 символів"
@@ -758,23 +755,20 @@ msgstr "Принаймні один файл не має типу \"%{mime}*\""
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Файл не має типу \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "Додавання файлів з URL-адрес"
-
-msgid "Add file"
-msgstr "Додати файл"
+msgid "Error adding file %{path}"
+msgstr "Помилка додавання файлу %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Введіть одну URL-адресу в рядку"
+
+msgid "Enter URL"
+msgstr "Введіть URL-адресу"
 
 msgid "URLs"
 msgstr "URL-адреси"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "Файли завантажуються за цими URL-адресами та додаються до списку медіа"
-
-msgid "Enter URL"
-msgstr "Введіть URL-адресу"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "Файл завантажується за цією URL-адресою та додається до списку медіа"
@@ -872,12 +866,6 @@ msgstr "Блок додано"
 msgid "Block removed"
 msgstr "Блок видалено"
 
-msgid "Keep current position"
-msgstr "Залишити поточну позицію"
-
-msgid "Keep current value"
-msgstr "Залишити поточне значення"
-
 msgid "Previous version: Latest saved version"
 msgstr "Попередня версія: Остання збережена версія"
 
@@ -892,6 +880,12 @@ msgstr "Повернути вибрані зміни"
 
 msgid "Restore previous version"
 msgstr "Відновити попередню версію"
+
+msgid "Keep current position"
+msgstr "Залишити поточну позицію"
+
+msgid "Keep current value"
+msgstr "Залишити поточне значення"
 
 msgid "Previous value"
 msgstr "Попереднє значення"
@@ -914,6 +908,9 @@ msgstr "Попередній перегляд зображення"
 msgid "Close preview"
 msgstr "Закрити попередній перегляд"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Попередній перегляд таблиці"
 
@@ -923,17 +920,37 @@ msgstr[0] "Приховано %{num} рядок"
 msgstr[1] "Приховано %{num} рядки"
 msgstr[2] "Приховано %{num} рядків"
 
+msgid "Describe the changes"
+msgstr "Опишіть зміни"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr ""
+"Опишіть, що потрібно змінити на зображенні, наприклад, зробити небо синім"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Кількість пікселів, доданих з цього боку зображення"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Зверху"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Ліворуч"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Праворуч"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Знизу"
+
 msgid "Close navigation"
 msgstr "Закрити навігацію"
 
 msgid "Open navigation"
 msgstr "Відкрити навігацію"
-
-msgid "Delete"
-msgstr "Видалити"
-
-msgid "Restore"
-msgstr "Відновити"
 
 msgid "Updated by another user"
 msgstr "Оновлено іншим користувачем"
@@ -984,6 +1001,9 @@ msgstr "Комбінації клавіш"
 msgid "Error changing page access"
 msgstr "Помилка зміни доступу до сторінки"
 
+msgid "Error fetching access roles"
+msgstr "Помилка отримання ролей доступу"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr ""
 "Зміни доступу набувають чинності відразу після закінчення терміну дії кешу"
@@ -1010,17 +1030,20 @@ msgstr "Доступ"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "Переглядати сторінку можуть лише відвідувачі з однією з цих ролей"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Масові зміни сторінок обмежені %{count} сторінками"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-msgid "Apply recursively"
-msgstr "Застосувати рекурсивно"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Застосувати налаштування доступу до %{num} сторінки."
+msgstr[1] "Застосувати налаштування доступу до %{num} сторінок."
+msgstr[2] "Застосувати налаштування доступу до %{num} сторінок."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Застосувати вибрані властивості до %{num} сторінки."
-msgstr[1] "Застосувати вибрані властивості до %{num} сторінок."
-msgstr[2] "Застосувати вибрані властивості до %{num} сторінок."
+msgid "Error fetching content elements"
+msgstr "Помилка під час отримання елементів вмісту"
 
 msgid "Change status"
 msgstr "Змінити статус"
@@ -1092,37 +1115,34 @@ msgstr "Домен"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Домен, на якому доступна сторінка, наприклад example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Увімкнути"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Застосувати вибрані властивості до %{num} сторінки."
+msgstr[1] "Застосувати вибрані властивості до %{num} сторінок."
+msgstr[2] "Застосувати вибрані властивості до %{num} сторінок."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Вимкнути"
+msgid "Make shared"
+msgstr "Зробити спільним"
 
-msgid "Clear cache"
-msgstr "Очистити кеш"
+msgid "Replace with local copy"
+msgstr "Замінити локальною копією"
 
-msgid "Ignore changes"
-msgstr "Ігнорувати зміни"
+msgctxt "text element"
+msgid "Split"
+msgstr "Розділити"
 
-msgid "Delete this language"
-msgstr "Видалити цю мову"
+msgid "Merge"
+msgstr "Об'єднати"
 
-msgid "Restore this language"
-msgstr "Відновити цю мову"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Вирізати"
 
-msgid "Purge language"
-msgstr "Видалити мову назавжди"
+msgid "Paste"
+msgstr "Вставити"
 
 msgid "Content element not found"
 msgstr "Елемент вмісту не знайдено"
-
-msgid "Not available for this content element"
-msgstr "Недоступно для цього елемента вмісту"
-
-msgid "Error splitting text"
-msgstr "Помилка при розділенні тексту"
 
 msgid "Describe the task you want to perform"
 msgstr "Опишіть завдання, яке ви хочете виконати"
@@ -1139,40 +1159,8 @@ msgstr "ШІ може додавати або покращувати вміст 
 msgid "It can take a long time depending on the task and content size"
 msgstr "Це може зайняти багато часу залежно від завдання та обсягу вмісту"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Вирізати"
-
-msgid "Paste"
-msgstr "Вставити"
-
-msgid "Merge"
-msgstr "Об'єднати"
-
 msgid "Move element"
 msgstr "Перемістити елемент"
-
-msgid "Paste before"
-msgstr "Вставити перед"
-
-msgid "Paste after"
-msgstr "Вставити після"
-
-msgid "Insert before"
-msgstr "Додати перед"
-
-msgid "Insert after"
-msgstr "Додати після"
-
-msgid "Make shared"
-msgstr "Зробити спільним"
-
-msgid "Replace with local copy"
-msgstr "Замінити локальною копією"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Розділити"
 
 msgid "Double-click to edit"
 msgstr "Двічі клацніть, щоб змінити"
@@ -1182,6 +1170,9 @@ msgstr "Режим попереднього перегляду"
 
 msgid "Not CMS content"
 msgstr "Не вміст CMS"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Детальна інформація"
@@ -1253,6 +1244,20 @@ msgstr "Актуальний"
 msgid "Error fetching translation states"
 msgstr "Помилка отримання стану перекладів"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Для навігації використовуйте клавіші зі стрілками. Для зміни порядку "
+"натискайте Alt разом із клавішами зі стрілками."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Переміщено на позицію %{position} з %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Зменшено відступ до рівня %{level}, позиція %{position} з %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Збільшено відступ до рівня %{level}, позиція %{position} з %{total}"
+
 msgid "Error adding root page"
 msgstr "Помилка додавання кореневої сторінки"
 
@@ -1268,6 +1273,15 @@ msgstr "Помилка при завантаженні сторінок"
 msgid "Error searching pages"
 msgstr "Помилка пошуку сторінок"
 
+msgid "Reload page tree"
+msgstr "Перезавантажити дерево сторінок"
+
+msgid "Add page"
+msgstr "Додати сторінку"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Переклад %{done} з %{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} хвилина"
@@ -1277,43 +1291,17 @@ msgstr[2] "%{num} хвилин"
 msgid "Translating into %{langs}"
 msgstr "Переклад на %{langs}"
 
-msgid "Add page"
-msgstr "Додати сторінку"
-
-msgid "Reload page tree"
-msgstr "Перезавантажити дерево сторінок"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Переклад %{done} з %{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"Для навігації використовуйте клавіші зі стрілками. Для зміни порядку "
-"натискайте Alt разом із клавішами зі стрілками."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "Переміщено на позицію %{position} з %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "Зменшено відступ до рівня %{level}, позиція %{position} з %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "Збільшено відступ до рівня %{level}, позиція %{position} з %{total}"
-
 msgid "Toggle child nodes"
 msgstr "Розгорнути/згорнути дочірні вузли"
 
 msgid "Hidden in navigation"
 msgstr "Приховано в навігації"
 
+msgid "Restore"
+msgstr "Відновити"
+
 msgid "Create"
 msgstr "Створити"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Застосувати налаштування доступу до %{num} сторінки."
-msgstr[1] "Застосувати налаштування доступу до %{num} сторінок."
-msgstr[2] "Застосувати налаштування доступу до %{num} сторінок."
 
 msgid "Password"
 msgstr "Пароль"
@@ -1324,14 +1312,20 @@ msgstr "Приховати пароль"
 msgid "Show password"
 msgstr "Показати пароль"
 
+msgid "Publish"
+msgstr "Опублікувати"
+
+msgid "Publish & Close"
+msgstr "Опублікувати й закрити"
+
+msgid "Schedule"
+msgstr "Запланувати"
+
+msgid "Schedule & Close"
+msgstr "Запланувати й закрити"
+
 msgid "You are not signed in yet"
 msgstr "Ви ще не увійшли"
-
-msgid "Session expired"
-msgstr "Сеанс закінчився"
-
-msgid "Logout"
-msgstr "Вийти з системи"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1368,9 +1362,6 @@ msgstr "Лише елементи мовою %{lang}"
 
 msgid "Uncategorized"
 msgstr "Без категорії"
-
-msgid "Error fetching content elements"
-msgstr "Помилка під час отримання елементів вмісту"
 
 msgid "General"
 msgstr "Загальне"
@@ -1426,6 +1417,9 @@ msgstr "Новий рядок"
 msgid "Recall previous messages"
 msgstr "Викликати попередні повідомлення"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Рядок %{row}, стовпець %{col}"
+
 msgid "Translate into"
 msgstr "Перекласти на"
 
@@ -1463,20 +1457,17 @@ msgstr "Відкинути"
 msgid "Save & leave"
 msgstr "Зберегти та вийти"
 
-msgid "Failed to load user"
-msgstr "Не вдалося завантажити користувача"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Не вдалося вийти"
+msgid "Not available for this content element"
+msgstr "Недоступно для цього елемента вмісту"
 
-msgid "Toggle light/dark mode"
-msgstr "Перемикання світлого/темного режиму"
+msgid "Error splitting text"
+msgstr "Помилка при розділенні тексту"
 
-msgid "Switch language"
-msgstr "Перемкнути мову"
-
-msgid "User menu"
-msgstr "Меню користувача"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Елементи, змінені під час покращення, залишено без змін"
@@ -1484,11 +1475,14 @@ msgstr "Елементи, змінені під час покращення, з�
 msgid "Error refining content"
 msgstr "Помилка вдосконалення вмісту"
 
-msgid "Element not found"
-msgstr "Елемент не знайдено"
-
 msgid "Element is already shared"
 msgstr "Елемент вже є спільним"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Не вдалося зробити елемент спільним"
@@ -1496,20 +1490,32 @@ msgstr "Не вдалося зробити елемент спільним"
 msgid "Element is not shared"
 msgstr "Елемент не є спільним"
 
-msgid "Element published successfully"
-msgstr "Елемент успішно опублікований"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Публікацію елемента заплановано на %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Помилка під час публікації елемента"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Помилка публікації спільного елемента"
+
+msgid "Error fetching file"
+msgstr "Помилка під час завантаження файлу"
 
 msgid "File published successfully"
 msgstr "Файл успішно опубліковано"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Публікацію файлу заплановано на %{date}"
+
+msgid "Error publishing file"
+msgstr "Помилка публікації файлу"
+
+msgid "Error fetching page"
+msgstr "Помилка при завантаженні сторінки"
 
 msgid "Page published successfully"
 msgstr "Сторінку успішно опубліковано"
@@ -1532,26 +1538,14 @@ msgstr "Дані версії недоступні"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Є недійсні поля, будь ласка, спочатку виправте помилки"
 
-msgid "Error recording audio"
-msgstr "Помилка при записі звуку"
-
 msgid "Value must be a hex color code"
 msgstr "Значення має бути шістнадцятковим кодом кольору"
 
 msgid "File is required"
 msgstr "Файл обов'язковий"
 
-msgid "Add file from URL"
-msgstr "Додати файл з URL-адреси"
-
-msgid "Create file"
-msgstr "Створити файл"
-
-msgid "Upload file"
-msgstr "Завантажити файл"
-
-msgid "Drop file here to upload"
-msgstr "Перетягніть файл сюди, щоб завантажити"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "назва"
@@ -1559,20 +1553,35 @@ msgstr "назва"
 msgid "description"
 msgstr "опис"
 
-msgid "Drop files here"
-msgstr "Перетягніть файли сюди"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Розташування на карті"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Натисніть на карту, щоб задати місцезнаходження"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Очистити місцезнаходження"
 
 msgid "Value has invalid format"
 msgstr "Значення має недійсний формат"
+
+msgid "Insert before"
+msgstr "Додати перед"
+
+msgid "Insert after"
+msgstr "Додати після"
 
 msgid "Move column"
 msgstr "Перемістити стовпець"
@@ -1583,11 +1592,11 @@ msgstr "Дії зі стовпцем"
 msgid "Move row"
 msgstr "Перемістити рядок"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Рядок %{row}, стовпець %{col}"
-
 msgid "Row actions"
 msgstr "Дії з рядком"
+
+msgid "Not a valid URL"
+msgstr "Недійсна URL-адреса"
 
 msgid "None"
 msgstr "Немає"
@@ -1598,9 +1607,6 @@ msgstr "Спонсорське"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Недійсна URL-адреса"
-
 msgid "Invalid URL schema configuration"
 msgstr "Неправильна конфігурація схеми URL-адрес"
 
@@ -1610,33 +1616,35 @@ msgstr "Сторінок не знайдено"
 msgid "Link attribute"
 msgstr "Атрибут посилання"
 
-msgid "Unsupported file type"
-msgstr "Непідтримуваний тип файлу"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Перекласти описи"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Описи %{num} файлу перекладено"
+msgstr[1] "Описи %{num} файлів перекладено"
+msgstr[2] "Описи %{num} файлів перекладено"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Помилка перекладу описів після %{done} з %{total} файлів"
+
+msgid "Error translating descriptions"
+msgstr "Помилка перекладу описів"
+
+msgid "No missing descriptions to translate"
+msgstr "Немає відсутніх описів для перекладу"
 
 msgid "Connection failed, please try again"
 msgstr "Не вдалося підключитися, спробуйте ще раз"
 
 msgid "Login failed"
 msgstr "Не вдалося увійти"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Кількість пікселів, доданих з цього боку зображення"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Зверху"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Ліворуч"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Праворуч"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Знизу"
 
 msgid "Error erasing image part"
 msgstr "Помилка стирання частини зображення"
@@ -1653,17 +1661,103 @@ msgstr "Помилка під час розширення зображення"
 msgid "Error upscaling image"
 msgstr "Помилка під час підвищення роздільної здатності зображення"
 
+msgid "Error trashing page"
+msgstr "Помилка під час переміщення сторінки в кошик"
+
+msgid "Error restoring page"
+msgstr "Помилка відновлення сторінки"
+
+msgid "Error purging page"
+msgstr "Помилка під час остаточного видалення сторінки"
+
+msgid "Error saving page"
+msgstr "Помилка збереження сторінки"
+
+msgid "Error trashing shared element"
+msgstr "Помилка під час переміщення спільного елемента в кошик"
+
+msgid "Error restoring shared element"
+msgstr "Помилка відновлення спільного елемента"
+
+msgid "Error purging shared element"
+msgstr "Помилка під час остаточного видалення спільного елемента"
+
+msgid "Error saving shared element"
+msgstr "Помилка збереження спільного елемента"
+
+msgid "Error fetching shared elements"
+msgstr "Помилка при отриманні спільних елементів"
+
+msgid "Error trashing file"
+msgstr "Помилка під час переміщення файлу в кошик"
+
+msgid "Error restoring file"
+msgstr "Помилка при відновленні файлу"
+
+msgid "Error purging file"
+msgstr "Помилка під час остаточного видалення файлу"
+
+msgid "Error fetching files"
+msgstr "Помилка при завантаженні файлів"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "%{num} запис переміщено до кошика"
 msgstr[1] "%{num} записи переміщено до кошика"
 msgstr[2] "%{num} записів переміщено до кошика"
 
-msgid "publish"
-msgstr "публікація"
+msgid "Delete"
+msgstr "Видалити"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"ШІ може створити сторінку та вміст на основі ваших даних і додати їх до "
+"дерева сторінок"
+
+msgid "Generate page based on prompt"
+msgstr "Згенерувати сторінку на основі запиту"
+
+msgid "view"
+msgstr "вигляд"
+
+msgid "List"
+msgstr "Список"
+
+msgid "status"
+msgstr "статус"
 
 msgid "All"
 msgstr "Усі"
+
+msgid "Enabled"
+msgstr "Увімкнено"
+
+msgid "Hidden"
+msgstr "Приховано"
+
+msgid "Disabled"
+msgstr "Вимкнено"
+
+msgid "cache"
+msgstr "кеш"
+
+msgid "No cache"
+msgstr "Без кешування"
+
+msgid "translation"
+msgstr "переклад"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"ШІ може знаходити спільні елементи та керувати ними на основі ваших даних"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "ШІ може знаходити медіафайли та керувати ними на основі ваших даних"
+
+msgid "publish"
+msgstr "публікація"
 
 msgid "Scheduled"
 msgstr "Заплановано"
@@ -1683,14 +1777,14 @@ msgstr "Лише в кошику"
 msgid "Edited by me"
 msgstr "Відредаговано мною"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "мови"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Об'єднано зі змінами від %{editor}"
-
-msgid "No cache"
-msgstr "Без кешування"
 
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
@@ -1698,32 +1792,40 @@ msgstr[0] "%{num} година"
 msgstr[1] "%{num} години"
 msgstr[2] "%{num} годин"
 
-msgid "Disabled"
-msgstr "Вимкнено"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Увімкнути"
 
-msgid "Enabled"
-msgstr "Увімкнено"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Вимкнути"
 
-msgid "Error saving page"
-msgstr "Помилка збереження сторінки"
+msgid "Clear cache"
+msgstr "Очистити кеш"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Цілі сторінки можна видалити лише у варіанті мовою оригіналу"
 
-msgid "Error trashing page"
-msgstr "Помилка під час переміщення сторінки в кошик"
+msgid "Ignore changes"
+msgstr "Ігнорувати зміни"
+
+msgid "Delete this language"
+msgstr "Видалити цю мову"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Сторінки мовою оригіналу видаляються лише цілими сторінками"
+
+msgid "Restore this language"
+msgstr "Відновити цю мову"
+
+msgid "Purge language"
+msgstr "Видалити мову назавжди"
 
 msgid "Error restoring language"
 msgstr "Помилка відновлення мови"
 
-msgid "Error restoring page"
-msgstr "Помилка відновлення сторінки"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Усі підсторінки цих сторінок також буде видалено назавжди."
-
-msgid "Error purging page"
-msgstr "Помилка під час остаточного видалення сторінки"
 
 msgid "Cache cleared"
 msgstr "Кеш очищено"
@@ -1743,6 +1845,9 @@ msgstr[0] "Не вдалося оновити %{num} сторінку"
 msgstr[1] "Не вдалося оновити %{num} сторінки"
 msgstr[2] "Не вдалося оновити %{num} сторінок"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Масові зміни сторінок обмежені %{count} сторінками"
+
 msgid "Insert"
 msgstr "Додати"
 
@@ -1758,9 +1863,6 @@ msgstr "Після"
 msgid "Error inserting page"
 msgstr "Помилка вставки сторінки"
 
-msgid "Error fetching page"
-msgstr "Помилка при завантаженні сторінки"
-
 msgid "Error copying page"
 msgstr "Помилка копіювання сторінки"
 
@@ -1769,6 +1871,33 @@ msgstr "Помилка переміщення сторінки"
 
 msgid "Page moved"
 msgstr "Сторінку переміщено"
+
+msgid "Paste before"
+msgstr "Вставити перед"
+
+msgid "Paste after"
+msgstr "Вставити після"
+
+msgid "Access roles updated"
+msgstr "Ролі доступу оновлено"
+
+msgid "Error updating access roles"
+msgstr "Помилка під час оновлення ролей доступу"
+
+msgid "Backend roles updated"
+msgstr "Ролі бекенду оновлено"
+
+msgid "Error updating CMS permissions"
+msgstr "Помилка під час оновлення дозволів CMS"
+
+msgid "All languages"
+msgstr "Усі мови"
+
+msgid "No languages"
+msgstr "Без мов"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Помилка перевірки сеансу, спробуйте ще раз"
@@ -1818,6 +1947,18 @@ msgstr[0] "Дозволено щонайбільше %{num} рядок"
 msgstr[1] "Дозволено щонайбільше %{num} рядки"
 msgstr[2] "Дозволено щонайбільше %{num} рядків"
 
+msgid "Done"
+msgstr "Готово"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Відповідь було перервано, і вона може бути неповною."
+
+msgid "Sorry, something went wrong."
+msgstr "Вибачте, щось пішло не так."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "У дозволі відмовлено"
 
@@ -1841,6 +1982,21 @@ msgstr[2] "%{num} перекладів не вдалося"
 
 msgid "Translation finished"
 msgstr "Переклад завершено"
+
+msgid "Users"
+msgstr "Користувачі"
+
+msgid "Go to pages"
+msgstr "Перейти до сторінок"
+
+msgid "Go to media"
+msgstr "Перейти до медіа"
+
+msgid "Go to shared elements"
+msgstr "Перейти до спільних елементів"
+
+msgid "Go to users"
+msgstr "Перейти до користувачів"
 
 msgctxt "cs"
 msgid "main"
@@ -1922,9 +2078,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Вже існує"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "Сторінки мовою оригіналу видаляються лише цілими сторінками"
-
 msgid "Delete language"
 msgstr "Видалити мову"
 
@@ -1965,36 +2118,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Нічого перекладати, сторінка актуальна або вже перекладається"
 
-msgid "Error adding access value"
-msgstr "Помилка додавання значення доступу"
+msgid "usage"
+msgstr "використання"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Існуючі обмеження не змінюються й надалі посилатимуться на остаточно "
-"видалені значення доступу."
+msgid "Used by pages"
+msgstr "Використовуються сторінками"
 
-msgid "Error purging access values"
-msgstr "Помилка під час остаточного видалення значень доступу"
+msgid "Unused"
+msgstr "Не використовуються"
 
 msgid "Roles"
 msgstr "Ролі"
-
-msgid "Add access value"
-msgstr "Додати значення доступу"
-
-msgid "Access value"
-msgstr "Значення доступу"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Назва ролі, яку можна призначити сторінкам і користувачам"
-
-msgid "Add"
-msgstr "Додати"
-
-msgid "Error fetching element"
-msgstr "Помилка отримання елемента"
 
 msgid "Element saved successfully"
 msgstr "Елемент успішно збережено"
@@ -2002,35 +2136,16 @@ msgstr "Елемент успішно збережено"
 msgid "Error saving element"
 msgstr "Помилка під час збереження елемента"
 
-msgid "Element"
-msgstr "Елемент"
+msgid "File saved successfully"
+msgstr "Файл успішно збережено"
 
-msgid "Used by"
-msgstr "Використовується"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"ШІ може знаходити спільні елементи та керувати ними на основі ваших даних"
+msgid "Replace file"
+msgstr "Замінити файл"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Натисніть Enter або стрілку, щоб відкрити ШІ-помічника й удосконалити вміст "
 "у чаті"
-
-msgid "Error fetching file"
-msgstr "Помилка під час завантаження файлу"
-
-msgid "File saved successfully"
-msgstr "Файл успішно збережено"
-
-msgid "File"
-msgstr "Файл"
-
-msgid "Replace file"
-msgstr "Замінити файл"
-
-msgid "AI can find and manage media files based on your input"
-msgstr "ШІ може знаходити медіафайли та керувати ними на основі ваших даних"
 
 msgid "Invalid e-mail address"
 msgstr "Неправильна адреса електронної пошти"
@@ -2057,9 +2172,6 @@ msgstr "Зачекайте, доки мову буде змінено"
 msgid "Page saved successfully"
 msgstr "Сторінку успішно збережено"
 
-msgid "Page"
-msgstr "Сторінка"
-
 msgid "Source"
 msgstr "Оригінал"
 
@@ -2070,45 +2182,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Редактор"
 
-msgid "view"
-msgstr "вигляд"
+#~ msgid "Removed"
+#~ msgstr "Видалено"
 
-msgid "List"
-msgstr "Список"
+#~ msgid "Added"
+#~ msgstr "Додано"
 
-msgid "status"
-msgstr "статус"
+#~ msgid "Updated by other editor"
+#~ msgstr "Оновлено іншим редактором"
 
-msgid "Hidden"
-msgstr "Приховано"
+#~ msgid "Overwritten"
+#~ msgstr "Перезаписано"
 
-msgid "cache"
-msgstr "кеш"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Транскрипція доступна лише для аудіо- та відеофайлів"
 
-msgid "translation"
-msgstr "переклад"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Масштаб %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Згенерувати сторінку на основі запиту"
+#~ msgid "Previous edit"
+#~ msgstr "Попереднє редагування"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"ШІ може створити сторінку та вміст на основі ваших даних і додати їх до "
-"дерева сторінок"
+#~ msgid "No video element found"
+#~ msgstr "Не знайдено жодного відеоелемента"
 
-msgid "usage"
-msgstr "використання"
+#~ msgid "Apply recursively"
+#~ msgstr "Застосувати рекурсивно"
 
-msgid "Used by pages"
-msgstr "Використовуються сторінками"
+#~ msgid "Element not found"
+#~ msgstr "Елемент не знайдено"
 
-msgid "Unused"
-msgstr "Не використовуються"
+#~ msgid "Element published successfully"
+#~ msgstr "Елемент успішно опублікований"
 
-msgid "verified"
-msgstr "підтверджено"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Публікацію елемента заплановано на %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Помилка під час публікації елемента"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Помилка отримання елемента"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Перегляди та відвідування"

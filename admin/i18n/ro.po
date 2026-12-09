@@ -16,6 +16,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Eroare la transcrierea fișierului"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Eroare la traducerea textelor"
 
@@ -31,12 +34,21 @@ msgstr "Eroare la schimbarea limbii"
 msgid "The chat assistant is not available."
 msgstr "Asistentul de chat nu este disponibil."
 
+msgid "Session expired"
+msgstr "Sesiunea a expirat"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Se generează deja un răspuns. Vă rugăm să așteptați să se termine."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr ""
 "Prea multe cereri. Vă rugăm să așteptați un moment și să încercați din nou."
+
+msgid "Error copying to clipboard"
+msgstr "Eroare la copierea în clipboard"
+
+msgid "Copied to clipboard"
+msgstr "Copiat în clipboard"
 
 msgid "Open commands"
 msgstr "Deschideți comenzile"
@@ -86,59 +98,54 @@ msgstr "Tăiați pagina"
 msgid "Paste page"
 msgstr "Lipiți pagina"
 
-msgid "Pages"
-msgstr "Pagini"
+msgid "Error adding access value"
+msgstr "Eroare la adăugarea valorii de acces"
 
-msgid "Go to pages"
-msgstr "Mergeți la pagini"
+msgid "Add access value"
+msgstr "Adăugați valoare de acces"
 
-msgid "Media"
-msgstr "Media"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Mergeți la media"
+msgid "Access value"
+msgstr "Valoarea de acces"
 
-msgid "Shared elements"
-msgstr "Elemente partajate"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Numele rolului care poate fi atribuit paginilor și utilizatorilor"
 
-msgid "Go to shared elements"
-msgstr "Mergeți la elementele partajate"
+msgid "Cancel"
+msgstr "Anulați"
 
-msgid "Users"
-msgstr "Utilizatori"
+msgid "Add"
+msgstr "Adăugați"
 
-msgid "Go to users"
-msgstr "Mergeți la utilizatori"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Restricțiile existente nu sunt modificate și vor continua să facă referire "
+"la valorile de acces șterse definitiv."
 
-msgid "All languages"
-msgstr "Toate limbile"
+msgid "Error purging access values"
+msgstr "Eroare la ștergerea definitivă a valorilor de acces"
 
-msgid "Selected languages"
-msgstr "Limbi selectate"
+msgid "Toggle selection"
+msgstr "Comutați selecția"
 
-msgid "No languages"
-msgstr "Nicio limbă"
+msgid "Purge"
+msgstr "Ștergeți definitiv"
 
-msgid "Access roles updated"
-msgstr "Rolurile de acces au fost actualizate"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Rolurile din backend au fost actualizate"
-
-msgid "Error updating access roles"
-msgstr "Eroare la actualizarea rolurilor de acces"
-
-msgid "Error updating CMS permissions"
-msgstr "Eroare la actualizarea permisiunilor CMS"
-
-msgid "User created"
-msgstr "Utilizator creat"
+msgid "No entries found"
+msgstr "Nu s-au găsit intrări"
 
 msgid "Error creating user"
 msgstr "Eroare la crearea utilizatorului"
 
-msgid "Error fetching access roles"
-msgstr "Eroare la preluarea rolurilor de acces"
+msgid "User created"
+msgstr "Utilizator creat"
 
 msgid "Error fetching user access roles"
 msgstr "Eroare la preluarea rolurilor de acces ale utilizatorului"
@@ -188,14 +195,17 @@ msgstr ""
 "Limbile paginilor, elementelor și fișierelor pe care utilizatorul le poate "
 "modifica"
 
-msgid "No entries found"
-msgstr "Nu s-au găsit intrări"
+msgid "Selected languages"
+msgstr "Limbi selectate"
 
 msgid "Actions"
 msgstr "Acțiuni"
 
 msgid "Close"
 msgstr "Închideți"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Cu ce vă pot ajuta?"
@@ -212,11 +222,26 @@ msgstr "Afișați ajutorul"
 msgid "Send"
 msgstr "Trimiteți"
 
-msgid "Dictate"
-msgstr "Dictați"
-
 msgid "Help"
 msgstr "Ajutor"
+
+msgid "Failed to load user"
+msgstr "Încărcarea utilizatorului a eșuat"
+
+msgid "Logout failed"
+msgstr "Deconectarea a eșuat"
+
+msgid "Toggle light/dark mode"
+msgstr "Comutați modul luminos/întunecat"
+
+msgid "Switch language"
+msgstr "Schimbați limba"
+
+msgid "User menu"
+msgstr "Meniu utilizator"
+
+msgid "Logout"
+msgstr "Deconectare"
 
 msgid "Used elements"
 msgstr "Elemente folosite"
@@ -239,6 +264,9 @@ msgstr "editor"
 msgid "created"
 msgstr "creat"
 
+msgid "verified"
+msgstr "verificat"
+
 msgid "updated"
 msgstr "actualizat"
 
@@ -260,6 +288,9 @@ msgstr "Configurare"
 msgid "Content"
 msgstr "Conținut"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Conflicte de la %{editor}"
 
@@ -272,12 +303,6 @@ msgstr "Reveniți"
 msgid "Changes"
 msgstr "Modificări"
 
-msgid "Removed"
-msgstr "Eliminat"
-
-msgid "Added"
-msgstr "Adăugat"
-
 msgid "Use theirs"
 msgstr "Folosiți versiunea lor"
 
@@ -287,27 +312,11 @@ msgstr "Păstrați versiunea mea"
 msgid "Merge both"
 msgstr "Combinați-le pe amândouă"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Răspunsul a fost întrerupt și poate fi incomplet."
-
-msgid "Sorry, something went wrong."
-msgstr "Ne pare rău, ceva a mers prost."
-
-msgid "Done"
-msgstr "Gata"
-
 msgid "AI Assistant"
 msgstr "Asistent AI"
 
 msgid "New chat"
 msgstr "Chat nou"
-
-msgid "Thinking ..."
-msgstr "Se gândește ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Copiați"
 
 msgid "Send a message ..."
 msgstr "Trimiteți un mesaj..."
@@ -318,11 +327,30 @@ msgstr "Mesaj de chat"
 msgid "Stop"
 msgstr "Opriți"
 
+msgid "Thinking ..."
+msgstr "Se gândește ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Copiați"
+
 msgid "Go to"
 msgstr "Mergeți la"
 
+msgid "Pages"
+msgstr "Pagini"
+
+msgid "Media"
+msgstr "Media"
+
+msgid "Shared elements"
+msgstr "Elemente partajate"
+
 msgid "New"
 msgstr "Nou"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Comenzi"
@@ -342,9 +370,6 @@ msgstr "Căutarea a eșuat, vă rugăm să încercați din nou"
 msgid "No results"
 msgstr "Niciun rezultat"
 
-msgid "Purge"
-msgstr "Ștergeți definitiv"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -357,11 +382,11 @@ msgstr[2] ""
 "Următoarele %{num} de intrări vor fi șterse definitiv și nu pot fi "
 "restaurate:"
 
-msgid "Cancel"
-msgstr "Anulați"
-
 msgid "Menu"
 msgstr "Meniu"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Vizualizați istoricul"
@@ -369,20 +394,35 @@ msgstr "Vizualizați istoricul"
 msgid "View merge changes"
 msgstr "Vizualizați modificările îmbinate"
 
-msgid "Publish"
-msgstr "Publicare"
-
-msgid "Publish & Close"
-msgstr "Publicare și închidere"
-
-msgid "Schedule"
-msgstr "Programare"
-
-msgid "Schedule & Close"
-msgstr "Programare și închidere"
-
 msgid "Toggle side menu"
 msgstr "Comutați meniul lateral"
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "Type"
+msgstr "Tip"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Elemente"
+
+msgid "Versions"
+msgstr "Versiuni"
+
+msgid "Published"
+msgstr "Publicat"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "File"
+msgstr "Fișier"
+
+msgid "Page"
+msgstr "Pagina"
 
 msgid "yes"
 msgstr "da"
@@ -390,29 +430,23 @@ msgstr "da"
 msgid "no"
 msgstr "nu"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Eroare la preluarea referințelor"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Nume"
 
 msgid "Restricted"
 msgstr "Restricționat"
 
-msgid "Elements"
-msgstr "Elemente"
+msgid "Used by"
+msgstr "Folosit de"
 
-msgid "Type"
-msgstr "Tip"
+msgid "Error recording audio"
+msgstr "Eroare la înregistrarea audio"
 
-msgid "Versions"
-msgstr "Versiuni"
-
-msgid "Published"
-msgstr "Publicat"
+msgid "Dictate"
+msgstr "Dictați"
 
 msgid "Edit properties"
 msgstr "Editați proprietățile"
@@ -443,44 +477,17 @@ msgstr ""
 msgid "Error adding shared element"
 msgstr "Eroare la adăugarea elementului partajat"
 
-msgid "Error trashing shared element"
-msgstr "Eroare la mutarea elementului partajat în coșul de gunoi"
-
-msgid "Error restoring shared element"
-msgstr "Eroare la restaurarea elementului partajat"
-
-msgid "Error publishing shared element"
-msgstr "Eroare la publicarea elementului partajat"
-
-msgid "Error purging shared element"
-msgstr "Eroare la ștergerea definitivă a elementului partajat"
-
-msgid "Error saving shared element"
-msgstr "Eroare la salvarea elementului partajat"
-
-msgid "Error fetching shared elements"
-msgstr "Eroare la preluarea elementelor partajate"
-
-msgid "Toggle selection"
-msgstr "Comutați selecția"
+msgid "Reload elements"
+msgstr "Reîncărcați elementele"
 
 msgid "Add element"
 msgstr "Adăugați un element"
-
-msgid "Reload elements"
-msgstr "Reîncărcați elementele"
 
 msgid "Translate"
 msgstr "Traduceți"
 
 msgid "Generate text"
 msgstr "Generați text"
-
-msgid "Updated by other editor"
-msgstr "Actualizat de un alt editor"
-
-msgid "Overwritten"
-msgstr "Suprascris"
 
 msgid "Mobile"
 msgstr "Mobil"
@@ -518,8 +525,35 @@ msgstr "Editați"
 msgid "Remove"
 msgstr "Eliminați"
 
-msgid "Error adding file %{path}"
-msgstr "Eroare la adăugarea fișierului %{path}"
+msgid "Unsupported file type"
+msgstr "Tip de fișier neacceptat"
+
+msgid "Add files"
+msgstr "Adăugați fișiere"
+
+msgid "Add file"
+msgstr "Adăugați fișier"
+
+msgid "Add files from URLs"
+msgstr "Adăugați fișiere din URL-uri"
+
+msgid "Add file from URL"
+msgstr "Adăugați fișier de la URL"
+
+msgid "Create file"
+msgstr "Creați un fișier"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Încărcați fișierul"
+
+msgid "Drop files here"
+msgstr "Plasați fișierele aici"
+
+msgid "Drop file here to upload"
+msgstr "Plasați fișierul aici pentru a-l încărca"
 
 msgid "Error creating file"
 msgstr "Eroare la crearea fișierului"
@@ -545,20 +579,29 @@ msgstr "Imagini utilizate"
 msgid "Select images"
 msgstr "Selectați imagini"
 
-msgid "Error copying to clipboard"
-msgstr "Eroare la copierea în clipboard"
-
-msgid "Copied to clipboard"
-msgstr "Copiat în clipboard"
-
 msgid "Error describing file"
 msgstr "Eroare la descrierea fișierului"
 
+msgid "Descriptions"
+msgstr "Descrieri"
+
+msgid "Description (%{lang})"
+msgstr "Descriere (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Text alternativ pentru cititoarele de ecran și motoarele de căutare, folosit "
+"și ca legendă"
+
+msgid "Translate text"
+msgstr "Traduceți textul"
+
+msgid "Generate description"
+msgstr "Generați descrierea"
+
 msgid "Error saving file"
 msgstr "Eroare la salvarea fișierului"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Transcrierea este disponibilă numai pentru fișierele audio și video"
 
 msgid "Name to find the file in the media list"
 msgstr "Nume pentru a găsi fișierul în lista media"
@@ -571,110 +614,14 @@ msgstr ""
 msgid "Copy URL"
 msgstr "Copiați adresa URL"
 
-msgid "Descriptions"
-msgstr "Descrieri"
-
-msgid "Translate text"
-msgstr "Traduceți textul"
-
-msgid "Generate description"
-msgstr "Generați descrierea"
-
-msgid "Description (%{lang})"
-msgstr "Descriere (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr ""
-"Text alternativ pentru cititoarele de ecran și motoarele de căutare, folosit "
-"și ca legendă"
-
-msgid "Transcriptions"
-msgstr "Transcrieri"
-
-msgid "Transcribe file content"
-msgstr "Transcrieți conținutul fișierului"
-
-msgid "Transcription (%{lang})"
-msgstr "Transcriere (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr "Text vorbit în format WebVTT, afișat ca subtitrări și transcriere"
-
-msgid "Original ratio"
-msgstr "Raportul original"
-
-msgid "No ratio"
-msgstr "Fără raport"
-
-msgid "Square"
-msgstr "Pătrat"
-
 msgid "Error downloading image"
 msgstr "Eroare la descărcarea imaginii"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Eroare la editarea imaginii"
-
-msgid "Select area"
-msgstr "Selectați zona"
-
-msgid "Crop selected area"
-msgstr "Decupați zona selectată"
-
-msgid "Erase selected area"
-msgstr "Ștergeți zona selectată"
-
-msgid "Edit image"
-msgstr "Editați imaginea"
-
-msgid "Describe the changes"
-msgstr "Descrieți modificările"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr "Descrieți ce trebuie schimbat în imagine, de ex. faceți cerul albastru"
-
-msgid "Remove background"
-msgstr "Eliminați fundalul"
-
-msgid "Expand image"
-msgstr "Extindeți imaginea"
-
-msgid "Upscale image"
-msgstr "Măriți rezoluția imaginii"
-
-msgid "Scale %{factor}"
-msgstr "Scalare %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Rotiți în sensul invers acelor de ceasornic"
-
-msgid "Rotate clockwise"
-msgstr "Rotiți în sensul acelor de ceasornic"
-
-msgid "Flip horizontally"
-msgstr "Oglindiți orizontal"
-
-msgid "Flip vertically"
-msgstr "Oglindiți vertical"
-
-msgid "Convert to monochrome"
-msgstr "Convertiți în monocrom"
-
-msgid "Download"
-msgstr "Descărcați"
-
-msgid "Undo"
-msgstr "Anulați acțiunea"
-
-msgid "Previous edit"
-msgstr "Modificare anterioară"
-
-msgid "Original"
-msgstr "Original"
-
-msgid "No video element found"
-msgstr "Nu s-a găsit niciun element video"
 
 msgid "Video not loaded yet"
 msgstr "Videoclipul nu a fost încă încărcat"
@@ -703,44 +650,77 @@ msgstr "Utilizați ca imagine de copertă"
 msgid "Upload cover image"
 msgstr "Încărcați imaginea de copertă"
 
-msgid "Error trashing file"
-msgstr "Eroare la mutarea fișierului în coșul de gunoi"
+msgid "Original ratio"
+msgstr "Raportul original"
 
-msgid "Error restoring file"
-msgstr "Eroare la restaurarea fișierului"
+msgid "No ratio"
+msgstr "Fără raport"
 
-msgid "Error publishing file"
-msgstr "Eroare la publicarea fișierului"
+msgid "Square"
+msgstr "Pătrat"
 
-msgid "Error purging file"
-msgstr "Eroare la ștergerea definitivă a fișierului"
+msgid "Rotate counter-clockwise"
+msgstr "Rotiți în sensul invers acelor de ceasornic"
 
-msgid "Error fetching files"
-msgstr "Eroare la preluarea fișierelor"
+msgid "Rotate clockwise"
+msgstr "Rotiți în sensul acelor de ceasornic"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "Descrierile pentru %{num} fișier au fost traduse"
-msgstr[1] "Descrierile pentru %{num} fișiere au fost traduse"
-msgstr[2] "Descrierile pentru %{num} de fișiere au fost traduse"
+msgid "Flip horizontally"
+msgstr "Oglindiți orizontal"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Eroare la traducerea descrierilor după %{done} din %{total} fișiere"
+msgid "Flip vertically"
+msgstr "Oglindiți vertical"
 
-msgid "Error translating descriptions"
-msgstr "Eroare la traducerea descrierilor"
+msgid "Convert to monochrome"
+msgstr "Convertiți în monocrom"
 
-msgid "No missing descriptions to translate"
-msgstr "Nu există descrieri lipsă de tradus"
+msgid "Select area"
+msgstr "Selectați zona"
 
-msgid "Translate descriptions"
-msgstr "Traduceți descrierile"
+msgid "Crop selected area"
+msgstr "Decupați zona selectată"
+
+msgid "Erase selected area"
+msgstr "Ștergeți zona selectată"
+
+msgid "Edit image"
+msgstr "Editați imaginea"
+
+msgid "Remove background"
+msgstr "Eliminați fundalul"
+
+msgid "Expand image"
+msgstr "Extindeți imaginea"
+
+msgid "Upscale image"
+msgstr "Măriți rezoluția imaginii"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Descărcați"
+
+msgid "Undo"
+msgstr "Anulați acțiunea"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Original"
 
 msgid "Reload files"
 msgstr "Reîncărcați fișierele"
 
 msgid "Grid view"
 msgstr "Vizualizare grilă"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Protect access"
 msgstr "Protejați accesul"
@@ -750,8 +730,26 @@ msgstr ""
 "Doar vizitatorii autorizați să vizualizeze pagina care folosește fișierul îl "
 "pot descărca"
 
-msgid "Add files"
-msgstr "Adăugați fișiere"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Transcrieri"
+
+msgid "Transcription (%{lang})"
+msgstr "Transcriere (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "Text vorbit în format WebVTT, afișat ca subtitrări și transcriere"
+
+msgid "Transcribe file content"
+msgstr "Transcrieți conținutul fișierului"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Cel puțin o adresă URL are mai mult de 255 de caractere"
@@ -762,14 +760,14 @@ msgstr "Cel puțin un fișier nu este de tip \"%{mime}*\""
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Fișierul nu este de tip \"%{mime}*\""
 
-msgid "Add files from URLs"
-msgstr "Adăugați fișiere din URL-uri"
-
-msgid "Add file"
-msgstr "Adăugați fișier"
+msgid "Error adding file %{path}"
+msgstr "Eroare la adăugarea fișierului %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Introduceți o adresă URL pe linie"
+
+msgid "Enter URL"
+msgstr "Introduceți URL"
 
 msgid "URLs"
 msgstr "URL-uri"
@@ -777,9 +775,6 @@ msgstr "URL-uri"
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr ""
 "Fișierele sunt descărcate de la aceste URL-uri și adăugate în lista media"
-
-msgid "Enter URL"
-msgstr "Introduceți URL"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "Fișierul este descărcat de la acest URL și adăugat în lista media"
@@ -877,12 +872,6 @@ msgstr "Bloc adăugat"
 msgid "Block removed"
 msgstr "Bloc eliminat"
 
-msgid "Keep current position"
-msgstr "Păstrați poziția actuală"
-
-msgid "Keep current value"
-msgstr "Păstrați valoarea actuală"
-
 msgid "Previous version: Latest saved version"
 msgstr "Versiunea anterioară: cea mai recentă versiune salvată"
 
@@ -897,6 +886,12 @@ msgstr "Reveniți asupra modificărilor selectate"
 
 msgid "Restore previous version"
 msgstr "Restaurați versiunea anterioară"
+
+msgid "Keep current position"
+msgstr "Păstrați poziția actuală"
+
+msgid "Keep current value"
+msgstr "Păstrați valoarea actuală"
 
 msgid "Previous value"
 msgstr "Valoarea anterioară"
@@ -919,6 +914,9 @@ msgstr "Previzualizare imagine"
 msgid "Close preview"
 msgstr "Închideți previzualizarea"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Previzualizarea tabelului"
 
@@ -928,17 +926,36 @@ msgstr[0] "%{num} rând omis"
 msgstr[1] "%{num} rânduri omise"
 msgstr[2] "%{num} de rânduri omise"
 
+msgid "Describe the changes"
+msgstr "Descrieți modificările"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "Descrieți ce trebuie schimbat în imagine, de ex. faceți cerul albastru"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Numărul de pixeli adăugați pe această latură a imaginii"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Sus"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Stânga"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Dreapta"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Jos"
+
 msgid "Close navigation"
 msgstr "Închideți navigarea"
 
 msgid "Open navigation"
 msgstr "Deschideți navigarea"
-
-msgid "Delete"
-msgstr "Ștergeți"
-
-msgid "Restore"
-msgstr "Restaurați"
 
 msgid "Updated by another user"
 msgstr "Actualizat de un alt utilizator"
@@ -989,6 +1006,9 @@ msgstr "Comenzi rapide de la tastatură"
 msgid "Error changing page access"
 msgstr "Eroare la modificarea accesului la pagină"
 
+msgid "Error fetching access roles"
+msgstr "Eroare la preluarea rolurilor de acces"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr ""
 "Modificările de acces intră în vigoare imediat după expirarea memoriei cache"
@@ -1015,17 +1035,20 @@ msgstr "Acces"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "Doar vizitatorii cu unul dintre aceste roluri pot vizualiza pagina"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Modificările în bloc ale paginilor sunt limitate la %{count} de pagini"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-msgid "Apply recursively"
-msgstr "Aplicați recursiv"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Aplicați setările de acces la %{num} pagină."
+msgstr[1] "Aplicați setările de acces la %{num} pagini."
+msgstr[2] "Aplicați setările de acces la %{num} de pagini."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Aplicați proprietățile selectate la %{num} pagină."
-msgstr[1] "Aplicați proprietățile selectate la %{num} pagini."
-msgstr[2] "Aplicați proprietățile selectate la %{num} de pagini."
+msgid "Error fetching content elements"
+msgstr "Eroare la preluarea elementelor de conținut"
 
 msgid "Change status"
 msgstr "Schimbați starea"
@@ -1095,37 +1118,34 @@ msgstr "Domeniu"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Domeniul la care este disponibilă pagina, de ex. example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Activați"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Aplicați proprietățile selectate la %{num} pagină."
+msgstr[1] "Aplicați proprietățile selectate la %{num} pagini."
+msgstr[2] "Aplicați proprietățile selectate la %{num} de pagini."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Dezactivați"
+msgid "Make shared"
+msgstr "Partajați"
 
-msgid "Clear cache"
-msgstr "Goliți memoria cache"
+msgid "Replace with local copy"
+msgstr "Înlocuiți cu o copie locală"
 
-msgid "Ignore changes"
-msgstr "Ignorați modificările"
+msgctxt "text element"
+msgid "Split"
+msgstr "Divizați"
 
-msgid "Delete this language"
-msgstr "Ștergeți această limbă"
+msgid "Merge"
+msgstr "Îmbinați"
 
-msgid "Restore this language"
-msgstr "Restaurați această limbă"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Tăiați"
 
-msgid "Purge language"
-msgstr "Ștergeți definitiv limba"
+msgid "Paste"
+msgstr "Lipiți"
 
 msgid "Content element not found"
 msgstr "Elementul de conținut nu a fost găsit"
-
-msgid "Not available for this content element"
-msgstr "Nu este disponibil pentru acest element de conținut"
-
-msgid "Error splitting text"
-msgstr "Eroare la împărțirea textului"
 
 msgid "Describe the task you want to perform"
 msgstr "Descrieți sarcina pe care doriți să o îndepliniți"
@@ -1146,40 +1166,8 @@ msgstr ""
 "Aceasta poate dura mult timp, în funcție de dimensiunea sarcinii și a "
 "conținutului"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Tăiați"
-
-msgid "Paste"
-msgstr "Lipiți"
-
-msgid "Merge"
-msgstr "Îmbinați"
-
 msgid "Move element"
 msgstr "Mutați elementul"
-
-msgid "Paste before"
-msgstr "Lipiți înainte"
-
-msgid "Paste after"
-msgstr "Lipiți după"
-
-msgid "Insert before"
-msgstr "Inserați înainte"
-
-msgid "Insert after"
-msgstr "Inserați după"
-
-msgid "Make shared"
-msgstr "Partajați"
-
-msgid "Replace with local copy"
-msgstr "Înlocuiți cu o copie locală"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Divizați"
 
 msgid "Double-click to edit"
 msgstr "Faceți dublu clic pentru a edita"
@@ -1189,6 +1177,9 @@ msgstr "Modul previzualizare"
 
 msgid "Not CMS content"
 msgstr "Nu este conținut CMS"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Detalii"
@@ -1259,6 +1250,20 @@ msgstr "Actualizat"
 msgid "Error fetching translation states"
 msgstr "Eroare la preluarea stărilor traducerilor"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Folosiți tastele săgeată pentru a naviga. Apăsați tasta Alt împreună cu "
+"tastele săgeată pentru a reordona."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Mutat la poziția %{position} din %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Indentare redusă la nivelul %{level}, poziția %{position} din %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Indentare mărită la nivelul %{level}, poziția %{position} din %{total}"
+
 msgid "Error adding root page"
 msgstr "Eroare la adăugarea paginii rădăcină"
 
@@ -1274,6 +1279,15 @@ msgstr "Eroare la preluarea paginilor"
 msgid "Error searching pages"
 msgstr "Eroare la căutarea paginilor"
 
+msgid "Reload page tree"
+msgstr "Reîncărcați arborele paginilor"
+
+msgid "Add page"
+msgstr "Adăugați o pagină"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Se traduce %{done} din %{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} minut"
@@ -1283,43 +1297,17 @@ msgstr[2] "%{num} de minute"
 msgid "Translating into %{langs}"
 msgstr "Se traduce în %{langs}"
 
-msgid "Add page"
-msgstr "Adăugați o pagină"
-
-msgid "Reload page tree"
-msgstr "Reîncărcați arborele paginilor"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Se traduce %{done} din %{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"Folosiți tastele săgeată pentru a naviga. Apăsați tasta Alt împreună cu "
-"tastele săgeată pentru a reordona."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "Mutat la poziția %{position} din %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "Indentare redusă la nivelul %{level}, poziția %{position} din %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "Indentare mărită la nivelul %{level}, poziția %{position} din %{total}"
-
 msgid "Toggle child nodes"
 msgstr "Comutare noduri copil"
 
 msgid "Hidden in navigation"
 msgstr "Ascuns în navigare"
 
+msgid "Restore"
+msgstr "Restaurați"
+
 msgid "Create"
 msgstr "Creați"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Aplicați setările de acces la %{num} pagină."
-msgstr[1] "Aplicați setările de acces la %{num} pagini."
-msgstr[2] "Aplicați setările de acces la %{num} de pagini."
 
 msgid "Password"
 msgstr "Parolă"
@@ -1330,14 +1318,20 @@ msgstr "Ascundeți parola"
 msgid "Show password"
 msgstr "Afișați parola"
 
+msgid "Publish"
+msgstr "Publicare"
+
+msgid "Publish & Close"
+msgstr "Publicare și închidere"
+
+msgid "Schedule"
+msgstr "Programare"
+
+msgid "Schedule & Close"
+msgstr "Programare și închidere"
+
 msgid "You are not signed in yet"
 msgstr "Nu v-ați autentificat încă"
-
-msgid "Session expired"
-msgstr "Sesiunea a expirat"
-
-msgid "Logout"
-msgstr "Deconectare"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1374,9 +1368,6 @@ msgstr "Doar elementele în %{lang}"
 
 msgid "Uncategorized"
 msgstr "Fără categorie"
-
-msgid "Error fetching content elements"
-msgstr "Eroare la preluarea elementelor de conținut"
 
 msgid "General"
 msgstr "General"
@@ -1432,6 +1423,9 @@ msgstr "Linie nouă"
 msgid "Recall previous messages"
 msgstr "Readuceți mesajele anterioare"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Rândul %{row}, coloana %{col}"
+
 msgid "Translate into"
 msgstr "Tradu în"
 
@@ -1470,20 +1464,17 @@ msgstr "Renunțați"
 msgid "Save & leave"
 msgstr "Salvați și ieșiți"
 
-msgid "Failed to load user"
-msgstr "Încărcarea utilizatorului a eșuat"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Deconectarea a eșuat"
+msgid "Not available for this content element"
+msgstr "Nu este disponibil pentru acest element de conținut"
 
-msgid "Toggle light/dark mode"
-msgstr "Comutați modul luminos/întunecat"
+msgid "Error splitting text"
+msgstr "Eroare la împărțirea textului"
 
-msgid "Switch language"
-msgstr "Schimbați limba"
-
-msgid "User menu"
-msgstr "Meniu utilizator"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr ""
@@ -1492,11 +1483,14 @@ msgstr ""
 msgid "Error refining content"
 msgstr "Eroare la rafinarea conținutului"
 
-msgid "Element not found"
-msgstr "Elementul nu a fost găsit"
-
 msgid "Element is already shared"
 msgstr "Elementul este deja partajat"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Elementul nu poate fi partajat"
@@ -1504,20 +1498,32 @@ msgstr "Elementul nu poate fi partajat"
 msgid "Element is not shared"
 msgstr "Elementul nu este partajat"
 
-msgid "Element published successfully"
-msgstr "Element publicat cu succes"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Element programat pentru publicare la %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Eroare la publicarea elementului"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Eroare la publicarea elementului partajat"
+
+msgid "Error fetching file"
+msgstr "Eroare la preluarea fișierului"
 
 msgid "File published successfully"
 msgstr "Fișier publicat cu succes"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Fișier programat pentru publicare la %{date}"
+
+msgid "Error publishing file"
+msgstr "Eroare la publicarea fișierului"
+
+msgid "Error fetching page"
+msgstr "Eroare la preluarea paginii"
 
 msgid "Page published successfully"
 msgstr "Pagină publicată cu succes"
@@ -1541,26 +1547,14 @@ msgstr "Nu există date despre versiune disponibile"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Există câmpuri invalide, vă rugăm să rezolvați mai întâi erorile"
 
-msgid "Error recording audio"
-msgstr "Eroare la înregistrarea audio"
-
 msgid "Value must be a hex color code"
 msgstr "Valoarea trebuie să fie un cod hexazecimal de culoare"
 
 msgid "File is required"
 msgstr "Fișierul este necesar"
 
-msgid "Add file from URL"
-msgstr "Adăugați fișier de la URL"
-
-msgid "Create file"
-msgstr "Creați un fișier"
-
-msgid "Upload file"
-msgstr "Încărcați fișierul"
-
-msgid "Drop file here to upload"
-msgstr "Plasați fișierul aici pentru a-l încărca"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "nume"
@@ -1568,20 +1562,35 @@ msgstr "nume"
 msgid "description"
 msgstr "descriere"
 
-msgid "Drop files here"
-msgstr "Plasați fișierele aici"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Locație pe hartă"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Faceți clic pe hartă pentru a seta locația"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Ștergeți locația"
 
 msgid "Value has invalid format"
 msgstr "Valoarea are un format invalid"
+
+msgid "Insert before"
+msgstr "Inserați înainte"
+
+msgid "Insert after"
+msgstr "Inserați după"
 
 msgid "Move column"
 msgstr "Mutați coloana"
@@ -1592,11 +1601,11 @@ msgstr "Acțiuni pentru coloană"
 msgid "Move row"
 msgstr "Mutați rândul"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Rândul %{row}, coloana %{col}"
-
 msgid "Row actions"
 msgstr "Acțiuni pentru rând"
+
+msgid "Not a valid URL"
+msgstr "Nu este o adresă URL validă"
 
 msgid "None"
 msgstr "Niciuna"
@@ -1607,9 +1616,6 @@ msgstr "Sponsorizat"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Nu este o adresă URL validă"
-
 msgid "Invalid URL schema configuration"
 msgstr "Configurație invalidă a schemei URL"
 
@@ -1619,33 +1625,35 @@ msgstr "Nu s-au găsit pagini"
 msgid "Link attribute"
 msgstr "Atribut link"
 
-msgid "Unsupported file type"
-msgstr "Tip de fișier neacceptat"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Traduceți descrierile"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Descrierile pentru %{num} fișier au fost traduse"
+msgstr[1] "Descrierile pentru %{num} fișiere au fost traduse"
+msgstr[2] "Descrierile pentru %{num} de fișiere au fost traduse"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Eroare la traducerea descrierilor după %{done} din %{total} fișiere"
+
+msgid "Error translating descriptions"
+msgstr "Eroare la traducerea descrierilor"
+
+msgid "No missing descriptions to translate"
+msgstr "Nu există descrieri lipsă de tradus"
 
 msgid "Connection failed, please try again"
 msgstr "Conexiunea a eșuat, vă rugăm să încercați din nou"
 
 msgid "Login failed"
 msgstr "Autentificare eșuată"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Numărul de pixeli adăugați pe această latură a imaginii"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Sus"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Stânga"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Dreapta"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Jos"
 
 msgid "Error erasing image part"
 msgstr "Eroare la ștergerea unei părți a imaginii"
@@ -1662,17 +1670,106 @@ msgstr "Eroare la extinderea imaginii"
 msgid "Error upscaling image"
 msgstr "Eroare la mărirea rezoluției imaginii"
 
+msgid "Error trashing page"
+msgstr "Eroare la mutarea paginii în coșul de gunoi"
+
+msgid "Error restoring page"
+msgstr "Eroare la restaurarea paginii"
+
+msgid "Error purging page"
+msgstr "Eroare la ștergerea definitivă a paginii"
+
+msgid "Error saving page"
+msgstr "Eroare la salvarea paginii"
+
+msgid "Error trashing shared element"
+msgstr "Eroare la mutarea elementului partajat în coșul de gunoi"
+
+msgid "Error restoring shared element"
+msgstr "Eroare la restaurarea elementului partajat"
+
+msgid "Error purging shared element"
+msgstr "Eroare la ștergerea definitivă a elementului partajat"
+
+msgid "Error saving shared element"
+msgstr "Eroare la salvarea elementului partajat"
+
+msgid "Error fetching shared elements"
+msgstr "Eroare la preluarea elementelor partajate"
+
+msgid "Error trashing file"
+msgstr "Eroare la mutarea fișierului în coșul de gunoi"
+
+msgid "Error restoring file"
+msgstr "Eroare la restaurarea fișierului"
+
+msgid "Error purging file"
+msgstr "Eroare la ștergerea definitivă a fișierului"
+
+msgid "Error fetching files"
+msgstr "Eroare la preluarea fișierelor"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "Mutat în coșul de gunoi"
 msgstr[1] "%{num} intrări mutate în coșul de gunoi"
 msgstr[2] "%{num} de intrări mutate în coșul de gunoi"
 
-msgid "publish"
-msgstr "Publicare"
+msgid "Delete"
+msgstr "Ștergeți"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"Inteligența artificială poate crea o pagină și conținut pe baza "
+"informațiilor furnizate de dvs. și le poate adăuga la arborele paginilor"
+
+msgid "Generate page based on prompt"
+msgstr "Generați pagina pe baza solicitării"
+
+msgid "view"
+msgstr "Vizualizare"
+
+msgid "List"
+msgstr "Listă"
+
+msgid "status"
+msgstr "stare"
 
 msgid "All"
 msgstr "Toate"
+
+msgid "Enabled"
+msgstr "Activat"
+
+msgid "Hidden"
+msgstr "Ascuns"
+
+msgid "Disabled"
+msgstr "Dezactivat"
+
+msgid "cache"
+msgstr "cache"
+
+msgid "No cache"
+msgstr "Fără cache"
+
+msgid "translation"
+msgstr "traducere"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"Inteligența artificială poate găsi și gestiona elementele partajate pe baza "
+"informațiilor furnizate de dvs."
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"Inteligența artificială poate găsi și gestiona fișierele media pe baza "
+"informațiilor furnizate de dvs."
+
+msgid "publish"
+msgstr "Publicare"
 
 msgid "Scheduled"
 msgstr "Programat"
@@ -1692,14 +1789,14 @@ msgstr "Doar în coșul de gunoi"
 msgid "Edited by me"
 msgstr "Editat de mine"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "limbi"
 
 msgid "Merged with changes from %{editor}"
 msgstr "S-au integrat modificările de la %{editor}"
-
-msgid "No cache"
-msgstr "Fără cache"
 
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
@@ -1707,33 +1804,41 @@ msgstr[0] "%{num} oră"
 msgstr[1] "%{num} ore"
 msgstr[2] "%{num} de ore"
 
-msgid "Disabled"
-msgstr "Dezactivat"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Activați"
 
-msgid "Enabled"
-msgstr "Activat"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Dezactivați"
 
-msgid "Error saving page"
-msgstr "Eroare la salvarea paginii"
+msgid "Clear cache"
+msgstr "Goliți memoria cache"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Paginile sunt șterse ca pagini întregi doar în limba lor sursă"
 
-msgid "Error trashing page"
-msgstr "Eroare la mutarea paginii în coșul de gunoi"
+msgid "Ignore changes"
+msgstr "Ignorați modificările"
+
+msgid "Delete this language"
+msgstr "Ștergeți această limbă"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Paginile în limba lor sursă sunt șterse doar ca pagini întregi"
+
+msgid "Restore this language"
+msgstr "Restaurați această limbă"
+
+msgid "Purge language"
+msgstr "Ștergeți definitiv limba"
 
 msgid "Error restoring language"
 msgstr "Eroare la restaurarea limbii"
 
-msgid "Error restoring page"
-msgstr "Eroare la restaurarea paginii"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr ""
 "Toate subpaginile acestor pagini vor fi, de asemenea, șterse definitiv."
-
-msgid "Error purging page"
-msgstr "Eroare la ștergerea definitivă a paginii"
 
 msgid "Cache cleared"
 msgstr "Cache-ul a fost golit"
@@ -1753,6 +1858,9 @@ msgstr[0] "%{num} pagină nu a putut fi actualizată"
 msgstr[1] "%{num} pagini nu au putut fi actualizate"
 msgstr[2] "%{num} de pagini nu au putut fi actualizate"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Modificările în bloc ale paginilor sunt limitate la %{count} de pagini"
+
 msgid "Insert"
 msgstr "Inserați"
 
@@ -1768,9 +1876,6 @@ msgstr "După"
 msgid "Error inserting page"
 msgstr "Eroare la inserarea paginii"
 
-msgid "Error fetching page"
-msgstr "Eroare la preluarea paginii"
-
 msgid "Error copying page"
 msgstr "Eroare la copierea paginii"
 
@@ -1779,6 +1884,33 @@ msgstr "Eroare la mutarea paginii"
 
 msgid "Page moved"
 msgstr "Pagină mutată"
+
+msgid "Paste before"
+msgstr "Lipiți înainte"
+
+msgid "Paste after"
+msgstr "Lipiți după"
+
+msgid "Access roles updated"
+msgstr "Rolurile de acces au fost actualizate"
+
+msgid "Error updating access roles"
+msgstr "Eroare la actualizarea rolurilor de acces"
+
+msgid "Backend roles updated"
+msgstr "Rolurile din backend au fost actualizate"
+
+msgid "Error updating CMS permissions"
+msgstr "Eroare la actualizarea permisiunilor CMS"
+
+msgid "All languages"
+msgstr "Toate limbile"
+
+msgid "No languages"
+msgstr "Nicio limbă"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Eroare la verificarea sesiunii, încercați din nou"
@@ -1828,6 +1960,18 @@ msgstr[0] "Este permis cel mult %{num} rând"
 msgstr[1] "Sunt permise cel mult %{num} rânduri"
 msgstr[2] "Sunt permise cel mult %{num} de rânduri"
 
+msgid "Done"
+msgstr "Gata"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Răspunsul a fost întrerupt și poate fi incomplet."
+
+msgid "Sorry, something went wrong."
+msgstr "Ne pare rău, ceva a mers prost."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Permisiune refuzată"
 
@@ -1851,6 +1995,21 @@ msgstr[2] "%{num} de traduceri au eșuat"
 
 msgid "Translation finished"
 msgstr "Traducere finalizată"
+
+msgid "Users"
+msgstr "Utilizatori"
+
+msgid "Go to pages"
+msgstr "Mergeți la pagini"
+
+msgid "Go to media"
+msgstr "Mergeți la media"
+
+msgid "Go to shared elements"
+msgstr "Mergeți la elementele partajate"
+
+msgid "Go to users"
+msgstr "Mergeți la utilizatori"
 
 msgctxt "cs"
 msgid "main"
@@ -1932,9 +2091,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Există deja"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "Paginile în limba lor sursă sunt șterse doar ca pagini întregi"
-
 msgid "Delete language"
 msgstr "Ștergeți limba"
 
@@ -1976,36 +2132,17 @@ msgid ""
 msgstr ""
 "Nimic de tradus, pagina este actualizată sau este deja în curs de traducere"
 
-msgid "Error adding access value"
-msgstr "Eroare la adăugarea valorii de acces"
+msgid "usage"
+msgstr "utilizare"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Restricțiile existente nu sunt modificate și vor continua să facă referire "
-"la valorile de acces șterse definitiv."
+msgid "Used by pages"
+msgstr "Folosite de pagini"
 
-msgid "Error purging access values"
-msgstr "Eroare la ștergerea definitivă a valorilor de acces"
+msgid "Unused"
+msgstr "Nefolosite"
 
 msgid "Roles"
 msgstr "Roluri"
-
-msgid "Add access value"
-msgstr "Adăugați valoare de acces"
-
-msgid "Access value"
-msgstr "Valoarea de acces"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Numele rolului care poate fi atribuit paginilor și utilizatorilor"
-
-msgid "Add"
-msgstr "Adăugați"
-
-msgid "Error fetching element"
-msgstr "Eroare la preluarea elementului"
 
 msgid "Element saved successfully"
 msgstr "Element salvat cu succes"
@@ -2013,38 +2150,16 @@ msgstr "Element salvat cu succes"
 msgid "Error saving element"
 msgstr "Eroare la salvarea elementului"
 
-msgid "Element"
-msgstr "Element"
+msgid "File saved successfully"
+msgstr "Fișier salvat cu succes"
 
-msgid "Used by"
-msgstr "Folosit de"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"Inteligența artificială poate găsi și gestiona elementele partajate pe baza "
-"informațiilor furnizate de dvs."
+msgid "Replace file"
+msgstr "Înlocuiește fișierul"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Apăsați Enter sau săgeata pentru a deschide asistentul AI și a rafina "
 "conținutul într-o conversație"
-
-msgid "Error fetching file"
-msgstr "Eroare la preluarea fișierului"
-
-msgid "File saved successfully"
-msgstr "Fișier salvat cu succes"
-
-msgid "File"
-msgstr "Fișier"
-
-msgid "Replace file"
-msgstr "Înlocuiește fișierul"
-
-msgid "AI can find and manage media files based on your input"
-msgstr ""
-"Inteligența artificială poate găsi și gestiona fișierele media pe baza "
-"informațiilor furnizate de dvs."
 
 msgid "Invalid e-mail address"
 msgstr "Adresă de e-mail invalidă"
@@ -2071,9 +2186,6 @@ msgstr "Vă rugăm să așteptați până când limba este schimbată"
 msgid "Page saved successfully"
 msgstr "Pagină salvată cu succes"
 
-msgid "Page"
-msgstr "Pagina"
-
 msgid "Source"
 msgstr "Sursă"
 
@@ -2084,45 +2196,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
 
-msgid "view"
-msgstr "Vizualizare"
+#~ msgid "Removed"
+#~ msgstr "Eliminat"
 
-msgid "List"
-msgstr "Listă"
+#~ msgid "Added"
+#~ msgstr "Adăugat"
 
-msgid "status"
-msgstr "stare"
+#~ msgid "Updated by other editor"
+#~ msgstr "Actualizat de un alt editor"
 
-msgid "Hidden"
-msgstr "Ascuns"
+#~ msgid "Overwritten"
+#~ msgstr "Suprascris"
 
-msgid "cache"
-msgstr "cache"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Transcrierea este disponibilă numai pentru fișierele audio și video"
 
-msgid "translation"
-msgstr "traducere"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Scalare %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Generați pagina pe baza solicitării"
+#~ msgid "Previous edit"
+#~ msgstr "Modificare anterioară"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"Inteligența artificială poate crea o pagină și conținut pe baza "
-"informațiilor furnizate de dvs. și le poate adăuga la arborele paginilor"
+#~ msgid "No video element found"
+#~ msgstr "Nu s-a găsit niciun element video"
 
-msgid "usage"
-msgstr "utilizare"
+#~ msgid "Apply recursively"
+#~ msgstr "Aplicați recursiv"
 
-msgid "Used by pages"
-msgstr "Folosite de pagini"
+#~ msgid "Element not found"
+#~ msgstr "Elementul nu a fost găsit"
 
-msgid "Unused"
-msgstr "Nefolosite"
+#~ msgid "Element published successfully"
+#~ msgstr "Element publicat cu succes"
 
-msgid "verified"
-msgstr "verificat"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Element programat pentru publicare la %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Eroare la publicarea elementului"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Eroare la preluarea elementului"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Vizualizări și vizite"

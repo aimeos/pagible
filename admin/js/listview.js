@@ -22,6 +22,7 @@ import {
   mdiTranslate
 } from '@mdi/js'
 import { languageFilter } from './options'
+import { AI_EDITOR } from './pages'
 
 /**
  * Definitions of the page, element and file list views, the methods are called with the view as "this":
@@ -177,7 +178,8 @@ export function listAside(vm) {
       title: vm.$gettext('editor'),
       items: [
         { title: vm.$gettext('All'), icon: mdiPlaylistCheck, value: { editor: null } },
-        { title: vm.$gettext('Edited by me'), icon: mdiAccount, value: { editor: vm.user.me?.email } }
+        { title: vm.$gettext('Edited by me'), icon: mdiAccount, value: { editor: vm.user.me?.email } },
+        { title: vm.$gettext('AI drafts'), icon: mdiRobotOutline, value: { editor: AI_EDITOR } }
       ]
     },
     lang: {

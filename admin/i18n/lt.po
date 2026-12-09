@@ -16,6 +16,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Klaida transkribuojant failą"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Klaida verčiant tekstus"
 
@@ -31,11 +34,20 @@ msgstr "Klaida keičiant kalbą"
 msgid "The chat assistant is not available."
 msgstr "Pokalbių asistentas nepasiekiamas."
 
+msgid "Session expired"
+msgstr "Sesija baigėsi"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Atsakymas jau generuojamas. Palaukite, kol baigsis."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Per daug prašymų. Šiek tiek palaukite ir bandykite dar kartą."
+
+msgid "Error copying to clipboard"
+msgstr "Klaida kopijuojant į iškarpinę"
+
+msgid "Copied to clipboard"
+msgstr "Nukopijuota į iškarpinę"
 
 msgid "Open commands"
 msgstr "Atidaryti komandas"
@@ -85,59 +97,54 @@ msgstr "Iškirpti puslapį"
 msgid "Paste page"
 msgstr "Įklijuoti puslapį"
 
-msgid "Pages"
-msgstr "Puslapiai"
+msgid "Error adding access value"
+msgstr "Pridedant prieigos vertę įvyko klaida"
 
-msgid "Go to pages"
-msgstr "Eiti į puslapius"
+msgid "Add access value"
+msgstr "Pridėti prieigos vertę"
 
-msgid "Media"
-msgstr "Medija"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Eiti į mediją"
+msgid "Access value"
+msgstr "Prieigos vertė"
 
-msgid "Shared elements"
-msgstr "Bendri elementai"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Vaidmens pavadinimas, kurį galima priskirti puslapiams ir naudotojams"
 
-msgid "Go to shared elements"
-msgstr "Eiti į bendrus elementus"
+msgid "Cancel"
+msgstr "Atšaukti"
 
-msgid "Users"
-msgstr "Naudotojai"
+msgid "Add"
+msgstr "Pridėti"
 
-msgid "Go to users"
-msgstr "Eiti į naudotojus"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Esami apribojimai nekeičiami ir toliau nurodys visam laikui ištrintas "
+"prieigos vertes."
 
-msgid "All languages"
-msgstr "Visos kalbos"
+msgid "Error purging access values"
+msgstr "Klaida visam laikui trinant prieigos vertes"
 
-msgid "Selected languages"
-msgstr "Pasirinktos kalbos"
+msgid "Toggle selection"
+msgstr "Perjungti pasirinkimą"
 
-msgid "No languages"
-msgstr "Jokių kalbų"
+msgid "Purge"
+msgstr "Ištrinti visam laikui"
 
-msgid "Access roles updated"
-msgstr "Prieigos vaidmenys atnaujinti"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Galinės sistemos vaidmenys atnaujinti"
-
-msgid "Error updating access roles"
-msgstr "Klaida atnaujinant prieigos vaidmenis"
-
-msgid "Error updating CMS permissions"
-msgstr "Klaida atnaujinant CMS leidimus"
-
-msgid "User created"
-msgstr "Naudotojas sukurtas"
+msgid "No entries found"
+msgstr "Įrašų nerasta"
 
 msgid "Error creating user"
 msgstr "Klaida kuriant naudotoją"
 
-msgid "Error fetching access roles"
-msgstr "Gaunant prieigos vaidmenis įvyko klaida"
+msgid "User created"
+msgstr "Naudotojas sukurtas"
 
 msgid "Error fetching user access roles"
 msgstr "Gaunant naudotojo prieigos vaidmenis įvyko klaida"
@@ -185,14 +192,17 @@ msgstr "Redaguojamos kalbos"
 msgid "Languages of the pages, elements and files the user can change"
 msgstr "Puslapių, elementų ir failų, kuriuos naudotojas gali keisti, kalbos"
 
-msgid "No entries found"
-msgstr "Įrašų nerasta"
+msgid "Selected languages"
+msgstr "Pasirinktos kalbos"
 
 msgid "Actions"
 msgstr "Veiksmai"
 
 msgid "Close"
 msgstr "Uždaryti"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Kuo galiu jums padėti?"
@@ -209,11 +219,26 @@ msgstr "Rodyti pagalbą"
 msgid "Send"
 msgstr "Siųsti"
 
-msgid "Dictate"
-msgstr "Diktuoti"
-
 msgid "Help"
 msgstr "Pagalba"
+
+msgid "Failed to load user"
+msgstr "Nepavyko įkelti naudotojo"
+
+msgid "Logout failed"
+msgstr "Atsijungti nepavyko"
+
+msgid "Toggle light/dark mode"
+msgstr "Perjungti šviesų / tamsų režimą"
+
+msgid "Switch language"
+msgstr "Perjungti kalbą"
+
+msgid "User menu"
+msgstr "Naudotojo meniu"
+
+msgid "Logout"
+msgstr "Atsijungti"
 
 msgid "Used elements"
 msgstr "Naudoti elementai"
@@ -236,6 +261,9 @@ msgstr "redaktorius"
 msgid "created"
 msgstr "sukurta"
 
+msgid "verified"
+msgstr "patvirtinta"
+
 msgid "updated"
 msgstr "atnaujinta"
 
@@ -257,6 +285,9 @@ msgstr "Konfigūracija"
 msgid "Content"
 msgstr "Turinys"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Konfliktai iš „%{editor}“"
 
@@ -269,12 +300,6 @@ msgstr "Grąžinti"
 msgid "Changes"
 msgstr "Pakeitimai"
 
-msgid "Removed"
-msgstr "Pašalinta"
-
-msgid "Added"
-msgstr "Pridėta"
-
 msgid "Use theirs"
 msgstr "Naudoti jų versiją"
 
@@ -284,27 +309,11 @@ msgstr "Palikti mano versiją"
 msgid "Merge both"
 msgstr "Sujungti abi"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Atsakymas buvo nutrauktas ir gali būti neišsamus."
-
-msgid "Sorry, something went wrong."
-msgstr "Atsiprašome, kažkas nepavyko."
-
-msgid "Done"
-msgstr "Atlikta"
-
 msgid "AI Assistant"
 msgstr "AI asistentas"
 
 msgid "New chat"
 msgstr "Naujas pokalbis"
-
-msgid "Thinking ..."
-msgstr "Mąstoma ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Kopijuoti"
 
 msgid "Send a message ..."
 msgstr "Siųsti žinutę..."
@@ -315,11 +324,30 @@ msgstr "Pokalbio žinutė"
 msgid "Stop"
 msgstr "Sustabdyti"
 
+msgid "Thinking ..."
+msgstr "Mąstoma ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopijuoti"
+
 msgid "Go to"
 msgstr "Eiti į"
 
+msgid "Pages"
+msgstr "Puslapiai"
+
+msgid "Media"
+msgstr "Medija"
+
+msgid "Shared elements"
+msgstr "Bendri elementai"
+
 msgid "New"
 msgstr "Naujas"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Komandos"
@@ -339,9 +367,6 @@ msgstr "Paieška nepavyko, bandykite dar kartą"
 msgid "No results"
 msgstr "Rezultatų nėra"
 
-msgid "Purge"
-msgstr "Ištrinti visam laikui"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -353,11 +378,11 @@ msgstr[1] ""
 msgstr[2] ""
 "Šie %{num} įrašų bus ištrinti visam laikui ir jų nebus galima atkurti:"
 
-msgid "Cancel"
-msgstr "Atšaukti"
-
 msgid "Menu"
 msgstr "Meniu"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Peržiūrėti istoriją"
@@ -365,20 +390,35 @@ msgstr "Peržiūrėti istoriją"
 msgid "View merge changes"
 msgstr "Peržiūrėti sujungimo pakeitimus"
 
-msgid "Publish"
-msgstr "Paskelbti"
-
-msgid "Publish & Close"
-msgstr "Paskelbti ir uždaryti"
-
-msgid "Schedule"
-msgstr "Planuoti"
-
-msgid "Schedule & Close"
-msgstr "Planuoti ir uždaryti"
-
 msgid "Toggle side menu"
 msgstr "Perjungti šoninį meniu"
+
+msgid "Name"
+msgstr "Pavadinimas"
+
+msgid "Type"
+msgstr "Tipas"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Elementai"
+
+msgid "Versions"
+msgstr "Versijos"
+
+msgid "Published"
+msgstr "Paskelbta"
+
+msgid "Element"
+msgstr "Elementas"
+
+msgid "File"
+msgstr "Failas"
+
+msgid "Page"
+msgstr "Puslapis"
 
 msgid "yes"
 msgstr "taip"
@@ -386,29 +426,23 @@ msgstr "taip"
 msgid "no"
 msgstr "ne"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Klaida gaunant nuorodas"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Pavadinimas"
 
 msgid "Restricted"
 msgstr "Apribota"
 
-msgid "Elements"
-msgstr "Elementai"
+msgid "Used by"
+msgstr "Naudojamas"
 
-msgid "Type"
-msgstr "Tipas"
+msgid "Error recording audio"
+msgstr "Klaida įrašant garsą"
 
-msgid "Versions"
-msgstr "Versijos"
-
-msgid "Published"
-msgstr "Paskelbta"
+msgid "Dictate"
+msgstr "Diktuoti"
 
 msgid "Edit properties"
 msgstr "Redaguoti ypatybes"
@@ -438,44 +472,17 @@ msgstr ""
 msgid "Error adding shared element"
 msgstr "Klaida pridedant bendrą elementą"
 
-msgid "Error trashing shared element"
-msgstr "Klaida perkeliant bendrą elementą į šiukšliadėžę"
-
-msgid "Error restoring shared element"
-msgstr "Klaida atkuriant bendrą elementą"
-
-msgid "Error publishing shared element"
-msgstr "Klaida skelbiant bendrą elementą"
-
-msgid "Error purging shared element"
-msgstr "Klaida visam laikui trinant bendrą elementą"
-
-msgid "Error saving shared element"
-msgstr "Išsaugant bendrą elementą įvyko klaida"
-
-msgid "Error fetching shared elements"
-msgstr "Klaida gaunant bendrus elementus"
-
-msgid "Toggle selection"
-msgstr "Perjungti pasirinkimą"
+msgid "Reload elements"
+msgstr "Atnaujinti elementus"
 
 msgid "Add element"
 msgstr "Pridėti elementą"
-
-msgid "Reload elements"
-msgstr "Atnaujinti elementus"
 
 msgid "Translate"
 msgstr "Išversti"
 
 msgid "Generate text"
 msgstr "Generuoti tekstą"
-
-msgid "Updated by other editor"
-msgstr "Atnaujino kitas redaktorius"
-
-msgid "Overwritten"
-msgstr "Perrašyta"
 
 msgid "Mobile"
 msgstr "Mobilusis"
@@ -513,8 +520,35 @@ msgstr "Redaguoti"
 msgid "Remove"
 msgstr "Pašalinti"
 
-msgid "Error adding file %{path}"
-msgstr "Klaida pridedant failą %{path}"
+msgid "Unsupported file type"
+msgstr "Nepalaikomas failo tipas"
+
+msgid "Add files"
+msgstr "Pridėti failus"
+
+msgid "Add file"
+msgstr "Pridėti failą"
+
+msgid "Add files from URLs"
+msgstr "Failų pridėjimas iš URL adresų"
+
+msgid "Add file from URL"
+msgstr "Pridėti failą iš URL adreso"
+
+msgid "Create file"
+msgstr "Sukurti failą"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Įkelti failą"
+
+msgid "Drop files here"
+msgstr "Numeskite failus čia"
+
+msgid "Drop file here to upload"
+msgstr "Numeskite failą čia, kad įkeltumėte"
 
 msgid "Error creating file"
 msgstr "Klaida kuriant failą"
@@ -540,38 +574,11 @@ msgstr "Naudojami vaizdai"
 msgid "Select images"
 msgstr "Pasirinkite vaizdus"
 
-msgid "Error copying to clipboard"
-msgstr "Klaida kopijuojant į iškarpinę"
-
-msgid "Copied to clipboard"
-msgstr "Nukopijuota į iškarpinę"
-
 msgid "Error describing file"
 msgstr "Klaida aprašant failą"
 
-msgid "Error saving file"
-msgstr "Klaida išsaugant failą"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Transkripcija galima tik garso ir vaizdo failams"
-
-msgid "Name to find the file in the media list"
-msgstr "Pavadinimas, pagal kurį failas randamas medijos sąraše"
-
-msgid "Language of the file content, choose none if used in all languages"
-msgstr "Failo turinio kalba, pasirinkite nėra, jei naudojama visomis kalbomis"
-
-msgid "Copy URL"
-msgstr "Kopijuoti URL"
-
 msgid "Descriptions"
 msgstr "Aprašymai"
-
-msgid "Translate text"
-msgstr "Išversti tekstą"
-
-msgid "Generate description"
-msgstr "Generuoti aprašymą"
 
 msgid "Description (%{lang})"
 msgstr "Aprašymas (%{lang})"
@@ -582,94 +589,32 @@ msgstr ""
 "Alternatyvus tekstas ekrano skaitytuvams ir paieškos sistemoms, taip pat "
 "naudojamas kaip antraštinis tekstas"
 
-msgid "Transcriptions"
-msgstr "Transkripcijos"
+msgid "Translate text"
+msgstr "Išversti tekstą"
 
-msgid "Transcribe file content"
-msgstr "Transkribuoti failo turinį"
+msgid "Generate description"
+msgstr "Generuoti aprašymą"
 
-msgid "Transcription (%{lang})"
-msgstr "Transkripcija (%{lang})"
+msgid "Error saving file"
+msgstr "Klaida išsaugant failą"
 
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"Kalbamas tekstas WebVTT formatu, rodomas kaip subtitrai ir transkripcija"
+msgid "Name to find the file in the media list"
+msgstr "Pavadinimas, pagal kurį failas randamas medijos sąraše"
 
-msgid "Original ratio"
-msgstr "Pradinis santykis"
+msgid "Language of the file content, choose none if used in all languages"
+msgstr "Failo turinio kalba, pasirinkite nėra, jei naudojama visomis kalbomis"
 
-msgid "No ratio"
-msgstr "Nėra santykio"
-
-msgid "Square"
-msgstr "Kvadratinis"
+msgid "Copy URL"
+msgstr "Kopijuoti URL"
 
 msgid "Error downloading image"
 msgstr "Klaida atsisiunčiant paveikslėlį"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Klaida redaguojant vaizdą"
-
-msgid "Select area"
-msgstr "Pasirinkti sritį"
-
-msgid "Crop selected area"
-msgstr "Apkirpti pasirinktą sritį"
-
-msgid "Erase selected area"
-msgstr "Ištrinti pasirinktą sritį"
-
-msgid "Edit image"
-msgstr "Redaguoti vaizdą"
-
-msgid "Describe the changes"
-msgstr "Apibūdinkite pokyčius"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr ""
-"Aprašykite, kas turėtų būti pakeista vaizde, pvz., padarykite dangų mėlyną"
-
-msgid "Remove background"
-msgstr "Pašalinti foną"
-
-msgid "Expand image"
-msgstr "Išplėsti vaizdą"
-
-msgid "Upscale image"
-msgstr "Padidinti vaizdo skiriamąją gebą"
-
-msgid "Scale %{factor}"
-msgstr "Skalė %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Pasukti prieš laikrodžio rodyklę"
-
-msgid "Rotate clockwise"
-msgstr "Pasukti pagal laikrodžio rodyklę"
-
-msgid "Flip horizontally"
-msgstr "Apversti horizontaliai"
-
-msgid "Flip vertically"
-msgstr "Apversti vertikaliai"
-
-msgid "Convert to monochrome"
-msgstr "Paversti į nespalvotą"
-
-msgid "Download"
-msgstr "Atsisiųsti"
-
-msgid "Undo"
-msgstr "Anuliuoti"
-
-msgid "Previous edit"
-msgstr "Ankstesnis redagavimas"
-
-msgid "Original"
-msgstr "Originalas"
-
-msgid "No video element found"
-msgstr "Nerastas vaizdo įrašo elementas"
 
 msgid "Video not loaded yet"
 msgstr "Vaizdo įrašas dar neįkeltas"
@@ -698,44 +643,77 @@ msgstr "Naudoti kaip viršelio paveikslėlį"
 msgid "Upload cover image"
 msgstr "Įkelti viršelio paveikslėlį"
 
-msgid "Error trashing file"
-msgstr "Klaida perkeliant failą į šiukšliadėžę"
+msgid "Original ratio"
+msgstr "Pradinis santykis"
 
-msgid "Error restoring file"
-msgstr "Klaida atkuriant failą"
+msgid "No ratio"
+msgstr "Nėra santykio"
 
-msgid "Error publishing file"
-msgstr "Klaida skelbiant failą"
+msgid "Square"
+msgstr "Kvadratinis"
 
-msgid "Error purging file"
-msgstr "Klaida visam laikui trinant failą"
+msgid "Rotate counter-clockwise"
+msgstr "Pasukti prieš laikrodžio rodyklę"
 
-msgid "Error fetching files"
-msgstr "Klaida gaunant failus"
+msgid "Rotate clockwise"
+msgstr "Pasukti pagal laikrodžio rodyklę"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "Išverstas %{num} failo aprašymas"
-msgstr[1] "Išversti %{num} failų aprašymai"
-msgstr[2] "Išversta %{num} failų aprašymų"
+msgid "Flip horizontally"
+msgstr "Apversti horizontaliai"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
-msgstr "Klaida verčiant aprašymus po %{done} iš %{total} failų"
+msgid "Flip vertically"
+msgstr "Apversti vertikaliai"
 
-msgid "Error translating descriptions"
-msgstr "Klaida verčiant aprašymus"
+msgid "Convert to monochrome"
+msgstr "Paversti į nespalvotą"
 
-msgid "No missing descriptions to translate"
-msgstr "Nėra trūkstamų aprašymų, kuriuos reikėtų išversti"
+msgid "Select area"
+msgstr "Pasirinkti sritį"
 
-msgid "Translate descriptions"
-msgstr "Išversti aprašymus"
+msgid "Crop selected area"
+msgstr "Apkirpti pasirinktą sritį"
+
+msgid "Erase selected area"
+msgstr "Ištrinti pasirinktą sritį"
+
+msgid "Edit image"
+msgstr "Redaguoti vaizdą"
+
+msgid "Remove background"
+msgstr "Pašalinti foną"
+
+msgid "Expand image"
+msgstr "Išplėsti vaizdą"
+
+msgid "Upscale image"
+msgstr "Padidinti vaizdo skiriamąją gebą"
+
+msgid "Scale %{factor}x"
+msgstr ""
+
+msgid "Download"
+msgstr "Atsisiųsti"
+
+msgid "Undo"
+msgstr "Anuliuoti"
+
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Originalas"
 
 msgid "Reload files"
 msgstr "Atnaujinti failus"
 
 msgid "Grid view"
 msgstr "Tinklelio rodinys"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Protect access"
 msgstr "Apsaugoti prieigą"
@@ -745,8 +723,27 @@ msgstr ""
 "Failą gali atsisiųsti tik lankytojai, kuriems leidžiama peržiūrėti puslapį "
 "su šiuo failu"
 
-msgid "Add files"
-msgstr "Pridėti failus"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Transkripcijos"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkripcija (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Kalbamas tekstas WebVTT formatu, rodomas kaip subtitrai ir transkripcija"
+
+msgid "Transcribe file content"
+msgstr "Transkribuoti failo turinį"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Bent vienas URL yra ilgesnis nei 255 simboliai"
@@ -757,23 +754,20 @@ msgstr "Bent vienas failas nėra „%{mime}*“ tipo"
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Failas nėra „%{mime}*“ tipo"
 
-msgid "Add files from URLs"
-msgstr "Failų pridėjimas iš URL adresų"
-
-msgid "Add file"
-msgstr "Pridėti failą"
+msgid "Error adding file %{path}"
+msgstr "Klaida pridedant failą %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Įveskite po vieną URL vienoje eilutėje"
+
+msgid "Enter URL"
+msgstr "Įveskite URL adresą"
 
 msgid "URLs"
 msgstr "URL adresai"
 
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr "Failai atsisiunčiami iš šių URL adresų ir pridedami į medijos sąrašą"
-
-msgid "Enter URL"
-msgstr "Įveskite URL adresą"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr "Failas atsisiunčiamas iš šio URL adreso ir pridedamas į medijos sąrašą"
@@ -871,12 +865,6 @@ msgstr "Blokas pridėtas"
 msgid "Block removed"
 msgstr "Blokas pašalintas"
 
-msgid "Keep current position"
-msgstr "Išlaikyti dabartinę padėtį"
-
-msgid "Keep current value"
-msgstr "Išlaikyti dabartinę vertę"
-
 msgid "Previous version: Latest saved version"
 msgstr "Ankstesnė versija: naujausia išsaugota versija"
 
@@ -891,6 +879,12 @@ msgstr "Grąžinti pasirinktus pakeitimus"
 
 msgid "Restore previous version"
 msgstr "Atkurti ankstesnę versiją"
+
+msgid "Keep current position"
+msgstr "Išlaikyti dabartinę padėtį"
+
+msgid "Keep current value"
+msgstr "Išlaikyti dabartinę vertę"
 
 msgid "Previous value"
 msgstr "Ankstesnė vertė"
@@ -913,6 +907,9 @@ msgstr "Vaizdo peržiūra"
 msgid "Close preview"
 msgstr "Uždaryti peržiūrą"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Lentelės peržiūra"
 
@@ -922,17 +919,37 @@ msgstr[0] "Praleista %{num} eilutė"
 msgstr[1] "Praleistos %{num} eilutės"
 msgstr[2] "Praleista %{num} eilučių"
 
+msgid "Describe the changes"
+msgstr "Apibūdinkite pokyčius"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr ""
+"Aprašykite, kas turėtų būti pakeista vaizde, pvz., padarykite dangų mėlyną"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Pikselių, pridėtų prie šios vaizdo pusės, skaičius"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Viršuje"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Kairėje"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Dešinėje"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Apačioje"
+
 msgid "Close navigation"
 msgstr "Uždaryti navigaciją"
 
 msgid "Open navigation"
 msgstr "Atidaryti navigaciją"
-
-msgid "Delete"
-msgstr "Ištrinti"
-
-msgid "Restore"
-msgstr "Atkurti"
 
 msgid "Updated by another user"
 msgstr "Atnaujino kitas naudotojas"
@@ -983,6 +1000,9 @@ msgstr "Spartieji klavišai"
 msgid "Error changing page access"
 msgstr "Klaida keičiant prieigą prie puslapio"
 
+msgid "Error fetching access roles"
+msgstr "Gaunant prieigos vaidmenis įvyko klaida"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr ""
 "Prieigos pakeitimai įsigalioja iš karto pasibaigus talpyklos galiojimo laikui"
@@ -1009,17 +1029,20 @@ msgstr "Prieiga"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "Puslapį gali matyti tik lankytojai, turintys vieną iš šių vaidmenų"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Masiniai puslapių pakeitimai ribojami iki %{count} puslapių"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-msgid "Apply recursively"
-msgstr "Taikyti rekursyviai"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Taikyti prieigos nustatymus %{num} puslapiui."
+msgstr[1] "Taikyti prieigos nustatymus %{num} puslapiams."
+msgstr[2] "Taikyti prieigos nustatymus %{num} puslapių."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Taikyti pasirinktas ypatybes %{num} puslapiui."
-msgstr[1] "Taikyti pasirinktas ypatybes %{num} puslapiams."
-msgstr[2] "Taikyti pasirinktas ypatybes %{num} puslapių."
+msgid "Error fetching content elements"
+msgstr "Klaida gaunant turinio elementus"
 
 msgid "Change status"
 msgstr "Keisti būseną"
@@ -1090,37 +1113,34 @@ msgstr "Domenas"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Domenas, kuriame puslapis pasiekiamas, pvz., example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Įjungti"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Taikyti pasirinktas ypatybes %{num} puslapiui."
+msgstr[1] "Taikyti pasirinktas ypatybes %{num} puslapiams."
+msgstr[2] "Taikyti pasirinktas ypatybes %{num} puslapių."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Išjungti"
+msgid "Make shared"
+msgstr "Padaryti bendru"
 
-msgid "Clear cache"
-msgstr "Išvalyti talpyklą"
+msgid "Replace with local copy"
+msgstr "Pakeisti vietine kopija"
 
-msgid "Ignore changes"
-msgstr "Ignoruoti pakeitimus"
+msgctxt "text element"
+msgid "Split"
+msgstr "Padalyti"
 
-msgid "Delete this language"
-msgstr "Ištrinti šią kalbą"
+msgid "Merge"
+msgstr "Sujungti"
 
-msgid "Restore this language"
-msgstr "Atkurti šią kalbą"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Iškirpti"
 
-msgid "Purge language"
-msgstr "Ištrinti kalbą visam laikui"
+msgid "Paste"
+msgstr "Įklijuoti"
 
 msgid "Content element not found"
 msgstr "Nerastas turinio elementas"
-
-msgid "Not available for this content element"
-msgstr "Negalima šiam turinio elementui"
-
-msgid "Error splitting text"
-msgstr "Klaida skaidant tekstą"
 
 msgid "Describe the task you want to perform"
 msgstr "Aprašykite užduotį, kurią norite atlikti"
@@ -1137,40 +1157,8 @@ msgstr "AI gali papildyti arba patobulinti turinį pagal jūsų įvestus duomeni
 msgid "It can take a long time depending on the task and content size"
 msgstr "Priklausomai nuo užduoties ir turinio dydžio, tai gali užtrukti ilgai."
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Iškirpti"
-
-msgid "Paste"
-msgstr "Įklijuoti"
-
-msgid "Merge"
-msgstr "Sujungti"
-
 msgid "Move element"
 msgstr "Perkelti elementą"
-
-msgid "Paste before"
-msgstr "Įklijuoti prieš"
-
-msgid "Paste after"
-msgstr "Įklijuoti po"
-
-msgid "Insert before"
-msgstr "Įterpti prieš"
-
-msgid "Insert after"
-msgstr "Įterpti po"
-
-msgid "Make shared"
-msgstr "Padaryti bendru"
-
-msgid "Replace with local copy"
-msgstr "Pakeisti vietine kopija"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Padalyti"
 
 msgid "Double-click to edit"
 msgstr "Dukart spustelėkite norėdami redaguoti"
@@ -1180,6 +1168,9 @@ msgstr "Peržiūros režimas"
 
 msgid "Not CMS content"
 msgstr "Ne CMS turinys"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Išsami informacija"
@@ -1250,6 +1241,20 @@ msgstr "Atnaujinta"
 msgid "Error fetching translation states"
 msgstr "Klaida gaunant vertimų būsenas"
 
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Naršykite naudodami rodyklių klavišus. Norėdami pakeisti tvarką, spauskite "
+"„Alt“ ir rodyklių klavišus."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Perkelta į %{position} vietą iš %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Įtrauka sumažinta iki %{level} lygio, %{position} vieta iš %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Įtrauka padidinta iki %{level} lygio, %{position} vieta iš %{total}"
+
 msgid "Error adding root page"
 msgstr "Klaida pridedant šakninį puslapį"
 
@@ -1265,6 +1270,15 @@ msgstr "Klaida gaunant puslapius"
 msgid "Error searching pages"
 msgstr "Klaida ieškant puslapių"
 
+msgid "Reload page tree"
+msgstr "Atnaujinti puslapių medį"
+
+msgid "Add page"
+msgstr "Pridėti puslapį"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Verčiama %{done} iš %{total}"
+
 msgid "%{num} minute"
 msgid_plural "%{num} minutes"
 msgstr[0] "%{num} minutė"
@@ -1274,43 +1288,17 @@ msgstr[2] "%{num} minučių"
 msgid "Translating into %{langs}"
 msgstr "Verčiama į %{langs}"
 
-msgid "Add page"
-msgstr "Pridėti puslapį"
-
-msgid "Reload page tree"
-msgstr "Atnaujinti puslapių medį"
-
-msgid "Translating %{done} of %{total}"
-msgstr "Verčiama %{done} iš %{total}"
-
-msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
-msgstr ""
-"Naršykite naudodami rodyklių klavišus. Norėdami pakeisti tvarką, spauskite "
-"„Alt“ ir rodyklių klavišus."
-
-msgid "Moved to position %{position} of %{total}"
-msgstr "Perkelta į %{position} vietą iš %{total}"
-
-msgid "Outdented to level %{level}, position %{position} of %{total}"
-msgstr "Įtrauka sumažinta iki %{level} lygio, %{position} vieta iš %{total}"
-
-msgid "Indented to level %{level}, position %{position} of %{total}"
-msgstr "Įtrauka padidinta iki %{level} lygio, %{position} vieta iš %{total}"
-
 msgid "Toggle child nodes"
 msgstr "Perjungti dukterinius mazgus"
 
 msgid "Hidden in navigation"
 msgstr "Paslėpta navigacijoje"
 
+msgid "Restore"
+msgstr "Atkurti"
+
 msgid "Create"
 msgstr "Sukurti"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Taikyti prieigos nustatymus %{num} puslapiui."
-msgstr[1] "Taikyti prieigos nustatymus %{num} puslapiams."
-msgstr[2] "Taikyti prieigos nustatymus %{num} puslapių."
 
 msgid "Password"
 msgstr "Slaptažodis"
@@ -1321,14 +1309,20 @@ msgstr "Paslėpti slaptažodį"
 msgid "Show password"
 msgstr "Rodyti slaptažodį"
 
+msgid "Publish"
+msgstr "Paskelbti"
+
+msgid "Publish & Close"
+msgstr "Paskelbti ir uždaryti"
+
+msgid "Schedule"
+msgstr "Planuoti"
+
+msgid "Schedule & Close"
+msgstr "Planuoti ir uždaryti"
+
 msgid "You are not signed in yet"
 msgstr "Dar neprisijungėte"
-
-msgid "Session expired"
-msgstr "Sesija baigėsi"
-
-msgid "Logout"
-msgstr "Atsijungti"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1363,9 +1357,6 @@ msgstr "Tik elementai kalba %{lang}"
 
 msgid "Uncategorized"
 msgstr "Be kategorijos"
-
-msgid "Error fetching content elements"
-msgstr "Klaida gaunant turinio elementus"
 
 msgid "General"
 msgstr "Bendra"
@@ -1421,6 +1412,9 @@ msgstr "Nauja eilutė"
 msgid "Recall previous messages"
 msgstr "Grąžinti ankstesnes žinutes"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Eilutė %{row}, stulpelis %{col}"
+
 msgid "Translate into"
 msgstr "Versti į"
 
@@ -1458,20 +1452,17 @@ msgstr "Atmesti"
 msgid "Save & leave"
 msgstr "Išsaugoti ir išeiti"
 
-msgid "Failed to load user"
-msgstr "Nepavyko įkelti naudotojo"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Atsijungti nepavyko"
+msgid "Not available for this content element"
+msgstr "Negalima šiam turinio elementui"
 
-msgid "Toggle light/dark mode"
-msgstr "Perjungti šviesų / tamsų režimą"
+msgid "Error splitting text"
+msgstr "Klaida skaidant tekstą"
 
-msgid "Switch language"
-msgstr "Perjungti kalbą"
-
-msgid "User menu"
-msgstr "Naudotojo meniu"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Tobulinimo metu pakeisti elementai paliekami nepakeisti"
@@ -1479,11 +1470,14 @@ msgstr "Tobulinimo metu pakeisti elementai paliekami nepakeisti"
 msgid "Error refining content"
 msgstr "Klaida tikslinant turinį"
 
-msgid "Element not found"
-msgstr "Elementas nerastas"
-
 msgid "Element is already shared"
 msgstr "Elementas jau yra bendras"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Nepavyko padaryti elemento bendru"
@@ -1491,20 +1485,32 @@ msgstr "Nepavyko padaryti elemento bendru"
 msgid "Element is not shared"
 msgstr "Elementas nėra bendras"
 
-msgid "Element published successfully"
-msgstr "Elementas sėkmingai paskelbtas"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Elementas suplanuotas paskelbti %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Klaida skelbiant elementą"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Klaida skelbiant bendrą elementą"
+
+msgid "Error fetching file"
+msgstr "Klaida gaunant failą"
 
 msgid "File published successfully"
 msgstr "Failas paskelbtas sėkmingai"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Failas suplanuotas paskelbti %{date}"
+
+msgid "Error publishing file"
+msgstr "Klaida skelbiant failą"
+
+msgid "Error fetching page"
+msgstr "Klaida gaunant puslapį"
 
 msgid "Page published successfully"
 msgstr "Puslapis sėkmingai paskelbtas"
@@ -1527,26 +1533,14 @@ msgstr "Nėra versijos duomenų"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Yra neteisingų laukų, pirmiausia išspręskite klaidas"
 
-msgid "Error recording audio"
-msgstr "Klaida įrašant garsą"
-
 msgid "Value must be a hex color code"
 msgstr "Reikšmė turi būti šešiaženklis spalvos kodas"
 
 msgid "File is required"
 msgstr "Reikalingas failas"
 
-msgid "Add file from URL"
-msgstr "Pridėti failą iš URL adreso"
-
-msgid "Create file"
-msgstr "Sukurti failą"
-
-msgid "Upload file"
-msgstr "Įkelti failą"
-
-msgid "Drop file here to upload"
-msgstr "Numeskite failą čia, kad įkeltumėte"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "pavadinimas"
@@ -1554,20 +1548,35 @@ msgstr "pavadinimas"
 msgid "description"
 msgstr "aprašymas"
 
-msgid "Drop files here"
-msgstr "Numeskite failus čia"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Vieta žemėlapyje"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Spustelėkite žemėlapį, kad nustatytumėte vietą"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Išvalyti vietą"
 
 msgid "Value has invalid format"
 msgstr "Vertės formatas netinkamas"
+
+msgid "Insert before"
+msgstr "Įterpti prieš"
+
+msgid "Insert after"
+msgstr "Įterpti po"
 
 msgid "Move column"
 msgstr "Perkelti stulpelį"
@@ -1578,11 +1587,11 @@ msgstr "Veiksmai su stulpeliais"
 msgid "Move row"
 msgstr "Perkelti eilutę"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Eilutė %{row}, stulpelis %{col}"
-
 msgid "Row actions"
 msgstr "Eilutės veiksmai"
+
+msgid "Not a valid URL"
+msgstr "Netinkamas URL adresas"
 
 msgid "None"
 msgstr "Nėra"
@@ -1593,9 +1602,6 @@ msgstr "Remiama"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Netinkamas URL adresas"
-
 msgid "Invalid URL schema configuration"
 msgstr "Netinkama URL schemos konfigūracija"
 
@@ -1605,33 +1611,35 @@ msgstr "Nerasta puslapių"
 msgid "Link attribute"
 msgstr "Nuorodos atributas"
 
-msgid "Unsupported file type"
-msgstr "Nepalaikomas failo tipas"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Išversti aprašymus"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Išverstas %{num} failo aprašymas"
+msgstr[1] "Išversti %{num} failų aprašymai"
+msgstr[2] "Išversta %{num} failų aprašymų"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Klaida verčiant aprašymus po %{done} iš %{total} failų"
+
+msgid "Error translating descriptions"
+msgstr "Klaida verčiant aprašymus"
+
+msgid "No missing descriptions to translate"
+msgstr "Nėra trūkstamų aprašymų, kuriuos reikėtų išversti"
 
 msgid "Connection failed, please try again"
 msgstr "Nepavyko prisijungti, bandykite dar kartą"
 
 msgid "Login failed"
 msgstr "Prisijungti nepavyko"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Pikselių, pridėtų prie šios vaizdo pusės, skaičius"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Viršuje"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Kairėje"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Dešinėje"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Apačioje"
 
 msgid "Error erasing image part"
 msgstr "Klaida trinant vaizdo dalį"
@@ -1648,17 +1656,103 @@ msgstr "Klaida išplečiant vaizdą"
 msgid "Error upscaling image"
 msgstr "Klaida didinant vaizdo skiriamąją gebą"
 
+msgid "Error trashing page"
+msgstr "Klaida perkeliant puslapį į šiukšliadėžę"
+
+msgid "Error restoring page"
+msgstr "Klaida atkuriant puslapį"
+
+msgid "Error purging page"
+msgstr "Klaida visam laikui trinant puslapį"
+
+msgid "Error saving page"
+msgstr "Klaida išsaugant puslapį"
+
+msgid "Error trashing shared element"
+msgstr "Klaida perkeliant bendrą elementą į šiukšliadėžę"
+
+msgid "Error restoring shared element"
+msgstr "Klaida atkuriant bendrą elementą"
+
+msgid "Error purging shared element"
+msgstr "Klaida visam laikui trinant bendrą elementą"
+
+msgid "Error saving shared element"
+msgstr "Išsaugant bendrą elementą įvyko klaida"
+
+msgid "Error fetching shared elements"
+msgstr "Klaida gaunant bendrus elementus"
+
+msgid "Error trashing file"
+msgstr "Klaida perkeliant failą į šiukšliadėžę"
+
+msgid "Error restoring file"
+msgstr "Klaida atkuriant failą"
+
+msgid "Error purging file"
+msgstr "Klaida visam laikui trinant failą"
+
+msgid "Error fetching files"
+msgstr "Klaida gaunant failus"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "%{num} įrašas perkeltas į šiukšliadėžę"
 msgstr[1] "%{num} įrašai perkelti į šiukšliadėžę"
 msgstr[2] "%{num} įrašų perkelta į šiukšliadėžę"
 
-msgid "publish"
-msgstr "paskelbimas"
+msgid "Delete"
+msgstr "Ištrinti"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI gali sukurti puslapį ir turinį pagal jūsų įvestį ir pridėti jį prie "
+"puslapio medžio"
+
+msgid "Generate page based on prompt"
+msgstr "Generuoti puslapį pagal raginimą"
+
+msgid "view"
+msgstr "Rodinys"
+
+msgid "List"
+msgstr "Sąrašas"
+
+msgid "status"
+msgstr "būsena"
 
 msgid "All"
 msgstr "Visi"
+
+msgid "Enabled"
+msgstr "Įjungta"
+
+msgid "Hidden"
+msgstr "Paslėptas"
+
+msgid "Disabled"
+msgstr "Išjungta"
+
+msgid "cache"
+msgstr "talpykla"
+
+msgid "No cache"
+msgstr "Nėra talpyklos"
+
+msgid "translation"
+msgstr "vertimas"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"AI gali rasti ir tvarkyti bendrus elementus pagal jūsų įvestus duomenis"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "AI gali rasti ir tvarkyti medijos failus pagal jūsų įvestus duomenis"
+
+msgid "publish"
+msgstr "paskelbimas"
 
 msgid "Scheduled"
 msgstr "Suplanuota"
@@ -1678,14 +1772,14 @@ msgstr "Tik šiukšliadėžėje"
 msgid "Edited by me"
 msgstr "Mano redaguoti"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "kalbos"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Įtraukti pakeitimai iš %{editor}"
-
-msgid "No cache"
-msgstr "Nėra talpyklos"
 
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
@@ -1693,33 +1787,41 @@ msgstr[0] "%{num} valanda"
 msgstr[1] "%{num} valandos"
 msgstr[2] "%{num} valandų"
 
-msgid "Disabled"
-msgstr "Išjungta"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Įjungti"
 
-msgid "Enabled"
-msgstr "Įjungta"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Išjungti"
 
-msgid "Error saving page"
-msgstr "Klaida išsaugant puslapį"
+msgid "Clear cache"
+msgstr "Išvalyti talpyklą"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr "Puslapiai ištrinami kaip ištisi puslapiai tik jų pradine kalba"
 
-msgid "Error trashing page"
-msgstr "Klaida perkeliant puslapį į šiukšliadėžę"
+msgid "Ignore changes"
+msgstr "Ignoruoti pakeitimus"
+
+msgid "Delete this language"
+msgstr "Ištrinti šią kalbą"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Puslapiai pradine kalba ištrinami tik kaip ištisi puslapiai"
+
+msgid "Restore this language"
+msgstr "Atkurti šią kalbą"
+
+msgid "Purge language"
+msgstr "Ištrinti kalbą visam laikui"
 
 msgid "Error restoring language"
 msgstr "Klaida atkuriant kalbą"
 
-msgid "Error restoring page"
-msgstr "Klaida atkuriant puslapį"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr ""
 "Visi šių puslapių antriniai puslapiai taip pat bus ištrinti visam laikui."
-
-msgid "Error purging page"
-msgstr "Klaida visam laikui trinant puslapį"
 
 msgid "Cache cleared"
 msgstr "Talpykla išvalyta"
@@ -1739,6 +1841,9 @@ msgstr[0] "%{num} puslapio nepavyko atnaujinti"
 msgstr[1] "%{num} puslapių nepavyko atnaujinti"
 msgstr[2] "%{num} puslapių nepavyko atnaujinti"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Masiniai puslapių pakeitimai ribojami iki %{count} puslapių"
+
 msgid "Insert"
 msgstr "Įterpti"
 
@@ -1754,9 +1859,6 @@ msgstr "Po"
 msgid "Error inserting page"
 msgstr "Klaida įterpiant puslapį"
 
-msgid "Error fetching page"
-msgstr "Klaida gaunant puslapį"
-
 msgid "Error copying page"
 msgstr "Klaida kopijuojant puslapį"
 
@@ -1765,6 +1867,33 @@ msgstr "Klaida perkeliant puslapį"
 
 msgid "Page moved"
 msgstr "Puslapis perkeltas"
+
+msgid "Paste before"
+msgstr "Įklijuoti prieš"
+
+msgid "Paste after"
+msgstr "Įklijuoti po"
+
+msgid "Access roles updated"
+msgstr "Prieigos vaidmenys atnaujinti"
+
+msgid "Error updating access roles"
+msgstr "Klaida atnaujinant prieigos vaidmenis"
+
+msgid "Backend roles updated"
+msgstr "Galinės sistemos vaidmenys atnaujinti"
+
+msgid "Error updating CMS permissions"
+msgstr "Klaida atnaujinant CMS leidimus"
+
+msgid "All languages"
+msgstr "Visos kalbos"
+
+msgid "No languages"
+msgstr "Jokių kalbų"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Klaida tikrinant sesiją, bandykite dar kartą"
@@ -1814,6 +1943,18 @@ msgstr[0] "Leidžiama ne daugiau kaip %{num} eilutė"
 msgstr[1] "Leidžiamos ne daugiau kaip %{num} eilutės"
 msgstr[2] "Leidžiama ne daugiau kaip %{num} eilučių"
 
+msgid "Done"
+msgstr "Atlikta"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Atsakymas buvo nutrauktas ir gali būti neišsamus."
+
+msgid "Sorry, something went wrong."
+msgstr "Atsiprašome, kažkas nepavyko."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Neturite leidimo"
 
@@ -1837,6 +1978,21 @@ msgstr[2] "Nepavyko %{num} vertimų"
 
 msgid "Translation finished"
 msgstr "Vertimas baigtas"
+
+msgid "Users"
+msgstr "Naudotojai"
+
+msgid "Go to pages"
+msgstr "Eiti į puslapius"
+
+msgid "Go to media"
+msgstr "Eiti į mediją"
+
+msgid "Go to shared elements"
+msgstr "Eiti į bendrus elementus"
+
+msgid "Go to users"
+msgstr "Eiti į naudotojus"
 
 msgctxt "cs"
 msgid "main"
@@ -1918,9 +2074,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Jau yra"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr "Puslapiai pradine kalba ištrinami tik kaip ištisi puslapiai"
-
 msgid "Delete language"
 msgstr "Ištrinti kalbą"
 
@@ -1961,36 +2114,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Nėra ką versti, puslapis yra naujausias arba jau verčiamas"
 
-msgid "Error adding access value"
-msgstr "Pridedant prieigos vertę įvyko klaida"
+msgid "usage"
+msgstr "naudojimas"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Esami apribojimai nekeičiami ir toliau nurodys visam laikui ištrintas "
-"prieigos vertes."
+msgid "Used by pages"
+msgstr "Naudojama puslapiuose"
 
-msgid "Error purging access values"
-msgstr "Klaida visam laikui trinant prieigos vertes"
+msgid "Unused"
+msgstr "Nenaudojama"
 
 msgid "Roles"
 msgstr "Vaidmenys"
-
-msgid "Add access value"
-msgstr "Pridėti prieigos vertę"
-
-msgid "Access value"
-msgstr "Prieigos vertė"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Vaidmens pavadinimas, kurį galima priskirti puslapiams ir naudotojams"
-
-msgid "Add"
-msgstr "Pridėti"
-
-msgid "Error fetching element"
-msgstr "Klaida gaunant elementą"
 
 msgid "Element saved successfully"
 msgstr "Elementas sėkmingai išsaugotas"
@@ -1998,35 +2132,16 @@ msgstr "Elementas sėkmingai išsaugotas"
 msgid "Error saving element"
 msgstr "Klaida išsaugant elementą"
 
-msgid "Element"
-msgstr "Elementas"
+msgid "File saved successfully"
+msgstr "Failas sėkmingai išsaugotas"
 
-msgid "Used by"
-msgstr "Naudojamas"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr ""
-"AI gali rasti ir tvarkyti bendrus elementus pagal jūsų įvestus duomenis"
+msgid "Replace file"
+msgstr "Pakeisti failą"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Paspauskite Enter arba rodyklę, kad atidarytumėte AI asistentą ir "
 "patobulintumėte turinį pokalbyje"
-
-msgid "Error fetching file"
-msgstr "Klaida gaunant failą"
-
-msgid "File saved successfully"
-msgstr "Failas sėkmingai išsaugotas"
-
-msgid "File"
-msgstr "Failas"
-
-msgid "Replace file"
-msgstr "Pakeisti failą"
-
-msgid "AI can find and manage media files based on your input"
-msgstr "AI gali rasti ir tvarkyti medijos failus pagal jūsų įvestus duomenis"
 
 msgid "Invalid e-mail address"
 msgstr "Netinkamas el. pašto adresas"
@@ -2053,9 +2168,6 @@ msgstr "Palaukite, kol bus pakeista kalba"
 msgid "Page saved successfully"
 msgstr "Puslapis sėkmingai išsaugotas"
 
-msgid "Page"
-msgstr "Puslapis"
-
 msgid "Source"
 msgstr "Pradinė"
 
@@ -2066,45 +2178,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Rengyklė"
 
-msgid "view"
-msgstr "Rodinys"
+#~ msgid "Removed"
+#~ msgstr "Pašalinta"
 
-msgid "List"
-msgstr "Sąrašas"
+#~ msgid "Added"
+#~ msgstr "Pridėta"
 
-msgid "status"
-msgstr "būsena"
+#~ msgid "Updated by other editor"
+#~ msgstr "Atnaujino kitas redaktorius"
 
-msgid "Hidden"
-msgstr "Paslėptas"
+#~ msgid "Overwritten"
+#~ msgstr "Perrašyta"
 
-msgid "cache"
-msgstr "talpykla"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Transkripcija galima tik garso ir vaizdo failams"
 
-msgid "translation"
-msgstr "vertimas"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Skalė %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Generuoti puslapį pagal raginimą"
+#~ msgid "Previous edit"
+#~ msgstr "Ankstesnis redagavimas"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"AI gali sukurti puslapį ir turinį pagal jūsų įvestį ir pridėti jį prie "
-"puslapio medžio"
+#~ msgid "No video element found"
+#~ msgstr "Nerastas vaizdo įrašo elementas"
 
-msgid "usage"
-msgstr "naudojimas"
+#~ msgid "Apply recursively"
+#~ msgstr "Taikyti rekursyviai"
 
-msgid "Used by pages"
-msgstr "Naudojama puslapiuose"
+#~ msgid "Element not found"
+#~ msgstr "Elementas nerastas"
 
-msgid "Unused"
-msgstr "Nenaudojama"
+#~ msgid "Element published successfully"
+#~ msgstr "Elementas sėkmingai paskelbtas"
 
-msgid "verified"
-msgstr "patvirtinta"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Elementas suplanuotas paskelbti %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Klaida skelbiant elementą"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Klaida gaunant elementą"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Peržiūros ir apsilankymai"

@@ -15,6 +15,9 @@ msgstr ""
 msgid "Error transcribing file"
 msgstr "Fout bij het transcriberen van het bestand"
 
+msgid "Target language is required"
+msgstr ""
+
 msgid "Error translating texts"
 msgstr "Fout bij het vertalen van teksten"
 
@@ -30,11 +33,20 @@ msgstr "Fout bij het wisselen van taal"
 msgid "The chat assistant is not available."
 msgstr "De chatassistent is niet beschikbaar."
 
+msgid "Session expired"
+msgstr "Sessie verlopen"
+
 msgid "A response is already being generated. Please wait for it to finish."
 msgstr "Er wordt al een reactie gegenereerd. Wacht tot het klaar is."
 
 msgid "Too many requests. Please wait a moment and try again."
 msgstr "Te veel verzoeken. Wacht even en probeer het opnieuw."
+
+msgid "Error copying to clipboard"
+msgstr "Fout bij het kopiëren naar het klembord"
+
+msgid "Copied to clipboard"
+msgstr "Naar klembord gekopieerd"
 
 msgid "Open commands"
 msgstr "Opdrachten openen"
@@ -84,59 +96,54 @@ msgstr "Pagina knippen"
 msgid "Paste page"
 msgstr "Pagina plakken"
 
-msgid "Pages"
-msgstr "Pagina's"
+msgid "Error adding access value"
+msgstr "Fout bij toevoegen van toegangswaarde"
 
-msgid "Go to pages"
-msgstr "Ga naar pagina's"
+msgid "Add access value"
+msgstr "Toegangswaarde toevoegen"
 
-msgid "Media"
-msgstr "Media"
+msgid "%{label} ‒ %{hint}"
+msgstr ""
 
-msgid "Go to media"
-msgstr "Ga naar media"
+msgid "Access value"
+msgstr "Toegangswaarde"
 
-msgid "Shared elements"
-msgstr "Gedeelde elementen"
+msgid "Role name which can be assigned to pages and users"
+msgstr "Rolnaam die kan worden toegewezen aan pagina's en gebruikers"
 
-msgid "Go to shared elements"
-msgstr "Ga naar gedeelde elementen"
+msgid "Cancel"
+msgstr "Annuleren"
 
-msgid "Users"
-msgstr "Gebruikers"
+msgid "Add"
+msgstr "Toevoegen"
 
-msgid "Go to users"
-msgstr "Ga naar gebruikers"
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Bestaande beperkingen worden niet gewijzigd en blijven verwijzen naar de "
+"definitief verwijderde toegangswaarden."
 
-msgid "All languages"
-msgstr "Alle talen"
+msgid "Error purging access values"
+msgstr "Fout bij het definitief verwijderen van de toegangswaarden"
 
-msgid "Selected languages"
-msgstr "Geselecteerde talen"
+msgid "Toggle selection"
+msgstr "Selectie wijzigen"
 
-msgid "No languages"
-msgstr "Geen talen"
+msgid "Purge"
+msgstr "Definitief verwijderen"
 
-msgid "Access roles updated"
-msgstr "Toegangsrollen bijgewerkt"
+msgid "Select %{name}"
+msgstr ""
 
-msgid "Backend roles updated"
-msgstr "Backendrollen bijgewerkt"
-
-msgid "Error updating access roles"
-msgstr "Fout bij bijwerken van toegangsrollen"
-
-msgid "Error updating CMS permissions"
-msgstr "Fout bij het bijwerken van CMS-rechten"
-
-msgid "User created"
-msgstr "Gebruiker aangemaakt"
+msgid "No entries found"
+msgstr "Geen items gevonden"
 
 msgid "Error creating user"
 msgstr "Fout bij aanmaken van gebruiker"
 
-msgid "Error fetching access roles"
-msgstr "Fout bij ophalen van toegangsrollen"
+msgid "User created"
+msgstr "Gebruiker aangemaakt"
 
 msgid "Error fetching user access roles"
 msgstr "Fout bij ophalen van toegangsrollen van gebruiker"
@@ -184,14 +191,17 @@ msgid "Languages of the pages, elements and files the user can change"
 msgstr ""
 "Talen van de pagina's, elementen en bestanden die de gebruiker kan wijzigen"
 
-msgid "No entries found"
-msgstr "Geen items gevonden"
+msgid "Selected languages"
+msgstr "Geselecteerde talen"
 
 msgid "Actions"
 msgstr "Acties"
 
 msgid "Close"
 msgstr "Sluiten"
+
+msgid "%{question} %{hint}"
+msgstr ""
 
 msgid "What shall I do for you?"
 msgstr "Wat kan ik voor je doen?"
@@ -208,11 +218,26 @@ msgstr "Hulp tonen"
 msgid "Send"
 msgstr "Verzenden"
 
-msgid "Dictate"
-msgstr "Dicteren"
-
 msgid "Help"
 msgstr "Hulp"
+
+msgid "Failed to load user"
+msgstr "Kan gebruiker niet laden"
+
+msgid "Logout failed"
+msgstr "Afmelden mislukt"
+
+msgid "Toggle light/dark mode"
+msgstr "Schakelen tussen licht en donker"
+
+msgid "Switch language"
+msgstr "Taal wisselen"
+
+msgid "User menu"
+msgstr "Gebruikersmenu"
+
+msgid "Logout"
+msgstr "Uitloggen"
 
 msgid "Used elements"
 msgstr "Gebruikte elementen"
@@ -235,6 +260,9 @@ msgstr "redacteur"
 msgid "created"
 msgstr "aangemaakt"
 
+msgid "verified"
+msgstr "geverifieerd"
+
 msgid "updated"
 msgstr "bijgewerkt"
 
@@ -256,6 +284,9 @@ msgstr "Configuratie"
 msgid "Content"
 msgstr "Inhoud"
 
+msgid "%{label}: %{value}"
+msgstr ""
+
 msgid "Conflicts from %{editor}"
 msgstr "Conflicten met %{editor}"
 
@@ -268,12 +299,6 @@ msgstr "Terugzetten"
 msgid "Changes"
 msgstr "Wijzigingen"
 
-msgid "Removed"
-msgstr "Verwijderd"
-
-msgid "Added"
-msgstr "Toegevoegd"
-
 msgid "Use theirs"
 msgstr "Hun versie gebruiken"
 
@@ -283,27 +308,11 @@ msgstr "Mijn versie behouden"
 msgid "Merge both"
 msgstr "Beide samenvoegen"
 
-msgid "The response was interrupted and may be incomplete."
-msgstr "Het antwoord is onderbroken en is mogelijk onvolledig."
-
-msgid "Sorry, something went wrong."
-msgstr "Sorry, er is iets misgegaan."
-
-msgid "Done"
-msgstr "Klaar"
-
 msgid "AI Assistant"
 msgstr "AI-assistent"
 
 msgid "New chat"
 msgstr "Nieuwe chat"
-
-msgid "Thinking ..."
-msgstr "Denkt na ..."
-
-msgctxt "clipboard"
-msgid "Copy"
-msgstr "Kopiëren"
 
 msgid "Send a message ..."
 msgstr "Stuur een bericht..."
@@ -314,11 +323,30 @@ msgstr "Chatbericht"
 msgid "Stop"
 msgstr "Stop"
 
+msgid "Thinking ..."
+msgstr "Denkt na ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopiëren"
+
 msgid "Go to"
 msgstr "Ga naar"
 
+msgid "Pages"
+msgstr "Pagina's"
+
+msgid "Media"
+msgstr "Media"
+
+msgid "Shared elements"
+msgstr "Gedeelde elementen"
+
 msgid "New"
 msgstr "Nieuw"
+
+msgid "%{name} (%{lang})"
+msgstr ""
 
 msgid "Commands"
 msgstr "Opdrachten"
@@ -338,9 +366,6 @@ msgstr "Zoeken mislukt, probeer het opnieuw"
 msgid "No results"
 msgstr "Geen resultaten"
 
-msgid "Purge"
-msgstr "Definitief verwijderen"
-
 msgid "The following entry will be permanently deleted and cannot be restored:"
 msgid_plural ""
 "The following %{num} entries will be permanently deleted and cannot be "
@@ -351,11 +376,11 @@ msgstr[1] ""
 "De volgende %{num} items worden definitief verwijderd en kunnen niet worden "
 "hersteld:"
 
-msgid "Cancel"
-msgstr "Annuleren"
-
 msgid "Menu"
 msgstr "Menu"
+
+msgid "%{action} (%{keys})"
+msgstr ""
 
 msgid "View history"
 msgstr "Geschiedenis bekijken"
@@ -363,20 +388,35 @@ msgstr "Geschiedenis bekijken"
 msgid "View merge changes"
 msgstr "Wijzigingen in de samenvoeging bekijken"
 
-msgid "Publish"
-msgstr "Publiceren"
-
-msgid "Publish & Close"
-msgstr "Publiceren & sluiten"
-
-msgid "Schedule"
-msgstr "Inplannen"
-
-msgid "Schedule & Close"
-msgstr "Inplannen & sluiten"
-
 msgid "Toggle side menu"
 msgstr "Zijmenu in-/uitklappen"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Elements"
+msgstr "Elementen"
+
+msgid "Versions"
+msgstr "Versies"
+
+msgid "Published"
+msgstr "Gepubliceerd"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "File"
+msgstr "Bestand"
+
+msgid "Page"
+msgstr "Pagina"
 
 msgid "yes"
 msgstr "ja"
@@ -384,29 +424,23 @@ msgstr "ja"
 msgid "no"
 msgstr "nee"
 
+msgid "Error loading details"
+msgstr ""
+
 msgid "Error fetching references"
 msgstr "Fout bij het ophalen van verwijzingen"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Name"
-msgstr "Naam"
 
 msgid "Restricted"
 msgstr "Beperkt"
 
-msgid "Elements"
-msgstr "Elementen"
+msgid "Used by"
+msgstr "Gebruikt door"
 
-msgid "Type"
-msgstr "Type"
+msgid "Error recording audio"
+msgstr "Fout bij het opnemen van audio"
 
-msgid "Versions"
-msgstr "Versies"
-
-msgid "Published"
-msgstr "Gepubliceerd"
+msgid "Dictate"
+msgstr "Dicteren"
 
 msgid "Edit properties"
 msgstr "Eigenschappen bewerken"
@@ -435,44 +469,17 @@ msgstr ""
 msgid "Error adding shared element"
 msgstr "Fout bij het toevoegen van gedeeld element"
 
-msgid "Error trashing shared element"
-msgstr "Fout bij het verplaatsen van het gedeelde element naar de prullenbak"
-
-msgid "Error restoring shared element"
-msgstr "Fout bij het herstellen van gedeeld element"
-
-msgid "Error publishing shared element"
-msgstr "Fout bij het publiceren van gedeeld element"
-
-msgid "Error purging shared element"
-msgstr "Fout bij het definitief verwijderen van het gedeelde element"
-
-msgid "Error saving shared element"
-msgstr "Fout bij opslaan van gedeeld element"
-
-msgid "Error fetching shared elements"
-msgstr "Fout bij het ophalen van gedeelde elementen"
-
-msgid "Toggle selection"
-msgstr "Selectie wijzigen"
+msgid "Reload elements"
+msgstr "Elementen opnieuw laden"
 
 msgid "Add element"
 msgstr "Element toevoegen"
-
-msgid "Reload elements"
-msgstr "Elementen opnieuw laden"
 
 msgid "Translate"
 msgstr "Vertalen"
 
 msgid "Generate text"
 msgstr "Tekst genereren"
-
-msgid "Updated by other editor"
-msgstr "Bijgewerkt door een andere redacteur"
-
-msgid "Overwritten"
-msgstr "Overschreven"
 
 msgid "Mobile"
 msgstr "Mobiel"
@@ -510,8 +517,35 @@ msgstr "Bewerken"
 msgid "Remove"
 msgstr "Weghalen"
 
-msgid "Error adding file %{path}"
-msgstr "Fout bij het toevoegen van bestand %{path}"
+msgid "Unsupported file type"
+msgstr "Niet-ondersteund bestandstype"
+
+msgid "Add files"
+msgstr "Bestanden toevoegen"
+
+msgid "Add file"
+msgstr "Bestand toevoegen"
+
+msgid "Add files from URLs"
+msgstr "Bestanden van URL's toevoegen"
+
+msgid "Add file from URL"
+msgstr "Bestand toevoegen vanaf URL"
+
+msgid "Create file"
+msgstr "Bestand maken"
+
+msgid "Upload files"
+msgstr ""
+
+msgid "Upload file"
+msgstr "Bestand uploaden"
+
+msgid "Drop files here"
+msgstr "Zet hier bestanden neer"
+
+msgid "Drop file here to upload"
+msgstr "Zet het bestand hier neer om te uploaden"
 
 msgid "Error creating file"
 msgstr "Fout bij het maken van bestand"
@@ -539,20 +573,29 @@ msgstr "Gebruikte afbeeldingen"
 msgid "Select images"
 msgstr "Afbeeldingen selecteren"
 
-msgid "Error copying to clipboard"
-msgstr "Fout bij het kopiëren naar het klembord"
-
-msgid "Copied to clipboard"
-msgstr "Naar klembord gekopieerd"
-
 msgid "Error describing file"
 msgstr "Fout bij het beschrijven van het bestand"
 
+msgid "Descriptions"
+msgstr "Beschrijvingen"
+
+msgid "Description (%{lang})"
+msgstr "Beschrijving (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Alternatieve tekst voor schermlezers en zoekmachines, ook gebruikt als "
+"bijschrift"
+
+msgid "Translate text"
+msgstr "Tekst vertalen"
+
+msgid "Generate description"
+msgstr "Beschrijving genereren"
+
 msgid "Error saving file"
 msgstr "Fout bij het opslaan van het bestand"
-
-msgid "Transcription is only available for audio and video files"
-msgstr "Transcriptie is alleen beschikbaar voor audio- en videobestanden"
 
 msgid "Name to find the file in the media list"
 msgstr "Naam om het bestand te vinden in de medialijst"
@@ -564,113 +607,14 @@ msgstr ""
 msgid "Copy URL"
 msgstr "URL kopiëren"
 
-msgid "Descriptions"
-msgstr "Beschrijvingen"
-
-msgid "Translate text"
-msgstr "Tekst vertalen"
-
-msgid "Generate description"
-msgstr "Beschrijving genereren"
-
-msgid "Description (%{lang})"
-msgstr "Beschrijving (%{lang})"
-
-msgid ""
-"Alternative text for screen readers and search engines, also used as caption"
-msgstr ""
-"Alternatieve tekst voor schermlezers en zoekmachines, ook gebruikt als "
-"bijschrift"
-
-msgid "Transcriptions"
-msgstr "Transcripties"
-
-msgid "Transcribe file content"
-msgstr "Bestandsinhoud transcriberen"
-
-msgid "Transcription (%{lang})"
-msgstr "Transcriptie (%{lang})"
-
-msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
-msgstr ""
-"Gesproken tekst in WebVTT-formaat, weergegeven als ondertitels en transcript"
-
-msgid "Original ratio"
-msgstr "Originele verhouding"
-
-msgid "No ratio"
-msgstr "Geen verhouding"
-
-msgid "Square"
-msgstr "Vierkant"
-
 msgid "Error downloading image"
 msgstr "Fout bij downloaden van afbeelding"
 
+msgid "Error loading image editor"
+msgstr ""
+
 msgid "Error editing image"
 msgstr "Fout bij het bewerken van afbeelding"
-
-msgid "Select area"
-msgstr "Gebied selecteren"
-
-msgid "Crop selected area"
-msgstr "Geselecteerd gebied bijsnijden"
-
-msgid "Erase selected area"
-msgstr "Geselecteerd gebied wissen"
-
-msgid "Edit image"
-msgstr "Afbeelding bewerken"
-
-msgid "Describe the changes"
-msgstr "Beschrijf de wijzigingen"
-
-msgid "Describe what should be changed in the image, e.g. make the sky blue"
-msgstr ""
-"Beschrijf wat er in de afbeelding moet worden gewijzigd, bijv. de lucht "
-"blauw maken"
-
-msgid "Remove background"
-msgstr "Achtergrond verwijderen"
-
-msgid "Expand image"
-msgstr "Afbeelding uitbreiden"
-
-msgid "Upscale image"
-msgstr "Beeldresolutie verhogen"
-
-msgid "Scale %{factor}"
-msgstr "Schaal %{factor}"
-
-msgid "Rotate counter-clockwise"
-msgstr "Linksom draaien"
-
-msgid "Rotate clockwise"
-msgstr "Rechtsom draaien"
-
-msgid "Flip horizontally"
-msgstr "Horizontaal omklappen"
-
-msgid "Flip vertically"
-msgstr "Verticaal omklappen"
-
-msgid "Convert to monochrome"
-msgstr "Omzetten naar zwart-wit"
-
-msgid "Download"
-msgstr "Downloaden"
-
-msgid "Undo"
-msgstr "Ongedaan maken"
-
-msgid "Previous edit"
-msgstr "Vorige bewerking"
-
-msgid "Original"
-msgstr "Origineel"
-
-msgid "No video element found"
-msgstr "Geen video-element gevonden"
 
 msgid "Video not loaded yet"
 msgstr "Video nog niet geladen"
@@ -699,44 +643,76 @@ msgstr "Als omslagafbeelding gebruiken"
 msgid "Upload cover image"
 msgstr "Omslagafbeelding uploaden"
 
-msgid "Error trashing file"
-msgstr "Fout bij het verplaatsen van het bestand naar de prullenbak"
+msgid "Original ratio"
+msgstr "Originele verhouding"
 
-msgid "Error restoring file"
-msgstr "Fout bij het herstellen van bestand"
+msgid "No ratio"
+msgstr "Geen verhouding"
 
-msgid "Error publishing file"
-msgstr "Fout bij het publiceren van het bestand"
+msgid "Square"
+msgstr "Vierkant"
 
-msgid "Error purging file"
-msgstr "Fout bij het definitief verwijderen van het bestand"
+msgid "Rotate counter-clockwise"
+msgstr "Linksom draaien"
 
-msgid "Error fetching files"
-msgstr "Fout bij het ophalen van bestanden"
+msgid "Rotate clockwise"
+msgstr "Rechtsom draaien"
 
-msgid "Descriptions of %{num} file translated"
-msgid_plural "Descriptions of %{num} files translated"
-msgstr[0] "Beschrijvingen van %{num} bestand vertaald"
-msgstr[1] "Beschrijvingen van %{num} bestanden vertaald"
+msgid "Flip horizontally"
+msgstr "Horizontaal omklappen"
 
-msgid "Error translating descriptions after %{done} of %{total} files"
+msgid "Flip vertically"
+msgstr "Verticaal omklappen"
+
+msgid "Convert to monochrome"
+msgstr "Omzetten naar zwart-wit"
+
+msgid "Select area"
+msgstr "Gebied selecteren"
+
+msgid "Crop selected area"
+msgstr "Geselecteerd gebied bijsnijden"
+
+msgid "Erase selected area"
+msgstr "Geselecteerd gebied wissen"
+
+msgid "Edit image"
+msgstr "Afbeelding bewerken"
+
+msgid "Remove background"
+msgstr "Achtergrond verwijderen"
+
+msgid "Expand image"
+msgstr "Afbeelding uitbreiden"
+
+msgid "Upscale image"
+msgstr "Beeldresolutie verhogen"
+
+msgid "Scale %{factor}x"
 msgstr ""
-"Fout bij het vertalen van beschrijvingen na %{done} van %{total} bestanden"
 
-msgid "Error translating descriptions"
-msgstr "Fout bij het vertalen van beschrijvingen"
+msgid "Download"
+msgstr "Downloaden"
 
-msgid "No missing descriptions to translate"
-msgstr "Geen ontbrekende beschrijvingen om te vertalen"
+msgid "Undo"
+msgstr "Ongedaan maken"
 
-msgid "Translate descriptions"
-msgstr "Beschrijvingen vertalen"
+msgid "Previous edit %{num}"
+msgstr ""
+
+msgid "Original"
+msgstr "Origineel"
 
 msgid "Reload files"
 msgstr "Bestanden opnieuw laden"
 
 msgid "Grid view"
 msgstr "Roosterweergave"
+
+msgid "%{name}: used %{num} time"
+msgid_plural "%{name}: used %{num} times"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Protect access"
 msgstr "Beveiligen met paginatoegang"
@@ -746,8 +722,27 @@ msgstr ""
 "Alleen bezoekers die de pagina met het bestand mogen bekijken, kunnen het "
 "downloaden"
 
-msgid "Add files"
-msgstr "Bestanden toevoegen"
+msgid "Nothing to translate"
+msgstr ""
+
+msgid "Transcriptions"
+msgstr "Transcripties"
+
+msgid "Transcription (%{lang})"
+msgstr "Transcriptie (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Gesproken tekst in WebVTT-formaat, weergegeven als ondertitels en transcript"
+
+msgid "Transcribe file content"
+msgstr "Bestandsinhoud transcriberen"
+
+msgid "%{action}: %{option}"
+msgstr ""
+
+msgid "Ignored invalid URLs: %{urls}"
+msgstr ""
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Ten minste één URL is langer dan 255 tekens"
@@ -758,14 +753,14 @@ msgstr "Ten minste één bestand is niet van het type \"%{mime}*\"."
 msgid "The file is not of type \"%{mime}*\""
 msgstr "Het bestand is niet van het type \"%{mime}*\"."
 
-msgid "Add files from URLs"
-msgstr "Bestanden van URL's toevoegen"
-
-msgid "Add file"
-msgstr "Bestand toevoegen"
+msgid "Error adding file %{path}"
+msgstr "Fout bij het toevoegen van bestand %{path}"
 
 msgid "Enter one URL per line"
 msgstr "Voer één URL per regel in"
+
+msgid "Enter URL"
+msgstr "URL invoeren"
 
 msgid "URLs"
 msgstr "URL's"
@@ -773,9 +768,6 @@ msgstr "URL's"
 msgid "Files are downloaded from these URLs and added to the media list"
 msgstr ""
 "Bestanden worden gedownload van deze URL's en toegevoegd aan de medialijst"
-
-msgid "Enter URL"
-msgstr "URL invoeren"
 
 msgid "The file is downloaded from this URL and added to the media list"
 msgstr ""
@@ -868,12 +860,6 @@ msgstr "Blok toegevoegd"
 msgid "Block removed"
 msgstr "Blok verwijderd"
 
-msgid "Keep current position"
-msgstr "Huidige positie behouden"
-
-msgid "Keep current value"
-msgstr "Huidige waarde behouden"
-
 msgid "Previous version: Latest saved version"
 msgstr "Vorige versie: Laatst opgeslagen versie"
 
@@ -888,6 +874,12 @@ msgstr "Geselecteerde wijzigingen terugzetten"
 
 msgid "Restore previous version"
 msgstr "Vorige versie herstellen"
+
+msgid "Keep current position"
+msgstr "Huidige positie behouden"
+
+msgid "Keep current value"
+msgstr "Huidige waarde behouden"
 
 msgid "Previous value"
 msgstr "Vorige waarde"
@@ -910,6 +902,9 @@ msgstr "Afbeeldingsvoorbeeld"
 msgid "Close preview"
 msgstr "Voorbeeld sluiten"
 
+msgid "%{label} · %{name}"
+msgstr ""
+
 msgid "Table preview"
 msgstr "Tabelvoorbeeld"
 
@@ -918,17 +913,38 @@ msgid_plural "%{num} rows omitted"
 msgstr[0] "%{num} rij weggelaten"
 msgstr[1] "%{num} rijen weggelaten"
 
+msgid "Describe the changes"
+msgstr "Beschrijf de wijzigingen"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr ""
+"Beschrijf wat er in de afbeelding moet worden gewijzigd, bijv. de lucht "
+"blauw maken"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Aantal pixels toegevoegd aan deze zijde van de afbeelding"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Boven"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Links"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Rechts"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Onder"
+
 msgid "Close navigation"
 msgstr "Navigatie sluiten"
 
 msgid "Open navigation"
 msgstr "Navigatie openen"
-
-msgid "Delete"
-msgstr "Verwijderen"
-
-msgid "Restore"
-msgstr "Herstellen"
 
 msgid "Updated by another user"
 msgstr "Bijgewerkt door een andere gebruiker"
@@ -979,6 +995,9 @@ msgstr "Sneltoetsen"
 msgid "Error changing page access"
 msgstr "Fout bij wijzigen van paginatoegang"
 
+msgid "Error fetching access roles"
+msgstr "Fout bij ophalen van toegangsrollen"
+
 msgid "Access changes take effect immediately after cache expiry"
 msgstr ""
 "Toegangswijzigingen worden onmiddellijk van kracht nadat de cache is verlopen"
@@ -1005,16 +1024,18 @@ msgstr "Toegang"
 msgid "Only visitors with one of these roles can view the page"
 msgstr "Alleen bezoekers met een van deze rollen kunnen de pagina bekijken"
 
-msgid "Page bulk changes are limited to %{count} pages"
-msgstr "Bulkbewerkingen voor pagina's zijn beperkt tot %{count} pagina's"
+msgid "Apply recursively (%{num})"
+msgid_plural "Apply recursively (%{num})"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Apply recursively"
-msgstr "Recursief toepassen"
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Toegangsinstellingen toepassen op %{num} pagina."
+msgstr[1] "Toegangsinstellingen toepassen op %{num} pagina's."
 
-msgid "Apply the selected properties to %{num} page."
-msgid_plural "Apply the selected properties to %{num} pages."
-msgstr[0] "Pas de geselecteerde eigenschappen toe op %{num} pagina."
-msgstr[1] "Pas de geselecteerde eigenschappen toe op %{num} pagina's."
+msgid "Error fetching content elements"
+msgstr "Fout bij het ophalen van inhoudselementen"
 
 msgid "Change status"
 msgstr "Status wijzigen"
@@ -1085,37 +1106,33 @@ msgstr "Domein"
 msgid "Domain the page is available at, e.g. example.com"
 msgstr "Domein waarop de pagina beschikbaar is, bijv. example.com"
 
-msgctxt "page status"
-msgid "Enable"
-msgstr "Inschakelen"
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Pas de geselecteerde eigenschappen toe op %{num} pagina."
+msgstr[1] "Pas de geselecteerde eigenschappen toe op %{num} pagina's."
 
-msgctxt "page status"
-msgid "Disable"
-msgstr "Uitschakelen"
+msgid "Make shared"
+msgstr "Gedeeld maken"
 
-msgid "Clear cache"
-msgstr "Cache wissen"
+msgid "Replace with local copy"
+msgstr "Vervangen door lokale kopie"
 
-msgid "Ignore changes"
-msgstr "Wijzigingen negeren"
+msgctxt "text element"
+msgid "Split"
+msgstr "Splitsen"
 
-msgid "Delete this language"
-msgstr "Deze taal verwijderen"
+msgid "Merge"
+msgstr "Samenvoegen"
 
-msgid "Restore this language"
-msgstr "Deze taal herstellen"
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Knippen"
 
-msgid "Purge language"
-msgstr "Taal definitief verwijderen"
+msgid "Paste"
+msgstr "Plakken"
 
 msgid "Content element not found"
 msgstr "Inhoudselement niet gevonden"
-
-msgid "Not available for this content element"
-msgstr "Niet beschikbaar voor dit inhoudselement"
-
-msgid "Error splitting text"
-msgstr "Fout bij het splitsen van tekst"
 
 msgid "Describe the task you want to perform"
 msgstr "Beschrijf de taak die je wilt uitvoeren"
@@ -1132,40 +1149,8 @@ msgstr "AI kan inhoud toevoegen of verbeteren op basis van jouw invoer"
 msgid "It can take a long time depending on the task and content size"
 msgstr "Het kan lang duren, afhankelijk van de taak en de inhoudsgrootte"
 
-msgctxt "clipboard"
-msgid "Cut"
-msgstr "Knippen"
-
-msgid "Paste"
-msgstr "Plakken"
-
-msgid "Merge"
-msgstr "Samenvoegen"
-
 msgid "Move element"
 msgstr "Element verplaatsen"
-
-msgid "Paste before"
-msgstr "Plakken vóór"
-
-msgid "Paste after"
-msgstr "Plakken na"
-
-msgid "Insert before"
-msgstr "Invoegen vóór"
-
-msgid "Insert after"
-msgstr "Invoegen na"
-
-msgid "Make shared"
-msgstr "Gedeeld maken"
-
-msgid "Replace with local copy"
-msgstr "Vervangen door lokale kopie"
-
-msgctxt "text element"
-msgid "Split"
-msgstr "Splitsen"
 
 msgid "Double-click to edit"
 msgstr "Dubbelklik om te bewerken"
@@ -1175,6 +1160,9 @@ msgstr "Voorbeeldmodus"
 
 msgid "Not CMS content"
 msgstr "Geen CMS-inhoud"
+
+msgid "Page preview"
+msgstr ""
 
 msgid "Detail"
 msgstr "Detail"
@@ -1246,38 +1234,6 @@ msgstr "Up-to-date"
 msgid "Error fetching translation states"
 msgstr "Fout bij het ophalen van de vertaalstatussen"
 
-msgid "Error adding root page"
-msgstr "Fout bij het toevoegen van rootpagina"
-
-msgid "Error translating page"
-msgstr "Fout bij het vertalen van de pagina"
-
-msgid "Error adding language"
-msgstr "Fout bij het toevoegen van de taal"
-
-msgid "Error fetching pages"
-msgstr "Fout bij het ophalen van pagina's"
-
-msgid "Error searching pages"
-msgstr "Fout bij het zoeken naar pagina's"
-
-msgid "%{num} minute"
-msgid_plural "%{num} minutes"
-msgstr[0] "%{num} minuut"
-msgstr[1] "%{num} minuten"
-
-msgid "Translating into %{langs}"
-msgstr "Wordt vertaald naar %{langs}"
-
-msgid "Add page"
-msgstr "Pagina toevoegen"
-
-msgid "Reload page tree"
-msgstr "Paginaboom opnieuw laden"
-
-msgid "Translating %{done} of %{total}"
-msgstr "%{done} van %{total} vertalen"
-
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Gebruik de pijltjestoetsen om te navigeren. Druk op Alt in combinatie met de "
@@ -1294,19 +1250,49 @@ msgid "Indented to level %{level}, position %{position} of %{total}"
 msgstr ""
 "Inspringing vergroot tot niveau %{level}, positie %{position} van %{total}"
 
+msgid "Error adding root page"
+msgstr "Fout bij het toevoegen van rootpagina"
+
+msgid "Error translating page"
+msgstr "Fout bij het vertalen van de pagina"
+
+msgid "Error adding language"
+msgstr "Fout bij het toevoegen van de taal"
+
+msgid "Error fetching pages"
+msgstr "Fout bij het ophalen van pagina's"
+
+msgid "Error searching pages"
+msgstr "Fout bij het zoeken naar pagina's"
+
+msgid "Reload page tree"
+msgstr "Paginaboom opnieuw laden"
+
+msgid "Add page"
+msgstr "Pagina toevoegen"
+
+msgid "Translating %{done} of %{total}"
+msgstr "%{done} van %{total} vertalen"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} minuut"
+msgstr[1] "%{num} minuten"
+
+msgid "Translating into %{langs}"
+msgstr "Wordt vertaald naar %{langs}"
+
 msgid "Toggle child nodes"
 msgstr "Onderliggende knooppunten in-/uitklappen"
 
 msgid "Hidden in navigation"
 msgstr "Verborgen in navigatie"
 
+msgid "Restore"
+msgstr "Herstellen"
+
 msgid "Create"
 msgstr "Aanmaken"
-
-msgid "Apply access settings to %{num} page."
-msgid_plural "Apply access settings to %{num} pages."
-msgstr[0] "Toegangsinstellingen toepassen op %{num} pagina."
-msgstr[1] "Toegangsinstellingen toepassen op %{num} pagina's."
 
 msgid "Password"
 msgstr "Wachtwoord"
@@ -1317,14 +1303,20 @@ msgstr "Wachtwoord verbergen"
 msgid "Show password"
 msgstr "Wachtwoord weergeven"
 
+msgid "Publish"
+msgstr "Publiceren"
+
+msgid "Publish & Close"
+msgstr "Publiceren & sluiten"
+
+msgid "Schedule"
+msgstr "Inplannen"
+
+msgid "Schedule & Close"
+msgstr "Inplannen & sluiten"
+
 msgid "You are not signed in yet"
 msgstr "Je bent nog niet ingelogd"
-
-msgid "Session expired"
-msgstr "Sessie verlopen"
-
-msgid "Logout"
-msgstr "Uitloggen"
 
 msgid ""
 "Please sign in again in the new tab and return here to continue. Your "
@@ -1361,9 +1353,6 @@ msgstr "Alleen elementen in %{lang}"
 
 msgid "Uncategorized"
 msgstr "Ongecategoriseerd"
-
-msgid "Error fetching content elements"
-msgstr "Fout bij het ophalen van inhoudselementen"
 
 msgid "General"
 msgstr "Algemeen"
@@ -1419,6 +1408,9 @@ msgstr "Nieuwe regel"
 msgid "Recall previous messages"
 msgstr "Eerdere berichten terughalen"
 
+msgid "Row %{row}, column %{col}"
+msgstr "Rij %{row}, kolom %{col}"
+
 msgid "Translate into"
 msgstr "Vertalen naar"
 
@@ -1457,20 +1449,17 @@ msgstr "Verwerpen"
 msgid "Save & leave"
 msgstr "Opslaan en verlaten"
 
-msgid "Failed to load user"
-msgstr "Kan gebruiker niet laden"
+msgid "Select at least two text, code or heading elements"
+msgstr ""
 
-msgid "Logout failed"
-msgstr "Afmelden mislukt"
+msgid "Not available for this content element"
+msgstr "Niet beschikbaar voor dit inhoudselement"
 
-msgid "Toggle light/dark mode"
-msgstr "Schakelen tussen licht en donker"
+msgid "Error splitting text"
+msgstr "Fout bij het splitsen van tekst"
 
-msgid "Switch language"
-msgstr "Taal wisselen"
-
-msgid "User menu"
-msgstr "Gebruikersmenu"
+msgid "The element was changed while splitting, please split it again"
+msgstr ""
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr ""
@@ -1479,11 +1468,14 @@ msgstr ""
 msgid "Error refining content"
 msgstr "Fout bij het verfijnen van inhoud"
 
-msgid "Element not found"
-msgstr "Element niet gevonden"
-
 msgid "Element is already shared"
 msgstr "Element is al gedeeld"
+
+msgid "The element was removed before sharing finished"
+msgstr ""
+
+msgid "The element was changed while sharing, please share it again"
+msgstr ""
 
 msgid "Unable to make element shared"
 msgstr "Kan element niet gedeeld maken"
@@ -1491,20 +1483,32 @@ msgstr "Kan element niet gedeeld maken"
 msgid "Element is not shared"
 msgstr "Element wordt niet gedeeld"
 
-msgid "Element published successfully"
-msgstr "Element succesvol gepubliceerd"
+msgid "Error fetching shared element"
+msgstr ""
 
-msgid "Element scheduled for publishing at %{date}"
-msgstr "Element gepland voor publicatie op %{date}"
+msgid "Shared element published successfully"
+msgstr ""
 
-msgid "Error publishing element"
-msgstr "Fout bij het publiceren van element"
+msgid "Shared element scheduled for publishing at %{date}"
+msgstr ""
+
+msgid "Error publishing shared element"
+msgstr "Fout bij het publiceren van gedeeld element"
+
+msgid "Error fetching file"
+msgstr "Fout bij het ophalen van het bestand"
 
 msgid "File published successfully"
 msgstr "Bestand succesvol gepubliceerd"
 
 msgid "File scheduled for publishing at %{date}"
 msgstr "Bestand gepland voor publicatie op %{date}"
+
+msgid "Error publishing file"
+msgstr "Fout bij het publiceren van het bestand"
+
+msgid "Error fetching page"
+msgstr "Fout bij het ophalen van pagina"
 
 msgid "Page published successfully"
 msgstr "Pagina succesvol gepubliceerd"
@@ -1527,26 +1531,14 @@ msgstr "Geen versiegegevens beschikbaar"
 msgid "There are invalid fields, please resolve the errors first"
 msgstr "Er zijn ongeldige velden, los de fouten eerst op"
 
-msgid "Error recording audio"
-msgstr "Fout bij het opnemen van audio"
-
 msgid "Value must be a hex color code"
 msgstr "De waarde moet een hexadecimale kleurcode zijn"
 
 msgid "File is required"
 msgstr "Bestand is vereist"
 
-msgid "Add file from URL"
-msgstr "Bestand toevoegen vanaf URL"
-
-msgid "Create file"
-msgstr "Bestand maken"
-
-msgid "Upload file"
-msgstr "Bestand uploaden"
-
-msgid "Drop file here to upload"
-msgstr "Zet het bestand hier neer om te uploaden"
+msgid "Edit %{name}"
+msgstr ""
 
 msgid "name"
 msgstr "naam"
@@ -1554,20 +1546,35 @@ msgstr "naam"
 msgid "description"
 msgstr "beschrijving"
 
-msgid "Drop files here"
-msgstr "Zet hier bestanden neer"
+msgid "Maximum number of images reached"
+msgstr ""
 
 msgid "Map location"
 msgstr "Kaartlocatie"
 
+msgid "%{label}: Click the map to set the location"
+msgstr ""
+
 msgid "Click the map to set the location"
 msgstr "Klik op de kaart om de locatie in te stellen"
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
 
 msgid "Clear location"
 msgstr "Locatie wissen"
 
 msgid "Value has invalid format"
 msgstr "Waarde heeft een ongeldig formaat"
+
+msgid "Insert before"
+msgstr "Invoegen vóór"
+
+msgid "Insert after"
+msgstr "Invoegen na"
 
 msgid "Move column"
 msgstr "Kolom verplaatsen"
@@ -1578,11 +1585,11 @@ msgstr "Acties in kolommen"
 msgid "Move row"
 msgstr "Rij verplaatsen"
 
-msgid "Row %{row}, column %{col}"
-msgstr "Rij %{row}, kolom %{col}"
-
 msgid "Row actions"
 msgstr "Rijacties"
+
+msgid "Not a valid URL"
+msgstr "Geen geldige URL"
 
 msgid "None"
 msgstr "Geen"
@@ -1593,9 +1600,6 @@ msgstr "Gesponsord"
 msgid "Nofollow"
 msgstr "Nofollow"
 
-msgid "Not a valid URL"
-msgstr "Geen geldige URL"
-
 msgid "Invalid URL schema configuration"
 msgstr "Ongeldige URL-schemaconfiguratie"
 
@@ -1605,33 +1609,35 @@ msgstr "Er zijn geen pagina's gevonden"
 msgid "Link attribute"
 msgstr "Linkattribuut"
 
-msgid "Unsupported file type"
-msgstr "Niet-ondersteund bestandstype"
+msgid "Error loading file details"
+msgstr ""
+
+msgid "Canvas can not be encoded"
+msgstr ""
+
+msgid "Translate descriptions"
+msgstr "Beschrijvingen vertalen"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Beschrijvingen van %{num} bestand vertaald"
+msgstr[1] "Beschrijvingen van %{num} bestanden vertaald"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr ""
+"Fout bij het vertalen van beschrijvingen na %{done} van %{total} bestanden"
+
+msgid "Error translating descriptions"
+msgstr "Fout bij het vertalen van beschrijvingen"
+
+msgid "No missing descriptions to translate"
+msgstr "Geen ontbrekende beschrijvingen om te vertalen"
 
 msgid "Connection failed, please try again"
 msgstr "Verbinding mislukt, probeer het opnieuw"
 
 msgid "Login failed"
 msgstr "Inloggen mislukt"
-
-msgid "Number of pixels added at this side of the image"
-msgstr "Aantal pixels toegevoegd aan deze zijde van de afbeelding"
-
-msgctxt "image edge"
-msgid "Top"
-msgstr "Boven"
-
-msgctxt "image edge"
-msgid "Left"
-msgstr "Links"
-
-msgctxt "image edge"
-msgid "Right"
-msgstr "Rechts"
-
-msgctxt "image edge"
-msgid "Bottom"
-msgstr "Onder"
 
 msgid "Error erasing image part"
 msgstr "Fout bij het wissen van afbeeldingsgedeelte"
@@ -1648,16 +1654,101 @@ msgstr "Fout bij het uitbreiden van de afbeelding"
 msgid "Error upscaling image"
 msgstr "Fout bij het verhogen van de beeldresolutie"
 
+msgid "Error trashing page"
+msgstr "Fout bij het verplaatsen van de pagina naar de prullenbak"
+
+msgid "Error restoring page"
+msgstr "Fout bij het herstellen van pagina"
+
+msgid "Error purging page"
+msgstr "Fout bij het definitief verwijderen van de pagina"
+
+msgid "Error saving page"
+msgstr "Fout bij het opslaan van pagina"
+
+msgid "Error trashing shared element"
+msgstr "Fout bij het verplaatsen van het gedeelde element naar de prullenbak"
+
+msgid "Error restoring shared element"
+msgstr "Fout bij het herstellen van gedeeld element"
+
+msgid "Error purging shared element"
+msgstr "Fout bij het definitief verwijderen van het gedeelde element"
+
+msgid "Error saving shared element"
+msgstr "Fout bij opslaan van gedeeld element"
+
+msgid "Error fetching shared elements"
+msgstr "Fout bij het ophalen van gedeelde elementen"
+
+msgid "Error trashing file"
+msgstr "Fout bij het verplaatsen van het bestand naar de prullenbak"
+
+msgid "Error restoring file"
+msgstr "Fout bij het herstellen van bestand"
+
+msgid "Error purging file"
+msgstr "Fout bij het definitief verwijderen van het bestand"
+
+msgid "Error fetching files"
+msgstr "Fout bij het ophalen van bestanden"
+
 msgid "Moved to trash"
 msgid_plural "%{num} entries moved to trash"
 msgstr[0] "Naar de prullenbak verplaatst"
 msgstr[1] "%{num} items naar de prullenbak verplaatst"
 
-msgid "publish"
-msgstr "publiceren"
+msgid "Delete"
+msgstr "Verwijderen"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI kan een pagina en inhoud maken op basis van jouw invoer en deze toevoegen "
+"aan de paginaboom"
+
+msgid "Generate page based on prompt"
+msgstr "Pagina genereren op basis van prompt"
+
+msgid "view"
+msgstr "Weergave"
+
+msgid "List"
+msgstr "Lijst"
+
+msgid "status"
+msgstr "status"
 
 msgid "All"
 msgstr "Alle"
+
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
+msgid "Hidden"
+msgstr "Verborgen"
+
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+msgid "cache"
+msgstr "cache"
+
+msgid "No cache"
+msgstr "Geen cache"
+
+msgid "translation"
+msgstr "vertaling"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr "AI kan gedeelde elementen vinden en beheren op basis van jouw invoer"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "AI kan mediabestanden vinden en beheren op basis van jouw invoer"
+
+msgid "publish"
+msgstr "publiceren"
 
 msgid "Scheduled"
 msgstr "Gepland"
@@ -1677,47 +1768,56 @@ msgstr "Alleen in de prullenbak"
 msgid "Edited by me"
 msgstr "Bewerkt door mij"
 
+msgid "AI drafts"
+msgstr ""
+
 msgid "languages"
 msgstr "talen"
 
 msgid "Merged with changes from %{editor}"
 msgstr "Samengevoegd met wijzigingen van %{editor}"
 
-msgid "No cache"
-msgstr "Geen cache"
-
 msgid "%{num} hour"
 msgid_plural "%{num} hours"
 msgstr[0] "%{num} uur"
 msgstr[1] "%{num} uur"
 
-msgid "Disabled"
-msgstr "Uitgeschakeld"
+msgctxt "page status"
+msgid "Enable"
+msgstr "Inschakelen"
 
-msgid "Enabled"
-msgstr "Ingeschakeld"
+msgctxt "page status"
+msgid "Disable"
+msgstr "Uitschakelen"
 
-msgid "Error saving page"
-msgstr "Fout bij het opslaan van pagina"
+msgid "Clear cache"
+msgstr "Cache wissen"
 
 msgid "Pages are deleted as whole pages in their source language only"
 msgstr ""
 "Pagina's worden alleen als volledige pagina's in hun brontaal verwijderd"
 
-msgid "Error trashing page"
-msgstr "Fout bij het verplaatsen van de pagina naar de prullenbak"
+msgid "Ignore changes"
+msgstr "Wijzigingen negeren"
+
+msgid "Delete this language"
+msgstr "Deze taal verwijderen"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr ""
+"Pagina's in hun brontaal worden alleen als volledige pagina's verwijderd"
+
+msgid "Restore this language"
+msgstr "Deze taal herstellen"
+
+msgid "Purge language"
+msgstr "Taal definitief verwijderen"
 
 msgid "Error restoring language"
 msgstr "Fout bij het herstellen van de taal"
 
-msgid "Error restoring page"
-msgstr "Fout bij het herstellen van pagina"
-
 msgid "All subpages of these pages will be purged as well."
 msgstr "Alle subpagina's van deze pagina's worden ook definitief verwijderd."
-
-msgid "Error purging page"
-msgstr "Fout bij het definitief verwijderen van de pagina"
 
 msgid "Cache cleared"
 msgstr "Cache gewist"
@@ -1735,6 +1835,9 @@ msgid_plural "%{num} pages could not be updated"
 msgstr[0] "%{num} pagina kon niet worden bijgewerkt"
 msgstr[1] "%{num} pagina's konden niet worden bijgewerkt"
 
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Bulkbewerkingen voor pagina's zijn beperkt tot %{count} pagina's"
+
 msgid "Insert"
 msgstr "Invoegen"
 
@@ -1750,9 +1853,6 @@ msgstr "Erna"
 msgid "Error inserting page"
 msgstr "Fout bij het invoegen van pagina"
 
-msgid "Error fetching page"
-msgstr "Fout bij het ophalen van pagina"
-
 msgid "Error copying page"
 msgstr "Fout bij het kopiëren van pagina"
 
@@ -1761,6 +1861,33 @@ msgstr "Fout bij het verplaatsen van pagina"
 
 msgid "Page moved"
 msgstr "Pagina verplaatst"
+
+msgid "Paste before"
+msgstr "Plakken vóór"
+
+msgid "Paste after"
+msgstr "Plakken na"
+
+msgid "Access roles updated"
+msgstr "Toegangsrollen bijgewerkt"
+
+msgid "Error updating access roles"
+msgstr "Fout bij bijwerken van toegangsrollen"
+
+msgid "Backend roles updated"
+msgstr "Backendrollen bijgewerkt"
+
+msgid "Error updating CMS permissions"
+msgstr "Fout bij het bijwerken van CMS-rechten"
+
+msgid "All languages"
+msgstr "Alle talen"
+
+msgid "No languages"
+msgstr "Geen talen"
+
+msgid "Error fetching backend roles"
+msgstr ""
 
 msgid "Error checking the session, please try again"
 msgstr "Fout bij het controleren van de sessie, probeer het opnieuw"
@@ -1804,6 +1931,18 @@ msgid_plural "At most %{num} rows are allowed"
 msgstr[0] "Maximaal %{num} rij is toegestaan"
 msgstr[1] "Maximaal %{num} rijen zijn toegestaan"
 
+msgid "Done"
+msgstr "Klaar"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Het antwoord is onderbroken en is mogelijk onvolledig."
+
+msgid "Sorry, something went wrong."
+msgstr "Sorry, er is iets misgegaan."
+
+msgid "The selection is too large for the clipboard"
+msgstr ""
+
 msgid "Permission denied"
 msgstr "Toestemming geweigerd"
 
@@ -1826,6 +1965,21 @@ msgstr[1] "%{num} vertalingen mislukt"
 
 msgid "Translation finished"
 msgstr "Vertaling voltooid"
+
+msgid "Users"
+msgstr "Gebruikers"
+
+msgid "Go to pages"
+msgstr "Ga naar pagina's"
+
+msgid "Go to media"
+msgstr "Ga naar media"
+
+msgid "Go to shared elements"
+msgstr "Ga naar gedeelde elementen"
+
+msgid "Go to users"
+msgstr "Ga naar gebruikers"
 
 msgctxt "cs"
 msgid "main"
@@ -1907,10 +2061,6 @@ msgctxt "ai"
 msgid "Already exists"
 msgstr "Bestaat al"
 
-msgid "Pages in their source language are deleted as whole pages only"
-msgstr ""
-"Pagina's in hun brontaal worden alleen als volledige pagina's verwijderd"
-
 msgid "Delete language"
 msgstr "Taal verwijderen"
 
@@ -1949,36 +2099,17 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Niets te vertalen, de pagina is actueel of wordt al vertaald"
 
-msgid "Error adding access value"
-msgstr "Fout bij toevoegen van toegangswaarde"
+msgid "usage"
+msgstr "gebruik"
 
-msgid ""
-"Existing restrictions are not changed and will continue to reference the "
-"purged access values."
-msgstr ""
-"Bestaande beperkingen worden niet gewijzigd en blijven verwijzen naar de "
-"definitief verwijderde toegangswaarden."
+msgid "Used by pages"
+msgstr "Gebruikt door pagina's"
 
-msgid "Error purging access values"
-msgstr "Fout bij het definitief verwijderen van de toegangswaarden"
+msgid "Unused"
+msgstr "Ongebruikt"
 
 msgid "Roles"
 msgstr "Rollen"
-
-msgid "Add access value"
-msgstr "Toegangswaarde toevoegen"
-
-msgid "Access value"
-msgstr "Toegangswaarde"
-
-msgid "Role name which can be assigned to pages and users"
-msgstr "Rolnaam die kan worden toegewezen aan pagina's en gebruikers"
-
-msgid "Add"
-msgstr "Toevoegen"
-
-msgid "Error fetching element"
-msgstr "Fout bij het ophalen van element"
 
 msgid "Element saved successfully"
 msgstr "Element succesvol opgeslagen"
@@ -1986,34 +2117,16 @@ msgstr "Element succesvol opgeslagen"
 msgid "Error saving element"
 msgstr "Fout bij het opslaan van het element"
 
-msgid "Element"
-msgstr "Element"
+msgid "File saved successfully"
+msgstr "Bestand succesvol opgeslagen"
 
-msgid "Used by"
-msgstr "Gebruikt door"
-
-msgid "AI can find and manage shared elements based on your input"
-msgstr "AI kan gedeelde elementen vinden en beheren op basis van jouw invoer"
+msgid "Replace file"
+msgstr "Bestand vervangen"
 
 msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
 msgstr ""
 "Druk op Enter of de pijl om de AI-assistent te openen en de inhoud in een "
 "chat te verfijnen"
-
-msgid "Error fetching file"
-msgstr "Fout bij het ophalen van het bestand"
-
-msgid "File saved successfully"
-msgstr "Bestand succesvol opgeslagen"
-
-msgid "File"
-msgstr "Bestand"
-
-msgid "Replace file"
-msgstr "Bestand vervangen"
-
-msgid "AI can find and manage media files based on your input"
-msgstr "AI kan mediabestanden vinden en beheren op basis van jouw invoer"
 
 msgid "Invalid e-mail address"
 msgstr "Ongeldig e-mailadres"
@@ -2040,9 +2153,6 @@ msgstr "Wacht tot de taal is gewisseld"
 msgid "Page saved successfully"
 msgstr "Pagina succesvol opgeslagen"
 
-msgid "Page"
-msgstr "Pagina"
-
 msgid "Source"
 msgstr "Bron"
 
@@ -2053,45 +2163,47 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
 
-msgid "view"
-msgstr "Weergave"
+#~ msgid "Removed"
+#~ msgstr "Verwijderd"
 
-msgid "List"
-msgstr "Lijst"
+#~ msgid "Added"
+#~ msgstr "Toegevoegd"
 
-msgid "status"
-msgstr "status"
+#~ msgid "Updated by other editor"
+#~ msgstr "Bijgewerkt door een andere redacteur"
 
-msgid "Hidden"
-msgstr "Verborgen"
+#~ msgid "Overwritten"
+#~ msgstr "Overschreven"
 
-msgid "cache"
-msgstr "cache"
+#~ msgid "Transcription is only available for audio and video files"
+#~ msgstr "Transcriptie is alleen beschikbaar voor audio- en videobestanden"
 
-msgid "translation"
-msgstr "vertaling"
+#~ msgid "Scale %{factor}"
+#~ msgstr "Schaal %{factor}"
 
-msgid "Generate page based on prompt"
-msgstr "Pagina genereren op basis van prompt"
+#~ msgid "Previous edit"
+#~ msgstr "Vorige bewerking"
 
-msgid ""
-"AI can create a page and content based on your input and add it to the page "
-"tree"
-msgstr ""
-"AI kan een pagina en inhoud maken op basis van jouw invoer en deze toevoegen "
-"aan de paginaboom"
+#~ msgid "No video element found"
+#~ msgstr "Geen video-element gevonden"
 
-msgid "usage"
-msgstr "gebruik"
+#~ msgid "Apply recursively"
+#~ msgstr "Recursief toepassen"
 
-msgid "Used by pages"
-msgstr "Gebruikt door pagina's"
+#~ msgid "Element not found"
+#~ msgstr "Element niet gevonden"
 
-msgid "Unused"
-msgstr "Ongebruikt"
+#~ msgid "Element published successfully"
+#~ msgstr "Element succesvol gepubliceerd"
 
-msgid "verified"
-msgstr "geverifieerd"
+#~ msgid "Element scheduled for publishing at %{date}"
+#~ msgstr "Element gepland voor publicatie op %{date}"
+
+#~ msgid "Error publishing element"
+#~ msgstr "Fout bij het publiceren van element"
+
+#~ msgid "Error fetching element"
+#~ msgstr "Fout bij het ophalen van element"
 
 #~ msgid "Views & Visits"
 #~ msgstr "Weergaven en bezoeken"
