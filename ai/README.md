@@ -158,7 +158,7 @@ The "Translate" action in the admin page list and in the page editor creates or 
 
 A translation is marked as "Needs update" when its source page is published with changes or when an old version of the translation is restored. "Ignore changes" marks it as up to date again without changing its content.
 
-Large pages are split into several provider calls and all calls of a tenant are limited by `CMS_AI_RATELIMIT` (calls per minute). Jobs exceeding the limit are delayed instead of failing, while rate limit, overload and connection errors of the provider are retried after 10 seconds, 1 minute and 5 minutes.
+Large pages are split into several provider calls and all calls of a tenant are limited by `CMS_AI_RATELIMIT` (calls per minute). Jobs exceeding the limit are delayed instead of failing, while rate limit, overload and connection errors of the provider are retried several times with growing delays.
 
 ### Excluding content from translation
 
@@ -215,17 +215,17 @@ php artisan queue:work --queue=cms-agents
 
 ### Triggers
 
-- **Schedule**: A cron expression in server time like `0 6 * * 1` (Mondays at 6:00). Runs missed while the agent was busy or the daily limit was reached aren't caught up, runs missed by a stopped or delayed scheduler only if they were due within the last hour.
-- **Content changes**: The selected events like `page.published` or `file.added` collect the changed items, one per item with its latest change. Changes are collected and passed to the next run of the agent, whatever started it, so a series of saves starts the agent only once. Collected changes start the agent when no change was made for five minutes, after 15 minutes at the latest, and the newest 20 items are passed to the run while the others are only counted. Changes made by agents don't start agents. Removing an event or switching the agent off drops the collected changes of it.
+- **Schedule**: A cron expression in the application timezone (`app.timezone`) like `0 6 * * 1` (Mondays at 6:00). Runs missed while the agent was busy or the daily limit was reached aren't caught up, runs missed by a stopped or delayed scheduler only if they were due within the last hour.
+- **Content changes**: The selected events like `page.published` or `file.added` collect the changed items and pass them to the next run of the agent, so a series of saves starts the agent only once. Collected changes start the agent when no change was made for five minutes, after 15 minutes at the latest, and the newest 20 items are passed to the run while the others are only counted. Changes made by agents don't start agents. Removing an event or switching the agent off drops the collected changes of it.
 - **Manual**: "Run now" in the admin, `runAgent` or the `run-agent` MCP tool start an agent even if it's switched off.
 
 ### Permissions and drafts
 
 An agent acts as the editor who saved it last, with the permissions of that editor at the time of the run, and the AI provider gets access to all content this editor can see. Its changes are saved as drafts by the editor "AI draft", so they can be reviewed, published or reverted in the page history like other changes. Agents can't publish, move, delete or restore content.
 
-Items, outputs, tool calls and errors of a run are only shown to the editor the agent acted as, while others see its status and usage only. If a run fails, the editor is notified by mail if the editor name is an e-mail address, and the agent is switched off after three failed runs in a row since it was last saved. Runs whose queue job was lost, e.g. because the queue was cleared, are marked as failed when the agent starts the next time or by the hourly check of `cms:agents` if they didn't finish within a day, or longer if all retries of a run may take longer. Jobs of crashed workers are handed out again by the queue.
+Items, outputs, tool calls and errors of a run are only shown to the editor the agent acted as, while others see its status and usage only. If a run fails, the editor is notified by mail if the editor name is an e-mail address, and the agent is switched off after three failed runs in a row since it was last saved. Runs which don't finish within a day, e.g. because the queue was cleared, are marked as failed.
 
-**Note:** Content read by an agent may contain instructions which try to make the AI provider do something else (prompt injection). Changed items are passed as data, not as instructions, but this can't prevent it completely, so review the drafts of agents before publishing them. Therefore, content changes only trigger an agent if the editor who made them has at least the permissions of the agent owner to add and save pages and elements (`page:add`, `page:save`, `element:add`, `element:save`) and may write the same languages. Changes by the owner and by the server, e.g. scheduled publishing, always trigger the agent, also if an editor with fewer permissions saved the published version and scheduled its publishing. Changes collected before another editor saves the agent are discarded.
+**Note:** Content read by an agent may contain instructions which try to make the AI provider do something else (prompt injection). Changed items are passed as data, not as instructions, but this can't prevent it completely, so review the drafts of agents before publishing them. Therefore, content changes only trigger an agent if the editor who made them has at least the permissions of the agent owner to add and save pages and elements (`page:add`, `page:save`, `element:add`, `element:save`) and may write the same languages. Changes by the owner and by the server, e.g. scheduled publishing, always trigger the agent, also if an editor with fewer permissions saved the published version and scheduled its publishing. If another editor saves the agent, the changes collected until then are discarded.
 
 This only limits who can trigger an agent, not what it reads: agents of all triggers read content written by any editor, so an editor with fewer permissions can still place instructions in content which an agent run later reads with the permissions of its owner. Let agents act as editors whose permissions match the task, e.g. a dedicated user which can only save the pages and elements the agent should change, especially if editors with different permissions work on the same site, and review the drafts of agents before publishing them.
 
@@ -274,7 +274,7 @@ php artisan cms:agents
 php artisan cms:agents --tenant=demo
 ```
 
-The command is scheduled every minute if agents are enabled, so it doesn't need to be run manually. Calling it less often doesn't reduce the number of runs, it only delays them. Without `--tenant`, the agents of all tenants are started. Use `--tenant=` for the default (empty) tenant.
+The command is scheduled every minute if agents are enabled, so it doesn't need to be run manually. Without `--tenant`, the agents of all tenants are started. Use `--tenant=` for the default (empty) tenant.
 
 ## License
 
