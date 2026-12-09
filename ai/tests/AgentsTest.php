@@ -282,7 +282,7 @@ class AgentsTest extends AiTestAbstract
     {
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
         $editor = $this->user( 'other@example.com', \Aimeos\Cms\Permission::all() );
-        Agent::whereKey( $agent->id )->update( ['user_id' => 'missing'] );
+        Agent::whereKey( $agent->id )->update( ['user_id' => '999999'] );
 
         try {
             Auth::setUser( $editor->fresh() );
@@ -499,9 +499,9 @@ class AgentsTest extends AiTestAbstract
         $added = false;
         $db = \Aimeos\Cms\DB::connection();
 
-        // simulates a change committed by another editor after the changes were read
+        // simulates a change committed by another editor after the changes were read, SQL Server uses "select top 20"
         $db->listen( function( $query ) use ( $agent, &$added ) {
-            if( !$added && str_starts_with( str_replace( ['"', '`', '[', ']'], '', $query->sql ), 'select item_type, item_id, item_path, item_action' ) )
+            if( !$added && str_contains( str_replace( ['"', '`', '[', ']'], '', $query->sql ), 'item_type, item_id, item_path, item_action, updated_at from' ) )
             {
                 $added = true;
                 $this->changes()->insert( [
