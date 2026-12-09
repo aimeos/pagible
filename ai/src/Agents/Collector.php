@@ -11,6 +11,9 @@ use Aimeos\Cms\DB;
 use Aimeos\Cms\Events\Change;
 use Aimeos\Cms\Models\Agent;
 use Aimeos\Cms\Models\AgentRun;
+use Aimeos\Cms\Models\Element;
+use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Tenancy;
 use Illuminate\Database\Query\Builder;
 
@@ -23,7 +26,7 @@ final class Collector
     /**
      * Seconds without changes after which the collected changes are passed to the agent.
      */
-    public const DEBOUNCE = 120;
+    public const DEBOUNCE = 300;
 
     /**
      * Maximum number of changed items passed to a run, the others are only counted.
@@ -36,7 +39,12 @@ final class Collector
     public const MAXWAIT = 15;
 
     /**
-     * Maximum length of the item paths, the length of the item_path column.
+     * Models of the content types stored as morph types of the changed items.
+     */
+    private const MODELS = ['page' => Page::class, 'element' => Element::class, 'file' => File::class];
+
+    /**
+     * Maximum length of the item paths, the length of the path column.
      */
     private const PATHLEN = 255;
 
@@ -60,7 +68,7 @@ final class Collector
                 foreach( $events as $event )
                 {
                     [$type, $action] = explode( '.', (string) $event, 2 );
-                    $listened->orWhere( fn( Builder $item ) => $item->where( 'item_type', $type )->where( 'item_action', $action ) );
+                    $listened->orWhere( fn( Builder $item ) => $item->where( 'changeable_type', self::MODELS[$type] ?? $type )->where( 'action', $action ) );
                 }
             } ) )
             ->delete();
@@ -106,10 +114,10 @@ final class Collector
                     $rows[$agent['id'] . ':' . $change->contentType . ':' . $change->id] = [
                         'tenant_id' => $tenant,
                         'agent_id' => $agent['id'],
-                        'item_type' => $change->contentType,
-                        'item_id' => $change->id,
-                        'item_path' => $change->path !== null ? mb_substr( $change->path, 0, self::PATHLEN ) : null,
-                        'item_action' => $change->action,
+                        'changeable_type' => self::MODELS[$change->contentType] ?? $change->contentType,
+                        'changeable_id' => $change->id,
+                        'path' => $change->path !== null ? mb_substr( $change->path, 0, self::PATHLEN ) : null,
+                        'action' => $change->action,
                         'created_at' => $now,
                         'updated_at' => $now,
                     ];
@@ -118,7 +126,7 @@ final class Collector
         }
 
         foreach( array_chunk( array_values( $rows ), DB::batchSize( 8 ) ) as $chunk ) {
-            self::query()->upsert( $chunk, ['agent_id', 'item_type', 'item_id'], ['item_path', 'item_action', 'updated_at'] );
+            self::query()->upsert( $chunk, ['agent_id', 'changeable_type', 'changeable_id'], ['path', 'action', 'updated_at'] );
         }
     }
 
@@ -137,17 +145,18 @@ final class Collector
 
         // the locking read waits for uncommitted changes and returns their latest state
         $rows = ( clone $query )->orderByDesc( 'updated_at' )->limit( self::MAXITEMS )->lockForUpdate()
-            ->get( ['item_type', 'item_id', 'item_path', 'item_action', 'updated_at'] );
+            ->get( ['changeable_type', 'changeable_id', 'path', 'action', 'updated_at'] );
 
         if( $rows->isEmpty() ) {
             return;
         }
 
         $run->items = array_map( fn( object $row ) => [
-            'type' => (string) $row->item_type,
-            'id' => (string) $row->item_id,
-            'path' => isset( $row->item_path ) ? (string) $row->item_path : null,
-            'action' => (string) $row->item_action,
+            // the AI and the admin use the content types
+            'type' => (string) ( array_search( $row->changeable_type, self::MODELS, true ) ?: $row->changeable_type ),
+            'id' => (string) $row->changeable_id,
+            'path' => isset( $row->path ) ? (string) $row->path : null,
+            'action' => (string) $row->action,
         ], array_values( array_reverse( $rows->all() ) ) );
 
         // the read rows are the newest ones, so all rows up to the newest read one are passed or skipped,

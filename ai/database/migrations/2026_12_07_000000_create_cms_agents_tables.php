@@ -74,13 +74,14 @@ return new class extends Migration
         $schema->create( 'cms_agent_changes', function( Blueprint $table ) {
             $table->string( 'tenant_id', 250 );
             $table->foreignUuid( 'agent_id' )->constrained( 'cms_agents' )->cascadeOnDelete();
-            $table->string( 'item_type', 10 );
-            $table->uuid( 'item_id' );
-            $table->string( 'item_path' )->nullable();
-            $table->string( 'item_action', 10 );
+            // changed page, element or file, the type is the model class like in cms_versions
+            $table->string( 'changeable_type', 50 );
+            $table->uuid( 'changeable_id' );
+            $table->string( 'path' )->nullable();
+            $table->string( 'action', 10 );
             $table->timestamps();
 
-            $table->primary( ['agent_id', 'item_type', 'item_id'] );
+            $table->primary( ['agent_id', 'changeable_type', 'changeable_id'] );
             // newest changes of an agent for Collector::take() and the times for Collector::ready()
             $table->index( ['agent_id', 'updated_at', 'created_at'], 'idx_cms_agent_changes_agent_updated_created' );
         } );

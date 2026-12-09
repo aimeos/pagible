@@ -216,7 +216,7 @@ php artisan queue:work --queue=cms-agents
 ### Triggers
 
 - **Schedule**: A cron expression in server time like `0 6 * * 1` (Mondays at 6:00). Runs missed while the agent was busy or the daily limit was reached aren't caught up, runs missed by a stopped or delayed scheduler only if they were due within the last hour.
-- **Content changes**: The selected events like `page.published` or `file.added` collect the changed items, one per item with its latest change. Changes are collected and passed to the next run of the agent, whatever started it, so a series of saves starts the agent only once. Collected changes start the agent when no change was made for two minutes, after 15 minutes at the latest, and the newest 20 items are passed to the run while the others are only counted. Changes made by agents don't start agents. Removing an event or switching the agent off drops the collected changes of it.
+- **Content changes**: The selected events like `page.published` or `file.added` collect the changed items, one per item with its latest change. Changes are collected and passed to the next run of the agent, whatever started it, so a series of saves starts the agent only once. Collected changes start the agent when no change was made for five minutes, after 15 minutes at the latest, and the newest 20 items are passed to the run while the others are only counted. Changes made by agents don't start agents. Removing an event or switching the agent off drops the collected changes of it.
 - **Manual**: "Run now" in the admin, `runAgent` or the `run-agent` MCP tool start an agent even if it's switched off.
 
 ### Permissions and drafts
