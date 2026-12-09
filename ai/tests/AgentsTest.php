@@ -198,17 +198,17 @@ class AgentsTest extends AiTestAbstract
     {
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
 
-        $this->listen( new Saved( 'page', 'page-1', 'version-1', 'editor', ['path' => 'about'], tenant: 'test', source: 'graphql' ) );
-        $this->listen( new Saved( 'element', 'element-1', 'version-2', 'editor', [], tenant: 'test', source: 'graphql' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'version-1', 'editor', ['path' => 'about'], tenant: 'test', source: 'graphql' ) );
+        $this->listen( new Saved( 'element', $this->itemId( 1001 ), 'version-2', 'editor', [], tenant: 'test', source: 'graphql' ) );
         $this->travel( 1 )->minutes();
-        $this->listen( new Saved( 'page', 'page-1', 'version-3', 'editor', ['path' => 'about-us'], tenant: 'test', source: 'graphql' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'version-3', 'editor', ['path' => 'about-us'], tenant: 'test', source: 'graphql' ) );
 
         $row = $this->changes()->sole();
 
         $this->assertSame( $agent->id, $row->agent_id );
         $this->assertSame( 'test', $row->tenant_id );
         $this->assertSame( 'page', $row->item_type );
-        $this->assertSame( 'page-1', $row->item_id );
+        $this->assertSame( $this->itemId( 1 ), $row->item_id );
         $this->assertSame( 'about-us', $row->item_path );
         $this->assertSame( 'saved', $row->item_action );
         $this->assertLessThan( $row->updated_at, $row->created_at );
@@ -230,14 +230,14 @@ class AgentsTest extends AiTestAbstract
             foreach( [$fewer, $langs] as $editor )
             {
                 Auth::setUser( $editor->fresh() );
-                $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+                $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
                 $this->assertSame( 0, $this->changes()->count() );
             }
 
             foreach( [$equal, $this->user] as $num => $editor )
             {
                 Auth::setUser( $editor->fresh() );
-                $this->listen( new Saved( 'page', 'page-' . $num, 'v1', 'editor', [], tenant: 'test' ) );
+                $this->listen( new Saved( 'page', $this->itemId( $num ), 'v1', 'editor', [], tenant: 'test' ) );
                 $this->assertSame( $num + 1, $this->changes()->count() );
             }
         } finally {
@@ -249,7 +249,7 @@ class AgentsTest extends AiTestAbstract
     public function testListenerOwnerChanged()
     {
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
-        $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
 
         // saving by the same owner keeps the collected changes
         Agent::findOrFail( $agent->id )->fill( ['name' => 'Same owner'] )->owner( $this->user )->save();
@@ -268,7 +268,7 @@ class AgentsTest extends AiTestAbstract
 
         // recorded by a request which checked the agent before it was switched off
         $this->changes()->insert( [
-            'tenant_id' => 'test', 'agent_id' => $agent->id, 'item_type' => 'page', 'item_id' => 'page-1',
+            'tenant_id' => 'test', 'agent_id' => $agent->id, 'item_type' => 'page', 'item_id' => $this->itemId( 1 ),
             'item_path' => null, 'item_action' => 'saved', 'created_at' => now(), 'updated_at' => now(),
         ] );
 
@@ -286,7 +286,7 @@ class AgentsTest extends AiTestAbstract
 
         try {
             Auth::setUser( $editor->fresh() );
-            $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+            $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
             $this->assertSame( 0, $this->changes()->count() );
         } finally {
             Auth::forgetUser();
@@ -297,7 +297,7 @@ class AgentsTest extends AiTestAbstract
     public function testListenerDisabled()
     {
         $this->agent( ['status' => false, 'events' => ['page.saved']] );
-        $this->listen( new Saved( 'page', 'page-1', 'version-1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'version-1', 'editor', [], tenant: 'test' ) );
 
         $this->assertSame( 0, $this->changes()->count() );
     }
@@ -307,9 +307,9 @@ class AgentsTest extends AiTestAbstract
     {
         $this->agent( ['status' => true, 'events' => ['page.saved']] );
 
-        $this->listen( new \Aimeos\Cms\Events\Bulk( 'page', ['page-1', 'page-2', 'page-1'], ['v1', 'v2', 'v3'], [], tenant: 'test' ) );
+        $this->listen( new \Aimeos\Cms\Events\Bulk( 'page', [$this->itemId( 1 ), $this->itemId( 2 ), $this->itemId( 1 )], ['v1', 'v2', 'v3'], [], tenant: 'test' ) );
 
-        $this->assertSame( ['page-1', 'page-2'], $this->changes()->orderBy( 'item_id' )->pluck( 'item_id' )->all() );
+        $this->assertSame( [$this->itemId( 1 ), $this->itemId( 2 )], $this->changes()->orderBy( 'item_id' )->pluck( 'item_id' )->all() );
     }
 
 
@@ -319,7 +319,7 @@ class AgentsTest extends AiTestAbstract
         app()->instance( Changes::class, $changes = new Changes() );
 
         try {
-            $this->listen( new Saved( 'page', 'page-1', 'version-1', 'AI draft', [], tenant: 'test', source: Runner::SOURCE ) );
+            $this->listen( new Saved( 'page', $this->itemId( 1 ), 'version-1', 'AI draft', [], tenant: 'test', source: Runner::SOURCE ) );
         } finally {
             app()->forgetInstance( Changes::class );
         }
@@ -332,7 +332,7 @@ class AgentsTest extends AiTestAbstract
     public function testListenerUnpublished()
     {
         $this->agent( ['status' => true, 'events' => ['page.published']] );
-        $this->listen( new \Aimeos\Cms\Events\Published( 'page', 'page-1', 'version-1', 'editor', [], published: false, tenant: 'test' ) );
+        $this->listen( new \Aimeos\Cms\Events\Published( 'page', $this->itemId( 1 ), 'version-1', 'editor', [], published: false, tenant: 'test' ) );
 
         $this->assertSame( 0, $this->changes()->count() );
     }
@@ -344,7 +344,7 @@ class AgentsTest extends AiTestAbstract
 
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
 
-        foreach( ['page-1', 'page-2', 'page-1'] as $id )
+        foreach( [$this->itemId( 1 ), $this->itemId( 2 ), $this->itemId( 1 )] as $id )
         {
             $this->listen( new Saved( 'page', $id, 'v-' . $id, 'editor', ['path' => $id], tenant: 'test' ) );
             $this->travel( 1 )->seconds();
@@ -362,7 +362,7 @@ class AgentsTest extends AiTestAbstract
         $this->assertSame( AgentRun::RUNNING, $run->status );
         $this->assertSame( AgentRun::EVENT, $run->trigger );
         $this->assertSame( (string) $this->user->id, $run->user_id );
-        $this->assertSame( ['page-2', 'page-1'], array_column( $run->items ?? [], 'id' ) );
+        $this->assertSame( [$this->itemId( 2 ), $this->itemId( 1 )], array_column( $run->items ?? [], 'id' ) );
         $this->assertSame( 0, $run->skipped );
         $this->assertSame( 0, $this->changes()->count() );
         Queue::assertPushed( RunAgent::class, fn( RunAgent $job ) => $job->runId === $run->id && $job->queue === 'cms-agents' );
@@ -372,7 +372,7 @@ class AgentsTest extends AiTestAbstract
     public function testReadyTenant()
     {
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
-        $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
         $this->travel( 3 )->minutes();
 
         $this->assertSame( [$agent->id], Collector::ready()->pluck( 'agent_id' )->all() );
@@ -385,7 +385,7 @@ class AgentsTest extends AiTestAbstract
     {
         Queue::fake();
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
-        $ids = array_map( fn( $num ) => 'page-' . $num, range( 1, Collector::MAXITEMS + 2 ) );
+        $ids = array_map( fn( $num ) => $this->itemId( $num ), range( 1, Collector::MAXITEMS + 2 ) );
 
         foreach( $ids as $id )
         {
@@ -408,7 +408,7 @@ class AgentsTest extends AiTestAbstract
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
 
         foreach( range( 1, Collector::MAXITEMS + 2 ) as $num ) {
-            $this->listen( new Saved( 'page', 'page-' . $num, 'v' . $num, 'editor', [], tenant: 'test' ) );
+            $this->listen( new Saved( 'page', $this->itemId( $num ), 'v' . $num, 'editor', [], tenant: 'test' ) );
         }
 
         $run = ( new AgentRun() )->forceFill( ['agent_id' => $agent->id] );
@@ -426,14 +426,14 @@ class AgentsTest extends AiTestAbstract
         Queue::fake();
 
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
-        $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
 
         // the item is saved again in the second the waiting changes are started
         $this->travel( 31 )->minutes();
-        $this->listen( new Saved( 'page', 'page-1', 'v2', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v2', 'editor', [], tenant: 'test' ) );
         $this->artisan( 'cms:agents' )->assertSuccessful();
 
-        $this->assertSame( ['page-1'], array_column( AgentRun::where( 'agent_id', $agent->id )->sole()->items ?? [], 'id' ) );
+        $this->assertSame( [$this->itemId( 1 )], array_column( AgentRun::where( 'agent_id', $agent->id )->sole()->items ?? [], 'id' ) );
         $this->assertSame( 0, $this->changes()->count() );
     }
 
@@ -443,7 +443,7 @@ class AgentsTest extends AiTestAbstract
         Queue::fake();
 
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved', 'page.published']] );
-        $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
         $agent->update( ['events' => ['page.published']] );
         $this->assertSame( 0, $this->changes()->count() );
 
@@ -460,7 +460,7 @@ class AgentsTest extends AiTestAbstract
         Queue::fake();
 
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
-        $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
         $agent->update( ['status' => false] );
         $this->assertSame( 0, $this->changes()->count() );
 
@@ -478,7 +478,7 @@ class AgentsTest extends AiTestAbstract
 
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
         $this->addRun( $agent );
-        $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
 
         $this->travel( 3 )->minutes();
         $this->artisan( 'cms:agents' )->assertSuccessful();
@@ -493,7 +493,7 @@ class AgentsTest extends AiTestAbstract
         Queue::fake();
 
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
-        $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
         $this->travel( 3 )->minutes();
 
         $added = false;
@@ -501,11 +501,11 @@ class AgentsTest extends AiTestAbstract
 
         // simulates a change committed by another editor after the changes were read
         $db->listen( function( $query ) use ( $agent, &$added ) {
-            if( !$added && str_starts_with( $query->sql, 'select "item_type", "item_id", "item_path", "item_action"' ) )
+            if( !$added && str_starts_with( str_replace( ['"', '`', '[', ']'], '', $query->sql ), 'select item_type, item_id, item_path, item_action' ) )
             {
                 $added = true;
                 $this->changes()->insert( [
-                    'tenant_id' => 'test', 'agent_id' => $agent->id, 'item_type' => 'page', 'item_id' => 'page-2', 'item_path' => null,
+                    'tenant_id' => 'test', 'agent_id' => $agent->id, 'item_type' => 'page', 'item_id' => $this->itemId( 2 ), 'item_path' => null,
                     'item_action' => 'saved', 'created_at' => now()->subMinute(), 'updated_at' => now()->subMinute(),
                 ] );
             }
@@ -514,8 +514,8 @@ class AgentsTest extends AiTestAbstract
         $this->artisan( 'cms:agents' )->assertSuccessful();
 
         $this->assertTrue( $added );
-        $this->assertSame( ['page-1'], array_column( AgentRun::where( 'agent_id', $agent->id )->sole()->items ?? [], 'id' ) );
-        $this->assertSame( ['page-2'], $this->changes()->pluck( 'item_id' )->all() );
+        $this->assertSame( [$this->itemId( 1 )], array_column( AgentRun::where( 'agent_id', $agent->id )->sole()->items ?? [], 'id' ) );
+        $this->assertSame( [$this->itemId( 2 )], $this->changes()->pluck( 'item_id' )->all() );
     }
 
 
@@ -602,7 +602,8 @@ class AgentsTest extends AiTestAbstract
         Queue::fake();
 
         $agent = $this->agent( ['status' => true, 'schedule' => '0 * * * *'] );
-        $updated = $agent->updated_at;
+        // stored value, SQL Server rounds the time
+        $updated = $agent->fresh()?->updated_at;
 
         $this->travelTo( now()->addHour()->startOfHour()->addSeconds( 5 ) );
         $this->artisan( 'cms:agents' )->assertSuccessful();
@@ -752,13 +753,13 @@ class AgentsTest extends AiTestAbstract
         Queue::fake();
 
         $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
-        $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
         $this->travel( 1 )->seconds();
 
         // collected changes are passed to the next run of any trigger
         $run = Dispatcher::start( $agent, AgentRun::MANUAL );
 
-        $this->assertSame( ['page-1'], array_column( $run->items ?? [], 'id' ) );
+        $this->assertSame( [$this->itemId( 1 )], array_column( $run->items ?? [], 'id' ) );
         $this->assertSame( 0, $this->changes()->count() );
     }
 
@@ -780,7 +781,7 @@ class AgentsTest extends AiTestAbstract
         Prisma::fake( [TextResponse::fromText( 'Checked the pages' )] );
 
         $agent = $this->agent( ['status' => true] );
-        $run = $this->addRun( $agent, ['items' => [['type' => 'page', 'id' => 'page-1', 'action' => 'saved']]] );
+        $run = $this->addRun( $agent, ['items' => [['type' => 'page', 'id' => $this->itemId( 1 ), 'action' => 'saved']]] );
 
         ( new RunAgent( $run->id, 'test' ) )->handle();
 
@@ -941,7 +942,7 @@ class AgentsTest extends AiTestAbstract
         }
 
         $run = $this->addRun( $agent );
-        $this->listen( new Saved( 'page', 'page-1', 'v1', 'editor', [], tenant: 'test' ) );
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
         $this->assertSame( 1, $this->changes()->count() );
 
         ( new RunAgent( $run->id, 'test' ) )->failed( new \Aimeos\Cms\Exception( 'Invalid answer' ) );
@@ -1309,6 +1310,13 @@ class AgentsTest extends AiTestAbstract
     /**
      * Returns the query for the collected changes.
      */
+    protected function itemId( int $num ) : string
+    {
+        // item IDs are UUIDs, MariaDB rejects other values
+        return sprintf( '00000000-0000-7000-8000-%012d', $num );
+    }
+
+
     protected function changes() : \Illuminate\Database\Query\Builder
     {
         return \Aimeos\Cms\DB::connection()->table( 'cms_agent_changes' );
