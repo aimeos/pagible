@@ -260,6 +260,9 @@ msgstr "محرر"
 msgid "created"
 msgstr "تم الإنشاء"
 
+msgid "verified"
+msgstr "تم التحقق"
+
 msgid "updated"
 msgstr "تم التحديث"
 
@@ -2187,6 +2190,15 @@ msgstr "خطأ في التعليم كمحدَّث"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "لا يوجد ما يُترجم، الصفحة محدثة أو قيد الترجمة بالفعل"
+
+msgid "usage"
+msgstr "الاستخدام"
+
+msgid "Used by pages"
+msgstr "مستخدمة في الصفحات"
+
+msgid "Unused"
+msgstr "غير مستخدمة"
 
 msgid "Roles"
 msgstr "الأدوار"

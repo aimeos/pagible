@@ -1,0 +1,75 @@
+#!/bin/bash
+#
+# Creates a new release branch from master and pins all Pagible package requirements to it
+#
+# Usage: ./release <major.minor>   e.g. ./release 0.15
+#
+# On the new branch:
+#   - "aimeos/pagible-*" entries in "require" and "require-dev" of the root and all split packages become "<major.minor>.*"
+#   - the admin package version becomes "<major.minor>"
+# On master:
+#   - the admin package version becomes "<major.minor+1>-dev"
+#
+# Nothing is pushed, the command to publish both branches is printed at the end.
+
+set -euo pipefail
+
+die() { echo "Error: $*" >&2; exit 1; }
+
+[[ ${1:-} =~ ^([0-9]+)\.([0-9]+)$ ]] || die "Usage: $0 <major.minor>, e.g. $0 0.15"
+VER=$1
+NEXT="${BASH_REMATCH[1]}.$((BASH_REMATCH[2] + 1))-dev"
+
+cd "$(dirname "$0")"
+
+[[ $(git branch --show-current) == master ]] || die "Must be run on the master branch"
+git diff --quiet HEAD || die "Uncommitted changes in tracked files"
+git rev-parse -q --verify "refs/heads/$VER" >/dev/null && die "Branch $VER already exists locally"
+git ls-remote --exit-code --heads origin "$VER" >/dev/null && die "Branch $VER already exists on origin"
+
+# split packages are the single source of truth for what gets published
+mapfile -t DIRS < <(sed -n 's/.*package: *\([^, }]*\).*/\1/p' .github/workflows/split.yml)
+[[ ${#DIRS[@]} -gt 0 ]] || die "No packages found in .github/workflows/split.yml"
+
+FILES=(composer.json)
+for dir in "${DIRS[@]}"; do
+	[[ -f $dir/composer.json ]] || die "Missing $dir/composer.json"
+	FILES+=("$dir/composer.json")
+done
+
+# Replaces the constraints of "aimeos/pagible*" packages within the "require" and "require-dev" sections only
+pin() {
+	CONSTRAINT="$VER.*" perl -0pi -e 's/("require(?:-dev)?"\s*:\s*\{)([^}]*)(\})/my ($s, $b, $e) = ($1, $2, $3); $b =~ s#("aimeos\/pagible[a-z-]*"\s*:\s*)"[^"]*"#$1"$ENV{CONSTRAINT}"#g; $s . $b . $e/ge' "$@"
+}
+
+# Sets the version of the admin npm package and its entry in the lock file
+version() {
+	VERSION=$1 perl -0pi -e 's/("name"\s*:\s*"\@aimeos\/pagible-admin",\s*"version"\s*:\s*)"[^"]*"/$1"$ENV{VERSION}"/' \
+		admin/package.json package-lock.json
+}
+
+
+git checkout -q -b "$VER"
+
+pin "${FILES[@]}"
+version "$VER"
+
+git add "${FILES[@]}" admin/package.json package-lock.json
+git commit -q -m "Release branch $VER"
+echo "Created branch $VER:"
+git show --stat --format= HEAD
+
+
+git checkout -q master
+
+version "$NEXT"
+
+git add admin/package.json package-lock.json
+git commit -q -m "Bumped version to $NEXT"
+echo "Updated master to $NEXT:"
+git show --stat --format= HEAD
+
+
+echo
+echo "Review both commits, then publish them with:"
+echo "  git push origin master $VER"

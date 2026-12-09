@@ -261,6 +261,9 @@ msgstr "συντάκτης"
 msgid "created"
 msgstr "δημιουργήθηκε"
 
+msgid "verified"
+msgstr "επαληθεύτηκε"
+
 msgid "updated"
 msgstr "ενημερώθηκε"
 
@@ -2108,6 +2111,15 @@ msgid ""
 msgstr ""
 "Δεν υπάρχει τίποτα για μετάφραση, η σελίδα είναι ενημερωμένη ή μεταφράζεται "
 "ήδη"
+
+msgid "usage"
+msgstr "χρήση"
+
+msgid "Used by pages"
+msgstr "Χρησιμοποιούνται από σελίδες"
+
+msgid "Unused"
+msgstr "Αχρησιμοποίητες"
 
 msgid "Roles"
 msgstr "Ρόλοι"

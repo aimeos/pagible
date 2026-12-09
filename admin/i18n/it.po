@@ -261,6 +261,9 @@ msgstr "redattore"
 msgid "created"
 msgstr "creato"
 
+msgid "verified"
+msgstr "verificato"
+
 msgid "updated"
 msgstr "aggiornato"
 
@@ -2102,6 +2105,15 @@ msgstr "Errore nel contrassegnare come aggiornata"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Niente da tradurre, la pagina è aggiornata o è già in traduzione"
+
+msgid "usage"
+msgstr "utilizzo"
+
+msgid "Used by pages"
+msgstr "Usati dalle pagine"
+
+msgid "Unused"
+msgstr "Non usati"
 
 msgid "Roles"
 msgstr "Ruoli"

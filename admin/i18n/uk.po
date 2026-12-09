@@ -261,6 +261,9 @@ msgstr "редактор"
 msgid "created"
 msgstr "створено"
 
+msgid "verified"
+msgstr "підтверджено"
+
 msgid "updated"
 msgstr "оновлено"
 
@@ -2114,6 +2117,15 @@ msgstr "Помилка позначення як актуального"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Нічого перекладати, сторінка актуальна або вже перекладається"
+
+msgid "usage"
+msgstr "використання"
+
+msgid "Used by pages"
+msgstr "Використовуються сторінками"
+
+msgid "Unused"
+msgstr "Не використовуються"
 
 msgid "Roles"
 msgstr "Ролі"

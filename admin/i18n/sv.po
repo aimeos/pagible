@@ -259,6 +259,9 @@ msgstr "Redaktör"
 msgid "created"
 msgstr "skapad"
 
+msgid "verified"
+msgstr "verifierad"
+
 msgid "updated"
 msgstr "uppdaterad"
 
@@ -2069,6 +2072,15 @@ msgstr "Fel vid markering som aktuell"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Inget att översätta, sidan är aktuell eller översätts redan"
+
+msgid "usage"
+msgstr "användning"
+
+msgid "Used by pages"
+msgstr "Används av sidor"
+
+msgid "Unused"
+msgstr "Oanvända"
 
 msgid "Roles"
 msgstr "Roller"

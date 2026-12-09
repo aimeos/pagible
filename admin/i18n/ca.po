@@ -259,6 +259,9 @@ msgstr "Editor"
 msgid "created"
 msgstr "Creat"
 
+msgid "verified"
+msgstr "verificat"
+
 msgid "updated"
 msgstr "Actualitzat"
 
@@ -2096,6 +2099,15 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr ""
 "No hi ha res a traduir, la pàgina està actualitzada o ja s'està traduint"
+
+msgid "usage"
+msgstr "ús"
+
+msgid "Used by pages"
+msgstr "Utilitzats per pàgines"
+
+msgid "Unused"
+msgstr "No utilitzats"
 
 msgid "Roles"
 msgstr "Rols"

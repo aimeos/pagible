@@ -13,7 +13,6 @@ const HINT_DURATION = 3000 // ms the preview hints are shown
 
 // status codes sent by the preview page
 const PREVIEW = Object.freeze({
-  UNSELECT: 0, // element unselected
   DENIED: -1, // editing not allowed
   FOREIGN: -2 // no CMS content
 })
@@ -141,13 +140,11 @@ export default {
       }
 
       switch (msg.data) {
-        // save/publish shortcut pressed inside the preview
+        // save/publish/back shortcut pressed inside the preview
+        case 'back':
         case 'save':
         case 'publish':
           trigger(msg.data)
-          break
-        case PREVIEW.UNSELECT:
-          this.$emit('edit', null)
           break
         case PREVIEW.DENIED:
           this.hint('vpreview')

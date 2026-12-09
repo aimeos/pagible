@@ -259,6 +259,9 @@ msgstr "editor"
 msgid "created"
 msgstr "dibuat"
 
+msgid "verified"
+msgstr "terverifikasi"
+
 msgid "updated"
 msgstr "diperbarui"
 
@@ -2054,6 +2057,15 @@ msgid ""
 msgstr ""
 "Tidak ada yang perlu diterjemahkan, halaman sudah terbaru atau sedang "
 "diterjemahkan"
+
+msgid "usage"
+msgstr "penggunaan"
+
+msgid "Used by pages"
+msgstr "Digunakan oleh halaman"
+
+msgid "Unused"
+msgstr "Tidak digunakan"
 
 msgid "Roles"
 msgstr "Peran"

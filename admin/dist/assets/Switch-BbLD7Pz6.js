@@ -1,0 +1,1 @@
+import{t as e}from"./VSwitch-xsbpcnZD.js";import t from"./Checkbox-BPl8Upj8.js";var n={extends:t,tag:e,attrs:{color:`primary`,inset:!0}};export{n as default};

@@ -258,6 +258,9 @@ msgstr "עורך"
 msgid "created"
 msgstr "נוצר"
 
+msgid "verified"
+msgstr "אומת"
+
 msgid "updated"
 msgstr "עודכן"
 
@@ -2060,6 +2063,15 @@ msgstr "שגיאה בסימון כמעודכן"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "אין מה לתרגם, הדף עדכני או כבר מתורגם"
+
+msgid "usage"
+msgstr "שימוש"
+
+msgid "Used by pages"
+msgstr "בשימוש בדפים"
+
+msgid "Unused"
+msgstr "לא בשימוש"
 
 msgid "Roles"
 msgstr "תפקידים"

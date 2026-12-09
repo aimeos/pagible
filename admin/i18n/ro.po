@@ -264,6 +264,9 @@ msgstr "editor"
 msgid "created"
 msgstr "creat"
 
+msgid "verified"
+msgstr "verificat"
+
 msgid "updated"
 msgstr "actualizat"
 
@@ -2128,6 +2131,15 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr ""
 "Nimic de tradus, pagina este actualizată sau este deja în curs de traducere"
+
+msgid "usage"
+msgstr "utilizare"
+
+msgid "Used by pages"
+msgstr "Folosite de pagini"
+
+msgid "Unused"
+msgstr "Nefolosite"
 
 msgid "Roles"
 msgstr "Roluri"

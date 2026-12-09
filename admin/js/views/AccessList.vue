@@ -2,15 +2,22 @@
 
 <script>
 import gql from 'graphql-tag'
+import { mdiLinkVariant, mdiLinkVariantOff, mdiPlaylistCheck } from '@mdi/js'
+import AsideList from '../components/AsideList.vue'
+import AsideMeta from '../components/AsideMeta.vue'
 import ListAppBar from '../components/ListAppBar.vue'
 import Navigation from '../components/Navigation.vue'
 import AccessRoles from '../components/AccessRoles.vue'
 import AccessUsers from '../components/AccessUsers.vue'
-import { useMessageStore, useUserStore } from '../stores'
+import { useMessageStore, useSettingStore, useUserStore } from '../stores'
+
+// filter of the roles tab showing all access values
+const DEFAULTS = { used: null }
 
 const FETCH_ACCESS = gql`
   query {
     access
+    restrictions
   }
 `
 
@@ -20,25 +27,47 @@ export default {
   components: {
     AccessRoles,
     AccessUsers,
+    AsideList,
+    AsideMeta,
     ListAppBar,
     Navigation
   },
 
   setup() {
     return {
+      DEFAULTS,
       messages: useMessageStore(),
+      settings: useSettingStore(),
       user: useUserStore()
     }
   },
 
   data() {
     return {
+      account: null,
+      filter: this.settings.filter('access', DEFAULTS),
       items: [],
-      loading: true
+      loading: true,
+      usedValues: []
     }
   },
 
   computed: {
+    aside() {
+      const count = this.usedSet.size
+
+      return [{
+        key: 'used',
+        title: this.$gettext('usage'),
+        open: true,
+        items: [
+          { title: this.$gettext('All'), icon: mdiPlaylistCheck, value: DEFAULTS, count: this.items.length },
+          { title: this.$gettext('Used by pages'), icon: mdiLinkVariant, value: { used: true }, count },
+          { title: this.$gettext('Unused'), icon: mdiLinkVariantOff, value: { used: false }, count: this.items.length - count }
+        ]
+      }]
+    },
+
     // both tabs are only shown to users who can manage the roles and the users
     hasTabs() {
       return this.canAccess && this.canManageUsers
@@ -68,7 +97,29 @@ export default {
 
     canManageUsers() {
       return this.user.can(['user:create', 'user:access', 'user:permission'])
+    },
+
+    isRoles() {
+      return this.activeTab === 'roles'
+    },
+
+    // access values shown in the roles tab, NULL for all values (also for invalid saved filters)
+    shown() {
+      if (typeof this.filter.used !== 'boolean') return null
+
+      if (this.filter.used) return this.usedSet
+      return new Set(this.items.filter((value) => !this.usedSet.has(value)))
+    },
+
+    // access values of the catalog which are used by page restrictions
+    usedSet() {
+      const values = new Set(this.usedValues)
+      return new Set(this.items.filter((value) => values.has(value)))
     }
+  },
+
+  beforeUnmount() {
+    this.settings.flush()
   },
 
   mounted() {
@@ -89,6 +140,7 @@ export default {
         })
 
         this.items = response.data.access
+        this.usedValues = response.data.restrictions
       } catch (error) {
         this.messages.error(this.$gettext('Error fetching access roles'), error)
       } finally {
@@ -100,7 +152,7 @@ export default {
 </script>
 
 <template>
-  <ListAppBar :title="$gettext('Access')" :aside="false" />
+  <ListAppBar :title="$gettext('Access')" :aside="isRoles || !!account" />
 
   <Navigation />
 
@@ -117,6 +169,7 @@ export default {
             <AccessUsers
               :roles="items"
               :roles-loading="loading"
+              @found="account = $event"
             />
           </v-window-item>
 
@@ -124,12 +177,22 @@ export default {
             <AccessRoles
               v-model:items="items"
               :loading="loading"
+              :shown="shown"
             />
           </v-window-item>
         </v-window>
       </v-sheet>
     </v-container>
   </v-main>
+
+  <AsideList
+    v-if="isRoles"
+    :filter="filter"
+    :defaults="DEFAULTS"
+    :content="aside"
+    @update:filter="Object.assign(filter, $event)"
+  />
+  <AsideMeta v-else-if="account" :item="account" />
 </template>
 
 <style scoped>

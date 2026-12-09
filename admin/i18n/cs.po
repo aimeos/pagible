@@ -259,6 +259,9 @@ msgstr "editor"
 msgid "created"
 msgstr "vytvořeno"
 
+msgid "verified"
+msgstr "ověřeno"
+
 msgid "updated"
 msgstr "aktualizováno"
 
@@ -2108,6 +2111,15 @@ msgstr "Chyba při označování jako aktuální"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Není co překládat, stránka je aktuální nebo se již překládá"
+
+msgid "usage"
+msgstr "použití"
+
+msgid "Used by pages"
+msgstr "Použité stránkami"
+
+msgid "Unused"
+msgstr "Nepoužité"
 
 msgid "Roles"
 msgstr "Role"

@@ -258,6 +258,9 @@ msgstr "អ្នកកែសម្រួល"
 msgid "created"
 msgstr "បានបង្កើត"
 
+msgid "verified"
+msgstr "បានផ្ទៀងផ្ទាត់"
+
 msgid "updated"
 msgstr "បានធ្វើបច្ចុប្បន្នភាព"
 
@@ -2030,6 +2033,15 @@ msgstr "កំហុសក្នុងការសម្គាល់ថាទា
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "គ្មានអ្វីត្រូវបកប្រែទេ ទំព័រទាន់សម័យ ឬកំពុងត្រូវបានបកប្រែរួចហើយ"
+
+msgid "usage"
+msgstr "ការប្រើប្រាស់"
+
+msgid "Used by pages"
+msgstr "ប្រើដោយទំព័រ"
+
+msgid "Unused"
+msgstr "មិនបានប្រើ"
 
 msgid "Roles"
 msgstr "តួនាទី"

@@ -261,6 +261,9 @@ msgstr "redaktorius"
 msgid "created"
 msgstr "sukurta"
 
+msgid "verified"
+msgstr "patvirtinta"
+
 msgid "updated"
 msgstr "atnaujinta"
 
@@ -2110,6 +2113,15 @@ msgstr "Klaida žymint kaip atnaujintą"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Nėra ką versti, puslapis yra naujausias arba jau verčiamas"
+
+msgid "usage"
+msgstr "naudojimas"
+
+msgid "Used by pages"
+msgstr "Naudojama puslapiuose"
+
+msgid "Unused"
+msgstr "Nenaudojama"
 
 msgid "Roles"
 msgstr "Vaidmenys"

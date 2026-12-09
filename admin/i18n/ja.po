@@ -258,6 +258,9 @@ msgstr "編集者"
 msgid "created"
 msgstr "作成日時"
 
+msgid "verified"
+msgstr "確認済み"
+
 msgid "updated"
 msgstr "更新日時"
 
@@ -2039,6 +2042,15 @@ msgstr "最新としてマークする際のエラー"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "翻訳するものはありません。ページは最新か、すでに翻訳中です"
+
+msgid "usage"
+msgstr "使用状況"
+
+msgid "Used by pages"
+msgstr "ページで使用中"
+
+msgid "Unused"
+msgstr "未使用"
 
 msgid "Roles"
 msgstr "ロール"

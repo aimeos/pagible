@@ -259,6 +259,9 @@ msgstr "toimittaja"
 msgid "created"
 msgstr "luotu"
 
+msgid "verified"
+msgstr "vahvistettu"
+
 msgid "updated"
 msgstr "päivitetty"
 
@@ -2081,6 +2084,15 @@ msgstr "Virhe ajan tasalla olevaksi merkitsemisessä"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Ei käännettävää, sivu on ajan tasalla tai sitä käännetään jo"
+
+msgid "usage"
+msgstr "käyttö"
+
+msgid "Used by pages"
+msgstr "Sivujen käytössä"
+
+msgid "Unused"
+msgstr "Käyttämättömät"
 
 msgid "Roles"
 msgstr "Roolit"

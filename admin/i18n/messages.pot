@@ -246,6 +246,9 @@ msgstr ""
 msgid "created"
 msgstr ""
 
+msgid "verified"
+msgstr ""
+
 msgid "updated"
 msgstr ""
 
@@ -2037,6 +2040,15 @@ msgstr ""
 
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
+msgstr ""
+
+msgid "usage"
+msgstr ""
+
+msgid "Used by pages"
+msgstr ""
+
+msgid "Unused"
 msgstr ""
 
 msgid "Roles"

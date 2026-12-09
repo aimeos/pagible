@@ -260,6 +260,9 @@ msgstr "urednik"
 msgid "created"
 msgstr "ustvarjeno"
 
+msgid "verified"
+msgstr "potrjeno"
+
 msgid "updated"
 msgstr "posodobljeno"
 
@@ -2141,6 +2144,15 @@ msgstr "Napaka pri označevanju kot posodobljeno"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Ni česa prevesti, stran je posodobljena ali se že prevaja"
+
+msgid "usage"
+msgstr "uporaba"
+
+msgid "Used by pages"
+msgstr "Uporabljeno na straneh"
+
+msgid "Unused"
+msgstr "Neuporabljeno"
 
 msgid "Roles"
 msgstr "Vloge"

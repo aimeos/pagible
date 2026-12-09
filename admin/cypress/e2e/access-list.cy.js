@@ -17,12 +17,24 @@ const ALL_PERMISSIONS = {
 function setupIntercept({
   permissions = ALL_PERMISSIONS,
   values = ['alpha', 'member'],
+  used = ['member', 'missing'],
+  settings = {},
   userDelay = 0,
   setDelay = 0,
   createDelay = 0
 } = {}) {
   const users = new Map([
-    ['member@example.com', { id: 'user-1', access: ['member'], permissions: ['viewer'] }]
+    [
+      'member@example.com',
+      {
+        id: 'user-1',
+        access: ['member'],
+        permissions: ['viewer'],
+        email_verified_at: '2026-01-03 00:00:00',
+        created_at: '2026-01-02 03:04:05',
+        updated_at: '2026-02-03 04:05:06'
+      }
+    ]
   ])
   let nextId = 2
   const requests = { access: 0, cmsUser: 0 }
@@ -86,7 +98,15 @@ function setupIntercept({
       if (query.includes('cmsUser(email:')) {
         requests.cmsUser++
         const user = users.get(operation.variables.email)
-        const data = user ? { id: user.id, email: operation.variables.email } : null
+        const data = user
+          ? {
+              id: user.id,
+              email: operation.variables.email,
+              email_verified_at: user.email_verified_at,
+              created_at: user.created_at,
+              updated_at: user.updated_at
+            }
+          : null
 
         if (data && operation.variables.withAccess) data.access = user.access
         if (data && operation.variables.withPermissions) data.permissions = user.permissions
@@ -105,16 +125,16 @@ function setupIntercept({
         }
       }
 
-      if (/\baccess\s*\n?\s*}/.test(query)) {
+      if (/^\s*access\s*$/m.test(query)) {
         requests.access++
-        return { data: { access: values } }
+        return { data: { access: values, restrictions: used } }
       }
 
       return {
         data: {
           me: {
             permission: JSON.stringify(permissions),
-            settings: '{}',
+            settings: JSON.stringify(settings),
             email: 'admin@example.com',
             name: 'Admin',
             token: ''
@@ -205,6 +225,69 @@ describe('Access list', () => {
       expect(operation.variables.values).to.deep.equal(['alpha'])
     })
     cy.get('.item-title').should('have.length', 1).and('contain', 'member')
+  })
+
+  it('filters access values by their usage in the aside', () => {
+    visitAccess()
+
+    // "missing" is used by pages but not in the catalog, so it's neither listed nor counted
+    cy.get('.v-navigation-drawer--right').should('be.visible').within(() => {
+      cy.contains('.v-btn', 'All').should('contain', '2')
+      cy.contains('.v-btn', 'Used by pages').should('contain', '1').click()
+    })
+    cy.get('.item-title').should('have.length', 1).and('contain', 'member')
+    cy.get('.items').should('not.contain', 'missing')
+
+    cy.get('.v-navigation-drawer--right').contains('.v-btn', 'Unused').click()
+    cy.get('.item-title').should('have.length', 1).and('contain', 'alpha')
+
+    cy.get('.v-navigation-drawer--right .reset').click()
+    cy.get('.item-title').should('have.length', 2)
+  })
+
+  it('restores the saved usage filter', () => {
+    visitAccess({ settings: { access: { filter: { used: false } } } })
+
+    cy.get('.item-title').should('have.length', 1).and('contain', 'alpha')
+    cy.get('.v-navigation-drawer--right').contains('.v-btn', 'Unused').should('have.attr', 'aria-pressed', 'true')
+  })
+
+  it('shows all access values for an invalid saved filter', () => {
+    visitAccess({ settings: { access: { filter: { used: 'invalid' } } } })
+
+    cy.get('.item-title').should('have.length', 2)
+  })
+
+  it('shows the account data of the found user in the aside', () => {
+    setupIntercept()
+    cy.visit('/access')
+
+    cy.get('.access-users', { timeout: 20000 }).should('exist')
+    cy.get('.v-app-bar .btn-sidemenu').should('not.exist')
+
+    cy.get('.user-search input').type('member@example.com')
+    cy.get('.btn-search').click()
+    cy.wait('@cmsUser')
+
+    cy.get('.v-app-bar .btn-sidemenu').should('exist')
+    cy.get('.v-navigation-drawer--right').should('be.visible')
+    cy.get('.v-navigation-drawer--right .v-list-item').then((items) => {
+      const rows = [...items].map((item) => [
+        item.querySelector('.name').textContent.trim(),
+        item.querySelector('.name + div').textContent.trim()
+      ])
+
+      // server dates are UTC
+      expect(rows).to.deep.equal([
+        ['ID', 'user-1'],
+        ['created', new Date('2026-01-02T03:04:05Z').toLocaleString('en')],
+        ['verified', new Date('2026-01-03T00:00:00Z').toLocaleString('en')],
+        ['updated', new Date('2026-02-03T04:05:06Z').toLocaleString('en')]
+      ])
+    })
+
+    cy.get('.user-search input').clear()
+    cy.get('.v-app-bar .btn-sidemenu').should('not.exist')
   })
 
   it('hides the Users tab without a user capability', () => {

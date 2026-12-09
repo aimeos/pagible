@@ -31,6 +31,7 @@ class User extends \Illuminate\Foundation\Auth\User
 
     protected $casts = [
         'cmsperms' => 'array',
+        'email_verified_at' => 'datetime',
     ];
 
 

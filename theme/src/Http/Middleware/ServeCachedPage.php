@@ -57,14 +57,16 @@ class ServeCachedPage
             ? hrtime( true ) : null;
 
         $domain = Utils::multidomain() ? $request->getHost() : '';
-        $canonical = Origin::matches( $request );
         $path = null;
 
-        if( $canonical && self::cachable( $request ) )
+        // cache entries and found pages prove the domain, so the domain list isn't needed
+        if( Origin::base( $request ) && self::cachable( $request ) )
         {
             $path = trim( $request->getPathInfo(), '/' );
 
             if( $response = PageCache::response( $path, $domain, fresh: true ) ) {
+                Origin::mark( $request, true );
+
                 if( $start !== null ) {
                     $this->observe( $path, $domain, 200, $start, (string) $response->headers->get( 'Content-Language' ) );
                 }
@@ -75,6 +77,7 @@ class ServeCachedPage
             // middleware starts the session.
             $page = Nav::lookup( $path, $domain );
             $request->attributes->set( 'cms.page', $page );
+            Origin::mark( $request, $page !== null );
 
             $response = match( true ) {
                 !$page => new Response( '', 404 ),

@@ -257,6 +257,9 @@ msgstr "ผู้แก้ไข"
 msgid "created"
 msgstr "สร้างเมื่อ"
 
+msgid "verified"
+msgstr "ยืนยันแล้ว"
+
 msgid "updated"
 msgstr "อัปเดตเมื่อ"
 
@@ -2028,6 +2031,15 @@ msgstr "เกิดข้อผิดพลาดในการทำเคร
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "ไม่มีอะไรต้องแปล หน้าเป็นปัจจุบันแล้วหรือกำลังแปลอยู่"
+
+msgid "usage"
+msgstr "การใช้งาน"
+
+msgid "Used by pages"
+msgstr "ใช้โดยหน้า"
+
+msgid "Unused"
+msgstr "ไม่ได้ใช้"
 
 msgid "Roles"
 msgstr "บทบาท"

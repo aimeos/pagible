@@ -259,6 +259,9 @@ msgstr "Biên tập viên"
 msgid "created"
 msgstr "Ngày tạo"
 
+msgid "verified"
+msgstr "đã xác minh"
+
 msgid "updated"
 msgstr "Ngày cập nhật"
 
@@ -2057,6 +2060,15 @@ msgstr "Lỗi khi đánh dấu là đã cập nhật"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Không có gì để dịch, trang đã được cập nhật hoặc đang được dịch"
+
+msgid "usage"
+msgstr "sử dụng"
+
+msgid "Used by pages"
+msgstr "Được trang sử dụng"
+
+msgid "Unused"
+msgstr "Chưa dùng"
 
 msgid "Roles"
 msgstr "Vai trò"

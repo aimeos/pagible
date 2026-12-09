@@ -260,6 +260,9 @@ msgstr "ویرایشگر"
 msgid "created"
 msgstr "ایجاد شده"
 
+msgid "verified"
+msgstr "تأییدشده"
+
 msgid "updated"
 msgstr "به‌روزرسانی شده"
 
@@ -2076,6 +2079,15 @@ msgstr "خطا در علامت‌گذاری به‌عنوان به‌روز"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "چیزی برای ترجمه نیست، صفحه به‌روز است یا در حال ترجمه است"
+
+msgid "usage"
+msgstr "استفاده"
+
+msgid "Used by pages"
+msgstr "استفاده‌شده در صفحات"
+
+msgid "Unused"
+msgstr "استفاده‌نشده"
 
 msgid "Roles"
 msgstr "نقش‌ها"

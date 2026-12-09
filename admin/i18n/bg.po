@@ -263,6 +263,9 @@ msgstr "редактор"
 msgid "created"
 msgstr "създаден"
 
+msgid "verified"
+msgstr "потвърден"
+
 msgid "updated"
 msgstr "актуализиран"
 
@@ -2093,6 +2096,15 @@ msgstr "Грешка при маркиране като актуално"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Няма нищо за превод, страницата е актуална или вече се превежда"
+
+msgid "usage"
+msgstr "използване"
+
+msgid "Used by pages"
+msgstr "Използвани от страници"
+
+msgid "Unused"
+msgstr "Неизползвани"
 
 msgid "Roles"
 msgstr "Роли"

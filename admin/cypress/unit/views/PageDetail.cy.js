@@ -210,6 +210,19 @@ describe('PageDetail', () => {
     cy.get('.menu-save').should('not.be.disabled')
   })
 
+  it('closes the element editor on Esc only while it is open', () => {
+    const element = { id: 'element-1', type: 'heading', data: { title: 'Selected' } }
+
+    mountDetail().then(() => {
+      const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
+      vm.editElement(element)
+
+      expect(vm.escape()).to.equal(true)
+      expect(vm.drawer.aside).to.equal(false)
+      expect(vm.escape()).to.equal(false)
+    })
+  })
+
   it('shows the selected content element in the editor sidebar', () => {
     const element = { id: 'element-1', type: 'heading', data: { title: 'Selected' } }
 

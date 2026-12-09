@@ -224,6 +224,7 @@ export const detailBase = {
         stacked: this.stacked,
         dirty: this.hasChanged,
         error: this.hasError,
+        escape: this.escape,
         conflict: this.hasConflict,
         changed: this.changed,
         published: this.item.published,

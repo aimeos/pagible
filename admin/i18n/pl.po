@@ -260,6 +260,9 @@ msgstr "redaktor"
 msgid "created"
 msgstr "stworzony"
 
+msgid "verified"
+msgstr "zweryfikowano"
+
 msgid "updated"
 msgstr "zaktualizowany"
 
@@ -2121,6 +2124,15 @@ msgstr "Błąd podczas oznaczania jako aktualne"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Nic do przetłumaczenia, strona jest aktualna lub jest już tłumaczona"
+
+msgid "usage"
+msgstr "użycie"
+
+msgid "Used by pages"
+msgstr "Używane przez strony"
+
+msgid "Unused"
+msgstr "Nieużywane"
 
 msgid "Roles"
 msgstr "Role"

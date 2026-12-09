@@ -4,7 +4,7 @@
 import { mdiRefresh } from '@mdi/js'
 
 /**
- * Reload button of the lists and the refresh hint if another user changed the entries
+ * Reload button of the lists, highlighted as refresh hint if another user changed the entries
  */
 export default {
   props: {
@@ -23,24 +23,15 @@ export default {
 
 <template>
   <v-btn
-    v-if="outdated"
-    @click="$emit('reload')"
-    :prepend-icon="mdiRefresh"
-    :title="$gettext('Updated by another user')"
-    color="warning"
-    variant="tonal"
-    size="small"
-    rounded="lg"
-    class="btn-outdated"
-    >{{ $gettext('Refresh') }}</v-btn
-  >
-
-  <v-btn
     @click="$emit('reload')"
     :loading="loading"
-    :title="title"
-    :icon="mdiRefresh"
-    class="btn-reload"
-    variant="text"
+    :title="outdated ? $gettext('Updated by another user') : title"
+    :color="outdated ? 'warning' : undefined"
+    :variant="outdated ? 'tonal' : 'text'"
+    :icon="outdated ? undefined : mdiRefresh"
+    :prepend-icon="outdated ? mdiRefresh : undefined"
+    :text="outdated ? $gettext('Refresh') : undefined"
+    :height="48"
+    :class="['btn-reload', { 'btn-outdated': outdated }]"
   />
 </template>

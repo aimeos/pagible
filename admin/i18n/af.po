@@ -259,6 +259,9 @@ msgstr "Redakteur"
 msgid "created"
 msgstr "Geskep"
 
+msgid "verified"
+msgstr "geverifieer"
+
 msgid "updated"
 msgstr "Bygewerk"
 
@@ -2078,6 +2081,15 @@ msgstr "Kon nie as op datum merk nie"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Niks om te vertaal nie, die bladsy is op datum of word reeds vertaal"
+
+msgid "usage"
+msgstr "gebruik"
+
+msgid "Used by pages"
+msgstr "Deur bladsye gebruik"
+
+msgid "Unused"
+msgstr "Ongebruik"
 
 msgid "Roles"
 msgstr "Rolle"

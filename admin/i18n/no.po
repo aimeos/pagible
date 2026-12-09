@@ -259,6 +259,9 @@ msgstr "redaktør"
 msgid "created"
 msgstr "opprettet"
 
+msgid "verified"
+msgstr "bekreftet"
+
 msgid "updated"
 msgstr "oppdatert"
 
@@ -2072,6 +2075,15 @@ msgstr "Feil ved merking som oppdatert"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Ingenting å oversette, siden er oppdatert eller blir allerede oversatt"
+
+msgid "usage"
+msgstr "bruk"
+
+msgid "Used by pages"
+msgstr "Brukt av sider"
+
+msgid "Unused"
+msgstr "Ubrukt"
 
 msgid "Roles"
 msgstr "Roller"

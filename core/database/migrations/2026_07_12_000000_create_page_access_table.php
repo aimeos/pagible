@@ -21,6 +21,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->primary( ['page_id', 'value'] );
+            $table->index( ['tenant_id', 'value'], 'cms_page_access_tenant_id_value_index' );
             $table->foreign( ['page_id', 'tenant_id'] )
                 ->references( ['id', 'tenant_id'] )->on( 'cms_pages' )->cascadeOnDelete();
         } );

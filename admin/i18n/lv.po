@@ -260,6 +260,9 @@ msgstr "redaktors"
 msgid "created"
 msgstr "izveidots"
 
+msgid "verified"
+msgstr "apstiprināts"
+
 msgid "updated"
 msgstr "atjaunināts"
 
@@ -2117,6 +2120,15 @@ msgstr "Kļūda, atzīmējot kā aktuālu"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Nav ko tulkot, lapa ir aktuāla vai jau tiek tulkota"
+
+msgid "usage"
+msgstr "lietojums"
+
+msgid "Used by pages"
+msgstr "Izmanto lapas"
+
+msgid "Unused"
+msgstr "Neizmantoti"
 
 msgid "Roles"
 msgstr "Lomas"

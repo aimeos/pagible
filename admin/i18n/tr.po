@@ -259,6 +259,9 @@ msgstr "editör"
 msgid "created"
 msgstr "oluşturuldu"
 
+msgid "verified"
+msgstr "doğrulandı"
+
 msgid "updated"
 msgstr "güncellendi"
 
@@ -2091,6 +2094,15 @@ msgstr "Güncel olarak işaretlenirken hata oluştu"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Çevrilecek bir şey yok, sayfa güncel veya zaten çevriliyor"
+
+msgid "usage"
+msgstr "kullanım"
+
+msgid "Used by pages"
+msgstr "Sayfalarda kullanılıyor"
+
+msgid "Unused"
+msgstr "Kullanılmıyor"
 
 msgid "Roles"
 msgstr "Roller"

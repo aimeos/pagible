@@ -261,6 +261,9 @@ msgstr "Redaktor"
 msgid "created"
 msgstr "Yaradılıb"
 
+msgid "verified"
+msgstr "təsdiqlənib"
+
 msgid "updated"
 msgstr "Yenilənib"
 
@@ -2090,6 +2093,15 @@ msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr ""
 "Tərcümə ediləcək heç nə yoxdur, səhifə aktualdır və ya artıq tərcümə olunur"
+
+msgid "usage"
+msgstr "istifadə"
+
+msgid "Used by pages"
+msgstr "Səhifələrdə istifadə olunur"
+
+msgid "Unused"
+msgstr "İstifadə olunmur"
 
 msgid "Roles"
 msgstr "Rollar"

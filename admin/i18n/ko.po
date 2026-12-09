@@ -258,6 +258,9 @@ msgstr "편집자"
 msgid "created"
 msgstr "생성일"
 
+msgid "verified"
+msgstr "인증됨"
+
 msgid "updated"
 msgstr "수정일"
 
@@ -2036,6 +2039,15 @@ msgstr "최신 상태로 표시하는 중 오류 발생"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "번역할 내용이 없습니다. 페이지가 최신 상태이거나 이미 번역 중입니다"
+
+msgid "usage"
+msgstr "사용"
+
+msgid "Used by pages"
+msgstr "페이지에서 사용 중"
+
+msgid "Unused"
+msgstr "사용 안 함"
 
 msgid "Roles"
 msgstr "역할"

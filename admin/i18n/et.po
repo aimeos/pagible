@@ -259,6 +259,9 @@ msgstr "toimetaja"
 msgid "created"
 msgstr "loodud"
 
+msgid "verified"
+msgstr "kinnitatud"
+
 msgid "updated"
 msgstr "uuendatud"
 
@@ -2073,6 +2076,15 @@ msgstr "Viga ajakohaseks märkimisel"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Pole midagi tõlkida, leht on ajakohane või seda juba tõlgitakse"
+
+msgid "usage"
+msgstr "kasutus"
+
+msgid "Used by pages"
+msgstr "Lehtedel kasutusel"
+
+msgid "Unused"
+msgstr "Kasutamata"
 
 msgid "Roles"
 msgstr "Rollid"

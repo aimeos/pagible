@@ -72,6 +72,16 @@ describe('DetailAppBar', () => {
     cy.get('@close').should('have.been.calledOnce')
   })
 
+  it('closes an open panel of the view on Esc instead of going back', () => {
+    const escape = cy.stub().returns(true).as('escape')
+    mount({ escape })
+    cy.get('.btn-back').should('exist')
+    cy.then(() => cy.stub(useViewStack(), 'closeView').as('close'))
+    press('Escape')
+    cy.get('@escape').should('have.been.calledOnce')
+    cy.get('@close').should('not.have.been.called')
+  })
+
   it('requests the previous and next tab with [ and ]', () => {
     const onTab = cy.stub().as('tab')
 

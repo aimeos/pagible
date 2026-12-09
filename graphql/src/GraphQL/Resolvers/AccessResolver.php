@@ -7,6 +7,7 @@
 namespace Aimeos\Cms\GraphQL\Resolvers;
 
 use Aimeos\Cms\Access;
+use Aimeos\Cms\Models\PageAccess;
 
 
 /**
@@ -53,5 +54,16 @@ final class AccessResolver
     public function delete( mixed $root, array $args ) : array
     {
         return app( Access::class )->delete( $args['values'] ?? [] );
+    }
+
+
+    /**
+     * Returns the access values used by page restrictions.
+     *
+     * @return array<int, string>
+     */
+    public function used() : array
+    {
+        return PageAccess::used();
     }
 }

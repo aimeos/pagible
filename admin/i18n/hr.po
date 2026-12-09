@@ -260,6 +260,9 @@ msgstr "Urednik"
 msgid "created"
 msgstr "Stvoreno"
 
+msgid "verified"
+msgstr "potvrđeno"
+
 msgid "updated"
 msgstr "Ažurirano"
 
@@ -2108,6 +2111,15 @@ msgstr "Pogreška pri označavanju kao ažurno"
 msgid ""
 "Nothing to translate, the page is up to date or already being translated"
 msgstr "Nema ništa za prevođenje, stranica je ažurna ili se već prevodi"
+
+msgid "usage"
+msgstr "korištenje"
+
+msgid "Used by pages"
+msgstr "Korišteno na stranicama"
+
+msgid "Unused"
+msgstr "Nekorišteno"
 
 msgid "Roles"
 msgstr "Uloge"
