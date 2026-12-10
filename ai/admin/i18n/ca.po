@@ -11,241 +11,278 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Pàgines"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Elements"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Fitxers"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Cada hora"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Diàriament a mitjanit"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Setmanalment els diumenges"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Mensualment el dia 1"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Anualment l'1 de gener"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "En execució"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Fet"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Error"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Programada"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Canvis de contingut"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Iniciada manualment"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Edita l'agent"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Afegeix un agent"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Configuració"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Execucions"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Actiu"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Els agents inactius només s'executen quan s'inicien manualment"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Nom"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Tasca"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Què fa l'agent a cada execució i les regles que segueix"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
 msgstr ""
+"p. ex. «Revisa les pàgines noves i afegeix-hi les metadescripcions que hi "
+"falten»"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Programació"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Interval o expressió cron en l'hora del servidor"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "p. ex. «0 6 * * 1» per als dilluns a les 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Programació no vàlida"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Canvis que inicien l'agent amb els elements modificats"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Actua com a %{editor} amb els seus permisos; en desar, passes a ser l'editor "
+"en nom del qual actua l'agent"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Executa ara"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Cancel·la"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Desa"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Error en obtenir les execucions de l'agent"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} tokens"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Revisa els esborranys dels agents:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Eines: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "%{count} canvis més"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Carregant"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "L'agent encara no s'ha executat"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Agents"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
 msgstr ""
+"Els agents estan desactivats per la configuració del servidor, no s'executen"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Estat"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Tots"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Inactiu"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Cap"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Error en suprimir l'agent"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Error en obtenir els agents"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "L'agent ha fallat"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agent finalitzat"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Agent iniciat"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Error en iniciar l'agent"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Error en desar l'agent"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Deixa que els agents d'IA treballin amb el teu contingut de manera "
+"programada o quan el contingut canviï."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Commuta la selecció"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Suprimeix (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Cerca"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Actualitza"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Edita"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Mostra"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Suprimeix"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Només execucions manuals"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Darrera execució: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Propera execució: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "No s'ha trobat cap entrada"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "No hi ha cap agent configurat."

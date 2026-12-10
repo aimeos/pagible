@@ -2,7 +2,7 @@
 
 <script>
 import AgentRuns from "./AgentRuns.vue";
-import { blank, serverDefaults, toForm, validSchedule } from "../agents";
+import { blank, scheduleShortcuts, serverDefaults, toForm, validSchedule } from "../agents";
 
 /**
  * Form for adding and editing an agent, existing agents show the history of their runs, too.
@@ -42,6 +42,10 @@ export default {
       return this.server.actions.includes("save");
     },
 
+    shortcuts() {
+      return scheduleShortcuts(this.$pgettext);
+    },
+
     valid() {
       return (
         !!this.form.name.trim() &&
@@ -52,6 +56,11 @@ export default {
   },
 
   methods: {
+    // field label followed by its description like in the other forms
+    withHint(label, hint) {
+      return this.$pgettext("agents", "%{label} ‒ %{hint}", { label, hint });
+    },
+
     reset() {
       this.form = this.agent ? toForm(this.agent) : blank();
       this.tab = "settings";
@@ -93,16 +102,15 @@ export default {
       <v-window-item value="settings">
         <div class="agent-status">
           <div class="label d-flex align-center font-weight-bold mb-1">
-            {{ $pgettext("agents", "Active") }}
+            {{ withHint($pgettext("agents", "Active"), $pgettext("agents", "Inactive agents only run when started manually")) }}
           </div>
           <v-switch
             v-model="form.status"
             :aria-label="$pgettext('agents', 'Active')"
-            :hint="$pgettext('agents', 'Inactive agents only run when started manually')"
             :disabled="!editable"
             color="primary"
+            density="compact"
             hide-details="auto"
-            inset
           />
         </div>
         <v-text-field
@@ -116,8 +124,9 @@ export default {
         />
         <v-textarea
           v-model="form.prompt"
-          :label="$pgettext('agents', 'Task')"
-          :hint="$pgettext('agents', 'What the agent does in each run and the rules it follows, e.g. “Check the new pages for missing meta descriptions and add them”')"
+          :label="withHint($pgettext('agents', 'Task'), $pgettext('agents', 'What the agent does in each run and the rules it follows'))"
+          :aria-label="$pgettext('agents', 'Task')"
+          :placeholder="$pgettext('agents', 'e.g. “Check the new pages for missing meta descriptions and add them”')"
           :disabled="!editable"
           class="agent-prompt"
           variant="underlined"
@@ -125,21 +134,28 @@ export default {
           rows="4"
           auto-grow
         />
-        <v-text-field
+        <v-combobox
           v-model="form.schedule"
-          :label="$pgettext('agents', 'Schedule')"
-          :hint="$pgettext('agents', 'Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00')"
+          :items="shortcuts"
+          :return-object="false"
+          :label="withHint($pgettext('agents', 'Schedule'), $pgettext('agents', 'Interval or cron expression in server time'))"
+          :aria-label="$pgettext('agents', 'Schedule')"
+          :placeholder="$pgettext('agents', 'e.g. “0 6 * * 1” for Mondays at 6:00')"
           :rules="[(value) => validSchedule(value) || $pgettext('agents', 'Invalid schedule')]"
           :disabled="!editable"
           class="agent-schedule"
           variant="underlined"
           maxlength="100"
-        />
+        >
+          <template #item="{ props, item }">
+            <v-list-item v-bind="props" :subtitle="item.value" />
+          </template>
+        </v-combobox>
         <v-select
           v-model="form.events"
           :items="server.events"
-          :label="$pgettext('agents', 'Content changes')"
-          :hint="$pgettext('agents', 'Changes which start the agent, the changed items are passed to the run')"
+          :label="withHint($pgettext('agents', 'Content changes'), $pgettext('agents', 'Changes which start the agent with the changed items'))"
+          :aria-label="$pgettext('agents', 'Content changes')"
           :disabled="!editable"
           class="agent-events"
           variant="underlined"

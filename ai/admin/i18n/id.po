@@ -10,241 +10,276 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Halaman"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Elemen"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "File"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Setiap jam"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Setiap hari tengah malam"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Setiap minggu hari Minggu"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Setiap bulan tanggal 1"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Setiap tahun 1 Januari"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "Berjalan"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Selesai"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Gagal"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Terjadwal"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Perubahan konten"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Dimulai secara manual"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Edit agen"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Tambah agen"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Pengaturan"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Eksekusi"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Aktif"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Agen tidak aktif hanya berjalan jika dimulai secara manual"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Nama"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Tugas"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Apa yang dilakukan agen di setiap eksekusi dan aturan yang diikutinya"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
 msgstr ""
+"mis. “Periksa halaman baru untuk deskripsi meta yang hilang dan tambahkan”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Jadwal"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Interval atau ekspresi cron dalam waktu server"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "mis. “0 6 * * 1” untuk setiap Senin pukul 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Jadwal tidak valid"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Perubahan yang memulai agen dengan item yang berubah"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Bertindak sebagai %{editor} dengan izinnya; menyimpan menjadikan Anda editor "
+"yang diwakili agen"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Jalankan sekarang"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Batal"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Simpan"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Kesalahan saat mengambil eksekusi agen"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} token"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Tinjau draf dari agen:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Alat: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "%{count} perubahan lainnya"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Memuat"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Agen belum pernah berjalan"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Agen"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Agen dinonaktifkan oleh konfigurasi server dan tidak berjalan"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Semua"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Tidak aktif"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Tidak ada"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Kesalahan saat menghapus agen"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Kesalahan saat mengambil agen"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Agen gagal"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agen selesai"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Agen dimulai"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Kesalahan saat memulai agen"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Kesalahan saat menyimpan agen"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Biarkan agen AI mengerjakan konten Anda sesuai jadwal atau saat konten "
+"berubah."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Aktifkan/nonaktifkan pilihan"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Hapus (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Cari"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Segarkan"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Edit"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Tampilkan"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Hapus"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Hanya eksekusi manual"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Eksekusi terakhir: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Eksekusi berikutnya: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Tidak ada entri yang ditemukan"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Belum ada agen yang dikonfigurasi."

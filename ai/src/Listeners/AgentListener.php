@@ -30,7 +30,7 @@ class AgentListener
     /**
      * Permissions of the draft tools an agent can use, see Toolset::DRAFTS.
      */
-    private const ACTIONS = ['page:add', 'page:save', 'element:add', 'element:save'];
+    private const ACTIONS = ['page:add', 'page:save', 'element:add', 'element:save', 'file:save'];
 
 
     /**

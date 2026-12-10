@@ -91,11 +91,11 @@ describe('AgentList', () => {
 
     cy.get('.v-dialog:visible .agent-name input').type('News')
     cy.get('.v-dialog:visible .agent-prompt textarea').first().type('Summarize the changes')
-    cy.get('.v-dialog:visible .agent-schedule input').type('0 6 *').blur()
+    cy.get('.v-dialog:visible .agent-schedule input[type="text"]').type('0 6 *').blur()
     cy.contains('.v-dialog:visible .v-messages', 'Invalid schedule').should('exist')
     cy.get('.v-dialog:visible .btn-save').should('be.disabled')
 
-    cy.get('.v-dialog:visible .agent-schedule input').clear()
+    cy.get('.v-dialog:visible .agent-schedule input[type="text"]').clear()
     cy.get('.v-dialog:visible .btn-save').should('not.be.disabled').click()
 
     cy.wrap(mutate).should('have.been.calledOnce').then(() => {
@@ -107,6 +107,26 @@ describe('AgentList', () => {
     cy.get('.v-dialog.v-overlay--active').should('not.exist')
     cy.get('[role="listitem"] .item-title').should('have.text', 'News')
     cy.get('[role="listitem"]').should('contain', 'Manual runs only')
+  })
+
+  it('selects a schedule shortcut', () => {
+    cy.viewport(1280, 2400)
+
+    const query = cy.stub().resolves({ data: { cmsAgents: [], cmsAgentServer: server } })
+    const mutate = cy.stub().resolves({ data: { addAgent: fixture({ id: 'new', name: 'News', schedule: '@daily' }) } })
+
+    mount({ query, mutate })
+
+    cy.get('.btn-add').first().click()
+    cy.get('.v-dialog:visible .agent-name input').type('News')
+    cy.get('.v-dialog:visible .agent-prompt textarea').first().type('Summarize the changes')
+    cy.get('.v-dialog:visible .agent-schedule .v-field').click()
+    cy.contains('.v-overlay--active .v-list-item', 'Daily at midnight').click()
+    cy.get('.v-dialog:visible .btn-save').should('not.be.disabled').click()
+
+    cy.wrap(mutate).should('have.been.calledOnce').then(() => {
+      expect(mutate.firstCall.args[0].variables.input).to.include({ schedule: '@daily' })
+    })
   })
 
   it('starts an agent and shows its runs', () => {

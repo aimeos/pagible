@@ -14,6 +14,26 @@ msgid "Files"
 msgstr ""
 
 msgctxt "agents"
+msgid "Hourly"
+msgstr ""
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr ""
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr ""
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr ""
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr ""
+
+msgctxt "agents"
 msgid "Running"
 msgstr ""
 
@@ -35,6 +55,10 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Started manually"
+msgstr ""
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
 msgstr ""
 
 msgctxt "agents"
@@ -70,9 +94,11 @@ msgid "Task"
 msgstr ""
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
+msgid "What the agent does in each run and the rules it follows"
+msgstr ""
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
 msgstr ""
 
 msgctxt "agents"
@@ -80,7 +106,11 @@ msgid "Schedule"
 msgstr ""
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
+msgid "Interval or cron expression in server time"
+msgstr ""
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
 msgstr ""
 
 msgctxt "agents"
@@ -88,7 +118,7 @@ msgid "Invalid schedule"
 msgstr ""
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
+msgid "Changes which start the agent with the changed items"
 msgstr ""
 
 msgctxt "agents"

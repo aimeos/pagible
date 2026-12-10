@@ -11,241 +11,273 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "דפים"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "אלמנטים"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "קבצים"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "כל שעה"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "מדי יום בחצות"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "מדי שבוע ביום ראשון"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "מדי חודש ב-1 לחודש"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "מדי שנה ב-1 בינואר"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "פועל"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "הסתיים"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "נכשל"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "מתוזמן"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "שינויי תוכן"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "הופעל ידנית"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "עריכת סוכן"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "הוספת סוכן"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "הגדרות"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "הרצות"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "פעיל"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "סוכנים לא פעילים רצים רק כשמפעילים אותם ידנית"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "שם"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "משימה"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "מה הסוכן עושה בכל הרצה והכללים שהוא פועל לפיהם"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "לדוגמה: \"בדוק אם בדפים החדשים חסרים תיאורי מטא והוסף אותם\""
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "תזמון"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "מרווח זמן או ביטוי cron לפי שעון השרת"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "לדוגמה: \"0 6 * * 1\" לימי שני בשעה 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "תזמון לא תקין"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "שינויים שמפעילים את הסוכן עם הפריטים שהשתנו"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"פועל בתור %{editor} עם ההרשאות שלו; שמירה הופכת אותך לעורך שבשמו הסוכן פועל"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "הפעל עכשיו"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "ביטול"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "שמור"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "שגיאה באחזור הרצות הסוכן"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} טוקנים"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "יש לבדוק את הטיוטות של הסוכנים:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "כלים: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "%{count} שינויים נוספים"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "טוען"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "הסוכן עדיין לא רץ"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "סוכנים"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "הסוכנים מושבתים בתצורת השרת ואינם רצים"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "סטטוס"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "הכל"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "לא פעיל"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "אין"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "שגיאה במחיקת הסוכן"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "שגיאה באחזור הסוכנים"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "הסוכן נכשל"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "הסוכן סיים"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "הסוכן הופעל"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "שגיאה בהפעלת הסוכן"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "שגיאה בשמירת הסוכן"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"סוכני בינה מלאכותית יכולים לעבוד על התוכן שלך לפי תזמון או כשהתוכן משתנה."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "סמן/בטל סימון"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "מחיקה (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "חפש"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "רענן"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "ערוך"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "הצג"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "מחיקה"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "הרצה ידנית בלבד"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "הרצה אחרונה: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "ההרצה הבאה: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "לא נמצאו רשומות"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "לא הוגדרו סוכנים."

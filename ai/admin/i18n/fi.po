@@ -11,241 +11,276 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Sivut"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Elementit"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Tiedostot"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Tunneittain"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Päivittäin keskiyöllä"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Viikoittain sunnuntaisin"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Kuukausittain 1. päivä"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Vuosittain 1. tammikuuta"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "Käynnissä"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Valmis"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Epäonnistui"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Ajastettu"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Sisältömuutokset"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Käynnistetty manuaalisesti"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Muokkaa agenttia"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Lisää agentti"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Asetukset"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Ajot"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Aktiivinen"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Passiiviset agentit ajetaan vain manuaalisesti käynnistettäessä"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Nimi"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Tehtävä"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Mitä agentti tekee jokaisella ajolla ja mitä sääntöjä se noudattaa"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "esim. ”Tarkista uusilta sivuilta puuttuvat metakuvaukset ja lisää ne”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Aikataulu"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Aikaväli tai cron-lauseke palvelimen ajassa"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "esim. ”0 6 * * 1” maanantaisin klo 6.00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Virheellinen aikataulu"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Muutokset, jotka käynnistävät agentin muuttuneilla kohteilla"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Toimii käyttäjänä %{editor} tämän oikeuksin; tallentamalla sinusta tulee "
+"toimittaja, jona agentti toimii"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Aja nyt"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Peruuta"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Tallenna"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Virhe agentin ajojen noutamisessa"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} tokenia"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Tarkista agenttien luonnokset:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Työkalut: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "%{count} muuta muutosta"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Ladataan"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Agenttia ei ole vielä ajettu"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Agentit"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
 msgstr ""
+"Agentit on poistettu käytöstä palvelimen asetuksissa, eivätkä ne käynnisty"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Tila"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Kaikki"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Passiivinen"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Ei mitään"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Virhe agentin poistamisessa"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Virhe agenttien noutamisessa"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Agentti epäonnistui"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agentti valmis"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Agentti käynnistetty"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Virhe agentin käynnistämisessä"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Virhe agentin tallentamisessa"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Anna tekoälyagenttien työstää sisältöäsi aikataulun mukaan tai sisällön "
+"muuttuessa."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Vaihda valintaa"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Poista (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Etsi"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Päivitä"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Muokkaa"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Näytä"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Poista"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Vain manuaaliset ajot"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Edellinen ajo: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Seuraava ajo: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Merkintöjä ei löytynyt"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Agentteja ei ole määritetty."

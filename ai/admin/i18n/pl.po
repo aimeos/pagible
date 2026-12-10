@@ -12,241 +12,275 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Strony"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Elementy"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Pliki"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Co godzinę"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Codziennie o północy"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Co tydzień w niedzielę"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Co miesiąc, 1. dnia"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Co roku, 1 stycznia"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "W toku"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Gotowe"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Niepowodzenie"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Zaplanowane"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Zmiany treści"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Uruchomione ręcznie"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Edytuj agenta"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Dodaj agenta"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Ustawienia"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Uruchomienia"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Aktywny"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Nieaktywni agenci działają tylko po ręcznym uruchomieniu"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Nazwa"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Zadanie"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Co agent robi przy każdym uruchomieniu i jakich zasad przestrzega"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "np. „Sprawdź, czy nowym stronom nie brakuje opisów meta, i dodaj je”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Harmonogram"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Interwał lub wyrażenie cron w czasie serwera"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "np. „0 6 * * 1” w poniedziałki o 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Nieprawidłowy harmonogram"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Zmiany, które uruchamiają agenta ze zmienionymi pozycjami"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Działa jako %{editor} z jego uprawnieniami, po zapisaniu to ty stajesz się "
+"redaktorem, w którego imieniu działa agent"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Uruchom teraz"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Anuluj"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Zapisz"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Błąd podczas pobierania uruchomień agenta"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "Tokeny: %{count}"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Przejrzyj wersje robocze agentów:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Narzędzia: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "Kolejne zmiany: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Ładowanie"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Agent nie był jeszcze uruchamiany"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Agenci"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Agenci są wyłączeni w konfiguracji serwera i nie działają"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Wszystkie"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Nieaktywny"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Brak"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Błąd podczas usuwania agenta"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Błąd podczas pobierania agentów"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Agent zakończył się błędem"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agent zakończył pracę"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Agent uruchomiony"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Błąd podczas uruchamiania agenta"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Błąd podczas zapisywania agenta"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Pozwól agentom AI pracować nad treścią według harmonogramu lub przy zmianach "
+"treści."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Przełącz wybór"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Usuń (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Szukaj"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Odśwież"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Edytuj"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Pokaż"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Usuń"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Tylko ręczne uruchamianie"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Ostatnie uruchomienie: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Następne uruchomienie: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Nie znaleziono żadnych wpisów"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Brak skonfigurowanych agentów."

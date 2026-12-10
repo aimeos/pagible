@@ -11,241 +11,278 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Σελίδες"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Στοιχεία"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Αρχεία"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Κάθε ώρα"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Καθημερινά τα μεσάνυχτα"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Εβδομαδιαία τις Κυριακές"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Μηνιαία την 1η"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Ετήσια την 1η Ιανουαρίου"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "Εκτελείται"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Έγινε"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Απέτυχε"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Προγραμματισμένη"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Αλλαγές περιεχομένου"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Χειροκίνητη εκκίνηση"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Επεξεργασία πράκτορα"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Προσθήκη πράκτορα"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Ρυθμίσεις"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Εκτελέσεις"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Ενεργός"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Οι ανενεργοί πράκτορες εκτελούνται μόνο όταν ξεκινούν χειροκίνητα"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Όνομα"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Εργασία"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Τι κάνει ο πράκτορας σε κάθε εκτέλεση και ποιους κανόνες ακολουθεί"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
 msgstr ""
+"π.χ. «Έλεγξε τις νέες σελίδες για ελλιπείς μετα-περιγραφές και πρόσθεσέ τες»"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Χρονοδιάγραμμα"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Διάστημα ή έκφραση cron σε ώρα διακομιστή"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "π.χ. «0 6 * * 1» για τις Δευτέρες στις 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Μη έγκυρο χρονοδιάγραμμα"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Αλλαγές που ξεκινούν τον πράκτορα με τα αλλαγμένα στοιχεία"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Ενεργεί ως %{editor} με τα δικαιώματά του· με την αποθήκευση γίνεστε εσείς ο "
+"συντάκτης ως τον οποίο ενεργεί ο πράκτορας"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Εκτέλεση τώρα"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Ακύρωση"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Αποθήκευση"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Σφάλμα κατά την ανάκτηση εκτελέσεων πράκτορα"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} tokens"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Ελέγξτε τα πρόχειρα των πρακτόρων:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Εργαλεία: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "%{count} ακόμη αλλαγές"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Φόρτωση"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Ο πράκτορας δεν έχει εκτελεστεί ακόμη"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Πράκτορες"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
 msgstr ""
+"Οι πράκτορες είναι απενεργοποιημένοι από τη διαμόρφωση του διακομιστή και "
+"δεν εκτελούνται"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Κατάσταση"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Όλα"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Ανενεργός"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Κανένα"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Σφάλμα διαγραφής πράκτορα"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Σφάλμα κατά την ανάκτηση πρακτόρων"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Ο πράκτορας απέτυχε"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Ο πράκτορας ολοκληρώθηκε"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Ο πράκτορας ξεκίνησε"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Σφάλμα εκκίνησης πράκτορα"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Σφάλμα αποθήκευσης πράκτορα"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Αφήστε πράκτορες AI να δουλεύουν στο περιεχόμενό σας βάσει χρονοδιαγράμματος "
+"ή όταν αλλάζει το περιεχόμενο."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Εναλλαγή επιλογής"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Διαγραφή (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Αναζήτηση για"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Ανανέωση"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Επεξεργασία"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Εμφάνιση"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Διαγραφή"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Μόνο χειροκίνητες εκτελέσεις"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Τελευταία εκτέλεση: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Επόμενη εκτέλεση: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Δεν βρέθηκαν καταχωρήσεις"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Δεν έχουν ρυθμιστεί πράκτορες."

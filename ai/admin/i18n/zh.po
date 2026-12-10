@@ -10,241 +10,271 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "页面"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "元素"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "文件"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "每小时"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "每天午夜"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "每周日"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "每月 1 日"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "每年 1 月 1 日"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "运行中"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "已完成"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "失败"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "定时"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "内容变更"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "手动启动"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "编辑智能体"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "添加智能体"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "设置"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "运行记录"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "启用"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "未启用的智能体仅在手动启动时运行"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "名称"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "任务"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "智能体每次运行时执行的操作及遵循的规则"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "例如“检查新页面是否缺少元描述并补充”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "计划"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "间隔或 cron 表达式（服务器时间）"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "例如“0 6 * * 1”表示每周一 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "无效的计划"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "使用变更项启动智能体的变更"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
-msgstr ""
+msgstr "以 %{editor} 的身份及其权限运行，保存后您将成为智能体代为操作的编辑者"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "立即运行"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "取消"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "保存"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "获取智能体运行记录时出错"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} 个 token"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "查看智能体的草稿："
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "工具：%{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "还有 %{count} 项变更"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "加载中"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "该智能体尚未运行"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "智能体"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "智能体已被服务器配置禁用，不会运行"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "状态"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "全部"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "未启用"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "无"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "删除智能体时出错"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "获取智能体时出错"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "智能体运行失败"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "智能体已完成"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "智能体已启动"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "启动智能体时出错"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "保存智能体时出错"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
+msgstr "让 AI 智能体按计划或在内容变更时处理您的内容。"
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "切换选中状态"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "删除 (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "搜索"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "刷新"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "编辑"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "查看"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "删除"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "仅手动运行"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "上次运行：%{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "下次运行：%{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "未找到条目"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "尚未配置智能体。"

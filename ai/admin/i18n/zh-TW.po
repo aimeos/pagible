@@ -10,241 +10,271 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "頁面"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "元素"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "檔案"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "每小時"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "每天午夜"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "每週日"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "每月 1 日"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "每年 1 月 1 日"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "執行中"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "已完成"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "失敗"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "已排程"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "內容變更"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "手動啟動"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "編輯代理"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "新增代理"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "設定"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "執行紀錄"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "啟用"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "未啟用的代理僅在手動啟動時執行"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "名稱"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "任務"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "代理每次執行時要做的事及遵循的規則"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "例如「檢查新頁面是否缺少中繼描述並加以補上」"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "排程"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "間隔或 cron 運算式（伺服器時間）"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "例如「0 6 * * 1」表示每週一 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "無效的排程"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "以變更項目啟動代理的變更"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
-msgstr ""
+msgstr "以 %{editor} 的身分及其權限執行，儲存後您將成為代理所代表的編輯者"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "立即執行"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "取消"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "儲存"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "取得代理執行紀錄時發生錯誤"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} 個 token"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "檢視代理的草稿："
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "工具：%{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "還有 %{count} 項變更"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "載入中"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "此代理尚未執行"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "代理"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "代理已被伺服器設定停用，不會執行"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "狀態"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "全部"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "未啟用"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "無"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "刪除代理時發生錯誤"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "取得代理時發生錯誤"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "代理執行失敗"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "代理已完成"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "代理已啟動"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "啟動代理時發生錯誤"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "儲存代理時發生錯誤"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
+msgstr "讓 AI 代理依排程或在內容變更時處理您的內容。"
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "切換選取"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "刪除 (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "搜尋"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "重新整理"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "編輯"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "檢視"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "刪除"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "僅限手動執行"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "上次執行：%{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "下次執行：%{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "找不到項目"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "尚未設定任何代理。"

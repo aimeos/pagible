@@ -12,241 +12,275 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Странице"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Елементи"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Датотеке"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Сваког сата"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Дневно у поноћ"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Једном недељно, недељом"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Месечно, првог у месецу"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Годишње, 1. јануара"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "У току"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Готово"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Неуспешно"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Заказано"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Промене садржаја"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Ручно покренуто"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Уреди агента"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Додај агента"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Подешавања"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Покретања"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Активан"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Неактивни агенти се покрећу само ручно"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Назив"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Задатак"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Шта агент ради при сваком покретању и којих се правила придржава"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "нпр. „Провери да ли новим страницама недостају мета описи и додај их“"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Распоред"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Интервал или cron израз у времену сервера"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "нпр. „0 6 * * 1“ за понедељке у 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Неисправан распоред"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Промене које покрећу агента са измењеним ставкама"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Делује као %{editor} са његовим овлашћењима, чувањем постајете уредник у "
+"чије име агент делује"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Покрени сада"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Откажи"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Сачувај"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Грешка при преузимању покретања агента"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "Токени: %{count}"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Прегледајте нацрте агената:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Алати: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "Додатне промене: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Учитавање"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Агент још није покренут"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Агенти"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Агенти су онемогућени у конфигурацији сервера и не покрећу се"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Статус"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Све"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Неактиван"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Ништа"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Грешка при брисању агента"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Грешка при преузимању агената"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Агент није успео"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Агент је завршио"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Агент је покренут"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Грешка при покретању агента"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Грешка при чувању агента"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Нека AI агенти раде на Вашем садржају по распореду или при променама "
+"садржаја."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Укључи/искључи избор"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Обриши (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Тражи"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Освежи"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Уреди"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Прикажи"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Обриши"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Само ручна покретања"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Последње покретање: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Следеће покретање: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Нема пронађених уноса"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Нема подешених агената."

@@ -12,241 +12,276 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Сторінки"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Елементи"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Файли"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Щогодини"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Щодня опівночі"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Щотижня в неділю"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Щомісяця 1-го числа"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Щороку 1 січня"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "Виконується"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Готово"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Помилка"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "За розкладом"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Зміни вмісту"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Запущено вручну"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Редагувати агента"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Додати агента"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Налаштування"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Запуски"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Активний"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Неактивні агенти запускаються лише вручну"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Назва"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Завдання"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Що агент робить під час кожного запуску та яких правил дотримується"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
 msgstr ""
+"наприклад, «Перевір нові сторінки на відсутність метаописів і додай їх»"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Розклад"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Інтервал або cron-вираз за часом сервера"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "наприклад, «0 6 * * 1» — щопонеділка о 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Неправильний розклад"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Зміни, які запускають агента зі зміненими об’єктами"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Діє як %{editor} з його правами; після збереження редактором, від імені "
+"якого діє агент, стаєте ви"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Запустити зараз"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Скасувати"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Зберегти"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Помилка під час отримання запусків агента"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "Токенів: %{count}"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Перегляньте чернетки агентів:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Інструменти: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "Ще змін: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Завантаження"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Агент ще не запускався"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Агенти"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Агентів вимкнено в конфігурації сервера, вони не запускаються"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Статус"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Усі"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Неактивний"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Немає"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Помилка видалення агента"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Помилка під час отримання агентів"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Збій агента"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Агент завершив роботу"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Агента запущено"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Помилка запуску агента"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Помилка збереження агента"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Дозвольте ШІ-агентам працювати з вашим вмістом за розкладом або під час його "
+"змін."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Увімкнути/вимкнути вибір"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Видалити (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Шукати"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Оновити"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Редагувати"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Показати"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Видалити"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Лише ручний запуск"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Останній запуск: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Наступний запуск: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Не знайдено жодного запису"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Агентів не налаштовано."

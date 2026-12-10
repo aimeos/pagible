@@ -10,241 +10,272 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "หน้า"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "องค์ประกอบ"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "ไฟล์"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "ทุกชั่วโมง"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "ทุกวันเวลาเที่ยงคืน"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "ทุกวันอาทิตย์"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "ทุกวันที่ 1 ของเดือน"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "ทุกวันที่ 1 มกราคม"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "กำลังทำงาน"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "เสร็จแล้ว"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "ล้มเหลว"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "ตามกำหนดเวลา"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "การเปลี่ยนแปลงเนื้อหา"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "เริ่มด้วยตนเอง"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "แก้ไขเอเจนต์"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "เพิ่มเอเจนต์"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "การตั้งค่า"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "ประวัติการทำงาน"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "ใช้งาน"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "เอเจนต์ที่ไม่ได้ใช้งานจะทำงานเมื่อเริ่มด้วยตนเองเท่านั้น"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "ชื่อ"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "งาน"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "สิ่งที่เอเจนต์ทำในแต่ละรอบและกฎที่ต้องปฏิบัติตาม"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "เช่น “ตรวจสอบหน้าใหม่ว่าขาดคำอธิบายเมตาหรือไม่ และเพิ่มให้ครบ”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "กำหนดเวลา"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "ช่วงเวลาหรือนิพจน์ cron ตามเวลาของเซิร์ฟเวอร์"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "เช่น “0 6 * * 1” สำหรับทุกวันจันทร์เวลา 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "กำหนดเวลาไม่ถูกต้อง"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "การเปลี่ยนแปลงที่จะเริ่มเอเจนต์พร้อมรายการที่เปลี่ยนแปลง"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"ทำงานในนามของ %{editor} ด้วยสิทธิ์ของผู้นั้น การบันทึกจะทำให้คุณเป็นผู้แก้ไขที่เอเจนต์ทำงานในนาม"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "เรียกใช้ตอนนี้"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "ยกเลิก"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "บันทึก"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "เกิดข้อผิดพลาดในการดึงประวัติการทำงานของเอเจนต์"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} โทเค็น"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "ตรวจสอบฉบับร่างของเอเจนต์:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "เครื่องมือ: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "การเปลี่ยนแปลงอีก %{count} รายการ"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "กำลังโหลด"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "เอเจนต์ยังไม่เคยทำงาน"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "เอเจนต์"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "เอเจนต์ถูกปิดใช้งานโดยการกำหนดค่าเซิร์ฟเวอร์ จึงไม่ทำงาน"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "สถานะ"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "ทั้งหมด"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "ไม่ได้ใช้งาน"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "ไม่มี"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "เกิดข้อผิดพลาดในการลบเอเจนต์"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "เกิดข้อผิดพลาดในการดึงเอเจนต์"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "เอเจนต์ล้มเหลว"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "เอเจนต์ทำงานเสร็จแล้ว"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "เอเจนต์เริ่มทำงานแล้ว"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "เกิดข้อผิดพลาดในการเริ่มเอเจนต์"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "เกิดข้อผิดพลาดในการบันทึกเอเจนต์"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
+msgstr "ให้เอเจนต์ AI จัดการเนื้อหาของคุณตามกำหนดเวลาหรือเมื่อเนื้อหาเปลี่ยนแปลง"
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "สลับการเลือก"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "ลบ (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "ค้นหา"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "รีเฟรช"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "แก้ไข"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "แสดง"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "ลบ"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "เรียกใช้ด้วยตนเองเท่านั้น"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "ทำงานล่าสุด: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "ทำงานครั้งถัดไป: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "ไม่พบรายการ"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "ยังไม่ได้กำหนดค่าเอเจนต์"

@@ -12,241 +12,275 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Pagini"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Elemente"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Fișiere"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Din oră în oră"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Zilnic la miezul nopții"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Săptămânal duminica"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Lunar pe data de 1"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Anual pe 1 ianuarie"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "În curs"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Gata"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Eșuat"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Programat"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Modificări de conținut"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Pornit manual"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Editați agentul"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Adăugați un agent"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Setări"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Rulări"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Activ"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Agenții inactivi rulează doar când sunt porniți manual"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Nume"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Sarcină"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Ce face agentul la fiecare rulare și regulile pe care le respectă"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "de ex. „Verifică paginile noi și adaugă meta descrierile care lipsesc”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Programare"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Interval sau expresie cron în ora serverului"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "de ex. „0 6 * * 1” pentru lunea la ora 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Programare nevalidă"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Modificări care pornesc agentul cu elementele modificate"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Acționează ca %{editor} cu permisiunile acestuia; prin salvare, deveniți "
+"editorul în numele căruia acționează agentul"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Rulați acum"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Anulați"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Salvați"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Eroare la preluarea rulărilor agentului"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} tokeni"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Verificați ciornele agenților:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Instrumente: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "Încă %{count} modificări"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Încărcare"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Agentul nu a rulat încă"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Agenți"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Agenții sunt dezactivați din configurația serverului, nu rulează"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Stare"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Toate"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Inactiv"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Niciuna"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Eroare la ștergerea agentului"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Eroare la preluarea agenților"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Agentul a eșuat"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agent finalizat"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Agent pornit"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Eroare la pornirea agentului"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Eroare la salvarea agentului"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Lăsați agenții AI să lucreze la conținutul dumneavoastră după un program sau "
+"când conținutul se modifică."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Comutați selecția"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Ștergeți (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Căutare pentru"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Reîmprospătați"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Editați"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Afișați"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Ștergeți"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Doar rulări manuale"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Ultima rulare: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Următoarea rulare: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Nu s-au găsit intrări"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Niciun agent configurat."

@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Chat;
 
 use Aimeos\Cms\AiClient;
+use Aimeos\Prisma\Schema\Schema;
 use Aimeos\Prisma\Tools\Adapter\Adapter;
 use Aimeos\Prisma\Tools\Adapter\Decorator;
 
@@ -17,9 +18,17 @@ use Aimeos\Prisma\Tools\Adapter\Decorator;
  *
  * Injected instructions could add scripts or leak data via image URLs that draft previews load
  * without a click. URLs can be encoded in many ways, so all images are removed (CMS images use file fields).
+ * Arguments replacing files are refused because they would fetch URLs chosen by the model.
  */
 final class Drafts extends Decorator
 {
+    /**
+     * Arguments per tool which are hidden from the schema and refused.
+     */
+    private const DENIED = [
+        'save-file' => ['content', 'url'],
+    ];
+
     /**
      * Image patterns and replacements, escaped characters can't form Markdown or HTML syntax.
      */
@@ -40,6 +49,10 @@ final class Drafts extends Decorator
      */
     public function __invoke( array $arguments ) : string
     {
+        if( array_intersect_key( $arguments, array_flip( self::DENIED[$this->name()] ?? [] ) ) ) {
+            return 'Error: Replacing files isn\'t allowed, only their name, description and language can be changed';
+        }
+
         // the CSP allows custom JS and CSS by hash, so previews would run them
         unset( $arguments['config'] );
 
@@ -50,6 +63,30 @@ final class Drafts extends Decorator
         } );
 
         return parent::__invoke( $arguments );
+    }
+
+
+    /**
+     * Returns the schema without the refused arguments.
+     *
+     * @return Schema Schema definition
+     */
+    public function schema() : Schema
+    {
+        $schema = parent::schema();
+
+        if( !( $denied = self::DENIED[$this->name()] ?? [] ) ) {
+            return $schema;
+        }
+
+        $arr = $schema->toArray();
+        $arr['properties'] = array_diff_key( $arr['properties'] ?? [], array_flip( $denied ) );
+
+        if( isset( $arr['required'] ) ) {
+            $arr['required'] = array_values( array_diff( $arr['required'], $denied ) );
+        }
+
+        return Schema::fromArray( $schema->name(), $arr );
     }
 
 

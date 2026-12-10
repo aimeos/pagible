@@ -10,241 +10,274 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Səhifələr"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Elementlər"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Fayllar"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Saatlıq"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Hər gün gecə yarısı"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Hər həftə bazar günü"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Hər ayın 1-də"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Hər il 1 yanvarda"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "İşləyir"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Tamamlandı"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Uğursuz oldu"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Planlaşdırılmış"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Məzmun dəyişiklikləri"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Əl ilə başladıldı"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Agenti redaktə et"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Agent əlavə et"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Parametrlər"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "İcralar"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Aktiv"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Qeyri-aktiv agentlər yalnız əl ilə başladıldıqda işləyir"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Ad"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Tapşırıq"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Agentin hər icrada gördüyü iş və riayət etdiyi qaydalar"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "məs. “Yeni səhifələrdə çatışmayan meta təsvirləri yoxla və əlavə et”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Cədvəl"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Server vaxtı ilə interval və ya cron ifadəsi"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "məs. bazar ertəsi saat 6:00 üçün “0 6 * * 1”"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Yanlış cədvəl"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Agenti dəyişmiş məzmunla başladan dəyişikliklər"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"%{editor} kimi onun icazələri ilə işləyir; yadda saxladıqda agentin adından "
+"işlədiyi redaktor siz olursunuz"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "İndi işə sal"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Ləğv et"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Yadda saxla"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Agent icraları alınarkən xəta baş verdi"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} token"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Agentlərin qaralamalarını nəzərdən keçirin:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Alətlər: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "daha %{count} dəyişiklik"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Yüklənir"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Agent hələ işləməyib"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Agentlər"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Agentlər server konfiqurasiyasında deaktiv edilib, işləmirlər"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Hamısı"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Qeyri-aktiv"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Heç biri"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Agent silinərkən xəta baş verdi"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Agentlər alınarkən xəta baş verdi"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Agent uğursuz oldu"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agent tamamlandı"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Agent başladı"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Agent başladılarkən xəta baş verdi"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Agent yadda saxlanılarkən xəta baş verdi"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"AI agentləri məzmununuz üzərində cədvəl üzrə və ya məzmun dəyişdikdə işləsin."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Seçimi dəyiş"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Sil (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Axtarış"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Yenilə"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Redaktə et"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Göstər"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Sil"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Yalnız əl ilə icra"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Son icra: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Növbəti icra: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Heç bir qeyd tapılmadı"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Heç bir agent konfiqurasiya edilməyib."

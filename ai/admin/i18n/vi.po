@@ -11,241 +11,275 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Trang"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Các phần tử"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Tệp"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Hằng giờ"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Hằng ngày lúc nửa đêm"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Hằng tuần vào Chủ nhật"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Hằng tháng vào ngày 1"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Hằng năm vào ngày 1 tháng 1"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "Đang chạy"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Hoàn tất"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Thất bại"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Theo lịch"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Thay đổi nội dung"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Bắt đầu thủ công"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Chỉnh sửa tác nhân"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Thêm tác nhân"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Cài đặt"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Lượt chạy"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Hoạt động"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Tác nhân không hoạt động chỉ chạy khi được bắt đầu thủ công"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Tên"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Nhiệm vụ"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Những gì tác nhân làm trong mỗi lượt chạy và các quy tắc nó tuân theo"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "VD: “Kiểm tra các trang mới xem có thiếu mô tả meta không và bổ sung”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Lịch chạy"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Khoảng thời gian hoặc biểu thức cron theo giờ máy chủ"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "VD: “0 6 * * 1” cho thứ Hai lúc 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Lịch chạy không hợp lệ"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Các thay đổi khởi chạy tác nhân với các mục đã thay đổi"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Hoạt động với tư cách %{editor} với quyền của người đó; khi lưu, bạn sẽ trở "
+"thành biên tập viên mà tác nhân đại diện"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Chạy ngay"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Hủy"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Lưu"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Lỗi khi tải lượt chạy của tác nhân"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} token"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Xem lại bản nháp của các tác nhân:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Công cụ: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "%{count} thay đổi khác"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Đang tải"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Tác nhân chưa chạy lần nào"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Tác nhân"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Tác nhân bị tắt trong cấu hình máy chủ và không chạy"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Trạng thái"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Tất cả"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Không hoạt động"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Không có"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Lỗi khi xóa tác nhân"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Lỗi khi tải tác nhân"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Tác nhân thất bại"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Tác nhân đã hoàn tất"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Tác nhân đã bắt đầu"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Lỗi khi bắt đầu tác nhân"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Lỗi khi lưu tác nhân"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Để các tác nhân AI xử lý nội dung của bạn theo lịch hoặc khi nội dung thay "
+"đổi."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Chuyển đổi lựa chọn"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Xóa (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Tìm kiếm"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Làm mới"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Chỉnh sửa"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Hiển thị"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Xóa"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Chỉ chạy thủ công"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Lần chạy cuối: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Lần chạy tiếp theo: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Không tìm thấy kết quả nào."
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Chưa cấu hình tác nhân nào."

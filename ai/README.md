@@ -201,14 +201,19 @@ Agents use the `agent` AI provider (`CMS_AI_AGENT`, `CMS_AI_AGENT_MODEL` and `CM
 
 ### Running agents
 
-Runs are queued jobs, so both the Laravel scheduler and a queue worker for the agent queue must be running (see [Queue and scheduler](../core/README.md#queue-and-scheduler)):
+Runs are queued jobs, so both the Laravel scheduler and a queue worker for the agent queue must be running (see [Queue and scheduler](../core/README.md#queue-and-scheduler)). A worker without `--queue` only processes the default queue and never starts agent runs, so run the agent worker in addition to the one for the CMS jobs:
 
 ```bash
+php artisan queue:work
 php artisan queue:work --queue=cms-agents
 ```
 
+One worker can also process both queues, e.g. `php artisan queue:work --queue=default,cms-agents`, but then a running agent blocks all other jobs for up to `cms.ai.maxtime` seconds, so use separate workers in production.
+
 - The number of workers is the number of agents running at once, one agent never runs twice at the same time. It controls the server load of the agents, while `cms.ai.agents.maxruns` limits the costs of the AI provider.
-- The `retry_after` value of the queue connection must be larger than the longest run, which is `cms.ai.maxtime` plus one minute, otherwise a run may be started twice.
+- The `retry_after` value of the queue connection must be larger than the longest run, which is `cms.ai.maxtime` plus one minute (960 seconds by default), otherwise a run may be started twice. Laravel's default is 90 seconds, so increase it in `queue.connections.<connection>.retry_after` of `config/queue.php`, e.g. with `DB_QUEUE_RETRY_AFTER=1000` for the `database` connection or `REDIS_QUEUE_RETRY_AFTER=1000` for `redis`. With `CMS_AI_MAXTIME=0` (no limit), runs have no timeout and no `retry_after` is safe.
+- Agent runs set their own timeout (`cms.ai.maxtime` plus one minute) and number of attempts, so the `--timeout` and `--tries` options of the worker don't apply to them.
+- Workers finish their current job when they are stopped. Give them enough time for the longest run before they are killed, e.g. `stopwaitsecs=1000` in Supervisor, `terminationGracePeriodSeconds: 1000` in Kubernetes or `TimeoutStopSec=1000` in systemd, otherwise deployments abort running agents. Run `php artisan queue:restart` after deploying, so the workers load the new code once their current job is done.
 - Rate limit, overload and connection errors of the AI provider are retried, unless the agent changed content before. Then the run fails and the changes are kept as drafts, because a retry would make them again.
 - With stancl/tenancy, the scheduler calls `tenants:run cms:agents` instead of `cms:agents`.
 - Runs older than `retention` days are deleted by the daily scheduled `model:prune` command.
@@ -225,9 +230,9 @@ An agent acts as the editor who saved it last, with the permissions of that edit
 
 Items, outputs, tool calls and errors of a run are only shown to the editor the agent acted as, while others see its status and usage only. If a run fails, the editor is notified by mail if the editor name is an e-mail address, and the agent is switched off after three failed runs in a row since it was last saved. Runs which don't finish within a day, e.g. because the queue was cleared, are marked as failed.
 
-**Note:** Content read by an agent may contain instructions which try to make the AI provider do something else (prompt injection). Changed items are passed as data, not as instructions, but this can't prevent it completely, so review the drafts of agents before publishing them. Therefore, content changes only trigger an agent if the editor who made them has at least the permissions of the agent owner to add and save pages and elements (`page:add`, `page:save`, `element:add`, `element:save`) and may write the same languages. Changes by the owner and by the server, e.g. scheduled publishing, always trigger the agent, also if an editor with fewer permissions saved the published version and scheduled its publishing. If another editor saves the agent, the changes collected until then are discarded.
+**Note:** Content read by an agent may contain instructions which try to make the AI provider do something else (prompt injection). Changed items are passed as data, not as instructions, but this can't prevent it completely, so review the drafts of agents before publishing them. Therefore, content changes only trigger an agent if the editor who made them has at least the permissions of the agent owner to add and save pages and elements and to save files (`page:add`, `page:save`, `element:add`, `element:save`, `file:save`) and may write the same languages. Changes by the owner and by the server, e.g. scheduled publishing, always trigger the agent, also if an editor with fewer permissions saved the published version and scheduled its publishing. If another editor saves the agent, the changes collected until then are discarded.
 
-This only limits who can trigger an agent, not what it reads: agents of all triggers read content written by any editor, so an editor with fewer permissions can still place instructions in content which an agent run later reads with the permissions of its owner. Let agents act as editors whose permissions match the task, e.g. a dedicated user which can only save the pages and elements the agent should change, especially if editors with different permissions work on the same site, and review the drafts of agents before publishing them.
+This only limits who can trigger an agent, not what it reads: agents of all triggers read content written by any editor, so an editor with fewer permissions can still place instructions in content which an agent run later reads with the permissions of its owner. Let agents act as editors whose permissions match the task, e.g. a dedicated user which can only save the pages, elements and files the agent should change, especially if editors with different permissions work on the same site, and review the drafts of agents before publishing them.
 
 ### Reviewing drafts
 

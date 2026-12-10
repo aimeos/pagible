@@ -18,6 +18,7 @@ describe('agents', () => {
       schedule: '0 6 * * 1', events: ['published']
     })
     expect(toInput(blank())).to.include({ schedule: null })
+    expect(toInput({ ...form, schedule: null })).to.include({ schedule: null })
   })
 
   it('validates schedules', () => {

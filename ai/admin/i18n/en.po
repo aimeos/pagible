@@ -11,15 +11,35 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Pages"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Elements"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Files"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Hourly"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Daily at midnight"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Weekly on Sundays"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Monthly on the 1st"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Yearly on January 1st"
 
 msgctxt "agents"
 msgid "Running"
@@ -44,6 +64,10 @@ msgstr "Content changes"
 msgctxt "agents"
 msgid "Started manually"
 msgstr "Started manually"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
@@ -78,26 +102,32 @@ msgid "Task"
 msgstr "Task"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "What the agent does in each run and the rules it follows"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "e.g. “Check the new pages for missing meta descriptions and add them”"
 
 msgctxt "agents"
 msgid "Schedule"
 msgstr "Schedule"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Interval or cron expression in server time"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "e.g. “0 6 * * 1” for Mondays at 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
 msgstr "Invalid schedule"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr "Changes which start the agent, the changed items are passed to the run"
+msgid "Changes which start the agent with the changed items"
+msgstr "Changes which start the agent with the changed items"
 
 msgctxt "agents"
 msgid ""
@@ -129,7 +159,7 @@ msgstr "%{count} tokens"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Review the drafts of the agents:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -181,11 +211,11 @@ msgstr "Error fetching agents"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Agent failed"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agent finished"
 
 msgctxt "agents"
 msgid "Agent started"
@@ -252,6 +282,12 @@ msgstr "No entries found"
 msgctxt "agents"
 msgid "No agents configured."
 msgstr "No agents configured."
+
+#~ msgctxt "agents"
+#~ msgid ""
+#~ "Changes which start the agent, the changed items are passed to the run"
+#~ msgstr ""
+#~ "Changes which start the agent, the changed items are passed to the run"
 
 #~ msgctxt "agents"
 #~ msgid "Page ID"

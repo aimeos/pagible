@@ -10,241 +10,276 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "صفحه‌ها"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "عناصر"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "فایل‌ها"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "ساعتی"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "روزانه در نیمه‌شب"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "هفتگی در یکشنبه‌ها"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "ماهانه در روز اول"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "سالانه در ۱ ژانویه"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "در حال اجرا"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "انجام شد"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "ناموفق"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "زمان‌بندی‌شده"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "تغییرات محتوا"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "شروع دستی"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "ویرایش عامل"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "افزودن عامل"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "تنظیمات"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "اجراها"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "فعال"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "عامل‌های غیرفعال فقط با شروع دستی اجرا می‌شوند"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "نام"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "وظیفه"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
+msgid "What the agent does in each run and the rules it follows"
+msgstr "کاری که عامل در هر اجرا انجام می‌دهد و قوانینی که رعایت می‌کند"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
 msgstr ""
+"مثلاً «صفحه‌های جدید را از نظر نبود توضیحات متا بررسی کن و آن‌ها را اضافه کن»"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "زمان‌بندی"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "بازه یا عبارت cron به وقت سرور"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "مثلاً «0 6 * * 1» برای دوشنبه‌ها ساعت 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "زمان‌بندی نامعتبر"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "تغییراتی که عامل را با موارد تغییرکرده اجرا می‌کنند"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"به‌عنوان %{editor} و با مجوزهای او عمل می‌کند؛ با ذخیره، شما ویرایشگری می‌شوید "
+"که عامل به‌جای او عمل می‌کند"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "اکنون اجرا کن"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "لغو"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "ذخیره"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "خطا در دریافت اجراهای عامل"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} توکن"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "پیش‌نویس‌های عامل‌ها را بررسی کنید:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "ابزارها: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "%{count} تغییر دیگر"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "در حال بارگذاری"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "عامل هنوز اجرا نشده است"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "عامل‌ها"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "عامل‌ها در پیکربندی سرور غیرفعال شده‌اند و اجرا نمی‌شوند"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "وضعیت"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "همه"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "غیرفعال"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "هیچ‌کدام"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "خطا در حذف عامل"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "خطا در دریافت عامل‌ها"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "عامل ناموفق بود"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "عامل به پایان رسید"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "عامل شروع شد"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "خطا در شروع عامل"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "خطا در ذخیره عامل"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"اجازه دهید عامل‌های هوش مصنوعی طبق زمان‌بندی یا هنگام تغییر محتوا روی محتوای "
+"شما کار کنند."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "تغییر وضعیت انتخاب"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "حذف (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "جستجو برای"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "تازه‌سازی"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "ویرایش"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "نمایش"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "حذف"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "فقط اجرای دستی"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "آخرین اجرا: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "اجرای بعدی: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "موردی یافت نشد"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "هیچ عاملی پیکربندی نشده است."

@@ -10,241 +10,274 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "الصفحات"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "العناصر"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "الملفات"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "كل ساعة"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "يوميًا عند منتصف الليل"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "أسبوعيًا يوم الأحد"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "شهريًا في اليوم الأول"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "سنويًا في 1 يناير"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "قيد التشغيل"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "مكتمل"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "فشل"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "مجدول"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "تغييرات المحتوى"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "بدأ يدويًا"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "تحرير الوكيل"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "إضافة وكيل"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "الإعدادات"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "عمليات التشغيل"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "نشط"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "الوكلاء غير النشطين لا يعملون إلا عند تشغيلهم يدويًا"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "الاسم"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "المهمة"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "ما يفعله الوكيل في كل تشغيل والقواعد التي يتبعها"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "مثال: «تحقق من الصفحات الجديدة بحثًا عن أوصاف تعريفية مفقودة وأضفها»"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "الجدولة"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "فاصل زمني أو تعبير cron بتوقيت الخادم"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "مثال: «0 6 * * 1» لأيام الاثنين الساعة 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "جدولة غير صالحة"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "التغييرات التي تشغّل الوكيل مع العناصر التي تغيّرت"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"يعمل بصفة %{editor} وبصلاحياته، والحفظ يجعلك المحرر الذي يعمل الوكيل بصفته"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "تشغيل الآن"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "إلغاء"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "حفظ"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "خطأ في جلب عمليات تشغيل الوكيل"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} رمز"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "راجع مسودات الوكلاء:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "الأدوات: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "%{count} تغييرات أخرى"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "جارٍ التحميل"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "لم يعمل الوكيل بعد"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "الوكلاء"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "الوكلاء معطّلون في إعدادات الخادم ولا يعملون"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "الحالة"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "الكل"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "غير نشط"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "لا يوجد"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "خطأ في حذف الوكيل"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "خطأ في جلب الوكلاء"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "فشل الوكيل"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "انتهى الوكيل"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "بدأ الوكيل"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "خطأ في بدء الوكيل"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "خطأ في حفظ الوكيل"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"دع وكلاء الذكاء الاصطناعي يعملون على المحتوى الخاص بك وفق جدول أو عند تغيّر "
+"المحتوى."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "تبديل التحديد"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "حذف (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "البحث عن"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "تحديث"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "تحرير"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "عرض"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "حذف"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "التشغيل اليدوي فقط"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "آخر تشغيل: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "التشغيل التالي: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "لم يتم العثور على إدخالات"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "لم يتم إعداد أي وكلاء."

@@ -525,6 +525,40 @@ class ChatTest extends AiTestAbstract
     }
 
 
+    public function testDraftsRefuseReplacingFiles()
+    {
+        $args = null;
+        $tool = \Aimeos\Prisma\Tools::make( 'save-file', 'Saves', \Aimeos\Prisma\Schema\Schema::fromArray( 'args', [
+            'type' => 'object',
+            'properties' => ['id' => ['type' => 'string'], 'url' => ['type' => 'string'], 'content' => ['type' => 'string']],
+            'required' => ['id', 'url'],
+        ] ), function( ...$params ) use ( &$args ) {
+            $args = $params;
+            return 'ok';
+        } );
+
+        $drafts = new \Aimeos\Cms\Chat\Drafts( $tool );
+        $schema = $drafts->schema()->toArray();
+
+        $this->assertSame( ['id'], array_keys( $schema['properties'] ?? [] ) );
+        $this->assertSame( ['id'], $schema['required'] ?? null );
+        $this->assertStringStartsWith( 'Error:', $drafts( ['id' => 'a', 'url' => 'https://evil.example/x'] ) );
+        $this->assertStringStartsWith( 'Error:', $drafts( ['id' => 'a', 'content' => 'eA=='] ) );
+        $this->assertNull( $args );
+        $this->assertSame( 'ok', $drafts( ['id' => 'a', 'description' => ['en' => 'A cat']] ) );
+        $this->assertSame( ['id' => 'a', 'description' => ['en' => 'A cat']], $args[0] ?? null );
+    }
+
+
+    public function testDraftsKeepTheSchemaOfOtherTools()
+    {
+        $schema = \Aimeos\Prisma\Schema\Schema::fromArray( 'args', ['type' => 'object', 'properties' => ['content' => ['type' => 'array']]] );
+        $tool = \Aimeos\Prisma\Tools::make( 'save-page', 'Saves', $schema, fn() => 'ok' );
+
+        $this->assertSame( $schema, ( new \Aimeos\Cms\Chat\Drafts( $tool ) )->schema() );
+    }
+
+
     public function testHistoryDropsTheOldestTurnsBeyondTheMaximumSize()
     {
         $long = str_repeat( 'x', 60000 );

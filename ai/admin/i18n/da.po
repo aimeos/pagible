@@ -11,241 +11,276 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Sider"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Elementer"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Filer"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Hver time"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Dagligt ved midnat"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Ugentligt om søndagen"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Månedligt den 1."
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Årligt den 1. januar"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "Kører"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Færdig"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Mislykkedes"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Planlagt"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Indholdsændringer"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Startet manuelt"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Rediger agent"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Tilføj agent"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Indstillinger"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Kørsler"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Aktiv"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Inaktive agenter kører kun, når de startes manuelt"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Navn"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Opgave"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Hvad agenten gør ved hver kørsel, og hvilke regler den følger"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
 msgstr ""
+"f.eks. „Tjek de nye sider for manglende metabeskrivelser, og tilføj dem“"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Tidsplan"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Interval eller cron-udtryk i servertid"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "f.eks. „0 6 * * 1“ for mandage kl. 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Ugyldig tidsplan"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Ændringer, der starter agenten med de ændrede elementer"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Handler som %{editor} med vedkommendes tilladelser; når du gemmer, bliver du "
+"den redaktør, agenten handler som"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Kør nu"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Annuller"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Gem"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Fejl ved hentning af agentkørsler"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} tokens"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Gennemgå agenternes kladder:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Værktøjer: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "%{count} ændringer mere"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Indlæser"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Agenten har ikke kørt endnu"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Agenter"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Agenter er deaktiveret i serverkonfigurationen og kører ikke"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Alle"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Inaktiv"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Ingen"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Fejl ved sletning af agent"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Fejl ved hentning af agenter"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Agent mislykkedes"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agent færdig"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Agent startet"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Fejl ved start af agent"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Fejl ved lagring af agent"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Lad AI-agenter arbejde med dit indhold efter en tidsplan eller når indhold "
+"ændres."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Vælg/fravælg"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Slet (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Søg efter"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Opdater"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Rediger"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Vis"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Slet"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Kun manuelle kørsler"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Seneste kørsel: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Næste kørsel: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Ingen poster fundet"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Ingen agenter konfigureret."

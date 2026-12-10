@@ -35,7 +35,7 @@ export function toInput(form) {
     name: form.name.trim(),
     prompt: form.prompt.trim(),
     status: form.status,
-    schedule: form.schedule.trim() || null,
+    schedule: (form.schedule ?? "").trim() || null,
     events: form.events,
   };
 }
@@ -72,6 +72,22 @@ export function draftLists($pgettext) {
     { type: "page", path: "/pages", text: $pgettext("agents", "Pages") },
     { type: "element", path: "/elements", text: $pgettext("agents", "Elements") },
     { type: "file", path: "/files", text: $pgettext("agents", "Files") },
+  ];
+}
+
+/**
+ * Cron shortcuts offered for the schedule
+ *
+ * @param {Function} $pgettext Translation function of the component
+ * @returns {Array} List of objects with "title" and "value" properties
+ */
+export function scheduleShortcuts($pgettext) {
+  return [
+    { value: "@hourly", title: $pgettext("agents", "Hourly") },
+    { value: "@daily", title: $pgettext("agents", "Daily at midnight") },
+    { value: "@weekly", title: $pgettext("agents", "Weekly on Sundays") },
+    { value: "@monthly", title: $pgettext("agents", "Monthly on the 1st") },
+    { value: "@yearly", title: $pgettext("agents", "Yearly on January 1st") },
   ];
 }
 

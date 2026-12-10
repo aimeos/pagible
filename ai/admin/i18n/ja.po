@@ -11,241 +11,276 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "ページ"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "要素"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "ファイル"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "毎時"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "毎日 0:00"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "毎週日曜日"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "毎月1日"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "毎年1月1日"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "実行中"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "完了"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "失敗"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "スケジュール"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "コンテンツの変更"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "手動で開始"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "エージェントを編集"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "エージェントを追加"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "設定"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "実行履歴"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "有効"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "無効なエージェントは手動で開始した場合のみ実行されます"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "名称"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "タスク"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
+msgid "What the agent does in each run and the rules it follows"
+msgstr "エージェントが各実行で行うことと従うルール"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
 msgstr ""
+"例：「新しいページにメタディスクリプションがないか確認し、追加してください」"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "スケジュール"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "サーバー時刻での間隔または cron 式"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "例：「0 6 * * 1」で毎週月曜日 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "無効なスケジュール"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "変更されたアイテムでエージェントを開始する変更"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"%{editor} としてその権限で実行されます。保存すると、あなたがエージェントの実"
+"行者になります"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "今すぐ実行"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "キャンセル"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "保存"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "エージェントの実行履歴の取得エラー"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} トークン"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "エージェントの下書きを確認してください："
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "ツール：%{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "他 %{count} 件の変更"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "読み込み中"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "エージェントはまだ実行されていません"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "エージェント"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "エージェントはサーバー設定で無効化されているため、実行されません"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "ステータス"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "すべて"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "無効"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "なし"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "エージェントの削除エラー"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "エージェントの取得エラー"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "エージェントが失敗しました"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "エージェントが完了しました"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "エージェントを開始しました"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "エージェントの開始エラー"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "エージェントの保存エラー"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"スケジュールに従って、またはコンテンツの変更時に、AI エージェントにコンテンツ"
+"を処理させます。"
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "選択を切り替える"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "削除 (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "検索"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "最新に更新"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "編集"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "表示"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "削除"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "手動実行のみ"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "前回の実行：%{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "次回の実行：%{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "エントリーが見つかりません"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "エージェントが設定されていません。"

@@ -11,241 +11,275 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Stránky"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Prvky"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Soubory"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Každou hodinu"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Denně o půlnoci"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Týdně v neděli"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Měsíčně vždy 1. den"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Ročně 1. ledna"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "Běží"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Hotovo"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Selhalo"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Naplánováno"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Změny obsahu"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Spuštěno ručně"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Upravit agenta"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Přidat agenta"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Nastavení"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Běhy"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Aktivní"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Neaktivní agenti běží jen při ručním spuštění"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Název"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Úkol"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Co agent dělá při každém běhu a jakými pravidly se řídí"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "např. „Zkontroluj, zda novým stránkám nechybí meta popisy, a doplň je“"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Plán"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Interval nebo výraz cron v čase serveru"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "např. „0 6 * * 1“ pro pondělí v 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Neplatný plán"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Změny, které spustí agenta se změněnými položkami"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Jedná jako %{editor} s jeho oprávněními, uložením se stanete editorem, jehož "
+"jménem agent jedná"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Spustit nyní"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Zrušit"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Uložit"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Chyba při načítání běhů agenta"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "Tokeny: %{count}"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Zkontrolujte koncepty agentů:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Nástroje: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "Další změny: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Načítání"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Agent zatím neběžel"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Agenti"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Agenti jsou v konfiguraci serveru vypnuti a neběží"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Stav"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Všechny"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Neaktivní"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Žádné"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Chyba při mazání agenta"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Chyba při načítání agentů"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Agent selhal"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agent dokončil práci"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Agent spuštěn"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Chyba při spouštění agenta"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Chyba při ukládání agenta"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Nechte agenty AI pracovat na vašem obsahu podle plánu nebo při změnách "
+"obsahu."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Přepnout výběr"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Smazat (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Vyhledávání"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Aktualizovat"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Upravit"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Zobrazit"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Smazat"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Pouze ruční spuštění"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Poslední běh: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Další běh: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Nebyly nalezeny žádné záznamy"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Nejsou nastaveni žádní agenti."

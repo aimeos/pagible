@@ -54,9 +54,10 @@ final class Toolset
     ];
 
     /**
-     * Tools which only save page and element drafts, editors review them before publishing.
+     * Tools which only save page, element and file drafts, editors review them before publishing.
      *
-     * Wrap them in Chat\Drafts, which strips config and images that could run custom JS or load model chosen URLs.
+     * Wrap them in Chat\Drafts, which strips config and images that could run custom JS or load model chosen URLs
+     * and refuses replacing files.
      */
     public const DRAFTS = [
         CmsTools\AddPage::class,
@@ -64,6 +65,7 @@ final class Toolset
         CmsTools\CopyPage::class,
         CmsTools\AddElement::class,
         CmsTools\SaveElement::class,
+        CmsTools\SaveFile::class,
     ];
 
 

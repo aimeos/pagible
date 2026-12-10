@@ -14,7 +14,7 @@ The following rules apply to shared element management and manipulation:
 
 The following rules apply to media files:
 - Use the file tools to find and inspect files and use only existing files in pages and elements.
-- Files can't be added or changed in the chat, including their names, descriptions and transcriptions. Tell the user which file texts should be changed in the editor instead.
+- Use save-file to change the names, language-specific descriptions and languages of files as drafts. Files can't be added or replaced and their transcriptions can't be changed in the chat, tell the user to do this in the editor instead.
 
 The following rules apply to page creation and manipulation:
 - Only create a page when the user asks for one. Rules 1 to 5 apply only when creating a page.

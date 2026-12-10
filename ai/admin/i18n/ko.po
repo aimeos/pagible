@@ -11,241 +11,275 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "페이지"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "요소"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "파일"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "매시간"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "매일 자정"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "매주 일요일"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "매월 1일"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "매년 1월 1일"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "실행 중"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "완료"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "실패"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "예약됨"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "콘텐츠 변경"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "수동 시작"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "에이전트 편집"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "에이전트 추가"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "설정"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "실행 기록"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "활성"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "비활성 에이전트는 수동으로 시작할 때만 실행됩니다"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "이름"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "작업"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
-msgstr ""
+msgid "What the agent does in each run and the rules it follows"
+msgstr "에이전트가 실행할 때마다 수행할 작업과 따라야 할 규칙"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
+msgstr "예: “새 페이지에 메타 설명이 없는지 확인하고 추가하세요”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "일정"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "간격 또는 cron 표현식(서버 시간 기준)"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "예: “0 6 * * 1”은 매주 월요일 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "잘못된 일정"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "변경된 항목으로 에이전트를 시작하는 변경 사항"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"%{editor}(으)로 해당 권한을 사용해 실행됩니다. 저장하면 에이전트가 대신 작업"
+"하는 편집자가 귀하로 변경됩니다"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "지금 실행"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "취소"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "저장"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "에이전트 실행 기록 불러오기 오류"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} 토큰"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "에이전트의 초안을 검토하세요:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "도구: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "외 %{count}개 변경"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "로드 중"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "에이전트가 아직 실행되지 않았습니다"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "에이전트"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "서버 구성에서 에이전트가 비활성화되어 실행되지 않습니다"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "상태"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "모두"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "비활성"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "없음"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "에이전트 삭제 중 오류"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "에이전트 불러오기 오류"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "에이전트 실패"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "에이전트 완료"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "에이전트 시작됨"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "에이전트 시작 중 오류"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "에이전트 저장 중 오류"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"AI 에이전트가 일정에 따라 또는 콘텐츠가 변경될 때 콘텐츠 작업을 수행하도록 합"
+"니다."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "선택 상태 전환"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "삭제 (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "검색"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "새로고침"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "편집"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "보기"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "삭제"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "수동 실행만"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "마지막 실행: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "다음 실행: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "항목을 찾을 수 없습니다."
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "구성된 에이전트가 없습니다."

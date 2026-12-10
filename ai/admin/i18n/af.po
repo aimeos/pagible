@@ -10,241 +10,277 @@ msgstr ""
 
 msgctxt "agents"
 msgid "Pages"
-msgstr ""
+msgstr "Bladsye"
 
 msgctxt "agents"
 msgid "Elements"
-msgstr ""
+msgstr "Elemente"
 
 msgctxt "agents"
 msgid "Files"
-msgstr ""
+msgstr "Lêers"
+
+msgctxt "agents"
+msgid "Hourly"
+msgstr "Elke uur"
+
+msgctxt "agents"
+msgid "Daily at midnight"
+msgstr "Daagliks om middernag"
+
+msgctxt "agents"
+msgid "Weekly on Sundays"
+msgstr "Weekliks op Sondae"
+
+msgctxt "agents"
+msgid "Monthly on the 1st"
+msgstr "Maandeliks op die 1ste"
+
+msgctxt "agents"
+msgid "Yearly on January 1st"
+msgstr "Jaarliks op 1 Januarie"
 
 msgctxt "agents"
 msgid "Running"
-msgstr ""
+msgstr "Loop tans"
 
 msgctxt "agents"
 msgid "Done"
-msgstr ""
+msgstr "Klaar"
 
 msgctxt "agents"
 msgid "Failed"
-msgstr ""
+msgstr "Misluk"
 
 msgctxt "agents"
 msgid "Scheduled"
-msgstr ""
+msgstr "Geskeduleer"
 
 msgctxt "agents"
 msgid "Content changes"
-msgstr ""
+msgstr "Inhoudsveranderinge"
 
 msgctxt "agents"
 msgid "Started manually"
-msgstr ""
+msgstr "Handmatig begin"
+
+msgctxt "agents"
+msgid "%{label} ‒ %{hint}"
+msgstr "%{label} ‒ %{hint}"
 
 msgctxt "agents"
 msgid "Edit agent"
-msgstr ""
+msgstr "Wysig agent"
 
 msgctxt "agents"
 msgid "Add agent"
-msgstr ""
+msgstr "Voeg agent by"
 
 msgctxt "agents"
 msgid "Settings"
-msgstr ""
+msgstr "Instellings"
 
 msgctxt "agents"
 msgid "Runs"
-msgstr ""
+msgstr "Lopies"
 
 msgctxt "agents"
 msgid "Active"
-msgstr ""
+msgstr "Aktief"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
-msgstr ""
+msgstr "Onaktiewe agente loop slegs wanneer hulle handmatig begin word"
 
 msgctxt "agents"
 msgid "Name"
-msgstr ""
+msgstr "Naam"
 
 msgctxt "agents"
 msgid "Task"
-msgstr ""
+msgstr "Taak"
 
 msgctxt "agents"
-msgid ""
-"What the agent does in each run and the rules it follows, e.g. “Check the "
-"new pages for missing meta descriptions and add them”"
+msgid "What the agent does in each run and the rules it follows"
+msgstr "Wat die agent in elke lopie doen en die reëls wat dit volg"
+
+msgctxt "agents"
+msgid "e.g. “Check the new pages for missing meta descriptions and add them”"
 msgstr ""
+"bv. “Kontroleer die nuwe bladsye vir ontbrekende meta-beskrywings en voeg "
+"dit by”"
 
 msgctxt "agents"
 msgid "Schedule"
-msgstr ""
+msgstr "Skedule"
 
 msgctxt "agents"
-msgid "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"
-msgstr ""
+msgid "Interval or cron expression in server time"
+msgstr "Interval of cron-uitdrukking in bedienertyd"
+
+msgctxt "agents"
+msgid "e.g. “0 6 * * 1” for Mondays at 6:00"
+msgstr "bv. “0 6 * * 1” vir Maandae om 6:00"
 
 msgctxt "agents"
 msgid "Invalid schedule"
-msgstr ""
+msgstr "Ongeldige skedule"
 
 msgctxt "agents"
-msgid "Changes which start the agent, the changed items are passed to the run"
-msgstr ""
+msgid "Changes which start the agent with the changed items"
+msgstr "Veranderinge wat die agent met die veranderde items begin"
 
 msgctxt "agents"
 msgid ""
 "Acts as %{editor} with their permissions, saving makes you the editor the "
 "agent acts as"
 msgstr ""
+"Tree op as %{editor} met hul toestemmings; deur te stoor word u die "
+"redakteur as wie die agent optree"
 
 msgctxt "agents"
 msgid "Run now"
-msgstr ""
+msgstr "Voer nou uit"
 
 msgctxt "agents"
 msgid "Cancel"
-msgstr ""
+msgstr "Kanselleer"
 
 msgctxt "agents"
 msgid "Save"
-msgstr ""
+msgstr "Stoor"
 
 msgctxt "agents"
 msgid "Error fetching agent runs"
-msgstr ""
+msgstr "Kon nie agentlopies haal nie"
 
 msgctxt "agents"
 msgid "%{count} tokens"
-msgstr ""
+msgstr "%{count} tokens"
 
 msgctxt "agents"
 msgid "Review the drafts of the agents:"
-msgstr ""
+msgstr "Hersien die konsepte van die agente:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
-msgstr ""
+msgstr "Gereedskap: %{tools}"
 
 msgctxt "agents"
 msgid "%{count} more changes"
-msgstr ""
+msgstr "Nog %{count} veranderinge"
 
 msgctxt "agents"
 msgid "Loading"
-msgstr ""
+msgstr "Laai tans"
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
-msgstr ""
+msgstr "Die agent het nog nie geloop nie"
 
 msgctxt "agents"
 msgid "Agents"
-msgstr ""
+msgstr "Agente"
 
 msgctxt "agents"
 msgid "Agents are disabled by the server configuration, they don't run"
-msgstr ""
+msgstr "Agente is deur die bedienerkonfigurasie gedeaktiveer, hulle loop nie"
 
 msgctxt "agents"
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 msgctxt "agents"
 msgid "All"
-msgstr ""
+msgstr "Alles"
 
 msgctxt "agents"
 msgid "Inactive"
-msgstr ""
+msgstr "Onaktief"
 
 msgctxt "agents"
 msgid "None"
-msgstr ""
+msgstr "Geen"
 
 msgctxt "agents"
 msgid "Error deleting agent"
-msgstr ""
+msgstr "Kon nie agent skrap nie"
 
 msgctxt "agents"
 msgid "Error fetching agents"
-msgstr ""
+msgstr "Kon nie agente haal nie"
 
 msgctxt "agents"
 msgid "Agent failed"
-msgstr ""
+msgstr "Agent het misluk"
 
 msgctxt "agents"
 msgid "Agent finished"
-msgstr ""
+msgstr "Agent voltooi"
 
 msgctxt "agents"
 msgid "Agent started"
-msgstr ""
+msgstr "Agent begin"
 
 msgctxt "agents"
 msgid "Error starting agent"
-msgstr ""
+msgstr "Kon nie agent begin nie"
 
 msgctxt "agents"
 msgid "Error saving agent"
-msgstr ""
+msgstr "Kon nie agent stoor nie"
 
 msgctxt "agents"
 msgid ""
 "Let AI agents work on your content on a schedule or when content changes."
 msgstr ""
+"Laat KI-agente volgens 'n skedule of wanneer inhoud verander aan u inhoud "
+"werk."
 
 msgctxt "agents"
 msgid "Toggle selection"
-msgstr ""
+msgstr "Wissel keuse"
 
 msgctxt "agents"
 msgid "Delete (%{count})"
-msgstr ""
+msgstr "Skrap (%{count})"
 
 msgctxt "agents"
 msgid "Search for"
-msgstr ""
+msgstr "Soek na"
 
 msgctxt "agents"
 msgid "Refresh"
-msgstr ""
+msgstr "Verfris"
 
 msgctxt "agents"
 msgid "Edit"
-msgstr ""
+msgstr "Wysig"
 
 msgctxt "agents"
 msgid "Show"
-msgstr ""
+msgstr "Wys"
 
 msgctxt "agents"
 msgid "Delete"
-msgstr ""
+msgstr "Skrap"
 
 msgctxt "agents"
 msgid "Manual runs only"
-msgstr ""
+msgstr "Slegs handmatige lopies"
 
 msgctxt "agents"
 msgid "Last run: %{date}"
-msgstr ""
+msgstr "Laaste lopie: %{date}"
 
 msgctxt "agents"
 msgid "Next run: %{date}"
-msgstr ""
+msgstr "Volgende lopie: %{date}"
 
 msgctxt "agents"
 msgid "No entries found"
-msgstr ""
+msgstr "Geen inskrywings gevind nie"
 
 msgctxt "agents"
 msgid "No agents configured."
-msgstr ""
+msgstr "Geen agente opgestel nie."
