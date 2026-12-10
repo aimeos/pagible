@@ -72,19 +72,19 @@ var v = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.5
   mutation DropAgent($id: [ID!]!) {
     dropAgent(id: $id)
   }
-`, F = 15e3, I = () => ({
+`, ee = 15e3, F = () => ({
 	enabled: !0,
 	actions: [],
 	events: [],
 	editor: ""
-}), L = () => ({
+}), I = () => ({
 	name: "",
 	prompt: "",
 	status: !1,
 	schedule: "",
 	events: []
 });
-function ee(e) {
+function L(e) {
 	return {
 		name: e.name,
 		prompt: e.prompt,
@@ -98,7 +98,7 @@ function R(e) {
 		name: e.name.trim(),
 		prompt: e.prompt.trim(),
 		status: e.status,
-		schedule: e.schedule.trim() || null,
+		schedule: (e.schedule ?? "").trim() || null,
 		events: e.events
 	};
 }
@@ -118,7 +118,7 @@ function B(e) {
 		usage: z(e.usage)
 	};
 }
-function te(e) {
+function V(e) {
 	return [
 		{
 			type: "page",
@@ -137,25 +137,49 @@ function te(e) {
 		}
 	];
 }
-function V(e) {
+function te(e) {
+	return [
+		{
+			value: "@hourly",
+			title: e("agents", "Hourly")
+		},
+		{
+			value: "@daily",
+			title: e("agents", "Daily at midnight")
+		},
+		{
+			value: "@weekly",
+			title: e("agents", "Weekly on Sundays")
+		},
+		{
+			value: "@monthly",
+			title: e("agents", "Monthly on the 1st")
+		},
+		{
+			value: "@yearly",
+			title: e("agents", "Yearly on January 1st")
+		}
+	];
+}
+function H(e) {
 	let t = (e ?? "").trim();
 	return !t || /^(@(yearly|annually|monthly|weekly|daily|midnight|hourly)|(\S+\s+){4}\S+)$/i.test(t);
 }
-function H(e, t) {
+function U(e, t) {
 	return {
 		running: e("agents", "Running"),
 		done: e("agents", "Done"),
 		failed: e("agents", "Failed")
 	}[t] || t || "";
 }
-function U(e, t) {
+function W(e, t) {
 	return {
 		schedule: e("agents", "Scheduled"),
 		event: e("agents", "Content changes"),
 		manual: e("agents", "Started manually")
 	}[t] || t || "";
 }
-function W(e) {
+function G(e) {
 	return {
 		done: "success",
 		failed: "error",
@@ -163,11 +187,11 @@ function W(e) {
 	}[e];
 }
 // \0plugin-vue:export-helper
-var G = (e, t) => {
+var K = (e, t) => {
 	let n = e.__vccOpts || e;
 	for (let [e, r] of t) n[e] = r;
 	return n;
-}, K = {
+}, q = {
 	name: "AgentRuns",
 	inject: {
 		apollo: {},
@@ -192,8 +216,8 @@ var G = (e, t) => {
 	},
 	setup() {
 		return {
-			draftLists: te,
-			statusColor: W
+			draftLists: V,
+			statusColor: G
 		};
 	},
 	mounted() {
@@ -231,10 +255,10 @@ var G = (e, t) => {
 			}
 		},
 		statusText(e) {
-			return H(this.$pgettext, e);
+			return U(this.$pgettext, e);
 		},
 		triggerText(e) {
-			return U(this.$pgettext, e);
+			return W(this.$pgettext, e);
 		},
 		usageText(e) {
 			return e.usage?.total ? this.$pgettext("agents", "%{count} tokens", { count: e.usage.total }) : "";
@@ -243,29 +267,29 @@ var G = (e, t) => {
 	watch: { "agent.busy"() {
 		this.load();
 	} }
-}, q = {
+}, J = {
 	key: 0,
 	class: "run-drafts d-flex flex-wrap align-center ga-1 mb-2"
-}, J = { class: "text-medium-emphasis" }, Y = { class: "d-flex flex-wrap align-center ga-2" }, X = { class: "text-medium-emphasis" }, Z = { class: "text-medium-emphasis" }, Q = {
+}, Y = { class: "text-medium-emphasis" }, X = { class: "d-flex flex-wrap align-center ga-2" }, Z = { class: "text-medium-emphasis" }, Q = { class: "text-medium-emphasis" }, ne = {
 	key: 1,
 	class: "run-output mt-2"
-}, ne = {
+}, re = {
 	key: 2,
 	class: "run-steps text-medium-emphasis mt-2"
-}, re = {
+}, ie = {
 	key: 3,
 	class: "run-items text-medium-emphasis mt-1"
-}, ie = { key: 0 }, ae = {
+}, ae = { key: 0 }, oe = {
 	key: 1,
 	class: "loading"
-}, oe = {
+}, se = {
 	key: 2,
 	class: "notfound"
 };
-function se(e, o, l, d, _, v) {
+function ce(e, o, l, d, _, v) {
 	let y = m("v-btn"), b = m("v-chip"), x = m("v-alert"), S = m("v-list-item"), C = m("v-list"), w = m("CmsLoadingSpinner");
 	return f(), i(t, null, [
-		l.editor ? (f(), i("div", q, [a("span", J, h(e.$pgettext("agents", "Review the drafts of the agents:")), 1), (f(!0), i(t, null, p(d.draftLists(e.$pgettext), (e) => (f(), n(y, {
+		l.editor ? (f(), i("div", J, [a("span", Y, h(e.$pgettext("agents", "Review the drafts of the agents:")), 1), (f(!0), i(t, null, p(d.draftLists(e.$pgettext), (e) => (f(), n(y, {
 			key: e.type,
 			to: {
 				path: e.path,
@@ -288,7 +312,7 @@ function se(e, o, l, d, _, v) {
 				role: "listitem"
 			}, {
 				default: g(() => [
-					a("div", Y, [
+					a("div", X, [
 						c(b, {
 							color: d.statusColor(o.status),
 							size: "small",
@@ -298,8 +322,8 @@ function se(e, o, l, d, _, v) {
 							_: 2
 						}, 1032, ["color"]),
 						a("span", null, h(v.triggerText(o.trigger)), 1),
-						a("span", X, h(v.dateText(o.created_at)), 1),
-						a("span", Z, h(v.usageText(o)), 1)
+						a("span", Z, h(v.dateText(o.created_at)), 1),
+						a("span", Q, h(v.usageText(o)), 1)
 					]),
 					o.error ? (f(), n(x, {
 						key: 0,
@@ -310,24 +334,24 @@ function se(e, o, l, d, _, v) {
 						default: g(() => [s(h(o.error), 1)]),
 						_: 2
 					}, 1024)) : r("", !0),
-					o.output ? (f(), i("div", Q, h(o.output), 1)) : r("", !0),
-					o.steps?.length ? (f(), i("div", ne, h(e.$pgettext("agents", "Tools: %{tools}", { tools: o.steps.map((e) => e.name).join(", ") })), 1)) : r("", !0),
-					o.items?.length ? (f(), i("div", re, [(f(!0), i(t, null, p(o.items, (e) => (f(), i("div", { key: e.type + e.id }, h(v.itemText(e)), 1))), 128)), o.skipped ? (f(), i("div", ie, h(e.$pgettext("agents", "%{count} more changes", { count: o.skipped })), 1)) : r("", !0)])) : r("", !0)
+					o.output ? (f(), i("div", ne, h(o.output), 1)) : r("", !0),
+					o.steps?.length ? (f(), i("div", re, h(e.$pgettext("agents", "Tools: %{tools}", { tools: o.steps.map((e) => e.name).join(", ") })), 1)) : r("", !0),
+					o.items?.length ? (f(), i("div", ie, [(f(!0), i(t, null, p(o.items, (e) => (f(), i("div", { key: e.type + e.id }, h(v.itemText(e)), 1))), 128)), o.skipped ? (f(), i("div", ae, h(e.$pgettext("agents", "%{count} more changes", { count: o.skipped })), 1)) : r("", !0)])) : r("", !0)
 				]),
 				_: 2
 			}, 1024))), 128))]),
 			_: 1
 		}),
-		_.loading ? (f(), i("p", ae, [s(h(e.$pgettext("agents", "Loading")) + " ", 1), c(w, {
+		_.loading ? (f(), i("p", oe, [s(h(e.$pgettext("agents", "Loading")) + " ", 1), c(w, {
 			width: "32",
 			height: "32"
-		})])) : _.runs.length ? r("", !0) : (f(), i("p", oe, h(e.$pgettext("agents", "The agent didn't run yet")), 1))
+		})])) : _.runs.length ? r("", !0) : (f(), i("p", se, h(e.$pgettext("agents", "The agent didn't run yet")), 1))
 	], 64);
 }
 // src/components/AgentDialog.vue
-var ce = {
+var le = {
 	name: "AgentDialog",
-	components: { AgentRuns: /* @__PURE__ */ G(K, [["render", se], ["__scopeId", "data-v-6a53526c"]]) },
+	components: { AgentRuns: /* @__PURE__ */ K(q, [["render", ce], ["__scopeId", "data-v-6a53526c"]]) },
 	props: {
 		modelValue: {
 			type: Boolean,
@@ -339,7 +363,7 @@ var ce = {
 		},
 		server: {
 			type: Object,
-			default: I
+			default: F
 		},
 		saving: {
 			type: Boolean,
@@ -357,24 +381,33 @@ var ce = {
 	],
 	data() {
 		return {
-			form: L(),
+			form: I(),
 			tab: "settings"
 		};
 	},
 	setup() {
-		return { validSchedule: V };
+		return { validSchedule: H };
 	},
 	computed: {
 		editable() {
 			return this.server.actions.includes("save");
 		},
+		shortcuts() {
+			return te(this.$pgettext);
+		},
 		valid() {
-			return !!this.form.name.trim() && !!this.form.prompt.trim() && V(this.form.schedule);
+			return !!this.form.name.trim() && !!this.form.prompt.trim() && H(this.form.schedule);
 		}
 	},
 	methods: {
+		withHint(e, t) {
+			return this.$pgettext("agents", "%{label} ‒ %{hint}", {
+				label: e,
+				hint: t
+			});
+		},
 		reset() {
-			this.form = this.agent ? ee(this.agent) : L(), this.tab = "settings";
+			this.form = this.agent ? L(this.agent) : I(), this.tab = "settings";
 		},
 		save() {
 			this.valid && !this.saving && this.editable && this.$emit("save", this.form);
@@ -386,48 +419,48 @@ var ce = {
 			e && this.reset();
 		}
 	} }
-}, le = { class: "agent-status" }, ue = { class: "label d-flex align-center font-weight-bold mb-1" }, de = {
+}, ue = { class: "agent-status" }, de = { class: "label d-flex align-center font-weight-bold mb-1" }, fe = {
 	key: 0,
 	class: "agent-owner text-medium-emphasis mt-4"
 };
-function fe(e, t, l, u, d, p) {
-	let _ = m("v-tab"), v = m("v-tabs"), y = m("v-switch"), b = m("v-text-field"), x = m("v-textarea"), S = m("v-select"), C = m("v-window-item"), w = m("AgentRuns"), T = m("v-window"), E = m("v-btn"), D = m("CmsDialog");
-	return f(), n(D, {
-		"model-value": l.modelValue,
-		title: l.agent ? e.$pgettext("agents", "Edit agent") : e.$pgettext("agents", "Add agent"),
-		persistent: l.saving,
+function pe(e, t, u, d, p, _) {
+	let v = m("v-tab"), y = m("v-tabs"), b = m("v-switch"), x = m("v-text-field"), S = m("v-textarea"), C = m("v-list-item"), w = m("v-combobox"), T = m("v-select"), E = m("v-window-item"), D = m("AgentRuns"), O = m("v-window"), k = m("v-btn"), A = m("CmsDialog");
+	return f(), n(A, {
+		"model-value": u.modelValue,
+		title: u.agent ? e.$pgettext("agents", "Edit agent") : e.$pgettext("agents", "Add agent"),
+		persistent: u.saving,
 		"max-width": "800",
 		"onUpdate:modelValue": t[9] ||= (t) => e.$emit("update:modelValue", t)
 	}, o({
-		actions: g(({ close: i }) => [c(E, {
+		actions: g(({ close: i }) => [c(k, {
 			variant: "text",
-			disabled: l.saving,
+			disabled: u.saving,
 			onClick: i
 		}, {
 			default: g(() => [s(h(e.$pgettext("agents", "Cancel")), 1)]),
 			_: 1
-		}, 8, ["disabled", "onClick"]), p.editable ? (f(), n(E, {
+		}, 8, ["disabled", "onClick"]), _.editable ? (f(), n(k, {
 			key: 0,
 			color: "primary",
 			variant: "tonal",
 			class: "btn-save",
-			disabled: !p.valid,
-			loading: l.saving,
-			onClick: t[8] ||= (e) => p.save()
+			disabled: !_.valid,
+			loading: u.saving,
+			onClick: t[8] ||= (e) => _.save()
 		}, {
 			default: g(() => [s(h(e.$pgettext("agents", "Save")), 1)]),
 			_: 1
 		}, 8, ["disabled", "loading"])) : r("", !0)]),
-		default: g(() => [l.agent ? (f(), n(v, {
+		default: g(() => [u.agent ? (f(), n(y, {
 			key: 0,
-			modelValue: d.tab,
-			"onUpdate:modelValue": t[0] ||= (e) => d.tab = e,
+			modelValue: p.tab,
+			"onUpdate:modelValue": t[0] ||= (e) => p.tab = e,
 			class: "agent-tabs mb-4"
 		}, {
-			default: g(() => [c(_, { value: "settings" }, {
+			default: g(() => [c(v, { value: "settings" }, {
 				default: g(() => [s(h(e.$pgettext("agents", "Settings")), 1)]),
 				_: 1
-			}), c(_, {
+			}), c(v, {
 				value: "runs",
 				class: "tab-runs"
 			}, {
@@ -435,32 +468,30 @@ function fe(e, t, l, u, d, p) {
 				_: 1
 			})]),
 			_: 1
-		}, 8, ["modelValue"])) : r("", !0), c(T, {
-			modelValue: d.tab,
-			"onUpdate:modelValue": t[6] ||= (e) => d.tab = e
+		}, 8, ["modelValue"])) : r("", !0), c(O, {
+			modelValue: p.tab,
+			"onUpdate:modelValue": t[6] ||= (e) => p.tab = e
 		}, {
-			default: g(() => [c(C, { value: "settings" }, {
+			default: g(() => [c(E, { value: "settings" }, {
 				default: g(() => [
-					a("div", le, [a("div", ue, h(e.$pgettext("agents", "Active")), 1), c(y, {
-						modelValue: d.form.status,
-						"onUpdate:modelValue": t[1] ||= (e) => d.form.status = e,
+					a("div", ue, [a("div", de, h(_.withHint(e.$pgettext("agents", "Active"), e.$pgettext("agents", "Inactive agents only run when started manually"))), 1), c(b, {
+						modelValue: p.form.status,
+						"onUpdate:modelValue": t[1] ||= (e) => p.form.status = e,
 						"aria-label": e.$pgettext("agents", "Active"),
-						hint: e.$pgettext("agents", "Inactive agents only run when started manually"),
-						disabled: !p.editable,
+						disabled: !_.editable,
 						color: "primary",
-						"hide-details": "auto",
-						inset: ""
+						density: "compact",
+						"hide-details": "auto"
 					}, null, 8, [
 						"modelValue",
 						"aria-label",
-						"hint",
 						"disabled"
 					])]),
-					c(b, {
-						modelValue: d.form.name,
-						"onUpdate:modelValue": t[2] ||= (e) => d.form.name = e,
+					c(x, {
+						modelValue: p.form.name,
+						"onUpdate:modelValue": t[2] ||= (e) => p.form.name = e,
 						label: e.$pgettext("agents", "Name"),
-						disabled: !p.editable,
+						disabled: !_.editable,
 						class: "agent-name",
 						variant: "underlined",
 						maxlength: "100",
@@ -470,12 +501,13 @@ function fe(e, t, l, u, d, p) {
 						"label",
 						"disabled"
 					]),
-					c(x, {
-						modelValue: d.form.prompt,
-						"onUpdate:modelValue": t[3] ||= (e) => d.form.prompt = e,
-						label: e.$pgettext("agents", "Task"),
-						hint: e.$pgettext("agents", "What the agent does in each run and the rules it follows, e.g. “Check the new pages for missing meta descriptions and add them”"),
-						disabled: !p.editable,
+					c(S, {
+						modelValue: p.form.prompt,
+						"onUpdate:modelValue": t[3] ||= (e) => p.form.prompt = e,
+						label: _.withHint(e.$pgettext("agents", "Task"), e.$pgettext("agents", "What the agent does in each run and the rules it follows")),
+						"aria-label": e.$pgettext("agents", "Task"),
+						placeholder: e.$pgettext("agents", "e.g. “Check the new pages for missing meta descriptions and add them”"),
+						disabled: !_.editable,
 						class: "agent-prompt",
 						variant: "underlined",
 						maxlength: "10000",
@@ -484,33 +516,42 @@ function fe(e, t, l, u, d, p) {
 					}, null, 8, [
 						"modelValue",
 						"label",
-						"hint",
+						"aria-label",
+						"placeholder",
 						"disabled"
 					]),
-					c(b, {
-						modelValue: d.form.schedule,
-						"onUpdate:modelValue": t[4] ||= (e) => d.form.schedule = e,
-						label: e.$pgettext("agents", "Schedule"),
-						hint: e.$pgettext("agents", "Cron expression in server time, e.g. “0 6 * * 1” for Mondays at 6:00"),
-						rules: [(t) => u.validSchedule(t) || e.$pgettext("agents", "Invalid schedule")],
-						disabled: !p.editable,
+					c(w, {
+						modelValue: p.form.schedule,
+						"onUpdate:modelValue": t[4] ||= (e) => p.form.schedule = e,
+						items: _.shortcuts,
+						"return-object": !1,
+						label: _.withHint(e.$pgettext("agents", "Schedule"), e.$pgettext("agents", "Interval or cron expression in server time")),
+						"aria-label": e.$pgettext("agents", "Schedule"),
+						placeholder: e.$pgettext("agents", "e.g. “0 6 * * 1” for Mondays at 6:00"),
+						rules: [(t) => d.validSchedule(t) || e.$pgettext("agents", "Invalid schedule")],
+						disabled: !_.editable,
 						class: "agent-schedule",
 						variant: "underlined",
 						maxlength: "100"
-					}, null, 8, [
+					}, {
+						item: g(({ props: e, item: t }) => [c(C, l(e, { subtitle: t.value }), null, 16, ["subtitle"])]),
+						_: 1
+					}, 8, [
 						"modelValue",
+						"items",
 						"label",
-						"hint",
+						"aria-label",
+						"placeholder",
 						"rules",
 						"disabled"
 					]),
-					c(S, {
-						modelValue: d.form.events,
-						"onUpdate:modelValue": t[5] ||= (e) => d.form.events = e,
-						items: l.server.events,
-						label: e.$pgettext("agents", "Content changes"),
-						hint: e.$pgettext("agents", "Changes which start the agent, the changed items are passed to the run"),
-						disabled: !p.editable,
+					c(T, {
+						modelValue: p.form.events,
+						"onUpdate:modelValue": t[5] ||= (e) => p.form.events = e,
+						items: u.server.events,
+						label: _.withHint(e.$pgettext("agents", "Content changes"), e.$pgettext("agents", "Changes which start the agent with the changed items")),
+						"aria-label": e.$pgettext("agents", "Content changes"),
+						disabled: !_.editable,
 						class: "agent-events",
 						variant: "underlined",
 						multiple: "",
@@ -519,30 +560,30 @@ function fe(e, t, l, u, d, p) {
 						"modelValue",
 						"items",
 						"label",
-						"hint",
+						"aria-label",
 						"disabled"
 					]),
-					l.agent ? (f(), i("p", de, h(e.$pgettext("agents", "Acts as %{editor} with their permissions, saving makes you the editor the agent acts as", { editor: l.agent.editor })), 1)) : r("", !0)
+					u.agent ? (f(), i("p", fe, h(e.$pgettext("agents", "Acts as %{editor} with their permissions, saving makes you the editor the agent acts as", { editor: u.agent.editor })), 1)) : r("", !0)
 				]),
 				_: 1
-			}), c(C, { value: "runs" }, {
-				default: g(() => [l.agent && d.tab === "runs" ? (f(), n(w, {
+			}), c(E, { value: "runs" }, {
+				default: g(() => [u.agent && p.tab === "runs" ? (f(), n(D, {
 					key: 0,
-					agent: l.agent,
-					editor: l.server.editor
+					agent: u.agent,
+					editor: u.server.editor
 				}, null, 8, ["agent", "editor"])) : r("", !0)]),
 				_: 1
 			})]),
 			_: 1
 		}, 8, ["modelValue"])]),
 		_: 2
-	}, [l.agent ? {
+	}, [u.agent ? {
 		name: "actions-start",
-		fn: g(() => [c(E, {
+		fn: g(() => [c(k, {
 			class: "btn-run",
 			variant: "outlined",
-			disabled: !l.runnable,
-			onClick: t[7] ||= (t) => e.$emit("run", l.agent),
+			disabled: !u.runnable,
+			onClick: t[7] ||= (t) => e.$emit("run", u.agent),
 			active: ""
 		}, {
 			default: g(() => [s(h(e.$pgettext("agents", "Run now")), 1)]),
@@ -556,9 +597,9 @@ function fe(e, t, l, u, d, p) {
 	]);
 }
 // src/views/AgentList.vue
-var pe = {
+var me = {
 	name: "AgentList",
-	components: { AgentDialog: /* @__PURE__ */ G(ce, [["render", fe]]) },
+	components: { AgentDialog: /* @__PURE__ */ K(le, [["render", pe]]) },
 	props: { panel: {
 		type: Object,
 		default: null
@@ -581,7 +622,7 @@ var pe = {
 			selected: null,
 			term: "",
 			filter: this.pluginAside?.(() => this.asideContent, e) ?? e,
-			server: I(),
+			server: F(),
 			edits: 0,
 			loadSeq: 0
 		};
@@ -593,7 +634,7 @@ var pe = {
 			mdiPencil: C,
 			mdiPlay: w,
 			mdiRefresh: D,
-			statusColor: W,
+			statusColor: G,
 			menuButton: {
 				icon: x,
 				variant: "text"
@@ -658,7 +699,7 @@ var pe = {
 	mounted() {
 		this.load(), this.timer = setInterval(() => {
 			!document.hidden && !this.loading && this.items.some((e) => e.busy) && this.load(!0);
-		}, F);
+		}, ee);
 	},
 	beforeUnmount() {
 		clearInterval(this.timer), this.loadSeq++;
@@ -765,7 +806,7 @@ var pe = {
 			}, this.$pgettext("agents", "Error saving agent"));
 		},
 		statusText(e) {
-			return H(this.$pgettext, e);
+			return U(this.$pgettext, e);
 		},
 		toggle() {
 			this.checked = this.allChecked ? /* @__PURE__ */ new Set() : new Set(this.filtered.map((e) => e.id));
@@ -775,28 +816,28 @@ var pe = {
 			t.delete(e.id) || t.add(e.id), this.checked = t;
 		}
 	}
-}, me = { class: "text-medium-emphasis mb-4" }, he = { class: "header" }, ge = { class: "bulk" }, _e = { class: "search" }, ve = { class: "layout" }, ye = { class: "d-flex align-center w-100" }, be = { class: "d-flex flex-column flex-sm-row flex-shrink-0 align-center me-2" }, xe = ["aria-disabled", "onClick"], Se = { class: "item-text" }, Ce = { class: "item-head" }, we = { class: "item-title" }, Te = { class: "item-subtitle agent-prompt" }, Ee = { class: "item-subtitle" }, De = { class: "item-aux text-end" }, $ = { class: "d-flex justify-end ga-1" }, Oe = { class: "item-subtitle" }, ke = {
+}, he = { class: "text-medium-emphasis mb-4" }, ge = { class: "header" }, _e = { class: "bulk" }, ve = { class: "search" }, ye = { class: "layout" }, be = { class: "d-flex align-center w-100" }, xe = { class: "d-flex flex-column flex-sm-row flex-shrink-0 align-center me-2" }, Se = ["aria-disabled", "onClick"], Ce = { class: "item-text" }, we = { class: "item-head" }, Te = { class: "item-title" }, Ee = { class: "item-subtitle agent-prompt" }, De = { class: "item-subtitle" }, Oe = { class: "item-aux text-end" }, ke = { class: "d-flex justify-end ga-1" }, $ = { class: "item-subtitle" }, Ae = {
 	key: 0,
 	class: "item-subtitle"
-}, Ae = {
+}, je = {
 	key: 1,
 	class: "loading"
-}, je = {
+}, Me = {
 	key: 2,
 	class: "notfound load-error"
-}, Me = {
+}, Ne = {
 	key: 3,
 	class: "notfound"
-}, Ne = {
+}, Pe = {
 	key: 4,
 	class: "btn-group"
 };
-function Pe(e, o, v, y, b, x) {
+function Fe(e, o, v, y, b, x) {
 	let S = m("v-alert"), C = m("v-checkbox-btn"), w = m("v-btn"), T = m("v-list-item"), E = m("CmsActionMenu"), D = m("v-text-field"), O = m("v-divider"), k = m("v-chip"), A = m("v-list"), j = m("CmsLoadingSpinner"), M = m("v-sheet"), N = m("v-container"), P = m("AgentDialog");
 	return f(), i(t, null, [c(N, { class: "agent-list" }, {
 		default: g(() => [c(M, { class: "box scroll" }, {
 			default: g(() => [
-				a("p", me, h(e.$pgettext("agents", "Let AI agents work on your content on a schedule or when content changes.")), 1),
+				a("p", he, h(e.$pgettext("agents", "Let AI agents work on your content on a schedule or when content changes.")), 1),
 				x.serverText ? (f(), n(S, {
 					key: 0,
 					type: "warning",
@@ -806,8 +847,8 @@ function Pe(e, o, v, y, b, x) {
 					default: g(() => [s(h(x.serverText), 1)]),
 					_: 1
 				})) : r("", !0),
-				a("div", he, [
-					a("div", ge, [x.droppable ? (f(), i(t, { key: 0 }, [c(C, {
+				a("div", ge, [
+					a("div", _e, [x.droppable ? (f(), i(t, { key: 0 }, [c(C, {
 						"model-value": x.allChecked,
 						indeterminate: b.checked.size > 0 && !x.allChecked,
 						onClick: _(x.toggle, ["stop"]),
@@ -839,7 +880,7 @@ function Pe(e, o, v, y, b, x) {
 						})]),
 						_: 1
 					})], 64)) : r("", !0), x.editable ? (f(), n(w, l({ key: 1 }, x.addButton, { onClick: x.openAdd }), null, 16, ["onClick"])) : r("", !0)]),
-					a("div", _e, [c(D, {
+					a("div", ve, [c(D, {
 						modelValue: b.term,
 						"onUpdate:modelValue": o[1] ||= (e) => b.term = e,
 						"prepend-inner-icon": y.mdiMagnify,
@@ -852,7 +893,7 @@ function Pe(e, o, v, y, b, x) {
 						"prepend-inner-icon",
 						"label"
 					])]),
-					a("div", ve, [c(w, {
+					a("div", ye, [c(w, {
 						title: e.$pgettext("agents", "Refresh"),
 						icon: y.mdiRefresh,
 						loading: b.loading,
@@ -874,7 +915,7 @@ function Pe(e, o, v, y, b, x) {
 						class: "border-b rounded-0 pa-1",
 						role: "listitem"
 					}, {
-						default: g(() => [a("div", ye, [a("div", be, [x.droppable ? (f(), n(C, {
+						default: g(() => [a("div", be, [a("div", xe, [x.droppable ? (f(), n(C, {
 							key: 0,
 							"model-value": b.checked.has(o.id),
 							"onUpdate:modelValue": (e) => x.toggleCheck(o),
@@ -949,12 +990,12 @@ function Pe(e, o, v, y, b, x) {
 								cursor: "default"
 							} : null),
 							onClick: _((e) => x.openEdit(o), ["prevent"])
-						}, [a("div", Se, [
-							a("div", Ce, [a("span", we, h(o.name), 1)]),
-							a("div", Te, h(o.prompt), 1),
-							a("div", Ee, h([o.schedule, ...o.events].filter(Boolean).join(", ") || e.$pgettext("agents", "Manual runs only")), 1)
-						]), a("div", De, [
-							a("div", $, [o.busy ? (f(), n(k, {
+						}, [a("div", Ce, [
+							a("div", we, [a("span", Te, h(o.name), 1)]),
+							a("div", Ee, h(o.prompt), 1),
+							a("div", De, h([o.schedule, ...o.events].filter(Boolean).join(", ") || e.$pgettext("agents", "Manual runs only")), 1)
+						]), a("div", Oe, [
+							a("div", ke, [o.busy ? (f(), n(k, {
 								key: 0,
 								color: "info",
 								size: "small",
@@ -969,28 +1010,28 @@ function Pe(e, o, v, y, b, x) {
 								default: g(() => [s(h(o.status ? e.$pgettext("agents", "Active") : e.$pgettext("agents", "Inactive")), 1)]),
 								_: 2
 							}, 1032, ["color"])]),
-							a("div", Oe, [s(h(e.$pgettext("agents", "Last run: %{date}", { date: x.dateText(o.last_run_at) })) + " ", 1), o.last_status && !o.busy ? (f(), i("span", {
+							a("div", $, [s(h(e.$pgettext("agents", "Last run: %{date}", { date: x.dateText(o.last_run_at) })) + " ", 1), o.last_status && !o.busy ? (f(), i("span", {
 								key: 0,
 								class: u(["agent-last-status", y.statusColor(o.last_status) ? `text-${y.statusColor(o.last_status)}` : ""])
 							}, "(" + h(x.statusText(o.last_status)) + ")", 3)) : r("", !0)]),
-							o.status && o.next_run_at ? (f(), i("div", ke, h(e.$pgettext("agents", "Next run: %{date}", { date: x.dateText(o.next_run_at) })), 1)) : r("", !0)
-						])], 12, xe)])]),
+							o.status && o.next_run_at ? (f(), i("div", Ae, h(e.$pgettext("agents", "Next run: %{date}", { date: x.dateText(o.next_run_at) })), 1)) : r("", !0)
+						])], 12, Se)])]),
 						_: 2
 					}, 1024))), 128))]),
 					_: 1
 				}),
-				b.loading ? (f(), i("p", Ae, [s(h(e.$pgettext("agents", "Loading")) + " ", 1), c(j, {
+				b.loading ? (f(), i("p", je, [s(h(e.$pgettext("agents", "Loading")) + " ", 1), c(j, {
 					width: "32",
 					height: "32"
-				})])) : b.failed && !b.items.length ? (f(), i("p", je, [s(h(e.$pgettext("agents", "Error fetching agents")) + " ", 1), c(w, {
+				})])) : b.failed && !b.items.length ? (f(), i("p", Me, [s(h(e.$pgettext("agents", "Error fetching agents")) + " ", 1), c(w, {
 					class: "btn-retry",
 					variant: "text",
 					onClick: o[3] ||= (e) => x.load()
 				}, {
 					default: g(() => [s(h(e.$pgettext("agents", "Refresh")), 1)]),
 					_: 1
-				})])) : x.filtered.length ? r("", !0) : (f(), i("p", Me, h(b.items.length ? e.$pgettext("agents", "No entries found") : e.$pgettext("agents", "No agents configured.")), 1)),
-				x.editable ? (f(), i("div", Ne, [c(w, l(x.addButton, { onClick: x.openAdd }), null, 16, ["onClick"])])) : r("", !0)
+				})])) : x.filtered.length ? r("", !0) : (f(), i("p", Ne, h(b.items.length ? e.$pgettext("agents", "No entries found") : e.$pgettext("agents", "No agents configured.")), 1)),
+				x.editable ? (f(), i("div", Pe, [c(w, l(x.addButton, { onClick: x.openAdd }), null, 16, ["onClick"])])) : r("", !0)
 			]),
 			_: 1
 		})]),
@@ -1012,5 +1053,5 @@ function Pe(e, o, v, y, b, x) {
 		"runnable"
 	])], 64);
 }
-var Fe = /*#__PURE__*/ G(pe, [["render", Pe], ["__scopeId", "data-v-400e6504"]]);
-export { Fe as default };
+var Ie = /*#__PURE__*/ K(me, [["render", Fe], ["__scopeId", "data-v-400e6504"]]);
+export { Ie as default };
