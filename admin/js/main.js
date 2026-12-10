@@ -66,6 +66,12 @@ app
   .use(logger)
   .use(pinia)
   .use(i18n)
+
+// Pinia is active now, so usePluginStore() is safe; the plugin routes must exist before the router is
+// installed because that starts the initial navigation, else directly opened plugin URLs don't match
+addPluginRoutes()
+
+app
   .use(router)
   .use(vuetify)
   .use(apollo)
@@ -76,8 +82,6 @@ app.provide('confirm', confirm)
 app.provide('messages', useMessageStore(pinia))
 app.provide('pageUrl', pageUrl)
 
-// Pinia is active now, so usePluginStore() is safe; register a route per plugin panel.
-addPluginRoutes()
 connect()
 flushOnHide()
 
