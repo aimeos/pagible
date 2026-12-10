@@ -38,6 +38,7 @@ abstract class AiTestAbstract extends CmsTestAbstract
 
 		$app['config']->set('cms.locales', ['en', 'de'] );
 		$app['config']->set('cms.ai.write', ['provider' => 'gemini', 'model' => 'test', 'api_key' => 'test']);
+		$app['config']->set('cms.ai.agent', ['provider' => 'openai', 'model' => 'test', 'api_key' => 'test']);
 		$app['config']->set('cms.ai.refine', ['provider' => 'gemini', 'model' => 'test', 'api_key' => 'test']);
 		$app['config']->set('cms.ai.describe', ['provider' => 'gemini', 'api_key' => 'test']);
 		$app['config']->set('cms.ai.erase', ['provider' => 'clipdrop', 'api_key' => 'test']);
