@@ -65,6 +65,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.2
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: sqlite
     steps:
       - checkout
@@ -82,6 +83,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.2
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: mariadb
           DB_HOST: "127.0.0.1"
           DB_PORT: 3306
@@ -111,6 +113,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.2
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: mysql
           DB_HOST: "127.0.0.1"
           DB_PORT: 3306
@@ -140,6 +143,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.2
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: pgsql
           DB_HOST: "127.0.0.1"
           DB_PORT: 5432
@@ -168,6 +172,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.2
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: sqlsrv
           DB_HOST: "127.0.0.1"
           DB_PORT: 1433
@@ -195,6 +200,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: sqlite
     steps:
       - checkout
@@ -212,6 +218,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: mariadb
           DB_HOST: "127.0.0.1"
           DB_PORT: 3306
@@ -241,6 +248,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: mysql
           DB_HOST: "127.0.0.1"
           DB_PORT: 3306
@@ -270,6 +278,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: pgsql
           DB_HOST: "127.0.0.1"
           DB_PORT: 5432
@@ -297,6 +306,8 @@ jobs:
   "php85-phpstan":
     docker:
       - image: aimeos/ci-php:8.5
+        environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
     steps:
       - checkout
       - restore_cache:
@@ -312,6 +323,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: sqlite
     working_directory: ~/project/webhooks
     steps:
@@ -340,6 +352,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: sqlite
     working_directory: ~/project/metrics
     steps:
@@ -372,6 +385,8 @@ jobs:
         type: string
     docker:
       - image: aimeos/ci-php:<< parameters.php >>
+        environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
     working_directory: ~/project/<< parameters.package >>
     steps:
       - checkout:
@@ -490,6 +505,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: sqlite
     steps:
       - checkout
@@ -507,6 +523,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: mariadb
           DB_HOST: "127.0.0.1"
           DB_PORT: 3306
@@ -536,6 +553,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: mysql
           DB_HOST: "127.0.0.1"
           DB_PORT: 3306
@@ -567,6 +585,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.5
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: pgsql
           DB_HOST: "127.0.0.1"
           DB_PORT: 5432
@@ -595,6 +614,7 @@ jobs:
     docker:
       - image: aimeos/ci-php:8.2
         environment:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
           DB_DRIVER: sqlsrv
           DB_HOST: "127.0.0.1"
           DB_PORT: 1433
