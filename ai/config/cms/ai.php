@@ -145,7 +145,7 @@ return [
         'api_key' => env( 'CMS_AI_WRITE_API_KEY' ),
     ],
     'agent' => [ // Run AI agents, uses "write" if no provider is set
-        'provider' => env( 'CMS_AI_AGENT' ),
+        'provider' => env( 'CMS_AI_AGENT', 'openai' ),
         'model' => env( 'CMS_AI_AGENT_MODEL' ),
         'api_key' => env( 'CMS_AI_AGENT_API_KEY' ),
     ],
