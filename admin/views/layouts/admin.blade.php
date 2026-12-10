@@ -21,7 +21,7 @@
       @endforeach
     @endif
 
-    @if(env('CMS_ADMIN_EMAIL'))
+    @if(app()->environment('demo') && env('CMS_ADMIN_EMAIL'))
       <script nonce="{{ $nonce }}">
         window.__APP_CONFIG__ = {
           email: {!! json_encode(env('CMS_ADMIN_EMAIL', '')) !!},
