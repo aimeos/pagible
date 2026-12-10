@@ -2100,14 +2100,17 @@ msgstr "Няма нищо за превод, страницата е актуа�
 msgid "usage"
 msgstr "използване"
 
-msgid "Used by pages"
-msgstr "Използвани от страници"
+msgid "Used"
+msgstr "Използвани"
 
 msgid "Unused"
 msgstr "Неизползвани"
 
 msgid "Roles"
 msgstr "Роли"
+
+msgid "Search for a user to show their account data"
+msgstr "Потърсете потребител, за да видите данните на профила му"
 
 msgid "Element saved successfully"
 msgstr "Елементът е запазен успешно"
@@ -2160,6 +2163,9 @@ msgstr "В кошчето"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Редактор на съдържание"
+
+#~ msgid "Used by pages"
+#~ msgstr "Използвани от страници"
 
 #~ msgid "Removed"
 #~ msgstr "Премахнато"

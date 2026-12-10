@@ -2148,14 +2148,17 @@ msgstr "Ni česa prevesti, stran je posodobljena ali se že prevaja"
 msgid "usage"
 msgstr "uporaba"
 
-msgid "Used by pages"
-msgstr "Uporabljeno na straneh"
+msgid "Used"
+msgstr "Uporabljeno"
 
 msgid "Unused"
 msgstr "Neuporabljeno"
 
 msgid "Roles"
 msgstr "Vloge"
+
+msgid "Search for a user to show their account data"
+msgstr "Poiščite uporabnika za prikaz podatkov njegovega računa"
 
 msgid "Element saved successfully"
 msgstr "Element je bil uspešno shranjen"
@@ -2208,6 +2211,9 @@ msgstr "V košu"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Urejevalnik"
+
+#~ msgid "Used by pages"
+#~ msgstr "Uporabljeno na straneh"
 
 #~ msgid "Removed"
 #~ msgstr "Odstranjeno"

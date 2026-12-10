@@ -2064,14 +2064,17 @@ msgstr "Không có gì để dịch, trang đã được cập nhật hoặc đa
 msgid "usage"
 msgstr "sử dụng"
 
-msgid "Used by pages"
-msgstr "Được trang sử dụng"
+msgid "Used"
+msgstr "Đã dùng"
 
 msgid "Unused"
 msgstr "Chưa dùng"
 
 msgid "Roles"
 msgstr "Vai trò"
+
+msgid "Search for a user to show their account data"
+msgstr "Tìm người dùng để hiển thị dữ liệu tài khoản của họ"
 
 msgid "Element saved successfully"
 msgstr "Phần tử đã được lưu thành công."
@@ -2124,6 +2127,9 @@ msgstr "Trong thùng rác"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Trình biên tập"
+
+#~ msgid "Used by pages"
+#~ msgstr "Được trang sử dụng"
 
 #~ msgid "Removed"
 #~ msgstr "Đã xóa"

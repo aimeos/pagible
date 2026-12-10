@@ -140,8 +140,8 @@ export default {
           :aria-label="$pgettext('webhooks', 'Active')"
           :hint="$pgettext('webhooks', 'Inactive webhooks receive no events and their queued deliveries are dropped')"
           color="primary"
+          density="compact"
           hide-details="auto"
-          inset
         />
       </div>
       <v-text-field

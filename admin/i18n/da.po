@@ -2076,14 +2076,17 @@ msgstr "Intet at oversætte, siden er opdateret eller bliver allerede oversat"
 msgid "usage"
 msgstr "brug"
 
-msgid "Used by pages"
-msgstr "Brugt af sider"
+msgid "Used"
+msgstr "Brugt"
 
 msgid "Unused"
 msgstr "Ubrugt"
 
 msgid "Roles"
 msgstr "Roller"
+
+msgid "Search for a user to show their account data"
+msgstr "Søg efter en bruger for at vise vedkommendes kontodata"
 
 msgid "Element saved successfully"
 msgstr "Elementet er gemt med succes"
@@ -2136,6 +2139,9 @@ msgstr "I papirkurven"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Brugt af sider"
 
 #~ msgid "Removed"
 #~ msgstr "Fjernet"

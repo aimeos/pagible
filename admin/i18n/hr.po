@@ -2115,14 +2115,17 @@ msgstr "Nema ništa za prevođenje, stranica je ažurna ili se već prevodi"
 msgid "usage"
 msgstr "korištenje"
 
-msgid "Used by pages"
-msgstr "Korišteno na stranicama"
+msgid "Used"
+msgstr "Korišteno"
 
 msgid "Unused"
 msgstr "Nekorišteno"
 
 msgid "Roles"
 msgstr "Uloge"
+
+msgid "Search for a user to show their account data"
+msgstr "Potražite korisnika za prikaz podataka njegova računa"
 
 msgid "Element saved successfully"
 msgstr "Element je uspješno spremljen"
@@ -2174,6 +2177,9 @@ msgstr "U smeću"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Uređivač"
+
+#~ msgid "Used by pages"
+#~ msgstr "Korišteno na stranicama"
 
 #~ msgid "Removed"
 #~ msgstr "Uklonjeno"

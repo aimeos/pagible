@@ -2106,14 +2106,17 @@ msgstr "Nada que traducir, la página está actualizada o ya se está traduciend
 msgid "usage"
 msgstr "uso"
 
-msgid "Used by pages"
-msgstr "Usados en páginas"
+msgid "Used"
+msgstr "En uso"
 
 msgid "Unused"
 msgstr "Sin usar"
 
 msgid "Roles"
 msgstr "Roles"
+
+msgid "Search for a user to show their account data"
+msgstr "Busque un usuario para ver los datos de su cuenta"
 
 msgid "Element saved successfully"
 msgstr "Elemento guardado correctamente"
@@ -2166,6 +2169,9 @@ msgstr "En la papelera"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Usados en páginas"
 
 #~ msgid "Removed"
 #~ msgstr "Eliminado"

@@ -2097,14 +2097,17 @@ msgstr ""
 msgid "usage"
 msgstr "istifadə"
 
-msgid "Used by pages"
-msgstr "Səhifələrdə istifadə olunur"
+msgid "Used"
+msgstr "İstifadə olunur"
 
 msgid "Unused"
 msgstr "İstifadə olunmur"
 
 msgid "Roles"
 msgstr "Rollar"
+
+msgid "Search for a user to show their account data"
+msgstr "Hesab məlumatlarını göstərmək üçün istifadəçi axtarın"
 
 msgid "Element saved successfully"
 msgstr "Element uğurla yadda saxlanıldı"
@@ -2157,6 +2160,9 @@ msgstr "Zibil qutusunda"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redaktə aləti"
+
+#~ msgid "Used by pages"
+#~ msgstr "Səhifələrdə istifadə olunur"
 
 #~ msgid "Removed"
 #~ msgstr "Silindi"

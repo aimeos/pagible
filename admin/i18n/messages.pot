@@ -2045,13 +2045,16 @@ msgstr ""
 msgid "usage"
 msgstr ""
 
-msgid "Used by pages"
+msgid "Used"
 msgstr ""
 
 msgid "Unused"
 msgstr ""
 
 msgid "Roles"
+msgstr ""
+
+msgid "Search for a user to show their account data"
 msgstr ""
 
 msgid "Element saved successfully"

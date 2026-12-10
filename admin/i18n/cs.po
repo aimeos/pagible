@@ -2115,14 +2115,17 @@ msgstr "Není co překládat, stránka je aktuální nebo se již překládá"
 msgid "usage"
 msgstr "použití"
 
-msgid "Used by pages"
-msgstr "Použité stránkami"
+msgid "Used"
+msgstr "Použité"
 
 msgid "Unused"
 msgstr "Nepoužité"
 
 msgid "Roles"
 msgstr "Role"
+
+msgid "Search for a user to show their account data"
+msgstr "Vyhledejte uživatele pro zobrazení údajů jeho účtu"
 
 msgid "Element saved successfully"
 msgstr "Prvek byl úspěšně uložen"
@@ -2175,6 +2178,9 @@ msgstr "V koši"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Použité stránkami"
 
 #~ msgid "Removed"
 #~ msgstr "Odstraněno"

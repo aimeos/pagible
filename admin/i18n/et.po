@@ -2080,14 +2080,17 @@ msgstr "Pole midagi tõlkida, leht on ajakohane või seda juba tõlgitakse"
 msgid "usage"
 msgstr "kasutus"
 
-msgid "Used by pages"
-msgstr "Lehtedel kasutusel"
+msgid "Used"
+msgstr "Kasutusel"
 
 msgid "Unused"
 msgstr "Kasutamata"
 
 msgid "Roles"
 msgstr "Rollid"
+
+msgid "Search for a user to show their account data"
+msgstr "Otsige kasutajat, et näha tema kontoandmeid"
 
 msgid "Element saved successfully"
 msgstr "Element edukalt salvestatud"
@@ -2140,6 +2143,9 @@ msgstr "Prügikastis"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redaktor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Lehtedel kasutusel"
 
 #~ msgid "Removed"
 #~ msgstr "Eemaldatud"

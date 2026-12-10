@@ -2035,14 +2035,17 @@ msgstr "ไม่มีอะไรต้องแปล หน้าเป็�
 msgid "usage"
 msgstr "การใช้งาน"
 
-msgid "Used by pages"
-msgstr "ใช้โดยหน้า"
+msgid "Used"
+msgstr "ใช้แล้ว"
 
 msgid "Unused"
 msgstr "ไม่ได้ใช้"
 
 msgid "Roles"
 msgstr "บทบาท"
+
+msgid "Search for a user to show their account data"
+msgstr "ค้นหาผู้ใช้เพื่อแสดงข้อมูลบัญชีของผู้ใช้นั้น"
 
 msgid "Element saved successfully"
 msgstr "บันทึกองค์ประกอบสำเร็จแล้ว"
@@ -2093,6 +2096,9 @@ msgstr "อยู่ในถังขยะ"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "เครื่องมือแก้ไข"
+
+#~ msgid "Used by pages"
+#~ msgstr "ใช้โดยหน้า"
 
 #~ msgid "Removed"
 #~ msgstr "ลบแล้ว"

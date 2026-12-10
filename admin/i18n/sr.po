@@ -2111,14 +2111,17 @@ msgstr "Нема шта да се преведе, страница је ажур
 msgid "usage"
 msgstr "употреба"
 
-msgid "Used by pages"
-msgstr "Користе их странице"
+msgid "Used"
+msgstr "Коришћено"
 
 msgid "Unused"
 msgstr "Некоришћено"
 
 msgid "Roles"
 msgstr "Улоге"
+
+msgid "Search for a user to show their account data"
+msgstr "Потражите корисника да бисте видели податке његовог налога"
 
 msgid "Element saved successfully"
 msgstr "Елемент је успешно сачуван"
@@ -2171,6 +2174,9 @@ msgstr "У отпаду"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Уређивач"
+
+#~ msgid "Used by pages"
+#~ msgstr "Користе их странице"
 
 #~ msgid "Removed"
 #~ msgstr "Уклоњено"

@@ -2124,14 +2124,17 @@ msgstr "Nav ko tulkot, lapa ir aktuāla vai jau tiek tulkota"
 msgid "usage"
 msgstr "lietojums"
 
-msgid "Used by pages"
-msgstr "Izmanto lapas"
+msgid "Used"
+msgstr "Izmantoti"
 
 msgid "Unused"
 msgstr "Neizmantoti"
 
 msgid "Roles"
 msgstr "Lomas"
+
+msgid "Search for a user to show their account data"
+msgstr "Meklējiet lietotāju, lai parādītu viņa konta datus"
 
 msgid "Element saved successfully"
 msgstr "Elements veiksmīgi saglabāts"
@@ -2184,6 +2187,9 @@ msgstr "Atkritnē"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redaktors"
+
+#~ msgid "Used by pages"
+#~ msgstr "Izmanto lapas"
 
 #~ msgid "Removed"
 #~ msgstr "Noņemts"

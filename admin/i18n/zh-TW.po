@@ -2030,14 +2030,17 @@ msgstr "沒有需要翻譯的內容，頁面已是最新或正在翻譯中"
 msgid "usage"
 msgstr "使用情況"
 
-msgid "Used by pages"
-msgstr "被頁面使用"
+msgid "Used"
+msgstr "已使用"
 
 msgid "Unused"
 msgstr "未使用"
 
 msgid "Roles"
 msgstr "角色"
+
+msgid "Search for a user to show their account data"
+msgstr "搜尋使用者以顯示其帳號資料"
 
 msgid "Element saved successfully"
 msgstr "元素已成功儲存"
@@ -2088,6 +2091,9 @@ msgstr "已移至垃圾桶"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "編輯器"
+
+#~ msgid "Used by pages"
+#~ msgstr "被頁面使用"
 
 #~ msgid "Removed"
 #~ msgstr "已移除"

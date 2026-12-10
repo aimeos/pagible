@@ -2088,14 +2088,17 @@ msgstr "Ei käännettävää, sivu on ajan tasalla tai sitä käännetään jo"
 msgid "usage"
 msgstr "käyttö"
 
-msgid "Used by pages"
-msgstr "Sivujen käytössä"
+msgid "Used"
+msgstr "Käytetyt"
 
 msgid "Unused"
 msgstr "Käyttämättömät"
 
 msgid "Roles"
 msgstr "Roolit"
+
+msgid "Search for a user to show their account data"
+msgstr "Etsi käyttäjää nähdäksesi hänen tilitietonsa"
 
 msgid "Element saved successfully"
 msgstr "Elementti tallennettu onnistuneesti"
@@ -2148,6 +2151,9 @@ msgstr "Roskakorissa"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editori"
+
+#~ msgid "Used by pages"
+#~ msgstr "Sivujen käytössä"
 
 #~ msgid "Removed"
 #~ msgstr "Poistettu"

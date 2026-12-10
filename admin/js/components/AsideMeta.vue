@@ -57,6 +57,8 @@ export default {
         <v-list-item-title class="name">{{ key }}</v-list-item-title>
         <div>{{ value }}</div>
       </v-list-item>
+      <!-- content shown if there's no data -->
+      <slot v-if="!Object.keys(values).length"></slot>
     </v-list>
   </v-navigation-drawer>
 </template>

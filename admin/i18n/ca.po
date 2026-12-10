@@ -2103,14 +2103,17 @@ msgstr ""
 msgid "usage"
 msgstr "ús"
 
-msgid "Used by pages"
-msgstr "Utilitzats per pàgines"
+msgid "Used"
+msgstr "Utilitzats"
 
 msgid "Unused"
 msgstr "No utilitzats"
 
 msgid "Roles"
 msgstr "Rols"
+
+msgid "Search for a user to show their account data"
+msgstr "Cerca un usuari per mostrar les dades del seu compte"
 
 msgid "Element saved successfully"
 msgstr "L'element s'ha desat correctament"
@@ -2162,6 +2165,9 @@ msgstr "A la paperera"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Utilitzats per pàgines"
 
 #~ msgid "Removed"
 #~ msgstr "Eliminat"

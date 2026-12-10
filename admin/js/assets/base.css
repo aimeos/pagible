@@ -114,6 +114,14 @@ kbd {
 
 .v-window {
   background-color: transparent;
+  /* keeps the focus rings of switches and checkboxes at the edges visible */
+  overflow: clip;
+  overflow-clip-margin: 8px;
+}
+
+/* track and thumb of compact switches are wider than their wrapper and get clipped by overflow hidden parents */
+.v-switch.v-input--density-compact:not(.v-switch--inset) .v-selection-control__wrapper {
+  width: 40px;
 }
 
 .v-container {

@@ -2117,14 +2117,17 @@ msgstr "Nėra ką versti, puslapis yra naujausias arba jau verčiamas"
 msgid "usage"
 msgstr "naudojimas"
 
-msgid "Used by pages"
-msgstr "Naudojama puslapiuose"
+msgid "Used"
+msgstr "Naudojama"
 
 msgid "Unused"
 msgstr "Nenaudojama"
 
 msgid "Roles"
 msgstr "Vaidmenys"
+
+msgid "Search for a user to show their account data"
+msgstr "Raskite naudotoją, kad būtų parodyti jo paskyros duomenys"
 
 msgid "Element saved successfully"
 msgstr "Elementas sėkmingai išsaugotas"
@@ -2177,6 +2180,9 @@ msgstr "Šiukšliadėžėje"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Rengyklė"
+
+#~ msgid "Used by pages"
+#~ msgstr "Naudojama puslapiuose"
 
 #~ msgid "Removed"
 #~ msgstr "Pašalinta"

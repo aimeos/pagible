@@ -2037,14 +2037,17 @@ msgstr "គ្មានអ្វីត្រូវបកប្រែទេ ទ�
 msgid "usage"
 msgstr "ការប្រើប្រាស់"
 
-msgid "Used by pages"
-msgstr "ប្រើដោយទំព័រ"
+msgid "Used"
+msgstr "បានប្រើ"
 
 msgid "Unused"
 msgstr "មិនបានប្រើ"
 
 msgid "Roles"
 msgstr "តួនាទី"
+
+msgid "Search for a user to show their account data"
+msgstr "ស្វែងរកអ្នកប្រើប្រាស់ដើម្បីបង្ហាញទិន្នន័យគណនីរបស់គាត់"
 
 msgid "Element saved successfully"
 msgstr "បានរក្សាទុកធាតុដោយជោគជ័យ"
@@ -2095,6 +2098,9 @@ msgstr "ក្នុងធុងសំរាម"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "កម្មវិធីកែសម្រួល"
+
+#~ msgid "Used by pages"
+#~ msgstr "ប្រើដោយទំព័រ"
 
 #~ msgid "Removed"
 #~ msgstr "បានដកចេញ"

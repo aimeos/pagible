@@ -2046,14 +2046,17 @@ msgstr "翻訳するものはありません。ページは最新か、すでに
 msgid "usage"
 msgstr "使用状況"
 
-msgid "Used by pages"
-msgstr "ページで使用中"
+msgid "Used"
+msgstr "使用中"
 
 msgid "Unused"
 msgstr "未使用"
 
 msgid "Roles"
 msgstr "ロール"
+
+msgid "Search for a user to show their account data"
+msgstr "ユーザーを検索すると、そのアカウントデータが表示されます"
 
 msgid "Element saved successfully"
 msgstr "要素を保存しました"
@@ -2106,6 +2109,9 @@ msgstr "ゴミ箱内"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "エディター"
+
+#~ msgid "Used by pages"
+#~ msgstr "ページで使用中"
 
 #~ msgid "Removed"
 #~ msgstr "削除されました"

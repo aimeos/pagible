@@ -8,6 +8,6 @@ export default {
   extends: Checkbox,
 
   tag: VSwitch,
-  attrs: { color: 'primary', inset: true }
+  attrs: { color: 'primary', density: 'compact' }
 }
 </script>

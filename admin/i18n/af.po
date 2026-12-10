@@ -2085,14 +2085,17 @@ msgstr "Niks om te vertaal nie, die bladsy is op datum of word reeds vertaal"
 msgid "usage"
 msgstr "gebruik"
 
-msgid "Used by pages"
-msgstr "Deur bladsye gebruik"
+msgid "Used"
+msgstr "Gebruik"
 
 msgid "Unused"
 msgstr "Ongebruik"
 
 msgid "Roles"
 msgstr "Rolle"
+
+msgid "Search for a user to show their account data"
+msgstr "Soek na 'n gebruiker om hul rekeningdata te wys"
 
 msgid "Element saved successfully"
 msgstr "Element suksesvol gestoor"
@@ -2145,6 +2148,9 @@ msgstr "In asblik"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redigeerder"
+
+#~ msgid "Used by pages"
+#~ msgstr "Deur bladsye gebruik"
 
 #~ msgid "Removed"
 #~ msgstr "Verwyder"

@@ -2126,14 +2126,17 @@ msgstr "Нечего переводить, страница актуальна �
 msgid "usage"
 msgstr "использование"
 
-msgid "Used by pages"
-msgstr "Используются страницами"
+msgid "Used"
+msgstr "Используются"
 
 msgid "Unused"
 msgstr "Не используются"
 
 msgid "Roles"
 msgstr "Роли"
+
+msgid "Search for a user to show their account data"
+msgstr "Найдите пользователя, чтобы увидеть данные его учётной записи"
 
 msgid "Element saved successfully"
 msgstr "Элемент успешно сохранен"
@@ -2186,6 +2189,9 @@ msgstr "В корзине"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Редактор"
+
+#~ msgid "Used by pages"
+#~ msgstr "Используются страницами"
 
 #~ msgid "Removed"
 #~ msgstr "Удалено"

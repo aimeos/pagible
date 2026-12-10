@@ -2135,14 +2135,17 @@ msgstr ""
 msgid "usage"
 msgstr "utilizare"
 
-msgid "Used by pages"
-msgstr "Folosite de pagini"
+msgid "Used"
+msgstr "Folosite"
 
 msgid "Unused"
 msgstr "Nefolosite"
 
 msgid "Roles"
 msgstr "Roluri"
+
+msgid "Search for a user to show their account data"
+msgstr "Căutați un utilizator pentru a afișa datele contului său"
 
 msgid "Element saved successfully"
 msgstr "Element salvat cu succes"
@@ -2195,6 +2198,9 @@ msgstr "În coșul de gunoi"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Folosite de pagini"
 
 #~ msgid "Removed"
 #~ msgstr "Eliminat"

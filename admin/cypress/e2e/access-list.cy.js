@@ -233,7 +233,7 @@ describe('Access list', () => {
     // "missing" is used by pages but not in the catalog, so it's neither listed nor counted
     cy.get('.v-navigation-drawer--right').should('be.visible').within(() => {
       cy.contains('.v-btn', 'All').should('contain', '2')
-      cy.contains('.v-btn', 'Used by pages').should('contain', '1').click()
+      cy.contains('.v-btn', 'Used').should('contain', '1').click()
     })
     cy.get('.item-title').should('have.length', 1).and('contain', 'member')
     cy.get('.items').should('not.contain', 'missing')
@@ -258,19 +258,21 @@ describe('Access list', () => {
     cy.get('.item-title').should('have.length', 2)
   })
 
-  it('shows the account data of the found user in the aside', () => {
+  it('shows the aside and the account data of the found user', () => {
     setupIntercept()
     cy.visit('/access')
 
     cy.get('.access-users', { timeout: 20000 }).should('exist')
-    cy.get('.v-app-bar .btn-sidemenu').should('not.exist')
+    cy.get('.v-app-bar .btn-sidemenu').should('exist')
+    cy.get('.v-navigation-drawer--right').should('be.visible')
+      .and('contain', 'Search for a user to show their account data')
 
     cy.get('.user-search input').type('member@example.com')
     cy.get('.btn-search').click()
     cy.wait('@cmsUser')
 
-    cy.get('.v-app-bar .btn-sidemenu').should('exist')
     cy.get('.v-navigation-drawer--right').should('be.visible')
+      .and('not.contain', 'Search for a user to show their account data')
     cy.get('.v-navigation-drawer--right .v-list-item').then((items) => {
       const rows = [...items].map((item) => [
         item.querySelector('.name').textContent.trim(),
@@ -287,7 +289,8 @@ describe('Access list', () => {
     })
 
     cy.get('.user-search input').clear()
-    cy.get('.v-app-bar .btn-sidemenu').should('not.exist')
+    cy.get('.v-navigation-drawer--right').should('be.visible')
+      .and('contain', 'Search for a user to show their account data')
   })
 
   it('hides the Users tab without a user capability', () => {

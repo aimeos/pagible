@@ -62,7 +62,7 @@ export default {
         open: true,
         items: [
           { title: this.$gettext('All'), icon: mdiPlaylistCheck, value: DEFAULTS, count: this.items.length },
-          { title: this.$gettext('Used by pages'), icon: mdiLinkVariant, value: { used: true }, count },
+          { title: this.$gettext('Used'), icon: mdiLinkVariant, value: { used: true }, count },
           { title: this.$gettext('Unused'), icon: mdiLinkVariantOff, value: { used: false }, count: this.items.length - count }
         ]
       }]
@@ -152,7 +152,7 @@ export default {
 </script>
 
 <template>
-  <ListAppBar :title="$gettext('Access')" :aside="isRoles || !!account" />
+  <ListAppBar :title="$gettext('Access')" />
 
   <Navigation />
 
@@ -192,7 +192,10 @@ export default {
     :content="aside"
     @update:filter="Object.assign(filter, $event)"
   />
-  <AsideMeta v-else-if="account" :item="account" />
+  <!-- shown before a user is found, so the layout doesn't change when searching -->
+  <AsideMeta v-else :item="account || {}">
+    <p class="aside-hint">{{ $gettext('Search for a user to show their account data') }}</p>
+  </AsideMeta>
 </template>
 
 <style scoped>
@@ -202,5 +205,10 @@ export default {
 
 .subtabs {
   margin-bottom: 16px;
+}
+
+.aside-hint {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  padding: 0 16px;
 }
 </style>

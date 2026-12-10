@@ -2194,14 +2194,17 @@ msgstr "لا يوجد ما يُترجم، الصفحة محدثة أو قيد ا
 msgid "usage"
 msgstr "الاستخدام"
 
-msgid "Used by pages"
-msgstr "مستخدمة في الصفحات"
+msgid "Used"
+msgstr "مستخدمة"
 
 msgid "Unused"
 msgstr "غير مستخدمة"
 
 msgid "Roles"
 msgstr "الأدوار"
+
+msgid "Search for a user to show their account data"
+msgstr "ابحث عن مستخدم لعرض بيانات حسابه"
 
 msgid "Element saved successfully"
 msgstr "تم حفظ العنصر بنجاح"
@@ -2253,6 +2256,9 @@ msgstr "في سلة المهملات"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "محرر المحتوى"
+
+#~ msgid "Used by pages"
+#~ msgstr "مستخدمة في الصفحات"
 
 #~ msgid "Removed"
 #~ msgstr "تمت الإزالة"

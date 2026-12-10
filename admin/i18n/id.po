@@ -2061,14 +2061,17 @@ msgstr ""
 msgid "usage"
 msgstr "penggunaan"
 
-msgid "Used by pages"
-msgstr "Digunakan oleh halaman"
+msgid "Used"
+msgstr "Digunakan"
 
 msgid "Unused"
 msgstr "Tidak digunakan"
 
 msgid "Roles"
 msgstr "Peran"
+
+msgid "Search for a user to show their account data"
+msgstr "Cari pengguna untuk menampilkan data akunnya"
 
 msgid "Element saved successfully"
 msgstr "Elemen berhasil disimpan"
@@ -2121,6 +2124,9 @@ msgstr "Di sampah"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Digunakan oleh halaman"
 
 #~ msgid "Removed"
 #~ msgstr "Dihapus"

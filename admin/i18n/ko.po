@@ -2043,14 +2043,17 @@ msgstr "번역할 내용이 없습니다. 페이지가 최신 상태이거나 �
 msgid "usage"
 msgstr "사용"
 
-msgid "Used by pages"
-msgstr "페이지에서 사용 중"
+msgid "Used"
+msgstr "사용 중"
 
 msgid "Unused"
 msgstr "사용 안 함"
 
 msgid "Roles"
 msgstr "역할"
+
+msgid "Search for a user to show their account data"
+msgstr "사용자를 검색하면 계정 데이터가 표시됩니다"
 
 msgid "Element saved successfully"
 msgstr "요소가 성공적으로 저장되었습니다."
@@ -2102,6 +2105,9 @@ msgstr "휴지통"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "편집기"
+
+#~ msgid "Used by pages"
+#~ msgstr "페이지에서 사용 중"
 
 #~ msgid "Removed"
 #~ msgstr "제거됨"

@@ -2067,14 +2067,17 @@ msgstr "אין מה לתרגם, הדף עדכני או כבר מתורגם"
 msgid "usage"
 msgstr "שימוש"
 
-msgid "Used by pages"
-msgstr "בשימוש בדפים"
+msgid "Used"
+msgstr "בשימוש"
 
 msgid "Unused"
 msgstr "לא בשימוש"
 
 msgid "Roles"
 msgstr "תפקידים"
+
+msgid "Search for a user to show their account data"
+msgstr "יש לחפש משתמש כדי להציג את נתוני החשבון שלו"
 
 msgid "Element saved successfully"
 msgstr "האלמנט נשמר בהצלחה"
@@ -2126,6 +2129,9 @@ msgstr "באשפה"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "עורך תוכן"
+
+#~ msgid "Used by pages"
+#~ msgstr "בשימוש בדפים"
 
 #~ msgid "Removed"
 #~ msgstr "הוסר"

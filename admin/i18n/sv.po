@@ -2076,14 +2076,17 @@ msgstr "Inget att översätta, sidan är aktuell eller översätts redan"
 msgid "usage"
 msgstr "användning"
 
-msgid "Used by pages"
-msgstr "Används av sidor"
+msgid "Used"
+msgstr "Använda"
 
 msgid "Unused"
 msgstr "Oanvända"
 
 msgid "Roles"
 msgstr "Roller"
+
+msgid "Search for a user to show their account data"
+msgstr "Sök efter en användare för att visa dennes kontouppgifter"
 
 msgid "Element saved successfully"
 msgstr "Elementet har sparats"
@@ -2136,6 +2139,9 @@ msgstr "I papperskorgen"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redigerare"
+
+#~ msgid "Used by pages"
+#~ msgstr "Används av sidor"
 
 #~ msgid "Removed"
 #~ msgstr "Borttaget"

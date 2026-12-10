@@ -2083,14 +2083,17 @@ msgstr "چیزی برای ترجمه نیست، صفحه به‌روز است ی
 msgid "usage"
 msgstr "استفاده"
 
-msgid "Used by pages"
-msgstr "استفاده‌شده در صفحات"
+msgid "Used"
+msgstr "استفاده‌شده"
 
 msgid "Unused"
 msgstr "استفاده‌نشده"
 
 msgid "Roles"
 msgstr "نقش‌ها"
+
+msgid "Search for a user to show their account data"
+msgstr "برای نمایش اطلاعات حساب، کاربری را جستجو کنید"
 
 msgid "Element saved successfully"
 msgstr "عنصر با موفقیت ذخیره شد"
@@ -2143,6 +2146,9 @@ msgstr "در سطل زباله"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "ویرایشگر"
+
+#~ msgid "Used by pages"
+#~ msgstr "استفاده‌شده در صفحات"
 
 #~ msgid "Removed"
 #~ msgstr "حذف‌شده"

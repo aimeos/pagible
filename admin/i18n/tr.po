@@ -2098,14 +2098,17 @@ msgstr "Çevrilecek bir şey yok, sayfa güncel veya zaten çevriliyor"
 msgid "usage"
 msgstr "kullanım"
 
-msgid "Used by pages"
-msgstr "Sayfalarda kullanılıyor"
+msgid "Used"
+msgstr "Kullanılıyor"
 
 msgid "Unused"
 msgstr "Kullanılmıyor"
 
 msgid "Roles"
 msgstr "Roller"
+
+msgid "Search for a user to show their account data"
+msgstr "Hesap verilerini görmek için bir kullanıcı arayın"
 
 msgid "Element saved successfully"
 msgstr "Öğe başarıyla kaydedildi"
@@ -2158,6 +2161,9 @@ msgstr "Çöp kutusunda"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Düzenleyici"
+
+#~ msgid "Used by pages"
+#~ msgstr "Sayfalarda kullanılıyor"
 
 #~ msgid "Removed"
 #~ msgstr "Kaldırıldı"

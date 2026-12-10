@@ -2102,14 +2102,17 @@ msgstr "Nincs mit fordítani, az oldal naprakész vagy már fordítás alatt ál
 msgid "usage"
 msgstr "használat"
 
-msgid "Used by pages"
-msgstr "Oldalak által használt"
+msgid "Used"
+msgstr "Használt"
 
 msgid "Unused"
 msgstr "Nem használt"
 
 msgid "Roles"
 msgstr "Szerepkörök"
+
+msgid "Search for a user to show their account data"
+msgstr "Keressen egy felhasználót a fiókadatai megjelenítéséhez"
 
 msgid "Element saved successfully"
 msgstr "Elem sikeresen mentve"
@@ -2162,6 +2165,9 @@ msgstr "Kukában"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Szerkesztő"
+
+#~ msgid "Used by pages"
+#~ msgstr "Oldalak által használt"
 
 #~ msgid "Removed"
 #~ msgstr "Eltávolítva"

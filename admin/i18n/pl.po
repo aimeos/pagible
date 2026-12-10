@@ -2128,14 +2128,17 @@ msgstr "Nic do przetłumaczenia, strona jest aktualna lub jest już tłumaczona"
 msgid "usage"
 msgstr "użycie"
 
-msgid "Used by pages"
-msgstr "Używane przez strony"
+msgid "Used"
+msgstr "Używane"
 
 msgid "Unused"
 msgstr "Nieużywane"
 
 msgid "Roles"
 msgstr "Role"
+
+msgid "Search for a user to show their account data"
+msgstr "Wyszukaj użytkownika, aby wyświetlić dane jego konta"
 
 msgid "Element saved successfully"
 msgstr "Element zapisany pomyślnie"
@@ -2188,6 +2191,9 @@ msgstr "W koszu"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Edytor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Używane przez strony"
 
 #~ msgid "Removed"
 #~ msgstr "Usunięto"

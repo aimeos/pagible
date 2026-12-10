@@ -2115,14 +2115,18 @@ msgstr ""
 msgid "usage"
 msgstr "χρήση"
 
-msgid "Used by pages"
-msgstr "Χρησιμοποιούνται από σελίδες"
+msgid "Used"
+msgstr "Χρησιμοποιούμενες"
 
 msgid "Unused"
 msgstr "Αχρησιμοποίητες"
 
 msgid "Roles"
 msgstr "Ρόλοι"
+
+msgid "Search for a user to show their account data"
+msgstr ""
+"Αναζητήστε έναν χρήστη για να εμφανιστούν τα στοιχεία του λογαριασμού του"
 
 msgid "Element saved successfully"
 msgstr "Το στοιχείο αποθηκεύτηκε με επιτυχία"
@@ -2175,6 +2179,9 @@ msgstr "Στον κάδο"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Επεξεργαστής"
+
+#~ msgid "Used by pages"
+#~ msgstr "Χρησιμοποιούνται από σελίδες"
 
 #~ msgid "Removed"
 #~ msgstr "Αφαιρέθηκε"

@@ -2102,14 +2102,17 @@ msgstr "Niets te vertalen, de pagina is actueel of wordt al vertaald"
 msgid "usage"
 msgstr "gebruik"
 
-msgid "Used by pages"
-msgstr "Gebruikt door pagina's"
+msgid "Used"
+msgstr "Gebruikt"
 
 msgid "Unused"
 msgstr "Ongebruikt"
 
 msgid "Roles"
 msgstr "Rollen"
+
+msgid "Search for a user to show their account data"
+msgstr "Zoek naar een gebruiker om diens accountgegevens te tonen"
 
 msgid "Element saved successfully"
 msgstr "Element succesvol opgeslagen"
@@ -2162,6 +2165,9 @@ msgstr "In prullenbak"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Gebruikt door pagina's"
 
 #~ msgid "Removed"
 #~ msgstr "Verwijderd"

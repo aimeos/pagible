@@ -2055,14 +2055,17 @@ msgstr ""
 msgid "usage"
 msgstr "usage"
 
-msgid "Used by pages"
-msgstr "Used by pages"
+msgid "Used"
+msgstr "Used"
 
 msgid "Unused"
 msgstr "Unused"
 
 msgid "Roles"
 msgstr "Roles"
+
+msgid "Search for a user to show their account data"
+msgstr "Search for a user to show their account data"
 
 msgid "Element saved successfully"
 msgstr ""
@@ -2113,6 +2116,9 @@ msgstr ""
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+#~ msgid "Used by pages"
+#~ msgstr "Used by pages"
 
 #~ msgid "Removed"
 #~ msgstr "Removed"
