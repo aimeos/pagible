@@ -5,6 +5,7 @@
         "*/admin"
     ],
     "scripts": {
+        "build": "npm run build --workspaces --if-present",
         "coverage:install": "npx playwright install chromium",
         "coverage:default": "npx playwright test --config tests/coverage.config.mjs",
         "coverage:glass": "THEME=glass npx playwright test --config tests/coverage.config.mjs",
