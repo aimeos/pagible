@@ -5,30 +5,28 @@
  */
 
 
-if( !function_exists( 'cmsadmin' ) )
+namespace Aimeos\Cms;
+
+
+/**
+ * Reads the Vite manifest of the admin build for the admin layout.
+ */
+final class Vite
 {
     /**
-     * Reads and decodes the CMS admin Vite manifest, memoized per path for the process lifetime.
-     *
-     * The manifest is immutable for a given build, so caching it avoids re-reading and re-parsing
-     * the large JSON on every render (the admin shell looks up both the entry chunk and, via
-     * cmsimports(), the plugin import map against the same file). In Octane the cache lives for the
-     * worker's lifetime; deploys that republish assets restart the workers.
-     *
-     * @param string $path The path to the manifest file, e.g. "vendor/cms/admin/.vite/manifest.json"
-     * @return array<string, mixed> The decoded manifest or an empty array if not found
+     * Shared dependencies re-exported for plugins, keyed by bare specifier.
      */
-    function cmsadmin( string $path ) : array
-    {
-        static $cache = [];
+    private const SHIMS = [
+        'vue'         => 'js/shims/vue.js',
+        'vue-router'  => 'js/shims/vue-router.js',
+        'vuetify'     => 'js/shims/vuetify.js',
+        'graphql-tag' => 'js/shims/graphql-tag.js',
+    ];
 
-        return $cache[$path] ??= json_decode( @file_get_contents( public_path( $path ) ) ?: '', true ) ?: [];
-    }
-}
+    /** @var array<string, array<string, mixed>> */
+    private static array $manifests = [];
 
 
-if( !function_exists( 'cmsimports' ) )
-{
     /**
      * Builds the import map of shared dependencies for admin plugins.
      *
@@ -40,20 +38,13 @@ if( !function_exists( 'cmsimports' ) )
      * @param string $path The path to the manifest file, e.g. "vendor/cms/admin/.vite/manifest.json"
      * @return array<string, string> Map of bare specifier to asset URL, empty if any shim is missing
      */
-    function cmsimports( string $path ) : array
+    public static function imports( string $path ) : array
     {
-        $shims = [
-            'vue'         => 'js/shims/vue.js',
-            'vue-router'  => 'js/shims/vue-router.js',
-            'vuetify'     => 'js/shims/vuetify.js',
-            'graphql-tag' => 'js/shims/graphql-tag.js',
-        ];
-
         $base = dirname( $path, 2 );
-        $manifest = cmsadmin( $path );
+        $manifest = self::manifest( $path );
         $imports = [];
 
-        foreach( $shims as $spec => $src )
+        foreach( self::SHIMS as $spec => $src )
         {
             if( empty( $manifest[$src]['file'] ) ) {
                 return [];
@@ -64,13 +55,27 @@ if( !function_exists( 'cmsimports' ) )
 
         return $imports;
     }
-}
 
 
-if( !function_exists( 'cmsstyles' ) )
-{
     /**
-     * Collects the stylesheets of the admin entry chunk and all chunks it imports statically.
+     * Reads and decodes the Vite manifest, memoized per path for the process lifetime.
+     *
+     * The manifest is immutable for a given build, so caching it avoids re-reading and re-parsing
+     * the large JSON on every render (the admin shell looks up the entry chunk, its styles and the
+     * plugin import map against the same file). In Octane the cache lives for the worker's lifetime;
+     * deploys that republish assets restart the workers.
+     *
+     * @param string $path The path to the manifest file, e.g. "vendor/cms/admin/.vite/manifest.json"
+     * @return array<string, mixed> The decoded manifest or an empty array if not found
+     */
+    public static function manifest( string $path ) : array
+    {
+        return self::$manifests[$path] ??= json_decode( @file_get_contents( public_path( $path ) ) ?: '', true ) ?: [];
+    }
+
+
+    /**
+     * Collects the stylesheets of the entry chunk and all chunks it imports statically.
      *
      * Vite only lists the entry's own CSS in its "css" key while the CSS of shared chunks
      * (e.g. Vuetify components) is attached to those chunks. The built index.html links all of
@@ -80,9 +85,9 @@ if( !function_exists( 'cmsstyles' ) )
      * @param string $entry The manifest key of the entry chunk
      * @return array<int, string> List of CSS files relative to the manifest base directory
      */
-    function cmsstyles( string $path, string $entry = 'index.html' ) : array
+    public static function styles( string $path, string $entry = 'index.html' ) : array
     {
-        $manifest = cmsadmin( $path );
+        $manifest = self::manifest( $path );
         $seen = [];
         $css = [];
 

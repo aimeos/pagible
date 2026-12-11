@@ -8,15 +8,15 @@
     <title>PagibleAI CMS Admin</title>
 
     {{-- Import map for plugin modules; must precede the module script below so it governs every import. --}}
-    @if($imports = cmsimports('vendor/cms/admin/.vite/manifest.json'))
+    @if($imports = \Aimeos\Cms\Vite::imports('vendor/cms/admin/.vite/manifest.json'))
       <script type="importmap" nonce="{{ $nonce }}">
         { "imports": {!! json_encode($imports, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!} }
       </script>
     @endif
 
-    @if($index = cmsadmin('vendor/cms/admin/.vite/manifest.json')['index.html'] ?? null)
+    @if($index = \Aimeos\Cms\Vite::manifest('vendor/cms/admin/.vite/manifest.json')['index.html'] ?? null)
       <script type="module" crossorigin src="{{ asset('vendor/cms/admin/' . ($index['file'] ?? '')) }}"></script>
-      @foreach(cmsstyles('vendor/cms/admin/.vite/manifest.json') as $file)
+      @foreach(\Aimeos\Cms\Vite::styles('vendor/cms/admin/.vite/manifest.json') as $file)
         <link rel="stylesheet" crossorigin href="{{ asset('vendor/cms/admin/' . $file) }}">
       @endforeach
     @endif
