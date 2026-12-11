@@ -346,6 +346,70 @@ class PluginTest extends AdminTestAbstract
     }
 
 
+    public function testVersionedComponents()
+    {
+        $dir = public_path( 'vendor/cms/plugintest' );
+        @mkdir( $dir, 0777, true );
+        file_put_contents( $dir . '/index.js', '' );
+        touch( $dir . '/index.js', 1700000000 );
+
+        try
+        {
+            Plugin::register( 'products', [
+                'label' => 'Products', 'permission' => 'product:view', 'component' => '/vendor/cms/plugintest/index.js',
+            ] );
+            Plugin::register( 'page:settings', [
+                'label' => 'Settings', 'component' => '/vendor/cms/plugintest/index.js?mode=page',
+            ] );
+            Plugin::register( 'file:missing', [
+                'label' => 'Missing', 'component' => '/vendor/cms/missing/index.js',
+            ] );
+
+            $all = Plugin::all( true );
+
+            $this->assertSame( '/vendor/cms/plugintest/index.js?v=1700000000', $all['panels']['products']['component'] );
+            $this->assertSame( '/vendor/cms/plugintest/index.js?mode=page&v=1700000000', $all['subpanels']['page']['settings']['component'] );
+            $this->assertSame( '/vendor/cms/missing/index.js', $all['subpanels']['file']['missing']['component'] );
+            $this->assertSame( '/vendor/cms/plugintest/index.js', Plugin::all()['panels']['products']['component'] );
+        }
+        finally
+        {
+            unlink( $dir . '/index.js' );
+            rmdir( $dir );
+        }
+    }
+
+
+    public function testVersionedI18n()
+    {
+        $dir = public_path( 'vendor/cms/plugintest/i18n' );
+        @mkdir( $dir, 0777, true );
+        file_put_contents( $dir . '/de.json', '{}' );
+        file_put_contents( $dir . '/fr.json', '{}' );
+        touch( $dir . '/de.json', 1700000000 );
+        touch( $dir . '/fr.json', 1700000500 );
+
+        try
+        {
+            Plugin::i18n( 'plugintest' );
+            Plugin::i18n( 'missing' );
+
+            $all = Plugin::all( true );
+
+            $this->assertSame( '/vendor/cms/plugintest/i18n/{locale}.json?v=1700000500', $all['i18n']['plugintest'] );
+            $this->assertSame( '/vendor/cms/missing/i18n/{locale}.json', $all['i18n']['missing'] );
+            $this->assertSame( '/vendor/cms/plugintest/i18n/{locale}.json', Plugin::all()['i18n']['plugintest'] );
+        }
+        finally
+        {
+            unlink( $dir . '/de.json' );
+            unlink( $dir . '/fr.json' );
+            rmdir( $dir );
+            rmdir( dirname( $dir ) );
+        }
+    }
+
+
     /**
      * Resets the private static registry between tests.
      */

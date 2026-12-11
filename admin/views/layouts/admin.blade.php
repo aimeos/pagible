@@ -46,7 +46,7 @@
       data-multidomain="{{ (int) \Aimeos\Cms\Utils::multidomain() }}"
       data-urllogin="{{ config('cms.admin.login', '') }}"
       data-sessionlifetime="{{ config('session.expire_on_close') ? 0 : (int) config('session.lifetime', 120) }}"
-      data-plugins="{{ json_encode(\Aimeos\Cms\Plugin::all()) }}"
+      data-plugins="{{ json_encode(\Aimeos\Cms\Plugin::all(true)) }}"
       @if(config('cms.broadcast'))
         data-reverb="{{ json_encode([
             'key' => config('reverb.apps.apps.0.key', ''),

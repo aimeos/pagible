@@ -318,4 +318,32 @@ class UtilsTest extends CoreTestAbstract
 
         $this->assertCount( 300, array_unique( $ids ) );
     }
+
+
+    public function testVersion()
+    {
+        $dir = public_path( 'vendor/cms/utilstest' );
+        @mkdir( $dir . '/i18n', 0777, true );
+        file_put_contents( $dir . '/index.js', '' );
+        file_put_contents( $dir . '/i18n/de.json', '{}' );
+        file_put_contents( $dir . '/i18n/fr.json', '{}' );
+        touch( $dir . '/index.js', 1700000000 );
+        touch( $dir . '/i18n/de.json', 1700000100 );
+        touch( $dir . '/i18n/fr.json', 1700000200 );
+
+        try
+        {
+            $this->assertSame( asset( 'vendor/cms/utilstest/index.js' ) . '?v=1700000000', Utils::version( 'vendor/cms/utilstest/index.js' ) );
+            $this->assertSame( '/vendor/cms/utilstest/index.js?a=1&v=1700000000', Utils::version( '/vendor/cms/utilstest/index.js', '/vendor/cms/utilstest/index.js?a=1' ) );
+            $this->assertSame( '/i18n/{locale}.json?v=1700000200', Utils::version( 'vendor/cms/utilstest/i18n/{locale}.json', '/i18n/{locale}.json' ) );
+            $this->assertSame( asset( 'vendor/cms/utilstest/missing.js' ), Utils::version( 'vendor/cms/utilstest/missing.js' ) );
+            $this->assertSame( '/none/{locale}.json', Utils::version( 'vendor/cms/none/{locale}.json', '/none/{locale}.json' ) );
+        }
+        finally
+        {
+            array_map( 'unlink', [$dir . '/index.js', $dir . '/i18n/de.json', $dir . '/i18n/fr.json'] );
+            rmdir( $dir . '/i18n' );
+            rmdir( $dir );
+        }
+    }
 }

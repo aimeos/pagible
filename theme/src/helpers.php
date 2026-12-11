@@ -290,8 +290,7 @@ if( !function_exists( 'cmstheme' ) )
             $path = 'vendor/cms/theme/' . $file;
         }
 
-        $public = public_path( $path );
-        return asset( $path ) . ( $version && file_exists( $public ) ? '?v=' . filemtime( $public ) : '' );
+        return $version ? \Aimeos\Cms\Utils::version( $path ) : asset( $path );
     }
 }
 

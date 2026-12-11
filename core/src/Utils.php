@@ -421,6 +421,29 @@ class Utils
 
 
     /**
+     * Returns the URL of a public file with its modification time as version.
+     *
+     * Browsers cache published files like theme assets, plugin modules and translation
+     * catalogs because their names don't change between releases. The "v" parameter changes
+     * when the files are published again, so the new files are loaded. A "{locale}"
+     * placeholder matches all locale files and the newest modification time is used.
+     *
+     * @param string $path File path relative to the public directory, e.g. "vendor/cms/theme/cms.css"
+     * @param string|null $url URL to add the version to, the asset URL of the path by default
+     * @return string URL with "v" parameter or without if no file exists
+     */
+    public static function version( string $path, ?string $url = null ) : string
+    {
+        $url ??= asset( $path );
+        $file = public_path( ltrim( $path, '/' ) );
+        $files = str_contains( $file, '{locale}' ) ? glob( str_replace( '{locale}', '*', $file ) ) ?: [] : [$file];
+        $mtime = max( array_map( fn( $file ) => (int) @filemtime( $file ), $files ) ?: [0] );
+
+        return $mtime ? $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . 'v=' . $mtime : $url;
+    }
+
+
+    /**
      * Returns the cache key of the page domains of a tenant.
      */
     private static function domainsKey( string $tenant ) : string

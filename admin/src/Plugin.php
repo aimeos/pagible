@@ -41,18 +41,34 @@ class Plugin
     /**
      * Returns all registered panels and sub-panels in registration order.
      *
+     * If versioned, the component and translation catalog URLs contain the modification time
+     * of the published files so browsers load republished files again, see Utils::version().
+     *
+     * @param bool $versioned TRUE to add the file versions to the component and catalog URLs
      * @return array{
      *   i18n: array<string, string>,
      *   panels: array<string, array<string, string>>,
      *   subpanels: array<string, array<string, array<string, string>>>
      * }
      */
-    public static function all() : array
+    public static function all( bool $versioned = false ) : array
     {
+        if( !$versioned )
+        {
+            return [
+                'i18n' => self::$i18n,
+                'panels' => self::$panels,
+                'subpanels' => self::$subpanels,
+            ];
+        }
+
+        $version = fn( string $url ) => Utils::version( rawurldecode( (string) parse_url( $url, PHP_URL_PATH ) ), $url );
+        $component = fn( array $panel ) => array_replace( $panel, ['component' => $version( $panel['component'] )] );
+
         return [
-            'i18n' => self::$i18n,
-            'panels' => self::$panels,
-            'subpanels' => self::$subpanels,
+            'i18n' => array_map( $version, self::$i18n ),
+            'panels' => array_map( $component, self::$panels ),
+            'subpanels' => array_map( fn( $panels ) => array_map( $component, $panels ), self::$subpanels ),
         ];
     }
 
