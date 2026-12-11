@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Χειροκίνητη εκκίνηση"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Ενεργός"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Ανενεργός"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Εκτελέσεις"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Ενεργός"
+msgid "Status"
+msgstr "Κατάσταση"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokens"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Ελέγξτε τα πρόχειρα των πρακτόρων:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Οι πράκτορες αποθηκεύουν τις αλλαγές τους ως πρόχειρα για να τα ελέγξετε και να τα δημοσιεύσετε:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -189,16 +197,8 @@ msgstr ""
 "δεν εκτελούνται"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Κατάσταση"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Όλα"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Ανενεργός"
 
 msgctxt "agents"
 msgid "None"

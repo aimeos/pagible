@@ -65,6 +65,14 @@ msgid "Started manually"
 msgstr "Handmatig begin"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktief"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Onaktief"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -85,8 +93,8 @@ msgid "Runs"
 msgstr "Lopies"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktief"
+msgid "Status"
+msgstr "Status"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokens"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Hersien die konsepte van die agente:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agente stoor hul wysigings as konsepte sodat jy dit kan nagaan en publiseer:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -187,16 +195,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agente is deur die bedienerkonfigurasie gedeaktiveer, hulle loop nie"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Status"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Alles"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Onaktief"
 
 msgctxt "agents"
 msgid "None"

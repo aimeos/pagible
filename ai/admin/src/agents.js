@@ -1,5 +1,7 @@
 /** @license MIT, https://opensource.org/license/mit */
 
+import { mdiFileTree, mdiFolderMultipleImage, mdiShareVariant } from "@mdi/js";
+
 // maximum number of agents the server deletes at once, see dropAgent in the GraphQL schema
 export const DROP_BATCH = 500;
 
@@ -65,13 +67,13 @@ export function toRun(run) {
  * Lists with the drafts of agents, filtered by the editor name returned by the server
  *
  * @param {Function} $pgettext Translation function of the component
- * @returns {Array} Lists with type, path and translated name
+ * @returns {Array} Lists with type, path, icon of the admin navigation and translated name
  */
 export function draftLists($pgettext) {
   return [
-    { type: "page", path: "/pages", text: $pgettext("agents", "Pages") },
-    { type: "element", path: "/elements", text: $pgettext("agents", "Elements") },
-    { type: "file", path: "/files", text: $pgettext("agents", "Files") },
+    { type: "page", path: "/pages", icon: mdiFileTree, text: $pgettext("agents", "Pages") },
+    { type: "element", path: "/elements", icon: mdiShareVariant, text: $pgettext("agents", "Elements") },
+    { type: "file", path: "/files", icon: mdiFolderMultipleImage, text: $pgettext("agents", "Files") },
   ];
 }
 

@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Bắt đầu thủ công"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Hoạt động"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Không hoạt động"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Lượt chạy"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Hoạt động"
+msgid "Status"
+msgstr "Trạng thái"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -158,8 +166,8 @@ msgid "%{count} tokens"
 msgstr "%{count} token"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Xem lại bản nháp của các tác nhân:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Các tác tử lưu thay đổi dưới dạng bản nháp để bạn xem xét và xuất bản:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -186,16 +194,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Tác nhân bị tắt trong cấu hình máy chủ và không chạy"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Trạng thái"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Tất cả"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Không hoạt động"
 
 msgctxt "agents"
 msgid "None"

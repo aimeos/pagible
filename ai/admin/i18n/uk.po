@@ -67,6 +67,14 @@ msgid "Started manually"
 msgstr "Запущено вручну"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Активний"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Неактивний"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -87,8 +95,8 @@ msgid "Runs"
 msgstr "Запуски"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Активний"
+msgid "Status"
+msgstr "Статус"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -160,8 +168,8 @@ msgid "%{count} tokens"
 msgstr "Токенів: %{count}"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Перегляньте чернетки агентів:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Агенти зберігають свої зміни як чернетки, які ви можете перевірити й опублікувати:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -188,16 +196,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Агентів вимкнено в конфігурації сервера, вони не запускаються"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Статус"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Усі"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Неактивний"
 
 msgctxt "agents"
 msgid "None"

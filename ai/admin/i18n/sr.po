@@ -67,6 +67,14 @@ msgid "Started manually"
 msgstr "Ручно покренуто"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Активан"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Неактиван"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -87,8 +95,8 @@ msgid "Runs"
 msgstr "Покретања"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Активан"
+msgid "Status"
+msgstr "Статус"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "Токени: %{count}"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Прегледајте нацрте агената:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Агенти чувају своје измене као нацрте које можете прегледати и објавити:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -187,16 +195,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Агенти су онемогућени у конфигурацији сервера и не покрећу се"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Статус"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Све"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Неактиван"
 
 msgctxt "agents"
 msgid "None"

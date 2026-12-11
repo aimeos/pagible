@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Стартирано ръчно"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Активен"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Неактивен"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Изпълнения"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Активен"
+msgid "Status"
+msgstr "Статус"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -158,8 +166,8 @@ msgid "%{count} tokens"
 msgstr "Токени: %{count}"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Прегледайте черновите на агентите:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Агентите запазват промените си като чернови, които да прегледате и публикувате:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -186,16 +194,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Агентите са изключени в конфигурацията на сървъра и не се изпълняват"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Статус"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Всички"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Неактивен"
 
 msgctxt "agents"
 msgid "None"

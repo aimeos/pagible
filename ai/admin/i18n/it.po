@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Avviata manualmente"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Attivo"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Inattivo"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Esecuzioni"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Attivo"
+msgid "Status"
+msgstr "Stato"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "%{count} token"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Controlla le bozze degli agenti:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Gli agenti salvano le loro modifiche come bozze da controllare e pubblicare:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -189,16 +197,8 @@ msgstr ""
 "eseguiti"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Stato"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Tutti"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Inattivo"
 
 msgctxt "agents"
 msgid "None"

@@ -67,6 +67,14 @@ msgid "Started manually"
 msgstr "Pornit manual"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Activ"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Inactiv"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -87,8 +95,8 @@ msgid "Runs"
 msgstr "Rulări"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Activ"
+msgid "Status"
+msgstr "Stare"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokeni"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Verificați ciornele agenților:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agenții salvează modificările ca ciorne pe care le puteți verifica și publica:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -187,16 +195,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agenții sunt dezactivați din configurația serverului, nu rulează"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Stare"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Toate"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Inactiv"
 
 msgctxt "agents"
 msgid "None"

@@ -65,6 +65,14 @@ msgid "Started manually"
 msgstr "手動啟動"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "啟用"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "未啟用"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -85,8 +93,8 @@ msgid "Runs"
 msgstr "執行紀錄"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "啟用"
+msgid "Status"
+msgstr "狀態"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -155,8 +163,8 @@ msgid "%{count} tokens"
 msgstr "%{count} 個 token"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "檢視代理的草稿："
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "代理會將變更儲存為草稿，供您審閱和發布："
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -183,16 +191,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "代理已被伺服器設定停用，不會執行"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "狀態"
-
-msgctxt "agents"
 msgid "All"
 msgstr "全部"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "未啟用"
 
 msgctxt "agents"
 msgid "None"

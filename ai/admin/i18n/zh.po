@@ -65,6 +65,14 @@ msgid "Started manually"
 msgstr "手动启动"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "未启用"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -85,8 +93,8 @@ msgid "Runs"
 msgstr "运行记录"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "启用"
+msgid "Status"
+msgstr "状态"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -155,8 +163,8 @@ msgid "%{count} tokens"
 msgstr "%{count} 个 token"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "查看智能体的草稿："
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "智能体会将更改保存为草稿，供您审核和发布："
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -183,16 +191,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "智能体已被服务器配置禁用，不会运行"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "状态"
-
-msgctxt "agents"
 msgid "All"
 msgstr "全部"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "未启用"
 
 msgctxt "agents"
 msgid "None"

@@ -65,6 +65,14 @@ msgid "Started manually"
 msgstr "เริ่มด้วยตนเอง"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "ใช้งาน"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "ไม่ได้ใช้งาน"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -85,8 +93,8 @@ msgid "Runs"
 msgstr "ประวัติการทำงาน"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "ใช้งาน"
+msgid "Status"
+msgstr "สถานะ"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -156,8 +164,8 @@ msgid "%{count} tokens"
 msgstr "%{count} โทเค็น"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "ตรวจสอบฉบับร่างของเอเจนต์:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "เอเจนต์จะบันทึกการเปลี่ยนแปลงเป็นฉบับร่างเพื่อให้คุณตรวจสอบและเผยแพร่:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -184,16 +192,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "เอเจนต์ถูกปิดใช้งานโดยการกำหนดค่าเซิร์ฟเวอร์ จึงไม่ทำงาน"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "สถานะ"
-
-msgctxt "agents"
 msgid "All"
 msgstr "ทั้งหมด"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "ไม่ได้ใช้งาน"
 
 msgctxt "agents"
 msgid "None"

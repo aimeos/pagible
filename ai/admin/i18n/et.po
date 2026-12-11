@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Käivitatud käsitsi"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktiivne"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Mitteaktiivne"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Käivitused"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktiivne"
+msgid "Status"
+msgstr "Olek"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "Tokeneid: %{count}"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Vaadake agentide mustandid üle:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agendid salvestavad oma muudatused mustanditena, mida saate üle vaadata ja avaldada:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -187,16 +195,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agendid on serveri seadistuses keelatud, need ei käivitu"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Olek"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Kõik"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Mitteaktiivne"
 
 msgctxt "agents"
 msgid "None"

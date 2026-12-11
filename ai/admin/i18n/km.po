@@ -65,6 +65,14 @@ msgid "Started manually"
 msgstr "បានចាប់ផ្តើមដោយដៃ"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "សកម្ម"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "អសកម្ម"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -85,8 +93,8 @@ msgid "Runs"
 msgstr "ប្រវត្តិដំណើរការ"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "សកម្ម"
+msgid "Status"
+msgstr "ស្ថានភាព"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -157,8 +165,8 @@ msgid "%{count} tokens"
 msgstr "%{count} តូខឹន"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "ពិនិត្យសេចក្តីព្រាងរបស់ភ្នាក់ងារ៖"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "ភ្នាក់ងាររក្សាទុកការផ្លាស់ប្តូររបស់ពួកគេជាសេចក្តីព្រាងសម្រាប់អ្នកពិនិត្យ និងផ្សព្វផ្សាយ៖"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -185,16 +193,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "ភ្នាក់ងារត្រូវបានបិទដោយការកំណត់រចនាសម្ព័ន្ធម៉ាស៊ីនមេ ពួកវាមិនដំណើរការទេ"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "ស្ថានភាព"
-
-msgctxt "agents"
 msgid "All"
 msgstr "ទាំងអស់"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "អសកម្ម"
 
 msgctxt "agents"
 msgid "None"

@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Spustené manuálne"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktívny"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Neaktívny"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Behy"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktívny"
+msgid "Status"
+msgstr "Stav"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "Tokeny: %{count}"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Skontrolujte koncepty agentov:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agenti ukladajú svoje zmeny ako koncepty, ktoré môžete skontrolovať a publikovať:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -187,16 +195,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agenti sú v konfigurácii servera vypnutí a nebežia"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Stav"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Všetky"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Neaktívny"
 
 msgctxt "agents"
 msgid "None"

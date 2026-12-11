@@ -1,6 +1,7 @@
 <!-- @license MIT, https://opensource.org/license/mit -->
 
 <script>
+import { mdiChevronRight } from "@mdi/js";
 import { RUNS } from "../graphql";
 import { draftLists, statusColor, statusText, toRun, triggerText } from "../agents";
 
@@ -31,7 +32,7 @@ export default {
   },
 
   setup() {
-    return { draftLists, statusColor };
+    return { draftLists, mdiChevronRight, statusColor };
   },
 
   mounted() {
@@ -102,18 +103,22 @@ export default {
 
 <template>
   <!-- the editor name is empty until the server returned it -->
-  <div v-if="editor" class="run-drafts d-flex flex-wrap align-center ga-1 mb-2">
-    <span class="text-medium-emphasis">{{ $pgettext("agents", "Review the drafts of the agents:") }}</span>
-    <v-btn
-      v-for="list in draftLists($pgettext)"
-      :key="list.type"
-      :to="{ path: list.path, query: { editor } }"
-      :class="'btn-drafts-' + list.type"
-      variant="text"
-      size="small"
-      >{{ list.text }}</v-btn
-    >
-  </div>
+  <v-alert v-if="editor" type="info" variant="tonal" density="compact" class="run-drafts mb-2">
+    {{ $pgettext("agents", "Agents save their changes as drafts for you to review and publish:") }}
+    <div class="d-flex flex-wrap ga-2 mt-2">
+      <v-btn
+        v-for="list in draftLists($pgettext)"
+        :key="list.type"
+        :to="{ path: list.path, query: { editor } }"
+        :class="'btn-drafts-' + list.type"
+        :prepend-icon="list.icon"
+        :append-icon="mdiChevronRight"
+        variant="outlined"
+        size="small"
+        >{{ list.text }}</v-btn
+      >
+    </div>
+  </v-alert>
 
   <v-list class="agent-runs" role="list">
     <v-list-item
@@ -127,21 +132,21 @@ export default {
           {{ statusText(run.status) }}
         </v-chip>
         <span>{{ triggerText(run.trigger) }}</span>
-        <span class="text-medium-emphasis">{{ dateText(run.created_at) }}</span>
-        <span class="text-medium-emphasis">{{ usageText(run) }}</span>
+        <span class="muted">{{ dateText(run.created_at) }}</span>
+        <span class="muted">{{ usageText(run) }}</span>
       </div>
       <v-alert v-if="run.error" type="error" variant="tonal" class="run-error mt-2">
         {{ run.error }}
       </v-alert>
       <div v-if="run.output" class="run-output mt-2">{{ run.output }}</div>
-      <div v-if="run.steps?.length" class="run-steps text-medium-emphasis mt-2">
+      <div v-if="run.steps?.length" class="run-steps muted mt-2">
         {{
           $pgettext("agents", "Tools: %{tools}", {
             tools: run.steps.map((step) => step.name).join(", "),
           })
         }}
       </div>
-      <div v-if="run.items?.length" class="run-items text-medium-emphasis mt-1">
+      <div v-if="run.items?.length" class="run-items muted mt-1">
         <div v-for="item in run.items" :key="item.type + item.id">{{ itemText(item) }}</div>
         <div v-if="run.skipped">
           {{ $pgettext("agents", "%{count} more changes", { count: run.skipped }) }}
@@ -160,6 +165,11 @@ export default {
 </template>
 
 <style scoped>
+/* text-medium-emphasis uses the background color, which differs from the surface in some themes */
+.muted {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
 .run-output {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Startad manuellt"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktiv"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Inaktiv"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Körningar"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktiv"
+msgid "Status"
+msgstr "Status"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -160,8 +168,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokens"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Granska agenternas utkast:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agenter sparar sina ändringar som utkast som du kan granska och publicera:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -188,16 +196,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agenter är inaktiverade i serverkonfigurationen och körs inte"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Status"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Alla"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Inaktiv"
 
 msgctxt "agents"
 msgid "None"

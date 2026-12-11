@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "手動で開始"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "有効"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "無効"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "実行履歴"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "有効"
+msgid "Status"
+msgstr "ステータス"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "%{count} トークン"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "エージェントの下書きを確認してください："
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "エージェントは変更を下書きとして保存します。確認して公開してください:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -187,16 +195,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "エージェントはサーバー設定で無効化されているため、実行されません"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "ステータス"
-
-msgctxt "agents"
 msgid "All"
 msgstr "すべて"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "無効"
 
 msgctxt "agents"
 msgid "None"

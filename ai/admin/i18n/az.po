@@ -65,6 +65,14 @@ msgid "Started manually"
 msgstr "Əl ilə başladıldı"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktiv"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Qeyri-aktiv"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -85,8 +93,8 @@ msgid "Runs"
 msgstr "İcralar"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktiv"
+msgid "Status"
+msgstr "Status"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -157,8 +165,8 @@ msgid "%{count} tokens"
 msgstr "%{count} token"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Agentlərin qaralamalarını nəzərdən keçirin:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agentlər dəyişikliklərini sizin yoxlayıb dərc etməyiniz üçün qaralama kimi saxlayır:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -185,16 +193,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agentlər server konfiqurasiyasında deaktiv edilib, işləmirlər"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Status"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Hamısı"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Qeyri-aktiv"
 
 msgctxt "agents"
 msgid "None"

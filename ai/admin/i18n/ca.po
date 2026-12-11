@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Iniciada manualment"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Actiu"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Inactiu"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Execucions"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Actiu"
+msgid "Status"
+msgstr "Estat"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -160,8 +168,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokens"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Revisa els esborranys dels agents:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Els agents desen els seus canvis com a esborranys perquè els revisis i els publiquis:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -189,16 +197,8 @@ msgstr ""
 "Els agents estan desactivats per la configuració del servidor, no s'executen"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Estat"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Tots"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Inactiu"
 
 msgctxt "agents"
 msgid "None"

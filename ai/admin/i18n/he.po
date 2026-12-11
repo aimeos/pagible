@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "הופעל ידנית"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "פעיל"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "לא פעיל"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "הרצות"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "פעיל"
+msgid "Status"
+msgstr "סטטוס"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -157,8 +165,8 @@ msgid "%{count} tokens"
 msgstr "%{count} טוקנים"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "יש לבדוק את הטיוטות של הסוכנים:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "הסוכנים שומרים את השינויים שלהם כטיוטות לבדיקה ולפרסום על ידך:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -185,16 +193,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "הסוכנים מושבתים בתצורת השרת ואינם רצים"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "סטטוס"
-
-msgctxt "agents"
 msgid "All"
 msgstr "הכל"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "לא פעיל"
 
 msgctxt "agents"
 msgid "None"

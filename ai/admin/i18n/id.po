@@ -65,6 +65,14 @@ msgid "Started manually"
 msgstr "Dimulai secara manual"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -85,8 +93,8 @@ msgid "Runs"
 msgstr "Eksekusi"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktif"
+msgid "Status"
+msgstr "Status"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -158,8 +166,8 @@ msgid "%{count} tokens"
 msgstr "%{count} token"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Tinjau draf dari agen:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agen menyimpan perubahannya sebagai draf untuk Anda tinjau dan terbitkan:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -186,16 +194,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agen dinonaktifkan oleh konfigurasi server dan tidak berjalan"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Status"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Semua"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Tidak aktif"
 
 msgctxt "agents"
 msgid "None"

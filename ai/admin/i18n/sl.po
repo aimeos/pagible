@@ -67,6 +67,14 @@ msgid "Started manually"
 msgstr "Zagnano ročno"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktiven"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Neaktiven"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -87,8 +95,8 @@ msgid "Runs"
 msgstr "Zagoni"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktiven"
+msgid "Status"
+msgstr "Status"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "Žetoni: %{count}"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Preglejte osnutke agentov:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agenti shranijo svoje spremembe kot osnutke, ki jih lahko pregledate in objavite:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -187,16 +195,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agenti so v konfiguraciji strežnika onemogočeni in se ne izvajajo"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Status"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Vse"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Neaktiven"
 
 msgctxt "agents"
 msgid "None"

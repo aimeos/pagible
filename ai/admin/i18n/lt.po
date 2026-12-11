@@ -67,6 +67,14 @@ msgid "Started manually"
 msgstr "Paleista rankiniu būdu"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktyvus"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Neaktyvus"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -87,8 +95,8 @@ msgid "Runs"
 msgstr "Paleidimai"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktyvus"
+msgid "Status"
+msgstr "Būsena"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -161,8 +169,8 @@ msgid "%{count} tokens"
 msgstr "Žetonų: %{count}"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Peržiūrėkite agentų juodraščius:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agentai išsaugo savo pakeitimus kaip juodraščius, kuriuos galite peržiūrėti ir paskelbti:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -189,16 +197,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agentai išjungti serverio konfigūracijoje, jie nevykdomi"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Būsena"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Visi"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Neaktyvus"
 
 msgctxt "agents"
 msgid "None"

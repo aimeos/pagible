@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Startet manuelt"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktiv"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Inaktiv"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Kjøringer"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktiv"
+msgid "Status"
+msgstr "Status"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -159,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokens"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Gjennomgå utkastene til agentene:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agenter lagrer endringene sine som utkast som du kan gå gjennom og publisere:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -187,16 +195,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "Agenter er deaktivert i serverkonfigurasjonen og kjører ikke"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Status"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Alle"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Inaktiv"
 
 msgctxt "agents"
 msgid "None"

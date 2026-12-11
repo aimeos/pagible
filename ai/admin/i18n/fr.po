@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Lancé manuellement"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Actif"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Inactif"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Exécutions"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Actif"
+msgid "Status"
+msgstr "Statut"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -161,8 +169,8 @@ msgid "%{count} tokens"
 msgstr "%{count} jetons"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Vérifiez les brouillons des agents :"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Les agents enregistrent leurs modifications comme brouillons que vous pouvez vérifier et publier :"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -191,16 +199,8 @@ msgstr ""
 "s'exécutent pas"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Statut"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Tous"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Inactif"
 
 msgctxt "agents"
 msgid "None"

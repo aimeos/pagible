@@ -65,6 +65,14 @@ msgid "Started manually"
 msgstr "بدأ يدويًا"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -85,8 +93,8 @@ msgid "Runs"
 msgstr "عمليات التشغيل"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "نشط"
+msgid "Status"
+msgstr "الحالة"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -156,8 +164,8 @@ msgid "%{count} tokens"
 msgstr "%{count} رمز"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "راجع مسودات الوكلاء:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "يحفظ الوكلاء تغييراتهم كمسودات لتراجعها وتنشرها:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -184,16 +192,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "الوكلاء معطّلون في إعدادات الخادم ولا يعملون"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "الحالة"
-
-msgctxt "agents"
 msgid "All"
 msgstr "الكل"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "غير نشط"
 
 msgctxt "agents"
 msgid "None"

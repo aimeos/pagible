@@ -42,6 +42,13 @@ export default {
       return this.server.actions.includes("save");
     },
 
+    statuses() {
+      return [
+        { title: this.$pgettext("agents", "Active"), value: true },
+        { title: this.$pgettext("agents", "Inactive"), value: false },
+      ];
+    },
+
     shortcuts() {
       return scheduleShortcuts(this.$pgettext);
     },
@@ -100,19 +107,15 @@ export default {
 
     <v-window v-model="tab">
       <v-window-item value="settings">
-        <div class="agent-status">
-          <div class="label d-flex align-center font-weight-bold mb-1">
-            {{ withHint($pgettext("agents", "Active"), $pgettext("agents", "Inactive agents only run when started manually")) }}
-          </div>
-          <v-switch
-            v-model="form.status"
-            :aria-label="$pgettext('agents', 'Active')"
-            :disabled="!editable"
-            color="primary"
-            density="compact"
-            hide-details="auto"
-          />
-        </div>
+        <v-select
+          v-model="form.status"
+          :items="statuses"
+          :label="withHint($pgettext('agents', 'Status'), $pgettext('agents', 'Inactive agents only run when started manually'))"
+          :aria-label="$pgettext('agents', 'Status')"
+          :disabled="!editable"
+          class="agent-status"
+          variant="underlined"
+        />
         <v-text-field
           v-model="form.name"
           :label="$pgettext('agents', 'Name')"
@@ -162,7 +165,7 @@ export default {
           multiple
           chips
         />
-        <p v-if="agent" class="agent-owner text-medium-emphasis mt-4">
+        <p v-if="agent" class="agent-owner muted mt-4">
           {{
             $pgettext("agents", "Acts as %{editor} with their permissions, saving makes you the editor the agent acts as", {
               editor: agent.editor,
@@ -205,3 +208,9 @@ export default {
   </CmsDialog>
 </template>
 
+<style scoped>
+/* text-medium-emphasis uses the background color, which differs from the surface in some themes */
+.muted {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+</style>

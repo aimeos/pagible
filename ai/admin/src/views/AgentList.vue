@@ -388,7 +388,7 @@ export default {
 <template>
   <v-container class="agent-list">
     <v-sheet class="box scroll">
-      <p class="text-medium-emphasis mb-4">
+      <p class="muted mb-4">
         {{
           $pgettext(
             "agents",
@@ -627,6 +627,11 @@ export default {
 </template>
 
 <style scoped>
+/* text-medium-emphasis uses the background color, which differs from the surface in some themes */
+.muted {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
 .agent-prompt {
   overflow: hidden;
   text-overflow: ellipsis;

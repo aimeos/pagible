@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "Käynnistetty manuaalisesti"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "Aktiivinen"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "Passiivinen"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "Ajot"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "Aktiivinen"
+msgid "Status"
+msgstr "Tila"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -158,8 +166,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokenia"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "Tarkista agenttien luonnokset:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "Agentit tallentavat muutoksensa luonnoksina, jotka voit tarkistaa ja julkaista:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -187,16 +195,8 @@ msgstr ""
 "Agentit on poistettu käytöstä palvelimen asetuksissa, eivätkä ne käynnisty"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "Tila"
-
-msgctxt "agents"
 msgid "All"
 msgstr "Kaikki"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "Passiivinen"
 
 msgctxt "agents"
 msgid "None"

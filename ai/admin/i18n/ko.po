@@ -66,6 +66,14 @@ msgid "Started manually"
 msgstr "수동 시작"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "활성"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "비활성"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -86,8 +94,8 @@ msgid "Runs"
 msgstr "실행 기록"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "활성"
+msgid "Status"
+msgstr "상태"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -158,8 +166,8 @@ msgid "%{count} tokens"
 msgstr "%{count} 토큰"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "에이전트의 초안을 검토하세요:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "에이전트는 변경 사항을 초안으로 저장하며, 검토 후 게시할 수 있습니다:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -186,16 +194,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "서버 구성에서 에이전트가 비활성화되어 실행되지 않습니다"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "상태"
-
-msgctxt "agents"
 msgid "All"
 msgstr "모두"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "비활성"
 
 msgctxt "agents"
 msgid "None"

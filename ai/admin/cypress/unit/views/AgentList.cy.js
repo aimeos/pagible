@@ -96,11 +96,14 @@ describe('AgentList', () => {
     cy.get('.v-dialog:visible .btn-save').should('be.disabled')
 
     cy.get('.v-dialog:visible .agent-schedule input[type="text"]').clear()
+    cy.get('.v-dialog:visible .agent-status').should('contain', 'Inactive')
+    cy.get('.v-dialog:visible .agent-status .v-field').click()
+    cy.contains('.v-overlay--active .v-list-item-title', /^Active$/).click()
     cy.get('.v-dialog:visible .btn-save').should('not.be.disabled').click()
 
     cy.wrap(mutate).should('have.been.calledOnce').then(() => {
       expect(mutate.firstCall.args[0].variables.input).to.deep.equal({
-        name: 'News', prompt: 'Summarize the changes', status: false,
+        name: 'News', prompt: 'Summarize the changes', status: true,
         schedule: null, events: []
       })
     })
@@ -159,6 +162,7 @@ describe('AgentList', () => {
     cy.get('.v-dialog:visible .agent-run .run-steps').should('contain', 'save-page')
     cy.get('.v-dialog:visible .agent-run .run-items').should('contain', 'page · saved · home').and('contain', '2 more changes')
     cy.get('.v-dialog:visible .agent-run').should('contain', '1200 tokens')
+    cy.get('.v-dialog:visible .run-drafts').should('contain', 'drafts for you to review and publish')
     cy.get('.v-dialog:visible .run-drafts .btn-drafts-page').should('contain', 'Pages')
     cy.get('.v-dialog:visible .run-drafts .btn-drafts-file').should('contain', 'Files')
 

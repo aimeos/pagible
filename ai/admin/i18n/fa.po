@@ -65,6 +65,14 @@ msgid "Started manually"
 msgstr "شروع دستی"
 
 msgctxt "agents"
+msgid "Active"
+msgstr "فعال"
+
+msgctxt "agents"
+msgid "Inactive"
+msgstr "غیرفعال"
+
+msgctxt "agents"
 msgid "%{label} ‒ %{hint}"
 msgstr "%{label} ‒ %{hint}"
 
@@ -85,8 +93,8 @@ msgid "Runs"
 msgstr "اجراها"
 
 msgctxt "agents"
-msgid "Active"
-msgstr "فعال"
+msgid "Status"
+msgstr "وضعیت"
 
 msgctxt "agents"
 msgid "Inactive agents only run when started manually"
@@ -158,8 +166,8 @@ msgid "%{count} tokens"
 msgstr "%{count} توکن"
 
 msgctxt "agents"
-msgid "Review the drafts of the agents:"
-msgstr "پیش‌نویس‌های عامل‌ها را بررسی کنید:"
+msgid "Agents save their changes as drafts for you to review and publish:"
+msgstr "عامل‌ها تغییرات خود را به‌صورت پیش‌نویس ذخیره می‌کنند تا آن‌ها را بررسی و منتشر کنید:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
@@ -186,16 +194,8 @@ msgid "Agents are disabled by the server configuration, they don't run"
 msgstr "عامل‌ها در پیکربندی سرور غیرفعال شده‌اند و اجرا نمی‌شوند"
 
 msgctxt "agents"
-msgid "Status"
-msgstr "وضعیت"
-
-msgctxt "agents"
 msgid "All"
 msgstr "همه"
-
-msgctxt "agents"
-msgid "Inactive"
-msgstr "غیرفعال"
 
 msgctxt "agents"
 msgid "None"
