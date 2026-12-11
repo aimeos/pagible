@@ -867,8 +867,8 @@ class AgentsTest extends AiTestAbstract
         $run->refresh();
         $this->assertSame( AgentRun::FAILED, $run->status );
         $this->assertStringContainsString( 'kept as drafts', (string) $run->error );
-        // the drafts saved before the failure are listed in the run
-        $this->assertSame( [['type' => 'element', 'id' => $element->id, 'path' => null, 'action' => 'saved']], $run->changes );
+        // the drafts saved before the failure are listed in the run (MySQL JSON columns reorder the keys)
+        $this->assertEquals( [['type' => 'element', 'id' => $element->id, 'path' => null, 'action' => 'saved']], $run->changes );
     }
 
 
@@ -886,7 +886,8 @@ class AgentsTest extends AiTestAbstract
         $element->refresh();
 
         $this->assertSame( AgentRun::DONE, $run->refresh()->status );
-        $this->assertSame( [['type' => 'element', 'id' => $element->id, 'path' => null, 'action' => 'saved']], $run->changes );
+        // MySQL JSON columns reorder the keys
+        $this->assertEquals( [['type' => 'element', 'id' => $element->id, 'path' => null, 'action' => 'saved']], $run->changes );
         // drafts of agents are found by the "AI draft" editor filter of the lists
         $this->assertSame( 'AI draft', $element->latest?->editor );
         $this->assertSame( 'Shared footer', $element->name );
