@@ -163,8 +163,8 @@ msgid "%{count} tokens"
 msgstr "%{count} 個 token"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "代理會將變更儲存為草稿，供您審閱和發布："
+msgid "Review agent drafts:"
+msgstr "審閱代理草稿："
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

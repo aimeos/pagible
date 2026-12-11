@@ -1,8 +1,8 @@
-if (typeof document !== "undefined") {const s = document.createElement("style");s.dataset.cms = "ai";s.textContent = ".muted[data-v-0cc0da10]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.run-output[data-v-0cc0da10]{white-space:pre-wrap;overflow-wrap:anywhere;background-color:rgba(var(--v-theme-on-surface), .04);border-radius:4px;max-height:20rem;padding:.5rem;overflow-y:auto}.muted[data-v-c6d87189],.muted[data-v-83a7e01b]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.agent-prompt[data-v-83a7e01b]{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}\n/*$vite$:1*/";document.head.appendChild(s);}
+if (typeof document !== "undefined") {const s = document.createElement("style");s.dataset.cms = "ai";s.textContent = ".muted[data-v-175177e1]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.agent-runs[data-v-175177e1]{margin-inline:0}.run-output[data-v-175177e1]{white-space:pre-wrap;overflow-wrap:anywhere;background-color:rgba(var(--v-theme-on-surface), .04);border-radius:4px;max-height:20rem;padding:.5rem;overflow-y:auto}.muted[data-v-c6d87189],.muted[data-v-83a7e01b]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.agent-prompt[data-v-83a7e01b]{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}\n/*$vite$:1*/";document.head.appendChild(s);}
 import e from "graphql-tag";
 import { Fragment as t, createBlock as n, createCommentVNode as r, createElementBlock as i, createElementVNode as a, createSlots as o, createTextVNode as s, createVNode as c, mergeProps as l, normalizeClass as u, normalizeStyle as d, openBlock as f, renderList as p, resolveComponent as m, toDisplayString as h, withCtx as g, withModifiers as _ } from "vue";
 // ../../node_modules/@mdi/js/mdi.js
-var v = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z", y = "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z", b = "M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2C6.47,2 2,6.47 2,12C2,17.53 6.47,22 12,22C17.53,22 22,17.53 22,12C22,6.47 17.53,2 12,2M14.59,8L12,10.59L9.41,8L8,9.41L10.59,12L8,14.59L9.41,16L12,13.41L14.59,16L16,14.59L13.41,12L16,9.41L14.59,8Z", x = "M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8.46,11.88L9.87,10.47L12,12.59L14.12,10.47L15.53,11.88L13.41,14L15.53,16.12L14.12,17.53L12,15.41L9.88,17.53L8.47,16.12L10.59,14L8.46,11.88M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z", S = "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z", C = "M3,3H9V7H3V3M15,10H21V14H15V10M15,17H21V21H15V17M13,13H7V18H13V20H7L5,20V9H7V11H13V13Z", w = "M7,15L11.5,9L15,13.5L17.5,10.5L21,15M22,4H14L12,2H6A2,2 0 0,0 4,4V16A2,2 0 0,0 6,18H22A2,2 0 0,0 24,16V6A2,2 0 0,0 22,4M2,6H0V11H0V20A2,2 0 0,0 2,22H20V20H2V6Z", T = "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z", E = "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z", D = "M8,5.14V19.14L19,12.14L8,5.14Z", O = "M14 10H3V12H14V10M14 6H3V8H14V6M3 16H10V14H3V16M21.5 11.5L23 13L16 20L11.5 15.5L13 14L16 17L21.5 11.5Z", k = "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z", A = "M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z", j = "M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z", M = e`
+var v = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z", y = "M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2C6.47,2 2,6.47 2,12C2,17.53 6.47,22 12,22C17.53,22 22,17.53 22,12C22,6.47 17.53,2 12,2M14.59,8L12,10.59L9.41,8L8,9.41L10.59,12L8,14.59L9.41,16L12,13.41L14.59,16L16,14.59L13.41,12L16,9.41L14.59,8Z", b = "M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8.46,11.88L9.87,10.47L12,12.59L14.12,10.47L15.53,11.88L13.41,14L15.53,16.12L14.12,17.53L12,15.41L9.88,17.53L8.47,16.12L10.59,14L8.46,11.88M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z", x = "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z", S = "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z", C = "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z", w = "M8,5.14V19.14L19,12.14L8,5.14Z", T = "M14 10H3V12H14V10M14 6H3V8H14V6M3 16H10V14H3V16M21.5 11.5L23 13L16 20L11.5 15.5L13 14L16 17L21.5 11.5Z", E = "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z", D = "M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z", O = e`
   fragment CmsAgentFields on CmsAgent {
     id
     status
@@ -16,7 +16,7 @@ var v = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.5
     editor
     busy
   }
-`, N = e`
+`, k = e`
   query CmsAgents {
     cmsAgents {
       ...CmsAgentFields
@@ -28,8 +28,8 @@ var v = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.5
       editor
     }
   }
-  ${M}
-`, P = e`
+  ${O}
+`, A = e`
   query CmsAgentRuns($agent: ID!) {
     cmsAgentRuns(agent: $agent) {
       id
@@ -45,21 +45,21 @@ var v = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.5
       finished_at
     }
   }
-`, ee = e`
+`, j = e`
   mutation AddAgent($input: CmsAgentInput!) {
     addAgent(input: $input) {
       ...CmsAgentFields
     }
   }
-  ${M}
-`, F = e`
+  ${O}
+`, M = e`
   mutation SaveAgent($id: ID!, $input: CmsAgentInput!) {
     saveAgent(id: $id, input: $input) {
       ...CmsAgentFields
     }
   }
-  ${M}
-`, I = e`
+  ${O}
+`, N = e`
   mutation RunAgent($id: ID!) {
     runAgent(id: $id) {
       id
@@ -68,23 +68,23 @@ var v = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.5
       created_at
     }
   }
-`, L = e`
+`, P = e`
   mutation DropAgent($id: [ID!]!) {
     dropAgent(id: $id)
   }
-`, R = 15e3, z = () => ({
+`, F = 15e3, I = () => ({
 	enabled: !0,
 	actions: [],
 	events: [],
 	editor: ""
-}), B = () => ({
+}), L = () => ({
 	name: "",
 	prompt: "",
 	status: !1,
 	schedule: "",
 	events: []
 });
-function V(e) {
+function R(e) {
 	return {
 		name: e.name,
 		prompt: e.prompt,
@@ -93,7 +93,7 @@ function V(e) {
 		events: [...e.events]
 	};
 }
-function te(e) {
+function z(e) {
 	return {
 		name: e.name.trim(),
 		prompt: e.prompt.trim(),
@@ -102,7 +102,7 @@ function te(e) {
 		events: e.events
 	};
 }
-function H(e) {
+function B(e) {
 	if (typeof e != "string") return e ?? null;
 	try {
 		return JSON.parse(e);
@@ -110,37 +110,34 @@ function H(e) {
 		return null;
 	}
 }
-function U(e) {
+function V(e) {
 	return {
 		...e,
-		items: H(e.items),
-		steps: H(e.steps),
-		usage: H(e.usage)
+		items: B(e.items),
+		steps: B(e.steps),
+		usage: B(e.usage)
 	};
 }
-function W(e) {
+function ee(e) {
 	return [
 		{
 			type: "page",
 			path: "/pages",
-			icon: C,
 			text: e("agents", "Pages")
 		},
 		{
 			type: "element",
 			path: "/elements",
-			icon: j,
 			text: e("agents", "Elements")
 		},
 		{
 			type: "file",
 			path: "/files",
-			icon: w,
 			text: e("agents", "Files")
 		}
 	];
 }
-function G(e) {
+function te(e) {
 	return [
 		{
 			value: "@hourly",
@@ -164,25 +161,25 @@ function G(e) {
 		}
 	];
 }
-function K(e) {
+function H(e) {
 	let t = (e ?? "").trim();
 	return !t || /^(@(yearly|annually|monthly|weekly|daily|midnight|hourly)|(\S+\s+){4}\S+)$/i.test(t);
 }
-function q(e, t) {
+function U(e, t) {
 	return {
 		running: e("agents", "Running"),
 		done: e("agents", "Done"),
 		failed: e("agents", "Failed")
 	}[t] || t || "";
 }
-function J(e, t) {
+function W(e, t) {
 	return {
 		schedule: e("agents", "Scheduled"),
 		event: e("agents", "Content changes"),
 		manual: e("agents", "Started manually")
 	}[t] || t || "";
 }
-function Y(e) {
+function G(e) {
 	return {
 		done: "success",
 		failed: "error",
@@ -190,11 +187,11 @@ function Y(e) {
 	}[e];
 }
 // \0plugin-vue:export-helper
-var X = (e, t) => {
+var K = (e, t) => {
 	let n = e.__vccOpts || e;
 	for (let [e, r] of t) n[e] = r;
 	return n;
-}, Z = {
+}, q = {
 	name: "AgentRuns",
 	inject: {
 		apollo: {},
@@ -219,9 +216,8 @@ var X = (e, t) => {
 	},
 	setup() {
 		return {
-			draftLists: W,
-			mdiChevronRight: y,
-			statusColor: Y
+			draftLists: ee,
+			statusColor: G
 		};
 	},
 	mounted() {
@@ -246,12 +242,12 @@ var X = (e, t) => {
 			this.loading = !0;
 			try {
 				let { data: t } = await this.apollo.query({
-					query: P,
+					query: A,
 					variables: { agent: this.agent.id },
 					fetchPolicy: "network-only"
 				});
 				if (e !== this.loadSeq) return;
-				this.runs = t.cmsAgentRuns.map(U);
+				this.runs = t.cmsAgentRuns.map(V);
 			} catch (t) {
 				e === this.loadSeq && this.messages.error(this.$pgettext("agents", "Error fetching agent runs"), t);
 			} finally {
@@ -259,10 +255,10 @@ var X = (e, t) => {
 			}
 		},
 		statusText(e) {
-			return q(this.$pgettext, e);
+			return U(this.$pgettext, e);
 		},
 		triggerText(e) {
-			return J(this.$pgettext, e);
+			return W(this.$pgettext, e);
 		},
 		usageText(e) {
 			return e.usage?.total ? this.$pgettext("agents", "%{count} tokens", { count: e.usage.total }) : "";
@@ -271,66 +267,53 @@ var X = (e, t) => {
 	watch: { "agent.busy"() {
 		this.load();
 	} }
-}, Q = { class: "d-flex flex-wrap ga-2 mt-2" }, ne = { class: "d-flex flex-wrap align-center ga-2" }, re = { class: "muted" }, ie = { class: "muted" }, ae = {
+}, J = {
+	key: 0,
+	class: "run-drafts d-flex flex-wrap align-center ga-2 mb-2"
+}, Y = { class: "font-weight-bold" }, X = { class: "d-flex flex-wrap align-center ga-2" }, Z = { class: "muted" }, Q = { class: "muted" }, ne = {
 	key: 1,
 	class: "run-output mt-2"
-}, oe = {
+}, re = {
 	key: 2,
 	class: "run-steps muted mt-2"
-}, se = {
+}, ie = {
 	key: 3,
 	class: "run-items muted mt-1"
-}, ce = { key: 0 }, le = {
+}, ae = { key: 0 }, oe = {
 	key: 1,
 	class: "loading"
-}, ue = {
+}, se = {
 	key: 2,
 	class: "notfound"
 };
-function de(e, o, l, d, _, v) {
-	let y = m("v-btn"), b = m("v-alert"), x = m("v-chip"), S = m("v-list-item"), C = m("v-list"), w = m("CmsLoadingSpinner");
+function ce(e, o, l, d, _, v) {
+	let y = m("v-btn"), b = m("v-chip"), x = m("v-alert"), S = m("v-list-item"), C = m("v-list"), w = m("CmsLoadingSpinner");
 	return f(), i(t, null, [
-		l.editor ? (f(), n(b, {
-			key: 0,
-			type: "info",
-			variant: "tonal",
-			density: "compact",
-			class: "run-drafts mb-2"
+		l.editor ? (f(), i("div", J, [a("span", Y, h(e.$pgettext("agents", "Review agent drafts:")), 1), (f(!0), i(t, null, p(d.draftLists(e.$pgettext), (e) => (f(), n(y, {
+			key: e.type,
+			to: {
+				path: e.path,
+				query: { editor: l.editor }
+			},
+			class: u("btn-drafts-" + e.type),
+			color: "primary",
+			variant: "tonal"
 		}, {
-			default: g(() => [s(h(e.$pgettext("agents", "Agents save their changes as drafts for you to review and publish:")) + " ", 1), a("div", Q, [(f(!0), i(t, null, p(d.draftLists(e.$pgettext), (e) => (f(), n(y, {
-				key: e.type,
-				to: {
-					path: e.path,
-					query: { editor: l.editor }
-				},
-				class: u("btn-drafts-" + e.type),
-				"prepend-icon": e.icon,
-				"append-icon": d.mdiChevronRight,
-				variant: "outlined",
-				size: "small"
-			}, {
-				default: g(() => [s(h(e.text), 1)]),
-				_: 2
-			}, 1032, [
-				"to",
-				"class",
-				"prepend-icon",
-				"append-icon"
-			]))), 128))])]),
-			_: 1
-		})) : r("", !0),
+			default: g(() => [s(h(e.text), 1)]),
+			_: 2
+		}, 1032, ["to", "class"]))), 128))])) : r("", !0),
 		c(C, {
 			class: "agent-runs",
 			role: "list"
 		}, {
 			default: g(() => [(f(!0), i(t, null, p(_.runs, (o) => (f(), n(S, {
 				key: o.id,
-				class: "agent-run border-b rounded-0 pa-2",
+				class: "agent-run border-b rounded-0 px-0 py-2",
 				role: "listitem"
 			}, {
 				default: g(() => [
-					a("div", ne, [
-						c(x, {
+					a("div", X, [
+						c(b, {
 							color: d.statusColor(o.status),
 							size: "small",
 							class: "run-status"
@@ -339,10 +322,10 @@ function de(e, o, l, d, _, v) {
 							_: 2
 						}, 1032, ["color"]),
 						a("span", null, h(v.triggerText(o.trigger)), 1),
-						a("span", re, h(v.dateText(o.created_at)), 1),
-						a("span", ie, h(v.usageText(o)), 1)
+						a("span", Z, h(v.dateText(o.created_at)), 1),
+						a("span", Q, h(v.usageText(o)), 1)
 					]),
-					o.error ? (f(), n(b, {
+					o.error ? (f(), n(x, {
 						key: 0,
 						type: "error",
 						variant: "tonal",
@@ -351,24 +334,24 @@ function de(e, o, l, d, _, v) {
 						default: g(() => [s(h(o.error), 1)]),
 						_: 2
 					}, 1024)) : r("", !0),
-					o.output ? (f(), i("div", ae, h(o.output), 1)) : r("", !0),
-					o.steps?.length ? (f(), i("div", oe, h(e.$pgettext("agents", "Tools: %{tools}", { tools: o.steps.map((e) => e.name).join(", ") })), 1)) : r("", !0),
-					o.items?.length ? (f(), i("div", se, [(f(!0), i(t, null, p(o.items, (e) => (f(), i("div", { key: e.type + e.id }, h(v.itemText(e)), 1))), 128)), o.skipped ? (f(), i("div", ce, h(e.$pgettext("agents", "%{count} more changes", { count: o.skipped })), 1)) : r("", !0)])) : r("", !0)
+					o.output ? (f(), i("div", ne, h(o.output), 1)) : r("", !0),
+					o.steps?.length ? (f(), i("div", re, h(e.$pgettext("agents", "Tools: %{tools}", { tools: o.steps.map((e) => e.name).join(", ") })), 1)) : r("", !0),
+					o.items?.length ? (f(), i("div", ie, [(f(!0), i(t, null, p(o.items, (e) => (f(), i("div", { key: e.type + e.id }, h(v.itemText(e)), 1))), 128)), o.skipped ? (f(), i("div", ae, h(e.$pgettext("agents", "%{count} more changes", { count: o.skipped })), 1)) : r("", !0)])) : r("", !0)
 				]),
 				_: 2
 			}, 1024))), 128))]),
 			_: 1
 		}),
-		_.loading ? (f(), i("p", le, [s(h(e.$pgettext("agents", "Loading")) + " ", 1), c(w, {
+		_.loading ? (f(), i("p", oe, [s(h(e.$pgettext("agents", "Loading")) + " ", 1), c(w, {
 			width: "32",
 			height: "32"
-		})])) : _.runs.length ? r("", !0) : (f(), i("p", ue, h(e.$pgettext("agents", "The agent didn't run yet")), 1))
+		})])) : _.runs.length ? r("", !0) : (f(), i("p", se, h(e.$pgettext("agents", "The agent didn't run yet")), 1))
 	], 64);
 }
 // src/components/AgentDialog.vue
-var fe = {
+var le = {
 	name: "AgentDialog",
-	components: { AgentRuns: /* @__PURE__ */ X(Z, [["render", de], ["__scopeId", "data-v-0cc0da10"]]) },
+	components: { AgentRuns: /* @__PURE__ */ K(q, [["render", ce], ["__scopeId", "data-v-175177e1"]]) },
 	props: {
 		modelValue: {
 			type: Boolean,
@@ -380,7 +363,7 @@ var fe = {
 		},
 		server: {
 			type: Object,
-			default: z
+			default: I
 		},
 		saving: {
 			type: Boolean,
@@ -398,12 +381,12 @@ var fe = {
 	],
 	data() {
 		return {
-			form: B(),
+			form: L(),
 			tab: "settings"
 		};
 	},
 	setup() {
-		return { validSchedule: K };
+		return { validSchedule: H };
 	},
 	computed: {
 		editable() {
@@ -419,10 +402,10 @@ var fe = {
 			}];
 		},
 		shortcuts() {
-			return G(this.$pgettext);
+			return te(this.$pgettext);
 		},
 		valid() {
-			return !!this.form.name.trim() && !!this.form.prompt.trim() && K(this.form.schedule);
+			return !!this.form.name.trim() && !!this.form.prompt.trim() && H(this.form.schedule);
 		}
 	},
 	methods: {
@@ -433,7 +416,7 @@ var fe = {
 			});
 		},
 		reset() {
-			this.form = this.agent ? V(this.agent) : B(), this.tab = "settings";
+			this.form = this.agent ? R(this.agent) : L(), this.tab = "settings";
 		},
 		save() {
 			this.valid && !this.saving && this.editable && this.$emit("save", this.form);
@@ -445,11 +428,11 @@ var fe = {
 			e && this.reset();
 		}
 	} }
-}, pe = {
+}, ue = {
 	key: 0,
 	class: "agent-owner muted mt-4"
 };
-function me(e, t, a, u, d, p) {
+function de(e, t, a, u, d, p) {
 	let _ = m("v-tab"), v = m("v-tabs"), y = m("v-select"), b = m("v-text-field"), x = m("v-textarea"), S = m("v-list-item"), C = m("v-combobox"), w = m("v-window-item"), T = m("AgentRuns"), E = m("v-window"), D = m("v-btn"), O = m("CmsDialog");
 	return f(), n(O, {
 		"model-value": a.modelValue,
@@ -592,7 +575,7 @@ function me(e, t, a, u, d, p) {
 						"aria-label",
 						"disabled"
 					]),
-					a.agent ? (f(), i("p", pe, h(e.$pgettext("agents", "Acts as %{editor} with their permissions, saving makes you the editor the agent acts as", { editor: a.agent.editor })), 1)) : r("", !0)
+					a.agent ? (f(), i("p", ue, h(e.$pgettext("agents", "Acts as %{editor} with their permissions, saving makes you the editor the agent acts as", { editor: a.agent.editor })), 1)) : r("", !0)
 				]),
 				_: 1
 			}), c(w, { value: "runs" }, {
@@ -626,9 +609,9 @@ function me(e, t, a, u, d, p) {
 	]);
 }
 // src/views/AgentList.vue
-var he = {
+var fe = {
 	name: "AgentList",
-	components: { AgentDialog: /* @__PURE__ */ X(fe, [["render", me], ["__scopeId", "data-v-c6d87189"]]) },
+	components: { AgentDialog: /* @__PURE__ */ K(le, [["render", de], ["__scopeId", "data-v-c6d87189"]]) },
 	props: { panel: {
 		type: Object,
 		default: null
@@ -651,21 +634,21 @@ var he = {
 			selected: null,
 			term: "",
 			filter: this.pluginAside?.(() => this.asideContent, e) ?? e,
-			server: z(),
+			server: I(),
 			edits: 0,
 			loadSeq: 0
 		};
 	},
 	setup() {
 		return {
-			mdiDeleteForever: x,
-			mdiMagnify: T,
-			mdiPencil: E,
-			mdiPlay: D,
-			mdiRefresh: A,
-			statusColor: Y,
+			mdiDeleteForever: b,
+			mdiMagnify: S,
+			mdiPencil: C,
+			mdiPlay: w,
+			mdiRefresh: D,
+			statusColor: G,
 			menuButton: {
-				icon: S,
+				icon: x,
 				variant: "text"
 			}
 		};
@@ -678,7 +661,7 @@ var he = {
 			return {
 				title: this.$pgettext("agents", "Add agent"),
 				disabled: this.loading,
-				icon: k,
+				icon: E,
 				class: "btn-add",
 				color: "primary",
 				variant: "tonal"
@@ -705,7 +688,7 @@ var he = {
 				items: [
 					{
 						title: this.$pgettext("agents", "All"),
-						icon: O,
+						icon: T,
 						value: { status: null }
 					},
 					{
@@ -715,7 +698,7 @@ var he = {
 					},
 					{
 						title: this.$pgettext("agents", "Inactive"),
-						icon: b,
+						icon: y,
 						value: { status: !1 }
 					}
 				]
@@ -728,7 +711,7 @@ var he = {
 	mounted() {
 		this.load(), this.timer = setInterval(() => {
 			!document.hidden && !this.loading && this.items.some((e) => e.busy) && this.load(!0);
-		}, R);
+		}, F);
 	},
 	beforeUnmount() {
 		clearInterval(this.timer), this.loadSeq++;
@@ -760,7 +743,7 @@ var he = {
 				for (let e = 0; e < n.length; e += 500) {
 					let t = new Set(n.slice(e, e + 500));
 					await this.apollo.mutate({
-						mutation: L,
+						mutation: P,
 						variables: { id: [...t] }
 					}), this.items = this.items.filter((e) => !t.has(e.id)), this.edits++, this.checked = new Set([...this.checked].filter((e) => !t.has(e)));
 				}
@@ -771,7 +754,7 @@ var he = {
 			this.loading = !e;
 			try {
 				let { data: r } = await this.apollo.query({
-					query: N,
+					query: k,
 					fetchPolicy: "network-only"
 				});
 				if (t !== this.loadSeq) return;
@@ -797,7 +780,7 @@ var he = {
 		async run(e) {
 			this.runnable(e) && await this.change(async () => {
 				let { data: t } = await this.apollo.mutate({
-					mutation: I,
+					mutation: N,
 					variables: { id: e.id }
 				}), n = t.runAgent;
 				this.put({
@@ -813,11 +796,11 @@ var he = {
 		},
 		async save(e) {
 			if (!this.editable) return;
-			let t = te(e);
+			let t = z(e);
 			await this.change(async () => {
 				if (this.selected) {
 					let { data: e } = await this.apollo.mutate({
-						mutation: F,
+						mutation: M,
 						variables: {
 							id: this.selected.id,
 							input: t
@@ -826,7 +809,7 @@ var he = {
 					this.put(e.saveAgent);
 				} else {
 					let { data: e } = await this.apollo.mutate({
-						mutation: ee,
+						mutation: j,
 						variables: { input: t }
 					});
 					this.put(e.addAgent);
@@ -835,7 +818,7 @@ var he = {
 			}, this.$pgettext("agents", "Error saving agent"));
 		},
 		statusText(e) {
-			return q(this.$pgettext, e);
+			return U(this.$pgettext, e);
 		},
 		toggle() {
 			this.checked = this.allChecked ? /* @__PURE__ */ new Set() : new Set(this.filtered.map((e) => e.id));
@@ -845,28 +828,28 @@ var he = {
 			t.delete(e.id) || t.add(e.id), this.checked = t;
 		}
 	}
-}, ge = { class: "muted mb-4" }, _e = { class: "header" }, ve = { class: "bulk" }, ye = { class: "search" }, be = { class: "layout" }, xe = { class: "d-flex align-center w-100" }, Se = { class: "d-flex flex-column flex-sm-row flex-shrink-0 align-center me-2" }, Ce = ["aria-disabled", "onClick"], we = { class: "item-text" }, Te = { class: "item-head" }, Ee = { class: "item-title" }, De = { class: "item-subtitle agent-prompt" }, Oe = { class: "item-subtitle" }, ke = { class: "item-aux text-end" }, $ = { class: "d-flex justify-end ga-1" }, Ae = { class: "item-subtitle" }, je = {
+}, pe = { class: "muted mb-4" }, me = { class: "header" }, he = { class: "bulk" }, ge = { class: "search" }, _e = { class: "layout" }, ve = { class: "d-flex align-center w-100" }, ye = { class: "d-flex flex-column flex-sm-row flex-shrink-0 align-center me-2" }, be = ["aria-disabled", "onClick"], xe = { class: "item-text" }, Se = { class: "item-head" }, Ce = { class: "item-title" }, we = { class: "item-subtitle agent-prompt" }, Te = { class: "item-subtitle" }, Ee = { class: "item-aux text-end" }, De = { class: "d-flex justify-end ga-1" }, Oe = { class: "item-subtitle" }, $ = {
 	key: 0,
 	class: "item-subtitle"
-}, Me = {
+}, ke = {
 	key: 1,
 	class: "loading"
-}, Ne = {
+}, Ae = {
 	key: 2,
 	class: "notfound load-error"
-}, Pe = {
+}, je = {
 	key: 3,
 	class: "notfound"
-}, Fe = {
+}, Me = {
 	key: 4,
 	class: "btn-group"
 };
-function Ie(e, o, v, y, b, x) {
+function Ne(e, o, v, y, b, x) {
 	let S = m("v-alert"), C = m("v-checkbox-btn"), w = m("v-btn"), T = m("v-list-item"), E = m("CmsActionMenu"), D = m("v-text-field"), O = m("v-divider"), k = m("v-chip"), A = m("v-list"), j = m("CmsLoadingSpinner"), M = m("v-sheet"), N = m("v-container"), P = m("AgentDialog");
 	return f(), i(t, null, [c(N, { class: "agent-list" }, {
 		default: g(() => [c(M, { class: "box scroll" }, {
 			default: g(() => [
-				a("p", ge, h(e.$pgettext("agents", "Let AI agents work on your content on a schedule or when content changes.")), 1),
+				a("p", pe, h(e.$pgettext("agents", "Let AI agents work on your content on a schedule or when content changes.")), 1),
 				x.serverText ? (f(), n(S, {
 					key: 0,
 					type: "warning",
@@ -876,8 +859,8 @@ function Ie(e, o, v, y, b, x) {
 					default: g(() => [s(h(x.serverText), 1)]),
 					_: 1
 				})) : r("", !0),
-				a("div", _e, [
-					a("div", ve, [x.droppable ? (f(), i(t, { key: 0 }, [c(C, {
+				a("div", me, [
+					a("div", he, [x.droppable ? (f(), i(t, { key: 0 }, [c(C, {
 						"model-value": x.allChecked,
 						indeterminate: b.checked.size > 0 && !x.allChecked,
 						onClick: _(x.toggle, ["stop"]),
@@ -909,7 +892,7 @@ function Ie(e, o, v, y, b, x) {
 						})]),
 						_: 1
 					})], 64)) : r("", !0), x.editable ? (f(), n(w, l({ key: 1 }, x.addButton, { onClick: x.openAdd }), null, 16, ["onClick"])) : r("", !0)]),
-					a("div", ye, [c(D, {
+					a("div", ge, [c(D, {
 						modelValue: b.term,
 						"onUpdate:modelValue": o[1] ||= (e) => b.term = e,
 						"prepend-inner-icon": y.mdiMagnify,
@@ -922,7 +905,7 @@ function Ie(e, o, v, y, b, x) {
 						"prepend-inner-icon",
 						"label"
 					])]),
-					a("div", be, [c(w, {
+					a("div", _e, [c(w, {
 						title: e.$pgettext("agents", "Refresh"),
 						icon: y.mdiRefresh,
 						loading: b.loading,
@@ -944,7 +927,7 @@ function Ie(e, o, v, y, b, x) {
 						class: "border-b rounded-0 pa-1",
 						role: "listitem"
 					}, {
-						default: g(() => [a("div", xe, [a("div", Se, [x.droppable ? (f(), n(C, {
+						default: g(() => [a("div", ve, [a("div", ye, [x.droppable ? (f(), n(C, {
 							key: 0,
 							"model-value": b.checked.has(o.id),
 							"onUpdate:modelValue": (e) => x.toggleCheck(o),
@@ -1019,12 +1002,12 @@ function Ie(e, o, v, y, b, x) {
 								cursor: "default"
 							} : null),
 							onClick: _((e) => x.openEdit(o), ["prevent"])
-						}, [a("div", we, [
-							a("div", Te, [a("span", Ee, h(o.name), 1)]),
-							a("div", De, h(o.prompt), 1),
-							a("div", Oe, h([o.schedule, ...o.events].filter(Boolean).join(", ") || e.$pgettext("agents", "Manual runs only")), 1)
-						]), a("div", ke, [
-							a("div", $, [o.busy ? (f(), n(k, {
+						}, [a("div", xe, [
+							a("div", Se, [a("span", Ce, h(o.name), 1)]),
+							a("div", we, h(o.prompt), 1),
+							a("div", Te, h([o.schedule, ...o.events].filter(Boolean).join(", ") || e.$pgettext("agents", "Manual runs only")), 1)
+						]), a("div", Ee, [
+							a("div", De, [o.busy ? (f(), n(k, {
 								key: 0,
 								color: "info",
 								size: "small",
@@ -1039,28 +1022,28 @@ function Ie(e, o, v, y, b, x) {
 								default: g(() => [s(h(o.status ? e.$pgettext("agents", "Active") : e.$pgettext("agents", "Inactive")), 1)]),
 								_: 2
 							}, 1032, ["color"])]),
-							a("div", Ae, [s(h(e.$pgettext("agents", "Last run: %{date}", { date: x.dateText(o.last_run_at) })) + " ", 1), o.last_status && !o.busy ? (f(), i("span", {
+							a("div", Oe, [s(h(e.$pgettext("agents", "Last run: %{date}", { date: x.dateText(o.last_run_at) })) + " ", 1), o.last_status && !o.busy ? (f(), i("span", {
 								key: 0,
 								class: u(["agent-last-status", y.statusColor(o.last_status) ? `text-${y.statusColor(o.last_status)}` : ""])
 							}, "(" + h(x.statusText(o.last_status)) + ")", 3)) : r("", !0)]),
-							o.status && o.next_run_at ? (f(), i("div", je, h(e.$pgettext("agents", "Next run: %{date}", { date: x.dateText(o.next_run_at) })), 1)) : r("", !0)
-						])], 12, Ce)])]),
+							o.status && o.next_run_at ? (f(), i("div", $, h(e.$pgettext("agents", "Next run: %{date}", { date: x.dateText(o.next_run_at) })), 1)) : r("", !0)
+						])], 12, be)])]),
 						_: 2
 					}, 1024))), 128))]),
 					_: 1
 				}),
-				b.loading ? (f(), i("p", Me, [s(h(e.$pgettext("agents", "Loading")) + " ", 1), c(j, {
+				b.loading ? (f(), i("p", ke, [s(h(e.$pgettext("agents", "Loading")) + " ", 1), c(j, {
 					width: "32",
 					height: "32"
-				})])) : b.failed && !b.items.length ? (f(), i("p", Ne, [s(h(e.$pgettext("agents", "Error fetching agents")) + " ", 1), c(w, {
+				})])) : b.failed && !b.items.length ? (f(), i("p", Ae, [s(h(e.$pgettext("agents", "Error fetching agents")) + " ", 1), c(w, {
 					class: "btn-retry",
 					variant: "text",
 					onClick: o[3] ||= (e) => x.load()
 				}, {
 					default: g(() => [s(h(e.$pgettext("agents", "Refresh")), 1)]),
 					_: 1
-				})])) : x.filtered.length ? r("", !0) : (f(), i("p", Pe, h(b.items.length ? e.$pgettext("agents", "No entries found") : e.$pgettext("agents", "No agents configured.")), 1)),
-				x.editable ? (f(), i("div", Fe, [c(w, l(x.addButton, { onClick: x.openAdd }), null, 16, ["onClick"])])) : r("", !0)
+				})])) : x.filtered.length ? r("", !0) : (f(), i("p", je, h(b.items.length ? e.$pgettext("agents", "No entries found") : e.$pgettext("agents", "No agents configured.")), 1)),
+				x.editable ? (f(), i("div", Me, [c(w, l(x.addButton, { onClick: x.openAdd }), null, 16, ["onClick"])])) : r("", !0)
 			]),
 			_: 1
 		})]),
@@ -1082,5 +1065,5 @@ function Ie(e, o, v, y, b, x) {
 		"runnable"
 	])], 64);
 }
-var Le = /*#__PURE__*/ X(he, [["render", Ie], ["__scopeId", "data-v-83a7e01b"]]);
-export { Le as default };
+var Pe = /*#__PURE__*/ K(fe, [["render", Ne], ["__scopeId", "data-v-83a7e01b"]]);
+export { Pe as default };

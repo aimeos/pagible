@@ -167,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokens"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Οι πράκτορες αποθηκεύουν τις αλλαγές τους ως πρόχειρα για να τα ελέγξετε και να τα δημοσιεύσετε:"
+msgid "Review agent drafts:"
+msgstr "Έλεγχος προχείρων των πρακτόρων:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

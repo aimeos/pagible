@@ -41,6 +41,6 @@ describe('agents', () => {
 
   it('returns the lists with the drafts of agents', () => {
     expect(draftLists($pgettext).map((list) => list.type)).to.deep.equal(['page', 'element', 'file'])
-    expect(draftLists($pgettext)[0]).to.include({ type: 'page', path: '/pages', text: 'Pages' })
+    expect(draftLists($pgettext)[0]).to.deep.equal({ type: 'page', path: '/pages', text: 'Pages' })
   })
 })

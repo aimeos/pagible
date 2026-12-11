@@ -164,8 +164,8 @@ msgid "%{count} tokens"
 msgstr "%{count} رمز"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "يحفظ الوكلاء تغييراتهم كمسودات لتراجعها وتنشرها:"
+msgid "Review agent drafts:"
+msgstr "مراجعة مسودات الوكلاء:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

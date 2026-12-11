@@ -1,0 +1,1 @@
+import{n as e}from"./VBadge-Bc80etoj.js";var t=e(`v-spacer`,`div`,`VSpacer`);export{t};

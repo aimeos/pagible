@@ -169,8 +169,8 @@ msgid "%{count} tokens"
 msgstr "%{count} jetons"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Les agents enregistrent leurs modifications comme brouillons que vous pouvez vérifier et publier :"
+msgid "Review agent drafts:"
+msgstr "Vérifier les brouillons des agents :"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

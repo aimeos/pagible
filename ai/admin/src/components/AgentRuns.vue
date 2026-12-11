@@ -1,7 +1,6 @@
 <!-- @license MIT, https://opensource.org/license/mit -->
 
 <script>
-import { mdiChevronRight } from "@mdi/js";
 import { RUNS } from "../graphql";
 import { draftLists, statusColor, statusText, toRun, triggerText } from "../agents";
 
@@ -32,7 +31,7 @@ export default {
   },
 
   setup() {
-    return { draftLists, mdiChevronRight, statusColor };
+    return { draftLists, statusColor };
   },
 
   mounted() {
@@ -103,28 +102,24 @@ export default {
 
 <template>
   <!-- the editor name is empty until the server returned it -->
-  <v-alert v-if="editor" type="info" variant="tonal" density="compact" class="run-drafts mb-2">
-    {{ $pgettext("agents", "Agents save their changes as drafts for you to review and publish:") }}
-    <div class="d-flex flex-wrap ga-2 mt-2">
-      <v-btn
-        v-for="list in draftLists($pgettext)"
-        :key="list.type"
-        :to="{ path: list.path, query: { editor } }"
-        :class="'btn-drafts-' + list.type"
-        :prepend-icon="list.icon"
-        :append-icon="mdiChevronRight"
-        variant="outlined"
-        size="small"
-        >{{ list.text }}</v-btn
-      >
-    </div>
-  </v-alert>
+  <div v-if="editor" class="run-drafts d-flex flex-wrap align-center ga-2 mb-2">
+    <span class="font-weight-bold">{{ $pgettext("agents", "Review agent drafts:") }}</span>
+    <v-btn
+      v-for="list in draftLists($pgettext)"
+      :key="list.type"
+      :to="{ path: list.path, query: { editor } }"
+      :class="'btn-drafts-' + list.type"
+      color="primary"
+      variant="tonal"
+      >{{ list.text }}</v-btn
+    >
+  </div>
 
   <v-list class="agent-runs" role="list">
     <v-list-item
       v-for="run in runs"
       :key="run.id"
-      class="agent-run border-b rounded-0 pa-2"
+      class="agent-run border-b rounded-0 px-0 py-2"
       role="listitem"
     >
       <div class="d-flex flex-wrap align-center ga-2">
@@ -168,6 +163,11 @@ export default {
 /* text-medium-emphasis uses the background color, which differs from the surface in some themes */
 .muted {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+/* runs start at the left edge like the tabs and the drafts */
+.agent-runs {
+  margin-inline: 0;
 }
 
 .run-output {

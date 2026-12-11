@@ -6,7 +6,7 @@ var g = "M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z", _ = "M7.41
 	let n = e.__vccOpts || e;
 	for (let [e, r] of t) n[e] = r;
 	return n;
-}, y = c(() => Promise.all([import("./dist--BrMQPgg.js").then((e) => e.Line), import("./chart-lzT7oCMJ.js").then(({ Chart: e, Title: t, Tooltip: n, Legend: r, LineElement: i, PointElement: a, CategoryScale: o, LinearScale: s }) => {
+}, y = c(() => Promise.all([import("./dist-DKaKATc5.js").then((e) => e.Line), import("./chart-tcwB42F7.js").then(({ Chart: e, Title: t, Tooltip: n, Legend: r, LineElement: i, PointElement: a, CategoryScale: o, LinearScale: s }) => {
 	e.register(t, n, r, i, a, o, s);
 })]).then(([e]) => e)), b = {
 	maintainAspectRatio: !1,

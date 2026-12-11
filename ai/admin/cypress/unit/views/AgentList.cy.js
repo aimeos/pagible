@@ -162,7 +162,7 @@ describe('AgentList', () => {
     cy.get('.v-dialog:visible .agent-run .run-steps').should('contain', 'save-page')
     cy.get('.v-dialog:visible .agent-run .run-items').should('contain', 'page · saved · home').and('contain', '2 more changes')
     cy.get('.v-dialog:visible .agent-run').should('contain', '1200 tokens')
-    cy.get('.v-dialog:visible .run-drafts').should('contain', 'drafts for you to review and publish')
+    cy.get('.v-dialog:visible .run-drafts').should('contain', 'Review agent drafts')
     cy.get('.v-dialog:visible .run-drafts .btn-drafts-page').should('contain', 'Pages')
     cy.get('.v-dialog:visible .run-drafts .btn-drafts-file').should('contain', 'Files')
 

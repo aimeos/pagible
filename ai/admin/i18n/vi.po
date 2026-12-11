@@ -166,8 +166,8 @@ msgid "%{count} tokens"
 msgstr "%{count} token"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Các tác tử lưu thay đổi dưới dạng bản nháp để bạn xem xét và xuất bản:"
+msgid "Review agent drafts:"
+msgstr "Xem lại bản nháp của tác tử:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

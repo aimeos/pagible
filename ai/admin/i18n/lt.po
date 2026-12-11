@@ -169,8 +169,8 @@ msgid "%{count} tokens"
 msgstr "Žetonų: %{count}"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Agentai išsaugo savo pakeitimus kaip juodraščius, kuriuos galite peržiūrėti ir paskelbti:"
+msgid "Review agent drafts:"
+msgstr "Peržiūrėti agentų juodraščius:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

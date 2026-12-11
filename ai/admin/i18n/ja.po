@@ -167,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "%{count} トークン"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "エージェントは変更を下書きとして保存します。確認して公開してください:"
+msgid "Review agent drafts:"
+msgstr "エージェントの下書きを確認:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

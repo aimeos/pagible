@@ -168,8 +168,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokens"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Els agents desen els seus canvis com a esborranys perquè els revisis i els publiquis:"
+msgid "Review agent drafts:"
+msgstr "Revisa els esborranys dels agents:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

@@ -168,8 +168,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokens"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Agents slaan hun wijzigingen op als concepten die u kunt controleren en publiceren:"
+msgid "Review agent drafts:"
+msgstr "Concepten van agents controleren:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

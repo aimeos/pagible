@@ -166,8 +166,8 @@ msgid "%{count} tokens"
 msgstr "%{count} توکن"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "عامل‌ها تغییرات خود را به‌صورت پیش‌نویس ذخیره می‌کنند تا آن‌ها را بررسی و منتشر کنید:"
+msgid "Review agent drafts:"
+msgstr "بررسی پیش‌نویس‌های عامل‌ها:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

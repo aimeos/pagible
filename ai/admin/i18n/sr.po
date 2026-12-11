@@ -167,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "Токени: %{count}"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Агенти чувају своје измене као нацрте које можете прегледати и објавити:"
+msgid "Review agent drafts:"
+msgstr "Прегледај нацрте агената:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

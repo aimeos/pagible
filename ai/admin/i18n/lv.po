@@ -168,8 +168,8 @@ msgid "%{count} tokens"
 msgstr "Marķieri: %{count}"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Aģenti saglabā savas izmaiņas kā melnrakstus, kurus varat pārskatīt un publicēt:"
+msgid "Review agent drafts:"
+msgstr "Pārskatīt aģentu melnrakstus:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

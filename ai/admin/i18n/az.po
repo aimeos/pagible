@@ -165,8 +165,8 @@ msgid "%{count} tokens"
 msgstr "%{count} token"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Agentlər dəyişikliklərini sizin yoxlayıb dərc etməyiniz üçün qaralama kimi saxlayır:"
+msgid "Review agent drafts:"
+msgstr "Agent qaralamalarını yoxlayın:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

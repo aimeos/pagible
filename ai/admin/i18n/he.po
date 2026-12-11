@@ -165,8 +165,8 @@ msgid "%{count} tokens"
 msgstr "%{count} טוקנים"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "הסוכנים שומרים את השינויים שלהם כטיוטות לבדיקה ולפרסום על ידך:"
+msgid "Review agent drafts:"
+msgstr "בדיקת טיוטות הסוכנים:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

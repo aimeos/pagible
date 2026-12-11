@@ -166,8 +166,8 @@ msgid "%{count} tokens"
 msgstr "%{count} tokenia"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Agentit tallentavat muutoksensa luonnoksina, jotka voit tarkistaa ja julkaista:"
+msgid "Review agent drafts:"
+msgstr "Tarkista agenttien luonnokset:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"

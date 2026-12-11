@@ -167,8 +167,8 @@ msgid "%{count} tokens"
 msgstr "%{count} token"
 
 msgctxt "agents"
-msgid "Agents save their changes as drafts for you to review and publish:"
-msgstr "Az ügynökök piszkozatként mentik a módosításaikat, amelyeket ellenőrizhet és közzétehet:"
+msgid "Review agent drafts:"
+msgstr "Ügynökpiszkozatok ellenőrzése:"
 
 msgctxt "agents"
 msgid "Tools: %{tools}"
