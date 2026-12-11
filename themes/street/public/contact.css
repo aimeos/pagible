@@ -1,0 +1,168 @@
+/**
+ * Street Theme - Catering inquiry form as an order slip
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.contact .title {
+    max-width: 52rem;
+    margin: 0 auto 1rem;
+    text-align: center;
+}
+
+.contact .title + .cms-text {
+    max-width: 44rem;
+    margin: 0 auto clamp(2rem, 4vw, 3rem);
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.contact form {
+    position: relative;
+    max-width: 52rem;
+    margin: clamp(2rem, 4vw, 3rem) auto 0;
+    padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem);
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+    box-shadow: 0.625rem 0.625rem 0 var(--pico-secondary);
+}
+
+/* Punched holes along the top edge of the slip */
+.contact form::before {
+    content: "";
+    position: absolute;
+    inset-inline: 1.5rem;
+    inset-block-start: 0.75rem;
+    height: 0.6rem;
+    background: radial-gradient(circle, var(--pico-muted-background-color) 0.25rem, transparent calc(0.25rem + 0.5px)) 0 0 / 1.5rem 0.6rem repeat-x;
+}
+
+.contact .grid {
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.contact label {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    color: var(--pico-contrast);
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.contact input:not([type=hidden]),
+.contact select,
+.contact textarea {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border: 0.1875rem solid var(--pico-form-element-border-color);
+    border-radius: 0.625rem;
+    color: var(--pico-form-element-color);
+    background-color: var(--pico-form-element-background-color);
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.contact input:not([type=hidden]) {
+    min-height: 3.25rem;
+}
+
+.contact textarea {
+    min-height: 10rem;
+    resize: vertical;
+}
+
+.contact input:not([type=hidden]):focus,
+.contact select:focus,
+.contact textarea:focus {
+    border-color: var(--pico-form-element-border-color);
+    box-shadow: 0 0 0 0.3rem var(--pico-secondary-focus);
+}
+
+.contact input::placeholder,
+.contact textarea::placeholder {
+    color: var(--pico-form-element-placeholder-color);
+}
+
+.contact .submit {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.contact .h-captcha iframe {
+    max-width: 100%;
+}
+
+.contact button {
+    min-width: 12rem;
+    min-height: 3.25rem;
+    margin: 0;
+    font-family: inherit;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 999rem;
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+    box-shadow: 0.25rem 0.25rem 0 var(--pico-contrast-border);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.contact button:hover,
+.contact button:focus {
+    border-color: var(--pico-contrast-border);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover);
+}
+
+.contact button:disabled {
+    color: var(--pico-muted-color);
+    background: var(--pico-muted-background-color);
+    box-shadow: none;
+}
+
+.contact button:has(.success:not(.hidden)) {
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+}
+
+.contact button:has(.failure:not(.hidden)) {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover);
+}
+
+.contact .errors:not(:empty) {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 0.1875rem solid var(--pico-primary);
+    border-radius: 0.625rem;
+    color: var(--pico-color);
+    background: var(--pico-card-sectioning-background-color);
+    font-weight: 700;
+}
+
+.contact .error {
+    border-color: var(--pico-primary);
+}
+
+@media (max-width: 767px) {
+    .contact .submit {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .contact .submit > div:last-child,
+    .contact button {
+        width: 100%;
+    }
+}

@@ -2368,6 +2368,7 @@ msgstr "Пощенски код на фирмата"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2406,6 +2407,7 @@ msgstr "Град, в който се намира фирмата"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2425,6 +2427,7 @@ msgstr "Код на държавата"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2444,6 +2447,7 @@ msgstr "Двубуквен ISO код на държавата, напр. DE ил
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2493,6 +2497,7 @@ msgstr "Съобщение"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2616,6 +2621,7 @@ msgstr "Ден от седмицата"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2635,6 +2641,7 @@ msgstr "Понеделник"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2654,6 +2661,7 @@ msgstr "Вторник"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2673,6 +2681,7 @@ msgstr "Сряда"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2692,6 +2701,7 @@ msgstr "Четвъртък"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2711,6 +2721,7 @@ msgstr "Петък"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2730,6 +2741,7 @@ msgstr "Събота"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*

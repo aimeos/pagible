@@ -89,5 +89,7 @@ parameters:
 		- themes/aura/database/seeders
 		- themes/folio/src
 		- themes/folio/database/seeders
+		- themes/street/src
+		- themes/street/database/seeders
 		- tests/User.php
 		- core/tests/UserFactory.php

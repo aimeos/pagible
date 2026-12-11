@@ -1,0 +1,250 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+
+#. content.stops
+#: schema.json
+msgctxt "st"
+msgid "Truck stops"
+msgstr ""
+
+#. content.stops
+#: schema.json
+msgctxt "sd"
+msgid "Weekly schedule of the places, days and times where the food truck serves"
+msgstr ""
+
+#. content.stops.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the truck stops"
+msgstr ""
+
+#. content.stops.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional text shown below the headline, e.g. how to find out about changes"
+msgstr ""
+
+#. content.stops.items
+#: schema.json
+msgctxt "fn"
+msgid "Stops"
+msgstr ""
+
+#. content.stops.items
+#: schema.json
+msgctxt "fh"
+msgid "Places where the truck serves, past dates are hidden automatically"
+msgstr ""
+
+#. content.stops.items.place
+#: schema.json
+msgctxt "fn"
+msgid "Place"
+msgstr ""
+
+#. content.stops.items.place
+#: schema.json
+msgctxt "fh"
+msgid "Name of the place, market or event"
+msgstr ""
+
+#. content.stops.items.address
+#: schema.json
+msgctxt "fn"
+msgid "Address"
+msgstr "Адрес"
+
+#. content.stops.items.address
+#: schema.json
+msgctxt "fh"
+msgid "Street, postal code and city of the place"
+msgstr ""
+
+#. content.stops.items.date
+#: schema.json
+msgctxt "fn"
+msgid "Date"
+msgstr ""
+
+#. content.stops.items.date
+#: schema.json
+msgctxt "fh"
+msgid "Date of a single stop, leave empty for weekly stops"
+msgstr ""
+
+#. content.stops.items.day
+#: schema.json
+msgctxt "fn"
+msgid "Weekday"
+msgstr ""
+
+#. content.stops.items.day
+#: schema.json
+msgctxt "fh"
+msgid "Day of the week for weekly stops, ignored if a date is set"
+msgstr ""
+
+#. content.stops.items.opens
+#: schema.json
+msgctxt "fn"
+msgid "Opens"
+msgstr ""
+
+#. content.stops.items.opens
+#: schema.json
+msgctxt "fh"
+msgid "Opening time in 24 hour format, e.g. 11:30"
+msgstr ""
+
+#. content.stops.items.closes
+#: schema.json
+msgctxt "fn"
+msgid "Closes"
+msgstr ""
+
+#. content.stops.items.closes
+#: schema.json
+msgctxt "fh"
+msgid "Closing time in 24 hour format, e.g. 14:30"
+msgstr ""
+
+#. content.stops.items.note
+#: schema.json
+msgctxt "fn"
+msgid "Note"
+msgstr ""
+
+#. content.stops.items.note
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown with the stop, e.g. the special of the day"
+msgstr ""
+
+#. content.stops.items.url
+#: schema.json
+msgctxt "fn"
+msgid "Directions"
+msgstr ""
+
+#. content.stops.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to a map with directions to the place"
+msgstr ""
+
+#. content.stops.items.cancelled
+#: schema.json
+msgctxt "fn"
+msgid "Cancelled"
+msgstr ""
+
+#. content.stops.items.cancelled
+#: schema.json
+msgctxt "fh"
+msgid "Shows the stop as cancelled instead of removing it"
+msgstr ""
+
+#. config.truck
+#: schema.json
+msgctxt "st"
+msgid "Food truck"
+msgstr ""
+
+#. config.truck.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the food truck or catering business"
+msgstr ""
+
+#. config.truck.cuisine
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "Кухни"
+
+#. config.truck.cuisine
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of the cuisines served, e.g. Mexican, Vegan"
+msgstr ""
+
+#. config.truck.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number for catering requests in international format, shown in the header"
+msgstr ""
+
+#. config.truck.email
+#: schema.json
+msgctxt "fn"
+msgid "E-Mail"
+msgstr ""
+
+#. config.truck.email
+#: schema.json
+msgctxt "fh"
+msgid "E-mail address for catering requests"
+msgstr ""
+
+#. config.truck.locality
+#: schema.json
+msgctxt "fh"
+msgid "Home city of the business"
+msgstr ""
+
+#. config.truck.area
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "Зона обслуживания"
+
+#. config.truck.area
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of regions or cities served by the catering, e.g. Hamburg, Lübeck"
+msgstr ""
+
+#. config.truck.menu
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "Страница меню"
+
+#. config.truck.menu
+#: schema.json
+msgctxt "fh"
+msgid "Page or link to the menu"
+msgstr "Страница или ссылка на меню"
+
+#. config.truck.price-range
+#: schema.json
+msgctxt "fh"
+msgid "Price level of the business, e.g. $ or €€"
+msgstr ""
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "street::theme"
+msgstr "Тема оформления"
+
+#. config.theme.--pico-font-family-display
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Шрифт заголовков"
+
+#. config.theme.--pico-font-family-display
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Список шрифтов через запятую, используемых для заголовков"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "street::theme-dark"
+msgstr ""

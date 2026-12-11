@@ -2368,6 +2368,7 @@ msgstr "A vállalkozás irányítószáma"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2406,6 +2407,7 @@ msgstr "A település, ahol a vállalkozás található"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2425,6 +2427,7 @@ msgstr "Országkód"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2444,6 +2447,7 @@ msgstr "Kétbetűs ISO országkód, pl. DE vagy US"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2493,6 +2497,7 @@ msgstr "Bejelentés"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2616,6 +2621,7 @@ msgstr "A hét napja"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2635,6 +2641,7 @@ msgstr "Hétfő"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2654,6 +2661,7 @@ msgstr "Kedd"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2673,6 +2681,7 @@ msgstr "Szerda"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2692,6 +2701,7 @@ msgstr "Csütörtök"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2711,6 +2721,7 @@ msgstr "Péntek"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2730,6 +2741,7 @@ msgstr "Szombat"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*

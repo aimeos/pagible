@@ -1,0 +1,375 @@
+{
+    "label": "Street",
+    "description": "Bold street food design for food trucks and live catering with striped awnings, poster headlines, sticker badges, chalkboard menus and a weekly truck stop schedule",
+    "maintainer": "Aimeos",
+    "email": "info@aimeos.org",
+    "website": "https://pagible.com",
+    "types": {
+        "page": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        },
+        "docs": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        },
+        "blog": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        }
+    },
+    "content": {
+        "stops": {
+            "label": "Truck stops",
+            "group": "content",
+            "description": "Weekly schedule of the places, days and times where the food truck serves",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 11.5A2.5 2.5 0 0 1 9.5 9 2.5 2.5 0 0 1 12 6.5 2.5 2.5 0 0 1 14.5 9a2.5 2.5 0 0 1-2.5 2.5M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Z\"/></svg>",
+            "fields": {
+                "title": {
+                    "type": "string",
+                    "hint": "Optional headline shown above the truck stops",
+                    "max": 80
+                },
+                "text": {
+                    "type": "markdown",
+                    "hint": "Optional text shown below the headline, e.g. how to find out about changes"
+                },
+                "items": {
+                    "type": "items",
+                    "label": "Stops",
+                    "hint": "Places where the truck serves, past dates are hidden automatically",
+                    "max": 21,
+                    "item": {
+                        "place": {
+                            "type": "string",
+                            "label": "Place",
+                            "hint": "Name of the place, market or event",
+                            "required": true,
+                            "max": 80
+                        },
+                        "address": {
+                            "type": "string",
+                            "label": "Address",
+                            "hint": "Street, postal code and city of the place",
+                            "translate": false
+                        },
+                        "date": {
+                            "type": "date",
+                            "label": "Date",
+                            "hint": "Date of a single stop, leave empty for weekly stops"
+                        },
+                        "day": {
+                            "type": "select",
+                            "label": "Weekday",
+                            "hint": "Day of the week for weekly stops, ignored if a date is set",
+                            "options": [
+                                {
+                                    "value": "Monday",
+                                    "label": "Monday"
+                                },
+                                {
+                                    "value": "Tuesday",
+                                    "label": "Tuesday"
+                                },
+                                {
+                                    "value": "Wednesday",
+                                    "label": "Wednesday"
+                                },
+                                {
+                                    "value": "Thursday",
+                                    "label": "Thursday"
+                                },
+                                {
+                                    "value": "Friday",
+                                    "label": "Friday"
+                                },
+                                {
+                                    "value": "Saturday",
+                                    "label": "Saturday"
+                                },
+                                {
+                                    "value": "Sunday",
+                                    "label": "Sunday"
+                                }
+                            ]
+                        },
+                        "opens": {
+                            "type": "string",
+                            "label": "Opens",
+                            "hint": "Opening time in 24 hour format, e.g. 11:30",
+                            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+                            "translate": false
+                        },
+                        "closes": {
+                            "type": "string",
+                            "label": "Closes",
+                            "hint": "Closing time in 24 hour format, e.g. 14:30",
+                            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+                            "translate": false
+                        },
+                        "note": {
+                            "type": "string",
+                            "label": "Note",
+                            "hint": "Short note shown with the stop, e.g. the special of the day",
+                            "max": 120
+                        },
+                        "url": {
+                            "type": "url",
+                            "label": "Directions",
+                            "hint": "Link to a map with directions to the place",
+                            "rel": true
+                        },
+                        "cancelled": {
+                            "type": "switch",
+                            "label": "Cancelled",
+                            "hint": "Shows the stop as cancelled instead of removing it",
+                            "default": false
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "config": {
+        "truck": {
+            "label": "Food truck",
+            "group": "basic",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M18 18.5a1.5 1.5 0 0 1-1.5-1.5 1.5 1.5 0 0 1 1.5-1.5 1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1-1.5 1.5m1.5-9 1.96 2.5H17V9.5m-11 9A1.5 1.5 0 0 1 4.5 17 1.5 1.5 0 0 1 6 15.5 1.5 1.5 0 0 1 7.5 17 1.5 1.5 0 0 1 6 18.5M20 8h-3V4H3c-1.11 0-2 .89-2 2v11h2a3 3 0 0 0 3 3 3 3 0 0 0 3-3h6a3 3 0 0 0 3 3 3 3 0 0 0 3-3h2v-5l-3-4Z\"/></svg>",
+            "fields": {
+                "name": {
+                    "type": "string",
+                    "hint": "Name of the food truck or catering business",
+                    "required": true
+                },
+                "cuisine": {
+                    "type": "string",
+                    "label": "Cuisines",
+                    "hint": "Comma separated list of the cuisines served, e.g. Mexican, Vegan",
+                    "required": true
+                },
+                "telephone": {
+                    "type": "string",
+                    "hint": "Phone number for catering requests in international format, shown in the header",
+                    "translate": false
+                },
+                "email": {
+                    "type": "string",
+                    "label": "E-Mail",
+                    "hint": "E-mail address for catering requests",
+                    "translate": false
+                },
+                "locality": {
+                    "type": "string",
+                    "label": "City",
+                    "hint": "Home city of the business",
+                    "required": true
+                },
+                "country": {
+                    "type": "string",
+                    "label": "Country code",
+                    "hint": "Two letter ISO country code, e.g. DE or US",
+                    "default": "DE",
+                    "min": 2,
+                    "max": 2,
+                    "uppercase": true,
+                    "required": true,
+                    "translate": false
+                },
+                "area": {
+                    "type": "string",
+                    "label": "Service area",
+                    "hint": "Comma separated list of regions or cities served by the catering, e.g. Hamburg, Lübeck"
+                },
+                "menu": {
+                    "type": "url",
+                    "label": "Menu page",
+                    "hint": "Page or link to the menu"
+                },
+                "price-range": {
+                    "type": "string",
+                    "label": "Price range",
+                    "hint": "Price level of the business, e.g. $ or €€",
+                    "translate": false
+                }
+            }
+        },
+        "theme": {
+            "group": "theme",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M18 18.5a1.5 1.5 0 0 1-1.5-1.5 1.5 1.5 0 0 1 1.5-1.5 1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1-1.5 1.5m1.5-9 1.96 2.5H17V9.5m-11 9A1.5 1.5 0 0 1 4.5 17 1.5 1.5 0 0 1 6 15.5 1.5 1.5 0 0 1 7.5 17 1.5 1.5 0 0 1 6 18.5M20 8h-3V4H3c-1.11 0-2 .89-2 2v11h2a3 3 0 0 0 3 3 3 3 0 0 0 3-3h6a3 3 0 0 0 3 3 3 3 0 0 0 3-3h2v-5l-3-4Z\"/></svg>",
+            "fields": {
+                "--pico-font-family-sans-serif": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for the text",
+                    "default": "ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, sans-serif"
+                },
+                "--pico-font-family-display": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for headlines",
+                    "default": "'Bebas Neue', 'Oswald', 'Avenir Next Condensed', 'Arial Narrow', 'Roboto Condensed', 'Liberation Sans Narrow', Impact, sans-serif"
+                },
+                "--pico-color": {
+                    "type": "color",
+                    "hint": "Default text color",
+                    "default": "#2A1E17"
+                },
+                "--pico-background-color": {
+                    "type": "color",
+                    "hint": "Background color of the pages",
+                    "default": "#FFF6E6"
+                },
+                "--pico-text-selection-color": {
+                    "type": "color",
+                    "hint": "Background color of selected text",
+                    "default": "#FFB81C66"
+                },
+                "--pico-contrast": {
+                    "type": "color",
+                    "hint": "Color of elements with strong contrast to the background",
+                    "default": "#1C1410"
+                },
+                "--pico-contrast-hover": {
+                    "type": "color",
+                    "hint": "Contrast color when hovering or focusing an element",
+                    "default": "#3A2A21"
+                },
+                "--pico-contrast-inverse": {
+                    "type": "color",
+                    "hint": "Text color on elements using the contrast color",
+                    "default": "#FFF6E6"
+                },
+                "--pico-primary": {
+                    "type": "color",
+                    "hint": "Main brand color used for links and buttons",
+                    "default": "#C8281A"
+                },
+                "--pico-primary-background": {
+                    "type": "color",
+                    "hint": "Background color of primary buttons and highlights",
+                    "default": "#C8281A"
+                },
+                "--pico-primary-hover": {
+                    "type": "color",
+                    "hint": "Primary color when hovering or focusing an element",
+                    "default": "#A51F12"
+                },
+                "--pico-primary-hover-background": {
+                    "type": "color",
+                    "hint": "Primary background color when hovering or focusing an element",
+                    "default": "#A51F12"
+                },
+                "--pico-secondary": {
+                    "type": "color",
+                    "hint": "Additional color used for less important links and buttons",
+                    "default": "#FFB81C"
+                },
+                "--pico-secondary-background": {
+                    "type": "color",
+                    "hint": "Background color of secondary buttons",
+                    "default": "#FFB81C"
+                },
+                "--pico-secondary-hover": {
+                    "type": "color",
+                    "hint": "Secondary color when hovering or focusing an element",
+                    "default": "#F2A100"
+                },
+                "--pico-secondary-hover-background": {
+                    "type": "color",
+                    "hint": "Secondary background color when hovering or focusing an element",
+                    "default": "#F2A100"
+                },
+                "--pico-border-radius": {
+                    "type": "string",
+                    "hint": "Rounding of corners as CSS length, e.g. 0.25rem or 0 for sharp corners",
+                    "default": "1.25rem"
+                },
+                "--pico-nav-breadcrumb-divider": {
+                    "type": "string",
+                    "hint": "Character shown between the breadcrumb links",
+                    "default": "›"
+                }
+            }
+        },
+        "theme-dark": {
+            "group": "theme",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z\" /></svg>",
+            "fields": {
+                "--pico-color": {
+                    "type": "color",
+                    "hint": "Default text color",
+                    "default": "#F3E6D3"
+                },
+                "--pico-background-color": {
+                    "type": "color",
+                    "hint": "Background color of the pages",
+                    "default": "#15100D"
+                },
+                "--pico-text-selection-color": {
+                    "type": "color",
+                    "hint": "Background color of selected text",
+                    "default": "#FFC2334D"
+                },
+                "--pico-contrast": {
+                    "type": "color",
+                    "hint": "Color of elements with strong contrast to the background",
+                    "default": "#FFF6E6"
+                },
+                "--pico-contrast-hover": {
+                    "type": "color",
+                    "hint": "Contrast color when hovering or focusing an element",
+                    "default": "#FFFFFF"
+                },
+                "--pico-contrast-inverse": {
+                    "type": "color",
+                    "hint": "Text color on elements using the contrast color",
+                    "default": "#15100D"
+                },
+                "--pico-primary": {
+                    "type": "color",
+                    "hint": "Main brand color used for links and buttons",
+                    "default": "#FF5A3C"
+                },
+                "--pico-primary-background": {
+                    "type": "color",
+                    "hint": "Background color of primary buttons and highlights",
+                    "default": "#FF5A3C"
+                },
+                "--pico-primary-hover": {
+                    "type": "color",
+                    "hint": "Primary color when hovering or focusing an element",
+                    "default": "#FF7A5F"
+                },
+                "--pico-primary-hover-background": {
+                    "type": "color",
+                    "hint": "Primary background color when hovering or focusing an element",
+                    "default": "#FF7A5F"
+                },
+                "--pico-secondary": {
+                    "type": "color",
+                    "hint": "Additional color used for less important links and buttons",
+                    "default": "#FFC233"
+                },
+                "--pico-secondary-background": {
+                    "type": "color",
+                    "hint": "Background color of secondary buttons",
+                    "default": "#FFC233"
+                },
+                "--pico-secondary-hover": {
+                    "type": "color",
+                    "hint": "Secondary color when hovering or focusing an element",
+                    "default": "#FFD366"
+                },
+                "--pico-secondary-hover-background": {
+                    "type": "color",
+                    "hint": "Secondary background color when hovering or focusing an element",
+                    "default": "#FFD366"
+                }
+            }
+        }
+    }
+}

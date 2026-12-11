@@ -1,0 +1,113 @@
+/**
+ * Street Theme - Timeline as a road with numbered stop stickers
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.timeline .steps {
+    --marker: 3.25rem;
+    --gap: 2.25rem;
+    counter-reset: step;
+    display: grid;
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+}
+
+.timeline .steps.layout-vertical {
+    max-width: 50rem;
+    margin-inline: auto;
+}
+
+.timeline .step {
+    counter-increment: step;
+    position: relative;
+    min-height: var(--marker);
+    margin: 0;
+    padding-top: 0.35rem;
+    padding-inline-start: calc(var(--marker) + 1.5rem);
+    list-style: none;
+}
+
+.timeline .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--marker) + 0.375rem);
+    bottom: calc(0.375rem - var(--gap));
+    inset-inline-start: calc(var(--marker) / 2 - 0.125rem);
+    border-inline-start: 0.25rem dashed var(--pico-contrast-border);
+}
+
+.timeline .marker {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--marker);
+    height: var(--marker);
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 50%;
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+    box-shadow: 0.1875rem 0.1875rem 0 var(--pico-contrast-border);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.timeline .step:nth-child(even) .marker {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+}
+
+.timeline .marker::before {
+    content: counter(step);
+}
+
+.timeline .label {
+    display: inline-block;
+    margin: 0 0 0.5rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 0.25rem;
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.timeline .title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    text-align: start;
+}
+
+.timeline .step .cms-text,
+.timeline .step .cms-text p {
+    margin-bottom: 0;
+    color: var(--pico-muted-color);
+}
+
+@media (min-width: 768px) {
+    .timeline .steps.layout-horizontal {
+        --gap: 1.75rem;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+    }
+
+    .timeline .layout-horizontal .step {
+        padding-top: calc(var(--marker) + 1.25rem);
+        padding-inline-start: 0;
+    }
+
+    .timeline .layout-horizontal .step:not(:last-child)::before {
+        top: calc(var(--marker) / 2 - 0.125rem);
+        bottom: auto;
+        inset-inline: calc(var(--marker) + 0.375rem) calc(0.375rem - var(--gap));
+        border-inline-start: 0;
+        border-top: 0.25rem dashed var(--pico-contrast-border);
+    }
+}

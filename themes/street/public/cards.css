@@ -1,0 +1,182 @@
+/**
+ * Street Theme - Cards as sticker-bordered menu boards
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cards .card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 2rem 1.75rem;
+}
+
+.cards .card-item {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+}
+
+.cards .card-item:nth-child(3n+2) {
+    rotate: 0.6deg;
+}
+
+.cards .card-item:nth-child(3n) {
+    rotate: -0.6deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cards .card-list.layout-cards .card-item {
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cards .card-list.layout-cards .card-item:hover {
+        box-shadow: 0.625rem 0.625rem 0 var(--pico-primary);
+        transform: translate(-0.25rem, -0.25rem);
+    }
+}
+
+.cards .card-item picture,
+.cards .card-item .card-image {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-bottom: 0.1875rem solid var(--pico-contrast-border);
+}
+
+.cards .card-item .card-image picture {
+    border-bottom: 0;
+}
+
+.cards .card-item img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.cards .card-text {
+    flex-grow: 1;
+    padding: 1.5rem 1.5rem 1.75rem;
+}
+
+.cards .card-text .title {
+    margin-bottom: 0.75rem;
+    text-align: start;
+}
+
+.cards .card-text .title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.cards .card-text .title a:hover {
+    color: var(--pico-primary);
+}
+
+.cards .card-text .cms-text {
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.cards .card-text .cms-text strong {
+    color: var(--pico-primary);
+}
+
+.cards .card-text .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+/* Badges and figures: free-standing logos and big chalk numbers */
+
+.cards .card-list:is(.layout-badges, .layout-figures) {
+    width: 100%;
+}
+
+.cards .card-list.layout-badges {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 2rem 1.5rem;
+}
+
+.cards .card-list.layout-figures {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 2rem;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item {
+    display: block;
+    overflow: visible;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: inherit;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+    rotate: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-text {
+    margin: 0;
+    padding: 0;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item :is(picture, .card-image) {
+    display: block;
+    aspect-ratio: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0 0 0.75rem;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item img {
+    display: block;
+    aspect-ratio: auto;
+    width: auto;
+    max-width: 100%;
+    height: 4rem;
+    margin-inline: auto;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    object-fit: contain;
+}
+
+.cards .card-list.layout-badges .title {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    text-align: center;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text,
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text p {
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+}
+
+.cards .card-list.layout-figures .card-item img {
+    height: 2.5rem;
+}
+
+.cards .card-list.layout-figures .title {
+    margin: 0 0 0.5rem;
+    color: var(--pico-primary);
+    font-size: clamp(3.5rem, 8vw, 5rem);
+    line-height: 0.9;
+    text-align: center;
+    text-shadow: 0.05em 0.05em 0 var(--pico-secondary);
+}
+
+.cards .card-list.layout-figures .title a {
+    color: inherit;
+    text-decoration: none;
+}
