@@ -310,13 +310,6 @@ msgid "Error saving agent"
 msgstr "Kesalahan saat menyimpan agen"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Biarkan agen AI mengerjakan konten Anda sesuai jadwal atau saat konten "
-"berubah."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Aktifkan/nonaktifkan pilihan"
 

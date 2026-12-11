@@ -311,12 +311,6 @@ msgid "Error saving agent"
 msgstr "Napaka pri shranjevanju agenta"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Naj agenti AI urejajo vašo vsebino po urniku ali ob spremembah vsebine."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Preklopi izbiro"
 

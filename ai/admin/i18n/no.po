@@ -311,13 +311,6 @@ msgid "Error saving agent"
 msgstr "Feil ved lagring av agent"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"La AI-agenter jobbe med innholdet ditt etter en tidsplan eller når innhold "
-"endres."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Velg/fjern valg"
 

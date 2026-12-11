@@ -308,13 +308,6 @@ msgid "Error saving agent"
 msgstr "خطأ في حفظ الوكيل"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"دع وكلاء الذكاء الاصطناعي يعملون على المحتوى الخاص بك وفق جدول أو عند تغيّر "
-"المحتوى."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "تبديل التحديد"
 

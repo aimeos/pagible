@@ -316,13 +316,6 @@ msgid "Error saving agent"
 msgstr "Σφάλμα αποθήκευσης πράκτορα"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Αφήστε πράκτορες AI να δουλεύουν στο περιεχόμενό σας βάσει χρονοδιαγράμματος "
-"ή όταν αλλάζει το περιεχόμενο."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Εναλλαγή επιλογής"
 

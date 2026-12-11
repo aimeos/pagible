@@ -313,13 +313,6 @@ msgid "Error saving agent"
 msgstr "Klaida išsaugant agentą"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Leiskite AI agentams dirbti su jūsų turiniu pagal tvarkaraštį arba "
-"pasikeitus turiniui."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Perjungti pasirinkimą"
 

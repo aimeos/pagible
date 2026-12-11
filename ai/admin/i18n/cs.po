@@ -310,13 +310,6 @@ msgid "Error saving agent"
 msgstr "Chyba při ukládání agenta"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Nechte agenty AI pracovat na vašem obsahu podle plánu nebo při změnách "
-"obsahu."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Přepnout výběr"
 

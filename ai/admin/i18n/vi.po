@@ -310,13 +310,6 @@ msgid "Error saving agent"
 msgstr "Lỗi khi lưu tác nhân"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Để các tác nhân AI xử lý nội dung của bạn theo lịch hoặc khi nội dung thay "
-"đổi."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Chuyển đổi lựa chọn"
 

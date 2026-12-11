@@ -313,13 +313,6 @@ msgid "Error saving agent"
 msgstr "Error en desar l'agent"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Deixa que els agents d'IA treballin amb el teu contingut de manera "
-"programada o quan el contingut canviï."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Commuta la selecció"
 

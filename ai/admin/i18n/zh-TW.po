@@ -307,11 +307,6 @@ msgid "Error saving agent"
 msgstr "儲存代理時發生錯誤"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr "讓 AI 代理依排程或在內容變更時處理您的內容。"
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "切換選取"
 

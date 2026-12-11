@@ -310,13 +310,6 @@ msgid "Error saving agent"
 msgstr "에이전트 저장 중 오류"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"AI 에이전트가 일정에 따라 또는 콘텐츠가 변경될 때 콘텐츠 작업을 수행하도록 합"
-"니다."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "선택 상태 전환"
 

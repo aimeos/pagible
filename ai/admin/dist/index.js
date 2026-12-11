@@ -1,4 +1,4 @@
-if (typeof document !== "undefined") {const s = document.createElement("style");s.dataset.cms = "ai";s.textContent = ".muted[data-v-2e72f869]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.run-item-list[data-v-2e72f869]{padding:0;list-style:none}.run-item[data-v-2e72f869]{flex-wrap:wrap;gap:0 .5rem;display:flex}.run-item-link[data-v-2e72f869]{color:rgb(var(--v-theme-primary));overflow-wrap:anywhere}.run-output[data-v-2abb67d1]{overflow-wrap:anywhere;background-color:rgba(var(--v-theme-on-surface), .04);border-radius:4px;padding:.5rem}.run-output.clamped[data-v-2abb67d1]{max-height:10rem;overflow:hidden}.run-output.faded[data-v-2abb67d1]{-webkit-mask-image:linear-gradient(#000 60%,#0000);mask-image:linear-gradient(#000 60%,#0000)}.muted[data-v-9484ab25],.muted[data-v-9deb20d6]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.agent-runs[data-v-9deb20d6]{position:relative}.runs-progress[data-v-9deb20d6]{position:absolute;top:0}.run-day-title[data-v-9deb20d6]{letter-spacing:.02em;text-transform:uppercase;margin-top:1rem;font-size:.8125rem;font-weight:600}.run-day:first-of-type .run-day-title[data-v-9deb20d6]{margin-top:.25rem}.run-summary[data-v-9deb20d6]{cursor:pointer;list-style:none}.run-summary[data-v-9deb20d6]::-webkit-details-marker{display:none}.run-summary[data-v-9deb20d6]:focus-visible{outline:2px solid rgb(var(--v-theme-primary));outline-offset:-2px}.run-toggle[data-v-9deb20d6]{transition:transform .2s}.agent-run[open]>.run-summary .run-toggle[data-v-9deb20d6]{transform:rotate(180deg)}.run-details[data-v-9deb20d6]{border-inline-start:2px solid;margin-inline-start:.75rem;padding-inline-start:.75rem}p.run-note[data-v-9deb20d6]{margin-bottom:.5rem}.run-facts[data-v-9deb20d6]{grid-template-columns:max-content 1fr;gap:.375rem 1rem;margin:0;display:grid}.run-facts dd[data-v-9deb20d6]{min-width:0;margin:0}@media (width<=600px){.run-facts[data-v-9deb20d6]{grid-template-columns:1fr;gap:.125rem}.run-facts dd+dt[data-v-9deb20d6]{margin-top:.375rem}}.muted[data-v-c6d87189],.muted[data-v-83a7e01b]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.agent-prompt[data-v-83a7e01b]{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}\n/*$vite$:1*/";document.head.appendChild(s);}
+if (typeof document !== "undefined") {const s = document.createElement("style");s.dataset.cms = "ai";s.textContent = ".muted[data-v-2e72f869]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.run-item-list[data-v-2e72f869]{padding:0;list-style:none}.run-item[data-v-2e72f869]{flex-wrap:wrap;gap:0 .5rem;display:flex}.run-item-link[data-v-2e72f869]{color:rgb(var(--v-theme-primary));overflow-wrap:anywhere}.run-output[data-v-2abb67d1]{overflow-wrap:anywhere;background-color:rgba(var(--v-theme-on-surface), .04);border-radius:4px;padding:.5rem}.run-output.clamped[data-v-2abb67d1]{max-height:10rem;overflow:hidden}.run-output.faded[data-v-2abb67d1]{-webkit-mask-image:linear-gradient(#000 60%,#0000);mask-image:linear-gradient(#000 60%,#0000)}.muted[data-v-9484ab25],.muted[data-v-9deb20d6]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.agent-runs[data-v-9deb20d6]{position:relative}.runs-progress[data-v-9deb20d6]{position:absolute;top:0}.run-day-title[data-v-9deb20d6]{letter-spacing:.02em;text-transform:uppercase;margin-top:1rem;font-size:.8125rem;font-weight:600}.run-day:first-of-type .run-day-title[data-v-9deb20d6]{margin-top:.25rem}.run-summary[data-v-9deb20d6]{cursor:pointer;list-style:none}.run-summary[data-v-9deb20d6]::-webkit-details-marker{display:none}.run-summary[data-v-9deb20d6]:focus-visible{outline:2px solid rgb(var(--v-theme-primary));outline-offset:-2px}.run-toggle[data-v-9deb20d6]{transition:transform .2s}.agent-run[open]>.run-summary .run-toggle[data-v-9deb20d6]{transform:rotate(180deg)}.run-details[data-v-9deb20d6]{border-inline-start:2px solid;margin-inline-start:.75rem;padding-inline-start:.75rem}p.run-note[data-v-9deb20d6]{margin-bottom:.5rem}.run-facts[data-v-9deb20d6]{grid-template-columns:max-content 1fr;gap:.375rem 1rem;margin:0;display:grid}.run-facts dd[data-v-9deb20d6]{min-width:0;margin:0}@media (width<=600px){.run-facts[data-v-9deb20d6]{grid-template-columns:1fr;gap:.125rem}.run-facts dd+dt[data-v-9deb20d6]{margin-top:.375rem}}.muted[data-v-c6d87189]{color:rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))}.agent-prompt[data-v-1d707a01]{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}\n/*$vite$:1*/";document.head.appendChild(s);}
 import { Fragment as e, createBlock as t, createCommentVNode as n, createElementBlock as r, createElementVNode as i, createSlots as a, createTextVNode as o, createVNode as s, mergeProps as c, normalizeClass as l, normalizeStyle as u, openBlock as d, renderList as f, renderSlot as p, resolveComponent as m, toDisplayString as h, withCtx as g, withModifiers as _ } from "vue";
 import v from "graphql-tag";
 // ../../node_modules/@mdi/js/mdi.js
@@ -1096,28 +1096,27 @@ var Je = {
 			t.delete(e.id) || t.add(e.id), this.checked = t;
 		}
 	}
-}, Ye = { class: "muted mb-4" }, Xe = { class: "header" }, Ze = { class: "bulk" }, Qe = { class: "search" }, $e = { class: "layout" }, et = { class: "d-flex align-center w-100" }, tt = { class: "d-flex flex-column flex-sm-row flex-shrink-0 align-center me-2" }, $ = ["aria-disabled", "onClick"], nt = { class: "item-text" }, rt = { class: "item-head" }, it = { class: "item-title" }, at = { class: "item-subtitle agent-prompt" }, ot = { class: "item-subtitle" }, st = { class: "item-aux text-end" }, ct = { class: "d-flex justify-end ga-1" }, lt = { class: "item-subtitle" }, ut = {
+}, Ye = { class: "header" }, Xe = { class: "bulk" }, Ze = { class: "search" }, Qe = { class: "layout" }, $e = { class: "d-flex align-center w-100" }, et = { class: "d-flex flex-column flex-sm-row flex-shrink-0 align-center me-2" }, tt = ["aria-disabled", "onClick"], $ = { class: "item-text" }, nt = { class: "item-head" }, rt = { class: "item-title" }, it = { class: "item-subtitle agent-prompt" }, at = { class: "item-subtitle" }, ot = { class: "item-aux text-end" }, st = { class: "d-flex justify-end ga-1" }, ct = { class: "item-subtitle" }, lt = {
 	key: 0,
 	class: "item-subtitle"
-}, dt = {
+}, ut = {
 	key: 1,
 	class: "loading"
-}, ft = {
+}, dt = {
 	key: 2,
 	class: "notfound load-error"
-}, pt = {
+}, ft = {
 	key: 3,
 	class: "notfound"
-}, mt = {
+}, pt = {
 	key: 4,
 	class: "btn-group"
 };
-function ht(a, p, v, y, b, x) {
+function mt(a, p, v, y, b, x) {
 	let S = m("v-alert"), C = m("v-checkbox-btn"), w = m("v-btn"), T = m("v-list-item"), E = m("CmsActionMenu"), D = m("v-text-field"), O = m("v-divider"), k = m("v-chip"), A = m("v-list"), j = m("CmsLoadingSpinner"), M = m("v-sheet"), N = m("v-container"), P = m("AgentDialog");
 	return d(), r(e, null, [s(N, { class: "agent-list" }, {
 		default: g(() => [s(M, { class: "box scroll" }, {
 			default: g(() => [
-				i("p", Ye, h(a.$pgettext("agents", "Let AI agents work on your content on a schedule or when content changes.")), 1),
 				x.serverText ? (d(), t(S, {
 					key: 0,
 					type: "warning",
@@ -1127,8 +1126,8 @@ function ht(a, p, v, y, b, x) {
 					default: g(() => [o(h(x.serverText), 1)]),
 					_: 1
 				})) : n("", !0),
-				i("div", Xe, [
-					i("div", Ze, [x.droppable ? (d(), r(e, { key: 0 }, [s(C, {
+				i("div", Ye, [
+					i("div", Xe, [x.droppable ? (d(), r(e, { key: 0 }, [s(C, {
 						"model-value": x.allChecked,
 						indeterminate: b.checked.size > 0 && !x.allChecked,
 						onClick: _(x.toggle, ["stop"]),
@@ -1160,7 +1159,7 @@ function ht(a, p, v, y, b, x) {
 						})]),
 						_: 1
 					})], 64)) : n("", !0), x.editable ? (d(), t(w, c({ key: 1 }, x.addButton, { onClick: x.openAdd }), null, 16, ["onClick"])) : n("", !0)]),
-					i("div", Qe, [s(D, {
+					i("div", Ze, [s(D, {
 						modelValue: b.term,
 						"onUpdate:modelValue": p[1] ||= (e) => b.term = e,
 						"prepend-inner-icon": y.mdiMagnify,
@@ -1173,7 +1172,7 @@ function ht(a, p, v, y, b, x) {
 						"prepend-inner-icon",
 						"label"
 					])]),
-					i("div", $e, [s(w, {
+					i("div", Qe, [s(w, {
 						title: a.$pgettext("agents", "Refresh"),
 						icon: y.mdiRefresh,
 						loading: b.loading,
@@ -1195,7 +1194,7 @@ function ht(a, p, v, y, b, x) {
 						class: "border-b rounded-0 pa-1",
 						role: "listitem"
 					}, {
-						default: g(() => [i("div", et, [i("div", tt, [x.droppable ? (d(), t(C, {
+						default: g(() => [i("div", $e, [i("div", et, [x.droppable ? (d(), t(C, {
 							key: 0,
 							"model-value": b.checked.has(f.id),
 							"onUpdate:modelValue": (e) => x.toggleCheck(f),
@@ -1270,12 +1269,12 @@ function ht(a, p, v, y, b, x) {
 								cursor: "default"
 							} : null),
 							onClick: _((e) => x.openEdit(f), ["prevent"])
-						}, [i("div", nt, [
-							i("div", rt, [i("span", it, h(f.name), 1)]),
-							i("div", at, h(f.prompt), 1),
-							i("div", ot, h([f.schedule, ...f.events].filter(Boolean).join(", ") || a.$pgettext("agents", "Manual runs only")), 1)
-						]), i("div", st, [
-							i("div", ct, [f.busy ? (d(), t(k, {
+						}, [i("div", $, [
+							i("div", nt, [i("span", rt, h(f.name), 1)]),
+							i("div", it, h(f.prompt), 1),
+							i("div", at, h([f.schedule, ...f.events].filter(Boolean).join(", ") || a.$pgettext("agents", "Manual runs only")), 1)
+						]), i("div", ot, [
+							i("div", st, [f.busy ? (d(), t(k, {
 								key: 0,
 								color: "info",
 								size: "small",
@@ -1290,28 +1289,28 @@ function ht(a, p, v, y, b, x) {
 								default: g(() => [o(h(f.status ? a.$pgettext("agents", "Active") : a.$pgettext("agents", "Inactive")), 1)]),
 								_: 2
 							}, 1032, ["color"])]),
-							i("div", lt, [o(h(a.$pgettext("agents", "Last run: %{date}", { date: x.dateText(f.last_run_at) })) + " ", 1), f.last_status && !f.busy ? (d(), r("span", {
+							i("div", ct, [o(h(a.$pgettext("agents", "Last run: %{date}", { date: x.dateText(f.last_run_at) })) + " ", 1), f.last_status && !f.busy ? (d(), r("span", {
 								key: 0,
 								class: l(["agent-last-status", y.statusColor(f.last_status) ? `text-${y.statusColor(f.last_status)}` : ""])
 							}, "(" + h(x.statusText(f.last_status)) + ")", 3)) : n("", !0)]),
-							f.status && f.next_run_at ? (d(), r("div", ut, h(a.$pgettext("agents", "Next run: %{date}", { date: x.dateText(f.next_run_at) })), 1)) : n("", !0)
-						])], 12, $)])]),
+							f.status && f.next_run_at ? (d(), r("div", lt, h(a.$pgettext("agents", "Next run: %{date}", { date: x.dateText(f.next_run_at) })), 1)) : n("", !0)
+						])], 12, tt)])]),
 						_: 2
 					}, 1024))), 128))]),
 					_: 1
 				}),
-				b.loading ? (d(), r("p", dt, [o(h(a.$pgettext("agents", "Loading")) + " ", 1), s(j, {
+				b.loading ? (d(), r("p", ut, [o(h(a.$pgettext("agents", "Loading")) + " ", 1), s(j, {
 					width: "32",
 					height: "32"
-				})])) : b.failed && !b.items.length ? (d(), r("p", ft, [o(h(a.$pgettext("agents", "Error fetching agents")) + " ", 1), s(w, {
+				})])) : b.failed && !b.items.length ? (d(), r("p", dt, [o(h(a.$pgettext("agents", "Error fetching agents")) + " ", 1), s(w, {
 					class: "btn-retry",
 					variant: "text",
 					onClick: p[3] ||= (e) => x.load()
 				}, {
 					default: g(() => [o(h(a.$pgettext("agents", "Refresh")), 1)]),
 					_: 1
-				})])) : x.filtered.length ? n("", !0) : (d(), r("p", pt, h(b.items.length ? a.$pgettext("agents", "No entries found") : a.$pgettext("agents", "No agents configured.")), 1)),
-				x.editable ? (d(), r("div", mt, [s(w, c(x.addButton, { onClick: x.openAdd }), null, 16, ["onClick"])])) : n("", !0)
+				})])) : x.filtered.length ? n("", !0) : (d(), r("p", ft, h(b.items.length ? a.$pgettext("agents", "No entries found") : a.$pgettext("agents", "No agents configured.")), 1)),
+				x.editable ? (d(), r("div", pt, [s(w, c(x.addButton, { onClick: x.openAdd }), null, 16, ["onClick"])])) : n("", !0)
 			]),
 			_: 1
 		})]),
@@ -1333,5 +1332,5 @@ function ht(a, p, v, y, b, x) {
 		"runnable"
 	])], 64);
 }
-var gt = /*#__PURE__*/ W(Je, [["render", ht], ["__scopeId", "data-v-83a7e01b"]]);
-export { gt as default };
+var ht = /*#__PURE__*/ W(Je, [["render", mt], ["__scopeId", "data-v-1d707a01"]]);
+export { ht as default };

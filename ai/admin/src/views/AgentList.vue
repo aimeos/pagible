@@ -388,15 +388,6 @@ export default {
 <template>
   <v-container class="agent-list">
     <v-sheet class="box scroll">
-      <p class="muted mb-4">
-        {{
-          $pgettext(
-            "agents",
-            "Let AI agents work on your content on a schedule or when content changes.",
-          )
-        }}
-      </p>
-
       <v-alert
         v-if="serverText"
         type="warning"
@@ -627,11 +618,6 @@ export default {
 </template>
 
 <style scoped>
-/* text-medium-emphasis uses the background color, which differs from the surface in some themes */
-.muted {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-
 .agent-prompt {
   overflow: hidden;
   text-overflow: ellipsis;

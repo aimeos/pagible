@@ -311,13 +311,6 @@ msgid "Error saving agent"
 msgstr "Virhe agentin tallentamisessa"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Anna tekoälyagenttien työstää sisältöäsi aikataulun mukaan tai sisällön "
-"muuttuessa."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Vaihda valintaa"
 

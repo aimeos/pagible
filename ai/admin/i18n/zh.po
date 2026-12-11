@@ -307,11 +307,6 @@ msgid "Error saving agent"
 msgstr "保存智能体时出错"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr "让 AI 智能体按计划或在内容变更时处理您的内容。"
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "切换选中状态"
 

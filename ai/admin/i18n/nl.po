@@ -312,13 +312,6 @@ msgid "Error saving agent"
 msgstr "Fout bij het opslaan van de agent"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Laat AI-agents volgens een planning of bij inhoudswijzigingen aan je inhoud "
-"werken."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Selectie wijzigen"
 

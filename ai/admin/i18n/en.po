@@ -310,12 +310,6 @@ msgid "Error saving agent"
 msgstr "Error saving agent"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Let AI agents work on your content on a schedule or when content changes."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Toggle selection"
 

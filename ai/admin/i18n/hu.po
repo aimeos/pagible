@@ -313,13 +313,6 @@ msgid "Error saving agent"
 msgstr "Hiba az ügynök mentésekor"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Hagyja, hogy MI-ügynökök dolgozzanak a tartalmán ütemezetten vagy a tartalom "
-"módosulásakor."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Kiválasztás váltása"
 

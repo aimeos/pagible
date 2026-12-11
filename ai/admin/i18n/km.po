@@ -309,11 +309,6 @@ msgid "Error saving agent"
 msgstr "កំហុសក្នុងការរក្សាទុកភ្នាក់ងារ"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr "ឱ្យភ្នាក់ងារ AI ធ្វើការលើមាតិការបស់អ្នកតាមកាលវិភាគ ឬនៅពេលមាតិកាផ្លាស់ប្តូរ។"
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "បិទ/បើកការជ្រើសរើស"
 

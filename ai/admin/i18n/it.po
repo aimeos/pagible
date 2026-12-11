@@ -314,13 +314,6 @@ msgid "Error saving agent"
 msgstr "Errore nel salvataggio dell'agente"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Lascia lavorare gli agenti IA sui tuoi contenuti in base a una "
-"pianificazione o quando i contenuti cambiano."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Attiva/disattiva selezione"
 

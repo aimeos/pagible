@@ -309,12 +309,6 @@ msgid "Error saving agent"
 msgstr "Agent yadda saxlanılarkən xəta baş verdi"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"AI agentləri məzmununuz üzərində cədvəl üzrə və ya məzmun dəyişdikdə işləsin."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Seçimi dəyiş"
 

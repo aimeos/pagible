@@ -309,12 +309,6 @@ msgid "Error saving agent"
 msgstr "שגיאה בשמירת הסוכן"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"סוכני בינה מלאכותית יכולים לעבוד על התוכן שלך לפי תזמון או כשהתוכן משתנה."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "סמן/בטל סימון"
 

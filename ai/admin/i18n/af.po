@@ -312,13 +312,6 @@ msgid "Error saving agent"
 msgstr "Kon nie agent stoor nie"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Laat KI-agente volgens 'n skedule of wanneer inhoud verander aan u inhoud "
-"werk."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Wissel keuse"
 

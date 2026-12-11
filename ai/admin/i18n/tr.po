@@ -310,13 +310,6 @@ msgid "Error saving agent"
 msgstr "Ajan kaydedilirken hata oluştu"
 
 msgctxt "agents"
-msgid ""
-"Let AI agents work on your content on a schedule or when content changes."
-msgstr ""
-"Yapay zeka ajanları içeriğiniz üzerinde bir zamanlamaya göre veya içerik "
-"değiştiğinde çalışsın."
-
-msgctxt "agents"
 msgid "Toggle selection"
 msgstr "Seçimi değiştir"
 
