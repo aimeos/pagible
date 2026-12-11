@@ -65,6 +65,50 @@ msgid "Started manually"
 msgstr "手动启动"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "页面"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "元素"
+
+msgctxt "agents"
+msgid "File"
+msgstr "文件"
+
+msgctxt "agents"
+msgid "added"
+msgstr "已添加"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "已保存"
+
+msgctxt "agents"
+msgid "published"
+msgstr "已发布"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "已移动"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "已删除"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "已永久删除"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "已恢复"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "已翻译"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "启用"
 
@@ -159,20 +203,12 @@ msgid "Error fetching agent runs"
 msgstr "获取智能体运行记录时出错"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} 个 token"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total}（输入 %{prompt}，输出 %{completion}）"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "审核智能体草稿："
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "工具：%{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "还有 %{count} 项变更"
 
 msgctxt "agents"
 msgid "Loading"
@@ -181,6 +217,50 @@ msgstr "加载中"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "该智能体尚未运行"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "只有代理所代表的编辑者才能查看详细信息"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "代理仍在工作，完成后会显示详细信息"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "无输出"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "已保存的草稿"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "由以下更改启动"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "工具"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "令牌"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "加载更多运行记录"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "还有 %{count} 项变更"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "收起"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "展开更多"
 
 msgctxt "agents"
 msgid "Agents"

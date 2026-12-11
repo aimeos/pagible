@@ -326,6 +326,37 @@ class AgentsTest extends AiTestAbstract
 
         $this->assertSame( 0, $this->changes()->count() );
         $this->assertTrue( $changes->changed );
+        $this->assertSame( [['type' => 'page', 'id' => $this->itemId( 1 ), 'path' => null, 'action' => 'saved']], $changes->items() );
+    }
+
+
+    public function testChanges()
+    {
+        $changes = new Changes();
+        $changes->add( [] );
+
+        $this->assertFalse( $changes->changed );
+
+        $changes->add( [
+            new \Aimeos\Cms\Events\Change( 'page', 'added', 'p1', 'v1', path: 'new' ),
+            new \Aimeos\Cms\Events\Change( 'page', 'moved', 'p1', 'v2', path: 'moved' ),
+            new \Aimeos\Cms\Events\Change( 'element', 'saved', 'e1', 'v3' ),
+        ] );
+
+        // the first action is kept, the path is updated
+        $this->assertTrue( $changes->changed );
+        $this->assertSame( [
+            ['type' => 'page', 'id' => 'p1', 'path' => 'moved', 'action' => 'added'],
+            ['type' => 'element', 'id' => 'e1', 'path' => null, 'action' => 'saved'],
+        ], $changes->items() );
+
+        $list = [];
+        for( $i = 0; $i < Changes::MAXITEMS; $i++ ) {
+            $list[] = new \Aimeos\Cms\Events\Change( 'file', 'saved', 'f' . $i, 'v' . $i );
+        }
+        $changes->add( $list );
+
+        $this->assertCount( Changes::MAXITEMS, $changes->items() );
     }
 
 
@@ -791,6 +822,7 @@ class AgentsTest extends AiTestAbstract
         $this->assertSame( AgentRun::DONE, $run->status );
         $this->assertSame( 'Checked the pages', $run->output );
         $this->assertSame( [], $run->steps );
+        $this->assertNull( $run->changes );
         $this->assertNotNull( $run->finished_at );
         $this->assertSame( 'done', $agent->last_status );
         $this->assertFalse( request()->attributes->has( \Aimeos\Cms\Watch::SOURCE ) );
@@ -822,7 +854,8 @@ class AgentsTest extends AiTestAbstract
 
         Prisma::fake( [new \Aimeos\Prisma\Exceptions\RateLimitException( 'busy' )] );
         // content changed by this attempt before the provider fails
-        \Illuminate\Support\Facades\Event::listen( \Aimeos\Cms\Events\Generated::class, fn() => app( Changes::class )->changed = true );
+        $element = Element::firstOrFail();
+        \Illuminate\Support\Facades\Event::listen( \Aimeos\Cms\Events\Generated::class, fn() => Elements::save( $element->id, ['name' => 'Agent footer'], $this->user ) );
 
         // retries would repeat the changes, so the run fails
         ( $job = new RunAgent( $run->id, 'test' ) )->withFakeQueueInteractions()->handle();
@@ -834,6 +867,8 @@ class AgentsTest extends AiTestAbstract
         $run->refresh();
         $this->assertSame( AgentRun::FAILED, $run->status );
         $this->assertStringContainsString( 'kept as drafts', (string) $run->error );
+        // the drafts saved before the failure are listed in the run
+        $this->assertSame( [['type' => 'element', 'id' => $element->id, 'path' => null, 'action' => 'saved']], $run->changes );
     }
 
 
@@ -851,6 +886,7 @@ class AgentsTest extends AiTestAbstract
         $element->refresh();
 
         $this->assertSame( AgentRun::DONE, $run->refresh()->status );
+        $this->assertSame( [['type' => 'element', 'id' => $element->id, 'path' => null, 'action' => 'saved']], $run->changes );
         // drafts of agents are found by the "AI draft" editor filter of the lists
         $this->assertSame( 'AI draft', $element->latest?->editor );
         $this->assertSame( 'Shared footer', $element->name );
@@ -1131,14 +1167,32 @@ class AgentsTest extends AiTestAbstract
     {
         $agent = $this->agent();
         $this->addRun( $agent, ['status' => AgentRun::DONE, 'user_id' => (string) $this->user->id, 'output' => 'Mine'] );
-        $this->addRun( $agent, ['status' => AgentRun::DONE, 'user_id' => 'other', 'output' => 'Secret'] );
+        $this->addRun( $agent, ['status' => AgentRun::DONE, 'user_id' => 'other', 'output' => 'Secret', 'changes' => [['type' => 'page']]] );
 
-        $outputs = Manager::runs( $agent->id, $this->user )->pluck( 'output' )->all();
+        $runs = Manager::runs( $agent->id, $this->user )->keyBy( 'user_id' );
+        $outputs = $runs->pluck( 'output' )->all();
 
         $this->assertCount( 2, $outputs );
         $this->assertContains( 'Mine', $outputs );
         $this->assertContains( null, $outputs );
         $this->assertNotContains( 'Secret', $outputs );
+        $this->assertNull( $runs['other']->changes );
+        $this->assertTrue( $runs['other']->restricted );
+        $this->assertFalse( $runs[(string) $this->user->id]->restricted );
+    }
+
+
+    public function testManagerRunsLimit()
+    {
+        $agent = $this->agent();
+
+        foreach( range( 1, 3 ) as $num ) {
+            $this->addRun( $agent, ['status' => AgentRun::DONE, 'created_at' => now()->subMinutes( $num )] );
+        }
+
+        $this->assertCount( 2, Manager::runs( $agent->id, $this->user, 2 ) );
+        $this->assertCount( 1, Manager::runs( $agent->id, $this->user, 0 ) );
+        $this->assertCount( 3, Manager::runs( $agent->id, $this->user ) );
     }
 
 
@@ -1220,8 +1274,14 @@ class AgentsTest extends AiTestAbstract
             ->assertJsonPath( 'data.cmsAgentServer.enabled', true );
 
         $this->actingAs( $this->user )->graphQL( '
-            query($id: ID!) { cmsAgentRuns(agent: $id) { id trigger status } }
-        ', ['id' => $id] )->assertJsonPath( 'data.cmsAgentRuns.0.trigger', AgentRun::MANUAL );
+            query($id: ID!) { cmsAgentRuns(agent: $id, limit: 5) { id trigger status changes restricted } }
+        ', ['id' => $id] )->assertJsonPath( 'data.cmsAgentRuns.0.trigger', AgentRun::MANUAL )
+            ->assertJsonPath( 'data.cmsAgentRuns.0.changes', null )
+            ->assertJsonPath( 'data.cmsAgentRuns.0.restricted', false );
+
+        $this->actingAs( $this->user )->graphQL( '
+            query($id: ID!) { cmsAgentRuns(agent: $id, limit: 101) { id } }
+        ', ['id' => $id] )->assertGraphQLValidationKeys( ['limit'] );
 
         $this->actingAs( $this->user )->graphQL( '
             mutation($id: ID!) { dropAgent(id: [$id]) }

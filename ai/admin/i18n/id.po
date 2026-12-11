@@ -65,6 +65,50 @@ msgid "Started manually"
 msgstr "Dimulai secara manual"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Halaman"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Elemen"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Berkas"
+
+msgctxt "agents"
+msgid "added"
+msgstr "ditambahkan"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "disimpan"
+
+msgctxt "agents"
+msgid "published"
+msgstr "diterbitkan"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "dipindahkan"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "dihapus"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "dihapus permanen"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "dipulihkan"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "diterjemahkan"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktif"
 
@@ -162,20 +206,12 @@ msgid "Error fetching agent runs"
 msgstr "Kesalahan saat mengambil eksekusi agen"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} token"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} masukan, %{completion} keluaran)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Tinjau draf agen:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Alat: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} perubahan lainnya"
 
 msgctxt "agents"
 msgid "Loading"
@@ -184,6 +220,50 @@ msgstr "Memuat"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Agen belum pernah berjalan"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Hanya editor yang diwakili agen yang dapat melihat detailnya"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Agen masih bekerja, detail ditampilkan setelah selesai"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Tidak ada keluaran"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Draf tersimpan"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Dimulai oleh perubahan pada"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Alat"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Token"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Muat lebih banyak eksekusi"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} perubahan lainnya"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Tampilkan lebih sedikit"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Tampilkan lebih banyak"
 
 msgctxt "agents"
 msgid "Agents"

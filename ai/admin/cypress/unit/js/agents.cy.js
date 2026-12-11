@@ -1,4 +1,4 @@
-import { blank, draftLists, statusColor, statusText, toForm, toInput, triggerText, validSchedule } from '../../../src/agents'
+import { actionText, blank, draftLists, itemRoute, itemTypeText, statusColor, statusText, toForm, toInput, triggerText, validSchedule } from '../../../src/agents'
 
 const $pgettext = (context, value) => value
 
@@ -42,5 +42,17 @@ describe('agents', () => {
   it('returns the lists with the drafts of agents', () => {
     expect(draftLists($pgettext).map((list) => list.type)).to.deep.equal(['page', 'element', 'file'])
     expect(draftLists($pgettext)[0]).to.deep.equal({ type: 'page', path: '/pages', text: 'Pages' })
+  })
+
+  it('describes and links the changed items', () => {
+    expect(itemTypeText($pgettext, 'element')).to.equal('Element')
+    expect(itemTypeText($pgettext, 'other')).to.equal('other')
+    expect(actionText($pgettext, 'dropped')).to.equal('deleted')
+    expect(actionText($pgettext, 'other')).to.equal('other')
+
+    expect(itemRoute({ type: 'page', id: 'p1' })).to.equal('/pages/p1')
+    expect(itemRoute({ type: 'file', id: 'f1' })).to.equal('/files/f1')
+    expect(itemRoute({ type: 'other', id: 'o1' })).to.equal(null)
+    expect(itemRoute({ type: 'element' })).to.equal(null)
   })
 })

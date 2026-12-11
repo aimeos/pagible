@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $trigger
  * @property int $skipped
  * @property list<array{type: string, id: string, path?: string|null, action: string}>|null $items
+ * @property list<array{type: string, id: string, path: string|null, action: string}>|null $changes
  * @property string|null $output
  * @property list<array<string, mixed>>|null $steps
  * @property string|null $error
@@ -52,6 +53,11 @@ class AgentRun extends Model
     public const MANUAL = 'manual';
 
     public const UPDATED_AT = null;
+
+    /**
+     * TRUE if the details of the run are removed because it didn't act as the current user, not stored.
+     */
+    public bool $restricted = false;
 
     /**
      * Names of the statuses returned by the APIs.
@@ -82,6 +88,15 @@ class AgentRun extends Model
     public function agent() : BelongsTo
     {
         return $this->belongsTo( Agent::class );
+    }
+
+
+    /**
+     * Tests if the details of the run are removed because it didn't act as the current user.
+     */
+    public function isRestricted() : bool
+    {
+        return $this->restricted;
     }
 
 
@@ -128,6 +143,7 @@ class AgentRun extends Model
             'status' => 'integer',
             'skipped' => 'integer',
             'items' => 'array',
+            'changes' => 'array',
             'steps' => 'array',
             'usage' => 'array',
             'finished_at' => 'datetime',

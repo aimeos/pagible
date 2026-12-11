@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "수동 시작"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "페이지"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "요소"
+
+msgctxt "agents"
+msgid "File"
+msgstr "파일"
+
+msgctxt "agents"
+msgid "added"
+msgstr "추가됨"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "저장됨"
+
+msgctxt "agents"
+msgid "published"
+msgstr "게시됨"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "이동됨"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "삭제됨"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "영구 삭제됨"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "복원됨"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "번역됨"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "활성"
 
@@ -162,20 +206,12 @@ msgid "Error fetching agent runs"
 msgstr "에이전트 실행 기록 불러오기 오류"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} 토큰"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (입력 %{prompt}, 출력 %{completion})"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "에이전트 초안 검토:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "도구: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "외 %{count}개 변경"
 
 msgctxt "agents"
 msgid "Loading"
@@ -184,6 +220,50 @@ msgstr "로드 중"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "에이전트가 아직 실행되지 않았습니다"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "에이전트가 대신 작업한 편집자만 세부 정보를 볼 수 있습니다"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "에이전트가 아직 작업 중입니다. 완료되면 세부 정보가 표시됩니다"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "출력 없음"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "저장된 초안"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "다음 변경으로 시작됨"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "도구"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "토큰"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "실행 기록 더 불러오기"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "외 %{count}개 변경"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "간단히 보기"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "더 보기"
 
 msgctxt "agents"
 msgid "Agents"

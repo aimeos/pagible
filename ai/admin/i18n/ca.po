@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Iniciada manualment"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Pàgina"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Element"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Fitxer"
+
+msgctxt "agents"
+msgid "added"
+msgstr "afegit"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "desat"
+
+msgctxt "agents"
+msgid "published"
+msgstr "publicat"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "mogut"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "suprimit"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "suprimit definitivament"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "restaurat"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "traduït"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Actiu"
 
@@ -164,20 +208,12 @@ msgid "Error fetching agent runs"
 msgstr "Error en obtenir les execucions de l'agent"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} tokens"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} d'entrada, %{completion} de sortida)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Revisa els esborranys dels agents:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Eines: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} canvis més"
 
 msgctxt "agents"
 msgid "Loading"
@@ -186,6 +222,50 @@ msgstr "Carregant"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "L'agent encara no s'ha executat"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Només l'editor en nom del qual ha actuat l'agent pot veure els detalls"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "L'agent encara treballa, els detalls es mostren quan acabi"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Sense resultat"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Esborranys desats"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Iniciat per canvis a"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Eines"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokens"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Carrega més execucions"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} canvis més"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Mostra'n menys"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Mostra'n més"
 
 msgctxt "agents"
 msgid "Agents"

@@ -67,6 +67,50 @@ msgid "Started manually"
 msgstr "Paleista rankiniu būdu"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Puslapis"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Elementas"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Failas"
+
+msgctxt "agents"
+msgid "added"
+msgstr "pridėta"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "išsaugota"
+
+msgctxt "agents"
+msgid "published"
+msgstr "paskelbta"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "perkelta"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "ištrinta"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "ištrinta visam laikui"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "atkurta"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "išversta"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktyvus"
 
@@ -165,20 +209,12 @@ msgid "Error fetching agent runs"
 msgstr "Klaida gaunant agento paleidimus"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "Žetonų: %{count}"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} įvestis, %{completion} išvestis)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Peržiūrėti agentų juodraščius:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Įrankiai: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Daugiau pakeitimų: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
@@ -187,6 +223,50 @@ msgstr "Įkeliama"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Agentas dar nebuvo paleistas"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Išsamią informaciją mato tik redaktorius, kurio vardu veikė agentas"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Agentas dar dirba, išsami informacija bus parodyta jam baigus"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Nėra išvesties"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Išsaugoti juodraščiai"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Paleista dėl pakeitimų"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Įrankiai"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Žetonai"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Įkelti daugiau vykdymų"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Daugiau pakeitimų: %{count}"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Rodyti mažiau"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Rodyti daugiau"
 
 msgctxt "agents"
 msgid "Agents"

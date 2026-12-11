@@ -47,7 +47,7 @@ class AgentListener
         if( ( $changes[0] ?? null )?->source === Runner::SOURCE )
         {
             if( app()->bound( Changes::class ) ) {
-                app( Changes::class )->changed = true;
+                app( Changes::class )->add( $changes );
             }
 
             return;

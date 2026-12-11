@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Startet manuelt"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Side"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Element"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Fil"
+
+msgctxt "agents"
+msgid "added"
+msgstr "tilføjet"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "gemt"
+
+msgctxt "agents"
+msgid "published"
+msgstr "udgivet"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "flyttet"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "slettet"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "slettet permanent"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "gendannet"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "oversat"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktiv"
 
@@ -163,20 +207,12 @@ msgid "Error fetching agent runs"
 msgstr "Fejl ved hentning af agentkørsler"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} tokens"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} input, %{completion} output)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Gennemgå agenternes kladder:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Værktøjer: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} ændringer mere"
 
 msgctxt "agents"
 msgid "Loading"
@@ -185,6 +221,50 @@ msgstr "Indlæser"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Agenten har ikke kørt endnu"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Kun den redaktør, agenten handlede som, kan se detaljerne"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Agenten arbejder stadig, detaljerne vises, når den er færdig"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Intet output"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Gemte kladder"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Startet af ændringer i"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Værktøjer"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokens"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Indlæs flere kørsler"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} ændringer mere"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Vis mindre"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Vis mere"
 
 msgctxt "agents"
 msgid "Agents"

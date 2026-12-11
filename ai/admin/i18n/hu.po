@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Kézzel indítva"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Oldal"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Elem"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Fájl"
+
+msgctxt "agents"
+msgid "added"
+msgstr "hozzáadva"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "mentve"
+
+msgctxt "agents"
+msgid "published"
+msgstr "közzétéve"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "áthelyezve"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "törölve"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "véglegesen törölve"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "visszaállítva"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "lefordítva"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktív"
 
@@ -163,20 +207,12 @@ msgid "Error fetching agent runs"
 msgstr "Hiba az ügynök futtatásainak lekérésekor"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} token"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} bemenet, %{completion} kimenet)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Ügynökpiszkozatok ellenőrzése:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Eszközök: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "További %{count} módosítás"
 
 msgctxt "agents"
 msgid "Loading"
@@ -185,6 +221,52 @@ msgstr "Betöltés"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Az ügynök még nem futott"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr ""
+"A részleteket csak az a szerkesztő láthatja, akinek a nevében az ügynök "
+"eljárt"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Az ügynök még dolgozik, a részletek a befejezés után jelennek meg"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Nincs kimenet"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Mentett piszkozatok"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Elindította a következők módosítása"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Eszközök"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokenek"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "További futások betöltése"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "További %{count} módosítás"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Kevesebb"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Több"
 
 msgctxt "agents"
 msgid "Agents"

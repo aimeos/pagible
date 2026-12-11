@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Käynnistetty manuaalisesti"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Sivu"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Elementti"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Tiedosto"
+
+msgctxt "agents"
+msgid "added"
+msgstr "lisätty"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "tallennettu"
+
+msgctxt "agents"
+msgid "published"
+msgstr "julkaistu"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "siirretty"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "poistettu"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "poistettu pysyvästi"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "palautettu"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "käännetty"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktiivinen"
 
@@ -162,20 +206,12 @@ msgid "Error fetching agent runs"
 msgstr "Virhe agentin ajojen noutamisessa"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} tokenia"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} syöte, %{completion} tuloste)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Tarkista agenttien luonnokset:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Työkalut: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} muuta muutosta"
 
 msgctxt "agents"
 msgid "Loading"
@@ -184,6 +220,50 @@ msgstr "Ladataan"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Agenttia ei ole vielä ajettu"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Vain toimittaja, jonka puolesta agentti toimi, näkee tiedot"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Agentti työskentelee vielä, tiedot näytetään, kun se on valmis"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Ei tulostetta"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Tallennetut luonnokset"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Käynnistyi muutoksista kohteisiin"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Työkalut"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokenit"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Lataa lisää ajoja"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} muuta muutosta"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Näytä vähemmän"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Näytä enemmän"
 
 msgctxt "agents"
 msgid "Agents"

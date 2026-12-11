@@ -58,6 +58,50 @@ msgid "Started manually"
 msgstr ""
 
 msgctxt "agents"
+msgid "Page"
+msgstr ""
+
+msgctxt "agents"
+msgid "Element"
+msgstr ""
+
+msgctxt "agents"
+msgid "File"
+msgstr ""
+
+msgctxt "agents"
+msgid "added"
+msgstr ""
+
+msgctxt "agents"
+msgid "saved"
+msgstr ""
+
+msgctxt "agents"
+msgid "published"
+msgstr ""
+
+msgctxt "agents"
+msgid "moved"
+msgstr ""
+
+msgctxt "agents"
+msgid "deleted"
+msgstr ""
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr ""
+
+msgctxt "agents"
+msgid "restored"
+msgstr ""
+
+msgctxt "agents"
+msgid "translated"
+msgstr ""
+
+msgctxt "agents"
 msgid "Active"
 msgstr ""
 
@@ -152,19 +196,11 @@ msgid "Error fetching agent runs"
 msgstr ""
 
 msgctxt "agents"
-msgid "%{count} tokens"
+msgid "%{total} (%{prompt} input, %{completion} output)"
 msgstr ""
 
 msgctxt "agents"
 msgid "Review agent drafts:"
-msgstr ""
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr ""
-
-msgctxt "agents"
-msgid "%{count} more changes"
 msgstr ""
 
 msgctxt "agents"
@@ -173,6 +209,50 @@ msgstr ""
 
 msgctxt "agents"
 msgid "The agent didn't run yet"
+msgstr ""
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr ""
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr ""
+
+msgctxt "agents"
+msgid "No output"
+msgstr ""
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr ""
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr ""
+
+msgctxt "agents"
+msgid "Tools"
+msgstr ""
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr ""
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr ""
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr ""
+
+msgctxt "agents"
+msgid "Show less"
+msgstr ""
+
+msgctxt "agents"
+msgid "Show more"
 msgstr ""
 
 msgctxt "agents"

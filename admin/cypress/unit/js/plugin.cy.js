@@ -54,7 +54,8 @@ describe('pluginComponents', () => {
     'CmsActionMenu',
     'CmsDialog',
     'CmsFilePicker',
-    'CmsLoadingSpinner'
+    'CmsLoadingSpinner',
+    'CmsMarkdown'
   ]
 
   it('registers the common component contract globally', () => {

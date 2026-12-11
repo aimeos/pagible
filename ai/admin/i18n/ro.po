@@ -67,6 +67,50 @@ msgid "Started manually"
 msgstr "Pornit manual"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Pagină"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Element"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Fișier"
+
+msgctxt "agents"
+msgid "added"
+msgstr "adăugat"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "salvat"
+
+msgctxt "agents"
+msgid "published"
+msgstr "publicat"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "mutat"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "șters"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "șters definitiv"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "restaurat"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "tradus"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Activ"
 
@@ -163,20 +207,12 @@ msgid "Error fetching agent runs"
 msgstr "Eroare la preluarea rulărilor agentului"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} tokeni"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} intrare, %{completion} ieșire)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Verificați ciornele agenților:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Instrumente: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Încă %{count} modificări"
 
 msgctxt "agents"
 msgid "Loading"
@@ -185,6 +221,51 @@ msgstr "Încărcare"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Agentul nu a rulat încă"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr ""
+"Doar editorul în numele căruia a acționat agentul poate vedea detaliile"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Agentul încă lucrează, detaliile sunt afișate când termină"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Niciun rezultat"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Ciorne salvate"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Pornit de modificări la"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Instrumente"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokenuri"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Încarcă mai multe rulări"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Încă %{count} modificări"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Afișează mai puțin"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Afișează mai mult"
 
 msgctxt "agents"
 msgid "Agents"

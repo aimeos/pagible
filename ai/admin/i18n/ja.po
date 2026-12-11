@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "手動で開始"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "ページ"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "要素"
+
+msgctxt "agents"
+msgid "File"
+msgstr "ファイル"
+
+msgctxt "agents"
+msgid "added"
+msgstr "追加"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "保存"
+
+msgctxt "agents"
+msgid "published"
+msgstr "公開"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "移動"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "削除"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "完全に削除"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "復元"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "翻訳"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "有効"
 
@@ -163,20 +207,12 @@ msgid "Error fetching agent runs"
 msgstr "エージェントの実行履歴の取得エラー"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} トークン"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total}（入力 %{prompt}、出力 %{completion}）"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "エージェントの下書きを確認:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "ツール：%{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "他 %{count} 件の変更"
 
 msgctxt "agents"
 msgid "Loading"
@@ -185,6 +221,50 @@ msgstr "読み込み中"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "エージェントはまだ実行されていません"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "詳細は、エージェントが代理として動作した編集者のみが表示できます"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "エージェントはまだ作業中です。完了すると詳細が表示されます"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "出力なし"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "保存された下書き"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "次の変更により開始"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "ツール"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "トークン"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "さらに実行履歴を読み込む"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "他 %{count} 件の変更"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "折りたたむ"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "もっと見る"
 
 msgctxt "agents"
 msgid "Agents"

@@ -21,14 +21,19 @@ use Illuminate\Support\Str;
 final class Manager
 {
     /**
-     * Number of latest runs returned.
+     * Number of latest runs returned by default.
      */
     public const MAX_RUNS = 20;
 
     /**
+     * Maximum number of runs returned at once.
+     */
+    public const MAX_LIMIT = 100;
+
+    /**
      * Run fields only returned to the user the run acted as, they may contain content the others can't access.
      */
-    private const PRIVATE = ['items', 'output', 'steps', 'error'];
+    private const PRIVATE = ['items', 'changes', 'output', 'steps', 'error'];
 
 
     /**
@@ -63,9 +68,10 @@ final class Manager
      *
      * @param string $id Agent ID
      * @param Authenticatable|null $user Current user
+     * @param int $limit Maximum number of runs, at most MAX_LIMIT
      * @return Collection<int, AgentRun> Runs, newest first
      */
-    public static function runs( string $id, ?Authenticatable $user ) : Collection
+    public static function runs( string $id, ?Authenticatable $user, int $limit = self::MAX_RUNS ) : Collection
     {
         if( !Str::isUuid( $id ) ) {
             return new Collection();
@@ -74,7 +80,7 @@ final class Manager
         return AgentRun::where( 'agent_id', $id )
             ->orderByDesc( 'created_at' )
             ->orderByDesc( 'id' )
-            ->take( self::MAX_RUNS )
+            ->take( max( 1, min( $limit, self::MAX_LIMIT ) ) )
             ->get()
             ->each( fn( AgentRun $run ) => self::visible( $run, $user ) );
     }
@@ -148,6 +154,7 @@ final class Manager
 
             // saving the run later must not remove the private fields
             $run->syncOriginalAttributes( self::PRIVATE );
+            $run->restricted = true;
         }
 
         return $run;

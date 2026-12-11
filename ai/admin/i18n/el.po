@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Χειροκίνητη εκκίνηση"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Σελίδα"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Στοιχείο"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Αρχείο"
+
+msgctxt "agents"
+msgid "added"
+msgstr "προστέθηκε"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "αποθηκεύτηκε"
+
+msgctxt "agents"
+msgid "published"
+msgstr "δημοσιεύτηκε"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "μετακινήθηκε"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "διαγράφηκε"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "διαγράφηκε οριστικά"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "επαναφέρθηκε"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "μεταφράστηκε"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Ενεργός"
 
@@ -163,20 +207,12 @@ msgid "Error fetching agent runs"
 msgstr "Σφάλμα κατά την ανάκτηση εκτελέσεων πράκτορα"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} tokens"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} εισόδου, %{completion} εξόδου)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Έλεγχος προχείρων των πρακτόρων:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Εργαλεία: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} ακόμη αλλαγές"
 
 msgctxt "agents"
 msgid "Loading"
@@ -185,6 +221,53 @@ msgstr "Φόρτωση"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Ο πράκτορας δεν έχει εκτελεστεί ακόμη"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr ""
+"Μόνο ο συντάκτης για λογαριασμό του οποίου ενήργησε ο πράκτορας μπορεί να "
+"δει τις λεπτομέρειες"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr ""
+"Ο πράκτορας εργάζεται ακόμα, οι λεπτομέρειες εμφανίζονται όταν τελειώσει"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Χωρίς αποτέλεσμα"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Αποθηκευμένα πρόχειρα"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Ξεκίνησε από αλλαγές σε"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Εργαλεία"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokens"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Φόρτωση περισσότερων εκτελέσεων"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} ακόμη αλλαγές"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Λιγότερα"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Περισσότερα"
 
 msgctxt "agents"
 msgid "Agents"

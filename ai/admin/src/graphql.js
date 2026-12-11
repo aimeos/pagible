@@ -34,17 +34,19 @@ export const LIST = gql`
 `;
 
 export const RUNS = gql`
-  query CmsAgentRuns($agent: ID!) {
-    cmsAgentRuns(agent: $agent) {
+  query CmsAgentRuns($agent: ID!, $limit: Int) {
+    cmsAgentRuns(agent: $agent, limit: $limit) {
       id
       status
       trigger
       items
       skipped
+      changes
       output
       steps
       error
       usage
+      restricted
       created_at
       finished_at
     }

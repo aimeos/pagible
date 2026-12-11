@@ -67,6 +67,50 @@ msgid "Started manually"
 msgstr "Ручно покренуто"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Страница"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Елемент"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Датотека"
+
+msgctxt "agents"
+msgid "added"
+msgstr "додато"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "сачувано"
+
+msgctxt "agents"
+msgid "published"
+msgstr "објављено"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "премештено"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "обрисано"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "трајно обрисано"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "враћено"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "преведено"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Активан"
 
@@ -163,20 +207,12 @@ msgid "Error fetching agent runs"
 msgstr "Грешка при преузимању покретања агента"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "Токени: %{count}"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} улаз, %{completion} излаз)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Прегледај нацрте агената:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Алати: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Додатне промене: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
@@ -185,6 +221,50 @@ msgstr "Учитавање"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Агент још није покренут"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Детаље може да види само уредник у чије име је агент деловао"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Агент још ради, детаљи се приказују када заврши"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Нема излаза"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Сачуване скице"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Покренуто изменама у"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Алати"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Токени"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Учитај још покретања"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Додатне промене: %{count}"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Прикажи мање"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Прикажи више"
 
 msgctxt "agents"
 msgid "Agents"

@@ -65,6 +65,50 @@ msgid "Started manually"
 msgstr "شروع دستی"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "صفحه"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "عنصر"
+
+msgctxt "agents"
+msgid "File"
+msgstr "فایل"
+
+msgctxt "agents"
+msgid "added"
+msgstr "افزوده شد"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "ذخیره شد"
+
+msgctxt "agents"
+msgid "published"
+msgstr "منتشر شد"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "جابه‌جا شد"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "حذف شد"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "برای همیشه حذف شد"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "بازیابی شد"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "ترجمه شد"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "فعال"
 
@@ -162,20 +206,12 @@ msgid "Error fetching agent runs"
 msgstr "خطا در دریافت اجراهای عامل"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} توکن"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} ورودی، %{completion} خروجی)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "بررسی پیش‌نویس‌های عامل‌ها:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "ابزارها: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} تغییر دیگر"
 
 msgctxt "agents"
 msgid "Loading"
@@ -184,6 +220,50 @@ msgstr "در حال بارگذاری"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "عامل هنوز اجرا نشده است"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "فقط ویرایشگری که عامل به جای او عمل کرده است می‌تواند جزئیات را ببیند"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "عامل هنوز در حال کار است، جزئیات پس از پایان نمایش داده می‌شود"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "بدون خروجی"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "پیش‌نویس‌های ذخیره‌شده"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "آغازشده با تغییرات در"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "ابزارها"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "توکن‌ها"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "بارگذاری اجراهای بیشتر"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} تغییر دیگر"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "نمایش کمتر"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "نمایش بیشتر"
 
 msgctxt "agents"
 msgid "Agents"

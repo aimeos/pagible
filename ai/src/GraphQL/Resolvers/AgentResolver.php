@@ -49,12 +49,12 @@ final class AgentResolver
 
 
     /**
-     * @param array{agent: string} $args
+     * @param array{agent: string, limit?: int} $args
      * @return Collection<int, AgentRun>
      */
     public function runs( mixed $root, array $args ) : Collection
     {
-        return Manager::runs( $args['agent'], Auth::user() );
+        return Manager::runs( $args['agent'], Auth::user(), $args['limit'] ?? Manager::MAX_RUNS );
     }
 
 

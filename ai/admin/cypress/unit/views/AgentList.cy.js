@@ -141,8 +141,15 @@ describe('AgentList', () => {
         cmsAgentRuns: [{
           // JSON scalars are sent as strings
           id: 'r1', status: 'failed', trigger: 'manual', items: JSON.stringify([{ type: 'page', id: 'p1', path: 'home', action: 'saved' }]),
-          skipped: 2, output: 'Line 1\nLine 2', steps: JSON.stringify([{ name: 'save-page' }]), error: 'Timeout',
-          usage: JSON.stringify({ total: 1200 }), created_at: '2026-12-07T10:00:00Z', finished_at: null
+          skipped: 2, output: 'Line 1\n**Line 2**', steps: JSON.stringify([{ name: 'search-pages' }, { name: 'save-page' }]), error: 'Timeout',
+          usage: JSON.stringify({ total: 1200, prompt: 1000, completion: 200 }), created_at: '2026-12-07T10:00:00Z', finished_at: '2026-12-07T10:01:05Z',
+          changes: JSON.stringify([{ type: 'element', id: 'e1', path: 'Footer', action: 'saved' }]), restricted: false
+        }, {
+          id: 'r0', status: 'done', trigger: 'schedule', items: null, skipped: 0, output: 'Older run\n'.repeat(20), steps: null, error: null,
+          usage: null, created_at: '2026-12-06T10:00:00Z', finished_at: '2026-12-06T10:00:30Z', changes: null, restricted: false
+        }, {
+          id: 'rx', status: 'done', trigger: 'event', items: null, skipped: 0, output: null, steps: null, error: null,
+          usage: null, created_at: '2026-12-06T09:00:00Z', finished_at: '2026-12-06T09:00:10Z', changes: null, restricted: true
         }]
       }
     })
@@ -156,12 +163,48 @@ describe('AgentList', () => {
     cy.get('.v-dialog:visible .agent-owner').should('contain', 'editor@example.com')
 
     cy.get('.v-dialog:visible .tab-runs').click()
-    cy.get('.v-dialog:visible .agent-run .run-status').should('contain', 'Failed')
-    cy.get('.v-dialog:visible .agent-run .run-error').should('contain', 'Timeout')
-    cy.get('.v-dialog:visible .agent-run .run-output').should('contain', 'Line 2')
-    cy.get('.v-dialog:visible .agent-run .run-steps').should('contain', 'save-page')
-    cy.get('.v-dialog:visible .agent-run .run-items').should('contain', 'page · saved · home').and('contain', '2 more changes')
-    cy.get('.v-dialog:visible .agent-run').should('contain', '1200 tokens')
+    // the newest run is expanded, the older one shows its summary only
+    cy.get('.v-dialog:visible .agent-run').should('have.length', 3)
+    // runs are grouped by the day they started
+    cy.get('.v-dialog:visible .run-day').should('have.length', 2)
+    cy.get('.v-dialog:visible .run-day').last().find('.agent-run').should('have.length', 2)
+    cy.get('.v-dialog:visible .agent-run').first().within(() => {
+      cy.get('.run-status').should('contain', 'Failed')
+      cy.get('.run-trigger').should('contain', 'Started manually')
+      cy.get('.run-date').should('have.attr', 'title').and('not.be.empty')
+      cy.get('.run-duration').should('contain', '1m 5s')
+      cy.get('.run-usage').should('contain', '1200 (1000 input, 200 output)')
+      cy.get('.run-changes .run-item').should('contain', 'Element').and('contain', 'saved')
+      cy.get('.run-changes .run-item-link').should('contain', 'Footer')
+      cy.get('.btn-output').should('not.exist')
+      cy.root().should('have.attr', 'open')
+      cy.get('.run-error').should('contain', 'Timeout')
+      cy.get('.run-output strong').should('contain', 'Line 2')
+      cy.get('.run-steps .v-chip').should('have.length', 2).last().should('contain', 'save-page')
+      cy.get('.run-item').should('contain', 'Page').and('contain', 'saved')
+      cy.get('.run-item-link').should('contain', 'home')
+      cy.get('.run-items').should('contain', '2 more changes')
+    })
+    cy.get('.v-dialog:visible .agent-run').eq(1).within(() => {
+      cy.get('.run-duration').should('contain', '30s')
+      cy.get('.run-details').should('not.exist')
+      cy.get('.run-summary').click()
+      // long outputs are shortened until expanded
+      cy.get('.run-output').should('contain', 'Older run').and('have.class', 'faded')
+      cy.get('.btn-output').should('contain', 'Show more').click()
+      cy.get('.run-output').should('not.have.class', 'clamped').and('not.have.class', 'faded')
+      cy.get('.btn-output').should('contain', 'Show less')
+      cy.get('.run-summary').click()
+      cy.get('.run-details').should('not.exist')
+    })
+    // runs with hidden details can't be expanded
+    cy.get('.v-dialog:visible .agent-run').last().should('have.class', 'run-restricted').within(() => {
+      cy.get('.run-status').should('contain', 'Done')
+      cy.get('.run-note').should('contain', 'Only the editor the agent acted as')
+      cy.get('.run-summary').should('not.exist')
+    })
+    // fewer runs than requested, there are no more
+    cy.get('.v-dialog:visible .btn-more').should('not.exist')
     cy.get('.v-dialog:visible .run-drafts').should('contain', 'Review agent drafts')
     cy.get('.v-dialog:visible .run-drafts .btn-drafts-page').should('contain', 'Pages')
     cy.get('.v-dialog:visible .run-drafts .btn-drafts-file').should('contain', 'Files')

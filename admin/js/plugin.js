@@ -113,7 +113,8 @@ export const pluginComponents = Object.freeze({
   CmsActionMenu: defineAsyncComponent(() => import('./components/ActionMenu.vue')),
   CmsDialog: defineAsyncComponent(() => import('./components/Dialog.vue')),
   CmsFilePicker: defineAsyncComponent(() => import('./components/FileDialog.vue')),
-  CmsLoadingSpinner: defineAsyncComponent(() => import('./components/LoadingSpinner.vue'))
+  CmsLoadingSpinner: defineAsyncComponent(() => import('./components/LoadingSpinner.vue')),
+  CmsMarkdown: defineAsyncComponent(() => import('./components/Markdown.vue'))
 })
 
 /**

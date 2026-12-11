@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "הופעל ידנית"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "דף"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "רכיב"
+
+msgctxt "agents"
+msgid "File"
+msgstr "קובץ"
+
+msgctxt "agents"
+msgid "added"
+msgstr "נוסף"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "נשמר"
+
+msgctxt "agents"
+msgid "published"
+msgstr "פורסם"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "הועבר"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "נמחק"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "נמחק לצמיתות"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "שוחזר"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "תורגם"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "פעיל"
 
@@ -161,20 +205,12 @@ msgid "Error fetching agent runs"
 msgstr "שגיאה באחזור הרצות הסוכן"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} טוקנים"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} קלט, %{completion} פלט)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "בדיקת טיוטות הסוכנים:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "כלים: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} שינויים נוספים"
 
 msgctxt "agents"
 msgid "Loading"
@@ -183,6 +219,50 @@ msgstr "טוען"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "הסוכן עדיין לא רץ"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "רק העורך שבשמו פעל הסוכן יכול לראות את הפרטים"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "הסוכן עדיין עובד, הפרטים יוצגו כשיסיים"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "אין פלט"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "טיוטות שנשמרו"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "הופעל על ידי שינויים ב"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "כלים"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "טוקנים"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "טען הרצות נוספות"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} שינויים נוספים"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "הצג פחות"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "הצג עוד"
 
 msgctxt "agents"
 msgid "Agents"

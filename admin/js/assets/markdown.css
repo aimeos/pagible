@@ -1,0 +1,81 @@
+/** @license MIT, https://opensource.org/license/mit */
+
+/* Marked-rendered HTML of the chat and the CmsMarkdown component, so no pre-wrap (it would turn
+   the newlines between blocks into gaps); only <pre> code keeps pre-wrap below. */
+.cms-markdown {
+  word-break: break-word;
+}
+
+.cms-markdown :first-child {
+  margin-top: 0;
+}
+
+.cms-markdown :last-child {
+  margin-bottom: 0;
+}
+
+.cms-markdown p {
+  margin: 0 0 8px;
+}
+
+.cms-markdown h1,
+.cms-markdown h2,
+.cms-markdown h3,
+.cms-markdown h4 {
+  margin: 12px 0 8px;
+  font-size: 1.05em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cms-markdown ul,
+.cms-markdown ol {
+  margin: 0 0 8px;
+  padding-inline-start: 20px;
+}
+
+.cms-markdown blockquote {
+  margin: 0 0 8px;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  opacity: var(--v-medium-emphasis-opacity);
+}
+
+.cms-markdown code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background-color: rgba(var(--v-theme-on-surface), 0.08);
+  font-size: 0.875em;
+}
+
+.cms-markdown pre {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: rgba(var(--v-theme-on-surface), 0.04);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.cms-markdown pre code {
+  padding: 0;
+  background: none;
+}
+
+.cms-markdown table {
+  border-collapse: collapse;
+  margin: 0 0 8px;
+  font-size: 0.875em;
+}
+
+.cms-markdown th,
+.cms-markdown td {
+  padding: 4px 8px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  text-align: start;
+}
+
+.cms-markdown th {
+  font-weight: 600;
+  background-color: rgba(var(--v-theme-on-surface), 0.04);
+}

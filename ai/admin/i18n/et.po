@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Käivitatud käsitsi"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Leht"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Element"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Fail"
+
+msgctxt "agents"
+msgid "added"
+msgstr "lisatud"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "salvestatud"
+
+msgctxt "agents"
+msgid "published"
+msgstr "avaldatud"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "teisaldatud"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "kustutatud"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "jäädavalt kustutatud"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "taastatud"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "tõlgitud"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktiivne"
 
@@ -163,20 +207,12 @@ msgid "Error fetching agent runs"
 msgstr "Viga agendi käivituste toomisel"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "Tokeneid: %{count}"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} sisend, %{completion} väljund)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Vaata agentide mustandid üle:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Tööriistad: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Veel muudatusi: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
@@ -185,6 +221,50 @@ msgstr "Laadimine"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Agent pole veel käivitunud"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Üksikasju näeb ainult toimetaja, kelle nimel agent tegutses"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Agent alles töötab, üksikasjad kuvatakse, kui see on valmis"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Väljund puudub"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Salvestatud mustandid"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Käivitatud muudatustega kirjetes"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Tööriistad"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokenid"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Laadi rohkem käivitusi"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Veel muudatusi: %{count}"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Näita vähem"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Näita rohkem"
 
 msgctxt "agents"
 msgid "Agents"

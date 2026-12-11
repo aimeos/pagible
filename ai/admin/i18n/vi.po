@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Bắt đầu thủ công"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Trang"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Phần tử"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Tệp"
+
+msgctxt "agents"
+msgid "added"
+msgstr "đã thêm"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "đã lưu"
+
+msgctxt "agents"
+msgid "published"
+msgstr "đã xuất bản"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "đã di chuyển"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "đã xóa"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "đã xóa vĩnh viễn"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "đã khôi phục"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "đã dịch"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Hoạt động"
 
@@ -162,20 +206,12 @@ msgid "Error fetching agent runs"
 msgstr "Lỗi khi tải lượt chạy của tác nhân"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} token"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} đầu vào, %{completion} đầu ra)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Xem lại bản nháp của tác tử:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Công cụ: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} thay đổi khác"
 
 msgctxt "agents"
 msgid "Loading"
@@ -184,6 +220,50 @@ msgstr "Đang tải"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Tác nhân chưa chạy lần nào"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Chỉ biên tập viên mà tác tử đã thay mặt mới xem được chi tiết"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Tác tử vẫn đang làm việc, chi tiết sẽ hiển thị khi hoàn tất"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Không có kết quả"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Bản nháp đã lưu"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Bắt đầu bởi thay đổi ở"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Công cụ"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Token"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Tải thêm lần chạy"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} thay đổi khác"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Thu gọn"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Xem thêm"
 
 msgctxt "agents"
 msgid "Agents"

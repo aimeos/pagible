@@ -67,6 +67,50 @@ msgid "Started manually"
 msgstr "Palaists manuāli"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Lapa"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Elements"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Fails"
+
+msgctxt "agents"
+msgid "added"
+msgstr "pievienots"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "saglabāts"
+
+msgctxt "agents"
+msgid "published"
+msgstr "publicēts"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "pārvietots"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "dzēsts"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "neatgriezeniski dzēsts"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "atjaunots"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "tulkots"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktīvs"
 
@@ -164,20 +208,12 @@ msgid "Error fetching agent runs"
 msgstr "Kļūda, ielādējot aģenta palaišanas"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "Marķieri: %{count}"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} ievade, %{completion} izvade)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Pārskatīt aģentu melnrakstus:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Rīki: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Vēl izmaiņas: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
@@ -186,6 +222,50 @@ msgstr "Notiek ielāde"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Aģents vēl nav palaists"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Detaļas var redzēt tikai redaktors, kura vārdā aģents darbojās"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Aģents vēl strādā, detaļas tiks parādītas, kad tas būs pabeidzis"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Nav izvades"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Saglabātie melnraksti"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Palaists ar izmaiņām"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Rīki"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Marķieri"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Ielādēt vairāk izpildījumu"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Vēl izmaiņas: %{count}"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Rādīt mazāk"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Rādīt vairāk"
 
 msgctxt "agents"
 msgid "Agents"

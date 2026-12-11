@@ -67,6 +67,50 @@ msgid "Started manually"
 msgstr "Запущено вручну"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Сторінка"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Елемент"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Файл"
+
+msgctxt "agents"
+msgid "added"
+msgstr "додано"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "збережено"
+
+msgctxt "agents"
+msgid "published"
+msgstr "опубліковано"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "переміщено"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "видалено"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "видалено назавжди"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "відновлено"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "перекладено"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Активний"
 
@@ -164,20 +208,12 @@ msgid "Error fetching agent runs"
 msgstr "Помилка під час отримання запусків агента"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "Токенів: %{count}"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} вхід, %{completion} вихід)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Перевірити чернетки агентів:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Інструменти: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Ще змін: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
@@ -186,6 +222,50 @@ msgstr "Завантаження"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Агент ще не запускався"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Подробиці бачить лише редактор, від імені якого діяв агент"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Агент ще працює, подробиці буде показано після завершення"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Немає виводу"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Збережені чернетки"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Запущено змінами в"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Інструменти"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Токени"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Завантажити ще запуски"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Ще змін: %{count}"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Згорнути"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Показати більше"
 
 msgctxt "agents"
 msgid "Agents"

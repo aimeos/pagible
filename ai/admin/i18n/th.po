@@ -65,6 +65,50 @@ msgid "Started manually"
 msgstr "เริ่มด้วยตนเอง"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "หน้า"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "องค์ประกอบ"
+
+msgctxt "agents"
+msgid "File"
+msgstr "ไฟล์"
+
+msgctxt "agents"
+msgid "added"
+msgstr "เพิ่มแล้ว"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "บันทึกแล้ว"
+
+msgctxt "agents"
+msgid "published"
+msgstr "เผยแพร่แล้ว"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "ย้ายแล้ว"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "ลบแล้ว"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "ลบถาวรแล้ว"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "กู้คืนแล้ว"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "แปลแล้ว"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "ใช้งาน"
 
@@ -160,20 +204,12 @@ msgid "Error fetching agent runs"
 msgstr "เกิดข้อผิดพลาดในการดึงประวัติการทำงานของเอเจนต์"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} โทเค็น"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (อินพุต %{prompt}, เอาต์พุต %{completion})"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "ตรวจสอบฉบับร่างของเอเจนต์:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "เครื่องมือ: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "การเปลี่ยนแปลงอีก %{count} รายการ"
 
 msgctxt "agents"
 msgid "Loading"
@@ -182,6 +218,50 @@ msgstr "กำลังโหลด"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "เอเจนต์ยังไม่เคยทำงาน"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "เฉพาะผู้แก้ไขที่เอเจนต์ทำงานแทนเท่านั้นที่ดูรายละเอียดได้"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "เอเจนต์ยังทำงานอยู่ รายละเอียดจะแสดงเมื่อเสร็จสิ้น"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "ไม่มีผลลัพธ์"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "ฉบับร่างที่บันทึกไว้"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "เริ่มจากการเปลี่ยนแปลงของ"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "เครื่องมือ"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "โทเค็น"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "โหลดการทำงานเพิ่มเติม"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "การเปลี่ยนแปลงอีก %{count} รายการ"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "แสดงน้อยลง"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "แสดงเพิ่มเติม"
 
 msgctxt "agents"
 msgid "Agents"

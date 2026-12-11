@@ -65,6 +65,50 @@ msgid "Started manually"
 msgstr "بدأ يدويًا"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "صفحة"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "عنصر"
+
+msgctxt "agents"
+msgid "File"
+msgstr "ملف"
+
+msgctxt "agents"
+msgid "added"
+msgstr "أُضيف"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "حُفظ"
+
+msgctxt "agents"
+msgid "published"
+msgstr "نُشر"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "نُقل"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "حُذف"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "حُذف نهائيًا"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "استُعيد"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "تُرجم"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "نشط"
 
@@ -160,20 +204,12 @@ msgid "Error fetching agent runs"
 msgstr "خطأ في جلب عمليات تشغيل الوكيل"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} رمز"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} إدخال، %{completion} إخراج)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "مراجعة مسودات الوكلاء:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "الأدوات: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} تغييرات أخرى"
 
 msgctxt "agents"
 msgid "Loading"
@@ -182,6 +218,50 @@ msgstr "جارٍ التحميل"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "لم يعمل الوكيل بعد"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "لا يمكن رؤية التفاصيل إلا للمحرر الذي عمل الوكيل باسمه"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "لا يزال الوكيل يعمل، ستظهر التفاصيل عند الانتهاء"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "لا توجد مخرجات"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "المسودات المحفوظة"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "بدأ بسبب تغييرات على"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "الأدوات"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "الرموز"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "تحميل المزيد من التشغيلات"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} تغييرات أخرى"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "عرض أقل"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "عرض المزيد"
 
 msgctxt "agents"
 msgid "Agents"

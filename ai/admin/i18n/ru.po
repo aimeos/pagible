@@ -67,6 +67,50 @@ msgid "Started manually"
 msgstr "Запущен вручную"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Страница"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Элемент"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Файл"
+
+msgctxt "agents"
+msgid "added"
+msgstr "добавлено"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "сохранено"
+
+msgctxt "agents"
+msgid "published"
+msgstr "опубликовано"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "перемещено"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "удалено"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "удалено навсегда"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "восстановлено"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "переведено"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Активен"
 
@@ -164,20 +208,12 @@ msgid "Error fetching agent runs"
 msgstr "Ошибка при получении запусков агента"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "Токенов: %{count}"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} ввод, %{completion} вывод)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Проверить черновики агентов:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Инструменты: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Ещё изменений: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
@@ -186,6 +222,50 @@ msgstr "Загрузка"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Агент ещё не запускался"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Подробности видит только редактор, от имени которого действовал агент"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Агент ещё работает, подробности будут показаны после завершения"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Нет вывода"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Сохранённые черновики"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Запущен изменениями в"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Инструменты"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Токены"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Загрузить ещё запуски"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Ещё изменений: %{count}"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Свернуть"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Показать больше"
 
 msgctxt "agents"
 msgid "Agents"

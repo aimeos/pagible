@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Lancé manuellement"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Page"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Élément"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Fichier"
+
+msgctxt "agents"
+msgid "added"
+msgstr "ajouté"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "enregistré"
+
+msgctxt "agents"
+msgid "published"
+msgstr "publié"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "déplacé"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "supprimé"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "supprimé définitivement"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "restauré"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "traduit"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Actif"
 
@@ -165,20 +209,12 @@ msgid "Error fetching agent runs"
 msgstr "Erreur lors de la récupération des exécutions de l'agent"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} jetons"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} en entrée, %{completion} en sortie)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Vérifier les brouillons des agents :"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Outils : %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} autres modifications"
 
 msgctxt "agents"
 msgid "Loading"
@@ -187,6 +223,50 @@ msgstr "Chargement"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "L'agent ne s'est pas encore exécuté"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Seul le rédacteur au nom duquel l'agent a agi peut voir les détails"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "L'agent travaille encore, les détails s'affichent une fois terminé"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Aucun résultat"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Brouillons enregistrés"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Déclenché par des modifications de"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Outils"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Jetons"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Charger plus d'exécutions"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} autres modifications"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Afficher moins"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Afficher plus"
 
 msgctxt "agents"
 msgid "Agents"

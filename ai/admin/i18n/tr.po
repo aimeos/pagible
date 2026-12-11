@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Manuel başlatıldı"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Sayfa"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Öğe"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Dosya"
+
+msgctxt "agents"
+msgid "added"
+msgstr "eklendi"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "kaydedildi"
+
+msgctxt "agents"
+msgid "published"
+msgstr "yayınlandı"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "taşındı"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "silindi"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "kalıcı olarak silindi"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "geri yüklendi"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "çevrildi"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Etkin"
 
@@ -162,20 +206,12 @@ msgid "Error fetching agent runs"
 msgstr "Ajan çalıştırmaları getirilirken hata oluştu"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} token"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} girdi, %{completion} çıktı)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Ajan taslaklarını incele:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Araçlar: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "%{count} değişiklik daha"
 
 msgctxt "agents"
 msgid "Loading"
@@ -184,6 +220,50 @@ msgstr "Yükleniyor"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Ajan henüz çalışmadı"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Ayrıntıları yalnızca ajanın adına hareket ettiği editör görebilir"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Ajan hâlâ çalışıyor, ayrıntılar bittiğinde gösterilir"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Çıktı yok"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Kaydedilen taslaklar"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Şu değişikliklerle başlatıldı"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Araçlar"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Token'lar"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Daha fazla çalıştırma yükle"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "%{count} değişiklik daha"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Daha az göster"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Daha fazla göster"
 
 msgctxt "agents"
 msgid "Agents"

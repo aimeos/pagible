@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Handmatig gestart"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Pagina"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Element"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Bestand"
+
+msgctxt "agents"
+msgid "added"
+msgstr "toegevoegd"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "opgeslagen"
+
+msgctxt "agents"
+msgid "published"
+msgstr "gepubliceerd"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "verplaatst"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "verwijderd"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "definitief verwijderd"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "hersteld"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "vertaald"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Actief"
 
@@ -164,20 +208,12 @@ msgid "Error fetching agent runs"
 msgstr "Fout bij het ophalen van agentuitvoeringen"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} tokens"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} invoer, %{completion} uitvoer)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Concepten van agents controleren:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Tools: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Nog %{count} wijzigingen"
 
 msgctxt "agents"
 msgid "Loading"
@@ -186,6 +222,50 @@ msgstr "Laden"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "De agent is nog niet uitgevoerd"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Alleen de redacteur namens wie de agent handelde, kan de details zien"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "De agent is nog bezig, de details worden getoond als hij klaar is"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Geen uitvoer"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Opgeslagen concepten"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Gestart door wijzigingen aan"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Hulpmiddelen"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokens"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Meer uitvoeringen laden"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Nog %{count} wijzigingen"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Minder tonen"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Meer tonen"
 
 msgctxt "agents"
 msgid "Agents"

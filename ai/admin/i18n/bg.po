@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Стартирано ръчно"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Страница"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Елемент"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Файл"
+
+msgctxt "agents"
+msgid "added"
+msgstr "добавен"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "запазен"
+
+msgctxt "agents"
+msgid "published"
+msgstr "публикуван"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "преместен"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "изтрит"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "изтрит окончателно"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "възстановен"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "преведен"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Активен"
 
@@ -162,20 +206,12 @@ msgid "Error fetching agent runs"
 msgstr "Грешка при извличане на изпълненията на агента"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "Токени: %{count}"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} вход, %{completion} изход)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Преглед на черновите на агентите:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Инструменти: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Още промени: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
@@ -184,6 +220,51 @@ msgstr "Зареждане"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Агентът все още не е изпълняван"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr ""
+"Само редакторът, от чието име е действал агентът, може да види подробностите"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Агентът още работи, подробностите се показват, когато приключи"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Няма резултат"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Запазени чернови"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Стартиран от промени в"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Инструменти"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Токени"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Зареди още изпълнения"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Още промени: %{count}"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Покажи по-малко"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Покажи повече"
 
 msgctxt "agents"
 msgid "Agents"

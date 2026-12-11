@@ -65,6 +65,50 @@ msgid "Started manually"
 msgstr "Handmatig begin"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Bladsy"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Element"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Lêer"
+
+msgctxt "agents"
+msgid "added"
+msgstr "bygevoeg"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "gestoor"
+
+msgctxt "agents"
+msgid "published"
+msgstr "gepubliseer"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "geskuif"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "geskrap"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "permanent geskrap"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "herstel"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "vertaal"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktief"
 
@@ -163,20 +207,12 @@ msgid "Error fetching agent runs"
 msgstr "Kon nie agentlopies haal nie"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} tokens"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} invoer, %{completion} uitvoer)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Gaan agentkonsepte na:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Gereedskap: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Nog %{count} veranderinge"
 
 msgctxt "agents"
 msgid "Loading"
@@ -185,6 +221,51 @@ msgstr "Laai tans"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Die agent het nog nie geloop nie"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr ""
+"Slegs die redakteur as wie die agent opgetree het, kan die besonderhede sien"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Die agent werk nog, die besonderhede word gewys wanneer dit klaar is"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Geen uitvoer"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Gestoorde konsepte"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Begin deur veranderinge aan"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Gereedskap"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokens"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Laai meer lopies"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Nog %{count} veranderinge"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Wys minder"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Wys meer"
 
 msgctxt "agents"
 msgid "Agents"

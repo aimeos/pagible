@@ -66,6 +66,50 @@ msgid "Started manually"
 msgstr "Spuštěno ručně"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Stránka"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Prvek"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Soubor"
+
+msgctxt "agents"
+msgid "added"
+msgstr "přidáno"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "uloženo"
+
+msgctxt "agents"
+msgid "published"
+msgstr "publikováno"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "přesunuto"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "smazáno"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "trvale smazáno"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "obnoveno"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "přeloženo"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktivní"
 
@@ -162,20 +206,12 @@ msgid "Error fetching agent runs"
 msgstr "Chyba při načítání běhů agenta"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "Tokeny: %{count}"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} vstup, %{completion} výstup)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Zkontrolovat koncepty agentů:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Nástroje: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Další změny: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
@@ -184,6 +220,50 @@ msgstr "Načítání"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Agent zatím neběžel"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Podrobnosti vidí jen redaktor, za kterého agent jednal"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Agent stále pracuje, podrobnosti se zobrazí po dokončení"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Žádný výstup"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Uložené koncepty"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Spuštěno změnami v"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Nástroje"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokeny"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Načíst další běhy"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Další změny: %{count}"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Zobrazit méně"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Zobrazit více"
 
 msgctxt "agents"
 msgid "Agents"

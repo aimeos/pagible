@@ -153,10 +153,16 @@ class RunAgent implements ShouldQueue
                     $this->transition( $run );
                 }
 
-                $this->acting( fn() => Runner::run( $agent, $run ) );
-
-                $run->forceFill( ['status' => AgentRun::DONE, 'finished_at' => now()] );
-                $this->transition( $run );
+                try
+                {
+                    $this->acting( fn() => Runner::run( $agent, $run ) );
+                    $run->forceFill( ['status' => AgentRun::DONE, 'finished_at' => now()] );
+                }
+                finally
+                {
+                    // the drafts saved before a failure are shown in the run too
+                    $this->transition( $run );
+                }
             } );
         }
         catch( \Throwable $e )

@@ -67,6 +67,50 @@ msgid "Started manually"
 msgstr "Ručno pokrenuto"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "Stranica"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "Element"
+
+msgctxt "agents"
+msgid "File"
+msgstr "Datoteka"
+
+msgctxt "agents"
+msgid "added"
+msgstr "dodano"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "spremljeno"
+
+msgctxt "agents"
+msgid "published"
+msgstr "objavljeno"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "premješteno"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "izbrisano"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "trajno izbrisano"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "vraćeno"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "prevedeno"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "Aktivan"
 
@@ -163,20 +207,12 @@ msgid "Error fetching agent runs"
 msgstr "Pogreška pri dohvaćanju pokretanja agenta"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "Tokeni: %{count}"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} ulaz, %{completion} izlaz)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "Pregledaj skice agenata:"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "Alati: %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "Dodatne promjene: %{count}"
 
 msgctxt "agents"
 msgid "Loading"
@@ -185,6 +221,50 @@ msgstr "Učitavanje"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "Agent još nije pokrenut"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "Pojedinosti može vidjeti samo urednik u čije je ime agent djelovao"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "Agent još radi, pojedinosti se prikazuju kad završi"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "Nema rezultata"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "Spremljene skice"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "Pokrenuto promjenama na"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "Alati"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "Tokeni"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "Učitaj još pokretanja"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "Dodatne promjene: %{count}"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "Prikaži manje"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "Prikaži više"
 
 msgctxt "agents"
 msgid "Agents"

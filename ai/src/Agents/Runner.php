@@ -75,7 +75,7 @@ final class Runner
         $prisma = AiClient::prompt( $op, $system, Toolset::assist(), $steps, Toolset::DISCOVERY, 'agent' );
         $prompt = self::prompt( $agent, $run );
 
-        $response = self::track( fn() => AiClient::lifted(
+        $response = self::track( $run, fn() => AiClient::lifted(
             fn() => $prisma->write( $prompt, [], AiClient::options( $op ) ),
             $steps
         ) );
@@ -135,17 +135,18 @@ final class Runner
 
 
     /**
-     * Executes the callback as agent and notes if it changed content.
+     * Executes the callback as agent and stores the items it changed in the run, also if it failed.
      *
      * Retries start the agent from scratch without knowing what the failed attempt did, so they would
      * repeat its changes. Retryable errors after content was changed fail the run instead.
      *
      * @template T
+     * @param AgentRun $run Current run, gets the changed items
      * @param \Closure(): T $fn Callback running the agent
      * @return T Return value of the callback
      * @throws Exception If a retryable error occurs after the agent changed content
      */
-    private static function track( \Closure $fn ) : mixed
+    private static function track( AgentRun $run, \Closure $fn ) : mixed
     {
         $attributes = request()->attributes;
         $previous = array_intersect_key( $attributes->all(), [Watch::SOURCE => 1, Utils::EDITOR => 1] );
@@ -165,6 +166,7 @@ final class Runner
 
             throw $e;
         } finally {
+            $run->changes = $changes->items() ?: null;
             $attributes->remove( Watch::SOURCE );
             $attributes->remove( Utils::EDITOR );
             $attributes->add( $previous );

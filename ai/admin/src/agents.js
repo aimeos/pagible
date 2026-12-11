@@ -6,6 +6,10 @@ export const DROP_BATCH = 500;
 // milliseconds between the list updates while agents are running
 export const POLL_INTERVAL = 15000;
 
+// runs loaded at once, the server returns at most 100
+export const RUNS_PAGE = 20;
+export const RUNS_MAX = 100;
+
 // agent settings until the server returned them
 export const serverDefaults = () => ({ enabled: true, actions: [], events: [], editor: "" });
 
@@ -56,6 +60,7 @@ export function toRun(run) {
   return {
     ...run,
     items: json(run.items),
+    changes: json(run.changes),
     steps: json(run.steps),
     usage: json(run.usage),
   };
@@ -125,6 +130,47 @@ export function triggerText($pgettext, trigger) {
     event: $pgettext("agents", "Content changes"),
     manual: $pgettext("agents", "Started manually"),
   }[trigger] || trigger || "";
+}
+
+/**
+ * Translated name of the content type of a changed item
+ *
+ * @param {Function} $pgettext Translation function of the component
+ * @param {String} type Content type reported by the server
+ * @returns {String} Translated type
+ */
+export function itemTypeText($pgettext, type) {
+  return {
+    page: $pgettext("agents", "Page"),
+    element: $pgettext("agents", "Element"),
+    file: $pgettext("agents", "File"),
+  }[type] || type || "";
+}
+
+/**
+ * Translated change of a changed item
+ *
+ * @param {Function} $pgettext Translation function of the component
+ * @param {String} action Change reported by the server
+ * @returns {String} Translated change
+ */
+export function actionText($pgettext, action) {
+  return {
+    added: $pgettext("agents", "added"),
+    saved: $pgettext("agents", "saved"),
+    published: $pgettext("agents", "published"),
+    moved: $pgettext("agents", "moved"),
+    dropped: $pgettext("agents", "deleted"),
+    purged: $pgettext("agents", "deleted permanently"),
+    restored: $pgettext("agents", "restored"),
+    translated: $pgettext("agents", "translated"),
+  }[action] || action || "";
+}
+
+// admin route of a changed item, NULL for unknown types
+export function itemRoute(item) {
+  const path = { page: "/pages/", element: "/elements/", file: "/files/" }[item.type];
+  return path && item.id ? path + item.id : null;
 }
 
 // theme color of a run status

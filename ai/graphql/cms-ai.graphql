@@ -109,6 +109,8 @@ type CmsAgentRun {
   items: JSON
   "Number of changed items not passed to the run"
   skipped: Int!
+  "Items changed by the agent during the run"
+  changes: JSON
   "Answer of the agent"
   output: String
   "Tool calls of the agent"
@@ -116,6 +118,8 @@ type CmsAgentRun {
   error: String
   "Used prompt, completion and total tokens"
   usage: JSON
+  "Items, changes, output, steps and error are removed because the run didn't act as the current user"
+  restricted: Boolean! @method(name: "isRestricted")
   created_at: DateTime
   finished_at: DateTime
 }
@@ -145,8 +149,8 @@ extend type Query {
   cmsAgents: [CmsAgent!]! @guard @cmsPermission(action: "agent:view") @throttle(name: "cms-graphql")
     @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AgentResolver@search")
 
-  "Get the latest 20 runs of an agent, newest first"
-  cmsAgentRuns(agent: ID! @rules(apply: ["max:36"])): [CmsAgentRun!]! @guard @cmsPermission(action: "agent:view") @throttle(name: "cms-graphql")
+  "Get the latest runs of an agent, newest first, 20 by default and at most 100"
+  cmsAgentRuns(agent: ID! @rules(apply: ["max:36"]), limit: Int = 20 @rules(apply: ["integer", "min:1", "max:100"])): [CmsAgentRun!]! @guard @cmsPermission(action: "agent:view") @throttle(name: "cms-graphql")
     @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\AgentResolver@runs")
 
   "Get the agent settings of the server"

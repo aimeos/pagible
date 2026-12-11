@@ -65,6 +65,50 @@ msgid "Started manually"
 msgstr "បានចាប់ផ្តើមដោយដៃ"
 
 msgctxt "agents"
+msgid "Page"
+msgstr "ទំព័រ"
+
+msgctxt "agents"
+msgid "Element"
+msgstr "ធាតុ"
+
+msgctxt "agents"
+msgid "File"
+msgstr "ឯកសារ"
+
+msgctxt "agents"
+msgid "added"
+msgstr "បានបន្ថែម"
+
+msgctxt "agents"
+msgid "saved"
+msgstr "បានរក្សាទុក"
+
+msgctxt "agents"
+msgid "published"
+msgstr "បានផ្សព្វផ្សាយ"
+
+msgctxt "agents"
+msgid "moved"
+msgstr "បានផ្លាស់ទី"
+
+msgctxt "agents"
+msgid "deleted"
+msgstr "បានលុប"
+
+msgctxt "agents"
+msgid "deleted permanently"
+msgstr "បានលុបជាអចិន្ត្រៃយ៍"
+
+msgctxt "agents"
+msgid "restored"
+msgstr "បានស្ដារ"
+
+msgctxt "agents"
+msgid "translated"
+msgstr "បានបកប្រែ"
+
+msgctxt "agents"
 msgid "Active"
 msgstr "សកម្ម"
 
@@ -161,20 +205,12 @@ msgid "Error fetching agent runs"
 msgstr "កំហុសក្នុងការទាញយកប្រវត្តិដំណើរការរបស់ភ្នាក់ងារ"
 
 msgctxt "agents"
-msgid "%{count} tokens"
-msgstr "%{count} តូខឹន"
+msgid "%{total} (%{prompt} input, %{completion} output)"
+msgstr "%{total} (%{prompt} បញ្ចូល, %{completion} លទ្ធផល)"
 
 msgctxt "agents"
 msgid "Review agent drafts:"
 msgstr "ពិនិត្យសេចក្តីព្រាងរបស់ភ្នាក់ងារ៖"
-
-msgctxt "agents"
-msgid "Tools: %{tools}"
-msgstr "ឧបករណ៍៖ %{tools}"
-
-msgctxt "agents"
-msgid "%{count} more changes"
-msgstr "ការផ្លាស់ប្តូរ %{count} ទៀត"
 
 msgctxt "agents"
 msgid "Loading"
@@ -183,6 +219,50 @@ msgstr "កំពុងផ្ទុក"
 msgctxt "agents"
 msgid "The agent didn't run yet"
 msgstr "ភ្នាក់ងារមិនទាន់បានដំណើរការនៅឡើយទេ"
+
+msgctxt "agents"
+msgid "Only the editor the agent acted as can see the details"
+msgstr "មានតែអ្នកកែសម្រួលដែលភ្នាក់ងារបានធ្វើសកម្មភាពជំនួសប៉ុណ្ណោះ ដែលអាចមើលព័ត៌មានលម្អិតបាន"
+
+msgctxt "agents"
+msgid "The agent is still working, the details are shown when it's finished"
+msgstr "ភ្នាក់ងារនៅតែកំពុងធ្វើការ ព័ត៌មានលម្អិតនឹងបង្ហាញនៅពេលបញ្ចប់"
+
+msgctxt "agents"
+msgid "No output"
+msgstr "គ្មានលទ្ធផល"
+
+msgctxt "agents"
+msgid "Saved drafts"
+msgstr "សេចក្ដីព្រាងដែលបានរក្សាទុក"
+
+msgctxt "agents"
+msgid "Started by changes to"
+msgstr "ចាប់ផ្ដើមដោយការផ្លាស់ប្ដូរលើ"
+
+msgctxt "agents"
+msgid "Tools"
+msgstr "ឧបករណ៍"
+
+msgctxt "agents"
+msgid "Tokens"
+msgstr "តូខឹន"
+
+msgctxt "agents"
+msgid "Load more runs"
+msgstr "ផ្ទុកការដំណើរការបន្ថែម"
+
+msgctxt "agents"
+msgid "%{count} more changes"
+msgstr "ការផ្លាស់ប្តូរ %{count} ទៀត"
+
+msgctxt "agents"
+msgid "Show less"
+msgstr "បង្ហាញតិច"
+
+msgctxt "agents"
+msgid "Show more"
+msgstr "បង្ហាញច្រើនទៀត"
 
 msgctxt "agents"
 msgid "Agents"

@@ -57,6 +57,7 @@ return new class extends Migration
             $table->string( 'trigger', 10 );
             $table->integer( 'skipped' )->default( 0 );
             $table->json( 'items' )->nullable();
+            $table->json( 'changes' )->nullable();
             $table->mediumText( 'output' )->nullable();
             $table->json( 'steps' )->nullable();
             $table->text( 'error' )->nullable();
