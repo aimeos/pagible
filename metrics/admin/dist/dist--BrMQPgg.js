@@ -1,4 +1,4 @@
-import { Chart as e, LineController as t } from "./chart-DmuErpZv.js";
+import { Chart as e, LineController as t } from "./chart-lzT7oCMJ.js";
 import { defineComponent as n, h as r, isProxy as i, nextTick as a, onMounted as o, onUnmounted as s, ref as c, shallowRef as l, toRaw as u, version as d, watch as f } from "vue";
 // ../../node_modules/vue-chartjs/dist/index.js
 var p = {
@@ -41,38 +41,53 @@ function _(e) {
 	return i(e) ? u(e) : e;
 }
 function v(e) {
+	if (typeof e != "object" || !e) return !1;
+	let t = Object.getPrototypeOf(e);
+	return t === Object.prototype || t === null;
+}
+function y(e) {
+	let t = _(e);
+	if (Array.isArray(t)) return t.map((e) => y(e));
+	if (v(t)) {
+		let e = {};
+		for (let n of Object.keys(t)) e[n] = y(t[n]);
+		return e;
+	}
+	return t;
+}
+function b(e) {
 	let t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : e;
 	return i(t) ? new Proxy(e, {}) : e;
 }
-function y(e, t) {
+function x(e, t) {
 	let n = e.options;
 	n && t && Object.assign(n, t);
 }
-function b(e, t) {
-	e.labels = t;
+function S(e, t) {
+	e.labels = y(t);
 }
-function x(e, t, n) {
+function C(e, t, n) {
 	let r = [];
 	e.datasets = t.map((t) => {
-		let i = e.datasets.find((e) => e[n] === t[n]);
-		return !i || !t.data || r.includes(i) ? { ...t } : (r.push(i), Object.assign(i, t), i);
+		let i = y(t), a = e.datasets.find((e) => e[n] === i[n]);
+		return !a || !i.data || r.includes(a) ? { ...i } : (r.push(a), Object.assign(a, i), a);
 	});
 }
-function S(e, t) {
+function w(e, t) {
 	let n = {
 		labels: [],
 		datasets: []
 	};
-	return b(n, e.labels), x(n, e.datasets, t), n;
+	return S(n, e.labels), C(n, e.datasets, t), n;
 }
-var C = n({
+var T = n({
 	props: h,
 	setup(t, n) {
 		let { expose: i, slots: d } = n, p = c(null), m = l(null);
 		i({ chart: m });
 		let h = () => {
 			if (!p.value) return;
-			let { type: n, data: r, options: i, plugins: a, datasetIdKey: o } = t, s = v(S(r, o), r);
+			let { type: n, data: r, options: i, plugins: a, datasetIdKey: o } = t, s = b(w(r, o), r);
 			m.value = new e(p.value, {
 				type: n,
 				data: s,
@@ -84,23 +99,19 @@ var C = n({
 			e && (t.destroyDelay > 0 ? setTimeout(() => {
 				e.destroy(), m.value = null;
 			}, t.destroyDelay) : (e.destroy(), m.value = null));
-		}, C = (e) => {
+		}, v = (e) => {
 			e.update(t.updateMode);
 		};
 		return o(h), s(g), f([() => t.options, () => t.data], (e, n) => {
-			let [r, i] = e, [o, s] = n, c = u(m.value);
-			if (!c) return;
-			let l = !1;
+			let [r, i] = e, [o] = n, s = u(m.value);
+			if (!s) return;
+			let c = !1;
 			if (r) {
 				let e = _(r), t = _(o);
-				e && e !== t && (y(c, e), l = !0);
+				e && e !== t && (x(s, e), c = !0);
 			}
-			if (i) {
-				let e = _(i.labels), n = _(s.labels), r = _(i.datasets), a = _(s.datasets);
-				e !== n && (b(c.config.data, e), l = !0), r && r !== a && (x(c.config.data, r, t.datasetIdKey), l = !0);
-			}
-			l && a(() => {
-				C(c);
+			i && (S(s.config.data, _(i.labels)), C(s.config.data, _(i.datasets), t.datasetIdKey), c = !0), c && a(() => {
+				m.value === s && v(s);
 			});
 		}, { deep: !0 }), () => r("canvas", {
 			role: "img",
@@ -110,7 +121,7 @@ var C = n({
 		}, [r("p", {}, [d.default ? d.default() : ""])]);
 	}
 });
-function w(t, i) {
+function E(t, i) {
 	return e.register(i), n({
 		props: p,
 		setup(e, n) {
@@ -121,12 +132,12 @@ function w(t, i) {
 			let s = (e) => {
 				o.value = e;
 			};
-			return () => r(C, g({ ref: s }, {
+			return () => r(T, g({ ref: s }, {
 				type: t,
 				...e
 			}));
 		}
 	});
 }
-var T = /* #__PURE__ */ w("line", t);
-export { T as Line };
+var D = /* #__PURE__ */ E("line", t);
+export { D as Line };

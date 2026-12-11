@@ -185,8 +185,8 @@ function I(c, l, d, g, _, v) {
 				"aria-label": c.$pgettext("webhooks", "Active"),
 				hint: c.$pgettext("webhooks", "Inactive webhooks receive no events and their queued deliveries are dropped"),
 				color: "primary",
-				"hide-details": "auto",
-				inset: ""
+				density: "compact",
+				"hide-details": "auto"
 			}, null, 8, [
 				"modelValue",
 				"aria-label",
