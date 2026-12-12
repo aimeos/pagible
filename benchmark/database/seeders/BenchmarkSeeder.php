@@ -75,7 +75,7 @@ class BenchmarkSeeder
         $grammar = $db->getQueryGrammar();
 
         $tables = [
-            'cms_pages', 'cms_page_variants', 'cms_versions', 'cms_elements', 'cms_files',
+            'cms_pages', 'cms_page_variants', 'cms_page_access', 'cms_versions', 'cms_elements', 'cms_files',
             'cms_page_file', 'cms_page_element', 'cms_version_file', 'cms_version_element',
         ];
 
@@ -129,15 +129,16 @@ class BenchmarkSeeder
         $pivotPageElement = [];
         $pivotVersionFile = [];
         $pivotVersionElement = [];
+        $access = [];
 
         $midIndex = (int) floor( $actualTotal / 2 );
         $lft = 1;
         $pageIndex = 0;
         $fileIndex = 0;
 
-        $flush = function() use ( &$pages, &$versions, &$pivotPageFile, &$pivotPageElement, &$pivotVersionFile, &$pivotVersionElement ) {
-            $this->insertRows( compact( 'pages', 'versions', 'pivotPageFile', 'pivotPageElement', 'pivotVersionFile', 'pivotVersionElement' ) );
-            $pages = $versions = $pivotPageFile = $pivotPageElement = $pivotVersionFile = $pivotVersionElement = [];
+        $flush = function() use ( &$pages, &$versions, &$pivotPageFile, &$pivotPageElement, &$pivotVersionFile, &$pivotVersionElement, &$access ) {
+            $this->insertRows( compact( 'pages', 'versions', 'pivotPageFile', 'pivotPageElement', 'pivotVersionFile', 'pivotVersionElement', 'access' ) );
+            $pages = $versions = $pivotPageFile = $pivotPageElement = $pivotVersionFile = $pivotVersionElement = $access = [];
         };
 
         // Root page
@@ -263,6 +264,15 @@ class BenchmarkSeeder
                     $pivotVersionFile[] = ['version_id' => $l3VersionId, 'file_id' => $l3Fid];
                     $pivotVersionElement[] = ['version_id' => $l3VersionId, 'element_id' => $elementIds[$pageIndex % $elementCount]];
 
+                    // every tenth page is restricted, with and without translation, but only leaf pages
+                    // so the category with its subtree used by the page benchmarks stays public
+                    if( in_array( $pageIndex % 20, [5, 16], true ) ) {
+                        $access[] = [
+                            'page_id' => $l3Id, 'tenant_id' => $this->tenantId, 'value' => 'members',
+                            'editor' => $this->editor, 'created_at' => $now, 'updated_at' => $now,
+                        ];
+                    }
+
                     $lft += 2;
                     $fileIndex++;
                     $pageIndex++;
@@ -305,6 +315,7 @@ class BenchmarkSeeder
         $rows = $this->translations( $rows );
 
         $tables = [
+            'cms_page_access' => $rows['access'] ?? [],
             'cms_versions' => $rows['versions'],
             'cms_page_file' => $rows['pivotPageFile'],
             'cms_page_element' => $rows['pivotPageElement'],
