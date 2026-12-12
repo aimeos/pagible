@@ -180,12 +180,6 @@ msgstr "Az ingatlan irányítószáma"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Ár"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Az ingatlan vételára vagy bérleti díja"

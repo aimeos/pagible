@@ -180,12 +180,6 @@ msgstr "CAP dell'immobile"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Prezzo"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Prezzo di acquisto o affitto dell'immobile"

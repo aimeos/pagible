@@ -180,12 +180,6 @@ msgstr "物件の郵便番号"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "価格"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "物件の購入価格または賃料"

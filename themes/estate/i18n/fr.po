@@ -180,12 +180,6 @@ msgstr "Code postal du bien"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Prix"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Prix d'achat ou loyer du bien"

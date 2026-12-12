@@ -180,12 +180,6 @@ msgstr "Poštanski broj nekretnine"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Cijena"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Kupovna cijena ili najamnina nekretnine"

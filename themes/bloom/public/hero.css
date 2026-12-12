@@ -1,0 +1,184 @@
+/**
+ * Bloom Theme - Split hero with a large arched photo bleeding to the edge
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--pico-background-color);
+}
+
+.hero > .container {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    max-width: 1320px !important;
+    padding: clamp(4rem, 8vw, 6.5rem) 1rem;
+    text-align: center;
+}
+
+.hero > .container:has(.second) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    min-height: min(48rem, calc(100vh - 5rem));
+    padding-block: clamp(3rem, 6vw, 5rem);
+    text-align: start;
+}
+
+.hero .first {
+    position: relative;
+    z-index: 1;
+    max-width: 40rem;
+    margin-inline: auto;
+}
+
+.hero > .container:has(.second) .first {
+    margin-inline: 0;
+}
+
+.hero .subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.hero .subtitle::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50% 0;
+    background: var(--pico-primary);
+}
+
+.hero .title {
+    margin-bottom: 1.5rem;
+    color: var(--pico-h1-color);
+    font-size: clamp(2.9rem, 6vw, 5.5rem);
+    line-height: 1.02;
+    text-align: inherit;
+}
+
+.hero .cms-text {
+    max-width: 34rem;
+    color: var(--pico-muted-color);
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    line-height: 1.7;
+}
+
+.hero > .container:not(:has(.second)) .cms-text {
+    margin-inline: auto;
+}
+
+.hero .cms-text p {
+    color: inherit;
+}
+
+.hero .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+}
+
+.hero > .container:not(:has(.second)) .actions {
+    justify-content: center;
+}
+
+/* Arched photo, extended to the right edge of the viewport */
+
+.hero .second {
+    position: relative;
+    align-self: stretch;
+    min-height: 32rem;
+    margin-inline-end: calc(-1rem - max(0px, (100vw - 1320px) / 2));
+    overflow: hidden;
+    border-radius: 999px 0 0 0 / 50% 0 0 0;
+    background: var(--pico-muted-background-color);
+}
+
+[dir=rtl] .hero .second {
+    border-radius: 0 999px 0 0 / 0 50% 0 0;
+}
+
+.hero .second picture,
+.hero .second img,
+.hero .second video,
+.hero .hero-slide,
+.hero .slider-container {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hero .second > picture,
+.hero .second > video {
+    position: absolute;
+    inset: 0;
+}
+
+.hero .second img,
+.hero .second video {
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.hero .slider-container img {
+    aspect-ratio: auto;
+}
+
+.hero > .container > picture.background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hero > .container > picture.background img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    opacity: 0.12;
+}
+
+@media (max-width: 767px) {
+    .hero > .container:has(.second) {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        padding: 1.5rem 1rem 3.5rem;
+        text-align: center;
+    }
+
+    .hero > .container:has(.second) .first {
+        margin-inline: auto;
+    }
+
+    .hero > .container:has(.second) .cms-text {
+        margin-inline: auto;
+    }
+
+    .hero > .container:has(.second) .actions {
+        justify-content: center;
+    }
+
+    .hero .second {
+        order: -1;
+        min-height: 24rem;
+        margin-inline: 0;
+        border-radius: 999px 999px var(--pico-border-radius) var(--pico-border-radius) / 12rem 12rem var(--pico-border-radius) var(--pico-border-radius);
+    }
+
+    [dir=rtl] .hero .second {
+        border-radius: 999px 999px var(--pico-border-radius) var(--pico-border-radius) / 12rem 12rem var(--pico-border-radius) var(--pico-border-radius);
+    }
+}

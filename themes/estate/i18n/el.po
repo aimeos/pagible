@@ -180,12 +180,6 @@ msgstr "Ταχυδρομικός κώδικας του ακινήτου"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Τιμή"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Τιμή αγοράς ή ενοίκιο του ακινήτου"

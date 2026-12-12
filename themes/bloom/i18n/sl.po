@@ -1,0 +1,226 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sl\n"
+
+#. content.offers
+#: schema.json
+msgctxt "st"
+msgid "Offers"
+msgstr ""
+
+#. content.offers
+#: schema.json
+msgctxt "sd"
+msgid "Large product photos with prices, reduced prices, sale badges and an end date for seasonal offers"
+msgstr ""
+
+#. content.offers.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. the season or occasion"
+msgstr ""
+
+#. content.offers.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the offers"
+msgstr ""
+
+#. content.offers.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional introduction shown below the headline"
+msgstr ""
+
+#. content.offers.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show all offers in a grid or the first offer as a large feature"
+msgstr ""
+
+#. content.offers.layout
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr ""
+
+#. content.offers.layout
+#: schema.json
+msgctxt "op"
+msgid "Feature"
+msgstr ""
+
+#. content.offers.items
+#: schema.json
+msgctxt "fn"
+msgid "Offers"
+msgstr ""
+
+#. content.offers.items
+#: schema.json
+msgctxt "fh"
+msgid "Products offered, expired offers are hidden automatically"
+msgstr ""
+
+#. content.offers.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Large photo of the product, portrait format works best"
+msgstr ""
+
+#. content.offers.items.name
+#: schema.json
+msgctxt "fn"
+msgid "Product"
+msgstr ""
+
+#. content.offers.items.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the product, e.g. a bouquet or plant"
+msgstr ""
+
+#. content.offers.items.text
+#: schema.json
+msgctxt "fh"
+msgid "Short description of the flowers, size or care"
+msgstr ""
+
+#. content.offers.items.price
+#: schema.json
+msgctxt "fh"
+msgid "Current price of the product"
+msgstr ""
+
+#. content.offers.items.regular
+#: schema.json
+msgctxt "fn"
+msgid "Regular price"
+msgstr ""
+
+#. content.offers.items.regular
+#: schema.json
+msgctxt "fh"
+msgid "Former price shown crossed out, leave empty if not reduced"
+msgstr ""
+
+#. content.offers.items.unit
+#: schema.json
+msgctxt "fh"
+msgid "Unit shown next to the price, e.g. per bunch or per stem"
+msgstr ""
+
+#. content.offers.items.badge
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr ""
+
+#. content.offers.items.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. New or -20%"
+msgstr ""
+
+#. content.offers.items.until
+#: schema.json
+msgctxt "fn"
+msgid "Offer ends"
+msgstr ""
+
+#. content.offers.items.until
+#: schema.json
+msgctxt "fh"
+msgid "Last day of the offer, the offer is hidden afterwards"
+msgstr ""
+
+#. content.offers.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page or link to order the product"
+msgstr ""
+
+#. content.offers.items.button
+#: schema.json
+msgctxt "fn"
+msgid "Button text"
+msgstr ""
+
+#. content.offers.items.button
+#: schema.json
+msgctxt "fh"
+msgid "Text of the order button, e.g. Order now"
+msgstr ""
+
+#. config.florist
+#: schema.json
+msgctxt "st"
+msgid "bloom::florist"
+msgstr ""
+
+#. config.florist.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the flower shop"
+msgstr ""
+
+#. config.florist.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for orders, weddings and events"
+msgstr ""
+
+#. config.florist.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Same-day delivery for orders until 12 noon"
+msgstr ""
+
+#. config.florist.order
+#: schema.json
+msgctxt "fn"
+msgid "Order link"
+msgstr "Povezava za naročilo"
+
+#. config.florist.order
+#: schema.json
+msgctxt "fh"
+msgid "Link to the shop or order page, shown as a button in the header"
+msgstr ""
+
+#. config.florist.area
+#: schema.json
+msgctxt "fn"
+msgid "Delivery area"
+msgstr ""
+
+#. config.florist.area
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of towns or districts you deliver to"
+msgstr ""
+
+#. config.florist.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Orders for Mother's Day until Friday noon."
+msgstr ""
+
+#. config.florist.action-bar
+#: schema.json
+msgctxt "fh"
+msgid "Show call and order buttons at the bottom of the screen on phones"
+msgstr "Na telefonih prikaži gumba za klic in naročilo na dnu zaslona"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "bloom::theme"
+msgstr "Tema"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "bloom::theme-dark"
+msgstr ""

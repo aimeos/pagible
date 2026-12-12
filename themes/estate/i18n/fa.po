@@ -180,12 +180,6 @@ msgstr "کد پستی ملک"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "قیمت"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "قیمت خرید یا اجاره ملک"

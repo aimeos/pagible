@@ -35,12 +35,6 @@ msgstr ""
 
 #. content.menu.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Precio"
-
-#. content.menu.price
-#: schema.json
 msgctxt "fh"
 msgid "Price including the currency, e.g. €89 or from €65"
 msgstr ""

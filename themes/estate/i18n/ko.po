@@ -180,12 +180,6 @@ msgstr "매물의 우편번호"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "가격"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "매물의 매매가 또는 임대료"

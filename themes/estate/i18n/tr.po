@@ -180,12 +180,6 @@ msgstr "Mülkün posta kodu"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Fiyat"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Mülkün satış fiyatı veya kirası"

@@ -180,12 +180,6 @@ msgstr "Postcode van het pand"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Prijs"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Aankoopprijs of huur van het pand"
