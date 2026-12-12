@@ -286,8 +286,7 @@ class PageBuilder extends Builder
      */
     public function countable() : bool
     {
-        return !$this->derived || ( !$this->groups && !$this->havings && !$this->unions && !$this->joins
-            && !$this->distinct && self::pageColumns( $this->wheres ) );
+        return !$this->derived || $this->pageCountable();
     }
 
 
@@ -300,7 +299,7 @@ class PageBuilder extends Builder
      */
     public function count( $columns = '*' )
     {
-        if( $columns === '*' && $this->derived && $this->countable() ) {
+        if( $columns === '*' && $this->pageCountable() ) {
             return $this->pageCount()->count();
         }
 
@@ -479,7 +478,7 @@ class PageBuilder extends Builder
      */
     protected function runPaginationCountQuery( $columns = ['*'] )
     {
-        if( $columns === ['*'] && $this->derived && $this->countable() )
+        if( $columns === ['*'] && $this->pageCountable() )
         {
             return $this->pageCount()->runPaginationCountQuery( $columns );
         }
@@ -489,7 +488,24 @@ class PageBuilder extends Builder
 
 
     /**
-     * Returns a query counting the pages instead of the rows of the language fallback.
+     * Tests if the pages can be counted instead of the rows of the page view.
+     *
+     * Each page has exactly one row in the language fallback and one source variant, which can't be trashed
+     * (unique page, language and tenant), so the rows are counted from the pages table if the query only
+     * filters by page columns.
+     *
+     * @return bool TRUE if counting the pages returns the number of rows, FALSE if not
+     */
+    protected function pageCountable() : bool
+    {
+        return ( $this->derived || ( $this->variant[0] ?? null ) === 'source' )
+            && !$this->groups && !$this->havings && !$this->unions && !$this->joins && !$this->distinct
+            && self::pageColumns( $this->wheres );
+    }
+
+
+    /**
+     * Returns a query counting the pages instead of the rows of the page view.
      *
      * @return static Query on the cms_pages table with the conditions of this query
      */

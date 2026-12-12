@@ -1366,6 +1366,37 @@ class VariantTest extends CoreTestAbstract
     }
 
 
+    public function testSourceCount()
+    {
+        config( ['cms.locales' => ['en', 'de']] );
+
+        $pages = [$this->page(), $this->page(), $this->page()];
+        $ids = array_map( fn( $page ) => $page->id, $pages );
+
+        Variants::add( $ids[0], 'de', $this->user );
+        Variants::add( $ids[1], 'de', $this->user );
+        PageVariant::where( 'page_id', $ids[0] )->where( 'lang', 'en' )->update( ['status' => 1] );
+
+        $conn = PageView::query()->getConnection();
+        $pagesTable = $conn->getQueryGrammar()->wrapTable( 'cms_pages' );
+        $sql = fn( $fn ) => $conn->pretend( $fn )[0]['query'];
+
+        // each page has one source variant, so the pages are counted instead of the rows of the view
+        foreach( [fn() => PageView::query(), fn() => PageView::language( null )] as $query )
+        {
+            $this->assertEquals( 3, $query()->whereIn( 'id', $ids )->count() );
+            $this->assertEquals( 3, $query()->whereIn( 'id', $ids )->paginate( 2 )->total() );
+            $this->assertStringContainsString( $pagesTable, $sql( fn() => $query()->whereIn( 'id', $ids )->count() ) );
+            $this->assertStringContainsString( $pagesTable, $sql( fn() => $query()->whereIn( 'id', $ids )->paginate( 2 ) ) );
+        }
+
+        // conditions on variant columns count the rows of the view
+        $this->assertStringNotContainsString( $pagesTable, $sql( fn() => PageView::query()->whereIn( 'id', $ids )->where( 'status', 1 )->count() ) );
+        $this->assertEquals( 1, PageView::query()->whereIn( 'id', $ids )->where( 'status', 1 )->count() );
+        $this->assertEquals( 2, PageView::language( 'de' )->whereIn( 'id', $ids )->count() );
+    }
+
+
     public function testFallbackCountRandom()
     {
         config( ['cms.locales' => ['en', 'de', 'de-CH']] );

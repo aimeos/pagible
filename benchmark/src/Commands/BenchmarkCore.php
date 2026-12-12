@@ -338,11 +338,15 @@ class BenchmarkCore extends Command
             PageView::fallback( $lang )->orderBy( NestedSet::LFT )->paginate( 100, page: 10 );
         }, readOnly: true, tries: $tries );
 
-        $this->benchmark( 'Visible paginate', function() use ( $lang ) {
-            PageView::visible( $lang )->active()->orderBy( NestedSet::LFT )->paginate( 100, page: 10 );
+        // blog lists of visitors with the "source" translation fallback count the articles of one parent page,
+        // the seeded pages have no type, so the type condition matches all children like for blog articles
+        $this->benchmark( 'Visible blog', function() use ( $translated, $lang ) {
+            PageView::visible( $lang )->active()->access( null )
+                ->where( 'parent_id', $translated->parent_id )->where( 'type', '' )
+                ->orderBy( 'created_at', 'desc' )->paginate( 10, page: 2 );
         }, readOnly: true, tries: $tries );
 
-        // lists filtered by variant columns fetch one more page instead of counting all pages
+        // search and GraphQL lists filtered by variant columns fetch one more row instead of counting all pages
         $this->benchmark( 'Visible simple', function() use ( $lang ) {
             PageView::visible( $lang )->active()->orderBy( NestedSet::LFT )->simplePaginate( 100, page: 10 );
         }, readOnly: true, tries: $tries );
