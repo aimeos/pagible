@@ -16,6 +16,7 @@ use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
+use Database\Seeders\BenchmarkSeeder;
 
 
 class BenchmarkGraphql extends Command
@@ -110,7 +111,7 @@ class BenchmarkGraphql extends Command
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page theme', function() {
-                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['theme' => 'default']] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['theme' => 'cms']] )->items();
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page status', function() {
@@ -122,11 +123,11 @@ class BenchmarkGraphql extends Command
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page editor', function() {
-                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['editor' => 'benchmark@example.com']] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['editor' => BenchmarkSeeder::EDITORS[0]]] )->items();
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page type', function() {
-                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['type' => '']] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['type' => 'blog']] )->items();
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page scheduled', function() {

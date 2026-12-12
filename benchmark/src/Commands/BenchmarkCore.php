@@ -407,8 +407,9 @@ class BenchmarkCore extends Command
      */
     public static function invalidate( string $domain ): void
     {
+        // seeded pages are edited by several editors whose names start with "benchmark"
         $paths = array_values( PageView::withTrashed()
-            ->where( 'editor', 'benchmark' )
+            ->where( 'editor', 'like', 'benchmark%' )
             ->where( 'domain', $domain )
             ->pluck( 'path' )
             ->map( fn( $path ) => (string) $path )
@@ -430,13 +431,13 @@ class BenchmarkCore extends Command
         // Break circular page↔version FK by clearing latest_id first
         DB::connection()->table( 'cms_page_variants' )
             ->where( 'tenant_id', $tenant )
-            ->where( 'editor', 'benchmark' )
+            ->where( 'editor', 'like', 'benchmark%' )
             ->update( ['latest_id' => null] );
 
         $variants = DB::connection()->table( 'cms_page_variants' )
-            ->where( 'tenant_id', $tenant )->where( 'editor', 'benchmark' )->get( ['id', 'page_id'] );
+            ->where( 'tenant_id', $tenant )->where( 'editor', 'like', 'benchmark%' )->get( ['id', 'page_id'] );
         $versionIds = DB::connection()->table( 'cms_versions' )
-            ->where( 'tenant_id', $tenant )->where( 'editor', 'benchmark' )->pluck( 'id' );
+            ->where( 'tenant_id', $tenant )->where( 'editor', 'like', 'benchmark%' )->pluck( 'id' );
 
         // Delete pivot tables (no tenant_id column)
         foreach( $variants->pluck( 'id' )->chunk( 500 ) as $chunk )
@@ -458,7 +459,7 @@ class BenchmarkCore extends Command
         {
             DB::connection()->table( $table )
                 ->where( 'tenant_id', $tenant )
-                ->where( 'editor', 'benchmark' )
+                ->where( 'editor', 'like', 'benchmark%' )
                 ->delete();
         }
 

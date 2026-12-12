@@ -25,6 +25,9 @@ class BenchmarkSeeder
     /** @var string Language of the translated page variants */
     public const TRANSLATION = 'de';
 
+    /** @var array<int, string> Additional editors of the page drafts, all starting with the editor marking the benchmark data */
+    public const EDITORS = ['benchmark-editor@example.com', 'benchmark-author@example.com'];
+
     private string $tenantId;
     private string $editor;
     private string $domain;
@@ -154,8 +157,7 @@ class BenchmarkSeeder
             'tag' => 'root',
             'domain' => $this->domain,
             'status' => 1,
-            'editor' => $this->editor,
-        ];
+        ] + $this->attributes( $pageIndex );
 
         $rootRgt = $lft + ( $actualTotal * 2 ) - 1;
 
@@ -183,8 +185,8 @@ class BenchmarkSeeder
 
             $l1Data = [
                 'lang' => 'en', 'name' => "Category {$i}", 'title' => "Category {$i} Title",
-                'path' => "category-{$i}", 'status' => 1, 'editor' => $this->editor,
-            ];
+                'path' => "category-{$i}", 'status' => 1,
+            ] + $this->attributes( $pageIndex );
             $l1Content = $this->pageContent( $l1Fid, $elementIds[$pageIndex % $elementCount], $pageIndex );
             $l1Meta = $this->metaDescription( $pageIndex );
 
@@ -216,8 +218,8 @@ class BenchmarkSeeder
 
                 $l2Data = [
                     'lang' => 'en', 'name' => "Subcategory {$i}-{$j}", 'title' => "Subcategory {$i}-{$j} Title",
-                    'path' => "subcategory-{$i}-{$j}", 'status' => 1, 'editor' => $this->editor,
-                ];
+                    'path' => "subcategory-{$i}-{$j}", 'status' => 1,
+                ] + $this->attributes( $pageIndex );
                 $l2Content = $this->pageContent( $l2Fid, $elementIds[$pageIndex % $elementCount], $pageIndex );
                 $l2Meta = $this->metaDescription( $pageIndex );
 
@@ -246,8 +248,8 @@ class BenchmarkSeeder
 
                     $l3Data = [
                         'lang' => 'en', 'name' => "Page {$i}-{$j}-{$k}", 'title' => "Page {$i}-{$j}-{$k} Title",
-                        'path' => "page-{$i}-{$j}-{$k}", 'status' => 1, 'editor' => $this->editor,
-                    ];
+                        'path' => "page-{$i}-{$j}-{$k}", 'status' => 1,
+                    ] + $this->attributes( $pageIndex );
                     $l3Content = $this->pageContent( $l3Fid, $elementIds[$pageIndex % $elementCount], $pageIndex );
                     $l3Meta = $this->metaDescription( $pageIndex );
 
@@ -574,6 +576,28 @@ class BenchmarkSeeder
 
 
     /**
+     * Returns the varying page attributes, so filters match a realistic share of the pages.
+     *
+     * 20% of the pages use the "cms" theme, 40% have a page type, 20% a different
+     * cache lifetime and the drafts are distributed evenly between the editors.
+     *
+     * @param int $index Index of the page
+     * @return array{theme: string, type: string, cache: int, editor: string} Page attributes
+     */
+    protected function attributes( int $index ): array
+    {
+        $editors = [$this->editor, ...self::EDITORS];
+
+        return [
+            'theme' => match( $index % 10 ) { 0, 1 => 'cms', default => '' },
+            'type' => match( $index % 10 ) { 2 => 'blog', 3 => 'docs', 4, 5 => 'page', default => '' },
+            'cache' => match( $index % 10 ) { 6 => 0, 7 => 60, default => 5 },
+            'editor' => $editors[$index % count( $editors )],
+        ];
+    }
+
+
+    /**
      * Build a page row for bulk insert.
      *
      * @param array<string, mixed> $data Page data
@@ -598,14 +622,14 @@ class BenchmarkSeeder
             'to' => '',
             'name' => $data['name'],
             'title' => $data['title'],
-            'type' => '',
-            'theme' => '',
+            'type' => $data['type'] ?? '',
+            'theme' => $data['theme'] ?? '',
             'meta' => json_encode( $meta ),
             'config' => '{}',
             'content' => json_encode( $content ),
             'status' => 1,
-            'cache' => 5,
-            'editor' => $this->editor,
+            'cache' => $data['cache'] ?? 5,
+            'editor' => $data['editor'] ?? $this->editor,
             'parent_id' => $parentId,
             'latest_id' => $versionId,
             '_lft' => $lft,
@@ -654,7 +678,7 @@ class BenchmarkSeeder
             'data' => json_encode( $data ),
             'aux' => json_encode( ['content' => $content, 'meta' => $meta] ),
             'published' => true,
-            'editor' => $this->editor,
+            'editor' => $data['editor'] ?? $this->editor,
             'created_at' => $nowMs,
         ];
     }
