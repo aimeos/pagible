@@ -31,11 +31,13 @@ class Nav extends PageView
      */
     public static function lookup( string $path, string $domain ) : ?self
     {
-        return self::query()
+        $query = self::query()
             ->allVariants()
-            ->select( 'id', 'variant_id', 'tenant_id', 'domain', 'path', 'to', 'cache', 'status' )
-            ->withExists( 'access as access_exists' )
-            ->whereIn( 'status', [1, 2] )
+            ->select( 'id', 'variant_id', 'tenant_id', 'domain', 'path', 'to', 'cache', 'status' );
+
+        PageAccess::exists( $query, 'access_exists' );
+
+        return $query->whereIn( 'status', [1, 2] )
             ->where( 'domain', $domain )
             ->where( 'path', $path )
             ->first();

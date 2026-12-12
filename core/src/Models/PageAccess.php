@@ -12,6 +12,7 @@ use Aimeos\Cms\Concerns\Tenancy as HasTenancy;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Exception;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Query\Literal;
 use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Utils;
@@ -60,12 +61,40 @@ class PageAccess extends Model
     {
         $rules = self::rules( $user );
 
-        $query->withExists( 'access as access_exists' );
+        self::exists( $query, 'access_exists' );
 
         // without rules, no page is explicitly allowed and access_allowed stays unset (FALSE)
         if( $rules ) {
-            $query->withExists( ['access as access_allowed' => $rules] );
+            self::exists( $query, 'access_allowed', $rules );
         }
+    }
+
+
+    /**
+     * Adds a boolean column telling if the pages have access rules matching the constraints.
+     *
+     * Replaces withExists() which selects "exists(...)" in Laravel 12, a syntax SQL Server doesn't support.
+     *
+     * @param Builder<covariant PageView> $query
+     * @param string $alias Name of the boolean column
+     * @param (\Closure(Builder<self>): void)|null $constraints Additional conditions for the access rules
+     */
+    public static function exists( Builder $query, string $alias, ?\Closure $constraints = null ) : void
+    {
+        $sub = self::query()->whereColumn( 'cms_page_access.page_id', $query->qualifyColumn( 'id' ) );
+
+        if( $constraints ) {
+            $sub->where( $constraints );
+        }
+
+        if( is_null( $query->getQuery()->columns ) ) {
+            $query->select( $query->qualifyColumn( '*' ) );
+        }
+
+        $grammar = $query->getQuery()->getGrammar();
+        $sql = 'case when exists(' . $sub->toSql() . ') then 1 else 0 end as ' . $grammar->wrap( $alias );
+
+        $query->addSelect( new Literal( $sql ) )->addBinding( $sub->getBindings(), 'select' )->withCasts( [$alias => 'bool'] );
     }
 
 
