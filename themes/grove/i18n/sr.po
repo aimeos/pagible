@@ -47,12 +47,6 @@ msgstr "Друга вртларска делатност"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Подручје пружања услуга"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "Градови и области у којима радите, раздвојени зарезима, приказани у горњој траци и подножју."

@@ -101,6 +101,9 @@
     <testsuite name="Street">
       <directory>./themes/street/tests/</directory>
     </testsuite>
+    <testsuite name="Feast">
+      <directory>./themes/feast/tests/</directory>
+    </testsuite>
     <testsuite name="Search">
       <directory>./search/tests/</directory>
     </testsuite>

@@ -2360,6 +2360,7 @@ msgstr "Código postal da empresa"
 #. brew::*
 #. counsel::*
 #. estate::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2399,6 +2400,7 @@ msgstr "Cidade onde a empresa está localizada"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2419,6 +2421,7 @@ msgstr "Código do país"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2439,6 +2442,7 @@ msgstr "Código ISO de país de duas letras, por exemplo, DE ou US"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2489,6 +2493,7 @@ msgstr "Anúncio"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2833,6 +2838,46 @@ msgstr "Horário de fechamento no formato de 24 horas, por exemplo, 17:00"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Idiomas"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Fonte dos títulos"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Lista de fontes separadas por vírgula usadas para os títulos"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "Cozinhas"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "Área de atendimento"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "Página do menu"
 
 #. flow::*
 #. solar::*

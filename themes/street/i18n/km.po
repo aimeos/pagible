@@ -161,12 +161,6 @@ msgstr ""
 
 #. config.truck.cuisine
 #: schema.json
-msgctxt "fn"
-msgid "Cuisines"
-msgstr "ប្រភេទម្ហូប"
-
-#. config.truck.cuisine
-#: schema.json
 msgctxt "fh"
 msgid "Comma separated list of the cuisines served, e.g. Mexican, Vegan"
 msgstr ""
@@ -197,21 +191,9 @@ msgstr ""
 
 #. config.truck.area
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "តំបន់សេវាកម្ម"
-
-#. config.truck.area
-#: schema.json
 msgctxt "fh"
 msgid "Comma separated list of regions or cities served by the catering, e.g. Hamburg, Lübeck"
 msgstr ""
-
-#. config.truck.menu
-#: schema.json
-msgctxt "fn"
-msgid "Menu page"
-msgstr "ទំព័រម៉ឺនុយ"
 
 #. config.truck.menu
 #: schema.json
@@ -230,18 +212,6 @@ msgstr ""
 msgctxt "st"
 msgid "street::theme"
 msgstr "រចនាប័ទ្ម"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "ពុម្ពអក្សរចំណងជើង"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "បញ្ជីពុម្ពអក្សរដែលប្រើសម្រាប់ចំណងជើង បំបែកដោយសញ្ញាក្បៀស"
 
 #. config.theme-dark
 #: schema.json

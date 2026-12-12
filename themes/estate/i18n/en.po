@@ -507,15 +507,3 @@ msgstr "Maximum number of properties shown at once"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Theme"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Headline font"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr ""

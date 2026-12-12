@@ -1,0 +1,152 @@
+/**
+ * Feast Theme - Event inquiry form on a framed card
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.contact .title {
+    max-width: 52rem;
+    margin: 0 auto 1.5rem;
+    text-align: center;
+}
+
+.contact .title + .cms-text {
+    max-width: 42rem;
+    margin: 0 auto clamp(2rem, 4vw, 3rem);
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.contact form {
+    max-width: 52rem;
+    margin: clamp(2rem, 4vw, 3rem) auto 0;
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 3.5rem);
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    outline: 1px solid var(--pico-muted-border-color);
+    outline-offset: -0.5rem;
+    background: var(--pico-card-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+}
+
+.contact .grid {
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.contact label {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    color: var(--pico-contrast);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.contact input:not([type=hidden]),
+.contact select,
+.contact textarea {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--pico-form-element-border-color);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-form-element-color);
+    background-color: var(--pico-form-element-background-color);
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.contact input:not([type=hidden]) {
+    min-height: 3.25rem;
+}
+
+.contact textarea {
+    min-height: 10rem;
+    resize: vertical;
+}
+
+.contact input:not([type=hidden]):focus,
+.contact select:focus,
+.contact textarea:focus {
+    border-color: var(--pico-form-element-focus-color);
+    box-shadow: 0 0 0 0.25rem var(--pico-secondary-focus);
+}
+
+.contact input::placeholder,
+.contact textarea::placeholder {
+    color: var(--pico-form-element-placeholder-color);
+}
+
+.contact .submit {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.contact .h-captcha iframe {
+    max-width: 100%;
+}
+
+.contact button {
+    min-width: 13rem;
+    min-height: 3.25rem;
+    margin: 0;
+    border: 1px solid var(--pico-primary);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.contact button:hover,
+.contact button:focus {
+    border-color: var(--pico-primary-hover);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover);
+}
+
+.contact button:disabled {
+    border-color: var(--pico-muted-border-color);
+    color: var(--pico-muted-color);
+    background: var(--pico-muted-background-color);
+}
+
+.contact button:has(.success:not(.hidden)) {
+    border-color: var(--pico-secondary);
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+}
+
+.contact .errors:not(:empty) {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-inline-start: 0.1875rem solid var(--pico-secondary);
+    color: var(--pico-color);
+    background: var(--pico-card-sectioning-background-color);
+}
+
+.contact .error {
+    border-color: var(--pico-secondary);
+}
+
+@media (max-width: 767px) {
+    .contact .submit {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .contact .submit > div:last-child,
+    .contact button {
+        width: 100%;
+    }
+}

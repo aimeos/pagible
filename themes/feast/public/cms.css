@@ -1,0 +1,711 @@
+/**
+ * Feast Theme - Elegant event catering with automatic light and dark mode
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+:root:not([data-theme=dark]) {
+    --pico-font-family-sans-serif: 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+    --pico-font-family-display: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pico-nav-breadcrumb-divider: '·';
+    --pico-block-spacing-vertical: 0;
+    --pico-nav-element-spacing-horizontal: 0.5rem;
+    --pico-nav-element-spacing-vertical: 0.75rem;
+    --pico-color: #2B2B25;
+    --pico-background-color: #FAF6EE;
+    --pico-text-selection-color: #8A622040;
+    --pico-muted-color: #5E5A4F;
+    --pico-muted-border-color: #E2D8C5;
+    --pico-muted-background-color: #F2EBDD;
+    --pico-card-background-color: #FFFDF8;
+    --pico-card-sectioning-background-color: #F7F1E6;
+    --pico-card-box-shadow: 0 1.5rem 3rem -1.5rem #1F2A2233;
+    --pico-contrast: #1F2A22;
+    --pico-contrast-border: #1F2A22;
+    --pico-contrast-background: #1F2A22;
+    --pico-contrast-underline: var(--pico-contrast);
+    --pico-contrast-hover: #2E3B31;
+    --pico-contrast-hover-border: #2E3B31;
+    --pico-contrast-hover-background: #2E3B31;
+    --pico-contrast-hover-underline: var(--pico-contrast-hover);
+    --pico-contrast-focus: #1F2A2233;
+    --pico-contrast-inverse: #FAF6EE;
+    --pico-primary: #4E5B36;
+    --pico-primary-background: #4E5B36;
+    --pico-primary-border: #4E5B36;
+    --pico-primary-underline: #4E5B3666;
+    --pico-primary-hover: #3D4829;
+    --pico-primary-hover-background: #3D4829;
+    --pico-primary-hover-border: #3D4829;
+    --pico-primary-hover-underline: #3D4829;
+    --pico-primary-focus: #4E5B3640;
+    --pico-primary-inverse: #FFFFFF;
+    --pico-secondary: #8A6220;
+    --pico-secondary-background: #8A6220;
+    --pico-secondary-border: #8A6220;
+    --pico-secondary-underline: #8A622066;
+    --pico-secondary-hover: #73511A;
+    --pico-secondary-hover-background: #73511A;
+    --pico-secondary-hover-border: #73511A;
+    --pico-secondary-hover-underline: #73511A;
+    --pico-secondary-focus: #8A622040;
+    --pico-secondary-inverse: #FFFFFF;
+    --pico-h1-color: #1F2A22;
+    --pico-h2-color: #1F2A22;
+    --pico-h3-color: #1F2A22;
+    --pico-h4-color: #1F2A22;
+    --pico-h5-color: #2B2B25;
+    --pico-h6-color: #5E5A4F;
+    --pico-box-shadow: 0 1.5rem 3rem -1.5rem #1F2A2233;
+    --pico-dropdown-color: #2B2B25;
+    --pico-dropdown-border-color: #E2D8C5;
+    --pico-dropdown-background-color: #FFFDF8;
+    --pico-dropdown-hover-background-color: #F2EBDD;
+    --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #1F2A2240;
+    --pico-modal-overlay-background-color: #1F2A22B3;
+    --pico-code-background-color: #1F2A22;
+    --pico-code-color: #F0E8D8;
+    --pico-form-element-background-color: #FFFDF8;
+    --pico-form-element-border-color: #8F8470;
+    --pico-form-element-color: #1F2A22;
+    --pico-form-element-placeholder-color: #7A7466;
+    --pico-form-element-focus-color: #4E5B36;
+    --pico-border-radius: 0.25rem;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) {
+        --pico-color: #E9E1D2;
+        --pico-background-color: #16140F;
+        --pico-text-selection-color: #D8AE624D;
+        --pico-muted-color: #B3A994;
+        --pico-muted-border-color: #3A352B;
+        --pico-muted-background-color: #1F1C16;
+        --pico-card-background-color: #221F18;
+        --pico-card-sectioning-background-color: #2A261E;
+        --pico-card-box-shadow: 0 1.5rem 3rem -1.5rem #000000B3;
+        --pico-contrast: #F6EFE2;
+        --pico-contrast-border: #F6EFE2;
+        --pico-contrast-background: #F6EFE2;
+        --pico-contrast-underline: var(--pico-contrast);
+        --pico-contrast-hover: #FFFFFF;
+        --pico-contrast-hover-border: #FFFFFF;
+        --pico-contrast-hover-background: #FFFFFF;
+        --pico-contrast-hover-underline: var(--pico-contrast-hover);
+        --pico-contrast-focus: #F6EFE233;
+        --pico-contrast-inverse: #16140F;
+        --pico-primary: #B9C78F;
+        --pico-primary-background: #B9C78F;
+        --pico-primary-border: #B9C78F;
+        --pico-primary-underline: #B9C78F66;
+        --pico-primary-hover: #CBD7A6;
+        --pico-primary-hover-background: #CBD7A6;
+        --pico-primary-hover-border: #CBD7A6;
+        --pico-primary-hover-underline: #CBD7A6;
+        --pico-primary-focus: #B9C78F59;
+        --pico-primary-inverse: #16140F;
+        --pico-secondary: #D8AE62;
+        --pico-secondary-background: #D8AE62;
+        --pico-secondary-border: #D8AE62;
+        --pico-secondary-underline: #D8AE6266;
+        --pico-secondary-hover: #E4C07F;
+        --pico-secondary-hover-background: #E4C07F;
+        --pico-secondary-hover-border: #E4C07F;
+        --pico-secondary-hover-underline: #E4C07F;
+        --pico-secondary-focus: #D8AE6259;
+        --pico-secondary-inverse: #16140F;
+        --pico-h1-color: #F6EFE2;
+        --pico-h2-color: #F6EFE2;
+        --pico-h3-color: #F6EFE2;
+        --pico-h4-color: #F6EFE2;
+        --pico-h5-color: #E9E1D2;
+        --pico-h6-color: #B3A994;
+        --pico-box-shadow: 0 1.5rem 3rem -1.5rem #000000B3;
+        --pico-dropdown-color: #E9E1D2;
+        --pico-dropdown-border-color: #3A352B;
+        --pico-dropdown-background-color: #221F18;
+        --pico-dropdown-hover-background-color: #2E2A21;
+        --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #000000CC;
+        --pico-modal-overlay-background-color: #000000B3;
+        --pico-code-background-color: #0E0D0A;
+        --pico-code-color: #E9E1D2;
+        --pico-form-element-background-color: #1F1C16;
+        --pico-form-element-border-color: #7F7663;
+        --pico-form-element-color: #F6EFE2;
+        --pico-form-element-placeholder-color: #9A907C;
+        --pico-form-element-focus-color: #D8AE62;
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme=dark] {
+    --pico-font-family-sans-serif: 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+    --pico-font-family-display: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pico-nav-breadcrumb-divider: '·';
+    --pico-block-spacing-vertical: 0;
+    --pico-nav-element-spacing-horizontal: 0.5rem;
+    --pico-nav-element-spacing-vertical: 0.75rem;
+    --pico-color: #E9E1D2;
+    --pico-background-color: #16140F;
+    --pico-text-selection-color: #D8AE624D;
+    --pico-muted-color: #B3A994;
+    --pico-muted-border-color: #3A352B;
+    --pico-muted-background-color: #1F1C16;
+    --pico-card-background-color: #221F18;
+    --pico-card-sectioning-background-color: #2A261E;
+    --pico-card-box-shadow: 0 1.5rem 3rem -1.5rem #000000B3;
+    --pico-contrast: #F6EFE2;
+    --pico-contrast-border: #F6EFE2;
+    --pico-contrast-background: #F6EFE2;
+    --pico-contrast-underline: var(--pico-contrast);
+    --pico-contrast-hover: #FFFFFF;
+    --pico-contrast-hover-border: #FFFFFF;
+    --pico-contrast-hover-background: #FFFFFF;
+    --pico-contrast-hover-underline: var(--pico-contrast-hover);
+    --pico-contrast-focus: #F6EFE233;
+    --pico-contrast-inverse: #16140F;
+    --pico-primary: #B9C78F;
+    --pico-primary-background: #B9C78F;
+    --pico-primary-border: #B9C78F;
+    --pico-primary-underline: #B9C78F66;
+    --pico-primary-hover: #CBD7A6;
+    --pico-primary-hover-background: #CBD7A6;
+    --pico-primary-hover-border: #CBD7A6;
+    --pico-primary-hover-underline: #CBD7A6;
+    --pico-primary-focus: #B9C78F59;
+    --pico-primary-inverse: #16140F;
+    --pico-secondary: #D8AE62;
+    --pico-secondary-background: #D8AE62;
+    --pico-secondary-border: #D8AE62;
+    --pico-secondary-underline: #D8AE6266;
+    --pico-secondary-hover: #E4C07F;
+    --pico-secondary-hover-background: #E4C07F;
+    --pico-secondary-hover-border: #E4C07F;
+    --pico-secondary-hover-underline: #E4C07F;
+    --pico-secondary-focus: #D8AE6259;
+    --pico-secondary-inverse: #16140F;
+    --pico-h1-color: #F6EFE2;
+    --pico-h2-color: #F6EFE2;
+    --pico-h3-color: #F6EFE2;
+    --pico-h4-color: #F6EFE2;
+    --pico-h5-color: #E9E1D2;
+    --pico-h6-color: #B3A994;
+    --pico-box-shadow: 0 1.5rem 3rem -1.5rem #000000B3;
+    --pico-dropdown-color: #E9E1D2;
+    --pico-dropdown-border-color: #3A352B;
+    --pico-dropdown-background-color: #221F18;
+    --pico-dropdown-hover-background-color: #2E2A21;
+    --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #000000CC;
+    --pico-modal-overlay-background-color: #000000B3;
+    --pico-code-background-color: #0E0D0A;
+    --pico-code-color: #E9E1D2;
+    --pico-form-element-background-color: #1F1C16;
+    --pico-form-element-border-color: #7F7663;
+    --pico-form-element-color: #F6EFE2;
+    --pico-form-element-placeholder-color: #9A907C;
+    --pico-form-element-focus-color: #D8AE62;
+    --pico-border-radius: 0.25rem;
+    color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+    :host,
+    :root {
+        --pico-font-size: 1.0625rem !important;
+    }
+}
+
+body {
+    background-color: var(--pico-background-color);
+    font-family: var(--pico-font-family-sans-serif);
+    line-height: 1.7;
+}
+
+:focus-visible {
+    outline: 0.125rem solid var(--pico-secondary);
+    outline-offset: 0.1875rem;
+}
+
+::selection {
+    background: var(--pico-text-selection-color);
+}
+
+:where(a:not([role=button]):not([role=menuitem])),
+:where(a:not([role=button]):not([role=menuitem]):visited) {
+    color: var(--pico-primary);
+    text-decoration-color: var(--pico-primary-underline);
+    text-decoration-thickness: 0.0625em;
+    text-underline-offset: 0.25em;
+}
+
+:where(a:not([role=button]):not([role=menuitem]):hover) {
+    color: var(--pico-primary-hover);
+    text-decoration-color: currentColor;
+}
+
+.skip-link {
+    position: fixed;
+    inset-block-start: -10rem;
+    inset-inline-start: 1rem;
+    z-index: 1000;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    inset-block-start: 1rem;
+}
+
+/* Header with a fine double rule like the edge of a menu card */
+
+body > header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 100;
+    border-bottom: 0.1875rem double var(--pico-muted-border-color);
+    background: var(--pico-background-color);
+}
+
+body > header > nav {
+    max-width: 1280px;
+    margin: auto;
+    padding-block: 0.5rem;
+    padding-inline: 1rem;
+}
+
+nav ol:first-of-type,
+nav ul:first-of-type,
+nav ol:last-of-type,
+nav ul:last-of-type {
+    margin: 0;
+}
+
+header nav ol,
+header nav ul,
+header nav li {
+    margin: 0 var(--pico-nav-element-spacing-horizontal);
+}
+
+header nav > ul > li {
+    list-style: none;
+    padding: 0;
+}
+
+header nav .brand {
+    flex-grow: 1;
+}
+
+header nav .brand a,
+header nav .brand img {
+    display: flex;
+    align-items: center;
+    height: 3rem;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+}
+
+header nav .brand a {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.85rem;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-decoration: none;
+}
+
+header nav a,
+header nav details.is-menu > summary:not([role]) {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.6rem 0.65rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--pico-contrast);
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    list-style: none;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+header nav a:hover,
+header nav a:focus,
+header nav a.active,
+header nav details.is-menu > summary:not([role]):hover,
+header nav details.is-menu > summary:not([role]):focus,
+header nav details.is-menu[open] > summary:not([role]) {
+    border: 0;
+    box-shadow: none;
+    color: var(--pico-secondary);
+    background: transparent;
+    text-decoration: underline 1px var(--pico-secondary);
+    text-underline-offset: 0.6em;
+}
+
+header nav ul.menu > li:has(+ li.login) > a,
+header nav ul.menu > li:last-child:not(.login) > a {
+    margin-inline-start: 0.5rem;
+    padding-inline: 1.25rem;
+    border: 1px solid var(--pico-primary);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+header nav ul.menu > li:has(+ li.login) > a:hover,
+header nav ul.menu > li:has(+ li.login) > a:focus,
+header nav ul.menu > li:last-child:not(.login) > a:hover,
+header nav ul.menu > li:last-child:not(.login) > a:focus {
+    border-color: var(--pico-primary-hover);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover);
+    text-decoration: none;
+}
+
+header nav .phone a {
+    gap: 0.5rem;
+    color: var(--pico-secondary);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+}
+
+header nav .phone a:hover,
+header nav .phone a:focus {
+    color: var(--pico-secondary-hover);
+}
+
+header nav details summary::marker,
+header nav details summary::-webkit-details-marker {
+    display: none;
+}
+
+header nav details > summary + ul {
+    border: 1px solid var(--pico-dropdown-border-color);
+    border-radius: var(--pico-border-radius);
+}
+
+header nav details > summary + ul.align {
+    inset-inline: auto;
+    width: auto;
+}
+
+header nav details > summary + ul a {
+    letter-spacing: 0.06em;
+    text-transform: none;
+    font-size: 0.9rem;
+}
+
+header nav .menu-open,
+header nav .menu-close,
+header nav .sidebar-open,
+header nav .sidebar-close {
+    display: none;
+}
+
+header nav .menu-open button,
+header nav .menu-close button,
+header nav .sidebar-open button,
+header nav .sidebar-close button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.65rem;
+    border: 0;
+    color: var(--pico-contrast);
+    background: transparent;
+}
+
+@media (max-width: 991px) {
+    header nav .menu-open.show,
+    header nav .menu-close.show {
+        display: flex;
+    }
+
+    header nav .menu {
+        display: none;
+    }
+
+    header nav .phone a {
+        padding: 0.6rem;
+    }
+
+    header nav .phone span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    header nav.small {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0.75rem 1rem;
+        overflow-y: auto;
+        background: var(--pico-background-color);
+    }
+
+    header nav.small .menu {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 1.5rem;
+    }
+
+    header nav .menu li {
+        width: 100%;
+        padding: 0 1rem;
+    }
+
+    header nav.small .menu > li > a,
+    header nav.small .menu > li > details > summary {
+        font-family: var(--pico-font-family-display);
+        font-size: 1.75rem;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    header nav .menu ul {
+        position: relative;
+        display: block;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    header nav ul.menu > li:has(+ li.login) > a,
+    header nav ul.menu > li:last-child:not(.login) > a {
+        display: inline-flex;
+        margin-block: 0.75rem;
+        margin-inline-start: 0;
+    }
+
+    header nav.small .menu details > summary {
+        display: flex;
+        align-items: center;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    header nav.small .menu details > summary::after {
+        content: "";
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        margin-inline-start: 0.375rem;
+        background-image: var(--pico-icon-chevron);
+        background-position: center;
+        background-size: 1rem auto;
+        background-repeat: no-repeat;
+    }
+
+    header nav.small .menu details[open] > summary::after {
+        transform: rotate(0.5turn);
+    }
+}
+
+nav.breadcrumb {
+    padding-block-start: 1.25rem;
+    background: var(--pico-background-color);
+}
+
+nav.breadcrumb > ul {
+    max-width: 1280px;
+    margin: auto;
+    padding-inline: 1rem;
+}
+
+nav.breadcrumb li,
+nav.breadcrumb a {
+    color: var(--pico-muted-color);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+/* Typography */
+
+.container {
+    max-width: 1200px !important;
+}
+
+.cms-text {
+    white-space: pre-line;
+}
+
+.cms-text :is(p, li) {
+    color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--pico-h1-color);
+    font-family: var(--pico-font-family-display);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(2.75rem, 6vw, 5rem);
+}
+
+h2 {
+    margin-bottom: 2.75rem;
+    font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+    text-align: center;
+}
+
+/* Small diamond between two hairlines below section headlines */
+.container > h2::after {
+    content: "\25C6";
+    content: "\25C6" / "";
+    display: block;
+    width: 8rem;
+    margin: 1.1rem auto 0;
+    color: var(--pico-secondary);
+    background:
+        linear-gradient(var(--pico-secondary), var(--pico-secondary)) 0 50% / 3.25rem 1px no-repeat,
+        linear-gradient(var(--pico-secondary), var(--pico-secondary)) 100% 50% / 3.25rem 1px no-repeat;
+    font-family: var(--pico-font-family-sans-serif);
+    font-size: 0.55rem;
+    line-height: 1;
+    text-align: center;
+}
+
+h3 {
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+}
+
+h4,
+h5,
+h6 {
+    font-size: 1.3rem;
+}
+
+.cms-text :is(h2, h3, h4) {
+    margin-top: 1.5em;
+}
+
+img {
+    border-radius: var(--pico-border-radius);
+}
+
+hr {
+    border-top: 1px solid var(--pico-muted-border-color);
+}
+
+mark {
+    padding: 0 0.25em;
+    color: var(--pico-color);
+    background: var(--pico-text-selection-color);
+}
+
+/* Buttons */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    margin: 0.35rem 0;
+    padding: 0.8rem 1.75rem;
+    border: 1px solid var(--pico-contrast-border);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-contrast);
+    background: transparent;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+    text-decoration: none;
+}
+
+.btn:first-child,
+.btn-primary {
+    border-color: var(--pico-primary);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+}
+
+.btn:first-child:hover,
+.btn:first-child:focus-visible,
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    border-color: var(--pico-primary-hover);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn,
+    header nav ul.menu > li > a {
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+.file,
+.audio,
+.image,
+.video {
+    display: block;
+    max-width: 100%;
+    margin: auto;
+    text-align: center;
+}
+
+/* Skip rendering off-screen sections */
+
+.cms-content[data-section="main"] > * + * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--cms-content-size, 40rem);
+}

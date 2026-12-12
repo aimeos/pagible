@@ -47,12 +47,6 @@ msgstr "기타 정원 관련 업체"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "서비스 지역"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "작업하는 지역과 동네를 쉼표로 구분해 입력하세요. 상단 바와 푸터에 표시됩니다"

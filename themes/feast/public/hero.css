@@ -1,0 +1,162 @@
+/**
+ * Feast Theme - Hero with an arched photo frame
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--pico-background-color);
+}
+
+.hero > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 6rem);
+    min-height: min(44rem, calc(100vh - 6rem));
+    padding: clamp(4rem, 8vw, 7rem) 1rem;
+}
+
+.hero > .container:not(:has(.second)) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+}
+
+.hero .first {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 40rem;
+}
+
+.hero .subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    color: var(--pico-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+.hero .subtitle::before {
+    content: "";
+    width: 2.5rem;
+    border-top: 1px solid currentColor;
+}
+
+.hero > .container:not(:has(.second)) .subtitle::after {
+    content: "";
+    width: 2.5rem;
+    border-top: 1px solid currentColor;
+}
+
+.hero .title {
+    margin-bottom: 1.75rem;
+    color: var(--pico-h1-color);
+    font-size: clamp(3rem, 6.5vw, 5.75rem);
+    font-weight: 500;
+    line-height: 1.02;
+    text-align: inherit;
+}
+
+.hero .title em {
+    color: var(--pico-secondary);
+    font-style: italic;
+}
+
+.hero .cms-text {
+    max-width: 34rem;
+    color: var(--pico-muted-color);
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    line-height: 1.75;
+}
+
+.hero > .container:not(:has(.second)) .cms-text {
+    margin-inline: auto;
+}
+
+.hero .cms-text p {
+    color: inherit;
+}
+
+.hero .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.hero > .container:not(:has(.second)) .actions {
+    justify-content: center;
+}
+
+/* Arched photo with a fine brass outline following the arch */
+
+.hero .second {
+    position: relative;
+    z-index: 1;
+    justify-self: center;
+    width: 100%;
+    max-width: 30rem;
+    aspect-ratio: 4 / 5;
+    max-height: 38rem;
+    margin: 1rem;
+    overflow: hidden;
+    border-radius: 999rem 999rem var(--pico-border-radius) var(--pico-border-radius);
+    outline: 1px solid var(--pico-secondary);
+    outline-offset: 0.875rem;
+    background: var(--pico-muted-background-color);
+}
+
+.hero .second picture,
+.hero .second img,
+.hero .second video,
+.hero .hero-slide,
+.hero .slider-container {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hero .second img,
+.hero .second video {
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.hero .slider-container img {
+    aspect-ratio: auto;
+}
+
+.hero > .container > picture.background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hero > .container > picture.background img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    opacity: 0.14;
+}
+
+@media (max-width: 767px) {
+    .hero > .container {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 3.5rem 4rem;
+    }
+
+    .hero .second {
+        max-width: 22rem;
+        aspect-ratio: 4 / 5;
+        margin: 1rem auto;
+    }
+}

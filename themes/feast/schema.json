@@ -1,0 +1,389 @@
+{
+    "label": "Feast",
+    "description": "Elegant event catering design for weddings, corporate events and private dinners with serif headlines, arched photo frames, printed menu cards and dietary markers",
+    "maintainer": "Aimeos",
+    "email": "info@aimeos.org",
+    "website": "https://pagible.com",
+    "types": {
+        "page": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        },
+        "docs": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        },
+        "blog": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        }
+    },
+    "content": {
+        "menu": {
+            "label": "Course menu",
+            "group": "content",
+            "description": "Printed menu card with courses, dishes, dietary markers and a price per guest",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M11 9H9V2H7V9H5V2H3V9C3 11.12 4.66 12.84 6.75 12.97V22H9.25V12.97C11.34 12.84 13 11.12 13 9V2H11V9M16 6V14H18.5V22H21V2C18.24 2 16 4.24 16 6Z\"/></svg>",
+            "fields": {
+                "subtitle": {
+                    "type": "string",
+                    "hint": "Short line above the menu name, e.g. the occasion or season",
+                    "max": 80
+                },
+                "title": {
+                    "type": "string",
+                    "hint": "Name of the menu shown as headline",
+                    "required": true,
+                    "max": 80
+                },
+                "text": {
+                    "type": "markdown",
+                    "hint": "Optional introduction shown below the menu name"
+                },
+                "price": {
+                    "type": "string",
+                    "label": "Price",
+                    "hint": "Price including the currency, e.g. €89 or from €65",
+                    "max": 30
+                },
+                "unit": {
+                    "type": "string",
+                    "label": "Price unit",
+                    "hint": "Unit shown next to the price, e.g. per guest",
+                    "max": 30
+                },
+                "guests": {
+                    "type": "number",
+                    "label": "Minimum guests",
+                    "hint": "Minimum number of guests for this menu",
+                    "min": 1,
+                    "max": 10000,
+                    "translate": false
+                },
+                "courses": {
+                    "type": "items",
+                    "label": "Courses",
+                    "hint": "Courses of the menu in the order they are served",
+                    "required": true,
+                    "max": 12,
+                    "item": {
+                        "name": {
+                            "type": "string",
+                            "label": "Course",
+                            "hint": "Name of the course, e.g. Starter or Main course",
+                            "required": true,
+                            "max": 60
+                        },
+                        "dishes": {
+                            "type": "items",
+                            "label": "Dishes",
+                            "hint": "Dishes served in this course, several dishes are shown as a choice",
+                            "required": true,
+                            "max": 12,
+                            "item": {
+                                "name": {
+                                    "type": "string",
+                                    "label": "Dish",
+                                    "hint": "Name of the dish",
+                                    "required": true,
+                                    "max": 100
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "label": "Description",
+                                    "hint": "Short description of the ingredients and preparation",
+                                    "max": 200
+                                },
+                                "vegetarian": {
+                                    "type": "switch",
+                                    "label": "Vegetarian",
+                                    "hint": "Marks the dish as vegetarian",
+                                    "default": false
+                                },
+                                "vegan": {
+                                    "type": "switch",
+                                    "label": "Vegan",
+                                    "hint": "Marks the dish as vegan",
+                                    "default": false
+                                },
+                                "glutenfree": {
+                                    "type": "switch",
+                                    "label": "Gluten-free",
+                                    "hint": "Marks the dish as gluten-free",
+                                    "default": false
+                                }
+                            }
+                        }
+                    }
+                },
+                "note": {
+                    "type": "string",
+                    "label": "Note",
+                    "hint": "Small print below the menu, e.g. about allergens or seasonal changes",
+                    "max": 200
+                },
+                "buttons": {
+                    "type": "items",
+                    "hint": "Buttons below the menu, e.g. to request the menu",
+                    "max": 2,
+                    "item": {
+                        "label": {
+                            "type": "string",
+                            "hint": "Text of the button",
+                            "required": true,
+                            "max": 40
+                        },
+                        "url": {
+                            "type": "url",
+                            "hint": "Page or link the button leads to",
+                            "rel": true,
+                            "required": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "config": {
+        "caterer": {
+            "label": "Caterer",
+            "group": "basic",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 17H22V19H2V17M13.84 7.79A2 2 0 0 0 14 7A2 2 0 0 0 12 5A2 2 0 0 0 10 7A2 2 0 0 0 10.16 7.79C6.25 8.6 3.27 11.93 3 16H21C20.72 11.93 17.75 8.6 13.84 7.79Z\"/></svg>",
+            "fields": {
+                "name": {
+                    "type": "string",
+                    "hint": "Name of the catering business",
+                    "required": true
+                },
+                "cuisine": {
+                    "type": "string",
+                    "label": "Cuisines",
+                    "hint": "Comma separated list of the cuisines served, e.g. Mediterranean, Seasonal",
+                    "required": true
+                },
+                "telephone": {
+                    "type": "string",
+                    "hint": "Phone number for event inquiries in international format, shown in the header",
+                    "translate": false
+                },
+                "email": {
+                    "type": "string",
+                    "label": "E-Mail",
+                    "hint": "E-mail address for event inquiries",
+                    "translate": false
+                },
+                "locality": {
+                    "type": "string",
+                    "label": "City",
+                    "hint": "Home city of the business",
+                    "required": true
+                },
+                "country": {
+                    "type": "string",
+                    "label": "Country code",
+                    "hint": "Two letter ISO country code, e.g. DE or US",
+                    "default": "DE",
+                    "min": 2,
+                    "max": 2,
+                    "uppercase": true,
+                    "required": true,
+                    "translate": false
+                },
+                "area": {
+                    "type": "string",
+                    "label": "Service area",
+                    "hint": "Comma separated list of regions or cities where the caterer serves events, e.g. Munich, Lake Starnberg"
+                },
+                "menu": {
+                    "type": "url",
+                    "label": "Menu page",
+                    "hint": "Page or link to the sample menus"
+                },
+                "price-range": {
+                    "type": "string",
+                    "label": "Price range",
+                    "hint": "Price level of the business, e.g. $$$ or €€€",
+                    "translate": false
+                }
+            }
+        },
+        "theme": {
+            "group": "theme",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 17H22V19H2V17M13.84 7.79A2 2 0 0 0 14 7A2 2 0 0 0 12 5A2 2 0 0 0 10 7A2 2 0 0 0 10.16 7.79C6.25 8.6 3.27 11.93 3 16H21C20.72 11.93 17.75 8.6 13.84 7.79Z\"/></svg>",
+            "fields": {
+                "--pico-font-family-sans-serif": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for the text",
+                    "default": "'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif"
+                },
+                "--pico-font-family-display": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for headlines",
+                    "default": "'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif"
+                },
+                "--pico-color": {
+                    "type": "color",
+                    "hint": "Default text color",
+                    "default": "#2B2B25"
+                },
+                "--pico-background-color": {
+                    "type": "color",
+                    "hint": "Background color of the pages",
+                    "default": "#FAF6EE"
+                },
+                "--pico-text-selection-color": {
+                    "type": "color",
+                    "hint": "Background color of selected text",
+                    "default": "#8A622040"
+                },
+                "--pico-contrast": {
+                    "type": "color",
+                    "hint": "Color of elements with strong contrast to the background",
+                    "default": "#1F2A22"
+                },
+                "--pico-contrast-hover": {
+                    "type": "color",
+                    "hint": "Contrast color when hovering or focusing an element",
+                    "default": "#2E3B31"
+                },
+                "--pico-contrast-inverse": {
+                    "type": "color",
+                    "hint": "Text color on elements using the contrast color",
+                    "default": "#FAF6EE"
+                },
+                "--pico-primary": {
+                    "type": "color",
+                    "hint": "Main brand color used for links and buttons",
+                    "default": "#4E5B36"
+                },
+                "--pico-primary-background": {
+                    "type": "color",
+                    "hint": "Background color of primary buttons and highlights",
+                    "default": "#4E5B36"
+                },
+                "--pico-primary-hover": {
+                    "type": "color",
+                    "hint": "Primary color when hovering or focusing an element",
+                    "default": "#3D4829"
+                },
+                "--pico-primary-hover-background": {
+                    "type": "color",
+                    "hint": "Primary background color when hovering or focusing an element",
+                    "default": "#3D4829"
+                },
+                "--pico-secondary": {
+                    "type": "color",
+                    "hint": "Additional color used for less important links and buttons",
+                    "default": "#8A6220"
+                },
+                "--pico-secondary-background": {
+                    "type": "color",
+                    "hint": "Background color of secondary buttons",
+                    "default": "#8A6220"
+                },
+                "--pico-secondary-hover": {
+                    "type": "color",
+                    "hint": "Secondary color when hovering or focusing an element",
+                    "default": "#73511A"
+                },
+                "--pico-secondary-hover-background": {
+                    "type": "color",
+                    "hint": "Secondary background color when hovering or focusing an element",
+                    "default": "#73511A"
+                },
+                "--pico-border-radius": {
+                    "type": "string",
+                    "hint": "Rounding of corners as CSS length, e.g. 0.25rem or 0 for sharp corners",
+                    "default": "0.25rem"
+                },
+                "--pico-nav-breadcrumb-divider": {
+                    "type": "string",
+                    "hint": "Character shown between the breadcrumb links",
+                    "default": "·"
+                }
+            }
+        },
+        "theme-dark": {
+            "group": "theme",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z\" /></svg>",
+            "fields": {
+                "--pico-color": {
+                    "type": "color",
+                    "hint": "Default text color",
+                    "default": "#E9E1D2"
+                },
+                "--pico-background-color": {
+                    "type": "color",
+                    "hint": "Background color of the pages",
+                    "default": "#16140F"
+                },
+                "--pico-text-selection-color": {
+                    "type": "color",
+                    "hint": "Background color of selected text",
+                    "default": "#D8AE624D"
+                },
+                "--pico-contrast": {
+                    "type": "color",
+                    "hint": "Color of elements with strong contrast to the background",
+                    "default": "#F6EFE2"
+                },
+                "--pico-contrast-hover": {
+                    "type": "color",
+                    "hint": "Contrast color when hovering or focusing an element",
+                    "default": "#FFFFFF"
+                },
+                "--pico-contrast-inverse": {
+                    "type": "color",
+                    "hint": "Text color on elements using the contrast color",
+                    "default": "#16140F"
+                },
+                "--pico-primary": {
+                    "type": "color",
+                    "hint": "Main brand color used for links and buttons",
+                    "default": "#B9C78F"
+                },
+                "--pico-primary-background": {
+                    "type": "color",
+                    "hint": "Background color of primary buttons and highlights",
+                    "default": "#B9C78F"
+                },
+                "--pico-primary-hover": {
+                    "type": "color",
+                    "hint": "Primary color when hovering or focusing an element",
+                    "default": "#CBD7A6"
+                },
+                "--pico-primary-hover-background": {
+                    "type": "color",
+                    "hint": "Primary background color when hovering or focusing an element",
+                    "default": "#CBD7A6"
+                },
+                "--pico-secondary": {
+                    "type": "color",
+                    "hint": "Additional color used for less important links and buttons",
+                    "default": "#D8AE62"
+                },
+                "--pico-secondary-background": {
+                    "type": "color",
+                    "hint": "Background color of secondary buttons",
+                    "default": "#D8AE62"
+                },
+                "--pico-secondary-hover": {
+                    "type": "color",
+                    "hint": "Secondary color when hovering or focusing an element",
+                    "default": "#E4C07F"
+                },
+                "--pico-secondary-hover-background": {
+                    "type": "color",
+                    "hint": "Secondary background color when hovering or focusing an element",
+                    "default": "#E4C07F"
+                }
+            }
+        }
+    }
+}

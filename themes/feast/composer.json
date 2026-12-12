@@ -1,0 +1,25 @@
+{
+    "name": "aimeos/pagible-themes-feast",
+    "description": "Pagible CMS - Feast theme for event caterers, wedding and corporate catering",
+    "keywords": ["laravel", "cms", "theme", "catering", "event catering", "wedding", "corporate events", "menu"],
+    "homepage": "https://pagible.com",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "aimeos/pagible-theme": "*@dev"
+    },
+    "autoload": {
+        "psr-4": {
+            "Aimeos\\Cms\\": "src/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Aimeos\\Cms\\FeastServiceProvider"
+            ]
+        }
+    }
+}

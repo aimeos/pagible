@@ -1,0 +1,179 @@
+/**
+ * Feast Theme - Cards with arched photos and centered serif titles
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cards .card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 3rem 2rem;
+}
+
+.cards .card-item {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
+.cards .card-item picture,
+.cards .card-item .card-image {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 50% 50% var(--pico-border-radius) var(--pico-border-radius) / 40% 40% var(--pico-border-radius) var(--pico-border-radius);
+    background: var(--pico-muted-background-color);
+}
+
+.cards .card-item .card-image picture {
+    border-radius: 0;
+}
+
+.cards .card-item img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cards .card-list.layout-cards .card-item img {
+        transition: transform 0.6s ease;
+    }
+
+    .cards .card-list.layout-cards .card-item:hover img {
+        transform: scale(1.04);
+    }
+}
+
+.cards .card-text {
+    flex-grow: 1;
+    padding: 1.75rem 0.75rem 0;
+}
+
+.cards .card-text .title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 2.4vw, 2rem);
+}
+
+.cards .card-text .title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.cards .card-text .title a:hover {
+    color: var(--pico-secondary);
+}
+
+.cards .card-text .cms-text {
+    max-width: 24rem;
+    margin-inline: auto;
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    line-height: 1.75;
+}
+
+.cards .card-text .cms-text strong {
+    color: var(--pico-contrast);
+    font-weight: 600;
+}
+
+.cards .card-text .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+/* Cards without images become framed menu notes */
+
+main .cards .card-list.layout-cards .card-item:not(:has(picture, .card-image)) {
+    padding: 2.5rem 1.75rem;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    outline: 1px solid var(--pico-muted-border-color);
+    outline-offset: -0.5rem;
+    background: var(--pico-card-background-color);
+}
+
+main .cards .card-list.layout-cards .card-item:not(:has(picture, .card-image)) .card-text {
+    padding: 0;
+}
+
+/* Badges and figures: free-standing logos and large serif numbers */
+
+.cards .card-list:is(.layout-badges, .layout-figures) {
+    width: 100%;
+}
+
+.cards .card-list.layout-badges {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 2rem 1.5rem;
+}
+
+.cards .card-list.layout-figures {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 2.5rem 2rem;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item {
+    display: block;
+    padding: 0;
+    border: none;
+    outline: 0;
+    color: inherit;
+    background: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-text {
+    margin: 0;
+    padding: 0;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item :is(picture, .card-image) {
+    display: block;
+    aspect-ratio: auto;
+    height: auto;
+    margin: 0 0 0.75rem;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 4rem;
+    margin-inline: auto;
+    object-fit: contain;
+    transform: none;
+}
+
+.cards .card-list.layout-badges .title {
+    margin: 0 0 0.25rem;
+    font-size: 1.35rem;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text,
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text p {
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.cards .card-list.layout-figures .card-item img {
+    height: 2.5rem;
+}
+
+.cards .card-list.layout-figures .title {
+    margin: 0 0 0.5rem;
+    color: var(--pico-secondary);
+    font-size: clamp(3.25rem, 7vw, 4.5rem);
+    font-style: italic;
+    line-height: 1;
+}
+
+.cards .card-list.layout-figures .title a {
+    color: inherit;
+    text-decoration: none;
+}
+

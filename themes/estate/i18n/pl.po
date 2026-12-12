@@ -507,15 +507,3 @@ msgstr "Maksymalna liczba nieruchomości wyświetlanych jednocześnie"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Motyw"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Czcionka nagłówka"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Lista czcionek rozdzielonych przecinkami używanych dla nagłówków"

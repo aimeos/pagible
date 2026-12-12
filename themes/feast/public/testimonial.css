@@ -1,0 +1,79 @@
+/**
+ * Feast Theme - Testimonials as handwritten guest book notes
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.testimonial-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 3rem 2.5rem;
+}
+
+.testimonial-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    text-align: center;
+}
+
+.testimonial-item blockquote {
+    flex-grow: 1;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    border: 0;
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1.3rem, 2vw, 1.5rem);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.testimonial-item blockquote::before {
+    content: "\201C";
+    content: "\201C" / "";
+    display: block;
+    height: 2.5rem;
+    color: var(--pico-secondary);
+    font-size: 4.5rem;
+    font-style: normal;
+    line-height: 1;
+}
+
+.testimonial-item figcaption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.testimonial-item .avatar,
+.testimonial-item figcaption img {
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 50%;
+    outline: 1px solid var(--pico-secondary);
+    outline-offset: 0.2rem;
+    object-fit: cover;
+}
+
+.testimonial-item .person,
+.testimonial-item .name,
+.testimonial-item .role {
+    display: block;
+}
+
+.testimonial-item .name {
+    color: var(--pico-contrast);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.testimonial-item .role {
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+    font-style: italic;
+}

@@ -1,0 +1,73 @@
+/**
+ * Feast Theme - Table as a price list with dotted leaders
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.table-responsive {
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    outline: 1px solid var(--pico-muted-border-color);
+    outline-offset: -0.5rem;
+    background: var(--pico-card-background-color);
+}
+
+.table-row {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: 1px dotted var(--pico-form-element-border-color);
+}
+
+.table-row:last-child {
+    border-bottom: 0;
+}
+
+.table-col {
+    flex: 1;
+    padding: 0.9rem 0.25rem;
+}
+
+.table-col.th {
+    color: var(--pico-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.table-col.td {
+    color: var(--pico-color);
+}
+
+.table-col.td:first-child {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.table-col:last-child:not(:first-child) {
+    text-align: end;
+}
+
+.table-col.td:last-child:not(:first-child) {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.25rem;
+    font-style: italic;
+}
+
+@media (max-width: 576px) {
+    .table-row {
+        flex-wrap: wrap;
+        gap: 0 1rem;
+    }
+
+    .table-col:first-child {
+        flex: 0 0 100%;
+        padding-bottom: 0;
+    }
+}

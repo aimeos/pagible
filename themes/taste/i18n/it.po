@@ -17,21 +17,9 @@ msgstr "Nome del ristorante"
 
 #. config.restaurant.cuisine
 #: schema.json
-msgctxt "fn"
-msgid "Cuisines"
-msgstr "Cucine"
-
-#. config.restaurant.cuisine
-#: schema.json
 msgctxt "fh"
 msgid "Comma separated list of the cuisines served, e.g. Italian, Vegan"
 msgstr "Elenco delle cucine servite separate da virgola, ad es. Italiana, Vegana"
-
-#. config.restaurant.menu
-#: schema.json
-msgctxt "fn"
-msgid "Menu page"
-msgstr "Pagina del menu"
 
 #. config.restaurant.menu
 #: schema.json

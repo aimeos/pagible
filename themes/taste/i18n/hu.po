@@ -17,21 +17,9 @@ msgstr "Az étterem neve"
 
 #. config.restaurant.cuisine
 #: schema.json
-msgctxt "fn"
-msgid "Cuisines"
-msgstr "Konyhák"
-
-#. config.restaurant.cuisine
-#: schema.json
 msgctxt "fh"
 msgid "Comma separated list of the cuisines served, e.g. Italian, Vegan"
 msgstr "A kínált konyhák vesszővel elválasztott listája, pl. olasz, vegán"
-
-#. config.restaurant.menu
-#: schema.json
-msgctxt "fn"
-msgid "Menu page"
-msgstr "Étlap oldal"
 
 #. config.restaurant.menu
 #: schema.json

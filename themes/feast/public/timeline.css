@@ -1,0 +1,114 @@
+/**
+ * Feast Theme - Timeline with roman numerals in fine rings
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.timeline .steps {
+    --marker: 3.5rem;
+    --gap: 2.5rem;
+    counter-reset: step;
+    display: grid;
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+}
+
+.timeline .steps.layout-vertical {
+    max-width: 48rem;
+    margin-inline: auto;
+}
+
+.timeline .step {
+    counter-increment: step;
+    position: relative;
+    min-height: var(--marker);
+    margin: 0;
+    padding-top: 0.5rem;
+    padding-inline-start: calc(var(--marker) + 1.75rem);
+    list-style: none;
+}
+
+.timeline .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--marker) + 0.5rem);
+    bottom: calc(0.5rem - var(--gap));
+    inset-inline-start: calc(var(--marker) / 2);
+    border-inline-start: 1px solid var(--pico-muted-border-color);
+}
+
+.timeline .marker {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--marker);
+    height: var(--marker);
+    border: 1px solid var(--pico-secondary);
+    border-radius: 50%;
+    outline: 1px solid var(--pico-muted-border-color);
+    outline-offset: 0.25rem;
+    color: var(--pico-secondary);
+    background: var(--pico-background-color);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.35rem;
+    font-style: italic;
+    line-height: 1;
+}
+
+.timeline .marker::before {
+    content: counter(step, upper-roman);
+}
+
+.timeline .label {
+    margin: 0 0 0.35rem;
+    color: var(--pico-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.timeline .title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.6rem, 2.6vw, 2rem);
+    text-align: start;
+}
+
+.timeline .step .cms-text,
+.timeline .step .cms-text p {
+    margin-bottom: 0;
+    color: var(--pico-muted-color);
+}
+
+@media (min-width: 768px) {
+    .timeline .steps.layout-horizontal {
+        --gap: 2rem;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        text-align: center;
+    }
+
+    .timeline .layout-horizontal .step {
+        padding-top: calc(var(--marker) + 1.5rem);
+        padding-inline-start: 0;
+    }
+
+    .timeline .layout-horizontal .marker {
+        inset-inline-start: calc(50% - var(--marker) / 2);
+    }
+
+    .timeline .layout-horizontal .title {
+        text-align: center;
+    }
+
+    .timeline .layout-horizontal .step:not(:last-child)::before {
+        top: calc(var(--marker) / 2);
+        bottom: auto;
+        inset-inline: calc(50% + var(--marker) / 2 + 0.75rem) calc(0.75rem - var(--gap) - 50% + var(--marker) / 2);
+        border-inline-start: 0;
+        border-top: 1px solid var(--pico-muted-border-color);
+    }
+}

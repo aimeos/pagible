@@ -507,15 +507,3 @@ msgstr "Nombre màxim de propietats que es mostren alhora"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Tema"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Tipus de lletra dels títols"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Llista de tipus de lletra separats per comes utilitzats per als títols"

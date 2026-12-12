@@ -1,0 +1,121 @@
+/**
+ * Feast Theme - Image and text with an arched photo
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.image-text .r1-3 { --ratio: 25%; }
+.image-text .r1-2 { --ratio: 33.333%; }
+.image-text .r1-1 { --ratio: 50%; }
+.image-text .r2-1 { --ratio: 60%; }
+.image-text .r3-1 { --ratio: 66.666%; }
+
+.image-text > .container > div {
+    display: grid;
+    grid-template-columns: minmax(0, max(var(--ratio, 50%), 16rem)) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2.5rem, 7vw, 6rem);
+}
+
+.image-text > .container > div:not(:has(picture)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.image-text > .container > :is(.end, .grid-end) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, max(var(--ratio, 50%), 16rem));
+}
+
+.image-text picture {
+    display: block;
+    width: calc(100% - 2rem);
+    margin: 1rem;
+    overflow: hidden;
+    border-radius: 999rem 999rem var(--pico-border-radius) var(--pico-border-radius) / 50% 50% var(--pico-border-radius) var(--pico-border-radius);
+    outline: 1px solid var(--pico-secondary);
+    outline-offset: 0.75rem;
+}
+
+.image-text img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.image-text .cms-text {
+    max-width: 36rem;
+    color: var(--pico-color);
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+.image-text .cms-text :is(h2, h3) {
+    margin-top: 0;
+    color: var(--pico-h2-color);
+    text-align: start;
+}
+
+.image-text .cms-text h2 {
+    margin-bottom: 1.5rem;
+    font-size: clamp(2.2rem, 4.2vw, 3.25rem);
+}
+
+.image-text .cms-text strong {
+    color: var(--pico-contrast);
+    font-weight: 600;
+}
+
+.image-text .cms-text ul {
+    padding-inline-start: 0;
+}
+
+.image-text .cms-text li {
+    position: relative;
+    padding-inline-start: 1.5rem;
+    list-style: none;
+}
+
+.image-text .cms-text li::before {
+    content: "\25C6";
+    content: "\25C6" / "";
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--pico-secondary);
+    font-size: 0.5rem;
+    line-height: 3.6;
+}
+
+.image-text .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.image-text .end picture,
+.image-text .grid-end picture {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.image-text .end .cms-text,
+.image-text .grid-end .cms-text {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+@media (max-width: 767px) {
+    .image-text > .container > div,
+    .image-text > .container > :is(.end, .grid-end) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .image-text picture {
+        max-width: 22rem;
+        margin-inline: auto;
+    }
+
+    .image-text .end picture,
+    .image-text .grid-end picture,
+    .image-text .end .cms-text,
+    .image-text .grid-end .cms-text {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
