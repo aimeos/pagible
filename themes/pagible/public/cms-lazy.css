@@ -9,6 +9,7 @@ dialog > article {
 }
 
 dialog header {
+    border-bottom: 1px solid var(--pico-muted-border-color);
     background-color: var(--pico-contrast-background);
 }
 
@@ -19,39 +20,82 @@ dialog form {
 
 dialog input,
 dialog button {
-    background-color: var(--pico-background-color);
-    color: var(--pico-contrast);
     appearance: none;
     box-shadow: none;
-    border: none;
-    padding: 0.5rem;
-}
-
-dialog input {
-    border: none;
-    border-bottom: 2px solid var(--pico-primary);
-    background-color: var(--pico-contrast-background);
-    font-size: var(--pico-font-size);
-    display: block;
-    width: 100%;
-    margin: 0 1px;
-    outline: none;
-}
-
-dialog input:focus-visible {
-    border-bottom: 2px solid var(--pico-contrast);
-}
-
-dialog button[type=reset] {
-    cursor: pointer;
-}
-
-dialog button[type=reset]:hover {
-    background-color: var(--pico-contrast-background);
 }
 
 dialog input::-webkit-input-placeholder {
     color: var(--pico-muted-color);
+}
+
+dialog.search form {
+    position: relative;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+dialog.search form::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 1.875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: var(--pico-muted-color);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+}
+
+dialog.search input {
+    width: 100%;
+    height: 3rem;
+    margin: 0;
+    padding-inline: 3rem 1rem;
+    font-size: var(--pico-font-size);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    border: 1px solid var(--pico-contrast-border);
+    border-radius: 2rem;
+    color: var(--pico-contrast);
+    background-color: var(--pico-muted-background-color);
+}
+
+dialog.search input:focus-visible {
+    border-color: var(--pico-primary);
+    box-shadow: 0 0 0 3px #0868D060;
+}
+
+dialog.search button[type=reset] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    border: 1px solid var(--pico-contrast-border);
+    border-radius: 2rem;
+    color: var(--pico-contrast);
+    background-color: var(--pico-muted-background-color);
+}
+
+dialog.search button[type=reset]:hover {
+    border-color: transparent;
+    color: var(--pico-contrast);
+    background-image: linear-gradient(90deg, var(--pico-primary), var(--pico-secondary));
+}
+
+dialog.search button[type=reset]:focus-visible {
+    outline: 2px solid var(--pico-primary);
+    outline-offset: 2px;
+}
+
+dialog.search button[type=reset] svg {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 dialog.search .results {
@@ -93,6 +137,18 @@ dialog.search .result-content {
 dialog.search .result-content b {
     background-color: var(--pico-contrast-background);
     padding: 0.1rem 0.25rem;
+}
+
+dialog.search .search-status {
+    margin: 1rem 1rem 0;
+    padding: 0.5rem 1rem;
+    border-inline-start: 1px solid var(--pico-contrast-border);
+    color: var(--pico-muted-color);
+    background: var(--pico-muted-background-color);
+}
+
+dialog.search .search-status:empty {
+    display: none;
 }
 
 dialog.search .load-more {

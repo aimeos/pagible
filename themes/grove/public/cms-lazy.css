@@ -14,53 +14,91 @@ dialog > article {
 dialog header {
     background-color: var(--pico-muted-background-color);
     border-bottom: 1px solid var(--pico-muted-border-color);
-    border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0;
+    border-radius: calc(var(--pico-border-radius) * 2) calc(var(--pico-border-radius) * 2) 0 0;
 }
 
 dialog form {
     display: flex;
+    position: relative;
+    align-items: center;
+    gap: 0.75rem;
     padding: 1rem;
+}
+
+dialog form::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 1.875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: var(--pico-primary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+    pointer-events: none;
 }
 
 dialog input,
 dialog button {
-    background-color: var(--pico-contrast-inverse);
-    color: var(--pico-contrast);
     appearance: none;
     box-shadow: none;
-    border: none;
-    padding: 0.5rem;
-}
-
-dialog button[type=reset] {
-    border-radius: var(--pico-border-radius);
-    margin-inline-start: 4px;
-    cursor: pointer;
-}
-
-dialog button[type=reset]:hover {
-    background-color: var(--pico-muted-background-color);
+    height: 3rem;
+    margin: 0;
 }
 
 dialog input {
-    border: 1px solid var(--pico-contrast-border);
-    background-color: var(--pico-contrast-inverse);
-    font-size: var(--pico-font-size);
     display: block;
     width: 100%;
-    margin: 0 1px;
+    padding-inline: 3rem 1rem;
+    color: var(--pico-contrast);
+    font-size: var(--pico-font-size);
     outline: none;
-    border-radius: var(--pico-border-radius);
-    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--pico-muted-border-color);
+    border-radius: 999px;
+    background-color: var(--pico-form-element-background-color);
 }
 
 dialog input:focus-visible {
-    border: 1px solid var(--pico-contrast);
+    border-color: var(--pico-contrast);
     box-shadow: 0 0 0 3px #3F6B3A40;
 }
 
-dialog input::-webkit-input-placeholder {
+dialog input::placeholder {
     color: var(--pico-muted-color);
+}
+
+dialog.search input::placeholder {
+    font-family: var(--pico-font-family-display);
+}
+
+dialog button[type=reset] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    padding: 0;
+    cursor: pointer;
+    border: 1.5px solid var(--pico-contrast);
+    border-radius: 999px;
+    color: var(--pico-contrast);
+    background-color: transparent;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+dialog button[type=reset]:hover {
+    color: var(--pico-contrast-inverse);
+    background-color: var(--pico-contrast-background);
+}
+
+dialog button[type=reset]:focus-visible {
+    outline: 2px solid var(--pico-primary);
+    outline-offset: 2px;
+}
+
+dialog button[type=reset] svg {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 dialog.search .results {
@@ -109,6 +147,19 @@ dialog.search .result-content b {
     color: var(--pico-contrast);
     padding: 0.1rem 0.25rem;
     border-radius: var(--pico-border-radius);
+}
+
+dialog.search .search-status {
+    margin: 1rem 1rem 0;
+    padding: 0.5rem 1rem;
+    border-inline-start: 2px solid var(--pico-muted-border-color);
+    border-radius: 0 var(--pico-border-radius) var(--pico-border-radius) 0;
+    color: var(--pico-muted-color);
+    background: var(--pico-muted-background-color);
+}
+
+dialog.search .search-status:empty {
+    display: none;
 }
 
 dialog.search .load-more {
