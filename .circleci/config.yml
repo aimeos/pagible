@@ -510,7 +510,6 @@ jobs:
           DB_DRIVER: sqlite
     steps:
       - checkout
-      - skip-without-perf
       - restore_cache:
           keys:
             - php85-{{ checksum "composer.json" }}
@@ -539,7 +538,6 @@ jobs:
           MARIADB_DATABASE: cms
     steps:
       - checkout
-      - skip-without-perf
       - restore_cache:
           keys:
             - php85-{{ checksum "composer.json" }}
@@ -571,7 +569,6 @@ jobs:
           MYSQL_DATABASE: cms
     steps:
       - checkout
-      - skip-without-perf
       - restore_cache:
           keys:
             - php85-{{ checksum "composer.json" }}
@@ -600,7 +597,6 @@ jobs:
           POSTGRES_DB: cms
     steps:
       - checkout
-      - skip-without-perf
       - restore_cache:
           keys:
             - php85-{{ checksum "composer.json" }}
@@ -628,7 +624,6 @@ jobs:
           ACCEPT_EULA: Y
     steps:
       - checkout
-      - skip-without-perf
       - restore_cache:
           keys:
             - php82-{{ checksum "composer.json" }}
