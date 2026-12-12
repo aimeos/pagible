@@ -2360,6 +2360,7 @@ msgstr "업체 우편번호"
 #. brew::*
 #. counsel::*
 #. estate::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2399,6 +2400,7 @@ msgstr "업체가 위치한 도시"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2419,6 +2421,7 @@ msgstr "국가 코드"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2439,6 +2442,7 @@ msgstr "두 자리 ISO 국가 코드(예: DE 또는 US)"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2489,6 +2493,7 @@ msgstr "공지"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2833,6 +2838,46 @@ msgstr "24시간 형식의 마감 시간(예: 17:00)"
 msgctxt "fn"
 msgid "Languages"
 msgstr "언어"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "제목 글꼴"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "제목에 사용할 쉼표로 구분된 글꼴 목록"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "요리 종류"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "서비스 지역"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "메뉴 페이지"
 
 #. flow::*
 #. solar::*

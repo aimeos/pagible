@@ -2360,6 +2360,7 @@ msgstr "Ταχυδρομικός κώδικας της επιχείρησης"
 #. brew::*
 #. counsel::*
 #. estate::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2399,6 +2400,7 @@ msgstr "Πόλη όπου βρίσκεται η επιχείρηση"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2419,6 +2421,7 @@ msgstr "Κωδικός χώρας"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2439,6 +2442,7 @@ msgstr "Διγράμματος κωδικός χώρας ISO, π.χ. DE ή US"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2489,6 +2493,7 @@ msgstr "Ανακοίνωση"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2833,6 +2838,46 @@ msgstr "Ώρα λήξης σε μορφή 24 ωρών, π.χ. 17:00"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Γλώσσες"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Γραμματοσειρά επικεφαλίδων"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Λίστα γραμματοσειρών χωρισμένων με κόμμα που χρησιμοποιούνται για επικεφαλίδες"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "Κουζίνες"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "Περιοχή εξυπηρέτησης"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "Σελίδα μενού"
 
 #. flow::*
 #. solar::*

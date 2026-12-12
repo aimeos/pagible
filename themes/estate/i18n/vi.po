@@ -507,15 +507,3 @@ msgstr "Số lượng bất động sản tối đa hiển thị cùng lúc"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Giao diện"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Phông chữ tiêu đề"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Danh sách phông chữ phân tách bằng dấu phẩy dùng cho tiêu đề"

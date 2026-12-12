@@ -91,5 +91,7 @@ parameters:
 		- themes/folio/database/seeders
 		- themes/street/src
 		- themes/street/database/seeders
+		- themes/feast/src
+		- themes/feast/database/seeders
 		- tests/User.php
 		- core/tests/UserFactory.php

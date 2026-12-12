@@ -507,15 +507,3 @@ msgstr "Maksimalt antal ejendomme vist ad gangen"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Tema"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Overskriftsskrifttype"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Kommasepareret liste over skrifttyper brugt til overskrifter"

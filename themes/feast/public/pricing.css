@@ -1,0 +1,227 @@
+/**
+ * Feast Theme - Pricing as finely bordered cards, the highlighted one in espresso with a gold frame
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.pricing > .container > .subtitle {
+    max-width: 44rem;
+    margin: -1.5rem auto 3rem;
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.pricing-toggle {
+    margin-bottom: 2.5rem;
+    text-align: center;
+}
+
+.pricing-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: stretch;
+    gap: 2.5rem 2rem;
+    padding-top: 1rem;
+}
+
+.pricing-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-block: 0.75rem;
+    border: 1px solid var(--pico-muted-border-color);
+    background: var(--pico-card-background-color);
+    text-align: center;
+}
+
+/* The highlighted package inverts to espresso with ivory text */
+.pricing-item.highlight {
+    --pico-color: #F6EFE3;
+    --pico-muted-color: #D9CDBB;
+    --pico-muted-border-color: #C9A96E4D;
+    --pico-contrast: #F6EFE3;
+    --pico-h3-color: #F6EFE3;
+    border-color: #2F2620;
+    outline: 1px solid #C9A96E;
+    outline-offset: -0.5rem;
+    color: #F6EFE3;
+    background: #2F2620;
+}
+
+.pricing-item.highlight .name {
+    color: #F6EFE3;
+}
+
+.pricing-item .badge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    z-index: 2;
+    padding: 0.35rem 1rem;
+    border-radius: 0;
+    color: #2F2620;
+    background: #C9A96E;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    translate: -50% -50%;
+}
+
+[dir=rtl] .pricing-item .badge {
+    translate: 50% -50%;
+}
+
+.pricing-item.highlight:not(:has(picture)) .pricing-header {
+    padding-top: 3.5rem;
+}
+
+.pricing-item picture {
+    display: block;
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 10;
+    margin: 0.75rem 0.75rem 0;
+    overflow: hidden;
+}
+
+.pricing-item .pricing-image img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: center;
+}
+
+.pricing-header,
+.pricing-item .features,
+.pricing-item > .btn,
+.pricing-item > form {
+    margin-inline: 2rem;
+}
+
+.pricing-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 2.5rem;
+}
+
+.pricing-header .name {
+    order: 1;
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 2.4vw, 2rem);
+}
+
+.pricing-header .cms-text {
+    order: 2;
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.pricing-header .price {
+    order: 3;
+    margin-top: 1.5rem;
+    color: var(--pico-contrast);
+    line-height: 1.1;
+}
+
+.pricing-header .price .pricing-price:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem 0.35rem;
+}
+
+.pricing-header .price .amount {
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(2.25rem, 3.5vw, 2.75rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+}
+
+.pricing-header .price .currency {
+    font-family: var(--pico-font-family-display);
+    font-size: 1.35rem;
+}
+
+.pricing-header .price .unit {
+    flex-basis: 100%;
+    color: var(--pico-muted-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.pricing-item .features {
+    flex-grow: 1;
+    margin-top: 1.75rem;
+    padding-block: 1.75rem 1rem;
+    border-top: 1px solid var(--pico-muted-border-color);
+    color: var(--pico-color);
+    font-size: 0.95rem;
+}
+
+.pricing-item .features ul {
+    margin-bottom: 0;
+    padding-inline-start: 0;
+}
+
+.pricing-item .features li {
+    margin-bottom: 0;
+    padding-block: 0.35rem;
+    list-style: none;
+}
+
+.pricing-item .features li + li::before {
+    content: "";
+    display: block;
+    width: 1.5rem;
+    height: 1px;
+    margin: 0 auto 0.7rem;
+    background: var(--pico-muted-border-color);
+}
+
+.pricing-item > .btn,
+.pricing-item > form {
+    margin-block: 0.75rem 2.25rem;
+}
+
+.pricing-item > .btn {
+    width: calc(100% - 4rem);
+}
+
+.pricing-item > form .btn {
+    width: 100%;
+}
+
+.pricing-item:not(.highlight) > .btn,
+.pricing-item:not(.highlight) > form .btn {
+    color: var(--pico-primary);
+    background: transparent;
+}
+
+.pricing-item.highlight > .btn,
+.pricing-item.highlight > form .btn {
+    border-color: #C9A96E;
+    color: #2F2620;
+    background: #C9A96E;
+}
+
+.pricing-item > .btn:hover,
+.pricing-item > form .btn:hover {
+    border-color: var(--pico-secondary);
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+}
+
+.pricing-item.highlight > .btn:hover,
+.pricing-item.highlight > form .btn:hover {
+    border-color: #F6EFE3;
+    color: #2F2620;
+    background: #F6EFE3;
+}

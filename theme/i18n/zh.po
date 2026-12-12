@@ -2360,6 +2360,7 @@ msgstr "公司邮政编码"
 #. brew::*
 #. counsel::*
 #. estate::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2399,6 +2400,7 @@ msgstr "公司所在城市"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2419,6 +2421,7 @@ msgstr "国家代码"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2439,6 +2442,7 @@ msgstr "两位字母的ISO国家代码，例如DE或US"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2489,6 +2493,7 @@ msgstr "公告"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2833,6 +2838,46 @@ msgstr "24小时制的结束营业时间，例如17:00"
 msgctxt "fn"
 msgid "Languages"
 msgstr "语言"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "标题字体"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "用于标题的逗号分隔字体列表"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "菜系"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "服务区域"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "菜单页面"
 
 #. flow::*
 #. solar::*

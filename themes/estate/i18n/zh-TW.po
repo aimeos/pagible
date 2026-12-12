@@ -507,15 +507,3 @@ msgstr "一次最多顯示的房源數量"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "主題"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "標題字型"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "以逗號分隔、用於標題的字型清單"

@@ -507,15 +507,3 @@ msgstr "الحد الأقصى لعدد العقارات المعروضة دفع�
 msgctxt "st"
 msgid "estate::theme"
 msgstr "المظهر"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "خط العناوين"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "قائمة خطوط مفصولة بفواصل تُستخدم للعناوين"

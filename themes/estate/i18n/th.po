@@ -507,15 +507,3 @@ msgstr "จำนวนอสังหาริมทรัพย์สูงส
 msgctxt "st"
 msgid "estate::theme"
 msgstr "ธีม"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "ฟอนต์หัวข้อ"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "รายการฟอนต์คั่นด้วยจุลภาคที่ใช้กับหัวข้อ"

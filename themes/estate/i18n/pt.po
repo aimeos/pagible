@@ -507,15 +507,3 @@ msgstr "Número máximo de imóveis apresentados de uma vez"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Tema"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Tipo de letra do título"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Lista de tipos de letra separados por vírgulas utilizados para os títulos"

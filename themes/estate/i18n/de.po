@@ -507,15 +507,3 @@ msgstr "Maximale Anzahl der gleichzeitig angezeigten Immobilien"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Design"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Überschriftschriftart"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Kommagetrennte Liste von Schriftarten für Überschriften"

@@ -1,1 +1,1 @@
-{"hu":{"Address":{"fn":"Cím"},"Cuisines":{"fn":"Konyhák"},"Service area":{"fn":"Szolgáltatási terület"},"Menu page":{"fn":"Étlap oldal"},"Page or link to the menu":{"fh":"Az étlaphoz vezető oldal vagy hivatkozás"},"street::theme":{"st":"Téma"},"--pico-font-family-display":{"fn":"Címsor betűtípusa"},"Comma separated list of fonts used for headlines":{"fh":"A címsorokhoz használt betűtípusok vesszővel elválasztott listája"}}}
+{"hu":{"Address":{"fn":"Cím"},"Page or link to the menu":{"fh":"Az étlaphoz vezető oldal vagy hivatkozás"},"street::theme":{"st":"Téma"}}}

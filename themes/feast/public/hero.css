@@ -1,0 +1,160 @@
+/**
+ * Feast Theme - Full width hero photo with a finely framed text card
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--pico-background-color);
+}
+
+.hero > .container {
+    display: flex;
+    align-items: center;
+    max-width: 1280px !important;
+    min-height: min(46rem, calc(100vh - 4rem));
+    padding: clamp(4rem, 8vw, 6.5rem) 1rem clamp(5rem, 9vw, 7.5rem);
+}
+
+.hero > .container:not(:has(.second)) {
+    justify-content: center;
+    min-height: 0;
+    text-align: center;
+}
+
+.hero .first {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 38rem;
+}
+
+/* Text card with a fine inner frame over the photo */
+.hero > .container:has(.second) .first {
+    padding: clamp(3rem, 5.5vw, 4.25rem) clamp(2rem, 4.5vw, 3.75rem);
+    background: var(--pico-background-color);
+    outline: 1px solid var(--pico-primary);
+    outline-offset: -0.75rem;
+}
+
+.hero .subtitle {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin-bottom: 1.5rem;
+    color: var(--pico-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.hero .subtitle::before {
+    content: "";
+    width: 2.5rem;
+    height: 1px;
+    background: var(--pico-primary);
+}
+
+.hero > .container:not(:has(.second)) .subtitle {
+    justify-content: center;
+}
+
+.hero .title {
+    margin-bottom: 1.5rem;
+    color: var(--pico-h1-color);
+    font-size: clamp(2.75rem, 5.5vw, 4.75rem);
+    line-height: 1.05;
+    text-align: inherit;
+}
+
+.hero .cms-text {
+    max-width: 34rem;
+    color: var(--pico-muted-color);
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    line-height: 1.7;
+}
+
+.hero > .container:not(:has(.second)) .cms-text {
+    margin-inline: auto;
+}
+
+.hero .cms-text p {
+    color: inherit;
+}
+
+.hero .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+}
+
+.hero > .container:not(:has(.second)) .actions {
+    justify-content: center;
+}
+
+/* Photo across the full width */
+
+.hero .second {
+    position: absolute;
+    inset: 0;
+    background: var(--pico-muted-background-color);
+}
+
+.hero .second picture,
+.hero .second img,
+.hero .second video,
+.hero .hero-slide,
+.hero .slider-container {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hero .second img,
+.hero .second video {
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.hero .slider-container img {
+    aspect-ratio: auto;
+}
+
+.hero > .container > picture.background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hero > .container > picture.background img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    opacity: 0.14;
+}
+
+@media (max-width: 767px) {
+    .hero > .container:has(.second) {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        padding: 0 1rem 3rem;
+    }
+
+    .hero .second {
+        position: relative;
+        order: -1;
+        height: 20rem;
+        margin-inline: -1rem;
+    }
+
+    .hero > .container:has(.second) .first {
+        max-width: none;
+        margin-top: -4.5rem;
+    }
+}

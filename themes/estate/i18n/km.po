@@ -507,15 +507,3 @@ msgstr "ចំនួនអចលនទ្រព្យអតិបរមាដែ
 msgctxt "st"
 msgid "estate::theme"
 msgstr "រចនាប័ទ្ម"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "ពុម្ពអក្សរចំណងជើង"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "បញ្ជីពុម្ពអក្សរដែលប្រើសម្រាប់ចំណងជើង បំបែកដោយសញ្ញាក្បៀស"

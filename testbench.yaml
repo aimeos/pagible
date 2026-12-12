@@ -5,6 +5,7 @@ providers:
   - Aimeos\Cms\BrewServiceProvider
   - Aimeos\Cms\CounselServiceProvider
   - Aimeos\Cms\EstateServiceProvider
+  - Aimeos\Cms\FeastServiceProvider
   - Aimeos\Cms\FlowServiceProvider
   - Aimeos\Cms\FolioServiceProvider
   - Aimeos\Cms\GlassServiceProvider

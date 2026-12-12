@@ -1,0 +1,27 @@
+/**
+ * Feast Theme - Page layout
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > div {
+    padding: clamp(4.5rem, 9vw, 8rem) 1rem;
+}
+
+.cms-content > .hero {
+    padding: 0;
+}
+
+/* Alternate ivory and beige sections between hairlines */
+
+.cms-content[data-section=main] > :nth-child(odd):not(.hero) {
+    background: var(--pico-background-color);
+}
+
+.cms-content[data-section=main] > :nth-child(even):not(.hero) {
+    border-block: 1px solid var(--pico-muted-border-color);
+    background: var(--pico-card-sectioning-background-color);
+}
+
+.cms-content > :last-child:not(.hero) {
+    padding-bottom: clamp(5rem, 10vw, 9rem);
+}

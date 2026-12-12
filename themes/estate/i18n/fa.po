@@ -507,15 +507,3 @@ msgstr "حداکثر تعداد املاکی که به طور همزمان نم�
 msgctxt "st"
 msgid "estate::theme"
 msgstr "پوسته"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "قلم سرتیتر"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "فهرست قلم‌های مورد استفاده برای سرتیترها، جداشده با کاما"

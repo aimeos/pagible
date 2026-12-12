@@ -161,12 +161,6 @@ msgstr ""
 
 #. config.truck.cuisine
 #: schema.json
-msgctxt "fn"
-msgid "Cuisines"
-msgstr "Kuchyne"
-
-#. config.truck.cuisine
-#: schema.json
 msgctxt "fh"
 msgid "Comma separated list of the cuisines served, e.g. Mexican, Vegan"
 msgstr ""
@@ -197,21 +191,9 @@ msgstr ""
 
 #. config.truck.area
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Oblasť pôsobenia"
-
-#. config.truck.area
-#: schema.json
 msgctxt "fh"
 msgid "Comma separated list of regions or cities served by the catering, e.g. Hamburg, Lübeck"
 msgstr ""
-
-#. config.truck.menu
-#: schema.json
-msgctxt "fn"
-msgid "Menu page"
-msgstr "Stránka menu"
 
 #. config.truck.menu
 #: schema.json
@@ -230,18 +212,6 @@ msgstr ""
 msgctxt "st"
 msgid "street::theme"
 msgstr "Téma"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Písmo nadpisov"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Zoznam písiem použitých pre nadpisy, oddelených čiarkou"
 
 #. config.theme-dark
 #: schema.json

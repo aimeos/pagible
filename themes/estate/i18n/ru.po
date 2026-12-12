@@ -507,15 +507,3 @@ msgstr "Максимальное количество объектов недв�
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Тема оформления"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Шрифт заголовков"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Список шрифтов через запятую, используемых для заголовков"

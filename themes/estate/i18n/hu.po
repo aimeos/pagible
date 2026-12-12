@@ -507,15 +507,3 @@ msgstr "Az egyszerre megjelenített ingatlanok maximális száma"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Téma"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Címsor betűtípusa"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "A címsorokhoz használt betűtípusok vesszővel elválasztott listája"

@@ -507,15 +507,3 @@ msgstr "המספר המרבי של נכסים המוצגים בבת אחת"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "ערכת נושא"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "גופן הכותרות"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "רשימת גופנים מופרדים בפסיקים המשמשים לכותרות"
