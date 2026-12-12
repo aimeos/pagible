@@ -184,6 +184,34 @@ class PageBuilder extends Builder
 
 
     /**
+     * Adds a basic where clause, reading the variants of a tag by their index first.
+     *
+     * Only a few pages have a tag but databases like SQLite read all pages of the view before
+     * checking the tag of their variants, so the variant IDs of the tag are selected by a subquery.
+     *
+     * @param \Closure|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @param string $boolean
+     * @return $this
+     */
+    public function where( $column, $operator = null, $value = null, $boolean = 'and' )
+    {
+        if( !in_array( $column, ['tag', self::VIEW . '.tag'], true ) || !$this->viewed() ) {
+            return parent::where( $column, $operator, $value, $boolean );
+        }
+
+        [$value, $operator] = $this->prepareValueAndOperator( $value, $operator, func_num_args() === 2 );
+
+        if( $operator === '=' && is_string( $value ) && $value !== '' ) {
+            return $this->whereIn( self::VIEW . '.variant_id', fn( $q ) => $q->select( 'id' )->from( 'cms_page_variants' )->where( 'tag', $value ), $boolean );
+        }
+
+        return parent::where( $column, $operator, $value, $boolean );
+    }
+
+
+    /**
      * Adds the condition selecting the variants of the pages in the page view.
      *
      * @return static Same builder for fluent interface

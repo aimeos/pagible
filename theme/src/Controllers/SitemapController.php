@@ -174,6 +174,11 @@ class SitemapController extends Controller
      */
     protected function noindex( ?string $meta ) : bool
     {
+        // most pages have no robots directive, skip decoding their JSON
+        if( $meta === null || !str_contains( $meta, 'noindex' ) ) {
+            return false;
+        }
+
         foreach( (array) json_decode( (string) $meta ) as $item )
         {
             if( is_object( $item ) && ( $item->type ?? '' ) === 'robots'
@@ -184,6 +189,31 @@ class SitemapController extends Controller
         }
 
         return false;
+    }
+
+
+    /**
+     * Returns the modification date of a sitemap row in W3C datetime format.
+     *
+     * Parsing the dates is the most expensive part of streaming large sitemaps, so dates in
+     * the SQL format are converted directly if the timezone has a fixed offset.
+     *
+     * @param string|null $date Date from the database
+     * @param \DateTimeZone $tz Application timezone
+     * @param string|null $offset Fixed offset of the timezone like "+00:00" or NULL if it changes
+     * @return string Date in W3C datetime format or empty string if no date is available
+     */
+    protected function lastmod( ?string $date, \DateTimeZone $tz, ?string $offset ) : string
+    {
+        if( !$date ) {
+            return '';
+        }
+
+        if( $offset !== null && preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/', $date ) ) {
+            return substr( $date, 0, 10 ) . 'T' . substr( $date, 11, 8 ) . $offset;
+        }
+
+        return ( new \DateTimeImmutable( $date, $tz ) )->format( \DateTimeInterface::ATOM );
     }
 
 
@@ -202,6 +232,24 @@ class SitemapController extends Controller
             : $path;
 
         return str_replace( ['__CMS_PATH__', '__CMS_DOMAIN__'], [$path, $page->domain ?? ''], $template );
+    }
+
+
+    /**
+     * Returns the offset of a timezone without daylight saving time changes.
+     *
+     * @param \DateTimeZone $tz Timezone
+     * @return string|null Offset like "+00:00" or NULL if the offset changes over time
+     */
+    protected function offset( \DateTimeZone $tz ) : ?string
+    {
+        $transitions = $tz->getTransitions();
+
+        if( $transitions !== false && count( $transitions ) > 1 ) {
+            return null;
+        }
+
+        return ( new \DateTimeImmutable( 'now', $tz ) )->format( 'P' );
     }
 
 
@@ -355,6 +403,7 @@ class SitemapController extends Controller
     protected function urlset( ?string $from = null, ?int $limit = null ) : StreamedResponse
     {
         $tz = $this->timezone();
+        $offset = $this->offset( $tz );
         $template = $this->template();
 
         $query = $this->query()->select( 'path', 'domain', 'updated_at', 'meta' );
@@ -364,7 +413,7 @@ class SitemapController extends Controller
             $query->when( $from !== null, fn( $q ) => $q->where( $col, '>=', $from ) )->orderBy( $col )->limit( $limit );
         }
 
-        return response()->stream( function() use ( $tz, $template, $query ) {
+        return response()->stream( function() use ( $tz, $offset, $template, $query ) {
             echo '<?xml version="1.0" encoding="UTF-8"?>';
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
 
@@ -375,9 +424,7 @@ class SitemapController extends Controller
                     continue;
                 }
 
-                $lastmod = $page->updated_at
-                    ? ( new \DateTimeImmutable( $page->updated_at, $tz ) )->format( \DateTimeInterface::ATOM )
-                    : '';
+                $lastmod = $this->lastmod( $page->updated_at, $tz, $offset );
 
                 echo '<url>';
                 echo '<loc><![CDATA[' . $this->location( $page, $template ) . ']]></loc>';
