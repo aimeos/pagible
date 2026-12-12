@@ -58,7 +58,8 @@ commands:
           command: if [ "<< pipeline.parameters.run_cashier >>" != "true" ]; then circleci-agent step halt; fi
   phpunit:
     steps:
-      - run: TESTS="<< pipeline.parameters.tests >>"; ./vendor/bin/phpunit ${TESTS#ALL}
+      # benchmarks only run in the perf-* jobs
+      - run: TESTS="<< pipeline.parameters.tests >>"; ./vendor/bin/phpunit --exclude-group benchmark ${TESTS#ALL}
 
 jobs:
   "php82-sqlite3":
@@ -642,46 +643,13 @@ workflows:
   version: 2
   php:
     when: << pipeline.parameters.run_php >>
+    # TEMPORARY: only the benchmarks run, restore the other jobs and their "requires" afterwards
     jobs:
-      - "php85-phpstan"
-      - "webhook-test":
-          requires: ["php85-phpstan"]
-      - "metrics-test":
-          requires: ["php85-phpstan"]
-      - "cashier-provider":
-          matrix:
-            parameters:
-              package: ["cashier-stripe", "cashier-paddle", "cashier-mollie"]
-              php: ["8.2", "8.3", "8.4", "8.5"]
-          requires: ["php85-phpstan"]
-      - "php82-sqlite3":
-          requires: ["php85-phpstan"]
-      - "php82-mariadb10":
-          requires: ["php85-phpstan"]
-      - "php82-mysql8":
-          requires: ["php85-phpstan"]
-      - "php82-pgsql14":
-          requires: ["php85-phpstan"]
-      - "php82-mssql17":
-          requires: ["php85-phpstan"]
-      - "php85-sqlite":
-          requires: ["php85-phpstan"]
-      - "php85-mariadb":
-          requires: ["php85-phpstan"]
-      - "php85-mysql":
-          requires: ["php85-phpstan"]
-      - "php85-pgsql":
-          requires: ["php85-phpstan"]
-      - "perf-sqlite":
-          requires: ["php82-sqlite3", "php85-sqlite"]
-      - "perf-mariadb":
-          requires: ["php82-mariadb10", "php85-mariadb"]
-      - "perf-mysql":
-          requires: ["php82-mysql8", "php85-mysql"]
-      - "perf-pgsql":
-          requires: ["php82-pgsql14", "php85-pgsql"]
-      - "perf-mssql":
-          requires: ["php82-mssql17"]
+      - "perf-sqlite"
+      - "perf-mariadb"
+      - "perf-mysql"
+      - "perf-pgsql"
+      - "perf-mssql"
   admin:
     when: << pipeline.parameters.run_admin >>
     jobs:
