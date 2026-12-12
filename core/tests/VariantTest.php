@@ -1323,6 +1323,7 @@ class VariantTest extends CoreTestAbstract
             // nested conditions on page columns are counted without the chain joins too
             $nested = $query()->where( fn( $q ) => $q->whereIn( 'id', $ids )->orWhereNull( 'parent_id' ) )->whereNotNull( 'parent_id' );
             $this->assertEquals( $query()->whereIn( 'id', $ids )->get()->count(), $nested->paginate( 2 )->total() );
+            $this->assertEquals( $query()->whereIn( 'id', $ids )->get()->count(), $nested->count() );
         }
 
         // only page columns are filtered by the pagination count query without the chain joins
@@ -1331,6 +1332,8 @@ class VariantTest extends CoreTestAbstract
         $join = $conn->getQueryGrammar()->wrap( 'f0' );
 
         $this->assertStringNotContainsString( $join, $sql( PageView::fallback( 'de-CH' )->whereIn( 'id', $ids ) ) );
+        $this->assertStringNotContainsString( $join, $conn->pretend( fn() => PageView::fallback( 'de-CH' )->whereIn( 'id', $ids )->count() )[0]['query'] );
+        $this->assertStringContainsString( $join, $conn->pretend( fn() => PageView::fallback( 'de-CH' )->where( 'status', 1 )->count() )[0]['query'] );
         $this->assertStringContainsString( $join, $sql( PageView::fallback( 'de-CH' )->whereIn( 'id', $ids )->where( 'status', 1 ) ) );
         $this->assertEquals( 1, PageView::fallback( 'de-CH' )->whereIn( 'id', $ids )->where( 'status', 1 )->count() );
     }
@@ -1380,6 +1383,7 @@ class VariantTest extends CoreTestAbstract
                 $expected = $query()->whereIn( 'id', $ids )->get()->count();
 
                 $this->assertEquals( $expected, $query()->whereIn( 'id', $ids )->paginate( 2 )->total(), $msg );
+                $this->assertEquals( $expected, $query()->whereIn( 'id', $ids )->count(), $msg );
             }
         }
 

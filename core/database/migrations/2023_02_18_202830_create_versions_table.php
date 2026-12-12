@@ -96,8 +96,8 @@ return new class extends Migration
     {
         $db->statement("CREATE INDEX cms_versions_data_type_tenant_id_id_index ON cms_versions ((data->>'type'), tenant_id, id)");
         $db->statement("CREATE INDEX cms_versions_data_theme_tenant_id_id_index ON cms_versions ((data->>'theme'), tenant_id, id)");
-        $db->statement("CREATE INDEX cms_versions_data_status_tenant_id_id_index ON cms_versions (((data->>'status')::smallint), tenant_id, id)");
-        $db->statement("CREATE INDEX cms_versions_data_cache_tenant_id_id_index ON cms_versions (((data->>'cache')::smallint), tenant_id, id)");
+        $db->statement("CREATE INDEX cms_versions_data_status_tenant_id_id_index ON cms_versions ((data->>'status'), tenant_id, id)");
+        $db->statement("CREATE INDEX cms_versions_data_cache_tenant_id_id_index ON cms_versions ((data->>'cache'), tenant_id, id)");
         $db->statement("CREATE INDEX cms_versions_data_name_tenant_id_id_index ON cms_versions ((data->>'name'), tenant_id, id)");
         $db->statement("CREATE INDEX cms_versions_tenantid_versionabletype_datadomain_datapath_index ON cms_versions (versionable_type, (data->>'domain'), (data->>'path'), tenant_id)");
     }

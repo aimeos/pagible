@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Query;
 
+use Aimeos\Cms\Database\PageViewSchema;
 use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageView;
@@ -291,6 +292,23 @@ class PageBuilder extends Builder
 
 
     /**
+     * Counts the rows, counting the pages of the language fallback without joining the chain variants.
+     *
+     * @param \Illuminate\Contracts\Database\Query\Expression|string $columns
+     * @return int<0, max> Number of rows
+     * @see runPaginationCountQuery()
+     */
+    public function count( $columns = '*' )
+    {
+        if( $columns === '*' && $this->derived && $this->countable() ) {
+            return $this->pageCount()->count();
+        }
+
+        return parent::count( $columns );
+    }
+
+
+    /**
      * The page view is read-only, write pages using the Page and PageVariant models.
      *
      * @param mixed $id
@@ -361,7 +379,10 @@ class PageBuilder extends Builder
      *
      * The page view is replaced by a derived table of the same name which joins the variants of the
      * chain languages by the unique page/language index, so the columns used by the query stay
-     * unambiguous and the databases merge the derived table into the query.
+     * unambiguous and the databases merge the derived table into the query. The source variant is
+     * joined by the page/language index too and the selected variant by the first ID found, because
+     * PostgreSQL can't estimate a join by the coalesced language and sorts all pages instead of
+     * reading them in the order of the page index until the limit is reached.
      *
      * The databases only merge the derived table as long as it contains plain joins and conditions.
      * Adding DISTINCT, GROUP BY, aggregates, LIMIT or UNION to it makes MySQL and MariaDB materialize
@@ -374,16 +395,16 @@ class PageBuilder extends Builder
     protected function fromFallback( string $lang, bool $visible, bool $trashed ) : void
     {
         $grammar = $this->getGrammar();
-        $query = $this->newQuery()->select( 'pv.*' )->from( self::VIEW . ' as pv' );
+        $query = $this->newQuery()->select( PageViewSchema::columns() )->from( 'cms_pages as p' );
         $cols = [];
 
         foreach( Utils::chain( $lang ) as $idx => $code )
         {
             $alias = 'f' . $idx;
-            $cols[] = $grammar->wrap( $alias . '.lang' );
+            $cols[] = $grammar->wrap( $alias . '.id' );
 
             $query->leftJoin( 'cms_page_variants as ' . $alias, function( $join ) use ( $alias, $code, $visible, $trashed ) {
-                $join->on( $alias . '.page_id', '=', 'pv.id' )->on( $alias . '.tenant_id', '=', 'pv.tenant_id' );
+                $join->on( $alias . '.page_id', '=', 'p.id' )->on( $alias . '.tenant_id', '=', 'p.tenant_id' );
                 $join->where( $alias . '.lang', '=', $this->literal( $code ) )
                     // for "visible" only published and enabled variants
                     ->when( $visible, fn( $q ) => $q->where( $alias . '.status', '<>', new Expression( (string) PageStatus::Disabled->value ) ) )
@@ -392,9 +413,16 @@ class PageBuilder extends Builder
         }
 
         // invalid language codes have no chain and use the source variants
-        $cols
-            ? $query->where( 'pv.lang', '=', new Literal( 'COALESCE(' . implode( ', ', $cols ) . ', ' . $grammar->wrap( 'pv.source' ) . ')' ) )
-            : $query->whereColumn( 'pv.lang', '=', 'pv.source' );
+        $source = $cols ? 's' : 'v';
+
+        $query->join( 'cms_page_variants as ' . $source, fn( $join ) => $join->on( $source . '.page_id', '=', 'p.id' )
+            ->on( $source . '.tenant_id', '=', 'p.tenant_id' )->on( $source . '.lang', '=', 'p.source' ) );
+
+        if( $cols )
+        {
+            $id = new Literal( 'COALESCE(' . implode( ', ', $cols ) . ', ' . $grammar->wrap( 's.id' ) . ')' );
+            $query->join( 'cms_page_variants as v', 'v.id', '=', $id );
+        }
 
         if( !empty( $query->getBindings() ) ) {
             throw new \LogicException( 'The page variant condition must not use bindings' );
@@ -448,12 +476,23 @@ class PageBuilder extends Builder
     {
         if( $columns === ['*'] && $this->derived && $this->countable() )
         {
-            // the page columns of the view keep their names if the pages table is aliased by the view name
-            return $this->cloneWithout( ['columns', 'orders', 'limit', 'offset'] )->cloneWithoutBindings( ['select', 'order'] )
-                ->from( 'cms_pages', self::VIEW )->runPaginationCountQuery( $columns );
+            return $this->pageCount()->runPaginationCountQuery( $columns );
         }
 
         return parent::runPaginationCountQuery( $columns );
+    }
+
+
+    /**
+     * Returns a query counting the pages instead of the rows of the language fallback.
+     *
+     * @return static Query on the cms_pages table with the conditions of this query
+     */
+    protected function pageCount() : static
+    {
+        // the page columns of the view keep their names if the pages table is aliased by the view name
+        return $this->cloneWithout( ['columns', 'orders', 'limit', 'offset'] )->cloneWithoutBindings( ['select', 'order'] )
+            ->from( 'cms_pages', self::VIEW );
     }
 
 
