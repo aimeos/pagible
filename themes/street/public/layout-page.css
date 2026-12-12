@@ -1,0 +1,43 @@
+/**
+ * Street Theme - Page layout
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > div {
+    padding: clamp(4rem, 8vw, 7rem) 1rem;
+}
+
+.cms-content > .hero {
+    padding: 0;
+}
+
+.cms-content > .hero > .container {
+    max-width: 1280px !important;
+}
+
+/* Alternate cream and kraft paper sections, divided by a zig-zag ticket edge */
+
+.cms-content[data-section=main] > :nth-child(even):not(.hero) {
+    position: relative;
+    background: var(--pico-muted-background-color);
+}
+
+/* Teeth of the previous section drawn inside the top edge, content-visibility clips anything outside */
+.cms-content[data-section=main] > :nth-child(even):not(.hero)::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    height: 0.75rem;
+    background:
+        linear-gradient(135deg, var(--pico-background-color) 0.53rem, transparent 0) 0 0 / 1.5rem 100% repeat-x,
+        linear-gradient(-135deg, var(--pico-background-color) 0.53rem, transparent 0) 0 0 / 1.5rem 100% repeat-x;
+}
+
+.cms-content[data-section=main] > :nth-child(odd):not(.hero) {
+    background: var(--pico-background-color);
+}
+
+.cms-content > :last-child:not(.hero) {
+    padding-bottom: clamp(5rem, 9vw, 8rem);
+}

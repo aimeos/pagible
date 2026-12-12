@@ -98,6 +98,9 @@
     <testsuite name="Folio">
       <directory>./themes/folio/tests/</directory>
     </testsuite>
+    <testsuite name="Street">
+      <directory>./themes/street/tests/</directory>
+    </testsuite>
     <testsuite name="Search">
       <directory>./search/tests/</directory>
     </testsuite>

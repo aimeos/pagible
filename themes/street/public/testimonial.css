@@ -1,0 +1,96 @@
+/**
+ * Street Theme - Testimonials as speech bubbles
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.testimonial-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 2.5rem 1.75rem;
+}
+
+.testimonial-item {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+.testimonial-item blockquote {
+    position: relative;
+    flex-grow: 1;
+    margin: 0 0 1.75rem;
+    padding: 2.75rem 1.75rem 1.75rem;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-color);
+    background: var(--pico-card-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+    font-size: 1.1rem;
+    font-style: normal;
+    font-weight: 650;
+    line-height: 1.55;
+}
+
+.testimonial-item blockquote::before {
+    content: "“";
+    position: absolute;
+    inset-block-start: 0.25rem;
+    inset-inline-start: 1.25rem;
+    color: var(--pico-primary);
+    font-family: Georgia, serif;
+    font-size: 4.5rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+/* Bubble tail pointing at the person */
+.testimonial-item blockquote::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 2.25rem;
+    width: 1.5rem;
+    height: 1.25rem;
+    margin-top: -0.0625rem;
+    background: var(--pico-contrast-border);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.testimonial-item:nth-child(even) blockquote {
+    background: var(--pico-secondary);
+    color: var(--pico-secondary-inverse);
+}
+
+.testimonial-item figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-inline-start: 1rem;
+}
+
+.testimonial-item .avatar,
+.testimonial-item figcaption img {
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.testimonial-item .person,
+.testimonial-item .name,
+.testimonial-item .role {
+    display: block;
+}
+
+.testimonial-item .name {
+    color: var(--pico-contrast);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.testimonial-item .role {
+    color: var(--pico-muted-color);
+    font-size: 0.8rem;
+}

@@ -1,0 +1,191 @@
+/**
+ * Street Theme - Truck stops as tear-off tickets with a day block
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.street-stops .intro {
+    max-width: 44rem;
+    margin: -1rem auto 2.5rem;
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.street-stops .stop-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+}
+
+.street-stops .stop {
+    position: relative;
+    display: flex;
+    margin: 0;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+    list-style: none;
+}
+
+.street-stops .stop.is-today {
+    border-color: var(--pico-primary);
+    box-shadow: 0.375rem 0.375rem 0 var(--pico-primary);
+}
+
+.street-stops .stop-day {
+    display: flex;
+    flex: 0 0 6rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 1rem 0.5rem;
+    border-inline-end: 0.1875rem dashed var(--pico-muted-border-color);
+    border-start-start-radius: calc(var(--pico-border-radius) - 0.1875rem);
+    border-end-start-radius: calc(var(--pico-border-radius) - 0.1875rem);
+    color: #FFC233;
+    background: #1C1410;
+    text-align: center;
+}
+
+.street-stops .stop.is-today .stop-day {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+}
+
+.street-stops .stop-day .weekday {
+    font-family: var(--pico-font-family-display);
+    font-size: 2.1rem;
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+}
+
+.street-stops .stop-day .date {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.street-stops .stop-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+}
+
+.street-stops .stop-badge {
+    position: absolute;
+    inset-block-start: -0.9rem;
+    inset-inline-end: 1rem;
+    padding: 0.25rem 0.75rem;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 0.375rem;
+    box-shadow: 0.1875rem 0.1875rem 0 var(--pico-contrast-border);
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    rotate: 4deg;
+}
+
+.street-stops .stop-badge.today {
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+}
+
+.street-stops .stop-badge.cancelled {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+}
+
+.street-stops .place {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.5rem, 2.4vw, 1.85rem);
+    text-align: start;
+}
+
+.street-stops .when,
+.street-stops .address,
+.street-stops .note {
+    margin: 0 0 0.35rem;
+    font-size: 0.95rem;
+}
+
+.street-stops .when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    color: var(--pico-color);
+    font-weight: 700;
+}
+
+.street-stops .hours {
+    padding: 0 0.5rem;
+    border-radius: 0.25rem;
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.street-stops .address {
+    color: var(--pico-muted-color);
+}
+
+.street-stops .note {
+    color: var(--pico-primary);
+    font-weight: 700;
+}
+
+.street-stops .directions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.street-stops .directions::after {
+    content: "→";
+}
+
+[dir=rtl] .street-stops .directions::after {
+    content: "←";
+}
+
+.street-stops .stop.is-cancelled {
+    border-style: dashed;
+    box-shadow: none;
+}
+
+.street-stops .stop.is-cancelled .stop-day {
+    color: var(--pico-muted-color);
+    background: var(--pico-muted-background-color);
+}
+
+.street-stops .stop.is-cancelled :is(.place, .when) {
+    color: var(--pico-muted-color);
+    text-decoration: line-through 0.125rem var(--pico-primary);
+}
+
+.street-stops .stop.is-cancelled .hours {
+    color: var(--pico-muted-color);
+    background: transparent;
+}
+
+@media (max-width: 420px) {
+    .street-stops .stop-day {
+        flex-basis: 4.75rem;
+    }
+
+    .street-stops .stop-day .weekday {
+        font-size: 1.7rem;
+    }
+}

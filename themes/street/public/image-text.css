@@ -1,0 +1,132 @@
+/**
+ * Street Theme - Image and text with a taped photo print
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.image-text .r1-3 { --ratio: 25%; }
+.image-text .r1-2 { --ratio: 33.333%; }
+.image-text .r1-1 { --ratio: 50%; }
+.image-text .r2-1 { --ratio: 60%; }
+.image-text .r3-1 { --ratio: 66.666%; }
+
+.image-text > .container > div {
+    display: grid;
+    grid-template-columns: minmax(0, max(var(--ratio, 50%), 16rem)) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+.image-text > .container > div:not(:has(picture)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.image-text > .container > :is(.end, .grid-end) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, max(var(--ratio, 50%), 16rem));
+}
+
+.image-text picture {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 0.5rem;
+    background: var(--pico-card-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+    rotate: -1.5deg;
+}
+
+/* Strip of tape holding the print */
+.image-text picture::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -0.9rem;
+    inset-inline-start: 50%;
+    z-index: 1;
+    width: 6rem;
+    height: 1.75rem;
+    background: color-mix(in srgb, var(--pico-secondary) 80%, transparent);
+    translate: -50% 0;
+    rotate: -4deg;
+}
+
+.image-text :is(.end, .grid-end) picture {
+    rotate: 1.5deg;
+}
+
+.image-text img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.25rem;
+    object-fit: cover;
+}
+
+.image-text .cms-text {
+    max-width: 36rem;
+    color: var(--pico-color);
+    font-size: 1.05rem;
+    line-height: 1.75;
+}
+
+.image-text .cms-text :is(h2, h3) {
+    margin-top: 0;
+    color: var(--pico-h2-color);
+    text-align: start;
+}
+
+.image-text .cms-text h2 {
+    font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+}
+
+.image-text .cms-text strong {
+    color: var(--pico-primary);
+}
+
+.image-text .cms-text ul {
+    padding-inline-start: 0;
+}
+
+.image-text .cms-text li {
+    position: relative;
+    padding-inline-start: 1.75rem;
+    list-style: none;
+}
+
+.image-text .cms-text li::before {
+    content: "✓";
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--pico-primary);
+    font-weight: 900;
+}
+
+.image-text .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.image-text .end picture,
+.image-text .grid-end picture {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.image-text .end .cms-text,
+.image-text .grid-end .cms-text {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+@media (max-width: 767px) {
+    .image-text > .container > div,
+    .image-text > .container > :is(.end, .grid-end) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .image-text .end picture,
+    .image-text .grid-end picture,
+    .image-text .end .cms-text,
+    .image-text .grid-end .cms-text {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
