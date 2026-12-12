@@ -50,7 +50,7 @@ trait PrunesTrashed
 
         // nothing is pruned if pruning is disabled
         if( !$date = static::cutoff() ) {
-            return $query->whereRaw( '1 = 0' );
+            return $query->whereKey( [] );
         }
 
         return $query->where( 'deleted_at', '<=', $date );

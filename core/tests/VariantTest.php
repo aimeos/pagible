@@ -25,6 +25,7 @@ use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\Version;
 use Database\Seeders\TestSeeder;
+use Illuminate\Database\Query\Grammars\MySqlGrammar;
 use Illuminate\Database\Query\Grammars\SqlServerGrammar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -1260,6 +1261,36 @@ class VariantTest extends CoreTestAbstract
         // nested loops are slower for many rows and the hint would apply to other joins too
         $this->assertStringNotContainsString( 'option (', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' )->skip( 1000 )->take( 10 ) ) );
         $this->assertStringNotContainsString( 'option (', $sql( PageView::fallback( 'de-CH' )->join( 'cms_page_access', 'cms_page_access.page_id', '=', 'cms_page_view.id' )->orderBy( 'id' )->take( 10 ) ) );
+    }
+
+
+    public function testFallbackHintMysql()
+    {
+        config( ['cms.locales' => ['en', 'de', 'de-CH']] );
+
+        $hinted = function( $query ) {
+            $conn = $query->getConnection();
+            $query->getQuery()->grammar = new MySqlGrammar( $conn );
+
+            return str_starts_with( $conn->pretend( fn() => $query->get() )[0]['query'], 'select straight_join ' );
+        };
+        $de = fn() => PageView::fallback( 'de-CH' );
+
+        // limited lists sorted by page columns and filtered by page columns, status or "not exists" read the pages first
+        $this->assertTrue( $hinted( $de()->orderBy( '_lft' )->skip( 20 )->take( 10 ) ) );
+        $this->assertTrue( $hinted( PageView::visible( 'de' )->active()->wherePublic()->where( 'depth', '>', 0 )->orderBy( 'cms_page_view._lft' )->take( 10 ) ) );
+
+        // selective variant filters, no limit or page order, other modes and joins are left to the optimizer
+        foreach( [
+            $de()->where( 'name', 'like', '%test%' )->orderBy( '_lft' )->take( 10 ),
+            $de()->whereHas( 'access' )->orderBy( '_lft' )->take( 10 ),
+            $de()->orderBy( '_lft' ),
+            $de()->orderBy( 'name' )->take( 10 ),
+            PageView::language( 'de-CH' )->orderBy( '_lft' )->take( 10 ),
+            $de()->join( 'cms_page_access', 'cms_page_access.page_id', '=', 'cms_page_view.id' )->orderBy( '_lft' )->take( 10 ),
+        ] as $query ) {
+            $this->assertFalse( $hinted( $query ) );
+        }
     }
 
 

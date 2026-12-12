@@ -85,11 +85,15 @@ final class Collector
      */
     public static function ready( ?string $tenant = null ) : Builder
     {
-        return self::query()
-            ->when( $tenant !== null, fn( Builder $query ) => $query->where( 'tenant_id', $tenant ) )
-            ->groupBy( 'agent_id' )
-            ->havingRaw( 'MAX(updated_at) <= ? OR MIN(created_at) <= ?', [now()->subSeconds( self::DEBOUNCE ), now()->subMinutes( self::MAXWAIT )] )
-            ->select( 'agent_id' );
+        // all changes of an agent belong to the tenant of the agent, so newer changes are looked up by the agent only
+        return self::query()->from( 'cms_agent_changes', 'c' )
+            ->when( $tenant !== null, fn( Builder $query ) => $query->where( 'c.tenant_id', $tenant ) )
+            ->where( fn( Builder $query ) => $query->where( 'c.created_at', '<=', now()->subMinutes( self::MAXWAIT ) )
+                ->orWhereNotExists( fn( Builder $newer ) => $newer->from( 'cms_agent_changes', 'n' )
+                    ->whereColumn( 'n.agent_id', 'c.agent_id' )
+                    ->where( 'n.updated_at', '>', now()->subSeconds( self::DEBOUNCE ) ) ) )
+            ->distinct()
+            ->select( 'c.agent_id' );
     }
 
 

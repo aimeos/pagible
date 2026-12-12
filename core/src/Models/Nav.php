@@ -8,7 +8,6 @@
 namespace Aimeos\Cms\Models;
 
 use Aimeos\Nestedset\NestedSet;
-use Illuminate\Database\Query\Expression;
 
 
 /**
@@ -35,7 +34,7 @@ class Nav extends PageView
         return self::query()
             ->allVariants()
             ->select( 'id', 'variant_id', 'tenant_id', 'domain', 'path', 'to', 'cache', 'status' )
-            ->withAggregate( 'access as access_exists', new Expression( '1' ) )
+            ->withExists( 'access as access_exists' )
             ->whereIn( 'status', [1, 2] )
             ->where( 'domain', $domain )
             ->where( 'path', $path )
@@ -55,17 +54,23 @@ class Nav extends PageView
      */
     public static function rootConfig( string $domain, \Closure $fn, ?string $lang = null ) : mixed
     {
-        return self::query()
+        $query = self::query()
             ->when( (string) $lang !== '', fn( $q ) => $q->visible( (string) $lang ) )
-            ->select( 'config' )
             ->whereNull( 'parent_id' )
             ->whereIn( 'status', [1, 2] )
             ->when( $domain !== '', fn( $q ) => $q->where( 'domain', $domain ) )
-            ->wherePublic()
-            ->orderBy( NestedSet::LFT )
-            ->cursor()
-            ->map( $fn )
-            ->first( fn( $value ) => $value !== null );
+            ->wherePublic();
+
+        // sort the IDs only, MySQL fails with "Out of sort memory" if sorted rows contain large configs
+        foreach( ( clone $query )->orderBy( NestedSet::LFT )->pluck( 'id' ) as $id )
+        {
+            if( ( $page = ( clone $query )->select( 'config' )->whereKey( $id )->first() ) && ( $value = $fn( $page ) ) !== null )
+            {
+                return $value;
+            }
+        }
+
+        return null;
     }
 
 

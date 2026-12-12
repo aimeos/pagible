@@ -21,7 +21,6 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Query\Expression;
 use Aimeos\Cms\Tenancy;
 
 
@@ -61,17 +60,12 @@ class PageAccess extends Model
     {
         $rules = self::rules( $user );
 
-        $query->withAggregate( 'access as access_exists', new Expression( '1' ) )
-            ->withAggregate( [
-                'access as access_allowed' => function( Builder $query ) use ( $rules ) {
-                    if( !$rules ) {
-                        $query->whereRaw( '1 = 0' );
-                        return;
-                    }
+        $query->withExists( 'access as access_exists' );
 
-                    $rules( $query );
-                },
-            ], new Expression( '1' ) );
+        // without rules, no page is explicitly allowed and access_allowed stays unset (FALSE)
+        if( $rules ) {
+            $query->withExists( ['access as access_allowed' => $rules] );
+        }
     }
 
 

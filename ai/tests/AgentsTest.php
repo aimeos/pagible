@@ -412,6 +412,22 @@ class AgentsTest extends AiTestAbstract
     }
 
 
+    public function testReadyMaxWait()
+    {
+        $agent = $this->agent( ['status' => true, 'events' => ['page.saved']] );
+
+        // further changes within the debounce time delay the agent until the oldest change waits too long
+        $this->listen( new Saved( 'page', $this->itemId( 1 ), 'v1', 'editor', [], tenant: 'test' ) );
+        $this->travel( 12 )->minutes();
+        $this->listen( new Saved( 'page', $this->itemId( 2 ), 'v2', 'editor', [], tenant: 'test' ) );
+        $this->assertSame( [], Collector::ready()->pluck( 'agent_id' )->all() );
+
+        $this->travel( 4 )->minutes();
+        $this->listen( new Saved( 'page', $this->itemId( 3 ), 'v3', 'editor', [], tenant: 'test' ) );
+        $this->assertSame( [$agent->id], Collector::ready()->pluck( 'agent_id' )->all() );
+    }
+
+
     public function testCommandChangesMaxItems()
     {
         Queue::fake();

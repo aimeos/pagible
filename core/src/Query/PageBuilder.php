@@ -16,6 +16,7 @@ use Illuminate\Contracts\Database\Query\Expression as ExpressionContract;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Grammars\MySqlGrammar;
 use Illuminate\Database\Query\Grammars\SqlServerGrammar;
 
 
@@ -50,8 +51,8 @@ class PageBuilder extends Builder
     /** @var bool TRUE if the page view is replaced by the derived table of a language fallback */
     private bool $derived = false;
 
-    /** @var bool TRUE while a paginated query of the language fallback is executed on SQL Server */
-    private bool $hint = false;
+    /** @var string|null Query hint added while a paginated query of the language fallback is executed, "sqlsrv" or "mysql" */
+    private ?string $hint = null;
 
 
     /**
@@ -219,8 +220,10 @@ class PageBuilder extends Builder
             case 'fallback':
             case 'visible':
                 // "visible" only uses published and enabled variants of the language
-                $trashed = $trashed && $mode !== 'visible';
-                $this->fromFallback( (string) $value, $mode === 'visible', $trashed );
+                $this->fromFallback( (string) $value, $mode === 'visible', $trashed && $mode !== 'visible' );
+                // the joins skip trashed variants and source variants can't be trashed, an additional condition
+                // for trashed variants makes MySQL scan all variants and sort them instead of using the page order
+                $trashed = true;
                 break;
             case 'variant':
                 $cond->where( $col( 'variant_id' ), '=', $literal );
@@ -304,7 +307,12 @@ class PageBuilder extends Builder
     public function toSql()
     {
         $sql = parent::toSql();
-        return $this->hint ? $sql . ' option (fast ' . ( (int) $this->offset + (int) $this->limit ) . ', loop join)' : $sql;
+
+        return match( $this->hint ) {
+            'sqlsrv' => $sql . ' option (fast ' . ( (int) $this->offset + (int) $this->limit ) . ', loop join)',
+            'mysql' => str_starts_with( $sql, 'select ' ) ? 'select straight_join ' . substr( $sql, strlen( 'select ' ) ) : $sql,
+            default => $sql,
+        };
     }
 
 
@@ -422,7 +430,7 @@ class PageBuilder extends Builder
 
 
     /**
-     * Runs the query, using nested loops for pages of the language fallback on SQL Server.
+     * Runs the query, reading the pages of the language fallback in the order of the list on SQL Server and MySQL.
      *
      * SQL Server joins the variants of all pages by hash and sorts them afterwards to return
      * one page of a list, which is several times slower than reading only the rows of the
@@ -430,18 +438,53 @@ class PageBuilder extends Builder
      * can't contain query hints. Nested loops are slower for many rows and the hint applies to all
      * joins of the query, so it's only used for the first rows of queries without additional joins.
      *
+     * MySQL and MariaDB start with the variants table if the estimated rows of the conditions for
+     * variant columns are low, e.g. for the status, and sort the rows of all pages afterwards. Lists
+     * sorted by page columns join the tables in the order of the page view instead, so the rows are
+     * read in the order of the page index until the limit is reached. Queries filtering by other variant
+     * columns than the status are left to the optimizer because these filters can match only a few pages,
+     * which are read faster from the variants and sorted afterwards than by walking all pages in order.
+     *
      * @return array<int, mixed> Rows of the result
      */
     protected function runSelect()
     {
-        $this->hint = $this->derived && $this->limit && !$this->unions && !$this->joins
-            && (int) $this->offset + (int) $this->limit <= self::HINT_ROWS && $this->grammar instanceof SqlServerGrammar;
+        $paged = $this->derived && $this->limit && !$this->unions && !$this->joins;
+
+        $this->hint = match( true ) {
+            $paged && $this->grammar instanceof SqlServerGrammar && (int) $this->offset + (int) $this->limit <= self::HINT_ROWS => 'sqlsrv',
+            $paged && $this->grammar instanceof MySqlGrammar && !$this->distinct && self::pageOrders( (array) $this->orders )
+                && self::pageColumns( $this->wheres, ['status'], true ) => 'mysql',
+            default => null,
+        };
 
         try {
             return parent::runSelect();
         } finally {
-            $this->hint = false;
+            $this->hint = null;
         }
+    }
+
+
+    /**
+     * Tests if the rows are only sorted by page columns stored in the cms_pages table.
+     *
+     * @param array<int, array<string, mixed>> $orders Order clauses
+     * @return bool TRUE if the rows are sorted and only by page columns
+     */
+    protected static function pageOrders( array $orders ) : bool
+    {
+        foreach( $orders as $order )
+        {
+            $col = $order['column'] ?? null;
+            $col = is_string( $col ) && str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col;
+
+            if( !in_array( $col, Page::FIELDS, true ) ) {
+                return false;
+            }
+        }
+
+        return !empty( $orders );
     }
 
 
@@ -460,12 +503,15 @@ class PageBuilder extends Builder
      * The variant condition is skipped, unknown clause types and expressions are treated as variant columns.
      *
      * @param array<int, array<string, mixed>> $wheres Where clauses
+     * @param array<int, string> $extra Additional columns treated as page columns
+     * @param bool $notExists TRUE to accept "where not exists" clauses, e.g. from whereDoesntHave()
      * @return bool TRUE if only page columns are used
      */
-    protected static function pageColumns( array $wheres ) : bool
+    protected static function pageColumns( array $wheres, array $extra = [], bool $notExists = false ) : bool
     {
-        $page = fn( mixed $col ) => is_string( $col )
-            && in_array( str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col, Page::FIELDS, true );
+        $page = fn( mixed $col ) => is_string( $col ) && in_array(
+            str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col, [...Page::FIELDS, ...$extra], true
+        );
 
         foreach( $wheres as $where )
         {
@@ -477,7 +523,8 @@ class PageBuilder extends Builder
                 'Basic' => $page( $where['column'] ) && !$where['value'] instanceof ExpressionContract,
                 'In', 'NotIn', 'InRaw', 'NotInRaw', 'Null', 'NotNull', 'between' => $page( $where['column'] ),
                 'Column' => $page( $where['first'] ) && $page( $where['second'] ),
-                'Nested' => ( $where['query'] ?? null ) instanceof Builder && self::pageColumns( $where['query']->wheres ),
+                'Nested' => ( $where['query'] ?? null ) instanceof Builder && self::pageColumns( $where['query']->wheres, $extra, $notExists ),
+                'NotExists' => $notExists,
                 default => false,
             };
 

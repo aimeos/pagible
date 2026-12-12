@@ -269,7 +269,7 @@ class DB
         {
             // both states match all versions, an empty list none, negated vice versa
             if( ( $states === [] ) !== $not ) {
-                $query->whereRaw( '1 = 0' );
+                $query->whereIn( $column, [] );
             }
 
             return;
