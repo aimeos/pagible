@@ -507,15 +507,3 @@ msgstr "Kerralla näytettävien kohteiden enimmäismäärä"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Teema"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Otsikkofontti"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Pilkuin eroteltu luettelo otsikoissa käytettävistä fonteista"

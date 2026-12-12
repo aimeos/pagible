@@ -2360,6 +2360,7 @@ msgstr "Postcode van het bedrijf"
 #. brew::*
 #. counsel::*
 #. estate::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2399,6 +2400,7 @@ msgstr "Plaats waar het bedrijf gevestigd is"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2419,6 +2421,7 @@ msgstr "Landcode"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2439,6 +2442,7 @@ msgstr "Tweeletterige ISO-landcode, bijv. DE of US"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2489,6 +2493,7 @@ msgstr "Aankondiging"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2833,6 +2838,46 @@ msgstr "Sluitingstijd in 24-uursformaat, bijv. 17:00"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Talen"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Titellettertype"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Kommagescheiden lijst met lettertypen voor koppen"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "Keukens"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "Werkgebied"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "Menupagina"
 
 #. flow::*
 #. solar::*

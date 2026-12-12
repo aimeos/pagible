@@ -1,0 +1,319 @@
+/**
+ * Feast Theme - Deferred styles for search, footer and content
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+dialog > article {
+    height: calc(100vh - 2rem);
+    overflow: hidden;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+}
+
+dialog header {
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    background: var(--pico-background-color);
+}
+
+dialog form {
+    display: flex;
+    padding: 1rem;
+}
+
+dialog input,
+dialog button {
+    margin: 0;
+    color: var(--pico-color);
+    background: var(--pico-card-background-color);
+}
+
+dialog input {
+    width: 100%;
+}
+
+dialog.search form {
+    position: relative;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+dialog.search form::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 1.875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: var(--pico-muted-color);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+}
+
+dialog.search input {
+    height: 3rem;
+    margin: 0;
+    padding-inline: 3rem 1rem;
+    border: 1px solid var(--pico-form-element-border-color);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-form-element-color);
+    background: var(--pico-form-element-background-color);
+    font-size: 1rem;
+}
+
+dialog.search input:focus-visible {
+    outline: none;
+    border-color: var(--pico-form-element-focus-color);
+    box-shadow: 0 0 0 0.25rem var(--pico-secondary-focus);
+}
+
+dialog.search input::placeholder {
+    color: var(--pico-form-element-placeholder-color);
+}
+
+dialog.search button[type=reset] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-muted-color);
+    background: transparent;
+    cursor: pointer;
+}
+
+dialog.search button[type=reset]:hover {
+    color: var(--pico-contrast);
+    border-color: var(--pico-contrast);
+}
+
+dialog.search button[type=reset]:focus-visible {
+    outline: 0.125rem solid var(--pico-secondary);
+    outline-offset: 0.125rem;
+}
+
+dialog.search button[type=reset] svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog.search button[type=reset] {
+        transition: color 0.15s ease, border-color 0.15s ease;
+    }
+}
+
+dialog.search .results {
+    height: calc(100% - 6.5rem);
+    margin-block: 1rem;
+    padding-inline: 1rem;
+    overflow-y: auto;
+}
+
+dialog.search a.result-item {
+    display: block;
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    color: var(--pico-color);
+    text-decoration: none;
+}
+
+dialog.search a.result-item:hover {
+    background: var(--pico-muted-background-color);
+}
+
+dialog.search .result-title {
+    display: block;
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+dialog.search .result-content {
+    display: block;
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+}
+
+dialog.search .search-status {
+    margin: 1rem 1rem 0;
+    padding: 0.75rem 1rem;
+    color: var(--pico-muted-color);
+    background: var(--pico-muted-background-color);
+    font-style: italic;
+}
+
+dialog.search .search-status:empty {
+    display: none;
+}
+
+dialog.search .load-more {
+    display: block;
+    margin: 1rem auto;
+}
+
+blockquote {
+    padding-block: 0.25rem;
+    border-inline-start: 1px solid var(--pico-secondary);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.35rem;
+    font-style: italic;
+}
+
+.caption:not(:empty) {
+    max-width: 60rem;
+    margin: 0.75rem auto;
+    color: var(--pico-muted-color);
+    font-size: 0.8rem;
+    font-style: italic;
+}
+
+pre:has(code[class*="language-"]),
+pre:has(> code) {
+    padding: 2rem;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-code-background-color);
+}
+
+/* Footer: deep forest green like a linen napkin in the evening */
+
+footer.cms-content {
+    margin-top: 0;
+    border-top: 0.1875rem double #C9A25A;
+    color: #E8DFC9;
+    background: #1F2A22;
+}
+
+footer.cms-content > div,
+footer.cms-content > :last-child:not(.hero) {
+    padding-block: 0;
+    background: transparent;
+}
+
+footer.cms-content .container {
+    padding-block: 4.5rem;
+}
+
+footer.cms-content :is(h2, h3) {
+    color: #C9A25A;
+}
+
+footer.cms-content h2 {
+    margin-top: 0;
+    font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+}
+
+footer.cms-content h3 {
+    text-align: start;
+}
+
+footer.cms-content .cards .card-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+}
+
+footer.cms-content .cards .card-list .card-item,
+footer.cms-content .cards .card-list .card-item:hover {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    color: #E8DFC9;
+    background: transparent;
+    text-align: start;
+    transform: none;
+    transition: none;
+}
+
+footer.cms-content .cards .card-text {
+    padding: 0;
+}
+
+footer.cms-content .cards .cms-text,
+footer.cms-content .cards .cms-text :is(p, li) {
+    color: #E8DFC9;
+}
+
+footer.cms-content .cards .title {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    font-style: italic;
+}
+
+footer.cms-content .cards .cms-text {
+    font-size: 0.9rem;
+    line-height: 1.9;
+}
+
+footer.cms-content ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+footer.cms-content li {
+    list-style: none;
+}
+
+footer.cms-content a,
+footer.cms-content a:visited {
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: #F6EFE2;
+    text-decoration: none;
+}
+
+footer.cms-content a:hover,
+footer.cms-content a:focus-visible {
+    color: #C9A25A;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.3em;
+}
+
+footer.bottom {
+    margin: 0;
+    color: #BDB5A3;
+    background: #18211B;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+footer.bottom .container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 1.5rem 1rem;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    footer.cms-content .cards .card-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.cms-content table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.cms-content th,
+.cms-content td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    vertical-align: middle;
+}
+
+.cms-content th {
+    color: var(--pico-contrast);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}

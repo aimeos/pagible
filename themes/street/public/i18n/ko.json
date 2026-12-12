@@ -1,1 +1,1 @@
-{"ko":{"Address":{"fn":"주소"},"Cuisines":{"fn":"요리 종류"},"Service area":{"fn":"서비스 지역"},"Menu page":{"fn":"메뉴 페이지"},"Page or link to the menu":{"fh":"메뉴로 연결되는 페이지 또는 링크"},"street::theme":{"st":"테마"},"--pico-font-family-display":{"fn":"제목 글꼴"},"Comma separated list of fonts used for headlines":{"fh":"제목에 사용할 쉼표로 구분된 글꼴 목록"}}}
+{"ko":{"Address":{"fn":"주소"},"Page or link to the menu":{"fh":"메뉴로 연결되는 페이지 또는 링크"},"street::theme":{"st":"테마"}}}

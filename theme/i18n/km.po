@@ -2360,6 +2360,7 @@ msgstr "លេខកូដប្រៃសណីយ៍របស់អាជីវ
 #. brew::*
 #. counsel::*
 #. estate::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2399,6 +2400,7 @@ msgstr "ទីក្រុងដែលអាជីវកម្មស្ថិត
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2419,6 +2421,7 @@ msgstr "លេខកូដប្រទេស"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2439,6 +2442,7 @@ msgstr "លេខកូដប្រទេស ISO ពីរតួអក្សរ 
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2489,6 +2493,7 @@ msgstr "សេចក្តីប្រកាស"
 
 #. brew::*
 #. counsel::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2833,6 +2838,46 @@ msgstr "ម៉ោងបិទជាទម្រង់ 24 ម៉ោង ឧ. 17:00
 msgctxt "fn"
 msgid "Languages"
 msgstr "ភាសា"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "ពុម្ពអក្សរចំណងជើង"
+
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "បញ្ជីពុម្ពអក្សរដែលប្រើសម្រាប់ចំណងជើង បំបែកដោយសញ្ញាក្បៀស"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "ប្រភេទម្ហូប"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "តំបន់សេវាកម្ម"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "ទំព័រម៉ឺនុយ"
 
 #. flow::*
 #. solar::*

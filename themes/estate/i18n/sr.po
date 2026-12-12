@@ -507,15 +507,3 @@ msgstr "Максималан број некретнина приказаних 
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Тема"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Фонт наслова"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Листа фонтова за наслове, раздвојених зарезом"

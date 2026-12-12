@@ -1,0 +1,202 @@
+/**
+ * Feast Theme - Pricing as framed menu cards
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.pricing > .container > .subtitle {
+    max-width: 44rem;
+    margin: -1.5rem auto 3rem;
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.pricing-toggle {
+    margin-bottom: 2.5rem;
+    text-align: center;
+}
+
+.pricing-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: stretch;
+    gap: 2.5rem 2rem;
+    padding-top: 1rem;
+}
+
+/* Inset hairline frame like a printed menu */
+.pricing-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    outline: 1px solid var(--pico-muted-border-color);
+    outline-offset: -0.5rem;
+    background: var(--pico-card-background-color);
+    text-align: center;
+}
+
+.pricing-item.highlight {
+    border-color: var(--pico-secondary);
+    outline-color: var(--pico-secondary);
+    box-shadow: var(--pico-card-box-shadow);
+}
+
+.pricing-item .badge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    z-index: 2;
+    padding: 0.35rem 1rem;
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    translate: -50% -50%;
+}
+
+[dir=rtl] .pricing-item .badge {
+    translate: 50% -50%;
+}
+
+.pricing-item picture {
+    display: block;
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 10;
+    margin: 1rem 1rem 0;
+    overflow: hidden;
+    border-radius: 999rem 999rem 0 0 / 60% 60% 0 0;
+}
+
+.pricing-item .pricing-image img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: center;
+}
+
+.pricing-header,
+.pricing-item .features,
+.pricing-item > .btn,
+.pricing-item > form {
+    margin-inline: 2rem;
+}
+
+.pricing-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 2.5rem;
+}
+
+.pricing-header .name {
+    order: 1;
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    font-style: italic;
+}
+
+.pricing-header .cms-text {
+    order: 2;
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.pricing-header .price {
+    order: 3;
+    margin-top: 1.5rem;
+    color: var(--pico-contrast);
+    line-height: 1.1;
+}
+
+.pricing-header .price .pricing-price:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem 0.35rem;
+}
+
+.pricing-header .price .amount {
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(2.25rem, 3.5vw, 2.75rem);
+    font-weight: 500;
+}
+
+.pricing-header .price .currency {
+    font-family: var(--pico-font-family-display);
+    font-size: 1.35rem;
+}
+
+.pricing-header .price .unit {
+    flex-basis: 100%;
+    color: var(--pico-muted-color);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.pricing-item .features {
+    flex-grow: 1;
+    margin-top: 1.75rem;
+    padding-block: 1.75rem 1rem;
+    border-top: 1px solid var(--pico-muted-border-color);
+    color: var(--pico-color);
+    font-size: 0.95rem;
+}
+
+.pricing-item .features ul {
+    margin-bottom: 0;
+    padding-inline-start: 0;
+}
+
+.pricing-item .features li {
+    margin-bottom: 0;
+    padding-block: 0.35rem;
+    list-style: none;
+}
+
+.pricing-item .features li + li::before {
+    content: "\00B7";
+    content: "\00B7" / "";
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--pico-secondary);
+    font-size: 1.25rem;
+    line-height: 0.5;
+}
+
+.pricing-item > .btn,
+.pricing-item > form {
+    margin-block: 0.75rem 2.25rem;
+}
+
+.pricing-item > .btn {
+    width: calc(100% - 4rem);
+}
+
+.pricing-item > form .btn {
+    width: 100%;
+}
+
+.pricing-item:not(.highlight) > .btn,
+.pricing-item:not(.highlight) > form .btn {
+    border-color: var(--pico-contrast-border);
+    color: var(--pico-contrast);
+    background: transparent;
+}
+
+.pricing-item:not(.highlight) > .btn:hover,
+.pricing-item:not(.highlight) > form .btn:hover {
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+}

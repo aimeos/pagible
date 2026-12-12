@@ -507,15 +507,3 @@ msgstr "Maksimālais vienlaikus redzamo īpašumu skaits"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Tēma"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Virsraksta fonts"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Ar komatu atdalīts virsrakstiem izmantoto fontu saraksts"

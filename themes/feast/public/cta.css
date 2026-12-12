@@ -1,0 +1,80 @@
+/**
+ * Feast Theme - Call to action as a deep green invitation card
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cta .container {
+    max-width: 64rem;
+    margin-inline: auto;
+    padding: clamp(3.5rem, 8vw, 6rem) min(7vw, 5rem);
+    border-radius: var(--pico-border-radius);
+    outline: 1px solid #C9A25A;
+    outline-offset: -0.875rem;
+    color: #E8DFC9;
+    background: #1F2A22;
+    text-align: center;
+}
+
+.cta .title {
+    margin-bottom: 1.5rem;
+    color: #F6EFE2;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+}
+
+.cta .title::after {
+    color: #C9A25A;
+    background:
+        linear-gradient(#C9A25A, #C9A25A) 0 50% / 3.25rem 1px no-repeat,
+        linear-gradient(#C9A25A, #C9A25A) 100% 50% / 3.25rem 1px no-repeat;
+}
+
+.cta .cms-text {
+    max-width: 42rem;
+    margin-inline: auto;
+    color: #E8DFC9;
+    font-size: 1.1rem;
+    line-height: 1.75;
+}
+
+.cta .cms-text a {
+    color: #F6EFE2;
+}
+
+.cta .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.cta .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.cta .btn {
+    margin: 0;
+    border-color: #E8DFC9;
+    color: #F6EFE2;
+    background: transparent;
+}
+
+.cta .btn:hover,
+.cta .btn:focus-visible {
+    border-color: #F6EFE2;
+    color: #1F2A22;
+    background: #F6EFE2;
+}
+
+.cta .btn:first-child {
+    border-color: #C9A25A;
+    color: #1F2A22;
+    background: #C9A25A;
+}
+
+.cta .btn:first-child:hover,
+.cta .btn:first-child:focus-visible {
+    border-color: #D9B877;
+    color: #1F2A22;
+    background: #D9B877;
+}

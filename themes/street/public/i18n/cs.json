@@ -1,1 +1,1 @@
-{"cs":{"Address":{"fn":"Adresa"},"Cuisines":{"fn":"Kuchyně"},"Service area":{"fn":"Oblast působnosti"},"Menu page":{"fn":"Stránka menu"},"Page or link to the menu":{"fh":"Stránka nebo odkaz na menu"},"street::theme":{"st":"Vzhled"},"--pico-font-family-display":{"fn":"Písmo nadpisu"},"Comma separated list of fonts used for headlines":{"fh":"Seznam písem oddělených čárkou použitých pro nadpisy"}}}
+{"cs":{"Address":{"fn":"Adresa"},"Page or link to the menu":{"fh":"Stránka nebo odkaz na menu"},"street::theme":{"st":"Vzhled"}}}

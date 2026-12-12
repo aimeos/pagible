@@ -507,15 +507,3 @@ msgstr "Bir anda göstərilən əmlakların maksimum sayı"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Mövzu"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Başlıq şrifti"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Başlıqlar üçün istifadə olunan şriftlərin vergüllə ayrılmış siyahısı"

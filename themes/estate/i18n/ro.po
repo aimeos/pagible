@@ -507,15 +507,3 @@ msgstr "Numărul maxim de proprietăți afișate simultan"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Temă"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Font titlu"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Listă de fonturi separate prin virgulă utilizate pentru titluri"

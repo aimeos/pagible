@@ -1,0 +1,244 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-TW\n"
+
+#. content.menu
+#: schema.json
+msgctxt "st"
+msgid "Course menu"
+msgstr ""
+
+#. content.menu
+#: schema.json
+msgctxt "sd"
+msgid "Printed menu card with courses, dishes, dietary markers and a price per guest"
+msgstr ""
+
+#. content.menu.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the menu name, e.g. the occasion or season"
+msgstr ""
+
+#. content.menu.title
+#: schema.json
+msgctxt "fh"
+msgid "Name of the menu shown as headline"
+msgstr ""
+
+#. content.menu.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional introduction shown below the menu name"
+msgstr ""
+
+#. content.menu.price
+#: schema.json
+msgctxt "fn"
+msgid "Price"
+msgstr "價格"
+
+#. content.menu.price
+#: schema.json
+msgctxt "fh"
+msgid "Price including the currency, e.g. €89 or from €65"
+msgstr ""
+
+#. content.menu.unit
+#: schema.json
+msgctxt "fh"
+msgid "Unit shown next to the price, e.g. per guest"
+msgstr ""
+
+#. content.menu.guests
+#: schema.json
+msgctxt "fn"
+msgid "Minimum guests"
+msgstr ""
+
+#. content.menu.guests
+#: schema.json
+msgctxt "fh"
+msgid "Minimum number of guests for this menu"
+msgstr ""
+
+#. content.menu.courses
+#: schema.json
+msgctxt "fn"
+msgid "Courses"
+msgstr ""
+
+#. content.menu.courses
+#: schema.json
+msgctxt "fh"
+msgid "Courses of the menu in the order they are served"
+msgstr ""
+
+#. content.menu.courses.name
+#: schema.json
+msgctxt "fn"
+msgid "Course"
+msgstr ""
+
+#. content.menu.courses.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the course, e.g. Starter or Main course"
+msgstr ""
+
+#. content.menu.courses.dishes
+#: schema.json
+msgctxt "fn"
+msgid "Dishes"
+msgstr ""
+
+#. content.menu.courses.dishes
+#: schema.json
+msgctxt "fh"
+msgid "Dishes served in this course, several dishes are shown as a choice"
+msgstr ""
+
+#. content.menu.courses.dishes.name
+#: schema.json
+msgctxt "fn"
+msgid "Dish"
+msgstr ""
+
+#. content.menu.courses.dishes.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the dish"
+msgstr ""
+
+#. content.menu.courses.dishes.text
+#: schema.json
+msgctxt "fh"
+msgid "Short description of the ingredients and preparation"
+msgstr ""
+
+#. content.menu.courses.dishes.vegetarian
+#: schema.json
+msgctxt "fn"
+msgid "Vegetarian"
+msgstr ""
+
+#. content.menu.courses.dishes.vegetarian
+#: schema.json
+msgctxt "fh"
+msgid "Marks the dish as vegetarian"
+msgstr ""
+
+#. content.menu.courses.dishes.vegan
+#: schema.json
+msgctxt "fn"
+msgid "Vegan"
+msgstr ""
+
+#. content.menu.courses.dishes.vegan
+#: schema.json
+msgctxt "fh"
+msgid "Marks the dish as vegan"
+msgstr ""
+
+#. content.menu.courses.dishes.glutenfree
+#: schema.json
+msgctxt "fn"
+msgid "Gluten-free"
+msgstr ""
+
+#. content.menu.courses.dishes.glutenfree
+#: schema.json
+msgctxt "fh"
+msgid "Marks the dish as gluten-free"
+msgstr ""
+
+#. content.menu.note
+#: schema.json
+msgctxt "fn"
+msgid "Note"
+msgstr ""
+
+#. content.menu.note
+#: schema.json
+msgctxt "fh"
+msgid "Small print below the menu, e.g. about allergens or seasonal changes"
+msgstr ""
+
+#. content.menu.buttons
+#: schema.json
+msgctxt "fh"
+msgid "Buttons below the menu, e.g. to request the menu"
+msgstr ""
+
+#. config.caterer
+#: schema.json
+msgctxt "st"
+msgid "Caterer"
+msgstr ""
+
+#. config.caterer.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the catering business"
+msgstr ""
+
+#. config.caterer.cuisine
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of the cuisines served, e.g. Mediterranean, Seasonal"
+msgstr ""
+
+#. config.caterer.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number for event inquiries in international format, shown in the header"
+msgstr ""
+
+#. config.caterer.email
+#: schema.json
+msgctxt "fn"
+msgid "E-Mail"
+msgstr ""
+
+#. config.caterer.email
+#: schema.json
+msgctxt "fh"
+msgid "E-mail address for event inquiries"
+msgstr ""
+
+#. config.caterer.locality
+#: schema.json
+msgctxt "fh"
+msgid "Home city of the business"
+msgstr ""
+
+#. config.caterer.area
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of regions or cities where the caterer serves events, e.g. Munich, Lake Starnberg"
+msgstr ""
+
+#. config.caterer.menu
+#: schema.json
+msgctxt "fh"
+msgid "Page or link to the sample menus"
+msgstr ""
+
+#. config.caterer.price-range
+#: schema.json
+msgctxt "fh"
+msgid "Price level of the business, e.g. $$$ or €€€"
+msgstr ""
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "feast::theme"
+msgstr "主題"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "feast::theme-dark"
+msgstr ""

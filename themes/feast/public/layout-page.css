@@ -1,0 +1,30 @@
+/**
+ * Feast Theme - Page layout
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > div {
+    padding: clamp(4.5rem, 9vw, 8rem) 1rem;
+}
+
+.cms-content > .hero {
+    padding: 0;
+}
+
+.cms-content > .hero > .container {
+    max-width: 1280px !important;
+}
+
+/* Alternate ivory and linen sections */
+
+.cms-content[data-section=main] > :nth-child(even):not(.hero) {
+    background: var(--pico-muted-background-color);
+}
+
+.cms-content[data-section=main] > :nth-child(odd):not(.hero) {
+    background: var(--pico-background-color);
+}
+
+.cms-content > :last-child:not(.hero) {
+    padding-bottom: clamp(5rem, 10vw, 9rem);
+}
