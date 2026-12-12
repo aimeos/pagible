@@ -47,12 +47,6 @@ msgstr "Ander tuinbesigheid"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Diensgebied"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "Dorpe en gebiede waarin jy werk, geskei deur kommas, vertoon in die boonste balk en die voetskrif"

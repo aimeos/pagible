@@ -47,12 +47,6 @@ msgstr "Inna firma ogrodnicza"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Obszar działania"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "Miejscowości i rejony, w których pracujesz, oddzielone przecinkami, wyświetlane na górnym pasku i w stopce"

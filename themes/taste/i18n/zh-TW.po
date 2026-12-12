@@ -17,21 +17,9 @@ msgstr "餐廳名稱"
 
 #. config.restaurant.cuisine
 #: schema.json
-msgctxt "fn"
-msgid "Cuisines"
-msgstr "料理類型"
-
-#. config.restaurant.cuisine
-#: schema.json
 msgctxt "fh"
 msgid "Comma separated list of the cuisines served, e.g. Italian, Vegan"
 msgstr "以逗號分隔的菜系清單，例如：義大利菜、純素料理"
-
-#. config.restaurant.menu
-#: schema.json
-msgctxt "fn"
-msgid "Menu page"
-msgstr "菜單頁面"
 
 #. config.restaurant.menu
 #: schema.json

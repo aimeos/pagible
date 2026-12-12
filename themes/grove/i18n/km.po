@@ -47,12 +47,6 @@ msgstr "អាជីវកម្មសួនច្បារផ្សេងទៀ
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "តំបន់សេវាកម្ម"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "ទីក្រុង និងតំបន់ដែលអ្នកធ្វើការ ដោយបំបែកដោយសញ្ញាក្បៀស ដែលបង្ហាញនៅរបារខាងលើ និងបាតទំព័រ"

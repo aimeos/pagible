@@ -47,12 +47,6 @@ msgstr "Muu puutarha-alan yritys"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Toiminta-alue"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "Paikkakunnat ja alueet, joilla työskentelet, pilkuilla erotettuina; näytetään yläpalkissa ja alatunnisteessa"

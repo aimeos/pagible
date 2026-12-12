@@ -47,12 +47,6 @@ msgstr "Digər bağçılıq biznesi"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Xidmət sahəsi"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "İşlədiyiniz şəhər və ərazilər, vergüllə ayrılmış, yuxarı çubuğa və altbilməyə göstərilir."

@@ -47,12 +47,6 @@ msgstr "Egyéb kertészeti vállalkozás"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Szolgáltatási terület"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "Települések és körzetek, ahol dolgozik, vesszővel elválasztva; a felső sávban és a láblécben jelennek meg"
