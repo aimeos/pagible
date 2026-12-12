@@ -180,12 +180,6 @@ msgstr "Postleitzahl der Immobilie"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Preis"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Kaufpreis oder Miete der Immobilie"

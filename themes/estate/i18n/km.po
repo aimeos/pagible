@@ -180,12 +180,6 @@ msgstr "លេខកូដប្រៃសណីយ៍របស់អចលនទ
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "តម្លៃ"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "តម្លៃទិញ ឬថ្លៃជួលអចលនទ្រព្យ"

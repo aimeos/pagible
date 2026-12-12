@@ -180,12 +180,6 @@ msgstr "מיקוד הנכס"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "מחיר"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "מחיר הרכישה או שכר הדירה של הנכס"
