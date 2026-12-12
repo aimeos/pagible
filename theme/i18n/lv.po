@@ -2368,6 +2368,7 @@ msgstr "Uzņēmuma pasta indekss"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2406,6 +2407,7 @@ msgstr "Pilsēta, kurā atrodas uzņēmums"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2425,6 +2427,7 @@ msgstr "Valsts kods"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2444,6 +2447,7 @@ msgstr "Divu burtu ISO valsts kods, piemēram, DE vai US"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2493,6 +2497,7 @@ msgstr "Paziņojums"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2616,6 +2621,7 @@ msgstr "Nedēļas diena"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2635,6 +2641,7 @@ msgstr "Pirmdiena"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2654,6 +2661,7 @@ msgstr "Otrdiena"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2673,6 +2681,7 @@ msgstr "Trešdiena"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2692,6 +2701,7 @@ msgstr "Ceturtdiena"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2711,6 +2721,7 @@ msgstr "Piektdiena"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2730,6 +2741,7 @@ msgstr "Sestdiena"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*

@@ -2368,6 +2368,7 @@ msgstr "Código postal de la empresa"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2406,6 +2407,7 @@ msgstr "Ciudad donde se encuentra la empresa"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2425,6 +2427,7 @@ msgstr "Código de país"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2444,6 +2447,7 @@ msgstr "Código de país ISO de dos letras, por ejemplo DE o US"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2493,6 +2497,7 @@ msgstr "Anuncio"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2616,6 +2621,7 @@ msgstr "Día de la semana"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2635,6 +2641,7 @@ msgstr "Lunes"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2654,6 +2661,7 @@ msgstr "Martes"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2673,6 +2681,7 @@ msgstr "Miércoles"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2692,6 +2701,7 @@ msgstr "Jueves"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2711,6 +2721,7 @@ msgstr "Viernes"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2730,6 +2741,7 @@ msgstr "Sábado"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*

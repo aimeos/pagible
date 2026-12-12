@@ -1,0 +1,84 @@
+/**
+ * Street Theme - Questions as bordered tabs that turn mustard when open
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.questions .faqs {
+    max-width: 52rem;
+    margin: auto;
+}
+
+.questions details {
+    margin-bottom: 1rem;
+    padding: 0;
+    overflow: hidden;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 0.875rem;
+    background: var(--pico-card-background-color);
+    box-shadow: 0.25rem 0.25rem 0 var(--pico-contrast-border);
+}
+
+.questions summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.75rem;
+    padding: 1rem 1.25rem;
+    list-style: none;
+    cursor: pointer;
+}
+
+.questions summary::-webkit-details-marker {
+    display: none;
+}
+
+.questions summary::after {
+    display: none;
+}
+
+.questions summary:hover {
+    background: var(--pico-dropdown-hover-background-color);
+}
+
+.questions details[open] summary {
+    border-bottom: 0.1875rem solid var(--pico-contrast-border);
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+}
+
+.questions summary h3 {
+    margin: 0;
+    color: inherit;
+    font-family: var(--pico-font-family-sans-serif);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.35;
+    text-transform: none;
+}
+
+.questions summary svg {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.4rem;
+    border: 0.125rem solid currentColor;
+    border-radius: 50%;
+    color: var(--pico-primary);
+}
+
+.questions details[open] summary svg {
+    color: var(--pico-secondary-inverse);
+    rotate: 180deg;
+}
+
+.questions details .cms-text {
+    padding: 1.25rem;
+    color: var(--pico-color);
+    line-height: 1.7;
+}
+
+.questions details .cms-text > :last-child {
+    margin-bottom: 0;
+}

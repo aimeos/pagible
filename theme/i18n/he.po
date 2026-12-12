@@ -2368,6 +2368,7 @@ msgstr "המיקוד של העסק"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2406,6 +2407,7 @@ msgstr "העיר שבה נמצא העסק"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2425,6 +2427,7 @@ msgstr "קוד מדינה"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2444,6 +2447,7 @@ msgstr "קוד מדינה ISO בן שתי אותיות, למשל DE או US"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2493,6 +2497,7 @@ msgstr "הודעה"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2616,6 +2621,7 @@ msgstr "יום בשבוע"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2635,6 +2641,7 @@ msgstr "שני"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2654,6 +2661,7 @@ msgstr "שלישי"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2673,6 +2681,7 @@ msgstr "רביעי"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2692,6 +2701,7 @@ msgstr "חמישי"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2711,6 +2721,7 @@ msgstr "שישי"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*
@@ -2730,6 +2741,7 @@ msgstr "שבת"
 #. paws::*
 #. solar::*
 #. solid::*
+#. street::*
 #. taste::*
 #. tonic::*
 #. torque::*

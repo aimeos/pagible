@@ -1,0 +1,719 @@
+/**
+ * Street Theme - Food trucks, street food and live catering with automatic light and dark mode
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+:root:not([data-theme=dark]) {
+    --pico-font-family-sans-serif: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    --pico-font-family-display: 'Bebas Neue', 'Oswald', 'Avenir Next Condensed', 'Arial Narrow', 'Roboto Condensed', 'Liberation Sans Narrow', Impact, sans-serif;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pico-nav-breadcrumb-divider: '›';
+    --pico-block-spacing-vertical: 0;
+    --pico-nav-element-spacing-horizontal: 0.5rem;
+    --pico-nav-element-spacing-vertical: 0.75rem;
+    --pico-color: #2A1E17;
+    --pico-background-color: #FFF6E6;
+    --pico-text-selection-color: #FFB81C66;
+    --pico-muted-color: #5E4A3D;
+    --pico-muted-border-color: #E8D3B0;
+    --pico-muted-background-color: #F7E6C8;
+    --pico-card-background-color: #FFFDF8;
+    --pico-card-sectioning-background-color: #FBEFD9;
+    --pico-card-box-shadow: 0.375rem 0.375rem 0 #1C1410;
+    --pico-contrast: #1C1410;
+    --pico-contrast-border: #1C1410;
+    --pico-contrast-background: #1C1410;
+    --pico-contrast-underline: var(--pico-contrast);
+    --pico-contrast-hover: #3A2A21;
+    --pico-contrast-hover-border: #3A2A21;
+    --pico-contrast-hover-background: #3A2A21;
+    --pico-contrast-hover-underline: var(--pico-contrast-hover);
+    --pico-contrast-focus: #1C141033;
+    --pico-contrast-inverse: #FFF6E6;
+    --pico-primary: #C8281A;
+    --pico-primary-background: #C8281A;
+    --pico-primary-border: #C8281A;
+    --pico-primary-underline: #C8281A66;
+    --pico-primary-hover: #A51F12;
+    --pico-primary-hover-background: #A51F12;
+    --pico-primary-hover-border: #A51F12;
+    --pico-primary-hover-underline: #A51F12;
+    --pico-primary-focus: #C8281A40;
+    --pico-primary-inverse: #FFFFFF;
+    --pico-secondary: #FFB81C;
+    --pico-secondary-background: #FFB81C;
+    --pico-secondary-border: #FFB81C;
+    --pico-secondary-underline: #FFB81C;
+    --pico-secondary-hover: #F2A100;
+    --pico-secondary-hover-background: #F2A100;
+    --pico-secondary-hover-border: #F2A100;
+    --pico-secondary-hover-underline: #F2A100;
+    --pico-secondary-focus: #FFB81C59;
+    --pico-secondary-inverse: #1C1410;
+    --pico-h1-color: #1C1410;
+    --pico-h2-color: #1C1410;
+    --pico-h3-color: #1C1410;
+    --pico-h4-color: #1C1410;
+    --pico-h5-color: #2A1E17;
+    --pico-h6-color: #5E4A3D;
+    --pico-box-shadow: 0.375rem 0.375rem 0 #1C1410;
+    --pico-dropdown-color: #2A1E17;
+    --pico-dropdown-border-color: #1C1410;
+    --pico-dropdown-background-color: #FFFDF8;
+    --pico-dropdown-hover-background-color: #FFE9B8;
+    --pico-dropdown-box-shadow: 0.25rem 0.25rem 0 #1C1410;
+    --pico-modal-overlay-background-color: #1C1410B3;
+    --pico-code-background-color: #22201D;
+    --pico-code-color: #F3E6D3;
+    --pico-form-element-background-color: #FFFDF8;
+    --pico-form-element-border-color: #1C1410;
+    --pico-form-element-color: #1C1410;
+    --pico-form-element-placeholder-color: #7A6556;
+    --pico-form-element-focus-color: #C8281A;
+    --pico-border-radius: 1.25rem;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) {
+        --pico-color: #F3E6D3;
+        --pico-background-color: #15100D;
+        --pico-text-selection-color: #FFC2334D;
+        --pico-muted-color: #C9B6A0;
+        --pico-muted-border-color: #4A3A30;
+        --pico-muted-background-color: #1F1814;
+        --pico-card-background-color: #241C17;
+        --pico-card-sectioning-background-color: #2D231D;
+        --pico-card-box-shadow: 0.375rem 0.375rem 0 #000000;
+        --pico-contrast: #FFF6E6;
+        --pico-contrast-border: #4A3A30;
+        --pico-contrast-background: #FFF6E6;
+        --pico-contrast-hover: #FFFFFF;
+        --pico-contrast-hover-border: #6B5546;
+        --pico-contrast-hover-background: #FFFFFF;
+        --pico-contrast-focus: #FFF6E633;
+        --pico-contrast-inverse: #15100D;
+        --pico-primary: #FF5A3C;
+        --pico-primary-background: #FF5A3C;
+        --pico-primary-border: #FF5A3C;
+        --pico-primary-underline: #FF5A3C66;
+        --pico-primary-hover: #FF7A5F;
+        --pico-primary-hover-background: #FF7A5F;
+        --pico-primary-hover-border: #FF7A5F;
+        --pico-primary-hover-underline: #FF7A5F;
+        --pico-primary-focus: #FF5A3C59;
+        --pico-primary-inverse: #1C0A05;
+        --pico-secondary: #FFC233;
+        --pico-secondary-background: #FFC233;
+        --pico-secondary-border: #FFC233;
+        --pico-secondary-underline: #FFC233;
+        --pico-secondary-hover: #FFD366;
+        --pico-secondary-hover-background: #FFD366;
+        --pico-secondary-hover-border: #FFD366;
+        --pico-secondary-hover-underline: #FFD366;
+        --pico-secondary-focus: #FFC23359;
+        --pico-secondary-inverse: #1C1410;
+        --pico-h1-color: #FFF6E6;
+        --pico-h2-color: #FFF6E6;
+        --pico-h3-color: #FFF6E6;
+        --pico-h4-color: #FFF6E6;
+        --pico-h5-color: #F3E6D3;
+        --pico-h6-color: #C9B6A0;
+        --pico-box-shadow: 0.375rem 0.375rem 0 #000000;
+        --pico-dropdown-color: #F3E6D3;
+        --pico-dropdown-border-color: #4A3A30;
+        --pico-dropdown-background-color: #241C17;
+        --pico-dropdown-hover-background-color: #33281F;
+        --pico-dropdown-box-shadow: 0.25rem 0.25rem 0 #000000;
+        --pico-modal-overlay-background-color: #000000B3;
+        --pico-code-background-color: #0D0A08;
+        --pico-code-color: #F3E6D3;
+        --pico-form-element-background-color: #1F1814;
+        --pico-form-element-border-color: #6B5546;
+        --pico-form-element-color: #FFF6E6;
+        --pico-form-element-placeholder-color: #A8927E;
+        --pico-form-element-focus-color: #FFC233;
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme=dark] {
+    --pico-font-family-sans-serif: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    --pico-font-family-display: 'Bebas Neue', 'Oswald', 'Avenir Next Condensed', 'Arial Narrow', 'Roboto Condensed', 'Liberation Sans Narrow', Impact, sans-serif;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pico-nav-breadcrumb-divider: '›';
+    --pico-block-spacing-vertical: 0;
+    --pico-nav-element-spacing-horizontal: 0.5rem;
+    --pico-nav-element-spacing-vertical: 0.75rem;
+    --pico-color: #F3E6D3;
+    --pico-background-color: #15100D;
+    --pico-text-selection-color: #FFC2334D;
+    --pico-muted-color: #C9B6A0;
+    --pico-muted-border-color: #4A3A30;
+    --pico-muted-background-color: #1F1814;
+    --pico-card-background-color: #241C17;
+    --pico-card-sectioning-background-color: #2D231D;
+    --pico-card-box-shadow: 0.375rem 0.375rem 0 #000000;
+    --pico-contrast: #FFF6E6;
+    --pico-contrast-border: #4A3A30;
+    --pico-contrast-background: #FFF6E6;
+    --pico-contrast-underline: var(--pico-contrast);
+    --pico-contrast-hover: #FFFFFF;
+    --pico-contrast-hover-border: #6B5546;
+    --pico-contrast-hover-background: #FFFFFF;
+    --pico-contrast-hover-underline: var(--pico-contrast-hover);
+    --pico-contrast-focus: #FFF6E633;
+    --pico-contrast-inverse: #15100D;
+    --pico-primary: #FF5A3C;
+    --pico-primary-background: #FF5A3C;
+    --pico-primary-border: #FF5A3C;
+    --pico-primary-underline: #FF5A3C66;
+    --pico-primary-hover: #FF7A5F;
+    --pico-primary-hover-background: #FF7A5F;
+    --pico-primary-hover-border: #FF7A5F;
+    --pico-primary-hover-underline: #FF7A5F;
+    --pico-primary-focus: #FF5A3C59;
+    --pico-primary-inverse: #1C0A05;
+    --pico-secondary: #FFC233;
+    --pico-secondary-background: #FFC233;
+    --pico-secondary-border: #FFC233;
+    --pico-secondary-underline: #FFC233;
+    --pico-secondary-hover: #FFD366;
+    --pico-secondary-hover-background: #FFD366;
+    --pico-secondary-hover-border: #FFD366;
+    --pico-secondary-hover-underline: #FFD366;
+    --pico-secondary-focus: #FFC23359;
+    --pico-secondary-inverse: #1C1410;
+    --pico-h1-color: #FFF6E6;
+    --pico-h2-color: #FFF6E6;
+    --pico-h3-color: #FFF6E6;
+    --pico-h4-color: #FFF6E6;
+    --pico-h5-color: #F3E6D3;
+    --pico-h6-color: #C9B6A0;
+    --pico-box-shadow: 0.375rem 0.375rem 0 #000000;
+    --pico-dropdown-color: #F3E6D3;
+    --pico-dropdown-border-color: #4A3A30;
+    --pico-dropdown-background-color: #241C17;
+    --pico-dropdown-hover-background-color: #33281F;
+    --pico-dropdown-box-shadow: 0.25rem 0.25rem 0 #000000;
+    --pico-modal-overlay-background-color: #000000B3;
+    --pico-code-background-color: #0D0A08;
+    --pico-code-color: #F3E6D3;
+    --pico-form-element-background-color: #1F1814;
+    --pico-form-element-border-color: #6B5546;
+    --pico-form-element-color: #FFF6E6;
+    --pico-form-element-placeholder-color: #A8927E;
+    --pico-form-element-focus-color: #FFC233;
+    --pico-border-radius: 1.25rem;
+    color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+    :host,
+    :root {
+        --pico-font-size: 1.0625rem !important;
+    }
+}
+
+body {
+    background-color: var(--pico-background-color);
+    font-family: var(--pico-font-family-sans-serif);
+}
+
+:focus-visible {
+    outline: 0.1875rem solid var(--pico-primary);
+    outline-offset: 0.1875rem;
+}
+
+::selection {
+    background: var(--pico-text-selection-color);
+}
+
+:where(a:not([role=button]):not([role=menuitem])),
+:where(a:not([role=button]):not([role=menuitem]):visited) {
+    color: var(--pico-primary);
+    text-decoration-color: var(--pico-primary-underline);
+    text-decoration-thickness: 0.125em;
+    text-underline-offset: 0.2em;
+}
+
+:where(a:not([role=button]):not([role=menuitem]):hover) {
+    color: var(--pico-primary-hover);
+    text-decoration-color: currentColor;
+}
+
+.skip-link {
+    position: fixed;
+    inset-block-start: -10rem;
+    inset-inline-start: 1rem;
+    z-index: 1000;
+    padding: 0.75rem 1rem;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 0.5rem;
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+    font-weight: 800;
+}
+
+.skip-link:focus {
+    inset-block-start: 1rem;
+}
+
+/* Header with a striped awning hanging below the navigation */
+
+body > header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 100;
+    background: var(--pico-background-color);
+}
+
+body > header::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    height: 1.25rem;
+    background:
+        repeating-linear-gradient(90deg, var(--pico-primary) 0 1.5rem, var(--pico-background-color) 1.5rem 3rem) 0 0 / 100% 0.5rem no-repeat,
+        radial-gradient(circle at 50% 0, var(--pico-primary) 0.75rem, transparent calc(0.75rem + 0.5px)) -0.75rem 0.5rem / 3rem 0.75rem repeat-x,
+        radial-gradient(circle at 50% 0, var(--pico-background-color) 0.75rem, transparent calc(0.75rem + 0.5px)) 0.75rem 0.5rem / 3rem 0.75rem repeat-x;
+    filter: drop-shadow(0 0.1875rem 0 color-mix(in srgb, var(--pico-contrast) 18%, transparent));
+    pointer-events: none;
+}
+
+body > header > nav {
+    max-width: 1280px;
+    margin: auto;
+    padding-inline: 1rem;
+}
+
+nav ol:first-of-type,
+nav ul:first-of-type,
+nav ol:last-of-type,
+nav ul:last-of-type {
+    margin: 0;
+}
+
+header nav ol,
+header nav ul,
+header nav li {
+    margin: 0 var(--pico-nav-element-spacing-horizontal);
+}
+
+header nav > ul > li {
+    list-style: none;
+    padding: 0;
+}
+
+header nav .brand {
+    flex-grow: 1;
+}
+
+header nav .brand a,
+header nav .brand img {
+    display: flex;
+    align-items: center;
+    height: 3rem;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+}
+
+header nav .brand a {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+header nav a,
+header nav details.is-menu > summary:not([role]) {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.6rem 0.5rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--pico-contrast);
+    background: transparent;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    list-style: none;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+header nav a:hover,
+header nav a:focus,
+header nav a.active,
+header nav details.is-menu > summary:not([role]):hover,
+header nav details.is-menu > summary:not([role]):focus,
+header nav details.is-menu[open] > summary:not([role]) {
+    border: 0;
+    box-shadow: none;
+    color: var(--pico-primary);
+    background: transparent;
+    text-decoration: underline 0.1875rem var(--pico-primary);
+    text-underline-offset: 0.45em;
+}
+
+header nav ul.menu > li:has(+ li.login) > a,
+header nav ul.menu > li:last-child:not(.login) > a {
+    padding-inline: 1.1rem;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 999rem;
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+header nav ul.menu > li:has(+ li.login) > a:hover,
+header nav ul.menu > li:has(+ li.login) > a:focus,
+header nav ul.menu > li:last-child:not(.login) > a:hover,
+header nav ul.menu > li:last-child:not(.login) > a:focus {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover);
+    text-decoration: none;
+}
+
+header nav .phone a {
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 999rem;
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+header nav .phone a:hover,
+header nav .phone a:focus {
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary-hover);
+    text-decoration: none;
+}
+
+header nav details summary::marker,
+header nav details summary::-webkit-details-marker {
+    display: none;
+}
+
+header nav details > summary + ul {
+    border: 0.1875rem solid var(--pico-dropdown-border-color);
+    border-radius: 0.75rem;
+}
+
+header nav details > summary + ul.align {
+    inset-inline: auto;
+    width: auto;
+}
+
+header nav details > summary + ul a {
+    text-transform: none;
+}
+
+header nav .menu-open,
+header nav .menu-close,
+header nav .sidebar-open,
+header nav .sidebar-close {
+    display: none;
+}
+
+header nav .menu-open button,
+header nav .menu-close button,
+header nav .sidebar-open button,
+header nav .sidebar-close button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.65rem;
+    border: 0;
+    color: var(--pico-contrast);
+    background: transparent;
+}
+
+@media (max-width: 991px) {
+    header nav .menu-open.show,
+    header nav .menu-close.show {
+        display: flex;
+    }
+
+    header nav .menu {
+        display: none;
+    }
+
+    header nav .phone a {
+        padding: 0.6rem;
+    }
+
+    header nav .phone span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    header nav.small {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0.75rem 1rem;
+        overflow-y: auto;
+        background: var(--pico-background-color);
+    }
+
+    header nav.small .menu {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    header nav .menu li {
+        width: 100%;
+        padding: 0 1rem;
+    }
+
+    header nav.small .menu > li > a,
+    header nav.small .menu > li > details > summary {
+        font-family: var(--pico-font-family-display);
+        font-size: 1.6rem;
+        letter-spacing: 0.03em;
+    }
+
+    header nav .menu ul {
+        position: relative;
+        display: block;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    header nav ul.menu > li:has(+ li.login) > a,
+    header nav ul.menu > li:last-child:not(.login) > a {
+        display: inline-flex;
+        margin-block: 0.75rem;
+    }
+
+    header nav.small .menu details > summary {
+        display: flex;
+        align-items: center;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    header nav.small .menu details > summary::after {
+        content: "";
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        margin-inline-start: 0.375rem;
+        background-image: var(--pico-icon-chevron);
+        background-position: center;
+        background-size: 1rem auto;
+        background-repeat: no-repeat;
+    }
+
+    header nav.small .menu details[open] > summary::after {
+        transform: rotate(0.5turn);
+    }
+}
+
+nav.breadcrumb {
+    padding-block-start: 1.25rem;
+    background: var(--pico-background-color);
+}
+
+nav.breadcrumb > ul {
+    max-width: 1280px;
+    margin: auto;
+    padding-inline: 1rem;
+}
+
+nav.breadcrumb li,
+nav.breadcrumb a {
+    color: var(--pico-muted-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Typography */
+
+.container {
+    max-width: 1200px !important;
+}
+
+.cms-text {
+    white-space: pre-line;
+}
+
+.cms-text :is(p, li) {
+    color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--pico-h1-color);
+    font-family: var(--pico-font-family-display);
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(3rem, 8vw, 6.5rem);
+}
+
+h2 {
+    margin-bottom: 2.25rem;
+    font-size: clamp(2.4rem, 5.5vw, 4.25rem);
+    text-align: center;
+}
+
+h3 {
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    line-height: 1;
+}
+
+h4,
+h5,
+h6 {
+    font-size: 1.2rem;
+}
+
+.cms-text :is(h2, h3, h4) {
+    margin-top: 1.5em;
+}
+
+img {
+    border-radius: var(--pico-border-radius);
+}
+
+hr {
+    border-top: 0.1875rem dashed var(--pico-muted-border-color);
+}
+
+mark {
+    padding: 0 0.25em;
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+}
+
+/* Buttons */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    margin: 0.35rem 0;
+    padding: 0.7rem 1.5rem;
+    border: 0.1875rem solid var(--pico-contrast-border);
+    border-radius: 999rem;
+    color: var(--pico-contrast);
+    background: var(--pico-card-background-color);
+    box-shadow: 0.25rem 0.25rem 0 var(--pico-contrast-border);
+    font-size: 0.95rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    color: var(--pico-contrast);
+    background: var(--pico-dropdown-hover-background-color);
+    text-decoration: none;
+}
+
+.btn:first-child,
+.btn-primary {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+}
+
+.btn:first-child:hover,
+.btn:first-child:focus-visible,
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover);
+}
+
+.btn:active {
+    box-shadow: 0 0 0 var(--pico-contrast-border);
+    transform: translate(0.25rem, 0.25rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn,
+    header nav ul.menu > li > a {
+        transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn:hover {
+        box-shadow: 0.375rem 0.375rem 0 var(--pico-contrast-border);
+        transform: translate(-0.125rem, -0.125rem);
+    }
+
+    .btn:active {
+        box-shadow: 0 0 0 var(--pico-contrast-border);
+        transform: translate(0.25rem, 0.25rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+.file,
+.audio,
+.image,
+.video {
+    display: block;
+    max-width: 100%;
+    margin: auto;
+    text-align: center;
+}
+
+/* Skip rendering off-screen sections */
+
+.cms-content[data-section="main"] > * + * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--cms-content-size, 40rem);
+}

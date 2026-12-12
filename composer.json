@@ -82,6 +82,7 @@
 				"themes/manual/src/",
 				"themes/aura/src/",
 				"themes/folio/src/",
+				"themes/street/src/",
 				"themes/bold/src/",
 				"themes/premium/src/",
 				"themes/luxury/src/",
@@ -114,6 +115,7 @@
 				"themes/manual/database/seeders/",
 				"themes/aura/database/seeders/",
 				"themes/folio/database/seeders/",
+				"themes/street/database/seeders/",
 				"themes/bold/database/seeders/",
 				"themes/premium/database/seeders/",
 				"themes/luxury/database/seeders/",
@@ -153,6 +155,7 @@
 				"themes/manual/tests/",
 				"themes/aura/tests/",
 				"themes/folio/tests/",
+				"themes/street/tests/",
 				"backup/tests/",
 				"webhooks/tests/"
 			]

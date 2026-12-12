@@ -24,6 +24,7 @@ providers:
   - Aimeos\Cms\PulseServiceProvider
   - Aimeos\Cms\SolarServiceProvider
   - Aimeos\Cms\SolidServiceProvider
+  - Aimeos\Cms\StreetServiceProvider
   - Aimeos\Cms\StyleServiceProvider
   - Aimeos\Cms\TasteServiceProvider
   - Aimeos\Cms\TonicServiceProvider
