@@ -424,6 +424,11 @@ class PageBuilder extends Builder
             $query->join( 'cms_page_variants as v', 'v.id', '=', $id );
         }
 
+        // the selected variant is one of the variants of the page, so only pages with a variant of the path can match
+        if( ( $path = self::wherePath( $this->wheres ) ) !== null ) {
+            $query->whereIn( 'p.id', fn( $q ) => $q->select( 'page_id' )->from( 'cms_page_variants' )->where( 'path', '=', $this->literal( $path ) ) );
+        }
+
         if( !empty( $query->getBindings() ) ) {
             throw new \LogicException( 'The page variant condition must not use bindings' );
         }
@@ -601,6 +606,45 @@ class PageBuilder extends Builder
         }
 
         return true;
+    }
+
+
+    /**
+     * Returns the path all rows must match because of an equality condition combined by AND.
+     *
+     * The databases can't use the path index of the variants for conditions on the selected variant of the
+     * language fallback and join the variants of all pages before, so the path is used to restrict the pages.
+     *
+     * @param array<int, array<string, mixed>> $wheres Where clauses
+     * @return string|null Path or NULL if the rows don't need to match a path
+     */
+    protected static function wherePath( array $wheres ) : ?string
+    {
+        foreach( $wheres as $where )
+        {
+            if( ( $where['boolean'] ?? 'and' ) !== 'and' ) {
+                return null;
+            }
+        }
+
+        foreach( $wheres as $where )
+        {
+            $type = $where['type'] ?? null;
+
+            if( $type === 'Basic' && in_array( $where['column'], ['path', self::VIEW . '.path'], true )
+                && $where['operator'] === '=' && is_string( $where['value'] )
+            ) {
+                return $where['value'];
+            }
+
+            if( $type === 'Nested' && empty( $where['variant'] ) && ( $where['query'] ?? null ) instanceof Builder
+                && ( $path = self::wherePath( $where['query']->wheres ) ) !== null
+            ) {
+                return $path;
+            }
+        }
+
+        return null;
     }
 
 

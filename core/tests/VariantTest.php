@@ -1202,6 +1202,33 @@ class VariantTest extends CoreTestAbstract
     }
 
 
+    public function testFallbackPath()
+    {
+        $page = $this->page();
+        $de = Variants::add( $page->id, 'de', $this->user );
+        PageVariant::where( 'id', $de->variant_id )->update( ['path' => $page->path . '-de', 'status' => 1] );
+
+        $path = fn( string $path, $query = null ) => ( $query ?? PageView::visible( 'de' ) )->where( 'path', $path )->pluck( 'variant_id' )->all();
+
+        $this->assertEquals( [$de->variant_id], $path( $page->path . '-de' ) );
+        $this->assertEquals( [$de->variant_id], $path( $page->path . '-de', PageView::visible( 'de' )->where( fn( $q ) => $q->where( 'depth', '>=', 0 ) ) ) );
+
+        // the source path doesn't match if the variant of the language is visible
+        $this->assertEquals( [], $path( $page->path ) );
+        $this->assertEquals( [$page->variant_id], $path( $page->path, PageView::visible( 'fr' ) ) );
+
+        // the path of the language variant doesn't match if it falls back to the source variant
+        PageVariant::where( 'id', $de->variant_id )->update( ['status' => 0] );
+        $this->assertEquals( [], $path( $page->path . '-de' ) );
+        $this->assertEquals( [$page->variant_id], $path( $page->path ) );
+
+        // alternative conditions don't restrict the pages by the path
+        $sql = PageView::visible( 'de' )->where( 'path', 'x' )->orWhere( 'depth', 0 )->toSql();
+        $this->assertDoesNotMatchRegularExpression( '/id\W* in \(select/', $sql );
+        $this->assertMatchesRegularExpression( '/id\W* in \(select/', PageView::visible( 'de' )->where( 'path', 'x' )->toSql() );
+    }
+
+
     public function testFallbackChain()
     {
         config( ['cms.locales' => ['en', 'de', 'de-CH', 'fr']] );
