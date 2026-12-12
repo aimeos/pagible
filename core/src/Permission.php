@@ -149,7 +149,35 @@ class Permission
     public static function previews( ?Authenticatable $user = null ) : bool
     {
         // an explicit NULL is a guest even if another user is authenticated
-        return self::can( 'page:view', func_num_args() ? $user : Auth::user() );
+        if( func_num_args() ) {
+            return self::can( 'page:view', $user );
+        }
+
+        return Hooks::get()->previews ?? self::can( 'page:view', Auth::user() );
+    }
+
+
+    /**
+     * Evaluates the callback with the preview permission of the authenticated user resolved once.
+     *
+     * Templates check the permission for each rendered item, which is costly for authenticated
+     * users. The authenticated user and its permissions must not change inside the callback.
+     *
+     * @template T
+     * @param \Closure(): T $callback Callback rendering the content
+     * @return T Result of the callback
+     */
+    public static function rendering( \Closure $callback ) : mixed
+    {
+        $hooks = Hooks::get();
+        $previews = $hooks->previews;
+        $hooks->previews = self::can( 'page:view', Auth::user() );
+
+        try {
+            return $callback();
+        } finally {
+            $hooks->previews = $previews;
+        }
     }
 
 

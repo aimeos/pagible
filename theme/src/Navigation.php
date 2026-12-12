@@ -29,6 +29,9 @@ final class Navigation
     /** @var Collection<int, object{lang: string, url: string}&\stdClass>|null */
     private ?Collection $variants = null;
 
+    /** Language of the current page */
+    private ?string $lang = null;
+
     /**
      * Creates a request-local navigation view for a page and frontend user.
      */
@@ -179,16 +182,18 @@ final class Navigation
      */
     private function state( PageView $page ) : NavState
     {
-        $status = $page->status;
+        // raw values because the state is evaluated for every page of the navigation
+        $attributes = $page->getAttributes();
+        $status = $attributes['status'] ?? null;
 
         if( $page->relationLoaded( 'latest' ) ) {
             $status = $page->getRelation( 'latest' )?->data->status ?? $status;
         }
 
-        $lang = (string) $this->page->lang;
+        $lang = $this->lang ??= (string) $this->page->lang;
 
         // source variant of a page without visible variant in the current language
-        if( $lang !== '' && $page->lang !== $lang && ( !PageView::fallbackToSource() || (int) $status !== PageStatus::Enabled->value ) ) {
+        if( $lang !== '' && ( $attributes['lang'] ?? null ) !== $lang && ( !PageView::fallbackToSource() || (int) $status !== PageStatus::Enabled->value ) ) {
             return NavState::Hide;
         }
 

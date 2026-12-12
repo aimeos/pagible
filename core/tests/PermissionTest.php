@@ -563,6 +563,49 @@ class PermissionTest extends CoreTestAbstract
     }
 
 
+    public function testRendering()
+    {
+        $editor = new \App\Models\User( ['cmsperms' => ['page:view']] );
+        $guest = new \App\Models\User();
+
+        \Illuminate\Support\Facades\Auth::setUser( $editor );
+
+        try {
+            $this->assertTrue( Permission::rendering( function() use ( $editor, $guest ) {
+                $editor->cmsperms = [];
+
+                // the authenticated user is resolved once while explicit users are still checked
+                $this->assertTrue( Permission::previews() );
+                $this->assertFalse( Permission::previews( $editor ) );
+                $this->assertFalse( Permission::previews( $guest ) );
+                $this->assertFalse( Permission::previews( null ) );
+
+                return true;
+            } ) );
+
+            $this->assertFalse( Permission::previews() );
+        } finally {
+            \Illuminate\Support\Facades\Auth::forgetUser();
+        }
+    }
+
+
+    public function testRenderingRestores()
+    {
+        try {
+            Permission::rendering( fn() => throw new \RuntimeException() );
+        } catch( \RuntimeException $e ) {}
+
+        \Illuminate\Support\Facades\Auth::setUser( new \App\Models\User( ['cmsperms' => ['page:view']] ) );
+
+        try {
+            $this->assertTrue( Permission::previews() );
+        } finally {
+            \Illuminate\Support\Facades\Auth::forgetUser();
+        }
+    }
+
+
     public function testSystem()
     {
         $user = new \App\Models\User( ['cmsperms' => ['editor']] );

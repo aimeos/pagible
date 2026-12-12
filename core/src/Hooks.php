@@ -58,6 +58,9 @@ final class Hooks
     /** @var array<string, array<string, mixed>> Registered themes */
     public array $themes = [];
 
+    /** Preview permission of the authenticated user while it's fixed by Permission::rendering() */
+    public ?bool $previews = null;
+
     /** Whether calls without user skip the permission checks, see Permission::system() */
     public bool $system = false;
 

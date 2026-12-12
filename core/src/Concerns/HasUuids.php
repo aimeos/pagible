@@ -19,15 +19,35 @@ trait HasUuids
         newUniqueId as private uuid;
     }
 
+    /** @var array<string, bool> SQL Server usage by model class and connection name */
+    private static array $sqlsrv = [];
+
 
     /**
      * Returns IDs in the canonical SQL Server UUID representation.
      */
     public function getIdAttribute( ?string $value ) : ?string
     {
-        return $value !== null && $this->getConnection()->getDriverName() === 'sqlsrv'
+        return $value !== null && $this->sqlsrv()
             ? strtoupper( $value )
             : $value;
+    }
+
+
+    /**
+     * Tests if the attribute has an accessor, the ID only has one for SQL Server.
+     *
+     * Eloquent's pluck() creates a model for each value of attributes with accessors.
+     *
+     * @param string $key Attribute name
+     */
+    public function hasAnyGetMutator( $key ) : bool
+    {
+        if( $key === 'id' && !$this->sqlsrv() ) {
+            return false;
+        }
+
+        return parent::hasAnyGetMutator( $key );
     }
 
 
@@ -38,7 +58,7 @@ trait HasUuids
     {
         $id = $this->uuid();
 
-        return $this->getConnection()->getDriverName() === 'sqlsrv' ? strtoupper( $id ) : $id;
+        return $this->sqlsrv() ? strtoupper( $id ) : $id;
     }
 
 
@@ -50,5 +70,17 @@ trait HasUuids
         foreach( $this->uniqueIds() as $column ) {
             $this->attributes[$column] ??= $this->newUniqueId();
         }
+    }
+
+
+    /**
+     * Tests if the model uses a SQL Server connection.
+     *
+     * The driver is cached per model class and connection name because the ID accessor is evaluated for each ID read.
+     */
+    private function sqlsrv() : bool
+    {
+        $key = static::class . '|' . $this->getConnectionName();
+        return self::$sqlsrv[$key] ??= $this->getConnection()->getDriverName() === 'sqlsrv';
     }
 }

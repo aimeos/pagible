@@ -21,6 +21,7 @@ use Aimeos\Cms\Concerns\SecondTimestamps;
 use Aimeos\Cms\Concerns\Tenancy as HasTenancy;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Publication;
+use Aimeos\Cms\Relations\References;
 use Laravel\Scout\Searchable;
 use Illuminate\Support\Str;
 use Aimeos\Cms\Exceptions\InvalidInputException;
@@ -165,6 +166,28 @@ abstract class Base extends Model
     {
         /** @var Collection<array-key, static> */
         return new Collection($models);
+    }
+
+
+    /**
+     * Creates many-to-many relations without Pivot models for the pivot rows.
+     *
+     * @template TRelatedModel of Model
+     * @template TDeclaringModel of Model
+     * @param EloquentBuilder<TRelatedModel> $query
+     * @param TDeclaringModel $parent
+     * @param string $table
+     * @param string $foreignPivotKey
+     * @param string $relatedPivotKey
+     * @param string $parentKey
+     * @param string $relatedKey
+     * @param string|null $relationName
+     * @return References<TRelatedModel, TDeclaringModel>
+     */
+    protected function newBelongsToMany( EloquentBuilder $query, Model $parent, $table, $foreignPivotKey,
+        $relatedPivotKey, $parentKey, $relatedKey, $relationName = null )
+    {
+        return new References( $query, $parent, $table, $foreignPivotKey, $relatedPivotKey, $parentKey, $relatedKey, $relationName );
     }
 
 

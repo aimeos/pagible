@@ -86,7 +86,7 @@ class SitemapController extends Controller
             echo '<?xml version="1.0" encoding="UTF-8"?>';
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">';
 
-            foreach( $query->cursor() as $page )
+            foreach( $this->rows( $query ) as $page )
             {
                 if( $this->noindex( $page->meta ) ) {
                     continue;
@@ -368,6 +368,21 @@ class SitemapController extends Controller
 
 
     /**
+     * Streams the rows of the query.
+     *
+     * The connection cursor is used directly because the cursor of the query builder
+     * creates a collection for each row to apply the after query callbacks.
+     *
+     * @param \Illuminate\Database\Query\Builder $query Query without after query callbacks
+     * @return \Generator<int, \stdClass> Raw rows
+     */
+    protected function rows( \Illuminate\Database\Query\Builder $query ) : \Generator
+    {
+        yield from $query->getConnection()->cursor( $query->toSql(), $query->getBindings() );
+    }
+
+
+    /**
      * Returns the absolute CMS page route with row placeholders.
      */
     protected function template() : string
@@ -418,18 +433,14 @@ class SitemapController extends Controller
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
 
             $i = 0;
-            foreach( $query->cursor() as $page )
+            foreach( $this->rows( $query ) as $page )
             {
                 if( $this->noindex( $page->meta ) ) {
                     continue;
                 }
 
-                $lastmod = $this->lastmod( $page->updated_at, $tz, $offset );
-
-                echo '<url>';
-                echo '<loc><![CDATA[' . $this->location( $page, $template ) . ']]></loc>';
-                echo '<lastmod><![CDATA[' . $lastmod . ']]></lastmod>';
-                echo '</url>';
+                echo '<url><loc><![CDATA[' . $this->location( $page, $template ) . ']]></loc><lastmod><![CDATA['
+                    . $this->lastmod( $page->updated_at, $tz, $offset ) . ']]></lastmod></url>';
 
                 if( ++$i % 5000 === 0 ) {
                     flush();

@@ -158,7 +158,7 @@ class PageAccess extends Model
 
         if( $changed )
         {
-            Invalidation::pages( self::variants( $changed ) );
+            Invalidation::routes( self::routes( $changed ) );
 
             if( Scout::usesExternalSearch() ) {
                 Scout::index( PageView::class, $reindex );
@@ -185,7 +185,7 @@ class PageAccess extends Model
     /**
      * Returns the canonical frontend access state for explicit rules.
      *
-     * @param iterable<int, PageAccess> $rules
+     * @param iterable<int, PageAccess|\stdClass> $rules Rule models or plain rows with the value
      * @return list<string>|null
      */
     public static function values( iterable $rules ) : ?array
@@ -194,11 +194,11 @@ class PageAccess extends Model
 
         foreach( $rules as $rule )
         {
-            if( $rule->value === '' ) {
+            if( ( $value = (string) $rule->value ) === '' ) {
                 return [];
             }
 
-            $values[] = $rule->value;
+            $values[] = $value;
         }
 
         if( !$values ) {
@@ -261,7 +261,8 @@ class PageAccess extends Model
 
         foreach( array_chunk( $ids, self::CHUNK_SIZE ) as $chunk )
         {
-            foreach( self::whereIn( 'page_id', $chunk )->get( ['page_id', 'value'] )->groupBy( 'page_id' ) as $id => $rules ) {
+            // plain rows, creating a model for each rule of large subtrees is slow
+            foreach( self::whereIn( 'page_id', $chunk )->toBase()->get( ['page_id', 'value'] )->groupBy( 'page_id' ) as $id => $rules ) {
                 $result[(string) $id] = (array) self::values( $rules );
             }
         }
@@ -408,19 +409,23 @@ class PageAccess extends Model
 
 
     /**
-     * Loads the routes of all language variants of the pages, whose cached responses must be invalidated.
+     * Returns the routes of all language variants of the pages, whose cached responses must be invalidated.
      *
      * @param list<string> $ids Page IDs
-     * @return list<PageVariant> Variants with their domain and path
+     * @return array<string, list<string>> URL paths grouped by domain
      */
-    private static function variants( array $ids ) : array
+    private static function routes( array $ids ) : array
     {
-        $variants = [];
+        $paths = [];
 
-        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
-            array_push( $variants, ...PageVariant::whereIn( 'page_id', $chunk )->get( ['domain', 'path'] )->all() );
+        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk )
+        {
+            // plain rows, creating a model for each variant of large subtrees is slow
+            foreach( PageVariant::whereIn( 'page_id', $chunk )->toBase()->get( ['domain', 'path'] ) as $row ) {
+                $paths[(string) $row->domain][] = (string) $row->path;
+            }
         }
 
-        return $variants;
+        return $paths;
     }
 }
