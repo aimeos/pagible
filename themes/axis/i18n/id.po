@@ -1,0 +1,382 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: id\n"
+
+#. content.project
+#: schema.json
+msgctxt "st"
+msgid "Project"
+msgstr "Proyek"
+
+#. content.project
+#: schema.json
+msgctxt "sd"
+msgid "Architecture project with image gallery, facts sheet with location, year, typology, area and status, description, credits and enquiry button for project detail pages"
+msgstr "Proyek arsitektur dengan galeri gambar, lembar data berisi lokasi, tahun, tipologi, luas dan status, deskripsi, kredit, serta tombol permintaan untuk halaman detail proyek"
+
+#. content.project.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Foto-foto"
+
+#. content.project.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
+msgstr "Foto, render, atau gambar kerja proyek; yang pertama ditampilkan di portofolio"
+
+#. content.project.name
+#: schema.json
+msgctxt "fn"
+msgid "Project name"
+msgstr "Nama proyek"
+
+#. content.project.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the project, e.g. Lakeside House or Public Library Ulm"
+msgstr "Nama proyek, misalnya Lakeside House atau Public Library Ulm"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fn"
+msgid "Lead"
+msgstr "Pengantar"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fh"
+msgid "One sentence about the idea of the project shown below the name"
+msgstr "Satu kalimat tentang gagasan proyek yang ditampilkan di bawah nama"
+
+#. content.project.location
+#: schema.json
+msgctxt "fh"
+msgid "City and country of the project, e.g. Zurich, Switzerland"
+msgstr "Kota dan negara proyek, misalnya Zurich, Swiss"
+
+#. content.project.year
+#: schema.json
+msgctxt "fn"
+msgid "Year"
+msgstr "Tahun"
+
+#. content.project.year
+#: schema.json
+msgctxt "fh"
+msgid "Year of completion or of the competition, e.g. 2024"
+msgstr "Tahun penyelesaian atau sayembara, misalnya 2024"
+
+#. content.project.typology
+#: schema.json
+msgctxt "fn"
+msgid "Typology"
+msgstr "Tipologi"
+
+#. content.project.typology
+#: schema.json
+msgctxt "fh"
+msgid "Building type used for filtering the portfolio"
+msgstr "Jenis bangunan untuk menyaring portofolio"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Residential"
+msgstr "Hunian"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Culture & education"
+msgstr "Budaya & pendidikan"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Office & commercial"
+msgstr "Kantor & komersial"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Public & civic"
+msgstr "Bangunan publik"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Interior"
+msgstr "Interior"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Landscape & urban design"
+msgstr "Lanskap & desain kota"
+
+#. content.project.area
+#: schema.json
+msgctxt "fn"
+msgid "Floor area"
+msgstr "Luas bangunan"
+
+#. content.project.area
+#: schema.json
+msgctxt "fh"
+msgid "Gross floor area in square meters"
+msgstr "Luas lantai kotor dalam meter persegi"
+
+#. content.project.client
+#: schema.json
+msgctxt "fn"
+msgid "Client"
+msgstr "Klien"
+
+#. content.project.client
+#: schema.json
+msgctxt "fh"
+msgid "Client or developer of the project, e.g. City of Zurich"
+msgstr "Klien atau pengembang proyek, misalnya Kota Zurich"
+
+#. content.project.status
+#: schema.json
+msgctxt "fh"
+msgid "Current stage of the project"
+msgstr "Tahap proyek saat ini"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Completed"
+msgstr "Selesai"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Under construction"
+msgstr "Dalam pembangunan"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Competition"
+msgstr "Sayembara"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Concept"
+msgstr "Konsep"
+
+#. content.project.award
+#: schema.json
+msgctxt "fn"
+msgid "Award"
+msgstr "Penghargaan"
+
+#. content.project.award
+#: schema.json
+msgctxt "fh"
+msgid "Award or distinction shown on the photo, e.g. 1st prize or Swiss Architecture Award 2024"
+msgstr "Penghargaan atau prestasi yang ditampilkan pada foto, misalnya Juara 1 atau Swiss Architecture Award 2024"
+
+#. content.project.text
+#: schema.json
+msgctxt "fh"
+msgid "Description of the site, the concept, materials and construction"
+msgstr "Deskripsi tapak, konsep, material, dan konstruksi"
+
+#. content.project.values
+#: schema.json
+msgctxt "fn"
+msgid "Further facts"
+msgstr "Data tambahan"
+
+#. content.project.values
+#: schema.json
+msgctxt "fh"
+msgid "Further facts as name and value pairs, e.g. Structural engineer and Ferrari Gerber"
+msgstr "Data tambahan sebagai pasangan nama dan nilai, misalnya Insinyur struktur dan Ferrari Gerber"
+
+#. content.project.team
+#: schema.json
+msgctxt "fn"
+msgid "Team"
+msgstr "Tim"
+
+#. content.project.team
+#: schema.json
+msgctxt "fh"
+msgid "Architects who worked on the project, e.g. Anna Berger, Luca Moretti"
+msgstr "Arsitek yang mengerjakan proyek, misalnya Anna Berger, Luca Moretti"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fn"
+msgid "Photography"
+msgstr "Fotografi"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer for the image credits"
+msgstr "Nama fotografer untuk kredit gambar"
+
+#. content.projects
+#: schema.json
+msgctxt "st"
+msgid "Projects"
+msgstr "Daftar proyek"
+
+#. content.projects
+#: schema.json
+msgctxt "sd"
+msgid "Project portfolio listing the project detail pages as an image grid, with a featured project or as a drawing-list index with optional typology filters"
+msgstr "Portofolio yang menampilkan halaman detail proyek sebagai grid gambar, dengan proyek unggulan, atau sebagai indeks bergaya daftar gambar kerja dengan filter tipologi opsional"
+
+#. content.projects.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Selected works"
+msgstr "Baris pendek di atas judul, misalnya Karya pilihan"
+
+#. content.projects.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the projects"
+msgstr "Judul opsional yang ditampilkan di atas proyek"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the projects as an image grid, the first project as a large feature or as an index list with the key facts"
+msgstr "Tampilkan proyek sebagai grid gambar, proyek pertama sebagai sorotan besar, atau sebagai daftar indeks dengan data utama"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "op"
+msgid "Featured project"
+msgstr "Proyek unggulan"
+
+#. content.projects.filters
+#: schema.json
+msgctxt "fh"
+msgid "Allow visitors to filter the projects by typology"
+msgstr "Izinkan pengunjung menyaring proyek berdasarkan tipologi"
+
+#. content.projects.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose project subpages are listed"
+msgstr "Halaman yang subhalaman proyeknya ditampilkan"
+
+#. content.projects.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the projects"
+msgstr "Urutan proyek"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Newest first"
+msgstr "Terbaru dulu"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest first"
+msgstr "Terlama dulu"
+
+#. content.projects.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of projects shown on one page"
+msgstr "Jumlah maksimum proyek yang ditampilkan dalam satu halaman"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "axis::studio"
+msgstr "Studio"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the architecture studio"
+msgstr "Nama studio arsitektur"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "Nomor telepon dalam format internasional"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for project enquiries"
+msgstr "Alamat email untuk permintaan proyek"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fn"
+msgid "Enquiry link"
+msgstr "Tautan permintaan"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fh"
+msgid "Link to the contact form or page for new projects, shown as a button in the header"
+msgstr "Tautan ke formulir atau halaman kontak untuk proyek baru, ditampilkan sebagai tombol di header"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fn"
+msgid "Founded"
+msgstr "Didirikan"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fh"
+msgid "Year the studio was founded, e.g. 2009"
+msgstr "Tahun studio didirikan, misalnya 2009"
+
+#. config.studio.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Member of the Swiss Society of Engineers and Architects SIA"
+msgstr "Catatan singkat di footer, misalnya Anggota Swiss Society of Engineers and Architects SIA"
+
+#. config.studio.hours
+#: schema.json
+msgctxt "fh"
+msgid "Office opening hours for each day of the week"
+msgstr "Jam buka kantor untuk setiap hari dalam seminggu"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "axis::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color used for links and highlighted text"
+msgstr "Warna aksen yang digunakan untuk tautan dan teks yang disorot"
+
+#. config.theme.--pico-primary-background
+#: schema.json
+msgctxt "fh"
+msgid "Signal color of primary buttons, badges and highlights"
+msgstr "Warna penanda pada tombol utama, lencana, dan bagian yang disorot"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "axis::theme-dark"
+msgstr "Tema gelap"

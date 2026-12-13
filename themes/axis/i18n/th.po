@@ -1,0 +1,382 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: th\n"
+
+#. content.project
+#: schema.json
+msgctxt "st"
+msgid "Project"
+msgstr "โครงการ"
+
+#. content.project
+#: schema.json
+msgctxt "sd"
+msgid "Architecture project with image gallery, facts sheet with location, year, typology, area and status, description, credits and enquiry button for project detail pages"
+msgstr "โครงการสถาปัตยกรรมพร้อมแกลเลอรีภาพ ตารางข้อมูลที่ตั้ง ปี ประเภท พื้นที่ และสถานะ คำอธิบาย รายชื่อผู้ร่วมงาน และปุ่มสอบถาม สำหรับหน้ารายละเอียดโครงการ"
+
+#. content.project.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "รูปภาพ"
+
+#. content.project.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
+msgstr "ภาพถ่าย ภาพเรนเดอร์ หรือแบบแปลนของโครงการ ภาพแรกจะแสดงในพอร์ตโฟลิโอ"
+
+#. content.project.name
+#: schema.json
+msgctxt "fn"
+msgid "Project name"
+msgstr "ชื่อโครงการ"
+
+#. content.project.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the project, e.g. Lakeside House or Public Library Ulm"
+msgstr "ชื่อโครงการ เช่น บ้านริมทะเลสาบ หรือห้องสมุดประชาชนอุล์ม"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fn"
+msgid "Lead"
+msgstr "คำโปรย"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fh"
+msgid "One sentence about the idea of the project shown below the name"
+msgstr "หนึ่งประโยคเกี่ยวกับแนวคิดของโครงการ แสดงใต้ชื่อ"
+
+#. content.project.location
+#: schema.json
+msgctxt "fh"
+msgid "City and country of the project, e.g. Zurich, Switzerland"
+msgstr "เมืองและประเทศของโครงการ เช่น ซูริก สวิตเซอร์แลนด์"
+
+#. content.project.year
+#: schema.json
+msgctxt "fn"
+msgid "Year"
+msgstr "ปี"
+
+#. content.project.year
+#: schema.json
+msgctxt "fh"
+msgid "Year of completion or of the competition, e.g. 2024"
+msgstr "ปีที่แล้วเสร็จหรือปีที่ประกวดแบบ เช่น 2024"
+
+#. content.project.typology
+#: schema.json
+msgctxt "fn"
+msgid "Typology"
+msgstr "ประเภท"
+
+#. content.project.typology
+#: schema.json
+msgctxt "fh"
+msgid "Building type used for filtering the portfolio"
+msgstr "ประเภทอาคารที่ใช้กรองพอร์ตโฟลิโอ"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Residential"
+msgstr "ที่พักอาศัย"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Culture & education"
+msgstr "วัฒนธรรมและการศึกษา"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Office & commercial"
+msgstr "สำนักงานและพาณิชย์"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Public & civic"
+msgstr "อาคารสาธารณะ"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Interior"
+msgstr "ออกแบบภายใน"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Landscape & urban design"
+msgstr "ภูมิสถาปัตย์และการออกแบบเมือง"
+
+#. content.project.area
+#: schema.json
+msgctxt "fn"
+msgid "Floor area"
+msgstr "พื้นที่ใช้สอย"
+
+#. content.project.area
+#: schema.json
+msgctxt "fh"
+msgid "Gross floor area in square meters"
+msgstr "พื้นที่อาคารรวมเป็นตารางเมตร"
+
+#. content.project.client
+#: schema.json
+msgctxt "fn"
+msgid "Client"
+msgstr "ผู้ว่าจ้าง"
+
+#. content.project.client
+#: schema.json
+msgctxt "fh"
+msgid "Client or developer of the project, e.g. City of Zurich"
+msgstr "ผู้ว่าจ้างหรือผู้พัฒนาโครงการ เช่น เมืองซูริก"
+
+#. content.project.status
+#: schema.json
+msgctxt "fh"
+msgid "Current stage of the project"
+msgstr "ขั้นตอนปัจจุบันของโครงการ"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Completed"
+msgstr "แล้วเสร็จ"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Under construction"
+msgstr "กำลังก่อสร้าง"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Competition"
+msgstr "การประกวดแบบ"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Concept"
+msgstr "แนวคิด"
+
+#. content.project.award
+#: schema.json
+msgctxt "fn"
+msgid "Award"
+msgstr "รางวัล"
+
+#. content.project.award
+#: schema.json
+msgctxt "fh"
+msgid "Award or distinction shown on the photo, e.g. 1st prize or Swiss Architecture Award 2024"
+msgstr "รางวัลหรือเกียรติประวัติที่แสดงบนภาพ เช่น รางวัลชนะเลิศ หรือ Swiss Architecture Award 2024"
+
+#. content.project.text
+#: schema.json
+msgctxt "fh"
+msgid "Description of the site, the concept, materials and construction"
+msgstr "คำอธิบายเกี่ยวกับที่ตั้ง แนวคิด วัสดุ และการก่อสร้าง"
+
+#. content.project.values
+#: schema.json
+msgctxt "fn"
+msgid "Further facts"
+msgstr "ข้อมูลเพิ่มเติม"
+
+#. content.project.values
+#: schema.json
+msgctxt "fh"
+msgid "Further facts as name and value pairs, e.g. Structural engineer and Ferrari Gerber"
+msgstr "ข้อมูลเพิ่มเติมในรูปแบบคู่ชื่อและค่า เช่น วิศวกรโครงสร้าง และ Ferrari Gerber"
+
+#. content.project.team
+#: schema.json
+msgctxt "fn"
+msgid "Team"
+msgstr "ทีม"
+
+#. content.project.team
+#: schema.json
+msgctxt "fh"
+msgid "Architects who worked on the project, e.g. Anna Berger, Luca Moretti"
+msgstr "สถาปนิกที่ร่วมทำงานในโครงการ เช่น Anna Berger, Luca Moretti"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fn"
+msgid "Photography"
+msgstr "ภาพถ่าย"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer for the image credits"
+msgstr "ชื่อช่างภาพสำหรับให้เครดิตภาพ"
+
+#. content.projects
+#: schema.json
+msgctxt "st"
+msgid "Projects"
+msgstr "โครงการ"
+
+#. content.projects
+#: schema.json
+msgctxt "sd"
+msgid "Project portfolio listing the project detail pages as an image grid, with a featured project or as a drawing-list index with optional typology filters"
+msgstr "พอร์ตโฟลิโอที่แสดงหน้ารายละเอียดโครงการเป็นตารางภาพ พร้อมโครงการเด่น หรือเป็นดัชนีแบบรายการแบบแปลน พร้อมตัวกรองตามประเภทที่เลือกใช้ได้"
+
+#. content.projects.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Selected works"
+msgstr "ข้อความสั้นๆ เหนือหัวข้อ เช่น ผลงานคัดสรร"
+
+#. content.projects.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the projects"
+msgstr "หัวข้อที่แสดงเหนือโครงการ (ไม่บังคับ)"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the projects as an image grid, the first project as a large feature or as an index list with the key facts"
+msgstr "แสดงโครงการเป็นตารางภาพ แสดงโครงการแรกเป็นโครงการเด่นขนาดใหญ่ หรือเป็นรายการดัชนีพร้อมข้อมูลสำคัญ"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "op"
+msgid "Featured project"
+msgstr "โครงการเด่น"
+
+#. content.projects.filters
+#: schema.json
+msgctxt "fh"
+msgid "Allow visitors to filter the projects by typology"
+msgstr "ให้ผู้เยี่ยมชมกรองโครงการตามประเภทได้"
+
+#. content.projects.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose project subpages are listed"
+msgstr "หน้าที่จะแสดงรายการหน้าย่อยของโครงการ"
+
+#. content.projects.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the projects"
+msgstr "ลำดับการเรียงโครงการ"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Newest first"
+msgstr "ใหม่สุดก่อน"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest first"
+msgstr "เก่าสุดก่อน"
+
+#. content.projects.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of projects shown on one page"
+msgstr "จำนวนโครงการสูงสุดที่แสดงในหนึ่งหน้า"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "axis::studio"
+msgstr "สำนักงาน"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the architecture studio"
+msgstr "ชื่อสำนักงานสถาปนิก"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "หมายเลขโทรศัพท์ในรูปแบบสากล"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for project enquiries"
+msgstr "อีเมลสำหรับสอบถามเกี่ยวกับโครงการ"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fn"
+msgid "Enquiry link"
+msgstr "ลิงก์สอบถาม"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fh"
+msgid "Link to the contact form or page for new projects, shown as a button in the header"
+msgstr "ลิงก์ไปยังแบบฟอร์มติดต่อหรือหน้าสำหรับโครงการใหม่ แสดงเป็นปุ่มในส่วนหัว"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fn"
+msgid "Founded"
+msgstr "ก่อตั้ง"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fh"
+msgid "Year the studio was founded, e.g. 2009"
+msgstr "ปีที่ก่อตั้งสำนักงาน เช่น 2009"
+
+#. config.studio.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Member of the Swiss Society of Engineers and Architects SIA"
+msgstr "ข้อความสั้นๆ ที่แสดงในส่วนท้าย เช่น สมาชิกสมาคมวิศวกรและสถาปนิกสวิส SIA"
+
+#. config.studio.hours
+#: schema.json
+msgctxt "fh"
+msgid "Office opening hours for each day of the week"
+msgstr "เวลาทำการของสำนักงานในแต่ละวันของสัปดาห์"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "axis::theme"
+msgstr "ธีม"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color used for links and highlighted text"
+msgstr "สีเน้นที่ใช้สำหรับลิงก์และข้อความที่ไฮไลต์"
+
+#. config.theme.--pico-primary-background
+#: schema.json
+msgctxt "fh"
+msgid "Signal color of primary buttons, badges and highlights"
+msgstr "สีหลักของปุ่มหลัก ป้าย และส่วนที่ไฮไลต์"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "axis::theme-dark"
+msgstr "ธีมมืด"

@@ -1,0 +1,382 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sv\n"
+
+#. content.project
+#: schema.json
+msgctxt "st"
+msgid "Project"
+msgstr "Projekt"
+
+#. content.project
+#: schema.json
+msgctxt "sd"
+msgid "Architecture project with image gallery, facts sheet with location, year, typology, area and status, description, credits and enquiry button for project detail pages"
+msgstr "Arkitekturprojekt med bildgalleri, faktablad med plats, år, typologi, yta och status, beskrivning, medverkande och förfrågningsknapp för projektsidor"
+
+#. content.project.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Foton"
+
+#. content.project.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
+msgstr "Foton, visualiseringar eller ritningar av projektet, den första visas i portfolion"
+
+#. content.project.name
+#: schema.json
+msgctxt "fn"
+msgid "Project name"
+msgstr "Projektnamn"
+
+#. content.project.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the project, e.g. Lakeside House or Public Library Ulm"
+msgstr "Projektets namn, t.ex. Lakeside House eller Public Library Ulm"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fn"
+msgid "Lead"
+msgstr "Ingress"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fh"
+msgid "One sentence about the idea of the project shown below the name"
+msgstr "En mening om projektets idé som visas under namnet"
+
+#. content.project.location
+#: schema.json
+msgctxt "fh"
+msgid "City and country of the project, e.g. Zurich, Switzerland"
+msgstr "Stad och land för projektet, t.ex. Zürich, Schweiz"
+
+#. content.project.year
+#: schema.json
+msgctxt "fn"
+msgid "Year"
+msgstr "År"
+
+#. content.project.year
+#: schema.json
+msgctxt "fh"
+msgid "Year of completion or of the competition, e.g. 2024"
+msgstr "År för färdigställande eller tävling, t.ex. 2024"
+
+#. content.project.typology
+#: schema.json
+msgctxt "fn"
+msgid "Typology"
+msgstr "Typologi"
+
+#. content.project.typology
+#: schema.json
+msgctxt "fh"
+msgid "Building type used for filtering the portfolio"
+msgstr "Byggnadstyp som används för att filtrera portfolion"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Residential"
+msgstr "Bostäder"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Culture & education"
+msgstr "Kultur och utbildning"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Office & commercial"
+msgstr "Kontor och handel"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Public & civic"
+msgstr "Offentliga byggnader"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Interior"
+msgstr "Inredning"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Landscape & urban design"
+msgstr "Landskap och stadsbyggnad"
+
+#. content.project.area
+#: schema.json
+msgctxt "fn"
+msgid "Floor area"
+msgstr "Yta"
+
+#. content.project.area
+#: schema.json
+msgctxt "fh"
+msgid "Gross floor area in square meters"
+msgstr "Bruttoarea i kvadratmeter"
+
+#. content.project.client
+#: schema.json
+msgctxt "fn"
+msgid "Client"
+msgstr "Byggherre"
+
+#. content.project.client
+#: schema.json
+msgctxt "fh"
+msgid "Client or developer of the project, e.g. City of Zurich"
+msgstr "Byggherre eller exploatör av projektet, t.ex. Zürichs stad"
+
+#. content.project.status
+#: schema.json
+msgctxt "fh"
+msgid "Current stage of the project"
+msgstr "Projektets nuvarande skede"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Completed"
+msgstr "Färdigställt"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Under construction"
+msgstr "Under uppförande"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Competition"
+msgstr "Tävling"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Concept"
+msgstr "Koncept"
+
+#. content.project.award
+#: schema.json
+msgctxt "fn"
+msgid "Award"
+msgstr "Utmärkelse"
+
+#. content.project.award
+#: schema.json
+msgctxt "fh"
+msgid "Award or distinction shown on the photo, e.g. 1st prize or Swiss Architecture Award 2024"
+msgstr "Pris eller utmärkelse som visas på bilden, t.ex. 1:a pris eller Swiss Architecture Award 2024"
+
+#. content.project.text
+#: schema.json
+msgctxt "fh"
+msgid "Description of the site, the concept, materials and construction"
+msgstr "Beskrivning av platsen, konceptet, materialen och konstruktionen"
+
+#. content.project.values
+#: schema.json
+msgctxt "fn"
+msgid "Further facts"
+msgstr "Ytterligare fakta"
+
+#. content.project.values
+#: schema.json
+msgctxt "fh"
+msgid "Further facts as name and value pairs, e.g. Structural engineer and Ferrari Gerber"
+msgstr "Ytterligare fakta som par av namn och värde, t.ex. Konstruktör och Ferrari Gerber"
+
+#. content.project.team
+#: schema.json
+msgctxt "fn"
+msgid "Team"
+msgstr "Team"
+
+#. content.project.team
+#: schema.json
+msgctxt "fh"
+msgid "Architects who worked on the project, e.g. Anna Berger, Luca Moretti"
+msgstr "Arkitekter som arbetat med projektet, t.ex. Anna Berger, Luca Moretti"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fn"
+msgid "Photography"
+msgstr "Foto"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer for the image credits"
+msgstr "Fotografens namn för bildkrediteringen"
+
+#. content.projects
+#: schema.json
+msgctxt "st"
+msgid "Projects"
+msgstr "Projekt"
+
+#. content.projects
+#: schema.json
+msgctxt "sd"
+msgid "Project portfolio listing the project detail pages as an image grid, with a featured project or as a drawing-list index with optional typology filters"
+msgstr "Projektportfolio som listar projektsidorna som bildrutnät, med ett framhävt projekt eller som indexlista med valfria typologifilter"
+
+#. content.projects.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Selected works"
+msgstr "Kort rad ovanför rubriken, t.ex. Utvalda verk"
+
+#. content.projects.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the projects"
+msgstr "Valfri rubrik som visas ovanför projekten"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the projects as an image grid, the first project as a large feature or as an index list with the key facts"
+msgstr "Visa projekten som bildrutnät, med det första projektet stort framhävt eller som indexlista med de viktigaste fakta"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "op"
+msgid "Featured project"
+msgstr "Framhävt projekt"
+
+#. content.projects.filters
+#: schema.json
+msgctxt "fh"
+msgid "Allow visitors to filter the projects by typology"
+msgstr "Låt besökare filtrera projekten efter typologi"
+
+#. content.projects.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose project subpages are listed"
+msgstr "Sida vars projektundersidor listas"
+
+#. content.projects.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the projects"
+msgstr "Sorteringsordning för projekten"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Newest first"
+msgstr "Nyaste först"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest first"
+msgstr "Äldsta först"
+
+#. content.projects.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of projects shown on one page"
+msgstr "Maximalt antal projekt per sida"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "axis::studio"
+msgstr "Kontor"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the architecture studio"
+msgstr "Arkitektkontorets namn"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "Telefonnummer i internationellt format"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for project enquiries"
+msgstr "E-postadress för projektförfrågningar"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fn"
+msgid "Enquiry link"
+msgstr "Förfrågningslänk"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fh"
+msgid "Link to the contact form or page for new projects, shown as a button in the header"
+msgstr "Länk till kontaktformuläret eller sidan för nya projekt, visas som knapp i sidhuvudet"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fn"
+msgid "Founded"
+msgstr "Grundat"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fh"
+msgid "Year the studio was founded, e.g. 2009"
+msgstr "Året då kontoret grundades, t.ex. 2009"
+
+#. config.studio.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Member of the Swiss Society of Engineers and Architects SIA"
+msgstr "Kort notis i sidfoten, t.ex. Medlem i Sveriges Arkitekter"
+
+#. config.studio.hours
+#: schema.json
+msgctxt "fh"
+msgid "Office opening hours for each day of the week"
+msgstr "Kontorets öppettider för varje veckodag"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "axis::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color used for links and highlighted text"
+msgstr "Accentfärg som används för länkar och framhävd text"
+
+#. config.theme.--pico-primary-background
+#: schema.json
+msgctxt "fh"
+msgid "Signal color of primary buttons, badges and highlights"
+msgstr "Signalfärg för primära knappar, märken och framhävningar"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "axis::theme-dark"
+msgstr "Mörkt tema"

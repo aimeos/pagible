@@ -1,0 +1,166 @@
+/**
+ * Axis Theme - Project enquiry form with underlined fields on paper
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.contact .title {
+    margin: 0 0 1.5rem;
+}
+
+.contact .title + .cms-text {
+    max-width: 40rem;
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+}
+
+.contact form {
+    max-width: 56rem;
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+}
+
+.contact .grid {
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.contact label {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.contact input:not([type=hidden]),
+.contact select,
+.contact textarea {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.75rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--pico-form-element-border-color);
+    border-radius: 0;
+    color: var(--pico-form-element-color);
+    background-color: transparent;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 1.1rem;
+}
+
+.contact input:not([type=hidden]) {
+    min-height: 3.25rem;
+}
+
+/* Chevron drawn from two diagonal hairlines */
+.contact select {
+    min-height: 3.25rem;
+    padding-inline-end: 3rem;
+    appearance: none;
+    background-image:
+        linear-gradient(45deg, #00000000 calc(50% - 0.75px), var(--pico-contrast) calc(50% - 0.5px) calc(50% + 0.5px), #00000000 calc(50% + 0.75px)),
+        linear-gradient(135deg, #00000000 calc(50% - 0.75px), var(--pico-contrast) calc(50% - 0.5px) calc(50% + 0.5px), #00000000 calc(50% + 0.75px));
+    background-position: right 0.5rem center, right 0 center;
+    background-repeat: no-repeat;
+    background-size: 0.5rem 0.5rem;
+    cursor: pointer;
+}
+
+[dir=rtl] .contact select {
+    background-position: left 0 center, left 0.5rem center;
+}
+
+.contact textarea {
+    min-height: 8rem;
+    padding-top: 0.75rem;
+    border: 1px solid var(--pico-form-element-border-color);
+    padding-inline: 0.75rem;
+    resize: vertical;
+}
+
+.contact input:not([type=hidden]):focus,
+.contact select:focus,
+.contact textarea:focus {
+    border-color: var(--pico-form-element-focus-color);
+    box-shadow: 0 1px 0 var(--pico-form-element-focus-color);
+    outline: none;
+}
+
+.contact input::placeholder,
+.contact textarea::placeholder {
+    color: var(--pico-form-element-placeholder-color);
+}
+
+.contact .submit {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.contact .h-captcha iframe {
+    max-width: 100%;
+}
+
+.contact button {
+    min-width: 13rem;
+    min-height: 3.25rem;
+    margin: 0;
+    border: 1px solid var(--pico-primary-background);
+    border-radius: 0;
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+
+.contact button:hover,
+.contact button:focus {
+    border-color: var(--pico-primary-hover-background);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover-background);
+}
+
+.contact button:disabled {
+    border-color: var(--pico-muted-border-color);
+    color: var(--pico-muted-color);
+    background: var(--pico-muted-background-color);
+}
+
+.contact button:has(.success:not(.hidden)) {
+    border-color: var(--pico-secondary);
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+}
+
+.contact .errors:not(:empty) {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-inline-start: 1px solid var(--pico-primary-background);
+    border-radius: 0;
+    color: var(--pico-color);
+    background: var(--pico-card-sectioning-background-color);
+}
+
+.contact .error {
+    border-color: var(--pico-secondary);
+}
+
+@media (max-width: 767px) {
+    .contact .submit {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .contact .submit > div:last-child,
+    .contact button {
+        width: 100%;
+    }
+}

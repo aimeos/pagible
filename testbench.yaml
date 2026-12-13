@@ -1,5 +1,6 @@
 providers:
   - Aimeos\Cms\AuraServiceProvider
+  - Aimeos\Cms\AxisServiceProvider
   - Aimeos\Cms\BenchmarkServiceProvider
   - Aimeos\Cms\BloomServiceProvider
   - Aimeos\Cms\BoldServiceProvider

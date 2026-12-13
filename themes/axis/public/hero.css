@@ -1,0 +1,218 @@
+/**
+ * Axis Theme - Large light headline with an intro column and a full-width plate photo, or a full-bleed photo hero
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--pico-background-color);
+}
+
+.hero > .container {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    max-width: calc(1320px + 2rem) !important;
+    padding: clamp(3.5rem, 8vw, 7rem) 1rem clamp(3rem, 6vw, 5rem);
+}
+
+.hero .first {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 2rem;
+    align-items: end;
+}
+
+.hero .first > * {
+    grid-column: 1 / -1;
+}
+
+.hero .subtitle {
+    margin-bottom: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--pico-contrast);
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.hero .title {
+    max-width: 18ch;
+    margin-bottom: 2.5rem;
+    color: var(--pico-contrast);
+    font-size: clamp(3rem, 8.5vw, 8rem);
+    font-weight: 300;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+}
+
+.hero .title em {
+    color: var(--pico-primary);
+}
+
+.hero .intro {
+    grid-column: 7 / -1;
+}
+
+.hero .cms-text {
+    max-width: 34rem;
+    color: var(--pico-color);
+    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+    line-height: 1.6;
+}
+
+.hero .cms-text p {
+    color: inherit;
+}
+
+.hero .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+}
+
+.hero .btn {
+    margin: 0;
+}
+
+/* Plate photo below the headline with a mono caption */
+
+.hero .second {
+    margin: 0;
+}
+
+.hero .second > :is(picture, img, video, .image, .video) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    overflow: hidden;
+    background: var(--pico-muted-background-color);
+}
+
+.hero .second img,
+.hero .second video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero .second figcaption {
+    display: flex;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+}
+
+.hero .second figcaption::before {
+    content: "\2014";
+    content: "\2014" / "";
+}
+
+/* Background photo across the full hero, darkened towards the headline */
+
+.hero > .container:has(> .background) {
+    position: static;
+    align-items: end;
+    min-height: min(56rem, calc(100svh - 4rem));
+    padding-block: clamp(8rem, 18vw, 14rem) clamp(3rem, 6vw, 5rem);
+    color: #F3F1EC;
+}
+
+.hero > .container > .background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    margin: 0;
+    background: #161616;
+}
+
+.hero > .container > .background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #161616F2 0%, #161616A6 38%, #16161600 70%);
+}
+
+.hero > .container > .background img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero > .container:has(> .background) :is(.title, .cms-text) {
+    color: #F3F1EC;
+}
+
+.hero > .container:has(> .background) .title em {
+    color: #E07A4F;
+}
+
+.hero > .container:has(> .background) .subtitle {
+    border-top-color: #F3F1EC66;
+    color: #D6D2CB;
+}
+
+.hero > .container:has(> .background) .btn {
+    border-color: #F3F1EC;
+    color: #F3F1EC;
+    background: transparent;
+}
+
+.hero > .container:has(> .background) .btn:hover,
+.hero > .container:has(> .background) .btn:focus-visible {
+    color: #161616;
+    background: #F3F1EC;
+}
+
+.hero > .container:has(> .background) .btn:first-child {
+    border-color: #E07A4F;
+    color: #161616;
+    background: #E07A4F;
+}
+
+.hero > .container:has(> .background) .btn:first-child:hover,
+.hero > .container:has(> .background) .btn:first-child:focus-visible {
+    border-color: #F0A786;
+    background: #F0A786;
+}
+
+@keyframes hero-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero > .container > .background.zoom img {
+        animation: hero-zoom 18s ease-in-out infinite alternate;
+    }
+}
+
+@media (max-width: 991px) {
+    .hero .intro {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 767px) {
+    .hero > .container:has(> .background) {
+        min-height: min(40rem, calc(100svh - 4rem));
+        padding: 14rem 1rem 3rem;
+    }
+
+    .hero .second > :is(picture, img, video, .image, .video) {
+        aspect-ratio: 4 / 3;
+        margin-inline: -1rem;
+        width: calc(100% + 2rem);
+    }
+}

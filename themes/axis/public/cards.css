@@ -1,0 +1,216 @@
+/**
+ * Axis Theme - Photo cards with ruled captions, numbered text columns and large light figures
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cards .card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: clamp(2.5rem, 4vw, 3.5rem) 2rem;
+    counter-reset: card;
+}
+
+.cards .card-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    counter-increment: card;
+}
+
+.cards .card-item > picture,
+.cards .card-item > .card-image {
+    display: block;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    background: var(--pico-muted-background-color);
+}
+
+main .cards .card-list.layout-cards .card-item > :is(picture, .card-image) {
+    aspect-ratio: 4 / 3;
+}
+
+.cards .card-item .card-image picture {
+    height: 100%;
+}
+
+.cards .card-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cards .card-list.layout-cards .card-item img {
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .cards .card-list.layout-cards .card-item:has(.title a):hover img {
+        transform: scale(1.03);
+    }
+}
+
+.cards .card-text {
+    position: relative;
+    flex-grow: 1;
+}
+
+/* Running number and hairline above every card text */
+main .cards .card-list.layout-cards .card-text {
+    padding-top: 1rem;
+    border-top: 1px solid var(--pico-contrast);
+}
+
+main .cards .card-list.layout-cards .card-text::before {
+    content: counter(card, decimal-leading-zero);
+    display: block;
+    margin-bottom: 1.25rem;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+main .cards .card-list.layout-cards .card-item:has(picture, .card-image) .card-text::before {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 0;
+    margin: 0;
+}
+
+main .cards .card-list.layout-cards .card-item:not(:has(picture, .card-image)) .card-text::before {
+    margin-bottom: 3rem;
+}
+
+.cards .card-text .title {
+    margin: 0 0 0.75rem;
+    padding-inline-end: 2.5rem;
+    font-size: clamp(1.25rem, 1.9vw, 1.5rem);
+    font-weight: 400;
+}
+
+.cards .card-text .title a {
+    color: var(--pico-contrast);
+    text-decoration: none;
+}
+
+/* Whole card is clickable through the title */
+.cards .card-text .title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.cards .card-item:has(.title a) {
+    cursor: pointer;
+}
+
+.cards .card-item:has(.title a):hover .title a {
+    color: var(--pico-primary);
+}
+
+.cards .card-text .cms-text {
+    color: var(--pico-muted-color);
+    font-size: 0.975rem;
+    line-height: 1.65;
+}
+
+.cards .card-text .cms-text strong {
+    color: var(--pico-contrast);
+    font-weight: 500;
+}
+
+.cards .card-text .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+/* Badges and figures: free-standing logos and large numbers */
+
+.cards .card-list:is(.layout-badges, .layout-figures) {
+    width: 100%;
+}
+
+.cards .card-list.layout-badges {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 2rem 1.5rem;
+    text-align: center;
+}
+
+.cards .card-list.layout-figures {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 2.5rem 2rem;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item {
+    display: block;
+    padding: 0;
+    border: none;
+    color: inherit;
+    background: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-text {
+    margin: 0;
+    padding: 0;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item :is(picture, .card-image) {
+    display: block;
+    aspect-ratio: auto;
+    height: auto;
+    margin: 0 0 0.75rem;
+    overflow: visible;
+    background: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 3rem;
+    margin-inline: auto;
+    object-fit: contain;
+    transform: none;
+}
+
+.cards .card-list.layout-badges .card-item img {
+    filter: grayscale(1);
+    opacity: 0.75;
+}
+
+.cards .card-list.layout-badges .title {
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text,
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text p {
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.9rem;
+}
+
+.cards .card-list.layout-figures .card-item {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--pico-contrast);
+}
+
+.cards .card-list.layout-figures .card-item img {
+    height: 2.5rem;
+    margin-inline: 0;
+}
+
+.cards .card-list.layout-figures .title {
+    margin: 0 0 0.75rem;
+    color: var(--pico-contrast);
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 300;
+    letter-spacing: -0.05em;
+    line-height: 1;
+}
+
+.cards .card-list.layout-figures .title a {
+    color: inherit;
+    text-decoration: none;
+}

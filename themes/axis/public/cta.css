@@ -1,0 +1,95 @@
+/**
+ * Axis Theme - Call to action on an ink panel with a large light headline
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content[data-section] > div.cta:not(.hero) {
+    color: #D6D2CB;
+    background: #161616;
+}
+
+.cta .container {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 2rem;
+    color: #D6D2CB;
+}
+
+.cta .container > * {
+    grid-column: 1 / -1;
+}
+
+.cta .title {
+    max-width: 18ch;
+    margin-bottom: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #F3F1EC66;
+    color: #F3F1EC;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 300;
+    letter-spacing: -0.045em;
+    line-height: 1;
+}
+
+.cta .title em {
+    color: #E07A4F;
+}
+
+.cta .cms-text {
+    grid-column: 7 / -1;
+    max-width: 34rem;
+    color: #D6D2CB;
+    font-size: 1.15rem;
+    line-height: 1.6;
+}
+
+.cta .cms-text a {
+    color: #F3F1EC;
+    text-decoration-color: #E07A4F;
+}
+
+.cta .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.cta .actions {
+    grid-column: 7 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.cta .btn {
+    margin: 0;
+    border-color: #F3F1EC;
+    color: #F3F1EC;
+    background: transparent;
+}
+
+.cta .btn:hover,
+.cta .btn:focus-visible {
+    border-color: #F3F1EC;
+    color: #161616;
+    background: #F3F1EC;
+}
+
+.cta .btn:first-child {
+    border-color: #E07A4F;
+    color: #161616;
+    background: #E07A4F;
+}
+
+.cta .btn:first-child:hover,
+.cta .btn:first-child:focus-visible {
+    border-color: #F0A786;
+    color: #161616;
+    background: #F0A786;
+}
+
+@media (max-width: 991px) {
+    .cta .cms-text,
+    .cta .actions {
+        grid-column: 1 / -1;
+    }
+}

@@ -1,0 +1,85 @@
+/**
+ * Axis Theme - Questions as hairline rows with a thin plus toggle
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.questions .faqs {
+    display: grid;
+    max-width: 60rem;
+    margin: auto;
+    border-top: 1px solid var(--pico-contrast);
+}
+
+.questions details {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    border-radius: 0;
+    background: transparent;
+}
+
+.questions summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 4.5rem;
+    padding: 1.25rem 0;
+    list-style: none;
+    cursor: pointer;
+}
+
+.questions summary::-webkit-details-marker {
+    display: none;
+}
+
+.questions summary::after {
+    display: none;
+}
+
+.questions summary h3 {
+    margin: 0;
+    color: var(--pico-contrast);
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: start;
+}
+
+.questions summary:hover h3 {
+    color: var(--pico-primary);
+}
+
+.questions summary svg {
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--pico-muted-border-color);
+    color: var(--pico-contrast);
+}
+
+.questions details[open] summary svg {
+    border-color: var(--pico-contrast);
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+    rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .questions summary svg {
+        transition: rotate 0.25s ease, background-color 0.25s ease;
+    }
+}
+
+.questions details .cms-text {
+    max-width: 44rem;
+    padding: 0 0 1.75rem;
+    color: var(--pico-muted-color);
+    line-height: 1.7;
+}
+
+.questions details .cms-text > :last-child {
+    margin-bottom: 0;
+}

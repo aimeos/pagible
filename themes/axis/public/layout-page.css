@@ -1,0 +1,21 @@
+/**
+ * Axis Theme - Page layout with calm paper sections separated by generous white space
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > div {
+    padding: clamp(4rem, 8vw, 7.5rem) 1rem;
+    background: var(--pico-background-color);
+}
+
+.cms-content > .hero {
+    padding: 0;
+}
+
+.cms-content[data-section=main] > .hero + div:not(.hero) {
+    padding-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+.cms-content > :last-child:not(.hero) {
+    padding-bottom: clamp(5rem, 10vw, 9rem);
+}

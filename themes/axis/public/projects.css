@@ -1,0 +1,392 @@
+/**
+ * Axis Theme - Project lists as image grid, featured project or numbered index with typology filters
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.projects-head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 2rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.projects-head > * {
+    grid-column: 1 / -1;
+}
+
+.projects-head .subtitle {
+    margin-bottom: 1rem;
+}
+
+.projects-head .title {
+    margin-bottom: 1.5rem;
+}
+
+.projects-head .cms-text {
+    grid-column: 7 / -1;
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+}
+
+/* Typology filters as a ruled text row */
+
+.project-filters ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+    margin: 0 0 2.5rem;
+    padding: 0 0 1rem;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+}
+
+.project-filters li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-filters a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding-block: 0.5rem;
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    text-decoration: none;
+}
+
+.project-filters a:hover,
+.project-filters a:focus-visible {
+    color: var(--pico-contrast);
+}
+
+.project-filters a[aria-current] {
+    color: var(--pico-contrast);
+    box-shadow: inset 0 -1px 0 var(--pico-contrast);
+}
+
+.project-filters .count {
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.7rem;
+    vertical-align: super;
+}
+
+/* Shared item parts */
+
+.project-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+}
+
+.project-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        "media media"
+        "no name"
+        "no meta"
+        "no lead";
+    gap: 0 1rem;
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-media {
+    position: relative;
+    grid-area: media;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    background: var(--pico-muted-background-color);
+}
+
+.project-media picture,
+.project-media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.project-media .award {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    max-width: calc(100% - 2rem);
+    padding: 0.35rem 0.75rem;
+    color: #FFFFFF;
+    background: #B4492A;
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.project-item .no {
+    grid-area: no;
+    padding-top: 0.3rem;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.project-item .name {
+    grid-area: name;
+    margin: 0 0 0.35rem;
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+    font-weight: 400;
+}
+
+.project-item .name a {
+    color: var(--pico-contrast);
+    text-decoration: none;
+}
+
+.project-item .name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.project-item .name a:focus-visible {
+    outline: none;
+}
+
+.project-item:has(.name a:focus-visible) {
+    outline: 0.125rem solid var(--pico-primary-background);
+    outline-offset: 0.375rem;
+}
+
+.project-item .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    grid-area: meta;
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.875rem;
+}
+
+.project-item .meta span + span::before {
+    content: "\2014";
+    content: "\2014" / "";
+    margin-inline-end: 0.75rem;
+}
+
+.project-item .lead {
+    grid-area: lead;
+    max-width: 40rem;
+    margin: 1rem 0 0;
+    font-size: 1.1rem;
+}
+
+@media (hover: hover) {
+    .project-item:hover .name a {
+        color: var(--pico-primary);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .project-media img {
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .project-item:hover .project-media img {
+        transform: scale(1.03);
+    }
+
+    .project-item .name a {
+        transition: color 0.2s ease;
+    }
+}
+
+/* Grid: three columns with ruled captions */
+
+.project-list.layout-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: clamp(2.5rem, 4vw, 4rem) 2rem;
+}
+
+/* Feature: the first project across the full width, the others in two columns */
+
+.project-list.layout-feature {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+    gap: clamp(3rem, 5vw, 5rem) 2rem;
+}
+
+.project-list.layout-feature > :first-child {
+    grid-column: 1 / -1;
+}
+
+.project-list.layout-feature > :first-child .project-media :is(picture, img) {
+    aspect-ratio: 21 / 9;
+}
+
+.project-list.layout-feature > :first-child .name {
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+}
+
+/* Index: numbered table rows with a floating preview on hover */
+
+.project-index-head,
+.project-list.layout-index .project-item {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 2.5fr) minmax(0, 1.5fr) minmax(0, 1.5fr) 4rem;
+    grid-template-areas: "no name location typology year";
+    gap: 0 1.5rem;
+    align-items: baseline;
+}
+
+.project-index-head {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--pico-contrast);
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.project-list.layout-index .project-item {
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+}
+
+.project-list.layout-index .name {
+    margin: 0;
+}
+
+.project-list.layout-index :is(.location, .typology) {
+    color: var(--pico-muted-color);
+    font-size: 0.9rem;
+}
+
+.project-list.layout-index .location {
+    grid-area: location;
+}
+
+.project-list.layout-index .typology {
+    grid-area: typology;
+}
+
+.project-list.layout-index .year,
+.project-index-head .year {
+    grid-area: year;
+    text-align: end;
+}
+
+.project-list.layout-index .year {
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.project-list.layout-index .project-media {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 50%;
+    inset-inline-end: 6rem;
+    width: 16rem;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    translate: 0 -50%;
+}
+
+.project-list.layout-index .project-media .award {
+    display: none;
+}
+
+@media (hover: hover) and (min-width: 992px) {
+    .project-list.layout-index .project-item:hover .project-media {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .project-list.layout-index .project-media {
+        transition: opacity 0.25s ease, visibility 0.25s;
+    }
+}
+
+@media (max-width: 767px) {
+    .projects-head .cms-text {
+        grid-column: 1 / -1;
+    }
+
+    .project-index-head {
+        display: none;
+    }
+
+    .project-list.layout-index .project-item {
+        grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+        grid-template-areas:
+            "no name year"
+            "no location location"
+            "no typology typology";
+        gap: 0.15rem 1rem;
+    }
+}
+
+.project-empty {
+    padding: 2rem 0;
+    border-top: 1px solid var(--pico-muted-border-color);
+    color: var(--pico-muted-color);
+}
+
+/* Pagination as plain numbers */
+
+.project-list + nav {
+    margin-top: 3rem;
+}
+
+.project-list + nav .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+}
+
+.project-list + nav .pagination li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-list + nav .pagination :is(a, span) {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.5rem;
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+
+.project-list + nav .pagination a:hover,
+.project-list + nav .pagination a:focus-visible {
+    box-shadow: inset 0 -1px 0 var(--pico-contrast);
+}
+
+.project-list + nav .pagination .active span {
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+}
+
+.project-list + nav .pagination .disabled span {
+    opacity: 0.4;
+}
