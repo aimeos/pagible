@@ -27,22 +27,10 @@ msgctxt "fh"
 msgid "Optional headline shown above the offers"
 msgstr ""
 
-#. content.offers.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr ""
-
 #. content.offers.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show all offers in a grid or the first offer as a large feature"
-msgstr ""
-
-#. content.offers.layout
-#: schema.json
-msgctxt "op"
-msgid "Grid"
 msgstr ""
 
 #. content.offers.layout
@@ -103,7 +91,7 @@ msgstr ""
 #: schema.json
 msgctxt "fh"
 msgid "Former price shown crossed out, leave empty if not reduced"
-msgstr ""
+msgstr "Norādītā iepriekšējā cena ir pārsvītrota; ja cena nav samazināta, atstājiet tukšu"
 
 #. content.offers.items.unit
 #: schema.json
@@ -115,7 +103,7 @@ msgstr ""
 #: schema.json
 msgctxt "fn"
 msgid "Badge"
-msgstr ""
+msgstr "Nozīmīte"
 
 #. content.offers.items.badge
 #: schema.json

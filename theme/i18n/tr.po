@@ -2212,6 +2212,7 @@ msgid "Custom JavaScript code added to all pages"
 msgstr "Tüm sayfalara eklenen özel JavaScript kodu"
 
 #. aura::*
+#. axis::*
 #. estate::*
 #. folio::*
 #: schema.json
@@ -2220,6 +2221,7 @@ msgid "Location"
 msgstr "Konum"
 
 #. aura::*
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2249,15 +2251,39 @@ msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Köşelerin yuvarlanması CSS uzunluk birimi olarak, örneğin keskin köşeler için 0.5rem veya 0"
 
-#. bloom::*
+#. axis::*
 #. drive::*
 #. estate::*
-#. feast::*
 #: schema.json
 msgctxt "fn"
-msgid "Price"
-msgstr "Fiyat"
+msgid "Status"
+msgstr "Durum"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#: schema.json
+msgctxt "fh"
+msgid "Optional introduction shown below the headline"
+msgstr ""
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr ""
+
+#. axis::*
+#. drive::*
+#. estate::*
+#: schema.json
+msgctxt "fn"
+msgid "Show filters"
+msgstr "Filtreleri göster"
+
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2279,6 +2305,7 @@ msgctxt "fn"
 msgid "Street address"
 msgstr "Adres"
 
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2301,6 +2328,7 @@ msgctxt "fh"
 msgid "Street and house number"
 msgstr "Sokak ve kapı numarası"
 
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2322,6 +2350,7 @@ msgctxt "fn"
 msgid "Postal code"
 msgstr "Posta kodu"
 
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2343,6 +2372,7 @@ msgctxt "fh"
 msgid "Postal code of the business"
 msgstr "İşletmenin posta kodu"
 
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2367,6 +2397,7 @@ msgctxt "fn"
 msgid "City"
 msgstr "Şehir"
 
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2388,6 +2419,7 @@ msgctxt "fh"
 msgid "City the business is located in"
 msgstr "İşletmenin bulunduğu şehir"
 
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2411,6 +2443,7 @@ msgctxt "fn"
 msgid "Country code"
 msgstr "Ülke kodu"
 
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2434,6 +2467,7 @@ msgctxt "fh"
 msgid "Two letter ISO country code, e.g. DE or US"
 msgstr "İki harfli ISO ülke kodu, örn. DE veya US"
 
+#. axis::*
 #. bloom::*
 #. brew::*
 #. counsel::*
@@ -2456,6 +2490,376 @@ msgstr "İki harfli ISO ülke kodu, örn. DE veya US"
 msgctxt "fn"
 msgid "telephone"
 msgstr "Telefon"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Notice"
+msgstr "Not"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Opening hours"
+msgstr "Çalışma saatleri"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "day"
+msgstr "Gün"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Day of the week"
+msgstr "Haftanın günü"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "op"
+msgid "Monday"
+msgstr "Pazartesi"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "op"
+msgid "Tuesday"
+msgstr "Salı"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "op"
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "op"
+msgid "Thursday"
+msgstr "Perşembe"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "op"
+msgid "Friday"
+msgstr "Cuma"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "op"
+msgid "Saturday"
+msgstr "Cumartesi"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "op"
+msgid "Sunday"
+msgstr "Pazar"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "opens"
+msgstr "Açılış"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Opening time in 24 hour format, e.g. 07:30"
+msgstr "24 saat formatında açılış saati, örn. 07:30"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "closes"
+msgstr "Kapanış"
+
+#. axis::*
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Closing time in 24 hour format, e.g. 17:00"
+msgstr "24 saat formatında kapanış saati, örn. 17:00"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Başlık yazı tipi"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Başlıklar için kullanılan virgülle ayrılmış yazı tipi listesi"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Köşelerin yuvarlanması CSS uzunluk birimi olarak, örneğin keskin köşeler için 1rem veya 0"
+
+#. bloom::*
+#. drive::*
+#. estate::*
+#. feast::*
+#: schema.json
+msgctxt "fn"
+msgid "Price"
+msgstr "Fiyat"
 
 #. bloom::*
 #. brew::*
@@ -2536,19 +2940,6 @@ msgid "Price level of the business, e.g. $$ or €€"
 msgstr "İşletmenin fiyat seviyesi, ör. $$ veya €€"
 
 #. bloom::*
-#. drive::*
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Notice"
-msgstr "Not"
-
-#. bloom::*
 #. brew::*
 #. counsel::*
 #. drive::*
@@ -2562,25 +2953,6 @@ msgstr "Not"
 msgctxt "fn"
 msgid "Action bar"
 msgstr "Eylem çubuğu"
-
-#. bloom::*
-#. brew::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fn"
-msgid "Opening hours"
-msgstr "Çalışma saatleri"
 
 #. bloom::*
 #. brew::*
@@ -2599,317 +2971,6 @@ msgstr "Çalışma saatleri"
 msgctxt "fh"
 msgid "Opening hours for each day of the week"
 msgstr "Haftanın her günü için çalışma saatleri"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fn"
-msgid "day"
-msgstr "Gün"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Day of the week"
-msgstr "Haftanın günü"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "op"
-msgid "Monday"
-msgstr "Pazartesi"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "op"
-msgid "Tuesday"
-msgstr "Salı"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "op"
-msgid "Wednesday"
-msgstr "Çarşamba"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "op"
-msgid "Thursday"
-msgstr "Perşembe"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "op"
-msgid "Friday"
-msgstr "Cuma"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "op"
-msgid "Saturday"
-msgstr "Cumartesi"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "op"
-msgid "Sunday"
-msgstr "Pazar"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fn"
-msgid "opens"
-msgstr "Açılış"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Opening time in 24 hour format, e.g. 07:30"
-msgstr "24 saat formatında açılış saati, örn. 07:30"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fn"
-msgid "closes"
-msgstr "Kapanış"
-
-#. bloom::*
-#. brew::*
-#. counsel::*
-#. drive::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Closing time in 24 hour format, e.g. 17:00"
-msgstr "24 saat formatında kapanış saati, örn. 17:00"
-
-#. bloom::*
-#. drive::*
-#. estate::*
-#. feast::*
-#. street::*
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Başlık yazı tipi"
-
-#. bloom::*
-#. drive::*
-#. estate::*
-#. feast::*
-#. street::*
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Başlıklar için kullanılan virgülle ayrılmış yazı tipi listesi"
-
-#. bloom::*
-#. drive::*
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Köşelerin yuvarlanması CSS uzunluk birimi olarak, örneğin keskin köşeler için 1rem veya 0"
 
 #. brew::*
 #. flow::*

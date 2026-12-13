@@ -365,12 +365,6 @@ msgstr ""
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr ""
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr ""
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr ""
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr ""
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr ""
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr ""
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Show filters"
 
 #. content.vehicles.filters
 #: schema.json

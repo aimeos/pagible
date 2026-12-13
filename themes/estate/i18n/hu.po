@@ -216,12 +216,6 @@ msgstr "Év"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Állapot"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Az ingatlan jelenlegi elérhetősége"
@@ -465,12 +459,6 @@ msgstr "Ingatlanhirdetések listája szűrőkkel"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Az ingatlanok megjelenítése kártyákként vagy tömör listaként"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Szűrők megjelenítése"
 
 #. content.properties.filters
 #: schema.json

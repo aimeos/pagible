@@ -365,12 +365,6 @@ msgstr "Kort beskrivelse på billedet, f.eks. »Nyhed« eller »Prisnedsættelse
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Solgte og reserverede køretøjer forbliver synlige med en mærkat"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Valgfri overskrift, der vises over køretøjerne"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Valgfri introduktion, der vises under overskriften"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Vis køretøjerne i et gitter, hvor det første køretøj vises som et s
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Gitter"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Udvalgt køretøj"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Vis filtre"
 
 #. content.vehicles.filters
 #: schema.json

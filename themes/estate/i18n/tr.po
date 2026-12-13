@@ -216,12 +216,6 @@ msgstr "Yıl"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Durum"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Mülkün güncel müsaitlik durumu"
@@ -465,12 +459,6 @@ msgstr "Filtreli emlak ilanları listesi"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Mülkleri kart veya kompakt liste olarak göster"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Filtreleri göster"
 
 #. content.properties.filters
 #: schema.json

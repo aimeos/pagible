@@ -216,12 +216,6 @@ msgstr "年"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "狀態"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "該物業目前的空房狀況"
@@ -465,12 +459,6 @@ msgstr "附有篩選條件的房產列表"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "以卡片或簡潔清單的形式顯示屬性"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "顯示篩選條件"
 
 #. content.properties.filters
 #: schema.json

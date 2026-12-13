@@ -365,12 +365,6 @@ msgstr "Etiqueta breu a la foto, p. ex. Nova arribada o Baixada de preu"
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Estat"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Els vehicles venuts i reservats es mantenen visibles amb una etiqueta."
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Títol opcional mostrat a sobre dels vehicles"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Introducció opcional mostrada a continuació del títol"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Mostra els vehicles en una graella, el primer vehicle com a element dest
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Griu"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Vehicle destacat"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Mostra els filtres"
 
 #. content.vehicles.filters
 #: schema.json

@@ -216,12 +216,6 @@ msgstr "Metai"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Būsena"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Dabartinis turto prieinamumas"
@@ -465,12 +459,6 @@ msgstr "Nekilnojamojo turto skelbimų sąrašas su filtrais"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Rodyti turtą kaip korteles arba kompaktišką sąrašą"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Rodyti filtrus"
 
 #. content.properties.filters
 #: schema.json

@@ -365,12 +365,6 @@ msgstr "Breve didascalia sulla foto, ad esempio “Nuovo arrivo” o “Prezzo r
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Stato"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "I veicoli venduti e quelli riservati rimangono visibili grazie a un'etichetta"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Titolo facoltativo visualizzato sopra i veicoli"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Introduzione facoltativa riportata sotto il titolo"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Visualizza i veicoli in una griglia, con il primo veicolo in primo piano
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Griglia"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Veicolo in primo piano"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Mostra filtri"
 
 #. content.vehicles.filters
 #: schema.json

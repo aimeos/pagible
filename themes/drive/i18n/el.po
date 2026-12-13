@@ -365,12 +365,6 @@ msgstr "Σύντομη περιγραφή στη φωτογραφία, π.χ. «
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Κατάσταση"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Τα οχήματα που έχουν πωληθεί και αυτά που έχουν κρατηθεί παραμένουν ορατά χάρη σε μια ετικέτα"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Προαιρετικός τίτλος που εμφανίζεται πάνω από τα οχήματα"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Προαιρετική εισαγωγή που εμφανίζεται κάτω από τον τίτλο"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Εμφάνιση των οχημάτων σε πλέγμα, με το π
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Πλέγμα"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Προτεινόμενο όχημα"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Εμφάνιση φίλτρων"
 
 #. content.vehicles.filters
 #: schema.json

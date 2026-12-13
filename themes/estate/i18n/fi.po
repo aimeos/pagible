@@ -216,12 +216,6 @@ msgstr "Vuosi"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Tila"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Kohteen nykyinen saatavuus"
@@ -465,12 +459,6 @@ msgstr "Luettelo kiinteistöilmoituksista suodattimilla"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Näytä kohteet kortteina tai tiiviinä listana"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Näytä suodattimet"
 
 #. content.properties.filters
 #: schema.json

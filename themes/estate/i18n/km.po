@@ -216,12 +216,6 @@ msgstr "ឆ្នាំ"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "ស្ថានភាព"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "ភាពទំនេរបច្ចុប្បន្នរបស់អចលនទ្រព្យ"
@@ -465,12 +459,6 @@ msgstr "បញ្ជីការផ្សាយអចលនទ្រព្យជ
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "បង្ហាញអចលនទ្រព្យជាកាត ឬជាបញ្ជីបង្រួម"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "បង្ហាញតម្រង"
 
 #. content.properties.filters
 #: schema.json

@@ -216,12 +216,6 @@ msgstr "An"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Stare"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Disponibilitatea curentă a proprietății"
@@ -465,12 +459,6 @@ msgstr "Listă de anunțuri imobiliare cu filtre"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Afișează proprietățile ca și carduri sau ca listă compactă"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Afișează filtrele"
 
 #. content.properties.filters
 #: schema.json

@@ -1,1 +1,1 @@
-{"th":{"Version":{"fn":"เวอร์ชัน"},"Status":{"fn":"สถานะ"},"Available":{"op":"ว่าง"},"Sold":{"op":"ขายแล้ว"},"drive::theme":{"st":"ธีม"}}}
+{"th":{"Photos":{"fn":"รูปภาพ"},"Version":{"fn":"เวอร์ชัน"},"Year":{"fn":"ปี"},"Available":{"op":"ว่าง"},"Sold":{"op":"ขายแล้ว"},"drive::theme":{"st":"ธีม"},"Accent color used for links and highlighted text":{"fh":"สีเน้นที่ใช้สำหรับลิงก์และข้อความที่ไฮไลต์"},"Signal color of primary buttons, badges and highlights":{"fh":"สีหลักของปุ่มหลัก ป้าย และส่วนที่ไฮไลต์"}}}

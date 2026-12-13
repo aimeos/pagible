@@ -216,12 +216,6 @@ msgstr "Jahr"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Aktuelle Verfügbarkeit der Immobilie"
@@ -465,12 +459,6 @@ msgstr "Liste von Immobilienangeboten mit Filtern"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Immobilien als Karten oder als kompakte Liste anzeigen"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Filter anzeigen"
 
 #. content.properties.filters
 #: schema.json

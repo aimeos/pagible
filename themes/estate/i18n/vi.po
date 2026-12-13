@@ -216,12 +216,6 @@ msgstr "Năm"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Trạng thái"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Tình trạng sẵn có hiện tại của bất động sản"
@@ -465,12 +459,6 @@ msgstr "Danh sách tin bất động sản có bộ lọc"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Hiển thị các bất động sản dưới dạng thẻ hoặc danh sách gọn"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Hiển thị bộ lọc"
 
 #. content.properties.filters
 #: schema.json

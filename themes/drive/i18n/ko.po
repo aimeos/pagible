@@ -365,12 +365,6 @@ msgstr "사진에 붙이는 짧은 설명문 (예: 신상품, 가격 인하)"
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "상태"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "판매된 차량과 예약된 차량은 라벨이 표시된 상태로 계속 표시됩니다."
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "차량 상단에 표시되는 선택적 제목"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "헤드라인 아래에 표시되는 선택적 소개문"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "차량들을 격자 형태로 표시하고, 첫 번째 차량은 크게 
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "그리드"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "추천 차량"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "필터 표시"
 
 #. content.vehicles.filters
 #: schema.json

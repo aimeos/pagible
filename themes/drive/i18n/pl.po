@@ -365,12 +365,6 @@ msgstr "Krótki podpis pod zdjęciem, np. „Nowość” lub „Obniżka ceny”
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Pojazdy sprzedane i zarezerwowane pozostają widoczne dzięki etykiecie"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Opcjonalny nagłówek wyświetlany nad pojazdami"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Opcjonalny tekst wprowadzający wyświetlany poniżej nagłówka"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Wyświetl pojazdy w siatce, przy czym pierwszy pojazd powinien być wyek
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Siatka"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Prezentowany pojazd"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Pokaż filtry"
 
 #. content.vehicles.filters
 #: schema.json

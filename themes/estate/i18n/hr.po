@@ -216,12 +216,6 @@ msgstr "Godina"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Trenutna dostupnost nekretnine"
@@ -465,12 +459,6 @@ msgstr "Popis nekretnina s filtrima"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Prikaži svojstva kao kartice ili kao kompaktnu listu"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Prikaži filtre"
 
 #. content.properties.filters
 #: schema.json

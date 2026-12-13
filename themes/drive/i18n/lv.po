@@ -365,12 +365,6 @@ msgstr "Īss apraksts pie fotogrāfijas, piemēram, „Jauns produkts” vai „
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Statuss"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Pārdotie un rezervētie transportlīdzekļi paliek redzami ar atzīmi"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Pēc izvēles virsraksts, kas parādās virs transportlīdzekļiem"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Papildu ievads, kas redzams zem virsraksta"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Rādīt transportlīdzekļus tabulas veidā, pirmo transportlīdzekli k�
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Tīkls"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Ieteicamais transportlīdzeklis"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Rādīt filtrus"
 
 #. content.vehicles.filters
 #: schema.json

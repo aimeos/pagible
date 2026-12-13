@@ -365,12 +365,6 @@ msgstr "Lyhyt kuvateksti valokuvassa, esim. Uutuus tai Hinnanlasku"
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Tila"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Myydyt ja varatut ajoneuvot pysyvät näkyvissä tunnisteen avulla"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Ajoneuvojen yläpuolella näkyvä valinnainen otsikko"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Otsikon alla näkyvä valinnainen johdanto"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Näytä ajoneuvot ruudukossa, ensimmäinen ajoneuvo suurena kuvana tai l
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Ruudukko"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Esittelyssä oleva ajoneuvo"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Näytä suodattimet"
 
 #. content.vehicles.filters
 #: schema.json

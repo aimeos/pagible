@@ -365,12 +365,6 @@ msgstr "Krátky popis na fotografii, napr. Novinka alebo Znížená cena"
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Stav"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Predané a rezervované vozidlá zostávajú viditeľné vďaka štítku"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Voliteľný nadpis zobrazený nad vozidlami"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Voliteľný úvod uvedený pod nadpisom"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Zobraziť vozidlá v mriežke, pričom prvé vozidlo bude zobrazené ako
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Mriežka"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Vybrané vozidlo"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Zobraziť filtre"
 
 #. content.vehicles.filters
 #: schema.json

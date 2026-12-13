@@ -216,12 +216,6 @@ msgstr "연"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "상태"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "매물의 현재 이용 가능 여부"
@@ -465,12 +459,6 @@ msgstr "필터가 있는 부동산 매물 목록"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "매물을 카드 또는 간결한 목록으로 표시"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "필터 표시"
 
 #. content.properties.filters
 #: schema.json

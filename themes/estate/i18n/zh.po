@@ -216,12 +216,6 @@ msgstr "年"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "状态"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "房源当前的可交易状态"
@@ -465,12 +459,6 @@ msgstr "带筛选的房产信息列表"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "将房源显示为卡片或紧凑列表"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "显示筛选"
 
 #. content.properties.filters
 #: schema.json

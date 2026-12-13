@@ -365,12 +365,6 @@ msgstr "Kurze Beschriftung auf dem Foto, z. B. „Neu eingetroffen“ oder „Pr
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Verkaufte und reservierte Fahrzeuge bleiben durch ein Etikett sichtbar"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Optionale Überschrift, die über den Fahrzeugen angezeigt wird"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Optionale Einleitung unter der Überschrift"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Die Fahrzeuge in einem Raster anzeigen, wobei das erste Fahrzeug als gro
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Raster"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Vorgestelltes Fahrzeug"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Filter anzeigen"
 
 #. content.vehicles.filters
 #: schema.json

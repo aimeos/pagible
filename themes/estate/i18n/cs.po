@@ -216,12 +216,6 @@ msgstr "Rok"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Stav"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Aktuální dostupnost nemovitosti"
@@ -465,12 +459,6 @@ msgstr "Seznam nabídek nemovitostí s filtry"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Zobrazit nemovitosti jako karty nebo jako kompaktní seznam"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Zobrazit filtry"
 
 #. content.properties.filters
 #: schema.json

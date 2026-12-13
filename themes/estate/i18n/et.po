@@ -216,12 +216,6 @@ msgstr "Aasta"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Olek"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Kinnisvaraobjekti praegune saadavus"
@@ -465,12 +459,6 @@ msgstr "Kinnisvarakuulutuste loend filtritega"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Kuva kinnisvaraobjektid kaartide või kompaktse loendina"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Näita filtreid"
 
 #. content.properties.filters
 #: schema.json

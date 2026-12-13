@@ -1,1 +1,1 @@
-{"sr":{"Version":{"fn":"Верзија"},"Status":{"fn":"Статус"},"Available":{"op":"Доступно"},"Sold":{"op":"Продато"},"drive::theme":{"st":"Тема"}}}
+{"sr":{"Photos":{"fn":"Фотографије"},"Version":{"fn":"Верзија"},"Year":{"fn":"Година"},"Available":{"op":"Доступно"},"Sold":{"op":"Продато"},"drive::theme":{"st":"Тема"},"Accent color used for links and highlighted text":{"fh":"Акцентна боја за линкове и истакнути текст"},"Signal color of primary buttons, badges and highlights":{"fh":"Сигнална боја главних дугмади, ознака и истакнутих елемената"}}}

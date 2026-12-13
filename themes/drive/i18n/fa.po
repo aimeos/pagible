@@ -365,12 +365,6 @@ msgstr "برچسب کوتاه روی عکس، مثلاً «واردات جدید
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "وضعیت"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "خودروهای فروخته‌شده و رزروشده با یک برچسب قابل مشاهده باقی می‌مانند."
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "سرخط اختیاری که بالای خودروها نمایش داده می‌شود"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "مقدمه اختیاری در زیر تیتر نمایش داده شده است."
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "وسایل نقلیه را در یک شبکه نمایش دهید، خو
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "شبکه"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "خودروی ویژه"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "نمایش فیلترها"
 
 #. content.vehicles.filters
 #: schema.json

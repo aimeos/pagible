@@ -365,12 +365,6 @@ msgstr "Kratki natpis na fotografiji, npr. Novi dolazak ili Sniženje cijene"
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Prodana i rezervirana vozila ostaju vidljiva uz oznaku."
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Izborni naslov se prikazuje iznad vozila."
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Izborni uvod prikazan ispod naslova"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Prikaži vozila u mreži, prvo vozilo kao veliku značajku ili kao popis
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Mreža"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Istaknuto vozilo"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Prikaži filtre"
 
 #. content.vehicles.filters
 #: schema.json

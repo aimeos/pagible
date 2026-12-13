@@ -216,12 +216,6 @@ msgstr "Gads"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Statuss"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Īpašuma pašreizējā pieejamība"
@@ -465,12 +459,6 @@ msgstr "Nekustamā īpašuma sludinājumu saraksts ar filtriem"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Rādīt īpašumus kā kartītes vai kā kompaktu sarakstu"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Rādīt filtrus"
 
 #. content.properties.filters
 #: schema.json

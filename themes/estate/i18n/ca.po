@@ -216,12 +216,6 @@ msgstr "Any"
 
 #. content.property.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Estat"
-
-#. content.property.status
-#: schema.json
 msgctxt "fh"
 msgid "Current availability of the property"
 msgstr "Disponibilitat actual de la propietat"
@@ -465,12 +459,6 @@ msgstr "Llista d'anuncis immobiliaris amb filtres"
 msgctxt "fh"
 msgid "Display the properties as cards or as a compact list"
 msgstr "Mostra les propietats com a targetes o com a una llista compacta"
-
-#. content.properties.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Mostra els filtres"
 
 #. content.properties.filters
 #: schema.json

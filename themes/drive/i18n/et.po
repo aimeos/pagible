@@ -365,12 +365,6 @@ msgstr "Lühike silt fotol, nt „Uus toode” või „Hind langes”"
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Olek"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Müüdud ja broneeritud sõidukid jäävad märgistusega nähtavaks"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Sõidukite kohal kuvatav valikuline pealkiri"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Pealkirja all kuvatav valikuline sissejuhatus"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Näita sõidukeid ruudustikuna, kusjuures esimene sõiduk on suure pildi
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Võrk"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Esile tõstetud sõiduk"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Näita filtreid"
 
 #. content.vehicles.filters
 #: schema.json

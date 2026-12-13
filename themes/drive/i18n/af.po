@@ -365,12 +365,6 @@ msgstr "Kort etiket op die foto, bv. Nuwe aankoms of Prysdaling"
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "Verkochte en gereserveerde voertuie bly sigbaar met 'n etiket."
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "Opsionele opskrif wat bo die voertuie vertoon word"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Opsionele inleiding hieronder getoon onder die opskrif"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "Wys die voertuie in 'n rooster, die eerste voertuig as 'n groot kenmerk 
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "Rooster"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "Uitgeligte voertuig"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Wys filters"
 
 #. content.vehicles.filters
 #: schema.json

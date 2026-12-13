@@ -365,12 +365,6 @@ msgstr "כיתוב קצר על התמונה, למשל: \"הגיע זה עתה\" 
 
 #. content.vehicle.status
 #: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "סטטוס"
-
-#. content.vehicle.status
-#: schema.json
 msgctxt "fh"
 msgid "Sold and reserved vehicles stay visible with a label"
 msgstr "רכבים שנמכרו ורכבים שהוזמנו נשארים גלויים באמצעות תווית"
@@ -429,12 +423,6 @@ msgctxt "fh"
 msgid "Optional headline shown above the vehicles"
 msgstr "כותרת אופציונלית המוצגת מעל כלי הרכב"
 
-#. content.vehicles.text
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "הקדמה אופציונלית המוצגת מתחת לכותרת"
-
 #. content.vehicles.layout
 #: schema.json
 msgctxt "fh"
@@ -444,20 +432,8 @@ msgstr "הצג את הרכבים בתצוגה רשתית, כשהרכב הראש�
 #. content.vehicles.layout
 #: schema.json
 msgctxt "op"
-msgid "Grid"
-msgstr "רשת"
-
-#. content.vehicles.layout
-#: schema.json
-msgctxt "op"
 msgid "Featured vehicle"
 msgstr "רכב מומלץ"
-
-#. content.vehicles.filters
-#: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "הצגת מסננים"
 
 #. content.vehicles.filters
 #: schema.json
