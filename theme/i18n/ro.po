@@ -2223,6 +2223,7 @@ msgstr "Locație"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2249,6 +2250,7 @@ msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Rotunjirea colțurilor ca valoare de lungime CSS, de exemplu 0.5rem sau 0 pentru colțuri ascuțite"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #: schema.json
@@ -2259,6 +2261,7 @@ msgstr "Preț"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2279,6 +2282,7 @@ msgstr "Strada și numărul"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. flow::*
 #. glow::*
@@ -2300,6 +2304,7 @@ msgstr "Strada și numărul"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2320,6 +2325,7 @@ msgstr "Cod poștal"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2340,6 +2346,7 @@ msgstr "Codul poștal al firmei"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. flow::*
@@ -2363,6 +2370,7 @@ msgstr "Oraș"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2383,6 +2391,7 @@ msgstr "Orașul în care se află firma"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2405,6 +2414,7 @@ msgstr "Cod țară"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2427,6 +2437,7 @@ msgstr "Codul de țară ISO din două litere, de ex. DE sau US"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2449,6 +2460,7 @@ msgstr "Telefon"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2467,6 +2479,7 @@ msgstr "Număr de telefon în format internațional, folosit și de butonul de a
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2481,6 +2494,7 @@ msgstr "Anunț"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2503,6 +2517,7 @@ msgstr "Nivel de preț"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2521,6 +2536,7 @@ msgid "Price level of the business, e.g. $$ or €€"
 msgstr "Nivelul de preț al firmei, de ex. $$ sau €€"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2535,6 +2551,7 @@ msgstr "Notă"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. mane::*
@@ -2548,6 +2565,7 @@ msgstr "Bară de acțiuni"
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2585,6 +2603,7 @@ msgstr "Program de funcționare pentru fiecare zi a săptămânii"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2605,6 +2624,7 @@ msgstr "Zi"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2625,6 +2645,7 @@ msgstr "Ziua săptămânii"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2646,6 +2667,7 @@ msgstr "Luni"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2667,6 +2689,7 @@ msgstr "Marți"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2688,6 +2711,7 @@ msgstr "Miercuri"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2709,6 +2733,7 @@ msgstr "Joi"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2730,6 +2755,7 @@ msgstr "Vineri"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,6 +2777,7 @@ msgstr "Sâmbătă"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2772,6 +2799,7 @@ msgstr "Duminică"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2792,6 +2820,7 @@ msgstr "Deschidere"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2812,6 +2841,7 @@ msgstr "Ora de deschidere în format de 24 de ore, de ex. 07:30"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2832,6 +2862,7 @@ msgstr "Închidere"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2849,6 +2880,7 @@ msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Ora de închidere în format de 24 de ore, de ex. 17:00"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2858,6 +2890,7 @@ msgid "--pico-font-family-display"
 msgstr "Font titlu"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2867,6 +2900,7 @@ msgid "Comma separated list of fonts used for headlines"
 msgstr "Listă de fonturi separate prin virgulă utilizate pentru titluri"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*

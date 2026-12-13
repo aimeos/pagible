@@ -1,0 +1,359 @@
+/**
+ * Drive Theme - Vehicle inventory cards with specs, prices, monthly rates and status labels
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.vehicles-head {
+    max-width: 52rem;
+    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.vehicles-head .subtitle {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+    color: var(--pico-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.vehicles-head .subtitle::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 0.125rem;
+    background: var(--pico-primary-background);
+}
+
+.vehicles-head .title {
+    margin-bottom: 1rem;
+}
+
+.vehicles-head .cms-text {
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+}
+
+.vehicles-head .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.vehicle-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+}
+
+.vehicle-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+    list-style: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .vehicle-item {
+        transition: border-color 0.25s ease, box-shadow 0.25s ease, translate 0.25s ease;
+    }
+
+    .vehicle-item img {
+        transition: transform 0.6s ease;
+    }
+
+    .vehicle-item:not(.status-sold):hover {
+        translate: 0 -0.25rem;
+    }
+
+    .vehicle-item:not(.status-sold):hover img {
+        transform: scale(1.04);
+    }
+}
+
+.vehicle-item:not(.status-sold):hover {
+    border-color: var(--pico-contrast);
+    box-shadow: var(--pico-card-box-shadow);
+}
+
+.vehicle-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--pico-muted-background-color);
+}
+
+.vehicle-media picture {
+    display: block;
+    height: 100%;
+}
+
+.vehicle-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.vehicle-media :is(.badge, .status) {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    z-index: 1;
+    padding: 0.35rem 0.7rem;
+    border-radius: calc(var(--pico-border-radius) * 0.6);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.vehicle-media .badge {
+    color: #0B0D10;
+    background: #FF4D1A;
+}
+
+.vehicle-media .status {
+    color: #FFFFFF;
+    background: #0B0D10E6;
+}
+
+.status-sold .vehicle-media img {
+    filter: grayscale(1);
+    opacity: 0.55;
+}
+
+.status-sold .vehicle-body {
+    opacity: 0.7;
+}
+
+.vehicle-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.4rem 1.5rem 1.5rem;
+}
+
+.vehicle-body .name {
+    margin: 0;
+    font-size: clamp(1.25rem, 1.8vw, 1.45rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.vehicle-body .name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Whole card is clickable through the vehicle name */
+.vehicle-body .name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+}
+
+.vehicle-body .trim {
+    margin: 0.3rem 0 0;
+    color: var(--pico-muted-color);
+    font-size: 0.9rem;
+}
+
+.vehicle-body .specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1.1rem 0 0;
+}
+
+.vehicle-body .specs > div {
+    display: flex;
+    margin: 0;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: calc(var(--pico-border-radius) * 0.6);
+    background: var(--pico-card-sectioning-background-color);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+}
+
+.vehicle-body .specs dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.vehicle-body .specs dd {
+    margin: 0;
+    color: var(--pico-contrast);
+    font-weight: 500;
+}
+
+.vehicle-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 1.4rem;
+}
+
+.vehicle-body .specs + .vehicle-foot {
+    margin-top: 1.4rem;
+    border-top: 1px solid var(--pico-muted-border-color);
+}
+
+.vehicle-foot .price {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0;
+    line-height: 1.15;
+}
+
+.vehicle-foot .amount {
+    order: 1;
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1.5rem, 2.2vw, 1.75rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.vehicle-foot .regular {
+    order: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.vehicle-foot .regular .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.vehicle-foot .rate {
+    order: 2;
+    color: var(--pico-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.vehicle-foot .btn {
+    position: relative;
+    z-index: 3;
+    margin: 0;
+    min-height: 2.6rem;
+    padding: 0.6rem 1.1rem;
+    border-color: var(--pico-contrast);
+    color: var(--pico-contrast);
+    background: transparent;
+}
+
+.vehicle-foot .btn::after {
+    content: "\2192";
+    content: "\2192" / "";
+}
+
+[dir=rtl] .vehicle-foot .btn::after {
+    content: "\2190";
+    content: "\2190" / "";
+}
+
+.vehicle-item:hover .vehicle-foot .btn,
+.vehicle-foot .btn:focus-visible {
+    border-color: var(--pico-primary-background);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+}
+
+.status-sold .vehicle-foot .btn {
+    display: none;
+}
+
+/* Feature layout: the first vehicle spans two columns and rows */
+
+@media (min-width: 1024px) {
+    .vehicle-list.layout-feature {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .vehicle-list.layout-feature > :first-child {
+        grid-column: span 2;
+        grid-row: span 2;
+    }
+
+    .vehicle-list.layout-feature > :first-child .vehicle-media {
+        flex: 1;
+        aspect-ratio: auto;
+        min-height: 22rem;
+    }
+
+    .vehicle-list.layout-feature > :first-child .vehicle-media img {
+        object-position: center 75%;
+    }
+
+    .vehicle-list.layout-feature > :first-child .vehicle-body {
+        flex: 0 0 auto;
+        padding: 1.75rem 2rem 2rem;
+    }
+
+    .vehicle-list.layout-feature > :first-child .name {
+        font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    }
+
+    .vehicle-list.layout-feature > :first-child .amount {
+        font-size: clamp(1.9rem, 2.8vw, 2.4rem);
+    }
+}
+
+/* List layout: photo at the start, details at the end */
+
+.vehicle-list.layout-list {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 768px) {
+    .vehicle-list.layout-list .vehicle-item {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        align-items: stretch;
+    }
+
+    .vehicle-list.layout-list .vehicle-media {
+        aspect-ratio: auto;
+        height: 100%;
+        min-height: 15rem;
+    }
+
+    .vehicle-list.layout-list .vehicle-media picture {
+        position: absolute;
+        inset: 0;
+    }
+
+    .vehicle-list.layout-list .vehicle-body {
+        justify-content: center;
+        padding: 1.75rem 2rem;
+    }
+}

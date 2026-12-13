@@ -107,6 +107,9 @@
     <testsuite name="Bloom">
       <directory>./themes/bloom/tests/</directory>
     </testsuite>
+    <testsuite name="Drive">
+      <directory>./themes/drive/tests/</directory>
+    </testsuite>
     <testsuite name="Search">
       <directory>./search/tests/</directory>
     </testsuite>

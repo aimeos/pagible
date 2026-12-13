@@ -95,5 +95,7 @@ parameters:
 		- themes/feast/database/seeders
 		- themes/bloom/src
 		- themes/bloom/database/seeders
+		- themes/drive/src
+		- themes/drive/database/seeders
 		- tests/User.php
 		- core/tests/UserFactory.php

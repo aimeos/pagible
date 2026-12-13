@@ -65,6 +65,7 @@ jobs:
           - { package: themes/street, repo: pagible-themes-street }
           - { package: themes/feast, repo: pagible-themes-feast }
           - { package: themes/bloom, repo: pagible-themes-bloom }
+          - { package: themes/drive, repo: pagible-themes-drive }
     steps:
       - uses: actions/checkout@v5
 

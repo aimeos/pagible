@@ -85,6 +85,7 @@
 				"themes/street/src/",
 				"themes/feast/src/",
 				"themes/bloom/src/",
+				"themes/drive/src/",
 				"themes/bold/src/",
 				"themes/premium/src/",
 				"themes/luxury/src/",
@@ -120,6 +121,7 @@
 				"themes/street/database/seeders/",
 				"themes/feast/database/seeders/",
 				"themes/bloom/database/seeders/",
+				"themes/drive/database/seeders/",
 				"themes/bold/database/seeders/",
 				"themes/premium/database/seeders/",
 				"themes/luxury/database/seeders/",
@@ -162,6 +164,7 @@
 				"themes/street/tests/",
 				"themes/feast/tests/",
 				"themes/bloom/tests/",
+				"themes/drive/tests/",
 				"backup/tests/",
 				"webhooks/tests/"
 			]
