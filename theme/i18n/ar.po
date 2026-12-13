@@ -2226,6 +2226,7 @@ msgstr "الموقع"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2288,6 +2289,7 @@ msgstr "عرض المرشحات"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2311,6 +2313,7 @@ msgstr "العنوان"
 #. counsel::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2333,6 +2336,7 @@ msgstr "الشارع ورقم المنزل"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2355,6 +2359,7 @@ msgstr "الرمز البريدي"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2378,6 +2383,7 @@ msgstr "الرمز البريدي للشركة"
 #. counsel::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2402,6 +2408,7 @@ msgstr "المدينة"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2424,6 +2431,7 @@ msgstr "المدينة التي تقع فيها الشركة"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2448,6 +2456,7 @@ msgstr "رمز الدولة"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2472,6 +2481,7 @@ msgstr "رمز دولة ISO من حرفين، مثل DE أو US"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2494,6 +2504,7 @@ msgstr "الهاتف"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2509,6 +2520,7 @@ msgstr "ملاحظة"
 #. bloom::*
 #. brew::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2530,6 +2542,7 @@ msgstr "ساعات العمل"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2552,6 +2565,7 @@ msgstr "اليوم"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2574,6 +2588,7 @@ msgstr "يوم من أيام الأسبوع"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2597,6 +2612,7 @@ msgstr "الاثنين"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2620,6 +2636,7 @@ msgstr "الثلاثاء"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2643,6 +2660,7 @@ msgstr "الأربعاء"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2666,6 +2684,7 @@ msgstr "الخميس"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2689,6 +2708,7 @@ msgstr "الجمعة"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2712,6 +2732,7 @@ msgstr "السبت"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2735,6 +2756,7 @@ msgstr "الأحد"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2757,6 +2779,7 @@ msgstr "وقت الفتح"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2779,6 +2802,7 @@ msgstr "وقت الفتح بصيغة 24 ساعة، مثل 07:30"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2801,6 +2825,7 @@ msgstr "وقت الإغلاق"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2821,6 +2846,7 @@ msgstr "وقت الإغلاق بصيغة 24 ساعة، مثل 17:00"
 #. bloom::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. street::*
 #: schema.json
@@ -2832,6 +2858,7 @@ msgstr "خط العناوين"
 #. bloom::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. street::*
 #: schema.json
@@ -2842,6 +2869,7 @@ msgstr "قائمة خطوط مفصولة بفواصل تُستخدم للعنا�
 #. axis::*
 #. bloom::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2865,6 +2893,7 @@ msgstr "السعر"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2884,6 +2913,7 @@ msgstr "رقم الهاتف بالتنسيق الدولي، ويُستخدم أ�
 #. bloom::*
 #. brew::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2899,6 +2929,7 @@ msgstr "الإعلان"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2922,6 +2953,7 @@ msgstr "نطاق السعر"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2943,6 +2975,7 @@ msgstr "مستوى أسعار الشركة، مثل $$ أو €€"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. mane::*
@@ -2956,6 +2989,7 @@ msgstr "شريط الإجراءات"
 
 #. bloom::*
 #. brew::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2973,6 +3007,7 @@ msgid "Opening hours for each day of the week"
 msgstr "ساعات العمل لكل يوم من أيام الأسبوع"
 
 #. brew::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2989,6 +3024,7 @@ msgstr "نوع النشاط"
 
 #. brew::*
 #. counsel::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -3012,6 +3048,96 @@ msgstr "نوع النشاط الذي يظهر لمحركات البحث"
 msgctxt "fn"
 msgid "Languages"
 msgstr "اللغات"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "صالون تصفيف الشعر"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. tonic::*
+#: schema.json
+msgctxt "op"
+msgid "Other business"
+msgstr "نشاط آخر"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "البريد الإلكتروني للمواعيد وبطاقات الهدايا والصحافة"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "ملاحظة قصيرة تظهر أعلى كل صفحة، مثل: استشارة مجانية للعملاء الجدد"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "رابط الحجز"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "رابط صفحة حجز المواعيد، يظهر كزر في الترويسة"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Price list link"
+msgstr "رابط قائمة الأسعار"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page with services and prices"
+msgstr "رابط الصفحة التي تحتوي على الخدمات والأسعار"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "ملاحظة قصيرة تظهر في التذييل، مثل: يرجى الإلغاء قبل موعدك بـ 24 ساعة على الأقل."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "عرض زري الاتصال والحجز أسفل الشاشة على الهواتف"
 
 #. feast::*
 #. street::*
@@ -3128,51 +3254,6 @@ msgstr "زر الاتصال"
 msgctxt "fh"
 msgid "Show a call button at the bottom of the screen on phones"
 msgstr "عرض زر الاتصال أسفل الشاشة على الهواتف"
-
-#. glow::*
-#. mane::*
-#. tonic::*
-#: schema.json
-msgctxt "op"
-msgid "Other business"
-msgstr "نشاط آخر"
-
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "رابط الحجز"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Price list link"
-msgstr "رابط قائمة الأسعار"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Link to the page with services and prices"
-msgstr "رابط الصفحة التي تحتوي على الخدمات والأسعار"
-
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "عرض زري الاتصال والحجز أسفل الشاشة على الهواتف"
 
 #. solar::*
 #. solid::*

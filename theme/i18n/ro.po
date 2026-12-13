@@ -2226,6 +2226,7 @@ msgstr "Locație"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2288,6 +2289,7 @@ msgstr "Afișează filtrele"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2311,6 +2313,7 @@ msgstr "Strada și numărul"
 #. counsel::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2333,6 +2336,7 @@ msgstr "Strada și numărul"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2355,6 +2359,7 @@ msgstr "Cod poștal"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2378,6 +2383,7 @@ msgstr "Codul poștal al firmei"
 #. counsel::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2402,6 +2408,7 @@ msgstr "Oraș"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2424,6 +2431,7 @@ msgstr "Orașul în care se află firma"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2448,6 +2456,7 @@ msgstr "Cod țară"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2472,6 +2481,7 @@ msgstr "Codul de țară ISO din două litere, de ex. DE sau US"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2494,6 +2504,7 @@ msgstr "Telefon"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2509,6 +2520,7 @@ msgstr "Notă"
 #. bloom::*
 #. brew::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2530,6 +2542,7 @@ msgstr "Program de funcționare"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2552,6 +2565,7 @@ msgstr "Zi"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2574,6 +2588,7 @@ msgstr "Ziua săptămânii"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2597,6 +2612,7 @@ msgstr "Luni"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2620,6 +2636,7 @@ msgstr "Marți"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2643,6 +2660,7 @@ msgstr "Miercuri"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2666,6 +2684,7 @@ msgstr "Joi"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2689,6 +2708,7 @@ msgstr "Vineri"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2712,6 +2732,7 @@ msgstr "Sâmbătă"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2735,6 +2756,7 @@ msgstr "Duminică"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2757,6 +2779,7 @@ msgstr "Deschidere"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2779,6 +2802,7 @@ msgstr "Ora de deschidere în format de 24 de ore, de ex. 07:30"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2801,6 +2825,7 @@ msgstr "Închidere"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2821,6 +2846,7 @@ msgstr "Ora de închidere în format de 24 de ore, de ex. 17:00"
 #. bloom::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. street::*
 #: schema.json
@@ -2832,6 +2858,7 @@ msgstr "Font titlu"
 #. bloom::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. street::*
 #: schema.json
@@ -2842,6 +2869,7 @@ msgstr "Listă de fonturi separate prin virgulă utilizate pentru titluri"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2865,6 +2893,7 @@ msgstr "Preț"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2884,6 +2913,7 @@ msgstr "Număr de telefon în format internațional, folosit și de butonul de a
 #. bloom::*
 #. brew::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2899,6 +2929,7 @@ msgstr "Anunț"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2922,6 +2953,7 @@ msgstr "Nivel de preț"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2943,6 +2975,7 @@ msgstr "Nivelul de preț al firmei, de ex. $$ sau €€"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. mane::*
@@ -2956,6 +2989,7 @@ msgstr "Bară de acțiuni"
 
 #. bloom::*
 #. brew::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2973,6 +3007,7 @@ msgid "Opening hours for each day of the week"
 msgstr "Program de funcționare pentru fiecare zi a săptămânii"
 
 #. brew::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2989,6 +3024,7 @@ msgstr "Tip de activitate"
 
 #. brew::*
 #. counsel::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -3012,6 +3048,96 @@ msgstr "Tipul de activitate afișat motoarelor de căutare"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Limbi"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "Salon de coafură"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. tonic::*
+#: schema.json
+msgctxt "op"
+msgid "Other business"
+msgstr "Altă activitate"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "Adresă de e-mail pentru programări, carduri cadou și presă"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "Notă scurtă afișată în partea de sus a fiecărei pagini, de ex. Consultație gratuită pentru clienții noi"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Link de rezervare"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "Link către pagina de programări, afișat ca buton în antet"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Price list link"
+msgstr "Link către lista de prețuri"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page with services and prices"
+msgstr "Link către pagina cu servicii și prețuri"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "Notă scurtă afișată în subsol, de ex. Vă rugăm să anulați cu cel puțin 24 de ore înainte de programare."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Afișează butoanele de apel și rezervare în partea de jos a ecranului pe telefoane"
 
 #. feast::*
 #. street::*
@@ -3128,51 +3254,6 @@ msgstr "Buton de apel"
 msgctxt "fh"
 msgid "Show a call button at the bottom of the screen on phones"
 msgstr "Afișează un buton de apel în partea de jos a ecranului pe telefoane"
-
-#. glow::*
-#. mane::*
-#. tonic::*
-#: schema.json
-msgctxt "op"
-msgid "Other business"
-msgstr "Altă activitate"
-
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Link de rezervare"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Price list link"
-msgstr "Link către lista de prețuri"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Link to the page with services and prices"
-msgstr "Link către pagina cu servicii și prețuri"
-
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Afișează butoanele de apel și rezervare în partea de jos a ecranului pe telefoane"
 
 #. solar::*
 #. solid::*

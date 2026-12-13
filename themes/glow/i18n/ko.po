@@ -33,36 +33,6 @@ msgctxt "op"
 msgid "Nail salon"
 msgstr "네일 살롱"
 
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
-msgid "Hair salon"
-msgstr "미용실"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "예약, 기프트 카드 및 언론 문의용 이메일 주소"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "모든 페이지 상단에 표시되는 짧은 안내, 예: 신규 고객 무료 상담"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "예약 페이지 링크, 헤더에 버튼으로 표시됩니다"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "푸터에 표시되는 짧은 안내, 예: 예약 취소는 최소 24시간 전에 해 주세요."
-
 #. config.theme
 #: schema.json
 msgctxt "st"

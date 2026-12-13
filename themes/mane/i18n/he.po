@@ -18,12 +18,6 @@ msgstr "שם הסלון, הסטודיו או המספרה"
 #. config.salon.business-type
 #: schema.json
 msgctxt "op"
-msgid "Hair salon"
-msgstr "מספרה"
-
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
 msgid "Barbershop"
 msgstr "ברברשופ"
 
@@ -38,30 +32,6 @@ msgstr "מכון יופי"
 msgctxt "op"
 msgid "Day spa"
 msgstr "ספא יום"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "כתובת אימייל לתורים, כרטיסי מתנה ועיתונות"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "הודעה קצרה בראש כל עמוד, למשל ייעוץ חינם ללקוחות חדשים"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "קישור לעמוד קביעת התורים, מוצג ככפתור בכותרת"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "הודעה קצרה בכותרת התחתונה, למשל נא לבטל לפחות 24 שעות לפני התור."
 
 #. config.theme
 #: schema.json

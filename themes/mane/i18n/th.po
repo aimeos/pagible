@@ -18,12 +18,6 @@ msgstr "ชื่อร้านทำผม สตูดิโอ หรือ�
 #. config.salon.business-type
 #: schema.json
 msgctxt "op"
-msgid "Hair salon"
-msgstr "ร้านทำผม"
-
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
 msgid "Barbershop"
 msgstr "ร้านตัดผมชาย"
 
@@ -38,30 +32,6 @@ msgstr "ร้านเสริมสวย"
 msgctxt "op"
 msgid "Day spa"
 msgstr "เดย์สปา"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "อีเมลสำหรับนัดหมาย บัตรของขวัญ และสื่อมวลชน"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "ข้อความสั้นที่แสดงด้านบนของทุกหน้า เช่น ลูกค้าใหม่ปรึกษาฟรี"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "ลิงก์ไปยังหน้าจองนัดหมาย แสดงเป็นปุ่มในส่วนหัว"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "ข้อความสั้นที่แสดงในส่วนท้าย เช่น กรุณายกเลิกอย่างน้อย 24 ชั่วโมงก่อนเวลานัด"
 
 #. config.theme
 #: schema.json

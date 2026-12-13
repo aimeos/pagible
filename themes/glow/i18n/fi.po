@@ -33,36 +33,6 @@ msgctxt "op"
 msgid "Nail salon"
 msgstr "Kynsistudio"
 
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
-msgid "Hair salon"
-msgstr "Kampaamo"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "Sähköpostiosoite ajanvarauksille, lahjakorteille ja medialle"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "Lyhyt ilmoitus jokaisen sivun yläosassa, esim. Uusille asiakkaille maksuton konsultaatio"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "Linkki ajanvaraussivulle, näytetään painikkeena ylätunnisteessa"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "Lyhyt ilmoitus alatunnisteessa, esim. Peru aikasi viimeistään 24 tuntia etukäteen."
-
 #. config.theme
 #: schema.json
 msgctxt "st"

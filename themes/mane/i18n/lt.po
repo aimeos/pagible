@@ -18,12 +18,6 @@ msgstr "Salono, studijos ar barberių pavadinimas"
 #. config.salon.business-type
 #: schema.json
 msgctxt "op"
-msgid "Hair salon"
-msgstr "Kirpykla"
-
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
 msgid "Barbershop"
 msgstr "Barberių kirpykla"
 
@@ -38,30 +32,6 @@ msgstr "Grožio salonas"
 msgctxt "op"
 msgid "Day spa"
 msgstr "Dienos SPA"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "El. pašto adresas vizitams, dovanų kortelėms ir spaudai"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "Trumpas pranešimas kiekvieno puslapio viršuje, pvz., Naujiems klientams nemokama konsultacija"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "Nuoroda į vizito rezervacijos puslapį, rodoma kaip mygtukas antraštėje"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "Trumpas pranešimas poraštėje, pvz., Vizitą atšaukite ne vėliau kaip prieš 24 valandas."
 
 #. config.theme
 #: schema.json

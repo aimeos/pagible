@@ -33,36 +33,6 @@ msgctxt "op"
 msgid "Nail salon"
 msgstr "ネイルサロン"
 
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
-msgid "Hair salon"
-msgstr "ヘアサロン"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "予約、ギフトカード、取材用のメールアドレス"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "各ページの上部に表示される短いお知らせ（例：新規のお客様はカウンセリング無料）"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "予約ページへのリンク。ヘッダーにボタンとして表示されます"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "フッターに表示される短いお知らせ（例：キャンセルはご予約の24時間前までにお願いします。）"
-
 #. config.theme
 #: schema.json
 msgctxt "st"

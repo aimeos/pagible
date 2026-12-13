@@ -41,6 +41,8 @@ parameters:
 		- themes/counsel/database/seeders
 		- themes/estate/src
 		- themes/estate/database/seeders
+		- themes/fade/src
+		- themes/fade/database/seeders
 		- themes/flow/src
 		- themes/flow/database/seeders
 		- themes/glass/src

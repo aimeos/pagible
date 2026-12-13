@@ -8,6 +8,7 @@ providers:
   - Aimeos\Cms\CounselServiceProvider
   - Aimeos\Cms\DriveServiceProvider
   - Aimeos\Cms\EstateServiceProvider
+  - Aimeos\Cms\FadeServiceProvider
   - Aimeos\Cms\FeastServiceProvider
   - Aimeos\Cms\FlowServiceProvider
   - Aimeos\Cms\FolioServiceProvider
