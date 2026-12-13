@@ -1,0 +1,249 @@
+/**
+ * Bloom Theme - Product offers with tall photos, stamp badges and sale prices
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.offers-head {
+    max-width: 46rem;
+    margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+    text-align: center;
+}
+
+.offers-head .subtitle {
+    margin-bottom: 0.75rem;
+    color: var(--pico-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.offers-head .title {
+    margin-bottom: 1.25rem;
+}
+
+.offers-head .cms-text {
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+}
+
+.offers-head .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.offer-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+    gap: 3rem 1.75rem;
+    margin: 0;
+    padding: 0;
+}
+
+.offer-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    list-style: none;
+}
+
+.offer-media {
+    position: relative;
+    flex-shrink: 0;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 1.25rem;
+    border-radius: calc(var(--pico-border-radius) * 1.5);
+    background: var(--pico-muted-background-color);
+}
+
+.offer-media picture {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.offer-media img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .offer-media img {
+        transition: transform 0.7s ease;
+    }
+
+    .offer-item:hover .offer-media img {
+        transform: scale(1.05);
+    }
+}
+
+/* Round, slightly rotated stamp for the offer badge */
+.offer-media .badge {
+    position: absolute;
+    inset-block-start: -0.75rem;
+    inset-inline-end: -0.5rem;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5.25rem;
+    height: 5.25rem;
+    padding: 0.5rem;
+    border-radius: 50%;
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+    box-shadow: 0 0 0 0.25rem var(--pico-background-color);
+    font-family: var(--pico-font-family-display);
+    font-size: 1rem;
+    font-style: italic;
+    line-height: 1.05;
+    text-align: center;
+    overflow-wrap: anywhere;
+    rotate: -10deg;
+}
+
+.offer-body {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.offer-body .name {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
+    text-align: start;
+}
+
+.offer-body .name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.offer-body .name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.offer-body .name a:hover {
+    color: var(--pico-primary);
+}
+
+.offer-item:has(.name a:focus-visible) {
+    outline: 0.1875rem solid var(--pico-primary);
+    outline-offset: 0.5rem;
+    border-radius: var(--pico-border-radius);
+}
+
+.offer-body .name a:focus-visible {
+    outline: none;
+}
+
+.offer-body .text {
+    margin-bottom: 0.75rem;
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.offer-body .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: auto 0 0.25rem;
+}
+
+.offer-body .price .amount {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.6rem;
+    line-height: 1.2;
+}
+
+.offer-item:has(.regular) .price .amount {
+    color: var(--pico-primary);
+}
+
+.offer-body .price .regular {
+    color: var(--pico-muted-color);
+    font-size: 1rem;
+    text-decoration-color: var(--pico-primary);
+}
+
+.offer-body .price .regular .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.offer-body .price .unit {
+    flex-basis: 100%;
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+}
+
+.offer-body .until {
+    margin-bottom: 0;
+    color: var(--pico-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.offer-body .btn {
+    margin-top: 1.25rem;
+    padding-block: 0.6rem;
+    min-height: 2.75rem;
+}
+
+/* Feature layout: the first offer takes a large tile */
+
+@media (min-width: 768px) {
+    .offer-list.layout-feature {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .offer-list.layout-feature .offer-item:first-child {
+        grid-column: span 2;
+        grid-row: span 2;
+    }
+
+    .offer-list.layout-feature .offer-item:first-child .offer-media {
+        flex-grow: 1;
+        aspect-ratio: auto;
+        min-height: 28rem;
+    }
+
+    .offer-list.layout-feature .offer-item:first-child .offer-body {
+        flex-grow: 0;
+    }
+
+    .offer-list.layout-feature .offer-item:first-child .name {
+        font-size: clamp(1.75rem, 3vw, 2.5rem);
+    }
+
+    .offer-list.layout-feature .offer-item:first-child .badge {
+        width: 6.5rem;
+        height: 6.5rem;
+        font-size: 1.2rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .offer-list.layout-feature {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .offer-list.layout-feature .offer-item:first-child {
+        grid-row: auto;
+    }
+}

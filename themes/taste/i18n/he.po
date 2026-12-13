@@ -17,21 +17,9 @@ msgstr "שם המסעדה"
 
 #. config.restaurant.cuisine
 #: schema.json
-msgctxt "fn"
-msgid "Cuisines"
-msgstr "סוגי מטבח"
-
-#. config.restaurant.cuisine
-#: schema.json
 msgctxt "fh"
 msgid "Comma separated list of the cuisines served, e.g. Italian, Vegan"
 msgstr "רשימת סוגי המטבח המוגשים מופרדים בפסיקים, למשל איטלקי, טבעוני"
-
-#. config.restaurant.menu
-#: schema.json
-msgctxt "fn"
-msgid "Menu page"
-msgstr "עמוד התפריט"
 
 #. config.restaurant.menu
 #: schema.json

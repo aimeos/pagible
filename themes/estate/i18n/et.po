@@ -180,12 +180,6 @@ msgstr "Kinnisvaraobjekti postiindeks"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Hind"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Kinnisvaraobjekti ostuhind või üür"
@@ -219,12 +213,6 @@ msgstr "Nädal"
 msgctxt "op"
 msgid "Year"
 msgstr "Aasta"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Olek"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Kuva kinnisvaraobjektid kaartide või kompaktse loendina"
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Näita filtreid"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Luba külastajatel kinnisvaraobjekte filtreerida"
@@ -507,15 +489,3 @@ msgstr "Korraga kuvatavate kinnisvaraobjektide maksimaalne arv"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Teema"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Pealkirjafont"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Komadega eraldatud pealkirjade jaoks kasutatavate fontide loend"

@@ -47,12 +47,6 @@ msgstr "Άλλη επιχείρηση κήπου"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Περιοχή εξυπηρέτησης"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "Πόλεις και περιοχές όπου εργάζεστε, χωρισμένες με κόμμα· εμφανίζονται στην επάνω μπάρα και στο υποσέλιδο"

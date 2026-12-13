@@ -1,0 +1,574 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: it\n"
+
+#. content.vehicle
+#: schema.json
+msgctxt "st"
+msgid "Vehicle"
+msgstr "Veicolo"
+
+#. content.vehicle
+#: schema.json
+msgctxt "sd"
+msgid "Vehicle details with photo gallery, price, key facts, equipment, technical data and enquiry form for vehicle detail pages"
+msgstr "Dettagli sul veicolo con galleria fotografica, prezzo, caratteristiche principali, dotazioni, dati tecnici e modulo di richiesta informazioni per le pagine dedicate ai veicoli"
+
+#. content.vehicle.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Foto"
+
+#. content.vehicle.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos of the vehicle, the first one is shown in the inventory"
+msgstr "Foto del veicolo; la prima è riportata nell'inventario"
+
+#. content.vehicle.make
+#: schema.json
+msgctxt "fn"
+msgid "Brand"
+msgstr "Marchio"
+
+#. content.vehicle.make
+#: schema.json
+msgctxt "fh"
+msgid "Manufacturer of the vehicle, e.g. Porsche"
+msgstr "Costruttore del veicolo, ad esempio Porsche"
+
+#. content.vehicle.model
+#: schema.json
+msgctxt "fn"
+msgid "Model"
+msgstr "Modello"
+
+#. content.vehicle.model
+#: schema.json
+msgctxt "fh"
+msgid "Model of the vehicle, e.g. 911 GT3"
+msgstr "Modello dell'auto, ad esempio 911 GT3"
+
+#. content.vehicle.trim
+#: schema.json
+msgctxt "fn"
+msgid "Version"
+msgstr "Versione"
+
+#. content.vehicle.trim
+#: schema.json
+msgctxt "fh"
+msgid "Body style, engine or equipment line, e.g. Coupé xDrive M Sport"
+msgstr "Tipo di carrozzeria, motore o linea di allestimento, ad esempio Coupé xDrive M Sport"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "fn"
+msgid "Vehicle type"
+msgstr "Tipo di veicolo"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "fh"
+msgid "Vehicle type used for filtering the inventory"
+msgstr "Tipo di veicolo utilizzato per filtrare l'inventario"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Saloon car"
+msgstr "Berlina"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Estate car"
+msgstr "Station wagon"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "SUV"
+msgstr "SUV"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Coupé"
+msgstr "Coupé"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Convertible"
+msgstr "Convertibile"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Hatchback"
+msgstr "Hatchback"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Van"
+msgstr "Furgone"
+
+#. content.vehicle.year
+#: schema.json
+msgctxt "fn"
+msgid "Year"
+msgstr "Anno"
+
+#. content.vehicle.year
+#: schema.json
+msgctxt "fh"
+msgid "Year of first registration or model year, e.g. 2023"
+msgstr "Anno di prima immatricolazione o anno di produzione, ad esempio 2023"
+
+#. content.vehicle.mileage
+#: schema.json
+msgctxt "fn"
+msgid "Mileage"
+msgstr "Chilometraggio"
+
+#. content.vehicle.mileage
+#: schema.json
+msgctxt "fh"
+msgid "Current mileage, use 0 or leave empty for new vehicles"
+msgstr "Chilometraggio attuale: inserire 0 o lasciare vuoto per i veicoli nuovi"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "fn"
+msgid "Fuel"
+msgstr "Carburante"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "fh"
+msgid "Fuel type or drive of the vehicle"
+msgstr "Tipo di carburante o tipo di trazione del veicolo"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Petrol"
+msgstr "Benzina"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Diesel"
+msgstr "Diesel"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Hybrid"
+msgstr "Ibrido"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Plug-in hybrid"
+msgstr "Ibrido plug-in"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Electric"
+msgstr "Elettrico"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "fn"
+msgid "Transmission"
+msgstr "Trasmissione"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "fh"
+msgid "Gearbox of the vehicle"
+msgstr "Cambio del veicolo"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "op"
+msgid "Automatic"
+msgstr "Automatico"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "op"
+msgid "Manual"
+msgstr "Manuale"
+
+#. content.vehicle.power
+#: schema.json
+msgctxt "fn"
+msgid "Power"
+msgstr "Potenza"
+
+#. content.vehicle.power
+#: schema.json
+msgctxt "fh"
+msgid "Engine power, e.g. 375 kW (510 hp)"
+msgstr "Potenza del motore, ad esempio 375 kW (510 hp)"
+
+#. content.vehicle.color
+#: schema.json
+msgctxt "fn"
+msgid "Color"
+msgstr "Colore"
+
+#. content.vehicle.color
+#: schema.json
+msgctxt "fh"
+msgid "Exterior color, e.g. Portimao Blue metallic"
+msgstr "Colore della carrozzeria, ad esempio blu Portimão metallizzato"
+
+#. content.vehicle.owners
+#: schema.json
+msgctxt "fn"
+msgid "Previous owners"
+msgstr "Precedenti proprietari"
+
+#. content.vehicle.owners
+#: schema.json
+msgctxt "fh"
+msgid "Number of previous owners"
+msgstr "Numero di proprietari precedenti"
+
+#. content.vehicle.text
+#: schema.json
+msgctxt "fh"
+msgid "Description of the vehicle and its condition"
+msgstr "Descrizione del veicolo e delle sue condizioni"
+
+#. content.vehicle.features
+#: schema.json
+msgctxt "fn"
+msgid "Equipment"
+msgstr "Attrezzatura"
+
+#. content.vehicle.features
+#: schema.json
+msgctxt "fh"
+msgid "List of the equipment, one item per line"
+msgstr "Elenco delle attrezzature, un articolo per riga"
+
+#. content.vehicle.values
+#: schema.json
+msgctxt "fn"
+msgid "Technical data"
+msgstr "Dati tecnici"
+
+#. content.vehicle.values
+#: schema.json
+msgctxt "fh"
+msgid "Further details as name and value pairs, e.g. Drive and All-wheel drive"
+msgstr "Ulteriori dettagli sotto forma di coppie nome-valore, ad esempio “Trasmissione” e “Trazione integrale”"
+
+#. content.vehicle.consumption
+#: schema.json
+msgctxt "fn"
+msgid "Consumption"
+msgstr "Consumo"
+
+#. content.vehicle.consumption
+#: schema.json
+msgctxt "fh"
+msgid "Combined consumption, e.g. 12.4 l/100 km or 18.2 kWh/100 km"
+msgstr "Consumo combinato, ad esempio 12,4 l/100 km o 18,2 kWh/100 km"
+
+#. content.vehicle.emissions
+#: schema.json
+msgctxt "fn"
+msgid "CO₂ emissions"
+msgstr "Emissioni di CO₂"
+
+#. content.vehicle.emissions
+#: schema.json
+msgctxt "fh"
+msgid "Combined CO₂ emissions, e.g. 282 g/km"
+msgstr "Emissioni complessive di CO₂, ad esempio 282 g/km"
+
+#. content.vehicle.price
+#: schema.json
+msgctxt "fh"
+msgid "Current selling price of the vehicle"
+msgstr "Prezzo di vendita attuale del veicolo"
+
+#. content.vehicle.regular
+#: schema.json
+msgctxt "fn"
+msgid "Previous price"
+msgstr "Prezzo precedente"
+
+#. content.vehicle.regular
+#: schema.json
+msgctxt "fh"
+msgid "Former price shown crossed out, leave empty if not reduced"
+msgstr "Il prezzo precedente è barrato; lasciare in bianco se non è stato ridotto"
+
+#. content.vehicle.rate
+#: schema.json
+msgctxt "fn"
+msgid "Monthly rate"
+msgstr "Canone mensile"
+
+#. content.vehicle.rate
+#: schema.json
+msgctxt "fh"
+msgid "Financing or leasing rate per month, leave empty to hide it"
+msgstr "Rata mensile di finanziamento o leasing; lasciare vuoto per nasconderla"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "fn"
+msgid "Distance unit"
+msgstr "Unità di misura della distanza"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "fh"
+msgid "Unit of the mileage"
+msgstr "Unità di misura del chilometraggio"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "op"
+msgid "Kilometers"
+msgstr "Chilometri"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "op"
+msgid "Miles"
+msgstr "Miglia"
+
+#. content.vehicle.badge
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "Distintivo"
+
+#. content.vehicle.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. New arrival or Price drop"
+msgstr "Breve didascalia sulla foto, ad esempio “Nuovo arrivo” o “Prezzo ribassato”"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "fh"
+msgid "Sold and reserved vehicles stay visible with a label"
+msgstr "I veicoli venduti e quelli riservati rimangono visibili grazie a un'etichetta"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Available"
+msgstr "Disponibile"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Reserved"
+msgstr "Riservato"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Sold"
+msgstr "Venduto"
+
+#. content.vehicle.reference
+#: schema.json
+msgctxt "fn"
+msgid "Vehicle number"
+msgstr "Numero del veicolo"
+
+#. content.vehicle.reference
+#: schema.json
+msgctxt "fh"
+msgid "Internal number of the vehicle shown in enquiries"
+msgstr "Numero interno del veicolo indicato nelle richieste di informazioni"
+
+#. content.vehicles
+#: schema.json
+msgctxt "st"
+msgid "Vehicles"
+msgstr "Veicoli"
+
+#. content.vehicles
+#: schema.json
+msgctxt "sd"
+msgid "Vehicle inventory listing the vehicle detail pages with large photos, specs, prices, monthly rates, status labels and optional filters"
+msgstr "Elenco dei veicoli che riporta le pagine di dettaglio dei veicoli con foto di grandi dimensioni, specifiche tecniche, prezzi, canoni mensili, indicatori di stato e filtri opzionali"
+
+#. content.vehicles.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Just arrived"
+msgstr "Breve frase sopra il titolo, ad esempio: “Appena arrivato”"
+
+#. content.vehicles.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the vehicles"
+msgstr "Titolo facoltativo visualizzato sopra i veicoli"
+
+#. content.vehicles.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the vehicles in a grid, the first vehicle as a large feature or as a list with photos on the side"
+msgstr "Visualizza i veicoli in una griglia, con il primo veicolo in primo piano o sotto forma di elenco con le foto a lato"
+
+#. content.vehicles.layout
+#: schema.json
+msgctxt "op"
+msgid "Featured vehicle"
+msgstr "Veicolo in primo piano"
+
+#. content.vehicles.filters
+#: schema.json
+msgctxt "fh"
+msgid "Allow visitors to filter the vehicles by brand, vehicle type, fuel and price"
+msgstr "Consenti ai visitatori di filtrare i veicoli in base alla marca, alla tipologia, al tipo di carburante e al prezzo"
+
+#. content.vehicles.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose vehicle subpages are listed"
+msgstr "Pagina in cui sono elencate le sottopagine relative ai veicoli"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "fh"
+msgid "Default sort order of the vehicles"
+msgstr "Ordine di visualizzazione predefinito dei veicoli"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Newest"
+msgstr "Più recenti"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Lowest price"
+msgstr "Prezzo più basso"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Highest price"
+msgstr "Prezzo più alto"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Lowest mileage"
+msgstr "Chilometraggio più basso"
+
+#. content.vehicles.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of vehicles shown on one page"
+msgstr "Numero massimo di veicoli visualizzati in una pagina"
+
+#. config.dealer
+#: schema.json
+msgctxt "st"
+msgid "drive::dealer"
+msgstr "Rivenditore"
+
+#. config.dealer.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the car dealership"
+msgstr "Nome della concessionaria automobilistica"
+
+#. config.dealer.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for sales and service inquiries"
+msgstr "Indirizzo e-mail per richieste relative alle vendite e all'assistenza"
+
+#. config.dealer.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. 0.99% financing on all used cars until the end of the month"
+msgstr "Breve nota visualizzata nella parte superiore di ogni pagina, ad esempio: finanziamento allo 0,99% su tutte le auto usate fino alla fine del mese"
+
+#. config.dealer.booking
+#: schema.json
+msgctxt "fn"
+msgid "Test drive link"
+msgstr "Link per la prova su strada"
+
+#. config.dealer.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the test drive booking page or form, shown as a button in the header"
+msgstr "Link alla pagina o al modulo di prenotazione del test drive, visualizzato come pulsante nell'intestazione"
+
+#. config.dealer.brands
+#: schema.json
+msgctxt "fn"
+msgid "Brands"
+msgstr "Marchi"
+
+#. config.dealer.brands
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of the brands you sell or service, e.g. BMW, Audi, Porsche"
+msgstr "Elenco, separato da virgole, delle marche che vendete o per le quali fornite assistenza, ad esempio: BMW, Audi, Porsche"
+
+#. config.dealer.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. All prices include VAT. Errors and prior sale excepted."
+msgstr "Breve nota riportata a piè di pagina, ad esempio: “Tutti i prezzi sono comprensivi di IVA. Con riserva di errori e esaurimento scorte”."
+
+#. config.dealer.action-bar
+#: schema.json
+msgctxt "fh"
+msgid "Show call and test drive buttons at the bottom of the screen on phones"
+msgstr "Mostra i pulsanti \"Chiama\" e \"Prova su strada\" nella parte inferiore dello schermo sui telefoni"
+
+#. config.dealer.hours
+#: schema.json
+msgctxt "fh"
+msgid "Showroom opening hours for each day of the week"
+msgstr "Orari di apertura dello showroom per ogni giorno della settimana"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "drive::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color used for links and highlighted text"
+msgstr "Colore di risalto utilizzato per i link e il testo evidenziato"
+
+#. config.theme.--pico-primary-background
+#: schema.json
+msgctxt "fh"
+msgid "Signal color of primary buttons, badges and highlights"
+msgstr "Colore di segnalazione dei pulsanti principali, dei badge e degli elementi in evidenza"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "drive::theme-dark"
+msgstr "Tema scuro"

@@ -17,36 +17,45 @@ dialog header {
 
 dialog form {
     display: flex;
+    position: relative;
+    align-items: center;
+    gap: 0.75rem;
     padding: 1rem;
+}
+
+dialog form::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 1.875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: var(--pico-contrast);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+    pointer-events: none;
 }
 
 dialog input,
 dialog button {
     appearance: none;
-    background-color: var(--pico-contrast-inverse);
-    border: 0;
     box-shadow: none;
-    color: var(--pico-contrast);
-    padding: 0.5rem;
-}
-
-dialog button[type=reset] {
-    cursor: pointer;
-    margin-inline-start: 0.25rem;
-}
-
-dialog button[type=reset]:hover {
-    background-color: var(--pico-contrast-focus);
+    height: 3rem;
+    margin: 0;
 }
 
 dialog input {
-    border: 1px solid var(--pico-contrast-border);
     display: block;
-    font-size: var(--pico-font-size);
-    margin: 0 1px;
-    outline: none;
-    padding: 0.625rem 0.75rem;
     width: 100%;
+    padding-inline: 3rem 1rem;
+    color: var(--pico-contrast);
+    font-size: var(--pico-font-size);
+    outline: none;
+    border: 1px solid var(--pico-contrast-border);
+    border-radius: 0;
+    background-color: var(--pico-contrast-inverse);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.125rem;
 }
 
 dialog input:focus-visible {
@@ -54,8 +63,42 @@ dialog input:focus-visible {
     box-shadow: 0 0 0 0.1875rem var(--pico-primary-focus);
 }
 
-dialog input::-webkit-input-placeholder {
+dialog input::placeholder {
     color: var(--pico-muted-color);
+}
+
+dialog.search input::placeholder {
+    font-style: italic;
+}
+
+dialog button[type=reset] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    padding: 0;
+    cursor: pointer;
+    border: 1px solid var(--pico-contrast);
+    border-radius: 0;
+    color: var(--pico-contrast);
+    background-color: var(--pico-contrast-inverse);
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+dialog button[type=reset]:hover {
+    color: var(--pico-contrast-inverse);
+    background-color: var(--pico-contrast-background);
+}
+
+dialog button[type=reset]:focus-visible {
+    outline: 2px solid var(--pico-primary);
+    outline-offset: 2px;
+}
+
+dialog button[type=reset] svg {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 dialog.search .results {
@@ -101,6 +144,18 @@ dialog.search .result-content b {
     background-color: var(--pico-text-selection-color);
     color: var(--pico-contrast);
     padding: 0.1rem 0.25rem;
+}
+
+dialog.search .search-status {
+    margin: 1rem 1rem 0;
+    padding: 0.75rem 1rem;
+    border-inline-start: 0.1875rem solid var(--pico-muted-border-color);
+    color: var(--pico-muted-color);
+    background: var(--pico-muted-background-color);
+}
+
+dialog.search .search-status:empty {
+    display: none;
 }
 
 dialog.search .load-more {

@@ -1,0 +1,574 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: af\n"
+
+#. content.vehicle
+#: schema.json
+msgctxt "st"
+msgid "Vehicle"
+msgstr "Voertuig"
+
+#. content.vehicle
+#: schema.json
+msgctxt "sd"
+msgid "Vehicle details with photo gallery, price, key facts, equipment, technical data and enquiry form for vehicle detail pages"
+msgstr "Vehikeldetails met fotogalery, prys, sleutelfeite, toerusting, tegniese data en navraagvorm vir voertuigdetailbladsye"
+
+#. content.vehicle.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Foto's"
+
+#. content.vehicle.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos of the vehicle, the first one is shown in the inventory"
+msgstr "Foto's van die voertuig, die eerste een word in die inventaris gewys."
+
+#. content.vehicle.make
+#: schema.json
+msgctxt "fn"
+msgid "Brand"
+msgstr "handelsmerk"
+
+#. content.vehicle.make
+#: schema.json
+msgctxt "fh"
+msgid "Manufacturer of the vehicle, e.g. Porsche"
+msgstr "Fabrikant van die voertuig, bv. Porsche"
+
+#. content.vehicle.model
+#: schema.json
+msgctxt "fn"
+msgid "Model"
+msgstr "Model"
+
+#. content.vehicle.model
+#: schema.json
+msgctxt "fh"
+msgid "Model of the vehicle, e.g. 911 GT3"
+msgstr "Model van die voertuig, bv. 911 GT3"
+
+#. content.vehicle.trim
+#: schema.json
+msgctxt "fn"
+msgid "Version"
+msgstr "Weergawe"
+
+#. content.vehicle.trim
+#: schema.json
+msgctxt "fh"
+msgid "Body style, engine or equipment line, e.g. Coupé xDrive M Sport"
+msgstr "Karosserievorm, enjin- of toerustinglyn, bv. Coupé xDrive M Sport"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "fn"
+msgid "Vehicle type"
+msgstr "Vooertuigtipe"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "fh"
+msgid "Vehicle type used for filtering the inventory"
+msgstr "Vooertuigtipe wat gebruik word om die voorraad te filter"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Saloon car"
+msgstr "Salonmotor"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Estate car"
+msgstr "Estate-kar"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "SUV"
+msgstr "Sportnutsvoertuig"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Coupé"
+msgstr "Koepee"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Convertible"
+msgstr "Omskakelbare"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Hatchback"
+msgstr "Hatchback"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Van"
+msgstr "Van"
+
+#. content.vehicle.year
+#: schema.json
+msgctxt "fn"
+msgid "Year"
+msgstr "Jaar"
+
+#. content.vehicle.year
+#: schema.json
+msgctxt "fh"
+msgid "Year of first registration or model year, e.g. 2023"
+msgstr "Jaar van eerste registrasie of modeljaar, bv. 2023"
+
+#. content.vehicle.mileage
+#: schema.json
+msgctxt "fn"
+msgid "Mileage"
+msgstr "Mylstand"
+
+#. content.vehicle.mileage
+#: schema.json
+msgctxt "fh"
+msgid "Current mileage, use 0 or leave empty for new vehicles"
+msgstr "Huidige kilometerstand, gebruik 0 of laat leeg vir nuwe voertuie"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "fn"
+msgid "Fuel"
+msgstr "Brandstof"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "fh"
+msgid "Fuel type or drive of the vehicle"
+msgstr "Brandstofsoort of aandrywing van die voertuig"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Petrol"
+msgstr "Benzine"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Diesel"
+msgstr "Diesel"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Hybrid"
+msgstr "Hibried"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Plug-in hybrid"
+msgstr "Stekkerhibriede"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Electric"
+msgstr "Elektries"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "fn"
+msgid "Transmission"
+msgstr "Oordrag"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "fh"
+msgid "Gearbox of the vehicle"
+msgstr "Geraamte van die voertuig"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "op"
+msgid "Automatic"
+msgstr "Outomaties"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "op"
+msgid "Manual"
+msgstr "Handboek"
+
+#. content.vehicle.power
+#: schema.json
+msgctxt "fn"
+msgid "Power"
+msgstr "Krag"
+
+#. content.vehicle.power
+#: schema.json
+msgctxt "fh"
+msgid "Engine power, e.g. 375 kW (510 hp)"
+msgstr "Enjinkrag, bv. 375 kW (510 pk)"
+
+#. content.vehicle.color
+#: schema.json
+msgctxt "fn"
+msgid "Color"
+msgstr "Kleur"
+
+#. content.vehicle.color
+#: schema.json
+msgctxt "fh"
+msgid "Exterior color, e.g. Portimao Blue metallic"
+msgstr "Buite kleur, bv. Portimao Blue metallic"
+
+#. content.vehicle.owners
+#: schema.json
+msgctxt "fn"
+msgid "Previous owners"
+msgstr "Vorige eienaars"
+
+#. content.vehicle.owners
+#: schema.json
+msgctxt "fh"
+msgid "Number of previous owners"
+msgstr "Aantal vorige eienaars"
+
+#. content.vehicle.text
+#: schema.json
+msgctxt "fh"
+msgid "Description of the vehicle and its condition"
+msgstr "Beskrywing van die voertuig en sy toestand"
+
+#. content.vehicle.features
+#: schema.json
+msgctxt "fn"
+msgid "Equipment"
+msgstr "Toerusting"
+
+#. content.vehicle.features
+#: schema.json
+msgctxt "fh"
+msgid "List of the equipment, one item per line"
+msgstr "Lys van die toerusting, een item per reël"
+
+#. content.vehicle.values
+#: schema.json
+msgctxt "fn"
+msgid "Technical data"
+msgstr "Tegniese data"
+
+#. content.vehicle.values
+#: schema.json
+msgctxt "fh"
+msgid "Further details as name and value pairs, e.g. Drive and All-wheel drive"
+msgstr "Verder besonderhede as naam-waarde-pare, bv. voorwielaandrywing en vierwielaandrywing"
+
+#. content.vehicle.consumption
+#: schema.json
+msgctxt "fn"
+msgid "Consumption"
+msgstr "Verbruik"
+
+#. content.vehicle.consumption
+#: schema.json
+msgctxt "fh"
+msgid "Combined consumption, e.g. 12.4 l/100 km or 18.2 kWh/100 km"
+msgstr "Gekombineerde verbruik, bv. 12,4 l/100 km of 18,2 kWh/100 km"
+
+#. content.vehicle.emissions
+#: schema.json
+msgctxt "fn"
+msgid "CO₂ emissions"
+msgstr "CO₂-uitstoot"
+
+#. content.vehicle.emissions
+#: schema.json
+msgctxt "fh"
+msgid "Combined CO₂ emissions, e.g. 282 g/km"
+msgstr "Gekombineerde CO₂-uitstoot, bv. 282 g/km"
+
+#. content.vehicle.price
+#: schema.json
+msgctxt "fh"
+msgid "Current selling price of the vehicle"
+msgstr "Huidige verkoopprys van die voertuig"
+
+#. content.vehicle.regular
+#: schema.json
+msgctxt "fn"
+msgid "Previous price"
+msgstr "Vorige prys"
+
+#. content.vehicle.regular
+#: schema.json
+msgctxt "fh"
+msgid "Former price shown crossed out, leave empty if not reduced"
+msgstr "Vorige prys, uitgeskrap, leeg laat as dit nie verlaag is nie"
+
+#. content.vehicle.rate
+#: schema.json
+msgctxt "fn"
+msgid "Monthly rate"
+msgstr "Maandelikse tarief"
+
+#. content.vehicle.rate
+#: schema.json
+msgctxt "fh"
+msgid "Financing or leasing rate per month, leave empty to hide it"
+msgstr "Finansierings- of huurkoers per maand, laat leeg om dit te verberg"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "fn"
+msgid "Distance unit"
+msgstr "Afstandseenheid"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "fh"
+msgid "Unit of the mileage"
+msgstr "Eenheid van die mylstand"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "op"
+msgid "Kilometers"
+msgstr "Kilometers"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "op"
+msgid "Miles"
+msgstr "Myles"
+
+#. content.vehicle.badge
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "Kenteken"
+
+#. content.vehicle.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. New arrival or Price drop"
+msgstr "Kort etiket op die foto, bv. Nuwe aankoms of Prysdaling"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "fh"
+msgid "Sold and reserved vehicles stay visible with a label"
+msgstr "Verkochte en gereserveerde voertuie bly sigbaar met 'n etiket."
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Available"
+msgstr "Beskikbaar"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Reserved"
+msgstr "Voorbehou"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Sold"
+msgstr "Verkoop"
+
+#. content.vehicle.reference
+#: schema.json
+msgctxt "fn"
+msgid "Vehicle number"
+msgstr "Voertuignommer"
+
+#. content.vehicle.reference
+#: schema.json
+msgctxt "fh"
+msgid "Internal number of the vehicle shown in enquiries"
+msgstr "Interne nommer van die voertuig wat in navrae gewys word"
+
+#. content.vehicles
+#: schema.json
+msgctxt "st"
+msgid "Vehicles"
+msgstr "Voertuie"
+
+#. content.vehicles
+#: schema.json
+msgctxt "sd"
+msgid "Vehicle inventory listing the vehicle detail pages with large photos, specs, prices, monthly rates, status labels and optional filters"
+msgstr "Vehikelinventaris wat die voertuigdetailbladsye lys met groot foto's, spesifikasies, pryse, maandelikse tariewe, statusetikette en opsionele filters"
+
+#. content.vehicles.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Just arrived"
+msgstr "Kort reël bo die opskrif, bv. Pas aangekom"
+
+#. content.vehicles.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the vehicles"
+msgstr "Opsionele opskrif wat bo die voertuie vertoon word"
+
+#. content.vehicles.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the vehicles in a grid, the first vehicle as a large feature or as a list with photos on the side"
+msgstr "Wys die voertuie in 'n rooster, die eerste voertuig as 'n groot kenmerk of as 'n lys met foto's aan die kant."
+
+#. content.vehicles.layout
+#: schema.json
+msgctxt "op"
+msgid "Featured vehicle"
+msgstr "Uitgeligte voertuig"
+
+#. content.vehicles.filters
+#: schema.json
+msgctxt "fh"
+msgid "Allow visitors to filter the vehicles by brand, vehicle type, fuel and price"
+msgstr "Laat besoekers toe om voertuie te filter volgens handelsmerk, voertuigtipe, brandstof en prys."
+
+#. content.vehicles.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose vehicle subpages are listed"
+msgstr "Bladsy waarvan die voertuig-subbladsye gelys word"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "fh"
+msgid "Default sort order of the vehicles"
+msgstr "Standaard sorteerorde van die voertuie"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Newest"
+msgstr "Nuutste"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Lowest price"
+msgstr "Laagste prys"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Highest price"
+msgstr "Hoogste prys"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Lowest mileage"
+msgstr "Laagste mylstand"
+
+#. content.vehicles.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of vehicles shown on one page"
+msgstr "Maximum aantal voertuie wat op een bladsy gewys word"
+
+#. config.dealer
+#: schema.json
+msgctxt "st"
+msgid "drive::dealer"
+msgstr "Handelaar"
+
+#. config.dealer.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the car dealership"
+msgstr "Naam van die motorhandelaar"
+
+#. config.dealer.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for sales and service inquiries"
+msgstr "E-posadres vir verkoops- en diensnavrae"
+
+#. config.dealer.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. 0.99% financing on all used cars until the end of the month"
+msgstr "Kort kennisgewing wat bo-aan elke bladsy vertoon word, bv. 0,99% finansiering op alle gebruikte motors tot einde van die maand"
+
+#. config.dealer.booking
+#: schema.json
+msgctxt "fn"
+msgid "Test drive link"
+msgstr "Proefritskakel"
+
+#. config.dealer.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the test drive booking page or form, shown as a button in the header"
+msgstr "Skakel na die toetsritboekingsbladsy of -vorm, wat as 'n knoppie in die kopstuk vertoon word."
+
+#. config.dealer.brands
+#: schema.json
+msgctxt "fn"
+msgid "Brands"
+msgstr "Merke"
+
+#. config.dealer.brands
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of the brands you sell or service, e.g. BMW, Audi, Porsche"
+msgstr "Komma-geskeide lys van die handelsmerke wat jy verkoop of diens, bv. BMW, Audi, Porsche"
+
+#. config.dealer.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. All prices include VAT. Errors and prior sale excepted."
+msgstr "Kort kennisgewing in die voetskrif, bv. Alle pryse sluit BTW in. Foute en voorafverkope uitgesluit."
+
+#. config.dealer.action-bar
+#: schema.json
+msgctxt "fh"
+msgid "Show call and test drive buttons at the bottom of the screen on phones"
+msgstr "Wys die oproep- en toetsritknoppies onderaan die skerm op telefone"
+
+#. config.dealer.hours
+#: schema.json
+msgctxt "fh"
+msgid "Showroom opening hours for each day of the week"
+msgstr "Uitstalruimte se openingstye vir elke dag van die week"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "drive::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color used for links and highlighted text"
+msgstr "Akzentkleur wat vir skakels en uitgeligte teks gebruik word"
+
+#. config.theme.--pico-primary-background
+#: schema.json
+msgctxt "fh"
+msgid "Signal color of primary buttons, badges and highlights"
+msgstr "Kleur van primêre knoppies, kentekens en beklemtonings"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "drive::theme-dark"
+msgstr "Donker tema"

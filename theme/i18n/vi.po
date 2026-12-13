@@ -2212,6 +2212,7 @@ msgid "Custom JavaScript code added to all pages"
 msgstr "Mã JavaScript tùy chỉnh được thêm vào tất cả các trang"
 
 #. aura::*
+#. axis::*
 #. estate::*
 #. folio::*
 #: schema.json
@@ -2220,8 +2221,12 @@ msgid "Location"
 msgstr "Vị trí"
 
 #. aura::*
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2247,41 +2252,44 @@ msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Làm tròn góc dưới dạng đơn vị độ dài CSS, ví dụ: 0.5rem hoặc 0 để có các góc nhọn"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. drive::*
+#. estate::*
 #: schema.json
 msgctxt "fn"
-msgid "Business type"
-msgstr "Loại hình kinh doanh"
+msgid "Status"
+msgstr "Trạng thái"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. bloom::*
+#. drive::*
 #: schema.json
 msgctxt "fh"
-msgid "Kind of business shown to search engines"
-msgstr "Loại hình kinh doanh hiển thị cho công cụ tìm kiếm"
+msgid "Optional introduction shown below the headline"
+msgstr ""
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr ""
+
+#. axis::*
+#. drive::*
+#. estate::*
+#: schema.json
+msgctxt "fn"
+msgid "Show filters"
+msgstr "Hiển thị bộ lọc"
+
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2299,9 +2307,13 @@ msgctxt "fn"
 msgid "Street address"
 msgstr "Địa chỉ"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2319,8 +2331,12 @@ msgctxt "fh"
 msgid "Street and house number"
 msgstr "Tên đường và số nhà"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2338,8 +2354,12 @@ msgctxt "fn"
 msgid "Postal code"
 msgstr "Mã bưu chính"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2357,9 +2377,14 @@ msgctxt "fh"
 msgid "Postal code of the business"
 msgstr "Mã bưu chính của doanh nghiệp"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2378,8 +2403,12 @@ msgctxt "fn"
 msgid "City"
 msgstr "Thành phố"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2397,8 +2426,13 @@ msgctxt "fh"
 msgid "City the business is located in"
 msgstr "Thành phố nơi doanh nghiệp đặt trụ sở"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2417,8 +2451,13 @@ msgctxt "fn"
 msgid "Country code"
 msgstr "Mã quốc gia"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2437,8 +2476,13 @@ msgctxt "fh"
 msgid "Two letter ISO country code, e.g. DE or US"
 msgstr "Mã quốc gia ISO gồm hai chữ cái, ví dụ DE hoặc US"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2457,25 +2501,10 @@ msgctxt "fn"
 msgid "telephone"
 msgstr "Điện thoại"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Phone number in international format, also used by the call button"
-msgstr "Số điện thoại theo định dạng quốc tế, cũng dùng cho nút gọi"
-
-#. brew::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2484,62 +2513,14 @@ msgstr "Số điện thoại theo định dạng quốc tế, cũng dùng cho n�
 #. torque::*
 #: schema.json
 msgctxt "fn"
-msgid "Announcement"
-msgstr "Thông báo"
+msgid "Notice"
+msgstr "Lưu ý"
 
+#. axis::*
+#. bloom::*
 #. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fn"
-msgid "Price range"
-msgstr "Mức giá"
-
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Price level of the business, e.g. $$ or €€"
-msgstr "Mức giá của doanh nghiệp, ví dụ: $$ hoặc €€"
-
-#. brew::*
-#. counsel::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Action bar"
-msgstr "Thanh thao tác"
-
-#. brew::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2556,25 +2537,12 @@ msgctxt "fn"
 msgid "Opening hours"
 msgstr "Giờ mở cửa"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Opening hours for each day of the week"
-msgstr "Giờ mở cửa cho mỗi ngày trong tuần"
-
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2592,8 +2560,12 @@ msgctxt "fn"
 msgid "day"
 msgstr "Ngày trong tuần"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2611,8 +2583,12 @@ msgctxt "fh"
 msgid "Day of the week"
 msgstr "Ngày trong tuần"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2631,8 +2607,12 @@ msgctxt "op"
 msgid "Monday"
 msgstr "Thứ Hai"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2651,8 +2631,12 @@ msgctxt "op"
 msgid "Tuesday"
 msgstr "Thứ Ba"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2671,8 +2655,12 @@ msgctxt "op"
 msgid "Wednesday"
 msgstr "Thứ Tư"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2691,8 +2679,12 @@ msgctxt "op"
 msgid "Thursday"
 msgstr "Thứ Năm"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2711,8 +2703,12 @@ msgctxt "op"
 msgid "Friday"
 msgstr "Thứ Sáu"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2731,8 +2727,12 @@ msgctxt "op"
 msgid "Saturday"
 msgstr "Thứ Bảy"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,8 +2751,12 @@ msgctxt "op"
 msgid "Sunday"
 msgstr "Chủ Nhật"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2770,8 +2774,12 @@ msgctxt "fn"
 msgid "opens"
 msgstr "Mở cửa"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2789,8 +2797,12 @@ msgctxt "fh"
 msgid "Opening time in 24 hour format, e.g. 07:30"
 msgstr "Giờ mở cửa theo định dạng 24 giờ, ví dụ 07:30"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2808,8 +2820,12 @@ msgctxt "fn"
 msgid "closes"
 msgstr "Đóng cửa"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2826,6 +2842,205 @@ msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Giờ đóng cửa theo định dạng 24 giờ, ví dụ 17:00"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Phông chữ tiêu đề"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Danh sách phông chữ phân tách bằng dấu phẩy dùng cho tiêu đề"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Làm tròn góc dưới dạng đơn vị độ dài CSS, ví dụ: 1rem hoặc 0 để có các góc nhọn"
+
+#. bloom::*
+#. drive::*
+#. estate::*
+#. feast::*
+#: schema.json
+msgctxt "fn"
+msgid "Price"
+msgstr "Giá"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format, also used by the call button"
+msgstr "Số điện thoại theo định dạng quốc tế, cũng dùng cho nút gọi"
+
+#. bloom::*
+#. brew::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Announcement"
+msgstr "Thông báo"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Price range"
+msgstr "Mức giá"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Price level of the business, e.g. $$ or €€"
+msgstr "Mức giá của doanh nghiệp, ví dụ: $$ hoặc €€"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Action bar"
+msgstr "Thanh thao tác"
+
+#. bloom::*
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours for each day of the week"
+msgstr "Giờ mở cửa cho mỗi ngày trong tuần"
+
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Business type"
+msgstr "Loại hình kinh doanh"
+
+#. brew::*
+#. counsel::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Kind of business shown to search engines"
+msgstr "Loại hình kinh doanh hiển thị cho công cụ tìm kiếm"
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -2833,6 +3048,120 @@ msgstr "Giờ đóng cửa theo định dạng 24 giờ, ví dụ 17:00"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Ngôn ngữ"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "Salon tóc"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. tonic::*
+#: schema.json
+msgctxt "op"
+msgid "Other business"
+msgstr "Loại hình khác"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "Địa chỉ email cho lịch hẹn, thẻ quà tặng và báo chí"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "Ghi chú ngắn ở đầu mỗi trang, ví dụ: Khách hàng mới được tư vấn miễn phí"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Liên kết đặt chỗ"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "Liên kết đến trang đặt lịch hẹn, hiển thị dưới dạng nút ở đầu trang"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Price list link"
+msgstr "Liên kết bảng giá"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page with services and prices"
+msgstr "Liên kết đến trang dịch vụ và bảng giá"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "Ghi chú ngắn ở chân trang, ví dụ: Vui lòng hủy lịch ít nhất 24 giờ trước giờ hẹn."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Hiển thị nút gọi và đặt bàn ở cuối màn hình trên điện thoại"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "Loại ẩm thực"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "Khu vực phục vụ"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "Trang thực đơn"
 
 #. flow::*
 #. solar::*
@@ -2925,72 +3254,6 @@ msgstr "Nút gọi"
 msgctxt "fh"
 msgid "Show a call button at the bottom of the screen on phones"
 msgstr "Hiển thị nút gọi ở cuối màn hình trên điện thoại"
-
-#. glow::*
-#. mane::*
-#. tonic::*
-#: schema.json
-msgctxt "op"
-msgid "Other business"
-msgstr "Loại hình khác"
-
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Liên kết đặt chỗ"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Price list link"
-msgstr "Liên kết bảng giá"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Link to the page with services and prices"
-msgstr "Liên kết đến trang dịch vụ và bảng giá"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Notice"
-msgstr "Lưu ý"
-
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Hiển thị nút gọi và đặt bàn ở cuối màn hình trên điện thoại"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Làm tròn góc dưới dạng đơn vị độ dài CSS, ví dụ: 1rem hoặc 0 để có các góc nhọn"
 
 #. solar::*
 #. solid::*

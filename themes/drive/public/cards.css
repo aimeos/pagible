@@ -1,0 +1,253 @@
+/**
+ * Drive Theme - Photo tiles with the text on a dark gradient, numbered cards without photos and large figures
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cards .card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.5rem;
+    counter-reset: card;
+}
+
+.cards .card-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    counter-increment: card;
+}
+
+main .cards .card-list.layout-cards .card-item {
+    overflow: hidden;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+}
+
+/* Photo tiles: the image fills the card, the text sits on a dark gradient */
+
+main .cards .card-list.layout-cards .card-item:has(picture, .card-image) {
+    justify-content: flex-end;
+    min-height: 26rem;
+    border: 0;
+    color: #C9CCD1;
+    background: #0B0D10;
+}
+
+.cards .card-item > picture,
+.cards .card-item > .card-image {
+    display: block;
+    overflow: hidden;
+    background: var(--pico-muted-background-color);
+}
+
+main .cards .card-list.layout-cards .card-item > :is(picture, .card-image) {
+    position: absolute;
+    inset: 0;
+    background: #15171B;
+}
+
+main .cards .card-list.layout-cards .card-item > :is(picture, .card-image)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #0B0D10F2 0%, #0B0D10A6 38%, #0B0D1000 70%);
+}
+
+.cards .card-item .card-image picture {
+    height: 100%;
+    border-radius: 0;
+}
+
+.cards .card-item img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cards .card-list.layout-cards .card-item img {
+        transition: transform 0.7s ease;
+    }
+
+    .cards .card-list.layout-cards .card-item:hover img {
+        transform: scale(1.05);
+    }
+}
+
+.cards .card-text {
+    position: relative;
+    flex-grow: 1;
+    padding: 1.75rem;
+}
+
+main .cards .card-list.layout-cards .card-item:has(picture, .card-image) .card-text {
+    flex-grow: 0;
+    padding: 2rem 1.75rem 1.75rem;
+}
+
+.cards .card-text .title {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
+}
+
+main .cards .card-list.layout-cards .card-item:has(picture, .card-image) .title {
+    color: #FFFFFF;
+}
+
+.cards .card-text .title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Whole card is clickable through the title */
+.cards .card-text .title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.cards .card-text .title a:hover {
+    color: var(--pico-primary);
+}
+
+main .cards .card-list.layout-cards .card-item:has(picture, .card-image) .title a::before {
+    content: "\2192";
+    content: "\2192" / "";
+    float: inline-end;
+    margin-inline-start: 1rem;
+    color: #FF5A26;
+}
+
+[dir=rtl] main .cards .card-list.layout-cards .card-item:has(picture, .card-image) .title a::before {
+    content: "\2190";
+    content: "\2190" / "";
+}
+
+main .cards .card-list.layout-cards .card-item:has(picture, .card-image) .title a:hover {
+    color: #FFFFFF;
+}
+
+.cards .card-text .cms-text {
+    color: var(--pico-muted-color);
+    font-size: 0.975rem;
+    line-height: 1.65;
+}
+
+main .cards .card-list.layout-cards .card-item:has(picture, .card-image) .cms-text {
+    color: #C9CCD1;
+}
+
+.cards .card-text .cms-text strong {
+    color: var(--pico-contrast);
+}
+
+.cards .card-text .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+/* Cards without images get a running number */
+
+main .cards .card-list.layout-cards .card-item:not(:has(picture, .card-image)) .card-text::before {
+    content: counter(card, decimal-leading-zero);
+    display: block;
+    margin-bottom: 2.5rem;
+    color: var(--pico-primary);
+    font-family: var(--pico-font-family-display);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+main .cards .card-list.layout-cards .card-item:not(:has(picture, .card-image)):hover {
+    border-color: var(--pico-contrast);
+}
+
+/* Badges and figures: free-standing logos and large numbers */
+
+.cards .card-list:is(.layout-badges, .layout-figures) {
+    width: 100%;
+}
+
+.cards .card-list.layout-badges {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 2rem 1.5rem;
+    text-align: center;
+}
+
+.cards .card-list.layout-figures {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 2.5rem 2rem;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item {
+    display: block;
+    padding: 0;
+    border: none;
+    color: inherit;
+    background: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-text {
+    margin: 0;
+    padding: 0;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item :is(picture, .card-image) {
+    display: block;
+    aspect-ratio: auto;
+    height: auto;
+    margin: 0 0 0.75rem;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 3.5rem;
+    margin-inline: auto;
+    object-fit: contain;
+    transform: none;
+}
+
+.cards .card-list.layout-badges .title {
+    margin: 0 0 0.25rem;
+    font-size: 1.2rem;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text,
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text p {
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.9rem;
+}
+
+.cards .card-list.layout-figures .card-item {
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--pico-contrast);
+}
+
+.cards .card-list.layout-figures .card-item img {
+    height: 2.5rem;
+    margin-inline: 0;
+}
+
+.cards .card-list.layout-figures .title {
+    margin: 0 0 0.5rem;
+    color: var(--pico-contrast);
+    font-size: clamp(2.75rem, 5vw, 4rem);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.cards .card-list.layout-figures .title a {
+    color: inherit;
+    text-decoration: none;
+}

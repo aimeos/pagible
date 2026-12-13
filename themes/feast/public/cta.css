@@ -1,0 +1,83 @@
+/**
+ * Feast Theme - Call to action as a finely framed ivory card on champagne gold
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content[data-section] > div.cta:not(.hero) {
+    background: #C2A46B;
+}
+
+.cta .container {
+    max-width: 60rem;
+    margin-inline: auto;
+    padding: clamp(3.5rem, 8vw, 5.5rem) min(7vw, 5rem);
+    color: #2F2620;
+    background: #FFFDF9;
+    outline: 1px solid #B08D57;
+    outline-offset: -0.875rem;
+    text-align: center;
+}
+
+.cta .title {
+    margin-bottom: 1.5rem;
+    color: #2F2620;
+    font-size: clamp(2.4rem, 5vw, 3.75rem);
+}
+
+.cta .title em {
+    color: #8A6A30;
+}
+
+.cta .title::after {
+    background:
+        radial-gradient(circle closest-side, #D9C49F 55%, #8A6A30 60% 80%, #00000000 88%) 50% 50% / 0.625rem 0.625rem no-repeat,
+        linear-gradient(#8A6A30, #8A6A30) 0 50% / calc(50% - 0.625rem) 1px no-repeat,
+        linear-gradient(#8A6A30, #8A6A30) 100% 50% / calc(50% - 0.625rem) 1px no-repeat;
+}
+
+.cta .cms-text {
+    max-width: 40rem;
+    margin-inline: auto;
+    color: #2F2620;
+    font-size: 1.15rem;
+    line-height: 1.7;
+}
+
+.cta .cms-text a {
+    color: #2F2620;
+    text-decoration-color: #2F2620;
+}
+
+.cta .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.cta .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.cta .btn {
+    margin: 0;
+    border-color: #2F2620;
+    color: #2F2620;
+    background: transparent;
+}
+
+.cta .btn:first-child {
+    border-color: #8A6A30;
+    color: #FFFDF9;
+    background: #8A6A30;
+}
+
+.cta .btn:hover,
+.cta .btn:focus-visible,
+.cta .btn:first-child:hover,
+.cta .btn:first-child:focus-visible {
+    border-color: #2F2620;
+    color: #FFFDF9;
+    background: #2F2620;
+}

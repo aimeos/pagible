@@ -2212,6 +2212,7 @@ msgid "Custom JavaScript code added to all pages"
 msgstr "Pasgemaakte JavaScript-kode wat by alle bladsye gevoeg word"
 
 #. aura::*
+#. axis::*
 #. estate::*
 #. folio::*
 #: schema.json
@@ -2220,8 +2221,12 @@ msgid "Location"
 msgstr "Ligging"
 
 #. aura::*
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2247,41 +2252,44 @@ msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Afgeronde hoeke as CSS-lengte, bv. 0.5rem of 0 vir skerp hoeke"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. drive::*
+#. estate::*
 #: schema.json
 msgctxt "fn"
-msgid "Business type"
-msgstr "Besigheidstipe"
+msgid "Status"
+msgstr "Status"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. bloom::*
+#. drive::*
 #: schema.json
 msgctxt "fh"
-msgid "Kind of business shown to search engines"
-msgstr "Soort besigheid wat aan soekenjins gewys word"
+msgid "Optional introduction shown below the headline"
+msgstr "Opsionele inleiding hieronder getoon onder die opskrif"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr "Rooster"
+
+#. axis::*
+#. drive::*
+#. estate::*
+#: schema.json
+msgctxt "fn"
+msgid "Show filters"
+msgstr "Wys filters"
+
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2299,9 +2307,13 @@ msgctxt "fn"
 msgid "Street address"
 msgstr "Straatadres"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2319,8 +2331,12 @@ msgctxt "fh"
 msgid "Street and house number"
 msgstr "Straat- en huisnommer"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2338,8 +2354,12 @@ msgctxt "fn"
 msgid "Postal code"
 msgstr "Poskode"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2357,9 +2377,14 @@ msgctxt "fh"
 msgid "Postal code of the business"
 msgstr "Poskode van die besigheid"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2378,8 +2403,12 @@ msgctxt "fn"
 msgid "City"
 msgstr "Stad"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2397,8 +2426,13 @@ msgctxt "fh"
 msgid "City the business is located in"
 msgstr "Stad waarin die besigheid geleë is"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2417,8 +2451,13 @@ msgctxt "fn"
 msgid "Country code"
 msgstr "Landkode"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2437,8 +2476,13 @@ msgctxt "fh"
 msgid "Two letter ISO country code, e.g. DE or US"
 msgstr "Twee-letter ISO-landkode, bv. DE of US"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2457,25 +2501,10 @@ msgctxt "fn"
 msgid "telephone"
 msgstr "telefoon"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Phone number in international format, also used by the call button"
-msgstr "Foon nommer in internasionale formaat, ook gebruik deur die oproepknoppie"
-
-#. brew::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2484,62 +2513,14 @@ msgstr "Foon nommer in internasionale formaat, ook gebruik deur die oproepknoppi
 #. torque::*
 #: schema.json
 msgctxt "fn"
-msgid "Announcement"
-msgstr "Aankondiging"
+msgid "Notice"
+msgstr "Kennisgewing"
 
+#. axis::*
+#. bloom::*
 #. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fn"
-msgid "Price range"
-msgstr "Prysklas"
-
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Price level of the business, e.g. $$ or €€"
-msgstr "Prysvlak van die besigheid, bv. $$ of €€"
-
-#. brew::*
-#. counsel::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Action bar"
-msgstr "Aksiebalk"
-
-#. brew::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2556,25 +2537,12 @@ msgctxt "fn"
 msgid "Opening hours"
 msgstr "Openingstye"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Opening hours for each day of the week"
-msgstr "Oop tye vir elke dag van die week"
-
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2592,8 +2560,12 @@ msgctxt "fn"
 msgid "day"
 msgstr "dag"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2611,8 +2583,12 @@ msgctxt "fh"
 msgid "Day of the week"
 msgstr "Dag van die week"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2631,8 +2607,12 @@ msgctxt "op"
 msgid "Monday"
 msgstr "Maandag"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2651,8 +2631,12 @@ msgctxt "op"
 msgid "Tuesday"
 msgstr "Dinsdag"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2671,8 +2655,12 @@ msgctxt "op"
 msgid "Wednesday"
 msgstr "Woensdag"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2691,8 +2679,12 @@ msgctxt "op"
 msgid "Thursday"
 msgstr "Donderdag"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2711,8 +2703,12 @@ msgctxt "op"
 msgid "Friday"
 msgstr "Vrydag"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2731,8 +2727,12 @@ msgctxt "op"
 msgid "Saturday"
 msgstr "Saterdag"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,8 +2751,12 @@ msgctxt "op"
 msgid "Sunday"
 msgstr "Sondag"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2770,8 +2774,12 @@ msgctxt "fn"
 msgid "opens"
 msgstr "openingstyd"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2789,8 +2797,12 @@ msgctxt "fh"
 msgid "Opening time in 24 hour format, e.g. 07:30"
 msgstr "Ooptyd in 24-uur formaat, bv. 07:30"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2808,8 +2820,12 @@ msgctxt "fn"
 msgid "closes"
 msgstr "sluitingstyd"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2826,6 +2842,205 @@ msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Sluitings tyd in 24-uur formaat, bv. 17:00"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Opskriffont"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Kommageskeide lys van fonte wat vir opskrifte gebruik word"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Afgeronde hoeke as CSS-lengte, bv. 1rem of 0 vir skerp hoeke"
+
+#. bloom::*
+#. drive::*
+#. estate::*
+#. feast::*
+#: schema.json
+msgctxt "fn"
+msgid "Price"
+msgstr "Prys"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format, also used by the call button"
+msgstr "Foon nommer in internasionale formaat, ook gebruik deur die oproepknoppie"
+
+#. bloom::*
+#. brew::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Announcement"
+msgstr "Aankondiging"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Price range"
+msgstr "Prysklas"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Price level of the business, e.g. $$ or €€"
+msgstr "Prysvlak van die besigheid, bv. $$ of €€"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Action bar"
+msgstr "Aksiebalk"
+
+#. bloom::*
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours for each day of the week"
+msgstr "Oop tye vir elke dag van die week"
+
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Business type"
+msgstr "Besigheidstipe"
+
+#. brew::*
+#. counsel::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Kind of business shown to search engines"
+msgstr "Soort besigheid wat aan soekenjins gewys word"
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -2833,6 +3048,120 @@ msgstr "Sluitings tyd in 24-uur formaat, bv. 17:00"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Tale"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "Haarsalon"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. tonic::*
+#: schema.json
+msgctxt "op"
+msgid "Other business"
+msgstr "Ander besigheid"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "E-posadres vir afsprake, geskenkkaarte en pers"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "Kort kennisgewing wat bo-aan elke bladsy vertoon word, bv. Nuwe kliënte kry 'n gratis konsultasie."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Besprekingskakel"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "Skakel na die afspraakboekingsbladsy, wat as 'n knoppie in die kopstuk vertoon word"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Price list link"
+msgstr "Skakel na pryslys"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page with services and prices"
+msgstr "Skakel na die bladsy met dienste en pryse"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "Kort kennisgewing wat in die voetskrif vertoon word, bv. Sannas, kanselleer asseblief ten minste 24 uur voor jou afspraak."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Wys oproep- en besprekingsknoppies onderaan die skerm op telefone"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "Kookstyle"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "Diensgebied"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "Spyskaartbladsy"
 
 #. flow::*
 #. solar::*
@@ -2925,72 +3254,6 @@ msgstr "Belknoppie"
 msgctxt "fh"
 msgid "Show a call button at the bottom of the screen on phones"
 msgstr "Wys 'n oproepknoppie onderaan die skerm op telefone"
-
-#. glow::*
-#. mane::*
-#. tonic::*
-#: schema.json
-msgctxt "op"
-msgid "Other business"
-msgstr "Ander besigheid"
-
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Besprekingskakel"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Price list link"
-msgstr "Skakel na pryslys"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Link to the page with services and prices"
-msgstr "Skakel na die bladsy met dienste en pryse"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Notice"
-msgstr "Kennisgewing"
-
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Wys oproep- en besprekingsknoppies onderaan die skerm op telefone"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Afgeronde hoeke as CSS-lengte, bv. 1rem of 0 vir skerp hoeke"
 
 #. solar::*
 #. solid::*

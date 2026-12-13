@@ -2212,6 +2212,7 @@ msgid "Custom JavaScript code added to all pages"
 msgstr "Pasirinktinis JavaScript kodas, pridedamas visiems puslapiams"
 
 #. aura::*
+#. axis::*
 #. estate::*
 #. folio::*
 #: schema.json
@@ -2220,8 +2221,12 @@ msgid "Location"
 msgstr "Vieta"
 
 #. aura::*
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2247,41 +2252,44 @@ msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Kampų suapvalinimas kaip CSS ilgio vertė, pvz., 0.5rem arba 0, jei norima aštrių kampų"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. drive::*
+#. estate::*
 #: schema.json
 msgctxt "fn"
-msgid "Business type"
-msgstr "Veiklos rūšis"
+msgid "Status"
+msgstr "Būsena"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. bloom::*
+#. drive::*
 #: schema.json
 msgctxt "fh"
-msgid "Kind of business shown to search engines"
-msgstr "Veiklos rūšis, rodoma paieškos sistemoms"
+msgid "Optional introduction shown below the headline"
+msgstr "Pasirinktinis įvadas, rodomas po antraštės"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr "Tinklelis"
+
+#. axis::*
+#. drive::*
+#. estate::*
+#: schema.json
+msgctxt "fn"
+msgid "Show filters"
+msgstr "Rodyti filtrus"
+
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2299,9 +2307,13 @@ msgctxt "fn"
 msgid "Street address"
 msgstr "Adresas"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2319,8 +2331,12 @@ msgctxt "fh"
 msgid "Street and house number"
 msgstr "Gatvė ir namo numeris"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2338,8 +2354,12 @@ msgctxt "fn"
 msgid "Postal code"
 msgstr "Pašto kodas"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2357,9 +2377,14 @@ msgctxt "fh"
 msgid "Postal code of the business"
 msgstr "Įmonės pašto kodas"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2378,8 +2403,12 @@ msgctxt "fn"
 msgid "City"
 msgstr "Miestas"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2397,8 +2426,13 @@ msgctxt "fh"
 msgid "City the business is located in"
 msgstr "Miestas, kuriame įsikūrusi įmonė"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2417,8 +2451,13 @@ msgctxt "fn"
 msgid "Country code"
 msgstr "Šalies kodas"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2437,8 +2476,13 @@ msgctxt "fh"
 msgid "Two letter ISO country code, e.g. DE or US"
 msgstr "Dviejų raidžių ISO šalies kodas, pvz., DE arba US"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2457,25 +2501,10 @@ msgctxt "fn"
 msgid "telephone"
 msgstr "Telefonas"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Phone number in international format, also used by the call button"
-msgstr "Telefono numeris tarptautiniu formatu, naudojamas ir skambinimo mygtukui"
-
-#. brew::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2484,62 +2513,14 @@ msgstr "Telefono numeris tarptautiniu formatu, naudojamas ir skambinimo mygtukui
 #. torque::*
 #: schema.json
 msgctxt "fn"
-msgid "Announcement"
-msgstr "Pranešimas"
+msgid "Notice"
+msgstr "Pastaba"
 
+#. axis::*
+#. bloom::*
 #. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fn"
-msgid "Price range"
-msgstr "Kainų kategorija"
-
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Price level of the business, e.g. $$ or €€"
-msgstr "Įmonės kainų lygis, pvz., $$ arba €€"
-
-#. brew::*
-#. counsel::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Action bar"
-msgstr "Veiksmų juosta"
-
-#. brew::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2556,25 +2537,12 @@ msgctxt "fn"
 msgid "Opening hours"
 msgstr "Darbo laikas"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Opening hours for each day of the week"
-msgstr "Darbo laikas kiekvieną savaitės dieną"
-
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2592,8 +2560,12 @@ msgctxt "fn"
 msgid "day"
 msgstr "Diena"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2611,8 +2583,12 @@ msgctxt "fh"
 msgid "Day of the week"
 msgstr "Savaitės diena"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2631,8 +2607,12 @@ msgctxt "op"
 msgid "Monday"
 msgstr "Pirmadienis"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2651,8 +2631,12 @@ msgctxt "op"
 msgid "Tuesday"
 msgstr "Antradienis"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2671,8 +2655,12 @@ msgctxt "op"
 msgid "Wednesday"
 msgstr "Trečiadienis"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2691,8 +2679,12 @@ msgctxt "op"
 msgid "Thursday"
 msgstr "Ketvirtadienis"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2711,8 +2703,12 @@ msgctxt "op"
 msgid "Friday"
 msgstr "Penktadienis"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2731,8 +2727,12 @@ msgctxt "op"
 msgid "Saturday"
 msgstr "Šeštadienis"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,8 +2751,12 @@ msgctxt "op"
 msgid "Sunday"
 msgstr "Sekmadienis"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2770,8 +2774,12 @@ msgctxt "fn"
 msgid "opens"
 msgstr "Atidarymo laikas"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2789,8 +2797,12 @@ msgctxt "fh"
 msgid "Opening time in 24 hour format, e.g. 07:30"
 msgstr "Atidarymo laikas 24 valandų formatu, pvz., 07:30"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2808,8 +2820,12 @@ msgctxt "fn"
 msgid "closes"
 msgstr "Uždarymo laikas"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2826,6 +2842,205 @@ msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Uždarymo laikas 24 valandų formatu, pvz., 17:00"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Antraštės šriftas"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Kableliais atskirtas antraštėms naudojamų šriftų sąrašas"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Kampų suapvalinimas, nurodytas kaip CSS ilgio vienetas, pvz., 1rem arba 0 – jei norima aštrių kampų"
+
+#. bloom::*
+#. drive::*
+#. estate::*
+#. feast::*
+#: schema.json
+msgctxt "fn"
+msgid "Price"
+msgstr "Kaina"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format, also used by the call button"
+msgstr "Telefono numeris tarptautiniu formatu, naudojamas ir skambinimo mygtukui"
+
+#. bloom::*
+#. brew::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Announcement"
+msgstr "Pranešimas"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Price range"
+msgstr "Kainų kategorija"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Price level of the business, e.g. $$ or €€"
+msgstr "Įmonės kainų lygis, pvz., $$ arba €€"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Action bar"
+msgstr "Veiksmų juosta"
+
+#. bloom::*
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours for each day of the week"
+msgstr "Darbo laikas kiekvieną savaitės dieną"
+
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Business type"
+msgstr "Veiklos rūšis"
+
+#. brew::*
+#. counsel::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Kind of business shown to search engines"
+msgstr "Veiklos rūšis, rodoma paieškos sistemoms"
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -2833,6 +3048,120 @@ msgstr "Uždarymo laikas 24 valandų formatu, pvz., 17:00"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Kalbos"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "Kirpykla"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. tonic::*
+#: schema.json
+msgctxt "op"
+msgid "Other business"
+msgstr "Kita veikla"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "El. pašto adresas vizitams, dovanų kortelėms ir spaudai"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "Trumpas pranešimas kiekvieno puslapio viršuje, pvz., Naujiems klientams nemokama konsultacija"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Rezervacijos nuoroda"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "Nuoroda į vizito rezervacijos puslapį, rodoma kaip mygtukas antraštėje"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Price list link"
+msgstr "Kainoraščio nuoroda"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page with services and prices"
+msgstr "Nuoroda į paslaugų ir kainų puslapį"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "Trumpas pranešimas poraštėje, pvz., Vizitą atšaukite ne vėliau kaip prieš 24 valandas."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Telefonuose rodyti skambinimo ir rezervacijos mygtukus ekrano apačioje"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "Virtuvės"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "Aptarnavimo zona"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "Meniu puslapis"
 
 #. flow::*
 #. solar::*
@@ -2925,72 +3254,6 @@ msgstr "Skambinimo mygtukas"
 msgctxt "fh"
 msgid "Show a call button at the bottom of the screen on phones"
 msgstr "Rodyti skambinimo mygtuką ekrano apačioje telefonuose"
-
-#. glow::*
-#. mane::*
-#. tonic::*
-#: schema.json
-msgctxt "op"
-msgid "Other business"
-msgstr "Kita veikla"
-
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Rezervacijos nuoroda"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Price list link"
-msgstr "Kainoraščio nuoroda"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Link to the page with services and prices"
-msgstr "Nuoroda į paslaugų ir kainų puslapį"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Notice"
-msgstr "Pastaba"
-
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Telefonuose rodyti skambinimo ir rezervacijos mygtukus ekrano apačioje"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Kampų suapvalinimas, nurodytas kaip CSS ilgio vienetas, pvz., 1rem arba 0 – jei norima aštrių kampų"
 
 #. solar::*
 #. solid::*

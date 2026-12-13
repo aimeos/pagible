@@ -1,0 +1,382 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hr\n"
+
+#. content.project
+#: schema.json
+msgctxt "st"
+msgid "Project"
+msgstr "Projekt"
+
+#. content.project
+#: schema.json
+msgctxt "sd"
+msgid "Architecture project with image gallery, facts sheet with location, year, typology, area and status, description, credits and enquiry button for project detail pages"
+msgstr "Arhitektonski projekt s galerijom slika, pregledom podataka s lokacijom, godinom, tipologijom, površinom i statusom, opisom, autorstvom i gumbom za upit za stranice s detaljima projekta"
+
+#. content.project.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Fotografije"
+
+#. content.project.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
+msgstr "Fotografije, vizualizacije ili nacrti projekta, prva se prikazuje u portfelju"
+
+#. content.project.name
+#: schema.json
+msgctxt "fn"
+msgid "Project name"
+msgstr "Naziv projekta"
+
+#. content.project.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the project, e.g. Lakeside House or Public Library Ulm"
+msgstr "Naziv projekta, npr. Lakeside House ili Gradska knjižnica Ulm"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fn"
+msgid "Lead"
+msgstr "Uvod"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fh"
+msgid "One sentence about the idea of the project shown below the name"
+msgstr "Jedna rečenica o ideji projekta prikazana ispod naziva"
+
+#. content.project.location
+#: schema.json
+msgctxt "fh"
+msgid "City and country of the project, e.g. Zurich, Switzerland"
+msgstr "Grad i država projekta, npr. Zürich, Švicarska"
+
+#. content.project.year
+#: schema.json
+msgctxt "fn"
+msgid "Year"
+msgstr "Godina"
+
+#. content.project.year
+#: schema.json
+msgctxt "fh"
+msgid "Year of completion or of the competition, e.g. 2024"
+msgstr "Godina dovršetka ili natječaja, npr. 2024."
+
+#. content.project.typology
+#: schema.json
+msgctxt "fn"
+msgid "Typology"
+msgstr "Tipologija"
+
+#. content.project.typology
+#: schema.json
+msgctxt "fh"
+msgid "Building type used for filtering the portfolio"
+msgstr "Vrsta zgrade za filtriranje portfelja"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Residential"
+msgstr "Stanovanje"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Culture & education"
+msgstr "Kultura i obrazovanje"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Office & commercial"
+msgstr "Uredi i poslovni prostori"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Public & civic"
+msgstr "Javne zgrade"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Interior"
+msgstr "Interijer"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Landscape & urban design"
+msgstr "Krajobraz i urbanizam"
+
+#. content.project.area
+#: schema.json
+msgctxt "fn"
+msgid "Floor area"
+msgstr "Površina"
+
+#. content.project.area
+#: schema.json
+msgctxt "fh"
+msgid "Gross floor area in square meters"
+msgstr "Bruto površina u kvadratnim metrima"
+
+#. content.project.client
+#: schema.json
+msgctxt "fn"
+msgid "Client"
+msgstr "Investitor"
+
+#. content.project.client
+#: schema.json
+msgctxt "fh"
+msgid "Client or developer of the project, e.g. City of Zurich"
+msgstr "Investitor ili developer projekta, npr. Grad Zürich"
+
+#. content.project.status
+#: schema.json
+msgctxt "fh"
+msgid "Current stage of the project"
+msgstr "Trenutačna faza projekta"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Completed"
+msgstr "Dovršeno"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Under construction"
+msgstr "U izgradnji"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Competition"
+msgstr "Natječaj"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Concept"
+msgstr "Koncept"
+
+#. content.project.award
+#: schema.json
+msgctxt "fn"
+msgid "Award"
+msgstr "Nagrada"
+
+#. content.project.award
+#: schema.json
+msgctxt "fh"
+msgid "Award or distinction shown on the photo, e.g. 1st prize or Swiss Architecture Award 2024"
+msgstr "Nagrada ili priznanje prikazano na fotografiji, npr. 1. nagrada ili Swiss Architecture Award 2024"
+
+#. content.project.text
+#: schema.json
+msgctxt "fh"
+msgid "Description of the site, the concept, materials and construction"
+msgstr "Opis lokacije, koncepta, materijala i konstrukcije"
+
+#. content.project.values
+#: schema.json
+msgctxt "fn"
+msgid "Further facts"
+msgstr "Dodatni podaci"
+
+#. content.project.values
+#: schema.json
+msgctxt "fh"
+msgid "Further facts as name and value pairs, e.g. Structural engineer and Ferrari Gerber"
+msgstr "Dodatni podaci kao parovi naziva i vrijednosti, npr. Statičar i Ferrari Gerber"
+
+#. content.project.team
+#: schema.json
+msgctxt "fn"
+msgid "Team"
+msgstr "Tim"
+
+#. content.project.team
+#: schema.json
+msgctxt "fh"
+msgid "Architects who worked on the project, e.g. Anna Berger, Luca Moretti"
+msgstr "Arhitekti koji su radili na projektu, npr. Anna Berger, Luca Moretti"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fn"
+msgid "Photography"
+msgstr "Fotografija"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer for the image credits"
+msgstr "Ime fotografa za navođenje autorstva slika"
+
+#. content.projects
+#: schema.json
+msgctxt "st"
+msgid "Projects"
+msgstr "Projekti"
+
+#. content.projects
+#: schema.json
+msgctxt "sd"
+msgid "Project portfolio listing the project detail pages as an image grid, with a featured project or as a drawing-list index with optional typology filters"
+msgstr "Portfelj projekata koji prikazuje stranice s detaljima projekata kao mrežu slika, s istaknutim projektom ili kao kazalo u stilu popisa nacrta s neobaveznim filtrima po tipologiji"
+
+#. content.projects.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Selected works"
+msgstr "Kratki redak iznad naslova, npr. Odabrani radovi"
+
+#. content.projects.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the projects"
+msgstr "Neobavezni naslov prikazan iznad projekata"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the projects as an image grid, the first project as a large feature or as an index list with the key facts"
+msgstr "Prikaži projekte kao mrežu slika, prvi projekt kao veliki istaknuti prikaz ili kao popis s ključnim podacima"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "op"
+msgid "Featured project"
+msgstr "Istaknuti projekt"
+
+#. content.projects.filters
+#: schema.json
+msgctxt "fh"
+msgid "Allow visitors to filter the projects by typology"
+msgstr "Omogući posjetiteljima filtriranje projekata po tipologiji"
+
+#. content.projects.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose project subpages are listed"
+msgstr "Stranica čije se podstranice projekata prikazuju"
+
+#. content.projects.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the projects"
+msgstr "Redoslijed sortiranja projekata"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Newest first"
+msgstr "Najnoviji prvo"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest first"
+msgstr "Najstariji prvo"
+
+#. content.projects.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of projects shown on one page"
+msgstr "Najveći broj projekata prikazanih na jednoj stranici"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "axis::studio"
+msgstr "Studio"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the architecture studio"
+msgstr "Naziv arhitektonskog studija"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "Telefonski broj u međunarodnom formatu"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for project enquiries"
+msgstr "Adresa e-pošte za upite o projektima"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fn"
+msgid "Enquiry link"
+msgstr "Poveznica za upit"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fh"
+msgid "Link to the contact form or page for new projects, shown as a button in the header"
+msgstr "Poveznica na kontaktni obrazac ili stranicu za nove projekte, prikazana kao gumb u zaglavlju"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fn"
+msgid "Founded"
+msgstr "Osnovano"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fh"
+msgid "Year the studio was founded, e.g. 2009"
+msgstr "Godina osnivanja studija, npr. 2009."
+
+#. config.studio.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Member of the Swiss Society of Engineers and Architects SIA"
+msgstr "Kratka napomena u podnožju, npr. Član Švicarskog društva inženjera i arhitekata SIA"
+
+#. config.studio.hours
+#: schema.json
+msgctxt "fh"
+msgid "Office opening hours for each day of the week"
+msgstr "Radno vrijeme ureda za svaki dan u tjednu"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "axis::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color used for links and highlighted text"
+msgstr "Naglašena boja koja se koristi za poveznice i istaknuti tekst"
+
+#. config.theme.--pico-primary-background
+#: schema.json
+msgctxt "fh"
+msgid "Signal color of primary buttons, badges and highlights"
+msgstr "Boja signala primarnih gumba, bedževa i istaknutih elemenata"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "axis::theme-dark"
+msgstr "Tema tamna"

@@ -2212,6 +2212,7 @@ msgid "Custom JavaScript code added to all pages"
 msgstr "Προσαρμοσμένος κώδικας JavaScript που προστίθεται σε όλες τις σελίδες"
 
 #. aura::*
+#. axis::*
 #. estate::*
 #. folio::*
 #: schema.json
@@ -2220,8 +2221,12 @@ msgid "Location"
 msgstr "Τοποθεσία"
 
 #. aura::*
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2247,41 +2252,44 @@ msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Στρογγυλοποίηση γωνιών ως μήκος CSS, π.χ. 0.5rem ή 0 για αιχμηρές γωνίες"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. drive::*
+#. estate::*
 #: schema.json
 msgctxt "fn"
-msgid "Business type"
-msgstr "Είδος επιχείρησης"
+msgid "Status"
+msgstr "Κατάσταση"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. bloom::*
+#. drive::*
 #: schema.json
 msgctxt "fh"
-msgid "Kind of business shown to search engines"
-msgstr "Είδος επιχείρησης που εμφανίζεται στις μηχανές αναζήτησης"
+msgid "Optional introduction shown below the headline"
+msgstr "Προαιρετική εισαγωγή που εμφανίζεται κάτω από τον τίτλο"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr "Πλέγμα"
+
+#. axis::*
+#. drive::*
+#. estate::*
+#: schema.json
+msgctxt "fn"
+msgid "Show filters"
+msgstr "Εμφάνιση φίλτρων"
+
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2299,9 +2307,13 @@ msgctxt "fn"
 msgid "Street address"
 msgstr "Διεύθυνση"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2319,8 +2331,12 @@ msgctxt "fh"
 msgid "Street and house number"
 msgstr "Οδός και αριθμός"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2338,8 +2354,12 @@ msgctxt "fn"
 msgid "Postal code"
 msgstr "Ταχυδρομικός κώδικας"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2357,9 +2377,14 @@ msgctxt "fh"
 msgid "Postal code of the business"
 msgstr "Ταχυδρομικός κώδικας της επιχείρησης"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2378,8 +2403,12 @@ msgctxt "fn"
 msgid "City"
 msgstr "Πόλη"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2397,8 +2426,13 @@ msgctxt "fh"
 msgid "City the business is located in"
 msgstr "Πόλη όπου βρίσκεται η επιχείρηση"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2417,8 +2451,13 @@ msgctxt "fn"
 msgid "Country code"
 msgstr "Κωδικός χώρας"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2437,8 +2476,13 @@ msgctxt "fh"
 msgid "Two letter ISO country code, e.g. DE or US"
 msgstr "Διγράμματος κωδικός χώρας ISO, π.χ. DE ή US"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2457,25 +2501,10 @@ msgctxt "fn"
 msgid "telephone"
 msgstr "Τηλέφωνο"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Phone number in international format, also used by the call button"
-msgstr "Αριθμός τηλεφώνου σε διεθνή μορφή, χρησιμοποιείται και για το κουμπί κλήσης"
-
-#. brew::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2484,62 +2513,14 @@ msgstr "Αριθμός τηλεφώνου σε διεθνή μορφή, χρησ
 #. torque::*
 #: schema.json
 msgctxt "fn"
-msgid "Announcement"
-msgstr "Ανακοίνωση"
+msgid "Notice"
+msgstr "Σημείωση"
 
+#. axis::*
+#. bloom::*
 #. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fn"
-msgid "Price range"
-msgstr "Επίπεδο τιμών"
-
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Price level of the business, e.g. $$ or €€"
-msgstr "Επίπεδο τιμών της επιχείρησης, π.χ. $$ ή €€"
-
-#. brew::*
-#. counsel::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Action bar"
-msgstr "Γραμμή ενεργειών"
-
-#. brew::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2556,25 +2537,12 @@ msgctxt "fn"
 msgid "Opening hours"
 msgstr "Ώρες λειτουργίας"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Opening hours for each day of the week"
-msgstr "Ώρες λειτουργίας για κάθε ημέρα της εβδομάδας"
-
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2592,8 +2560,12 @@ msgctxt "fn"
 msgid "day"
 msgstr "Ημέρα"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2611,8 +2583,12 @@ msgctxt "fh"
 msgid "Day of the week"
 msgstr "Ημέρα της εβδομάδας"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2631,8 +2607,12 @@ msgctxt "op"
 msgid "Monday"
 msgstr "Δευτέρα"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2651,8 +2631,12 @@ msgctxt "op"
 msgid "Tuesday"
 msgstr "Τρίτη"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2671,8 +2655,12 @@ msgctxt "op"
 msgid "Wednesday"
 msgstr "Τετάρτη"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2691,8 +2679,12 @@ msgctxt "op"
 msgid "Thursday"
 msgstr "Πέμπτη"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2711,8 +2703,12 @@ msgctxt "op"
 msgid "Friday"
 msgstr "Παρασκευή"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2731,8 +2727,12 @@ msgctxt "op"
 msgid "Saturday"
 msgstr "Σάββατο"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,8 +2751,12 @@ msgctxt "op"
 msgid "Sunday"
 msgstr "Κυριακή"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2770,8 +2774,12 @@ msgctxt "fn"
 msgid "opens"
 msgstr "Ώρα ανοίγματος"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2789,8 +2797,12 @@ msgctxt "fh"
 msgid "Opening time in 24 hour format, e.g. 07:30"
 msgstr "Ώρα έναρξης σε μορφή 24 ωρών, π.χ. 07:30"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2808,8 +2820,12 @@ msgctxt "fn"
 msgid "closes"
 msgstr "Ώρα κλεισίματος"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2826,6 +2842,205 @@ msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Ώρα λήξης σε μορφή 24 ωρών, π.χ. 17:00"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Γραμματοσειρά επικεφαλίδων"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Λίστα γραμματοσειρών χωρισμένων με κόμμα που χρησιμοποιούνται για επικεφαλίδες"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Στρογγυλοποίηση γωνιών ως μήκος CSS, π.χ. 1rem ή 0 για αιχμηρές γωνίες"
+
+#. bloom::*
+#. drive::*
+#. estate::*
+#. feast::*
+#: schema.json
+msgctxt "fn"
+msgid "Price"
+msgstr "Τιμή"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format, also used by the call button"
+msgstr "Αριθμός τηλεφώνου σε διεθνή μορφή, χρησιμοποιείται και για το κουμπί κλήσης"
+
+#. bloom::*
+#. brew::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Announcement"
+msgstr "Ανακοίνωση"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Price range"
+msgstr "Επίπεδο τιμών"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Price level of the business, e.g. $$ or €€"
+msgstr "Επίπεδο τιμών της επιχείρησης, π.χ. $$ ή €€"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Action bar"
+msgstr "Γραμμή ενεργειών"
+
+#. bloom::*
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours for each day of the week"
+msgstr "Ώρες λειτουργίας για κάθε ημέρα της εβδομάδας"
+
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Business type"
+msgstr "Είδος επιχείρησης"
+
+#. brew::*
+#. counsel::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Kind of business shown to search engines"
+msgstr "Είδος επιχείρησης που εμφανίζεται στις μηχανές αναζήτησης"
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -2833,6 +3048,120 @@ msgstr "Ώρα λήξης σε μορφή 24 ωρών, π.χ. 17:00"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Γλώσσες"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "Κομμωτήριο"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. tonic::*
+#: schema.json
+msgctxt "op"
+msgid "Other business"
+msgstr "Άλλη επιχείρηση"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "Διεύθυνση email για ραντεβού, δωροκάρτες και τύπο"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "Σύντομη σημείωση στην κορυφή κάθε σελίδας, π.χ. Δωρεάν συμβουλευτική για νέους πελάτες"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Σύνδεσμος κράτησης"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "Σύνδεσμος προς τη σελίδα κράτησης ραντεβού, εμφανίζεται ως κουμπί στην κεφαλίδα"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Price list link"
+msgstr "Σύνδεσμος τιμοκαταλόγου"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page with services and prices"
+msgstr "Σύνδεσμος προς τη σελίδα με υπηρεσίες και τιμές"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "Σύντομη σημείωση στο υποσέλιδο, π.χ. Παρακαλούμε ακυρώστε τουλάχιστον 24 ώρες πριν από το ραντεβού σας."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Εμφάνιση κουμπιών κλήσης και κράτησης στο κάτω μέρος της οθόνης σε κινητά"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "Κουζίνες"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "Περιοχή εξυπηρέτησης"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "Σελίδα μενού"
 
 #. flow::*
 #. solar::*
@@ -2925,72 +3254,6 @@ msgstr "Κουμπί κλήσης"
 msgctxt "fh"
 msgid "Show a call button at the bottom of the screen on phones"
 msgstr "Εμφάνιση κουμπιού κλήσης στο κάτω μέρος της οθόνης στα κινητά"
-
-#. glow::*
-#. mane::*
-#. tonic::*
-#: schema.json
-msgctxt "op"
-msgid "Other business"
-msgstr "Άλλη επιχείρηση"
-
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Σύνδεσμος κράτησης"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Price list link"
-msgstr "Σύνδεσμος τιμοκαταλόγου"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Link to the page with services and prices"
-msgstr "Σύνδεσμος προς τη σελίδα με υπηρεσίες και τιμές"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Notice"
-msgstr "Σημείωση"
-
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Εμφάνιση κουμπιών κλήσης και κράτησης στο κάτω μέρος της οθόνης σε κινητά"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Στρογγυλοποίηση γωνιών ως μήκος CSS, π.χ. 1rem ή 0 για αιχμηρές γωνίες"
 
 #. solar::*
 #. solid::*

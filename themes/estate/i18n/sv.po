@@ -180,12 +180,6 @@ msgstr "Postnummer för fastigheten"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Pris"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Köpeskilling eller hyra för fastigheten"
@@ -219,12 +213,6 @@ msgstr "Vecka"
 msgctxt "op"
 msgid "Year"
 msgstr "År"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Visa fastigheterna som kort eller som en kompakt lista"
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Visa filter"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Tillåt besökare att filtrera fastigheterna"
@@ -507,15 +489,3 @@ msgstr "Högsta antal fastigheter som visas samtidigt"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Tema"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Rubriktypsnitt"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Kommaseparerad lista över typsnitt som används för rubriker"

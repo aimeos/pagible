@@ -180,12 +180,6 @@ msgstr "Kohteen postinumero"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Hinta"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Kohteen myyntihinta tai vuokra"
@@ -219,12 +213,6 @@ msgstr "Viikko"
 msgctxt "op"
 msgid "Year"
 msgstr "Vuosi"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Tila"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Näytä kohteet kortteina tai tiiviinä listana"
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Näytä suodattimet"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Salli kävijöiden suodattaa kohteita"
@@ -507,15 +489,3 @@ msgstr "Kerralla näytettävien kohteiden enimmäismäärä"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Teema"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Otsikkofontti"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Pilkuin eroteltu luettelo otsikoissa käytettävistä fonteista"

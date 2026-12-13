@@ -1,1 +1,1 @@
-{"vi":{"Address":{"fn":"Địa chỉ"},"Cuisines":{"fn":"Loại ẩm thực"},"Service area":{"fn":"Khu vực phục vụ"},"Menu page":{"fn":"Trang thực đơn"},"Page or link to the menu":{"fh":"Trang hoặc liên kết đến thực đơn"},"street::theme":{"st":"Giao diện"},"--pico-font-family-display":{"fn":"Phông chữ tiêu đề"},"Comma separated list of fonts used for headlines":{"fh":"Danh sách phông chữ phân tách bằng dấu phẩy dùng cho tiêu đề"}}}
+{"vi":{"Address":{"fn":"Địa chỉ"},"Page or link to the menu":{"fh":"Trang hoặc liên kết đến thực đơn"},"street::theme":{"st":"Giao diện"}}}

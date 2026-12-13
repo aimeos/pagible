@@ -41,6 +41,8 @@ parameters:
 		- themes/counsel/database/seeders
 		- themes/estate/src
 		- themes/estate/database/seeders
+		- themes/fade/src
+		- themes/fade/database/seeders
 		- themes/flow/src
 		- themes/flow/database/seeders
 		- themes/glass/src
@@ -91,5 +93,13 @@ parameters:
 		- themes/folio/database/seeders
 		- themes/street/src
 		- themes/street/database/seeders
+		- themes/feast/src
+		- themes/feast/database/seeders
+		- themes/bloom/src
+		- themes/bloom/database/seeders
+		- themes/drive/src
+		- themes/drive/database/seeders
+		- themes/axis/src
+		- themes/axis/database/seeders
 		- tests/User.php
 		- core/tests/UserFactory.php

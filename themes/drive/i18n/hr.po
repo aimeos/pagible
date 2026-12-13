@@ -1,0 +1,574 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hr\n"
+
+#. content.vehicle
+#: schema.json
+msgctxt "st"
+msgid "Vehicle"
+msgstr "Vozilo"
+
+#. content.vehicle
+#: schema.json
+msgctxt "sd"
+msgid "Vehicle details with photo gallery, price, key facts, equipment, technical data and enquiry form for vehicle detail pages"
+msgstr "Detalji o vozilu s galerijom fotografija, cijenom, ključnim činjenicama, opremom, tehničkim podacima i obrascem za upit za stranice s detaljima o vozilu"
+
+#. content.vehicle.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Fotografije"
+
+#. content.vehicle.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos of the vehicle, the first one is shown in the inventory"
+msgstr "Fotografije vozila, prva je prikazana u inventaru."
+
+#. content.vehicle.make
+#: schema.json
+msgctxt "fn"
+msgid "Brand"
+msgstr "Marka"
+
+#. content.vehicle.make
+#: schema.json
+msgctxt "fh"
+msgid "Manufacturer of the vehicle, e.g. Porsche"
+msgstr "Proizvođač vozila, npr. Porsche"
+
+#. content.vehicle.model
+#: schema.json
+msgctxt "fn"
+msgid "Model"
+msgstr "Model"
+
+#. content.vehicle.model
+#: schema.json
+msgctxt "fh"
+msgid "Model of the vehicle, e.g. 911 GT3"
+msgstr "Model vozila, npr. 911 GT3"
+
+#. content.vehicle.trim
+#: schema.json
+msgctxt "fn"
+msgid "Version"
+msgstr "Verzija"
+
+#. content.vehicle.trim
+#: schema.json
+msgctxt "fh"
+msgid "Body style, engine or equipment line, e.g. Coupé xDrive M Sport"
+msgstr "Izvedba karoserije, linija motora ili opreme, npr. Coupé xDrive M Sport"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "fn"
+msgid "Vehicle type"
+msgstr "Vrsta vozila"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "fh"
+msgid "Vehicle type used for filtering the inventory"
+msgstr "Vrsta vozila koja se koristi za filtriranje zaliha"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Saloon car"
+msgstr "Limuzina"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Estate car"
+msgstr "Karavan"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "SUV"
+msgstr "terensko vozilo"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Coupé"
+msgstr "kupé"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Convertible"
+msgstr "Kabriolet"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Hatchback"
+msgstr "Hatchback"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Van"
+msgstr "Van"
+
+#. content.vehicle.year
+#: schema.json
+msgctxt "fn"
+msgid "Year"
+msgstr "Godina"
+
+#. content.vehicle.year
+#: schema.json
+msgctxt "fh"
+msgid "Year of first registration or model year, e.g. 2023"
+msgstr "Godina prve registracije ili modelna godina, npr. 2023"
+
+#. content.vehicle.mileage
+#: schema.json
+msgctxt "fn"
+msgid "Mileage"
+msgstr "Pređena udaljenost"
+
+#. content.vehicle.mileage
+#: schema.json
+msgctxt "fh"
+msgid "Current mileage, use 0 or leave empty for new vehicles"
+msgstr "Trenutna kilometraža, upotrijebite 0 ili ostavite prazno za nova vozila"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "fn"
+msgid "Fuel"
+msgstr "Gorivo"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "fh"
+msgid "Fuel type or drive of the vehicle"
+msgstr "Vrsta goriva ili pogon vozila"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Petrol"
+msgstr "Benzin"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Diesel"
+msgstr "Dizel"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Hybrid"
+msgstr "Hibrid"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Plug-in hybrid"
+msgstr "Priključni hibrid"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Electric"
+msgstr "Električni"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "fn"
+msgid "Transmission"
+msgstr "Prijenos"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "fh"
+msgid "Gearbox of the vehicle"
+msgstr "Mjenjač vozila"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "op"
+msgid "Automatic"
+msgstr "Automatski"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "op"
+msgid "Manual"
+msgstr "Priručnik"
+
+#. content.vehicle.power
+#: schema.json
+msgctxt "fn"
+msgid "Power"
+msgstr "Snaga"
+
+#. content.vehicle.power
+#: schema.json
+msgctxt "fh"
+msgid "Engine power, e.g. 375 kW (510 hp)"
+msgstr "Snaga motora, npr. 375 kW (510 KS)"
+
+#. content.vehicle.color
+#: schema.json
+msgctxt "fn"
+msgid "Color"
+msgstr "Boja"
+
+#. content.vehicle.color
+#: schema.json
+msgctxt "fh"
+msgid "Exterior color, e.g. Portimao Blue metallic"
+msgstr "Boja eksterijera, npr. Portimao Blue metallic"
+
+#. content.vehicle.owners
+#: schema.json
+msgctxt "fn"
+msgid "Previous owners"
+msgstr "Prethodni vlasnici"
+
+#. content.vehicle.owners
+#: schema.json
+msgctxt "fh"
+msgid "Number of previous owners"
+msgstr "Broj prethodnih vlasnika"
+
+#. content.vehicle.text
+#: schema.json
+msgctxt "fh"
+msgid "Description of the vehicle and its condition"
+msgstr "Opis vozila i njegovo stanje"
+
+#. content.vehicle.features
+#: schema.json
+msgctxt "fn"
+msgid "Equipment"
+msgstr "Oprema"
+
+#. content.vehicle.features
+#: schema.json
+msgctxt "fh"
+msgid "List of the equipment, one item per line"
+msgstr "Popis opreme, po jedan predmet po retku"
+
+#. content.vehicle.values
+#: schema.json
+msgctxt "fn"
+msgid "Technical data"
+msgstr "Tehnički podaci"
+
+#. content.vehicle.values
+#: schema.json
+msgctxt "fh"
+msgid "Further details as name and value pairs, e.g. Drive and All-wheel drive"
+msgstr "Dodatni detalji kao parovi imena i vrijednosti, npr. pogon na kotače i pogon na sva četiri kotača"
+
+#. content.vehicle.consumption
+#: schema.json
+msgctxt "fn"
+msgid "Consumption"
+msgstr "Potrošnja"
+
+#. content.vehicle.consumption
+#: schema.json
+msgctxt "fh"
+msgid "Combined consumption, e.g. 12.4 l/100 km or 18.2 kWh/100 km"
+msgstr "Kombinirana potrošnja, npr. 12,4 l/100 km ili 18,2 kWh/100 km"
+
+#. content.vehicle.emissions
+#: schema.json
+msgctxt "fn"
+msgid "CO₂ emissions"
+msgstr "Emitcije CO₂"
+
+#. content.vehicle.emissions
+#: schema.json
+msgctxt "fh"
+msgid "Combined CO₂ emissions, e.g. 282 g/km"
+msgstr "Kombinirane emisije CO₂, npr. 282 g/km"
+
+#. content.vehicle.price
+#: schema.json
+msgctxt "fh"
+msgid "Current selling price of the vehicle"
+msgstr "Trenutna prodajna cijena vozila"
+
+#. content.vehicle.regular
+#: schema.json
+msgctxt "fn"
+msgid "Previous price"
+msgstr "Prethodna cijena"
+
+#. content.vehicle.regular
+#: schema.json
+msgctxt "fh"
+msgid "Former price shown crossed out, leave empty if not reduced"
+msgstr "Prijašnja cijena prikazana je precrtana, ostavite prazno ako nije snižena"
+
+#. content.vehicle.rate
+#: schema.json
+msgctxt "fn"
+msgid "Monthly rate"
+msgstr "Mjesečna stopa"
+
+#. content.vehicle.rate
+#: schema.json
+msgctxt "fh"
+msgid "Financing or leasing rate per month, leave empty to hide it"
+msgstr "Stopa financiranja ili najma po mjesecu, ostavite prazno da je sakrijete"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "fn"
+msgid "Distance unit"
+msgstr "Jedinica duljine"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "fh"
+msgid "Unit of the mileage"
+msgstr "Jedinica kilometraže"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "op"
+msgid "Kilometers"
+msgstr "Kilometri"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "op"
+msgid "Miles"
+msgstr "Mile"
+
+#. content.vehicle.badge
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "Oznaka"
+
+#. content.vehicle.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. New arrival or Price drop"
+msgstr "Kratki natpis na fotografiji, npr. Novi dolazak ili Sniženje cijene"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "fh"
+msgid "Sold and reserved vehicles stay visible with a label"
+msgstr "Prodana i rezervirana vozila ostaju vidljiva uz oznaku."
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Available"
+msgstr "Dostupno"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Reserved"
+msgstr "Rezervirano"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Sold"
+msgstr "Prodano"
+
+#. content.vehicle.reference
+#: schema.json
+msgctxt "fn"
+msgid "Vehicle number"
+msgstr "Broj vozila"
+
+#. content.vehicle.reference
+#: schema.json
+msgctxt "fh"
+msgid "Internal number of the vehicle shown in enquiries"
+msgstr "Unutarnji broj vozila prikazan u upitima"
+
+#. content.vehicles
+#: schema.json
+msgctxt "st"
+msgid "Vehicles"
+msgstr "Vozila"
+
+#. content.vehicles
+#: schema.json
+msgctxt "sd"
+msgid "Vehicle inventory listing the vehicle detail pages with large photos, specs, prices, monthly rates, status labels and optional filters"
+msgstr "Popis vozila koji prikazuje stranice s detaljima vozila s velikim fotografijama, specifikacijama, cijenama, mjesečnim ratama, oznakama statusa i opcionalnim filtrima"
+
+#. content.vehicles.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Just arrived"
+msgstr "Kratki red iznad naslova, npr. Upravo stigao"
+
+#. content.vehicles.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the vehicles"
+msgstr "Izborni naslov se prikazuje iznad vozila."
+
+#. content.vehicles.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the vehicles in a grid, the first vehicle as a large feature or as a list with photos on the side"
+msgstr "Prikaži vozila u mreži, prvo vozilo kao veliku značajku ili kao popis s fotografijama sa strane."
+
+#. content.vehicles.layout
+#: schema.json
+msgctxt "op"
+msgid "Featured vehicle"
+msgstr "Istaknuto vozilo"
+
+#. content.vehicles.filters
+#: schema.json
+msgctxt "fh"
+msgid "Allow visitors to filter the vehicles by brand, vehicle type, fuel and price"
+msgstr "Omogućite posjetiteljima da filtriraju vozila po marki, vrsti vozila, gorivu i cijeni."
+
+#. content.vehicles.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose vehicle subpages are listed"
+msgstr "Stranica čije su podstranice vozila navedene"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "fh"
+msgid "Default sort order of the vehicles"
+msgstr "Zadani redoslijed sortiranja vozila"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Newest"
+msgstr "Najnoviji"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Lowest price"
+msgstr "Najniža cijena"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Highest price"
+msgstr "Najviša cijena"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Lowest mileage"
+msgstr "Najmanja kilometraža"
+
+#. content.vehicles.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of vehicles shown on one page"
+msgstr "Maksimalan broj vozila prikazanih na jednoj stranici"
+
+#. config.dealer
+#: schema.json
+msgctxt "st"
+msgid "drive::dealer"
+msgstr "Diler"
+
+#. config.dealer.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the car dealership"
+msgstr "Naziv auto salona"
+
+#. config.dealer.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for sales and service inquiries"
+msgstr "Adresa e-pošte za upite o prodaji i servisu"
+
+#. config.dealer.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. 0.99% financing on all used cars until the end of the month"
+msgstr "Kratka napomena prikazana na vrhu svake stranice, npr. financiranje od 0,99 % na sve rabljene automobile do kraja mjeseca"
+
+#. config.dealer.booking
+#: schema.json
+msgctxt "fn"
+msgid "Test drive link"
+msgstr "Poveznica za probnu vožnju"
+
+#. config.dealer.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the test drive booking page or form, shown as a button in the header"
+msgstr "Poveznica na stranicu za rezervaciju probne vožnje ili obrazac, prikazana kao gumb u zaglavlju"
+
+#. config.dealer.brands
+#: schema.json
+msgctxt "fn"
+msgid "Brands"
+msgstr "Marke"
+
+#. config.dealer.brands
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of the brands you sell or service, e.g. BMW, Audi, Porsche"
+msgstr "Popis marki koje prodajete ili servisirate, odvojenih zarezom, npr. BMW, Audi, Porsche"
+
+#. config.dealer.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. All prices include VAT. Errors and prior sale excepted."
+msgstr "Kratka napomena prikazana u podnožju, npr. Svi cijeni uključuju PDV. Pogreške i prethodna prodaja izuzete."
+
+#. config.dealer.action-bar
+#: schema.json
+msgctxt "fh"
+msgid "Show call and test drive buttons at the bottom of the screen on phones"
+msgstr "Prikaži gumbe za poziv i testnu vožnju na dnu zaslona na telefonima"
+
+#. config.dealer.hours
+#: schema.json
+msgctxt "fh"
+msgid "Showroom opening hours for each day of the week"
+msgstr "Radno vrijeme salona za svaki dan u tjednu"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "drive::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color used for links and highlighted text"
+msgstr "Naglašena boja koja se koristi za poveznice i istaknuti tekst"
+
+#. config.theme.--pico-primary-background
+#: schema.json
+msgctxt "fh"
+msgid "Signal color of primary buttons, badges and highlights"
+msgstr "Boja signala primarnih gumba, bedževa i istaknutih elemenata"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "drive::theme-dark"
+msgstr "Tema tamna"

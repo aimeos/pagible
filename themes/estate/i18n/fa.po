@@ -180,12 +180,6 @@ msgstr "کد پستی ملک"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "قیمت"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "قیمت خرید یا اجاره ملک"
@@ -219,12 +213,6 @@ msgstr "هفته"
 msgctxt "op"
 msgid "Year"
 msgstr "سال"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "وضعیت"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "ویژگی‌ها را به صورت کارت یا فهرست فشرده
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "نمایش فیلترها"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "به بازدیدکنندگان اجازه دهید املاک را فیلتر کنند"
@@ -507,15 +489,3 @@ msgstr "حداکثر تعداد املاکی که به طور همزمان نم�
 msgctxt "st"
 msgid "estate::theme"
 msgstr "پوسته"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "قلم سرتیتر"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "فهرست قلم‌های مورد استفاده برای سرتیترها، جداشده با کاما"

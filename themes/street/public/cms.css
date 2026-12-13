@@ -372,7 +372,6 @@ header nav ul.menu > li:last-child:not(.login) > a {
     border-radius: 999rem;
     color: var(--pico-primary-inverse);
     background: var(--pico-primary);
-    box-shadow: 0.1875rem 0.1875rem 0 var(--pico-contrast-border);
     text-decoration: none;
     white-space: nowrap;
 }

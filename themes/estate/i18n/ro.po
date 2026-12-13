@@ -180,12 +180,6 @@ msgstr "Codul poștal al proprietății"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Preț"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Prețul de achiziție sau chiria proprietății"
@@ -219,12 +213,6 @@ msgstr "Săptămână"
 msgctxt "op"
 msgid "Year"
 msgstr "An"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Stare"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Afișează proprietățile ca și carduri sau ca listă compactă"
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Afișează filtrele"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Permite vizitatorilor să filtreze proprietățile"
@@ -507,15 +489,3 @@ msgstr "Numărul maxim de proprietăți afișate simultan"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Temă"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Font titlu"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Listă de fonturi separate prin virgulă utilizate pentru titluri"

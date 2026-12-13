@@ -47,12 +47,6 @@ msgstr "Cits dārza uzņēmums"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Apkalpošanas zona"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "Apdzīvotās vietas un apgabali, kuros strādājat, atdalīti ar komatiem; tiek rādīti augšējā joslā un kājenē"

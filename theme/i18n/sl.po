@@ -2212,6 +2212,7 @@ msgid "Custom JavaScript code added to all pages"
 msgstr "Lastna koda JavaScript, dodana na vse strani"
 
 #. aura::*
+#. axis::*
 #. estate::*
 #. folio::*
 #: schema.json
@@ -2220,8 +2221,12 @@ msgid "Location"
 msgstr "Lokacija"
 
 #. aura::*
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2247,41 +2252,44 @@ msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Zaokroževanje vogalov kot dolžina v CSS, npr. 0.5rem ali 0 za ostre vogale"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. drive::*
+#. estate::*
 #: schema.json
 msgctxt "fn"
-msgid "Business type"
-msgstr "Vrsta dejavnosti"
+msgid "Status"
+msgstr "Stanje"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
+#. axis::*
+#. bloom::*
+#. drive::*
 #: schema.json
 msgctxt "fh"
-msgid "Kind of business shown to search engines"
-msgstr "Vrsta dejavnosti, prikazana iskalnikom"
+msgid "Optional introduction shown below the headline"
+msgstr "Izbirni uvod, prikazan pod naslovom"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr "Mreža"
+
+#. axis::*
+#. drive::*
+#. estate::*
+#: schema.json
+msgctxt "fn"
+msgid "Show filters"
+msgstr "Prikaži filtre"
+
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2299,9 +2307,13 @@ msgctxt "fn"
 msgid "Street address"
 msgstr "Ulica in hišna številka"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2319,8 +2331,12 @@ msgctxt "fh"
 msgid "Street and house number"
 msgstr "Ulica in hišna številka"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2338,8 +2354,12 @@ msgctxt "fn"
 msgid "Postal code"
 msgstr "Poštna številka"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2357,9 +2377,14 @@ msgctxt "fh"
 msgid "Postal code of the business"
 msgstr "Poštna številka podjetja"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2378,8 +2403,12 @@ msgctxt "fn"
 msgid "City"
 msgstr "Mesto"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2397,8 +2426,13 @@ msgctxt "fh"
 msgid "City the business is located in"
 msgstr "Kraj, v katerem je podjetje"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2417,8 +2451,13 @@ msgctxt "fn"
 msgid "Country code"
 msgstr "Koda države"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2437,8 +2476,13 @@ msgctxt "fh"
 msgid "Two letter ISO country code, e.g. DE or US"
 msgstr "Dvomestna ISO koda države, npr. DE ali US"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2457,25 +2501,10 @@ msgctxt "fn"
 msgid "telephone"
 msgstr "Telefon"
 
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Phone number in international format, also used by the call button"
-msgstr "Telefonska številka v mednarodni obliki, uporablja jo tudi gumb za klic"
-
-#. brew::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2484,62 +2513,14 @@ msgstr "Telefonska številka v mednarodni obliki, uporablja jo tudi gumb za klic
 #. torque::*
 #: schema.json
 msgctxt "fn"
-msgid "Announcement"
-msgstr "Obvestilo"
+msgid "Notice"
+msgstr "Opomba"
 
+#. axis::*
+#. bloom::*
 #. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. street::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fn"
-msgid "Price range"
-msgstr "Cenovni razred"
-
-#. brew::*
-#. counsel::*
-#. flow::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Price level of the business, e.g. $$ or €€"
-msgstr "Cenovni razred podjetja, npr. $$ ali €€"
-
-#. brew::*
-#. counsel::*
-#. glow::*
-#. grove::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Action bar"
-msgstr "Vrstica z gumbi"
-
-#. brew::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2556,25 +2537,12 @@ msgctxt "fn"
 msgid "Opening hours"
 msgstr "Obratovalni čas"
 
-#. brew::*
-#. flow::*
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. solar::*
-#. solid::*
-#. taste::*
-#. tonic::*
-#. torque::*
-#. volt::*
-#: schema.json
-msgctxt "fh"
-msgid "Opening hours for each day of the week"
-msgstr "Obratovalni čas za vsak dan v tednu"
-
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2592,8 +2560,12 @@ msgctxt "fn"
 msgid "day"
 msgstr "Dan"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2611,8 +2583,12 @@ msgctxt "fh"
 msgid "Day of the week"
 msgstr "Dan v tednu"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2631,8 +2607,12 @@ msgctxt "op"
 msgid "Monday"
 msgstr "Ponedeljek"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2651,8 +2631,12 @@ msgctxt "op"
 msgid "Tuesday"
 msgstr "Torek"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2671,8 +2655,12 @@ msgctxt "op"
 msgid "Wednesday"
 msgstr "Sreda"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2691,8 +2679,12 @@ msgctxt "op"
 msgid "Thursday"
 msgstr "Četrtek"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2711,8 +2703,12 @@ msgctxt "op"
 msgid "Friday"
 msgstr "Petek"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2731,8 +2727,12 @@ msgctxt "op"
 msgid "Saturday"
 msgstr "Sobota"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,8 +2751,12 @@ msgctxt "op"
 msgid "Sunday"
 msgstr "Nedelja"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2770,8 +2774,12 @@ msgctxt "fn"
 msgid "opens"
 msgstr "Ura odprtja"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2789,8 +2797,12 @@ msgctxt "fh"
 msgid "Opening time in 24 hour format, e.g. 07:30"
 msgstr "Čas odprtja v 24-urni obliki, npr. 07:30"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2808,8 +2820,12 @@ msgctxt "fn"
 msgid "closes"
 msgstr "Ura zaprtja"
 
+#. axis::*
+#. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2826,6 +2842,205 @@ msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Čas zaprtja v 24-urni obliki, npr. 17:00"
 
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Pisava naslovov"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. street::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Seznam pisav, ločenih z vejico, uporabljenih za naslove"
+
+#. axis::*
+#. bloom::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Zaokroževanje vogalov kot dolžina v CSS, npr. 1rem ali 0 za ostre vogale"
+
+#. bloom::*
+#. drive::*
+#. estate::*
+#. feast::*
+#: schema.json
+msgctxt "fn"
+msgid "Price"
+msgstr "Cena"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format, also used by the call button"
+msgstr "Telefonska številka v mednarodni obliki, uporablja jo tudi gumb za klic"
+
+#. bloom::*
+#. brew::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Announcement"
+msgstr "Obvestilo"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. feast::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. street::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Price range"
+msgstr "Cenovni razred"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Price level of the business, e.g. $$ or €€"
+msgstr "Cenovni razred podjetja, npr. $$ ali €€"
+
+#. bloom::*
+#. brew::*
+#. counsel::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Action bar"
+msgstr "Vrstica z gumbi"
+
+#. bloom::*
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. taste::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours for each day of the week"
+msgstr "Obratovalni čas za vsak dan v tednu"
+
+#. brew::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fn"
+msgid "Business type"
+msgstr "Vrsta dejavnosti"
+
+#. brew::*
+#. counsel::*
+#. fade::*
+#. flow::*
+#. glow::*
+#. grove::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. solar::*
+#. solid::*
+#. tonic::*
+#. torque::*
+#. volt::*
+#: schema.json
+msgctxt "fh"
+msgid "Kind of business shown to search engines"
+msgstr "Vrsta dejavnosti, prikazana iskalnikom"
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -2833,6 +3048,120 @@ msgstr "Čas zaprtja v 24-urni obliki, npr. 17:00"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Jeziki"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "Frizerski salon"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. tonic::*
+#: schema.json
+msgctxt "op"
+msgid "Other business"
+msgstr "Druga dejavnost"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "E-poštni naslov za termine, darilne bone in medije"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "Kratko obvestilo na vrhu vsake strani, npr. Brezplačen posvet za nove stranke"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Povezava za rezervacijo"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "Povezava do strani za rezervacijo termina, prikazana kot gumb v glavi"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Price list link"
+msgstr "Povezava do cenika"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page with services and prices"
+msgstr "Povezava do strani s storitvami in cenami"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "Kratko obvestilo v nogi, npr. Termin odpovejte najmanj 24 ur vnaprej."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Na telefonih prikaži gumba za klic in rezervacijo na dnu zaslona"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Cuisines"
+msgstr "Kuhinje"
+
+#. feast::*
+#. grove::*
+#. street::*
+#: schema.json
+msgctxt "fn"
+msgid "Service area"
+msgstr "Območje delovanja"
+
+#. feast::*
+#. street::*
+#. taste::*
+#: schema.json
+msgctxt "fn"
+msgid "Menu page"
+msgstr "Stran z jedilnikom"
 
 #. flow::*
 #. solar::*
@@ -2925,72 +3254,6 @@ msgstr "Gumb za klic"
 msgctxt "fh"
 msgid "Show a call button at the bottom of the screen on phones"
 msgstr "Prikaži gumb za klic na dnu zaslona na telefonih"
-
-#. glow::*
-#. mane::*
-#. tonic::*
-#: schema.json
-msgctxt "op"
-msgid "Other business"
-msgstr "Druga dejavnost"
-
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Povezava za rezervacijo"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Price list link"
-msgstr "Povezava do cenika"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Link to the page with services and prices"
-msgstr "Povezava do strani s storitvami in cenami"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Notice"
-msgstr "Opomba"
-
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Na telefonih prikaži gumba za klic in rezervacijo na dnu zaslona"
-
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Zaokroževanje vogalov kot dolžina v CSS, npr. 1rem ali 0 za ostre vogale"
 
 #. solar::*
 #. solid::*

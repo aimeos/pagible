@@ -63,6 +63,11 @@ jobs:
           - { package: themes/aura, repo: pagible-themes-aura }
           - { package: themes/folio, repo: pagible-themes-folio }
           - { package: themes/street, repo: pagible-themes-street }
+          - { package: themes/feast, repo: pagible-themes-feast }
+          - { package: themes/bloom, repo: pagible-themes-bloom }
+          - { package: themes/drive, repo: pagible-themes-drive }
+          - { package: themes/axis, repo: pagible-themes-axis }
+          - { package: themes/fade, repo: pagible-themes-fade }
     steps:
       - uses: actions/checkout@v5
 

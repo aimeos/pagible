@@ -180,12 +180,6 @@ msgstr "รหัสไปรษณีย์ของอสังหาริม
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "ราคา"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "ราคาซื้อหรือค่าเช่าของอสังหาริมทรัพย์"
@@ -219,12 +213,6 @@ msgstr "สัปดาห์"
 msgctxt "op"
 msgid "Year"
 msgstr "ปี"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "สถานะ"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "แสดงอสังหาริมทรัพย์เป็นก
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "แสดงตัวกรอง"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "อนุญาตให้ผู้เข้าชมกรองอสังหาริมทรัพย์"
@@ -507,15 +489,3 @@ msgstr "จำนวนอสังหาริมทรัพย์สูงส
 msgctxt "st"
 msgid "estate::theme"
 msgstr "ธีม"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "ฟอนต์หัวข้อ"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "รายการฟอนต์คั่นด้วยจุลภาคที่ใช้กับหัวข้อ"

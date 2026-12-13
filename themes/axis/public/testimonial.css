@@ -1,0 +1,84 @@
+/**
+ * Axis Theme - Client voices as large light quotes below a hairline
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.testimonial-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 3rem 2rem;
+}
+
+.testimonial-item {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 1.5rem 0 0;
+    border-top: 1px solid var(--pico-contrast);
+    text-align: start;
+}
+
+.testimonial-item blockquote {
+    flex-grow: 1;
+    margin: 0 0 2rem;
+    padding: 0;
+    border: 0;
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-style: normal;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+}
+
+.testimonial-item blockquote::before {
+    content: "\201C";
+    content: "\201C" / "";
+    display: block;
+    height: 2rem;
+    margin-bottom: 0.5rem;
+    color: var(--pico-primary);
+    font-family: var(--pico-font-family-display);
+    font-size: 3.5rem;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.testimonial-item figcaption {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0;
+}
+
+.testimonial-item .avatar,
+.testimonial-item figcaption img {
+    flex: 0 0 auto;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    filter: grayscale(1);
+    object-fit: cover;
+}
+
+.testimonial-item .person,
+.testimonial-item .name,
+.testimonial-item .role {
+    display: block;
+}
+
+.testimonial-item .name {
+    color: var(--pico-contrast);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.testimonial-item .role {
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}

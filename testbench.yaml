@@ -1,10 +1,15 @@
 providers:
   - Aimeos\Cms\AuraServiceProvider
+  - Aimeos\Cms\AxisServiceProvider
   - Aimeos\Cms\BenchmarkServiceProvider
+  - Aimeos\Cms\BloomServiceProvider
   - Aimeos\Cms\BoldServiceProvider
   - Aimeos\Cms\BrewServiceProvider
   - Aimeos\Cms\CounselServiceProvider
+  - Aimeos\Cms\DriveServiceProvider
   - Aimeos\Cms\EstateServiceProvider
+  - Aimeos\Cms\FadeServiceProvider
+  - Aimeos\Cms\FeastServiceProvider
   - Aimeos\Cms\FlowServiceProvider
   - Aimeos\Cms\FolioServiceProvider
   - Aimeos\Cms\GlassServiceProvider

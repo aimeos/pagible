@@ -180,12 +180,6 @@ msgstr "Postleitzahl der Immobilie"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Preis"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Kaufpreis oder Miete der Immobilie"
@@ -219,12 +213,6 @@ msgstr "Woche"
 msgctxt "op"
 msgid "Year"
 msgstr "Jahr"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Status"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Immobilien als Karten oder als kompakte Liste anzeigen"
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Filter anzeigen"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Besuchern erlauben, die Immobilien zu filtern"
@@ -507,15 +489,3 @@ msgstr "Maximale Anzahl der gleichzeitig angezeigten Immobilien"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Design"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Überschriftschriftart"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Kommagetrennte Liste von Schriftarten für Überschriften"

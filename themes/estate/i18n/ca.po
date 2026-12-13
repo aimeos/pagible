@@ -180,12 +180,6 @@ msgstr "Codi postal de la propietat"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Preu"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Preu de compra o lloguer de la propietat"
@@ -219,12 +213,6 @@ msgstr "Setmana"
 msgctxt "op"
 msgid "Year"
 msgstr "Any"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Estat"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Mostra les propietats com a targetes o com a una llista compacta"
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Mostra els filtres"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Permetre als visitants filtrar les propietats"
@@ -507,15 +489,3 @@ msgstr "Nombre màxim de propietats que es mostren alhora"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Tema"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Tipus de lletra dels títols"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Llista de tipus de lletra separats per comes utilitzats per als títols"

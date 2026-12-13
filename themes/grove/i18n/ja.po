@@ -47,12 +47,6 @@ msgstr "その他の園芸関連事業"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "対応エリア"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "対応している地域をカンマ区切りで入力。上部バーとフッターに表示されます"

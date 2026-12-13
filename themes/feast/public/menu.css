@@ -1,0 +1,217 @@
+/**
+ * Feast Theme - Course menu printed on a card with a fine double frame
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.feast-menu .menu-card {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: clamp(3rem, 7vw, 5rem) clamp(1.75rem, 6vw, 4.5rem);
+    border: 1px solid var(--pico-muted-border-color);
+    outline: 1px solid var(--pico-primary);
+    outline-offset: -0.875rem;
+    background: var(--pico-card-background-color);
+    text-align: center;
+}
+
+.feast-menu .subtitle {
+    display: block;
+    margin-bottom: 1.25rem;
+    color: var(--pico-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.feast-menu .title {
+    margin-bottom: 2rem;
+    font-size: clamp(2.2rem, 5vw, 3.25rem);
+}
+
+.feast-menu .title::after {
+    content: "";
+    display: block;
+    width: 8rem;
+    height: 0.625rem;
+    margin: 1.5rem auto 0;
+    background:
+        radial-gradient(circle closest-side, var(--pico-secondary) 55%, var(--pico-primary) 60% 80%, #00000000 88%) 50% 50% / 0.625rem 0.625rem no-repeat,
+        linear-gradient(var(--pico-primary), var(--pico-primary)) 0 50% / calc(50% - 0.625rem) 1px no-repeat,
+        linear-gradient(var(--pico-primary), var(--pico-primary)) 100% 50% / calc(50% - 0.625rem) 1px no-repeat;
+}
+
+.feast-menu .intro {
+    max-width: 34rem;
+    margin: 0 auto 2.5rem;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.2rem;
+    font-style: italic;
+    line-height: 1.6;
+}
+
+.feast-menu .intro > :last-child {
+    margin-bottom: 0;
+}
+
+.feast-menu .courses {
+    display: grid;
+    gap: 2.5rem;
+}
+
+.feast-menu .course-name {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1.25rem;
+    color: var(--pico-primary);
+    font-family: var(--pico-font-family-display);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.feast-menu .course-name::before,
+.feast-menu .course-name::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--pico-muted-border-color);
+}
+
+.feast-menu .dishes {
+    margin: 0;
+    padding: 0;
+}
+
+.feast-menu .dishes li {
+    margin: 0;
+    list-style: none;
+}
+
+.feast-menu .dish-name {
+    margin: 0;
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1.2rem, 2vw, 1.4rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+.feast-menu .diets {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-inline-start: 0.35rem;
+    vertical-align: 0.2em;
+}
+
+.feast-menu .diet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding-inline: 0.3rem;
+    border: 1px solid var(--pico-primary);
+    border-radius: 999rem;
+    color: var(--pico-primary);
+    font-family: var(--pico-font-family-sans-serif);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-decoration: none;
+    cursor: help;
+}
+
+.feast-menu .dish-text {
+    max-width: 30rem;
+    margin: 0.35rem auto 0;
+    color: var(--pico-muted-color);
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+.feast-menu .choice {
+    margin-block: 0.6rem;
+    color: var(--pico-primary);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.1rem;
+    font-style: italic;
+}
+
+.feast-menu .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    margin: 2.5rem 0 0;
+    color: var(--pico-muted-color);
+    font-size: 0.8rem;
+}
+
+.feast-menu .legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.feast-menu .legend .diet {
+    cursor: default;
+}
+
+.feast-menu .menu-price {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--pico-muted-border-color);
+}
+
+.feast-menu .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+}
+
+.feast-menu .price .amount {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.feast-menu .price .unit,
+.feast-menu .guests {
+    color: var(--pico-muted-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.feast-menu .guests {
+    margin: 0.5rem 0 0;
+}
+
+.feast-menu .note {
+    max-width: 32rem;
+    margin: 1.75rem auto 0;
+    color: var(--pico-muted-color);
+    font-size: 0.8rem;
+    font-style: italic;
+}
+
+.feast-menu .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}

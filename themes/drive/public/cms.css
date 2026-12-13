@@ -1,0 +1,981 @@
+/**
+ * Drive Theme - Car dealer and showroom design with automatic light and dark mode
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+:root:not([data-theme=dark]) {
+    --pico-font-family-sans-serif: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --pico-font-family-display: 'SF Pro Display', 'Segoe UI Variable Display', 'Helvetica Neue', Inter, system-ui, -apple-system, Arial, sans-serif;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pico-nav-breadcrumb-divider: '/';
+    --pico-block-spacing-vertical: 0;
+    --pico-nav-element-spacing-horizontal: 0.5rem;
+    --pico-nav-element-spacing-vertical: 0.75rem;
+    --pico-color: #2A2E35;
+    --pico-background-color: #F4F4F1;
+    --pico-text-selection-color: #FF4D1A40;
+    --pico-muted-color: #5E636B;
+    --pico-muted-border-color: #DCDCD6;
+    --pico-muted-background-color: #EAEAE5;
+    --pico-card-background-color: #FFFFFF;
+    --pico-card-sectioning-background-color: #ECECE7;
+    --pico-card-box-shadow: 0 1.25rem 2.5rem -1.5rem #0B0D1033;
+    --pico-contrast: #0B0D10;
+    --pico-contrast-border: #0B0D10;
+    --pico-contrast-background: #0B0D10;
+    --pico-contrast-underline: var(--pico-contrast);
+    --pico-contrast-hover: #24282F;
+    --pico-contrast-hover-border: #24282F;
+    --pico-contrast-hover-background: #24282F;
+    --pico-contrast-hover-underline: var(--pico-contrast-hover);
+    --pico-contrast-focus: #0B0D1033;
+    --pico-contrast-inverse: #F4F4F1;
+    --pico-primary: #C2360A;
+    --pico-primary-background: #FF4D1A;
+    --pico-primary-border: #FF4D1A;
+    --pico-primary-underline: #C2360A66;
+    --pico-primary-hover: #9E2B07;
+    --pico-primary-hover-background: #E63F0F;
+    --pico-primary-hover-border: #E63F0F;
+    --pico-primary-hover-underline: #9E2B07;
+    --pico-primary-focus: #FF4D1A4D;
+    --pico-primary-inverse: #0B0D10;
+    --pico-secondary: #24282F;
+    --pico-secondary-background: #E4E4DF;
+    --pico-secondary-border: #E4E4DF;
+    --pico-secondary-underline: #24282F66;
+    --pico-secondary-hover: #0B0D10;
+    --pico-secondary-hover-background: #D6D6D0;
+    --pico-secondary-hover-border: #D6D6D0;
+    --pico-secondary-hover-underline: #0B0D10;
+    --pico-secondary-focus: #24282F33;
+    --pico-secondary-inverse: #0B0D10;
+    --pico-h1-color: #0B0D10;
+    --pico-h2-color: #0B0D10;
+    --pico-h3-color: #0B0D10;
+    --pico-h4-color: #0B0D10;
+    --pico-h5-color: #2A2E35;
+    --pico-h6-color: #5E636B;
+    --pico-box-shadow: 0 1.25rem 2.5rem -1.5rem #0B0D1033;
+    --pico-dropdown-color: #2A2E35;
+    --pico-dropdown-border-color: #DCDCD6;
+    --pico-dropdown-background-color: #FFFFFF;
+    --pico-dropdown-hover-background-color: #EAEAE5;
+    --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #0B0D1040;
+    --pico-modal-overlay-background-color: #0B0D10CC;
+    --pico-code-background-color: #0B0D10;
+    --pico-code-color: #EAEAE5;
+    --pico-form-element-background-color: #FFFFFF;
+    --pico-form-element-border-color: #C4C5C0;
+    --pico-form-element-color: #0B0D10;
+    --pico-form-element-placeholder-color: #80848B;
+    --pico-form-element-focus-color: #FF4D1A;
+    --pico-border-radius: 0.5rem;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) {
+        --pico-color: #C9CCD1;
+        --pico-background-color: #0A0B0D;
+        --pico-text-selection-color: #FF5A2659;
+        --pico-muted-color: #8D929B;
+        --pico-muted-border-color: #24272D;
+        --pico-muted-background-color: #14161A;
+        --pico-card-background-color: #15171B;
+        --pico-card-sectioning-background-color: #101215;
+        --pico-card-box-shadow: 0 1.25rem 2.5rem -1.5rem #000000CC;
+        --pico-contrast: #F2F3F5;
+        --pico-contrast-border: #F2F3F5;
+        --pico-contrast-background: #F2F3F5;
+        --pico-contrast-underline: var(--pico-contrast);
+        --pico-contrast-hover: #FFFFFF;
+        --pico-contrast-hover-border: #FFFFFF;
+        --pico-contrast-hover-background: #FFFFFF;
+        --pico-contrast-hover-underline: var(--pico-contrast-hover);
+        --pico-contrast-focus: #F2F3F533;
+        --pico-contrast-inverse: #0A0B0D;
+        --pico-primary: #FF7A4D;
+        --pico-primary-background: #FF5A26;
+        --pico-primary-border: #FF5A26;
+        --pico-primary-underline: #FF7A4D66;
+        --pico-primary-hover: #FF9C78;
+        --pico-primary-hover-background: #FF7444;
+        --pico-primary-hover-border: #FF7444;
+        --pico-primary-hover-underline: #FF9C78;
+        --pico-primary-focus: #FF5A2659;
+        --pico-primary-inverse: #0A0B0D;
+        --pico-secondary: #E7E8EA;
+        --pico-secondary-background: #1E2127;
+        --pico-secondary-border: #1E2127;
+        --pico-secondary-underline: #E7E8EA66;
+        --pico-secondary-hover: #FFFFFF;
+        --pico-secondary-hover-background: #2A2E35;
+        --pico-secondary-hover-border: #2A2E35;
+        --pico-secondary-hover-underline: #FFFFFF;
+        --pico-secondary-focus: #E7E8EA33;
+        --pico-secondary-inverse: #F2F3F5;
+        --pico-h1-color: #F2F3F5;
+        --pico-h2-color: #F2F3F5;
+        --pico-h3-color: #F2F3F5;
+        --pico-h4-color: #F2F3F5;
+        --pico-h5-color: #C9CCD1;
+        --pico-h6-color: #8D929B;
+        --pico-box-shadow: 0 1.25rem 2.5rem -1.5rem #000000CC;
+        --pico-dropdown-color: #C9CCD1;
+        --pico-dropdown-border-color: #24272D;
+        --pico-dropdown-background-color: #15171B;
+        --pico-dropdown-hover-background-color: #1E2127;
+        --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #000000E6;
+        --pico-modal-overlay-background-color: #000000CC;
+        --pico-code-background-color: #050607;
+        --pico-code-color: #C9CCD1;
+        --pico-form-element-background-color: #14161A;
+        --pico-form-element-border-color: #3A3E46;
+        --pico-form-element-color: #F2F3F5;
+        --pico-form-element-placeholder-color: #6E737C;
+        --pico-form-element-focus-color: #FF5A26;
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme=dark] {
+    --pico-font-family-sans-serif: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --pico-font-family-display: 'SF Pro Display', 'Segoe UI Variable Display', 'Helvetica Neue', Inter, system-ui, -apple-system, Arial, sans-serif;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pico-nav-breadcrumb-divider: '/';
+    --pico-block-spacing-vertical: 0;
+    --pico-nav-element-spacing-horizontal: 0.5rem;
+    --pico-nav-element-spacing-vertical: 0.75rem;
+    --pico-color: #C9CCD1;
+    --pico-background-color: #0A0B0D;
+    --pico-text-selection-color: #FF5A2659;
+    --pico-muted-color: #8D929B;
+    --pico-muted-border-color: #24272D;
+    --pico-muted-background-color: #14161A;
+    --pico-card-background-color: #15171B;
+    --pico-card-sectioning-background-color: #101215;
+    --pico-card-box-shadow: 0 1.25rem 2.5rem -1.5rem #000000CC;
+    --pico-contrast: #F2F3F5;
+    --pico-contrast-border: #F2F3F5;
+    --pico-contrast-background: #F2F3F5;
+    --pico-contrast-underline: var(--pico-contrast);
+    --pico-contrast-hover: #FFFFFF;
+    --pico-contrast-hover-border: #FFFFFF;
+    --pico-contrast-hover-background: #FFFFFF;
+    --pico-contrast-hover-underline: var(--pico-contrast-hover);
+    --pico-contrast-focus: #F2F3F533;
+    --pico-contrast-inverse: #0A0B0D;
+    --pico-primary: #FF7A4D;
+    --pico-primary-background: #FF5A26;
+    --pico-primary-border: #FF5A26;
+    --pico-primary-underline: #FF7A4D66;
+    --pico-primary-hover: #FF9C78;
+    --pico-primary-hover-background: #FF7444;
+    --pico-primary-hover-border: #FF7444;
+    --pico-primary-hover-underline: #FF9C78;
+    --pico-primary-focus: #FF5A2659;
+    --pico-primary-inverse: #0A0B0D;
+    --pico-secondary: #E7E8EA;
+    --pico-secondary-background: #1E2127;
+    --pico-secondary-border: #1E2127;
+    --pico-secondary-underline: #E7E8EA66;
+    --pico-secondary-hover: #FFFFFF;
+    --pico-secondary-hover-background: #2A2E35;
+    --pico-secondary-hover-border: #2A2E35;
+    --pico-secondary-hover-underline: #FFFFFF;
+    --pico-secondary-focus: #E7E8EA33;
+    --pico-secondary-inverse: #F2F3F5;
+    --pico-h1-color: #F2F3F5;
+    --pico-h2-color: #F2F3F5;
+    --pico-h3-color: #F2F3F5;
+    --pico-h4-color: #F2F3F5;
+    --pico-h5-color: #C9CCD1;
+    --pico-h6-color: #8D929B;
+    --pico-box-shadow: 0 1.25rem 2.5rem -1.5rem #000000CC;
+    --pico-dropdown-color: #C9CCD1;
+    --pico-dropdown-border-color: #24272D;
+    --pico-dropdown-background-color: #15171B;
+    --pico-dropdown-hover-background-color: #1E2127;
+    --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #000000E6;
+    --pico-modal-overlay-background-color: #000000CC;
+    --pico-code-background-color: #050607;
+    --pico-code-color: #C9CCD1;
+    --pico-form-element-background-color: #14161A;
+    --pico-form-element-border-color: #3A3E46;
+    --pico-form-element-color: #F2F3F5;
+    --pico-form-element-placeholder-color: #6E737C;
+    --pico-form-element-focus-color: #FF5A26;
+    --pico-border-radius: 0.5rem;
+    color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+    :host,
+    :root {
+        --pico-font-size: 1.0625rem !important;
+    }
+}
+
+body {
+    background-color: var(--pico-background-color);
+    font-family: var(--pico-font-family-sans-serif);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+    outline: 0.1875rem solid var(--pico-primary-background);
+    outline-offset: 0.1875rem;
+}
+
+::selection {
+    background: var(--pico-text-selection-color);
+}
+
+:where(a:not([role=button]):not([role=menuitem])),
+:where(a:not([role=button]):not([role=menuitem]):visited) {
+    color: var(--pico-primary);
+    text-decoration-color: var(--pico-primary-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+:where(a:not([role=button]):not([role=menuitem]):hover) {
+    color: var(--pico-primary-hover);
+    text-decoration-color: currentColor;
+}
+
+.skip-link {
+    position: fixed;
+    inset-block-start: -10rem;
+    inset-inline-start: 1rem;
+    z-index: 1000;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+    font-weight: 700;
+}
+
+.skip-link:focus {
+    inset-block-start: 1rem;
+}
+
+/* Announcement bar in signal orange */
+
+.topbar {
+    color: #0B0D10;
+    background: #FF4D1A;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.topbar .container {
+    padding: 0.5rem 1rem;
+    text-align: center;
+}
+
+/* Header: ink bar with uppercase menu and a test drive button */
+
+body > header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 100;
+    border-bottom: 1px solid #FFFFFF14;
+    color: #F2F3F5;
+    background: #0B0D10;
+}
+
+body > header > nav {
+    max-width: 1440px;
+    margin: auto;
+    padding-block: 0.4rem;
+    padding-inline: 1rem;
+}
+
+nav ol:first-of-type,
+nav ul:first-of-type,
+nav ol:last-of-type,
+nav ul:last-of-type {
+    margin: 0;
+}
+
+header nav ol,
+header nav ul,
+header nav li {
+    margin: 0 var(--pico-nav-element-spacing-horizontal);
+}
+
+header nav > ul > li {
+    list-style: none;
+    padding: 0;
+}
+
+header nav .brand {
+    flex-grow: 1;
+}
+
+header nav .brand a,
+header nav .brand img {
+    display: flex;
+    align-items: center;
+    height: 3rem;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+}
+
+header nav .brand a {
+    color: #F2F3F5;
+    font-family: var(--pico-font-family-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+header nav a,
+header nav details.is-menu > summary:not([role]) {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: #C9CCD1;
+    background: transparent;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    list-style: none;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+header nav details.is-menu > summary:not([role])::after {
+    filter: invert(1);
+}
+
+header nav ul.menu > li:not(.booking, .login) > a:hover,
+header nav ul.menu > li:not(.booking, .login) > a:focus,
+header nav ul.menu > li:not(.booking, .login) > a.active,
+header nav details.is-menu > summary:not([role]):hover,
+header nav details.is-menu > summary:not([role]):focus,
+header nav details.is-menu[open] > summary:not([role]) {
+    border: 0;
+    box-shadow: inset 0 -2px 0 #FF4D1A;
+    color: #FFFFFF;
+    background: transparent;
+    text-decoration: none;
+}
+
+header nav details > summary + ul a {
+    color: var(--pico-dropdown-color);
+    letter-spacing: 0.04em;
+}
+
+header nav details > summary + ul a:hover,
+header nav details > summary + ul a:focus {
+    color: var(--pico-contrast);
+    background: var(--pico-dropdown-hover-background-color);
+}
+
+header nav ul.menu > li.booking {
+    order: 1;
+}
+
+header nav ul.menu > li.login {
+    order: 2;
+}
+
+header nav ul.menu > li.booking > a {
+    margin-inline-start: 0.75rem;
+    padding-inline: 1.25rem;
+    border-radius: var(--pico-border-radius);
+    color: #0B0D10;
+    background: #FF4D1A;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+header nav ul.menu > li.booking > a:hover,
+header nav ul.menu > li.booking > a:focus {
+    color: #0B0D10;
+    background: #FF7444;
+}
+
+header nav .phone a {
+    gap: 0.5rem;
+    color: #F2F3F5;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+header nav .phone a:hover,
+header nav .phone a:focus {
+    color: #FF7A4D;
+}
+
+header nav .phone svg {
+    color: #FF5A26;
+}
+
+header nav :is(.search, .login a) svg {
+    color: #F2F3F5;
+}
+
+header nav details summary::marker,
+header nav details summary::-webkit-details-marker {
+    display: none;
+}
+
+header nav details > summary + ul {
+    padding: 0.5rem;
+    border: 1px solid var(--pico-dropdown-border-color);
+    border-radius: var(--pico-border-radius);
+    box-shadow: var(--pico-dropdown-box-shadow);
+}
+
+header nav details > summary + ul.align {
+    inset-inline: auto;
+    width: auto;
+}
+
+header nav .menu-open,
+header nav .menu-close,
+header nav .sidebar-open,
+header nav .sidebar-close {
+    display: none;
+}
+
+header nav .menu-open button,
+header nav .menu-close button,
+header nav .sidebar-open button,
+header nav .sidebar-close button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.65rem;
+    border: 0;
+    border-radius: var(--pico-border-radius);
+    color: #F2F3F5;
+    background: transparent;
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+    header nav a,
+    header nav details.is-menu > summary:not([role]) {
+        padding-inline: 0.5rem;
+    }
+
+    header nav .phone span {
+        display: none;
+    }
+}
+
+@media (max-width: 991px) {
+    header nav .menu-open.show,
+    header nav .menu-close.show {
+        display: flex;
+    }
+
+    header nav .menu {
+        display: none;
+    }
+
+    header nav .phone a {
+        padding: 0.6rem;
+    }
+
+    header nav .phone span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    header nav.small {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0.75rem 1rem;
+        overflow-y: auto;
+        background: #0B0D10;
+    }
+
+    header nav.small .menu {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 1.5rem;
+    }
+
+    header nav .menu li {
+        width: 100%;
+        padding: 0 1rem;
+    }
+
+    header nav.small .menu > li > a,
+    header nav.small .menu > li > details > summary {
+        padding-block: 0.9rem;
+        border-bottom: 1px solid #FFFFFF14;
+        color: #F2F3F5;
+        font-family: var(--pico-font-family-display);
+        font-size: 1.6rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        text-transform: none;
+    }
+
+    header nav.small .menu > li:not(.booking, .login) > a.active {
+        box-shadow: none;
+        color: #FF7A4D;
+    }
+
+    header nav.small .menu > li.booking > a {
+        justify-content: center;
+        margin: 1.5rem 0 0;
+        border: 0;
+        color: #0B0D10;
+        font-family: var(--pico-font-family-sans-serif);
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    header nav .menu ul {
+        position: relative;
+        display: block;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    header nav.small .menu ul a {
+        color: #C9CCD1;
+    }
+
+    header nav.small .menu details > summary {
+        display: flex;
+        align-items: center;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    header nav.small .menu details > summary::after {
+        content: "";
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        margin-inline-start: 0.375rem;
+        background-image: var(--pico-icon-chevron);
+        background-position: center;
+        background-size: 1rem auto;
+        background-repeat: no-repeat;
+    }
+
+    header nav.small .menu details[open] > summary::after {
+        transform: rotate(0.5turn);
+    }
+}
+
+nav.breadcrumb {
+    padding-block-start: 1.5rem;
+    background: var(--pico-background-color);
+}
+
+nav.breadcrumb > ul {
+    max-width: 1320px;
+    margin: auto;
+    padding-inline: 1rem;
+}
+
+nav.breadcrumb li,
+nav.breadcrumb a {
+    color: var(--pico-muted-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Typography: tight display headlines with a signal orange label line */
+
+.container {
+    max-width: 1320px !important;
+}
+
+.cms-text {
+    white-space: pre-line;
+}
+
+.cms-text :is(p, li) {
+    color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--pico-h1-color);
+    font-family: var(--pico-font-family-display);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+}
+
+:is(h1, h2, h3, h4) em {
+    color: var(--pico-primary);
+    font-style: normal;
+}
+
+h1 {
+    font-size: clamp(2.75rem, 6.5vw, 5.75rem);
+}
+
+h2 {
+    margin-bottom: 2.75rem;
+    font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+}
+
+/* Short orange line above section headlines */
+.container > h2::before,
+.vehicles-head .title::before {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 0.1875rem;
+    margin-bottom: 1.5rem;
+    background: var(--pico-primary-background);
+}
+
+.vehicles-head .subtitle + .title::before {
+    display: none;
+}
+
+h3 {
+    font-size: clamp(1.35rem, 2.1vw, 1.7rem);
+    letter-spacing: -0.02em;
+}
+
+h4,
+h5,
+h6 {
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+}
+
+.cms-text :is(h2, h3, h4) {
+    margin-top: 1.5em;
+}
+
+.cms-text :is(h2, h3, h4)::before {
+    display: none;
+}
+
+img {
+    border-radius: var(--pico-border-radius);
+}
+
+hr {
+    border-top: 1px solid var(--pico-muted-border-color);
+}
+
+mark {
+    padding: 0 0.25em;
+    border-radius: 0.2em;
+    color: #0B0D10;
+    background: #FF4D1A40;
+}
+
+/* Buttons: signal orange first, outlined ink for the others */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    margin: 0.35rem 0;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--pico-contrast);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-contrast);
+    background: transparent;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    border-color: var(--pico-contrast);
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+    text-decoration: none;
+}
+
+.btn:first-child,
+.btn-primary {
+    border-color: var(--pico-primary-background);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+}
+
+.btn:first-child::after,
+.btn-primary::after {
+    content: "\2192";
+    content: "\2192" / "";
+    font-size: 1.1em;
+    letter-spacing: 0;
+}
+
+[dir=rtl] .btn:first-child::after,
+[dir=rtl] .btn-primary::after {
+    content: "\2190";
+    content: "\2190" / "";
+}
+
+.btn:first-child:hover,
+.btn:first-child:focus-visible,
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    border-color: var(--pico-primary-hover-background);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover-background);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn,
+    header nav a {
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:first-child::after,
+    .btn-primary::after {
+        transition: translate 0.2s ease;
+    }
+
+    .btn:first-child:hover::after,
+    .btn-primary:hover::after {
+        translate: 0.2rem 0;
+    }
+
+    [dir=rtl] .btn:first-child:hover::after,
+    [dir=rtl] .btn-primary:hover::after {
+        translate: -0.2rem 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+.file,
+.audio,
+.image,
+.video {
+    display: block;
+    max-width: 100%;
+    margin: auto;
+    text-align: center;
+}
+
+/* Showroom address, opening hours and brands in the bottom footer */
+
+body > footer.bottom {
+    --pico-color: #A7ACB4;
+    margin: 0;
+    border-top: 1px solid #FFFFFF14;
+    color: #A7ACB4;
+    background-color: #0B0D10;
+    font-size: calc(var(--pico-font-size) * 0.85);
+}
+
+body > footer.bottom .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem 3rem;
+    max-width: calc(1320px + 2rem) !important;
+    padding: 3.5rem 1rem 2rem;
+}
+
+body > footer.bottom :is(.visit, .hours, .brands) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    font-style: normal;
+}
+
+body > footer.bottom .label {
+    margin-bottom: 0.75rem;
+    color: #FF7A4D;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+body > footer.bottom .visit > span:nth-child(2) {
+    color: #F2F3F5;
+    font-weight: 600;
+}
+
+body > footer.bottom .hours dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.125rem 1.5rem;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+body > footer.bottom .hours :is(dt, dd) {
+    margin: 0;
+    color: #A7ACB4;
+    font-weight: 400;
+}
+
+body > footer.bottom .hours dt {
+    text-transform: capitalize;
+}
+
+body > footer.bottom .brands {
+    max-width: 22rem;
+}
+
+body > footer.bottom .brands ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+}
+
+body > footer.bottom .brands li {
+    margin: 0;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid #FFFFFF26;
+    border-radius: var(--pico-border-radius);
+    color: #F2F3F5;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    list-style: none;
+}
+
+body > footer.bottom .notice {
+    flex-basis: 100%;
+    margin: 0;
+    color: #8D929B;
+    font-size: 0.85em;
+}
+
+body > footer.bottom .copyright {
+    flex-basis: 100%;
+    order: 1;
+    padding-top: 1.25rem;
+    border-top: 1px solid #FFFFFF14;
+    color: #8D929B;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+}
+
+body > footer.bottom a {
+    color: #F2F3F5;
+    text-decoration-color: #FF5A2680;
+}
+
+body > footer.bottom a:hover {
+    color: #FF7A4D;
+}
+
+/* Call and test drive buttons on phones */
+
+.action-bar {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    body:has(.action-bar) {
+        padding-bottom: 4.75rem;
+    }
+
+    .action-bar {
+        position: fixed;
+        z-index: 90;
+        inset-inline: 0;
+        bottom: 0;
+        display: flex;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border-top: 1px solid #FFFFFF14;
+        background: #0B0D10;
+    }
+
+    .action-bar a {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0.625rem 1rem;
+        border: 1px solid #FF4D1A;
+        border-radius: var(--pico-border-radius);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-decoration: none;
+        text-transform: uppercase;
+    }
+
+    .action-bar .call,
+    .action-bar .call:hover {
+        color: #F2F3F5;
+        background: transparent;
+    }
+
+    .action-bar .booking,
+    .action-bar .booking:hover {
+        color: #0B0D10;
+        background: #FF4D1A;
+    }
+}
+
+/* Skip rendering off-screen sections */
+
+.cms-content[data-section="main"] > * + * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--cms-content-size, 40rem);
+}

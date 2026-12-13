@@ -180,12 +180,6 @@ msgstr "Mã bưu điện của bất động sản"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Giá"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Giá mua hoặc giá thuê của bất động sản"
@@ -219,12 +213,6 @@ msgstr "Tuần"
 msgctxt "op"
 msgid "Year"
 msgstr "Năm"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Trạng thái"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Hiển thị các bất động sản dưới dạng thẻ hoặc danh s
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Hiển thị bộ lọc"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Cho phép khách truy cập lọc các bất động sản"
@@ -507,15 +489,3 @@ msgstr "Số lượng bất động sản tối đa hiển thị cùng lúc"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Giao diện"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Phông chữ tiêu đề"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Danh sách phông chữ phân tách bằng dấu phẩy dùng cho tiêu đề"

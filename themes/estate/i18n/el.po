@@ -180,12 +180,6 @@ msgstr "Ταχυδρομικός κώδικας του ακινήτου"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Τιμή"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Τιμή αγοράς ή ενοίκιο του ακινήτου"
@@ -219,12 +213,6 @@ msgstr "Εβδομάδα"
 msgctxt "op"
 msgid "Year"
 msgstr "Έτος"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Κατάσταση"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Εμφάνιση των ακινήτων ως κάρτες ή ως συ�
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Εμφάνιση φίλτρων"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Να επιτρέπεται στους επισκέπτες να φιλτράρουν τα ακίνητα"
@@ -507,15 +489,3 @@ msgstr "Μέγιστος αριθμός ακινήτων που εμφανίζο
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Θέμα"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Γραμματοσειρά επικεφαλίδων"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Λίστα γραμματοσειρών χωρισμένων με κόμμα που χρησιμοποιούνται για επικεφαλίδες"

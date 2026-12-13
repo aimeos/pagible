@@ -180,12 +180,6 @@ msgstr "מיקוד הנכס"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "מחיר"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "מחיר הרכישה או שכר הדירה של הנכס"
@@ -219,12 +213,6 @@ msgstr "שבוע"
 msgctxt "op"
 msgid "Year"
 msgstr "שנה"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "סטטוס"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "הצג את הנכסים ככרטיסים או כרשימה קומפקט
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "הצגת מסננים"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "אפשר למבקרים לסנן את הנכסים"
@@ -507,15 +489,3 @@ msgstr "המספר המרבי של נכסים המוצגים בבת אחת"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "ערכת נושא"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "גופן הכותרות"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "רשימת גופנים מופרדים בפסיקים המשמשים לכותרות"

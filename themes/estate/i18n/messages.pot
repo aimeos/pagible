@@ -179,12 +179,6 @@ msgstr ""
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr ""
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr ""
@@ -217,12 +211,6 @@ msgstr ""
 #: schema.json
 msgctxt "op"
 msgid "Year"
-msgstr ""
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
 msgstr ""
 
 #. content.property.status
@@ -473,12 +461,6 @@ msgstr ""
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr ""
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr ""
@@ -505,16 +487,4 @@ msgstr ""
 #: schema.json
 msgctxt "st"
 msgid "estate::theme"
-msgstr ""
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr ""
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
 msgstr ""

@@ -1,1 +1,1 @@
-{"sl":{"Address":{"fn":"Naslov"},"Cuisines":{"fn":"Kuhinje"},"Service area":{"fn":"Območje delovanja"},"Menu page":{"fn":"Stran z jedilnikom"},"Page or link to the menu":{"fh":"Stran ali povezava do jedilnika"},"street::theme":{"st":"Tema"},"--pico-font-family-display":{"fn":"Pisava naslovov"},"Comma separated list of fonts used for headlines":{"fh":"Seznam pisav, ločenih z vejico, uporabljenih za naslove"}}}
+{"sl":{"Address":{"fn":"Naslov"},"Page or link to the menu":{"fh":"Stran ali povezava do jedilnika"},"street::theme":{"st":"Tema"}}}

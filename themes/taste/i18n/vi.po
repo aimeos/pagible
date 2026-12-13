@@ -17,21 +17,9 @@ msgstr "Tên nhà hàng"
 
 #. config.restaurant.cuisine
 #: schema.json
-msgctxt "fn"
-msgid "Cuisines"
-msgstr "Loại ẩm thực"
-
-#. config.restaurant.cuisine
-#: schema.json
 msgctxt "fh"
 msgid "Comma separated list of the cuisines served, e.g. Italian, Vegan"
 msgstr "Danh sách các loại ẩm thực được phục vụ, phân tách bằng dấu phẩy, ví dụ Ý, thuần chay"
-
-#. config.restaurant.menu
-#: schema.json
-msgctxt "fn"
-msgid "Menu page"
-msgstr "Trang thực đơn"
 
 #. config.restaurant.menu
 #: schema.json

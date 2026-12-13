@@ -33,36 +33,6 @@ msgctxt "op"
 msgid "Nail salon"
 msgstr "Tiệm làm móng"
 
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
-msgid "Hair salon"
-msgstr "Salon tóc"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "Địa chỉ email cho lịch hẹn, thẻ quà tặng và báo chí"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "Ghi chú ngắn ở đầu mỗi trang, ví dụ: Khách hàng mới được tư vấn miễn phí"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "Liên kết đến trang đặt lịch hẹn, hiển thị dưới dạng nút ở đầu trang"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "Ghi chú ngắn ở chân trang, ví dụ: Vui lòng hủy lịch ít nhất 24 giờ trước giờ hẹn."
-
 #. config.theme
 #: schema.json
 msgctxt "st"

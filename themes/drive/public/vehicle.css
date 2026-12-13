@@ -1,0 +1,249 @@
+/**
+ * Drive Theme - Vehicle detail page with gallery, price summary, facts, equipment and enquiry form
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.vehicle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+}
+
+.vehicle-gallery,
+.vehicle-summary,
+.vehicle-details {
+    width: 100%;
+    max-width: 52rem;
+    margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+    .vehicle {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+        gap: 3rem;
+    }
+
+    .vehicle-summary {
+        grid-row: span 2;
+    }
+
+    .vehicle-contact {
+        grid-column: 1 / -1;
+    }
+}
+
+.vehicle-gallery {
+    overflow: hidden;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-muted-background-color);
+}
+
+.vehicle-gallery img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.vehicle-summary {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+}
+
+.vehicle-status {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: calc(var(--pico-border-radius) * 0.6);
+    color: #0B0D10;
+    background: #FF4D1A;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.vehicle-status:is(.status-sold, .status-reserved) {
+    color: #FFFFFF;
+    background: #0B0D10E6;
+}
+
+.vehicle-summary .make {
+    margin-bottom: 0.4rem;
+    color: var(--pico-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.vehicle-summary .title {
+    margin-bottom: 0.5rem;
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.vehicle-summary .trim {
+    margin-bottom: 0;
+    color: var(--pico-muted-color);
+}
+
+.vehicle-summary .price {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--pico-muted-border-color);
+    line-height: 1.15;
+}
+
+.vehicle-summary .amount {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(2rem, 3.2vw, 2.6rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.vehicle-summary .regular {
+    color: var(--pico-muted-color);
+    font-size: 0.9rem;
+}
+
+.vehicle-summary .regular .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.vehicle-summary .rate {
+    color: var(--pico-primary);
+    font-weight: 600;
+}
+
+.vehicle-summary .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 1.5rem 0 0;
+    overflow: hidden;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-muted-border-color);
+}
+
+.vehicle-summary .facts > div {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    background: var(--pico-card-background-color);
+}
+
+.vehicle-summary .facts dt {
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.vehicle-summary .facts dd {
+    margin: 0.15rem 0 0;
+    color: var(--pico-contrast);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.vehicle-summary .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.vehicle-summary .actions .btn {
+    flex: 1 1 12rem;
+    margin: 0;
+}
+
+.vehicle-summary .reference {
+    margin: 1.25rem 0 0;
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+}
+
+.vehicle-details section + section {
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--pico-muted-border-color);
+}
+
+.vehicle-details h2 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+.vehicle-details .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.vehicle-details .equipment ul {
+    columns: 2 14rem;
+    column-gap: 2rem;
+    padding: 0;
+}
+
+.vehicle-details .equipment li {
+    break-inside: avoid;
+    padding-inline-start: 1.5rem;
+    list-style: none;
+    position: relative;
+}
+
+.vehicle-details .equipment li::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0.6em;
+    inset-inline-start: 0;
+    width: 0.75rem;
+    height: 0.125rem;
+    background: var(--pico-primary-background);
+}
+
+.vehicle-details .technical dl {
+    margin: 0;
+}
+
+.vehicle-details .technical dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+}
+
+.vehicle-details .technical dt {
+    margin: 0;
+    color: var(--pico-muted-color);
+}
+
+.vehicle-details .technical dd {
+    margin: 0;
+    color: var(--pico-contrast);
+    font-weight: 600;
+    text-align: end;
+}
+
+.vehicle-contact {
+    padding-top: 1rem;
+}

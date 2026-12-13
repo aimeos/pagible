@@ -33,36 +33,6 @@ msgctxt "op"
 msgid "Nail salon"
 msgstr "Körömszalon"
 
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
-msgid "Hair salon"
-msgstr "Fodrászszalon"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "E-mail-cím időpontokhoz, ajándékkártyákhoz és sajtóhoz"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "Rövid üzenet minden oldal tetején, pl. Új vendégeknek ingyenes konzultáció"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "Link az időpontfoglalási oldalra, gombként jelenik meg a fejlécben"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "Rövid üzenet a láblécben, pl. Kérjük, legalább 24 órával előtte mondja le az időpontját."
-
 #. config.theme
 #: schema.json
 msgctxt "st"

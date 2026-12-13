@@ -180,12 +180,6 @@ msgstr "លេខកូដប្រៃសណីយ៍របស់អចលនទ
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "តម្លៃ"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "តម្លៃទិញ ឬថ្លៃជួលអចលនទ្រព្យ"
@@ -219,12 +213,6 @@ msgstr "សប្តាហ៍"
 msgctxt "op"
 msgid "Year"
 msgstr "ឆ្នាំ"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "ស្ថានភាព"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "បង្ហាញអចលនទ្រព្យជាកាត ឬជ�
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "បង្ហាញតម្រង"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "អនុញ្ញាតឱ្យអ្នកទស្សនាត្រងអចលនទ្រព្យ"
@@ -507,15 +489,3 @@ msgstr "ចំនួនអចលនទ្រព្យអតិបរមាដែ
 msgctxt "st"
 msgid "estate::theme"
 msgstr "រចនាប័ទ្ម"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "ពុម្ពអក្សរចំណងជើង"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "បញ្ជីពុម្ពអក្សរដែលប្រើសម្រាប់ចំណងជើង បំបែកដោយសញ្ញាក្បៀស"

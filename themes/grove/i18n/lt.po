@@ -47,12 +47,6 @@ msgstr "Kita sodo įmonė"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Aptarnavimo zona"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "Gyvenvietės ir rajonai, kuriuose dirbate, atskirti kableliais; rodomi viršutinėje juostoje ir poraštėje"

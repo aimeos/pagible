@@ -180,12 +180,6 @@ msgstr "房源的邮政编码"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "价格"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "房源的购买价格或租金"
@@ -219,12 +213,6 @@ msgstr "周"
 msgctxt "op"
 msgid "Year"
 msgstr "年"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "状态"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "将房源显示为卡片或紧凑列表"
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "显示筛选"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "允许访客筛选房源"
@@ -507,15 +489,3 @@ msgstr "一次显示的最大房源数"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "主题"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "标题字体"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "用于标题的逗号分隔字体列表"

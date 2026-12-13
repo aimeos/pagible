@@ -180,12 +180,6 @@ msgstr "매물의 우편번호"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "가격"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "매물의 매매가 또는 임대료"
@@ -219,12 +213,6 @@ msgstr "주"
 msgctxt "op"
 msgid "Year"
 msgstr "연"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "상태"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "매물을 카드 또는 간결한 목록으로 표시"
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "필터 표시"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "방문자가 매물을 필터링할 수 있도록 허용"
@@ -507,15 +489,3 @@ msgstr "한 번에 표시할 매물의 최대 수"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "테마"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "제목 글꼴"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "제목에 사용할 쉼표로 구분된 글꼴 목록"

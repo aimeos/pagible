@@ -47,12 +47,6 @@ msgstr "Doanh nghiệp sân vườn khác"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "Khu vực phục vụ"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "Các thị trấn và khu vực bạn phục vụ, phân cách bằng dấu phẩy, hiển thị ở thanh trên cùng và chân trang"

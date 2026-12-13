@@ -101,6 +101,21 @@
     <testsuite name="Street">
       <directory>./themes/street/tests/</directory>
     </testsuite>
+    <testsuite name="Feast">
+      <directory>./themes/feast/tests/</directory>
+    </testsuite>
+    <testsuite name="Bloom">
+      <directory>./themes/bloom/tests/</directory>
+    </testsuite>
+    <testsuite name="Drive">
+      <directory>./themes/drive/tests/</directory>
+    </testsuite>
+    <testsuite name="Axis">
+      <directory>./themes/axis/tests/</directory>
+    </testsuite>
+    <testsuite name="Fade">
+      <directory>./themes/fade/tests/</directory>
+    </testsuite>
     <testsuite name="Search">
       <directory>./search/tests/</directory>
     </testsuite>

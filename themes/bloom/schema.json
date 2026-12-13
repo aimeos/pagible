@@ -1,0 +1,455 @@
+{
+    "label": "Bloom",
+    "description": "Fresh florist and flower shop design with cream, blush and forest green colors, serif headlines with italic rose accents, arched photo frames, large product images and seasonal offers with reduced prices",
+    "maintainer": "Aimeos",
+    "email": "info@aimeos.org",
+    "website": "https://pagible.com",
+    "types": {
+        "page": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        },
+        "docs": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        },
+        "blog": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        }
+    },
+    "content": {
+        "offers": {
+            "label": "Offers",
+            "group": "content",
+            "description": "Large product photos with prices, reduced prices, sale badges and an end date for seasonal offers",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M5.5 7A1.5 1.5 0 0 1 4 5.5A1.5 1.5 0 0 1 5.5 4A1.5 1.5 0 0 1 7 5.5A1.5 1.5 0 0 1 5.5 7M21.41 11.58L12.41 2.58C12.05 2.22 11.55 2 11 2H4C2.89 2 2 2.89 2 4V11C2 11.55 2.22 12.05 2.59 12.41L11.58 21.41C11.95 21.77 12.45 22 13 22C13.55 22 14.05 21.77 14.41 21.41L21.41 14.41C21.78 14.05 22 13.55 22 13C22 12.44 21.77 11.94 21.41 11.58Z\"/></svg>",
+            "fields": {
+                "subtitle": {
+                    "type": "string",
+                    "hint": "Short line above the headline, e.g. the season or occasion",
+                    "max": 80
+                },
+                "title": {
+                    "type": "string",
+                    "hint": "Optional headline shown above the offers",
+                    "max": 100
+                },
+                "text": {
+                    "type": "markdown",
+                    "hint": "Optional introduction shown below the headline"
+                },
+                "layout": {
+                    "type": "select",
+                    "hint": "Show all offers in a grid or the first offer as a large feature",
+                    "default": "grid",
+                    "options": [
+                        {
+                            "value": "grid",
+                            "label": "Grid"
+                        },
+                        {
+                            "value": "feature",
+                            "label": "Feature"
+                        }
+                    ]
+                },
+                "currency": {
+                    "type": "string",
+                    "translate": false,
+                    "default": "EUR",
+                    "min": 3,
+                    "max": 3,
+                    "pattern": "^[A-Z]{3}$",
+                    "placeholder": "EUR",
+                    "uppercase": true,
+                    "required": true,
+                    "label": "Currency",
+                    "hint": "Three letter ISO currency code, e.g. EUR or USD"
+                },
+                "items": {
+                    "type": "items",
+                    "label": "Offers",
+                    "hint": "Products offered, expired offers are hidden automatically",
+                    "required": true,
+                    "max": 24,
+                    "item": {
+                        "file": {
+                            "type": "image",
+                            "label": "image",
+                            "hint": "Large photo of the product, portrait format works best",
+                            "required": true
+                        },
+                        "name": {
+                            "type": "string",
+                            "label": "Product",
+                            "hint": "Name of the product, e.g. a bouquet or plant",
+                            "required": true,
+                            "max": 80
+                        },
+                        "text": {
+                            "type": "string",
+                            "label": "Description",
+                            "hint": "Short description of the flowers, size or care",
+                            "max": 200
+                        },
+                        "price": {
+                            "type": "number",
+                            "label": "Price",
+                            "hint": "Current price of the product",
+                            "min": 0,
+                            "required": true,
+                            "translate": false
+                        },
+                        "regular": {
+                            "type": "number",
+                            "label": "Regular price",
+                            "hint": "Former price shown crossed out, leave empty if not reduced",
+                            "min": 0,
+                            "translate": false
+                        },
+                        "unit": {
+                            "type": "string",
+                            "label": "Price unit",
+                            "hint": "Unit shown next to the price, e.g. per bunch or per stem",
+                            "max": 30
+                        },
+                        "badge": {
+                            "type": "string",
+                            "label": "Badge",
+                            "hint": "Short label on the photo, e.g. New or -20%",
+                            "max": 20
+                        },
+                        "until": {
+                            "type": "date",
+                            "label": "Offer ends",
+                            "hint": "Last day of the offer, the offer is hidden afterwards"
+                        },
+                        "url": {
+                            "type": "url",
+                            "hint": "Page or link to order the product",
+                            "rel": true
+                        },
+                        "button": {
+                            "type": "string",
+                            "label": "Button text",
+                            "hint": "Text of the order button, e.g. Order now",
+                            "max": 40
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "config": {
+        "florist": {
+            "group": "basic",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 22A9 9 0 0 0 21 13A9 9 0 0 0 12 22M5.6 10.25A2.5 2.5 0 0 0 8.1 12.75C8.63 12.75 9.11 12.59 9.5 12.31V12.5A2.5 2.5 0 0 0 12 15A2.5 2.5 0 0 0 14.5 12.5V12.31C14.89 12.59 15.37 12.75 15.9 12.75A2.5 2.5 0 0 0 18.4 10.25C18.4 9.25 17.81 8.4 16.97 8C17.81 7.6 18.4 6.74 18.4 5.75A2.5 2.5 0 0 0 15.9 3.25C15.37 3.25 14.89 3.4 14.5 3.69V3.5A2.5 2.5 0 0 0 12 1A2.5 2.5 0 0 0 9.5 3.5V3.69C9.11 3.4 8.63 3.25 8.1 3.25A2.5 2.5 0 0 0 5.6 5.75C5.6 6.74 6.19 7.6 7.03 8C6.19 8.4 5.6 9.25 5.6 10.25M12 5.5A2.5 2.5 0 0 1 14.5 8A2.5 2.5 0 0 1 12 10.5A2.5 2.5 0 0 1 9.5 8A2.5 2.5 0 0 1 12 5.5M3 13A9 9 0 0 0 12 22A9 9 0 0 0 3 13Z\"/></svg>",
+            "fields": {
+                "name": {
+                    "type": "string",
+                    "hint": "Name of the flower shop",
+                    "required": true
+                },
+                "street-address": {
+                    "type": "string",
+                    "label": "Street address",
+                    "hint": "Street and house number",
+                    "required": true
+                },
+                "postal-code": {
+                    "type": "string",
+                    "label": "Postal code",
+                    "hint": "Postal code of the business",
+                    "required": true
+                },
+                "locality": {
+                    "type": "string",
+                    "label": "City",
+                    "hint": "City the business is located in",
+                    "required": true
+                },
+                "country": {
+                    "type": "string",
+                    "label": "Country code",
+                    "hint": "Two letter ISO country code, e.g. DE or US",
+                    "default": "DE",
+                    "min": 2,
+                    "max": 2,
+                    "uppercase": true,
+                    "required": true
+                },
+                "telephone": {
+                    "type": "string",
+                    "hint": "Phone number in international format, also used by the call button",
+                    "required": true
+                },
+                "email": {
+                    "type": "string",
+                    "hint": "Email address for orders, weddings and events"
+                },
+                "announcement": {
+                    "type": "string",
+                    "label": "Announcement",
+                    "hint": "Short note shown at the top of every page, e.g. Same-day delivery for orders until 12 noon"
+                },
+                "order": {
+                    "type": "string",
+                    "label": "Order link",
+                    "hint": "Link to the shop or order page, shown as a button in the header"
+                },
+                "area": {
+                    "type": "string",
+                    "label": "Delivery area",
+                    "hint": "Comma separated list of towns or districts you deliver to"
+                },
+                "price-range": {
+                    "type": "string",
+                    "label": "Price range",
+                    "hint": "Price level of the business, e.g. $$ or €€"
+                },
+                "notice": {
+                    "type": "string",
+                    "label": "Notice",
+                    "hint": "Short note shown in the footer, e.g. Orders for Mother's Day until Friday noon."
+                },
+                "action-bar": {
+                    "type": "switch",
+                    "label": "Action bar",
+                    "hint": "Show call and order buttons at the bottom of the screen on phones",
+                    "default": true
+                },
+                "hours": {
+                    "type": "items",
+                    "label": "Opening hours",
+                    "hint": "Opening hours for each day of the week",
+                    "identity": "id",
+                    "item": {
+                        "day": {
+                            "type": "select",
+                            "hint": "Day of the week",
+                            "options": [
+                                {
+                                    "value": "Monday",
+                                    "label": "Monday"
+                                },
+                                {
+                                    "value": "Tuesday",
+                                    "label": "Tuesday"
+                                },
+                                {
+                                    "value": "Wednesday",
+                                    "label": "Wednesday"
+                                },
+                                {
+                                    "value": "Thursday",
+                                    "label": "Thursday"
+                                },
+                                {
+                                    "value": "Friday",
+                                    "label": "Friday"
+                                },
+                                {
+                                    "value": "Saturday",
+                                    "label": "Saturday"
+                                },
+                                {
+                                    "value": "Sunday",
+                                    "label": "Sunday"
+                                }
+                            ]
+                        },
+                        "opens": {
+                            "type": "string",
+                            "hint": "Opening time in 24 hour format, e.g. 07:30",
+                            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                        },
+                        "closes": {
+                            "type": "string",
+                            "hint": "Closing time in 24 hour format, e.g. 17:00",
+                            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                        }
+                    }
+                }
+            }
+        },
+        "theme": {
+            "group": "theme",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 22A9 9 0 0 0 21 13A9 9 0 0 0 12 22M5.6 10.25A2.5 2.5 0 0 0 8.1 12.75C8.63 12.75 9.11 12.59 9.5 12.31V12.5A2.5 2.5 0 0 0 12 15A2.5 2.5 0 0 0 14.5 12.5V12.31C14.89 12.59 15.37 12.75 15.9 12.75A2.5 2.5 0 0 0 18.4 10.25C18.4 9.25 17.81 8.4 16.97 8C17.81 7.6 18.4 6.74 18.4 5.75A2.5 2.5 0 0 0 15.9 3.25C15.37 3.25 14.89 3.4 14.5 3.69V3.5A2.5 2.5 0 0 0 12 1A2.5 2.5 0 0 0 9.5 3.5V3.69C9.11 3.4 8.63 3.25 8.1 3.25A2.5 2.5 0 0 0 5.6 5.75C5.6 6.74 6.19 7.6 7.03 8C6.19 8.4 5.6 9.25 5.6 10.25M12 5.5A2.5 2.5 0 0 1 14.5 8A2.5 2.5 0 0 1 12 10.5A2.5 2.5 0 0 1 9.5 8A2.5 2.5 0 0 1 12 5.5M3 13A9 9 0 0 0 12 22A9 9 0 0 0 3 13Z\"/></svg>",
+            "fields": {
+                "--pico-font-family-sans-serif": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for the text",
+                    "default": "'Avenir Next', Avenir, 'Segoe UI', system-ui, -apple-system, sans-serif"
+                },
+                "--pico-font-family-display": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for headlines",
+                    "default": "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif"
+                },
+                "--pico-color": {
+                    "type": "color",
+                    "hint": "Default text color",
+                    "default": "#3D3431"
+                },
+                "--pico-background-color": {
+                    "type": "color",
+                    "hint": "Background color of the pages",
+                    "default": "#FBF7F2"
+                },
+                "--pico-text-selection-color": {
+                    "type": "color",
+                    "hint": "Background color of selected text",
+                    "default": "#F2C9C499"
+                },
+                "--pico-contrast": {
+                    "type": "color",
+                    "hint": "Color of elements with strong contrast to the background",
+                    "default": "#1F3B2D"
+                },
+                "--pico-contrast-hover": {
+                    "type": "color",
+                    "hint": "Contrast color when hovering or focusing an element",
+                    "default": "#152A20"
+                },
+                "--pico-contrast-inverse": {
+                    "type": "color",
+                    "hint": "Text color on elements using the contrast color",
+                    "default": "#FBF7F2"
+                },
+                "--pico-primary": {
+                    "type": "color",
+                    "hint": "Main brand color used for links and buttons",
+                    "default": "#A63D52"
+                },
+                "--pico-primary-background": {
+                    "type": "color",
+                    "hint": "Background color of primary buttons and highlights",
+                    "default": "#A63D52"
+                },
+                "--pico-primary-hover": {
+                    "type": "color",
+                    "hint": "Primary color when hovering or focusing an element",
+                    "default": "#8A3043"
+                },
+                "--pico-primary-hover-background": {
+                    "type": "color",
+                    "hint": "Primary background color when hovering or focusing an element",
+                    "default": "#8A3043"
+                },
+                "--pico-secondary": {
+                    "type": "color",
+                    "hint": "Additional color used for less important links and buttons",
+                    "default": "#F2C9C4"
+                },
+                "--pico-secondary-background": {
+                    "type": "color",
+                    "hint": "Background color of secondary buttons",
+                    "default": "#F2C9C4"
+                },
+                "--pico-secondary-hover": {
+                    "type": "color",
+                    "hint": "Secondary color when hovering or focusing an element",
+                    "default": "#ECB7B0"
+                },
+                "--pico-secondary-hover-background": {
+                    "type": "color",
+                    "hint": "Secondary background color when hovering or focusing an element",
+                    "default": "#ECB7B0"
+                },
+                "--pico-border-radius": {
+                    "type": "string",
+                    "hint": "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners",
+                    "default": "1rem"
+                },
+                "--pico-nav-breadcrumb-divider": {
+                    "type": "string",
+                    "hint": "Character shown between the breadcrumb links",
+                    "default": "·"
+                }
+            }
+        },
+        "theme-dark": {
+            "group": "theme",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z\" /></svg>",
+            "fields": {
+                "--pico-color": {
+                    "type": "color",
+                    "hint": "Default text color",
+                    "default": "#E9E2DA"
+                },
+                "--pico-background-color": {
+                    "type": "color",
+                    "hint": "Background color of the pages",
+                    "default": "#131B16"
+                },
+                "--pico-text-selection-color": {
+                    "type": "color",
+                    "hint": "Background color of selected text",
+                    "default": "#EFA3AE59"
+                },
+                "--pico-contrast": {
+                    "type": "color",
+                    "hint": "Color of elements with strong contrast to the background",
+                    "default": "#F5EEE6"
+                },
+                "--pico-contrast-hover": {
+                    "type": "color",
+                    "hint": "Contrast color when hovering or focusing an element",
+                    "default": "#FFFFFF"
+                },
+                "--pico-contrast-inverse": {
+                    "type": "color",
+                    "hint": "Text color on elements using the contrast color",
+                    "default": "#131B16"
+                },
+                "--pico-primary": {
+                    "type": "color",
+                    "hint": "Main brand color used for links and buttons",
+                    "default": "#EFA3AE"
+                },
+                "--pico-primary-background": {
+                    "type": "color",
+                    "hint": "Background color of primary buttons and highlights",
+                    "default": "#EFA3AE"
+                },
+                "--pico-primary-hover": {
+                    "type": "color",
+                    "hint": "Primary color when hovering or focusing an element",
+                    "default": "#F5BCC4"
+                },
+                "--pico-primary-hover-background": {
+                    "type": "color",
+                    "hint": "Primary background color when hovering or focusing an element",
+                    "default": "#F5BCC4"
+                },
+                "--pico-secondary": {
+                    "type": "color",
+                    "hint": "Additional color used for less important links and buttons",
+                    "default": "#F2C9C4"
+                },
+                "--pico-secondary-background": {
+                    "type": "color",
+                    "hint": "Background color of secondary buttons",
+                    "default": "#F2C9C4"
+                },
+                "--pico-secondary-hover": {
+                    "type": "color",
+                    "hint": "Secondary color when hovering or focusing an element",
+                    "default": "#F7DAD6"
+                },
+                "--pico-secondary-hover-background": {
+                    "type": "color",
+                    "hint": "Secondary background color when hovering or focusing an element",
+                    "default": "#F7DAD6"
+                }
+            }
+        }
+    }
+}

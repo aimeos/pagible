@@ -180,12 +180,6 @@ msgstr "Əmlakın poçt indeksi"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Qiymət"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Əmlakın alış qiyməti və ya icarə haqqı"
@@ -219,12 +213,6 @@ msgstr "Həftə"
 msgctxt "op"
 msgid "Year"
 msgstr "İl"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Vəziyyət"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Xüsusiyyətləri kartlar şəklində və ya yığcam siyahı şəklind�
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Filtrləri göstər"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Ziyarətçilərə əmlakları süzgəcləməyə icazə verin"
@@ -507,15 +489,3 @@ msgstr "Bir anda göstərilən əmlakların maksimum sayı"
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Mövzu"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Başlıq şrifti"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Başlıqlar üçün istifadə olunan şriftlərin vergüllə ayrılmış siyahısı"

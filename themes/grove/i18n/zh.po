@@ -47,12 +47,6 @@ msgstr "其他园艺企业"
 
 #. config.garden.areas
 #: schema.json
-msgctxt "fn"
-msgid "Service area"
-msgstr "服务区域"
-
-#. config.garden.areas
-#: schema.json
 msgctxt "fh"
 msgid "Towns and areas you work in, separated by commas, shown in the top bar and the footer"
 msgstr "您提供服务的城镇和区域，用逗号分隔，显示在顶部栏和页脚中"

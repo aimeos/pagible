@@ -1,0 +1,83 @@
+/**
+ * Feast Theme - Questions as rows between hairlines with fine ring toggles
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.questions .faqs {
+    max-width: 50rem;
+    display: grid;
+    margin: auto;
+}
+
+.questions details {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+}
+
+.questions details + details {
+    margin-top: -1px;
+}
+
+.questions summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 4.25rem;
+    padding: 1.1rem 1.5rem;
+    list-style: none;
+    cursor: pointer;
+}
+
+.questions summary::-webkit-details-marker {
+    display: none;
+}
+
+.questions summary::after {
+    display: none;
+}
+
+.questions summary h3 {
+    margin: 0;
+    color: var(--pico-contrast);
+    font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+    line-height: 1.3;
+    text-align: start;
+}
+
+.questions summary:hover h3 {
+    color: var(--pico-primary);
+}
+
+.questions summary svg {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.45rem;
+    border: 1px solid var(--pico-primary);
+    border-radius: 50%;
+    color: var(--pico-primary);
+}
+
+.questions details[open] summary svg {
+    rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .questions summary svg {
+        transition: rotate 0.25s ease;
+    }
+}
+
+.questions details .cms-text {
+    padding: 0 4.75rem 1.5rem 1.5rem;
+    color: var(--pico-muted-color);
+    line-height: 1.8;
+}
+
+.questions details .cms-text > :last-child {
+    margin-bottom: 0;
+}

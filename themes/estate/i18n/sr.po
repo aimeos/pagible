@@ -180,12 +180,6 @@ msgstr "Поштански број некретнине"
 
 #. content.property.price
 #: schema.json
-msgctxt "fn"
-msgid "Price"
-msgstr "Цена"
-
-#. content.property.price
-#: schema.json
 msgctxt "fh"
 msgid "Purchase price or rent of the property"
 msgstr "Куповна цена или закуп некретнине"
@@ -219,12 +213,6 @@ msgstr "Недеља"
 msgctxt "op"
 msgid "Year"
 msgstr "Година"
-
-#. content.property.status
-#: schema.json
-msgctxt "fn"
-msgid "Status"
-msgstr "Статус"
 
 #. content.property.status
 #: schema.json
@@ -474,12 +462,6 @@ msgstr "Прикажи својства као картице или као ко
 
 #. content.properties.filters
 #: schema.json
-msgctxt "fn"
-msgid "Show filters"
-msgstr "Прикажи филтере"
-
-#. content.properties.filters
-#: schema.json
 msgctxt "fh"
 msgid "Allow visitors to filter the properties"
 msgstr "Дозволите посетиоцима да филтрирају некретнине"
@@ -507,15 +489,3 @@ msgstr "Максималан број некретнина приказаних 
 msgctxt "st"
 msgid "estate::theme"
 msgstr "Тема"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Фонт наслова"
-
-#. config.theme.--pico-font-family-display
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Листа фонтова за наслове, раздвојених зарезом"
