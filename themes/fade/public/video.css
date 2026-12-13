@@ -1,0 +1,15 @@
+/**
+ * Fade Theme - Dark, vintage barbershop design with brass accents and a barber pole stripe
+
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.video video {
+    background-color: #24201C;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    filter: drop-shadow(0 1.5rem 3rem #00000066);
+    max-width: 100%;
+    display: block;
+    padding: 2rem;
+}

@@ -2226,6 +2226,7 @@ msgstr "Местоположение"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2288,6 +2289,7 @@ msgstr "Показване на филтри"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2311,6 +2313,7 @@ msgstr "Адрес"
 #. counsel::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2333,6 +2336,7 @@ msgstr "Улица и номер на сграда"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2355,6 +2359,7 @@ msgstr "Пощенски код"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2378,6 +2383,7 @@ msgstr "Пощенски код на фирмата"
 #. counsel::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2402,6 +2408,7 @@ msgstr "Град"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2424,6 +2431,7 @@ msgstr "Град, в който се намира фирмата"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2448,6 +2456,7 @@ msgstr "Код на държавата"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2472,6 +2481,7 @@ msgstr "Двубуквен ISO код на държавата, напр. DE ил
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2494,6 +2504,7 @@ msgstr "Телефон"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2509,6 +2520,7 @@ msgstr "Бележка"
 #. bloom::*
 #. brew::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2530,6 +2542,7 @@ msgstr "Работно време"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2552,6 +2565,7 @@ msgstr "Ден"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2574,6 +2588,7 @@ msgstr "Ден от седмицата"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2597,6 +2612,7 @@ msgstr "Понеделник"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2620,6 +2636,7 @@ msgstr "Вторник"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2643,6 +2660,7 @@ msgstr "Сряда"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2666,6 +2684,7 @@ msgstr "Четвъртък"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2689,6 +2708,7 @@ msgstr "Петък"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2712,6 +2732,7 @@ msgstr "Събота"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2735,6 +2756,7 @@ msgstr "Неделя"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2757,6 +2779,7 @@ msgstr "Отваряне"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2779,6 +2802,7 @@ msgstr "Час на отваряне в 24-часов формат, напр. 07
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2801,6 +2825,7 @@ msgstr "Затваряне"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2821,6 +2846,7 @@ msgstr "Час на затваряне в 24-часов формат, напр. 
 #. bloom::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. street::*
 #: schema.json
@@ -2832,6 +2858,7 @@ msgstr "Шрифт на заглавията"
 #. bloom::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. street::*
 #: schema.json
@@ -2842,6 +2869,7 @@ msgstr "Списък от шрифтове, разделени със запет
 #. axis::*
 #. bloom::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2865,6 +2893,7 @@ msgstr "Цена"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2884,6 +2913,7 @@ msgstr "Телефонен номер в международен формат, 
 #. bloom::*
 #. brew::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2899,6 +2929,7 @@ msgstr "Съобщение"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2922,6 +2953,7 @@ msgstr "Ценово ниво"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2943,6 +2975,7 @@ msgstr "Ценово ниво на фирмата, напр. $$ или €€"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. mane::*
@@ -2956,6 +2989,7 @@ msgstr "Лента с действия"
 
 #. bloom::*
 #. brew::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2973,6 +3007,7 @@ msgid "Opening hours for each day of the week"
 msgstr "Работно време за всеки ден от седмицата"
 
 #. brew::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2989,6 +3024,7 @@ msgstr "Вид дейност"
 
 #. brew::*
 #. counsel::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -3012,6 +3048,96 @@ msgstr "Вид дейност, показван на търсачките"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Езици"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "Фризьорски салон"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. tonic::*
+#: schema.json
+msgctxt "op"
+msgid "Other business"
+msgstr "Друга дейност"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "Имейл адрес за часове, ваучери за подарък и преса"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "Кратко съобщение в горната част на всяка страница, напр. Безплатна консултация за нови клиенти"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Връзка за резервации"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "Връзка към страницата за записване на час, показва се като бутон в заглавката"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Price list link"
+msgstr "Връзка към ценоразписа"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page with services and prices"
+msgstr "Връзка към страницата с услуги и цени"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "Кратко съобщение във футъра, напр. Моля, отменете поне 24 часа преди часа си."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Показване на бутони за обаждане и резервация в долната част на екрана на телефони"
 
 #. feast::*
 #. street::*
@@ -3128,51 +3254,6 @@ msgstr "Бутон за обаждане"
 msgctxt "fh"
 msgid "Show a call button at the bottom of the screen on phones"
 msgstr "Показване на бутон за обаждане в долната част на екрана на телефони"
-
-#. glow::*
-#. mane::*
-#. tonic::*
-#: schema.json
-msgctxt "op"
-msgid "Other business"
-msgstr "Друга дейност"
-
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Връзка за резервации"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Price list link"
-msgstr "Връзка към ценоразписа"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Link to the page with services and prices"
-msgstr "Връзка към страницата с услуги и цени"
-
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Показване на бутони за обаждане и резервация в долната част на екрана на телефони"
 
 #. solar::*
 #. solid::*

@@ -2226,6 +2226,7 @@ msgstr "Lokacija"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2288,6 +2289,7 @@ msgstr "Prikaži filtre"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2311,6 +2313,7 @@ msgstr "Ulica i kućni broj"
 #. counsel::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2333,6 +2336,7 @@ msgstr "Ulica i kućni broj"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2355,6 +2359,7 @@ msgstr "Poštanski broj"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2378,6 +2383,7 @@ msgstr "Poštanski broj tvrtke"
 #. counsel::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2402,6 +2408,7 @@ msgstr "Grad"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2424,6 +2431,7 @@ msgstr "Grad u kojem se posao nalazi"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2448,6 +2456,7 @@ msgstr "Kod zemlje"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2472,6 +2481,7 @@ msgstr "Dvopismeni ISO kod zemlje, npr. DE ili US"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2494,6 +2504,7 @@ msgstr "telefon"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2509,6 +2520,7 @@ msgstr "Napomena"
 #. bloom::*
 #. brew::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2530,6 +2542,7 @@ msgstr "Radno vrijeme"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2552,6 +2565,7 @@ msgstr "dan"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2574,6 +2588,7 @@ msgstr "Dan u tjednu"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2597,6 +2612,7 @@ msgstr "Ponedjeljak"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2620,6 +2636,7 @@ msgstr "Utorak"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2643,6 +2660,7 @@ msgstr "Srijeda"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2666,6 +2684,7 @@ msgstr "Četvrtak"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2689,6 +2708,7 @@ msgstr "Petak"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2712,6 +2732,7 @@ msgstr "Subota"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2735,6 +2756,7 @@ msgstr "Nedjelja"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2757,6 +2779,7 @@ msgstr "otvara"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2779,6 +2802,7 @@ msgstr "Vrijeme otvaranja u 24-satnom formatu, npr. 07:30"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2801,6 +2825,7 @@ msgstr "zatvara"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2821,6 +2846,7 @@ msgstr "Vrijeme zatvaranja u 24-satnom formatu, npr. 17:00"
 #. bloom::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. street::*
 #: schema.json
@@ -2832,6 +2858,7 @@ msgstr "Font naslova"
 #. bloom::*
 #. drive::*
 #. estate::*
+#. fade::*
 #. feast::*
 #. street::*
 #: schema.json
@@ -2842,6 +2869,7 @@ msgstr "Popis fontova za naslove, odvojenih zarezom"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2865,6 +2893,7 @@ msgstr "Cijena"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2884,6 +2913,7 @@ msgstr "Broj telefona u međunarodnom formatu, koji se također koristi na tipki
 #. bloom::*
 #. brew::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2899,6 +2929,7 @@ msgstr "Obavijest"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2922,6 +2953,7 @@ msgstr "Raspon cijena"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2943,6 +2975,7 @@ msgstr "Razina cijena usluge, npr. $$ ili €€"
 #. brew::*
 #. counsel::*
 #. drive::*
+#. fade::*
 #. glow::*
 #. grove::*
 #. mane::*
@@ -2956,6 +2989,7 @@ msgstr "Traka s gumbima"
 
 #. bloom::*
 #. brew::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2973,6 +3007,7 @@ msgid "Opening hours for each day of the week"
 msgstr "Radno vrijeme za svaki dan u tjednu"
 
 #. brew::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2989,6 +3024,7 @@ msgstr "Vrsta poslovanja"
 
 #. brew::*
 #. counsel::*
+#. fade::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -3012,6 +3048,96 @@ msgstr "Vrsta poslovanja prikazana pretraživačima"
 msgctxt "fn"
 msgid "Languages"
 msgstr "Jezici"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "Frizerski salon"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. tonic::*
+#: schema.json
+msgctxt "op"
+msgid "Other business"
+msgstr "Ostale djelatnosti"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "Adresa e-pošte za termine, poklon kartice i medije"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "Kratka napomena prikazana na vrhu svake stranice, npr. Novi klijenti dobivaju besplatnu konzultaciju"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Poveznica za rezervaciju"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "Poveznica na stranicu za rezervaciju termina, prikazana kao gumb u zaglavlju"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Price list link"
+msgstr "Poveznica na cjenik"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page with services and prices"
+msgstr "Poveznica na stranicu s uslugama i cijenama"
+
+#. fade::*
+#. glow::*
+#. mane::*
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "Kratka napomena prikazana u podnožju, npr. Molimo otkažite najmanje 24 sata prije vašeg termina."
+
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Prikaži gumbe za poziv i rezervaciju na dnu zaslona na telefonima"
 
 #. feast::*
 #. street::*
@@ -3128,51 +3254,6 @@ msgstr "Gumb za poziv"
 msgctxt "fh"
 msgid "Show a call button at the bottom of the screen on phones"
 msgstr "Prikaži gumb za poziv na dnu zaslona na telefonima"
-
-#. glow::*
-#. mane::*
-#. tonic::*
-#: schema.json
-msgctxt "op"
-msgid "Other business"
-msgstr "Ostale djelatnosti"
-
-#. glow::*
-#. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Poveznica za rezervaciju"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Price list link"
-msgstr "Poveznica na cjenik"
-
-#. glow::*
-#. mane::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Link to the page with services and prices"
-msgstr "Poveznica na stranicu s uslugama i cijenama"
-
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Prikaži gumbe za poziv i rezervaciju na dnu zaslona na telefonima"
 
 #. solar::*
 #. solid::*

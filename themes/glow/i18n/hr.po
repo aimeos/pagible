@@ -33,36 +33,6 @@ msgctxt "op"
 msgid "Nail salon"
 msgstr "Salon za nokte"
 
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
-msgid "Hair salon"
-msgstr "Frizerski salon"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "Adresa e-pošte za termine, poklon kartice i medije"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "Kratka napomena prikazana na vrhu svake stranice, npr. Novi klijenti dobivaju besplatnu konzultaciju"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "Poveznica na stranicu za rezervaciju termina, prikazana kao gumb u zaglavlju"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "Kratka napomena prikazana u podnožju, npr. Molimo otkažite najmanje 24 sata prije vašeg termina."
-
 #. config.theme
 #: schema.json
 msgctxt "st"

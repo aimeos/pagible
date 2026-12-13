@@ -67,6 +67,7 @@ jobs:
           - { package: themes/bloom, repo: pagible-themes-bloom }
           - { package: themes/drive, repo: pagible-themes-drive }
           - { package: themes/axis, repo: pagible-themes-axis }
+          - { package: themes/fade, repo: pagible-themes-fade }
     steps:
       - uses: actions/checkout@v5
 

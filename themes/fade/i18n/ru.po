@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+
+#. config.shop
+#: schema.json
+msgctxt "st"
+msgid "fade::shop"
+msgstr "Барбершоп"
+
+#. config.shop.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the salon, studio or barbershop"
+msgstr "Название салона, студии или барбершопа"
+
+#. config.shop.business-type
+#: schema.json
+msgctxt "op"
+msgid "Barbershop"
+msgstr "Барбершоп"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "fade::theme"
+msgstr "Тема оформления"

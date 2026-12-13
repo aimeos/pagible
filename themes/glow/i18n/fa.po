@@ -33,36 +33,6 @@ msgctxt "op"
 msgid "Nail salon"
 msgstr "سالن ناخن"
 
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
-msgid "Hair salon"
-msgstr "سالن آرایش موی زنانه"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "آدرس ایمیل برای تعیین وقت ملاقات، کارت‌های هدیه و مطبوعات"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "یادداشت کوتاهی که در بالای هر صفحه نمایش داده می‌شود، برای مثال: مشتریان جدید مشاوره رایگان دریافت می‌کنند."
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "لینک صفحه رزرو وقت ملاقات که به صورت یک دکمه در هدر نمایش داده می‌شود"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "یادداشت کوتاهی که در پاورقی نمایش داده می‌شود، مثلاً: لطفاً حداقل ۲۴ ساعت قبل از قرار ملاقات خود لغو کنید."
-
 #. config.theme
 #: schema.json
 msgctxt "st"

@@ -33,36 +33,6 @@ msgctxt "op"
 msgid "Nail salon"
 msgstr "美甲店"
 
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
-msgid "Hair salon"
-msgstr "美发沙龙"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "用于预约、礼品卡和媒体联系的电子邮箱"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "显示在每个页面顶部的简短通知，例如：新客户免费咨询"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "预约页面的链接，在页眉中显示为按钮"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "显示在页脚的简短通知，例如：请至少提前 24 小时取消预约。"
-
 #. config.theme
 #: schema.json
 msgctxt "st"

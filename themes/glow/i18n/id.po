@@ -33,36 +33,6 @@ msgctxt "op"
 msgid "Nail salon"
 msgstr "Salon kuku"
 
-#. config.salon.business-type
-#: schema.json
-msgctxt "op"
-msgid "Hair salon"
-msgstr "Salon rambut"
-
-#. config.salon.email
-#: schema.json
-msgctxt "fh"
-msgid "Email address for appointments, gift cards and press"
-msgstr "Alamat email untuk janji temu, kartu hadiah, dan pers"
-
-#. config.salon.announcement
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
-msgstr "Catatan singkat di bagian atas setiap halaman, mis. Konsultasi gratis untuk klien baru"
-
-#. config.salon.booking
-#: schema.json
-msgctxt "fh"
-msgid "Link to the appointment booking page, shown as a button in the header"
-msgstr "Tautan ke halaman pemesanan janji temu, ditampilkan sebagai tombol di header"
-
-#. config.salon.notice
-#: schema.json
-msgctxt "fh"
-msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-msgstr "Catatan singkat di footer, mis. Harap batalkan paling lambat 24 jam sebelum janji temu Anda."
-
 #. config.theme
 #: schema.json
 msgctxt "st"
