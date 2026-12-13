@@ -1,0 +1,382 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: he\n"
+
+#. content.project
+#: schema.json
+msgctxt "st"
+msgid "Project"
+msgstr "פרויקט"
+
+#. content.project
+#: schema.json
+msgctxt "sd"
+msgid "Architecture project with image gallery, facts sheet with location, year, typology, area and status, description, credits and enquiry button for project detail pages"
+msgstr "פרויקט אדריכלי עם גלריית תמונות, גיליון נתונים הכולל מיקום, שנה, טיפולוגיה, שטח וסטטוס, תיאור, קרדיטים וכפתור פנייה, לדפי פרטי פרויקט"
+
+#. content.project.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "תמונות"
+
+#. content.project.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
+msgstr "תמונות, הדמיות או תוכניות של הפרויקט, הראשונה מוצגת בתיק העבודות"
+
+#. content.project.name
+#: schema.json
+msgctxt "fn"
+msgid "Project name"
+msgstr "שם הפרויקט"
+
+#. content.project.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the project, e.g. Lakeside House or Public Library Ulm"
+msgstr "שם הפרויקט, למשל בית על האגם או הספרייה הציבורית אולם"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fn"
+msgid "Lead"
+msgstr "פתיח"
+
+#. content.project.lead
+#: schema.json
+msgctxt "fh"
+msgid "One sentence about the idea of the project shown below the name"
+msgstr "משפט אחד על רעיון הפרויקט, המוצג מתחת לשם"
+
+#. content.project.location
+#: schema.json
+msgctxt "fh"
+msgid "City and country of the project, e.g. Zurich, Switzerland"
+msgstr "עיר ומדינה של הפרויקט, למשל ציריך, שווייץ"
+
+#. content.project.year
+#: schema.json
+msgctxt "fn"
+msgid "Year"
+msgstr "שנה"
+
+#. content.project.year
+#: schema.json
+msgctxt "fh"
+msgid "Year of completion or of the competition, e.g. 2024"
+msgstr "שנת ההשלמה או שנת התחרות, למשל 2024"
+
+#. content.project.typology
+#: schema.json
+msgctxt "fn"
+msgid "Typology"
+msgstr "טיפולוגיה"
+
+#. content.project.typology
+#: schema.json
+msgctxt "fh"
+msgid "Building type used for filtering the portfolio"
+msgstr "סוג המבנה המשמש לסינון תיק העבודות"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Residential"
+msgstr "מגורים"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Culture & education"
+msgstr "תרבות וחינוך"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Office & commercial"
+msgstr "משרדים ומסחר"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Public & civic"
+msgstr "מבני ציבור"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Interior"
+msgstr "עיצוב פנים"
+
+#. content.project.typology
+#: schema.json
+msgctxt "op"
+msgid "Landscape & urban design"
+msgstr "נוף ותכנון עירוני"
+
+#. content.project.area
+#: schema.json
+msgctxt "fn"
+msgid "Floor area"
+msgstr "שטח"
+
+#. content.project.area
+#: schema.json
+msgctxt "fh"
+msgid "Gross floor area in square meters"
+msgstr "שטח ברוטו במטרים רבועים"
+
+#. content.project.client
+#: schema.json
+msgctxt "fn"
+msgid "Client"
+msgstr "מזמין"
+
+#. content.project.client
+#: schema.json
+msgctxt "fh"
+msgid "Client or developer of the project, e.g. City of Zurich"
+msgstr "המזמין או היזם של הפרויקט, למשל עיריית ציריך"
+
+#. content.project.status
+#: schema.json
+msgctxt "fh"
+msgid "Current stage of the project"
+msgstr "השלב הנוכחי של הפרויקט"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Completed"
+msgstr "הושלם"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Under construction"
+msgstr "בבנייה"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Competition"
+msgstr "תחרות"
+
+#. content.project.status
+#: schema.json
+msgctxt "op"
+msgid "Concept"
+msgstr "קונספט"
+
+#. content.project.award
+#: schema.json
+msgctxt "fn"
+msgid "Award"
+msgstr "פרס"
+
+#. content.project.award
+#: schema.json
+msgctxt "fh"
+msgid "Award or distinction shown on the photo, e.g. 1st prize or Swiss Architecture Award 2024"
+msgstr "פרס או הוקרה המוצגים על התמונה, למשל פרס ראשון או Swiss Architecture Award 2024"
+
+#. content.project.text
+#: schema.json
+msgctxt "fh"
+msgid "Description of the site, the concept, materials and construction"
+msgstr "תיאור האתר, הקונספט, החומרים ושיטת הבנייה"
+
+#. content.project.values
+#: schema.json
+msgctxt "fn"
+msgid "Further facts"
+msgstr "נתונים נוספים"
+
+#. content.project.values
+#: schema.json
+msgctxt "fh"
+msgid "Further facts as name and value pairs, e.g. Structural engineer and Ferrari Gerber"
+msgstr "נתונים נוספים כזוגות של שם וערך, למשל מהנדס קונסטרוקציה ו-Ferrari Gerber"
+
+#. content.project.team
+#: schema.json
+msgctxt "fn"
+msgid "Team"
+msgstr "צוות"
+
+#. content.project.team
+#: schema.json
+msgctxt "fh"
+msgid "Architects who worked on the project, e.g. Anna Berger, Luca Moretti"
+msgstr "האדריכלים שעבדו על הפרויקט, למשל אנה ברגר, לוקה מורטי"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fn"
+msgid "Photography"
+msgstr "צילום"
+
+#. content.project.photographer
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer for the image credits"
+msgstr "שם הצלם לקרדיט התמונות"
+
+#. content.projects
+#: schema.json
+msgctxt "st"
+msgid "Projects"
+msgstr "פרויקטים"
+
+#. content.projects
+#: schema.json
+msgctxt "sd"
+msgid "Project portfolio listing the project detail pages as an image grid, with a featured project or as a drawing-list index with optional typology filters"
+msgstr "תיק עבודות המציג את דפי פרטי הפרויקטים כרשת תמונות, עם פרויקט מוביל או כאינדקס בסגנון רשימת תוכניות, עם סינון אופציונלי לפי טיפולוגיה"
+
+#. content.projects.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Selected works"
+msgstr "שורה קצרה מעל הכותרת, למשל עבודות נבחרות"
+
+#. content.projects.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the projects"
+msgstr "כותרת אופציונלית המוצגת מעל הפרויקטים"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the projects as an image grid, the first project as a large feature or as an index list with the key facts"
+msgstr "הצגת הפרויקטים כרשת תמונות, הפרויקט הראשון כפרויקט מוביל גדול או כרשימת אינדקס עם הנתונים העיקריים"
+
+#. content.projects.layout
+#: schema.json
+msgctxt "op"
+msgid "Featured project"
+msgstr "פרויקט מוביל"
+
+#. content.projects.filters
+#: schema.json
+msgctxt "fh"
+msgid "Allow visitors to filter the projects by typology"
+msgstr "אפשרו למבקרים לסנן את הפרויקטים לפי טיפולוגיה"
+
+#. content.projects.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose project subpages are listed"
+msgstr "הדף שדפי המשנה של הפרויקטים שלו מוצגים"
+
+#. content.projects.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the projects"
+msgstr "סדר המיון של הפרויקטים"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Newest first"
+msgstr "החדשים ביותר תחילה"
+
+#. content.projects.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest first"
+msgstr "הישנים ביותר תחילה"
+
+#. content.projects.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of projects shown on one page"
+msgstr "המספר המרבי של פרויקטים המוצגים בעמוד אחד"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "axis::studio"
+msgstr "משרד"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the architecture studio"
+msgstr "שם משרד האדריכלים"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "מספר טלפון בפורמט בינלאומי"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for project enquiries"
+msgstr "כתובת אימייל לפניות בנוגע לפרויקטים"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fn"
+msgid "Enquiry link"
+msgstr "קישור לפנייה"
+
+#. config.studio.enquiry
+#: schema.json
+msgctxt "fh"
+msgid "Link to the contact form or page for new projects, shown as a button in the header"
+msgstr "קישור לטופס יצירת הקשר או לדף עבור פרויקטים חדשים, מוצג ככפתור בכותרת העליונה"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fn"
+msgid "Founded"
+msgstr "שנת הקמה"
+
+#. config.studio.founded
+#: schema.json
+msgctxt "fh"
+msgid "Year the studio was founded, e.g. 2009"
+msgstr "השנה שבה הוקם המשרד, למשל 2009"
+
+#. config.studio.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Member of the Swiss Society of Engineers and Architects SIA"
+msgstr "הערה קצרה המוצגת בכותרת התחתונה, למשל חבר באגודה השווייצרית של מהנדסים ואדריכלים SIA"
+
+#. config.studio.hours
+#: schema.json
+msgctxt "fh"
+msgid "Office opening hours for each day of the week"
+msgstr "שעות הפתיחה של המשרד לכל יום בשבוע"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "axis::theme"
+msgstr "ערכת נושא"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color used for links and highlighted text"
+msgstr "צבע הדגשה המשמש לקישורים ולטקסט מודגש"
+
+#. config.theme.--pico-primary-background
+#: schema.json
+msgctxt "fh"
+msgid "Signal color of primary buttons, badges and highlights"
+msgstr "צבעי האיתות של הכפתורים העיקריים, הסמלים והדגשים"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "axis::theme-dark"
+msgstr "ערכת נושא כהה"

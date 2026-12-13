@@ -1,0 +1,433 @@
+/**
+ * Axis Theme - Deferred styles for search, footer and content
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+dialog > article {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 2rem);
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: var(--pico-background-color);
+    box-shadow: 0 2rem 4rem #00000066;
+}
+
+dialog header {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--pico-contrast);
+    background: var(--pico-background-color);
+}
+
+dialog form {
+    display: flex;
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+}
+
+dialog input,
+dialog button {
+    margin: 0;
+    color: var(--pico-color);
+    background: var(--pico-card-background-color);
+}
+
+dialog input {
+    width: 100%;
+}
+
+/* Search: a large light input above a hairline rule */
+
+dialog.search form {
+    position: relative;
+    align-items: center;
+    gap: 1rem;
+}
+
+dialog.search form::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: var(--pico-muted-color);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+}
+
+dialog.search input {
+    height: 3.25rem;
+    margin: 0;
+    padding: 0 0.5rem 0 2.5rem;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--pico-contrast);
+    background: transparent;
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+}
+
+dialog.search input:focus,
+dialog.search input:focus-visible {
+    outline: none;
+    border-bottom-color: var(--pico-primary-background);
+    box-shadow: none;
+}
+
+dialog.search input::placeholder {
+    color: var(--pico-form-element-placeholder-color);
+    font-weight: 300;
+}
+
+dialog.search button[type=reset] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: 0;
+    color: var(--pico-contrast);
+    background: transparent;
+    cursor: pointer;
+}
+
+dialog.search button[type=reset]:hover {
+    border-color: var(--pico-contrast);
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+}
+
+dialog.search button[type=reset]:focus-visible {
+    outline: 0.125rem solid var(--pico-primary-background);
+    outline-offset: 0.125rem;
+}
+
+dialog.search button[type=reset] svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* Results: ruled rows with a Corten edge and arrow on hover */
+
+dialog.search .results {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0.5rem 0 1.5rem;
+    overflow-y: auto;
+}
+
+dialog.search .results:empty {
+    padding: 0;
+}
+
+dialog.search a.result-item {
+    position: relative;
+    display: block;
+    padding: 1.25rem 4rem 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    color: var(--pico-color);
+    text-decoration: none;
+}
+
+dialog.search a.result-item::after {
+    content: "\2192";
+    content: "\2192" / "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 1.5rem;
+    color: var(--pico-muted-color);
+    font-size: 1.25rem;
+    transform: translateY(-50%);
+}
+
+[dir=rtl] dialog.search a.result-item::after {
+    content: "\2190";
+    content: "\2190" / "";
+}
+
+dialog.search a.result-item:hover,
+dialog.search a.result-item:focus-visible {
+    outline: none;
+    background: var(--pico-muted-background-color);
+    box-shadow: inset 2px 0 0 var(--pico-primary-background);
+}
+
+[dir=rtl] dialog.search a.result-item:hover,
+[dir=rtl] dialog.search a.result-item:focus-visible {
+    box-shadow: inset -2px 0 0 var(--pico-primary-background);
+}
+
+dialog.search a.result-item:hover::after,
+dialog.search a.result-item:focus-visible::after {
+    color: var(--pico-primary);
+}
+
+dialog.search .result-title {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+}
+
+dialog.search .result-content {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--pico-muted-color);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+dialog.search .result-content b {
+    color: var(--pico-contrast);
+    font-weight: 500;
+    box-shadow: inset 0 -0.35em 0 var(--pico-text-selection-color);
+}
+
+dialog.search .search-status {
+    margin: 0;
+    padding: 1.5rem;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+dialog.search .search-status:empty {
+    display: none;
+}
+
+dialog.search .load-more {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 1.5rem auto 0;
+    padding: 0.6rem 1.4rem;
+    border: 1px solid var(--pico-contrast);
+    border-radius: 0;
+    color: var(--pico-contrast);
+    background: transparent;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+dialog.search .load-more:hover {
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+}
+
+dialog.search .load-more:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog.search :is(button[type=reset], a.result-item, .load-more) {
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+}
+
+@media (min-width: 1024px) {
+    dialog > article {
+        max-width: 860px;
+    }
+}
+
+@media (max-width: 575px) {
+    dialog form {
+        padding: 1rem;
+    }
+
+    dialog.search form::before {
+        inset-inline-start: 1rem;
+    }
+
+    dialog.search a.result-item {
+        padding: 1rem 3rem 1rem 1rem;
+    }
+
+    dialog.search a.result-item::after {
+        inset-inline-end: 1rem;
+    }
+}
+
+blockquote {
+    padding-block: 0.25rem;
+    border-inline-start: 1px solid var(--pico-primary-background);
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.4rem;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+}
+
+.caption:not(:empty) {
+    max-width: 60rem;
+    margin: 0.75rem auto;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+}
+
+pre:has(code[class*="language-"]),
+pre:has(> code) {
+    padding: 2rem;
+    border-radius: 0;
+    background: var(--pico-code-background-color);
+}
+
+/* Footer: ink with mono column labels above hairline rules */
+
+footer.cms-content {
+    margin-top: 0;
+    color: #9A958D;
+    background: #161616;
+}
+
+footer.cms-content > div,
+footer.cms-content > :last-child:not(.hero) {
+    padding-block: 0;
+    background: transparent;
+}
+
+footer.cms-content .container {
+    padding-block: 4.5rem 3.5rem;
+}
+
+footer.cms-content :is(h2, h3) {
+    color: #F3F1EC;
+}
+
+footer.cms-content h2 {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+}
+
+footer.cms-content h3 {
+    text-align: start;
+}
+
+footer.cms-content .cards .card-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+}
+
+footer.cms-content .cards .card-list .card-item,
+footer.cms-content .cards .card-list .card-item:hover {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    color: #9A958D;
+    background: transparent;
+    text-align: start;
+    transform: none;
+    translate: none;
+    transition: none;
+}
+
+footer.cms-content .cards .card-text {
+    padding: 1rem 0 0;
+    border-top: 1px solid #F3F1EC33;
+}
+
+footer.cms-content .cards .card-text::before {
+    display: none;
+}
+
+footer.cms-content .cards .cms-text,
+footer.cms-content .cards .cms-text :is(p, li) {
+    max-width: none;
+    margin-inline: 0;
+    color: #9A958D;
+}
+
+footer.cms-content .cards .title {
+    display: block;
+    margin-bottom: 1rem;
+    color: #E07A4F;
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+footer.cms-content .cards .cms-text {
+    font-size: 0.95rem;
+    line-height: 1.85;
+}
+
+footer.cms-content ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+footer.cms-content li {
+    list-style: none;
+}
+
+footer.cms-content a,
+footer.cms-content a:visited {
+    display: inline-block;
+    padding-block: 0.2rem;
+    color: #F3F1EC;
+    text-decoration: none;
+}
+
+footer.cms-content a:hover,
+footer.cms-content a:focus-visible {
+    color: #E07A4F;
+    text-decoration: underline 1px #E07A4F;
+    text-underline-offset: 0.3em;
+}
+
+@media (min-width: 768px) {
+    footer.cms-content .cards .card-list {
+        grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+    }
+}
+
+.cms-content table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.cms-content th,
+.cms-content td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    vertical-align: middle;
+}
+
+.cms-content th {
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}

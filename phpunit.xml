@@ -110,6 +110,9 @@
     <testsuite name="Drive">
       <directory>./themes/drive/tests/</directory>
     </testsuite>
+    <testsuite name="Axis">
+      <directory>./themes/axis/tests/</directory>
+    </testsuite>
     <testsuite name="Search">
       <directory>./search/tests/</directory>
     </testsuite>

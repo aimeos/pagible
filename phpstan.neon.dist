@@ -97,5 +97,7 @@ parameters:
 		- themes/bloom/database/seeders
 		- themes/drive/src
 		- themes/drive/database/seeders
+		- themes/axis/src
+		- themes/axis/database/seeders
 		- tests/User.php
 		- core/tests/UserFactory.php

@@ -1,0 +1,244 @@
+/**
+ * Axis Theme - Project page with plate photo, fact sheet, text column and editorial image sequence
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.project {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.project-head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 2rem;
+}
+
+.project-head > * {
+    grid-column: 1 / -1;
+}
+
+.project-head .kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-bottom: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--pico-contrast);
+}
+
+.project-head .title {
+    margin-bottom: 1.5rem;
+}
+
+.project-head .lead {
+    grid-column: 7 / -1;
+    margin: 0;
+    font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+    line-height: 1.5;
+}
+
+/* Photos with mono captions */
+
+.project figure {
+    position: relative;
+    margin: 0;
+}
+
+.project figure picture,
+.project figure img {
+    display: block;
+    width: 100%;
+    background: var(--pico-muted-background-color);
+}
+
+.project figure img {
+    height: 100%;
+    object-fit: cover;
+}
+
+.project figcaption {
+    padding-top: 0.75rem;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+}
+
+.project-plate picture {
+    aspect-ratio: 16 / 9;
+}
+
+.project-plate .award {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    padding: 0.5rem 1rem;
+    color: #FFFFFF;
+    background: #B4492A;
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Fact sheet beside the text */
+
+.project-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+    align-items: start;
+}
+
+.project-facts {
+    grid-column: 1 / span 4;
+}
+
+.project-text {
+    grid-column: 6 / -1;
+    max-width: 44rem;
+    font-size: 1.1rem;
+}
+
+.project-text > :first-child {
+    margin-top: 0;
+}
+
+.project-facts dl,
+.project-credits {
+    margin: 0;
+    border-top: 1px solid var(--pico-contrast);
+}
+
+.project-facts dl > div,
+.project-credits > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+}
+
+.project dt {
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 2;
+    text-transform: uppercase;
+}
+
+.project dd {
+    margin: 0;
+    color: var(--pico-contrast);
+    font-size: 0.95rem;
+}
+
+.project-facts .area dd,
+.project-facts .year dd {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 992px) {
+    .project-facts {
+        position: sticky;
+        inset-block-start: 6rem;
+    }
+}
+
+/* Image sequence: alternating full and paired photos */
+
+.project-images {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3.5rem) 2rem;
+}
+
+.project-images figure picture {
+    aspect-ratio: 4 / 5;
+}
+
+.project-images figure:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+}
+
+.project-images figure:nth-child(3n + 1) picture {
+    aspect-ratio: 16 / 9;
+}
+
+.project-images figure:last-child:nth-child(3n + 2) {
+    grid-column: 1 / -1;
+}
+
+.project-images figure:last-child:nth-child(3n + 2) picture {
+    aspect-ratio: 16 / 9;
+}
+
+/* Credits and enquiry */
+
+.project-credits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    column-gap: 2rem;
+}
+
+.project-enquiry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    padding: clamp(2rem, 4vw, 3rem);
+    color: #F3F1EC;
+    background: #161616;
+}
+
+.project-enquiry p {
+    margin: 0;
+    color: #F3F1EC;
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+
+.project-enquiry .btn {
+    margin: 0;
+    border-color: #E07A4F;
+    color: #161616;
+    background: #E07A4F;
+}
+
+.project-enquiry .btn:hover,
+.project-enquiry .btn:focus-visible {
+    border-color: #F0A786;
+    color: #161616;
+    background: #F0A786;
+}
+
+@media (max-width: 991px) {
+    .project-head .lead,
+    .project-facts,
+    .project-text {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 767px) {
+    .project-plate picture {
+        aspect-ratio: 4 / 3;
+    }
+
+    .project-images {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .project-images figure picture,
+    .project-images figure:nth-child(n) picture {
+        aspect-ratio: 4 / 3;
+    }
+}
