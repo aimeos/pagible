@@ -68,7 +68,10 @@ class SearchQuery
     {
         $table = $query->getModel()->getTable();
         $driver = $query->getModel()->getConnection()->getDriverName();
-        $sub = $isDraft && self::scheduled( $builder ) && !self::versionOrder( $builder, $table, $driver ) ? self::versions( $query ) : null;
+        // MySQL reads the variants before the pages if the versions are joined and sorts the rows of all pages
+        $subquery = $isDraft && !self::versionOrder( $builder, $table, $driver )
+            && ( $driver === 'mysql' && $query instanceof PageQuery || self::scheduled( $builder ) );
+        $sub = null;
         $joined = false;
 
         $join = function() use ( $query, $table, &$joined ) {
@@ -82,17 +85,17 @@ class SearchQuery
         };
 
         // conditions for version columns are added to the subquery or join the versions
-        $target = function( string $col ) use ( $query, $sub, $join ) : \Illuminate\Contracts\Database\Query\Builder {
+        $target = function( string $col ) use ( $query, $subquery, &$sub, $join ) : \Illuminate\Contracts\Database\Query\Builder {
             if( !str_starts_with( $col, 'cms_versions.' ) ) {
                 return $query;
             }
 
-            if( $sub === null ) {
+            if( !$subquery ) {
                 $join();
                 return $query;
             }
 
-            return $sub;
+            return $sub ??= self::versions( $query );
         };
 
         $qualify = function( string $field ) use ( $driver, $isDraft, $join, $table ) : ?string {

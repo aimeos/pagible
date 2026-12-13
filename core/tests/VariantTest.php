@@ -1321,6 +1321,26 @@ class VariantTest extends CoreTestAbstract
     }
 
 
+    public function testFallbackCountIndexMysql()
+    {
+        config( ['cms.locales' => ['en', 'de', 'de-CH']] );
+
+        $sql = function( $query ) {
+            $conn = $query->getConnection();
+            $query->getQuery()->grammar = new MySqlGrammar( $conn );
+
+            return $conn->pretend( fn() => $query->count() )[0]['query'];
+        };
+
+        // the pages of the tenant are counted by the index containing the tenant and deleted_at columns
+        $this->assertStringContainsString( 'from `cms_pages` as `cms_page_view` force index (cms_pages_deleted_at_tenant_id__lft__rgt_index) where', $sql( PageView::fallback( 'de-CH' ) ) );
+
+        // other page conditions are left to the optimizer
+        $this->assertStringNotContainsString( 'force index', $sql( PageView::fallback( 'de-CH' )->where( 'parent_id', 'x' ) ) );
+        $this->assertStringNotContainsString( 'force index', $sql( PageView::fallback( 'de-CH' )->where( 'depth', '>', 0 ) ) );
+    }
+
+
     public function testFallbackCount()
     {
         config( ['cms.locales' => ['en', 'de', 'de-CH']] );

@@ -512,8 +512,50 @@ class PageBuilder extends Builder
     protected function pageCount() : static
     {
         // the page columns of the view keep their names if the pages table is aliased by the view name
-        return $this->cloneWithout( ['columns', 'orders', 'limit', 'offset'] )->cloneWithoutBindings( ['select', 'order'] )
+        $query = $this->cloneWithout( ['columns', 'orders', 'limit', 'offset'] )->cloneWithoutBindings( ['select', 'order'] )
             ->from( 'cms_pages', self::VIEW );
+
+        // MySQL and MariaDB use the tree index of the tenant and read the deleted_at column from every row
+        // instead of counting the entries of the index containing both columns
+        if( $this->grammar instanceof MySqlGrammar && self::tenantPages( $this->wheres ) ) {
+            $query->forceIndex( 'cms_pages_deleted_at_tenant_id__lft__rgt_index' );
+        }
+
+        return $query;
+    }
+
+
+    /**
+     * Tests if the query only selects the pages of the tenant which are not trashed.
+     *
+     * @param array<int, array<string, mixed>> $wheres Where clauses
+     * @return bool TRUE if the conditions are only for the tenant and not trashed pages
+     */
+    protected static function tenantPages( array $wheres ) : bool
+    {
+        $name = fn( mixed $col ) => is_string( $col ) && str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col;
+        $found = false;
+
+        foreach( $wheres as $where )
+        {
+            if( !empty( $where['variant'] ) ) {
+                continue;
+            }
+
+            $ok = match( $where['type'] ?? null ) {
+                'Basic' => $name( $where['column'] ) === 'tenant_id' && $where['operator'] === '=',
+                'Null' => $name( $where['column'] ) === 'deleted_at',
+                default => false,
+            };
+
+            if( !$ok || ( $where['boolean'] ?? 'and' ) !== 'and' ) {
+                return false;
+            }
+
+            $found = $found || $where['type'] === 'Null';
+        }
+
+        return $found;
     }
 
 
