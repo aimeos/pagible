@@ -111,8 +111,16 @@ class SearchQuery
         self::filter( $builder, $table, $isDraft, $driver, $target );
         self::order( $builder, $qualify, $table );
 
-        if( $sub ) {
+        if( $sub )
+        {
             $query->whereIn( "{$table}.latest_id", $sub );
+
+            // the few scheduled versions must be read first, not probed for each page
+            if( self::scheduled( $builder ) ) {
+                $wheres = $query->getQuery()->wheres;
+                $wheres[count( $wheres ) - 1]['selective'] = true;
+                $query->getQuery()->wheres = $wheres;
+            }
         }
     }
 

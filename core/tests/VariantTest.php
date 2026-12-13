@@ -1312,6 +1312,11 @@ class VariantTest extends CoreTestAbstract
         $this->assertTrue( $hinted( $de()->whereIn( 'cms_page_view.latest_id', $versions() )->orderBy( '_lft' )->take( 10 ) ) );
         $this->assertFalse( $hinted( $de()->whereIn( 'name', Version::query()->toBase()->select( 'id' ) )->orderBy( '_lft' )->take( 10 ) ) );
 
+        // selective version filters like scheduled read the matching versions first
+        $selective = $de()->whereIn( 'cms_page_view.latest_id', $versions() );
+        $selective->getQuery()->wheres[array_key_last( $selective->getQuery()->wheres )]['selective'] = true;
+        $this->assertFalse( $hinted( $selective->orderBy( '_lft' )->take( 10 ) ) );
+
         // selective variant filters, no limit or page order, other modes and joins are left to the optimizer
         foreach( [
             $de()->where( 'name', 'like', '%test%' )->orderBy( '_lft' )->take( 10 ),

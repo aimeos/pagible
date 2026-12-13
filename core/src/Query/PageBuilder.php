@@ -649,6 +649,11 @@ class PageBuilder extends Builder
                 continue;
             }
 
+            // selective conditions, e.g. for scheduled versions, must be read before the pages
+            if( !empty( $where['selective'] ) ) {
+                return false;
+            }
+
             $ok = match( $where['type'] ?? null ) {
                 'Basic' => $page( $where['column'] ) && !$where['value'] instanceof ExpressionContract,
                 'In', 'NotIn', 'InRaw', 'NotInRaw', 'Null', 'NotNull', 'between' => $page( $where['column'] ),
