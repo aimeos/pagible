@@ -584,7 +584,7 @@ class PageBuilder extends Builder
         $this->hint = match( true ) {
             $paged && $this->grammar instanceof SqlServerGrammar && (int) $this->offset + (int) $this->limit <= self::HINT_ROWS => 'sqlsrv',
             $paged && $this->grammar instanceof MySqlGrammar && !$this->distinct && self::pageOrders( (array) $this->orders )
-                && self::pageColumns( $this->wheres, ['status'], true ) => 'mysql',
+                && self::pageColumns( $this->wheres, ['status', 'latest_id'], true ) => 'mysql',
             default => null,
         };
 
@@ -634,10 +634,10 @@ class PageBuilder extends Builder
      *
      * @param array<int, array<string, mixed>> $wheres Where clauses
      * @param array<int, string> $extra Additional columns treated as page columns
-     * @param bool $notExists TRUE to accept "where not exists" clauses, e.g. from whereDoesntHave()
+     * @param bool $subqueries TRUE to accept "where not exists" clauses, e.g. from whereDoesntHave(), and "in" subqueries of the columns
      * @return bool TRUE if only page columns are used
      */
-    protected static function pageColumns( array $wheres, array $extra = [], bool $notExists = false ) : bool
+    protected static function pageColumns( array $wheres, array $extra = [], bool $subqueries = false ) : bool
     {
         $page = fn( mixed $col ) => is_string( $col ) && in_array(
             str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col, [...Page::FIELDS, ...$extra], true
@@ -653,8 +653,9 @@ class PageBuilder extends Builder
                 'Basic' => $page( $where['column'] ) && !$where['value'] instanceof ExpressionContract,
                 'In', 'NotIn', 'InRaw', 'NotInRaw', 'Null', 'NotNull', 'between' => $page( $where['column'] ),
                 'Column' => $page( $where['first'] ) && $page( $where['second'] ),
-                'Nested' => ( $where['query'] ?? null ) instanceof Builder && self::pageColumns( $where['query']->wheres, $extra, $notExists ),
-                'NotExists' => $notExists,
+                'InSub' => $subqueries && $page( $where['column'] ),
+                'Nested' => ( $where['query'] ?? null ) instanceof Builder && self::pageColumns( $where['query']->wheres, $extra, $subqueries ),
+                'NotExists' => $subqueries,
                 default => false,
             };
 

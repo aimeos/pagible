@@ -1307,6 +1307,11 @@ class VariantTest extends CoreTestAbstract
         $this->assertTrue( $hinted( $de()->orderBy( '_lft' )->skip( 20 )->take( 10 ) ) );
         $this->assertTrue( $hinted( PageView::visible( 'de' )->active()->wherePublic()->where( 'depth', '>', 0 )->orderBy( 'cms_page_view._lft' )->take( 10 ) ) );
 
+        // version filters of the admin page list are probed per page instead of reading the variants first
+        $versions = fn() => Version::query()->toBase()->select( 'id' )->where( 'data->theme', 'cms' );
+        $this->assertTrue( $hinted( $de()->whereIn( 'cms_page_view.latest_id', $versions() )->orderBy( '_lft' )->take( 10 ) ) );
+        $this->assertFalse( $hinted( $de()->whereIn( 'name', Version::query()->toBase()->select( 'id' ) )->orderBy( '_lft' )->take( 10 ) ) );
+
         // selective variant filters, no limit or page order, other modes and joins are left to the optimizer
         foreach( [
             $de()->where( 'name', 'like', '%test%' )->orderBy( '_lft' )->take( 10 ),
