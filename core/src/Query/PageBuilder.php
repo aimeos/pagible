@@ -52,7 +52,7 @@ class PageBuilder extends Builder
     /** @var bool TRUE if the page view is replaced by the derived table of a language fallback */
     private bool $derived = false;
 
-    /** @var string|null Query hint added while a paginated query of the language fallback is executed, "sqlsrv" or "mysql" */
+    /** @var string|null Query hint added while a query of the language fallback is executed, "sqlsrv", "sqlsrv-order" or "mysql" */
     private ?string $hint = null;
 
 
@@ -355,6 +355,7 @@ class PageBuilder extends Builder
 
         return match( $this->hint ) {
             'sqlsrv' => $sql . ' option (fast ' . ( (int) $this->offset + (int) $this->limit ) . ', loop join, force order)',
+            'sqlsrv-order' => $sql . ' option (force order)',
             'mysql' => str_starts_with( $sql, 'select ' ) ? 'select straight_join ' . substr( $sql, strlen( 'select ' ) ) : $sql,
             default => $sql,
         };
@@ -567,9 +568,11 @@ class PageBuilder extends Builder
      * page by nested loops. The hint is added to executed queries only because subqueries
      * can't contain query hints. Nested loops are slower for many rows and the hint applies to all
      * joins of the query, so it's only used for the first rows of queries without additional joins.
-     * The tables are also joined in the order of the derived table, because SQL Server otherwise may
-     * join all variants before the variants of the fallback languages they are selected by, e.g. if
-     * the statistics were sampled while the tree was changed, and compares every page with every variant.
+     * The tables are also joined in the order of the derived table, for counts and trees without limit
+     * too, because SQL Server otherwise may join all variants before the variants of the fallback languages
+     * they are selected by, e.g. if the statistics were sampled while the tree was changed, and compares
+     * every page with every variant. Queries with more rows or additional joins like the versions are
+     * slower in the order of the derived table, so they are left to the optimizer.
      *
      * MySQL and MariaDB start with the variants table if the estimated rows of the conditions for
      * variant columns are low, e.g. for the status, and sort the rows of all pages afterwards. Lists
@@ -583,9 +586,11 @@ class PageBuilder extends Builder
     protected function runSelect()
     {
         $paged = $this->derived && $this->limit && !$this->unions && !$this->joins;
+        $sqlsrv = $this->derived && !$this->unions && $this->grammar instanceof SqlServerGrammar;
 
         $this->hint = match( true ) {
-            $paged && $this->grammar instanceof SqlServerGrammar && (int) $this->offset + (int) $this->limit <= self::HINT_ROWS => 'sqlsrv',
+            $sqlsrv && $paged && (int) $this->offset + (int) $this->limit <= self::HINT_ROWS => 'sqlsrv',
+            $sqlsrv && !$this->limit && !$this->joins => 'sqlsrv-order',
             $paged && $this->grammar instanceof MySqlGrammar && !$this->distinct && self::pageOrders( (array) $this->orders )
                 && self::pageColumns( $this->wheres, ['status', 'latest_id'], true ) => 'mysql',
             default => null,

@@ -1281,8 +1281,15 @@ class VariantTest extends CoreTestAbstract
         // paginated fallback queries fetch the first rows with nested loops
         $this->assertStringEndsWith( ' option (fast 30, loop join, force order)', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' )->skip( 20 )->take( 10 ) ) );
 
-        // queries without limit or fallback stay unchanged
-        $this->assertStringNotContainsString( 'option (', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' ) ) );
+        // trees and counts without limit keep the join order of the derived table only
+        $this->assertStringEndsWith( ' option (force order)', $sql( PageView::fallback( 'de-CH' )->where( 'parent_id', 'abc' ) ) );
+
+        $conn = PageView::query()->getConnection();
+        $count = PageView::fallback( 'de-CH' )->where( 'status', 1 );
+        $count->getQuery()->grammar = new SqlServerGrammar( $conn );
+        $this->assertStringEndsWith( ' option (force order)', $conn->pretend( fn() => $count->count() )[0]['query'] );
+
+        // queries without fallback stay unchanged
         $this->assertStringNotContainsString( 'option (', $sql( PageView::language( 'de-CH' )->orderBy( 'id' )->take( 10 ) ) );
 
         // nested loops are slower for many rows and the hint would apply to other joins too
