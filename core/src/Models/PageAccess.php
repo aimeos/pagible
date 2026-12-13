@@ -166,10 +166,11 @@ class PageAccess extends Model
         $values = $access === null ? null : self::normalize( $access );
 
         [$pages, $changed, $reindex] = DB::transaction( function() use ( $descendants, $ids, $user, $values ) {
-            $pages = $descendants ? self::subtree( $ids[0] ) : self::pages( $ids );
+            $root = $descendants ? self::root( $ids[0] ) : null;
+            $pages = $root ? self::subtree( $root ) : self::pages( $ids );
             PageView::checkBulk( count( $pages ) );
 
-            [$changed, $reindex, $existing] = self::changes( $pages, $values );
+            [$changed, $reindex, $existing] = self::changes( $pages, $values, $root );
 
             if( $values !== null && count( $changed ) * max( 1, count( $values ) ) > PageView::MAX_BULK ) {
                 throw new Exception( sprintf( 'No more than %d page access assignments may be changed at once.', PageView::MAX_BULK ) );
@@ -246,12 +247,13 @@ class PageAccess extends Model
      *
      * @param list<string> $pages IDs of the pages to update
      * @param array<int, string>|null $values New access state
+     * @param PageView|null $root Root page if the pages are its subtree
      * @return array{0: list<string>, 1: list<string>, 2: list<string>} IDs of the changed pages, of the pages switching
      *  between public and restricted and of the changed pages which have access rows
      */
-    private static function changes( array $pages, ?array $values ) : array
+    private static function changes( array $pages, ?array $values, ?PageView $root = null ) : array
     {
-        $current = self::currentValues( $pages );
+        $current = self::currentValues( $pages, $root );
         $restricted = $values !== null;
         $changed = $reindex = $existing = [];
 
@@ -282,16 +284,22 @@ class PageAccess extends Model
      * Pages without an entry are public and therefore absent from the result.
      *
      * @param list<string> $ids
+     * @param PageView|null $root Root page if the IDs are its subtree
      * @return array<string, list<string>>
      */
-    private static function currentValues( array $ids ) : array
+    private static function currentValues( array $ids, ?PageView $root = null ) : array
     {
+        // one query for the subtree range, the IN lists of the ID chunks are slow on SQL Server
+        $queries = $root
+            ? [self::whereIn( 'page_id', Page::select( 'id' )->whereDescendantOrSelf( $root ) )]
+            : array_map( fn( $chunk ) => self::whereIn( 'page_id', $chunk ), array_chunk( $ids, self::CHUNK_SIZE ) );
+
         $result = [];
 
-        foreach( array_chunk( $ids, self::CHUNK_SIZE ) as $chunk )
+        foreach( $queries as $query )
         {
             // plain rows, creating a model for each rule of large subtrees is slow
-            foreach( self::whereIn( 'page_id', $chunk )->toBase()->get( ['page_id', 'value'] )->groupBy( 'page_id' ) as $id => $rules ) {
+            foreach( $query->toBase()->get( ['page_id', 'value'] )->groupBy( 'page_id' ) as $id => $rules ) {
                 $result[(string) $id] = (array) self::values( $rules );
             }
         }
@@ -418,17 +426,24 @@ class PageAccess extends Model
 
 
     /**
+     * Returns the root page of a recursive access mutation.
+     */
+    private static function root( string $id ) : PageView
+    {
+        return PageView::query()
+            ->select( 'id', 'tenant_id', NestedSet::LFT, NestedSet::RGT )
+            ->whereKey( $id )
+            ->firstOrFail();
+    }
+
+
+    /**
      * Returns the page IDs of a bounded subtree for a recursive access mutation.
      *
      * @return list<string>
      */
-    private static function subtree( string $id ) : array
+    private static function subtree( PageView $root ) : array
     {
-        $root = PageView::query()
-            ->select( 'id', 'tenant_id', NestedSet::LFT, NestedSet::RGT )
-            ->whereKey( $id )
-            ->firstOrFail();
-
         return array_values( Nav::query()
             ->whereDescendantOrSelf( $root )
             ->orderBy( NestedSet::LFT )

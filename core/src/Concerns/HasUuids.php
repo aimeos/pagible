@@ -35,15 +35,17 @@ trait HasUuids
 
 
     /**
-     * Tests if the attribute has an accessor, the ID only has one for SQL Server.
+     * Tests if the attribute has an accessor, ignoring the one of the ID.
      *
      * Eloquent's pluck() creates a model for each value of attributes with accessors.
+     * Plucked IDs are read from the database and SQL Server already returns its
+     * uniqueidentifier values in upper case, so they don't need the ID accessor.
      *
      * @param string $key Attribute name
      */
     public function hasAnyGetMutator( $key ) : bool
     {
-        if( $key === 'id' && !$this->sqlsrv() ) {
+        if( $key === 'id' ) {
             return false;
         }
 
