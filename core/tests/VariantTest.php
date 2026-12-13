@@ -1279,7 +1279,7 @@ class VariantTest extends CoreTestAbstract
         };
 
         // paginated fallback queries fetch the first rows with nested loops
-        $this->assertStringEndsWith( ' option (fast 30, loop join)', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' )->skip( 20 )->take( 10 ) ) );
+        $this->assertStringEndsWith( ' option (fast 30, loop join, force order)', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' )->skip( 20 )->take( 10 ) ) );
 
         // queries without limit or fallback stay unchanged
         $this->assertStringNotContainsString( 'option (', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' ) ) );

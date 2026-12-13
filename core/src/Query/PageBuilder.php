@@ -354,7 +354,7 @@ class PageBuilder extends Builder
         $sql = parent::toSql();
 
         return match( $this->hint ) {
-            'sqlsrv' => $sql . ' option (fast ' . ( (int) $this->offset + (int) $this->limit ) . ', loop join)',
+            'sqlsrv' => $sql . ' option (fast ' . ( (int) $this->offset + (int) $this->limit ) . ', loop join, force order)',
             'mysql' => str_starts_with( $sql, 'select ' ) ? 'select straight_join ' . substr( $sql, strlen( 'select ' ) ) : $sql,
             default => $sql,
         };
@@ -567,6 +567,9 @@ class PageBuilder extends Builder
      * page by nested loops. The hint is added to executed queries only because subqueries
      * can't contain query hints. Nested loops are slower for many rows and the hint applies to all
      * joins of the query, so it's only used for the first rows of queries without additional joins.
+     * The tables are also joined in the order of the derived table, because SQL Server otherwise may
+     * join all variants before the variants of the fallback languages they are selected by, e.g. if
+     * the statistics were sampled while the tree was changed, and compares every page with every variant.
      *
      * MySQL and MariaDB start with the variants table if the estimated rows of the conditions for
      * variant columns are low, e.g. for the status, and sort the rows of all pages afterwards. Lists
