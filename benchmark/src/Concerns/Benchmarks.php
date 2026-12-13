@@ -185,7 +185,7 @@ trait Benchmarks
         try
         {
             if( $driver === 'sqlsrv' ) {
-                return ['EXPLAIN is not supported for SQL Server'];
+                return $this->showplan( $sql, $bindings );
             }
 
             $prefix = $driver === 'sqlite' ? 'EXPLAIN QUERY PLAN ' : 'EXPLAIN ';
@@ -198,6 +198,48 @@ trait Benchmarks
         {
             return ['EXPLAIN failed: ' . $e->getMessage(), $e->getTraceAsString()];
         }
+    }
+
+
+    /**
+     * Get the estimated execution plan of a SQL Server statement.
+     *
+     * SHOWPLAN_TEXT returns the plan instead of executing the statement but only for
+     * non-RPC batches, so the bindings are inlined by emulating the prepared statement.
+     *
+     * @param string $sql SQL query
+     * @param array<mixed> $bindings Query bindings
+     * @return array<int, string> Plan lines
+     */
+    protected function showplan( string $sql, array $bindings ): array
+    {
+        $conn = DB::connection();
+        $pdo = $conn->getPdo();
+        $lines = [];
+
+        $pdo->exec( 'SET SHOWPLAN_TEXT ON' );
+
+        try
+        {
+            $stmt = $pdo->prepare( $sql, [\PDO::ATTR_EMULATE_PREPARES => true] );
+            $conn->bindValues( $stmt, $conn->prepareBindings( $bindings ) );
+            $stmt->execute();
+
+            // the first result set contains the statement, the next ones its plan
+            do
+            {
+                if( $stmt->columnCount() > 0 ) {
+                    array_push( $lines, ...$stmt->fetchAll( \PDO::FETCH_COLUMN ) );
+                }
+            }
+            while( $stmt->nextRowset() );
+        }
+        finally
+        {
+            $pdo->exec( 'SET SHOWPLAN_TEXT OFF' );
+        }
+
+        return array_slice( $lines, 1 );
     }
 
 
