@@ -467,5 +467,8 @@ class BenchmarkCore extends Command
         foreach( $variants->pluck( 'page_id' )->unique()->chunk( 500 ) as $chunk ) {
             DB::connection()->table( 'cms_pages' )->where( 'tenant_id', $tenant )->whereIn( 'id', $chunk )->delete();
         }
+
+        // outside of transactions because MySQL commits implicitly
+        ( new BenchmarkSeeder() )->restore();
     }
 }

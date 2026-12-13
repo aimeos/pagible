@@ -28,6 +28,12 @@ class BenchmarkSeeder
     /** @var array<int, string> Additional editors of the page drafts, all starting with the editor marking the benchmark data */
     public const EDITORS = ['benchmark-editor@example.com', 'benchmark-author@example.com'];
 
+    /** @var array<int, string> Tables whose statistics are updated after seeding */
+    public const TABLES = [
+        'cms_pages', 'cms_page_variants', 'cms_page_access', 'cms_versions', 'cms_elements', 'cms_files',
+        'cms_page_file', 'cms_page_element', 'cms_version_file', 'cms_version_element', 'cms_index',
+    ];
+
     private string $tenantId;
     private string $editor;
     private string $domain;
@@ -62,7 +68,7 @@ class BenchmarkSeeder
         } );
 
         // outside of the transaction because MySQL commits implicitly
-        $this->analyze();
+        $this->analyze( array_diff( self::TABLES, ['cms_index'] ) );
     }
 
 
@@ -71,26 +77,62 @@ class BenchmarkSeeder
      *
      * Without statistics, bulk inserted data can lead to execution plans no live database
      * uses, e.g. SQLite then sorts all page variants instead of reading the pages in tree order.
+     *
+     * @param array<int, string> $tables Tables to analyze, missing ones are skipped
      */
-    protected function analyze(): void
+    public function analyze( array $tables = self::TABLES ): void
     {
         $db = DB::connection();
+        $schema = $db->getSchemaBuilder();
         $grammar = $db->getQueryGrammar();
-
-        $tables = [
-            'cms_pages', 'cms_page_variants', 'cms_page_access', 'cms_versions', 'cms_elements', 'cms_files',
-            'cms_page_file', 'cms_page_element', 'cms_version_file', 'cms_version_element',
-        ];
 
         foreach( $tables as $table )
         {
+            // e.g. cms_index if the search package isn't installed
+            if( !$schema->hasTable( $table ) ) {
+                continue;
+            }
+
             $name = $grammar->wrapTable( $table );
 
-            match( $db->getDriverName() ) {
-                'mysql', 'mariadb' => $db->select( 'ANALYZE TABLE ' . $name ),
-                'sqlsrv' => $db->statement( 'UPDATE STATISTICS ' . $name ),
-                default => $db->statement( 'ANALYZE ' . $name ),
-            };
+            switch( $db->getDriverName() )
+            {
+                case 'mysql':
+                case 'mariadb':
+                    // InnoDB recalculates the statistics in the background after the rolled back
+                    // writes of the benchmarks, so the same query gets different plans per run
+                    $db->statement( 'ALTER TABLE ' . $name . ' STATS_AUTO_RECALC=0' );
+                    $db->select( 'ANALYZE TABLE ' . $name );
+                    break;
+                case 'sqlsrv':
+                    $db->statement( 'UPDATE STATISTICS ' . $name );
+                    break;
+                default:
+                    $db->statement( 'ANALYZE ' . $name );
+            }
+        }
+    }
+
+
+    /**
+     * Enables the automatic statistics recalculation of MySQL and MariaDB again.
+     */
+    public function restore(): void
+    {
+        $db = DB::connection();
+
+        if( !in_array( $db->getDriverName(), ['mysql', 'mariadb'] ) ) {
+            return;
+        }
+
+        $schema = $db->getSchemaBuilder();
+        $grammar = $db->getQueryGrammar();
+
+        foreach( self::TABLES as $table )
+        {
+            if( $schema->hasTable( $table ) ) {
+                $db->statement( 'ALTER TABLE ' . $grammar->wrapTable( $table ) . ' STATS_AUTO_RECALC=DEFAULT' );
+            }
         }
     }
 

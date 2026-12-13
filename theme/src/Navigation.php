@@ -74,6 +74,7 @@ final class Navigation
         }
 
         $lft = $this->page->getLftName();
+        // sorted afterwards because ordering by "_lft" makes SQLite scan the whole tree instead of using the "depth" index
         $items = $this->query()
             ->where( $lft, '>', $start->getLft() )
             ->where( $this->page->getRgtName(), '<', $start->getRgt() )
@@ -81,8 +82,9 @@ final class Navigation
                 (int) $start->getDepth(),
                 ( $start->getDepth() ?? 0 ) + config( 'cms.navdepth', 2 ),
             ) )
-            ->orderBy( $lft )
-            ->get();
+            ->get()
+            ->sortBy( $lft )
+            ->values();
 
         // the nested set collection isn't generic, so the pages are narrowed to PageView for pruning and the result
         $pages = collect( $items->all() )->whereInstanceOf( PageView::class );

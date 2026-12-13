@@ -102,6 +102,8 @@ trait Benchmarks
             DB::connection()->disableQueryLog();
         }
 
+        $readOnly || $this->reanalyze();
+
         $stats = $this->stats( $durations, $peaks );
 
         $this->line( sprintf(
@@ -297,7 +299,8 @@ trait Benchmarks
     protected function user(): \Illuminate\Foundation\Auth\User
     {
         $userClass = config( 'auth.providers.users.model', 'App\\Models\\User' );
-        $user = new $userClass();
+        // users created outside of the rolled back transactions remain for later runs
+        $user = $userClass::where( 'email', 'benchmark@example.com' )->first() ?? new $userClass();
 
         if( !$user instanceof \Illuminate\Foundation\Auth\User ) {
             throw new \RuntimeException( 'User model must extend Illuminate\Foundation\Auth\User' );
@@ -337,6 +340,25 @@ trait Benchmarks
             Auth::logout();
             Auth::guard()->forgetUser();
             DB::connection()->rollBack();
+        }
+
+        $this->reanalyze();
+    }
+
+
+    /**
+     * Updates the MySQL and MariaDB table statistics again after rolled back writes.
+     *
+     * InnoDB lowers its row count estimates after rolled back benchmarks like "Page delete"
+     * and doesn't correct them, so later queries get plans for nearly empty tables otherwise.
+     * Skipped inside transactions because ANALYZE TABLE commits them implicitly.
+     */
+    protected function reanalyze(): void
+    {
+        $db = DB::connection();
+
+        if( $db->transactionLevel() === 0 && in_array( $db->getDriverName(), ['mysql', 'mariadb'], true ) ) {
+            ( new BenchmarkSeeder() )->analyze();
         }
     }
 
