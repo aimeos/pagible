@@ -468,6 +468,9 @@ class BenchmarkCore extends Command
             DB::connection()->table( 'cms_pages' )->where( 'tenant_id', $tenant )->whereIn( 'id', $chunk )->delete();
         }
 
+        $userClass = config( 'auth.providers.users.model', 'App\\Models\\User' );
+        $userClass::where( 'email', 'benchmark@example.com' )->delete();
+
         // outside of transactions because MySQL commits implicitly
         ( new BenchmarkSeeder() )->restore();
     }

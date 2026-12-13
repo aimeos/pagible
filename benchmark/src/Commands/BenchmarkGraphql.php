@@ -44,8 +44,7 @@ class BenchmarkGraphql extends Command
 
         config( ['scout.driver' => 'cms'] );
 
-        // Run everything in a rolled back transaction for user cleanup
-        $this->sandbox( function() use ( $domain, $tries ) {
+        $this->login( function() use ( $domain, $tries ) {
             [
                 'root' => $root, 'page' => $page, 'parent' => $moveParent, 'element' => $element, 'file' => $file,
                 'trashed' => ['page' => $trashedPage],

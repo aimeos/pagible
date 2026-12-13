@@ -320,29 +320,24 @@ trait Benchmarks
 
 
     /**
-     * Run the closure as logged in benchmark user inside a rolled back transaction.
+     * Run the closure as logged in benchmark user.
+     *
+     * No transaction is wrapped around the closure because reanalyze() can't run inside
+     * of one, the user and the drafts of fixtures() remain until --unseed removes them.
      *
      * @param Closure $fn Closure receiving the benchmark user
      */
-    protected function sandbox( Closure $fn ): void
+    protected function login( Closure $fn ): void
     {
-        DB::connection()->beginTransaction();
+        $user = $this->user();
+        Auth::login( $user );
 
-        try
-        {
-            $user = $this->user();
-            Auth::login( $user );
-
+        try {
             $fn( $user );
-        }
-        finally
-        {
+        } finally {
             Auth::logout();
             Auth::guard()->forgetUser();
-            DB::connection()->rollBack();
         }
-
-        $this->reanalyze();
     }
 
 
