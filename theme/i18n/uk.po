@@ -2223,6 +2223,7 @@ msgstr "Розташування"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2249,6 +2250,7 @@ msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Згладжування кутів як значення довжини в CSS, наприклад 0.5rem або 0 для гострих кутів"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #: schema.json
@@ -2259,6 +2261,7 @@ msgstr "Ціна"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2279,6 +2282,7 @@ msgstr "Адреса"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. flow::*
 #. glow::*
@@ -2300,6 +2304,7 @@ msgstr "Вулиця і номер будинку"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2320,6 +2325,7 @@ msgstr "Поштовий індекс"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2340,6 +2346,7 @@ msgstr "Поштовий індекс компанії"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. flow::*
@@ -2363,6 +2370,7 @@ msgstr "Місто"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2383,6 +2391,7 @@ msgstr "Місто, у якому розташована компанія"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2405,6 +2414,7 @@ msgstr "Код країни"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2427,6 +2437,7 @@ msgstr "Дволітерний ISO-код країни, наприклад DE а
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2449,6 +2460,7 @@ msgstr "Телефон"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2467,6 +2479,7 @@ msgstr "Номер телефону в міжнародному форматі, 
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2481,6 +2494,7 @@ msgstr "Оголошення"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2503,6 +2517,7 @@ msgstr "Ціновий рівень"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2521,6 +2536,7 @@ msgid "Price level of the business, e.g. $$ or €€"
 msgstr "Ціновий рівень компанії, напр. $$ або €€"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2535,6 +2551,7 @@ msgstr "Примітка"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. mane::*
@@ -2548,6 +2565,7 @@ msgstr "Панель дій"
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2585,6 +2603,7 @@ msgstr "Години роботи для кожного дня тижня"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2605,6 +2624,7 @@ msgstr "День"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2625,6 +2645,7 @@ msgstr "День тижня"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2646,6 +2667,7 @@ msgstr "Понеділок"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2667,6 +2689,7 @@ msgstr "Вівторок"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2688,6 +2711,7 @@ msgstr "Середа"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2709,6 +2733,7 @@ msgstr "Четвер"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2730,6 +2755,7 @@ msgstr "П'ятниця"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,6 +2777,7 @@ msgstr "Субота"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2772,6 +2799,7 @@ msgstr "Неділя"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2792,6 +2820,7 @@ msgstr "Відкриття"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2812,6 +2841,7 @@ msgstr "Час відкриття у 24-годинному форматі, на�
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2832,6 +2862,7 @@ msgstr "Закриття"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2849,6 +2880,7 @@ msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Час закриття у 24-годинному форматі, наприклад 17:00"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2858,6 +2890,7 @@ msgid "--pico-font-family-display"
 msgstr "Шрифт заголовків"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2867,6 +2900,7 @@ msgid "Comma separated list of fonts used for headlines"
 msgstr "Список шрифтів через кому, що використовуються для заголовків"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*

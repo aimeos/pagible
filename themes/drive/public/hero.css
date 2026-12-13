@@ -1,0 +1,223 @@
+/**
+ * Drive Theme - Dark full-bleed photo hero with the headline at the bottom or a split hero with a large vehicle photo
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #C9CCD1;
+    background: #0B0D10;
+}
+
+.hero > .container {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    max-width: calc(1320px + 2rem) !important;
+    padding: clamp(4.5rem, 9vw, 7.5rem) 1rem;
+}
+
+.hero .first {
+    position: relative;
+    z-index: 1;
+    max-width: 46rem;
+}
+
+.hero .subtitle {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 1.5rem;
+    color: #FF7A4D;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.hero .subtitle::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 0.125rem;
+    background: #FF4D1A;
+}
+
+.hero .title {
+    margin-bottom: 1.5rem;
+    color: #FFFFFF;
+    font-size: clamp(2.9rem, 7vw, 6.25rem);
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+}
+
+.hero .title em {
+    color: #FF5A26;
+}
+
+.hero .cms-text {
+    max-width: 36rem;
+    color: #C9CCD1;
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    line-height: 1.65;
+}
+
+.hero .cms-text p {
+    color: inherit;
+}
+
+.hero .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2.25rem;
+}
+
+.hero .btn {
+    margin: 0;
+    border-color: #FFFFFF66;
+    color: #FFFFFF;
+    background: #0B0D1033;
+}
+
+.hero .btn:hover,
+.hero .btn:focus-visible {
+    border-color: #FFFFFF;
+    color: #0B0D10;
+    background: #FFFFFF;
+}
+
+.hero .btn:first-child {
+    border-color: #FF4D1A;
+    color: #0B0D10;
+    background: #FF4D1A;
+}
+
+.hero .btn:first-child:hover,
+.hero .btn:first-child:focus-visible {
+    border-color: #FF7444;
+    color: #0B0D10;
+    background: #FF7444;
+}
+
+/* Background photo across the full hero, darkened towards the text */
+
+.hero > .container:has(> .background) {
+    position: static;
+    align-items: end;
+    min-height: min(56rem, calc(100svh - 4rem));
+    padding-block: clamp(8rem, 18vw, 14rem) clamp(3.5rem, 7vw, 6rem);
+}
+
+.hero > .container > .background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    margin: 0;
+    background: #0B0D10;
+}
+
+.hero > .container > .background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(0deg, #0B0D10F2 0%, #0B0D1099 32%, #0B0D1000 62%),
+        linear-gradient(90deg, #0B0D10CC 0%, #0B0D1066 40%, #0B0D1000 70%);
+}
+
+[dir=rtl] .hero > .container > .background::after {
+    background:
+        linear-gradient(0deg, #0B0D10F2 0%, #0B0D1099 32%, #0B0D1000 62%),
+        linear-gradient(270deg, #0B0D10CC 0%, #0B0D1066 40%, #0B0D1000 70%);
+}
+
+.hero > .container > .background img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+@keyframes hero-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero > .container > .background.zoom img {
+        animation: hero-zoom 14s ease-in-out infinite alternate;
+    }
+}
+
+/* Split hero with a large vehicle photo bleeding to the end of the screen */
+
+.hero > .container:has(> .second) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    min-height: min(46rem, calc(100svh - 4rem));
+    padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.hero .second {
+    position: relative;
+    align-self: stretch;
+    min-height: 26rem;
+    margin-inline-end: calc(-1rem - max(0px, (100vw - 1320px - 2rem) / 2));
+}
+
+.hero .second > * {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--pico-border-radius) 0 0 var(--pico-border-radius);
+    background: #15171B;
+}
+
+[dir=rtl] .hero .second > * {
+    border-radius: 0 var(--pico-border-radius) var(--pico-border-radius) 0;
+}
+
+.hero .second img,
+.hero .second video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+@media (max-width: 767px) {
+    .hero > .container:has(> .background) {
+        min-height: min(40rem, calc(100svh - 4rem));
+        padding: 14rem 1rem 3rem;
+    }
+
+    .hero > .container > .background::after {
+        background: linear-gradient(0deg, #0B0D10F2 0%, #0B0D10B3 45%, #0B0D1033 100%);
+    }
+
+    .hero > .container:has(> .second) {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        padding: 0 1rem 3rem;
+    }
+
+    .hero .second {
+        order: -1;
+        min-height: 0;
+        aspect-ratio: 16 / 10;
+        margin-inline: -1rem;
+    }
+
+    .hero .second > *,
+    [dir=rtl] .hero .second > * {
+        border-radius: 0;
+    }
+}

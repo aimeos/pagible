@@ -1,0 +1,598 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: lt\n"
+
+#. content.vehicle
+#: schema.json
+msgctxt "st"
+msgid "Vehicle"
+msgstr "Transporto priemonė"
+
+#. content.vehicle
+#: schema.json
+msgctxt "sd"
+msgid "Vehicle details with photo gallery, price, key facts, equipment, technical data and enquiry form for vehicle detail pages"
+msgstr "Transporto priemonės aprašymas su nuotraukų galerija, kaina, pagrindine informacija, įranga, techniniais duomenimis ir užklausos forma transporto priemonės aprašymo puslapiuose"
+
+#. content.vehicle.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Nuotraukos"
+
+#. content.vehicle.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos of the vehicle, the first one is shown in the inventory"
+msgstr "Transporto priemonės nuotraukos; pirmoji nuotrauka pateikta inventoriaus sąraše"
+
+#. content.vehicle.make
+#: schema.json
+msgctxt "fn"
+msgid "Brand"
+msgstr "Prekės ženklas"
+
+#. content.vehicle.make
+#: schema.json
+msgctxt "fh"
+msgid "Manufacturer of the vehicle, e.g. Porsche"
+msgstr "Transporto priemonės gamintojas, pvz., „Porsche“"
+
+#. content.vehicle.model
+#: schema.json
+msgctxt "fn"
+msgid "Model"
+msgstr "Modelis"
+
+#. content.vehicle.model
+#: schema.json
+msgctxt "fh"
+msgid "Model of the vehicle, e.g. 911 GT3"
+msgstr "Transporto priemonės modelis, pvz., 911 GT3"
+
+#. content.vehicle.trim
+#: schema.json
+msgctxt "fn"
+msgid "Version"
+msgstr "Versija"
+
+#. content.vehicle.trim
+#: schema.json
+msgctxt "fh"
+msgid "Body style, engine or equipment line, e.g. Coupé xDrive M Sport"
+msgstr "Kėbulo tipas, variklis arba įrangos komplektacija, pvz., „Coupé xDrive M Sport“"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "fn"
+msgid "Vehicle type"
+msgstr "Transporto priemonės tipas"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "fh"
+msgid "Vehicle type used for filtering the inventory"
+msgstr "Transporto priemonės tipas, naudojamas atsargų filtravimui"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Saloon car"
+msgstr "Sedanas"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Estate car"
+msgstr "Kombi"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "SUV"
+msgstr "visureigis"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Coupé"
+msgstr "Kupė"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Convertible"
+msgstr "Kabrioletas"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Hatchback"
+msgstr "Hečbekas"
+
+#. content.vehicle.body
+#: schema.json
+msgctxt "op"
+msgid "Van"
+msgstr "Furgonas"
+
+#. content.vehicle.year
+#: schema.json
+msgctxt "fn"
+msgid "Year"
+msgstr "Metai"
+
+#. content.vehicle.year
+#: schema.json
+msgctxt "fh"
+msgid "Year of first registration or model year, e.g. 2023"
+msgstr "Pirmojo registracijos metai arba modelio metai, pvz., 2023 m."
+
+#. content.vehicle.mileage
+#: schema.json
+msgctxt "fn"
+msgid "Mileage"
+msgstr "Rida"
+
+#. content.vehicle.mileage
+#: schema.json
+msgctxt "fh"
+msgid "Current mileage, use 0 or leave empty for new vehicles"
+msgstr "Dabartinis ridos rodiklis; naujiems automobiliams įrašykite „0“ arba palikite lauką tuščią"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "fn"
+msgid "Fuel"
+msgstr "Kuras"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "fh"
+msgid "Fuel type or drive of the vehicle"
+msgstr "Transporto priemonės kuro rūšis arba pavaros tipas"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Petrol"
+msgstr "Benzinas"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Diesel"
+msgstr "Dyzelinas"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Hybrid"
+msgstr "Hibridinis"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Plug-in hybrid"
+msgstr "Prijungiamasis hibridas"
+
+#. content.vehicle.fuel
+#: schema.json
+msgctxt "op"
+msgid "Electric"
+msgstr "Elektrinis"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "fn"
+msgid "Transmission"
+msgstr "Transmisija"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "fh"
+msgid "Gearbox of the vehicle"
+msgstr "Transmisija"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "op"
+msgid "Automatic"
+msgstr "Automatinis"
+
+#. content.vehicle.transmission
+#: schema.json
+msgctxt "op"
+msgid "Manual"
+msgstr "Naudojimo instrukcija"
+
+#. content.vehicle.power
+#: schema.json
+msgctxt "fn"
+msgid "Power"
+msgstr "Galia"
+
+#. content.vehicle.power
+#: schema.json
+msgctxt "fh"
+msgid "Engine power, e.g. 375 kW (510 hp)"
+msgstr "Variklio galia, pvz., 375 kW (510 hp)"
+
+#. content.vehicle.color
+#: schema.json
+msgctxt "fn"
+msgid "Color"
+msgstr "Spalva"
+
+#. content.vehicle.color
+#: schema.json
+msgctxt "fh"
+msgid "Exterior color, e.g. Portimao Blue metallic"
+msgstr "Kėbulo spalva, pvz., „Portimao Blue“ metalinė"
+
+#. content.vehicle.owners
+#: schema.json
+msgctxt "fn"
+msgid "Previous owners"
+msgstr "Ankstesni savininkai"
+
+#. content.vehicle.owners
+#: schema.json
+msgctxt "fh"
+msgid "Number of previous owners"
+msgstr "Ankstesnių savininkų skaičius"
+
+#. content.vehicle.text
+#: schema.json
+msgctxt "fh"
+msgid "Description of the vehicle and its condition"
+msgstr "Transporto priemonės aprašymas ir jos būklė"
+
+#. content.vehicle.features
+#: schema.json
+msgctxt "fn"
+msgid "Equipment"
+msgstr "Įranga"
+
+#. content.vehicle.features
+#: schema.json
+msgctxt "fh"
+msgid "List of the equipment, one item per line"
+msgstr "Įrangos sąrašas, po vieną elementą kiekvienoje eilutėje"
+
+#. content.vehicle.values
+#: schema.json
+msgctxt "fn"
+msgid "Technical data"
+msgstr "Techniniai duomenys"
+
+#. content.vehicle.values
+#: schema.json
+msgctxt "fh"
+msgid "Further details as name and value pairs, e.g. Drive and All-wheel drive"
+msgstr "Papildoma informacija, pateikta pavadinimo ir reikšmės poromis, pvz., „Pavaros“ ir „Visų ratų pavara“"
+
+#. content.vehicle.consumption
+#: schema.json
+msgctxt "fn"
+msgid "Consumption"
+msgstr "Vartojimas"
+
+#. content.vehicle.consumption
+#: schema.json
+msgctxt "fh"
+msgid "Combined consumption, e.g. 12.4 l/100 km or 18.2 kWh/100 km"
+msgstr "Bendras degalų suvartojimas, pvz., 12,4 l/100 km arba 18,2 kWh/100 km"
+
+#. content.vehicle.emissions
+#: schema.json
+msgctxt "fn"
+msgid "CO₂ emissions"
+msgstr "CO₂ išmetimai"
+
+#. content.vehicle.emissions
+#: schema.json
+msgctxt "fh"
+msgid "Combined CO₂ emissions, e.g. 282 g/km"
+msgstr "Bendras CO₂ išmetimas, pvz., 282 g/km"
+
+#. content.vehicle.price
+#: schema.json
+msgctxt "fh"
+msgid "Current selling price of the vehicle"
+msgstr "Dabartinė transporto priemonės pardavimo kaina"
+
+#. content.vehicle.regular
+#: schema.json
+msgctxt "fn"
+msgid "Previous price"
+msgstr "Ankstesnė kaina"
+
+#. content.vehicle.regular
+#: schema.json
+msgctxt "fh"
+msgid "Former price shown crossed out, leave empty if not reduced"
+msgstr "Anksčiau nurodyta kaina perbraukta; jei kaina nesumažinta, palikite tuščią"
+
+#. content.vehicle.rate
+#: schema.json
+msgctxt "fn"
+msgid "Monthly rate"
+msgstr "Mėnesinis tarifas"
+
+#. content.vehicle.rate
+#: schema.json
+msgctxt "fh"
+msgid "Financing or leasing rate per month, leave empty to hide it"
+msgstr "Mėnesinė finansavimo arba lizingo įmoka; jei norite ją paslėpti, palikite laukelį tuščią"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "fn"
+msgid "Distance unit"
+msgstr "Atstumo matavimo vienetas"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "fh"
+msgid "Unit of the mileage"
+msgstr "Atstumo matavimo vienetas"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "op"
+msgid "Kilometers"
+msgstr "Kilometrai"
+
+#. content.vehicle.distance
+#: schema.json
+msgctxt "op"
+msgid "Miles"
+msgstr "Mylios"
+
+#. content.vehicle.badge
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "Ženkliukas"
+
+#. content.vehicle.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. New arrival or Price drop"
+msgstr "Trumpas užrašas ant nuotraukos, pvz., „Nauja prekė“ arba „Kaina sumažinta“"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "fn"
+msgid "Status"
+msgstr "Būsena"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "fh"
+msgid "Sold and reserved vehicles stay visible with a label"
+msgstr "Parduoti ir rezervuoti automobiliai lieka matomi su atitinkama žyma"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Available"
+msgstr "Laisvas"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Reserved"
+msgstr "Rezervuota"
+
+#. content.vehicle.status
+#: schema.json
+msgctxt "op"
+msgid "Sold"
+msgstr "Parduotas"
+
+#. content.vehicle.reference
+#: schema.json
+msgctxt "fn"
+msgid "Vehicle number"
+msgstr "Transporto priemonės numeris"
+
+#. content.vehicle.reference
+#: schema.json
+msgctxt "fh"
+msgid "Internal number of the vehicle shown in enquiries"
+msgstr "Užklausose nurodytas transporto priemonės vidinis numeris"
+
+#. content.vehicles
+#: schema.json
+msgctxt "st"
+msgid "Vehicles"
+msgstr "Transporto priemonės"
+
+#. content.vehicles
+#: schema.json
+msgctxt "sd"
+msgid "Vehicle inventory listing the vehicle detail pages with large photos, specs, prices, monthly rates, status labels and optional filters"
+msgstr "Transporto priemonių sąrašas, kuriame pateikiami išsamūs transporto priemonių aprašymo puslapiai su didelėmis nuotraukomis, techniniais duomenimis, kainomis, mėnesinėmis įmokomis, būsenos žymėmis ir pasirinktiniais filtrais"
+
+#. content.vehicles.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Just arrived"
+msgstr "Trumpas sakinys virš antraštės, pvz., „Ką tik atvyko“"
+
+#. content.vehicles.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the vehicles"
+msgstr "Pasirenkamas antraštė, rodoma virš transporto priemonių"
+
+#. content.vehicles.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional introduction shown below the headline"
+msgstr "Pasirinktinis įvadas, rodomas po antraštės"
+
+#. content.vehicles.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the vehicles in a grid, the first vehicle as a large feature or as a list with photos on the side"
+msgstr "Rodyti transporto priemones lentelėje: pirmąją transporto priemonę kaip didelį elementą arba sąraše su nuotraukomis šone"
+
+#. content.vehicles.layout
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr "Tinklelis"
+
+#. content.vehicles.layout
+#: schema.json
+msgctxt "op"
+msgid "Featured vehicle"
+msgstr "Pateikta transporto priemonė"
+
+#. content.vehicles.filters
+#: schema.json
+msgctxt "fn"
+msgid "Show filters"
+msgstr "Rodyti filtrus"
+
+#. content.vehicles.filters
+#: schema.json
+msgctxt "fh"
+msgid "Allow visitors to filter the vehicles by brand, vehicle type, fuel and price"
+msgstr "Leiskite lankytojams filtruoti transporto priemones pagal markę, tipą, degalų rūšį ir kainą"
+
+#. content.vehicles.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose vehicle subpages are listed"
+msgstr "Puslapis, kuriame išvardyti su transporto priemonėmis susiję puslapiai"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "fh"
+msgid "Default sort order of the vehicles"
+msgstr "Numatytasis transporto priemonių rūšiavimo tvarka"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Newest"
+msgstr "Naujausi"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Lowest price"
+msgstr "Mažiausia kaina"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Highest price"
+msgstr "Aukščiausia kaina"
+
+#. content.vehicles.order
+#: schema.json
+msgctxt "op"
+msgid "Lowest mileage"
+msgstr "Mažiausias rida"
+
+#. content.vehicles.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of vehicles shown on one page"
+msgstr "Didžiausias viename puslapyje rodomas transporto priemonių skaičius"
+
+#. config.dealer
+#: schema.json
+msgctxt "st"
+msgid "drive::dealer"
+msgstr "Pardavėjas"
+
+#. config.dealer.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the car dealership"
+msgstr "Automobilių salono pavadinimas"
+
+#. config.dealer.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for sales and service inquiries"
+msgstr "El. pašto adresas, skirtas užklausoms dėl pardavimo ir paslaugų"
+
+#. config.dealer.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. 0.99% financing on all used cars until the end of the month"
+msgstr "Trumpas pranešimas, rodomas kiekvieno puslapio viršuje, pvz., 0,99 % finansavimas visiems naudotiems automobiliams iki mėnesio pabaigos"
+
+#. config.dealer.booking
+#: schema.json
+msgctxt "fn"
+msgid "Test drive link"
+msgstr "Nuoroda į bandomąjį važiavimą"
+
+#. config.dealer.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the test drive booking page or form, shown as a button in the header"
+msgstr "Nuoroda į bandomojo važiavimo užsakymo puslapį arba formą, pateikta kaip mygtukas antraštėje"
+
+#. config.dealer.brands
+#: schema.json
+msgctxt "fn"
+msgid "Brands"
+msgstr "Prekės ženklai"
+
+#. config.dealer.brands
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of the brands you sell or service, e.g. BMW, Audi, Porsche"
+msgstr "Kableliais atskirtas prekiaujamų ar aptarnaujamų prekių ženklų sąrašas, pvz., BMW, Audi, Porsche"
+
+#. config.dealer.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. All prices include VAT. Errors and prior sale excepted."
+msgstr "Apatinėje puslapio dalyje pateikta trumpa pastaba, pvz., „Visos kainos nurodytos su PVM“. Galimos klaidos ir ankstesnis pardavimas."
+
+#. config.dealer.action-bar
+#: schema.json
+msgctxt "fh"
+msgid "Show call and test drive buttons at the bottom of the screen on phones"
+msgstr "Telefonuose ekrano apačioje rodyti mygtukus „Skambinti“ ir „Išbandyti automobilį“"
+
+#. config.dealer.hours
+#: schema.json
+msgctxt "fh"
+msgid "Showroom opening hours for each day of the week"
+msgstr "Salono darbo laikas kiekvieną savaitės dieną"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "drive::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color used for links and highlighted text"
+msgstr "Akcentinė spalva, naudojama nuorodoms ir išskirtam tekstui"
+
+#. config.theme.--pico-primary-background
+#: schema.json
+msgctxt "fh"
+msgid "Signal color of primary buttons, badges and highlights"
+msgstr "Pagrindinių mygtukų, žymių ir išskirtinių elementų signalinė spalva"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "drive::theme-dark"
+msgstr "Tema „tamsi“"

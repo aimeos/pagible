@@ -2223,6 +2223,7 @@ msgstr "Vieta"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2249,6 +2250,7 @@ msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Kampų suapvalinimas kaip CSS ilgio vertė, pvz., 0.5rem arba 0, jei norima aštrių kampų"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #: schema.json
@@ -2259,6 +2261,7 @@ msgstr "Kaina"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2279,6 +2282,7 @@ msgstr "Adresas"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. flow::*
 #. glow::*
@@ -2300,6 +2304,7 @@ msgstr "Gatvė ir namo numeris"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2320,6 +2325,7 @@ msgstr "Pašto kodas"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2340,6 +2346,7 @@ msgstr "Įmonės pašto kodas"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. flow::*
@@ -2363,6 +2370,7 @@ msgstr "Miestas"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2383,6 +2391,7 @@ msgstr "Miestas, kuriame įsikūrusi įmonė"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2405,6 +2414,7 @@ msgstr "Šalies kodas"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2427,6 +2437,7 @@ msgstr "Dviejų raidžių ISO šalies kodas, pvz., DE arba US"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2449,6 +2460,7 @@ msgstr "Telefonas"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2467,6 +2479,7 @@ msgstr "Telefono numeris tarptautiniu formatu, naudojamas ir skambinimo mygtukui
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2481,6 +2494,7 @@ msgstr "Pranešimas"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2503,6 +2517,7 @@ msgstr "Kainų kategorija"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2521,6 +2536,7 @@ msgid "Price level of the business, e.g. $$ or €€"
 msgstr "Įmonės kainų lygis, pvz., $$ arba €€"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2535,6 +2551,7 @@ msgstr "Pastaba"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. mane::*
@@ -2548,6 +2565,7 @@ msgstr "Veiksmų juosta"
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2585,6 +2603,7 @@ msgstr "Darbo laikas kiekvieną savaitės dieną"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2605,6 +2624,7 @@ msgstr "Diena"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2625,6 +2645,7 @@ msgstr "Savaitės diena"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2646,6 +2667,7 @@ msgstr "Pirmadienis"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2667,6 +2689,7 @@ msgstr "Antradienis"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2688,6 +2711,7 @@ msgstr "Trečiadienis"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2709,6 +2733,7 @@ msgstr "Ketvirtadienis"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2730,6 +2755,7 @@ msgstr "Penktadienis"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,6 +2777,7 @@ msgstr "Šeštadienis"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2772,6 +2799,7 @@ msgstr "Sekmadienis"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2792,6 +2820,7 @@ msgstr "Atidarymo laikas"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2812,6 +2841,7 @@ msgstr "Atidarymo laikas 24 valandų formatu, pvz., 07:30"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2832,6 +2862,7 @@ msgstr "Uždarymo laikas"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2849,6 +2880,7 @@ msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Uždarymo laikas 24 valandų formatu, pvz., 17:00"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2858,6 +2890,7 @@ msgid "--pico-font-family-display"
 msgstr "Antraštės šriftas"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2867,6 +2900,7 @@ msgid "Comma separated list of fonts used for headlines"
 msgstr "Kableliais atskirtas antraštėms naudojamų šriftų sąrašas"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*

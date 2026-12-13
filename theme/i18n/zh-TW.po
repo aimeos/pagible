@@ -2223,6 +2223,7 @@ msgstr "地點"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2249,6 +2250,7 @@ msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "將邊角圓角化作為 CSS 長度，例如 0.5rem 或 0 表示尖角"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #: schema.json
@@ -2259,6 +2261,7 @@ msgstr "價格"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2279,6 +2282,7 @@ msgstr "街道地址"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. flow::*
 #. glow::*
@@ -2300,6 +2304,7 @@ msgstr "街道名稱與門牌號碼"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2320,6 +2325,7 @@ msgstr "郵遞區號"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2340,6 +2346,7 @@ msgstr "該企業的郵遞區號"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. flow::*
@@ -2363,6 +2370,7 @@ msgstr "城市"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2383,6 +2391,7 @@ msgstr "該企業所在的城市"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2405,6 +2414,7 @@ msgstr "國家代碼"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2427,6 +2437,7 @@ msgstr "由兩個字母組成的 ISO 國家代碼，例如 DE 或 US"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2449,6 +2460,7 @@ msgstr "電話"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2467,6 +2479,7 @@ msgstr "以國際格式顯示的電話號碼，亦用於撥號按鈕"
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2481,6 +2494,7 @@ msgstr "公告"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2503,6 +2517,7 @@ msgstr "價格範圍"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2521,6 +2536,7 @@ msgid "Price level of the business, e.g. $$ or €€"
 msgstr "該企業的價格水準，例如 $$ 或 €€"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2535,6 +2551,7 @@ msgstr "提示"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. mane::*
@@ -2548,6 +2565,7 @@ msgstr "操作列"
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2585,6 +2603,7 @@ msgstr "每週各天的營業時間"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2605,6 +2624,7 @@ msgstr "星期"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2625,6 +2645,7 @@ msgstr "星期幾"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2646,6 +2667,7 @@ msgstr "星期一"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2667,6 +2689,7 @@ msgstr "星期二"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2688,6 +2711,7 @@ msgstr "星期三"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2709,6 +2733,7 @@ msgstr "星期四"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2730,6 +2755,7 @@ msgstr "星期五"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,6 +2777,7 @@ msgstr "星期六"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2772,6 +2799,7 @@ msgstr "星期日"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2792,6 +2820,7 @@ msgstr "開門時間"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2812,6 +2841,7 @@ msgstr "營業時間以 24 小時制表示，例如 07:30"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2832,6 +2862,7 @@ msgstr "打烊時間"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2849,6 +2880,7 @@ msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "以 24 小時制表示的打烊時間，例如 17:00"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2858,6 +2890,7 @@ msgid "--pico-font-family-display"
 msgstr "標題字型"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2867,6 +2900,7 @@ msgid "Comma separated list of fonts used for headlines"
 msgstr "以逗號分隔、用於標題的字型清單"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*

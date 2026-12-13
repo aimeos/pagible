@@ -1,0 +1,102 @@
+/**
+ * Drive Theme - Call to action on an ink panel with a signal orange edge
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content[data-section] > div.cta:not(.hero) {
+    position: relative;
+    overflow: hidden;
+    color: #C9CCD1;
+    background: #0B0D10;
+}
+
+.cms-content[data-section] > div.cta:not(.hero)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -12%;
+    width: 48%;
+    background: repeating-linear-gradient(115deg, #FFFFFF00 0 2.5rem, #FFFFFF08 2.5rem 2.6rem);
+    transform: skewX(-18deg);
+}
+
+.cms-content[data-section] > div.cta:not(.hero)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 0.375rem;
+    background: #FF4D1A;
+}
+
+.cta .container {
+    position: relative;
+    z-index: 1;
+    color: #C9CCD1;
+}
+
+.cta .title {
+    max-width: 52rem;
+    margin-bottom: 1.25rem;
+    color: #FFFFFF;
+    font-size: clamp(2.4rem, 5.5vw, 4.5rem);
+    letter-spacing: -0.04em;
+}
+
+.cta .title::before {
+    display: none;
+}
+
+.cta .title em {
+    color: #FF5A26;
+}
+
+.cta .cms-text {
+    max-width: 38rem;
+    color: #C9CCD1;
+    font-size: 1.15rem;
+    line-height: 1.65;
+}
+
+.cta .cms-text a {
+    color: #FFFFFF;
+    text-decoration-color: #FF5A26;
+}
+
+.cta .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.cta .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.cta .btn {
+    margin: 0;
+    border-color: #FFFFFF66;
+    color: #FFFFFF;
+    background: transparent;
+}
+
+.cta .btn:hover,
+.cta .btn:focus-visible {
+    border-color: #FFFFFF;
+    color: #0B0D10;
+    background: #FFFFFF;
+}
+
+.cta .btn:first-child {
+    border-color: #FF4D1A;
+    color: #0B0D10;
+    background: #FF4D1A;
+}
+
+.cta .btn:first-child:hover,
+.cta .btn:first-child:focus-visible {
+    border-color: #FF7444;
+    color: #0B0D10;
+    background: #FF7444;
+}

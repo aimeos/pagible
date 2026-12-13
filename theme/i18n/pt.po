@@ -2223,6 +2223,7 @@ msgstr "Localização"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. folio::*
 #. glow::*
@@ -2249,6 +2250,7 @@ msgid "Rounding of corners as CSS length, e.g. 0.5rem or 0 for sharp corners"
 msgstr "Arredondamento de cantos como valor de comprimento em CSS, por exemplo, 0.5rem ou 0 para cantos bem definidos"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #: schema.json
@@ -2259,6 +2261,7 @@ msgstr "Preço"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2279,6 +2282,7 @@ msgstr "Rua e número de porta"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. flow::*
 #. glow::*
@@ -2300,6 +2304,7 @@ msgstr "Rua e número de porta"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2320,6 +2325,7 @@ msgstr "Código postal"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2340,6 +2346,7 @@ msgstr "Código postal da empresa"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. flow::*
@@ -2363,6 +2370,7 @@ msgstr "Cidade"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2383,6 +2391,7 @@ msgstr "Cidade onde a empresa está localizada"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2405,6 +2414,7 @@ msgstr "Código do país"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2427,6 +2437,7 @@ msgstr "Código de país ISO de duas letras, por exemplo, DE ou US"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2449,6 +2460,7 @@ msgstr "Telefone"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2467,6 +2479,7 @@ msgstr "Número de telefone em formato internacional, também usado pelo botão 
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2481,6 +2494,7 @@ msgstr "Anúncio"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. feast::*
 #. flow::*
 #. glow::*
@@ -2503,6 +2517,7 @@ msgstr "Faixa de preço"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2521,6 +2536,7 @@ msgid "Price level of the business, e.g. $$ or €€"
 msgstr "Nível de preços da empresa, p. ex. $$ ou €€"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*
@@ -2535,6 +2551,7 @@ msgstr "Aviso"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. mane::*
@@ -2548,6 +2565,7 @@ msgstr "Barra de ações"
 
 #. bloom::*
 #. brew::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. mane::*
@@ -2585,6 +2603,7 @@ msgstr "Horário de funcionamento para cada dia da semana"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2605,6 +2624,7 @@ msgstr "Dia"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2625,6 +2645,7 @@ msgstr "Dia da semana"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2646,6 +2667,7 @@ msgstr "Segunda-feira"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2667,6 +2689,7 @@ msgstr "Terça-feira"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2688,6 +2711,7 @@ msgstr "Quarta-feira"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2709,6 +2733,7 @@ msgstr "Quinta-feira"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2730,6 +2755,7 @@ msgstr "Sexta-feira"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2751,6 +2777,7 @@ msgstr "Sábado"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2772,6 +2799,7 @@ msgstr "Domingo"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2792,6 +2820,7 @@ msgstr "Abertura"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2812,6 +2841,7 @@ msgstr "Hora de abertura em formato de 24 horas, por exemplo, 07:30"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2832,6 +2862,7 @@ msgstr "Fecho"
 #. bloom::*
 #. brew::*
 #. counsel::*
+#. drive::*
 #. flow::*
 #. glow::*
 #. grove::*
@@ -2849,6 +2880,7 @@ msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Hora de encerramento em formato de 24 horas, por exemplo, 17:00"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2858,6 +2890,7 @@ msgid "--pico-font-family-display"
 msgstr "Tipo de letra do título"
 
 #. bloom::*
+#. drive::*
 #. estate::*
 #. feast::*
 #. street::*
@@ -2867,6 +2900,7 @@ msgid "Comma separated list of fonts used for headlines"
 msgstr "Lista de tipos de letra separados por vírgulas utilizados para os títulos"
 
 #. bloom::*
+#. drive::*
 #. glow::*
 #. grove::*
 #. launch::*

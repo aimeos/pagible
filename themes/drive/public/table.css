@@ -1,0 +1,76 @@
+/**
+ * Drive Theme - Table as a spec sheet with an ink header row
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.table-responsive {
+    max-width: 64rem;
+    margin-inline: auto;
+    overflow-x: auto;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+}
+
+.table-row {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-inline: clamp(1rem, 3vw, 1.75rem);
+    border-bottom: 1px solid var(--pico-muted-border-color);
+}
+
+.table-row:last-child {
+    border-bottom: 0;
+}
+
+.table-row:has(.th) {
+    color: #F2F3F5;
+    background: #0B0D10;
+}
+
+.table-col {
+    flex: 1;
+    padding: 1rem 0.25rem;
+}
+
+.table-col.th {
+    color: #F2F3F5;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.table-col.td {
+    color: var(--pico-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.table-col.td:first-child {
+    color: var(--pico-contrast);
+    font-weight: 600;
+}
+
+.table-col:last-child:not(:first-child) {
+    text-align: end;
+}
+
+.table-col.td:last-child:not(:first-child) {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.1rem;
+    font-weight: 650;
+}
+
+@media (max-width: 576px) {
+    .table-row {
+        flex-wrap: wrap;
+        gap: 0 1rem;
+    }
+
+    .table-col:first-child {
+        flex: 0 0 100%;
+        padding-bottom: 0;
+    }
+}
