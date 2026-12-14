@@ -1,0 +1,297 @@
+/**
+ * Burrow Theme - Split hero with a pebble shaped photo on a honey blob, an optional collage and a full width background photo
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--pico-background-color);
+}
+
+.hero > .container {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    max-width: 1320px !important;
+    padding: clamp(4rem, 8vw, 6.5rem) 1rem;
+    text-align: center;
+}
+
+.hero > .container:has(.second) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    min-height: min(46rem, calc(100svh - 7rem));
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    text-align: start;
+}
+
+.hero > .container:has(.second) .first {
+    padding-block: 1rem;
+}
+
+.hero .first {
+    position: relative;
+    z-index: 1;
+    max-width: 40rem;
+    margin-inline: auto;
+}
+
+.hero > .container:has(.second) .first {
+    margin-inline: 0;
+}
+
+.hero .subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    color: var(--pico-primary);
+    background: var(--pico-muted-background-color);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.hero .subtitle::before {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--pico-secondary);
+}
+
+.hero .title {
+    margin-bottom: 1.5rem;
+    color: var(--pico-h1-color);
+    font-size: clamp(2.6rem, 5.5vw, 4.75rem);
+    line-height: 1.05;
+    text-align: inherit;
+}
+
+.hero .cms-text {
+    max-width: 34rem;
+    color: var(--pico-muted-color);
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    line-height: 1.7;
+}
+
+.hero > .container:not(:has(.second)) .cms-text {
+    margin-inline: auto;
+}
+
+.hero .cms-text p {
+    color: inherit;
+}
+
+.hero .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+}
+
+.hero > .container:not(:has(.second)) .actions {
+    justify-content: center;
+}
+
+/* Pebble shaped photo on a tilted honey blob, optional collage of up to three images */
+
+.hero .second {
+    position: relative;
+    align-self: stretch;
+    justify-self: center;
+    width: min(100%, 36rem);
+    min-height: 0;
+    aspect-ratio: 1;
+}
+
+.hero .second::before {
+    content: "";
+    position: absolute;
+    inset: 4% -5% -3% 7%;
+    border-radius: 44% 56% 46% 54% / 56% 44% 56% 44%;
+    background: var(--pico-secondary);
+    rotate: -8deg;
+}
+
+[dir=rtl] .hero .second::before {
+    inset: 4% 7% -3% -5%;
+    rotate: 8deg;
+}
+
+.hero .second > * {
+    display: block;
+    border-radius: 0;
+    background: var(--pico-muted-background-color);
+    overflow: hidden;
+}
+
+.hero .second > :first-child {
+    position: absolute;
+    inset: 0;
+    border-radius: 58% 42% 52% 48% / 50% 58% 42% 50%;
+}
+
+.hero .second img,
+.hero .second video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.hero .collage {
+    width: min(calc(100% - 3rem), 34rem);
+}
+
+.hero .collage > :nth-child(2),
+.hero .collage > :nth-child(3) {
+    position: absolute;
+    z-index: 1;
+    box-shadow: 0 0 0 0.5rem var(--pico-background-color), 0 1.5rem 3rem #17323A33;
+}
+
+.hero .collage > :nth-child(2) {
+    inset-block-end: 12%;
+    inset-inline-start: clamp(-5rem, -6vw, -2rem);
+    width: 42%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.hero .collage > :nth-child(3) {
+    inset-block-start: 2%;
+    inset-inline-end: -1.5rem;
+    width: 28%;
+    aspect-ratio: 1;
+    border-radius: 2rem;
+    rotate: 6deg;
+}
+
+/* Background photo across the full width and height of the hero with the text on a rounded oat card at the end side */
+
+.cms-content > .hero {
+    isolation: isolate;
+}
+
+.hero > .container:has(> .background) {
+    position: static;
+    min-height: min(46rem, calc(100svh - 7rem));
+    padding-block: clamp(3rem, 7vw, 6rem);
+    text-align: start;
+}
+
+.hero > .container > .background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    margin: 0;
+    background: var(--pico-muted-background-color);
+}
+
+.hero > .container > .background img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+@keyframes hero-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero > .container > .background.zoom img {
+        animation: hero-zoom 10s ease-in-out infinite alternate;
+    }
+}
+
+.hero > .container:has(> .background) .first {
+    max-width: 36rem;
+    margin-inline: auto 0;
+    padding: clamp(2rem, 4vw, 3.5rem);
+    border-radius: 2.5rem;
+    background: var(--pico-background-color);
+    box-shadow: 0 1.5rem 4rem #17323A33;
+}
+
+.hero > .container:has(> .background) .title {
+    font-size: clamp(2.6rem, 5vw, 4.5rem);
+}
+
+.hero > .container:has(> .background) .cms-text {
+    margin-inline: 0;
+}
+
+.hero > .container:has(> .background) .actions {
+    justify-content: flex-start;
+}
+
+@media (max-width: 767px) {
+    .hero > .container:has(> .background) {
+        min-height: 0;
+        padding: 12rem 1rem 2.5rem;
+        text-align: center;
+    }
+
+    .hero > .container:has(> .background) .first {
+        margin-inline: auto;
+        padding: 2rem 1.5rem;
+    }
+
+    .hero > .container:has(> .background) .cms-text {
+        margin-inline: auto;
+    }
+
+    .hero > .container:has(> .background) .actions {
+        justify-content: center;
+    }
+
+    .hero > .container:has(.second) {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        padding: 2rem 1rem 3.5rem;
+        text-align: center;
+    }
+
+    .hero > .container:has(.second) .first {
+        margin-inline: auto;
+        padding-block: 0;
+    }
+
+    .hero > .container:has(.second) .cms-text {
+        margin-inline: auto;
+    }
+
+    .hero > .container:has(.second) .actions {
+        justify-content: center;
+    }
+
+    .hero .second {
+        order: -1;
+        width: min(85%, 22rem);
+        margin-bottom: 1rem;
+    }
+
+    .hero .collage {
+        margin-inline-start: 0;
+    }
+
+    .hero .collage > :nth-child(2) {
+        inset-block-end: -1rem;
+        inset-inline-start: -0.75rem;
+        width: 38%;
+    }
+
+    .hero .collage > :nth-child(3) {
+        inset-inline-end: -0.75rem;
+        width: 26%;
+    }
+}

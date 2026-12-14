@@ -1,0 +1,226 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: lt\n"
+
+#. content.suites
+#: schema.json
+msgctxt "st"
+msgid "Suites"
+msgstr "Numeriai"
+
+#. content.suites
+#: schema.json
+msgctxt "sd"
+msgid "Rooms, suites or stay options with photos, space, suitable pets, features and prices per night or day"
+msgstr "Kambariai, numeriai ar apgyvendinimo variantai su nuotraukomis, plotu, tinkamais gyvūnais, savybėmis ir kainomis už naktį ar dieną"
+
+#. content.suites.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Boarding or Cat hotel"
+msgstr "Trumpa eilutė virš antraštės, pvz., Prieglauda arba Katių viešbutis"
+
+#. content.suites.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the suites"
+msgstr "Neprivaloma antraštė, rodoma virš numerių"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fn"
+msgid "Suites"
+msgstr "Numeriai"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fh"
+msgid "Rooms, suites or stay options offered"
+msgstr "Siūlomi kambariai, numeriai ar apgyvendinimo variantai"
+
+#. content.suites.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the room, suite or run, landscape format works best"
+msgstr "Kambario, numerio ar aptvaro nuotrauka, geriausiai tinka horizontalus formatas"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fn"
+msgid "Suite"
+msgstr "Numeris"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the room or stay option, e.g. Garden suite"
+msgstr "Kambario ar apgyvendinimo varianto pavadinimas, pvz., Sodo numeris"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fn"
+msgid "Space"
+msgstr "Plotas"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fh"
+msgid "Size of the room or run, e.g. 6 m² with outdoor run"
+msgstr "Kambario ar aptvaro dydis, pvz., 6 m² su lauko aptvaru"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fn"
+msgid "Suitable for"
+msgstr "Tinka"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fh"
+msgid "Pets the suite is made for, e.g. Large dogs or Cats"
+msgstr "Gyvūnai, kuriems skirtas numeris, pvz., Didelių veislių šunys arba Katės"
+
+#. content.suites.items.text
+#: schema.json
+msgctxt "fh"
+msgid "Short description of the suite and the daily routine"
+msgstr "Trumpas numerio ir kasdienio režimo aprašymas"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fn"
+msgid "Features"
+msgstr "Ypatybės"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fh"
+msgid "Included services as a bullet list, one per line starting with -"
+msgstr "Įtrauktos paslaugos sąrašu, po vieną eilutėje, pradedant ženklu -"
+
+#. content.suites.items.price
+#: schema.json
+msgctxt "fh"
+msgid "Lowest price of the stay, leave empty to hide the price"
+msgstr "Mažiausia apgyvendinimo kaina, palikite tuščią, jei norite paslėpti kainą"
+
+#. content.suites.items.unit
+#: schema.json
+msgctxt "fh"
+msgid "Unit shown next to the price, e.g. per night or per day"
+msgstr "Vienetas, rodomas šalia kainos, pvz., už naktį arba už dieną"
+
+#. content.suites.items.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. Popular or Only 4 suites"
+msgstr "Trumpa žyma ant nuotraukos, pvz., Populiaru arba Liko tik 4 numeriai"
+
+#. content.suites.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page or link to book the suite"
+msgstr "Puslapis arba nuoroda numeriui užsisakyti"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fn"
+msgid "Button text"
+msgstr "Mygtuko tekstas"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fh"
+msgid "Text of the booking button, e.g. Check availability"
+msgstr "Rezervacijos mygtuko tekstas, pvz., Tikrinti laisvas vietas"
+
+#. config.boarding
+#: schema.json
+msgctxt "st"
+msgid "burrow::boarding"
+msgstr ""
+
+#. config.boarding.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the pet hotel or day care"
+msgstr "Gyvūnų viešbučio ar dienos priežiūros centro pavadinimas"
+
+#. config.boarding.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "El. pašto adresas rezervacijoms ir klausimams"
+
+#. config.boarding.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Christmas holidays almost fully booked, reserve now"
+msgstr "Trumpas pranešimas, rodomas kiekvieno puslapio viršuje, pvz., Kalėdų šventės beveik pilnai užsakytos, rezervuokite dabar"
+
+#. config.boarding.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or inquiry page, shown as a button in the header"
+msgstr "Nuoroda į rezervacijos ar užklausos puslapį, rodoma kaip mygtukas antraštėje"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fn"
+msgid "Pet cam link"
+msgstr "Gyvūnų kameros nuoroda"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fh"
+msgid "Link to the live webcam page, shown in the footer"
+msgstr "Nuoroda į tiesioginės internetinės kameros puslapį, rodoma poraštėje"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fn"
+msgid "Drop-off times"
+msgstr "Atvežimo laikas"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can bring their pets, e.g. Mon–Fri 7:00–9:30"
+msgstr "Laikas, kada šeimininkai gali atvežti gyvūnus, pvz., Pr–Pn 7:00–9:30"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fn"
+msgid "Pick-up times"
+msgstr "Atsiėmimo laikas"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can collect their pets, e.g. Mon–Fri 16:00–19:00"
+msgstr "Laikas, kada šeimininkai gali atsiimti gyvūnus, pvz., Pr–Pn 16:00–19:00"
+
+#. config.boarding.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Valid vaccination certificate required for every stay."
+msgstr "Trumpas pranešimas, rodomas poraštėje, pvz., Kiekvienam apsilankymui būtinas galiojantis vakcinacijos pažymėjimas."
+
+#. config.boarding.hours
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours of the reception for each day of the week"
+msgstr "Registratūros darbo valandos kiekvienai savaitės dienai"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme"
+msgstr "Tema"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme-dark"
+msgstr ""

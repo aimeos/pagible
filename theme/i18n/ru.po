@@ -2224,6 +2224,7 @@ msgstr "Местоположение"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2262,6 +2263,7 @@ msgstr "Статус"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. wander::*
 #: schema.json
@@ -2288,6 +2290,7 @@ msgstr "Показывать фильтры"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2311,6 +2314,7 @@ msgstr "Адрес"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2335,6 +2339,7 @@ msgstr "Улица и номер дома"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2358,6 +2363,7 @@ msgstr "Почтовый индекс"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2381,6 +2387,7 @@ msgstr "Почтовый индекс компании"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2407,6 +2414,7 @@ msgstr "Город"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2430,6 +2438,7 @@ msgstr "Город, в котором находится компания"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2455,6 +2464,7 @@ msgstr "Код страны"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2480,6 +2490,7 @@ msgstr "Двухбуквенный ISO-код страны, например DE 
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2504,6 +2515,7 @@ msgstr "Телефон"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2520,6 +2532,7 @@ msgstr "Примечание"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. flow::*
@@ -2541,6 +2554,7 @@ msgstr "Часы работы"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2564,6 +2578,7 @@ msgstr "День"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2587,6 +2602,7 @@ msgstr "День недели"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2611,6 +2627,7 @@ msgstr "Понедельник"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2635,6 +2652,7 @@ msgstr "Вторник"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2659,6 +2677,7 @@ msgstr "Среда"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2683,6 +2702,7 @@ msgstr "Четверг"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2707,6 +2727,7 @@ msgstr "Пятница"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2731,6 +2752,7 @@ msgstr "Суббота"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2755,6 +2777,7 @@ msgstr "Воскресенье"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2778,6 +2801,7 @@ msgstr "Открытие"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2801,6 +2825,7 @@ msgstr "Время открытия в 24-часовом формате, нап�
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2824,6 +2849,7 @@ msgstr "Закрытие"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2845,6 +2871,7 @@ msgstr "Время закрытия в 24-часовом формате, нап�
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2858,6 +2885,7 @@ msgstr "Шрифт заголовков"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2871,6 +2899,7 @@ msgstr "Список шрифтов через запятую, использу�
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2885,6 +2914,7 @@ msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
 msgstr "Скругление углов в качестве значения длины в CSS, например 1rem или 0 для острых углов"
 
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. feast::*
@@ -2894,7 +2924,16 @@ msgid "Price"
 msgstr "Цена"
 
 #. bloom::*
+#. burrow::*
+#. drive::*
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "Значок"
+
+#. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2916,6 +2955,7 @@ msgstr "Номер телефона в международном формате
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2931,6 +2971,7 @@ msgstr "Объявление"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2955,6 +2996,7 @@ msgstr "Ценовой уровень"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2977,6 +3019,7 @@ msgstr "Ценовой уровень компании, напр. $$ или €�
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -3045,6 +3088,31 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Вид деятельности, отображаемый поисковым системам"
 
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Ссылка на бронирование"
+
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Показывать кнопки звонка и бронирования внизу экрана на телефонах"
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -3089,18 +3157,6 @@ msgstr "Короткое объявление вверху каждой стра
 #. fade::*
 #. glow::*
 #. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Ссылка на бронирование"
-
-#. fade::*
-#. glow::*
-#. mane::*
 #: schema.json
 msgctxt "fh"
 msgid "Link to the appointment booking page, shown as a button in the header"
@@ -3131,17 +3187,6 @@ msgstr "Ссылка на страницу с услугами и ценами"
 msgctxt "fh"
 msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
 msgstr "Короткое примечание в подвале, напр. Пожалуйста, отменяйте запись не позднее чем за 24 часа."
-
-#. fade::*
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Показывать кнопки звонка и бронирования внизу экрана на телефонах"
 
 #. feast::*
 #. street::*

@@ -2224,6 +2224,7 @@ msgstr "مکان"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2262,6 +2263,7 @@ msgstr "وضعیت"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. wander::*
 #: schema.json
@@ -2288,6 +2290,7 @@ msgstr "نمایش فیلترها"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2311,6 +2314,7 @@ msgstr "آدرس خیابان"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2335,6 +2339,7 @@ msgstr "شماره خیابان و پلاک خانه"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2358,6 +2363,7 @@ msgstr "کد پستی"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2381,6 +2387,7 @@ msgstr "کد پستی کسب‌وکار"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2407,6 +2414,7 @@ msgstr "شهر"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2430,6 +2438,7 @@ msgstr "شهری که کسب‌وکار در آن واقع شده است"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2455,6 +2464,7 @@ msgstr "کد کشور"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2480,6 +2490,7 @@ msgstr "کد کشور ایزو دو حرفی، مانند DE یا US"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2504,6 +2515,7 @@ msgstr "تلفن"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2520,6 +2532,7 @@ msgstr "اطلاعیه"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. flow::*
@@ -2541,6 +2554,7 @@ msgstr "ساعات کاری"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2564,6 +2578,7 @@ msgstr "روز"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2587,6 +2602,7 @@ msgstr "روز هفته"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2611,6 +2627,7 @@ msgstr "دوشنبه"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2635,6 +2652,7 @@ msgstr "سه‌شنبه"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2659,6 +2677,7 @@ msgstr "چهارشنبه"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2683,6 +2702,7 @@ msgstr "پنجشنبه"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2707,6 +2727,7 @@ msgstr "جمعه"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2731,6 +2752,7 @@ msgstr "شنبه"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2755,6 +2777,7 @@ msgstr "یکشنبه"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2778,6 +2801,7 @@ msgstr "ساعت باز شدن"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2801,6 +2825,7 @@ msgstr "زمان باز شدن به فرمت 24 ساعته، مثلاً 07:30"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2824,6 +2849,7 @@ msgstr "ساعت بسته شدن"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2845,6 +2871,7 @@ msgstr "زمان پایان به فرمت 24 ساعته، مثلاً 17:00"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2858,6 +2885,7 @@ msgstr "قلم سرتیتر"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2871,6 +2899,7 @@ msgstr "فهرست قلم‌های مورد استفاده برای سرتیتر
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2885,6 +2914,7 @@ msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
 msgstr "گرد کردن گوشه‌ها به‌عنوان مقدار طول در CSS، مثلاً 1rem یا 0 برای گوشه‌های تیز"
 
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. feast::*
@@ -2894,7 +2924,16 @@ msgid "Price"
 msgstr "قیمت"
 
 #. bloom::*
+#. burrow::*
+#. drive::*
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "نشان"
+
+#. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2916,6 +2955,7 @@ msgstr "شماره تلفن به فرمت بین‌المللی، که همچن�
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2931,6 +2971,7 @@ msgstr "اعلامیه"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2955,6 +2996,7 @@ msgstr "محدوده قیمت"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2977,6 +3019,7 @@ msgstr "سطح قیمت کسب‌وکار، مثلاً $$ یا €€"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -3045,6 +3088,31 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "نوع کسب‌وکاری که به موتورهای جستجو نمایش داده می‌شود"
 
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "لینک رزرو"
+
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "در گوشی‌ها، دکمه‌های تماس و رزرو را در پایین صفحه نمایش دهید."
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -3089,18 +3157,6 @@ msgstr "یادداشت کوتاهی که در بالای هر صفحه نمای�
 #. fade::*
 #. glow::*
 #. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "لینک رزرو"
-
-#. fade::*
-#. glow::*
-#. mane::*
 #: schema.json
 msgctxt "fh"
 msgid "Link to the appointment booking page, shown as a button in the header"
@@ -3131,17 +3187,6 @@ msgstr "لینک صفحه خدمات و قیمت‌ها"
 msgctxt "fh"
 msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
 msgstr "یادداشت کوتاهی که در پاورقی نمایش داده می‌شود، برای مثال: لطفاً حداقل ۲۴ ساعت قبل از قرار ملاقات خود لغو کنید."
-
-#. fade::*
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "در گوشی‌ها، دکمه‌های تماس و رزرو را در پایین صفحه نمایش دهید."
 
 #. feast::*
 #. street::*

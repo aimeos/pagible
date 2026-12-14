@@ -1,0 +1,226 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hu\n"
+
+#. content.suites
+#: schema.json
+msgctxt "st"
+msgid "Suites"
+msgstr "Lakosztályok"
+
+#. content.suites
+#: schema.json
+msgctxt "sd"
+msgid "Rooms, suites or stay options with photos, space, suitable pets, features and prices per night or day"
+msgstr "Szobák, lakosztályok vagy elhelyezési lehetőségek fotókkal, mérettel, megfelelő kedvencekkel, jellemzőkkel és éjszakánkénti vagy napi árakkal"
+
+#. content.suites.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Boarding or Cat hotel"
+msgstr "Rövid sor a cím felett, pl. Kutyapanzió vagy Macskahotel"
+
+#. content.suites.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the suites"
+msgstr "Opcionális cím a lakosztályok felett"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fn"
+msgid "Suites"
+msgstr "Lakosztályok"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fh"
+msgid "Rooms, suites or stay options offered"
+msgstr "Kínált szobák, lakosztályok vagy elhelyezési lehetőségek"
+
+#. content.suites.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the room, suite or run, landscape format works best"
+msgstr "A szoba, lakosztály vagy kifutó fotója, a fekvő formátum működik a legjobban"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fn"
+msgid "Suite"
+msgstr "Lakosztály"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the room or stay option, e.g. Garden suite"
+msgstr "A szoba vagy elhelyezési lehetőség neve, pl. Kerti lakosztály"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fn"
+msgid "Space"
+msgstr "Méret"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fh"
+msgid "Size of the room or run, e.g. 6 m² with outdoor run"
+msgstr "A szoba vagy kifutó mérete, pl. 6 m² kültéri kifutóval"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fn"
+msgid "Suitable for"
+msgstr "Ajánlott"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fh"
+msgid "Pets the suite is made for, e.g. Large dogs or Cats"
+msgstr "A kedvencek, akiknek a lakosztály készült, pl. Nagytestű kutyák vagy Macskák"
+
+#. content.suites.items.text
+#: schema.json
+msgctxt "fh"
+msgid "Short description of the suite and the daily routine"
+msgstr "Rövid leírás a lakosztályról és a napi rutinról"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fn"
+msgid "Features"
+msgstr "Jellemzők"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fh"
+msgid "Included services as a bullet list, one per line starting with -"
+msgstr "A benne foglalt szolgáltatások listaként, soronként egy, - jellel kezdve"
+
+#. content.suites.items.price
+#: schema.json
+msgctxt "fh"
+msgid "Lowest price of the stay, leave empty to hide the price"
+msgstr "Az elhelyezés legalacsonyabb ára, hagyja üresen az ár elrejtéséhez"
+
+#. content.suites.items.unit
+#: schema.json
+msgctxt "fh"
+msgid "Unit shown next to the price, e.g. per night or per day"
+msgstr "Az ár mellett megjelenő mértékegység, pl. éjszakánként vagy naponta"
+
+#. content.suites.items.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. Popular or Only 4 suites"
+msgstr "Rövid felirat a fotón, pl. Népszerű vagy Csak 4 lakosztály"
+
+#. content.suites.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page or link to book the suite"
+msgstr "Oldal vagy link a lakosztály foglalásához"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fn"
+msgid "Button text"
+msgstr "Gomb szövege"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fh"
+msgid "Text of the booking button, e.g. Check availability"
+msgstr "A foglalás gomb szövege, pl. Szabad helyek ellenőrzése"
+
+#. config.boarding
+#: schema.json
+msgctxt "st"
+msgid "burrow::boarding"
+msgstr ""
+
+#. config.boarding.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the pet hotel or day care"
+msgstr "Az állatszálló vagy napközi neve"
+
+#. config.boarding.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "E-mail cím foglalásokhoz és kérdésekhez"
+
+#. config.boarding.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Christmas holidays almost fully booked, reserve now"
+msgstr "Rövid megjegyzés minden oldal tetején, pl. A karácsonyi időszak szinte teljesen betelt, foglaljon most"
+
+#. config.boarding.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or inquiry page, shown as a button in the header"
+msgstr "Link a foglalási vagy érdeklődési oldalra, gombként jelenik meg a fejlécben"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fn"
+msgid "Pet cam link"
+msgstr "Állatkamera linkje"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fh"
+msgid "Link to the live webcam page, shown in the footer"
+msgstr "Link az élő webkamera oldalára, a láblécben jelenik meg"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fn"
+msgid "Drop-off times"
+msgstr "Leadási időpontok"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can bring their pets, e.g. Mon–Fri 7:00–9:30"
+msgstr "Az időpontok, amikor a gazdák behozhatják kedvenceiket, pl. H–P 7:00–9:30"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fn"
+msgid "Pick-up times"
+msgstr "Átvételi időpontok"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can collect their pets, e.g. Mon–Fri 16:00–19:00"
+msgstr "Az időpontok, amikor a gazdák elvihetik kedvenceiket, pl. H–P 16:00–19:00"
+
+#. config.boarding.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Valid vaccination certificate required for every stay."
+msgstr "Rövid megjegyzés a láblécben, pl. Minden tartózkodáshoz érvényes oltási igazolás szükséges."
+
+#. config.boarding.hours
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours of the reception for each day of the week"
+msgstr "A recepció nyitvatartási ideje a hét minden napjára"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme"
+msgstr "Téma"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme-dark"
+msgstr ""

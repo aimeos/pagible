@@ -1,0 +1,101 @@
+/**
+ * Burrow Theme - Call to action on honey yellow with soft blob accents
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content[data-section] > div.cta:not(.hero) {
+    position: relative;
+    overflow: hidden;
+    background: #F4B942;
+}
+
+.cms-content[data-section] > div.cta:not(.hero)::before,
+.cms-content[data-section] > div.cta:not(.hero)::after {
+    content: "";
+    position: absolute;
+    width: clamp(10rem, 22vw, 18rem);
+    aspect-ratio: 1;
+    border-radius: 58% 42% 52% 48% / 50% 58% 42% 50%;
+    background: #EEA91F;
+}
+
+.cms-content[data-section] > div.cta:not(.hero)::before {
+    top: -4rem;
+    inset-inline-start: -4rem;
+}
+
+.cms-content[data-section] > div.cta:not(.hero)::after {
+    bottom: -5rem;
+    inset-inline-end: -3rem;
+    rotate: 120deg;
+}
+
+.cta .container {
+    position: relative;
+    z-index: 1;
+    max-width: 52rem !important;
+    color: #17323A;
+    text-align: center;
+}
+
+.cta .title {
+    margin-bottom: 1.5rem;
+    color: #17323A;
+    font-size: clamp(2.4rem, 5vw, 3.75rem);
+}
+
+.cta .title em {
+    background: none;
+    color: #17554F;
+}
+
+.cta .title::before {
+    background-color: #17554F;
+}
+
+.cta .cms-text {
+    max-width: 40rem;
+    margin-inline: auto;
+    color: #2F2A26;
+    font-size: 1.15rem;
+    line-height: 1.7;
+}
+
+.cta .cms-text a {
+    color: #17323A;
+    text-decoration-color: #17323A;
+}
+
+.cta .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.cta .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.cta .btn {
+    margin: 0;
+    border-color: #17323A;
+    color: #17323A;
+    background: transparent;
+}
+
+.cta .btn:first-child {
+    border-color: #17323A;
+    color: #FAF6EF;
+    background: #17323A;
+}
+
+.cta .btn:hover,
+.cta .btn:focus-visible,
+.cta .btn:first-child:hover,
+.cta .btn:first-child:focus-visible {
+    border-color: #17554F;
+    color: #FFFFFF;
+    background: #17554F;
+}

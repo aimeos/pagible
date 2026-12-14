@@ -1,0 +1,259 @@
+/**
+ * Burrow Theme - Suites and stay options as rounded cards with pebble photos, honey badges and nightly prices
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.suites-head {
+    max-width: 46rem;
+    margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+    text-align: center;
+}
+
+.suites-head .subtitle {
+    margin-bottom: 0.75rem;
+    color: var(--pico-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.suites-head .title {
+    margin-bottom: 1.25rem;
+}
+
+.suites-head .cms-text {
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+}
+
+.suites-head .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.suite-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+}
+
+@media (min-width: 768px) {
+    .suite-list:has(> :nth-child(4):last-child) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.suite-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 2rem;
+    background: var(--pico-card-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+    list-style: none;
+}
+
+.suite-media {
+    position: relative;
+    flex-shrink: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: 1.5rem 1.5rem 3rem 1.5rem;
+    background: var(--pico-muted-background-color);
+}
+
+.suite-media picture {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.suite-media img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .suite-media img {
+        transition: transform 0.7s ease;
+    }
+
+    .suite-item:hover .suite-media img {
+        transform: scale(1.05);
+    }
+}
+
+/* Honey pill badge on the photo */
+.suite-media .badge {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    z-index: 1;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    color: #17323A;
+    background: #F4B942;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.suite-body {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    padding: 1.5rem 1rem 1rem;
+}
+
+.suite-body .name {
+    margin: 0 0 1rem;
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
+    text-align: start;
+}
+
+.suite-body .name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.suite-body .name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.suite-body .name a:hover {
+    color: var(--pico-primary);
+}
+
+.suite-item:has(.name a:focus-visible) {
+    outline: 0.1875rem solid var(--pico-primary);
+    outline-offset: 0.25rem;
+}
+
+.suite-body .name a:focus-visible {
+    outline: none;
+}
+
+/* Space and suitable pets as soft chips */
+.suite-body .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+}
+
+.suite-body .facts > div {
+    display: flex;
+    gap: 0.35rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: var(--pico-muted-background-color);
+    font-size: 0.85rem;
+}
+
+.suite-body .facts :is(dt, dd) {
+    margin: 0;
+}
+
+.suite-body .facts dt {
+    color: var(--pico-muted-color);
+    font-weight: 400;
+}
+
+.suite-body .facts dt::after {
+    content: ":";
+}
+
+.suite-body .facts dd {
+    color: var(--pico-contrast);
+    font-weight: 700;
+}
+
+.suite-body .text {
+    margin-bottom: 1rem;
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.suite-body .features {
+    margin-bottom: 1.25rem;
+    font-size: 0.95rem;
+    white-space: normal;
+}
+
+.suite-body .features ul {
+    margin: 0;
+    padding: 0;
+}
+
+.suite-body .features li {
+    position: relative;
+    margin-bottom: 0.4rem;
+    padding-inline-start: 1.6rem;
+    list-style: none;
+}
+
+.suite-body .features li::before {
+    content: "";
+    position: absolute;
+    top: 0.3em;
+    inset-inline-start: 0;
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--pico-primary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.suite-body .features > :last-child {
+    margin-bottom: 0;
+}
+
+.suite-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 2px dashed var(--pico-muted-border-color);
+}
+
+.suite-foot .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.35rem;
+    margin: 0;
+}
+
+.suite-foot .price .from,
+.suite-foot .price .unit {
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+}
+
+.suite-foot .price .amount {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.suite-foot .btn {
+    margin: 0;
+    padding-block: 0.5rem;
+    min-height: 2.75rem;
+}

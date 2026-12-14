@@ -2224,6 +2224,7 @@ msgstr "Məkan"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2262,6 +2263,7 @@ msgstr "Vəziyyət"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. wander::*
 #: schema.json
@@ -2288,6 +2290,7 @@ msgstr "Filtrləri göstər"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2311,6 +2314,7 @@ msgstr "Küçə ünvanı"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2335,6 +2339,7 @@ msgstr "Küçə və ev nömrəsi"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2358,6 +2363,7 @@ msgstr "Poçt indeksi"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2381,6 +2387,7 @@ msgstr "Şirkətin poçt indeksi"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2407,6 +2414,7 @@ msgstr "Şəhər"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2430,6 +2438,7 @@ msgstr "Şəhər, biznesin yerləşdiyi"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2455,6 +2464,7 @@ msgstr "Ölkə kodu"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2480,6 +2490,7 @@ msgstr "ISO ölkə kodu üçün iki hərfli kod, məsələn DE və ya US"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2504,6 +2515,7 @@ msgstr "telefon"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2520,6 +2532,7 @@ msgstr "Bildiriş"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. flow::*
@@ -2541,6 +2554,7 @@ msgstr "İş saatları"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2564,6 +2578,7 @@ msgstr "gün"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2587,6 +2602,7 @@ msgstr "Həftənin günü"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2611,6 +2627,7 @@ msgstr "Bazar ertəsi"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2635,6 +2652,7 @@ msgstr "Çərşənbə axşamı"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2659,6 +2677,7 @@ msgstr "Çərşənbə"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2683,6 +2702,7 @@ msgstr "Cümə axşamı"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2707,6 +2727,7 @@ msgstr "Cümə"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2731,6 +2752,7 @@ msgstr "Şənbə"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2755,6 +2777,7 @@ msgstr "Bazar"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2778,6 +2801,7 @@ msgstr "açılma vaxtı"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2801,6 +2825,7 @@ msgstr "Açılış vaxtı 24 saat formatında, məsələn, 07:30"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2824,6 +2849,7 @@ msgstr "bağlanma vaxtı"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2845,6 +2871,7 @@ msgstr "24 saatlıq formatda bağlanma vaxtı, məsələn, 17:00"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2858,6 +2885,7 @@ msgstr "Başlıq şrifti"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2871,6 +2899,7 @@ msgstr "Başlıqlar üçün istifadə olunan şriftlərin vergüllə ayrılmış
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2885,6 +2914,7 @@ msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
 msgstr "Künclərin yuvarlaşdırılması CSS uzunluğu kimi, məsələn, kəskin künclər üçün 1rem və ya 0"
 
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. feast::*
@@ -2894,7 +2924,16 @@ msgid "Price"
 msgstr "Qiymət"
 
 #. bloom::*
+#. burrow::*
+#. drive::*
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "Nişan"
+
+#. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2916,6 +2955,7 @@ msgstr "Beynəlxalq formatda telefon nömrəsi, zəng düyməsi üçün də isti
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2931,6 +2971,7 @@ msgstr "Elan"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2955,6 +2996,7 @@ msgstr "Qiymət diapazonu"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2977,6 +3019,7 @@ msgstr "Biznesin qiymət səviyyəsi, məsələn $$ və ya €€"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -3045,6 +3088,31 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Axtarış sistemlərinə göstərilən biznes növü"
 
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Rezervasiya linki"
+
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Telefonlarda ekranın aşağı hissəsində zəng və rezervasiya düymələrini göstərin"
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -3089,18 +3157,6 @@ msgstr "Hər səhifənin yuxarısında göstərilən qısa qeyd, məsələn: Yen
 #. fade::*
 #. glow::*
 #. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Rezervasiya linki"
-
-#. fade::*
-#. glow::*
-#. mane::*
 #: schema.json
 msgctxt "fh"
 msgid "Link to the appointment booking page, shown as a button in the header"
@@ -3131,17 +3187,6 @@ msgstr "Xidmətlər və qiymətlər səhifəsinə keçid"
 msgctxt "fh"
 msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
 msgstr "Ayaqlıqda göstərilən qısa qeyd, məsələn: Zəhmət olmasa görüşünüzdən ən azı 24 saat əvvəl ləğv edin."
-
-#. fade::*
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Telefonlarda ekranın aşağı hissəsində zəng və rezervasiya düymələrini göstərin"
 
 #. feast::*
 #. street::*
