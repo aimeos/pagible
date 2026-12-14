@@ -17,6 +17,32 @@ class HelpersTest extends CoreTestAbstract
     }
 
 
+    public function testCmsRaw()
+    {
+        $page = new \Aimeos\Cms\Models\PageView();
+        $page->setRawAttributes( ['name' => 123, 'cache' => '5', 'meta' => '{"a":{"b":"c"}}'] );
+
+        $this->assertSame( '123', cms( $page, 'name' ) );
+        $this->assertSame( 'def', cms( $page, 'title', 'def' ) );
+        $this->assertSame( 5, cms( $page, 'cache' ) );
+        $this->assertSame( 'c', cms( $page, 'meta.a.b' ) );
+    }
+
+
+    public function testCmsPreview()
+    {
+        $page = new \Aimeos\Cms\Models\PageView();
+        $page->setRawAttributes( ['name' => 'stored'] );
+        $page->setRelation( 'latest', (object) ['data' => (object) ['name' => 'latest'], 'aux' => (object) []] );
+
+        $this->assertSame( 'stored', cms( $page, 'name' ) );
+
+        $this->actingAs( new \App\Models\User( ['cmsperms' => ['page:view']] ) );
+
+        $this->assertSame( 'latest', cms( $page, 'name' ) );
+    }
+
+
     public function testCmsNested()
     {
         $item = (object) ['obj' => (object) ['arr' => ['key' => 'value']], 'str' => 'text'];
@@ -141,5 +167,63 @@ class HelpersTest extends CoreTestAbstract
         $this->assertEquals( '"Grüße"', cmsjson( 'Grüße' ) );
         $this->assertEquals( '{"name":"Tÿpe"}', cmsjson( ['name' => 'Tÿpe'] ) );
         $this->assertEquals( 'null', cmsjson( null ) );
+    }
+
+
+    public function testCmsroutePage()
+    {
+        $page = new \Aimeos\Cms\Models\PageView();
+        $page->setRawAttributes( ['path' => 'blog/article', 'domain' => null, 'to' => ''] );
+
+        $redirect = new \Aimeos\Cms\Models\PageView();
+        $redirect->setRawAttributes( ['path' => 'old', 'to' => 'https://example.com/new'] );
+
+        $root = new \Aimeos\Cms\Models\PageView();
+        $root->setRawAttributes( ['path' => 'x', 'to' => '0'] );
+
+        $this->assertSame( route( 'cms.page', ['path' => 'blog/article'] ), cmsroute( $page ) );
+        $this->assertSame( 'https://example.com/new', cmsroute( $redirect ) );
+        $this->assertSame( route( 'cms.page', ['path' => 'x'] ), cmsroute( $root ) );
+    }
+
+
+    public function testCmsroutePreview()
+    {
+        $page = new \Aimeos\Cms\Models\PageView();
+        $page->setRawAttributes( ['path' => 'stored', 'to' => ''] );
+        $page->setRelation( 'latest', (object) ['data' => (object) ['path' => 'latest']] );
+
+        $redirect = new \Aimeos\Cms\Models\PageView();
+        $redirect->setRawAttributes( ['path' => 'stored', 'to' => 'https://example.com/stored'] );
+        $redirect->setRelation( 'latest', (object) ['data' => (object) ['to' => 'https://example.com/latest']] );
+
+        $this->assertSame( route( 'cms.page', ['path' => 'stored'] ), cmsroute( $page ) );
+        $this->assertSame( 'https://example.com/stored', cmsroute( $redirect ) );
+
+        $this->actingAs( new \App\Models\User( ['cmsperms' => ['page:view']] ) );
+
+        $this->assertSame( route( 'cms.page', ['path' => 'latest'] ), cmsroute( $page ) );
+        $this->assertSame( 'https://example.com/latest', cmsroute( $redirect ) );
+    }
+
+
+    public function testCmsrouteRendering()
+    {
+        $paths = ['blog', 'blog/article', 'a b/ä', 'a?x=1&y#z', 'r%20d', 'x:y;z,1=2+3!*|@&', '"<\'>', 'trailing/', '/leading', 'brace{x}', ''];
+        $expected = array_map( fn( $path ) => $this->route( $path ), $paths );
+
+        $actual = \Aimeos\Cms\Rendering::scope( fn() => array_map( fn( $path ) => $this->route( $path ), $paths ) );
+
+        $this->assertSame( $expected, $actual );
+    }
+
+
+    private function route( string $path ) : string
+    {
+        try {
+            return cmsroute( 'cms.page', ['path' => $path] );
+        } catch( \Throwable $e ) {
+            return get_class( $e );
+        }
     }
 }

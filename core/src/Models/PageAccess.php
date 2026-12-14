@@ -12,6 +12,7 @@ use Aimeos\Cms\Concerns\Tenancy as HasTenancy;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Exception;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Query\Literal;
 use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Utils;
@@ -21,7 +22,6 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Query\Expression;
 use Aimeos\Cms\Tenancy;
 
 
@@ -61,17 +61,40 @@ class PageAccess extends Model
     {
         $rules = self::rules( $user );
 
-        $query->withAggregate( 'access as access_exists', new Expression( '1' ) )
-            ->withAggregate( [
-                'access as access_allowed' => function( Builder $query ) use ( $rules ) {
-                    if( !$rules ) {
-                        $query->whereRaw( '1 = 0' );
-                        return;
-                    }
+        self::exists( $query, 'access_exists' );
 
-                    $rules( $query );
-                },
-            ], new Expression( '1' ) );
+        // without rules, no page is explicitly allowed and access_allowed stays unset (FALSE)
+        if( $rules ) {
+            self::exists( $query, 'access_allowed', $rules );
+        }
+    }
+
+
+    /**
+     * Adds a boolean column telling if the pages have access rules matching the constraints.
+     *
+     * Replaces withExists() which selects "exists(...)" in Laravel 12, a syntax SQL Server doesn't support.
+     *
+     * @param Builder<covariant PageView> $query
+     * @param string $alias Name of the boolean column
+     * @param (\Closure(Builder<self>): void)|null $constraints Additional conditions for the access rules
+     */
+    public static function exists( Builder $query, string $alias, ?\Closure $constraints = null ) : void
+    {
+        $sub = self::query()->whereColumn( 'cms_page_access.page_id', $query->qualifyColumn( 'id' ) );
+
+        if( $constraints ) {
+            $sub->where( $constraints );
+        }
+
+        if( is_null( $query->getQuery()->columns ) ) {
+            $query->select( $query->qualifyColumn( '*' ) );
+        }
+
+        $grammar = $query->getQuery()->getGrammar();
+        $sql = 'case when exists(' . $sub->toSql() . ') then 1 else 0 end as ' . $grammar->wrap( $alias );
+
+        $query->addSelect( new Literal( $sql ) )->addBinding( $sub->getBindings(), 'select' )->withCasts( [$alias => 'bool'] );
     }
 
 
@@ -143,10 +166,11 @@ class PageAccess extends Model
         $values = $access === null ? null : self::normalize( $access );
 
         [$pages, $changed, $reindex] = DB::transaction( function() use ( $descendants, $ids, $user, $values ) {
-            $pages = $descendants ? self::subtree( $ids[0] ) : self::pages( $ids );
+            $root = $descendants ? self::root( $ids[0] ) : null;
+            $pages = $root ? self::subtree( $root ) : self::pages( $ids );
             PageView::checkBulk( count( $pages ) );
 
-            [$changed, $reindex, $existing] = self::changes( $pages, $values );
+            [$changed, $reindex, $existing] = self::changes( $pages, $values, $root );
 
             if( $values !== null && count( $changed ) * max( 1, count( $values ) ) > PageView::MAX_BULK ) {
                 throw new Exception( sprintf( 'No more than %d page access assignments may be changed at once.', PageView::MAX_BULK ) );
@@ -164,7 +188,7 @@ class PageAccess extends Model
 
         if( $changed )
         {
-            Invalidation::pages( self::variants( $changed ) );
+            Invalidation::routes( self::routes( $changed ) );
 
             if( Scout::usesExternalSearch() ) {
                 Scout::index( PageView::class, $reindex );
@@ -191,7 +215,7 @@ class PageAccess extends Model
     /**
      * Returns the canonical frontend access state for explicit rules.
      *
-     * @param iterable<int, PageAccess> $rules
+     * @param iterable<int, PageAccess|\stdClass> $rules Rule models or plain rows with the value
      * @return list<string>|null
      */
     public static function values( iterable $rules ) : ?array
@@ -200,11 +224,11 @@ class PageAccess extends Model
 
         foreach( $rules as $rule )
         {
-            if( $rule->value === '' ) {
+            if( ( $value = (string) $rule->value ) === '' ) {
                 return [];
             }
 
-            $values[] = $rule->value;
+            $values[] = $value;
         }
 
         if( !$values ) {
@@ -223,12 +247,13 @@ class PageAccess extends Model
      *
      * @param list<string> $pages IDs of the pages to update
      * @param array<int, string>|null $values New access state
+     * @param PageView|null $root Root page if the pages are its subtree
      * @return array{0: list<string>, 1: list<string>, 2: list<string>} IDs of the changed pages, of the pages switching
      *  between public and restricted and of the changed pages which have access rows
      */
-    private static function changes( array $pages, ?array $values ) : array
+    private static function changes( array $pages, ?array $values, ?PageView $root = null ) : array
     {
-        $current = self::currentValues( $pages );
+        $current = self::currentValues( $pages, $root );
         $restricted = $values !== null;
         $changed = $reindex = $existing = [];
 
@@ -259,15 +284,22 @@ class PageAccess extends Model
      * Pages without an entry are public and therefore absent from the result.
      *
      * @param list<string> $ids
+     * @param PageView|null $root Root page if the IDs are its subtree
      * @return array<string, list<string>>
      */
-    private static function currentValues( array $ids ) : array
+    private static function currentValues( array $ids, ?PageView $root = null ) : array
     {
+        // one query for the subtree range, the IN lists of the ID chunks are slow on SQL Server
+        $queries = $root
+            ? [self::whereIn( 'page_id', Page::select( 'id' )->whereDescendantOrSelf( $root ) )]
+            : array_map( fn( $chunk ) => self::whereIn( 'page_id', $chunk ), array_chunk( $ids, self::CHUNK_SIZE ) );
+
         $result = [];
 
-        foreach( array_chunk( $ids, self::CHUNK_SIZE ) as $chunk )
+        foreach( $queries as $query )
         {
-            foreach( self::whereIn( 'page_id', $chunk )->get( ['page_id', 'value'] )->groupBy( 'page_id' ) as $id => $rules ) {
+            // plain rows, creating a model for each rule of large subtrees is slow
+            foreach( $query->toBase()->get( ['page_id', 'value'] )->groupBy( 'page_id' ) as $id => $rules ) {
                 $result[(string) $id] = (array) self::values( $rules );
             }
         }
@@ -394,17 +426,24 @@ class PageAccess extends Model
 
 
     /**
+     * Returns the root page of a recursive access mutation.
+     */
+    private static function root( string $id ) : PageView
+    {
+        return PageView::query()
+            ->select( 'id', 'tenant_id', NestedSet::LFT, NestedSet::RGT )
+            ->whereKey( $id )
+            ->firstOrFail();
+    }
+
+
+    /**
      * Returns the page IDs of a bounded subtree for a recursive access mutation.
      *
      * @return list<string>
      */
-    private static function subtree( string $id ) : array
+    private static function subtree( PageView $root ) : array
     {
-        $root = PageView::query()
-            ->select( 'id', 'tenant_id', NestedSet::LFT, NestedSet::RGT )
-            ->whereKey( $id )
-            ->firstOrFail();
-
         return array_values( Nav::query()
             ->whereDescendantOrSelf( $root )
             ->orderBy( NestedSet::LFT )
@@ -414,19 +453,23 @@ class PageAccess extends Model
 
 
     /**
-     * Loads the routes of all language variants of the pages, whose cached responses must be invalidated.
+     * Returns the routes of all language variants of the pages, whose cached responses must be invalidated.
      *
      * @param list<string> $ids Page IDs
-     * @return list<PageVariant> Variants with their domain and path
+     * @return array<string, list<string>> URL paths grouped by domain
      */
-    private static function variants( array $ids ) : array
+    private static function routes( array $ids ) : array
     {
-        $variants = [];
+        $paths = [];
 
-        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
-            array_push( $variants, ...PageVariant::whereIn( 'page_id', $chunk )->get( ['domain', 'path'] )->all() );
+        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk )
+        {
+            // plain rows, creating a model for each variant of large subtrees is slow
+            foreach( PageVariant::whereIn( 'page_id', $chunk )->toBase()->get( ['domain', 'path'] ) as $row ) {
+                $paths[(string) $row->domain][] = (string) $row->path;
+            }
         }
 
-        return $variants;
+        return $paths;
     }
 }

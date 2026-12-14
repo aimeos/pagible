@@ -16,12 +16,13 @@ use Aimeos\Cms\DB;
 trait Connection
 {
     /**
-     * Get the connection name for the model.
+     * Sets the configured connection when the model is created.
      *
-     * @return string Name of the database connection to use
+     * The configuration is only looked up once per model because the connection
+     * name is read several times for each model, e.g. when hydrating and reading the ID.
      */
-    public function getConnectionName() : string
+    public function initializeConnection() : void
     {
-        return DB::name();
+        $this->connection ??= DB::name();
     }
 }

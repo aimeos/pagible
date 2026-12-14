@@ -252,8 +252,7 @@ class Filter
         {
             $editor = $conditions['editor'];
 
-            $query->whereExists( fn( $q ) => $q->selectRaw( '1' )
-                ->from( 'cms_versions' )
+            $query->whereExists( fn( $q ) => $q->from( 'cms_versions' )
                 ->whereColumn( 'cms_versions.id', $table . '.latest_id' )
                 ->where( 'cms_versions.editor', $editor )
             );

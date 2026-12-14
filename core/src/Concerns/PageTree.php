@@ -76,7 +76,7 @@ trait PageTree
         $list = self::topmost( $roots );
 
         return PageView::withTrashed()->where( function( $query ) use ( $list ) {
-            $query->whereRaw( '1 = 0' ); // no roots must match no pages
+            $query->whereKey( [] ); // no roots must match no pages
 
             foreach( $list as $root ) {
                 $query->whereDescendantOrSelf( $root, 'or' );

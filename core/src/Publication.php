@@ -458,12 +458,8 @@ final class Publication
             $query->addSelect( "cms_latest.{$column} AS pub_{$column}" );
         }
 
-        if( !$compact && $instance instanceof PageView )
-        {
-            $query->addSelect( ['access_count' => DB::connection()->table( 'cms_page_access' )
-                ->selectRaw( 'count(*)' )
-                ->whereColumn( 'page_id', "{$table}.id" )
-                ->where( 'tenant_id', Tenancy::value() )] );
+        if( !$compact && $instance instanceof PageView ) {
+            $query->withCount( 'access' );
         }
 
         $query->addSelect( PublishReferences::projections( $instance, $compact, 'cms_latest.id' ) );

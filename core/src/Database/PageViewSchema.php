@@ -27,16 +27,9 @@ class PageViewSchema
     public static function create() : void
     {
         $db = DB::connection();
-        $cols = array_map( fn( $col ) => 'p.' . $col, Page::FIELDS );
-
-        foreach( PageBuilder::variantFields() as $alias => $col ) {
-            $cols[] = $alias === $col ? 'v.' . $col : 'v.' . $col . ' as ' . $alias;
-        }
-
-        array_push( $cols, ...array_map( fn( $col ) => 'v.' . $col, PageBuilder::SHARED_FIELDS ) );
 
         // tenant condition lets the tenant scope use the variant indexes
-        $sql = $db->table( 'cms_pages as p' )->select( $cols )
+        $sql = $db->table( 'cms_pages as p' )->select( self::columns() )
             ->join( 'cms_page_variants as v', fn( $join ) => $join->on( 'v.page_id', '=', 'p.id' )->on( 'v.tenant_id', '=', 'p.tenant_id' ) )
             ->toSql();
 
@@ -45,6 +38,25 @@ class PageViewSchema
 
         self::drop();
         $db->statement( 'CREATE ' . $algorithm . 'VIEW ' . $db->getQueryGrammar()->wrapTable( PageBuilder::VIEW ) . ' AS ' . $sql );
+    }
+
+
+    /**
+     * Returns the columns of the view selected from the pages aliased "p" and the variants aliased "v".
+     *
+     * @return list<string> Qualified column names including their aliases
+     */
+    public static function columns() : array
+    {
+        $cols = array_map( fn( $col ) => 'p.' . $col, Page::FIELDS );
+
+        foreach( PageBuilder::variantFields() as $alias => $col ) {
+            $cols[] = $alias === $col ? 'v.' . $col : 'v.' . $col . ' as ' . $alias;
+        }
+
+        array_push( $cols, ...array_map( fn( $col ) => 'v.' . $col, PageBuilder::SHARED_FIELDS ) );
+
+        return $cols;
     }
 
 

@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Query;
 
+use Aimeos\Cms\Database\PageViewSchema;
 use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageView;
@@ -16,6 +17,7 @@ use Illuminate\Contracts\Database\Query\Expression as ExpressionContract;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Grammars\MySqlGrammar;
 use Illuminate\Database\Query\Grammars\SqlServerGrammar;
 
 
@@ -50,8 +52,8 @@ class PageBuilder extends Builder
     /** @var bool TRUE if the page view is replaced by the derived table of a language fallback */
     private bool $derived = false;
 
-    /** @var bool TRUE while a paginated query of the language fallback is executed on SQL Server */
-    private bool $hint = false;
+    /** @var string|null Query hint added while a query of the language fallback is executed, "sqlsrv", "sqlsrv-order" or "mysql" */
+    private ?string $hint = null;
 
 
     /**
@@ -183,6 +185,34 @@ class PageBuilder extends Builder
 
 
     /**
+     * Adds a basic where clause, reading the variants of a tag by their index first.
+     *
+     * Only a few pages have a tag but databases like SQLite read all pages of the view before
+     * checking the tag of their variants, so the variant IDs of the tag are selected by a subquery.
+     *
+     * @param \Closure|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @param string $boolean
+     * @return $this
+     */
+    public function where( $column, $operator = null, $value = null, $boolean = 'and' )
+    {
+        if( !in_array( $column, ['tag', self::VIEW . '.tag'], true ) || !$this->viewed() ) {
+            return parent::where( $column, $operator, $value, $boolean );
+        }
+
+        [$value, $operator] = $this->prepareValueAndOperator( $value, $operator, func_num_args() === 2 );
+
+        if( $operator === '=' && is_string( $value ) && $value !== '' ) {
+            return $this->whereIn( self::VIEW . '.variant_id', fn( $q ) => $q->select( 'id' )->from( 'cms_page_variants' )->where( 'tag', $value ), $boolean );
+        }
+
+        return parent::where( $column, $operator, $value, $boolean );
+    }
+
+
+    /**
      * Adds the condition selecting the variants of the pages in the page view.
      *
      * @return static Same builder for fluent interface
@@ -219,8 +249,10 @@ class PageBuilder extends Builder
             case 'fallback':
             case 'visible':
                 // "visible" only uses published and enabled variants of the language
-                $trashed = $trashed && $mode !== 'visible';
-                $this->fromFallback( (string) $value, $mode === 'visible', $trashed );
+                $this->fromFallback( (string) $value, $mode === 'visible', $trashed && $mode !== 'visible' );
+                // the joins skip trashed variants and source variants can't be trashed, an additional condition
+                // for trashed variants makes MySQL scan all variants and sort them instead of using the page order
+                $trashed = true;
                 break;
             case 'variant':
                 $cond->where( $col( 'variant_id' ), '=', $literal );
@@ -254,8 +286,24 @@ class PageBuilder extends Builder
      */
     public function countable() : bool
     {
-        return !$this->derived || ( !$this->groups && !$this->havings && !$this->unions && !$this->joins
-            && !$this->distinct && self::pageColumns( $this->wheres ) );
+        return !$this->derived || $this->pageCountable();
+    }
+
+
+    /**
+     * Counts the rows, counting the pages of the language fallback without joining the chain variants.
+     *
+     * @param \Illuminate\Contracts\Database\Query\Expression|string $columns
+     * @return int<0, max> Number of rows
+     * @see runPaginationCountQuery()
+     */
+    public function count( $columns = '*' )
+    {
+        if( $columns === '*' && $this->pageCountable() ) {
+            return $this->pageCount()->count();
+        }
+
+        return parent::count( $columns );
     }
 
 
@@ -304,7 +352,13 @@ class PageBuilder extends Builder
     public function toSql()
     {
         $sql = parent::toSql();
-        return $this->hint ? $sql . ' option (fast ' . ( (int) $this->offset + (int) $this->limit ) . ', loop join)' : $sql;
+
+        return match( $this->hint ) {
+            'sqlsrv' => $sql . ' option (fast ' . ( (int) $this->offset + (int) $this->limit ) . ', loop join, force order)',
+            'sqlsrv-order' => $sql . ' option (force order)',
+            'mysql' => str_starts_with( $sql, 'select ' ) ? 'select straight_join ' . substr( $sql, strlen( 'select ' ) ) : $sql,
+            default => $sql,
+        };
     }
 
 
@@ -325,7 +379,10 @@ class PageBuilder extends Builder
      *
      * The page view is replaced by a derived table of the same name which joins the variants of the
      * chain languages by the unique page/language index, so the columns used by the query stay
-     * unambiguous and the databases merge the derived table into the query.
+     * unambiguous and the databases merge the derived table into the query. The source variant is
+     * joined by the page/language index too and the selected variant by the first ID found, because
+     * PostgreSQL can't estimate a join by the coalesced language and sorts all pages instead of
+     * reading them in the order of the page index until the limit is reached.
      *
      * The databases only merge the derived table as long as it contains plain joins and conditions.
      * Adding DISTINCT, GROUP BY, aggregates, LIMIT or UNION to it makes MySQL and MariaDB materialize
@@ -338,16 +395,16 @@ class PageBuilder extends Builder
     protected function fromFallback( string $lang, bool $visible, bool $trashed ) : void
     {
         $grammar = $this->getGrammar();
-        $query = $this->newQuery()->select( 'pv.*' )->from( self::VIEW . ' as pv' );
+        $query = $this->newQuery()->select( PageViewSchema::columns() )->from( 'cms_pages as p' );
         $cols = [];
 
         foreach( Utils::chain( $lang ) as $idx => $code )
         {
             $alias = 'f' . $idx;
-            $cols[] = $grammar->wrap( $alias . '.lang' );
+            $cols[] = $grammar->wrap( $alias . '.id' );
 
             $query->leftJoin( 'cms_page_variants as ' . $alias, function( $join ) use ( $alias, $code, $visible, $trashed ) {
-                $join->on( $alias . '.page_id', '=', 'pv.id' )->on( $alias . '.tenant_id', '=', 'pv.tenant_id' );
+                $join->on( $alias . '.page_id', '=', 'p.id' )->on( $alias . '.tenant_id', '=', 'p.tenant_id' );
                 $join->where( $alias . '.lang', '=', $this->literal( $code ) )
                     // for "visible" only published and enabled variants
                     ->when( $visible, fn( $q ) => $q->where( $alias . '.status', '<>', new Expression( (string) PageStatus::Disabled->value ) ) )
@@ -356,9 +413,21 @@ class PageBuilder extends Builder
         }
 
         // invalid language codes have no chain and use the source variants
-        $cols
-            ? $query->where( 'pv.lang', '=', new Literal( 'COALESCE(' . implode( ', ', $cols ) . ', ' . $grammar->wrap( 'pv.source' ) . ')' ) )
-            : $query->whereColumn( 'pv.lang', '=', 'pv.source' );
+        $source = $cols ? 's' : 'v';
+
+        $query->join( 'cms_page_variants as ' . $source, fn( $join ) => $join->on( $source . '.page_id', '=', 'p.id' )
+            ->on( $source . '.tenant_id', '=', 'p.tenant_id' )->on( $source . '.lang', '=', 'p.source' ) );
+
+        if( $cols )
+        {
+            $id = new Literal( 'COALESCE(' . implode( ', ', $cols ) . ', ' . $grammar->wrap( 's.id' ) . ')' );
+            $query->join( 'cms_page_variants as v', 'v.id', '=', $id );
+        }
+
+        // the selected variant is one of the variants of the page, so only pages with a variant of the path can match
+        if( ( $path = self::wherePath( $this->wheres ) ) !== null ) {
+            $query->whereIn( 'p.id', fn( $q ) => $q->select( 'page_id' )->from( 'cms_page_variants' )->where( 'path', '=', $this->literal( $path ) ) );
+        }
 
         if( !empty( $query->getBindings() ) ) {
             throw new \LogicException( 'The page variant condition must not use bindings' );
@@ -410,11 +479,9 @@ class PageBuilder extends Builder
      */
     protected function runPaginationCountQuery( $columns = ['*'] )
     {
-        if( $columns === ['*'] && $this->derived && $this->countable() )
+        if( $columns === ['*'] && $this->pageCountable() )
         {
-            // the page columns of the view keep their names if the pages table is aliased by the view name
-            return $this->cloneWithout( ['columns', 'orders', 'limit', 'offset'] )->cloneWithoutBindings( ['select', 'order'] )
-                ->from( 'cms_pages', self::VIEW )->runPaginationCountQuery( $columns );
+            return $this->pageCount()->runPaginationCountQuery( $columns );
         }
 
         return parent::runPaginationCountQuery( $columns );
@@ -422,26 +489,140 @@ class PageBuilder extends Builder
 
 
     /**
-     * Runs the query, using nested loops for pages of the language fallback on SQL Server.
+     * Tests if the pages can be counted instead of the rows of the page view.
+     *
+     * Each page has exactly one row in the language fallback and one source variant, which can't be trashed
+     * (unique page, language and tenant), so the rows are counted from the pages table if the query only
+     * filters by page columns.
+     *
+     * @return bool TRUE if counting the pages returns the number of rows, FALSE if not
+     */
+    protected function pageCountable() : bool
+    {
+        return ( $this->derived || ( $this->variant[0] ?? null ) === 'source' )
+            && !$this->groups && !$this->havings && !$this->unions && !$this->joins && !$this->distinct
+            && self::pageColumns( $this->wheres );
+    }
+
+
+    /**
+     * Returns a query counting the pages instead of the rows of the page view.
+     *
+     * @return static Query on the cms_pages table with the conditions of this query
+     */
+    protected function pageCount() : static
+    {
+        // the page columns of the view keep their names if the pages table is aliased by the view name
+        $query = $this->cloneWithout( ['columns', 'orders', 'limit', 'offset'] )->cloneWithoutBindings( ['select', 'order'] )
+            ->from( 'cms_pages', self::VIEW );
+
+        // MySQL and MariaDB use the tree index of the tenant and read the deleted_at column from every row
+        // instead of counting the entries of the index containing both columns
+        if( $this->grammar instanceof MySqlGrammar && self::tenantPages( $this->wheres ) ) {
+            $query->forceIndex( 'cms_pages_deleted_at_tenant_id__lft__rgt_index' );
+        }
+
+        return $query;
+    }
+
+
+    /**
+     * Tests if the query only selects the pages of the tenant which are not trashed.
+     *
+     * @param array<int, array<string, mixed>> $wheres Where clauses
+     * @return bool TRUE if the conditions are only for the tenant and not trashed pages
+     */
+    protected static function tenantPages( array $wheres ) : bool
+    {
+        $name = fn( mixed $col ) => is_string( $col ) && str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col;
+        $found = false;
+
+        foreach( $wheres as $where )
+        {
+            if( !empty( $where['variant'] ) ) {
+                continue;
+            }
+
+            $ok = match( $where['type'] ?? null ) {
+                'Basic' => $name( $where['column'] ) === 'tenant_id' && $where['operator'] === '=',
+                'Null' => $name( $where['column'] ) === 'deleted_at',
+                default => false,
+            };
+
+            if( !$ok || ( $where['boolean'] ?? 'and' ) !== 'and' ) {
+                return false;
+            }
+
+            $found = $found || $where['type'] === 'Null';
+        }
+
+        return $found;
+    }
+
+
+    /**
+     * Runs the query, reading the pages of the language fallback in the order of the list on SQL Server and MySQL.
      *
      * SQL Server joins the variants of all pages by hash and sorts them afterwards to return
      * one page of a list, which is several times slower than reading only the rows of the
      * page by nested loops. The hint is added to executed queries only because subqueries
      * can't contain query hints. Nested loops are slower for many rows and the hint applies to all
      * joins of the query, so it's only used for the first rows of queries without additional joins.
+     * The tables are also joined in the order of the derived table, for counts and trees without limit
+     * too, because SQL Server otherwise may join all variants before the variants of the fallback languages
+     * they are selected by, e.g. if the statistics were sampled while the tree was changed, and compares
+     * every page with every variant. Queries with more rows or additional joins like the versions are
+     * slower in the order of the derived table, so they are left to the optimizer.
+     *
+     * MySQL and MariaDB start with the variants table if the estimated rows of the conditions for
+     * variant columns are low, e.g. for the status, and sort the rows of all pages afterwards. Lists
+     * sorted by page columns join the tables in the order of the page view instead, so the rows are
+     * read in the order of the page index until the limit is reached. Queries filtering by other variant
+     * columns than the status are left to the optimizer because these filters can match only a few pages,
+     * which are read faster from the variants and sorted afterwards than by walking all pages in order.
      *
      * @return array<int, mixed> Rows of the result
      */
     protected function runSelect()
     {
-        $this->hint = $this->derived && $this->limit && !$this->unions && !$this->joins
-            && (int) $this->offset + (int) $this->limit <= self::HINT_ROWS && $this->grammar instanceof SqlServerGrammar;
+        $paged = $this->derived && $this->limit && !$this->unions && !$this->joins;
+        $sqlsrv = $this->derived && !$this->unions && $this->grammar instanceof SqlServerGrammar;
+
+        $this->hint = match( true ) {
+            $sqlsrv && $paged && (int) $this->offset + (int) $this->limit <= self::HINT_ROWS => 'sqlsrv',
+            $sqlsrv && !$this->limit && !$this->joins => 'sqlsrv-order',
+            $paged && $this->grammar instanceof MySqlGrammar && !$this->distinct && self::pageOrders( (array) $this->orders )
+                && self::pageColumns( $this->wheres, ['status', 'latest_id'], true ) => 'mysql',
+            default => null,
+        };
 
         try {
             return parent::runSelect();
         } finally {
-            $this->hint = false;
+            $this->hint = null;
         }
+    }
+
+
+    /**
+     * Tests if the rows are only sorted by page columns stored in the cms_pages table.
+     *
+     * @param array<int, array<string, mixed>> $orders Order clauses
+     * @return bool TRUE if the rows are sorted and only by page columns
+     */
+    protected static function pageOrders( array $orders ) : bool
+    {
+        foreach( $orders as $order )
+        {
+            $col = $order['column'] ?? null;
+            $col = is_string( $col ) && str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col;
+
+            if( !in_array( $col, Page::FIELDS, true ) ) {
+                return false;
+            }
+        }
+
+        return !empty( $orders );
     }
 
 
@@ -460,12 +641,15 @@ class PageBuilder extends Builder
      * The variant condition is skipped, unknown clause types and expressions are treated as variant columns.
      *
      * @param array<int, array<string, mixed>> $wheres Where clauses
+     * @param array<int, string> $extra Additional columns treated as page columns
+     * @param bool $subqueries TRUE to accept "where not exists" clauses, e.g. from whereDoesntHave(), and "in" subqueries of the columns
      * @return bool TRUE if only page columns are used
      */
-    protected static function pageColumns( array $wheres ) : bool
+    protected static function pageColumns( array $wheres, array $extra = [], bool $subqueries = false ) : bool
     {
-        $page = fn( mixed $col ) => is_string( $col )
-            && in_array( str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col, Page::FIELDS, true );
+        $page = fn( mixed $col ) => is_string( $col ) && in_array(
+            str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col, [...Page::FIELDS, ...$extra], true
+        );
 
         foreach( $wheres as $where )
         {
@@ -473,11 +657,18 @@ class PageBuilder extends Builder
                 continue;
             }
 
+            // selective conditions, e.g. for scheduled versions, must be read before the pages
+            if( !empty( $where['selective'] ) ) {
+                return false;
+            }
+
             $ok = match( $where['type'] ?? null ) {
                 'Basic' => $page( $where['column'] ) && !$where['value'] instanceof ExpressionContract,
                 'In', 'NotIn', 'InRaw', 'NotInRaw', 'Null', 'NotNull', 'between' => $page( $where['column'] ),
                 'Column' => $page( $where['first'] ) && $page( $where['second'] ),
-                'Nested' => ( $where['query'] ?? null ) instanceof Builder && self::pageColumns( $where['query']->wheres ),
+                'InSub' => $subqueries && $page( $where['column'] ),
+                'Nested' => ( $where['query'] ?? null ) instanceof Builder && self::pageColumns( $where['query']->wheres, $extra, $subqueries ),
+                'NotExists' => $subqueries,
                 default => false,
             };
 
@@ -487,6 +678,45 @@ class PageBuilder extends Builder
         }
 
         return true;
+    }
+
+
+    /**
+     * Returns the path all rows must match because of an equality condition combined by AND.
+     *
+     * The databases can't use the path index of the variants for conditions on the selected variant of the
+     * language fallback and join the variants of all pages before, so the path is used to restrict the pages.
+     *
+     * @param array<int, array<string, mixed>> $wheres Where clauses
+     * @return string|null Path or NULL if the rows don't need to match a path
+     */
+    protected static function wherePath( array $wheres ) : ?string
+    {
+        foreach( $wheres as $where )
+        {
+            if( ( $where['boolean'] ?? 'and' ) !== 'and' ) {
+                return null;
+            }
+        }
+
+        foreach( $wheres as $where )
+        {
+            $type = $where['type'] ?? null;
+
+            if( $type === 'Basic' && in_array( $where['column'], ['path', self::VIEW . '.path'], true )
+                && $where['operator'] === '=' && is_string( $where['value'] )
+            ) {
+                return $where['value'];
+            }
+
+            if( $type === 'Nested' && empty( $where['variant'] ) && ( $where['query'] ?? null ) instanceof Builder
+                && ( $path = self::wherePath( $where['query']->wheres ) ) !== null
+            ) {
+                return $path;
+            }
+        }
+
+        return null;
     }
 
 

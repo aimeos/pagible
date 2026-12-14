@@ -66,7 +66,7 @@ class PageAccessTest extends CoreTestAbstract
             $connection->setQueryGrammar( $grammar );
         }
 
-        $this->assertStringContainsString( 'select top 1 1', $sql );
+        $this->assertStringContainsString( 'case when exists(', $sql );
         $this->assertStringNotContainsString( 'select exists', $sql );
     }
 

@@ -68,6 +68,10 @@ class SearchQuery
     {
         $table = $query->getModel()->getTable();
         $driver = $query->getModel()->getConnection()->getDriverName();
+        // MySQL reads the variants before the pages if the versions are joined and sorts the rows of all pages
+        $subquery = $isDraft && !self::versionOrder( $builder, $table, $driver )
+            && ( $driver === 'mysql' && $query instanceof PageQuery || self::scheduled( $builder ) );
+        $sub = null;
         $joined = false;
 
         $join = function() use ( $query, $table, &$joined ) {
@@ -80,6 +84,20 @@ class SearchQuery
             $joined = true;
         };
 
+        // conditions for version columns are added to the subquery or join the versions
+        $target = function( string $col ) use ( $query, $subquery, &$sub, $join ) : \Illuminate\Contracts\Database\Query\Builder {
+            if( !str_starts_with( $col, 'cms_versions.' ) ) {
+                return $query;
+            }
+
+            if( !$subquery ) {
+                $join();
+                return $query;
+            }
+
+            return $sub ??= self::versions( $query );
+        };
+
         $qualify = function( string $field ) use ( $driver, $isDraft, $join, $table ) : ?string {
             $col = DB::qualify( $field, $table, $isDraft, $driver );
 
@@ -90,25 +108,39 @@ class SearchQuery
             return $col;
         };
 
-        self::filter( $query, $builder, $qualify );
+        self::filter( $builder, $table, $isDraft, $driver, $target );
         self::order( $builder, $qualify, $table );
+
+        if( $sub )
+        {
+            $query->whereIn( "{$table}.latest_id", $sub );
+
+            // the few scheduled versions must be read first, not probed for each page
+            if( self::scheduled( $builder ) ) {
+                $wheres = $query->getQuery()->wheres;
+                $wheres[count( $wheres ) - 1]['selective'] = true;
+                $query->getQuery()->wheres = $wheres;
+            }
+        }
     }
 
 
     /**
      * Applies the where/whereIn/whereNotIn filters of the Scout builder to the Eloquent query.
      *
-     * @param EloquentBuilder<Model> $query
      * @param Builder<covariant Model> $builder
-     * @param \Closure(string): ?string $qualify Returns the qualified column of a field or NULL if unknown
+     * @param string $table Table of the model
+     * @param bool $isDraft TRUE to filter by the latest versions
+     * @param string $driver Database driver name
+     * @param \Closure(string): \Illuminate\Contracts\Database\Query\Builder $target Returns the query the condition for the qualified column is added to
      */
-    private static function filter( EloquentBuilder $query, Builder $builder, \Closure $qualify ) : void
+    private static function filter( Builder $builder, string $table, bool $isDraft, string $driver, \Closure $target ) : void
     {
         foreach( $builder->wheres as $key => $where )
         {
             $field = self::field( $where, $key );
 
-            if( in_array( $field, self::SKIP_FIELDS ) || !( $col = $qualify( $field ) ) ) {
+            if( in_array( $field, self::SKIP_FIELDS ) || !( $col = DB::qualify( $field, $table, $isDraft, $driver ) ) ) {
                 continue;
             }
 
@@ -117,19 +149,19 @@ class SearchQuery
 
             // other operators than (in)equality compare the column values directly
             is_null( $value ) || in_array( $operator, ['=', '!=', '<>'], true )
-                ? DB::whereField( $query, $field, $col, [$value], $operator !== '=' )
-                : $query->where( $col, $operator, $value );
+                ? DB::whereField( $target( $col ), $field, $col, [$value], $operator !== '=' )
+                : $target( $col )->where( $col, $operator, $value );
         }
 
         foreach( ['whereIn' => $builder->whereIns, 'whereNotIn' => $builder->whereNotIns] as $method => $list )
         {
             foreach( $list as $field => $values )
             {
-                if( !( $col = $qualify( $field ) ) ) {
+                if( !( $col = DB::qualify( $field, $table, $isDraft, $driver ) ) ) {
                     continue;
                 }
 
-                DB::whereField( $query, $field, $col, $values, $method === 'whereNotIn' );
+                DB::whereField( $target( $col ), $field, $col, $values, $method === 'whereNotIn' );
             }
         }
     }
@@ -151,6 +183,59 @@ class SearchQuery
                 $builder->orders[$idx]['column'] = $qualify( $order['column'] ) ?? $table . '.' . $order['column'];
             }
         }
+    }
+
+
+    /**
+     * Tests if the search is limited to scheduled versions.
+     *
+     * Only a few versions are scheduled, so reading them by index first is much faster than joining
+     * the versions of all items, which databases like SQLite do if the conditions use the versions only.
+     *
+     * @param Builder<covariant Model> $builder
+     */
+    private static function scheduled( Builder $builder ) : bool
+    {
+        foreach( $builder->wheres as $key => $where )
+        {
+            if( self::field( $where, $key ) === 'scheduled' && ( $where['operator'] ?? '=' ) === '=' && self::value( $where ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Tests if the search is sorted by a column of the versions, which requires joining them.
+     *
+     * @param Builder<covariant Model> $builder
+     */
+    private static function versionOrder( Builder $builder, string $table, string $driver ) : bool
+    {
+        foreach( $builder->orders as $order )
+        {
+            $col = str_contains( $order['column'], '.' ) ? $order['column'] : DB::qualify( $order['column'], $table, true, $driver );
+
+            if( $col && str_starts_with( $col, 'cms_versions.' ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Returns the subquery selecting the IDs of the versions of the current tenant.
+     *
+     * @param EloquentBuilder<Model> $query
+     */
+    private static function versions( EloquentBuilder $query ) : \Illuminate\Database\Query\Builder
+    {
+        return $query->getModel()->getConnection()->query()->select( 'cms_versions.id' )
+            ->from( 'cms_versions' )->where( 'cms_versions.tenant_id', Tenancy::value() );
     }
 
 

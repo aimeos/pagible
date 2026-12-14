@@ -330,7 +330,8 @@ return new class extends Migration
 
         $expr = fn(string $field) => match (true) {
             $mysql, $driver === 'sqlsrv' => "data_$field",
-            $driver === 'pgsql' => self::GENERATED[$field] === 'SMALLINT' ? "((data->>'$field')::smallint)" : "(data->>'$field')",
+            // filters compare the JSON values as text, so casted expressions wouldn't match
+            $driver === 'pgsql' => "(data->>'$field')",
             default => "json_extract(data, '\$.\"$field\"')",
         };
 

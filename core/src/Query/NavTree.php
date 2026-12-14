@@ -49,12 +49,13 @@ final class NavTree
             }
 
             $value = $state( $page );
+            $id = $page->getKey();
 
             if( $value === NavState::Show ) {
-                $available[$page->getKey()] = $page->getKey();
+                $available[$id] = $id;
                 $result[] = $page;
             } elseif( $value === NavState::Skip ) {
-                $available[$page->getKey()] = $page->getAttribute( 'parent_id' );
+                $available[$id] = $page->getAttribute( 'parent_id' );
             }
         }
 

@@ -46,6 +46,28 @@ class SitemapControllerTest extends ThemeTestAbstract
     }
 
 
+    public function testLastmod()
+    {
+        $controller = new class extends \Aimeos\Cms\Controllers\SitemapController {
+            public function date( ?string $date, \DateTimeZone $tz ) : string {
+                return $this->lastmod( $date, $tz, $this->offset( $tz ) );
+            }
+        };
+
+        $utc = new \DateTimeZone( 'UTC' );
+        $fixed = new \DateTimeZone( '+02:00' );
+        $berlin = new \DateTimeZone( 'Europe/Berlin' );
+
+        $this->assertEquals( '', $controller->date( null, $utc ) );
+        $this->assertEquals( '2026-12-01T10:20:30+00:00', $controller->date( '2026-12-01 10:20:30', $utc ) );
+        $this->assertEquals( '2026-12-01T10:20:30+00:00', $controller->date( '2026-12-01 10:20:30.000', $utc ) );
+        $this->assertEquals( '2026-12-01T10:20:30+02:00', $controller->date( '2026-12-01 10:20:30', $fixed ) );
+        $this->assertEquals( '2026-12-01T10:20:30+01:00', $controller->date( '2026-12-01 10:20:30', $berlin ) );
+        $this->assertEquals( '2026-07-01T10:20:30+02:00', $controller->date( '2026-07-01 10:20:30', $berlin ) );
+        $this->assertEquals( '2026-12-01T10:20:30-01:00', $controller->date( '2026-12-01T10:20:30-01:00', $utc ) );
+    }
+
+
     public function testIndexExcludesNoindex()
     {
         \Aimeos\Cms\Models\PageView::where( 'path', 'hidden' )->firstOrFail()->variant->update( ['meta' => ['robots' => [

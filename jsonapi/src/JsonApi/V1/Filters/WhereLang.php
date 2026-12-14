@@ -31,7 +31,7 @@ class WhereLang extends Where
 
         // invalid codes match no variant and can't be quoted if they contain NUL bytes
         if( !\Aimeos\Cms\Utils::isValidLang( $lang ) ) {
-            return $query->whereRaw( '1 = 0' );
+            return $query->whereKey( [] );
         }
 
         $query->getModel()->setAttribute( 'lang', $lang );

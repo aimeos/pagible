@@ -102,6 +102,8 @@ trait Benchmarks
             DB::connection()->disableQueryLog();
         }
 
+        $readOnly || $this->reanalyze();
+
         $stats = $this->stats( $durations, $peaks );
 
         $this->line( sprintf(
@@ -183,7 +185,7 @@ trait Benchmarks
         try
         {
             if( $driver === 'sqlsrv' ) {
-                return ['EXPLAIN is not supported for SQL Server'];
+                return $this->showplan( $sql, $bindings );
             }
 
             $prefix = $driver === 'sqlite' ? 'EXPLAIN QUERY PLAN ' : 'EXPLAIN ';
@@ -196,6 +198,48 @@ trait Benchmarks
         {
             return ['EXPLAIN failed: ' . $e->getMessage(), $e->getTraceAsString()];
         }
+    }
+
+
+    /**
+     * Get the estimated execution plan of a SQL Server statement.
+     *
+     * SHOWPLAN_TEXT returns the plan instead of executing the statement but only for
+     * non-RPC batches, so the bindings are inlined by emulating the prepared statement.
+     *
+     * @param string $sql SQL query
+     * @param array<mixed> $bindings Query bindings
+     * @return array<int, string> Plan lines
+     */
+    protected function showplan( string $sql, array $bindings ): array
+    {
+        $conn = DB::connection();
+        $pdo = $conn->getPdo();
+        $lines = [];
+
+        $pdo->exec( 'SET SHOWPLAN_TEXT ON' );
+
+        try
+        {
+            $stmt = $pdo->prepare( $sql, [\PDO::ATTR_EMULATE_PREPARES => true] );
+            $conn->bindValues( $stmt, $conn->prepareBindings( $bindings ) );
+            $stmt->execute();
+
+            // the first result set contains the statement, the next ones its plan
+            do
+            {
+                if( $stmt->columnCount() > 0 ) {
+                    array_push( $lines, ...$stmt->fetchAll( \PDO::FETCH_COLUMN ) );
+                }
+            }
+            while( $stmt->nextRowset() );
+        }
+        finally
+        {
+            $pdo->exec( 'SET SHOWPLAN_TEXT OFF' );
+        }
+
+        return array_slice( $lines, 1 );
     }
 
 
@@ -297,7 +341,8 @@ trait Benchmarks
     protected function user(): \Illuminate\Foundation\Auth\User
     {
         $userClass = config( 'auth.providers.users.model', 'App\\Models\\User' );
-        $user = new $userClass();
+        // users created outside of the rolled back transactions remain for later runs
+        $user = $userClass::where( 'email', 'benchmark@example.com' )->first() ?? new $userClass();
 
         if( !$user instanceof \Illuminate\Foundation\Auth\User ) {
             throw new \RuntimeException( 'User model must extend Illuminate\Foundation\Auth\User' );
@@ -317,26 +362,40 @@ trait Benchmarks
 
 
     /**
-     * Run the closure as logged in benchmark user inside a rolled back transaction.
+     * Run the closure as logged in benchmark user.
+     *
+     * No transaction is wrapped around the closure because reanalyze() can't run inside
+     * of one, the user and the drafts of fixtures() remain until --unseed removes them.
      *
      * @param Closure $fn Closure receiving the benchmark user
      */
-    protected function sandbox( Closure $fn ): void
+    protected function login( Closure $fn ): void
     {
-        DB::connection()->beginTransaction();
+        $user = $this->user();
+        Auth::login( $user );
 
-        try
-        {
-            $user = $this->user();
-            Auth::login( $user );
-
+        try {
             $fn( $user );
-        }
-        finally
-        {
+        } finally {
             Auth::logout();
             Auth::guard()->forgetUser();
-            DB::connection()->rollBack();
+        }
+    }
+
+
+    /**
+     * Updates the MySQL and MariaDB table statistics again after rolled back writes.
+     *
+     * InnoDB lowers its row count estimates after rolled back benchmarks like "Page delete"
+     * and doesn't correct them, so later queries get plans for nearly empty tables otherwise.
+     * Skipped inside transactions because ANALYZE TABLE commits them implicitly.
+     */
+    protected function reanalyze(): void
+    {
+        $db = DB::connection();
+
+        if( $db->transactionLevel() === 0 && in_array( $db->getDriverName(), ['mysql', 'mariadb'], true ) ) {
+            ( new BenchmarkSeeder() )->analyze();
         }
     }
 

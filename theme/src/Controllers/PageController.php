@@ -21,6 +21,7 @@ use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Navigation;
 use Aimeos\Cms\PageCache;
+use Aimeos\Cms\Rendering;
 use Aimeos\Cms\Theme;
 use Aimeos\Cms\Utils;
 
@@ -252,6 +253,8 @@ class PageController extends Controller
         $views = [...Theme::names( $page, (object) ['type' => 'layouts.' . $type] ), 'cms::layouts.page'];
         $nav = new Navigation( $page, $user );
 
-        return view()->first( $views, compact( 'page', 'content', 'theme', 'nav' ) )->render();
+        $data = compact( 'page', 'content', 'theme', 'nav' );
+
+        return Rendering::scope( fn() => view()->first( $views, $data )->render() );
     }
 }

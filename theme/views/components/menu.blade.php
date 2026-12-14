@@ -1,4 +1,5 @@
 @props(['page', 'nav', 'dropdown' => true, 'parent' => false, 'highlight' => null, 'linkClass' => ''])
+@php($pageId = $page->id)
 @foreach($nav->items() as $item)
 	<li @if($highlight && $item->path === $highlight) class="{{ $highlight }}" @endif>
 		@if($dropdown && $item->children->count())
@@ -7,14 +8,14 @@
 				<ul class="align">
 					@if($parent)
 						<li>
-							<a href="{{ cmsroute($item) }}" class="{{ trim(($page->id === $item->id ? 'active ' : '') . $linkClass) }}"@if($page->id === $item->id) aria-current="page"@endif>
+							<a href="{{ cmsroute($item) }}" class="{{ trim(($pageId === $item->id ? 'active ' : '') . $linkClass) }}"@if($pageId === $item->id) aria-current="page"@endif>
 								{{ cms($item, 'name') }}
 							</a>
 						</li>
 					@endif
 					@foreach($item->children as $subItem)
 						<li>
-							<a href="{{ cmsroute($subItem) }}" class="{{ trim(($page->isSelfOrDescendantOf($subItem) ? 'active ' : '') . $linkClass) }}"@if($page->id === $subItem->id) aria-current="page"@endif>
+							<a href="{{ cmsroute($subItem) }}" class="{{ trim(($page->isSelfOrDescendantOf($subItem) ? 'active ' : '') . $linkClass) }}"@if($pageId === $subItem->id) aria-current="page"@endif>
 								{{ cms($subItem, 'name') }}
 							</a>
 						</li>
@@ -22,7 +23,7 @@
 				</ul>
 			</details>
 		@else
-			<a href="{{ cmsroute($item) }}" class="{{ trim(($page->isSelfOrDescendantOf($item) ? 'active ' : '') . $linkClass) }}"@if($page->id === $item->id) aria-current="page"@endif>
+			<a href="{{ cmsroute($item) }}" class="{{ trim(($page->isSelfOrDescendantOf($item) ? 'active ' : '') . $linkClass) }}"@if($pageId === $item->id) aria-current="page"@endif>
 				{{ cms($item, 'name') }}
 			</a>
 		@endif

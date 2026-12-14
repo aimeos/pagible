@@ -25,6 +25,7 @@ use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\Version;
 use Database\Seeders\TestSeeder;
+use Illuminate\Database\Query\Grammars\MySqlGrammar;
 use Illuminate\Database\Query\Grammars\SqlServerGrammar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -1201,6 +1202,33 @@ class VariantTest extends CoreTestAbstract
     }
 
 
+    public function testFallbackPath()
+    {
+        $page = $this->page();
+        $de = Variants::add( $page->id, 'de', $this->user );
+        PageVariant::where( 'id', $de->variant_id )->update( ['path' => $page->path . '-de', 'status' => 1] );
+
+        $path = fn( string $path, $query = null ) => ( $query ?? PageView::visible( 'de' ) )->where( 'path', $path )->pluck( 'variant_id' )->all();
+
+        $this->assertEquals( [$de->variant_id], $path( $page->path . '-de' ) );
+        $this->assertEquals( [$de->variant_id], $path( $page->path . '-de', PageView::visible( 'de' )->where( fn( $q ) => $q->where( 'depth', '>=', 0 ) ) ) );
+
+        // the source path doesn't match if the variant of the language is visible
+        $this->assertEquals( [], $path( $page->path ) );
+        $this->assertEquals( [$page->variant_id], $path( $page->path, PageView::visible( 'fr' ) ) );
+
+        // the path of the language variant doesn't match if it falls back to the source variant
+        PageVariant::where( 'id', $de->variant_id )->update( ['status' => 0] );
+        $this->assertEquals( [], $path( $page->path . '-de' ) );
+        $this->assertEquals( [$page->variant_id], $path( $page->path ) );
+
+        // alternative conditions don't restrict the pages by the path
+        $sql = PageView::visible( 'de' )->where( 'path', 'x' )->orWhere( 'depth', 0 )->toSql();
+        $this->assertDoesNotMatchRegularExpression( '/id\W* in \(select/', $sql );
+        $this->assertMatchesRegularExpression( '/id\W* in \(select/', PageView::visible( 'de' )->where( 'path', 'x' )->toSql() );
+    }
+
+
     public function testFallbackChain()
     {
         config( ['cms.locales' => ['en', 'de', 'de-CH', 'fr']] );
@@ -1251,15 +1279,82 @@ class VariantTest extends CoreTestAbstract
         };
 
         // paginated fallback queries fetch the first rows with nested loops
-        $this->assertStringEndsWith( ' option (fast 30, loop join)', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' )->skip( 20 )->take( 10 ) ) );
+        $this->assertStringEndsWith( ' option (fast 30, loop join, force order)', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' )->skip( 20 )->take( 10 ) ) );
 
-        // queries without limit or fallback stay unchanged
-        $this->assertStringNotContainsString( 'option (', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' ) ) );
+        // trees and counts without limit keep the join order of the derived table only
+        $this->assertStringEndsWith( ' option (force order)', $sql( PageView::fallback( 'de-CH' )->where( 'parent_id', 'abc' ) ) );
+
+        $conn = PageView::query()->getConnection();
+        $count = PageView::fallback( 'de-CH' )->where( 'status', 1 );
+        $count->getQuery()->grammar = new SqlServerGrammar( $conn );
+        $this->assertStringEndsWith( ' option (force order)', $conn->pretend( fn() => $count->count() )[0]['query'] );
+
+        // queries without fallback stay unchanged
         $this->assertStringNotContainsString( 'option (', $sql( PageView::language( 'de-CH' )->orderBy( 'id' )->take( 10 ) ) );
 
         // nested loops are slower for many rows and the hint would apply to other joins too
         $this->assertStringNotContainsString( 'option (', $sql( PageView::fallback( 'de-CH' )->orderBy( 'id' )->skip( 1000 )->take( 10 ) ) );
         $this->assertStringNotContainsString( 'option (', $sql( PageView::fallback( 'de-CH' )->join( 'cms_page_access', 'cms_page_access.page_id', '=', 'cms_page_view.id' )->orderBy( 'id' )->take( 10 ) ) );
+    }
+
+
+    public function testFallbackHintMysql()
+    {
+        config( ['cms.locales' => ['en', 'de', 'de-CH']] );
+
+        $hinted = function( $query ) {
+            $conn = $query->getConnection();
+            $query->getQuery()->grammar = new MySqlGrammar( $conn );
+
+            return str_starts_with( $conn->pretend( fn() => $query->get() )[0]['query'], 'select straight_join ' );
+        };
+        $de = fn() => PageView::fallback( 'de-CH' );
+
+        // limited lists sorted by page columns and filtered by page columns, status or "not exists" read the pages first
+        $this->assertTrue( $hinted( $de()->orderBy( '_lft' )->skip( 20 )->take( 10 ) ) );
+        $this->assertTrue( $hinted( PageView::visible( 'de' )->active()->wherePublic()->where( 'depth', '>', 0 )->orderBy( 'cms_page_view._lft' )->take( 10 ) ) );
+
+        // version filters of the admin page list are probed per page instead of reading the variants first
+        $versions = fn() => Version::query()->toBase()->select( 'id' )->where( 'data->theme', 'cms' );
+        $this->assertTrue( $hinted( $de()->whereIn( 'cms_page_view.latest_id', $versions() )->orderBy( '_lft' )->take( 10 ) ) );
+        $this->assertFalse( $hinted( $de()->whereIn( 'name', Version::query()->toBase()->select( 'id' ) )->orderBy( '_lft' )->take( 10 ) ) );
+
+        // selective version filters like scheduled read the matching versions first
+        $selective = $de()->whereIn( 'cms_page_view.latest_id', $versions() );
+        $selective->getQuery()->wheres[array_key_last( $selective->getQuery()->wheres )]['selective'] = true;
+        $this->assertFalse( $hinted( $selective->orderBy( '_lft' )->take( 10 ) ) );
+
+        // selective variant filters, no limit or page order, other modes and joins are left to the optimizer
+        foreach( [
+            $de()->where( 'name', 'like', '%test%' )->orderBy( '_lft' )->take( 10 ),
+            $de()->whereHas( 'access' )->orderBy( '_lft' )->take( 10 ),
+            $de()->orderBy( '_lft' ),
+            $de()->orderBy( 'name' )->take( 10 ),
+            PageView::language( 'de-CH' )->orderBy( '_lft' )->take( 10 ),
+            $de()->join( 'cms_page_access', 'cms_page_access.page_id', '=', 'cms_page_view.id' )->orderBy( '_lft' )->take( 10 ),
+        ] as $query ) {
+            $this->assertFalse( $hinted( $query ) );
+        }
+    }
+
+
+    public function testFallbackCountIndexMysql()
+    {
+        config( ['cms.locales' => ['en', 'de', 'de-CH']] );
+
+        $sql = function( $query ) {
+            $conn = $query->getConnection();
+            $query->getQuery()->grammar = new MySqlGrammar( $conn );
+
+            return $conn->pretend( fn() => $query->count() )[0]['query'];
+        };
+
+        // the pages of the tenant are counted by the index containing the tenant and deleted_at columns
+        $this->assertStringContainsString( 'from `cms_pages` as `cms_page_view` force index (cms_pages_deleted_at_tenant_id__lft__rgt_index) where', $sql( PageView::fallback( 'de-CH' ) ) );
+
+        // other page conditions are left to the optimizer
+        $this->assertStringNotContainsString( 'force index', $sql( PageView::fallback( 'de-CH' )->where( 'parent_id', 'x' ) ) );
+        $this->assertStringNotContainsString( 'force index', $sql( PageView::fallback( 'de-CH' )->where( 'depth', '>', 0 ) ) );
     }
 
 
@@ -1292,6 +1387,7 @@ class VariantTest extends CoreTestAbstract
             // nested conditions on page columns are counted without the chain joins too
             $nested = $query()->where( fn( $q ) => $q->whereIn( 'id', $ids )->orWhereNull( 'parent_id' ) )->whereNotNull( 'parent_id' );
             $this->assertEquals( $query()->whereIn( 'id', $ids )->get()->count(), $nested->paginate( 2 )->total() );
+            $this->assertEquals( $query()->whereIn( 'id', $ids )->get()->count(), $nested->count() );
         }
 
         // only page columns are filtered by the pagination count query without the chain joins
@@ -1300,8 +1396,41 @@ class VariantTest extends CoreTestAbstract
         $join = $conn->getQueryGrammar()->wrap( 'f0' );
 
         $this->assertStringNotContainsString( $join, $sql( PageView::fallback( 'de-CH' )->whereIn( 'id', $ids ) ) );
+        $this->assertStringNotContainsString( $join, $conn->pretend( fn() => PageView::fallback( 'de-CH' )->whereIn( 'id', $ids )->count() )[0]['query'] );
+        $this->assertStringContainsString( $join, $conn->pretend( fn() => PageView::fallback( 'de-CH' )->where( 'status', 1 )->count() )[0]['query'] );
         $this->assertStringContainsString( $join, $sql( PageView::fallback( 'de-CH' )->whereIn( 'id', $ids )->where( 'status', 1 ) ) );
         $this->assertEquals( 1, PageView::fallback( 'de-CH' )->whereIn( 'id', $ids )->where( 'status', 1 )->count() );
+    }
+
+
+    public function testSourceCount()
+    {
+        config( ['cms.locales' => ['en', 'de']] );
+
+        $pages = [$this->page(), $this->page(), $this->page()];
+        $ids = array_map( fn( $page ) => $page->id, $pages );
+
+        Variants::add( $ids[0], 'de', $this->user );
+        Variants::add( $ids[1], 'de', $this->user );
+        PageVariant::where( 'page_id', $ids[0] )->where( 'lang', 'en' )->update( ['status' => 1] );
+
+        $conn = PageView::query()->getConnection();
+        $pagesTable = $conn->getQueryGrammar()->wrapTable( 'cms_pages' );
+        $sql = fn( $fn ) => $conn->pretend( $fn )[0]['query'];
+
+        // each page has one source variant, so the pages are counted instead of the rows of the view
+        foreach( [fn() => PageView::query(), fn() => PageView::language( null )] as $query )
+        {
+            $this->assertEquals( 3, $query()->whereIn( 'id', $ids )->count() );
+            $this->assertEquals( 3, $query()->whereIn( 'id', $ids )->paginate( 2 )->total() );
+            $this->assertStringContainsString( $pagesTable, $sql( fn() => $query()->whereIn( 'id', $ids )->count() ) );
+            $this->assertStringContainsString( $pagesTable, $sql( fn() => $query()->whereIn( 'id', $ids )->paginate( 2 ) ) );
+        }
+
+        // conditions on variant columns count the rows of the view
+        $this->assertStringNotContainsString( $pagesTable, $sql( fn() => PageView::query()->whereIn( 'id', $ids )->where( 'status', 1 )->count() ) );
+        $this->assertEquals( 1, PageView::query()->whereIn( 'id', $ids )->where( 'status', 1 )->count() );
+        $this->assertEquals( 2, PageView::language( 'de' )->whereIn( 'id', $ids )->count() );
     }
 
 
@@ -1349,6 +1478,7 @@ class VariantTest extends CoreTestAbstract
                 $expected = $query()->whereIn( 'id', $ids )->get()->count();
 
                 $this->assertEquals( $expected, $query()->whereIn( 'id', $ids )->paginate( 2 )->total(), $msg );
+                $this->assertEquals( $expected, $query()->whereIn( 'id', $ids )->count(), $msg );
             }
         }
 

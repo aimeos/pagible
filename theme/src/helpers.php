@@ -36,6 +36,13 @@ if( !function_exists( 'cms' ) )
                 ?? $item->{$first}
                 ?? null;
         }
+        else if( !$parts && $item instanceof \Aimeos\Cms\Models\PageView
+            && in_array( \Aimeos\Cms\Models\PageVariant::CASTS[$first] ?? null, ['string', \Aimeos\Cms\Casts\AsString::class], true )
+        ) {
+            // raw value of string columns because e.g. the names of all navigation pages are printed
+            $val = $item->getAttributes()[$first] ?? null;
+            return $val === null ? $default : (string) $val;
+        }
         else
         {
             $val = $item->{$first} ?? null;
@@ -237,13 +244,27 @@ if( !function_exists( 'cmsroute' ) )
                 $params['domain'] = $domain ?: ( $params['domain'] ?? null ) ?: request()->getHost();
             }
 
-            return route( $route, $params );
+            return $route === 'cms.page' ? \Aimeos\Cms\Rendering::url( $params ) : route( $route, $params );
         }
 
         $page = $route;
-        $preview = \Aimeos\Cms\Permission::previews();
-        $version = $preview ? $page->latest?->data : null;
-        $to = $preview ? ( $version->to ?? null ) : $page->to;
+
+        if( !\Aimeos\Cms\Permission::previews() )
+        {
+            // raw values of the string columns because the URLs of all navigation pages are generated
+            $attributes = $page->getAttributes();
+            $path = $attributes['path'] ?? null;
+            $domain = $attributes['domain'] ?? null;
+
+            return ( $to = $attributes['to'] ?? null ) ? url( (string) $to ) : cmsroute(
+                'cms.page',
+                ['path' => $path === null ? null : (string) $path],
+                $domain === null ? null : (string) $domain,
+            );
+        }
+
+        $version = $page->latest?->data;
+        $to = $version->to ?? null;
 
         return $to ? url( $to ) : cmsroute(
             'cms.page',

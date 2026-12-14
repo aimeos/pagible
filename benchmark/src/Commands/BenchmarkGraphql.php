@@ -16,6 +16,7 @@ use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
+use Database\Seeders\BenchmarkSeeder;
 
 
 class BenchmarkGraphql extends Command
@@ -43,8 +44,7 @@ class BenchmarkGraphql extends Command
 
         config( ['scout.driver' => 'cms'] );
 
-        // Run everything in a rolled back transaction for user cleanup
-        $this->sandbox( function() use ( $domain, $tries ) {
+        $this->login( function() use ( $domain, $tries ) {
             [
                 'root' => $root, 'page' => $page, 'parent' => $moveParent, 'element' => $element, 'file' => $file,
                 'trashed' => ['page' => $trashedPage],
@@ -106,31 +106,31 @@ class BenchmarkGraphql extends Command
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page lang', function() {
-                ( new Query )->pages( null, ['first' => 100, 'filter' => ['lang' => 'en']] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => []] )->items();
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page theme', function() {
-                ( new Query )->pages( null, ['first' => 100, 'filter' => ['theme' => 'default']] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['theme' => 'cms']] )->items();
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page status', function() {
-                ( new Query )->pages( null, ['first' => 100, 'filter' => ['status' => 1]] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['status' => 1]] )->items();
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page cache', function() {
-                ( new Query )->pages( null, ['first' => 100, 'filter' => ['cache' => 5]] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['cache' => 5]] )->items();
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page editor', function() {
-                ( new Query )->pages( null, ['first' => 100, 'filter' => ['editor' => 'benchmark']] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['editor' => BenchmarkSeeder::EDITORS[0]]] )->items();
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page type', function() {
-                ( new Query )->pages( null, ['first' => 100, 'filter' => ['type' => '']] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => ['type' => 'blog']] )->items();
             }, readOnly: true, tries: $tries );
 
             $this->benchmark( 'Page scheduled', function() {
-                ( new Query )->pages( null, ['first' => 100, 'filter' => [], 'publish' => 'SCHEDULED'] )->items();
+                ( new Query )->pages( null, ['first' => 100, 'lang' => 'en', 'filter' => [], 'publish' => 'SCHEDULED'] )->items();
             }, readOnly: true, tries: $tries );
 
 

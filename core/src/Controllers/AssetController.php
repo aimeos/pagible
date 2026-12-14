@@ -77,9 +77,9 @@ class AssetController extends Controller
             ->where( 'page_id', $page->id )->where( 'tenant_id', $page->tenant_id )
             ->when( !$editor, fn( $q ) => $q->whereNull( 'deleted_at' )->whereIn( 'status', [1, 2] ) );
 
-        $refs = $db->table( 'cms_page_file' )->selectRaw( '1 as attached' )
+        $refs = $db->table( 'cms_page_file' )->select( 'file_id' )
             ->whereIn( 'variant_id', $variants )->where( 'file_id', $file );
-        $elements = $db->table( 'cms_element_file as ef' )->selectRaw( '1 as attached' )
+        $elements = $db->table( 'cms_element_file as ef' )->select( 'ef.file_id' )
             ->join( 'cms_page_element as pe', 'pe.element_id', '=', 'ef.element_id' )
             ->whereIn( 'pe.variant_id', $variants )->where( 'ef.file_id', $file );
 
@@ -89,12 +89,12 @@ class AssetController extends Controller
         {
             $latest = ( clone $variants )->select( 'latest_id' )->whereNotNull( 'latest_id' );
 
-            $direct = $db->table( 'cms_version_file' )->selectRaw( '1 as attached' )
+            $direct = $db->table( 'cms_version_file' )->select( 'file_id' )
                 ->whereIn( 'version_id', $latest )->where( 'file_id', $file );
-            $elements = $db->table( 'cms_version_element as ve' )->selectRaw( '1 as attached' )
+            $elements = $db->table( 'cms_version_element as ve' )->select( 'ef.file_id' )
                 ->join( 'cms_element_file as ef', 'ef.element_id', '=', 've.element_id' )
                 ->whereIn( 've.version_id', $latest )->where( 'ef.file_id', $file );
-            $versions = $db->table( 'cms_version_element as ve' )->selectRaw( '1 as attached' )
+            $versions = $db->table( 'cms_version_element as ve' )->select( 'vf.file_id' )
                 ->join( 'cms_elements as e', 'e.id', '=', 've.element_id' )
                 ->join( 'cms_version_file as vf', 'vf.version_id', '=', 'e.latest_id' )
                 ->whereIn( 've.version_id', $latest )

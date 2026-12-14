@@ -140,6 +140,7 @@ class Benchmark extends Command
 
         // the seeder doesn't index the data
         Scout::rebuild();
+        $seeder->analyze( ['cms_index'] );
 
         $bar->finish();
         $this->newLine();

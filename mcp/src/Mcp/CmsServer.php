@@ -84,6 +84,9 @@ class CmsServer extends Server
     /** @var array<int, class-string<\Laravel\Mcp\Server\Tool>> */
     protected static array $registered = [];
 
+    /** @var array<string, class-string<\Laravel\Mcp\Server\Tool>>|null Tool classes by tool name */
+    protected static ?array $names = null;
+
 
     /**
      * Register additional tools with the MCP server.
@@ -94,6 +97,7 @@ class CmsServer extends Server
     {
         // service providers register their tools again for each new application instance, e.g. in tests
         static::$registered = array_values( array_unique( array_merge( static::$registered, $tools ) ) );
+        static::$names = null;
     }
 
 
@@ -126,6 +130,19 @@ class CmsServer extends Server
         $start = hrtime( true );
         $action = $request->get( 'name' );
 
+        // only the called tool is created and checked instead of all registered tools
+        if( $class = $this->tool( $action ) )
+        {
+            $tools = $this->tools;
+            $this->tools = [$class];
+
+            try {
+                $context = $this->createContext();
+            } finally {
+                $this->tools = $tools;
+            }
+        }
+
         try {
             $response = parent::runMethodHandle( $request, $context );
         } catch( \Throwable $e ) {
@@ -136,6 +153,29 @@ class CmsServer extends Server
         $this->record( (string) $action, $start, $this->success( $response ) );
 
         return $response;
+    }
+
+
+    /**
+     * Returns the class of the registered tool with the given name.
+     *
+     * @param string $name Tool name
+     * @return class-string<\Laravel\Mcp\Server\Tool>|null Tool class or NULL if not registered
+     */
+    protected function tool( string $name ) : ?string
+    {
+        if( static::$names === null )
+        {
+            static::$names = [];
+
+            foreach( static::tools() as $class ) {
+                static::$names[app()->make( $class )->name()] ??= $class;
+            }
+        }
+
+        $class = static::$names[$name] ?? null;
+
+        return $class && in_array( $class, $this->tools, true ) ? $class : null;
     }
 
 

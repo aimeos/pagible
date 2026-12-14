@@ -25,6 +25,15 @@ class BenchmarkSeeder
     /** @var string Language of the translated page variants */
     public const TRANSLATION = 'de';
 
+    /** @var array<int, string> Additional editors of the page drafts, all starting with the editor marking the benchmark data */
+    public const EDITORS = ['benchmark-editor@example.com', 'benchmark-author@example.com'];
+
+    /** @var array<int, string> Tables whose statistics are updated after seeding */
+    public const TABLES = [
+        'cms_pages', 'cms_page_variants', 'cms_page_access', 'cms_versions', 'cms_elements', 'cms_files',
+        'cms_page_file', 'cms_page_element', 'cms_version_file', 'cms_version_element', 'cms_index',
+    ];
+
     private string $tenantId;
     private string $editor;
     private string $domain;
@@ -59,7 +68,7 @@ class BenchmarkSeeder
         } );
 
         // outside of the transaction because MySQL commits implicitly
-        $this->analyze();
+        $this->analyze( array_diff( self::TABLES, ['cms_index'] ) );
     }
 
 
@@ -68,26 +77,62 @@ class BenchmarkSeeder
      *
      * Without statistics, bulk inserted data can lead to execution plans no live database
      * uses, e.g. SQLite then sorts all page variants instead of reading the pages in tree order.
+     *
+     * @param array<int, string> $tables Tables to analyze, missing ones are skipped
      */
-    protected function analyze(): void
+    public function analyze( array $tables = self::TABLES ): void
     {
         $db = DB::connection();
+        $schema = $db->getSchemaBuilder();
         $grammar = $db->getQueryGrammar();
-
-        $tables = [
-            'cms_pages', 'cms_page_variants', 'cms_versions', 'cms_elements', 'cms_files',
-            'cms_page_file', 'cms_page_element', 'cms_version_file', 'cms_version_element',
-        ];
 
         foreach( $tables as $table )
         {
+            // e.g. cms_index if the search package isn't installed
+            if( !$schema->hasTable( $table ) ) {
+                continue;
+            }
+
             $name = $grammar->wrapTable( $table );
 
-            match( $db->getDriverName() ) {
-                'mysql', 'mariadb' => $db->select( 'ANALYZE TABLE ' . $name ),
-                'sqlsrv' => $db->statement( 'UPDATE STATISTICS ' . $name ),
-                default => $db->statement( 'ANALYZE ' . $name ),
-            };
+            switch( $db->getDriverName() )
+            {
+                case 'mysql':
+                case 'mariadb':
+                    // InnoDB recalculates the statistics in the background after the rolled back
+                    // writes of the benchmarks, so the same query gets different plans per run
+                    $db->statement( 'ALTER TABLE ' . $name . ' STATS_AUTO_RECALC=0' );
+                    $db->select( 'ANALYZE TABLE ' . $name );
+                    break;
+                case 'sqlsrv':
+                    $db->statement( 'UPDATE STATISTICS ' . $name );
+                    break;
+                default:
+                    $db->statement( 'ANALYZE ' . $name );
+            }
+        }
+    }
+
+
+    /**
+     * Enables the automatic statistics recalculation of MySQL and MariaDB again.
+     */
+    public function restore(): void
+    {
+        $db = DB::connection();
+
+        if( !in_array( $db->getDriverName(), ['mysql', 'mariadb'] ) ) {
+            return;
+        }
+
+        $schema = $db->getSchemaBuilder();
+        $grammar = $db->getQueryGrammar();
+
+        foreach( self::TABLES as $table )
+        {
+            if( $schema->hasTable( $table ) ) {
+                $db->statement( 'ALTER TABLE ' . $grammar->wrapTable( $table ) . ' STATS_AUTO_RECALC=DEFAULT' );
+            }
         }
     }
 
@@ -129,15 +174,16 @@ class BenchmarkSeeder
         $pivotPageElement = [];
         $pivotVersionFile = [];
         $pivotVersionElement = [];
+        $access = [];
 
         $midIndex = (int) floor( $actualTotal / 2 );
         $lft = 1;
         $pageIndex = 0;
         $fileIndex = 0;
 
-        $flush = function() use ( &$pages, &$versions, &$pivotPageFile, &$pivotPageElement, &$pivotVersionFile, &$pivotVersionElement ) {
-            $this->insertRows( compact( 'pages', 'versions', 'pivotPageFile', 'pivotPageElement', 'pivotVersionFile', 'pivotVersionElement' ) );
-            $pages = $versions = $pivotPageFile = $pivotPageElement = $pivotVersionFile = $pivotVersionElement = [];
+        $flush = function() use ( &$pages, &$versions, &$pivotPageFile, &$pivotPageElement, &$pivotVersionFile, &$pivotVersionElement, &$access ) {
+            $this->insertRows( compact( 'pages', 'versions', 'pivotPageFile', 'pivotPageElement', 'pivotVersionFile', 'pivotVersionElement', 'access' ) );
+            $pages = $versions = $pivotPageFile = $pivotPageElement = $pivotVersionFile = $pivotVersionElement = $access = [];
         };
 
         // Root page
@@ -153,8 +199,7 @@ class BenchmarkSeeder
             'tag' => 'root',
             'domain' => $this->domain,
             'status' => 1,
-            'editor' => $this->editor,
-        ];
+        ] + $this->attributes( $pageIndex );
 
         $rootRgt = $lft + ( $actualTotal * 2 ) - 1;
 
@@ -182,8 +227,8 @@ class BenchmarkSeeder
 
             $l1Data = [
                 'lang' => 'en', 'name' => "Category {$i}", 'title' => "Category {$i} Title",
-                'path' => "category-{$i}", 'status' => 1, 'editor' => $this->editor,
-            ];
+                'path' => "category-{$i}", 'status' => 1,
+            ] + $this->attributes( $pageIndex );
             $l1Content = $this->pageContent( $l1Fid, $elementIds[$pageIndex % $elementCount], $pageIndex );
             $l1Meta = $this->metaDescription( $pageIndex );
 
@@ -215,8 +260,8 @@ class BenchmarkSeeder
 
                 $l2Data = [
                     'lang' => 'en', 'name' => "Subcategory {$i}-{$j}", 'title' => "Subcategory {$i}-{$j} Title",
-                    'path' => "subcategory-{$i}-{$j}", 'status' => 1, 'editor' => $this->editor,
-                ];
+                    'path' => "subcategory-{$i}-{$j}", 'status' => 1,
+                ] + $this->attributes( $pageIndex );
                 $l2Content = $this->pageContent( $l2Fid, $elementIds[$pageIndex % $elementCount], $pageIndex );
                 $l2Meta = $this->metaDescription( $pageIndex );
 
@@ -245,8 +290,8 @@ class BenchmarkSeeder
 
                     $l3Data = [
                         'lang' => 'en', 'name' => "Page {$i}-{$j}-{$k}", 'title' => "Page {$i}-{$j}-{$k} Title",
-                        'path' => "page-{$i}-{$j}-{$k}", 'status' => 1, 'editor' => $this->editor,
-                    ];
+                        'path' => "page-{$i}-{$j}-{$k}", 'status' => 1,
+                    ] + $this->attributes( $pageIndex );
                     $l3Content = $this->pageContent( $l3Fid, $elementIds[$pageIndex % $elementCount], $pageIndex );
                     $l3Meta = $this->metaDescription( $pageIndex );
 
@@ -262,6 +307,15 @@ class BenchmarkSeeder
                     $pivotPageElement[] = ['variant_id' => $l3Id, 'element_id' => $elementIds[$pageIndex % $elementCount]];
                     $pivotVersionFile[] = ['version_id' => $l3VersionId, 'file_id' => $l3Fid];
                     $pivotVersionElement[] = ['version_id' => $l3VersionId, 'element_id' => $elementIds[$pageIndex % $elementCount]];
+
+                    // every tenth page is restricted, with and without translation, but only leaf pages
+                    // so the category with its subtree used by the page benchmarks stays public
+                    if( in_array( $pageIndex % 20, [5, 16], true ) ) {
+                        $access[] = [
+                            'page_id' => $l3Id, 'tenant_id' => $this->tenantId, 'value' => 'members',
+                            'editor' => $this->editor, 'created_at' => $now, 'updated_at' => $now,
+                        ];
+                    }
 
                     $lft += 2;
                     $fileIndex++;
@@ -305,6 +359,7 @@ class BenchmarkSeeder
         $rows = $this->translations( $rows );
 
         $tables = [
+            'cms_page_access' => $rows['access'] ?? [],
             'cms_versions' => $rows['versions'],
             'cms_page_file' => $rows['pivotPageFile'],
             'cms_page_element' => $rows['pivotPageElement'],
@@ -563,6 +618,28 @@ class BenchmarkSeeder
 
 
     /**
+     * Returns the varying page attributes, so filters match a realistic share of the pages.
+     *
+     * 20% of the pages use the "cms" theme, 40% have a page type, 20% a different
+     * cache lifetime and the drafts are distributed evenly between the editors.
+     *
+     * @param int $index Index of the page
+     * @return array{theme: string, type: string, cache: int, editor: string} Page attributes
+     */
+    protected function attributes( int $index ): array
+    {
+        $editors = [$this->editor, ...self::EDITORS];
+
+        return [
+            'theme' => match( $index % 10 ) { 0, 1 => 'cms', default => '' },
+            'type' => match( $index % 10 ) { 2 => 'blog', 3 => 'docs', 4, 5 => 'page', default => '' },
+            'cache' => match( $index % 10 ) { 6 => 0, 7 => 60, default => 5 },
+            'editor' => $editors[$index % count( $editors )],
+        ];
+    }
+
+
+    /**
      * Build a page row for bulk insert.
      *
      * @param array<string, mixed> $data Page data
@@ -587,14 +664,14 @@ class BenchmarkSeeder
             'to' => '',
             'name' => $data['name'],
             'title' => $data['title'],
-            'type' => '',
-            'theme' => '',
+            'type' => $data['type'] ?? '',
+            'theme' => $data['theme'] ?? '',
             'meta' => json_encode( $meta ),
             'config' => '{}',
             'content' => json_encode( $content ),
             'status' => 1,
-            'cache' => 5,
-            'editor' => $this->editor,
+            'cache' => $data['cache'] ?? 5,
+            'editor' => $data['editor'] ?? $this->editor,
             'parent_id' => $parentId,
             'latest_id' => $versionId,
             '_lft' => $lft,
@@ -643,7 +720,7 @@ class BenchmarkSeeder
             'data' => json_encode( $data ),
             'aux' => json_encode( ['content' => $content, 'meta' => $meta] ),
             'published' => true,
-            'editor' => $this->editor,
+            'editor' => $data['editor'] ?? $this->editor,
             'created_at' => $nowMs,
         ];
     }
