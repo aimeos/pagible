@@ -9,11 +9,16 @@ namespace Tests;
 
 use Aimeos\Cms\AiClient;
 use Aimeos\Cms\Tools as CmsTools;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 
 
 class AiClientTest extends AiTestAbstract
 {
+    use CmsWithMigrations;
+    use RefreshDatabase;
+
+
     public function testDuration()
     {
         config( ['cms.ai.timeout' => 300, 'cms.ai.maxtime' => 900] );

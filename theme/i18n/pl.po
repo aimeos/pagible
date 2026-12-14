@@ -3041,14 +3041,6 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Rodzaj działalności wyświetlany wyszukiwarkom"
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "Języki"
-
 #. fade::*
 #. glow::*
 #. mane::*

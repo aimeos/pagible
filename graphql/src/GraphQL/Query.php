@@ -131,7 +131,7 @@ final class Query
      */
     public function translationStates( $rootValue, array $args ) : array
     {
-        $langs = array_map( fn( $lang ) => trim( (string) $lang ), (array) ( $args['langs'] ?? Utils::locales() ) );
+        $langs = array_map( fn( $lang ) => trim( (string) $lang ), (array) ( $args['langs'] ?? Utils::adminLocales() ) );
         $langs = array_values( array_unique( array_filter( $langs ) ) );
 
         return $langs ? $this->states( $langs, !empty( $args['cached'] ) ) : [];

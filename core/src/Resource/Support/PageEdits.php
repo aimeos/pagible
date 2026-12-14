@@ -183,7 +183,7 @@ final class PageEdits
         if( isset( $input['lang'] ) && $input['lang'] !== $page->lang )
         {
             // new languages must be configured so they don't become allowed for AI translation
-            if( !Utils::isLocale( (string) $input['lang'] ) ) {
+            if( !Utils::isAdminLocale( (string) $input['lang'] ) ) {
                 throw new InvalidInputException( sprintf( 'Invalid language code "%1$s"', $input['lang'] ) );
             }
 

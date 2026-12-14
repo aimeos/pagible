@@ -41,12 +41,6 @@ msgstr "Transporto priemonės gamintojas, pvz., „Porsche“"
 
 #. content.vehicle.model
 #: schema.json
-msgctxt "fn"
-msgid "Model"
-msgstr "Modelis"
-
-#. content.vehicle.model
-#: schema.json
 msgctxt "fh"
 msgid "Model of the vehicle, e.g. 911 GT3"
 msgstr "Transporto priemonės modelis, pvz., 911 GT3"

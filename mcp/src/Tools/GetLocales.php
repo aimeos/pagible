@@ -30,6 +30,6 @@ class GetLocales extends Tool
      */
     protected function run( Request $request ) : \Laravel\Mcp\ResponseFactory
     {
-        return Response::structured( ['locales' => Utils::locales()] );
+        return Response::structured( ['locales' => Utils::adminLocales()] );
     }
 }

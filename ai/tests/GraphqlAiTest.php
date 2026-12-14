@@ -7,6 +7,7 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Aimeos\Prisma\Prisma;
 use Aimeos\Prisma\Exceptions\PrismaException;
 use Aimeos\Prisma\Responses\FileResponse;
@@ -19,6 +20,10 @@ use Nuwave\Lighthouse\Testing\RefreshesSchemaCache;
 
 class GraphqlAiTest extends AiTestAbstract
 {
+    // settings are read from the database
+    use CmsWithMigrations;
+    use RefreshDatabase;
+
     use MakesGraphQLRequests;
     use RefreshesSchemaCache;
 

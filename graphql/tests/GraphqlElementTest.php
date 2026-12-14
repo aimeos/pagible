@@ -357,6 +357,8 @@ class GraphqlElementTest extends GraphqlTestAbstract
     {
         $element = Element::where( 'type', 'footer' )->firstOrFail();
 
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 7 );
 
         $response = $this->actingAs($this->user)->graphQL('

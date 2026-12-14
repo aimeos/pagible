@@ -3040,14 +3040,6 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr ""
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr ""
-
 #. fade::*
 #. glow::*
 #. mane::*

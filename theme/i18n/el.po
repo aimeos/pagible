@@ -3041,14 +3041,6 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Είδος επιχείρησης που εμφανίζεται στις μηχανές αναζήτησης"
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "Γλώσσες"
-
 #. fade::*
 #. glow::*
 #. mane::*

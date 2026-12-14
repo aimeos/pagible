@@ -3041,14 +3041,6 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Veiklos rūšis, rodoma paieškos sistemoms"
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "Kalbos"
-
 #. fade::*
 #. glow::*
 #. mane::*

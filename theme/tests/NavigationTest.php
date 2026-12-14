@@ -138,6 +138,8 @@ class NavigationTest extends ThemeTestAbstract
     {
         $page = PageView::where( 'path', 'hidden' )->firstOrFail();
         $nav = new Navigation( $page, null );
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         DB::flushQueryLog();
         DB::enableQueryLog();
 

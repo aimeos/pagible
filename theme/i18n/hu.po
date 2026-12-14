@@ -3041,14 +3041,6 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "A keresőmotoroknak megjelenített tevékenységi kör"
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "Nyelvek"
-
 #. fade::*
 #. glow::*
 #. mane::*

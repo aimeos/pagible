@@ -1547,6 +1547,9 @@ msgstr "Rensa plats"
 msgid "Value has invalid format"
 msgstr "Värdet har ogiltigt format"
 
+msgid "Saved, enter a new value to replace it"
+msgstr ""
+
 msgid "Insert before"
 msgstr "Infoga före"
 
@@ -1943,6 +1946,9 @@ msgstr "Översättningen är klar"
 msgid "Users"
 msgstr "Användare"
 
+msgid "Settings"
+msgstr ""
+
 msgid "Go to pages"
 msgstr "Gå till sidor"
 
@@ -1954,6 +1960,9 @@ msgstr "Gå till delade element"
 
 msgid "Go to users"
 msgstr "Gå till användare"
+
+msgid "Go to settings"
+msgstr ""
 
 msgctxt "cs"
 msgid "main"
@@ -2026,6 +2035,144 @@ msgstr "språk"
 msgctxt "fn"
 msgid "main"
 msgstr "Huvudbild"
+
+msgctxt "settings group"
+msgid "admin"
+msgstr ""
+
+msgctxt "settings group"
+msgid "ai"
+msgstr ""
+
+msgctxt "settings group"
+msgid "core"
+msgstr ""
+
+msgctxt "settings group"
+msgid "theme"
+msgstr ""
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "Språk"
+
+msgctxt "fh"
+msgid "Languages offered for new page variants, none for all"
+msgstr ""
+
+msgctxt "fn"
+msgid "Minimum search length"
+msgstr ""
+
+msgctxt "fh"
+msgid "Minimum number of characters of search terms"
+msgstr ""
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr ""
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr ""
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr ""
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+
+msgctxt "op"
+msgid "Hide"
+msgstr ""
+
+msgctxt "op"
+msgid "Source language"
+msgstr ""
+
+msgctxt "fn"
+msgid "Stored versions"
+msgstr ""
+
+msgctxt "fh"
+msgid "Number of versions kept for each page, element and file"
+msgstr ""
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr ""
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr ""
+
+msgctxt "fn"
+msgid "Provider"
+msgstr ""
+
+msgctxt "fn"
+msgid "Model"
+msgstr ""
+
+msgctxt "fn"
+msgid "API key"
+msgstr ""
+
+msgctxt "fn"
+msgid "write"
+msgstr ""
+
+msgctxt "fn"
+msgid "agent"
+msgstr ""
+
+msgctxt "fn"
+msgid "refine"
+msgstr ""
+
+msgctxt "fn"
+msgid "describe"
+msgstr ""
+
+msgctxt "fn"
+msgid "translate"
+msgstr ""
+
+msgctxt "fn"
+msgid "erase"
+msgstr ""
+
+msgctxt "fn"
+msgid "imagine"
+msgstr ""
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr ""
+
+msgctxt "fn"
+msgid "isolate"
+msgstr ""
+
+msgctxt "fn"
+msgid "repaint"
+msgstr ""
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr ""
+
+msgctxt "fn"
+msgid "upscale"
+msgstr ""
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr ""
 
 msgctxt "ai"
 msgid "Done"
@@ -2139,6 +2286,27 @@ msgstr "I papperskorgen"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redigerare"
+
+msgid "Error fetching settings"
+msgstr ""
+
+msgid "Settings saved"
+msgstr ""
+
+msgid "Error saving settings"
+msgstr ""
+
+msgid "Published pages show the changes after their cache expired"
+msgstr ""
+
+msgid "No settings available"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Reset to default"
+msgstr ""
 
 #~ msgid "Used by pages"
 #~ msgstr "Används av sidor"

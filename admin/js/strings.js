@@ -23,6 +23,7 @@
  * - search ranking: "Position" in the search results
  * - editing interface: the visual page editor
  * - editor person: the user who edited an item
+ * - settings group: groups of the tenant settings
  * - text element: "Split" a text element
  *
  * Names, descriptions, fields, hints and options of the schema elements are
@@ -38,10 +39,12 @@ if ($gettext) {
   $gettext('Media')
   $gettext('Shared elements')
   $gettext('Users')
+  $gettext('Settings')
   $gettext('Go to pages')
   $gettext('Go to media')
   $gettext('Go to shared elements')
   $gettext('Go to users')
+  $gettext('Go to settings')
 }
 
 if ($pgettext) {
@@ -74,6 +77,42 @@ if ($pgettext) {
   $pgettext('fn', 'files')
   $pgettext('fn', 'language')
   $pgettext('fn', 'main')
+
+  // settings groups and the settings registered by the packages
+  $pgettext('settings group', 'admin')
+  $pgettext('settings group', 'ai')
+  $pgettext('settings group', 'core')
+  $pgettext('settings group', 'theme')
+  $pgettext('fn', 'Languages')
+  $pgettext('fh', 'Languages offered for new page variants, none for all')
+  $pgettext('fn', 'Minimum search length')
+  $pgettext('fh', 'Minimum number of characters of search terms')
+  $pgettext('fn', 'Navigation depth')
+  $pgettext('fh', 'Number of levels shown in the navigation menus')
+  $pgettext('fn', 'Missing translations')
+  $pgettext('fh', 'Pages without variant in the current language are hidden or shown in their source language')
+  $pgettext('op', 'Hide')
+  $pgettext('op', 'Source language')
+  $pgettext('fn', 'Stored versions')
+  $pgettext('fh', 'Number of versions kept for each page, element and file')
+  $pgettext('fn', 'Image quality')
+  $pgettext('fh', 'Quality of the generated preview images in percent')
+  $pgettext('fn', 'Provider')
+  $pgettext('fn', 'Model')
+  $pgettext('fn', 'API key')
+  $pgettext('fn', 'write')
+  $pgettext('fn', 'agent')
+  $pgettext('fn', 'refine')
+  $pgettext('fn', 'describe')
+  $pgettext('fn', 'translate')
+  $pgettext('fn', 'erase')
+  $pgettext('fn', 'imagine')
+  $pgettext('fn', 'inpaint')
+  $pgettext('fn', 'isolate')
+  $pgettext('fn', 'repaint')
+  $pgettext('fn', 'uncrop')
+  $pgettext('fn', 'upscale')
+  $pgettext('fn', 'transcribe')
 
   // AI response
   $pgettext('ai', 'Done')

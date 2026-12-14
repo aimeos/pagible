@@ -41,12 +41,6 @@ msgstr "Sõiduki tootja, nt Porsche"
 
 #. content.vehicle.model
 #: schema.json
-msgctxt "fn"
-msgid "Model"
-msgstr "Mudel"
-
-#. content.vehicle.model
-#: schema.json
 msgctxt "fh"
 msgid "Model of the vehicle, e.g. 911 GT3"
 msgstr "Sõiduki mudel, nt 911 GT3"

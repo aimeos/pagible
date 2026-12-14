@@ -41,12 +41,6 @@ msgstr "Hersteller des Fahrzeugs, z. B. Porsche"
 
 #. content.vehicle.model
 #: schema.json
-msgctxt "fn"
-msgid "Model"
-msgstr "Modell"
-
-#. content.vehicle.model
-#: schema.json
 msgctxt "fh"
 msgid "Model of the vehicle, e.g. 911 GT3"
 msgstr "Fahrzeugmodell, z. B. 911 GT3"

@@ -344,7 +344,7 @@ class Variants
         [$source, $variant] = $this->translatable( $id, $lang );
 
         // existing variants in unconfigured languages (e.g. imported ones) can still be translated
-        if( !$variant && !Utils::isLocale( $lang ) ) {
+        if( !$variant && !Utils::isAdminLocale( $lang ) ) {
             throw new InvalidInputException( sprintf( 'Invalid language code "%1$s"', $lang ) );
         }
         Permission::check( 'variant:add', $user, !$variant );

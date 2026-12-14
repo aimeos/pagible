@@ -5,6 +5,7 @@ namespace Aimeos\Cms;
 use Aimeos\Cms\Events\Channel;
 use Aimeos\Cms\Events\Bulk;
 use Aimeos\Cms\Events\PermissionChanged;
+use Aimeos\Cms\Events\SettingsSaved;
 use Aimeos\Cms\Listeners\LogListener;
 use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
@@ -50,6 +51,7 @@ class CoreServiceProvider extends Provider
         Utils::limit( 'cms-broadcast', 120 );
         // copies of whole subtrees are expensive, shared by the GraphQL API and MCP
         Utils::limit( 'cms-copy', 10 );
+        $this->settings();
         $this->userCasts();
         $this->schedule();
         $this->console();
@@ -112,11 +114,11 @@ class CoreServiceProvider extends Provider
         $actions = array_filter( Action::cases(), fn( Action $action ) => $action->single() );
         Watch::listen( [...array_map( fn( Action $action ) => $action->event(), $actions ), Bulk::class] );
 
-        // Permission grants are security-relevant and must always be audited, so this
+        // Permission grants and settings are security-relevant and must always be audited, so this
         // listener is registered unconditionally — NOT through the watch-channel-gated
         // Watch::listen() above. Warnings fall back to the default log channel when
         // no cms.watch.channel is configured.
-        Event::listen( PermissionChanged::class, [LogListener::class, 'handle'] );
+        Event::listen( [PermissionChanged::class, SettingsSaved::class], [LogListener::class, 'handle'] );
     }
 
 
@@ -158,6 +160,46 @@ class CoreServiceProvider extends Provider
             } );
         }
     }
+
+    /**
+     * Registers the core settings tenants can change in the settings panel.
+     */
+    protected function settings() : void
+    {
+        Settings::register( 'core', [
+            'cms.navdepth' => [
+                'type' => 'number',
+                'label' => 'Navigation depth',
+                'hint' => 'Number of levels shown in the navigation menus',
+                'min' => 1,
+                'max' => 10,
+            ],
+            'cms.translate.fallback' => [
+                'type' => 'select',
+                'label' => 'Missing translations',
+                'hint' => 'Pages without variant in the current language are hidden or shown in their source language',
+                'options' => [
+                    ['value' => 'hide', 'label' => 'Hide'],
+                    ['value' => 'source', 'label' => 'Source language'],
+                ],
+            ],
+            'cms.versions' => [
+                'type' => 'number',
+                'label' => 'Stored versions',
+                'hint' => 'Number of versions kept for each page, element and file',
+                'min' => 1,
+                'max' => 100,
+            ],
+            'cms.image.quality' => [
+                'type' => 'slider',
+                'label' => 'Image quality',
+                'hint' => 'Quality of the generated preview images in percent',
+                'min' => 10,
+                'max' => 100,
+            ],
+        ] );
+    }
+
 
     protected function userCasts() : void
     {

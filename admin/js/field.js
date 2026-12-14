@@ -58,6 +58,11 @@ export const fieldBase = {
       }
     },
 
+    // fields can relax it, e.g. if a secret is already saved
+    isRequired() {
+      return this.config.required
+    },
+
     // configured options with translated labels, other entries are passed as they are
     options() {
       return (this.config.options || []).map((item) =>
@@ -75,7 +80,7 @@ export const fieldBase = {
       const [min, max] = LIMITS[limits] || []
 
       return [
-        required(this.$gettext, this.config.required),
+        required(this.$gettext, this.isRequired),
         ...(min ? [min(this.$ngettext, this.config.min), max(this.$ngettext, this.config.max)] : []),
         ...this.extraRules
       ]

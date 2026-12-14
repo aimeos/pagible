@@ -376,7 +376,8 @@ class Restore extends Command
         Scout::rebuild();
 
         $this->info( 'Clearing page cache...' );
-        Cache::flush();
+        // also removes the values memoized by the current process, e.g. the tenant settings
+        Cache::memo()->flush();
 
         $this->verifyCounts( $tenant, $counts );
 
@@ -407,6 +408,12 @@ class Restore extends Command
 
         return round( $size, 1 ) . ' ' . $units[$i];
     }
+
+
+    /** @var array<string, non-empty-list<non-empty-string>> Unique keys of tenant scoped tables without ID column */
+    protected const KEYS = [
+        'cms_settings' => ['tenant_id', 'key'],
+    ];
 
 
     /** @var array<string, string> Columns referencing tenant scoped rows and their tables */
@@ -516,8 +523,9 @@ class Restore extends Command
                 {
                     /** @var non-empty-list<non-empty-string> $cols */
                     $cols = array_keys( $rows[0] ?? [] );
-                    $update = $hasTenant ? array_values( array_diff( $cols, ['id'] ) ) : $cols;
-                    $db->table( $table )->upsert( $rows, $hasTenant ? ['id'] : $cols, $update );
+                    $unique = $hasTenant ? ( static::KEYS[$table] ?? ['id'] ) : $cols;
+                    $update = $hasTenant ? array_values( array_diff( $cols, $unique ) ) : $cols;
+                    $db->table( $table )->upsert( $rows, $unique, $update );
                 }
                 else
                 {

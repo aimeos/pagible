@@ -1570,6 +1570,9 @@ msgstr "Ukloni lokaciju"
 msgid "Value has invalid format"
 msgstr "Vrijednost ima nevaljan format"
 
+msgid "Saved, enter a new value to replace it"
+msgstr ""
+
 msgid "Insert before"
 msgstr "Umetni ispred"
 
@@ -1980,6 +1983,9 @@ msgstr "Prijevod je završen"
 msgid "Users"
 msgstr "Korisnici"
 
+msgid "Settings"
+msgstr ""
+
 msgid "Go to pages"
 msgstr "Idi na stranice"
 
@@ -1991,6 +1997,9 @@ msgstr "Idi na zajedničke elemente"
 
 msgid "Go to users"
 msgstr "Idi na korisnike"
+
+msgid "Go to settings"
+msgstr ""
 
 msgctxt "cs"
 msgid "main"
@@ -2063,6 +2072,144 @@ msgstr "Jezik"
 msgctxt "fn"
 msgid "main"
 msgstr "Glavna slika"
+
+msgctxt "settings group"
+msgid "admin"
+msgstr ""
+
+msgctxt "settings group"
+msgid "ai"
+msgstr ""
+
+msgctxt "settings group"
+msgid "core"
+msgstr ""
+
+msgctxt "settings group"
+msgid "theme"
+msgstr ""
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "Jezici"
+
+msgctxt "fh"
+msgid "Languages offered for new page variants, none for all"
+msgstr ""
+
+msgctxt "fn"
+msgid "Minimum search length"
+msgstr ""
+
+msgctxt "fh"
+msgid "Minimum number of characters of search terms"
+msgstr ""
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr ""
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr ""
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr ""
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+
+msgctxt "op"
+msgid "Hide"
+msgstr ""
+
+msgctxt "op"
+msgid "Source language"
+msgstr ""
+
+msgctxt "fn"
+msgid "Stored versions"
+msgstr ""
+
+msgctxt "fh"
+msgid "Number of versions kept for each page, element and file"
+msgstr ""
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr ""
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr ""
+
+msgctxt "fn"
+msgid "Provider"
+msgstr ""
+
+msgctxt "fn"
+msgid "Model"
+msgstr "Model"
+
+msgctxt "fn"
+msgid "API key"
+msgstr ""
+
+msgctxt "fn"
+msgid "write"
+msgstr ""
+
+msgctxt "fn"
+msgid "agent"
+msgstr ""
+
+msgctxt "fn"
+msgid "refine"
+msgstr ""
+
+msgctxt "fn"
+msgid "describe"
+msgstr ""
+
+msgctxt "fn"
+msgid "translate"
+msgstr ""
+
+msgctxt "fn"
+msgid "erase"
+msgstr ""
+
+msgctxt "fn"
+msgid "imagine"
+msgstr ""
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr ""
+
+msgctxt "fn"
+msgid "isolate"
+msgstr ""
+
+msgctxt "fn"
+msgid "repaint"
+msgstr ""
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr ""
+
+msgctxt "fn"
+msgid "upscale"
+msgstr ""
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr ""
 
 msgctxt "ai"
 msgid "Done"
@@ -2177,6 +2324,27 @@ msgstr "U smeću"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Uređivač"
+
+msgid "Error fetching settings"
+msgstr ""
+
+msgid "Settings saved"
+msgstr ""
+
+msgid "Error saving settings"
+msgstr ""
+
+msgid "Published pages show the changes after their cache expired"
+msgstr ""
+
+msgid "No settings available"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Reset to default"
+msgstr ""
 
 #~ msgid "Used by pages"
 #~ msgstr "Korišteno na stranicama"

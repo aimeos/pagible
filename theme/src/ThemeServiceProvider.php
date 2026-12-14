@@ -26,6 +26,15 @@ class ThemeServiceProvider extends Provider
         Utils::limit( 'cms-sitemap', 10, false );
         Schema::source( fn() => Theme::discover() );
         Schema::register( $basedir, 'cms' );
+        Settings::register( 'theme', [
+            'cms.theme.min-search' => [
+                'type' => 'number',
+                'label' => 'Minimum search length',
+                'hint' => 'Minimum number of characters of search terms',
+                'min' => 1,
+                'max' => 10,
+            ],
+        ] );
 
         View::addNamespace( 'cms', $basedir . '/views' );
 

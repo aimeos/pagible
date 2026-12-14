@@ -113,4 +113,17 @@ return [
         'ttl' => env( 'CMS_PROXY_TTL', 3600 ), // in seconds
         'middleware' => ['web', 'auth', 'throttle:cms-proxy'],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin languages
+    |--------------------------------------------------------------------------
+    |
+    | Languages from "cms.locales" offered by the admin panel for new page
+    | variants, e.g. ['en', 'de']. Tenants can change them in the settings
+    | panel. Removed languages are only hidden in the admin panel, existing
+    | variants are still shown in the frontend. Empty for all languages.
+    |
+    */
+    'locales' => array_values( array_filter( array_map( 'trim', explode( ',', (string) env( 'CMS_ADMIN_LOCALES', '' ) ) ) ) ),
 ];

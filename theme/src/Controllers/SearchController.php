@@ -10,6 +10,7 @@ namespace Aimeos\Cms\Controllers;
 use Aimeos\Cms\Events\CmsSearch;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Scout;
+use Aimeos\Cms\Settings;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\Watch;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class SearchController extends Controller
         $start = hrtime( true );
 
         $vals = $request->validate( [
-            'q' => 'required|string|min:' . (int) config( 'cms.theme.min-search' ) . '|max:200',
+            'q' => 'required|string|min:' . (int) Settings::get( 'cms.theme.min-search' ) . '|max:200',
             'size' => 'integer|between:5,100',
             'locale' => 'nullable|string|cms_locale',
         ] );

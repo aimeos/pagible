@@ -27,11 +27,30 @@ class AdminServiceProvider extends Provider
         if( $this->app->runningInConsole() ) {
             $this->commands( [\Aimeos\Cms\Commands\InstallAdmin::class] );
         }
+
+        $this->settings();
     }
 
 
     public function register()
     {
         $this->mergeConfigFrom( dirname( __DIR__ ) . '/config/cms/admin.php', 'cms.admin' );
+    }
+
+
+    /**
+     * Registers the admin settings tenants can change in the settings panel.
+     */
+    protected function settings() : void
+    {
+        Settings::register( 'admin', [
+            'cms.admin.locales' => [
+                'type' => 'select',
+                'label' => 'Languages',
+                'hint' => 'Languages offered for new page variants, none for all',
+                'multiple' => true,
+                'options' => fn() => array_map( fn( $code ) => ['value' => $code, 'label' => $code], Utils::locales() ),
+            ],
+        ] );
     }
 }

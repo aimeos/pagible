@@ -41,12 +41,6 @@ msgstr "Κατασκευαστής του οχήματος, π.χ. Porsche"
 
 #. content.vehicle.model
 #: schema.json
-msgctxt "fn"
-msgid "Model"
-msgstr "Μοντέλο"
-
-#. content.vehicle.model
-#: schema.json
 msgctxt "fh"
 msgid "Model of the vehicle, e.g. 911 GT3"
 msgstr "Μοντέλο του οχήματος, π.χ. 911 GT3"

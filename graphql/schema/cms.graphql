@@ -83,6 +83,27 @@ type Permissions {
     permissions: [String!]!
 }
 
+"Setting of the current tenant overwriting the global configuration"
+type CmsSetting {
+    "Group of the setting, usually the package name"
+    group: String!
+
+    "Configuration key, e.g. cms.navdepth"
+    key: String!
+
+    "Field definition like in the schema.json files"
+    field: JSON!
+
+    "Effective value, secrets are TRUE if set and FALSE if not"
+    value: JSON
+
+    "Value of the global configuration, secrets are TRUE if set and FALSE if not"
+    default: JSON
+
+    "If the tenant overwrites the global configuration"
+    overridden: Boolean!
+}
+
 extend type Query {
   "Current authenticated user"
   me: CmsUser @auth @throttle(name: "cms-graphql")
@@ -114,6 +135,13 @@ extend type Query {
     @cmsPermission(action: "user:permission")
     @throttle(name: "cms-graphql")
     @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@catalog")
+
+  "Get the settings of the current tenant"
+  cmsSettings: [CmsSetting!]!
+    @guard
+    @cmsPermission(action: "setting:view")
+    @throttle(name: "cms-graphql")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\SettingResolver@all")
 
   "Get page by ID in the given language or in its source language if no language is passed"
   page(id: ID!, lang: String @rules(apply: ["nullable", "cms_lang"]), trashed: Trashed): Page
@@ -194,6 +222,13 @@ extend type Mutation {
     @guard @cmsPermission(action: "user:permission")
     @throttle(name: "cms-graphql")
     @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@setPermissions")
+
+  "Save the settings of the current tenant keyed by configuration key, NULL resets a setting to the global configuration and TRUE keeps a stored secret"
+  saveCmsSettings(input: JSON!): [CmsSetting!]!
+    @guard
+    @cmsPermission(action: "setting:save")
+    @throttle(name: "cms-graphql")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\SettingResolver@save")
 
   "Clear cached frontend pages in selected page subtrees"
   clearCache(ids: [ID!]! @rulesForArray(apply: ["max:1000"])): Int!

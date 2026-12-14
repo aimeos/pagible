@@ -54,7 +54,7 @@ final class Pages
     {
         $langs = self::languages( $langs, $user );
         // other languages only update existing variants
-        $adds = Permission::allowed( 'variant:add', $user ) ? array_filter( $langs, fn( $lang ) => Utils::isLocale( $lang ) ) : [];
+        $adds = Permission::allowed( 'variant:add', $user ) ? array_filter( $langs, fn( $lang ) => Utils::isAdminLocale( $lang ) ) : [];
         $pairs = self::pending( $ids, $langs, $adds );
 
         if( count( $pairs ) > ( $max = Limit::capacity( TranslatePage::RETRY ) ) ) {
@@ -153,7 +153,7 @@ final class Pages
      */
     private static function invalid( array $langs ) : array
     {
-        $invalid = array_filter( $langs, fn( $lang ) => !Utils::isLocale( $lang ) );
+        $invalid = array_filter( $langs, fn( $lang ) => !Utils::isAdminLocale( $lang ) );
 
         if( !$invalid ) {
             return [];

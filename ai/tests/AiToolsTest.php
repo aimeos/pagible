@@ -197,6 +197,8 @@ class AiToolsTest extends AiTestAbstract
     public function testRateLimitDisabled()
     {
         config( ['cms.ai.limit' => 0] );
+        // booting again registers the settings again
+        \Aimeos\Cms\Hooks::get()->settings = [];
         ( new \Aimeos\Cms\AiServiceProvider( $this->app ) )->boot();
 
         // 0 disables the limit instead of refusing all requests

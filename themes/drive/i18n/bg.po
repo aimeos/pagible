@@ -41,12 +41,6 @@ msgstr "Производител на автомобила, например Por
 
 #. content.vehicle.model
 #: schema.json
-msgctxt "fn"
-msgid "Model"
-msgstr "Модел"
-
-#. content.vehicle.model
-#: schema.json
 msgctxt "fh"
 msgid "Model of the vehicle, e.g. 911 GT3"
 msgstr "Модел на автомобила, например 911 GT3"

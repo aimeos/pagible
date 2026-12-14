@@ -327,7 +327,7 @@ class PageView extends Base
      */
     public static function variantLists( array $pages, ?string $lang = null ) : array
     {
-        $locales = array_fill_keys( $lang !== null ? [$lang] : Utils::locales(), null );
+        $locales = array_fill_keys( $lang !== null ? [$lang] : Utils::adminLocales(), null );
         $result = array_fill_keys( array_keys( $pages ), $locales );
 
         // the publish state of the latest version is joined to avoid a second ID list

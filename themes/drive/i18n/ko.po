@@ -41,12 +41,6 @@ msgstr "차량 제조사, 예: 포르쉐"
 
 #. content.vehicle.model
 #: schema.json
-msgctxt "fn"
-msgid "Model"
-msgstr "모델"
-
-#. content.vehicle.model
-#: schema.json
 msgctxt "fh"
 msgid "Model of the vehicle, e.g. 911 GT3"
 msgstr "차량 모델명(예: 911 GT3)"

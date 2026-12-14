@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Settings;
 use Aimeos\Nestedset\QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -55,7 +56,7 @@ trait PageTree
         $depth = (int) ( $root?->getDepth() ?? 0 );
 
         $builder = Nav::withTrashed()->orderBy( NestedSet::LFT )
-            ->whereIn( NestedSet::DEPTH, range( $depth, $depth + config( 'cms.navdepth', 2 ) ) );
+            ->whereIn( NestedSet::DEPTH, range( $depth, $depth + (int) Settings::get( 'cms.navdepth', 2 ) ) );
 
         if( $root ) {
             $builder->where( NestedSet::LFT, '>=', $root->getLft() )->where( NestedSet::RGT, '<=', $root->getRgt() );
@@ -233,7 +234,7 @@ trait PageTree
         $depth = $this->getDepthName();
 
         // restrict maximum depth to three levels for performance reasons
-        $maxDepth = ( $this->getDepth() ?? 0 ) + config( 'cms.navdepth', 2 );
+        $maxDepth = ( $this->getDepth() ?? 0 ) + (int) Settings::get( 'cms.navdepth', 2 );
 
         $builder = $this->newScopedQuery()
             ->select( Nav::SELECT_COLUMNS )
@@ -259,7 +260,7 @@ trait PageTree
      */
     public static function fallbackToSource() : bool
     {
-        return config( 'cms.translate.fallback', 'hide' ) === 'source';
+        return Settings::get( 'cms.translate.fallback', 'hide' ) === 'source';
     }
 
 

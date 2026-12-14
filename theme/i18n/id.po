@@ -3041,14 +3041,6 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Jenis usaha yang ditampilkan ke mesin pencari"
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "Bahasa"
-
 #. fade::*
 #. glow::*
 #. mane::*
