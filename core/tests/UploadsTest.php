@@ -204,6 +204,18 @@ class UploadsTest extends CoreTestAbstract
     }
 
 
+    public function testDecodeFramesLimitsFrameCount()
+    {
+        $max = Uploads::MAX_FRAMES;
+
+        // 10x10 pixels per frame are far below the pixel limit, only the number of frames is exceeded
+        $this->assertTrue( Uploads::decodeFrames( UploadedFile::fake()->createWithContent( 'ok.gif', self::gifStructure( $max ) ) ) );
+        $this->assertFalse( Uploads::decodeFrames( UploadedFile::fake()->createWithContent( 'anim.gif', self::gifStructure( $max + 1 ) ) ) );
+        $this->assertTrue( Uploads::decodeFrames( UploadedFile::fake()->createWithContent( 'ok.webp', self::webp( $max ) ) ) );
+        $this->assertFalse( Uploads::decodeFrames( UploadedFile::fake()->createWithContent( 'anim.webp', self::webp( $max + 1 ) ) ) );
+    }
+
+
     public function testImageDecodesFirstFrameOfLargeAnimations()
     {
         $max = config( 'cms.upload.maxpixels' );
@@ -284,6 +296,16 @@ class UploadsTest extends CoreTestAbstract
         } );
 
         return (string) $image->toGif();
+    }
+
+
+    /**
+     * Returns an animated 10x10 GIF image structure with the given number of image descriptors.
+     */
+    protected static function gifStructure( int $frames ) : string
+    {
+        $frame = "\x2C\x00\x00\x00\x00\x0A\x00\x0A\x00\x00" . "\x02\x02\x44\x01\x00";
+        return "GIF89a\x0A\x00\x0A\x00\x80\x00\x00" . "\x00\x00\x00\xFF\xFF\xFF" . str_repeat( $frame, $frames ) . "\x3B";
     }
 
 
