@@ -1,0 +1,226 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: da\n"
+
+#. content.suites
+#: schema.json
+msgctxt "st"
+msgid "Suites"
+msgstr "Suiter"
+
+#. content.suites
+#: schema.json
+msgctxt "sd"
+msgid "Rooms, suites or stay options with photos, space, suitable pets, features and prices per night or day"
+msgstr "Værelser, suiter eller opholdsmuligheder med fotos, plads, velegnede kæledyr, faciliteter og priser pr. nat eller dag"
+
+#. content.suites.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Boarding or Cat hotel"
+msgstr "Kort linje over overskriften, f.eks. Pasning eller Kattehotel"
+
+#. content.suites.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the suites"
+msgstr "Valgfri overskrift vist over suiterne"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fn"
+msgid "Suites"
+msgstr "Suiter"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fh"
+msgid "Rooms, suites or stay options offered"
+msgstr "Værelser, suiter eller opholdsmuligheder, der tilbydes"
+
+#. content.suites.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the room, suite or run, landscape format works best"
+msgstr "Foto af værelset, suiten eller gården, liggende format fungerer bedst"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fn"
+msgid "Suite"
+msgstr "Suite"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the room or stay option, e.g. Garden suite"
+msgstr "Navn på værelset eller opholdsmuligheden, f.eks. Havesuite"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fn"
+msgid "Space"
+msgstr "Plads"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fh"
+msgid "Size of the room or run, e.g. 6 m² with outdoor run"
+msgstr "Størrelse på værelset eller gården, f.eks. 6 m² med udendørs gård"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fn"
+msgid "Suitable for"
+msgstr "Velegnet til"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fh"
+msgid "Pets the suite is made for, e.g. Large dogs or Cats"
+msgstr "Kæledyr, suiten er beregnet til, f.eks. Store hunde eller Katte"
+
+#. content.suites.items.text
+#: schema.json
+msgctxt "fh"
+msgid "Short description of the suite and the daily routine"
+msgstr "Kort beskrivelse af suiten og den daglige rutine"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fn"
+msgid "Features"
+msgstr "Faciliteter"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fh"
+msgid "Included services as a bullet list, one per line starting with -"
+msgstr "Inkluderede ydelser som en punktopstilling, én pr. linje, der starter med -"
+
+#. content.suites.items.price
+#: schema.json
+msgctxt "fh"
+msgid "Lowest price of the stay, leave empty to hide the price"
+msgstr "Laveste pris for opholdet, lad feltet være tomt for at skjule prisen"
+
+#. content.suites.items.unit
+#: schema.json
+msgctxt "fh"
+msgid "Unit shown next to the price, e.g. per night or per day"
+msgstr "Enhed vist ved siden af prisen, f.eks. pr. nat eller pr. dag"
+
+#. content.suites.items.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. Popular or Only 4 suites"
+msgstr "Kort mærkat på fotoet, f.eks. Populær eller Kun 4 suiter"
+
+#. content.suites.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page or link to book the suite"
+msgstr "Side eller link til at booke suiten"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fn"
+msgid "Button text"
+msgstr "Knaptekst"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fh"
+msgid "Text of the booking button, e.g. Check availability"
+msgstr "Tekst på bookingknappen, f.eks. Tjek ledighed"
+
+#. config.boarding
+#: schema.json
+msgctxt "st"
+msgid "burrow::boarding"
+msgstr ""
+
+#. config.boarding.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the pet hotel or day care"
+msgstr "Navn på kæledyrshotellet eller daginstitutionen"
+
+#. config.boarding.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "E-mailadresse til bookinger og spørgsmål"
+
+#. config.boarding.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Christmas holidays almost fully booked, reserve now"
+msgstr "Kort besked vist øverst på hver side, f.eks. Julen er næsten fuldt booket, reservér nu"
+
+#. config.boarding.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or inquiry page, shown as a button in the header"
+msgstr "Link til booking- eller forespørgselssiden, vist som en knap i headeren"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fn"
+msgid "Pet cam link"
+msgstr "Kæledyrskamera-link"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fh"
+msgid "Link to the live webcam page, shown in the footer"
+msgstr "Link til live-webkamerasiden, vist i footeren"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fn"
+msgid "Drop-off times"
+msgstr "Afleveringstider"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can bring their pets, e.g. Mon–Fri 7:00–9:30"
+msgstr "Tidspunkter, hvor ejere kan aflevere deres kæledyr, f.eks. Man–Fre 7:00–9:30"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fn"
+msgid "Pick-up times"
+msgstr "Afhentningstider"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can collect their pets, e.g. Mon–Fri 16:00–19:00"
+msgstr "Tidspunkter, hvor ejere kan hente deres kæledyr, f.eks. Man–Fre 16:00–19:00"
+
+#. config.boarding.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Valid vaccination certificate required for every stay."
+msgstr "Kort besked vist i footeren, f.eks. Gyldig vaccinationsattest er påkrævet for hvert ophold."
+
+#. config.boarding.hours
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours of the reception for each day of the week"
+msgstr "Receptionens åbningstider for hver ugedag"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme"
+msgstr "Tema"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme-dark"
+msgstr ""

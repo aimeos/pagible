@@ -2224,6 +2224,7 @@ msgstr "Location"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2262,7 +2263,9 @@ msgstr "Status"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Optional introduction shown below the headline"
@@ -2287,6 +2290,7 @@ msgstr "Show filters"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2310,6 +2314,7 @@ msgstr "Street address"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2334,6 +2339,7 @@ msgstr "Street and house number"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2357,6 +2363,7 @@ msgstr "Postal code"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2380,6 +2387,7 @@ msgstr "Postal code of the business"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2406,6 +2414,7 @@ msgstr "City"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2429,6 +2438,7 @@ msgstr "City the business is located in"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2454,6 +2464,7 @@ msgstr "Country code"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2479,6 +2490,7 @@ msgstr "Two letter ISO country code, e.g. DE or US"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2503,6 +2515,7 @@ msgstr "telephone"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2519,6 +2532,7 @@ msgstr "Notice"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. flow::*
@@ -2540,6 +2554,7 @@ msgstr "Opening hours"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2563,6 +2578,7 @@ msgstr "day"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2586,6 +2602,7 @@ msgstr "Day of the week"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2610,6 +2627,7 @@ msgstr "Monday"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2634,6 +2652,7 @@ msgstr "Tuesday"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2658,6 +2677,7 @@ msgstr "Wednesday"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2682,6 +2702,7 @@ msgstr "Thursday"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2706,6 +2727,7 @@ msgstr "Friday"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2730,6 +2752,7 @@ msgstr "Saturday"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2754,6 +2777,7 @@ msgstr "Sunday"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2777,6 +2801,7 @@ msgstr "opens"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2800,6 +2825,7 @@ msgstr "Opening time in 24 hour format, e.g. 07:30"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2823,6 +2849,7 @@ msgstr "closes"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2844,11 +2871,13 @@ msgstr "Closing time in 24 hour format, e.g. 17:00"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fn"
 msgid "--pico-font-family-display"
@@ -2856,11 +2885,13 @@ msgstr "Headline font"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Comma separated list of fonts used for headlines"
@@ -2868,6 +2899,7 @@ msgstr ""
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2875,12 +2907,14 @@ msgstr ""
 #. launch::*
 #. mane::*
 #. torque::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
 msgstr ""
 
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. feast::*
@@ -2890,7 +2924,16 @@ msgid "Price"
 msgstr "Price"
 
 #. bloom::*
+#. burrow::*
+#. drive::*
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr ""
+
+#. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2912,6 +2955,7 @@ msgstr "Phone number in international format, also used by the call button"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2927,6 +2971,7 @@ msgstr "Announcement"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2951,6 +2996,7 @@ msgstr "Price range"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2973,6 +3019,7 @@ msgstr ""
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -3041,6 +3088,31 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Kind of business shown to search engines"
 
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Booking link"
+
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Show call and booking buttons at the bottom of the screen on phones"
+
 #. fade::*
 #. glow::*
 #. mane::*
@@ -3077,18 +3149,6 @@ msgstr "Short note shown at the top of every page, e.g. New clients get a free c
 #. fade::*
 #. glow::*
 #. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Booking link"
-
-#. fade::*
-#. glow::*
-#. mane::*
 #: schema.json
 msgctxt "fh"
 msgid "Link to the appointment booking page, shown as a button in the header"
@@ -3119,17 +3179,6 @@ msgstr "Link to the page with services and prices"
 msgctxt "fh"
 msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
 msgstr "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
-
-#. fade::*
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Show call and booking buttons at the bottom of the screen on phones"
 
 #. feast::*
 #. street::*

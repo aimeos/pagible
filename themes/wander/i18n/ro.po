@@ -1,0 +1,298 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ro\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Cover video"
+msgstr "Videoclip de copertă"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen video intro with headline, text and buttons on top"
+msgstr "Introducere video pe tot ecranul, cu titlu, text și butoane deasupra"
+
+#. content.cover.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the destination"
+msgstr "Linie scurtă afișată deasupra titlului, de ex. destinația"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the video"
+msgstr "Titlul principal afișat peste videoclip"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "Introducere scurtă sub titlu"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fn"
+msgid "video"
+msgstr "Videoclip"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fh"
+msgid "Muted video playing in a loop behind the text, ideally 10 to 30 seconds long"
+msgstr "Videoclip fără sunet, redat în buclă în spatele textului, ideal cu o durată de 10 până la 30 de secunde"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fn"
+msgid "Still image"
+msgstr "Imagine statică"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown instead of the video for visitors who prefer reduced motion"
+msgstr "Fotografie afișată în locul videoclipului pentru vizitatorii care preferă mișcare redusă"
+
+#. content.trip
+#: schema.json
+msgctxt "st"
+msgid "Trip facts"
+msgstr "Date despre călătorie"
+
+#. content.trip
+#: schema.json
+msgctxt "sd"
+msgid "Destination, travel time, best season, budget and practical tips of a trip shown as a ticket card"
+msgstr "Destinația, durata călătoriei, cel mai bun sezon, bugetul și sfaturi practice pentru o călătorie, afișate ca un bilet"
+
+#. content.trip.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trip facts, e.g. At a glance"
+msgstr "Titlu opțional afișat deasupra datelor despre călătorie, de ex. Pe scurt"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fn"
+msgid "destination"
+msgstr "Destinație"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fh"
+msgid "Name of the place, region or route of the trip"
+msgstr "Numele locului, regiunii sau traseului călătoriei"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "Țară"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fh"
+msgid "Country or region the destination is located in"
+msgstr "Țara sau regiunea în care se află destinația"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fn"
+msgid "duration"
+msgstr "Durată"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fh"
+msgid "Recommended length of the trip, e.g. 10 days"
+msgstr "Durata recomandată a călătoriei, de ex. 10 zile"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fn"
+msgid "Best time"
+msgstr "Cea mai bună perioadă"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fh"
+msgid "Best months or season to travel, e.g. April to June"
+msgstr "Cele mai bune luni sau sezon pentru a călători, de ex. aprilie - iunie"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fn"
+msgid "budget"
+msgstr "Buget"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fh"
+msgid "Typical costs, e.g. 90 € per day without flights"
+msgstr "Costuri obișnuite, de ex. 90 € pe zi fără zboruri"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fn"
+msgid "Getting around"
+msgstr "Deplasare la destinație"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fh"
+msgid "How to travel at the destination, e.g. Train and ferry"
+msgstr "Cum te poți deplasa la destinație, de ex. Tren și feribot"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fn"
+msgid "Tips"
+msgstr "Sfaturi"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fh"
+msgid "Practical tips for the trip, a short list works best"
+msgstr "Sfaturi practice pentru călătorie, o listă scurtă funcționează cel mai bine"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Galerie"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
+msgstr "Fotografii și videoclipuri într-o grilă de tip masonry sau mozaic, care se deschid într-o casetă pe tot ecranul"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Titlu opțional afișat deasupra galeriei"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Fotografii și videoclipuri"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Fotografiile și videoclipurile din galerie, descrierile lor sunt afișate ca text explicativ"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in their own proportions or as a mosaic with large highlights"
+msgstr "Afișează fotografiile în proporțiile lor originale sau ca mozaic cu evidențieri mari"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Masonry"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Mosaic"
+msgstr "Mozaic"
+
+#. config.blog
+#: schema.json
+msgctxt "st"
+msgid "wander::blog"
+msgstr "Blog"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fn"
+msgid "Author"
+msgstr "Autor"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the person or team writing the travel blog"
+msgstr "Numele persoanei sau echipei care scrie blogul de călătorie"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fn"
+msgid "photo"
+msgstr "Fotografie"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the author shown in the footer"
+msgstr "Portretul autorului, afișat în subsol"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "Biografie"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the author shown in the footer"
+msgstr "Una sau două propoziții despre autor, afișate în subsol"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fn"
+msgid "Newsletter link"
+msgstr "Link newsletter"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fh"
+msgid "Link to the newsletter sign-up, shown as a button in the header"
+msgstr "Link către înscrierea la newsletter, afișat ca buton în antet"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "Profiluri sociale"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the author, e.g. on Instagram or YouTube"
+msgstr "Linkuri către profilurile autorului, de ex. pe Instagram sau YouTube"
+
+#. config.blog.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "Numele rețelei, de ex. Instagram"
+
+#. config.blog.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "Link către profil"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "wander::theme"
+msgstr "Temă"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "wander::theme-dark"
+msgstr "Tema întunecată"

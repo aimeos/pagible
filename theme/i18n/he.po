@@ -2224,6 +2224,7 @@ msgstr "מיקום"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2262,7 +2263,9 @@ msgstr "סטטוס"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Optional introduction shown below the headline"
@@ -2287,6 +2290,7 @@ msgstr "הצגת מסננים"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2310,6 +2314,7 @@ msgstr "כתובת"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2334,6 +2339,7 @@ msgstr "רחוב ומספר בית"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2357,6 +2363,7 @@ msgstr "מיקוד"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2380,6 +2387,7 @@ msgstr "המיקוד של העסק"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2406,6 +2414,7 @@ msgstr "עיר"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2429,6 +2438,7 @@ msgstr "העיר שבה נמצא העסק"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2454,6 +2464,7 @@ msgstr "קוד מדינה"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2479,6 +2490,7 @@ msgstr "קוד מדינה ISO בן שתי אותיות, למשל DE או US"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2503,6 +2515,7 @@ msgstr "טלפון"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2519,6 +2532,7 @@ msgstr "הערה"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. flow::*
@@ -2540,6 +2554,7 @@ msgstr "שעות פתיחה"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2563,6 +2578,7 @@ msgstr "יום"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2586,6 +2602,7 @@ msgstr "יום בשבוע"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2610,6 +2627,7 @@ msgstr "שני"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2634,6 +2652,7 @@ msgstr "שלישי"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2658,6 +2677,7 @@ msgstr "רביעי"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2682,6 +2702,7 @@ msgstr "חמישי"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2706,6 +2727,7 @@ msgstr "שישי"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2730,6 +2752,7 @@ msgstr "שבת"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2754,6 +2777,7 @@ msgstr "ראשון"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2777,6 +2801,7 @@ msgstr "שעת פתיחה"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2800,6 +2825,7 @@ msgstr "שעת הפתיחה בפורמט 24 שעות, למשל 07:30"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2823,6 +2849,7 @@ msgstr "שעת סגירה"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2844,11 +2871,13 @@ msgstr "שעת הסגירה בפורמט 24 שעות, למשל 17:00"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fn"
 msgid "--pico-font-family-display"
@@ -2856,11 +2885,13 @@ msgstr "גופן הכותרות"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Comma separated list of fonts used for headlines"
@@ -2868,6 +2899,7 @@ msgstr "רשימת גופנים מופרדים בפסיקים המשמשים ל�
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2875,12 +2907,14 @@ msgstr "רשימת גופנים מופרדים בפסיקים המשמשים ל�
 #. launch::*
 #. mane::*
 #. torque::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
 msgstr "עיגול פינות כערך אורך ב-CSS, למשל 1rem או 0 לפינות חדות"
 
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. feast::*
@@ -2890,7 +2924,16 @@ msgid "Price"
 msgstr "מחיר"
 
 #. bloom::*
+#. burrow::*
+#. drive::*
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "תג"
+
+#. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2912,6 +2955,7 @@ msgstr "מספר טלפון בפורמט בינלאומי, משמש גם לכפ�
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2927,6 +2971,7 @@ msgstr "הודעה"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2951,6 +2996,7 @@ msgstr "טווח מחירים"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2973,6 +3019,7 @@ msgstr "רמת המחירים של העסק, לדוגמה $$ או €€"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -3041,6 +3088,31 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "סוג העסק שמוצג למנועי חיפוש"
 
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "קישור להזמנה"
+
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "הצגת כפתורי התקשרות והזמנת מקום בתחתית המסך בטלפונים"
+
 #. fade::*
 #. glow::*
 #. mane::*
@@ -3077,18 +3149,6 @@ msgstr "הודעה קצרה בראש כל עמוד, למשל ייעוץ חינם
 #. fade::*
 #. glow::*
 #. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "קישור להזמנה"
-
-#. fade::*
-#. glow::*
-#. mane::*
 #: schema.json
 msgctxt "fh"
 msgid "Link to the appointment booking page, shown as a button in the header"
@@ -3119,17 +3179,6 @@ msgstr "קישור לעמוד עם השירותים והמחירים"
 msgctxt "fh"
 msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
 msgstr "הודעה קצרה בכותרת התחתונה, למשל נא לבטל לפחות 24 שעות לפני התור."
-
-#. fade::*
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "הצגת כפתורי התקשרות והזמנת מקום בתחתית המסך בטלפונים"
 
 #. feast::*
 #. street::*

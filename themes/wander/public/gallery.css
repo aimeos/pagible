@@ -1,0 +1,306 @@
+/**
+ * Wander Theme - Masonry and mosaic gallery of photos and videos with a full screen lightbox
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.gallery-head {
+    max-width: 46rem;
+    margin-bottom: 2.5rem;
+}
+
+.gallery-head h2 {
+    margin-bottom: 1rem;
+}
+
+.gallery-head .cms-text {
+    color: var(--pico-muted-color);
+}
+
+.gallery-list {
+    margin: 0;
+    padding: 0;
+}
+
+.gallery-item {
+    margin: 0;
+    list-style: none;
+}
+
+.gallery-item figure {
+    margin: 0;
+}
+
+.gallery-open {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-muted-background-color);
+}
+
+.gallery-open picture {
+    display: block;
+}
+
+.gallery-open :is(img, video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.gallery-open .play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    padding-inline-start: 0.2rem;
+    border: 1px solid #FFFFFF99;
+    border-radius: 50%;
+    color: #FFFFFF;
+    background: #0B151899;
+    backdrop-filter: blur(4px);
+    translate: -50% -50%;
+}
+
+.gallery-item figcaption {
+    padding: 0.6rem 0.1rem 0;
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .gallery-open :is(img, video) {
+        transition: transform 0.6s ease;
+    }
+
+    .gallery-open .play {
+        transition: background-color 0.2s ease, scale 0.2s ease;
+    }
+}
+
+.gallery-open:hover :is(img, video),
+.gallery-open:focus-visible :is(img, video) {
+    transform: scale(1.04);
+}
+
+.gallery-open:hover .play {
+    background: var(--pico-primary-background);
+    scale: 1.08;
+}
+
+/* Masonry: photos in their natural proportions */
+
+.gallery-list.layout-masonry {
+    columns: 2;
+    column-gap: 0.75rem;
+}
+
+.layout-masonry .gallery-item {
+    margin-bottom: 0.75rem;
+    break-inside: avoid;
+}
+
+@media (min-width: 768px) {
+    .gallery-list.layout-masonry {
+        columns: 3;
+        column-gap: 1.25rem;
+    }
+
+    .layout-masonry .gallery-item {
+        margin-bottom: 1.25rem;
+    }
+}
+
+/* Mosaic: square grid with large highlights and captions on the photos */
+
+.gallery-list.layout-mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 10rem;
+    grid-auto-flow: dense;
+    gap: 0.75rem;
+}
+
+.layout-mosaic .gallery-item:nth-child(6n + 1) {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+
+.layout-mosaic .gallery-item:nth-child(6n + 4) {
+    grid-column: span 2;
+}
+
+.layout-mosaic :is(figure, .gallery-open, picture) {
+    position: relative;
+    height: 100%;
+}
+
+.layout-mosaic .gallery-open :is(img, video) {
+    height: 100%;
+}
+
+.layout-mosaic figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2.5rem 1rem 0.75rem;
+    overflow: hidden;
+    border-radius: 0 0 var(--pico-border-radius) var(--pico-border-radius);
+    color: #FFFFFF;
+    background: linear-gradient(to top, #0B1518CC, #0B151800);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+@media (min-width: 768px) {
+    .gallery-list.layout-mosaic {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: 13rem;
+        gap: 1.25rem;
+    }
+
+    .layout-mosaic .gallery-item:is(:nth-child(6n + 5), :nth-child(6n + 6)) {
+        grid-column: span 2;
+    }
+}
+
+/* Full screen lightbox */
+
+.gallery-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #F7F3EC;
+    background: #0B1518F7;
+}
+
+.gallery-dialog::backdrop {
+    background: #0B1518B3;
+}
+
+.gallery-dialog[open] {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) 5rem;
+    align-items: center;
+}
+
+.gallery-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin: 0;
+    padding: 4.5rem 0 2rem;
+}
+
+.gallery-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    flex: 1;
+    width: 100%;
+}
+
+.gallery-media :is(img, video) {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0.25rem;
+    object-fit: contain;
+    box-shadow: 0 2rem 5rem #00000080;
+}
+
+.gallery-caption {
+    min-height: 1.5rem;
+    max-width: 46rem;
+    margin-top: 1rem;
+    color: #D3DCDB;
+    font-family: var(--pico-font-family-display);
+    font-size: 1.05rem;
+    font-style: italic;
+    text-align: center;
+}
+
+.gallery-dialog button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #F7F3EC40;
+    border-radius: 50%;
+    color: #FFFFFF;
+    background: #F7F3EC1A;
+}
+
+.gallery-dialog button:hover,
+.gallery-dialog button:focus-visible {
+    border-color: #E8875F;
+    color: #11181A;
+    background: #E8875F;
+}
+
+.gallery-dialog .gallery-close {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 1;
+}
+
+.gallery-count {
+    position: absolute;
+    inset-block-start: 1.6rem;
+    inset-inline-start: 1.5rem;
+    margin: 0;
+    color: #D3DCDB;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+}
+
+.gallery-dialog.single :is(.gallery-prev, .gallery-next) {
+    visibility: hidden;
+}
+
+[dir=rtl] .gallery-dialog :is(.gallery-prev, .gallery-next) svg {
+    scale: -1 1;
+}
+
+@media (max-width: 767px) {
+    .gallery-dialog[open] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gallery-stage {
+        padding: 4.5rem 0.5rem 5.5rem;
+    }
+
+    .gallery-dialog :is(.gallery-prev, .gallery-next) {
+        position: absolute;
+        inset-block-end: 1.25rem;
+        z-index: 1;
+    }
+
+    .gallery-dialog .gallery-prev {
+        inset-inline-start: calc(50% - 4rem);
+    }
+
+    .gallery-dialog .gallery-next {
+        inset-inline-end: calc(50% - 4rem);
+    }
+}

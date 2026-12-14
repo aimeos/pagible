@@ -116,6 +116,12 @@
     <testsuite name="Fade">
       <directory>./themes/fade/tests/</directory>
     </testsuite>
+    <testsuite name="Wander">
+      <directory>./themes/wander/tests/</directory>
+    </testsuite>
+    <testsuite name="Burrow">
+      <directory>./themes/burrow/tests/</directory>
+    </testsuite>
     <testsuite name="Search">
       <directory>./search/tests/</directory>
     </testsuite>

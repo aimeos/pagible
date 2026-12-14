@@ -1,0 +1,298 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: km\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Cover video"
+msgstr "វីដេអូគម្រប"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen video intro with headline, text and buttons on top"
+msgstr "ការណែនាំជាវីដេអូពេញអេក្រង់ ដោយមានចំណងជើង អត្ថបទ និងប៊ូតុងនៅពីលើ"
+
+#. content.cover.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the destination"
+msgstr "ជួរអក្សរខ្លីបង្ហាញនៅពីលើចំណងជើង ឧទាហរណ៍ ទីតាំងគោលដៅ"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the video"
+msgstr "ចំណងជើងសំខាន់បង្ហាញនៅពីលើវីដេអូ"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "សេចក្ដីផ្ដើមខ្លីនៅពីក្រោមចំណងជើង"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fn"
+msgid "video"
+msgstr "វីដេអូ"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fh"
+msgid "Muted video playing in a loop behind the text, ideally 10 to 30 seconds long"
+msgstr "វីដេអូគ្មានសំឡេងចាក់ជារង្វិលនៅពីក្រោយអត្ថបទ ល្អបំផុតគឺមានរយៈពេលចាប់ពី១០ដល់៣០វិនាទី"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fn"
+msgid "Still image"
+msgstr "រូបភាពថេរ"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown instead of the video for visitors who prefer reduced motion"
+msgstr "រូបថតបង្ហាញជំនួសវីដេអូ សម្រាប់អ្នកចូលមើលដែលចូលចិត្តការរំញ័រតិចជាងមុន"
+
+#. content.trip
+#: schema.json
+msgctxt "st"
+msgid "Trip facts"
+msgstr "ព័ត៌មានដំណើរកម្សាន្ត"
+
+#. content.trip
+#: schema.json
+msgctxt "sd"
+msgid "Destination, travel time, best season, budget and practical tips of a trip shown as a ticket card"
+msgstr "ទីតាំងគោលដៅ រយៈពេលធ្វើដំណើរ រដូវកាលល្អបំផុត ថវិកា និងគន្លឹះជាក់ស្ដែងនៃដំណើរកម្សាន្ត បង្ហាញជាកាតសំបុត្រ"
+
+#. content.trip.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trip facts, e.g. At a glance"
+msgstr "ចំណងជើងជាជម្រើសបង្ហាញនៅពីលើព័ត៌មានដំណើរកម្សាន្ត ឧទាហរណ៍ សង្ខេបរួម"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fn"
+msgid "destination"
+msgstr "ទីតាំងគោលដៅ"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fh"
+msgid "Name of the place, region or route of the trip"
+msgstr "ឈ្មោះទីកន្លែង តំបន់ ឬផ្លូវនៃដំណើរកម្សាន្ត"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "ប្រទេស"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fh"
+msgid "Country or region the destination is located in"
+msgstr "ប្រទេស ឬតំបន់ដែលទីតាំងគោលដៅស្ថិតនៅ"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fn"
+msgid "duration"
+msgstr "រយៈពេល"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fh"
+msgid "Recommended length of the trip, e.g. 10 days"
+msgstr "រយៈពេលដំណើរកម្សាន្តដែលបានណែនាំ ឧទាហរណ៍ ១០ថ្ងៃ"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fn"
+msgid "Best time"
+msgstr "ពេលវេលាល្អបំផុត"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fh"
+msgid "Best months or season to travel, e.g. April to June"
+msgstr "ខែ ឬរដូវកាលល្អបំផុតសម្រាប់ធ្វើដំណើរ ឧទាហរណ៍ ចាប់ពីខែមេសាដល់ខែមិថុនា"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fn"
+msgid "budget"
+msgstr "ថវិកា"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fh"
+msgid "Typical costs, e.g. 90 € per day without flights"
+msgstr "ថ្លៃដើមធម្មតា ឧទាហរណ៍ ៩០អឺរ៉ូក្នុងមួយថ្ងៃ មិនរាប់បញ្ចូលសំបុត្រយន្តហោះ"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fn"
+msgid "Getting around"
+msgstr "ការធ្វើដំណើរនៅទីតាំង"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fh"
+msgid "How to travel at the destination, e.g. Train and ferry"
+msgstr "វិធីធ្វើដំណើរនៅទីតាំងគោលដៅ ឧទាហរណ៍ រថភ្លើង និងកប៉ាល់"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fn"
+msgid "Tips"
+msgstr "គន្លឹះ"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fh"
+msgid "Practical tips for the trip, a short list works best"
+msgstr "គន្លឹះជាក់ស្ដែងសម្រាប់ដំណើរកម្សាន្ត បញ្ជីខ្លីជាការល្អបំផុត"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "វិចិត្រសាល"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
+msgstr "រូបថត និងវីដេអូក្នុងក្រឡាចត្រង្គម៉ាសូនរី ឬម៉ូសាអិក ដែលបើកក្នុងប្រអប់ពន្លឺពេញអេក្រង់"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "ចំណងជើងជាជម្រើសបង្ហាញនៅពីលើវិចិត្រសាល"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "រូបថត និងវីដេអូ"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "រូបថត និងវីដេអូនៃវិចិត្រសាល ដោយការពិពណ៌នារបស់វាបង្ហាញជាចំណងជើងរូប"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in their own proportions or as a mosaic with large highlights"
+msgstr "បង្ហាញរូបថតតាមសមាមាត្រដើមរបស់វា ឬជាម៉ូសាអិកដែលមានរូបសំខាន់ៗទំហំធំ"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "ម៉ាសូនរី"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Mosaic"
+msgstr "ម៉ូសាអិក"
+
+#. config.blog
+#: schema.json
+msgctxt "st"
+msgid "wander::blog"
+msgstr "ប្លក់"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fn"
+msgid "Author"
+msgstr "អ្នកនិពន្ធ"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the person or team writing the travel blog"
+msgstr "ឈ្មោះបុគ្គល ឬក្រុមដែលសរសេរប្លុកដំណើរកម្សាន្ត"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fn"
+msgid "photo"
+msgstr "រូបថត"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the author shown in the footer"
+msgstr "រូបថតអ្នកនិពន្ធបង្ហាញនៅបាតគេហទំព័រ"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "ប្រវត្តិរូបសង្ខេប"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the author shown in the footer"
+msgstr "ប្រយោគមួយ ឬពីរអំពីអ្នកនិពន្ធបង្ហាញនៅបាតគេហទំព័រ"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fn"
+msgid "Newsletter link"
+msgstr "តំណព្រឹត្តិបត្រព័ត៌មាន"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fh"
+msgid "Link to the newsletter sign-up, shown as a button in the header"
+msgstr "តំណទៅកាន់ការចុះឈ្មោះទទួលព្រឹត្តិបត្រព័ត៌មាន បង្ហាញជាប៊ូតុងនៅក្បាលគេហទំព័រ"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "ប្រវត្តិរូបបណ្ដាញសង្គម"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the author, e.g. on Instagram or YouTube"
+msgstr "តំណទៅកាន់ប្រវត្តិរូបរបស់អ្នកនិពន្ធ ឧទាហរណ៍ នៅលើ Instagram ឬ YouTube"
+
+#. config.blog.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "ឈ្មោះបណ្ដាញ ឧទាហរណ៍ Instagram"
+
+#. config.blog.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "តំណទៅកាន់ប្រវត្តិរូប"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "wander::theme"
+msgstr "រចនាប័ទ្ម"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "wander::theme-dark"
+msgstr "រចនាប័ទ្មងងឹត"

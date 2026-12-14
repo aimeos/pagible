@@ -2224,6 +2224,7 @@ msgstr "Lokasi"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2262,7 +2263,9 @@ msgstr "Status"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Optional introduction shown below the headline"
@@ -2287,6 +2290,7 @@ msgstr "Tampilkan filter"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2310,6 +2314,7 @@ msgstr "Alamat"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2334,6 +2339,7 @@ msgstr "Nama jalan dan nomor rumah"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2357,6 +2363,7 @@ msgstr "Kode pos"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2380,6 +2387,7 @@ msgstr "Kode pos usaha"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2406,6 +2414,7 @@ msgstr "Kota"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2429,6 +2438,7 @@ msgstr "Kota tempat usaha berada"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2454,6 +2464,7 @@ msgstr "Kode negara"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2479,6 +2490,7 @@ msgstr "Kode negara ISO dua huruf, misalnya DE atau US"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2503,6 +2515,7 @@ msgstr "Telepon"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2519,6 +2532,7 @@ msgstr "Catatan"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. flow::*
@@ -2540,6 +2554,7 @@ msgstr "Jam buka"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2563,6 +2578,7 @@ msgstr "Hari"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2586,6 +2602,7 @@ msgstr "Hari dalam seminggu"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2610,6 +2627,7 @@ msgstr "Senin"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2634,6 +2652,7 @@ msgstr "Selasa"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2658,6 +2677,7 @@ msgstr "Rabu"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2682,6 +2702,7 @@ msgstr "Kamis"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2706,6 +2727,7 @@ msgstr "Jumat"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2730,6 +2752,7 @@ msgstr "Sabtu"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2754,6 +2777,7 @@ msgstr "Minggu"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2777,6 +2801,7 @@ msgstr "Buka"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2800,6 +2825,7 @@ msgstr "Waktu buka dalam format 24 jam, misalnya 07:30"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2823,6 +2849,7 @@ msgstr "Tutup"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2844,11 +2871,13 @@ msgstr "Waktu tutup dalam format 24 jam, misalnya 17:00"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fn"
 msgid "--pico-font-family-display"
@@ -2856,11 +2885,13 @@ msgstr "Font judul"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Comma separated list of fonts used for headlines"
@@ -2868,6 +2899,7 @@ msgstr "Daftar font yang dipisahkan koma yang digunakan untuk judul"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2875,12 +2907,14 @@ msgstr "Daftar font yang dipisahkan koma yang digunakan untuk judul"
 #. launch::*
 #. mane::*
 #. torque::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
 msgstr "Pembulatan sudut sebagai nilai panjang CSS, misalnya 1rem atau 0 untuk sudut tajam"
 
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. feast::*
@@ -2890,7 +2924,16 @@ msgid "Price"
 msgstr "Harga"
 
 #. bloom::*
+#. burrow::*
+#. drive::*
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "Lencana"
+
+#. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2912,6 +2955,7 @@ msgstr "Nomor telepon dalam format internasional, juga digunakan oleh tombol pan
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2927,6 +2971,7 @@ msgstr "Pengumuman"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2951,6 +2996,7 @@ msgstr "Kisaran harga"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2973,6 +3019,7 @@ msgstr "Tingkat harga usaha, mis. $$ atau €€"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -3041,6 +3088,31 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Jenis usaha yang ditampilkan ke mesin pencari"
 
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Tautan reservasi"
+
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Tampilkan tombol telepon dan reservasi di bagian bawah layar pada ponsel"
+
 #. fade::*
 #. glow::*
 #. mane::*
@@ -3077,18 +3149,6 @@ msgstr "Catatan singkat di bagian atas setiap halaman, mis. Konsultasi gratis un
 #. fade::*
 #. glow::*
 #. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Tautan reservasi"
-
-#. fade::*
-#. glow::*
-#. mane::*
 #: schema.json
 msgctxt "fh"
 msgid "Link to the appointment booking page, shown as a button in the header"
@@ -3119,17 +3179,6 @@ msgstr "Tautan ke halaman layanan dan harga"
 msgctxt "fh"
 msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
 msgstr "Catatan singkat di footer, mis. Harap batalkan paling lambat 24 jam sebelum janji temu Anda."
-
-#. fade::*
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Tampilkan tombol telepon dan reservasi di bagian bawah layar pada ponsel"
 
 #. feast::*
 #. street::*

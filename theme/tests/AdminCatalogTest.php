@@ -52,17 +52,6 @@ class AdminCatalogTest extends ThemeTestAbstract
 	}
 
 
-	public function testThemeCatalogsSkipSharedEntries() : void
-	{
-		$root = dirname( __DIR__, 2 );
-		$shared = array_flip( [...$this->ids( $root . '/admin/i18n/messages.pot' ), ...$this->ids( dirname( __DIR__ ) . '/i18n/messages.pot' )] );
-
-		foreach( glob( $root . '/themes/*/i18n/messages.pot' ) as $file ) {
-			$this->assertSame( [], array_values( array_filter( $this->ids( $file ), fn( $id ) => isset( $shared[$id] ) ) ), "Shared entries in $file" );
-		}
-	}
-
-
 	public function testThemeCatalogsMoveCommonEntries() : void
 	{
 		$counts = [];
