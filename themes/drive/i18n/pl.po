@@ -41,12 +41,6 @@ msgstr "Producent pojazdu, np. Porsche"
 
 #. content.vehicle.model
 #: schema.json
-msgctxt "fn"
-msgid "Model"
-msgstr "Model"
-
-#. content.vehicle.model
-#: schema.json
 msgctxt "fh"
 msgid "Model of the vehicle, e.g. 911 GT3"
 msgstr "Model pojazdu, np. 911 GT3"
@@ -350,12 +344,6 @@ msgstr "Kilometry"
 msgctxt "op"
 msgid "Miles"
 msgstr "Mile"
-
-#. content.vehicle.badge
-#: schema.json
-msgctxt "fn"
-msgid "Badge"
-msgstr "Odznaka"
 
 #. content.vehicle.badge
 #: schema.json

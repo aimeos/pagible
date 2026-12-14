@@ -16,6 +16,7 @@ use Aimeos\Cms\Commands\Restore as RestoreCommand;
 use Aimeos\Cms\Events\BackupCreated;
 use Aimeos\Cms\Events\RestoreCompleted;
 use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Settings;
 use Aimeos\Cms\Tenancy;
 
 
@@ -591,6 +592,36 @@ class BackupTest extends BackupTestAbstract
         ] )->assertSuccessful();
 
         $this->assertEquals( $pageCount, DB::connection( $conn )->table( 'cms_pages' )->where( 'tenant_id', $t )->count() );
+    }
+
+
+    public function testBackupRestoresSettings(): void
+    {
+        $conn = \Aimeos\Cms\DB::name();
+        $t = $this->tenant;
+        $row = ['tenant_id' => $t, 'key' => 'cms.navdepth', 'value' => '5', 'editor' => 'test', 'created_at' => now(), 'updated_at' => now()];
+
+        DB::connection( $conn )->table( 'cms_settings' )->insert( $row );
+        $backupFile = $this->backup( $t );
+
+        DB::connection( $conn )->table( 'cms_settings' )->where( 'tenant_id', $t )->update( ['value' => '7'] );
+        $this->assertSame( 7, Settings::get( 'cms.navdepth' ) );
+
+        foreach( [false, true] as $merge )
+        {
+            $this->artisan( 'cms:restore', [
+                'file' => $backupFile,
+                '--tenant' => $t,
+                '--disk' => 'backup',
+                '--no-media' => true,
+                '--merge' => $merge,
+                '--force' => true,
+            ] )->assertSuccessful();
+
+            // the cached settings of the tenant are replaced too
+            $this->assertSame( 5, Settings::get( 'cms.navdepth' ) );
+            $this->assertSame( 1, DB::connection( $conn )->table( 'cms_settings' )->where( 'tenant_id', $t )->count() );
+        }
     }
 
 

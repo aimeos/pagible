@@ -7,6 +7,7 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\Translation\Texts;
 use Aimeos\Cms\Models\Element;
@@ -21,6 +22,10 @@ use Illuminate\Support\Facades\Storage;
 
 class ModelTest extends CoreTestAbstract
 {
+    // settings are read from the database
+    use CmsWithMigrations;
+    use RefreshDatabase;
+
     public function testPageChangedDefaultsToNull(): void
     {
         $this->assertNull( ( new PageView() )->changed );

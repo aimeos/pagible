@@ -3113,14 +3113,6 @@ msgctxt "fh"
 msgid "Show call and booking buttons at the bottom of the screen on phones"
 msgstr "Zobrazit na telefonech tlačítka pro volání a rezervaci v dolní části obrazovky"
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "Jazyky"
-
 #. fade::*
 #. glow::*
 #. mane::*

@@ -80,7 +80,7 @@ final class Navigation
             ->where( $this->page->getRgtName(), '<', $start->getRgt() )
             ->whereIn( $this->page->getDepthName(), range(
                 (int) $start->getDepth(),
-                ( $start->getDepth() ?? 0 ) + config( 'cms.navdepth', 2 ),
+                ( $start->getDepth() ?? 0 ) + (int) Settings::get( 'cms.navdepth', 2 ),
             ) )
             ->get()
             ->sortBy( $lft )

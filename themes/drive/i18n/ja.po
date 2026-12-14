@@ -41,12 +41,6 @@ msgstr "車両のメーカー（例：ポルシェ）"
 
 #. content.vehicle.model
 #: schema.json
-msgctxt "fn"
-msgid "Model"
-msgstr "モデル"
-
-#. content.vehicle.model
-#: schema.json
 msgctxt "fh"
 msgid "Model of the vehicle, e.g. 911 GT3"
 msgstr "車両のモデル（例：911 GT3）"
@@ -350,12 +344,6 @@ msgstr "キロメートル"
 msgctxt "op"
 msgid "Miles"
 msgstr "マイル"
-
-#. content.vehicle.badge
-#: schema.json
-msgctxt "fn"
-msgid "Badge"
-msgstr "バッジ"
 
 #. content.vehicle.badge
 #: schema.json

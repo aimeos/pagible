@@ -135,4 +135,22 @@ describe('String (textarea)', () => {
     cy.mount(StringField, { props: { modelValue: 'Text', config: {}, readonly: true } })
     cy.get('.v-field__clearable').should('not.exist')
   })
+
+  it('requires no new value if a secret is saved', () => {
+    const onError = cy.spy().as('error')
+    cy.mount(StringField, { props: { modelValue: true, config: { secret: true, required: true }, onError } })
+    cy.get('@error').should('have.been.calledWith', false)
+  })
+
+  it('requires a value if no secret is saved', () => {
+    const onError = cy.spy().as('error')
+    cy.mount(StringField, { props: { modelValue: false, config: { secret: true, required: true }, onError } })
+    cy.get('@error').should('have.been.calledWith', true)
+  })
+
+  it('renders secrets as password without the default', () => {
+    cy.mount(StringField, { props: { modelValue: true, config: { secret: true, default: 'Default', max: 1000 } } })
+    cy.get('textarea').should('not.exist')
+    cy.get('input[type="password"]').should('have.value', '').and('have.attr', 'maxlength', '1000')
+  })
 })

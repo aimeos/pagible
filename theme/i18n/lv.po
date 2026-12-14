@@ -3113,14 +3113,6 @@ msgctxt "fh"
 msgid "Show call and booking buttons at the bottom of the screen on phones"
 msgstr "Rādīt zvana un rezervācijas pogas ekrāna apakšā tālruņos"
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "Valodas"
-
 #. fade::*
 #. glow::*
 #. mane::*

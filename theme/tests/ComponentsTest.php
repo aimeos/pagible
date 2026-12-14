@@ -7,11 +7,16 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 
 
 class ComponentsTest extends CoreTestAbstract
 {
+    // settings are read from the database
+    use CmsWithMigrations;
+    use RefreshDatabase;
+
     public function testBrand()
     {
         $page = $this->node( 'page-id', 'Page', 2, 3 );

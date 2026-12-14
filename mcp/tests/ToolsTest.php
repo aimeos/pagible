@@ -7,6 +7,7 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Aimeos\Cms\Access;
 use Aimeos\Cms\Mcp\CmsServer;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,6 +15,10 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class ToolsTest extends McpTestAbstract
 {
+    // settings are read from the database
+    use CmsWithMigrations;
+    use RefreshDatabase;
+
     public function testMcpRateLimiter()
     {
         $this->assertNotNull( RateLimiter::limiter( 'cms-mcp' ) );

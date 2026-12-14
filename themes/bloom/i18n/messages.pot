@@ -100,12 +100,6 @@ msgstr ""
 
 #. content.offers.items.badge
 #: schema.json
-msgctxt "fn"
-msgid "Badge"
-msgstr ""
-
-#. content.offers.items.badge
-#: schema.json
 msgctxt "fh"
 msgid "Short label on the photo, e.g. New or -20%"
 msgstr ""

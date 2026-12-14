@@ -41,12 +41,6 @@ msgstr "سازندهٔ خودرو، مثلاً پورشه"
 
 #. content.vehicle.model
 #: schema.json
-msgctxt "fn"
-msgid "Model"
-msgstr "مدل"
-
-#. content.vehicle.model
-#: schema.json
 msgctxt "fh"
 msgid "Model of the vehicle, e.g. 911 GT3"
 msgstr "مدل خودرو، مثلاً ۹۱۱ جی‌تی۳"
@@ -350,12 +344,6 @@ msgstr "کیلومترها"
 msgctxt "op"
 msgid "Miles"
 msgstr "مایلز"
-
-#. content.vehicle.badge
-#: schema.json
-msgctxt "fn"
-msgid "Badge"
-msgstr "نشان"
 
 #. content.vehicle.badge
 #: schema.json

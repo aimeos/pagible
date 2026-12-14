@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Concerns;
 
+use Aimeos\Cms\Settings;
 use Aimeos\Cms\Uploads;
 use Aimeos\Cms\Utils;
 use Illuminate\Http\UploadedFile;
@@ -254,7 +255,7 @@ trait FilePreviews
         $manager = $this->imageManager();
         $image = Uploads::image( $manager, $resource );
         $ext = $manager->driver()->supports( 'image/webp' ) ? 'webp' : 'jpg';
-        $quality = (int) config( 'cms.image.quality', 75 );
+        $quality = (int) Settings::get( 'cms.image.quality', 75 );
         $disk = $this->storage();
         $existing = array_merge( ...array_map( self::previewSizes( ... ), array_values( $map ) ) );
         $targets = [];

@@ -578,6 +578,8 @@ class ResourceTest extends CoreTestAbstract
     {
         $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
 
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 5 );
 
         $file = FileResource::save( $file->id, ['name' => 'Metadata only'], $this->user );
@@ -1364,6 +1366,8 @@ class ResourceTest extends CoreTestAbstract
         }
 
         // per 50 roots: subtree query; per 50 pages: prefetch latest refs; per page: load page and latest version, create version, update page
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 215 );
 
         $saved = Pages::bulk( $ids, ['title' => 'Renamed'], $this->user, descendants: true );

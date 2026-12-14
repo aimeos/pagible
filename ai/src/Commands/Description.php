@@ -19,6 +19,7 @@ use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Schema;
+use Aimeos\Cms\Settings;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
@@ -63,7 +64,7 @@ class Description extends Command
     protected $description = 'Generates descriptions for pages and files if missing';
 
     /**
-     * AI methods stopped because the provider denied the access
+     * AI methods stopped because the provider denied the access, keyed by stop()
      *
      * @var array<string, bool>
      */
@@ -78,22 +79,6 @@ class Description extends Command
         // reused by Artisan::call() within the same process
         $this->stopped = [];
 
-        $pages = AiClient::available( self::PAGES );
-        $files = AiClient::available( self::FILES );
-
-        if( !$pages && !$files ) {
-            $this->error( sprintf( 'No AI provider configured in "%s" and "%s"', AiClient::config( self::PAGES ), AiClient::config( self::FILES ) ) );
-            return self::FAILURE;
-        }
-
-        if( !$pages ) {
-            $this->warn( sprintf( 'No AI provider configured in "%s", page descriptions are skipped', AiClient::config( self::PAGES ) ) );
-        }
-
-        if( !$files ) {
-            $this->warn( sprintf( 'No AI provider configured in "%s", file descriptions are skipped', AiClient::config( self::FILES ) ) );
-        }
-
         $tenants = $this->tenants( ['cms_pages', 'cms_files'] );
 
         if( $tenants === null ) {
@@ -101,9 +86,38 @@ class Description extends Command
         }
 
         $failed = false;
+        // without tenants, only the global configuration can be checked
+        $configured = !$tenants && ( AiClient::available( self::PAGES ) || AiClient::available( self::FILES ) );
 
-        foreach( $tenants as $tenant ) {
-            $failed = !Tenancy::run( $tenant, fn() => $this->tenant( $pages, $files ) ) || $failed;
+        foreach( $tenants as $tenant )
+        {
+            // tenants can configure their own AI providers in the settings
+            $failed = !Tenancy::run( $tenant, function() use ( $tenant, &$configured ) {
+                $pages = AiClient::available( self::PAGES );
+                $files = AiClient::available( self::FILES );
+
+                // tenants without any AI provider are skipped silently
+                if( !$pages && !$files ) {
+                    return true;
+                }
+
+                $configured = true;
+
+                if( !$pages ) {
+                    $this->skipped( self::PAGES, 'page', $tenant );
+                }
+
+                if( !$files ) {
+                    $this->skipped( self::FILES, 'file', $tenant );
+                }
+
+                return $this->tenant( $pages, $files );
+            } ) || $failed;
+        }
+
+        if( !$configured ) {
+            $this->error( sprintf( 'No AI provider configured in "%s" and "%s"', AiClient::config( self::PAGES ), AiClient::config( self::FILES ) ) );
+            return self::FAILURE;
         }
 
         return $failed ? self::FAILURE : self::SUCCESS;
@@ -189,6 +203,21 @@ class Description extends Command
 
 
     /**
+     * Returns the key of the stop state of the AI method for the current tenant.
+     *
+     * Tenants with their own provider settings are stopped separately, all tenants using
+     * the global configuration share its stop state.
+     *
+     * @param string $op AI method, i.e. "write" or "describe"
+     * @return string Method name, followed by the tenant ID if the tenant configured the provider
+     */
+    protected function key( string $op ) : string
+    {
+        return Settings::overridden( AiClient::config( $op ) ) ? $op . ':' . Tenancy::value() : $op;
+    }
+
+
+    /**
      * Returns the draft meta data of the page with a generated meta description if it has none yet.
      *
      * @param PageView $page Page variant with its latest version
@@ -246,6 +275,19 @@ class Description extends Command
 
 
     /**
+     * Warns that the descriptions of the tenant are skipped because the AI operation isn't configured.
+     *
+     * @param string $op AI operation, i.e. "write" or "describe"
+     * @param string $type Type of the described items, i.e. "page" or "file"
+     * @param string $tenant Tenant ID
+     */
+    protected function skipped( string $op, string $type, string $tenant ) : void
+    {
+        $this->warn( sprintf( 'No AI provider configured in "%s" for tenant "%s", %s descriptions are skipped', AiClient::config( $op ), $tenant, $type ) );
+    }
+
+
+    /**
      * Stops all further requests of the AI method, also for the following tenants.
      *
      * @param string $op AI method, i.e. "write" or "describe"
@@ -253,7 +295,7 @@ class Description extends Command
     protected function stop( string $op ) : void
     {
         $this->error( sprintf( 'The AI service in "%s" denied the access or its quota is exhausted, stopped', AiClient::config( $op ) ) );
-        $this->stopped[$op] = true;
+        $this->stopped[$this->key( $op )] = true;
     }
 
 
@@ -269,8 +311,8 @@ class Description extends Command
         // saved as system drafts to be reviewed before publishing
         return Permission::system( function() use ( $pages, $files ) {
             // both run even if the first one fails
-            $pagesDone = !$pages || ( empty( $this->stopped[self::PAGES] ) && $this->pages() );
-            $filesDone = !$files || ( empty( $this->stopped[self::FILES] ) && $this->files() );
+            $pagesDone = !$pages || ( empty( $this->stopped[$this->key( self::PAGES )] ) && $this->pages() );
+            $filesDone = !$files || ( empty( $this->stopped[$this->key( self::FILES )] ) && $this->files() );
 
             return $pagesDone && $filesDone;
         } );

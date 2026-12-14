@@ -50,8 +50,9 @@ export default {
       return this.field.hint && !this.hidden && !hintTypes.has(this.name)
     },
 
+    // secrets must never be sent to translation or generation services
     textType() {
-      return TEXT_TYPES.includes(this.field.type)
+      return TEXT_TYPES.includes(this.field.type) && !this.field.secret
     }
   }
 }

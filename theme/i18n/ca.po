@@ -3113,14 +3113,6 @@ msgctxt "fh"
 msgid "Show call and booking buttons at the bottom of the screen on phones"
 msgstr "Mostra els botons de trucada i de reserva a la part inferior de la pantalla dels telèfons."
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "Idiomes"
-
 #. fade::*
 #. glow::*
 #. mane::*

@@ -3113,14 +3113,6 @@ msgctxt "fh"
 msgid "Show call and booking buttons at the bottom of the screen on phones"
 msgstr "휴대폰 화면 하단에 전화 및 예약 버튼을 표시합니다"
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "언어"
-
 #. fade::*
 #. glow::*
 #. mane::*
