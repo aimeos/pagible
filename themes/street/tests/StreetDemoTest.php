@@ -73,7 +73,7 @@ class StreetDemoTest extends ThemeTestAbstract
         $response->assertSee( 'Today' );
         $response->assertSee( 'Cancelled' );
         $response->assertSee( 'Weekly' );
-        $response->assertSee( '"@type":"FoodEvent"', false );
+        $response->assertSee( '{"@context":"https://schema.org","@type":"FoodEvent"', false );
         $response->assertSee( 'https://schema.org/EventCancelled', false );
         $response->assertSee( 'https://www.openstreetmap.org/search?query=', false );
     }

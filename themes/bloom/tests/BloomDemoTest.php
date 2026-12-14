@@ -62,6 +62,7 @@ class BloomDemoTest extends ThemeTestAbstract
         $response->assertOk();
         $response->assertSee( 'bloom-offers', false );
         $response->assertSee( 'class="offer-list layout-grid"', false );
+        $response->assertSee( '{"@context":"https://schema.org","@type":"ItemList"', false );
         $response->assertSee( '"@type":"Product"', false );
         $response->assertSee( '"priceCurrency":"EUR"', false );
         $response->assertSee( '"priceValidUntil":"' . now()->addDays( 7 )->toDateString() . '"', false );

@@ -56,7 +56,7 @@ class FeastDemoTest extends ThemeTestAbstract
 
         $response->assertOk();
         $response->assertSee( 'feast-menu', false );
-        $response->assertSee( '"@type":"Menu"', false );
+        $response->assertSee( '{"@context":"https://schema.org","@type":"Menu"', false );
         $response->assertSee( '"@type":"MenuItem"', false );
         $response->assertSee( 'https://schema.org/VeganDiet', false );
         $response->assertSee( 'https://schema.org/GlutenFreeDiet', false );

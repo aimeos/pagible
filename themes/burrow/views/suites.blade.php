@@ -98,7 +98,7 @@
 	</ul>
 
 	<script type="application/ld+json">{!! cmsjson(array_filter([
-		'@context' => 'https://schema.org',
+		'@@context' => 'https://schema.org',
 		'@type' => 'ItemList',
 		'name' => $data->title ?? null,
 		'itemListElement' => $suites->map( fn( $suite, $idx ) => [
