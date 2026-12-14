@@ -1,0 +1,298 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Cover video"
+msgstr "Відео на обкладинці"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen video intro with headline, text and buttons on top"
+msgstr "Повноекранне відео-вступ із заголовком, текстом і кнопками зверху"
+
+#. content.cover.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the destination"
+msgstr "Короткий рядок над заголовком, наприклад назва напрямку"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the video"
+msgstr "Основний заголовок, показаний поверх відео"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "Короткий вступ під заголовком"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fn"
+msgid "video"
+msgstr "Відео"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fh"
+msgid "Muted video playing in a loop behind the text, ideally 10 to 30 seconds long"
+msgstr "Відео без звуку, що відтворюється по колу за текстом, оптимальна тривалість — від 10 до 30 секунд"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fn"
+msgid "Still image"
+msgstr "Статичне зображення"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown instead of the video for visitors who prefer reduced motion"
+msgstr "Фото, що показується замість відео відвідувачам, які надають перевагу зменшеній анімації"
+
+#. content.trip
+#: schema.json
+msgctxt "st"
+msgid "Trip facts"
+msgstr "Факти про подорож"
+
+#. content.trip
+#: schema.json
+msgctxt "sd"
+msgid "Destination, travel time, best season, budget and practical tips of a trip shown as a ticket card"
+msgstr "Напрямок, тривалість подорожі, найкращий сезон, бюджет і практичні поради щодо подорожі, показані у вигляді картки-квитка"
+
+#. content.trip.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trip facts, e.g. At a glance"
+msgstr "Необов'язковий заголовок над фактами про подорож, наприклад Коротко"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fn"
+msgid "destination"
+msgstr "Напрямок"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fh"
+msgid "Name of the place, region or route of the trip"
+msgstr "Назва місця, регіону або маршруту подорожі"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "Країна"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fh"
+msgid "Country or region the destination is located in"
+msgstr "Країна або регіон, у якому розташований напрямок"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fn"
+msgid "duration"
+msgstr "Тривалість"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fh"
+msgid "Recommended length of the trip, e.g. 10 days"
+msgstr "Рекомендована тривалість подорожі, наприклад 10 днів"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fn"
+msgid "Best time"
+msgstr "Найкращий час"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fh"
+msgid "Best months or season to travel, e.g. April to June"
+msgstr "Найкращі місяці або сезон для подорожі, наприклад з квітня по червень"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fn"
+msgid "budget"
+msgstr "Бюджет"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fh"
+msgid "Typical costs, e.g. 90 € per day without flights"
+msgstr "Типові витрати, наприклад 90 € на день без перельотів"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fn"
+msgid "Getting around"
+msgstr "Пересування на місці"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fh"
+msgid "How to travel at the destination, e.g. Train and ferry"
+msgstr "Як пересуватися в місці призначення, наприклад потягом і поромом"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fn"
+msgid "Tips"
+msgstr "Поради"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fh"
+msgid "Practical tips for the trip, a short list works best"
+msgstr "Практичні поради щодо подорожі, короткий список працює найкраще"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Галерея"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
+msgstr "Фото та відео у вигляді цегляної або мозаїчної сітки, що відкриваються в повноекранному перегляді"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Необов'язковий заголовок над галереєю"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Фото та відео"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Фото та відео галереї, їхні описи показуються як підписи"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in their own proportions or as a mosaic with large highlights"
+msgstr "Показувати фото в їхніх власних пропорціях або у вигляді мозаїки з великими акцентами"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Цегляна кладка"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Mosaic"
+msgstr "Мозаїка"
+
+#. config.blog
+#: schema.json
+msgctxt "st"
+msgid "wander::blog"
+msgstr "Блог"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fn"
+msgid "Author"
+msgstr "Автор"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the person or team writing the travel blog"
+msgstr "Ім'я людини або команди, яка веде тревел-блог"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fn"
+msgid "photo"
+msgstr "Фото"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the author shown in the footer"
+msgstr "Портрет автора, показаний у підвалі сайту"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "Біографія"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the author shown in the footer"
+msgstr "Одне-два речення про автора, показані у підвалі сайту"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fn"
+msgid "Newsletter link"
+msgstr "Посилання на розсилку"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fh"
+msgid "Link to the newsletter sign-up, shown as a button in the header"
+msgstr "Посилання на підписку на розсилку, показується у вигляді кнопки в шапці"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "Профілі в соцмережах"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the author, e.g. on Instagram or YouTube"
+msgstr "Посилання на профілі автора, наприклад в Instagram або YouTube"
+
+#. config.blog.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "Назва мережі, наприклад Instagram"
+
+#. config.blog.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "Посилання на профіль"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "wander::theme"
+msgstr "Тема оформлення"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "wander::theme-dark"
+msgstr "Темна тема оформлення"

@@ -1,0 +1,174 @@
+/**
+ * Wander Theme - Full screen cover video with the headline at the bottom
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > .wander-cover {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    isolation: isolate;
+    color: #E6E1D8;
+    background: #0B1518;
+}
+
+.wander-cover > .container {
+    display: flex;
+    align-items: flex-end;
+    max-width: 1320px !important;
+    min-height: min(56rem, calc(100svh - 4.5rem));
+    padding: 10rem 1rem clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.wander-cover :is(.still, .motion) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+.wander-cover .still img,
+.wander-cover .motion {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.wander-cover > .container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(to top, #0B1518F2 0%, #0B151899 30%, #0B151800 65%),
+        linear-gradient(to bottom, #0B151873 0%, #0B151800 22%);
+}
+
+.wander-cover .content {
+    max-width: 48rem;
+}
+
+.wander-cover .subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    color: #F0A27F;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.wander-cover .subtitle::before {
+    content: "";
+    width: 2.5rem;
+    border-top: 0.125rem dotted currentColor;
+}
+
+.wander-cover .title {
+    margin-bottom: 1.5rem;
+    color: #FFFFFF;
+    font-size: clamp(3rem, 7.5vw, 6.5rem);
+    line-height: 0.98;
+    text-shadow: 0 0.125rem 1.5rem #0B151866;
+}
+
+.wander-cover .title em {
+    color: #F0A27F;
+}
+
+.wander-cover .cms-text {
+    max-width: 36rem;
+    color: #E6E1D8;
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+}
+
+.wander-cover .cms-text p {
+    color: inherit;
+}
+
+.wander-cover .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+}
+
+.wander-cover .btn:first-child {
+    border-color: #E8875F;
+    color: #11181A;
+    background: #E8875F;
+}
+
+.wander-cover .btn:first-child:hover,
+.wander-cover .btn:first-child:focus-visible {
+    border-color: #F0A27F;
+    color: #11181A;
+    background: #F0A27F;
+}
+
+.wander-cover .btn:not(:first-child) {
+    border-color: #F7F3EC;
+    color: #F7F3EC;
+}
+
+.wander-cover .btn:not(:first-child):hover,
+.wander-cover .btn:not(:first-child):focus-visible {
+    color: #16262B;
+    background: #F7F3EC;
+}
+
+/* Pause button in the bottom corner */
+.wander-cover .video-toggle {
+    position: absolute;
+    inset-block-end: 1.5rem;
+    inset-inline-end: 1.5rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid #F7F3EC80;
+    border-radius: 50%;
+    color: #FFFFFF;
+    background: #0B151880;
+    backdrop-filter: blur(4px);
+}
+
+.wander-cover .video-toggle:hover {
+    background: #0B1518CC;
+}
+
+.wander-cover .video-toggle .play,
+.wander-cover .video-toggle.paused .pause {
+    display: none;
+}
+
+.wander-cover .video-toggle.paused .play {
+    display: block;
+}
+
+/* Still image instead of the video for visitors who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .wander-cover > .container:has(> .still) :is(.motion, .video-toggle) {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .wander-cover > .container {
+        min-height: min(42rem, calc(100svh - 4.5rem));
+        padding-bottom: 4.5rem;
+    }
+
+    .wander-cover .video-toggle {
+        inset-block-end: 1rem;
+        inset-inline-end: 1rem;
+    }
+}

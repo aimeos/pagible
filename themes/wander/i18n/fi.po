@@ -1,0 +1,298 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fi\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Cover video"
+msgstr "Kansivideo"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen video intro with headline, text and buttons on top"
+msgstr "Koko näytön videoesittely, jossa otsikko, teksti ja painikkeet päällä"
+
+#. content.cover.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the destination"
+msgstr "Lyhyt rivi otsikon yläpuolella, esim. kohde"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the video"
+msgstr "Pääotsikko videon päällä"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "Lyhyt johdanto otsikon alla"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fn"
+msgid "video"
+msgstr "Video"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fh"
+msgid "Muted video playing in a loop behind the text, ideally 10 to 30 seconds long"
+msgstr "Äänetön video, joka toistuu silmukkana tekstin takana, ihanteellisesti 10–30 sekuntia pitkä"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fn"
+msgid "Still image"
+msgstr "Still-kuva"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown instead of the video for visitors who prefer reduced motion"
+msgstr "Valokuva, joka näytetään videon sijaan kävijöille, jotka suosivat vähäisempää liikettä"
+
+#. content.trip
+#: schema.json
+msgctxt "st"
+msgid "Trip facts"
+msgstr "Matkatiedot"
+
+#. content.trip
+#: schema.json
+msgctxt "sd"
+msgid "Destination, travel time, best season, budget and practical tips of a trip shown as a ticket card"
+msgstr "Matkan kohde, matka-aika, paras vuodenaika, budjetti ja käytännön vinkit lippukorttina"
+
+#. content.trip.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trip facts, e.g. At a glance"
+msgstr "Valinnainen otsikko matkatietojen yläpuolella, esim. Pikakatsaus"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fn"
+msgid "destination"
+msgstr "Kohde"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fh"
+msgid "Name of the place, region or route of the trip"
+msgstr "Matkan paikan, alueen tai reitin nimi"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "Maa"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fh"
+msgid "Country or region the destination is located in"
+msgstr "Maa tai alue, jossa kohde sijaitsee"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fn"
+msgid "duration"
+msgstr "Kesto"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fh"
+msgid "Recommended length of the trip, e.g. 10 days"
+msgstr "Suositeltu matkan kesto, esim. 10 päivää"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fn"
+msgid "Best time"
+msgstr "Paras ajankohta"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fh"
+msgid "Best months or season to travel, e.g. April to June"
+msgstr "Parhaat kuukaudet tai vuodenaika matkustamiseen, esim. huhtikuusta kesäkuuhun"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fn"
+msgid "budget"
+msgstr "Budjetti"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fh"
+msgid "Typical costs, e.g. 90 € per day without flights"
+msgstr "Tyypilliset kustannukset, esim. 90 € päivässä ilman lentoja"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fn"
+msgid "Getting around"
+msgstr "Liikkuminen paikan päällä"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fh"
+msgid "How to travel at the destination, e.g. Train and ferry"
+msgstr "Miten kohteessa liikutaan, esim. juna ja lautta"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fn"
+msgid "Tips"
+msgstr "Vinkit"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fh"
+msgid "Practical tips for the trip, a short list works best"
+msgstr "Käytännön vinkkejä matkalle, lyhyt lista toimii parhaiten"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Galleria"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
+msgstr "Valokuvia ja videoita tiili- tai mosaiikkiruudukossa, jotka avautuvat koko näytön tilassa"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Valinnainen otsikko gallerian yläpuolella"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Valokuvat ja videot"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Gallerian valokuvat ja videot, niiden kuvaukset näytetään kuvateksteinä"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in their own proportions or as a mosaic with large highlights"
+msgstr "Näytä kuvat omissa mittasuhteissaan tai mosaiikkina suurilla korostuksilla"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Tiiliruudukko"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Mosaic"
+msgstr "Mosaiikki"
+
+#. config.blog
+#: schema.json
+msgctxt "st"
+msgid "wander::blog"
+msgstr "Blogi"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fn"
+msgid "Author"
+msgstr "Kirjoittaja"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the person or team writing the travel blog"
+msgstr "Matkablogia kirjoittavan henkilön tai tiimin nimi"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fn"
+msgid "photo"
+msgstr "Valokuva"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the author shown in the footer"
+msgstr "Kirjoittajan muotokuva alatunnisteessa"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "Esittely"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the author shown in the footer"
+msgstr "Yksi tai kaksi lausetta kirjoittajasta alatunnisteessa"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fn"
+msgid "Newsletter link"
+msgstr "Uutiskirjeen linkki"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fh"
+msgid "Link to the newsletter sign-up, shown as a button in the header"
+msgstr "Linkki uutiskirjeen tilaukseen, näytetään painikkeena ylätunnisteessa"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "Some-profiilit"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the author, e.g. on Instagram or YouTube"
+msgstr "Linkit kirjoittajan profiileihin, esim. Instagramissa tai YouTubessa"
+
+#. config.blog.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "Verkoston nimi, esim. Instagram"
+
+#. config.blog.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "Linkki profiiliin"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "wander::theme"
+msgstr "Teema"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "wander::theme-dark"
+msgstr "Teema: tumma"

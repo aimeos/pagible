@@ -379,7 +379,7 @@ CSP directives are configured under the `csp` key, with defaults for hCaptcha an
 
 | Option | Env Variable | Default |
 |--------|-------------|---------|
-| `csp.media-src` | `CMS_CSP_MEDIA_SRC` | `https://images.unsplash.com https://media.w3.org https://api.iconify.design` |
+| `csp.media-src` | `CMS_CSP_MEDIA_SRC` | `https://images.unsplash.com https://media.w3.org https://assets.mixkit.co https://api.iconify.design` |
 | `csp.style-src` | `CMS_CSP_STYLE_SRC` | `https://hcaptcha.com https://*.hcaptcha.com` |
 | `csp.frame-src` | `CMS_CSP_FRAME_SRC` | `https://hcaptcha.com https://*.hcaptcha.com https://www.openstreetmap.org` |
 | `csp.script-src` | `CMS_CSP_SCRIPT_SRC` | `https://hcaptcha.com https://*.hcaptcha.com` |

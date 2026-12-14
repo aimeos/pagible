@@ -1,0 +1,163 @@
+/**
+ * Wander Theme - Trip facts as a travel ticket with a perforated edge
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.wander-trip .ticket {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: calc(var(--pico-border-radius) * 2);
+    background: var(--pico-card-background-color);
+}
+
+.wander-trip .ticket-head {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 11rem;
+    padding: 1.75rem 2rem;
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary-background);
+}
+
+/* Stamp of a dotted flight path across the ticket head */
+.wander-trip .ticket-head::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 1.25rem;
+    inset-inline-end: 1.25rem;
+    width: 4.5rem;
+    height: 4.5rem;
+    background-color: currentColor;
+    opacity: 0.35;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Ccircle cx='36' cy='36' r='34' fill='none' stroke='black' stroke-width='1.5' stroke-dasharray='2 4'/%3E%3Cpath d='M14 50c10-4 18-14 22-24s12-14 22-14' fill='none' stroke='black' stroke-width='1.5' stroke-dasharray='1 4' stroke-linecap='round'/%3E%3Cpath d='M58 8l4 4-6 2-4 8-2-2 1-6-5-1 1-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Ccircle cx='36' cy='36' r='34' fill='none' stroke='black' stroke-width='1.5' stroke-dasharray='2 4'/%3E%3Cpath d='M14 50c10-4 18-14 22-24s12-14 22-14' fill='none' stroke='black' stroke-width='1.5' stroke-dasharray='1 4' stroke-linecap='round'/%3E%3Cpath d='M58 8l4 4-6 2-4 8-2-2 1-6-5-1 1-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.wander-trip .label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.wander-trip .destination {
+    margin: 0;
+    color: inherit;
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.05;
+}
+
+.wander-trip .country {
+    margin: 0.5rem 0 0;
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.wander-trip .ticket-body {
+    padding: 1.75rem 2rem;
+    border-top: 0.125rem dashed var(--pico-muted-border-color);
+}
+
+.wander-trip .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1.5rem 2rem;
+    margin: 0;
+}
+
+.wander-trip .fact {
+    min-width: 0;
+}
+
+.wander-trip .fact dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.35rem;
+    color: var(--pico-muted-color);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.wander-trip .fact dt svg {
+    flex-shrink: 0;
+    color: var(--pico-primary);
+}
+
+.wander-trip .fact dd {
+    margin: 0;
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.wander-trip .tips {
+    margin-top: 1.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--pico-muted-border-color);
+}
+
+.wander-trip .tips .label {
+    color: var(--pico-primary);
+    opacity: 1;
+}
+
+.wander-trip .tips .cms-text {
+    font-size: 0.98rem;
+}
+
+.wander-trip .tips .cms-text :is(ul, ol) {
+    margin-bottom: 0;
+    padding-inline-start: 1.25rem;
+}
+
+.wander-trip .tips .cms-text li::marker {
+    color: var(--pico-primary);
+}
+
+/* Side by side with notches cut into the perforated edge */
+@media (min-width: 640px) {
+    .wander-trip .ticket {
+        grid-template-columns: minmax(12rem, 34%) minmax(0, 1fr);
+        -webkit-mask:
+            radial-gradient(circle at 34% 0, #00000000 0.75rem, #000000 0.8rem) top / 100% 51% no-repeat,
+            radial-gradient(circle at 34% 100%, #00000000 0.75rem, #000000 0.8rem) bottom / 100% 51% no-repeat;
+        mask:
+            radial-gradient(circle at 34% 0, #00000000 0.75rem, #000000 0.8rem) top / 100% 51% no-repeat,
+            radial-gradient(circle at 34% 100%, #00000000 0.75rem, #000000 0.8rem) bottom / 100% 51% no-repeat;
+    }
+
+    [dir=rtl] .wander-trip .ticket {
+        -webkit-mask:
+            radial-gradient(circle at 66% 0, #00000000 0.75rem, #000000 0.8rem) top / 100% 51% no-repeat,
+            radial-gradient(circle at 66% 100%, #00000000 0.75rem, #000000 0.8rem) bottom / 100% 51% no-repeat;
+        mask:
+            radial-gradient(circle at 66% 0, #00000000 0.75rem, #000000 0.8rem) top / 100% 51% no-repeat,
+            radial-gradient(circle at 66% 100%, #00000000 0.75rem, #000000 0.8rem) bottom / 100% 51% no-repeat;
+    }
+
+    .wander-trip .ticket-head {
+        min-height: 14rem;
+    }
+
+    .wander-trip .ticket-body {
+        border-top: 0;
+        border-inline-start: 0.125rem dashed var(--pico-muted-border-color);
+    }
+}

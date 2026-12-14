@@ -1,0 +1,298 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: no\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Cover video"
+msgstr "Forsidevideo"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen video intro with headline, text and buttons on top"
+msgstr "Fullskjerms videointro med overskrift, tekst og knapper øverst"
+
+#. content.cover.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the destination"
+msgstr "Kort linje vist over overskriften, f.eks. reisemålet"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the video"
+msgstr "Hovedoverskrift vist øverst på videoen"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "Kort introduksjon under overskriften"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fn"
+msgid "video"
+msgstr "Video"
+
+#. content.cover.video
+#: schema.json
+msgctxt "fh"
+msgid "Muted video playing in a loop behind the text, ideally 10 to 30 seconds long"
+msgstr "Video uten lyd som spilles i en løkke bak teksten, helst 10 til 30 sekunder lang"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fn"
+msgid "Still image"
+msgstr "Stillbilde"
+
+#. content.cover.image
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown instead of the video for visitors who prefer reduced motion"
+msgstr "Bilde vist i stedet for video for besøkende som foretrekker redusert bevegelse"
+
+#. content.trip
+#: schema.json
+msgctxt "st"
+msgid "Trip facts"
+msgstr "Reisefakta"
+
+#. content.trip
+#: schema.json
+msgctxt "sd"
+msgid "Destination, travel time, best season, budget and practical tips of a trip shown as a ticket card"
+msgstr "Reisemål, reisetid, beste sesong, budsjett og praktiske tips for en reise, vist som et billettkort"
+
+#. content.trip.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trip facts, e.g. At a glance"
+msgstr "Valgfri overskrift vist over reisefaktaene, f.eks. Kort fortalt"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fn"
+msgid "destination"
+msgstr "Reisemål"
+
+#. content.trip.destination
+#: schema.json
+msgctxt "fh"
+msgid "Name of the place, region or route of the trip"
+msgstr "Navn på stedet, regionen eller ruten for reisen"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "Land"
+
+#. content.trip.country
+#: schema.json
+msgctxt "fh"
+msgid "Country or region the destination is located in"
+msgstr "Land eller region reisemålet ligger i"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fn"
+msgid "duration"
+msgstr "Varighet"
+
+#. content.trip.duration
+#: schema.json
+msgctxt "fh"
+msgid "Recommended length of the trip, e.g. 10 days"
+msgstr "Anbefalt lengde på reisen, f.eks. 10 dager"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fn"
+msgid "Best time"
+msgstr "Beste tidspunkt"
+
+#. content.trip.season
+#: schema.json
+msgctxt "fh"
+msgid "Best months or season to travel, e.g. April to June"
+msgstr "Beste måneder eller sesong for å reise, f.eks. april til juni"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fn"
+msgid "budget"
+msgstr "Budsjett"
+
+#. content.trip.budget
+#: schema.json
+msgctxt "fh"
+msgid "Typical costs, e.g. 90 € per day without flights"
+msgstr "Typiske kostnader, f.eks. 90 € per dag uten fly"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fn"
+msgid "Getting around"
+msgstr "Fremkommelighet"
+
+#. content.trip.transport
+#: schema.json
+msgctxt "fh"
+msgid "How to travel at the destination, e.g. Train and ferry"
+msgstr "Hvordan man kommer seg rundt på reisemålet, f.eks. Tog og ferge"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fn"
+msgid "Tips"
+msgstr "Tips"
+
+#. content.trip.text
+#: schema.json
+msgctxt "fh"
+msgid "Practical tips for the trip, a short list works best"
+msgstr "Praktiske tips for reisen, en kort liste fungerer best"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Galleri"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
+msgstr "Bilder og videoer i et masonry- eller mosaikkrutenett som åpnes i en fullskjerms lysboks"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Valgfri overskrift vist over galleriet"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Bilder og videoer"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Bilder og videoer i galleriet, beskrivelsene deres vises som bildetekster"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in their own proportions or as a mosaic with large highlights"
+msgstr "Vis bilder i sine egne proporsjoner eller som en mosaikk med store uthevede bilder"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Masonry"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Mosaic"
+msgstr "Mosaikk"
+
+#. config.blog
+#: schema.json
+msgctxt "st"
+msgid "wander::blog"
+msgstr "Blogg"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fn"
+msgid "Author"
+msgstr "Forfatter"
+
+#. config.blog.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the person or team writing the travel blog"
+msgstr "Navn på personen eller teamet som skriver reisebloggen"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fn"
+msgid "photo"
+msgstr "Bilde"
+
+#. config.blog.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the author shown in the footer"
+msgstr "Portrett av forfatteren vist i bunnteksten"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "Biografi"
+
+#. config.blog.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the author shown in the footer"
+msgstr "En eller to setninger om forfatteren vist i bunnteksten"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fn"
+msgid "Newsletter link"
+msgstr "Nyhetsbrevlenke"
+
+#. config.blog.newsletter
+#: schema.json
+msgctxt "fh"
+msgid "Link to the newsletter sign-up, shown as a button in the header"
+msgstr "Lenke til påmelding til nyhetsbrevet, vist som en knapp i toppteksten"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "Sosiale profiler"
+
+#. config.blog.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the author, e.g. on Instagram or YouTube"
+msgstr "Lenker til forfatterens profiler, f.eks. på Instagram eller YouTube"
+
+#. config.blog.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "Navn på nettverket, f.eks. Instagram"
+
+#. config.blog.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "Lenke til profilen"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "wander::theme"
+msgstr "Tema"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "wander::theme-dark"
+msgstr "Mørkt tema"

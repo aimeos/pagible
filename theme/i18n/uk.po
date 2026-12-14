@@ -2263,6 +2263,7 @@ msgstr "Статус"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Optional introduction shown below the headline"
@@ -2849,6 +2850,7 @@ msgstr "Час закриття у 24-годинному форматі, нап�
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fn"
 msgid "--pico-font-family-display"
@@ -2861,6 +2863,7 @@ msgstr "Шрифт заголовків"
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Comma separated list of fonts used for headlines"
@@ -2875,6 +2878,7 @@ msgstr "Список шрифтів через кому, що використо
 #. launch::*
 #. mane::*
 #. torque::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"

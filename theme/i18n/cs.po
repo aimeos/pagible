@@ -2263,6 +2263,7 @@ msgstr "Stav"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Optional introduction shown below the headline"
@@ -2849,6 +2850,7 @@ msgstr "Zavírací doba ve 24hodinovém formátu, např. 17:00"
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fn"
 msgid "--pico-font-family-display"
@@ -2861,6 +2863,7 @@ msgstr "Písmo nadpisu"
 #. fade::*
 #. feast::*
 #. street::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Comma separated list of fonts used for headlines"
@@ -2875,6 +2878,7 @@ msgstr "Seznam písem oddělených čárkou použitých pro nadpisy"
 #. launch::*
 #. mane::*
 #. torque::*
+#. wander::*
 #: schema.json
 msgctxt "fh"
 msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
