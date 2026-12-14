@@ -1,0 +1,226 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+#. content.suites
+#: schema.json
+msgctxt "st"
+msgid "Suites"
+msgstr ""
+
+#. content.suites
+#: schema.json
+msgctxt "sd"
+msgid "Rooms, suites or stay options with photos, space, suitable pets, features and prices per night or day"
+msgstr ""
+
+#. content.suites.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Boarding or Cat hotel"
+msgstr ""
+
+#. content.suites.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the suites"
+msgstr ""
+
+#. content.suites.items
+#: schema.json
+msgctxt "fn"
+msgid "Suites"
+msgstr ""
+
+#. content.suites.items
+#: schema.json
+msgctxt "fh"
+msgid "Rooms, suites or stay options offered"
+msgstr ""
+
+#. content.suites.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the room, suite or run, landscape format works best"
+msgstr ""
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fn"
+msgid "Suite"
+msgstr ""
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the room or stay option, e.g. Garden suite"
+msgstr ""
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fn"
+msgid "Space"
+msgstr ""
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fh"
+msgid "Size of the room or run, e.g. 6 m² with outdoor run"
+msgstr ""
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fn"
+msgid "Suitable for"
+msgstr ""
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fh"
+msgid "Pets the suite is made for, e.g. Large dogs or Cats"
+msgstr ""
+
+#. content.suites.items.text
+#: schema.json
+msgctxt "fh"
+msgid "Short description of the suite and the daily routine"
+msgstr ""
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fn"
+msgid "Features"
+msgstr "Features"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fh"
+msgid "Included services as a bullet list, one per line starting with -"
+msgstr ""
+
+#. content.suites.items.price
+#: schema.json
+msgctxt "fh"
+msgid "Lowest price of the stay, leave empty to hide the price"
+msgstr ""
+
+#. content.suites.items.unit
+#: schema.json
+msgctxt "fh"
+msgid "Unit shown next to the price, e.g. per night or per day"
+msgstr ""
+
+#. content.suites.items.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. Popular or Only 4 suites"
+msgstr ""
+
+#. content.suites.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page or link to book the suite"
+msgstr ""
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fn"
+msgid "Button text"
+msgstr ""
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fh"
+msgid "Text of the booking button, e.g. Check availability"
+msgstr ""
+
+#. config.boarding
+#: schema.json
+msgctxt "st"
+msgid "burrow::boarding"
+msgstr ""
+
+#. config.boarding.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the pet hotel or day care"
+msgstr ""
+
+#. config.boarding.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr ""
+
+#. config.boarding.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Christmas holidays almost fully booked, reserve now"
+msgstr ""
+
+#. config.boarding.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or inquiry page, shown as a button in the header"
+msgstr ""
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fn"
+msgid "Pet cam link"
+msgstr ""
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fh"
+msgid "Link to the live webcam page, shown in the footer"
+msgstr ""
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fn"
+msgid "Drop-off times"
+msgstr ""
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can bring their pets, e.g. Mon–Fri 7:00–9:30"
+msgstr ""
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fn"
+msgid "Pick-up times"
+msgstr ""
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can collect their pets, e.g. Mon–Fri 16:00–19:00"
+msgstr ""
+
+#. config.boarding.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Valid vaccination certificate required for every stay."
+msgstr ""
+
+#. config.boarding.hours
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours of the reception for each day of the week"
+msgstr ""
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme"
+msgstr "Theme"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme-dark"
+msgstr ""

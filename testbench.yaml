@@ -36,3 +36,4 @@ providers:
   - Aimeos\Cms\TorqueServiceProvider
   - Aimeos\Cms\VoltServiceProvider
   - Aimeos\Cms\WanderServiceProvider
+  - Aimeos\Cms\BurrowServiceProvider

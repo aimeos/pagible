@@ -2224,6 +2224,7 @@ msgstr "Locatie"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2262,6 +2263,7 @@ msgstr "Status"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. wander::*
 #: schema.json
@@ -2288,6 +2290,7 @@ msgstr "Filters tonen"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2311,6 +2314,7 @@ msgstr "Straat en huisnummer"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2335,6 +2339,7 @@ msgstr "Straat en huisnummer"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2358,6 +2363,7 @@ msgstr "Postcode"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2381,6 +2387,7 @@ msgstr "Postcode van het bedrijf"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2407,6 +2414,7 @@ msgstr "Stad"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2430,6 +2438,7 @@ msgstr "Plaats waar het bedrijf gevestigd is"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2455,6 +2464,7 @@ msgstr "Landcode"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2480,6 +2490,7 @@ msgstr "Tweeletterige ISO-landcode, bijv. DE of US"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2504,6 +2515,7 @@ msgstr "Telefoon"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2520,6 +2532,7 @@ msgstr "Mededeling"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. flow::*
@@ -2541,6 +2554,7 @@ msgstr "Openingstijden"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2564,6 +2578,7 @@ msgstr "Dag"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2587,6 +2602,7 @@ msgstr "Dag van de week"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2611,6 +2627,7 @@ msgstr "Maandag"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2635,6 +2652,7 @@ msgstr "Dinsdag"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2659,6 +2677,7 @@ msgstr "Woensdag"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2683,6 +2702,7 @@ msgstr "Donderdag"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2707,6 +2727,7 @@ msgstr "Vrijdag"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2731,6 +2752,7 @@ msgstr "Zaterdag"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2755,6 +2777,7 @@ msgstr "Zondag"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2778,6 +2801,7 @@ msgstr "Openingstijd"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2801,6 +2825,7 @@ msgstr "Openingstijd in 24-uursformaat, bijv. 07:30"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2824,6 +2849,7 @@ msgstr "Sluitingstijd"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2845,6 +2871,7 @@ msgstr "Sluitingstijd in 24-uursformaat, bijv. 17:00"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2858,6 +2885,7 @@ msgstr "Titellettertype"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2871,6 +2899,7 @@ msgstr "Kommagescheiden lijst met lettertypen voor koppen"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2885,6 +2914,7 @@ msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
 msgstr "Afronding van hoeken als CSS-lengte, bijv. 1rem of 0 voor scherpe hoeken"
 
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. feast::*
@@ -2894,7 +2924,16 @@ msgid "Price"
 msgstr "Prijs"
 
 #. bloom::*
+#. burrow::*
+#. drive::*
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "Badge"
+
+#. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2916,6 +2955,7 @@ msgstr "Telefoonnummer in internationaal formaat, ook gebruikt voor de belknop"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2931,6 +2971,7 @@ msgstr "Aankondiging"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2955,6 +2996,7 @@ msgstr "Prijsklasse"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2977,6 +3019,7 @@ msgstr "Prijsniveau van het bedrijf, bijv. $$ of €€"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -3045,6 +3088,31 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Soort bedrijf dat aan zoekmachines wordt getoond"
 
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Reserveringslink"
+
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Bel- en reserveringsknoppen onderaan het scherm tonen op telefoons"
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -3089,18 +3157,6 @@ msgstr "Korte melding bovenaan elke pagina, bijv. Gratis consult voor nieuwe kla
 #. fade::*
 #. glow::*
 #. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Reserveringslink"
-
-#. fade::*
-#. glow::*
-#. mane::*
 #: schema.json
 msgctxt "fh"
 msgid "Link to the appointment booking page, shown as a button in the header"
@@ -3131,17 +3187,6 @@ msgstr "Link naar de pagina met behandelingen en prijzen"
 msgctxt "fh"
 msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
 msgstr "Korte melding in de footer, bijv. Annuleer je afspraak minstens 24 uur van tevoren."
-
-#. fade::*
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Bel- en reserveringsknoppen onderaan het scherm tonen op telefoons"
 
 #. feast::*
 #. street::*

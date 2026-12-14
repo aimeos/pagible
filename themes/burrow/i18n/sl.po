@@ -1,0 +1,226 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sl\n"
+
+#. content.suites
+#: schema.json
+msgctxt "st"
+msgid "Suites"
+msgstr "Sobe"
+
+#. content.suites
+#: schema.json
+msgctxt "sd"
+msgid "Rooms, suites or stay options with photos, space, suitable pets, features and prices per night or day"
+msgstr "Sobe, apartmaji ali vrste namestitve s fotografijami, velikostjo, primernimi hišnimi ljubljenčki, značilnostmi in cenami na noč ali dan"
+
+#. content.suites.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Boarding or Cat hotel"
+msgstr "Kratko besedilo nad naslovom, npr. Oskrba hišnih ljubljenčkov ali Hotel za mačke"
+
+#. content.suites.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the suites"
+msgstr "Neobvezen naslov, prikazan nad sobami"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fn"
+msgid "Suites"
+msgstr "Sobe"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fh"
+msgid "Rooms, suites or stay options offered"
+msgstr "Ponujene sobe, apartmaji ali vrste namestitve"
+
+#. content.suites.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the room, suite or run, landscape format works best"
+msgstr "Fotografija sobe, apartmaja ali ograde, najbolje deluje ležeča usmerjenost"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fn"
+msgid "Suite"
+msgstr "Soba"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the room or stay option, e.g. Garden suite"
+msgstr "Ime sobe ali vrste namestitve, npr. Vrtni apartma"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fn"
+msgid "Space"
+msgstr "Prostor"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fh"
+msgid "Size of the room or run, e.g. 6 m² with outdoor run"
+msgstr "Velikost sobe ali ograde, npr. 6 m² z zunanjo ogrado"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fn"
+msgid "Suitable for"
+msgstr "Primerno za"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fh"
+msgid "Pets the suite is made for, e.g. Large dogs or Cats"
+msgstr "Hišni ljubljenčki, za katere je soba namenjena, npr. Veliki psi ali Mačke"
+
+#. content.suites.items.text
+#: schema.json
+msgctxt "fh"
+msgid "Short description of the suite and the daily routine"
+msgstr "Kratek opis sobe in dnevne rutine"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fn"
+msgid "Features"
+msgstr "Značilnosti"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fh"
+msgid "Included services as a bullet list, one per line starting with -"
+msgstr "Vključene storitve kot seznam z alinejami, ena na vrstico, ki se začne z -"
+
+#. content.suites.items.price
+#: schema.json
+msgctxt "fh"
+msgid "Lowest price of the stay, leave empty to hide the price"
+msgstr "Najnižja cena bivanja, pustite prazno, da skrijete ceno"
+
+#. content.suites.items.unit
+#: schema.json
+msgctxt "fh"
+msgid "Unit shown next to the price, e.g. per night or per day"
+msgstr "Enota, prikazana poleg cene, npr. na noč ali na dan"
+
+#. content.suites.items.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. Popular or Only 4 suites"
+msgstr "Kratka oznaka na fotografiji, npr. Priljubljeno ali Na voljo le 4 sobe"
+
+#. content.suites.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page or link to book the suite"
+msgstr "Stran ali povezava za rezervacijo sobe"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fn"
+msgid "Button text"
+msgstr "Besedilo gumba"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fh"
+msgid "Text of the booking button, e.g. Check availability"
+msgstr "Besedilo gumba za rezervacijo, npr. Preveri razpoložljivost"
+
+#. config.boarding
+#: schema.json
+msgctxt "st"
+msgid "burrow::boarding"
+msgstr ""
+
+#. config.boarding.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the pet hotel or day care"
+msgstr "Ime hotela za hišne ljubljenčke ali dnevnega varstva"
+
+#. config.boarding.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "E-poštni naslov za rezervacije in vprašanja"
+
+#. config.boarding.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Christmas holidays almost fully booked, reserve now"
+msgstr "Kratko obvestilo, prikazano na vrhu vsake strani, npr. Božični prazniki so skoraj povsem zasedeni, rezervirajte zdaj"
+
+#. config.boarding.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or inquiry page, shown as a button in the header"
+msgstr "Povezava do strani za rezervacijo ali povpraševanje, prikazana kot gumb v glavi"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fn"
+msgid "Pet cam link"
+msgstr "Povezava do kamere za hišne ljubljenčke"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fh"
+msgid "Link to the live webcam page, shown in the footer"
+msgstr "Povezava do strani s spletno kamero v živo, prikazana v nogi"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fn"
+msgid "Drop-off times"
+msgstr "Čas sprejema"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can bring their pets, e.g. Mon–Fri 7:00–9:30"
+msgstr "Čas, ko lahko lastniki pripeljejo svoje hišne ljubljenčke, npr. Pon–Pet 7:00–9:30"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fn"
+msgid "Pick-up times"
+msgstr "Čas prevzema"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can collect their pets, e.g. Mon–Fri 16:00–19:00"
+msgstr "Čas, ko lahko lastniki prevzamejo svoje hišne ljubljenčke, npr. Pon–Pet 16:00–19:00"
+
+#. config.boarding.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Valid vaccination certificate required for every stay."
+msgstr "Kratko obvestilo, prikazano v nogi, npr. Za vsako bivanje je potrebno veljavno cepilno potrdilo."
+
+#. config.boarding.hours
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours of the reception for each day of the week"
+msgstr "Delovni čas recepcije za vsak dan v tednu"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme"
+msgstr "Tema"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme-dark"
+msgstr ""

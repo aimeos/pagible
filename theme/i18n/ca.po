@@ -2224,6 +2224,7 @@ msgstr "Ubicació"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2262,6 +2263,7 @@ msgstr "Estat"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. wander::*
 #: schema.json
@@ -2288,6 +2290,7 @@ msgstr "Mostra els filtres"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2311,6 +2314,7 @@ msgstr "Adreça del carrer"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2335,6 +2339,7 @@ msgstr "Carrer i número de casa"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2358,6 +2363,7 @@ msgstr "Codi postal"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2381,6 +2387,7 @@ msgstr "Codi postal de l'empresa"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. estate::*
@@ -2407,6 +2414,7 @@ msgstr "Ciutat"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2430,6 +2438,7 @@ msgstr "Ciutat on es troba el negoci"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2455,6 +2464,7 @@ msgstr "Codi de país"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2480,6 +2490,7 @@ msgstr "Codi de país ISO de dues lletres, p. ex. DE o US"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2504,6 +2515,7 @@ msgstr "telèfon"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2520,6 +2532,7 @@ msgstr "Avís"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. flow::*
@@ -2541,6 +2554,7 @@ msgstr "Horari"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2564,6 +2578,7 @@ msgstr "dia"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2587,6 +2602,7 @@ msgstr "Dia de la setmana"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2611,6 +2627,7 @@ msgstr "Dilluns"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2635,6 +2652,7 @@ msgstr "Dimarts"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2659,6 +2677,7 @@ msgstr "Dimecres"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2683,6 +2702,7 @@ msgstr "Dijous"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2707,6 +2727,7 @@ msgstr "Divendres"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2731,6 +2752,7 @@ msgstr "Dissabte"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2755,6 +2777,7 @@ msgstr "Diumenge"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2778,6 +2801,7 @@ msgstr "obertura"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2801,6 +2825,7 @@ msgstr "Horari d'obertura en format de 24 hores, p. ex. 07:30"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2824,6 +2849,7 @@ msgstr "tancament"
 #. axis::*
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2845,6 +2871,7 @@ msgstr "Hora de tancament en format de 24 hores, p. ex. 17:00"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2858,6 +2885,7 @@ msgstr "Tipus de lletra dels títols"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. fade::*
@@ -2871,6 +2899,7 @@ msgstr "Llista de tipus de lletra separats per comes utilitzats per als títols"
 
 #. axis::*
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2885,6 +2914,7 @@ msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
 msgstr "Redondatge de cantonades com a longitud en CSS, p. ex. 1rem o 0 per a cantonades afilades"
 
 #. bloom::*
+#. burrow::*
 #. drive::*
 #. estate::*
 #. feast::*
@@ -2894,7 +2924,16 @@ msgid "Price"
 msgstr "Preu"
 
 #. bloom::*
+#. burrow::*
+#. drive::*
+#: schema.json
+msgctxt "fn"
+msgid "Badge"
+msgstr "Insígnia"
+
+#. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2916,6 +2955,7 @@ msgstr "Número de telèfon en format internacional, també utilitzat pel botó 
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. drive::*
 #. fade::*
 #. glow::*
@@ -2931,6 +2971,7 @@ msgstr "Anunci"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2955,6 +2996,7 @@ msgstr "Gama de preus"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -2977,6 +3019,7 @@ msgstr "Nivell de preu del negoci, p. ex. $$ o €€"
 
 #. bloom::*
 #. brew::*
+#. burrow::*
 #. counsel::*
 #. drive::*
 #. fade::*
@@ -3045,6 +3088,31 @@ msgctxt "fh"
 msgid "Kind of business shown to search engines"
 msgstr "Tipus de negoci que es mostra als motors de cerca"
 
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. medical::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fn"
+msgid "Booking link"
+msgstr "Enllaç de reserva"
+
+#. burrow::*
+#. fade::*
+#. glow::*
+#. mane::*
+#. paws::*
+#. tonic::*
+#. torque::*
+#: schema.json
+msgctxt "fh"
+msgid "Show call and booking buttons at the bottom of the screen on phones"
+msgstr "Mostra els botons de trucada i de reserva a la part inferior de la pantalla dels telèfons."
+
 #. counsel::*
 #. medical::*
 #. paws::*
@@ -3089,18 +3157,6 @@ msgstr "Nota breu que apareix a la part superior de cada pàgina, p. ex. Els nou
 #. fade::*
 #. glow::*
 #. mane::*
-#. medical::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fn"
-msgid "Booking link"
-msgstr "Enllaç de reserva"
-
-#. fade::*
-#. glow::*
-#. mane::*
 #: schema.json
 msgctxt "fh"
 msgid "Link to the appointment booking page, shown as a button in the header"
@@ -3131,17 +3187,6 @@ msgstr "Enllaç a la pàgina amb els serveis i els preus"
 msgctxt "fh"
 msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
 msgstr "Nota breu que apareix al peu de pàgina, p. ex. Si us plau, cancel·leu com a mínim 24 hores abans de la vostra cita."
-
-#. fade::*
-#. glow::*
-#. mane::*
-#. paws::*
-#. tonic::*
-#. torque::*
-#: schema.json
-msgctxt "fh"
-msgid "Show call and booking buttons at the bottom of the screen on phones"
-msgstr "Mostra els botons de trucada i de reserva a la part inferior de la pantalla dels telèfons."
 
 #. feast::*
 #. street::*

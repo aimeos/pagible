@@ -1,0 +1,226 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: el\n"
+
+#. content.suites
+#: schema.json
+msgctxt "st"
+msgid "Suites"
+msgstr "Σουίτες"
+
+#. content.suites
+#: schema.json
+msgctxt "sd"
+msgid "Rooms, suites or stay options with photos, space, suitable pets, features and prices per night or day"
+msgstr "Δωμάτια, σουίτες ή επιλογές διαμονής με φωτογραφίες, χώρο, κατάλληλα κατοικίδια, χαρακτηριστικά και τιμές ανά διανυκτέρευση ή ημέρα"
+
+#. content.suites.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line above the headline, e.g. Boarding or Cat hotel"
+msgstr "Σύντομη γραμμή πάνω από τον τίτλο, π.χ. Φιλοξενία ή Ξενοδοχείο γατών"
+
+#. content.suites.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the suites"
+msgstr "Προαιρετικός τίτλος που εμφανίζεται πάνω από τις σουίτες"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fn"
+msgid "Suites"
+msgstr "Σουίτες"
+
+#. content.suites.items
+#: schema.json
+msgctxt "fh"
+msgid "Rooms, suites or stay options offered"
+msgstr "Δωμάτια, σουίτες ή επιλογές διαμονής που προσφέρονται"
+
+#. content.suites.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the room, suite or run, landscape format works best"
+msgstr "Φωτογραφία του δωματίου, της σουίτας ή του χώρου, το οριζόντιο format αποδίδει καλύτερα"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fn"
+msgid "Suite"
+msgstr "Σουίτα"
+
+#. content.suites.items.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the room or stay option, e.g. Garden suite"
+msgstr "Όνομα του δωματίου ή της επιλογής διαμονής, π.χ. Σουίτα κήπου"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fn"
+msgid "Space"
+msgstr "Χώρος"
+
+#. content.suites.items.size
+#: schema.json
+msgctxt "fh"
+msgid "Size of the room or run, e.g. 6 m² with outdoor run"
+msgstr "Μέγεθος του δωματίου ή του χώρου, π.χ. 6 m² με εξωτερικό χώρο"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fn"
+msgid "Suitable for"
+msgstr "Κατάλληλο για"
+
+#. content.suites.items.suitable
+#: schema.json
+msgctxt "fh"
+msgid "Pets the suite is made for, e.g. Large dogs or Cats"
+msgstr "Κατοικίδια για τα οποία προορίζεται η σουίτα, π.χ. Μεγαλόσωμους σκύλους ή Γάτες"
+
+#. content.suites.items.text
+#: schema.json
+msgctxt "fh"
+msgid "Short description of the suite and the daily routine"
+msgstr "Σύντομη περιγραφή της σουίτας και της καθημερινής ρουτίνας"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fn"
+msgid "Features"
+msgstr "Χαρακτηριστικά"
+
+#. content.suites.items.features
+#: schema.json
+msgctxt "fh"
+msgid "Included services as a bullet list, one per line starting with -"
+msgstr "Περιλαμβανόμενες υπηρεσίες ως λίστα με κουκκίδες, μία ανά γραμμή που ξεκινά με -"
+
+#. content.suites.items.price
+#: schema.json
+msgctxt "fh"
+msgid "Lowest price of the stay, leave empty to hide the price"
+msgstr "Χαμηλότερη τιμή διαμονής, αφήστε κενό για να αποκρύψετε την τιμή"
+
+#. content.suites.items.unit
+#: schema.json
+msgctxt "fh"
+msgid "Unit shown next to the price, e.g. per night or per day"
+msgstr "Μονάδα που εμφανίζεται δίπλα στην τιμή, π.χ. ανά διανυκτέρευση ή ανά ημέρα"
+
+#. content.suites.items.badge
+#: schema.json
+msgctxt "fh"
+msgid "Short label on the photo, e.g. Popular or Only 4 suites"
+msgstr "Σύντομη ετικέτα πάνω στη φωτογραφία, π.χ. Δημοφιλές ή Μόνο 4 σουίτες"
+
+#. content.suites.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page or link to book the suite"
+msgstr "Σελίδα ή σύνδεσμος για κράτηση της σουίτας"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fn"
+msgid "Button text"
+msgstr "Κείμενο κουμπιού"
+
+#. content.suites.items.button
+#: schema.json
+msgctxt "fh"
+msgid "Text of the booking button, e.g. Check availability"
+msgstr "Κείμενο του κουμπιού κράτησης, π.χ. Έλεγχος διαθεσιμότητας"
+
+#. config.boarding
+#: schema.json
+msgctxt "st"
+msgid "burrow::boarding"
+msgstr ""
+
+#. config.boarding.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the pet hotel or day care"
+msgstr "Όνομα του ξενοδοχείου κατοικιδίων ή του χώρου ημερήσιας φροντίδας"
+
+#. config.boarding.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "Διεύθυνση email για κρατήσεις και ερωτήσεις"
+
+#. config.boarding.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Christmas holidays almost fully booked, reserve now"
+msgstr "Σύντομη σημείωση που εμφανίζεται στην κορυφή κάθε σελίδας, π.χ. Οι χριστουγεννιάτικες διακοπές έχουν σχεδόν εξαντληθεί, κλείστε θέση τώρα"
+
+#. config.boarding.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or inquiry page, shown as a button in the header"
+msgstr "Σύνδεσμος προς τη σελίδα κράτησης ή ερωτήσεων, εμφανίζεται ως κουμπί στην κεφαλίδα"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fn"
+msgid "Pet cam link"
+msgstr "Σύνδεσμος κάμερας κατοικιδίων"
+
+#. config.boarding.webcam
+#: schema.json
+msgctxt "fh"
+msgid "Link to the live webcam page, shown in the footer"
+msgstr "Σύνδεσμος προς τη σελίδα ζωντανής κάμερας, εμφανίζεται στο υποσέλιδο"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fn"
+msgid "Drop-off times"
+msgstr "Ώρες παράδοσης"
+
+#. config.boarding.drop-off
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can bring their pets, e.g. Mon–Fri 7:00–9:30"
+msgstr "Ώρες κατά τις οποίες οι ιδιοκτήτες μπορούν να φέρουν τα κατοικίδιά τους, π.χ. Δευ–Παρ 7:00–9:30"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fn"
+msgid "Pick-up times"
+msgstr "Ώρες παραλαβής"
+
+#. config.boarding.pick-up
+#: schema.json
+msgctxt "fh"
+msgid "Times owners can collect their pets, e.g. Mon–Fri 16:00–19:00"
+msgstr "Ώρες κατά τις οποίες οι ιδιοκτήτες μπορούν να παραλάβουν τα κατοικίδιά τους, π.χ. Δευ–Παρ 16:00–19:00"
+
+#. config.boarding.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Valid vaccination certificate required for every stay."
+msgstr "Σύντομη σημείωση που εμφανίζεται στο υποσέλιδο, π.χ. Απαιτείται έγκυρο πιστοποιητικό εμβολιασμού για κάθε διαμονή."
+
+#. config.boarding.hours
+#: schema.json
+msgctxt "fh"
+msgid "Opening hours of the reception for each day of the week"
+msgstr "Ώρες λειτουργίας της υποδοχής για κάθε ημέρα της εβδομάδας"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme"
+msgstr "Θέμα"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "burrow::theme-dark"
+msgstr ""
