@@ -1,0 +1,24 @@
+/**
+ * Wander Theme - Page layout with alternating paper and sand sections
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > div {
+    padding: clamp(4.5rem, 9vw, 7.5rem) 1rem;
+}
+
+.cms-content > :is(.hero, .wander-cover) {
+    padding: 0;
+}
+
+.cms-content[data-section=main] > :nth-child(odd):not(.hero, .wander-cover) {
+    background: var(--pico-background-color);
+}
+
+.cms-content[data-section=main] > :nth-child(even):not(.hero, .wander-cover) {
+    background: var(--pico-card-sectioning-background-color);
+}
+
+.cms-content > :last-child:not(.hero, .wander-cover) {
+    padding-bottom: clamp(5rem, 10vw, 8.5rem);
+}

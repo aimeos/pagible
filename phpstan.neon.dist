@@ -43,6 +43,8 @@ parameters:
 		- themes/estate/database/seeders
 		- themes/fade/src
 		- themes/fade/database/seeders
+		- themes/wander/src
+		- themes/wander/database/seeders
 		- themes/flow/src
 		- themes/flow/database/seeders
 		- themes/glass/src

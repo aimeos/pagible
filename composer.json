@@ -88,6 +88,7 @@
 				"themes/drive/src/",
 				"themes/axis/src/",
 				"themes/fade/src/",
+				"themes/wander/src/",
 				"themes/bold/src/",
 				"themes/premium/src/",
 				"themes/luxury/src/",
@@ -126,6 +127,7 @@
 				"themes/drive/database/seeders/",
 				"themes/axis/database/seeders/",
 				"themes/fade/database/seeders/",
+				"themes/wander/database/seeders/",
 				"themes/bold/database/seeders/",
 				"themes/premium/database/seeders/",
 				"themes/luxury/database/seeders/",
@@ -171,6 +173,7 @@
 				"themes/drive/tests/",
 				"themes/axis/tests/",
 				"themes/fade/tests/",
+				"themes/wander/tests/",
 				"backup/tests/",
 				"webhooks/tests/"
 			]

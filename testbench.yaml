@@ -35,3 +35,4 @@ providers:
   - Aimeos\Cms\TonicServiceProvider
   - Aimeos\Cms\TorqueServiceProvider
   - Aimeos\Cms\VoltServiceProvider
+  - Aimeos\Cms\WanderServiceProvider
