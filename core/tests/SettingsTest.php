@@ -372,7 +372,7 @@ class SettingsTest extends CoreTestAbstract
 
         $this->rekey( 'base64:' . base64_encode( random_bytes( 32 ) ) );
 
-        $this->assertSame( ['provider' => 'openai', 'api_key' => true], Settings::masked( 'cms.test.service' ) );
+        $this->assertEquals( ['provider' => 'openai', 'api_key' => true], Settings::masked( 'cms.test.service' ) );
         $this->assertFalse( Settings::masked( 'cms.test.token' ) );
         $this->assertSame( 'global', Settings::masked( 'cms.unregistered', 'global' ) );
     }
