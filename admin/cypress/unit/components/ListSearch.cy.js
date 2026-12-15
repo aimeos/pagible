@@ -10,6 +10,11 @@ describe('ListSearch', () => {
     cy.get('@update').should('have.been.calledWith', 'a')
   })
 
+  it('is never filled by the browser', () => {
+    cy.mount(ListSearch, { props: { modelValue: '' } })
+    cy.get('input').should('have.attr', 'autocomplete', 'off')
+  })
+
   it('focuses the search field', () => {
     cy.mount(ListSearch, { props: { modelValue: '' } }).then(({ wrapper }) => {
       wrapper.findComponent(ListSearch).vm.focus()

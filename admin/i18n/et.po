@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Viga faili transkribeerimisel"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Sihtkeel on kohustuslik"
 
 msgid "Error translating texts"
 msgstr "Viga tekstide tõlkimisel"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Lisa juurdepääsuväärtus"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Juurdepääsuväärtus"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Kustuta jäädavalt"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Vali %{name}"
 
 msgid "No entries found"
 msgstr "Kirjeid ei leitud"
@@ -200,7 +200,7 @@ msgid "Close"
 msgstr "Sulge"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Mida saan teie heaks teha?"
@@ -284,7 +284,7 @@ msgid "Content"
 msgstr "Sisu"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Konfliktid kasutajalt %{editor}"
@@ -345,7 +345,7 @@ msgid "New"
 msgstr "Uus"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Käsud"
@@ -377,7 +377,7 @@ msgid "Menu"
 msgstr "Menüü"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Vaata ajalugu"
@@ -422,7 +422,7 @@ msgid "no"
 msgstr "ei"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Viga üksikasjade laadimisel"
 
 msgid "Error fetching references"
 msgstr "Viga viidete toomisel"
@@ -532,7 +532,7 @@ msgid "Create file"
 msgstr "Loo fail"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Laadi failid üles"
 
 msgid "Upload file"
 msgstr "Laadi fail üles"
@@ -604,7 +604,7 @@ msgid "Error downloading image"
 msgstr "Viga pildi allalaadimisel"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Viga pildiredaktori laadimisel"
 
 msgid "Error editing image"
 msgstr "Viga pildi redigeerimisel"
@@ -682,7 +682,7 @@ msgid "Upscale image"
 msgstr "Suurenda pildi eraldusvõimet"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Skaleeri %{factor}x"
 
 msgid "Download"
 msgstr "Laadi alla"
@@ -691,7 +691,7 @@ msgid "Undo"
 msgstr "Võta tagasi"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Eelmine muudatus %{num}"
 
 msgid "Original"
 msgstr "Originaal"
@@ -704,8 +704,8 @@ msgstr "Ruudustiku vaade"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: kasutatud %{num} kord"
+msgstr[1] "%{name}: kasutatud %{num} korda"
 
 msgid "Protect access"
 msgstr "Kaitse lehe juurdepääsuga"
@@ -716,7 +716,7 @@ msgstr ""
 "sisaldavat lehekülge vaadata"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Pole midagi tõlkida"
 
 msgid "Transcriptions"
 msgstr "Transkriptsioonid"
@@ -732,10 +732,10 @@ msgid "Transcribe file content"
 msgstr "Transkribeeri faili sisu"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Eiratud kehtetud URL-id: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Vähemalt üks URL on pikem kui 255 tähemärki"
@@ -894,7 +894,7 @@ msgid "Close preview"
 msgstr "Sule eelvaade"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Tabeli eelvaade"
@@ -1015,8 +1015,8 @@ msgstr ""
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Rakenda rekursiivselt (%{num})"
+msgstr[1] "Rakenda rekursiivselt (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1149,7 +1149,7 @@ msgid "Not CMS content"
 msgstr "Ei ole CMS-i sisu"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Lehekülje eelvaade"
 
 msgid "Detail"
 msgstr "Üksikasjad"
@@ -1338,7 +1338,7 @@ msgid "Uncategorized"
 msgstr "Kategoriseerimata"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Salvestatud, sisestage asendamiseks uus väärtus"
 
 msgid "General"
 msgstr "Üldine"
@@ -1434,7 +1434,7 @@ msgid "Save & leave"
 msgstr "Salvesta ja lahku"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Valige vähemalt kaks teksti-, koodi- või pealkirjaelementi"
 
 msgid "Not available for this content element"
 msgstr "Ei ole selle sisuelemendi jaoks saadaval"
@@ -1443,7 +1443,7 @@ msgid "Error splitting text"
 msgstr "Viga teksti jagamisel"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Elementi muudeti tükeldamise ajal, tükeldage see uuesti"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Täiustamise ajal muudetud elemendid jäeti muutmata"
@@ -1455,10 +1455,10 @@ msgid "Element is already shared"
 msgstr "Element on juba jagatud"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Element eemaldati enne jagamise lõppu"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Elementi muudeti jagamise ajal, jagage see uuesti"
 
 msgid "Unable to make element shared"
 msgstr "Elementi ei saa jagatuks muuta"
@@ -1467,13 +1467,13 @@ msgid "Element is not shared"
 msgstr "Element ei ole jagatud"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Viga jagatud elemendi toomisel"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Jagatud element edukalt avaldatud"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Jagatud elemendi avaldamine on ajastatud %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Viga jagatud elemendi avaldamisel"
@@ -1521,7 +1521,7 @@ msgid "File is required"
 msgstr "Fail on nõutav"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Muuda %{name}"
 
 msgid "name"
 msgstr "nimi"
@@ -1530,22 +1530,22 @@ msgid "description"
 msgstr "kirjeldus"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Piltide maksimaalne arv on saavutatud"
 
 msgid "Map location"
 msgstr "Asukoht kaardil"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: klõpsake kaardil asukoha määramiseks"
 
 msgid "Click the map to set the location"
 msgstr "Asukoha määramiseks klõpsake kaardil"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Suurenda"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Vähenda"
 
 msgid "Clear location"
 msgstr "Eemalda asukoht"
@@ -1593,10 +1593,10 @@ msgid "Link attribute"
 msgstr "Lingi atribuut"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Viga faili üksikasjade laadimisel"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Lõuendit ei saa kodeerida"
 
 msgid "Translate descriptions"
 msgstr "Tõlgi kirjeldused"
@@ -1752,7 +1752,7 @@ msgid "Edited by me"
 msgstr "Minu muudetud"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Tehisintellekti mustandid"
 
 msgid "languages"
 msgstr "keeled"
@@ -1868,7 +1868,7 @@ msgid "No languages"
 msgstr "Keeli pole"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Viga haldusliidese rollide toomisel"
 
 msgid "Error checking the session, please try again"
 msgstr "Viga seansi kontrollimisel, proovige uuesti"
@@ -1922,7 +1922,7 @@ msgid "Sorry, something went wrong."
 msgstr "Kahjuks läks midagi valesti."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Valik on lõikelaua jaoks liiga suur"
 
 msgid "Permission denied"
 msgstr "Luba keelatud"
@@ -1951,7 +1951,7 @@ msgid "Users"
 msgstr "Kasutajad"
 
 msgid "Settings"
-msgstr ""
+msgstr "Seaded"
 
 msgid "Go to pages"
 msgstr "Mine lehekülgedele"
@@ -1966,7 +1966,7 @@ msgid "Go to users"
 msgstr "Mine kasutajate juurde"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Mine seadetesse"
 
 msgctxt "cs"
 msgid "main"
@@ -2042,11 +2042,11 @@ msgstr "Põhipilt"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "tehisintellekt"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "tuum"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2054,41 +2054,43 @@ msgstr "Keeled"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Navigatsiooni sügavus"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Navigatsioonimenüüdes kuvatavate tasemete arv"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Puuduvad tõlked"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Leheküljed, millel pole praeguses keeles varianti, peidetakse või kuvatakse "
+"nende lähtekeeles"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Peida"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Lähtekeel"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Pildi kvaliteet"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Genereeritud eelvaatepiltide kvaliteet protsentides"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Teenusepakkuja"
 
 msgctxt "fn"
 msgid "Model"
@@ -2096,59 +2098,59 @@ msgstr "Mudel"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "API-võti"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "kirjutamine"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "agent"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "täpsustamine"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "kirjeldamine"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "tõlkimine"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "kustutamine"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "pildiloome"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "täitmine"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "tausta eemaldamine"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "ümbervärvimine"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "laiendamine"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "suurendamine"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "transkribeerimine"
 
 msgctxt "ai"
 msgid "Done"
@@ -2263,26 +2265,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redaktor"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "olek"
 
 msgid "Default"
+msgstr "Vaikimisi"
+
+msgid "Unsaved"
+msgstr "Salvestamata"
+
+msgid "Invalid"
+msgstr "Kehtetu"
+
+msgid "Error fetching settings"
+msgstr "Viga seadete toomisel"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Seaded salvestatud, avaldatud leheküljed näitavad muudatusi pärast nende "
+"vahemälu aegumist"
+
+msgid "Error saving settings"
+msgstr "Viga seadete salvestamisel"
+
+msgid "No settings available"
+msgstr "Seadeid pole saadaval"
+
+msgid "No matching settings"
+msgstr "Sobivaid seadeid pole"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Lähtesta vaikeväärtusele"
 
 #~ msgid "Used by pages"
 #~ msgstr "Lehtedel kasutusel"

@@ -2224,22 +2224,32 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr ""
 
+msgid "state"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Unsaved"
+msgstr ""
+
+msgid "Invalid"
+msgstr ""
+
 msgid "Error fetching settings"
 msgstr ""
 
-msgid "Settings saved"
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
 
 msgid "Error saving settings"
 msgstr ""
 
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
 msgid "No settings available"
 msgstr ""
 
-msgid "Default"
+msgid "No matching settings"
 msgstr ""
 
 msgid "Reset to default"

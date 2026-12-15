@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Σφάλμα μεταγραφής αρχείου"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Η γλώσσα προορισμού είναι υποχρεωτική"
 
 msgid "Error translating texts"
 msgstr "Σφάλμα μετάφρασης κειμένων"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Προσθήκη τιμής πρόσβασης"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Τιμή πρόσβασης"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Οριστική διαγραφή"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Επιλογή %{name}"
 
 msgid "No entries found"
 msgstr "Δεν βρέθηκαν καταχωρήσεις"
@@ -202,7 +202,7 @@ msgid "Close"
 msgstr "Κλείσιμο"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Τι μπορώ να κάνω για εσάς;"
@@ -286,7 +286,7 @@ msgid "Content"
 msgstr "Περιεχόμενο"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Συγκρούσεις από %{editor}"
@@ -347,7 +347,7 @@ msgid "New"
 msgstr "Νέο"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Εντολές"
@@ -381,7 +381,7 @@ msgid "Menu"
 msgstr "Μενού"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Προβολή ιστορικού"
@@ -426,7 +426,7 @@ msgid "no"
 msgstr "όχι"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Σφάλμα φόρτωσης λεπτομερειών"
 
 msgid "Error fetching references"
 msgstr "Σφάλμα ανάκτησης αναφορών"
@@ -538,7 +538,7 @@ msgid "Create file"
 msgstr "Δημιουργία αρχείου"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Μεταφόρτωση αρχείων"
 
 msgid "Upload file"
 msgstr "Μεταφόρτωση αρχείου"
@@ -613,7 +613,7 @@ msgid "Error downloading image"
 msgstr "Σφάλμα λήψης εικόνας"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Σφάλμα φόρτωσης επεξεργαστή εικόνων"
 
 msgid "Error editing image"
 msgstr "Σφάλμα επεξεργασίας εικόνας"
@@ -691,7 +691,7 @@ msgid "Upscale image"
 msgstr "Αύξηση ανάλυσης εικόνας"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Κλίμακα %{factor}x"
 
 msgid "Download"
 msgstr "Λήψη"
@@ -700,7 +700,7 @@ msgid "Undo"
 msgstr "Αναίρεση"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Προηγούμενη επεξεργασία %{num}"
 
 msgid "Original"
 msgstr "Πρωτότυπο"
@@ -713,8 +713,8 @@ msgstr "Προβολή πλέγματος"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: χρησιμοποιείται %{num} φορά"
+msgstr[1] "%{name}: χρησιμοποιείται %{num} φορές"
 
 msgid "Protect access"
 msgstr "Προστασία με πρόσβαση σελίδας"
@@ -725,7 +725,7 @@ msgstr ""
 "το κατεβάσουν"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Τίποτα για μετάφραση"
 
 msgid "Transcriptions"
 msgstr "Μεταγραφές"
@@ -741,10 +741,10 @@ msgid "Transcribe file content"
 msgstr "Μεταγραφή περιεχομένου αρχείου"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Αγνοήθηκαν μη έγκυρα URL: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Τουλάχιστον μία διεύθυνση URL είναι μεγαλύτερη από 255 χαρακτήρες"
@@ -905,7 +905,7 @@ msgid "Close preview"
 msgstr "Κλείσιμο προεπισκόπησης"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Προεπισκόπηση πίνακα"
@@ -1029,8 +1029,8 @@ msgstr ""
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Αναδρομική εφαρμογή (%{num})"
+msgstr[1] "Αναδρομική εφαρμογή (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1170,7 +1170,7 @@ msgid "Not CMS content"
 msgstr "Δεν είναι περιεχόμενο CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Προεπισκόπηση σελίδας"
 
 msgid "Detail"
 msgstr "Λεπτομέρειες"
@@ -1362,7 +1362,7 @@ msgid "Uncategorized"
 msgstr "Χωρίς κατηγορία"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Αποθηκεύτηκε, εισάγετε νέα τιμή για αντικατάσταση"
 
 msgid "General"
 msgstr "Γενικά"
@@ -1462,7 +1462,7 @@ msgid "Save & leave"
 msgstr "Αποθήκευση & έξοδος"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Επιλέξτε τουλάχιστον δύο στοιχεία κειμένου, κώδικα ή επικεφαλίδας"
 
 msgid "Not available for this content element"
 msgstr "Δεν είναι διαθέσιμο για αυτό το στοιχείο περιεχομένου"
@@ -1471,7 +1471,7 @@ msgid "Error splitting text"
 msgstr "Σφάλμα διαχωρισμού κειμένου"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Το στοιχείο άλλαξε κατά τον διαχωρισμό, διαχωρίστε το ξανά"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Τα στοιχεία που άλλαξαν κατά τη βελτίωση διατηρήθηκαν αμετάβλητα"
@@ -1483,10 +1483,10 @@ msgid "Element is already shared"
 msgstr "Το στοιχείο είναι ήδη κοινό"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Το στοιχείο αφαιρέθηκε πριν ολοκληρωθεί η κοινή χρήση"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Το στοιχείο άλλαξε κατά την κοινή χρήση, μοιραστείτε το ξανά"
 
 msgid "Unable to make element shared"
 msgstr "Δεν είναι δυνατή η κοινή χρήση του στοιχείου"
@@ -1495,13 +1495,13 @@ msgid "Element is not shared"
 msgstr "Το στοιχείο δεν είναι κοινό"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Σφάλμα ανάκτησης κοινού στοιχείου"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Το κοινό στοιχείο δημοσιεύτηκε με επιτυχία"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Το κοινό στοιχείο προγραμματίστηκε για δημοσίευση στις %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Σφάλμα δημοσίευσης κοινού στοιχείου"
@@ -1549,7 +1549,7 @@ msgid "File is required"
 msgstr "Απαιτείται αρχείο"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Επεξεργασία %{name}"
 
 msgid "name"
 msgstr "όνομα"
@@ -1558,22 +1558,22 @@ msgid "description"
 msgstr "περιγραφή"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Συμπληρώθηκε ο μέγιστος αριθμός εικόνων"
 
 msgid "Map location"
 msgstr "Τοποθεσία χάρτη"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Κάντε κλικ στον χάρτη για να ορίσετε την τοποθεσία"
 
 msgid "Click the map to set the location"
 msgstr "Κάντε κλικ στον χάρτη για να ορίσετε την τοποθεσία"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Μεγέθυνση"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Σμίκρυνση"
 
 msgid "Clear location"
 msgstr "Εκκαθάριση τοποθεσίας"
@@ -1621,10 +1621,10 @@ msgid "Link attribute"
 msgstr "Χαρακτηριστικό συνδέσμου"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Σφάλμα φόρτωσης λεπτομερειών αρχείου"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Δεν είναι δυνατή η κωδικοποίηση του καμβά"
 
 msgid "Translate descriptions"
 msgstr "Μετάφραση περιγραφών"
@@ -1783,7 +1783,7 @@ msgid "Edited by me"
 msgstr "Επεξεργάστηκε από εμένα"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Πρόχειρα AI"
 
 msgid "languages"
 msgstr "γλώσσες"
@@ -1901,7 +1901,7 @@ msgid "No languages"
 msgstr "Καμία γλώσσα"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Σφάλμα ανάκτησης ρόλων backend"
 
 msgid "Error checking the session, please try again"
 msgstr "Σφάλμα κατά τον έλεγχο της συνεδρίας, δοκιμάστε ξανά"
@@ -1955,7 +1955,7 @@ msgid "Sorry, something went wrong."
 msgstr "Λυπούμαστε, κάτι πήγε στραβά."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Η επιλογή είναι πολύ μεγάλη για το πρόχειρο"
 
 msgid "Permission denied"
 msgstr "Δεν επιτρέπεται η πρόσβαση"
@@ -1984,7 +1984,7 @@ msgid "Users"
 msgstr "Χρήστες"
 
 msgid "Settings"
-msgstr ""
+msgstr "Ρυθμίσεις"
 
 msgid "Go to pages"
 msgstr "Μετάβαση στις σελίδες"
@@ -1999,7 +1999,7 @@ msgid "Go to users"
 msgstr "Μετάβαση στους χρήστες"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Μετάβαση στις ρυθμίσεις"
 
 msgctxt "cs"
 msgid "main"
@@ -2075,11 +2075,11 @@ msgstr "Κύρια εικόνα"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "AI"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "βασικές"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2087,41 +2087,43 @@ msgstr "Γλώσσες"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Βάθος πλοήγησης"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Αριθμός επιπέδων που εμφανίζονται στα μενού πλοήγησης"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Μεταφράσεις που λείπουν"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Οι σελίδες χωρίς παραλλαγή στην τρέχουσα γλώσσα αποκρύπτονται ή εμφανίζονται "
+"στη γλώσσα προέλευσής τους"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Απόκρυψη"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Γλώσσα προέλευσης"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Ποιότητα εικόνας"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Ποιότητα των παραγόμενων εικόνων προεπισκόπησης σε ποσοστό"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Πάροχος"
 
 msgctxt "fn"
 msgid "Model"
@@ -2129,59 +2131,59 @@ msgstr "Μοντέλο"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "Κλειδί API"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "συγγραφή"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "πράκτορας"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "βελτίωση"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "περιγραφή"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "μετάφραση"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "διαγραφή"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "δημιουργία"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "συμπλήρωση"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "απομόνωση"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "επαναζωγράφιση"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "επέκταση"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "αναβάθμιση"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "μεταγραφή"
 
 msgctxt "ai"
 msgid "Done"
@@ -2299,26 +2301,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Επεξεργαστής"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "κατάσταση"
 
 msgid "Default"
+msgstr "Προεπιλογή"
+
+msgid "Unsaved"
+msgstr "Μη αποθηκευμένο"
+
+msgid "Invalid"
+msgstr "Μη έγκυρο"
+
+msgid "Error fetching settings"
+msgstr "Σφάλμα ανάκτησης ρυθμίσεων"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Οι ρυθμίσεις αποθηκεύτηκαν, οι δημοσιευμένες σελίδες θα εμφανίσουν τις "
+"αλλαγές μόλις λήξει η προσωρινή μνήμη τους"
+
+msgid "Error saving settings"
+msgstr "Σφάλμα αποθήκευσης ρυθμίσεων"
+
+msgid "No settings available"
+msgstr "Δεν υπάρχουν διαθέσιμες ρυθμίσεις"
+
+msgid "No matching settings"
+msgstr "Δεν υπάρχουν ρυθμίσεις που να ταιριάζουν"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Επαναφορά προεπιλογής"
 
 #~ msgid "Used by pages"
 #~ msgstr "Χρησιμοποιούνται από σελίδες"

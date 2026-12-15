@@ -17,7 +17,7 @@ msgid "Error transcribing file"
 msgstr "Eroare la transcrierea fișierului"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Limba țintă este obligatorie"
 
 msgid "Error translating texts"
 msgstr "Eroare la traducerea textelor"
@@ -105,7 +105,7 @@ msgid "Add access value"
 msgstr "Adăugați valoare de acces"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Valoarea de acces"
@@ -136,7 +136,7 @@ msgid "Purge"
 msgstr "Ștergeți definitiv"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Selectați %{name}"
 
 msgid "No entries found"
 msgstr "Nu s-au găsit intrări"
@@ -205,7 +205,7 @@ msgid "Close"
 msgstr "Închideți"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Cu ce vă pot ajuta?"
@@ -289,7 +289,7 @@ msgid "Content"
 msgstr "Conținut"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Conflicte de la %{editor}"
@@ -350,7 +350,7 @@ msgid "New"
 msgstr "Nou"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Comenzi"
@@ -386,7 +386,7 @@ msgid "Menu"
 msgstr "Meniu"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Vizualizați istoricul"
@@ -431,7 +431,7 @@ msgid "no"
 msgstr "nu"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Eroare la încărcarea detaliilor"
 
 msgid "Error fetching references"
 msgstr "Eroare la preluarea referințelor"
@@ -544,7 +544,7 @@ msgid "Create file"
 msgstr "Creați un fișier"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Încărcați fișiere"
 
 msgid "Upload file"
 msgstr "Încărcați fișierul"
@@ -618,7 +618,7 @@ msgid "Error downloading image"
 msgstr "Eroare la descărcarea imaginii"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Eroare la încărcarea editorului de imagini"
 
 msgid "Error editing image"
 msgstr "Eroare la editarea imaginii"
@@ -696,7 +696,7 @@ msgid "Upscale image"
 msgstr "Măriți rezoluția imaginii"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Scalare %{factor}x"
 
 msgid "Download"
 msgstr "Descărcați"
@@ -705,7 +705,7 @@ msgid "Undo"
 msgstr "Anulați acțiunea"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Editarea anterioară %{num}"
 
 msgid "Original"
 msgstr "Original"
@@ -718,9 +718,9 @@ msgstr "Vizualizare grilă"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%{name}: folosit de %{num} dată"
+msgstr[1] "%{name}: folosit de %{num} ori"
+msgstr[2] "%{name}: folosit de %{num} de ori"
 
 msgid "Protect access"
 msgstr "Protejați accesul"
@@ -731,7 +731,7 @@ msgstr ""
 "pot descărca"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Nimic de tradus"
 
 msgid "Transcriptions"
 msgstr "Transcrieri"
@@ -746,10 +746,10 @@ msgid "Transcribe file content"
 msgstr "Transcrieți conținutul fișierului"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "URL-uri nevalide ignorate: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Cel puțin o adresă URL are mai mult de 255 de caractere"
@@ -915,7 +915,7 @@ msgid "Close preview"
 msgstr "Închideți previzualizarea"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Previzualizarea tabelului"
@@ -1037,9 +1037,9 @@ msgstr "Doar vizitatorii cu unul dintre aceste roluri pot vizualiza pagina"
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Aplicați recursiv (%{num})"
+msgstr[1] "Aplicați recursiv (%{num})"
+msgstr[2] "Aplicați recursiv (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1179,7 +1179,7 @@ msgid "Not CMS content"
 msgstr "Nu este conținut CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Previzualizarea paginii"
 
 msgid "Detail"
 msgstr "Detalii"
@@ -1370,7 +1370,7 @@ msgid "Uncategorized"
 msgstr "Fără categorie"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Salvat, introduceți o valoare nouă pentru a o înlocui"
 
 msgid "General"
 msgstr "General"
@@ -1468,7 +1468,7 @@ msgid "Save & leave"
 msgstr "Salvați și ieșiți"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Selectați cel puțin două elemente de text, cod sau titlu"
 
 msgid "Not available for this content element"
 msgstr "Nu este disponibil pentru acest element de conținut"
@@ -1477,7 +1477,7 @@ msgid "Error splitting text"
 msgstr "Eroare la împărțirea textului"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Elementul a fost modificat în timpul împărțirii, împărțiți-l din nou"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr ""
@@ -1490,10 +1490,10 @@ msgid "Element is already shared"
 msgstr "Elementul este deja partajat"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Elementul a fost eliminat înainte de finalizarea partajării"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Elementul a fost modificat în timpul partajării, partajați-l din nou"
 
 msgid "Unable to make element shared"
 msgstr "Elementul nu poate fi partajat"
@@ -1502,13 +1502,13 @@ msgid "Element is not shared"
 msgstr "Elementul nu este partajat"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Eroare la preluarea elementului partajat"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Element partajat publicat cu succes"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Element partajat programat pentru publicare la %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Eroare la publicarea elementului partajat"
@@ -1557,7 +1557,7 @@ msgid "File is required"
 msgstr "Fișierul este necesar"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Editați %{name}"
 
 msgid "name"
 msgstr "nume"
@@ -1566,22 +1566,22 @@ msgid "description"
 msgstr "descriere"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Numărul maxim de imagini a fost atins"
 
 msgid "Map location"
 msgstr "Locație pe hartă"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Faceți clic pe hartă pentru a seta locația"
 
 msgid "Click the map to set the location"
 msgstr "Faceți clic pe hartă pentru a seta locația"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Mărire"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Micșorare"
 
 msgid "Clear location"
 msgstr "Ștergeți locația"
@@ -1629,10 +1629,10 @@ msgid "Link attribute"
 msgstr "Atribut link"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Eroare la încărcarea detaliilor fișierului"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Pânza nu poate fi codificată"
 
 msgid "Translate descriptions"
 msgstr "Traduceți descrierile"
@@ -1793,7 +1793,7 @@ msgid "Edited by me"
 msgstr "Editat de mine"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Ciorne AI"
 
 msgid "languages"
 msgstr "limbi"
@@ -1913,7 +1913,7 @@ msgid "No languages"
 msgstr "Nicio limbă"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Eroare la preluarea rolurilor de backend"
 
 msgid "Error checking the session, please try again"
 msgstr "Eroare la verificarea sesiunii, încercați din nou"
@@ -1973,7 +1973,7 @@ msgid "Sorry, something went wrong."
 msgstr "Ne pare rău, ceva a mers prost."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Selecția este prea mare pentru clipboard"
 
 msgid "Permission denied"
 msgstr "Permisiune refuzată"
@@ -2003,7 +2003,7 @@ msgid "Users"
 msgstr "Utilizatori"
 
 msgid "Settings"
-msgstr ""
+msgstr "Setări"
 
 msgid "Go to pages"
 msgstr "Mergeți la pagini"
@@ -2018,7 +2018,7 @@ msgid "Go to users"
 msgstr "Mergeți la utilizatori"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Mergeți la setări"
 
 msgctxt "cs"
 msgid "main"
@@ -2094,11 +2094,11 @@ msgstr "Imagine principală"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "AI"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "nucleu"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2106,41 +2106,43 @@ msgstr "Limbi"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Adâncimea navigării"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Numărul de niveluri afișate în meniurile de navigare"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Traduceri lipsă"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Paginile fără variantă în limba curentă sunt ascunse sau afișate în limba "
+"lor sursă"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Ascundeți"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Limba sursă"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Calitatea imaginii"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Calitatea imaginilor de previzualizare generate, în procente"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Furnizor"
 
 msgctxt "fn"
 msgid "Model"
@@ -2148,59 +2150,59 @@ msgstr "Model"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "Cheie API"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "scriere"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "agent"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "rafinare"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "descriere"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "traducere"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "ștergere"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "generare imagini"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "completare"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "izolare"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "repictare"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "extindere"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "mărire rezoluție"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "transcriere"
 
 msgctxt "ai"
 msgid "Done"
@@ -2318,26 +2320,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "stare"
 
 msgid "Default"
+msgstr "Implicit"
+
+msgid "Unsaved"
+msgstr "Nesalvat"
+
+msgid "Invalid"
+msgstr "Nevalid"
+
+msgid "Error fetching settings"
+msgstr "Eroare la preluarea setărilor"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Setări salvate, paginile publicate afișează modificările după expirarea "
+"cache-ului lor"
+
+msgid "Error saving settings"
+msgstr "Eroare la salvarea setărilor"
+
+msgid "No settings available"
+msgstr "Nu există setări disponibile"
+
+msgid "No matching settings"
+msgstr "Nicio setare potrivită"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Resetați la valoarea implicită"
 
 #~ msgid "Used by pages"
 #~ msgstr "Folosite de pagini"

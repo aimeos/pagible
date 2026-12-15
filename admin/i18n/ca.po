@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Error en transcriure el fitxer"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Cal indicar l'idioma de destinació"
 
 msgid "Error translating texts"
 msgstr "Error en traduir els textos"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Afegeix un valor d'accés"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Valor d'accés"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Elimina definitivament"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Selecciona %{name}"
 
 msgid "No entries found"
 msgstr "No s'ha trobat cap entrada"
@@ -200,7 +200,7 @@ msgid "Close"
 msgstr "Tanca"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "En què us puc ajudar?"
@@ -284,7 +284,7 @@ msgid "Content"
 msgstr "Contingut"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Conflictes de %{editor}"
@@ -345,7 +345,7 @@ msgid "New"
 msgstr "Nou"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Ordres"
@@ -379,7 +379,7 @@ msgid "Menu"
 msgstr "Menú"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Mostra l'historial"
@@ -424,7 +424,7 @@ msgid "no"
 msgstr "No"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Error en carregar els detalls"
 
 msgid "Error fetching references"
 msgstr "Error en obtenir les referències"
@@ -536,7 +536,7 @@ msgid "Create file"
 msgstr "Crea un fitxer"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Puja fitxers"
 
 msgid "Upload file"
 msgstr "Puja un fitxer"
@@ -610,7 +610,7 @@ msgid "Error downloading image"
 msgstr "Error en baixar la imatge"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Error en carregar l'editor d'imatges"
 
 msgid "Error editing image"
 msgstr "Error en editar la imatge"
@@ -688,7 +688,7 @@ msgid "Upscale image"
 msgstr "Augmenta la resolució de la imatge"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Escala %{factor}x"
 
 msgid "Download"
 msgstr "Baixa"
@@ -697,7 +697,7 @@ msgid "Undo"
 msgstr "Desfés"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Edició anterior %{num}"
 
 msgid "Original"
 msgstr "Original"
@@ -710,8 +710,8 @@ msgstr "Vista de quadrícula"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: utilitzat %{num} vegada"
+msgstr[1] "%{name}: utilitzat %{num} vegades"
 
 msgid "Protect access"
 msgstr "Protegeix l'accés"
@@ -722,7 +722,7 @@ msgstr ""
 "poden baixar-lo"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "No hi ha res a traduir"
 
 msgid "Transcriptions"
 msgstr "Transcripcions"
@@ -737,10 +737,10 @@ msgid "Transcribe file content"
 msgstr "Transcriu el contingut del fitxer"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "URL no vàlids ignorats: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Almenys un URL té més de 255 caràcters"
@@ -900,7 +900,7 @@ msgid "Close preview"
 msgstr "Tanca la previsualització"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Previsualització de la taula"
@@ -1022,8 +1022,8 @@ msgstr "Només els visitants amb un d'aquests rols poden veure la pàgina"
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Aplica recursivament (%{num})"
+msgstr[1] "Aplica recursivament (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1160,7 +1160,7 @@ msgid "Not CMS content"
 msgstr "No és contingut del CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Previsualització de la pàgina"
 
 msgid "Detail"
 msgstr "Detall"
@@ -1349,7 +1349,7 @@ msgid "Uncategorized"
 msgstr "Sense categoria"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Desat, introduïu un valor nou per substituir-lo"
 
 msgid "General"
 msgstr "General"
@@ -1447,7 +1447,7 @@ msgid "Save & leave"
 msgstr "Desa i surt"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Seleccioneu almenys dos elements de text, codi o encapçalament"
 
 msgid "Not available for this content element"
 msgstr "No disponible per a aquest element de contingut"
@@ -1456,7 +1456,7 @@ msgid "Error splitting text"
 msgstr "Error en dividir el text"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "L'element s'ha modificat mentre es dividia, torneu-lo a dividir"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Els elements modificats durant la millora s'han mantingut sense canvis"
@@ -1468,10 +1468,10 @@ msgid "Element is already shared"
 msgstr "L'element ja està compartit"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "L'element s'ha eliminat abans que acabés la compartició"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "L'element s'ha modificat mentre es compartia, torneu-lo a compartir"
 
 msgid "Unable to make element shared"
 msgstr "No es pot compartir l'element"
@@ -1480,13 +1480,13 @@ msgid "Element is not shared"
 msgstr "L'element no està compartit"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Error en obtenir l'element compartit"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "L'element compartit s'ha publicat correctament"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Element compartit programat per publicar-se el %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Error en publicar l'element compartit"
@@ -1534,7 +1534,7 @@ msgid "File is required"
 msgstr "El fitxer és obligatori"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Edita %{name}"
 
 msgid "name"
 msgstr "Nom"
@@ -1543,22 +1543,22 @@ msgid "description"
 msgstr "Descripció"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "S'ha arribat al nombre màxim d'imatges"
 
 msgid "Map location"
 msgstr "Ubicació al mapa"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: feu clic al mapa per establir la ubicació"
 
 msgid "Click the map to set the location"
 msgstr "Feu clic al mapa per definir la ubicació"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Amplia"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Redueix"
 
 msgid "Clear location"
 msgstr "Esborra la ubicació"
@@ -1606,10 +1606,10 @@ msgid "Link attribute"
 msgstr "Atribut de l'enllaç"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Error en carregar els detalls del fitxer"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "No es pot codificar el llenç"
 
 msgid "Translate descriptions"
 msgstr "Tradueix les descripcions"
@@ -1769,7 +1769,7 @@ msgid "Edited by me"
 msgstr "Editats per mi"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Esborranys d'IA"
 
 msgid "languages"
 msgstr "Idiomes"
@@ -1890,7 +1890,7 @@ msgid "No languages"
 msgstr "Cap idioma"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Error en obtenir els rols de backend"
 
 msgid "Error checking the session, please try again"
 msgstr "Error en comprovar la sessió, torneu-ho a provar"
@@ -1944,7 +1944,7 @@ msgid "Sorry, something went wrong."
 msgstr "Ho sentim, alguna cosa ha anat malament."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "La selecció és massa gran per al porta-retalls"
 
 msgid "Permission denied"
 msgstr "Permís denegat"
@@ -1973,7 +1973,7 @@ msgid "Users"
 msgstr "Usuaris"
 
 msgid "Settings"
-msgstr ""
+msgstr "Configuració"
 
 msgid "Go to pages"
 msgstr "Ves a les pàgines"
@@ -1988,7 +1988,7 @@ msgid "Go to users"
 msgstr "Ves als usuaris"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Ves a la configuració"
 
 msgctxt "cs"
 msgid "main"
@@ -2064,11 +2064,11 @@ msgstr "Imatge principal"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "IA"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "nucli"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2076,41 +2076,43 @@ msgstr "Idiomes"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Profunditat de navegació"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Nombre de nivells que es mostren als menús de navegació"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Traduccions que falten"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Les pàgines sense variant en l'idioma actual s'amaguen o es mostren en el "
+"seu idioma d'origen"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Amaga"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Idioma d'origen"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Qualitat d'imatge"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Qualitat de les imatges de previsualització generades, en percentatge"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Proveïdor"
 
 msgctxt "fn"
 msgid "Model"
@@ -2118,59 +2120,59 @@ msgstr "Model"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "Clau d'API"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "escriptura"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "agent"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "refinament"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "descripció"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "traducció"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "esborrat"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "generació d'imatges"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "emplenament"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "aïllament"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "repintat"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "extensió"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "augment de resolució"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "transcripció"
 
 msgctxt "ai"
 msgid "Done"
@@ -2285,26 +2287,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "estat"
 
 msgid "Default"
+msgstr "Per defecte"
+
+msgid "Unsaved"
+msgstr "No desat"
+
+msgid "Invalid"
+msgstr "No vàlid"
+
+msgid "Error fetching settings"
+msgstr "Error en obtenir la configuració"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Configuració desada, les pàgines publicades mostraran els canvis quan "
+"caduqui la seva memòria cau"
+
+msgid "Error saving settings"
+msgstr "Error en desar la configuració"
+
+msgid "No settings available"
+msgstr "No hi ha cap configuració disponible"
+
+msgid "No matching settings"
+msgstr "Cap configuració coincident"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Restableix al valor per defecte"
 
 #~ msgid "Used by pages"
 #~ msgstr "Utilitzats per pàgines"

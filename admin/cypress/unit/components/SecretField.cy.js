@@ -21,6 +21,11 @@ describe('SecretField', () => {
     cy.get('input[type="password"]').should('have.value', '').and('have.attr', 'placeholder').and('contain', 'Saved')
   })
 
+  it('is never filled with saved logins by the browser', () => {
+    mountSecret(true)
+    cy.get('input[type="password"]').should('have.attr', 'autocomplete', 'new-password')
+  })
+
   it('keeps the saved secret if the input is cleared', () => {
     mountSecret(true)
     cy.get('input[type="password"]').type('new')

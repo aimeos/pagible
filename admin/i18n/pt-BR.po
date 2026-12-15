@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Erro ao transcrever o arquivo"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "O idioma de destino é obrigatório"
 
 msgid "Error translating texts"
 msgstr "Erro ao traduzir os textos"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Adicionar valor de acesso"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Valor de acesso"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Excluir permanentemente"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Selecionar %{name}"
 
 msgid "No entries found"
 msgstr "Nenhum registro encontrado"
@@ -201,7 +201,7 @@ msgid "Close"
 msgstr "Fechar"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "O que posso fazer por você?"
@@ -285,7 +285,7 @@ msgid "Content"
 msgstr "Conteúdo"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Conflitos de %{editor}"
@@ -346,7 +346,7 @@ msgid "New"
 msgstr "Novo"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Comandos"
@@ -381,7 +381,7 @@ msgid "Menu"
 msgstr "Menu"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Ver histórico"
@@ -426,7 +426,7 @@ msgid "no"
 msgstr "Não"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Erro ao carregar os detalhes"
 
 msgid "Error fetching references"
 msgstr "Erro ao buscar as referências"
@@ -538,7 +538,7 @@ msgid "Create file"
 msgstr "Criar arquivo"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Enviar arquivos"
 
 msgid "Upload file"
 msgstr "Enviar arquivo"
@@ -612,7 +612,7 @@ msgid "Error downloading image"
 msgstr "Erro ao baixar a imagem"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Erro ao carregar o editor de imagens"
 
 msgid "Error editing image"
 msgstr "Erro ao editar a imagem"
@@ -690,7 +690,7 @@ msgid "Upscale image"
 msgstr "Aumentar resolução da imagem"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Escalar %{factor}x"
 
 msgid "Download"
 msgstr "Baixar"
@@ -699,7 +699,7 @@ msgid "Undo"
 msgstr "Desfazer"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Edição anterior %{num}"
 
 msgid "Original"
 msgstr "Original"
@@ -712,8 +712,8 @@ msgstr "Visualização em grade"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: usado %{num} vez"
+msgstr[1] "%{name}: usado %{num} vezes"
 
 msgid "Protect access"
 msgstr "Proteger acesso"
@@ -724,7 +724,7 @@ msgstr ""
 "lo"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Nada para traduzir"
 
 msgid "Transcriptions"
 msgstr "Transcrições"
@@ -739,10 +739,10 @@ msgid "Transcribe file content"
 msgstr "Transcrever o conteúdo do arquivo"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "URLs inválidas ignoradas: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Pelo menos uma URL tem mais de 255 caracteres"
@@ -901,7 +901,7 @@ msgid "Close preview"
 msgstr "Fechar visualização"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Visualização da tabela"
@@ -1024,8 +1024,8 @@ msgstr "Somente visitantes com uma destas funções podem ver a página"
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Aplicar recursivamente (%{num})"
+msgstr[1] "Aplicar recursivamente (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1161,7 +1161,7 @@ msgid "Not CMS content"
 msgstr "Não é conteúdo do CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Visualização da página"
 
 msgid "Detail"
 msgstr "Detalhes"
@@ -1348,7 +1348,7 @@ msgid "Uncategorized"
 msgstr "Sem categoria"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Salvo, insira um novo valor para substituí-lo"
 
 msgid "General"
 msgstr "Geral"
@@ -1445,7 +1445,7 @@ msgid "Save & leave"
 msgstr "Salvar e sair"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Selecione pelo menos dois elementos de texto, código ou título"
 
 msgid "Not available for this content element"
 msgstr "Não disponível para este elemento de conteúdo"
@@ -1454,7 +1454,7 @@ msgid "Error splitting text"
 msgstr "Erro ao dividir o texto"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "O elemento foi alterado durante a divisão, divida-o novamente"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr ""
@@ -1467,10 +1467,11 @@ msgid "Element is already shared"
 msgstr "O elemento já está compartilhado"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "O elemento foi removido antes de o compartilhamento terminar"
 
 msgid "The element was changed while sharing, please share it again"
 msgstr ""
+"O elemento foi alterado durante o compartilhamento, compartilhe-o novamente"
 
 msgid "Unable to make element shared"
 msgstr "Não foi possível compartilhar o elemento"
@@ -1479,13 +1480,13 @@ msgid "Element is not shared"
 msgstr "O elemento não está compartilhado"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Erro ao buscar o elemento compartilhado"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Elemento compartilhado publicado com sucesso"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Elemento compartilhado agendado para publicação em %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Erro ao publicar o elemento compartilhado"
@@ -1533,7 +1534,7 @@ msgid "File is required"
 msgstr "O arquivo é obrigatório"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Editar %{name}"
 
 msgid "name"
 msgstr "Nome"
@@ -1542,22 +1543,22 @@ msgid "description"
 msgstr "Descrição"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Número máximo de imagens atingido"
 
 msgid "Map location"
 msgstr "Localização no mapa"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: clique no mapa para definir a localização"
 
 msgid "Click the map to set the location"
 msgstr "Clique no mapa para definir a localização"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Ampliar"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Reduzir"
 
 msgid "Clear location"
 msgstr "Limpar localização"
@@ -1605,10 +1606,10 @@ msgid "Link attribute"
 msgstr "Atributo do link"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Erro ao carregar os detalhes do arquivo"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Não é possível codificar o canvas"
 
 msgid "Translate descriptions"
 msgstr "Traduzir descrições"
@@ -1767,7 +1768,7 @@ msgid "Edited by me"
 msgstr "Editados por mim"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Rascunhos de IA"
 
 msgid "languages"
 msgstr "Idiomas"
@@ -1885,7 +1886,7 @@ msgid "No languages"
 msgstr "Nenhum idioma"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Erro ao buscar as funções do backend"
 
 msgid "Error checking the session, please try again"
 msgstr "Erro ao verificar a sessão, tente novamente"
@@ -1939,7 +1940,7 @@ msgid "Sorry, something went wrong."
 msgstr "Desculpe, algo deu errado."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "A seleção é grande demais para a área de transferência"
 
 msgid "Permission denied"
 msgstr "Permissão negada"
@@ -1968,7 +1969,7 @@ msgid "Users"
 msgstr "Usuários"
 
 msgid "Settings"
-msgstr ""
+msgstr "Configurações"
 
 msgid "Go to pages"
 msgstr "Ir para páginas"
@@ -1983,7 +1984,7 @@ msgid "Go to users"
 msgstr "Ir para usuários"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Ir para configurações"
 
 msgctxt "cs"
 msgid "main"
@@ -2059,11 +2060,11 @@ msgstr "Imagem principal"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "IA"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "Geral"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2071,41 +2072,43 @@ msgstr "Idiomas"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Profundidade da navegação"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Número de níveis exibidos nos menus de navegação"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Traduções ausentes"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Páginas sem variante no idioma atual são ocultadas ou exibidas no idioma de "
+"origem"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Ocultar"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Língua de origem"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Qualidade da imagem"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Qualidade das imagens de visualização geradas em porcentagem"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Provedor"
 
 msgctxt "fn"
 msgid "Model"
@@ -2113,59 +2116,59 @@ msgstr "Modelo"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "Chave de API"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "Escrever"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "Agente"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "Refinar"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "Descrever"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "Traduzir"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "Apagar"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "Gerar imagem"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "Preencher área"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "Recortar fundo"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "Repintar"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "Expandir"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "Aumentar resolução"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "Transcrever"
 
 msgctxt "ai"
 msgid "Done"
@@ -2280,26 +2283,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "estado"
 
 msgid "Default"
+msgstr "Padrão"
+
+msgid "Unsaved"
+msgstr "Não salvo"
+
+msgid "Invalid"
+msgstr "Inválido"
+
+msgid "Error fetching settings"
+msgstr "Erro ao buscar as configurações"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Configurações salvas, as páginas publicadas exibirão as alterações quando o "
+"cache expirar"
+
+msgid "Error saving settings"
+msgstr "Erro ao salvar as configurações"
+
+msgid "No settings available"
+msgstr "Nenhuma configuração disponível"
+
+msgid "No matching settings"
+msgstr "Nenhuma configuração correspondente"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Redefinir para o padrão"
 
 #~ msgid "Used by pages"
 #~ msgstr "Usados por páginas"

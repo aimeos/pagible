@@ -17,7 +17,7 @@ msgid "Error transcribing file"
 msgstr "Napaka pri prepisovanju datoteke"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Ciljni jezik je obvezen"
 
 msgid "Error translating texts"
 msgstr "Napaka pri prevajanju besedil"
@@ -104,7 +104,7 @@ msgid "Add access value"
 msgstr "Dodaj vrednost dostopa"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Vrednost dostopa"
@@ -135,7 +135,7 @@ msgid "Purge"
 msgstr "Trajno izbriši"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Izberi %{name}"
 
 msgid "No entries found"
 msgstr "Ni bilo najdenih vnosov"
@@ -201,7 +201,7 @@ msgid "Close"
 msgstr "Zapri"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Kaj lahko storim za vas?"
@@ -285,7 +285,7 @@ msgid "Content"
 msgstr "Vsebina"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Konflikti od %{editor}"
@@ -346,7 +346,7 @@ msgid "New"
 msgstr "Novo"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Ukazi"
@@ -382,7 +382,7 @@ msgid "Menu"
 msgstr "Meni"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Prikaži zgodovino"
@@ -427,7 +427,7 @@ msgid "no"
 msgstr "ne"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Napaka pri nalaganju podrobnosti"
 
 msgid "Error fetching references"
 msgstr "Napaka pri pridobivanju sklicev"
@@ -539,7 +539,7 @@ msgid "Create file"
 msgstr "Ustvari datoteko"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Naloži datoteke"
 
 msgid "Upload file"
 msgstr "Naloži datoteko"
@@ -611,7 +611,7 @@ msgid "Error downloading image"
 msgstr "Napaka pri prenosu slike"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Napaka pri nalaganju urejevalnika slik"
 
 msgid "Error editing image"
 msgstr "Napaka pri urejanju slike"
@@ -689,7 +689,7 @@ msgid "Upscale image"
 msgstr "Povečaj ločljivost slike"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Povečaj %{factor}x"
 
 msgid "Download"
 msgstr "Prenesi"
@@ -698,7 +698,7 @@ msgid "Undo"
 msgstr "Razveljavi"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Prejšnje urejanje %{num}"
 
 msgid "Original"
 msgstr "Izvirnik"
@@ -711,10 +711,10 @@ msgstr "Mrežni pogled"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%{name}: uporabljeno %{num}-krat"
+msgstr[1] "%{name}: uporabljeno %{num}-krat"
+msgstr[2] "%{name}: uporabljeno %{num}-krat"
+msgstr[3] "%{name}: uporabljeno %{num}-krat"
 
 msgid "Protect access"
 msgstr "Zaščiti dostop"
@@ -725,7 +725,7 @@ msgstr ""
 "strani z datoteko"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Ničesar ni za prevesti"
 
 msgid "Transcriptions"
 msgstr "Transkripcije"
@@ -741,10 +741,10 @@ msgid "Transcribe file content"
 msgstr "Prepiši vsebino datoteke"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Neveljavni URL-ji so bili prezrti: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Vsaj en naslov URL je daljši od 255 znakov."
@@ -915,7 +915,7 @@ msgid "Close preview"
 msgstr "Zapri predogled"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Predogled tabele"
@@ -1037,10 +1037,10 @@ msgstr "Stran lahko vidijo samo obiskovalci z eno od teh vlog"
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Uporabi rekurzivno (%{num})"
+msgstr[1] "Uporabi rekurzivno (%{num})"
+msgstr[2] "Uporabi rekurzivno (%{num})"
+msgstr[3] "Uporabi rekurzivno (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1180,7 +1180,7 @@ msgid "Not CMS content"
 msgstr "Ni vsebina CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Predogled strani"
 
 msgid "Detail"
 msgstr "Podrobnosti"
@@ -1373,7 +1373,7 @@ msgid "Uncategorized"
 msgstr "Nekategorizirano"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Shranjeno, vnesite novo vrednost, da jo zamenjate"
 
 msgid "General"
 msgstr "Splošno"
@@ -1471,7 +1471,7 @@ msgid "Save & leave"
 msgstr "Shrani in zapusti"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Izberite vsaj dva besedilna, kodna ali naslovna elementa"
 
 msgid "Not available for this content element"
 msgstr "Ni na voljo za ta element vsebine"
@@ -1480,7 +1480,7 @@ msgid "Error splitting text"
 msgstr "Napaka pri deljenju besedila"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Element je bil med razdeljevanjem spremenjen, razdelite ga znova"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Elementi, spremenjeni med izboljšavo, so ostali nespremenjeni"
@@ -1492,10 +1492,10 @@ msgid "Element is already shared"
 msgstr "Element je že v skupni rabi"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Element je bil odstranjen, preden je bil dan v skupno rabo"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Element je bil spremenjen med dajanjem v skupno rabo, poskusite znova"
 
 msgid "Unable to make element shared"
 msgstr "Elementa ni mogoče dati v skupno rabo"
@@ -1504,13 +1504,13 @@ msgid "Element is not shared"
 msgstr "Element ni v skupni rabi"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Napaka pri pridobivanju skupnega elementa"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Skupni element je bil uspešno objavljen"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Skupni element je predviden za objavo na %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Napaka pri objavi skupnega elementa"
@@ -1558,7 +1558,7 @@ msgid "File is required"
 msgstr "Datoteka je obvezna"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Uredi %{name}"
 
 msgid "name"
 msgstr "ime"
@@ -1567,22 +1567,22 @@ msgid "description"
 msgstr "opis"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Doseženo je največje število slik"
 
 msgid "Map location"
 msgstr "Lokacija na zemljevidu"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Kliknite na zemljevid, da nastavite lokacijo"
 
 msgid "Click the map to set the location"
 msgstr "Kliknite na zemljevid, da nastavite lokacijo"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Povečaj"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Pomanjšaj"
 
 msgid "Clear location"
 msgstr "Počisti lokacijo"
@@ -1630,10 +1630,10 @@ msgid "Link attribute"
 msgstr "Atribut povezave"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Napaka pri nalaganju podrobnosti datoteke"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Platna ni mogoče kodirati"
 
 msgid "Translate descriptions"
 msgstr "Prevedi opise"
@@ -1796,7 +1796,7 @@ msgid "Edited by me"
 msgstr "Moje spremembe"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Osnutki AI"
 
 msgid "languages"
 msgstr "jeziki"
@@ -1918,7 +1918,7 @@ msgid "No languages"
 msgstr "Brez jezikov"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Napaka pri pridobivanju vlog zaledja"
 
 msgid "Error checking the session, please try again"
 msgstr "Napaka pri preverjanju seje, poskusite znova"
@@ -1984,7 +1984,7 @@ msgid "Sorry, something went wrong."
 msgstr "Oprostite, nekaj je šlo narobe."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Izbor je prevelik za odložišče"
 
 msgid "Permission denied"
 msgstr "Dovoljenje zavrnjeno"
@@ -2015,7 +2015,7 @@ msgid "Users"
 msgstr "Uporabniki"
 
 msgid "Settings"
-msgstr ""
+msgstr "Nastavitve"
 
 msgid "Go to pages"
 msgstr "Pojdi na strani"
@@ -2030,7 +2030,7 @@ msgid "Go to users"
 msgstr "Pojdi na uporabnike"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Pojdi na nastavitve"
 
 msgctxt "cs"
 msgid "main"
@@ -2106,11 +2106,11 @@ msgstr "Glavna slika"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "AI"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "osnovno"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2118,41 +2118,43 @@ msgstr "Jeziki"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Globina navigacije"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Število ravni, prikazanih v navigacijskih menijih"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Manjkajoči prevodi"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Strani brez različice v trenutnem jeziku so skrite ali prikazane v izvornem "
+"jeziku"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Skrij"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Izvorni jezik"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Kakovost slik"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Kakovost ustvarjenih slik za predogled v odstotkih"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Ponudnik"
 
 msgctxt "fn"
 msgid "Model"
@@ -2160,59 +2162,59 @@ msgstr "Model"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "Ključ API"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "pisanje"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "agent"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "izboljšanje"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "opis"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "prevajanje"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "brisanje"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "ustvarjanje slik"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "zapolnjevanje"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "odstranjevanje ozadja"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "preslikava"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "razširitev slike"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "povečanje ločljivosti"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "prepis"
 
 msgctxt "ai"
 msgid "Done"
@@ -2331,26 +2333,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Urejevalnik"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "stanje"
 
 msgid "Default"
+msgstr "Privzeto"
+
+msgid "Unsaved"
+msgstr "Neshranjeno"
+
+msgid "Invalid"
+msgstr "Neveljavno"
+
+msgid "Error fetching settings"
+msgstr "Napaka pri pridobivanju nastavitev"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Nastavitve shranjene, objavljene strani prikažejo spremembe, ko poteče "
+"njihov predpomnilnik"
+
+msgid "Error saving settings"
+msgstr "Napaka pri shranjevanju nastavitev"
+
+msgid "No settings available"
+msgstr "Nastavitve niso na voljo"
+
+msgid "No matching settings"
+msgstr "Ni ujemajočih se nastavitev"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Ponastavi na privzeto"
 
 #~ msgid "Used by pages"
 #~ msgstr "Uporabljeno na straneh"

@@ -66,7 +66,7 @@ export default {
       :placeholder="modelValue === true ? $gettext('Saved, enter a new value to replace it') : ''"
       :readonly="readonly"
       @update:modelValue="update"
-      autocomplete="off"
+      autocomplete="new-password"
     />
     <v-btn
       v-if="!readonly && modelValue === true"

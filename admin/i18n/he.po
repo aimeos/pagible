@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "שגיאה בתמלול הקובץ"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "נדרשת שפת יעד"
 
 msgid "Error translating texts"
 msgstr "שגיאה בתרגום טקסטים"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "הוסף ערך גישה"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "ערך גישה"
@@ -133,7 +133,7 @@ msgid "Purge"
 msgstr "מחיקה לצמיתות"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "בחר %{name}"
 
 msgid "No entries found"
 msgstr "לא נמצאו רשומות"
@@ -199,7 +199,7 @@ msgid "Close"
 msgstr "סגור"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "מה אוכל לעשות עבורך?"
@@ -283,7 +283,7 @@ msgid "Content"
 msgstr "תוכן"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "התנגשויות מאת %{editor}"
@@ -344,7 +344,7 @@ msgid "New"
 msgstr "חדש"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "פקודות"
@@ -375,7 +375,7 @@ msgid "Menu"
 msgstr "תפריט"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "הצג היסטוריה"
@@ -420,7 +420,7 @@ msgid "no"
 msgstr "לא"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "שגיאה בטעינת הפרטים"
 
 msgid "Error fetching references"
 msgstr "שגיאה באחזור הפניות"
@@ -530,7 +530,7 @@ msgid "Create file"
 msgstr "צור קובץ"
 
 msgid "Upload files"
-msgstr ""
+msgstr "העלה קבצים"
 
 msgid "Upload file"
 msgstr "העלה קובץ"
@@ -600,7 +600,7 @@ msgid "Error downloading image"
 msgstr "שגיאה בהורדת התמונה"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "שגיאה בטעינת עורך התמונות"
 
 msgid "Error editing image"
 msgstr "שגיאה בעריכת תמונה"
@@ -678,7 +678,7 @@ msgid "Upscale image"
 msgstr "הגדל את רזולוציית התמונה"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "הגדלה פי %{factor}"
 
 msgid "Download"
 msgstr "הורדה"
@@ -687,7 +687,7 @@ msgid "Undo"
 msgstr "בטל"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "עריכה קודמת %{num}"
 
 msgid "Original"
 msgstr "המקורי"
@@ -700,8 +700,8 @@ msgstr "תצוגת רשת"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: בשימוש %{num} פעם"
+msgstr[1] "%{name}: בשימוש %{num} פעמים"
 
 msgid "Protect access"
 msgstr "גישה מוגנת"
@@ -710,7 +710,7 @@ msgid "Only visitors allowed to view the page using the file can download it"
 msgstr "רק מבקרים שמורשים לצפות בדף המשתמש בקובץ יכולים להוריד אותו"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "אין מה לתרגם"
 
 msgid "Transcriptions"
 msgstr "תמלולים"
@@ -725,10 +725,10 @@ msgid "Transcribe file content"
 msgstr "תמלל את תוכן הקובץ"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "כתובות URL לא חוקיות שהתעלמו מהן: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "לפחות כתובת URL אחת ארוכה מ-255 תווים"
@@ -887,7 +887,7 @@ msgid "Close preview"
 msgstr "סגור תצוגה מקדימה"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "תצוגה מקדימה של טבלה"
@@ -1007,8 +1007,8 @@ msgstr "רק מבקרים בעלי אחד מהתפקידים האלה יכולי
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "החל באופן רקורסיבי (%{num})"
+msgstr[1] "החל באופן רקורסיבי (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1140,7 +1140,7 @@ msgid "Not CMS content"
 msgstr "לא תוכן CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "תצוגה מקדימה של הדף"
 
 msgid "Detail"
 msgstr "פרטים"
@@ -1328,7 +1328,7 @@ msgid "Uncategorized"
 msgstr "ללא קטגוריה"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "נשמר, הזן ערך חדש כדי להחליף אותו"
 
 msgid "General"
 msgstr "כללי"
@@ -1423,7 +1423,7 @@ msgid "Save & leave"
 msgstr "שמור ועזוב"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "בחר לפחות שני אלמנטים של טקסט, קוד או כותרת"
 
 msgid "Not available for this content element"
 msgstr "לא זמין עבור אלמנט תוכן זה"
@@ -1432,7 +1432,7 @@ msgid "Error splitting text"
 msgstr "שגיאה בפיצול הטקסט"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "האלמנט שונה במהלך הפיצול, פצל אותו שוב"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "אלמנטים ששונו במהלך השיפור נשמרו ללא שינוי"
@@ -1444,10 +1444,10 @@ msgid "Element is already shared"
 msgstr "האלמנט כבר משותף"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "האלמנט הוסר לפני שהשיתוף הסתיים"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "האלמנט שונה במהלך השיתוף, שתף אותו שוב"
 
 msgid "Unable to make element shared"
 msgstr "לא ניתן לשתף את האלמנט"
@@ -1456,13 +1456,13 @@ msgid "Element is not shared"
 msgstr "האלמנט אינו משותף"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "שגיאה באחזור האלמנט המשותף"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "האלמנט המשותף פורסם בהצלחה"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "האלמנט המשותף מתוזמן לפרסום ב-%{date}"
 
 msgid "Error publishing shared element"
 msgstr "שגיאה בפרסום אלמנט משותף"
@@ -1510,7 +1510,7 @@ msgid "File is required"
 msgstr "הקובץ נדרש"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "ערוך %{name}"
 
 msgid "name"
 msgstr "שם"
@@ -1519,22 +1519,22 @@ msgid "description"
 msgstr "תיאור"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "הגעת למספר התמונות המרבי"
 
 msgid "Map location"
 msgstr "מיקום במפה"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: לחץ על המפה כדי לקבוע את המיקום"
 
 msgid "Click the map to set the location"
 msgstr "לחץ על המפה כדי להגדיר את המיקום"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "התקרב"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "התרחק"
 
 msgid "Clear location"
 msgstr "נקה מיקום"
@@ -1582,10 +1582,10 @@ msgid "Link attribute"
 msgstr "מאפיין קישור"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "שגיאה בטעינת פרטי הקובץ"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "לא ניתן לקודד את הקנבס"
 
 msgid "Translate descriptions"
 msgstr "תרגם תיאורים"
@@ -1739,7 +1739,7 @@ msgid "Edited by me"
 msgstr "נערך על ידיי"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "טיוטות AI"
 
 msgid "languages"
 msgstr "שפות"
@@ -1855,7 +1855,7 @@ msgid "No languages"
 msgstr "ללא שפות"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "שגיאה באחזור תפקידי השרת"
 
 msgid "Error checking the session, please try again"
 msgstr "שגיאה בבדיקת ההפעלה, נסו שוב"
@@ -1909,7 +1909,7 @@ msgid "Sorry, something went wrong."
 msgstr "מצטערים, משהו השתבש."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "הבחירה גדולה מדי עבור הלוח"
 
 msgid "Permission denied"
 msgstr "הגישה נדחתה"
@@ -1938,7 +1938,7 @@ msgid "Users"
 msgstr "משתמשים"
 
 msgid "Settings"
-msgstr ""
+msgstr "הגדרות"
 
 msgid "Go to pages"
 msgstr "עבור לדפים"
@@ -1953,7 +1953,7 @@ msgid "Go to users"
 msgstr "עבור למשתמשים"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "עבור להגדרות"
 
 msgctxt "cs"
 msgid "main"
@@ -2029,11 +2029,11 @@ msgstr "תמונה ראשית"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "AI"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "ליבה"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2041,41 +2041,41 @@ msgstr "שפות"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "עומק הניווט"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "מספר הרמות המוצגות בתפריטי הניווט"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "תרגומים חסרים"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
-msgstr ""
+msgstr "דפים ללא גרסה בשפה הנוכחית מוסתרים או מוצגים בשפת המקור שלהם"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "הסתר"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "שפת המקור"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "איכות תמונה"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "איכות תמונות התצוגה המקדימה שנוצרות, באחוזים"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "ספק"
 
 msgctxt "fn"
 msgid "Model"
@@ -2083,59 +2083,59 @@ msgstr "דגם"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "מפתח API"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "כתיבה"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "סוכן"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "שיפור"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "תיאור"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "תרגום"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "מחיקה"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "יצירת תמונות"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "מילוי חכם"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "בידוד"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "צביעה מחדש"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "הרחבת תמונה"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "הגדלת רזולוציה"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "תמלול"
 
 msgctxt "ai"
 msgid "Done"
@@ -2249,26 +2249,37 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "עורך תוכן"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "מצב"
 
 msgid "Default"
+msgstr "ברירת מחדל"
+
+msgid "Unsaved"
+msgstr "לא נשמר"
+
+msgid "Invalid"
+msgstr "לא חוקי"
+
+msgid "Error fetching settings"
+msgstr "שגיאה באחזור ההגדרות"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"ההגדרות נשמרו, דפים שפורסמו יציגו את השינויים לאחר שתוקף המטמון שלהם יפוג"
+
+msgid "Error saving settings"
+msgstr "שגיאה בשמירת ההגדרות"
+
+msgid "No settings available"
+msgstr "אין הגדרות זמינות"
+
+msgid "No matching settings"
+msgstr "אין הגדרות תואמות"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "אפס לברירת המחדל"
 
 #~ msgid "Used by pages"
 #~ msgstr "בשימוש בדפים"

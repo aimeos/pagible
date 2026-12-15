@@ -17,7 +17,7 @@ msgid "Error transcribing file"
 msgstr "Помилка транскрибування файлу"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Потрібна цільова мова"
 
 msgid "Error translating texts"
 msgstr "Помилка перекладу текстів"
@@ -105,7 +105,7 @@ msgid "Add access value"
 msgstr "Додати значення доступу"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Значення доступу"
@@ -136,7 +136,7 @@ msgid "Purge"
 msgstr "Видалити назавжди"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Виберіть %{name}"
 
 msgid "No entries found"
 msgstr "Не знайдено жодного запису"
@@ -202,7 +202,7 @@ msgid "Close"
 msgstr "Закрити"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Що я можу для вас зробити?"
@@ -286,7 +286,7 @@ msgid "Content"
 msgstr "Вміст"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Конфлікти від %{editor}"
@@ -347,7 +347,7 @@ msgid "New"
 msgstr "Новий"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Команди"
@@ -382,7 +382,7 @@ msgid "Menu"
 msgstr "Меню"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Переглянути історію"
@@ -427,7 +427,7 @@ msgid "no"
 msgstr "ні"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Помилка завантаження відомостей"
 
 msgid "Error fetching references"
 msgstr "Помилка при отриманні посилань"
@@ -539,7 +539,7 @@ msgid "Create file"
 msgstr "Створити файл"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Завантажити файли"
 
 msgid "Upload file"
 msgstr "Завантажити файл"
@@ -612,7 +612,7 @@ msgid "Error downloading image"
 msgstr "Помилка завантаження зображення"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Помилка завантаження редактора зображень"
 
 msgid "Error editing image"
 msgstr "Помилка редагування зображення"
@@ -690,7 +690,7 @@ msgid "Upscale image"
 msgstr "Підвищити роздільну здатність зображення"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Масштаб %{factor}x"
 
 msgid "Download"
 msgstr "Завантажити"
@@ -699,7 +699,7 @@ msgid "Undo"
 msgstr "Відмінити"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Попередня зміна %{num}"
 
 msgid "Original"
 msgstr "Оригінал"
@@ -712,9 +712,9 @@ msgstr "Перегляд сітки"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%{name}: використано %{num} раз"
+msgstr[1] "%{name}: використано %{num} рази"
+msgstr[2] "%{name}: використано %{num} разів"
 
 msgid "Protect access"
 msgstr "Захистити доступ"
@@ -725,7 +725,7 @@ msgstr ""
 "сторінку з цим файлом"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Нічого перекладати"
 
 msgid "Transcriptions"
 msgstr "Транскрипції"
@@ -741,10 +741,10 @@ msgid "Transcribe file content"
 msgstr "Транскрибувати вміст файлу"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Пропущено неправильні URL-адреси: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Принаймні одна URL-адреса довша за 255 символів"
@@ -909,7 +909,7 @@ msgid "Close preview"
 msgstr "Закрити попередній перегляд"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Попередній перегляд таблиці"
@@ -1032,9 +1032,9 @@ msgstr "Переглядати сторінку можуть лише відві
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Застосувати рекурсивно (%{num})"
+msgstr[1] "Застосувати рекурсивно (%{num})"
+msgstr[2] "Застосувати рекурсивно (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1172,7 +1172,7 @@ msgid "Not CMS content"
 msgstr "Не вміст CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Попередній перегляд сторінки"
 
 msgid "Detail"
 msgstr "Детальна інформація"
@@ -1364,7 +1364,7 @@ msgid "Uncategorized"
 msgstr "Без категорії"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Збережено, введіть нове значення, щоб замінити його"
 
 msgid "General"
 msgstr "Загальне"
@@ -1461,7 +1461,7 @@ msgid "Save & leave"
 msgstr "Зберегти та вийти"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Виберіть щонайменше два текстові елементи, елементи коду або заголовки"
 
 msgid "Not available for this content element"
 msgstr "Недоступно для цього елемента вмісту"
@@ -1470,7 +1470,7 @@ msgid "Error splitting text"
 msgstr "Помилка при розділенні тексту"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Елемент було змінено під час розділення, розділіть його ще раз"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Елементи, змінені під час покращення, залишено без змін"
@@ -1482,10 +1482,12 @@ msgid "Element is already shared"
 msgstr "Елемент вже є спільним"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Елемент було видалено до завершення надання спільного доступу"
 
 msgid "The element was changed while sharing, please share it again"
 msgstr ""
+"Елемент було змінено під час надання спільного доступу, надайте спільний "
+"доступ ще раз"
 
 msgid "Unable to make element shared"
 msgstr "Не вдалося зробити елемент спільним"
@@ -1494,13 +1496,13 @@ msgid "Element is not shared"
 msgstr "Елемент не є спільним"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Помилка при отриманні спільного елемента"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Спільний елемент успішно опубліковано"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Публікацію спільного елемента заплановано на %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Помилка публікації спільного елемента"
@@ -1548,7 +1550,7 @@ msgid "File is required"
 msgstr "Файл обов'язковий"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Редагувати %{name}"
 
 msgid "name"
 msgstr "назва"
@@ -1557,22 +1559,22 @@ msgid "description"
 msgstr "опис"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Досягнуто максимальної кількості зображень"
 
 msgid "Map location"
 msgstr "Розташування на карті"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: натисніть на карту, щоб задати розташування"
 
 msgid "Click the map to set the location"
 msgstr "Натисніть на карту, щоб задати місцезнаходження"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Збільшити"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Зменшити"
 
 msgid "Clear location"
 msgstr "Очистити місцезнаходження"
@@ -1620,10 +1622,10 @@ msgid "Link attribute"
 msgstr "Атрибут посилання"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Помилка завантаження відомостей про файл"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Не вдалося закодувати полотно"
 
 msgid "Translate descriptions"
 msgstr "Перекласти описи"
@@ -1781,7 +1783,7 @@ msgid "Edited by me"
 msgstr "Відредаговано мною"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Чернетки ШІ"
 
 msgid "languages"
 msgstr "мови"
@@ -1900,7 +1902,7 @@ msgid "No languages"
 msgstr "Без мов"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Помилка отримання ролей бекенду"
 
 msgid "Error checking the session, please try again"
 msgstr "Помилка перевірки сеансу, спробуйте ще раз"
@@ -1960,7 +1962,7 @@ msgid "Sorry, something went wrong."
 msgstr "Вибачте, щось пішло не так."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Виділення завелике для буфера обміну"
 
 msgid "Permission denied"
 msgstr "У дозволі відмовлено"
@@ -1990,7 +1992,7 @@ msgid "Users"
 msgstr "Користувачі"
 
 msgid "Settings"
-msgstr ""
+msgstr "Налаштування"
 
 msgid "Go to pages"
 msgstr "Перейти до сторінок"
@@ -2005,7 +2007,7 @@ msgid "Go to users"
 msgstr "Перейти до користувачів"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Перейти до налаштувань"
 
 msgctxt "cs"
 msgid "main"
@@ -2081,11 +2083,11 @@ msgstr "Основне зображення"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "ШІ"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "основні"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2093,101 +2095,103 @@ msgstr "Мови"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Глибина навігації"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Кількість рівнів, що відображаються в меню навігації"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Відсутні переклади"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Сторінки без варіанта поточною мовою приховуються або відображаються мовою "
+"оригіналу"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Приховати"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Мова оригіналу"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Якість зображень"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Якість згенерованих зображень попереднього перегляду у відсотках"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Постачальник"
 
 msgctxt "fn"
 msgid "Model"
-msgstr ""
+msgstr "Модель"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "API-ключ"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "написання"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "агент"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "покращення"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "опис"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "переклад"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "видалення об'єктів"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "генерація"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "домальовування"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "видалення фону"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "перемальовування"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "розширення"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "збільшення"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "транскрипція"
 
 msgctxt "ai"
 msgid "Done"
@@ -2304,26 +2308,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Редактор"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "стан"
 
 msgid "Default"
+msgstr "За замовчуванням"
+
+msgid "Unsaved"
+msgstr "Не збережено"
+
+msgid "Invalid"
+msgstr "Неправильно"
+
+msgid "Error fetching settings"
+msgstr "Помилка отримання налаштувань"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Налаштування збережено, опубліковані сторінки покажуть зміни після "
+"закінчення терміну дії їхнього кешу"
+
+msgid "Error saving settings"
+msgstr "Помилка збереження налаштувань"
+
+msgid "No settings available"
+msgstr "Немає доступних налаштувань"
+
+msgid "No matching settings"
+msgstr "Немає відповідних налаштувань"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Скинути до типових"
 
 #~ msgid "Used by pages"
 #~ msgstr "Використовуються сторінками"

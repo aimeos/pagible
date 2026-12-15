@@ -1,10 +1,21 @@
+import { h } from 'vue'
 import SettingsView from '../../../js/views/SettingsView.vue'
 import NumberField from '../../../js/fields/Number.vue'
 import StringField from '../../../js/fields/String.vue'
 import { useMessageStore, useUserStore, useViewStack } from '../../../js/stores'
 
 const stubs = {
-  ListAppBar: { template: '<div />' },
+  // buttons emitting the filter values of the sidebar items
+  AsideList: {
+    props: ['content'],
+    emits: ['update:filter'],
+    render() {
+      return h('div', { class: 'aside-stub' }, this.content.flatMap((group) => group.items.map((item) => {
+        return h('button', { 'data-state': item.value.state ?? 'all', onClick: () => this.$emit('update:filter', { ...item.value }) }, item.count)
+      })))
+    }
+  },
+  ListAppBar: { template: '<div><slot /></div>' },
   Navigation: { template: '<div />' }
 }
 
@@ -37,6 +48,9 @@ const items = () => [
     true
   )
 ]
+
+// settings are closed after loading
+const expand = (key) => cy.get(`[data-key="${key}"] .v-expansion-panel-title`).click('left')
 
 function mountSettings(apollo = {}, perms = { 'setting:view': true, 'setting:save': true }, me = {}) {
   return cy
@@ -100,15 +114,54 @@ describe('SettingsView', () => {
       cy.get('[data-group="core"]').should('not.be.visible')
 
       // unsaved and invalid values are flagged on the tab of their group
+      expand('cms.ai.write')
       cy.get('[data-key="cms.ai.write"] [data-code="model"] textarea').type('-x')
       cy.get('[data-tab="ai"]').should('have.class', 'changed').and('have.class', 'error')
       cy.get('[data-tab="core"]').should('not.have.class', 'changed').and('not.have.class', 'error')
+      // and on the setting itself
+      cy.get('[data-key="cms.ai.write"]').should('have.class', 'changed').and('have.class', 'error')
+    })
+  })
+
+  it('shows the settings closed and expands them', () => {
+    mountSettings().then(() => {
+      cy.get('[data-key="cms.navdepth"] input').should('not.be.visible')
+      expand('cms.navdepth')
+      cy.get('[data-key="cms.navdepth"] input').should('be.visible')
+      cy.get('[data-key="cms.token"] input').should('not.be.visible')
+      expand('cms.navdepth')
+      cy.get('[data-key="cms.navdepth"] input').should('not.be.visible')
+    })
+  })
+
+  it('filters the settings by state and search term', () => {
+    mountSettings().then(() => {
+      cy.get('.aside-stub button').then((buttons) => {
+        const counts = Object.fromEntries([...buttons].map((button) => [button.dataset.state, button.textContent]))
+        expect(counts).to.deep.equal({ all: '3', custom: '2', default: '1', unsaved: '0', invalid: '0' })
+      })
+
+      cy.get('[data-state="custom"]').click()
+      cy.get('[data-key="cms.navdepth"]').should('be.visible')
+      cy.get('[data-key="cms.token"]').should('not.be.visible')
+
+      // groups without matching settings are hidden
+      cy.get('[data-state="unsaved"]').click()
+      cy.get('[data-tab]').should('not.exist')
+      cy.contains('No matching settings').should('be.visible')
+
+      cy.get('[data-state="all"]').click()
+      cy.get('.search input').type('TOK')
+      cy.get('[data-tab]').should('have.length', 1)
+      cy.get('[data-key="cms.token"]').should('be.visible')
+      cy.get('[data-key="cms.navdepth"]').should('not.be.visible')
     })
   })
 
   it('never shows secrets and keeps saved ones unless replaced or removed', () => {
     mountSettings().then((view) => {
       cy.get('[data-tab="ai"]').click()
+      expand('cms.ai.write')
       cy.get('[data-key="cms.ai.write"] [data-code="api_key"] input')
         .should('have.value', '')
         .and('have.attr', 'placeholder')
@@ -131,6 +184,7 @@ describe('SettingsView', () => {
     const mutate = cy.stub().resolves({ data: { saveCmsSettings: items() } })
 
     mountSettings({ mutate }).then((view) => {
+      expand('cms.token')
       cy.get('[data-key="cms.token"] input').type('secret')
       cy.get('[data-key="cms.navdepth"] .btn-reset').click()
       cy.get('[data-key="cms.navdepth"] .state').should('contain', 'Default')
@@ -152,6 +206,7 @@ describe('SettingsView', () => {
     const mutate = cy.stub().rejects(new Error('invalid'))
 
     mountSettings({ mutate }).then((view) => {
+      expand('cms.token')
       cy.get('[data-key="cms.token"] input').type('secret')
       cy.get('.btn-save').click()
 

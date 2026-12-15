@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Lỗi khi chép lời tệp"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Ngôn ngữ đích là bắt buộc"
 
 msgid "Error translating texts"
 msgstr "Lỗi trong quá trình dịch văn bản"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Thêm giá trị truy cập"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Giá trị truy cập"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Xóa vĩnh viễn"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Chọn %{name}"
 
 msgid "No entries found"
 msgstr "Không tìm thấy kết quả nào."
@@ -200,7 +200,7 @@ msgid "Close"
 msgstr "Đóng"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Tôi có thể giúp gì cho bạn?"
@@ -284,7 +284,7 @@ msgid "Content"
 msgstr "Nội dung"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Các xung đột từ %{editor}"
@@ -345,7 +345,7 @@ msgid "New"
 msgstr "Mới"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Lệnh"
@@ -375,7 +375,7 @@ msgid "Menu"
 msgstr "Menu"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Xem lịch sử"
@@ -420,7 +420,7 @@ msgid "no"
 msgstr "Không"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Lỗi khi tải chi tiết"
 
 msgid "Error fetching references"
 msgstr "Lỗi khi lấy các tham chiếu"
@@ -529,7 +529,7 @@ msgid "Create file"
 msgstr "Tạo tệp"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Tải lên tệp"
 
 msgid "Upload file"
 msgstr "Tải lên tệp"
@@ -601,7 +601,7 @@ msgid "Error downloading image"
 msgstr "Lỗi khi tải xuống hình ảnh"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Lỗi khi tải trình chỉnh sửa ảnh"
 
 msgid "Error editing image"
 msgstr "Lỗi khi chỉnh sửa hình ảnh"
@@ -679,7 +679,7 @@ msgid "Upscale image"
 msgstr "Tăng độ phân giải hình ảnh"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Phóng to %{factor}x"
 
 msgid "Download"
 msgstr "Tải xuống"
@@ -688,7 +688,7 @@ msgid "Undo"
 msgstr "Hoàn tác"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Chỉnh sửa trước %{num}"
 
 msgid "Original"
 msgstr "Bản gốc"
@@ -701,7 +701,7 @@ msgstr "Chế độ xem lưới"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
+msgstr[0] "%{name}: được dùng %{num} lần"
 
 msgid "Protect access"
 msgstr "Bảo vệ bằng quyền truy cập trang"
@@ -711,7 +711,7 @@ msgstr ""
 "Chỉ những khách truy cập được phép xem trang chứa tệp mới có thể tải xuống"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Không có gì để dịch"
 
 msgid "Transcriptions"
 msgstr "Bản chép lời"
@@ -727,10 +727,10 @@ msgid "Transcribe file content"
 msgstr "Chép lời nội dung tệp"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Đã bỏ qua các URL không hợp lệ: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Ít nhất một URL có độ dài vượt quá 255 ký tự."
@@ -884,7 +884,7 @@ msgid "Close preview"
 msgstr "Đóng bản xem trước"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Xem trước bảng"
@@ -1006,7 +1006,7 @@ msgstr "Chỉ khách truy cập có một trong các vai trò này mới có th�
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
+msgstr[0] "Áp dụng đệ quy (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1141,7 +1141,7 @@ msgid "Not CMS content"
 msgstr "Không phải nội dung CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Xem trước trang"
 
 msgid "Detail"
 msgstr "Chi tiết"
@@ -1332,7 +1332,7 @@ msgid "Uncategorized"
 msgstr "Chưa phân loại"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Đã lưu, nhập giá trị mới để thay thế"
 
 msgid "General"
 msgstr "Chung"
@@ -1429,7 +1429,7 @@ msgid "Save & leave"
 msgstr "Lưu và thoát"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Chọn ít nhất hai phần tử văn bản, mã hoặc tiêu đề"
 
 msgid "Not available for this content element"
 msgstr "Không khả dụng cho phần tử nội dung này."
@@ -1438,7 +1438,7 @@ msgid "Error splitting text"
 msgstr "Lỗi khi tách văn bản"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Phần tử đã bị thay đổi trong khi tách, vui lòng tách lại"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Các phần tử đã thay đổi trong quá trình tinh chỉnh được giữ nguyên"
@@ -1450,10 +1450,10 @@ msgid "Element is already shared"
 msgstr "Phần tử đã được dùng chung."
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Phần tử đã bị xóa trước khi chia sẻ hoàn tất"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Phần tử đã bị thay đổi trong khi chia sẻ, vui lòng chia sẻ lại"
 
 msgid "Unable to make element shared"
 msgstr "Không thể chuyển phần tử thành dùng chung"
@@ -1462,13 +1462,13 @@ msgid "Element is not shared"
 msgstr "Phần tử không phải là phần tử dùng chung"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Lỗi khi lấy phần tử dùng chung"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Phần tử dùng chung đã được xuất bản thành công"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Phần tử dùng chung được lên lịch xuất bản vào lúc %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Lỗi khi xuất bản phần tử dùng chung"
@@ -1516,7 +1516,7 @@ msgid "File is required"
 msgstr "Tệp là bắt buộc."
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Chỉnh sửa %{name}"
 
 msgid "name"
 msgstr "Tên"
@@ -1525,22 +1525,22 @@ msgid "description"
 msgstr "Mô tả"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Đã đạt số lượng hình ảnh tối đa"
 
 msgid "Map location"
 msgstr "Vị trí trên bản đồ"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Nhấp vào bản đồ để đặt vị trí"
 
 msgid "Click the map to set the location"
 msgstr "Nhấp vào bản đồ để đặt vị trí"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Phóng to"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Thu nhỏ"
 
 msgid "Clear location"
 msgstr "Xóa vị trí"
@@ -1588,10 +1588,10 @@ msgid "Link attribute"
 msgstr "Thuộc tính liên kết"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Lỗi khi tải chi tiết tệp"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Không thể mã hóa canvas"
 
 msgid "Translate descriptions"
 msgstr "Dịch mô tả"
@@ -1748,7 +1748,7 @@ msgid "Edited by me"
 msgstr "Do tôi chỉnh sửa"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Bản nháp AI"
 
 msgid "languages"
 msgstr "ngôn ngữ"
@@ -1861,7 +1861,7 @@ msgid "No languages"
 msgstr "Không có ngôn ngữ"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Lỗi khi lấy vai trò backend"
 
 msgid "Error checking the session, please try again"
 msgstr "Lỗi khi kiểm tra phiên, vui lòng thử lại"
@@ -1909,7 +1909,7 @@ msgid "Sorry, something went wrong."
 msgstr "Rất tiếc, đã xảy ra lỗi."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Vùng chọn quá lớn cho bộ nhớ tạm"
 
 msgid "Permission denied"
 msgstr "Quyền truy cập bị từ chối"
@@ -1937,7 +1937,7 @@ msgid "Users"
 msgstr "Người dùng"
 
 msgid "Settings"
-msgstr ""
+msgstr "Cài đặt"
 
 msgid "Go to pages"
 msgstr "Đi tới trang"
@@ -1952,7 +1952,7 @@ msgid "Go to users"
 msgstr "Đi tới người dùng"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Đi tới cài đặt"
 
 msgctxt "cs"
 msgid "main"
@@ -2028,11 +2028,11 @@ msgstr "Ảnh chính"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "AI"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "lõi"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2040,101 +2040,103 @@ msgstr "Ngôn ngữ"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Độ sâu điều hướng"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Số cấp hiển thị trong menu điều hướng"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Bản dịch còn thiếu"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Các trang không có biến thể ở ngôn ngữ hiện tại sẽ bị ẩn hoặc hiển thị bằng "
+"ngôn ngữ nguồn"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Ẩn"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Ngôn ngữ nguồn"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Chất lượng hình ảnh"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Chất lượng ảnh xem trước được tạo, tính theo phần trăm"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Nhà cung cấp"
 
 msgctxt "fn"
 msgid "Model"
-msgstr ""
+msgstr "Mô hình"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "Khóa API"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "viết"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "tác tử"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "tinh chỉnh"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "mô tả"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "dịch"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "xóa vật thể"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "tạo ảnh"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "tô vùng"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "tách nền"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "vẽ lại"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "mở rộng ảnh"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "tăng độ phân giải"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "chép lời"
 
 msgctxt "ai"
 msgid "Done"
@@ -2247,26 +2249,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Trình biên tập"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "trạng thái"
 
 msgid "Default"
+msgstr "Mặc định"
+
+msgid "Unsaved"
+msgstr "Chưa lưu"
+
+msgid "Invalid"
+msgstr "Không hợp lệ"
+
+msgid "Error fetching settings"
+msgstr "Lỗi khi lấy cài đặt"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Đã lưu cài đặt, các trang đã xuất bản sẽ hiển thị thay đổi sau khi bộ nhớ "
+"đệm hết hạn"
+
+msgid "Error saving settings"
+msgstr "Lỗi khi lưu cài đặt"
+
+msgid "No settings available"
+msgstr "Không có cài đặt nào"
+
+msgid "No matching settings"
+msgstr "Không có cài đặt phù hợp"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Đặt lại về mặc định"
 
 #~ msgid "Used by pages"
 #~ msgstr "Được trang sử dụng"

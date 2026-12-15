@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Fel vid transkribering av fil"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Målspråk krävs"
 
 msgid "Error translating texts"
 msgstr "Fel vid översättning av texter"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Lägg till åtkomstvärde"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Åtkomstvärde"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Radera permanent"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Välj %{name}"
 
 msgid "No entries found"
 msgstr "Inga poster hittades"
@@ -200,7 +200,7 @@ msgid "Close"
 msgstr "Stäng"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Vad kan jag göra för dig?"
@@ -284,7 +284,7 @@ msgid "Content"
 msgstr "Innehåll"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Konflikter från %{editor}"
@@ -345,7 +345,7 @@ msgid "New"
 msgstr "Ny"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Kommandon"
@@ -376,7 +376,7 @@ msgid "Menu"
 msgstr "Meny"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Visa historik"
@@ -421,7 +421,7 @@ msgid "no"
 msgstr "nej"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Fel vid inläsning av detaljer"
 
 msgid "Error fetching references"
 msgstr "Fel vid hämtning av referenser"
@@ -531,7 +531,7 @@ msgid "Create file"
 msgstr "Skapa fil"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Ladda upp filer"
 
 msgid "Upload file"
 msgstr "Ladda upp fil"
@@ -602,7 +602,7 @@ msgid "Error downloading image"
 msgstr "Fel vid nedladdning av bild"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Fel vid inläsning av bildredigeraren"
 
 msgid "Error editing image"
 msgstr "Fel vid redigering av bild"
@@ -680,7 +680,7 @@ msgid "Upscale image"
 msgstr "Öka bildens upplösning"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Skala %{factor}x"
 
 msgid "Download"
 msgstr "Ladda ner"
@@ -689,7 +689,7 @@ msgid "Undo"
 msgstr "Ångra"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Tidigare redigering %{num}"
 
 msgid "Original"
 msgstr "Original"
@@ -702,8 +702,8 @@ msgstr "Rutnätsvy"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: används %{num} gång"
+msgstr[1] "%{name}: används %{num} gånger"
 
 msgid "Protect access"
 msgstr "Skydda med sidåtkomst"
@@ -713,7 +713,7 @@ msgstr ""
 "Endast besökare som har behörighet att visa sidan med filen kan ladda ner den"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Inget att översätta"
 
 msgid "Transcriptions"
 msgstr "Transkriptioner"
@@ -728,10 +728,10 @@ msgid "Transcribe file content"
 msgstr "Transkribera filinnehåll"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Ignorerade ogiltiga URL:er: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Åtminstone en URL är längre än 255 tecken"
@@ -890,7 +890,7 @@ msgid "Close preview"
 msgstr "Stäng förhandsvisning"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Förhandsvisning av tabell"
@@ -1010,8 +1010,8 @@ msgstr "Endast besökare med en av dessa roller kan se sidan"
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Tillämpa rekursivt (%{num})"
+msgstr[1] "Tillämpa rekursivt (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1145,7 +1145,7 @@ msgid "Not CMS content"
 msgstr "Inte CMS-innehåll"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Förhandsvisning av sida"
 
 msgid "Detail"
 msgstr "Detalj"
@@ -1333,7 +1333,7 @@ msgid "Uncategorized"
 msgstr "Okategoriserad"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Sparat, ange ett nytt värde för att ersätta det"
 
 msgid "General"
 msgstr "Allmänt"
@@ -1431,7 +1431,7 @@ msgid "Save & leave"
 msgstr "Spara och lämna"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Välj minst två text-, kod- eller rubrikelement"
 
 msgid "Not available for this content element"
 msgstr "Ej tillgängligt för detta innehållselement"
@@ -1440,7 +1440,7 @@ msgid "Error splitting text"
 msgstr "Fel vid delning av text"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Elementet ändrades under uppdelningen, dela upp det igen"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Element som ändrades under förbättringen behölls oförändrade"
@@ -1452,10 +1452,10 @@ msgid "Element is already shared"
 msgstr "Elementet är redan delat"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Elementet togs bort innan delningen slutfördes"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Elementet ändrades under delningen, dela det igen"
 
 msgid "Unable to make element shared"
 msgstr "Kan inte göra elementet delat"
@@ -1464,13 +1464,13 @@ msgid "Element is not shared"
 msgstr "Elementet är inte delat"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Fel vid hämtning av delat element"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Det delade elementet har publicerats"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Det delade elementet är schemalagt för publicering %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Fel vid publicering av delat element"
@@ -1518,7 +1518,7 @@ msgid "File is required"
 msgstr "Fil krävs"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Redigera %{name}"
 
 msgid "name"
 msgstr "namn"
@@ -1527,22 +1527,22 @@ msgid "description"
 msgstr "beskrivning"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Maximalt antal bilder har uppnåtts"
 
 msgid "Map location"
 msgstr "Plats på kartan"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Klicka på kartan för att ange platsen"
 
 msgid "Click the map to set the location"
 msgstr "Klicka på kartan för att ange platsen"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Zooma in"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Zooma ut"
 
 msgid "Clear location"
 msgstr "Rensa plats"
@@ -1590,10 +1590,10 @@ msgid "Link attribute"
 msgstr "Länkattribut"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Fel vid inläsning av filinformation"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Arbetsytan kan inte kodas"
 
 msgid "Translate descriptions"
 msgstr "Översätt beskrivningar"
@@ -1748,7 +1748,7 @@ msgid "Edited by me"
 msgstr "Redigerad av mig"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "AI-utkast"
 
 msgid "languages"
 msgstr "språk"
@@ -1864,7 +1864,7 @@ msgid "No languages"
 msgstr "Inga språk"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Fel vid hämtning av backend-roller"
 
 msgid "Error checking the session, please try again"
 msgstr "Fel vid kontroll av sessionen, försök igen"
@@ -1918,7 +1918,7 @@ msgid "Sorry, something went wrong."
 msgstr "Tyvärr, något gick fel."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Markeringen är för stor för urklipp"
 
 msgid "Permission denied"
 msgstr "Behörighet nekad"
@@ -1947,7 +1947,7 @@ msgid "Users"
 msgstr "Användare"
 
 msgid "Settings"
-msgstr ""
+msgstr "Inställningar"
 
 msgid "Go to pages"
 msgstr "Gå till sidor"
@@ -1962,7 +1962,7 @@ msgid "Go to users"
 msgstr "Gå till användare"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Gå till inställningar"
 
 msgctxt "cs"
 msgid "main"
@@ -2038,11 +2038,11 @@ msgstr "Huvudbild"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "AI"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "kärna"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2050,101 +2050,103 @@ msgstr "Språk"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Navigeringsdjup"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Antal nivåer som visas i navigeringsmenyerna"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Saknade översättningar"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Sidor utan variant på det aktuella språket döljs eller visas på sitt "
+"källspråk"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Dölj"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Källspråk"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Bildkvalitet"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Kvalitet på genererade förhandsvisningsbilder i procent"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Leverantör"
 
 msgctxt "fn"
 msgid "Model"
-msgstr ""
+msgstr "Modell"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "API-nyckel"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "skrivande"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "agent"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "förbättring"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "beskrivning"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "översättning"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "radering"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "bildgenerering"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "ifyllnad"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "friläggning"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "ommålning"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "utvidgning"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "uppskalning"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "transkribering"
 
 msgctxt "ai"
 msgid "Done"
@@ -2259,26 +2261,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redigerare"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "status"
 
 msgid "Default"
+msgstr "Standard"
+
+msgid "Unsaved"
+msgstr "Osparad"
+
+msgid "Invalid"
+msgstr "Ogiltig"
+
+msgid "Error fetching settings"
+msgstr "Fel vid hämtning av inställningar"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Inställningarna har sparats, publicerade sidor visar ändringarna när deras "
+"cache har gått ut"
+
+msgid "Error saving settings"
+msgstr "Fel vid lagring av inställningar"
+
+msgid "No settings available"
+msgstr "Inga inställningar tillgängliga"
+
+msgid "No matching settings"
+msgstr "Inga matchande inställningar"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Återställ till standard"
 
 #~ msgid "Used by pages"
 #~ msgstr "Används av sidor"

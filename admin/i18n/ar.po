@@ -17,7 +17,7 @@ msgid "Error transcribing file"
 msgstr "خطأ في تحويل الملف إلى نص"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "اللغة الهدف مطلوبة"
 
 msgid "Error translating texts"
 msgstr "خطأ في ترجمة النصوص"
@@ -104,7 +104,7 @@ msgid "Add access value"
 msgstr "إضافة قيمة الوصول"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "قيمة الوصول"
@@ -135,7 +135,7 @@ msgid "Purge"
 msgstr "حذف نهائيًا"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "تحديد %{name}"
 
 msgid "No entries found"
 msgstr "لم يتم العثور على إدخالات"
@@ -201,7 +201,7 @@ msgid "Close"
 msgstr "إغلاق"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "ماذا يمكنني أن أفعل من أجلك؟"
@@ -285,7 +285,7 @@ msgid "Content"
 msgstr "المحتوى"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "التعارضات من %{editor}"
@@ -346,7 +346,7 @@ msgid "New"
 msgstr "جديد"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "الأوامر"
@@ -381,7 +381,7 @@ msgid "Menu"
 msgstr "القائمة"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "عرض السجل"
@@ -426,7 +426,7 @@ msgid "no"
 msgstr "لا"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "خطأ في تحميل التفاصيل"
 
 msgid "Error fetching references"
 msgstr "خطأ في جلب المراجع"
@@ -540,7 +540,7 @@ msgid "Create file"
 msgstr "إنشاء ملف"
 
 msgid "Upload files"
-msgstr ""
+msgstr "تحميل الملفات"
 
 msgid "Upload file"
 msgstr "تحميل الملف"
@@ -610,7 +610,7 @@ msgid "Error downloading image"
 msgstr "خطأ في تنزيل الصورة"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "خطأ في تحميل محرر الصور"
 
 msgid "Error editing image"
 msgstr "خطأ في تحرير الصورة"
@@ -688,7 +688,7 @@ msgid "Upscale image"
 msgstr "رفع دقة الصورة"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "تكبير %{factor}x"
 
 msgid "Download"
 msgstr "تنزيل"
@@ -697,7 +697,7 @@ msgid "Undo"
 msgstr "تراجع"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "التعديل السابق %{num}"
 
 msgid "Original"
 msgstr "الأصلي"
@@ -710,12 +710,12 @@ msgstr "عرض الشبكة"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "%{name}: استُخدم %{num} مرة"
+msgstr[1] "%{name}: استُخدم %{num} مرة"
+msgstr[2] "%{name}: استُخدم %{num} مرة"
+msgstr[3] "%{name}: استُخدم %{num} مرات"
+msgstr[4] "%{name}: استُخدم %{num} مرة"
+msgstr[5] "%{name}: استُخدم %{num} مرة"
 
 msgid "Protect access"
 msgstr "حماية بواسطة صلاحيات الوصول إلى الصفحة"
@@ -724,7 +724,7 @@ msgid "Only visitors allowed to view the page using the file can download it"
 msgstr "يمكن للزوار المسموح لهم بعرض الصفحة التي تحتوي على الملف تنزيله فقط"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "لا يوجد ما يُترجم"
 
 msgid "Transcriptions"
 msgstr "التفريغات النصية"
@@ -739,10 +739,10 @@ msgid "Transcribe file content"
 msgstr "تحويل محتوى الملف إلى نص"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "تم تجاهل عناوين URL غير الصالحة: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "عنوان URL واحد على الأقل أطول من 255 حرفاً"
@@ -925,7 +925,7 @@ msgid "Close preview"
 msgstr "إغلاق المعاينة"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "معاينة الجدول"
@@ -1049,12 +1049,12 @@ msgstr "يمكن فقط للزوار الذين لديهم أحد هذه الأ�
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "تطبيق بشكل متكرر (%{num})"
+msgstr[1] "تطبيق بشكل متكرر (%{num})"
+msgstr[2] "تطبيق بشكل متكرر (%{num})"
+msgstr[3] "تطبيق بشكل متكرر (%{num})"
+msgstr[4] "تطبيق بشكل متكرر (%{num})"
+msgstr[5] "تطبيق بشكل متكرر (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1195,7 +1195,7 @@ msgid "Not CMS content"
 msgstr "ليس محتوى نظام إدارة المحتوى"
 
 msgid "Page preview"
-msgstr ""
+msgstr "معاينة الصفحة"
 
 msgid "Detail"
 msgstr "التفاصيل"
@@ -1392,7 +1392,7 @@ msgid "Uncategorized"
 msgstr "غير مصنف"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "تم الحفظ، أدخل قيمة جديدة لاستبدالها"
 
 msgid "General"
 msgstr "عام"
@@ -1491,7 +1491,7 @@ msgid "Save & leave"
 msgstr "حفظ ومغادرة"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "حدد عنصرين على الأقل من النص أو الكود أو العناوين"
 
 msgid "Not available for this content element"
 msgstr "غير متوفر لعنصر المحتوى هذا"
@@ -1500,7 +1500,7 @@ msgid "Error splitting text"
 msgstr "خطأ في تقسيم النص"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "تم تغيير العنصر أثناء التقسيم، يرجى تقسيمه مرة أخرى"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "تم الإبقاء على العناصر التي تغيرت أثناء التحسين دون تغيير"
@@ -1512,10 +1512,10 @@ msgid "Element is already shared"
 msgstr "العنصر مشترك بالفعل"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "تمت إزالة العنصر قبل اكتمال المشاركة"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "تم تغيير العنصر أثناء المشاركة، يرجى مشاركته مرة أخرى"
 
 msgid "Unable to make element shared"
 msgstr "تعذر جعل العنصر مشتركًا"
@@ -1524,13 +1524,13 @@ msgid "Element is not shared"
 msgstr "العنصر غير مشترك"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "خطأ في جلب العنصر المشترك"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "تم نشر العنصر المشترك بنجاح"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "تمت جدولة نشر العنصر المشترك في %{date}"
 
 msgid "Error publishing shared element"
 msgstr "خطأ في نشر عنصر مشترك"
@@ -1578,7 +1578,7 @@ msgid "File is required"
 msgstr "الملف مطلوب"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "تحرير %{name}"
 
 msgid "name"
 msgstr "الاسم"
@@ -1587,22 +1587,22 @@ msgid "description"
 msgstr "الوصف"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "تم الوصول إلى الحد الأقصى لعدد الصور"
 
 msgid "Map location"
 msgstr "موقع الخريطة"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: انقر على الخريطة لتحديد الموقع"
 
 msgid "Click the map to set the location"
 msgstr "انقر على الخريطة لتحديد الموقع"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "تكبير"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "تصغير"
 
 msgid "Clear location"
 msgstr "مسح الموقع"
@@ -1650,10 +1650,10 @@ msgid "Link attribute"
 msgstr "سمة الرابط"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "خطأ في تحميل تفاصيل الملف"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "تعذر ترميز اللوحة"
 
 msgid "Translate descriptions"
 msgstr "ترجمة الأوصاف"
@@ -1818,7 +1818,7 @@ msgid "Edited by me"
 msgstr "تم التعديل بواسطتي"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "مسودات الذكاء الاصطناعي"
 
 msgid "languages"
 msgstr "اللغات"
@@ -1946,7 +1946,7 @@ msgid "No languages"
 msgstr "لا توجد لغات"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "خطأ في جلب أدوار الخادم"
 
 msgid "Error checking the session, please try again"
 msgstr "خطأ في التحقق من الجلسة، يرجى المحاولة مرة أخرى"
@@ -2024,7 +2024,7 @@ msgid "Sorry, something went wrong."
 msgstr "عذرًا، حدث خطأ ما."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "التحديد كبير جدًا بالنسبة للحافظة"
 
 msgid "Permission denied"
 msgstr "تم رفض الإذن"
@@ -2057,7 +2057,7 @@ msgid "Users"
 msgstr "المستخدمون"
 
 msgid "Settings"
-msgstr ""
+msgstr "الإعدادات"
 
 msgid "Go to pages"
 msgstr "الانتقال إلى الصفحات"
@@ -2072,7 +2072,7 @@ msgid "Go to users"
 msgstr "الانتقال إلى المستخدمين"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "الانتقال إلى الإعدادات"
 
 msgctxt "cs"
 msgid "main"
@@ -2148,11 +2148,11 @@ msgstr "صورة رئيسية"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "الذكاء الاصطناعي"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "الأساسية"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2160,41 +2160,41 @@ msgstr "اللغات"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "عمق التنقل"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "عدد المستويات المعروضة في قوائم التنقل"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "الترجمات المفقودة"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
-msgstr ""
+msgstr "الصفحات التي ليس لها نسخة باللغة الحالية تُخفى أو تُعرض بلغتها المصدر"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "إخفاء"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "اللغة المصدر"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "جودة الصورة"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "جودة صور المعاينة المُنشأة بالنسبة المئوية"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "المزوّد"
 
 msgctxt "fn"
 msgid "Model"
@@ -2202,59 +2202,59 @@ msgstr "الطراز"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "مفتاح API"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "الكتابة"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "الوكيل"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "التحسين"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "الوصف"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "الترجمة"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "المسح"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "توليد الصور"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "الملء الذكي"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "عزل الخلفية"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "إعادة التلوين"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "توسيع الصورة"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "رفع الدقة"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "التفريغ النصي"
 
 msgctxt "ai"
 msgid "Done"
@@ -2376,26 +2376,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "محرر المحتوى"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "الحالة"
 
 msgid "Default"
+msgstr "افتراضي"
+
+msgid "Unsaved"
+msgstr "غير محفوظ"
+
+msgid "Invalid"
+msgstr "غير صالح"
+
+msgid "Error fetching settings"
+msgstr "خطأ في جلب الإعدادات"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"تم حفظ الإعدادات، ستعرض الصفحات المنشورة التغييرات بعد انتهاء صلاحية ذاكرتها "
+"المؤقتة"
+
+msgid "Error saving settings"
+msgstr "خطأ في حفظ الإعدادات"
+
+msgid "No settings available"
+msgstr "لا توجد إعدادات متاحة"
+
+msgid "No matching settings"
+msgstr "لا توجد إعدادات مطابقة"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "إعادة التعيين إلى الافتراضي"
 
 #~ msgid "Used by pages"
 #~ msgstr "مستخدمة في الصفحات"

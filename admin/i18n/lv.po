@@ -17,7 +17,7 @@ msgid "Error transcribing file"
 msgstr "Kļūda, transkribējot failu"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Mērķa valoda ir obligāta"
 
 msgid "Error translating texts"
 msgstr "Kļūda, tulkojot tekstus"
@@ -104,7 +104,7 @@ msgid "Add access value"
 msgstr "Pievienot piekļuves vērtību"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Piekļuves vērtība"
@@ -135,7 +135,7 @@ msgid "Purge"
 msgstr "Dzēst neatgriezeniski"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Atlasīt %{name}"
 
 msgid "No entries found"
 msgstr "Nav atrasts neviens ieraksts"
@@ -201,7 +201,7 @@ msgid "Close"
 msgstr "Aizvērt"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Kā varu jums palīdzēt?"
@@ -285,7 +285,7 @@ msgid "Content"
 msgstr "Saturs"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Konflikti no „%{editor}“"
@@ -346,7 +346,7 @@ msgid "New"
 msgstr "Jauns"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Komandas"
@@ -381,7 +381,7 @@ msgid "Menu"
 msgstr "Izvēlne"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Skatīt vēsturi"
@@ -426,7 +426,7 @@ msgid "no"
 msgstr "nē"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Kļūda, ielādējot informāciju"
 
 msgid "Error fetching references"
 msgstr "Kļūda, ielādējot atsauces"
@@ -537,7 +537,7 @@ msgid "Create file"
 msgstr "Izveidot failu"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Augšupielādēt failus"
 
 msgid "Upload file"
 msgstr "Augšupielādēt failu"
@@ -609,7 +609,7 @@ msgid "Error downloading image"
 msgstr "Kļūda, lejupielādējot attēlu"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Kļūda, ielādējot attēlu redaktoru"
 
 msgid "Error editing image"
 msgstr "Kļūda, rediģējot attēlu"
@@ -687,7 +687,7 @@ msgid "Upscale image"
 msgstr "Palielināt attēla izšķirtspēju"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Mērogs %{factor}x"
 
 msgid "Download"
 msgstr "Lejupielādēt"
@@ -696,7 +696,7 @@ msgid "Undo"
 msgstr "Atsaukt"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Iepriekšējā izmaiņa %{num}"
 
 msgid "Original"
 msgstr "Oriģināls"
@@ -709,9 +709,9 @@ msgstr "Režģa skats"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%{name}: izmantots %{num} reizi"
+msgstr[1] "%{name}: izmantots %{num} reizes"
+msgstr[2] "%{name}: izmantots %{num} reižu"
 
 msgid "Protect access"
 msgstr "Aizsargāt ar lapas piekļuvi"
@@ -722,7 +722,7 @@ msgstr ""
 "šo failu"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Nav ko tulkot"
 
 msgid "Transcriptions"
 msgstr "Transkripcijas"
@@ -738,10 +738,10 @@ msgid "Transcribe file content"
 msgstr "Transkribēt faila saturu"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Ignorēti nederīgi URL: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Vismaz viens URL ir garāks par 255 rakstzīmēm"
@@ -907,7 +907,7 @@ msgid "Close preview"
 msgstr "Aizvērt priekšskatījumu"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Tabulas priekšskatījums"
@@ -1029,9 +1029,9 @@ msgstr "Lapu var skatīt tikai apmeklētāji ar kādu no šīm lomām"
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Lietot rekursīvi (%{num})"
+msgstr[1] "Lietot rekursīvi (%{num})"
+msgstr[2] "Lietot rekursīvi (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1170,7 +1170,7 @@ msgid "Not CMS content"
 msgstr "Nav CMS saturs"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Lapas priekšskatījums"
 
 msgid "Detail"
 msgstr "Detalizēta informācija"
@@ -1363,7 +1363,7 @@ msgid "Uncategorized"
 msgstr "Neklasificēts"
 
 msgid "Saved, enter a new value to replace it"
-msgstr ""
+msgstr "Saglabāts, ievadiet jaunu vērtību, lai to aizstātu"
 
 msgid "General"
 msgstr "Vispārīgi"
@@ -1461,7 +1461,7 @@ msgid "Save & leave"
 msgstr "Saglabāt un aiziet"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Atlasiet vismaz divus teksta, koda vai virsraksta elementus"
 
 msgid "Not available for this content element"
 msgstr "Nav pieejams šim satura elementam"
@@ -1470,7 +1470,7 @@ msgid "Error splitting text"
 msgstr "Kļūda, sadalot tekstu"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Elements tika mainīts sadalīšanas laikā, sadaliet to vēlreiz"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Uzlabošanas laikā mainītie elementi tika saglabāti nemainīti"
@@ -1482,10 +1482,10 @@ msgid "Element is already shared"
 msgstr "Elements jau ir koplietojams"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Elements tika noņemts pirms koplietošanas pabeigšanas"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Elements tika mainīts koplietošanas laikā, koplietojiet to vēlreiz"
 
 msgid "Unable to make element shared"
 msgstr "Nevar padarīt elementu koplietojamu"
@@ -1494,13 +1494,13 @@ msgid "Element is not shared"
 msgstr "Elements nav koplietojams"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Kļūda, ielādējot koplietojamo elementu"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Koplietojamais elements veiksmīgi publicēts"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Koplietojamais elements ieplānots publicēšanai %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Kļūda koplietojamā elementa publicēšanā"
@@ -1548,7 +1548,7 @@ msgid "File is required"
 msgstr "Fails ir obligāts"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Rediģēt %{name}"
 
 msgid "name"
 msgstr "nosaukums"
@@ -1557,22 +1557,22 @@ msgid "description"
 msgstr "apraksts"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Sasniegts maksimālais attēlu skaits"
 
 msgid "Map location"
 msgstr "Atrašanās vieta kartē"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: noklikšķiniet uz kartes, lai iestatītu atrašanās vietu"
 
 msgid "Click the map to set the location"
 msgstr "Noklikšķiniet uz kartes, lai iestatītu atrašanās vietu"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Tuvināt"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Tālināt"
 
 msgid "Clear location"
 msgstr "Notīrīt atrašanās vietu"
@@ -1620,10 +1620,10 @@ msgid "Link attribute"
 msgstr "Saites atribūts"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Kļūda, ielādējot faila informāciju"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Audeklu nevar kodēt"
 
 msgid "Translate descriptions"
 msgstr "Tulkot aprakstus"
@@ -1784,7 +1784,7 @@ msgid "Edited by me"
 msgstr "Manis rediģētie"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "MI melnraksti"
 
 msgid "languages"
 msgstr "valodas"
@@ -1903,7 +1903,7 @@ msgid "No languages"
 msgstr "Nav valodu"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Kļūda, ielādējot servera lomas"
 
 msgid "Error checking the session, please try again"
 msgstr "Kļūda, pārbaudot sesiju, lūdzu, mēģiniet vēlreiz"
@@ -1963,7 +1963,7 @@ msgid "Sorry, something went wrong."
 msgstr "Atvainojiet, kaut kas nogāja greizi."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Atlase ir pārāk liela starpliktuvei"
 
 msgid "Permission denied"
 msgstr "Atļauja liegta"
@@ -1993,7 +1993,7 @@ msgid "Users"
 msgstr "Lietotāji"
 
 msgid "Settings"
-msgstr ""
+msgstr "Iestatījumi"
 
 msgid "Go to pages"
 msgstr "Pāriet uz lapām"
@@ -2008,7 +2008,7 @@ msgid "Go to users"
 msgstr "Pāriet uz lietotājiem"
 
 msgid "Go to settings"
-msgstr ""
+msgstr "Pāriet uz iestatījumiem"
 
 msgctxt "cs"
 msgid "main"
@@ -2084,11 +2084,11 @@ msgstr "Galv. attēls"
 
 msgctxt "settings group"
 msgid "ai"
-msgstr ""
+msgstr "MI"
 
 msgctxt "settings group"
 msgid "core"
-msgstr ""
+msgstr "pamata"
 
 msgctxt "fn"
 msgid "Languages"
@@ -2096,41 +2096,43 @@ msgstr "Valodas"
 
 msgctxt "fn"
 msgid "Navigation depth"
-msgstr ""
+msgstr "Navigācijas dziļums"
 
 msgctxt "fh"
 msgid "Number of levels shown in the navigation menus"
-msgstr ""
+msgstr "Navigācijas izvēlnēs rādīto līmeņu skaits"
 
 msgctxt "fn"
 msgid "Missing translations"
-msgstr ""
+msgstr "Trūkstošie tulkojumi"
 
 msgctxt "fh"
 msgid ""
 "Pages without variant in the current language are hidden or shown in their "
 "source language"
 msgstr ""
+"Lapas bez varianta pašreizējā valodā tiek paslēptas vai rādītas to avota "
+"valodā"
 
 msgctxt "op"
 msgid "Hide"
-msgstr ""
+msgstr "Paslēpt"
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
+msgstr "Avota valoda"
 
 msgctxt "fn"
 msgid "Image quality"
-msgstr ""
+msgstr "Attēlu kvalitāte"
 
 msgctxt "fh"
 msgid "Quality of the generated preview images in percent"
-msgstr ""
+msgstr "Ģenerēto priekšskatījuma attēlu kvalitāte procentos"
 
 msgctxt "fn"
 msgid "Provider"
-msgstr ""
+msgstr "Pakalpojumu sniedzējs"
 
 msgctxt "fn"
 msgid "Model"
@@ -2138,59 +2140,59 @@ msgstr "Modelis"
 
 msgctxt "fn"
 msgid "API key"
-msgstr ""
+msgstr "API atslēga"
 
 msgctxt "fn"
 msgid "write"
-msgstr ""
+msgstr "rakstīšana"
 
 msgctxt "fn"
 msgid "agent"
-msgstr ""
+msgstr "aģents"
 
 msgctxt "fn"
 msgid "refine"
-msgstr ""
+msgstr "uzlabošana"
 
 msgctxt "fn"
 msgid "describe"
-msgstr ""
+msgstr "aprakstīšana"
 
 msgctxt "fn"
 msgid "translate"
-msgstr ""
+msgstr "tulkošana"
 
 msgctxt "fn"
 msgid "erase"
-msgstr ""
+msgstr "dzēšana"
 
 msgctxt "fn"
 msgid "imagine"
-msgstr ""
+msgstr "ģenerēšana"
 
 msgctxt "fn"
 msgid "inpaint"
-msgstr ""
+msgstr "aizpildīšana"
 
 msgctxt "fn"
 msgid "isolate"
-msgstr ""
+msgstr "izolēšana"
 
 msgctxt "fn"
 msgid "repaint"
-msgstr ""
+msgstr "pārkrāsošana"
 
 msgctxt "fn"
 msgid "uncrop"
-msgstr ""
+msgstr "paplašināšana"
 
 msgctxt "fn"
 msgid "upscale"
-msgstr ""
+msgstr "palielināšana"
 
 msgctxt "fn"
 msgid "transcribe"
-msgstr ""
+msgstr "transkribēšana"
 
 msgctxt "ai"
 msgid "Done"
@@ -2307,26 +2309,38 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redaktors"
 
-msgid "Error fetching settings"
-msgstr ""
-
-msgid "Settings saved"
-msgstr ""
-
-msgid "Error saving settings"
-msgstr ""
-
-msgid "Published pages show the changes after their cache expired"
-msgstr ""
-
-msgid "No settings available"
-msgstr ""
+msgid "state"
+msgstr "stāvoklis"
 
 msgid "Default"
+msgstr "Noklusējums"
+
+msgid "Unsaved"
+msgstr "Nesaglabāts"
+
+msgid "Invalid"
+msgstr "Nederīgs"
+
+msgid "Error fetching settings"
+msgstr "Kļūda, ielādējot iestatījumus"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
 msgstr ""
+"Iestatījumi saglabāti, publicētās lapas parādīs izmaiņas pēc to kešatmiņas "
+"derīguma beigām"
+
+msgid "Error saving settings"
+msgstr "Kļūda, saglabājot iestatījumus"
+
+msgid "No settings available"
+msgstr "Nav pieejamu iestatījumu"
+
+msgid "No matching settings"
+msgstr "Nav atbilstošu iestatījumu"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "Atiestatīt uz noklusējumu"
 
 #~ msgid "Used by pages"
 #~ msgstr "Izmanto lapas"

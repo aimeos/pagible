@@ -59,7 +59,7 @@ export const commands = {
   save: {
     scope: 'view',
     icon: mdiContentSave,
-    permission: ['page:save', 'file:save', 'element:save'],
+    permission: ['page:save', 'file:save', 'element:save', 'setting:save'],
     mod: true,
     key: ['s'],
     label: () => gettext.$gettext('Save changes')
