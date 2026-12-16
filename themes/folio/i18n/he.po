@@ -47,12 +47,6 @@ msgstr "העיר או האזור שבו אתה גר, למשל ברלין, גרמ
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "תמונה"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "תמונה ריבועית או אווטאר שלך המוצגים מתחת לפוסטים"

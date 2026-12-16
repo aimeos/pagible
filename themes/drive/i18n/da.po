@@ -17,12 +17,6 @@ msgstr "Køretøjsoplysninger med fotogalleri, pris, nøgleoplysninger, udstyr, 
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotos"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "Billeder af køretøjet; det første er vist i oversigten"
@@ -350,12 +344,6 @@ msgstr "Kilometer"
 msgctxt "op"
 msgid "Miles"
 msgstr "Miles"
-
-#. content.vehicle.badge
-#: schema.json
-msgctxt "fn"
-msgid "Badge"
-msgstr "Mærke"
 
 #. content.vehicle.badge
 #: schema.json

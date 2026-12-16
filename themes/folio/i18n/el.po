@@ -47,12 +47,6 @@ msgstr "Πόλη ή περιοχή όπου ζείτε, π.χ. Βερολίνο,
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "Φωτογραφία"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "Τετράγωνη φωτογραφία ή avatar σας κάτω από τα άρθρα"

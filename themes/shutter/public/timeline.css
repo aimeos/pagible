@@ -1,0 +1,116 @@
+/**
+ * Shutter Theme - Workflow from inquiry to delivery with numbered steps on a thin line
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.timeline .steps {
+    counter-reset: step;
+    display: grid;
+    gap: 2.25rem;
+    margin: 0;
+    padding: 0;
+}
+
+.timeline .steps.layout-vertical {
+    max-width: 46rem;
+    margin-inline: auto;
+}
+
+.timeline .step {
+    counter-increment: step;
+    position: relative;
+    min-height: 3rem;
+    margin: 0;
+    padding-top: 0.35rem;
+    padding-inline-start: 4.5rem;
+    list-style: none;
+}
+
+/* Thin line to the next step */
+.timeline .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 3.5rem;
+    bottom: -1.75rem;
+    inset-inline-start: 1.5rem;
+    border-inline-start: 1px solid var(--pico-muted-border-color);
+}
+
+.timeline .marker {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--pico-contrast);
+    border-radius: 50%;
+    color: var(--pico-contrast);
+    background: var(--pico-background-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.timeline .step:last-child .marker {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+}
+
+.timeline .marker::before {
+    content: counter(step);
+}
+
+.timeline .label {
+    margin: 0 0 0.35rem;
+    color: var(--pico-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.timeline .title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+    text-align: start;
+}
+
+.timeline .step .cms-text,
+.timeline .step .cms-text p {
+    margin-bottom: 0;
+    color: var(--pico-muted-color);
+}
+
+@media (min-width: 768px) {
+    .timeline .steps.layout-horizontal {
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: 2rem;
+        text-align: center;
+    }
+
+    .timeline .layout-horizontal .step {
+        padding-top: 4.5rem;
+        padding-inline-start: 0;
+    }
+
+    .timeline .layout-horizontal .marker {
+        inset-inline-start: calc(50% - 1.5rem);
+    }
+
+    .timeline .layout-horizontal .title {
+        text-align: center;
+    }
+
+    .timeline .layout-horizontal .step:not(:last-child)::before {
+        top: 1.5rem;
+        bottom: auto;
+        inset-inline: calc(50% + 2.25rem) calc(-50% + 0.25rem);
+        border-inline-start: 0;
+        border-top: 1px solid var(--pico-muted-border-color);
+    }
+}

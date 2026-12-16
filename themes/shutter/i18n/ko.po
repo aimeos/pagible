@@ -1,0 +1,461 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ko\n"
+
+#. content.showcase
+#: schema.json
+msgctxt "st"
+msgid "Photo showcase"
+msgstr "사진 쇼케이스"
+
+#. content.showcase
+#: schema.json
+msgctxt "sd"
+msgid "Full screen slideshow of crossfading photos with headline, text, buttons, frame counter and captions"
+msgstr "제목, 텍스트, 버튼, 프레임 카운터와 캡션이 포함된, 사진이 크로스페이드되는 전체 화면 슬라이드쇼"
+
+#. content.showcase.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the name or specialty of the photographer"
+msgstr "제목 위에 표시되는 짧은 문구, 예: 사진작가의 이름 또는 전문 분야"
+
+#. content.showcase.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the photos"
+msgstr "사진 위에 표시되는 메인 제목"
+
+#. content.showcase.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "제목 아래에 표시되는 짧은 소개 글"
+
+#. content.showcase.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos shown one after another, their descriptions are used as captions"
+msgstr "차례로 표시되는 사진, 설명은 캡션으로 사용됩니다"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fn"
+msgid "interval"
+msgstr "간격"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fh"
+msgid "How long each photo is shown before the next one fades in"
+msgstr "다음 사진이 페이드인되기 전까지 각 사진이 표시되는 시간"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "4 seconds"
+msgstr "4초"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "6 seconds"
+msgstr "6초"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "9 seconds"
+msgstr "9초"
+
+#. content.series
+#: schema.json
+msgctxt "st"
+msgid "Portfolio series"
+msgstr "포트폴리오 시리즈"
+
+#. content.series
+#: schema.json
+msgctxt "sd"
+msgid "Grid of photo series or projects with category, year and link, filterable by category"
+msgstr "카테고리, 연도, 링크가 포함된 사진 시리즈 또는 프로젝트 그리드, 카테고리별 필터 가능"
+
+#. content.series.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the portfolio"
+msgstr "포트폴리오 위에 표시되는 선택적 제목"
+
+#. content.series.items
+#: schema.json
+msgctxt "fn"
+msgid "Series"
+msgstr "시리즈"
+
+#. content.series.items
+#: schema.json
+msgctxt "fh"
+msgid "Photo series or projects of the portfolio"
+msgstr "포트폴리오의 사진 시리즈 또는 프로젝트"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fn"
+msgid "Cover photo"
+msgstr "커버 사진"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo representing the series"
+msgstr "시리즈를 대표하는 사진"
+
+#. content.series.items.title
+#: schema.json
+msgctxt "fh"
+msgid "Name of the series or project"
+msgstr "시리즈 또는 프로젝트 이름"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fn"
+msgid "category"
+msgstr "카테고리"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fh"
+msgid "Category used for the filter buttons, e.g. Portrait or Landscape"
+msgstr "필터 버튼에 사용되는 카테고리, 예: 인물 또는 풍경"
+
+#. content.series.items.year
+#. content.frame.year
+#: schema.json
+msgctxt "fn"
+msgid "year"
+msgstr "연도"
+
+#. content.series.items.year
+#: schema.json
+msgctxt "fh"
+msgid "Year or period the series was shot, e.g. 2025"
+msgstr "시리즈를 촬영한 연도 또는 기간, 예: 2025"
+
+#. content.series.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page showing the whole series"
+msgstr "시리즈 전체를 보여 주는 페이지"
+
+#. content.series.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the series in an even grid or as an editorial layout with alternating sizes"
+msgstr "시리즈를 균일한 그리드 또는 크기가 번갈아 바뀌는 에디토리얼 레이아웃으로 표시"
+
+#. content.series.layout
+#: schema.json
+msgctxt "op"
+msgid "Editorial"
+msgstr "에디토리얼"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fn"
+msgid "Category filter"
+msgstr "카테고리 필터"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fh"
+msgid "Show buttons to filter the series by category"
+msgstr "카테고리별로 시리즈를 필터링하는 버튼 표시"
+
+#. content.frame
+#: schema.json
+msgctxt "st"
+msgid "Featured photo"
+msgstr "대표 사진"
+
+#. content.frame
+#: schema.json
+msgctxt "sd"
+msgid "Single photo shown large with title, story and camera data like lens, settings and location"
+msgstr "제목, 스토리와 렌즈, 설정, 촬영 장소 등 카메라 정보와 함께 크게 표시되는 단일 사진"
+
+#. content.frame.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown in large size"
+msgstr "크게 표시되는 사진"
+
+#. content.frame.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the photo"
+msgstr "사진 제목"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fn"
+msgid "Story"
+msgstr "스토리"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fh"
+msgid "The story behind the photo"
+msgstr "사진에 담긴 이야기"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fn"
+msgid "camera"
+msgstr "카메라"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fh"
+msgid "Camera used, e.g. Leica M11"
+msgstr "사용한 카메라, 예: Leica M11"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fn"
+msgid "lens"
+msgstr "렌즈"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fh"
+msgid "Lens used, e.g. 35mm f/1.4"
+msgstr "사용한 렌즈, 예: 35mm f/1.4"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fn"
+msgid "settings"
+msgstr "설정"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fh"
+msgid "Exposure settings, e.g. f/2.8 · 1/250 s · ISO 200"
+msgstr "노출 설정, 예: f/2.8 · 1/250 s · ISO 200"
+
+#. content.frame.location
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photo was taken"
+msgstr "사진을 촬영한 장소"
+
+#. content.frame.year
+#: schema.json
+msgctxt "fh"
+msgid "Year the photo was taken"
+msgstr "사진을 촬영한 연도"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the photo across the full width or next to the story"
+msgstr "사진을 전체 너비로 또는 스토리 옆에 표시"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Full width"
+msgstr "전체 너비"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Photo and story side by side"
+msgstr "사진과 스토리 나란히"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "갤러리"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
+msgstr "전체 화면 라이트박스로 열리는 매스너리, 정렬 행 또는 필름 스트립 레이아웃의 사진과 동영상"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "갤러리 위에 표시되는 선택적 제목"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "사진 및 동영상"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "갤러리의 사진과 동영상, 설명은 캡션으로 표시됩니다"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
+msgstr "사진을 열, 같은 높이의 행 또는 가로로 스크롤되는 필름 스트립으로 표시"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "매스너리"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "정렬된 행"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Filmstrip"
+msgstr "필름 스트립"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "Photographer"
+msgstr "사진작가"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer or studio"
+msgstr "사진작가 또는 스튜디오 이름"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fn"
+msgid "specialty"
+msgstr "전문 분야"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fh"
+msgid "What you photograph, e.g. Portrait and wedding photography"
+msgstr "촬영 분야, 예: 인물 및 웨딩 사진"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fn"
+msgid "Portrait"
+msgstr "프로필 사진"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the photographer shown in the footer"
+msgstr "푸터에 표시되는 사진작가의 프로필 사진"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "소개"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the photographer shown in the footer"
+msgstr "푸터에 표시되는 사진작가 소개 한두 문장"
+
+#. config.studio.locality
+#: schema.json
+msgctxt "fh"
+msgid "City the photographer is based in"
+msgstr "사진작가가 활동하는 도시"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "국가"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fh"
+msgid "Country the photographer is based in"
+msgstr "사진작가가 활동하는 국가"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "예약 및 문의용 이메일 주소"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "국제 형식의 전화번호"
+
+#. config.studio.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or contact page, shown as a button in the header"
+msgstr "헤더에 버튼으로 표시되는 예약 또는 문의 페이지 링크"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fn"
+msgid "availability"
+msgstr "예약 가능 여부"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fh"
+msgid "Short note about free dates shown in the footer, e.g. Booking for spring 2027"
+msgstr "푸터에 표시되는 예약 가능 날짜 안내, 예: 2027년 봄 예약 접수 중"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "소셜 프로필"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the photographer, e.g. on Instagram or Behance"
+msgstr "사진작가의 프로필 링크, 예: Instagram 또는 Behance"
+
+#. config.studio.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "네트워크 이름, 예: 인스타그램"
+
+#. config.studio.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "프로필 링크"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme"
+msgstr "테마"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme-dark"
+msgstr "다크 테마"

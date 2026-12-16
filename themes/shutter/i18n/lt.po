@@ -1,0 +1,461 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: lt\n"
+
+#. content.showcase
+#: schema.json
+msgctxt "st"
+msgid "Photo showcase"
+msgstr "Nuotraukų vitrina"
+
+#. content.showcase
+#: schema.json
+msgctxt "sd"
+msgid "Full screen slideshow of crossfading photos with headline, text, buttons, frame counter and captions"
+msgstr "Viso ekrano skaidrių peržiūra su sklandžiai besikeičiančiomis nuotraukomis, antrašte, tekstu, mygtukais, kadrų skaitikliu ir nuotraukų aprašymais"
+
+#. content.showcase.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the name or specialty of the photographer"
+msgstr "Trumpa eilutė virš antraštės, pvz., fotografo vardas ar specializacija"
+
+#. content.showcase.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the photos"
+msgstr "Pagrindinė antraštė, rodoma ant nuotraukų"
+
+#. content.showcase.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "Trumpas įvadas po antrašte"
+
+#. content.showcase.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos shown one after another, their descriptions are used as captions"
+msgstr "Viena po kitos rodomos nuotraukos, jų aprašymai naudojami kaip antraštės"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fn"
+msgid "interval"
+msgstr "Intervalas"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fh"
+msgid "How long each photo is shown before the next one fades in"
+msgstr "Kiek laiko rodoma kiekviena nuotrauka, kol pasirodo kita"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "4 seconds"
+msgstr "4 sekundės"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "6 seconds"
+msgstr "6 sekundės"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "9 seconds"
+msgstr "9 sekundės"
+
+#. content.series
+#: schema.json
+msgctxt "st"
+msgid "Portfolio series"
+msgstr "Portfolio serijos"
+
+#. content.series
+#: schema.json
+msgctxt "sd"
+msgid "Grid of photo series or projects with category, year and link, filterable by category"
+msgstr "Nuotraukų serijų ar projektų tinklelis su kategorija, metais ir nuoroda, filtruojamas pagal kategoriją"
+
+#. content.series.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the portfolio"
+msgstr "Neprivaloma antraštė, rodoma virš portfolio"
+
+#. content.series.items
+#: schema.json
+msgctxt "fn"
+msgid "Series"
+msgstr "Serijos"
+
+#. content.series.items
+#: schema.json
+msgctxt "fh"
+msgid "Photo series or projects of the portfolio"
+msgstr "Portfolio nuotraukų serijos ar projektai"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fn"
+msgid "Cover photo"
+msgstr "Viršelio nuotrauka"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo representing the series"
+msgstr "Seriją reprezentuojanti nuotrauka"
+
+#. content.series.items.title
+#: schema.json
+msgctxt "fh"
+msgid "Name of the series or project"
+msgstr "Serijos ar projekto pavadinimas"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fn"
+msgid "category"
+msgstr "Kategorija"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fh"
+msgid "Category used for the filter buttons, e.g. Portrait or Landscape"
+msgstr "Filtro mygtukams naudojama kategorija, pvz., Portretas ar Peizažas"
+
+#. content.series.items.year
+#. content.frame.year
+#: schema.json
+msgctxt "fn"
+msgid "year"
+msgstr "Metai"
+
+#. content.series.items.year
+#: schema.json
+msgctxt "fh"
+msgid "Year or period the series was shot, e.g. 2025"
+msgstr "Metai ar laikotarpis, kai serija buvo nufotografuota, pvz., 2025"
+
+#. content.series.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page showing the whole series"
+msgstr "Puslapis su visa serija"
+
+#. content.series.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the series in an even grid or as an editorial layout with alternating sizes"
+msgstr "Rodyti serijas tolygiame tinklelyje arba žurnalo stiliaus išdėstyme su kintančiais dydžiais"
+
+#. content.series.layout
+#: schema.json
+msgctxt "op"
+msgid "Editorial"
+msgstr "Žurnalo stilius"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fn"
+msgid "Category filter"
+msgstr "Kategorijų filtras"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fh"
+msgid "Show buttons to filter the series by category"
+msgstr "Rodyti mygtukus serijoms filtruoti pagal kategoriją"
+
+#. content.frame
+#: schema.json
+msgctxt "st"
+msgid "Featured photo"
+msgstr "Išskirtinė nuotrauka"
+
+#. content.frame
+#: schema.json
+msgctxt "sd"
+msgid "Single photo shown large with title, story and camera data like lens, settings and location"
+msgstr "Viena didelė nuotrauka su pavadinimu, istorija ir fotoaparato duomenimis, pvz., objektyvu, nustatymais ir vieta"
+
+#. content.frame.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown in large size"
+msgstr "Dideliu formatu rodoma nuotrauka"
+
+#. content.frame.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the photo"
+msgstr "Nuotraukos pavadinimas"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fn"
+msgid "Story"
+msgstr "Istorija"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fh"
+msgid "The story behind the photo"
+msgstr "Istorija, slypinti už nuotraukos"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fn"
+msgid "camera"
+msgstr "Fotoaparatas"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fh"
+msgid "Camera used, e.g. Leica M11"
+msgstr "Naudotas fotoaparatas, pvz., Leica M11"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fn"
+msgid "lens"
+msgstr "Objektyvas"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fh"
+msgid "Lens used, e.g. 35mm f/1.4"
+msgstr "Naudotas objektyvas, pvz., 35mm f/1.4"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fn"
+msgid "settings"
+msgstr "Nustatymai"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fh"
+msgid "Exposure settings, e.g. f/2.8 · 1/250 s · ISO 200"
+msgstr "Ekspozicijos nustatymai, pvz., f/2.8 · 1/250 s · ISO 200"
+
+#. content.frame.location
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photo was taken"
+msgstr "Vieta, kur nuotrauka buvo padaryta"
+
+#. content.frame.year
+#: schema.json
+msgctxt "fh"
+msgid "Year the photo was taken"
+msgstr "Metai, kai nuotrauka buvo padaryta"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the photo across the full width or next to the story"
+msgstr "Rodyti nuotrauką per visą plotį arba šalia istorijos"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Full width"
+msgstr "Per visą plotį"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Photo and story side by side"
+msgstr "Nuotrauka ir istorija greta"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Galerija"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
+msgstr "Nuotraukos ir vaizdo įrašai „masonry“ tinklelio, išlygintų eilučių arba filmo juostos išdėstymu, atidaromi viso ekrano peržiūros lange"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Neprivaloma antraštė, rodoma virš galerijos"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Nuotraukos ir vaizdo įrašai"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Galerijos nuotraukos ir vaizdo įrašai, jų aprašymai rodomi kaip antraštės"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
+msgstr "Rodyti nuotraukas stulpeliais, vienodo aukščio eilutėmis arba kaip horizontaliai slenkančią filmo juostą"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Masonry"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "Išlygintos eilutės"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Filmstrip"
+msgstr "Filmo juosta"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "Photographer"
+msgstr "Fotografas"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer or studio"
+msgstr "Fotografo ar studijos pavadinimas"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fn"
+msgid "specialty"
+msgstr "Specializacija"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fh"
+msgid "What you photograph, e.g. Portrait and wedding photography"
+msgstr "Ką fotografuojate, pvz., portretų ir vestuvių fotografija"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fn"
+msgid "Portrait"
+msgstr "Portretas"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the photographer shown in the footer"
+msgstr "Fotografo portretas, rodomas poraštėje"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "Biografija"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the photographer shown in the footer"
+msgstr "Vienas ar du sakiniai apie fotografą, rodomi poraštėje"
+
+#. config.studio.locality
+#: schema.json
+msgctxt "fh"
+msgid "City the photographer is based in"
+msgstr "Miestas, kuriame dirba fotografas"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "Šalis"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fh"
+msgid "Country the photographer is based in"
+msgstr "Šalis, kurioje dirba fotografas"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "El. pašto adresas rezervacijoms ir klausimams"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "Telefono numeris tarptautiniu formatu"
+
+#. config.studio.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or contact page, shown as a button in the header"
+msgstr "Nuoroda į rezervacijos ar kontaktų puslapį, rodoma kaip mygtukas puslapio viršuje"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fn"
+msgid "availability"
+msgstr "Laisvi terminai"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fh"
+msgid "Short note about free dates shown in the footer, e.g. Booking for spring 2027"
+msgstr "Trumpa pastaba apie laisvas datas, rodoma poraštėje, pvz., Priimamos rezervacijos 2027 m. pavasariui"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "Socialiniai profiliai"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the photographer, e.g. on Instagram or Behance"
+msgstr "Nuorodos į fotografo profilius, pvz., „Instagram“ ar „Behance“"
+
+#. config.studio.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "Tinklo pavadinimas, pvz., „Instagram“"
+
+#. config.studio.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "Nuoroda į profilį"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme"
+msgstr "Tema"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme-dark"
+msgstr "Tamsi tema"

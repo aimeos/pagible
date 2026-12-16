@@ -1,0 +1,183 @@
+/**
+ * Shutter Theme - Service and project cards with tall photos
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cards .card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 2.5rem 2rem;
+}
+
+.cards .card-item {
+    display: flex;
+    flex-direction: column;
+}
+
+main .cards .card-list.layout-cards .card-item {
+    overflow: hidden;
+    border-radius: calc(var(--pico-border-radius) * 2);
+    background: var(--pico-card-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+}
+
+.cards .card-item picture,
+.cards .card-item .card-image {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--pico-muted-background-color);
+}
+
+.cards .card-item .card-image picture {
+    border-radius: 0;
+}
+
+.cards .card-item img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cards .card-list.layout-cards .card-item img {
+        transition: transform 0.7s ease;
+    }
+
+    .cards .card-list.layout-cards .card-item:hover img {
+        transform: scale(1.05);
+    }
+}
+
+.cards .card-text {
+    flex-grow: 1;
+    padding: 1.75rem 1.75rem 2rem;
+}
+
+.cards .card-text .title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+}
+
+.cards .card-text .title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.cards .card-text .title a:hover {
+    color: var(--pico-primary);
+}
+
+.cards .card-text .cms-text {
+    color: var(--pico-muted-color);
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.cards .card-text .cms-text strong {
+    color: var(--pico-contrast);
+}
+
+.cards .card-text .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+/* Cards without images get a camera icon on top */
+
+main .cards .card-list.layout-cards .card-item:not(:has(picture, .card-image)) .card-text::before {
+    content: "";
+    display: block;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 1.25rem;
+    background-color: var(--pico-primary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z'/%3E%3Cpath d='M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z'/%3E%3Cpath d='M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Badges and figures: free-standing logos and large numbers */
+
+.cards .card-list:is(.layout-badges, .layout-figures) {
+    width: 100%;
+    text-align: center;
+}
+
+.cards .card-list.layout-badges {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 2rem 1.5rem;
+}
+
+.cards .card-list.layout-figures {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 2.5rem 2rem;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item {
+    display: block;
+    padding: 0;
+    border: none;
+    color: inherit;
+    background: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-text {
+    margin: 0;
+    padding: 0;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item :is(picture, .card-image) {
+    display: block;
+    aspect-ratio: auto;
+    height: auto;
+    margin: 0 0 0.75rem;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .card-item img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 4rem;
+    margin-inline: auto;
+    object-fit: contain;
+    transform: none;
+}
+
+.cards .card-list.layout-badges .title {
+    margin: 0 0 0.25rem;
+    font-size: 1.3rem;
+}
+
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text,
+.cards .card-list:is(.layout-badges, .layout-figures) .cms-text p {
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.9rem;
+}
+
+.cards .card-list.layout-figures .card-item img {
+    height: 2.5rem;
+}
+
+/* Figures on ocean teal circles */
+.cards .card-list.layout-figures .title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 8.5rem;
+    height: 8.5rem;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    color: var(--pico-secondary-inverse);
+    background: var(--pico-secondary);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1;
+}
+
+.cards .card-list.layout-figures .title a {
+    color: inherit;
+    text-decoration: none;
+}

@@ -47,12 +47,6 @@ msgstr "Kaupunki tai alue, jossa asut, esim. Berliini, Saksa"
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "Kuva"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "Neliön muotoinen kuva tai avatar kirjoitusten alla"

@@ -47,12 +47,6 @@ msgstr "Thành phố hoặc khu vực bạn sống, ví dụ Berlin, Đức"
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "Ảnh"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "Ảnh vuông hoặc avatar của bạn hiển thị dưới bài viết"

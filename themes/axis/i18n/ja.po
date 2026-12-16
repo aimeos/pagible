@@ -17,12 +17,6 @@ msgstr "プロジェクト詳細ページ向けの建築プロジェクト。画
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "写真"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "プロジェクトの写真、パース、図面。最初の画像がポートフォリオに表示されます"

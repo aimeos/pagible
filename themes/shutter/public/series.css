@@ -1,0 +1,234 @@
+/**
+ * Shutter Theme - Portfolio series as a contact sheet grid or an editorial layout with viewfinder corners on hover
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.series-head {
+    max-width: 46rem;
+    margin-bottom: 2.5rem;
+}
+
+.series-head h2 {
+    margin-bottom: 1rem;
+}
+
+.series-head .cms-text {
+    color: var(--pico-muted-color);
+}
+
+/* Category filter as quiet text buttons */
+
+.series-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+}
+
+.series-filter[hidden] {
+    display: none;
+}
+
+.series-filter button {
+    position: relative;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0;
+    border: 0;
+    border-radius: 0;
+    color: var(--pico-muted-color);
+    background: transparent;
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.series-filter button:hover,
+.series-filter button:focus-visible,
+.series-filter button.active {
+    color: var(--pico-contrast);
+    background: transparent;
+}
+
+.series-filter button.active::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1rem;
+    height: 1px;
+    background: var(--pico-primary);
+}
+
+/* Shared item styles */
+
+.series-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+}
+
+.series-item {
+    margin: 0;
+    list-style: none;
+}
+
+.series-item[hidden] {
+    display: none;
+}
+
+.series-item > a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.series-item figure {
+    position: relative;
+    margin: 0 0 1rem;
+    overflow: hidden;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-muted-background-color);
+}
+
+.series-item picture {
+    display: block;
+}
+
+.series-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+/* Viewfinder corners shown while hovering a photo */
+.series-item figure::after {
+    content: "";
+    position: absolute;
+    inset: 1rem;
+    background:
+        linear-gradient(#FFFFFF, #FFFFFF) top left / 1.5rem 1px no-repeat,
+        linear-gradient(#FFFFFF, #FFFFFF) top left / 1px 1.5rem no-repeat,
+        linear-gradient(#FFFFFF, #FFFFFF) top right / 1.5rem 1px no-repeat,
+        linear-gradient(#FFFFFF, #FFFFFF) top right / 1px 1.5rem no-repeat,
+        linear-gradient(#FFFFFF, #FFFFFF) bottom left / 1.5rem 1px no-repeat,
+        linear-gradient(#FFFFFF, #FFFFFF) bottom left / 1px 1.5rem no-repeat,
+        linear-gradient(#FFFFFF, #FFFFFF) bottom right / 1.5rem 1px no-repeat,
+        linear-gradient(#FFFFFF, #FFFFFF) bottom right / 1px 1.5rem no-repeat;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.series-item .frame-no {
+    position: absolute;
+    inset-block-end: 1.5rem;
+    inset-inline-end: 1.5rem;
+    color: #FFFFFF;
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-shadow: 0 0 0.75rem #0A0A0A99;
+    opacity: 0;
+}
+
+.series-item > a:is(:hover, :focus-visible) figure::after,
+.series-item > a:is(:hover, :focus-visible) .frame-no {
+    opacity: 1;
+}
+
+.series-item > a:is(:hover, :focus-visible) img {
+    transform: scale(1.03);
+}
+
+.series-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+
+.series-title {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+}
+
+.series-item > a:is(:hover, :focus-visible) .series-title {
+    color: var(--pico-primary);
+}
+
+.series-info {
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .series-item img {
+        transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .series-item figure::after,
+    .series-item .frame-no,
+    .series-title {
+        transition: opacity 0.3s ease, color 0.2s ease;
+    }
+}
+
+/* Grid: even contact sheet of portrait frames */
+
+@media (min-width: 576px) {
+    .series-list.layout-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .series-list.layout-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 3.5rem 2rem;
+    }
+}
+
+/* Editorial: alternating large landscape and offset portrait frames */
+
+@media (min-width: 768px) {
+    .series-list.layout-editorial {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: clamp(3rem, 7vw, 6rem) 2rem;
+    }
+
+    .layout-editorial .series-item:nth-child(4n + 1) {
+        grid-column: 1 / span 7;
+    }
+
+    .layout-editorial .series-item:nth-child(4n + 2) {
+        grid-column: 9 / span 4;
+        margin-top: clamp(4rem, 12vw, 10rem);
+    }
+
+    .layout-editorial .series-item:nth-child(4n + 3) {
+        grid-column: 2 / span 4;
+    }
+
+    .layout-editorial .series-item:nth-child(4n) {
+        grid-column: 7 / span 6;
+        margin-top: clamp(-6rem, -8vw, -3rem);
+    }
+
+    .layout-editorial .series-item:is(:nth-child(4n + 1), :nth-child(4n)) img {
+        aspect-ratio: 3 / 2;
+    }
+}

@@ -17,12 +17,6 @@ msgstr "مشروع معماري مع معرض صور وبطاقة بيانات �
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "الصور"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "صور أو تصاميم مرئية أو مخططات للمشروع، وتظهر الصورة الأولى في معرض الأعمال"

@@ -47,12 +47,6 @@ msgstr "Град или регион у којем живите, нпр. Бер�
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "Фото"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "Квадратна фотографија или аватар од вас приказан испод објава"

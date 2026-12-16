@@ -17,12 +17,6 @@ msgstr "پروژهٔ معماری با گالری تصاویر، جدول مشخ
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "عکس‌ها"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "عکس‌ها، رندرها یا نقشه‌های پروژه؛ نخستین مورد در نمونه‌کارها نمایش داده می‌شود"

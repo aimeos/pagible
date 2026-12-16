@@ -1,0 +1,461 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: th\n"
+
+#. content.showcase
+#: schema.json
+msgctxt "st"
+msgid "Photo showcase"
+msgstr "โชว์เคสภาพถ่าย"
+
+#. content.showcase
+#: schema.json
+msgctxt "sd"
+msgid "Full screen slideshow of crossfading photos with headline, text, buttons, frame counter and captions"
+msgstr "สไลด์โชว์แบบเต็มหน้าจอพร้อมภาพที่ค่อยๆ เปลี่ยนผ่าน หัวข้อ ข้อความ ปุ่ม ตัวนับเฟรม และคำบรรยายภาพ"
+
+#. content.showcase.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the name or specialty of the photographer"
+msgstr "บรรทัดสั้นๆ ที่แสดงเหนือหัวข้อ เช่น ชื่อหรือความเชี่ยวชาญของช่างภาพ"
+
+#. content.showcase.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the photos"
+msgstr "หัวข้อหลักที่แสดงบนภาพถ่าย"
+
+#. content.showcase.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "คำโปรยสั้น ๆ ใต้หัวข้อ"
+
+#. content.showcase.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos shown one after another, their descriptions are used as captions"
+msgstr "ภาพถ่ายที่แสดงต่อกันทีละภาพ โดยใช้คำอธิบายเป็นคำบรรยายภาพ"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fn"
+msgid "interval"
+msgstr "ระยะเวลา"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fh"
+msgid "How long each photo is shown before the next one fades in"
+msgstr "ระยะเวลาที่แสดงแต่ละภาพก่อนที่ภาพถัดไปจะค่อยๆ ปรากฏขึ้น"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "4 seconds"
+msgstr "4 วินาที"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "6 seconds"
+msgstr "6 วินาที"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "9 seconds"
+msgstr "9 วินาที"
+
+#. content.series
+#: schema.json
+msgctxt "st"
+msgid "Portfolio series"
+msgstr "ชุดผลงานพอร์ตโฟลิโอ"
+
+#. content.series
+#: schema.json
+msgctxt "sd"
+msgid "Grid of photo series or projects with category, year and link, filterable by category"
+msgstr "ตารางชุดภาพถ่ายหรือโปรเจกต์พร้อมหมวดหมู่ ปี และลิงก์ ที่กรองตามหมวดหมู่ได้"
+
+#. content.series.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the portfolio"
+msgstr "หัวข้อเสริมที่แสดงเหนือพอร์ตโฟลิโอ"
+
+#. content.series.items
+#: schema.json
+msgctxt "fn"
+msgid "Series"
+msgstr "ชุดภาพ"
+
+#. content.series.items
+#: schema.json
+msgctxt "fh"
+msgid "Photo series or projects of the portfolio"
+msgstr "ชุดภาพถ่ายหรือโปรเจกต์ในพอร์ตโฟลิโอ"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fn"
+msgid "Cover photo"
+msgstr "ภาพปก"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo representing the series"
+msgstr "ภาพที่เป็นตัวแทนของชุดภาพ"
+
+#. content.series.items.title
+#: schema.json
+msgctxt "fh"
+msgid "Name of the series or project"
+msgstr "ชื่อชุดภาพหรือโปรเจกต์"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fn"
+msgid "category"
+msgstr "หมวดหมู่"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fh"
+msgid "Category used for the filter buttons, e.g. Portrait or Landscape"
+msgstr "หมวดหมู่ที่ใช้กับปุ่มตัวกรอง เช่น ภาพบุคคล หรือ ภาพทิวทัศน์"
+
+#. content.series.items.year
+#. content.frame.year
+#: schema.json
+msgctxt "fn"
+msgid "year"
+msgstr "ปี"
+
+#. content.series.items.year
+#: schema.json
+msgctxt "fh"
+msgid "Year or period the series was shot, e.g. 2025"
+msgstr "ปีหรือช่วงเวลาที่ถ่ายชุดภาพ เช่น 2025"
+
+#. content.series.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page showing the whole series"
+msgstr "หน้าที่แสดงชุดภาพทั้งหมด"
+
+#. content.series.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the series in an even grid or as an editorial layout with alternating sizes"
+msgstr "แสดงชุดภาพในตารางที่เท่ากัน หรือในเลย์เอาต์แบบนิตยสารที่มีขนาดสลับกัน"
+
+#. content.series.layout
+#: schema.json
+msgctxt "op"
+msgid "Editorial"
+msgstr "แบบนิตยสาร"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fn"
+msgid "Category filter"
+msgstr "ตัวกรองหมวดหมู่"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fh"
+msgid "Show buttons to filter the series by category"
+msgstr "แสดงปุ่มสำหรับกรองชุดภาพตามหมวดหมู่"
+
+#. content.frame
+#: schema.json
+msgctxt "st"
+msgid "Featured photo"
+msgstr "ภาพเด่น"
+
+#. content.frame
+#: schema.json
+msgctxt "sd"
+msgid "Single photo shown large with title, story and camera data like lens, settings and location"
+msgstr "ภาพเดี่ยวขนาดใหญ่พร้อมชื่อ เรื่องราว และข้อมูลการถ่าย เช่น เลนส์ การตั้งค่า และสถานที่"
+
+#. content.frame.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown in large size"
+msgstr "ภาพที่แสดงในขนาดใหญ่"
+
+#. content.frame.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the photo"
+msgstr "ชื่อภาพ"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fn"
+msgid "Story"
+msgstr "เรื่องราว"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fh"
+msgid "The story behind the photo"
+msgstr "เรื่องราวเบื้องหลังภาพ"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fn"
+msgid "camera"
+msgstr "กล้อง"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fh"
+msgid "Camera used, e.g. Leica M11"
+msgstr "กล้องที่ใช้ เช่น Leica M11"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fn"
+msgid "lens"
+msgstr "เลนส์"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fh"
+msgid "Lens used, e.g. 35mm f/1.4"
+msgstr "เลนส์ที่ใช้ เช่น 35mm f/1.4"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fn"
+msgid "settings"
+msgstr "การตั้งค่า"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fh"
+msgid "Exposure settings, e.g. f/2.8 · 1/250 s · ISO 200"
+msgstr "การตั้งค่าการรับแสง เช่น f/2.8 · 1/250 s · ISO 200"
+
+#. content.frame.location
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photo was taken"
+msgstr "สถานที่ที่ถ่ายภาพ"
+
+#. content.frame.year
+#: schema.json
+msgctxt "fh"
+msgid "Year the photo was taken"
+msgstr "ปีที่ถ่ายภาพ"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the photo across the full width or next to the story"
+msgstr "แสดงภาพแบบเต็มความกว้างหรือข้างเรื่องราว"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Full width"
+msgstr "เต็มความกว้าง"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Photo and story side by side"
+msgstr "ภาพและเรื่องราวเคียงข้างกัน"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "แกลเลอรี"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
+msgstr "ภาพถ่ายและวิดีโอในเลย์เอาต์แบบเรียงอิฐ แถวความสูงเท่ากัน หรือแถบฟิล์ม ที่เปิดในไลต์บ็อกซ์แบบเต็มหน้าจอ"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "หัวข้อเสริมที่แสดงเหนือแกลเลอรี"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "ภาพถ่ายและวิดีโอ"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "ภาพถ่ายและวิดีโอในแกลเลอรี คำอธิบายของแต่ละรายการจะแสดงเป็นคำบรรยายภาพ"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
+msgstr "แสดงภาพเป็นคอลัมน์ เป็นแถวที่สูงเท่ากัน หรือเป็นแถบฟิล์มที่เลื่อนในแนวนอน"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "เรียงอิฐ"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "แถวความสูงเท่ากัน"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Filmstrip"
+msgstr "แถบฟิล์ม"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "Photographer"
+msgstr "ช่างภาพ"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer or studio"
+msgstr "ชื่อช่างภาพหรือสตูดิโอ"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fn"
+msgid "specialty"
+msgstr "ความเชี่ยวชาญ"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fh"
+msgid "What you photograph, e.g. Portrait and wedding photography"
+msgstr "สิ่งที่คุณถ่าย เช่น ภาพบุคคลและภาพงานแต่งงาน"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fn"
+msgid "Portrait"
+msgstr "ภาพบุคคล"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the photographer shown in the footer"
+msgstr "ภาพบุคคลของช่างภาพที่แสดงในส่วนท้ายของหน้า"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "ประวัติย่อ"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the photographer shown in the footer"
+msgstr "หนึ่งหรือสองประโยคเกี่ยวกับช่างภาพที่แสดงในส่วนท้ายของหน้า"
+
+#. config.studio.locality
+#: schema.json
+msgctxt "fh"
+msgid "City the photographer is based in"
+msgstr "เมืองที่ช่างภาพประจำอยู่"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "ประเทศ"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fh"
+msgid "Country the photographer is based in"
+msgstr "ประเทศที่ช่างภาพประจำอยู่"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "ที่อยู่อีเมลสำหรับการจองและคำถามต่างๆ"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "หมายเลขโทรศัพท์ในรูปแบบสากล"
+
+#. config.studio.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or contact page, shown as a button in the header"
+msgstr "ลิงก์ไปยังหน้าจองหรือหน้าติดต่อ แสดงเป็นปุ่มในส่วนหัว"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fn"
+msgid "availability"
+msgstr "วันว่าง"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fh"
+msgid "Short note about free dates shown in the footer, e.g. Booking for spring 2027"
+msgstr "หมายเหตุสั้นๆ เกี่ยวกับวันว่างที่แสดงในส่วนท้ายของหน้า เช่น เปิดรับจองฤดูใบไม้ผลิ 2027"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "โปรไฟล์โซเชียล"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the photographer, e.g. on Instagram or Behance"
+msgstr "ลิงก์ไปยังโปรไฟล์ของช่างภาพ เช่น บน Instagram หรือ Behance"
+
+#. config.studio.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "ชื่อเครือข่าย เช่น Instagram"
+
+#. config.studio.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "ลิงก์ไปยังโปรไฟล์"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme"
+msgstr "ธีม"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme-dark"
+msgstr "ธีมมืด"

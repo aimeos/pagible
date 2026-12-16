@@ -1,0 +1,36 @@
+/**
+ * Shutter Theme - Journal layout with a wide photo column and a narrow reading column
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+main .cms-content {
+    padding-block: 1rem clamp(4rem, 8vw, 6rem);
+}
+
+main .cms-content > div {
+    max-width: 1080px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+main .cms-content > div.cta {
+    max-width: none;
+    padding-block: clamp(4.5rem, 9vw, 7.5rem);
+}
+
+main .cms-content > div.cta:last-child {
+    margin-bottom: calc(-1 * clamp(4rem, 8vw, 6rem));
+}
+
+main .cms-content > * + * {
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+main .cms-content h2 {
+    margin-bottom: 1.75rem;
+    font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+}
+
+main .cms-content > :is(.text, .questions, .timeline) > .container {
+    max-width: 46rem !important;
+}

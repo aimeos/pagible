@@ -17,12 +17,6 @@ msgstr "Arkkitehtuuriprojekti, jossa on kuvagalleria, tietokortti sijainnilla, v
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Valokuvat"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "Projektin valokuvat, havainnekuvat tai piirustukset, ensimmäinen näytetään portfoliossa"

@@ -47,12 +47,6 @@ msgstr "เมืองหรือภูมิภาคที่คุณอา
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "รูปภาพ"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "รูปภาพสี่เหลี่ยมจัตุรัสหรืออวาตาร์ที่แสดงใต้บทความ"

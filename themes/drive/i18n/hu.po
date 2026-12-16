@@ -17,12 +17,6 @@ msgstr "Járműleírások fotógalériával, árakkal, legfontosabb adatokkal, f
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotók"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "Fotók a járműről; az első a leltárban szerepel"
@@ -350,12 +344,6 @@ msgstr "Kilométer"
 msgctxt "op"
 msgid "Miles"
 msgstr "Mérföld"
-
-#. content.vehicle.badge
-#: schema.json
-msgctxt "fn"
-msgid "Badge"
-msgstr "Jelvény"
 
 #. content.vehicle.badge
 #: schema.json

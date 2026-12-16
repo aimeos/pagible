@@ -47,6 +47,8 @@ parameters:
 		- themes/wander/database/seeders
 		- themes/burrow/src
 		- themes/burrow/database/seeders
+		- themes/shutter/src
+		- themes/shutter/database/seeders
 		- themes/flow/src
 		- themes/flow/database/seeders
 		- themes/glass/src

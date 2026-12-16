@@ -47,12 +47,6 @@ msgstr "您居住的城市或地区，例如 德国柏林"
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "照片"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "显示在文章下方的方形照片或头像"

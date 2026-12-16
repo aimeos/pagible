@@ -17,12 +17,6 @@ msgstr "用于项目详情页的建筑项目，包含图片画廊、含地点、
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "照片"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "项目的照片、效果图或图纸，第一张显示在作品集中"

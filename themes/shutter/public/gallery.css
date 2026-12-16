@@ -1,0 +1,353 @@
+/**
+ * Shutter Theme - Masonry, justified and filmstrip galleries of photos and videos with a full screen lightbox
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.gallery-head {
+    max-width: 46rem;
+    margin-bottom: 2.5rem;
+}
+
+.gallery-head h2 {
+    margin-bottom: 1rem;
+}
+
+.gallery-head .cms-text {
+    color: var(--pico-muted-color);
+}
+
+.gallery-list {
+    margin: 0;
+    padding: 0;
+}
+
+.gallery-item {
+    margin: 0;
+    list-style: none;
+}
+
+.gallery-item figure {
+    margin: 0;
+}
+
+.gallery-open {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-muted-background-color);
+}
+
+.gallery-open picture {
+    display: block;
+}
+
+.gallery-open :is(img, video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.gallery-open .play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    padding-inline-start: 0.2rem;
+    border: 1px solid #FFFFFF99;
+    border-radius: 50%;
+    color: #FFFFFF;
+    background: #0A0A0A99;
+    backdrop-filter: blur(4px);
+    translate: -50% -50%;
+}
+
+.gallery-item figcaption {
+    padding: 0.6rem 0.1rem 0;
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .gallery-open :is(img, video) {
+        transition: transform 0.6s ease;
+    }
+
+    .gallery-open .play {
+        transition: background-color 0.2s ease, scale 0.2s ease;
+    }
+}
+
+.gallery-open:hover :is(img, video),
+.gallery-open:focus-visible :is(img, video) {
+    transform: scale(1.04);
+}
+
+.gallery-open:hover .play {
+    background: var(--pico-primary-background);
+    scale: 1.08;
+}
+
+/* Masonry: photos in their natural proportions */
+
+.gallery-list.layout-masonry {
+    columns: 2;
+    column-gap: 0.75rem;
+}
+
+.layout-masonry .gallery-item {
+    margin-bottom: 0.75rem;
+    break-inside: avoid;
+}
+
+@media (min-width: 768px) {
+    .gallery-list.layout-masonry {
+        columns: 3;
+        column-gap: 1.25rem;
+    }
+
+    .layout-masonry .gallery-item {
+        margin-bottom: 1.25rem;
+    }
+}
+
+/* Justified: rows of photos that fill the full width */
+
+.gallery-list.layout-justified {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.layout-justified .gallery-item {
+    flex: 1 1 14rem;
+}
+
+.layout-justified .gallery-item:is(:nth-child(5n + 1), :nth-child(5n + 4)) {
+    flex: 1.6 1 22rem;
+}
+
+.layout-justified :is(.gallery-open, picture) {
+    height: clamp(14rem, 32vw, 22rem);
+}
+
+.layout-justified .gallery-open :is(img, video) {
+    height: 100%;
+}
+
+@media (min-width: 768px) {
+    .gallery-list.layout-justified {
+        gap: 1.25rem;
+    }
+}
+
+/* Filmstrip: one horizontally scrolling row like a contact strip */
+
+.gallery-list.layout-filmstrip {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding: 0 1rem 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--pico-muted-color) transparent;
+    scrollbar-width: thin;
+}
+
+.layout-filmstrip .gallery-item {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+}
+
+.layout-filmstrip .gallery-open {
+    height: clamp(18rem, 60vh, 34rem);
+    aspect-ratio: 4 / 5;
+}
+
+.layout-filmstrip .gallery-item:nth-child(3n + 2) .gallery-open {
+    aspect-ratio: 3 / 2;
+}
+
+.layout-filmstrip :is(picture, .gallery-open :is(img, video)) {
+    height: 100%;
+}
+
+.layout-filmstrip figcaption {
+    max-width: 24rem;
+}
+
+@media (min-width: 768px) {
+    .gallery-list.layout-filmstrip {
+        gap: 1.25rem;
+    }
+}
+
+/* Frame numbers like on a contact sheet */
+
+.gallery-open .frame-no {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    padding: 0.15rem 0.45rem;
+    color: #F2EFEA;
+    background: #0A0A0A99;
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.layout-filmstrip .gallery-open .frame-no,
+.gallery-open:is(:hover, :focus-visible) .frame-no {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .gallery-open .frame-no {
+        transition: opacity 0.2s ease;
+    }
+}
+
+/* Full screen lightbox */
+
+.gallery-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #F2EFEA;
+    background: #0A0A0AF7;
+}
+
+.gallery-dialog::backdrop {
+    background: #0A0A0AB3;
+}
+
+.gallery-dialog[open] {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) 5rem;
+    align-items: center;
+}
+
+.gallery-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin: 0;
+    padding: 4.5rem 0 2rem;
+}
+
+.gallery-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    flex: 1;
+    width: 100%;
+}
+
+.gallery-media :is(img, video) {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0.25rem;
+    object-fit: contain;
+    box-shadow: 0 2rem 5rem #00000080;
+}
+
+.gallery-caption {
+    min-height: 1.5rem;
+    max-width: 46rem;
+    margin-top: 1rem;
+    color: #C9C5BE;
+    font-family: var(--pico-font-family-display);
+    font-size: 1.05rem;
+    font-style: italic;
+    text-align: center;
+}
+
+.gallery-dialog button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #F2EFEA40;
+    border-radius: 50%;
+    color: #FFFFFF;
+    background: #F2EFEA1A;
+}
+
+.gallery-dialog button:hover,
+.gallery-dialog button:focus-visible {
+    border-color: #E0553F;
+    color: #0C0C0C;
+    background: #E0553F;
+}
+
+.gallery-dialog .gallery-close {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 1;
+}
+
+.gallery-count {
+    position: absolute;
+    inset-block-start: 1.6rem;
+    inset-inline-start: 1.5rem;
+    margin: 0;
+    color: #C9C5BE;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+}
+
+.gallery-dialog.single :is(.gallery-prev, .gallery-next) {
+    visibility: hidden;
+}
+
+[dir=rtl] .gallery-dialog :is(.gallery-prev, .gallery-next) svg {
+    scale: -1 1;
+}
+
+@media (max-width: 767px) {
+    .gallery-dialog[open] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gallery-stage {
+        padding: 4.5rem 0.5rem 5.5rem;
+    }
+
+    .gallery-dialog :is(.gallery-prev, .gallery-next) {
+        position: absolute;
+        inset-block-end: 1.25rem;
+        z-index: 1;
+    }
+
+    .gallery-dialog .gallery-prev {
+        inset-inline-start: calc(50% - 4rem);
+    }
+
+    .gallery-dialog .gallery-next {
+        inset-inline-end: calc(50% - 4rem);
+    }
+}

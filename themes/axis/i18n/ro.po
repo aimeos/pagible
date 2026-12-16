@@ -17,12 +17,6 @@ msgstr "Proiect de arhitectură cu galerie de imagini, fișă de date cu locați
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotografii"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "Fotografii, randări sau planuri ale proiectului, prima este afișată în portofoliu"
