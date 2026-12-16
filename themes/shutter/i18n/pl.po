@@ -276,45 +276,15 @@ msgstr "Zdjęcie i historia obok siebie"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galeria"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "Zdjęcia i filmy w układzie masonry, wyrównanych wierszy lub taśmy filmowej, otwierane w pełnoekranowym lightboksie"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Opcjonalny nagłówek wyświetlany nad galerią"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Zdjęcia i filmy"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Zdjęcia i filmy w galerii, ich opisy są wyświetlane jako podpisy"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "Wyświetlaj zdjęcia w kolumnach, w wierszach o równej wysokości lub jako przewijaną poziomo taśmę filmową"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Masonry"
 
 #. content.gallery.layout
 #: schema.json

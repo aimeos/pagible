@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "جميع الصور خاصة ومحمية بحقوق النشر",
+    "Ask for an invitation": "اطلب دعوة",
+    ":count page|:count pages": ":count صفحة|صفحة واحدة|صفحتان|:count صفحات|:count صفحة|:count صفحة",
+    "Enlarge photo": "تكبير الصورة",
+    "Full screen": "ملء الشاشة",
+    "Gallery": "معرض الصور",
+    "Invite only": "بدعوة فقط",
+    "Next": "التالي",
+    "Page :page of :total": "الصفحة :page من :total",
+    "Pages :from–:to of :total": "الصفحات :from–:to من :total",
+    "Photo book": "كتاب صور",
+    "Play video": "تشغيل الفيديو",
+    "Previous": "السابق",
+    "Private album, only visible to invited guests": "ألبوم خاص، يظهر للضيوف المدعوين فقط",
+    "Request access": "اطلب الوصول",
+    "Book :number": "الكتاب :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "لا توجد ألبومات صور تحت :page بعد، أضف صفحات فرعية تحتوي على ألبوم صور لملء الرف",
+    ":name is not on the shelf because its photo book has no photos": ":name ليس على الرف لأن ألبوم الصور الخاص به لا يحتوي على صور",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "عام: يمكن للجميع رؤية هذا الألبوم. قيّد الصفحة في إعدادات الوصول الخاصة بها لعرضها للضيوف المدعوين فقط"
+}

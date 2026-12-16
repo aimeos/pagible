@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Tüm fotoğraflar özeldir ve telif hakkıyla korunmaktadır",
+    "Ask for an invitation": "Davet isteyin",
+    ":count page|:count pages": ":count sayfa",
+    "Enlarge photo": "Fotoğrafı büyüt",
+    "Full screen": "Tam ekran",
+    "Gallery": "Galeri",
+    "Invite only": "Yalnızca davetle",
+    "Next": "Sonraki",
+    "Page :page of :total": "Sayfa :page / :total",
+    "Pages :from–:to of :total": "Sayfalar :from–:to / :total",
+    "Photo book": "Fotoğraf kitabı",
+    "Play video": "Videoyu oynat",
+    "Previous": "Önceki",
+    "Private album, only visible to invited guests": "Özel albüm, yalnızca davetli konuklar görebilir",
+    "Request access": "Erişim isteyin",
+    "Book :number": ":number. kitap",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": ":page altında henüz fotoğraf kitabı yok, rafı doldurmak için fotoğraf kitabı olan alt sayfalar ekleyin",
+    ":name is not on the shelf because its photo book has no photos": ":name rafta değil çünkü fotoğraf kitabında fotoğraf yok",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Herkese açık: bu kitabı herkes görebilir. Yalnızca davetli konuklara göstermek için sayfayı erişim ayarlarında kısıtlayın"
+}

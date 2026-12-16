@@ -1,0 +1,424 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: no\n"
+
+#. content.shelf
+#: schema.json
+msgctxt "st"
+msgid "Book shelf"
+msgstr "Bokhylle"
+
+#. content.shelf
+#: schema.json
+msgctxt "sd"
+msgid "Photo book pages shown as clothbound covers standing on a shelf or in a grid, with a lock badge for invite only books"
+msgstr "Fotoboksider vist som tøyinnbundne omslag på en hylle eller i et rutenett, med et låsemerke for bøker kun for inviterte"
+
+#. content.shelf.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the shelf"
+msgstr "Valgfri overskrift som vises over bokhyllen"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the books standing on shelf boards or as an even grid"
+msgstr "Vis bøkene stående på hyllebord eller som et jevnt rutenett"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "op"
+msgid "Shelf"
+msgstr "Hylle"
+
+#. content.shelf.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose subpages with a photo book are shown, the subpages of the current page if empty"
+msgstr "Side der undersidene med en fotobok vises, undersidene til gjeldende side hvis tom"
+
+#. content.shelf.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the books"
+msgstr "Sorteringsrekkefølge for bøkene"
+
+#. content.shelf.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of books shown at once"
+msgstr "Maksimalt antall bøker som vises samtidig"
+
+#. content.book
+#: schema.json
+msgctxt "st"
+msgid "Photo book"
+msgstr "Fotobok"
+
+#. content.book
+#: schema.json
+msgctxt "sd"
+msgid "Browsable photo book with full bleed, framed and text pages shown as two page spreads"
+msgstr "Fotobok du kan bla i, med utfallende, innrammede og tekstsider vist som dobbeltsidige oppslag"
+
+#. content.book.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the book"
+msgstr "Valgfri overskrift som vises over boken"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fn"
+msgid "pages"
+msgstr "Sider"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fh"
+msgid "Pages in reading order, e.g. text pages, photos with captions or a special layout"
+msgstr "Sider i leserekkefølge, f.eks. tekstsider, bilder med bildetekst eller et spesielt oppsett"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "fh"
+msgid "Photo across the whole page, photo with margin and caption or a page with text only"
+msgstr "Bilde over hele siden, bilde med marg og bildetekst eller en side med bare tekst"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Full bleed photo"
+msgstr "Utfallende bilde"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Framed photo"
+msgstr "Innrammet bilde"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Text page"
+msgstr "Tekstside"
+
+#. content.book.pages.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the page, not used for text pages"
+msgstr "Bilde for siden, brukes ikke på tekstsider"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fn"
+msgid "caption"
+msgstr "Bildetekst"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fh"
+msgid "Short caption below the photo, the description of the photo is used if empty"
+msgstr "Kort bildetekst under bildet, beskrivelsen av bildet brukes hvis feltet er tomt"
+
+#. content.book.pages.text
+#: schema.json
+msgctxt "fh"
+msgid "Text of a text page, e.g. a letter, a poem or the story of the day"
+msgstr "Tekst på en tekstside, f.eks. et brev, et dikt eller historien fra dagen"
+
+#. content.book.files
+#: schema.json
+msgctxt "fh"
+msgid "Upload or select many photos at once, each one becomes a framed page after the pages above, the first and last page of the book are full bleed. Their descriptions are the captions, let the AI describe the photos in the file details"
+msgstr "Last opp eller velg mange bilder samtidig, hvert blir en side med ramme etter sidene over, bokens første og siste side er utfallende. Beskrivelsene deres er bildetekstene, la KI beskrive bildene i fildetaljene"
+
+#. content.book.order
+#: schema.json
+msgctxt "fn"
+msgid "Photo order"
+msgstr "Bilderekkefølge"
+
+#. content.book.order
+#: schema.json
+msgctxt "fh"
+msgid "Order of the photos above, sorting by file name keeps photos from cameras and phones in the order they were taken"
+msgstr "Rekkefølgen på bildene over, sortering etter filnavn holder bilder fra kameraer og telefoner i rekkefølgen de ble tatt"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "As selected"
+msgstr "Som valgt"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "By file name"
+msgstr "Etter filnavn"
+
+#. content.book.color
+#: schema.json
+msgctxt "fn"
+msgid "Book cloth"
+msgstr "Bokbinderlerret"
+
+#. content.book.color
+#: schema.json
+msgctxt "fh"
+msgid "Color of the cloth binding on the book shelf, alternating colors are used if empty"
+msgstr "Farge på tøyinnbindingen i bokhyllen, vekslende farger brukes hvis tom"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Oxblood"
+msgstr "Oksblod"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Forest green"
+msgstr "Skoggrønn"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Navy blue"
+msgstr "Marineblå"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Natural linen"
+msgstr "Naturlig lin"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Slate grey"
+msgstr "Skifergrå"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fn"
+msgid "Two page spreads"
+msgstr "Dobbeltsidige oppslag"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fh"
+msgid "Show two pages side by side on wide screens like an open book"
+msgstr "Vis to sider ved siden av hverandre på brede skjermer som en åpen bok"
+
+#. content.chapter
+#: schema.json
+msgctxt "st"
+msgid "Chapter"
+msgstr "Kapittel"
+
+#. content.chapter
+#: schema.json
+msgctxt "sd"
+msgid "Chapter opener with label, title, date, place, short story and an optional photo"
+msgstr "Kapittelåpning med etikett, tittel, dato, sted, kort historie og et valgfritt bilde"
+
+#. content.chapter.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the chapter, the page name if empty"
+msgstr "Kapitlets tittel, sidenavnet hvis tom"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Dato"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fh"
+msgid "Date or period of the chapter, e.g. June 2026"
+msgstr "Dato eller periode for kapitlet, f.eks. juni 2026"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Sted"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photos of the chapter were taken"
+msgstr "Stedet der bildene i kapitlet ble tatt"
+
+#. content.chapter.text
+#: schema.json
+msgctxt "fh"
+msgid "Short story introducing the chapter"
+msgstr "Kort historie som innleder kapitlet"
+
+#. content.chapter.file
+#: schema.json
+msgctxt "fh"
+msgid "Optional photo shown next to the text, the first photo of the book if empty"
+msgstr "Valgfritt bilde ved siden av teksten, bokens første bilde hvis tom"
+
+#. content.invite
+#: schema.json
+msgctxt "st"
+msgid "Private notice"
+msgstr "Privat melding"
+
+#. content.invite
+#: schema.json
+msgctxt "sd"
+msgid "Notice with a wax seal explaining who can see the photo books and how to get access"
+msgstr "Melding med lakksegl som forklarer hvem som kan se fotobøkene og hvordan man får tilgang"
+
+#. content.invite.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the notice"
+msgstr "Overskrift for meldingen"
+
+#. content.invite.text
+#: schema.json
+msgctxt "fh"
+msgid "Who can see the books and how to get an invitation"
+msgstr "Hvem som kan se bøkene og hvordan man får en invitasjon"
+
+#. content.invite.buttons
+#: schema.json
+msgctxt "fh"
+msgid "Buttons below the text, a button for the request link of the album owner settings is shown if empty"
+msgstr "Knapper under teksten, hvis tom vises en knapp til forespørselslenken fra innstillingene til albumeieren"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fn"
+msgid "Sign in button"
+msgstr "Påloggingsknapp"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fh"
+msgid "Show a sign in button if the web site has a login page"
+msgstr "Vis en påloggingsknapp hvis nettstedet har en påloggingsside"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos as mounted prints in a masonry, justified or album layout that open in a full screen lightbox"
+msgstr "Bilder og videoer som monterte papirbilder i masonry-, justert eller albumoppsett som åpnes i en lysboks i fullskjerm"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fn"
+msgid "Add book photos"
+msgstr "Legg til bokens bilder"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fh"
+msgid "Also show the photos of the photo books on the same page, so they don't have to be selected twice"
+msgstr "Vis også bildene fra fotobøkene på samme side, så de ikke må velges to ganger"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as prints with photo corners on album pages"
+msgstr "Vis bilder i kolonner, i rader med lik høyde eller som papirbilder med fotohjørner på albumsider"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "Justerte rader"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Album pages"
+msgstr "Albumsider"
+
+#. config.owner
+#: schema.json
+msgctxt "st"
+msgid "Album owner"
+msgstr "Albumeier"
+
+#. config.owner.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the family or person the photo books belong to, the website title if empty"
+msgstr "Navnet på familien eller personen fotobøkene tilhører, nettstedets tittel hvis tom"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fn"
+msgid "tagline"
+msgstr "Slagord"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown in the footer, e.g. Our family albums since 1962"
+msgstr "Kort linje som vises i bunnteksten, f.eks. Familiealbumene våre siden 1962"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fn"
+msgid "monogram"
+msgstr "Monogram"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fh"
+msgid "Up to three initials pressed into the seal in the footer and on the private notices"
+msgstr "Opptil tre initialer preget inn i seglet i bunnteksten og på de private meldingene"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fn"
+msgid "Privacy note"
+msgstr "Personvernmerknad"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fh"
+msgid "Short note in the footer explaining who can see the private books"
+msgstr "Kort merknad i bunnteksten som forklarer hvem som kan se de private bøkene"
+
+#. config.owner.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for access requests and questions"
+msgstr "E-postadresse for tilgangsforespørsler og spørsmål"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fn"
+msgid "Request access link"
+msgstr "Lenke for tilgangsforespørsel"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page where visitors can ask for an invitation, shown in the header, the email address is used if empty"
+msgstr "Lenke til siden der besøkende kan be om en invitasjon, vises i toppteksten, e-postadressen brukes hvis tom"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "album::theme"
+msgstr "Tema"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "album::theme-dark"
+msgstr "Mørkt tema"

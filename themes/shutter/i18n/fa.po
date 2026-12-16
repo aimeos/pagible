@@ -276,45 +276,15 @@ msgstr "عکس و داستان کنار هم"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "گالری"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "عکس‌ها و ویدئوها در چیدمان آجری، ردیف‌های هم‌تراز یا نوار فیلم که در لایت‌باکس تمام‌صفحه باز می‌شوند"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "عنوان اختیاری بالای گالری"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "عکس‌ها و ویدئوها"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "عکس‌ها و ویدئوهای گالری؛ توضیحات آن‌ها به‌صورت زیرنویس نمایش داده می‌شود"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "نمایش عکس‌ها در ستون‌ها، در ردیف‌هایی با ارتفاع یکسان یا به‌صورت نوار فیلم با پیمایش افقی"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "آجری"
 
 #. content.gallery.layout
 #: schema.json

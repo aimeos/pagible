@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Visas fotogrāfijas ir privātas un aizsargātas ar autortiesībām",
+    "Ask for an invitation": "Lūgt ielūgumu",
+    ":count page|:count pages": ":count lapu|:count lapa|:count lapas",
+    "Enlarge photo": "Palielināt foto",
+    "Full screen": "Pilnekrāns",
+    "Gallery": "Galerija",
+    "Invite only": "Tikai ar ielūgumu",
+    "Next": "Nākamais",
+    "Page :page of :total": "Lapa :page no :total",
+    "Pages :from–:to of :total": "Lapas :from–:to no :total",
+    "Photo book": "Fotogrāmata",
+    "Play video": "Atskaņot video",
+    "Previous": "Iepriekšējais",
+    "Private album, only visible to invited guests": "Privāts albums, redzams tikai ielūgtajiem viesiem",
+    "Request access": "Pieprasīt piekļuvi",
+    "Book :number": ":number. grāmata",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Zem :page vēl nav fotogrāmatu, pievienojiet apakšlapas ar fotogrāmatu, lai aizpildītu plauktu",
+    ":name is not on the shelf because its photo book has no photos": ":name nav plauktā, jo tās fotogrāmatā nav fotoattēlu",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Publiska: šo grāmatu var redzēt ikviens. Ierobežojiet lapu tās piekļuves iestatījumos, lai to redzētu tikai uzaicinātie viesi"
+}

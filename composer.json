@@ -91,6 +91,7 @@
 				"themes/wander/src/",
 				"themes/burrow/src/",
 				"themes/shutter/src/",
+				"themes/album/src/",
 				"themes/bold/src/",
 				"themes/premium/src/",
 				"themes/luxury/src/",
@@ -132,6 +133,7 @@
 				"themes/wander/database/seeders/",
 				"themes/burrow/database/seeders/",
 				"themes/shutter/database/seeders/",
+				"themes/album/database/seeders/",
 				"themes/bold/database/seeders/",
 				"themes/premium/database/seeders/",
 				"themes/luxury/database/seeders/",
@@ -180,6 +182,7 @@
 				"themes/wander/tests/",
 				"themes/burrow/tests/",
 				"themes/shutter/tests/",
+				"themes/album/tests/",
 				"backup/tests/",
 				"webhooks/tests/"
 			]

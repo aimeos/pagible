@@ -276,45 +276,15 @@ msgstr "Foto ja lugu kõrvuti"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galerii"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "Fotod ja videod tellismustris, joondatud ridades või filmilindina, mis avanevad täisekraanil vaaturis"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Valikuline pealkiri galerii kohal"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Fotod ja videod"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Galerii fotod ja videod, nende kirjeldused kuvatakse pealdistena"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "Näita fotosid veergudes, ühekõrgustes ridades või horisontaalselt keritava filmilindina"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Tellismuster"
 
 #. content.gallery.layout
 #: schema.json

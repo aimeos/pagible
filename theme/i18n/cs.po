@@ -2211,15 +2211,29 @@ msgctxt "fh"
 msgid "Custom JavaScript code added to all pages"
 msgstr "Vlastní kód JavaScript přidaný na všechny stránky"
 
-#. aura::*
+#. album::*
 #. axis::*
-#. estate::*
-#. folio::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. shutter::*
+#. wander::*
 #: schema.json
-msgctxt "fn"
-msgid "Location"
-msgstr "Lokalita"
+msgctxt "fh"
+msgid "Optional introduction shown below the headline"
+msgstr "Volitelný úvodní text zobrazený pod nadpisem"
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr "Mřížka"
+
+#. album::*
 #. aura::*
 #. folio::*
 #. shutter::*
@@ -2228,6 +2242,56 @@ msgctxt "fn"
 msgid "Photo"
 msgstr "Fotka"
 
+#. album::*
+#. axis::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Fotografie"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Galerie"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Volitelný titulek zobrazený nad galerií"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Fotky a videa"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Fotky a videa galerie, jejichž popisky se zobrazují jako titulky"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Masonry"
+
+#. album::*
 #. aura::*
 #. axis::*
 #. bloom::*
@@ -2254,6 +2318,65 @@ msgctxt "fn"
 msgid "email"
 msgstr "E-mail"
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Písmo nadpisu"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Seznam písem oddělených čárkou použitých pro nadpisy"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. shutter::*
+#. torque::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Zaoblení rohů jako délka v CSS, např. 1rem nebo 0 pro ostré rohy"
+
+#. aura::*
+#. axis::*
+#. estate::*
+#. folio::*
+#: schema.json
+msgctxt "fn"
+msgid "Location"
+msgstr "Lokalita"
+
 #. aura::*
 #. folio::*
 #. manual::*
@@ -2264,39 +2387,11 @@ msgstr "Zaoblení rohů jako délka v CSS, např. 0.5rem nebo 0 pro ostré rohy"
 
 #. axis::*
 #. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotografie"
-
-#. axis::*
-#. drive::*
 #. estate::*
 #: schema.json
 msgctxt "fn"
 msgid "Status"
 msgstr "Stav"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. shutter::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Volitelný úvodní text zobrazený pod nadpisem"
-
-#. axis::*
-#. bloom::*
-#. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "op"
-msgid "Grid"
-msgstr "Mřížka"
 
 #. axis::*
 #. drive::*
@@ -2889,53 +2984,6 @@ msgstr "Čas zavření"
 msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Zavírací doba ve 24hodinovém formátu, např. 17:00"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Písmo nadpisu"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Seznam písem oddělených čárkou použitých pro nadpisy"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. fade::*
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. shutter::*
-#. torque::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Zaoblení rohů jako délka v CSS, např. 1rem nebo 0 pro ostré rohy"
 
 #. bloom::*
 #. burrow::*

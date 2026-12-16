@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Toutes les photos sont privées et protégées par le droit d'auteur",
+    "Ask for an invitation": "Demander une invitation",
+    ":count page|:count pages": ":count page|:count pages",
+    "Enlarge photo": "Agrandir la photo",
+    "Full screen": "Plein écran",
+    "Gallery": "Galerie",
+    "Invite only": "Sur invitation",
+    "Next": "Suivant",
+    "Page :page of :total": "Page :page sur :total",
+    "Pages :from–:to of :total": "Pages :from–:to sur :total",
+    "Photo book": "Livre photo",
+    "Play video": "Lire la vidéo",
+    "Previous": "Précédent",
+    "Private album, only visible to invited guests": "Album privé, visible uniquement par les invités",
+    "Request access": "Demander l'accès",
+    "Book :number": "Livre :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Aucun livre photo sous :page pour l'instant, ajoutez des sous-pages avec un livre photo pour remplir l'étagère",
+    ":name is not on the shelf because its photo book has no photos": ":name n'est pas sur l'étagère car son livre photo n'a pas de photos",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Public : tout le monde peut voir ce livre. Restreignez la page dans ses paramètres d'accès pour la réserver aux invités"
+}

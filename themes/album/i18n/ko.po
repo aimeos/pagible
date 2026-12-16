@@ -1,0 +1,424 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ko\n"
+
+#. content.shelf
+#: schema.json
+msgctxt "st"
+msgid "Book shelf"
+msgstr "책장"
+
+#. content.shelf
+#: schema.json
+msgctxt "sd"
+msgid "Photo book pages shown as clothbound covers standing on a shelf or in a grid, with a lock badge for invite only books"
+msgstr "포토북 페이지를 선반이나 그리드에 놓인 천 장정 표지로 보여 주며, 초대 전용 책에는 자물쇠 배지를 표시합니다"
+
+#. content.shelf.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the shelf"
+msgstr "책장 위에 표시되는 선택적 제목"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the books standing on shelf boards or as an even grid"
+msgstr "책을 선반 위에 세워서 또는 균일한 그리드로 표시"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "op"
+msgid "Shelf"
+msgstr "선반"
+
+#. content.shelf.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose subpages with a photo book are shown, the subpages of the current page if empty"
+msgstr "포토북이 있는 하위 페이지를 표시할 페이지, 비어 있으면 현재 페이지의 하위 페이지"
+
+#. content.shelf.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the books"
+msgstr "책 정렬 순서"
+
+#. content.shelf.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of books shown at once"
+msgstr "한 번에 표시되는 최대 책 수"
+
+#. content.book
+#: schema.json
+msgctxt "st"
+msgid "Photo book"
+msgstr "포토북"
+
+#. content.book
+#: schema.json
+msgctxt "sd"
+msgid "Browsable photo book with full bleed, framed and text pages shown as two page spreads"
+msgstr "전면 사진, 액자형 사진, 텍스트 페이지를 두 페이지 펼침으로 보여 주는 넘겨 볼 수 있는 포토북"
+
+#. content.book.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the book"
+msgstr "책 위에 표시되는 선택적 제목"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fn"
+msgid "pages"
+msgstr "페이지"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fh"
+msgid "Pages in reading order, e.g. text pages, photos with captions or a special layout"
+msgstr "읽는 순서의 페이지, 예: 텍스트 페이지, 캡션이 있는 사진 또는 특별한 레이아웃"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "fh"
+msgid "Photo across the whole page, photo with margin and caption or a page with text only"
+msgstr "페이지 전체를 채우는 사진, 여백과 캡션이 있는 사진 또는 텍스트만 있는 페이지"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Full bleed photo"
+msgstr "전면 사진"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Framed photo"
+msgstr "액자형 사진"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Text page"
+msgstr "텍스트 페이지"
+
+#. content.book.pages.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the page, not used for text pages"
+msgstr "페이지 사진, 텍스트 페이지에는 사용되지 않음"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fn"
+msgid "caption"
+msgstr "캡션"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fh"
+msgid "Short caption below the photo, the description of the photo is used if empty"
+msgstr "사진 아래의 짧은 캡션, 비어 있으면 사진 설명이 사용됨"
+
+#. content.book.pages.text
+#: schema.json
+msgctxt "fh"
+msgid "Text of a text page, e.g. a letter, a poem or the story of the day"
+msgstr "텍스트 페이지의 본문, 예: 편지, 시 또는 그날의 이야기"
+
+#. content.book.files
+#: schema.json
+msgctxt "fh"
+msgid "Upload or select many photos at once, each one becomes a framed page after the pages above, the first and last page of the book are full bleed. Their descriptions are the captions, let the AI describe the photos in the file details"
+msgstr "여러 사진을 한 번에 업로드하거나 선택하면 각 사진이 위 페이지 뒤에 테두리 있는 페이지가 되며, 책의 첫 페이지와 마지막 페이지는 전면으로 표시됩니다. 사진 설명이 캡션이 됩니다. 파일 세부 정보에서 AI가 사진을 설명하게 할 수 있습니다"
+
+#. content.book.order
+#: schema.json
+msgctxt "fn"
+msgid "Photo order"
+msgstr "사진 순서"
+
+#. content.book.order
+#: schema.json
+msgctxt "fh"
+msgid "Order of the photos above, sorting by file name keeps photos from cameras and phones in the order they were taken"
+msgstr "위 사진의 순서. 파일 이름으로 정렬하면 카메라와 휴대폰 사진이 촬영 순서대로 유지됩니다"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "As selected"
+msgstr "선택한 순서"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "By file name"
+msgstr "파일 이름순"
+
+#. content.book.color
+#: schema.json
+msgctxt "fn"
+msgid "Book cloth"
+msgstr "제본 천"
+
+#. content.book.color
+#: schema.json
+msgctxt "fh"
+msgid "Color of the cloth binding on the book shelf, alternating colors are used if empty"
+msgstr "책장에서 보이는 천 장정 색상, 비어 있으면 번갈아 가며 색상이 사용됩니다"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Oxblood"
+msgstr "옥스블러드"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Forest green"
+msgstr "포레스트 그린"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Navy blue"
+msgstr "네이비 블루"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Natural linen"
+msgstr "내추럴 리넨"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Slate grey"
+msgstr "슬레이트 그레이"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fn"
+msgid "Two page spreads"
+msgstr "두 페이지 펼침"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fh"
+msgid "Show two pages side by side on wide screens like an open book"
+msgstr "넓은 화면에서 펼친 책처럼 두 페이지를 나란히 표시"
+
+#. content.chapter
+#: schema.json
+msgctxt "st"
+msgid "Chapter"
+msgstr "챕터"
+
+#. content.chapter
+#: schema.json
+msgctxt "sd"
+msgid "Chapter opener with label, title, date, place, short story and an optional photo"
+msgstr "라벨, 제목, 날짜, 장소, 짧은 이야기와 선택적 사진이 있는 챕터 시작 페이지"
+
+#. content.chapter.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the chapter, the page name if empty"
+msgstr "장의 제목, 비어 있으면 페이지 이름"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "날짜"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fh"
+msgid "Date or period of the chapter, e.g. June 2026"
+msgstr "챕터의 날짜 또는 기간, 예: 2026년 6월"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "장소"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photos of the chapter were taken"
+msgstr "챕터 사진을 촬영한 장소"
+
+#. content.chapter.text
+#: schema.json
+msgctxt "fh"
+msgid "Short story introducing the chapter"
+msgstr "챕터를 소개하는 짧은 이야기"
+
+#. content.chapter.file
+#: schema.json
+msgctxt "fh"
+msgid "Optional photo shown next to the text, the first photo of the book if empty"
+msgstr "텍스트 옆의 선택 사진, 비어 있으면 책의 첫 번째 사진"
+
+#. content.invite
+#: schema.json
+msgctxt "st"
+msgid "Private notice"
+msgstr "비공개 안내"
+
+#. content.invite
+#: schema.json
+msgctxt "sd"
+msgid "Notice with a wax seal explaining who can see the photo books and how to get access"
+msgstr "포토북을 볼 수 있는 사람과 접근 방법을 설명하는 밀랍 봉인이 있는 안내"
+
+#. content.invite.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the notice"
+msgstr "안내 제목"
+
+#. content.invite.text
+#: schema.json
+msgctxt "fh"
+msgid "Who can see the books and how to get an invitation"
+msgstr "책을 볼 수 있는 사람과 초대를 받는 방법"
+
+#. content.invite.buttons
+#: schema.json
+msgctxt "fh"
+msgid "Buttons below the text, a button for the request link of the album owner settings is shown if empty"
+msgstr "텍스트 아래의 버튼. 비어 있으면 앨범 소유자 설정의 요청 링크 버튼이 표시됩니다"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fn"
+msgid "Sign in button"
+msgstr "로그인 버튼"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fh"
+msgid "Show a sign in button if the web site has a login page"
+msgstr "웹사이트에 로그인 페이지가 있으면 로그인 버튼 표시"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos as mounted prints in a masonry, justified or album layout that open in a full screen lightbox"
+msgstr "매스너리, 정렬 행 또는 앨범 레이아웃에 붙여 놓은 인화 사진처럼 표시되고 전체 화면 라이트박스로 열리는 사진과 동영상"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fn"
+msgid "Add book photos"
+msgstr "책 사진 추가"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fh"
+msgid "Also show the photos of the photo books on the same page, so they don't have to be selected twice"
+msgstr "같은 페이지에 있는 포토북의 사진도 표시하여 두 번 선택할 필요가 없도록 합니다"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as prints with photo corners on album pages"
+msgstr "사진을 열, 같은 높이의 행 또는 앨범 페이지에 포토 코너로 고정된 인화 사진으로 표시"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "정렬된 행"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Album pages"
+msgstr "앨범 페이지"
+
+#. config.owner
+#: schema.json
+msgctxt "st"
+msgid "Album owner"
+msgstr "앨범 소유자"
+
+#. config.owner.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the family or person the photo books belong to, the website title if empty"
+msgstr "포토북의 주인인 가족 또는 사람의 이름, 비어 있으면 웹사이트 제목"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fn"
+msgid "tagline"
+msgstr "태그라인"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown in the footer, e.g. Our family albums since 1962"
+msgstr "푸터에 표시되는 짧은 문구, 예: 1962년부터 이어온 우리 가족 앨범"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fn"
+msgid "monogram"
+msgstr "모노그램"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fh"
+msgid "Up to three initials pressed into the seal in the footer and on the private notices"
+msgstr "푸터의 봉인과 비공개 안내에 새겨지는 최대 세 개의 이니셜"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fn"
+msgid "Privacy note"
+msgstr "개인정보 안내"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fh"
+msgid "Short note in the footer explaining who can see the private books"
+msgstr "비공개 책을 볼 수 있는 사람을 설명하는 푸터의 짧은 안내"
+
+#. config.owner.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for access requests and questions"
+msgstr "접근 요청 및 문의용 이메일 주소"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fn"
+msgid "Request access link"
+msgstr "접근 요청 링크"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page where visitors can ask for an invitation, shown in the header, the email address is used if empty"
+msgstr "방문자가 초대를 요청할 수 있는 페이지 링크, 헤더에 표시되며 비어 있으면 이메일 주소가 사용됩니다"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "album::theme"
+msgstr "테마"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "album::theme-dark"
+msgstr "다크 테마"

@@ -276,45 +276,15 @@ msgstr "ภาพและเรื่องราวเคียงข้าง
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "แกลเลอรี"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "ภาพถ่ายและวิดีโอในเลย์เอาต์แบบเรียงอิฐ แถวความสูงเท่ากัน หรือแถบฟิล์ม ที่เปิดในไลต์บ็อกซ์แบบเต็มหน้าจอ"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "หัวข้อเสริมที่แสดงเหนือแกลเลอรี"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "ภาพถ่ายและวิดีโอ"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "ภาพถ่ายและวิดีโอในแกลเลอรี คำอธิบายของแต่ละรายการจะแสดงเป็นคำบรรยายภาพ"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "แสดงภาพเป็นคอลัมน์ เป็นแถวที่สูงเท่ากัน หรือเป็นแถบฟิล์มที่เลื่อนในแนวนอน"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "เรียงอิฐ"
 
 #. content.gallery.layout
 #: schema.json

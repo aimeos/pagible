@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Alle bilder er private og beskyttet av opphavsrett",
+    "Ask for an invitation": "Be om en invitasjon",
+    ":count page|:count pages": ":count side|:count sider",
+    "Enlarge photo": "Forstørr bilde",
+    "Full screen": "Fullskjerm",
+    "Gallery": "Galleri",
+    "Invite only": "Kun for inviterte",
+    "Next": "Neste",
+    "Page :page of :total": "Side :page av :total",
+    "Pages :from–:to of :total": "Side :from–:to av :total",
+    "Photo book": "Fotobok",
+    "Play video": "Spill av video",
+    "Previous": "Forrige",
+    "Private album, only visible to invited guests": "Privat album, kun synlig for inviterte gjester",
+    "Request access": "Be om tilgang",
+    "Book :number": "Bok :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Ingen fotobøker under :page ennå, legg til undersider med en fotobok for å fylle hyllen",
+    ":name is not on the shelf because its photo book has no photos": ":name er ikke i hyllen fordi fotoboken ikke har noen bilder",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Offentlig: alle kan se denne boken. Begrens siden i tilgangsinnstillingene for å vise den bare til inviterte gjester"
+}

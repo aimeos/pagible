@@ -1,0 +1,424 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: lv\n"
+
+#. content.shelf
+#: schema.json
+msgctxt "st"
+msgid "Book shelf"
+msgstr "Grāmatu plaukts"
+
+#. content.shelf
+#: schema.json
+msgctxt "sd"
+msgid "Photo book pages shown as clothbound covers standing on a shelf or in a grid, with a lock badge for invite only books"
+msgstr "Fotogrāmatu lapas, kas parādītas kā audumā iesieti vāki plauktā vai režģī, ar slēdzenes zīmi grāmatām tikai ar ielūgumu"
+
+#. content.shelf.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the shelf"
+msgstr "Neobligāts virsraksts virs plaukta"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the books standing on shelf boards or as an even grid"
+msgstr "Rādīt grāmatas stāvam uz plauktiem vai kā vienmērīgu režģi"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "op"
+msgid "Shelf"
+msgstr "Plaukts"
+
+#. content.shelf.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose subpages with a photo book are shown, the subpages of the current page if empty"
+msgstr "Lapa, kuras apakšlapas ar fotogrāmatu tiek rādītas, ja tukšs – pašreizējās lapas apakšlapas"
+
+#. content.shelf.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the books"
+msgstr "Grāmatu kārtošanas secība"
+
+#. content.shelf.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of books shown at once"
+msgstr "Maksimālais vienlaikus rādīto grāmatu skaits"
+
+#. content.book
+#: schema.json
+msgctxt "st"
+msgid "Photo book"
+msgstr "Fotogrāmata"
+
+#. content.book
+#: schema.json
+msgctxt "sd"
+msgid "Browsable photo book with full bleed, framed and text pages shown as two page spreads"
+msgstr "Pāršķirstāma fotogrāmata ar lappusēm, kurās ir fotoattēls līdz malām, ierāmēts fotoattēls vai teksts, rādītas kā atvērumi"
+
+#. content.book.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the book"
+msgstr "Neobligāts virsraksts virs grāmatas"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fn"
+msgid "pages"
+msgstr "Lappuses"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fh"
+msgid "Pages in reading order, e.g. text pages, photos with captions or a special layout"
+msgstr "Lapas lasīšanas secībā, piem., teksta lapas, fotoattēli ar parakstiem vai īpašs izkārtojums"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "fh"
+msgid "Photo across the whole page, photo with margin and caption or a page with text only"
+msgstr "Fotoattēls pāri visai lappusei, fotoattēls ar malu un parakstu vai lappuse tikai ar tekstu"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Full bleed photo"
+msgstr "Fotoattēls līdz malām"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Framed photo"
+msgstr "Ierāmēts fotoattēls"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Text page"
+msgstr "Teksta lappuse"
+
+#. content.book.pages.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the page, not used for text pages"
+msgstr "Lappuses fotoattēls, netiek izmantots teksta lappusēm"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fn"
+msgid "caption"
+msgstr "Paraksts"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fh"
+msgid "Short caption below the photo, the description of the photo is used if empty"
+msgstr "Īss paraksts zem fotoattēla, ja tukšs, tiek izmantots fotoattēla apraksts"
+
+#. content.book.pages.text
+#: schema.json
+msgctxt "fh"
+msgid "Text of a text page, e.g. a letter, a poem or the story of the day"
+msgstr "Teksta lappuses teksts, piemēram, vēstule, dzejolis vai dienas stāsts"
+
+#. content.book.files
+#: schema.json
+msgctxt "fh"
+msgid "Upload or select many photos at once, each one becomes a framed page after the pages above, the first and last page of the book are full bleed. Their descriptions are the captions, let the AI describe the photos in the file details"
+msgstr "Augšupielādējiet vai atlasiet daudz fotoattēlu uzreiz, katrs kļūst par ierāmētu lapu pēc iepriekšējām lapām, grāmatas pirmā un pēdējā lapa ir bez malām. To apraksti ir paraksti, ļaujiet MI aprakstīt fotoattēlus faila informācijā"
+
+#. content.book.order
+#: schema.json
+msgctxt "fn"
+msgid "Photo order"
+msgstr "Fotoattēlu secība"
+
+#. content.book.order
+#: schema.json
+msgctxt "fh"
+msgid "Order of the photos above, sorting by file name keeps photos from cameras and phones in the order they were taken"
+msgstr "Iepriekšējo fotoattēlu secība, kārtošana pēc faila nosaukuma saglabā kameru un tālruņu fotoattēlus uzņemšanas secībā"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "As selected"
+msgstr "Kā atlasīts"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "By file name"
+msgstr "Pēc faila nosaukuma"
+
+#. content.book.color
+#: schema.json
+msgctxt "fn"
+msgid "Book cloth"
+msgstr "Iesējuma audums"
+
+#. content.book.color
+#: schema.json
+msgctxt "fh"
+msgid "Color of the cloth binding on the book shelf, alternating colors are used if empty"
+msgstr "Auduma iesējuma krāsa grāmatu plauktā, ja tukšs – tiek izmantotas mainīgas krāsas"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Oxblood"
+msgstr "Bordo"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Forest green"
+msgstr "Meža zaļš"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Navy blue"
+msgstr "Tumši zils"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Natural linen"
+msgstr "Dabīgs lins"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Slate grey"
+msgstr "Šīfera pelēks"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fn"
+msgid "Two page spreads"
+msgstr "Atvērumi"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fh"
+msgid "Show two pages side by side on wide screens like an open book"
+msgstr "Platos ekrānos rādīt divas lappuses blakus kā atvērtā grāmatā"
+
+#. content.chapter
+#: schema.json
+msgctxt "st"
+msgid "Chapter"
+msgstr "Nodaļa"
+
+#. content.chapter
+#: schema.json
+msgctxt "sd"
+msgid "Chapter opener with label, title, date, place, short story and an optional photo"
+msgstr "Nodaļas sākums ar etiķeti, nosaukumu, datumu, vietu, īsu stāstu un neobligātu fotoattēlu"
+
+#. content.chapter.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the chapter, the page name if empty"
+msgstr "Nodaļas virsraksts, ja tukšs, lapas nosaukums"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Datums"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fh"
+msgid "Date or period of the chapter, e.g. June 2026"
+msgstr "Nodaļas datums vai periods, piemēram, 2026. gada jūnijs"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Vieta"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photos of the chapter were taken"
+msgstr "Vieta, kur uzņemti nodaļas fotoattēli"
+
+#. content.chapter.text
+#: schema.json
+msgctxt "fh"
+msgid "Short story introducing the chapter"
+msgstr "Īss stāsts, kas ievada nodaļu"
+
+#. content.chapter.file
+#: schema.json
+msgctxt "fh"
+msgid "Optional photo shown next to the text, the first photo of the book if empty"
+msgstr "Neobligāts fotoattēls blakus tekstam, ja tukšs, grāmatas pirmais fotoattēls"
+
+#. content.invite
+#: schema.json
+msgctxt "st"
+msgid "Private notice"
+msgstr "Privāts paziņojums"
+
+#. content.invite
+#: schema.json
+msgctxt "sd"
+msgid "Notice with a wax seal explaining who can see the photo books and how to get access"
+msgstr "Paziņojums ar vaska zīmogu, kas paskaidro, kas var redzēt fotogrāmatas un kā iegūt piekļuvi"
+
+#. content.invite.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the notice"
+msgstr "Paziņojuma virsraksts"
+
+#. content.invite.text
+#: schema.json
+msgctxt "fh"
+msgid "Who can see the books and how to get an invitation"
+msgstr "Kas var redzēt grāmatas un kā saņemt ielūgumu"
+
+#. content.invite.buttons
+#: schema.json
+msgctxt "fh"
+msgid "Buttons below the text, a button for the request link of the album owner settings is shown if empty"
+msgstr "Pogas zem teksta, ja tukšs, tiek rādīta poga pieprasījuma saitei no albuma īpašnieka iestatījumiem"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fn"
+msgid "Sign in button"
+msgstr "Pieteikšanās poga"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fh"
+msgid "Show a sign in button if the web site has a login page"
+msgstr "Rādīt pieteikšanās pogu, ja tīmekļa vietnei ir pieteikšanās lapa"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos as mounted prints in a masonry, justified or album layout that open in a full screen lightbox"
+msgstr "Fotoattēli un video kā iestiprinātas fotokartītes mūra, izlīdzinātu rindu vai albuma izkārtojumā, kas atveras pilnekrāna skatītājā"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fn"
+msgid "Add book photos"
+msgstr "Pievienot grāmatas fotoattēlus"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fh"
+msgid "Also show the photos of the photo books on the same page, so they don't have to be selected twice"
+msgstr "Rādīt arī tās pašas lapas fotogrāmatu fotoattēlus, lai tie nebūtu jāizvēlas divreiz"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as prints with photo corners on album pages"
+msgstr "Rādīt fotoattēlus kolonnās, vienāda augstuma rindās vai kā fotokartītes ar stūrīšiem albuma lappusēs"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "Izlīdzinātas rindas"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Album pages"
+msgstr "Albuma lappuses"
+
+#. config.owner
+#: schema.json
+msgctxt "st"
+msgid "Album owner"
+msgstr "Albuma īpašnieks"
+
+#. config.owner.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the family or person the photo books belong to, the website title if empty"
+msgstr "Ģimenes vai personas vārds, kurai pieder fotogrāmatas, ja tukšs, vietnes nosaukums"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fn"
+msgid "tagline"
+msgstr "Sauklis"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown in the footer, e.g. Our family albums since 1962"
+msgstr "Īsa rinda, kas tiek rādīta kājenē, piemēram, Mūsu ģimenes albumi kopš 1962. gada"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fn"
+msgid "monogram"
+msgstr "Monogramma"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fh"
+msgid "Up to three initials pressed into the seal in the footer and on the private notices"
+msgstr "Līdz trim iniciāļiem, kas iespiesti zīmogā kājenē un privātajos paziņojumos"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fn"
+msgid "Privacy note"
+msgstr "Privātuma piezīme"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fh"
+msgid "Short note in the footer explaining who can see the private books"
+msgstr "Īsa piezīme kājenē, kas paskaidro, kas var redzēt privātās grāmatas"
+
+#. config.owner.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for access requests and questions"
+msgstr "E-pasta adrese piekļuves pieprasījumiem un jautājumiem"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fn"
+msgid "Request access link"
+msgstr "Piekļuves pieprasījuma saite"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page where visitors can ask for an invitation, shown in the header, the email address is used if empty"
+msgstr "Saite uz lapu, kur apmeklētāji var lūgt ielūgumu, tiek rādīta galvenē, ja tukšs, tiek izmantota e-pasta adrese"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "album::theme"
+msgstr "Tēma"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "album::theme-dark"
+msgstr "Tumšā tēma"

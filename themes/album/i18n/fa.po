@@ -1,0 +1,424 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fa\n"
+
+#. content.shelf
+#: schema.json
+msgctxt "st"
+msgid "Book shelf"
+msgstr "قفسهٔ کتاب"
+
+#. content.shelf
+#: schema.json
+msgctxt "sd"
+msgid "Photo book pages shown as clothbound covers standing on a shelf or in a grid, with a lock badge for invite only books"
+msgstr "صفحه‌های آلبوم عکس به شکل جلدهای پارچه‌ای روی قفسه یا در شبکه، با نشان قفل برای کتاب‌های فقط با دعوت"
+
+#. content.shelf.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the shelf"
+msgstr "عنوان اختیاری بالای قفسه"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the books standing on shelf boards or as an even grid"
+msgstr "نمایش کتاب‌ها به‌صورت ایستاده روی طبقه‌های قفسه یا در یک شبکهٔ یکنواخت"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "op"
+msgid "Shelf"
+msgstr "قفسه"
+
+#. content.shelf.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose subpages with a photo book are shown, the subpages of the current page if empty"
+msgstr "صفحه‌ای که زیرصفحه‌های دارای آلبوم عکس آن نمایش داده می‌شوند، در صورت خالی بودن زیرصفحه‌های صفحه فعلی"
+
+#. content.shelf.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the books"
+msgstr "ترتیب مرتب‌سازی کتاب‌ها"
+
+#. content.shelf.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of books shown at once"
+msgstr "حداکثر تعداد کتاب‌هایی که هم‌زمان نمایش داده می‌شوند"
+
+#. content.book
+#: schema.json
+msgctxt "st"
+msgid "Photo book"
+msgstr "کتاب عکس"
+
+#. content.book
+#: schema.json
+msgctxt "sd"
+msgid "Browsable photo book with full bleed, framed and text pages shown as two page spreads"
+msgstr "کتاب عکس ورق‌زدنی با صفحه‌های تمام‌صفحه، قاب‌دار و متنی که به‌صورت صفحات دوتایی روبه‌رو نمایش داده می‌شوند"
+
+#. content.book.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the book"
+msgstr "عنوان اختیاری بالای کتاب"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fn"
+msgid "pages"
+msgstr "صفحه‌ها"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fh"
+msgid "Pages in reading order, e.g. text pages, photos with captions or a special layout"
+msgstr "صفحه‌ها به ترتیب خواندن، مثلاً صفحه‌های متن، عکس‌ها با زیرنویس یا چیدمان ویژه"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "fh"
+msgid "Photo across the whole page, photo with margin and caption or a page with text only"
+msgstr "عکس در سراسر صفحه، عکس با حاشیه و زیرنویس یا صفحه‌ای فقط با متن"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Full bleed photo"
+msgstr "عکس تمام‌صفحه"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Framed photo"
+msgstr "عکس قاب‌دار"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Text page"
+msgstr "صفحهٔ متنی"
+
+#. content.book.pages.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the page, not used for text pages"
+msgstr "عکس صفحه، برای صفحه‌های متنی استفاده نمی‌شود"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fn"
+msgid "caption"
+msgstr "زیرنویس"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fh"
+msgid "Short caption below the photo, the description of the photo is used if empty"
+msgstr "زیرنویس کوتاه زیر عکس، اگر خالی باشد توضیح عکس استفاده می‌شود"
+
+#. content.book.pages.text
+#: schema.json
+msgctxt "fh"
+msgid "Text of a text page, e.g. a letter, a poem or the story of the day"
+msgstr "متن صفحهٔ متنی، مثلاً یک نامه، یک شعر یا داستان آن روز"
+
+#. content.book.files
+#: schema.json
+msgctxt "fh"
+msgid "Upload or select many photos at once, each one becomes a framed page after the pages above, the first and last page of the book are full bleed. Their descriptions are the captions, let the AI describe the photos in the file details"
+msgstr "عکس‌های زیادی را یک‌جا بارگذاری یا انتخاب کنید، هر کدام بعد از صفحه‌های بالا یک صفحهٔ قاب‌دار می‌شود، صفحهٔ اول و آخر کتاب تمام‌صفحه است. توضیحات آن‌ها زیرنویس‌ها هستند، بگذارید هوش مصنوعی عکس‌ها را در جزئیات فایل توصیف کند"
+
+#. content.book.order
+#: schema.json
+msgctxt "fn"
+msgid "Photo order"
+msgstr "ترتیب عکس‌ها"
+
+#. content.book.order
+#: schema.json
+msgctxt "fh"
+msgid "Order of the photos above, sorting by file name keeps photos from cameras and phones in the order they were taken"
+msgstr "ترتیب عکس‌های بالا، مرتب‌سازی بر اساس نام فایل عکس‌های دوربین و گوشی را به ترتیب گرفته‌شدن نگه می‌دارد"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "As selected"
+msgstr "به ترتیب انتخاب"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "By file name"
+msgstr "بر اساس نام فایل"
+
+#. content.book.color
+#: schema.json
+msgctxt "fn"
+msgid "Book cloth"
+msgstr "پارچهٔ جلد"
+
+#. content.book.color
+#: schema.json
+msgctxt "fh"
+msgid "Color of the cloth binding on the book shelf, alternating colors are used if empty"
+msgstr "رنگ جلد پارچه‌ای در قفسه کتاب، در صورت خالی بودن از رنگ‌های متناوب استفاده می‌شود"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Oxblood"
+msgstr "زرشکی"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Forest green"
+msgstr "سبز جنگلی"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Navy blue"
+msgstr "سرمه‌ای"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Natural linen"
+msgstr "کتان طبیعی"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Slate grey"
+msgstr "خاکستری سنگی"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fn"
+msgid "Two page spreads"
+msgstr "صفحات دوتایی"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fh"
+msgid "Show two pages side by side on wide screens like an open book"
+msgstr "نمایش دو صفحه کنار هم در صفحه‌نمایش‌های عریض مانند یک کتاب باز"
+
+#. content.chapter
+#: schema.json
+msgctxt "st"
+msgid "Chapter"
+msgstr "فصل"
+
+#. content.chapter
+#: schema.json
+msgctxt "sd"
+msgid "Chapter opener with label, title, date, place, short story and an optional photo"
+msgstr "آغاز فصل با برچسب، عنوان، تاریخ، مکان، داستان کوتاه و عکس اختیاری"
+
+#. content.chapter.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the chapter, the page name if empty"
+msgstr "عنوان فصل، اگر خالی باشد نام صفحه"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "تاریخ"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fh"
+msgid "Date or period of the chapter, e.g. June 2026"
+msgstr "تاریخ یا دورهٔ فصل، مثلاً ژوئن 2026"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "مکان"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photos of the chapter were taken"
+msgstr "مکانی که عکس‌های فصل در آن گرفته شده‌اند"
+
+#. content.chapter.text
+#: schema.json
+msgctxt "fh"
+msgid "Short story introducing the chapter"
+msgstr "داستان کوتاهی که فصل را معرفی می‌کند"
+
+#. content.chapter.file
+#: schema.json
+msgctxt "fh"
+msgid "Optional photo shown next to the text, the first photo of the book if empty"
+msgstr "عکس اختیاری کنار متن، اگر خالی باشد اولین عکس کتاب"
+
+#. content.invite
+#: schema.json
+msgctxt "st"
+msgid "Private notice"
+msgstr "اطلاعیهٔ خصوصی"
+
+#. content.invite
+#: schema.json
+msgctxt "sd"
+msgid "Notice with a wax seal explaining who can see the photo books and how to get access"
+msgstr "اطلاعیه‌ای با مهر موم که توضیح می‌دهد چه کسانی می‌توانند کتاب‌های عکس را ببینند و چگونه دسترسی بگیرند"
+
+#. content.invite.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the notice"
+msgstr "عنوان اطلاعیه"
+
+#. content.invite.text
+#: schema.json
+msgctxt "fh"
+msgid "Who can see the books and how to get an invitation"
+msgstr "چه کسانی می‌توانند کتاب‌ها را ببینند و چگونه دعوت‌نامه بگیرند"
+
+#. content.invite.buttons
+#: schema.json
+msgctxt "fh"
+msgid "Buttons below the text, a button for the request link of the album owner settings is shown if empty"
+msgstr "دکمه‌های زیر متن، اگر خالی باشد دکمه‌ای برای پیوند درخواست از تنظیمات مالک آلبوم نمایش داده می‌شود"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fn"
+msgid "Sign in button"
+msgstr "دکمهٔ ورود"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fh"
+msgid "Show a sign in button if the web site has a login page"
+msgstr "اگر وب‌سایت صفحهٔ ورود دارد، دکمهٔ ورود نمایش داده شود"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos as mounted prints in a masonry, justified or album layout that open in a full screen lightbox"
+msgstr "عکس‌ها و ویدئوها به‌صورت چاپ‌های نصب‌شده در چیدمان آجری، ردیف‌های هم‌تراز یا آلبومی که در لایت‌باکس تمام‌صفحه باز می‌شوند"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fn"
+msgid "Add book photos"
+msgstr "افزودن عکس‌های کتاب"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fh"
+msgid "Also show the photos of the photo books on the same page, so they don't have to be selected twice"
+msgstr "عکس‌های آلبوم‌های همان صفحه نیز نمایش داده شوند تا نیازی به انتخاب دوباره نباشد"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as prints with photo corners on album pages"
+msgstr "نمایش عکس‌ها در ستون‌ها، در ردیف‌های هم‌ارتفاع یا به‌صورت چاپ‌هایی با گوشه‌گیر عکس روی صفحه‌های آلبوم"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "ردیف‌های هم‌تراز"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Album pages"
+msgstr "صفحه‌های آلبوم"
+
+#. config.owner
+#: schema.json
+msgctxt "st"
+msgid "Album owner"
+msgstr "صاحب آلبوم"
+
+#. config.owner.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the family or person the photo books belong to, the website title if empty"
+msgstr "نام خانواده یا شخصی که آلبوم‌های عکس متعلق به اوست، اگر خالی باشد عنوان وب‌سایت"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fn"
+msgid "tagline"
+msgstr "شعار"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown in the footer, e.g. Our family albums since 1962"
+msgstr "خط کوتاهی که در پانویس نمایش داده می‌شود، مثلاً آلبوم‌های خانوادگی ما از 1962"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fn"
+msgid "monogram"
+msgstr "مونوگرام"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fh"
+msgid "Up to three initials pressed into the seal in the footer and on the private notices"
+msgstr "حداکثر سه حرف اول نام که روی مهر در پانویس و اطلاعیه‌های خصوصی نقش می‌بندد"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fn"
+msgid "Privacy note"
+msgstr "یادداشت حریم خصوصی"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fh"
+msgid "Short note in the footer explaining who can see the private books"
+msgstr "یادداشت کوتاه در پانویس که توضیح می‌دهد چه کسانی می‌توانند کتاب‌های خصوصی را ببینند"
+
+#. config.owner.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for access requests and questions"
+msgstr "نشانی ایمیل برای درخواست‌های دسترسی و پرسش‌ها"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fn"
+msgid "Request access link"
+msgstr "پیوند درخواست دسترسی"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page where visitors can ask for an invitation, shown in the header, the email address is used if empty"
+msgstr "پیوند صفحه‌ای که بازدیدکنندگان می‌توانند دعوت‌نامه بخواهند، در سربرگ نمایش داده می‌شود، اگر خالی باشد نشانی ایمیل استفاده می‌شود"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "album::theme"
+msgstr "پوسته"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "album::theme-dark"
+msgstr "پوستهٔ تیره"

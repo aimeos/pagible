@@ -161,45 +161,15 @@ msgstr "Практичні поради щодо подорожі, коротк�
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Галерея"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
 msgstr "Фото та відео у вигляді цегляної або мозаїчної сітки, що відкриваються в повноекранному перегляді"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Необов'язковий заголовок над галереєю"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Фото та відео"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Фото та відео галереї, їхні описи показуються як підписи"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in their own proportions or as a mosaic with large highlights"
 msgstr "Показувати фото в їхніх власних пропорціях або у вигляді мозаїки з великими акцентами"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Цегляна кладка"
 
 #. content.gallery.layout
 #: schema.json

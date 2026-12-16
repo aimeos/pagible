@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "すべての写真は非公開で、著作権により保護されています",
+    "Ask for an invitation": "招待をリクエスト",
+    ":count page|:count pages": ":count ページ",
+    "Enlarge photo": "写真を拡大",
+    "Full screen": "全画面表示",
+    "Gallery": "ギャラリー",
+    "Invite only": "招待者のみ",
+    "Next": "次へ",
+    "Page :page of :total": ":page / :total ページ",
+    "Pages :from–:to of :total": ":from–:to / :total ページ",
+    "Photo book": "フォトブック",
+    "Play video": "動画を再生",
+    "Previous": "前へ",
+    "Private album, only visible to invited guests": "非公開アルバム、招待されたゲストのみ閲覧できます",
+    "Request access": "アクセスをリクエスト",
+    "Book :number": "第:number巻",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": ":page の下にまだフォトブックがありません。本棚を埋めるにはフォトブックのあるサブページを追加してください",
+    ":name is not on the shelf because its photo book has no photos": ":name はフォトブックに写真がないため本棚に表示されません",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "公開：このフォトブックは誰でも見られます。招待したゲストだけに表示するには、ページのアクセス設定で制限してください"
+}

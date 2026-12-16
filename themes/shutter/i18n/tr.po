@@ -276,45 +276,15 @@ msgstr "Fotoğraf ve hikâye yan yana"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galeri"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "Tam ekran ışık kutusunda açılan, duvar örgüsü, hizalı satırlar veya film şeridi düzenindeki fotoğraflar ve videolar"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Galerinin üstünde gösterilen isteğe bağlı başlık"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Fotoğraflar ve videolar"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Galerinin fotoğrafları ve videoları, açıklamaları altyazı olarak gösterilir"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "Fotoğrafları sütunlarda, eşit yükseklikte satırlarda veya yatay kaydırılan bir film şeridi olarak göster"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Duvar örgüsü"
 
 #. content.gallery.layout
 #: schema.json

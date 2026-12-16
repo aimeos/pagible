@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "همه عکس‌ها خصوصی هستند و تحت حمایت حق نشر قرار دارند",
+    "Ask for an invitation": "درخواست دعوت‌نامه",
+    ":count page|:count pages": ":count صفحه|:count صفحه",
+    "Enlarge photo": "بزرگ‌نمایی عکس",
+    "Full screen": "تمام صفحه",
+    "Gallery": "گالری",
+    "Invite only": "فقط با دعوت",
+    "Next": "بعدی",
+    "Page :page of :total": "صفحه :page از :total",
+    "Pages :from–:to of :total": "صفحات :from–:to از :total",
+    "Photo book": "کتاب عکس",
+    "Play video": "پخش ویدیو",
+    "Previous": "قبلی",
+    "Private album, only visible to invited guests": "آلبوم خصوصی، فقط برای مهمانان دعوت‌شده قابل مشاهده است",
+    "Request access": "درخواست دسترسی",
+    "Book :number": "کتاب :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "هنوز هیچ آلبوم عکسی زیر :page نیست، برای پر کردن قفسه زیرصفحه‌هایی با آلبوم عکس اضافه کنید",
+    ":name is not on the shelf because its photo book has no photos": ":name در قفسه نیست چون آلبوم عکس آن هیچ عکسی ندارد",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "عمومی: همه می‌توانند این آلبوم را ببینند. صفحه را در تنظیمات دسترسی آن محدود کنید تا فقط به مهمانان دعوت‌شده نمایش داده شود"
+}

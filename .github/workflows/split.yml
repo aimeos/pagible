@@ -71,6 +71,7 @@ jobs:
           - { package: themes/wander, repo: pagible-themes-wander }
           - { package: themes/burrow, repo: pagible-themes-burrow }
           - { package: themes/shutter, repo: pagible-themes-shutter }
+          - { package: themes/album, repo: pagible-themes-album }
     steps:
       - uses: actions/checkout@v5
 

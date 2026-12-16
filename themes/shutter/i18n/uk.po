@@ -276,45 +276,15 @@ msgstr "Фото та історія поруч"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Галерея"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "Фото й відео у вигляді цегляної кладки, вирівняних рядів або кінострічки, що відкриваються в повноекранному лайтбоксі"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Необов'язковий заголовок над галереєю"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Фото та відео"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Фото та відео галереї, їхні описи показуються як підписи"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "Показувати фотографії в колонках, у рядах однакової висоти або як горизонтальну кінострічку з прокручуванням"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Цегляна кладка"
 
 #. content.gallery.layout
 #: schema.json

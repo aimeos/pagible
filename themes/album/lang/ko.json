@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "모든 사진은 비공개이며 저작권으로 보호됩니다",
+    "Ask for an invitation": "초대 요청하기",
+    ":count page|:count pages": ":count페이지",
+    "Enlarge photo": "사진 확대",
+    "Full screen": "전체 화면",
+    "Gallery": "갤러리",
+    "Invite only": "초대 전용",
+    "Next": "다음",
+    "Page :page of :total": ":total페이지 중 :page페이지",
+    "Pages :from–:to of :total": ":total페이지 중 :from–:to페이지",
+    "Photo book": "포토북",
+    "Play video": "동영상 재생",
+    "Previous": "이전",
+    "Private album, only visible to invited guests": "비공개 앨범, 초대받은 손님만 볼 수 있습니다",
+    "Request access": "접근 요청",
+    "Book :number": ":number권",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": ":page 아래에 아직 포토북이 없습니다. 책장을 채우려면 포토북이 있는 하위 페이지를 추가하세요",
+    ":name is not on the shelf because its photo book has no photos": ":name은(는) 포토북에 사진이 없어 책장에 표시되지 않습니다",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "공개: 누구나 이 포토북을 볼 수 있습니다. 초대된 손님에게만 보이려면 페이지의 접근 설정에서 제한하세요"
+}

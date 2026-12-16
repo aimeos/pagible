@@ -1,0 +1,916 @@
+/**
+ * Album Theme - Bookbinder design for private photo books and family albums with automatic light and dark mode
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+:root:not([data-theme=dark]) {
+    --pico-font-family-sans-serif: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+    --pico-font-family-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pico-nav-breadcrumb-divider: '·';
+    --pico-block-spacing-vertical: 0;
+    --pico-nav-element-spacing-horizontal: 0.5rem;
+    --pico-nav-element-spacing-vertical: 0.75rem;
+    --pico-color: #2B2520;
+    --pico-background-color: #F5F0E6;
+    --pico-text-selection-color: #7B2D262E;
+    --pico-muted-color: #7A6E62;
+    --pico-muted-border-color: #DDD3C2;
+    --pico-muted-background-color: #EDE5D6;
+    --pico-card-background-color: #FBF8F2;
+    --pico-card-sectioning-background-color: #F0E9DC;
+    --pico-card-box-shadow: 0 1.25rem 2.5rem -1.25rem #3A2A1A33;
+    --pico-contrast: #1F1A16;
+    --pico-contrast-border: #1F1A16;
+    --pico-contrast-background: #1F1A16;
+    --pico-contrast-underline: var(--pico-contrast);
+    --pico-contrast-hover: #000000;
+    --pico-contrast-hover-border: #000000;
+    --pico-contrast-hover-background: #000000;
+    --pico-contrast-hover-underline: var(--pico-contrast-hover);
+    --pico-contrast-focus: #1F1A1633;
+    --pico-contrast-inverse: #F5F0E6;
+    --pico-primary: #7B2D26;
+    --pico-primary-background: #7B2D26;
+    --pico-primary-border: #7B2D26;
+    --pico-primary-underline: #7B2D2666;
+    --pico-primary-hover: #5E211C;
+    --pico-primary-hover-background: #5E211C;
+    --pico-primary-hover-border: #5E211C;
+    --pico-primary-hover-underline: #5E211C;
+    --pico-primary-focus: #7B2D2640;
+    --pico-primary-inverse: #FFFFFF;
+    --pico-secondary: #6E6358;
+    --pico-secondary-background: #6E6358;
+    --pico-secondary-border: #6E6358;
+    --pico-secondary-underline: #6E635866;
+    --pico-secondary-hover: #524940;
+    --pico-secondary-hover-background: #524940;
+    --pico-secondary-hover-border: #524940;
+    --pico-secondary-hover-underline: #524940;
+    --pico-secondary-focus: #6E635840;
+    --pico-secondary-inverse: #FFFFFF;
+    --pico-h1-color: #1F1A16;
+    --pico-h2-color: #1F1A16;
+    --pico-h3-color: #1F1A16;
+    --pico-h4-color: #1F1A16;
+    --pico-h5-color: #2B2520;
+    --pico-h6-color: #7A6E62;
+    --pico-box-shadow: 0 1.25rem 2.5rem -1.25rem #3A2A1A33;
+    --pico-dropdown-color: #2B2520;
+    --pico-dropdown-border-color: #DDD3C2;
+    --pico-dropdown-background-color: #FBF8F2;
+    --pico-dropdown-hover-background-color: #EDE5D6;
+    --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #3A2A1A40;
+    --pico-modal-overlay-background-color: #1F1A16B3;
+    --pico-code-background-color: #2B2520;
+    --pico-code-color: #EDE5D6;
+    --pico-form-element-background-color: #FBF8F2;
+    --pico-form-element-border-color: #CFC3AF;
+    --pico-form-element-color: #1F1A16;
+    --pico-form-element-placeholder-color: #9A8D7E;
+    --pico-form-element-focus-color: #7B2D26;
+    --pico-border-radius: 0.25rem;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) {
+        --pico-color: #E3DACB;
+        --pico-background-color: #14110F;
+        --pico-text-selection-color: #D4A35F40;
+        --pico-muted-color: #A3978A;
+        --pico-muted-border-color: #2E2722;
+        --pico-muted-background-color: #1C1815;
+        --pico-card-background-color: #1E1A16;
+        --pico-card-sectioning-background-color: #191512;
+        --pico-card-box-shadow: 0 1.25rem 2.5rem -1.25rem #000000CC;
+        --pico-contrast: #F2EAD9;
+        --pico-contrast-border: #F2EAD9;
+        --pico-contrast-background: #F2EAD9;
+        --pico-contrast-underline: var(--pico-contrast);
+        --pico-contrast-hover: #FFFFFF;
+        --pico-contrast-hover-border: #FFFFFF;
+        --pico-contrast-hover-background: #FFFFFF;
+        --pico-contrast-hover-underline: var(--pico-contrast-hover);
+        --pico-contrast-focus: #F2EAD933;
+        --pico-contrast-inverse: #14110F;
+        --pico-primary: #D4A35F;
+        --pico-primary-background: #D4A35F;
+        --pico-primary-border: #D4A35F;
+        --pico-primary-underline: #D4A35F66;
+        --pico-primary-hover: #E2B97C;
+        --pico-primary-hover-background: #E2B97C;
+        --pico-primary-hover-border: #E2B97C;
+        --pico-primary-hover-underline: #E2B97C;
+        --pico-primary-focus: #D4A35F59;
+        --pico-primary-inverse: #14110F;
+        --pico-secondary: #A79C8C;
+        --pico-secondary-background: #A79C8C;
+        --pico-secondary-border: #A79C8C;
+        --pico-secondary-underline: #A79C8C66;
+        --pico-secondary-hover: #C2B8A8;
+        --pico-secondary-hover-background: #C2B8A8;
+        --pico-secondary-hover-border: #C2B8A8;
+        --pico-secondary-hover-underline: #C2B8A8;
+        --pico-secondary-focus: #A79C8C59;
+        --pico-secondary-inverse: #14110F;
+        --pico-h1-color: #F2EAD9;
+        --pico-h2-color: #F2EAD9;
+        --pico-h3-color: #F2EAD9;
+        --pico-h4-color: #F2EAD9;
+        --pico-h5-color: #E3DACB;
+        --pico-h6-color: #A3978A;
+        --pico-box-shadow: 0 1.25rem 2.5rem -1.25rem #000000CC;
+        --pico-dropdown-color: #E3DACB;
+        --pico-dropdown-border-color: #2E2722;
+        --pico-dropdown-background-color: #1E1A16;
+        --pico-dropdown-hover-background-color: #27211C;
+        --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #000000CC;
+        --pico-modal-overlay-background-color: #000000CC;
+        --pico-code-background-color: #000000;
+        --pico-code-color: #E3DACB;
+        --pico-form-element-background-color: #1E1A16;
+        --pico-form-element-border-color: #4A4038;
+        --pico-form-element-color: #F2EAD9;
+        --pico-form-element-placeholder-color: #85796C;
+        --pico-form-element-focus-color: #D4A35F;
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme=dark] {
+    --pico-font-family-sans-serif: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+    --pico-font-family-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pico-nav-breadcrumb-divider: '·';
+    --pico-block-spacing-vertical: 0;
+    --pico-nav-element-spacing-horizontal: 0.5rem;
+    --pico-nav-element-spacing-vertical: 0.75rem;
+    --pico-color: #E3DACB;
+    --pico-background-color: #14110F;
+    --pico-text-selection-color: #D4A35F40;
+    --pico-muted-color: #A3978A;
+    --pico-muted-border-color: #2E2722;
+    --pico-muted-background-color: #1C1815;
+    --pico-card-background-color: #1E1A16;
+    --pico-card-sectioning-background-color: #191512;
+    --pico-card-box-shadow: 0 1.25rem 2.5rem -1.25rem #000000CC;
+    --pico-contrast: #F2EAD9;
+    --pico-contrast-border: #F2EAD9;
+    --pico-contrast-background: #F2EAD9;
+    --pico-contrast-underline: var(--pico-contrast);
+    --pico-contrast-hover: #FFFFFF;
+    --pico-contrast-hover-border: #FFFFFF;
+    --pico-contrast-hover-background: #FFFFFF;
+    --pico-contrast-hover-underline: var(--pico-contrast-hover);
+    --pico-contrast-focus: #F2EAD933;
+    --pico-contrast-inverse: #14110F;
+    --pico-primary: #D4A35F;
+    --pico-primary-background: #D4A35F;
+    --pico-primary-border: #D4A35F;
+    --pico-primary-underline: #D4A35F66;
+    --pico-primary-hover: #E2B97C;
+    --pico-primary-hover-background: #E2B97C;
+    --pico-primary-hover-border: #E2B97C;
+    --pico-primary-hover-underline: #E2B97C;
+    --pico-primary-focus: #D4A35F59;
+    --pico-primary-inverse: #14110F;
+    --pico-secondary: #A79C8C;
+    --pico-secondary-background: #A79C8C;
+    --pico-secondary-border: #A79C8C;
+    --pico-secondary-underline: #A79C8C66;
+    --pico-secondary-hover: #C2B8A8;
+    --pico-secondary-hover-background: #C2B8A8;
+    --pico-secondary-hover-border: #C2B8A8;
+    --pico-secondary-hover-underline: #C2B8A8;
+    --pico-secondary-focus: #A79C8C59;
+    --pico-secondary-inverse: #14110F;
+    --pico-h1-color: #F2EAD9;
+    --pico-h2-color: #F2EAD9;
+    --pico-h3-color: #F2EAD9;
+    --pico-h4-color: #F2EAD9;
+    --pico-h5-color: #E3DACB;
+    --pico-h6-color: #A3978A;
+    --pico-box-shadow: 0 1.25rem 2.5rem -1.25rem #000000CC;
+    --pico-dropdown-color: #E3DACB;
+    --pico-dropdown-border-color: #2E2722;
+    --pico-dropdown-background-color: #1E1A16;
+    --pico-dropdown-hover-background-color: #27211C;
+    --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #000000CC;
+    --pico-modal-overlay-background-color: #000000CC;
+    --pico-code-background-color: #000000;
+    --pico-code-color: #E3DACB;
+    --pico-form-element-background-color: #1E1A16;
+    --pico-form-element-border-color: #4A4038;
+    --pico-form-element-color: #F2EAD9;
+    --pico-form-element-placeholder-color: #85796C;
+    --pico-form-element-focus-color: #D4A35F;
+    --pico-border-radius: 0.25rem;
+    color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+    :host,
+    :root {
+        --pico-font-size: 1.0625rem !important;
+    }
+}
+
+body {
+    background-color: var(--pico-background-color);
+    font-family: var(--pico-font-family-sans-serif);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures;
+}
+
+:focus-visible {
+    outline: 0.125rem solid var(--pico-primary);
+    outline-offset: 0.1875rem;
+}
+
+::selection {
+    background: var(--pico-text-selection-color);
+}
+
+:where(a:not([role=button]):not([role=menuitem])),
+:where(a:not([role=button]):not([role=menuitem]):visited) {
+    color: var(--pico-primary);
+    text-decoration-color: var(--pico-primary-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+}
+
+:where(a:not([role=button]):not([role=menuitem]):hover) {
+    color: var(--pico-primary-hover);
+    text-decoration-color: currentColor;
+}
+
+.skip-link {
+    position: fixed;
+    inset-block-start: -10rem;
+    inset-inline-start: 1rem;
+    z-index: 1000;
+    padding: 0.75rem 1.25rem;
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    inset-block-start: 1rem;
+}
+
+/* Header on warm paper with a double rule like the head of a title page */
+
+body > header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 100;
+    border-bottom: 3px double var(--pico-muted-border-color);
+    background: color-mix(in srgb, var(--pico-background-color) 90%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+body > header > nav {
+    max-width: 1320px;
+    margin: auto;
+    padding-block: 0.35rem;
+    padding-inline: 1rem;
+}
+
+nav ol:first-of-type,
+nav ul:first-of-type,
+nav ol:last-of-type,
+nav ul:last-of-type {
+    margin: 0;
+}
+
+header nav ol,
+header nav ul,
+header nav li {
+    margin: 0 var(--pico-nav-element-spacing-horizontal);
+}
+
+header nav > ul > li {
+    list-style: none;
+    padding: 0;
+}
+
+header nav .brand {
+    flex-grow: 1;
+}
+
+header nav .brand a,
+header nav .brand img {
+    display: flex;
+    align-items: center;
+    height: 3rem;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+}
+
+header nav .brand a {
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.35rem;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+}
+
+header nav a,
+header nav details.is-menu > summary:not([role]) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--pico-contrast);
+    background: transparent;
+    font-size: 0.95rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.09em;
+    list-style: none;
+    text-decoration: none;
+}
+
+/* Gold rule below the active menu item, like a gilt line on a spine */
+header nav ul.menu > li:not(.request, .login) > a::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.75rem;
+    bottom: 0.5rem;
+    height: 1px;
+    background: #B48A4A;
+    transform: scaleX(0);
+}
+
+header nav ul.menu > li:not(.request, .login) > a:is(:hover, :focus-visible, .active)::after {
+    transform: scaleX(1);
+}
+
+header nav ul.menu > li:not(.request, .login) > a:hover,
+header nav ul.menu > li:not(.request, .login) > a:focus,
+header nav ul.menu > li:not(.request, .login) > a.active,
+header nav details.is-menu > summary:not([role]):hover,
+header nav details.is-menu > summary:not([role]):focus,
+header nav details.is-menu[open] > summary:not([role]) {
+    border: 0;
+    box-shadow: none;
+    color: var(--pico-primary);
+    background: transparent;
+    text-decoration: none;
+}
+
+header nav ul.menu > li.request {
+    order: 1;
+}
+
+header nav ul.menu > li.login {
+    order: 2;
+}
+
+/* Request access button with a small lock */
+header nav ul.menu > li.request > a {
+    gap: 0.5rem;
+    margin-inline-start: 0.75rem;
+    padding-inline: 1.1rem;
+    border: 1px solid var(--pico-primary);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-primary);
+    white-space: nowrap;
+}
+
+header nav ul.menu > li.request > a:hover,
+header nav ul.menu > li.request > a:focus-visible {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+}
+
+header nav ul.menu > li.request svg {
+    flex-shrink: 0;
+}
+
+header nav details summary::marker,
+header nav details summary::-webkit-details-marker {
+    display: none;
+}
+
+header nav details > summary + ul {
+    padding: 0.5rem;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    box-shadow: var(--pico-dropdown-box-shadow);
+}
+
+header nav details > summary + ul.align {
+    inset-inline: auto;
+    width: auto;
+}
+
+header nav details > summary + ul a {
+    font-size: 0.95rem;
+    font-variant-caps: normal;
+    letter-spacing: 0;
+}
+
+header nav .menu-open,
+header nav .menu-close,
+header nav .sidebar-open,
+header nav .sidebar-close {
+    display: none;
+}
+
+header nav .menu-open button,
+header nav .menu-close button,
+header nav .sidebar-open button,
+header nav .sidebar-close button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.65rem;
+    border: 0;
+    border-radius: 50%;
+    color: var(--pico-contrast);
+    background: transparent;
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+    header nav a,
+    header nav details.is-menu > summary:not([role]) {
+        padding-inline: 0.5rem;
+        letter-spacing: 0.05em;
+    }
+}
+
+@media (max-width: 991px) {
+    header nav .menu-open.show,
+    header nav .menu-close.show {
+        display: flex;
+    }
+
+    header nav .menu {
+        display: none;
+    }
+
+    header nav.small {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100dvh;
+        padding: 0.75rem 1rem;
+        overflow-y: auto;
+        background: var(--pico-background-color);
+    }
+
+    header nav.small .menu {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 2rem;
+    }
+
+    header nav .menu li {
+        width: 100%;
+        padding: 0 1rem;
+    }
+
+    header nav.small .menu > li > a,
+    header nav.small .menu > li > details > summary {
+        font-family: var(--pico-font-family-display);
+        font-size: 2rem;
+        font-style: italic;
+        font-variant-caps: normal;
+        letter-spacing: 0;
+    }
+
+    header nav.small .menu > li:not(.request, .login) > a::after {
+        display: none;
+    }
+
+    header nav.small .menu > li.request > a {
+        justify-content: center;
+        margin: 1.5rem 0 0;
+        font-family: var(--pico-font-family-sans-serif);
+        font-size: 1.05rem;
+        font-style: normal;
+        font-variant-caps: all-small-caps;
+        letter-spacing: 0.09em;
+    }
+
+    header nav .menu ul {
+        position: relative;
+        display: block;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    header nav.small .menu details > summary {
+        display: flex;
+        align-items: center;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    header nav.small .menu details > summary::after {
+        content: "";
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        margin-inline-start: 0.375rem;
+        background-image: var(--pico-icon-chevron);
+        background-position: center;
+        background-size: 1rem auto;
+        background-repeat: no-repeat;
+    }
+
+    header nav.small .menu details[open] > summary::after {
+        transform: rotate(0.5turn);
+    }
+}
+
+/* Ribbon on invite only pages */
+
+.private-ribbon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+    font-size: 0.95rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.1em;
+    text-align: center;
+}
+
+.private-ribbon svg {
+    flex-shrink: 0;
+}
+
+nav.breadcrumb {
+    padding-block-start: 1.5rem;
+    background: var(--pico-background-color);
+}
+
+nav.breadcrumb > ul {
+    max-width: 1320px;
+    margin: auto;
+    padding-inline: 1rem;
+}
+
+nav.breadcrumb li,
+nav.breadcrumb a {
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em;
+}
+
+/* Typography: old style book faces with gilt ornaments */
+
+.container {
+    max-width: 1240px !important;
+}
+
+.cms-text {
+    white-space: pre-line;
+}
+
+.cms-text :is(p, li) {
+    color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--pico-h1-color);
+    font-family: var(--pico-font-family-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.12;
+    text-wrap: balance;
+}
+
+:is(h1, h2, h3, h4) em {
+    color: var(--pico-primary);
+    font-style: italic;
+    font-weight: 400;
+}
+
+h1 {
+    font-size: clamp(2.6rem, 6vw, 5rem);
+}
+
+h2 {
+    margin-bottom: 2.25rem;
+    font-size: clamp(1.9rem, 3.8vw, 3rem);
+}
+
+/* Gilt ornament with a diamond in front of section headlines */
+.container > h2::before,
+.list > h2::before,
+:is(.gallery-head, .shelf-head, .book-head) h2::before {
+    content: "";
+    display: block;
+    width: 4.5rem;
+    height: 0.75rem;
+    margin-bottom: 1.25rem;
+    background:
+        linear-gradient(#B48A4A, #B48A4A) 0 50% / 1.6rem 1px no-repeat,
+        linear-gradient(#B48A4A, #B48A4A) 100% 50% / 1.6rem 1px no-repeat,
+        linear-gradient(45deg, transparent 32%, #B48A4A 33% 67%, transparent 68%) 50% 50% / 0.75rem 0.75rem no-repeat;
+}
+
+h3 {
+    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+}
+
+h4,
+h5,
+h6 {
+    font-size: 1.2rem;
+}
+
+.cms-text :is(h2, h3, h4) {
+    margin-top: 1.5em;
+}
+
+.cms-text :is(h2, h3, h4)::before {
+    display: none;
+}
+
+img {
+    border-radius: var(--pico-border-radius);
+}
+
+hr {
+    border-top: 1px solid var(--pico-muted-border-color);
+}
+
+mark {
+    padding: 0 0.25em;
+    color: var(--pico-contrast);
+    background: #B48A4A40;
+}
+
+blockquote {
+    margin-inline: 0;
+    padding: 0.5rem 0 0.5rem 1.5rem;
+    border-inline-start: 2px solid #B48A4A;
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.35em;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+blockquote footer {
+    margin-top: 0.75rem;
+    color: var(--pico-muted-color);
+    font-size: 0.7em;
+    font-style: normal;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.1em;
+}
+
+/* Buttons: cloth bound primary, outlined secondary */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    margin: 0.35rem 0;
+    padding: 0.7rem 1.6rem;
+    border: 1px solid var(--pico-primary);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-primary);
+    background: transparent;
+    font-size: 1.05rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.09em;
+    text-decoration: none;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    border-color: var(--pico-primary-hover);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-hover-background);
+    text-decoration: none;
+}
+
+.btn:first-child,
+.btn-primary {
+    border-color: var(--pico-primary-background);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+    box-shadow: inset 0 0 0 3px var(--pico-primary-background), inset 0 0 0 4px #FFFFFF33;
+}
+
+.btn:first-child:hover,
+.btn:first-child:focus-visible,
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    border-color: var(--pico-primary-hover-background);
+    background: var(--pico-primary-hover-background);
+    box-shadow: inset 0 0 0 3px var(--pico-primary-hover-background), inset 0 0 0 4px #FFFFFF4D;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn,
+    header nav a {
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    header nav ul.menu > li > a::after {
+        transition: transform 0.25s ease;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+.file,
+.audio,
+.image,
+.video {
+    display: block;
+    max-width: 100%;
+    margin: auto;
+    text-align: center;
+}
+
+/* Footer in dark book cloth with a pressed seal, privacy note and access request */
+
+body > footer.bottom {
+    margin: 0;
+    border-top: 3px double #B48A4A66;
+    color: #D8CDBB;
+    background-color: #241A16;
+    font-size: calc(var(--pico-font-size) * 0.95);
+}
+
+body > footer.bottom .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 4rem 1rem 2rem;
+}
+
+@media (min-width: 768px) {
+    body > footer.bottom .container {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        align-items: center;
+    }
+}
+
+body > footer.bottom .owner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+body > footer.bottom .seal {
+    flex-shrink: 0;
+}
+
+.seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    color: #F2E3C9;
+    background: radial-gradient(circle at 35% 30%, #9A3B31, #6A231D 60%, #4E1814);
+    box-shadow: inset 0 0 0 0.3rem #00000026, inset 0 0 0 0.4rem #FFFFFF1A, 0 0.4rem 0.8rem -0.2rem #00000080;
+    font-family: var(--pico-font-family-display);
+    font-size: 1.6rem;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    text-shadow: 0 -1px 0 #00000059, 0 1px 0 #FFFFFF26;
+}
+
+body > footer.bottom .about {
+    display: flex;
+    flex-direction: column;
+}
+
+body > footer.bottom .name {
+    color: #F2EAD9;
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-style: italic;
+    line-height: 1.15;
+}
+
+body > footer.bottom .tagline {
+    margin-top: 0.35rem;
+    color: #C9A063;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.1em;
+}
+
+body > footer.bottom .note {
+    display: flex;
+    gap: 0.6rem;
+    max-width: 34rem;
+    margin: 0.75rem 0 0;
+    color: #D8CDBB;
+    font-style: italic;
+}
+
+body > footer.bottom .note svg {
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+    color: #C9A063;
+}
+
+body > footer.bottom .reach {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    body > footer.bottom .reach {
+        align-items: flex-end;
+        text-align: end;
+    }
+}
+
+body > footer.bottom .reach a {
+    color: #F2EAD9;
+    font-size: 1.1rem;
+    text-decoration: none;
+}
+
+body > footer.bottom .reach a.request {
+    padding: 0.55rem 1.2rem;
+    border: 1px solid #C9A063;
+    border-radius: var(--pico-border-radius);
+    color: #E8CE9C;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.09em;
+}
+
+body > footer.bottom .reach a:hover,
+body > footer.bottom .reach a:focus-visible {
+    color: #E8CE9C;
+}
+
+body > footer.bottom .copyright {
+    grid-column: 1 / -1;
+    padding-top: 1.25rem;
+    border-top: 1px solid #F2EAD91F;
+    color: #A79C8C;
+    font-size: 0.95rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em;
+}
+
+body > footer.bottom a {
+    color: #F2EAD9;
+    text-decoration-color: #C9A06380;
+}
+
+/* Skip rendering off-screen sections */
+
+.cms-content[data-section="main"] > * + * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--cms-content-size, 40rem);
+}

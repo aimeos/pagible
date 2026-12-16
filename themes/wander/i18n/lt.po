@@ -161,45 +161,15 @@ msgstr "Praktiniai kelionės patarimai, geriausiai tinka trumpas sąrašas"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galerija"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
 msgstr "Nuotraukos ir vaizdo įrašai mūro arba mozaikos tinklelyje, atsidarantys viso ekrano lange"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Neprivaloma antraštė, rodoma virš galerijos"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Nuotraukos ir vaizdo įrašai"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Galerijos nuotraukos ir vaizdo įrašai, jų aprašymai rodomi kaip antraštės"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in their own proportions or as a mosaic with large highlights"
 msgstr "Rodyti nuotraukas jų natūraliomis proporcijomis arba kaip mozaiką su dideliais išryškintais vaizdais"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Masonry"
 
 #. content.gallery.layout
 #: schema.json

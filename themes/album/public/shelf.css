@@ -1,0 +1,252 @@
+/**
+ * Album Theme - Photo books as clothbound covers with a tipped-in photo standing on shelf boards
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.shelf-head {
+    max-width: 46rem;
+    margin-bottom: 3rem;
+}
+
+.shelf-head h2 {
+    margin-bottom: 1rem;
+}
+
+.shelf-head .cms-text {
+    color: var(--pico-muted-color);
+}
+
+.shelf-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    margin: 0;
+    padding: 0;
+}
+
+.shelf-list.layout-grid {
+    gap: 3rem 2rem;
+}
+
+.shelf-book {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    perspective: 70rem;
+}
+
+/* Shelf boards below each book join to one board per row */
+.layout-shelf .shelf-book {
+    padding: 2.5rem 1.25rem 1.6rem;
+}
+
+.layout-shelf .shelf-book::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1.6rem;
+    background:
+        linear-gradient(#FFFFFF26, #FFFFFF00 0.25rem),
+        linear-gradient(180deg, #8A6440, #6B4A2E 70%, #4F3520);
+    box-shadow: 0 1rem 1.5rem -0.75rem #3A2A1A80;
+}
+
+/* Clothbound cover with a spine, linen weave and a debossed window */
+
+.shelf-book .cover {
+    position: relative;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-items: center;
+    aspect-ratio: 3 / 4;
+    margin: 0;
+    padding: 1.1rem 1.1rem 1.5rem 1.9rem;
+    border-radius: 0.15rem 0.4rem 0.4rem 0.15rem;
+    color: #E8CE9C;
+    background-color: #6E2620;
+    background-image:
+        repeating-linear-gradient(0deg, #FFFFFF08 0 1px, #00000000 1px 3px),
+        repeating-linear-gradient(90deg, #0000000F 0 1px, #00000000 1px 3px);
+    box-shadow:
+        inset 0 0 0 1px #00000026,
+        0.25rem 0.35rem 0 -0.1rem #EDE5D6,
+        0.25rem 0.35rem 0 0 #C9BCA6,
+        0 1.25rem 1.75rem -1rem #1F1A1699;
+    text-align: center;
+    transform-origin: left center;
+}
+
+[dir=rtl] .shelf-book .cover {
+    padding: 1.1rem 1.9rem 1.5rem 1.1rem;
+    border-radius: 0.4rem 0.15rem 0.15rem 0.4rem;
+    transform-origin: right center;
+}
+
+/* Spine with the hinge groove */
+.shelf-book .cover::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 1.1rem;
+    background: linear-gradient(90deg, #00000059, #00000014 60%, #FFFFFF1A 75%, #0000002E 80%, #00000000);
+    pointer-events: none;
+}
+
+[dir=rtl] .shelf-book .cover::before {
+    background: linear-gradient(270deg, #00000059, #00000014 60%, #FFFFFF1A 75%, #0000002E 80%, #00000000);
+}
+
+.shelf-book .window {
+    width: 100%;
+    margin: 0 0 0.9rem;
+    padding: 0.3rem;
+    border: 1px solid #E8CE9C66;
+    border-radius: 0.1rem;
+    box-shadow: inset 0 0.15rem 0.4rem #00000059;
+}
+
+.shelf-book .window img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+    object-fit: cover;
+    box-shadow: 0 0.1rem 0.3rem #00000066;
+}
+
+.shelf-book .title {
+    margin: 0;
+    color: inherit;
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    overflow-wrap: anywhere;
+    font-style: italic;
+    line-height: 1.2;
+    text-shadow: 0 1px 0 #00000059;
+}
+
+.shelf-book .title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* The whole cover opens the book */
+.shelf-book .title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.shelf-book .subtitle {
+    margin: 0.4rem 0 0;
+    color: inherit;
+    font-size: 0.95rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.1em;
+    opacity: 0.85;
+}
+
+.shelf-book .pages {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-size: 0.85rem;
+    line-height: 1;
+    font-variant-caps: all-small-caps;
+    font-variant-numeric: oldstyle-nums;
+    letter-spacing: 0.1em;
+    opacity: 0.75;
+}
+
+/* Gilt tag for invite only books */
+.shelf-book .lock {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    width: 3.1rem;
+    padding: 0.45rem 0.2rem 0.85rem;
+    color: #3A2A1A;
+    background: linear-gradient(135deg, #E8CE9C, #B48A4A);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    font-size: 0.7rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+}
+
+.cloth-forest .cover {
+    background-color: #2F4A3A;
+}
+
+.cloth-navy .cover {
+    background-color: #22324F;
+}
+
+.cloth-slate .cover {
+    background-color: #4A4F55;
+}
+
+.cloth-linen .cover {
+    color: #5E211C;
+    background-color: #CDBFA4;
+}
+
+.cloth-linen .title {
+    text-shadow: 0 1px 0 #FFFFFF66;
+}
+
+.cloth-linen .window {
+    border-color: #5E211C4D;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .shelf-book .cover {
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+}
+
+.shelf-book .cover:has(a:is(:hover, :focus-visible)) {
+    transform: translateY(-0.5rem) rotateY(-9deg);
+    box-shadow:
+        inset 0 0 0 1px #00000026,
+        0.25rem 0.35rem 0 -0.1rem #EDE5D6,
+        0.25rem 0.35rem 0 0 #C9BCA6,
+        0 2rem 2.5rem -1.25rem #1F1A16B3;
+}
+
+[dir=rtl] .shelf-book .cover:has(a:is(:hover, :focus-visible)) {
+    transform: translateY(-0.5rem) rotateY(9deg);
+}
+
+.shelf-book .cover:has(a:focus-visible) {
+    outline: 0.125rem solid var(--pico-primary);
+    outline-offset: 0.25rem;
+}
+
+.shelf-book .title a:focus-visible {
+    outline: none;
+}
+
+.shelf-notes {
+    margin-top: 2rem;
+}
+
+.shelf-notes:not(:has(p)) {
+    display: none;
+}
+
+.shelf-notes p {
+    margin: 0 0 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px dashed var(--pico-muted-border-color);
+    border-radius: 0.25rem;
+    color: var(--pico-muted-color);
+    font-size: 0.875rem;
+}

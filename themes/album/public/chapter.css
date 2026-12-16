@@ -1,0 +1,138 @@
+/**
+ * Album Theme - Chapter opener with label, title, date and place, a fleuron and an optional photo
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.chapter-opener {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 2rem 0;
+    text-align: center;
+}
+
+.chapter-opener.with-photo {
+    max-width: none;
+}
+
+@media (min-width: 768px) {
+    .chapter-opener.with-photo {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 4rem;
+        text-align: start;
+    }
+}
+
+.chapter-opener .label {
+    margin: 0 0 0.75rem;
+    color: var(--pico-primary);
+    font-size: 1rem;
+    font-variant-caps: all-small-caps;
+    font-variant-numeric: oldstyle-nums;
+    letter-spacing: 0.18em;
+}
+
+.chapter-opener .title {
+    margin: 0;
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.chapter-opener .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.9rem;
+    margin: 1rem 0 0;
+    color: var(--pico-muted-color);
+    font-variant-caps: all-small-caps;
+    font-variant-numeric: oldstyle-nums;
+    letter-spacing: 0.1em;
+}
+
+.chapter-opener .meta span + span::before {
+    content: "·";
+    margin-inline-end: 0.9rem;
+    color: #B48A4A;
+}
+
+.chapter-opener .fleuron {
+    display: block;
+    margin: 1.25rem 0;
+    color: #B48A4A;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+@media (min-width: 768px) {
+    .chapter-opener.with-photo .meta {
+        justify-content: flex-start;
+    }
+}
+
+.chapter-opener .cms-text {
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+    line-height: 1.7;
+}
+
+.chapter-opener .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+/* Photo mounted on the page like a print with gilt corners */
+
+.chapter-photo {
+    position: relative;
+    margin: 0;
+    padding: 0.75rem;
+    background: var(--pico-card-background-color);
+    box-shadow: 0 1.25rem 2rem -1.25rem #3A2A1A80, 0 0 0 1px #3A2A1A14;
+    rotate: 1.5deg;
+}
+
+[dir=rtl] .chapter-photo {
+    rotate: -1.5deg;
+}
+
+.chapter-photo::before,
+.chapter-photo::after {
+    content: "";
+    position: absolute;
+    width: 2.25rem;
+    height: 2.25rem;
+    background: linear-gradient(135deg, #E8CE9C, #B48A4A);
+    z-index: 1;
+}
+
+.chapter-photo::before {
+    inset: -0.35rem auto auto -0.35rem;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.chapter-photo::after {
+    inset: auto -0.35rem -0.35rem auto;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.chapter-photo img {
+    display: block;
+    width: 100%;
+    border-radius: 0;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.chapter-opener .public-note {
+    margin: 1.5rem 0 0;
+    padding: 0.75rem 1rem;
+    border: 1px dashed var(--pico-muted-border-color);
+    border-radius: 0.25rem;
+    color: var(--pico-muted-color);
+    font-size: 0.875rem;
+}

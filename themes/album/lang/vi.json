@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Tất cả ảnh đều riêng tư và được bảo vệ bản quyền",
+    "Ask for an invitation": "Xin lời mời",
+    ":count page|:count pages": ":count trang",
+    "Enlarge photo": "Phóng to ảnh",
+    "Full screen": "Toàn màn hình",
+    "Gallery": "Thư viện ảnh",
+    "Invite only": "Chỉ dành cho khách mời",
+    "Next": "Tiếp",
+    "Page :page of :total": "Trang :page / :total",
+    "Pages :from–:to of :total": "Trang :from–:to / :total",
+    "Photo book": "Sách ảnh",
+    "Play video": "Phát video",
+    "Previous": "Trước",
+    "Private album, only visible to invited guests": "Album riêng tư, chỉ khách được mời mới xem được",
+    "Request access": "Yêu cầu quyền truy cập",
+    "Book :number": "Cuốn :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Chưa có sách ảnh nào dưới :page, hãy thêm trang con có sách ảnh để lấp đầy kệ",
+    ":name is not on the shelf because its photo book has no photos": ":name không có trên kệ vì sách ảnh của nó không có ảnh",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Công khai: mọi người đều xem được cuốn sách này. Hãy giới hạn trang trong cài đặt quyền truy cập để chỉ khách được mời mới xem được"
+}

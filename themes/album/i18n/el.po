@@ -1,0 +1,424 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: el\n"
+
+#. content.shelf
+#: schema.json
+msgctxt "st"
+msgid "Book shelf"
+msgstr "Βιβλιοθήκη"
+
+#. content.shelf
+#: schema.json
+msgctxt "sd"
+msgid "Photo book pages shown as clothbound covers standing on a shelf or in a grid, with a lock badge for invite only books"
+msgstr "Σελίδες φωτοβιβλίων ως υφασμάτινα εξώφυλλα σε ράφι ή σε πλέγμα, με σήμα κλειδαριάς για βιβλία μόνο με πρόσκληση"
+
+#. content.shelf.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the shelf"
+msgstr "Προαιρετική επικεφαλίδα πάνω από τη βιβλιοθήκη"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the books standing on shelf boards or as an even grid"
+msgstr "Εμφάνιση των βιβλίων όρθιων σε ράφια ή σε ομοιόμορφο πλέγμα"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "op"
+msgid "Shelf"
+msgstr "Ράφι"
+
+#. content.shelf.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose subpages with a photo book are shown, the subpages of the current page if empty"
+msgstr "Σελίδα της οποίας εμφανίζονται οι υποσελίδες με φωτοβιβλίο, οι υποσελίδες της τρέχουσας σελίδας αν είναι κενό"
+
+#. content.shelf.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the books"
+msgstr "Σειρά ταξινόμησης των βιβλίων"
+
+#. content.shelf.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of books shown at once"
+msgstr "Μέγιστος αριθμός βιβλίων που εμφανίζονται ταυτόχρονα"
+
+#. content.book
+#: schema.json
+msgctxt "st"
+msgid "Photo book"
+msgstr "Φωτοβιβλίο"
+
+#. content.book
+#: schema.json
+msgctxt "sd"
+msgid "Browsable photo book with full bleed, framed and text pages shown as two page spreads"
+msgstr "Φωτοβιβλίο που ξεφυλλίζεται με σελίδες χωρίς περιθώρια, με πλαίσιο και σελίδες κειμένου που εμφανίζονται ως δισέλιδα"
+
+#. content.book.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the book"
+msgstr "Προαιρετική επικεφαλίδα πάνω από το βιβλίο"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fn"
+msgid "pages"
+msgstr "Σελίδες"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fh"
+msgid "Pages in reading order, e.g. text pages, photos with captions or a special layout"
+msgstr "Σελίδες με σειρά ανάγνωσης, π.χ. σελίδες κειμένου, φωτογραφίες με λεζάντες ή ειδική διάταξη"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "fh"
+msgid "Photo across the whole page, photo with margin and caption or a page with text only"
+msgstr "Φωτογραφία σε όλη τη σελίδα, φωτογραφία με περιθώριο και λεζάντα ή σελίδα μόνο με κείμενο"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Full bleed photo"
+msgstr "Φωτογραφία χωρίς περιθώρια"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Framed photo"
+msgstr "Φωτογραφία με πλαίσιο"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Text page"
+msgstr "Σελίδα κειμένου"
+
+#. content.book.pages.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the page, not used for text pages"
+msgstr "Φωτογραφία της σελίδας, δεν χρησιμοποιείται σε σελίδες κειμένου"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fn"
+msgid "caption"
+msgstr "Λεζάντα"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fh"
+msgid "Short caption below the photo, the description of the photo is used if empty"
+msgstr "Σύντομη λεζάντα κάτω από τη φωτογραφία, αν είναι κενή χρησιμοποιείται η περιγραφή της φωτογραφίας"
+
+#. content.book.pages.text
+#: schema.json
+msgctxt "fh"
+msgid "Text of a text page, e.g. a letter, a poem or the story of the day"
+msgstr "Κείμενο μιας σελίδας κειμένου, π.χ. ένα γράμμα, ένα ποίημα ή η ιστορία της ημέρας"
+
+#. content.book.files
+#: schema.json
+msgctxt "fh"
+msgid "Upload or select many photos at once, each one becomes a framed page after the pages above, the first and last page of the book are full bleed. Their descriptions are the captions, let the AI describe the photos in the file details"
+msgstr "Ανεβάστε ή επιλέξτε πολλές φωτογραφίες μαζί, η καθεμία γίνεται σελίδα με πλαίσιο μετά τις παραπάνω σελίδες, η πρώτη και η τελευταία σελίδα του βιβλίου είναι χωρίς περιθώρια. Οι περιγραφές τους είναι οι λεζάντες, αφήστε την ΤΝ να περιγράψει τις φωτογραφίες στις λεπτομέρειες αρχείου"
+
+#. content.book.order
+#: schema.json
+msgctxt "fn"
+msgid "Photo order"
+msgstr "Σειρά φωτογραφιών"
+
+#. content.book.order
+#: schema.json
+msgctxt "fh"
+msgid "Order of the photos above, sorting by file name keeps photos from cameras and phones in the order they were taken"
+msgstr "Σειρά των παραπάνω φωτογραφιών, η ταξινόμηση κατά όνομα αρχείου διατηρεί τις φωτογραφίες από κάμερες και κινητά με τη σειρά λήψης"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "As selected"
+msgstr "Όπως επιλέχθηκαν"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "By file name"
+msgstr "Κατά όνομα αρχείου"
+
+#. content.book.color
+#: schema.json
+msgctxt "fn"
+msgid "Book cloth"
+msgstr "Ύφασμα βιβλίου"
+
+#. content.book.color
+#: schema.json
+msgctxt "fh"
+msgid "Color of the cloth binding on the book shelf, alternating colors are used if empty"
+msgstr "Χρώμα του υφασμάτινου δεσίματος στη βιβλιοθήκη, χρησιμοποιούνται εναλλασσόμενα χρώματα αν είναι κενό"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Oxblood"
+msgstr "Βυσσινί"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Forest green"
+msgstr "Πράσινο του δάσους"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Navy blue"
+msgstr "Μπλε ναυτικό"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Natural linen"
+msgstr "Φυσικό λινό"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Slate grey"
+msgstr "Γκρι σχιστόλιθου"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fn"
+msgid "Two page spreads"
+msgstr "Δισέλιδα"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fh"
+msgid "Show two pages side by side on wide screens like an open book"
+msgstr "Εμφάνιση δύο σελίδων δίπλα δίπλα σε φαρδιές οθόνες σαν ανοιχτό βιβλίο"
+
+#. content.chapter
+#: schema.json
+msgctxt "st"
+msgid "Chapter"
+msgstr "Κεφάλαιο"
+
+#. content.chapter
+#: schema.json
+msgctxt "sd"
+msgid "Chapter opener with label, title, date, place, short story and an optional photo"
+msgstr "Εισαγωγή κεφαλαίου με ετικέτα, τίτλο, ημερομηνία, τόπο, σύντομη ιστορία και προαιρετική φωτογραφία"
+
+#. content.chapter.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the chapter, the page name if empty"
+msgstr "Τίτλος του κεφαλαίου, το όνομα της σελίδας αν είναι κενό"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Ημερομηνία"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fh"
+msgid "Date or period of the chapter, e.g. June 2026"
+msgstr "Ημερομηνία ή περίοδος του κεφαλαίου, π.χ. Ιούνιος 2026"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Τόπος"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photos of the chapter were taken"
+msgstr "Τόπος όπου τραβήχτηκαν οι φωτογραφίες του κεφαλαίου"
+
+#. content.chapter.text
+#: schema.json
+msgctxt "fh"
+msgid "Short story introducing the chapter"
+msgstr "Σύντομη ιστορία που εισάγει το κεφάλαιο"
+
+#. content.chapter.file
+#: schema.json
+msgctxt "fh"
+msgid "Optional photo shown next to the text, the first photo of the book if empty"
+msgstr "Προαιρετική φωτογραφία δίπλα στο κείμενο, η πρώτη φωτογραφία του βιβλίου αν είναι κενό"
+
+#. content.invite
+#: schema.json
+msgctxt "st"
+msgid "Private notice"
+msgstr "Ιδιωτική ειδοποίηση"
+
+#. content.invite
+#: schema.json
+msgctxt "sd"
+msgid "Notice with a wax seal explaining who can see the photo books and how to get access"
+msgstr "Ειδοποίηση με σφραγίδα από βουλοκέρι που εξηγεί ποιος μπορεί να δει τα φωτοβιβλία και πώς να αποκτήσει πρόσβαση"
+
+#. content.invite.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the notice"
+msgstr "Επικεφαλίδα της ειδοποίησης"
+
+#. content.invite.text
+#: schema.json
+msgctxt "fh"
+msgid "Who can see the books and how to get an invitation"
+msgstr "Ποιος μπορεί να δει τα βιβλία και πώς να λάβει πρόσκληση"
+
+#. content.invite.buttons
+#: schema.json
+msgctxt "fh"
+msgid "Buttons below the text, a button for the request link of the album owner settings is shown if empty"
+msgstr "Κουμπιά κάτω από το κείμενο, αν είναι κενό εμφανίζεται κουμπί για τον σύνδεσμο αιτήματος από τις ρυθμίσεις του κατόχου του άλμπουμ"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fn"
+msgid "Sign in button"
+msgstr "Κουμπί σύνδεσης"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fh"
+msgid "Show a sign in button if the web site has a login page"
+msgstr "Εμφάνιση κουμπιού σύνδεσης αν ο ιστότοπος έχει σελίδα σύνδεσης"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos as mounted prints in a masonry, justified or album layout that open in a full screen lightbox"
+msgstr "Φωτογραφίες και βίντεο ως κολλημένες εκτυπώσεις σε διάταξη ψηφιδωτού, στοιχισμένων σειρών ή άλμπουμ, που ανοίγουν σε lightbox πλήρους οθόνης"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fn"
+msgid "Add book photos"
+msgstr "Προσθήκη φωτογραφιών βιβλίου"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fh"
+msgid "Also show the photos of the photo books on the same page, so they don't have to be selected twice"
+msgstr "Εμφάνιση και των φωτογραφιών των φωτοβιβλίων της ίδιας σελίδας, ώστε να μη χρειάζεται να επιλεγούν δύο φορές"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as prints with photo corners on album pages"
+msgstr "Εμφάνιση φωτογραφιών σε στήλες, σε σειρές ίσου ύψους ή ως εκτυπώσεις με γωνίες στερέωσης σε σελίδες άλμπουμ"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "Στοιχισμένες σειρές"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Album pages"
+msgstr "Σελίδες άλμπουμ"
+
+#. config.owner
+#: schema.json
+msgctxt "st"
+msgid "Album owner"
+msgstr "Κάτοχος άλμπουμ"
+
+#. config.owner.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the family or person the photo books belong to, the website title if empty"
+msgstr "Όνομα της οικογένειας ή του προσώπου στο οποίο ανήκουν τα φωτοβιβλία, ο τίτλος του ιστότοπου αν είναι κενό"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fn"
+msgid "tagline"
+msgstr "Σύνθημα"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown in the footer, e.g. Our family albums since 1962"
+msgstr "Σύντομη γραμμή στο υποσέλιδο, π.χ. Τα οικογενειακά μας άλμπουμ από το 1962"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fn"
+msgid "monogram"
+msgstr "Μονόγραμμα"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fh"
+msgid "Up to three initials pressed into the seal in the footer and on the private notices"
+msgstr "Έως τρία αρχικά αποτυπωμένα στη σφραγίδα του υποσέλιδου και στις ιδιωτικές ειδοποιήσεις"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fn"
+msgid "Privacy note"
+msgstr "Σημείωση απορρήτου"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fh"
+msgid "Short note in the footer explaining who can see the private books"
+msgstr "Σύντομη σημείωση στο υποσέλιδο που εξηγεί ποιος μπορεί να δει τα ιδιωτικά βιβλία"
+
+#. config.owner.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for access requests and questions"
+msgstr "Διεύθυνση email για αιτήματα πρόσβασης και ερωτήσεις"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fn"
+msgid "Request access link"
+msgstr "Σύνδεσμος αιτήματος πρόσβασης"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page where visitors can ask for an invitation, shown in the header, the email address is used if empty"
+msgstr "Σύνδεσμος προς τη σελίδα όπου οι επισκέπτες ζητούν πρόσκληση, εμφανίζεται στην κεφαλίδα, αν είναι κενό χρησιμοποιείται η διεύθυνση email"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "album::theme"
+msgstr "Θέμα"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "album::theme-dark"
+msgstr "Σκούρο θέμα"

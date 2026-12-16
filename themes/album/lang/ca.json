@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Totes les fotos són privades i estan protegides per drets d'autor",
+    "Ask for an invitation": "Demaneu una invitació",
+    ":count page|:count pages": ":count pàgina|:count pàgines",
+    "Enlarge photo": "Amplia la foto",
+    "Full screen": "Pantalla completa",
+    "Gallery": "Galeria",
+    "Invite only": "Només amb invitació",
+    "Next": "Següent",
+    "Page :page of :total": "Pàgina :page de :total",
+    "Pages :from–:to of :total": "Pàgines :from–:to de :total",
+    "Photo book": "Llibre de fotos",
+    "Play video": "Reprodueix el vídeo",
+    "Previous": "Anterior",
+    "Private album, only visible to invited guests": "Àlbum privat, només visible per als convidats",
+    "Request access": "Sol·liciteu accés",
+    "Book :number": "Llibre :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Encara no hi ha llibres de fotos sota :page, afegeix subpàgines amb un llibre de fotos per omplir el prestatge",
+    ":name is not on the shelf because its photo book has no photos": ":name no és al prestatge perquè el seu llibre de fotos no té fotos",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Públic: tothom pot veure aquest llibre. Restringeix la pàgina a la configuració d'accés per mostrar-la només als convidats"
+}
