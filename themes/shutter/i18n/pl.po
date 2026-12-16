@@ -1,0 +1,461 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pl\n"
+
+#. content.showcase
+#: schema.json
+msgctxt "st"
+msgid "Photo showcase"
+msgstr "Pokaz zdjęć"
+
+#. content.showcase
+#: schema.json
+msgctxt "sd"
+msgid "Full screen slideshow of crossfading photos with headline, text, buttons, frame counter and captions"
+msgstr "Pełnoekranowy pokaz slajdów z płynnie przenikającymi się zdjęciami, nagłówkiem, tekstem, przyciskami, licznikiem kadrów i podpisami"
+
+#. content.showcase.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the name or specialty of the photographer"
+msgstr "Krótki wiersz nad nagłówkiem, np. imię i nazwisko lub specjalizacja fotografa"
+
+#. content.showcase.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the photos"
+msgstr "Główny nagłówek wyświetlany na zdjęciach"
+
+#. content.showcase.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "Krótki wstęp pod nagłówkiem"
+
+#. content.showcase.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos shown one after another, their descriptions are used as captions"
+msgstr "Zdjęcia wyświetlane jedno po drugim, ich opisy są używane jako podpisy"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fn"
+msgid "interval"
+msgstr "Interwał"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fh"
+msgid "How long each photo is shown before the next one fades in"
+msgstr "Jak długo wyświetlane jest każde zdjęcie, zanim pojawi się następne"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "4 seconds"
+msgstr "4 sekundy"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "6 seconds"
+msgstr "6 sekund"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "9 seconds"
+msgstr "9 sekund"
+
+#. content.series
+#: schema.json
+msgctxt "st"
+msgid "Portfolio series"
+msgstr "Serie portfolio"
+
+#. content.series
+#: schema.json
+msgctxt "sd"
+msgid "Grid of photo series or projects with category, year and link, filterable by category"
+msgstr "Siatka serii zdjęć lub projektów z kategorią, rokiem i linkiem, z możliwością filtrowania według kategorii"
+
+#. content.series.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the portfolio"
+msgstr "Opcjonalny nagłówek wyświetlany nad portfolio"
+
+#. content.series.items
+#: schema.json
+msgctxt "fn"
+msgid "Series"
+msgstr "Serie"
+
+#. content.series.items
+#: schema.json
+msgctxt "fh"
+msgid "Photo series or projects of the portfolio"
+msgstr "Serie zdjęć lub projekty w portfolio"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fn"
+msgid "Cover photo"
+msgstr "Zdjęcie okładkowe"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo representing the series"
+msgstr "Zdjęcie reprezentujące serię"
+
+#. content.series.items.title
+#: schema.json
+msgctxt "fh"
+msgid "Name of the series or project"
+msgstr "Nazwa serii lub projektu"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fn"
+msgid "category"
+msgstr "Kategoria"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fh"
+msgid "Category used for the filter buttons, e.g. Portrait or Landscape"
+msgstr "Kategoria używana w przyciskach filtrów, np. Portret lub Krajobraz"
+
+#. content.series.items.year
+#. content.frame.year
+#: schema.json
+msgctxt "fn"
+msgid "year"
+msgstr "Rok"
+
+#. content.series.items.year
+#: schema.json
+msgctxt "fh"
+msgid "Year or period the series was shot, e.g. 2025"
+msgstr "Rok lub okres wykonania serii, np. 2025"
+
+#. content.series.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page showing the whole series"
+msgstr "Strona z całą serią"
+
+#. content.series.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the series in an even grid or as an editorial layout with alternating sizes"
+msgstr "Wyświetlaj serie w równej siatce lub w układzie magazynowym o zmiennych rozmiarach"
+
+#. content.series.layout
+#: schema.json
+msgctxt "op"
+msgid "Editorial"
+msgstr "Magazynowy"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fn"
+msgid "Category filter"
+msgstr "Filtr kategorii"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fh"
+msgid "Show buttons to filter the series by category"
+msgstr "Wyświetlaj przyciski do filtrowania serii według kategorii"
+
+#. content.frame
+#: schema.json
+msgctxt "st"
+msgid "Featured photo"
+msgstr "Wyróżnione zdjęcie"
+
+#. content.frame
+#: schema.json
+msgctxt "sd"
+msgid "Single photo shown large with title, story and camera data like lens, settings and location"
+msgstr "Pojedyncze duże zdjęcie z tytułem, historią i danymi aparatu, takimi jak obiektyw, ustawienia i miejsce"
+
+#. content.frame.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown in large size"
+msgstr "Zdjęcie wyświetlane w dużym rozmiarze"
+
+#. content.frame.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the photo"
+msgstr "Tytuł zdjęcia"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fn"
+msgid "Story"
+msgstr "Historia"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fh"
+msgid "The story behind the photo"
+msgstr "Historia stojąca za zdjęciem"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fn"
+msgid "camera"
+msgstr "Aparat"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fh"
+msgid "Camera used, e.g. Leica M11"
+msgstr "Użyty aparat, np. Leica M11"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fn"
+msgid "lens"
+msgstr "Obiektyw"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fh"
+msgid "Lens used, e.g. 35mm f/1.4"
+msgstr "Użyty obiektyw, np. 35mm f/1.4"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fn"
+msgid "settings"
+msgstr "Ustawienia"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fh"
+msgid "Exposure settings, e.g. f/2.8 · 1/250 s · ISO 200"
+msgstr "Ustawienia ekspozycji, np. f/2.8 · 1/250 s · ISO 200"
+
+#. content.frame.location
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photo was taken"
+msgstr "Miejsce wykonania zdjęcia"
+
+#. content.frame.year
+#: schema.json
+msgctxt "fh"
+msgid "Year the photo was taken"
+msgstr "Rok wykonania zdjęcia"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the photo across the full width or next to the story"
+msgstr "Wyświetlaj zdjęcie na całą szerokość lub obok historii"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Full width"
+msgstr "Pełna szerokość"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Photo and story side by side"
+msgstr "Zdjęcie i historia obok siebie"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Galeria"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
+msgstr "Zdjęcia i filmy w układzie masonry, wyrównanych wierszy lub taśmy filmowej, otwierane w pełnoekranowym lightboksie"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Opcjonalny nagłówek wyświetlany nad galerią"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Zdjęcia i filmy"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Zdjęcia i filmy w galerii, ich opisy są wyświetlane jako podpisy"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
+msgstr "Wyświetlaj zdjęcia w kolumnach, w wierszach o równej wysokości lub jako przewijaną poziomo taśmę filmową"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Masonry"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "Wyrównane wiersze"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Filmstrip"
+msgstr "Taśma filmowa"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "Photographer"
+msgstr "Fotograf"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer or studio"
+msgstr "Imię i nazwisko fotografa lub nazwa studia"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fn"
+msgid "specialty"
+msgstr "Specjalizacja"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fh"
+msgid "What you photograph, e.g. Portrait and wedding photography"
+msgstr "Co fotografujesz, np. fotografia portretowa i ślubna"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fn"
+msgid "Portrait"
+msgstr "Portret"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the photographer shown in the footer"
+msgstr "Portret fotografa wyświetlany w stopce"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "Biografia"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the photographer shown in the footer"
+msgstr "Jedno lub dwa zdania o fotografie wyświetlane w stopce"
+
+#. config.studio.locality
+#: schema.json
+msgctxt "fh"
+msgid "City the photographer is based in"
+msgstr "Miasto, w którym działa fotograf"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "Kraj"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fh"
+msgid "Country the photographer is based in"
+msgstr "Kraj, w którym działa fotograf"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "Adres e-mail do rezerwacji i pytań"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "Numer telefonu w formacie międzynarodowym"
+
+#. config.studio.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or contact page, shown as a button in the header"
+msgstr "Link do strony rezerwacji lub kontaktu, wyświetlany jako przycisk w nagłówku"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fn"
+msgid "availability"
+msgstr "Dostępność"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fh"
+msgid "Short note about free dates shown in the footer, e.g. Booking for spring 2027"
+msgstr "Krótka informacja o wolnych terminach wyświetlana w stopce, np. Rezerwacje na wiosnę 2027"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "Profile społecznościowe"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the photographer, e.g. on Instagram or Behance"
+msgstr "Linki do profili fotografa, np. na Instagramie lub Behance"
+
+#. config.studio.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "Nazwa sieci, np. Instagram"
+
+#. config.studio.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "Link do profilu"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme"
+msgstr "Motyw"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme-dark"
+msgstr "Ciemny motyw"

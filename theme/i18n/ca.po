@@ -2221,6 +2221,14 @@ msgid "Location"
 msgstr "Ubicació"
 
 #. aura::*
+#. folio::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photo"
+msgstr "Foto"
+
+#. aura::*
 #. axis::*
 #. bloom::*
 #. brew::*
@@ -2235,6 +2243,7 @@ msgstr "Ubicació"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. tonic::*
@@ -2255,6 +2264,14 @@ msgstr "Redondatge de cantonades com a longitud en CSS, p. ex. 0.5rem o 0 per a 
 
 #. axis::*
 #. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Fotos"
+
+#. axis::*
+#. drive::*
 #. estate::*
 #: schema.json
 msgctxt "fn"
@@ -2265,6 +2282,7 @@ msgstr "Estat"
 #. bloom::*
 #. burrow::*
 #. drive::*
+#. shutter::*
 #. wander::*
 #: schema.json
 msgctxt "fh"
@@ -2274,6 +2292,7 @@ msgstr "Introducció opcional mostrada a continuació del títol"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. shutter::*
 #: schema.json
 msgctxt "op"
 msgid "Grid"
@@ -2399,6 +2418,7 @@ msgstr "Codi postal de l'empresa"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. street::*
@@ -2501,6 +2521,7 @@ msgstr "Codi de país ISO de dues lletres, p. ex. DE o US"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. street::*
@@ -2876,6 +2897,7 @@ msgstr "Hora de tancament en format de 24 hores, p. ex. 17:00"
 #. estate::*
 #. fade::*
 #. feast::*
+#. shutter::*
 #. street::*
 #. wander::*
 #: schema.json
@@ -2890,6 +2912,7 @@ msgstr "Tipus de lletra dels títols"
 #. estate::*
 #. fade::*
 #. feast::*
+#. shutter::*
 #. street::*
 #. wander::*
 #: schema.json
@@ -2906,6 +2929,7 @@ msgstr "Llista de tipus de lletra separats per comes utilitzats per als títols"
 #. grove::*
 #. launch::*
 #. mane::*
+#. shutter::*
 #. torque::*
 #. wander::*
 #: schema.json
@@ -3094,6 +3118,7 @@ msgstr "Tipus de negoci que es mostra als motors de cerca"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. tonic::*
 #. torque::*
 #: schema.json

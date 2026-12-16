@@ -17,12 +17,6 @@ msgstr "車両詳細ページには、フォトギャラリー、価格、主な
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "写真"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "車両の写真。最初の1枚は在庫一覧に掲載されています"

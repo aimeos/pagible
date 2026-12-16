@@ -1,0 +1,529 @@
+{
+    "label": "Shutter",
+    "description": "Gallery style design for photographers with soft gallery white and darkroom black, full screen photo showcases, filterable portfolio series, featured frames with camera data, justified and filmstrip galleries with a lightbox and photography service structured data",
+    "maintainer": "Aimeos",
+    "email": "info@aimeos.org",
+    "website": "https://pagible.com",
+    "types": {
+        "page": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        },
+        "docs": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        },
+        "blog": {
+            "sections": [
+                "main",
+                "footer"
+            ]
+        }
+    },
+    "content": {
+        "showcase": {
+            "group": "media",
+            "label": "Photo showcase",
+            "description": "Full screen slideshow of crossfading photos with headline, text, buttons, frame counter and captions",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10m0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6\"/></svg>",
+            "fields": {
+                "subtitle": {
+                    "type": "string",
+                    "hint": "Short line shown above the headline, e.g. the name or specialty of the photographer",
+                    "max": 80
+                },
+                "title": {
+                    "type": "string",
+                    "hint": "Main headline shown on top of the photos",
+                    "required": true,
+                    "max": 120
+                },
+                "text": {
+                    "type": "markdown",
+                    "hint": "Short introduction below the headline"
+                },
+                "buttons": {
+                    "type": "items",
+                    "hint": "Buttons leading visitors to the next step",
+                    "max": 2,
+                    "item": {
+                        "label": {
+                            "type": "string",
+                            "hint": "Text of the button",
+                            "required": true
+                        },
+                        "url": {
+                            "type": "url",
+                            "hint": "Page or link the button leads to",
+                            "rel": true,
+                            "required": true
+                        }
+                    }
+                },
+                "files": {
+                    "type": "images",
+                    "label": "Photos",
+                    "hint": "Photos shown one after another, their descriptions are used as captions",
+                    "accept": "image/*",
+                    "min": 1,
+                    "max": 12
+                },
+                "interval": {
+                    "type": "select",
+                    "hint": "How long each photo is shown before the next one fades in",
+                    "default": "6",
+                    "options": [
+                        {
+                            "value": "4",
+                            "label": "4 seconds"
+                        },
+                        {
+                            "value": "6",
+                            "label": "6 seconds"
+                        },
+                        {
+                            "value": "9",
+                            "label": "9 seconds"
+                        }
+                    ]
+                }
+            }
+        },
+        "series": {
+            "group": "content",
+            "label": "Portfolio series",
+            "description": "Grid of photo series or projects with category, year and link, filterable by category",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z\"/></svg>",
+            "fields": {
+                "title": {
+                    "type": "string",
+                    "hint": "Optional headline shown above the portfolio",
+                    "max": 100
+                },
+                "text": {
+                    "type": "markdown",
+                    "hint": "Optional introduction shown below the headline"
+                },
+                "items": {
+                    "type": "items",
+                    "label": "Series",
+                    "hint": "Photo series or projects of the portfolio",
+                    "min": 1,
+                    "max": 24,
+                    "item": {
+                        "file": {
+                            "type": "image",
+                            "label": "Cover photo",
+                            "hint": "Photo representing the series",
+                            "required": true
+                        },
+                        "title": {
+                            "type": "string",
+                            "hint": "Name of the series or project",
+                            "required": true,
+                            "max": 80
+                        },
+                        "category": {
+                            "type": "string",
+                            "hint": "Category used for the filter buttons, e.g. Portrait or Landscape",
+                            "max": 40
+                        },
+                        "year": {
+                            "type": "string",
+                            "hint": "Year or period the series was shot, e.g. 2025",
+                            "max": 20
+                        },
+                        "url": {
+                            "type": "url",
+                            "hint": "Page showing the whole series",
+                            "rel": true
+                        }
+                    }
+                },
+                "layout": {
+                    "type": "select",
+                    "hint": "Show the series in an even grid or as an editorial layout with alternating sizes",
+                    "default": "grid",
+                    "options": [
+                        {
+                            "value": "grid",
+                            "label": "Grid"
+                        },
+                        {
+                            "value": "editorial",
+                            "label": "Editorial"
+                        }
+                    ]
+                },
+                "filter": {
+                    "type": "switch",
+                    "label": "Category filter",
+                    "hint": "Show buttons to filter the series by category",
+                    "default": true
+                }
+            }
+        },
+        "frame": {
+            "group": "media",
+            "label": "Featured photo",
+            "description": "Single photo shown large with title, story and camera data like lens, settings and location",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21 3H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M5 17l3.5-4.5 2.5 3 3.5-4.5 4.5 6z\"/></svg>",
+            "fields": {
+                "file": {
+                    "type": "image",
+                    "label": "Photo",
+                    "hint": "Photo shown in large size",
+                    "required": true
+                },
+                "title": {
+                    "type": "string",
+                    "hint": "Title of the photo",
+                    "max": 100
+                },
+                "text": {
+                    "type": "markdown",
+                    "label": "Story",
+                    "hint": "The story behind the photo"
+                },
+                "camera": {
+                    "type": "string",
+                    "hint": "Camera used, e.g. Leica M11",
+                    "max": 60
+                },
+                "lens": {
+                    "type": "string",
+                    "hint": "Lens used, e.g. 35mm f/1.4",
+                    "max": 60
+                },
+                "settings": {
+                    "type": "string",
+                    "hint": "Exposure settings, e.g. f/2.8 · 1/250 s · ISO 200",
+                    "max": 60
+                },
+                "location": {
+                    "type": "string",
+                    "hint": "Place where the photo was taken",
+                    "max": 80
+                },
+                "year": {
+                    "type": "string",
+                    "hint": "Year the photo was taken",
+                    "max": 20
+                },
+                "layout": {
+                    "type": "select",
+                    "hint": "Show the photo across the full width or next to the story",
+                    "default": "full",
+                    "options": [
+                        {
+                            "value": "full",
+                            "label": "Full width"
+                        },
+                        {
+                            "value": "split",
+                            "label": "Photo and story side by side"
+                        }
+                    ]
+                }
+            }
+        },
+        "gallery": {
+            "label": "Gallery",
+            "group": "media",
+            "description": "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M22 16V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2m-11-4 2.03 2.71L16 11l4 5H8zM2 6v14a2 2 0 0 0 2 2h14v-2H4V6z\"/></svg>",
+            "fields": {
+                "title": {
+                    "type": "string",
+                    "hint": "Optional headline shown above the gallery",
+                    "max": 100
+                },
+                "text": {
+                    "type": "markdown",
+                    "hint": "Optional introduction shown below the headline"
+                },
+                "files": {
+                    "type": "images",
+                    "label": "Photos and videos",
+                    "hint": "Photos and videos of the gallery, their descriptions are shown as captions",
+                    "accept": "image/*,video/*",
+                    "min": 1,
+                    "max": 48
+                },
+                "layout": {
+                    "type": "select",
+                    "hint": "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip",
+                    "default": "masonry",
+                    "options": [
+                        {
+                            "value": "masonry",
+                            "label": "Masonry"
+                        },
+                        {
+                            "value": "justified",
+                            "label": "Justified rows"
+                        },
+                        {
+                            "value": "filmstrip",
+                            "label": "Filmstrip"
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    "config": {
+        "studio": {
+            "group": "basic",
+            "label": "Photographer",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10m0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6\"/></svg>",
+            "fields": {
+                "name": {
+                    "type": "string",
+                    "hint": "Name of the photographer or studio",
+                    "required": true,
+                    "max": 80
+                },
+                "specialty": {
+                    "type": "string",
+                    "hint": "What you photograph, e.g. Portrait and wedding photography",
+                    "max": 100
+                },
+                "photo": {
+                    "type": "image",
+                    "label": "Portrait",
+                    "hint": "Portrait of the photographer shown in the footer"
+                },
+                "bio": {
+                    "type": "string",
+                    "hint": "One or two sentences about the photographer shown in the footer",
+                    "max": 300
+                },
+                "locality": {
+                    "type": "string",
+                    "label": "City",
+                    "hint": "City the photographer is based in",
+                    "max": 80
+                },
+                "country": {
+                    "type": "string",
+                    "hint": "Country the photographer is based in",
+                    "max": 80
+                },
+                "email": {
+                    "type": "string",
+                    "hint": "Email address for bookings and questions"
+                },
+                "telephone": {
+                    "type": "string",
+                    "hint": "Phone number in international format"
+                },
+                "booking": {
+                    "type": "string",
+                    "label": "Booking link",
+                    "hint": "Link to the booking or contact page, shown as a button in the header"
+                },
+                "availability": {
+                    "type": "string",
+                    "hint": "Short note about free dates shown in the footer, e.g. Booking for spring 2027",
+                    "max": 80
+                },
+                "profiles": {
+                    "type": "items",
+                    "label": "Social profiles",
+                    "hint": "Links to the profiles of the photographer, e.g. on Instagram or Behance",
+                    "max": 8,
+                    "item": {
+                        "label": {
+                            "type": "string",
+                            "hint": "Name of the network, e.g. Instagram",
+                            "required": true,
+                            "max": 40
+                        },
+                        "url": {
+                            "type": "url",
+                            "hint": "Link to the profile",
+                            "required": true
+                        }
+                    }
+                }
+            }
+        },
+        "theme": {
+            "group": "theme",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 22A9 9 0 0 0 21 13A9 9 0 0 0 12 22M5.6 10.25A2.5 2.5 0 0 0 8.1 12.75C8.63 12.75 9.11 12.59 9.5 12.31V12.5A2.5 2.5 0 0 0 12 15A2.5 2.5 0 0 0 14.5 12.5V12.31C14.89 12.59 15.37 12.75 15.9 12.75A2.5 2.5 0 0 0 18.4 10.25C18.4 9.25 17.81 8.4 16.97 8C17.81 7.6 18.4 6.74 18.4 5.75A2.5 2.5 0 0 0 15.9 3.25C15.37 3.25 14.89 3.4 14.5 3.69V3.5A2.5 2.5 0 0 0 12 1A2.5 2.5 0 0 0 9.5 3.5V3.69C9.11 3.4 8.63 3.25 8.1 3.25A2.5 2.5 0 0 0 5.6 5.75C5.6 6.74 6.19 7.6 7.03 8C6.19 8.4 5.6 9.25 5.6 10.25M12 5.5A2.5 2.5 0 0 1 14.5 8A2.5 2.5 0 0 1 12 10.5A2.5 2.5 0 0 1 9.5 8A2.5 2.5 0 0 1 12 5.5M3 13A9 9 0 0 0 12 22A9 9 0 0 0 3 13Z\"/></svg>",
+            "fields": {
+                "--pico-font-family-sans-serif": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for the text",
+                    "default": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+                },
+                "--pico-font-family-display": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for headlines",
+                    "default": "'Helvetica Neue', Helvetica, 'Inter', 'Segoe UI', Arial, sans-serif"
+                },
+                "--pico-color": {
+                    "type": "color",
+                    "hint": "Default text color",
+                    "default": "#2B2A28"
+                },
+                "--pico-background-color": {
+                    "type": "color",
+                    "hint": "Background color of the pages",
+                    "default": "#F5F4F1"
+                },
+                "--pico-text-selection-color": {
+                    "type": "color",
+                    "hint": "Background color of selected text",
+                    "default": "#B3261E2E"
+                },
+                "--pico-contrast": {
+                    "type": "color",
+                    "hint": "Color of elements with strong contrast to the background",
+                    "default": "#141414"
+                },
+                "--pico-contrast-hover": {
+                    "type": "color",
+                    "hint": "Contrast color when hovering or focusing an element",
+                    "default": "#000000"
+                },
+                "--pico-contrast-inverse": {
+                    "type": "color",
+                    "hint": "Text color on elements using the contrast color",
+                    "default": "#F5F4F1"
+                },
+                "--pico-primary": {
+                    "type": "color",
+                    "hint": "Main brand color used for links and buttons",
+                    "default": "#B3261E"
+                },
+                "--pico-primary-background": {
+                    "type": "color",
+                    "hint": "Background color of primary buttons and highlights",
+                    "default": "#B3261E"
+                },
+                "--pico-primary-hover": {
+                    "type": "color",
+                    "hint": "Primary color when hovering or focusing an element",
+                    "default": "#8F1E18"
+                },
+                "--pico-primary-hover-background": {
+                    "type": "color",
+                    "hint": "Primary background color when hovering or focusing an element",
+                    "default": "#8F1E18"
+                },
+                "--pico-secondary": {
+                    "type": "color",
+                    "hint": "Additional color used for less important links and buttons",
+                    "default": "#5A5650"
+                },
+                "--pico-secondary-background": {
+                    "type": "color",
+                    "hint": "Background color of secondary buttons",
+                    "default": "#5A5650"
+                },
+                "--pico-secondary-hover": {
+                    "type": "color",
+                    "hint": "Secondary color when hovering or focusing an element",
+                    "default": "#3F3C38"
+                },
+                "--pico-secondary-hover-background": {
+                    "type": "color",
+                    "hint": "Secondary background color when hovering or focusing an element",
+                    "default": "#3F3C38"
+                },
+                "--pico-border-radius": {
+                    "type": "string",
+                    "hint": "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners",
+                    "default": "0.125rem"
+                },
+                "--pico-nav-breadcrumb-divider": {
+                    "type": "string",
+                    "hint": "Character shown between the breadcrumb links",
+                    "default": "/"
+                }
+            }
+        },
+        "theme-dark": {
+            "group": "theme",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z\" /></svg>",
+            "fields": {
+                "--pico-color": {
+                    "type": "color",
+                    "hint": "Default text color",
+                    "default": "#D9D5CE"
+                },
+                "--pico-background-color": {
+                    "type": "color",
+                    "hint": "Background color of the pages",
+                    "default": "#0C0C0C"
+                },
+                "--pico-text-selection-color": {
+                    "type": "color",
+                    "hint": "Background color of selected text",
+                    "default": "#E0553F40"
+                },
+                "--pico-contrast": {
+                    "type": "color",
+                    "hint": "Color of elements with strong contrast to the background",
+                    "default": "#EDEAE4"
+                },
+                "--pico-contrast-hover": {
+                    "type": "color",
+                    "hint": "Contrast color when hovering or focusing an element",
+                    "default": "#FFFFFF"
+                },
+                "--pico-contrast-inverse": {
+                    "type": "color",
+                    "hint": "Text color on elements using the contrast color",
+                    "default": "#0C0C0C"
+                },
+                "--pico-primary": {
+                    "type": "color",
+                    "hint": "Main brand color used for links and buttons",
+                    "default": "#E0553F"
+                },
+                "--pico-primary-background": {
+                    "type": "color",
+                    "hint": "Background color of primary buttons and highlights",
+                    "default": "#E0553F"
+                },
+                "--pico-primary-hover": {
+                    "type": "color",
+                    "hint": "Primary color when hovering or focusing an element",
+                    "default": "#EA7560"
+                },
+                "--pico-primary-hover-background": {
+                    "type": "color",
+                    "hint": "Primary background color when hovering or focusing an element",
+                    "default": "#EA7560"
+                },
+                "--pico-secondary": {
+                    "type": "color",
+                    "hint": "Additional color used for less important links and buttons",
+                    "default": "#A8A39B"
+                },
+                "--pico-secondary-background": {
+                    "type": "color",
+                    "hint": "Background color of secondary buttons",
+                    "default": "#A8A39B"
+                },
+                "--pico-secondary-hover": {
+                    "type": "color",
+                    "hint": "Secondary color when hovering or focusing an element",
+                    "default": "#C4BFB7"
+                },
+                "--pico-secondary-hover-background": {
+                    "type": "color",
+                    "hint": "Secondary background color when hovering or focusing an element",
+                    "default": "#C4BFB7"
+                }
+            }
+        }
+    }
+}

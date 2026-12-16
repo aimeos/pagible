@@ -17,12 +17,6 @@ msgstr "用於專案詳細頁面的建築專案，包含圖片藝廊、含地點
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "照片"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "專案的照片、渲染圖或圖面，第一張會顯示在作品集中"

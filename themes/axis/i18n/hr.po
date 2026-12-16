@@ -17,12 +17,6 @@ msgstr "Arhitektonski projekt s galerijom slika, pregledom podataka s lokacijom,
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotografije"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "Fotografije, vizualizacije ili nacrti projekta, prva se prikazuje u portfelju"

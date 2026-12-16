@@ -17,12 +17,6 @@ msgstr "차량 상세 정보 페이지: 사진 갤러리, 가격, 주요 정보,
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "사진"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "차량 사진들. 첫 번째 사진은 재고 목록에 나와 있습니다."

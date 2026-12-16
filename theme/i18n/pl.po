@@ -2221,6 +2221,14 @@ msgid "Location"
 msgstr "Lokalizacja"
 
 #. aura::*
+#. folio::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photo"
+msgstr "Zdjęcie"
+
+#. aura::*
 #. axis::*
 #. bloom::*
 #. brew::*
@@ -2235,6 +2243,7 @@ msgstr "Lokalizacja"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. tonic::*
@@ -2255,6 +2264,14 @@ msgstr "Zaokrąglenie narożników jako wartość długości w CSS, np. 0.5rem l
 
 #. axis::*
 #. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Zdjęcia"
+
+#. axis::*
+#. drive::*
 #. estate::*
 #: schema.json
 msgctxt "fn"
@@ -2265,6 +2282,7 @@ msgstr "Status"
 #. bloom::*
 #. burrow::*
 #. drive::*
+#. shutter::*
 #. wander::*
 #: schema.json
 msgctxt "fh"
@@ -2274,6 +2292,7 @@ msgstr "Opcjonalny tekst wprowadzający wyświetlany poniżej nagłówka"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. shutter::*
 #: schema.json
 msgctxt "op"
 msgid "Grid"
@@ -2399,6 +2418,7 @@ msgstr "Kod pocztowy firmy"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. street::*
@@ -2501,6 +2521,7 @@ msgstr "Dwuliterowy kod kraju ISO, np. DE lub US"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. street::*
@@ -2876,6 +2897,7 @@ msgstr "Godzina zamknięcia w formacie 24-godzinnym, np. 17:00"
 #. estate::*
 #. fade::*
 #. feast::*
+#. shutter::*
 #. street::*
 #. wander::*
 #: schema.json
@@ -2890,6 +2912,7 @@ msgstr "Czcionka nagłówka"
 #. estate::*
 #. fade::*
 #. feast::*
+#. shutter::*
 #. street::*
 #. wander::*
 #: schema.json
@@ -2906,6 +2929,7 @@ msgstr "Lista czcionek rozdzielonych przecinkami używanych dla nagłówków"
 #. grove::*
 #. launch::*
 #. mane::*
+#. shutter::*
 #. torque::*
 #. wander::*
 #: schema.json
@@ -3094,6 +3118,7 @@ msgstr "Rodzaj działalności wyświetlany wyszukiwarkom"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. tonic::*
 #. torque::*
 #: schema.json

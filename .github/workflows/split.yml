@@ -70,6 +70,7 @@ jobs:
           - { package: themes/fade, repo: pagible-themes-fade }
           - { package: themes/wander, repo: pagible-themes-wander }
           - { package: themes/burrow, repo: pagible-themes-burrow }
+          - { package: themes/shutter, repo: pagible-themes-shutter }
     steps:
       - uses: actions/checkout@v5
 

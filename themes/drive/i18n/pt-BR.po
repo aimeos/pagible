@@ -17,12 +17,6 @@ msgstr "Detalhes do veículo com galeria de fotos, preço, informações princip
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotos"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "Fotos do veículo; a primeira delas aparece no inventário"

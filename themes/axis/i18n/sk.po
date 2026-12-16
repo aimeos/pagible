@@ -17,12 +17,6 @@ msgstr "Architektonický projekt s galériou obrázkov, prehľadom údajov s mie
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotografie"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "Fotografie, vizualizácie alebo plány projektu, prvá sa zobrazí v portfóliu"

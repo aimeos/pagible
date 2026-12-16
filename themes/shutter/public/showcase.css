@@ -1,0 +1,260 @@
+/**
+ * Shutter Theme - Full screen slideshow of portfolio photos with a counter and a progress line
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > .shutter-showcase {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: calc(100svh - 3.75rem);
+    padding: 0;
+    overflow: hidden;
+    isolation: isolate;
+    color: #EDEAE4;
+    background: #0A0A0A;
+}
+
+.shutter-showcase > .container {
+    position: static;
+    width: 100%;
+    max-width: none !important;
+    padding: 0;
+}
+
+.showcase-slides {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+}
+
+.showcase-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+}
+
+.showcase-slide.active {
+    opacity: 1;
+}
+
+.showcase-slide picture {
+    display: block;
+    height: 100%;
+}
+
+.showcase-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+/* Caption of the current photo in the upper corner */
+.showcase-slide figcaption {
+    position: absolute;
+    inset-block-start: 1.5rem;
+    inset-inline-end: 1.5rem;
+    max-width: min(22rem, 60vw);
+    color: #EDEAE4CC;
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-align: end;
+    text-transform: uppercase;
+}
+
+.shutter-showcase::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(to top, #0A0A0AE6 0%, #0A0A0A80 30%, #0A0A0A00 60%),
+        linear-gradient(to bottom, #0A0A0A59 0%, #0A0A0A00 20%);
+    pointer-events: none;
+}
+
+.showcase-body {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 8rem 1rem clamp(6rem, 11vw, 8.5rem);
+}
+
+.showcase-body .subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    color: #F2EFEA;
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.showcase-body .subtitle::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #E0553F;
+}
+
+.showcase-body .title {
+    max-width: 15ch;
+    margin-bottom: 1.5rem;
+    color: #FFFFFF;
+    font-size: clamp(3rem, 8.5vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-shadow: 0 0.125rem 2rem #0A0A0A4D;
+}
+
+.showcase-body .title em {
+    color: #F2EFEA;
+}
+
+.showcase-body .cms-text {
+    max-width: 34rem;
+    color: #EDEAE4;
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+}
+
+.showcase-body .cms-text p {
+    color: inherit;
+}
+
+.showcase-body .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+}
+
+.showcase-body .btn {
+    border-color: #F2EFEA;
+    color: #F2EFEA;
+}
+
+.showcase-body .btn:first-child,
+.showcase-body .btn:hover,
+.showcase-body .btn:focus-visible {
+    border-color: #F2EFEA;
+    color: #0C0C0C;
+    background: #F2EFEA;
+}
+
+.showcase-body .btn:first-child:hover,
+.showcase-body .btn:first-child:focus-visible {
+    border-color: #E0553F;
+    color: #0C0C0C;
+    background: #E0553F;
+}
+
+/* Frame counter, pause button and progress line at the bottom */
+
+.showcase-bar {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 1320px;
+    margin: auto;
+    padding: 0 1rem 1.75rem;
+}
+
+.showcase-count {
+    margin: 0;
+    color: #EDEAE4B3;
+    font-family: var(--pico-font-family-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+}
+
+.showcase-count .current {
+    color: #FFFFFF;
+}
+
+.showcase-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #F2EFEA59;
+    border-radius: 50%;
+    color: #FFFFFF;
+    background: transparent;
+}
+
+.showcase-toggle:hover,
+.showcase-toggle:focus-visible {
+    border-color: #F2EFEA;
+    color: #0C0C0C;
+    background: #F2EFEA;
+}
+
+.showcase-toggle .icon-play,
+.shutter-showcase.paused .showcase-toggle .icon-pause {
+    display: none;
+}
+
+.shutter-showcase.paused .showcase-toggle .icon-play {
+    display: block;
+}
+
+.showcase-progress {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(#F2EFEA, #F2EFEA) left / 0% 100% no-repeat, #F2EFEA40;
+}
+
+[dir=rtl] .showcase-progress {
+    background-position: right;
+}
+
+@keyframes showcase-progress {
+    from { background-size: 0% 100%; }
+    to { background-size: 100% 100%; }
+}
+
+@keyframes showcase-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .showcase-slide {
+        transition: opacity 1.4s ease;
+    }
+
+    .showcase-slide.active img {
+        animation: showcase-zoom 14s ease-out forwards;
+    }
+
+    .showcase-progress {
+        animation: showcase-progress linear forwards;
+        animation-duration: 0s;
+    }
+
+    .shutter-showcase.paused .showcase-progress {
+        animation-play-state: paused;
+    }
+}
+
+@media (max-width: 767px) {
+    .cms-content > .shutter-showcase {
+        min-height: min(44rem, calc(100svh - 3.75rem));
+    }
+
+    .showcase-slide figcaption {
+        display: none;
+    }
+}

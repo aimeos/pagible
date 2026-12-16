@@ -2221,6 +2221,14 @@ msgid "Location"
 msgstr "地點"
 
 #. aura::*
+#. folio::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photo"
+msgstr "照片"
+
+#. aura::*
 #. axis::*
 #. bloom::*
 #. brew::*
@@ -2235,6 +2243,7 @@ msgstr "地點"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. tonic::*
@@ -2255,6 +2264,14 @@ msgstr "將邊角圓角化作為 CSS 長度，例如 0.5rem 或 0 表示尖角"
 
 #. axis::*
 #. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "照片"
+
+#. axis::*
+#. drive::*
 #. estate::*
 #: schema.json
 msgctxt "fn"
@@ -2265,6 +2282,7 @@ msgstr "狀態"
 #. bloom::*
 #. burrow::*
 #. drive::*
+#. shutter::*
 #. wander::*
 #: schema.json
 msgctxt "fh"
@@ -2274,6 +2292,7 @@ msgstr ""
 #. axis::*
 #. bloom::*
 #. drive::*
+#. shutter::*
 #: schema.json
 msgctxt "op"
 msgid "Grid"
@@ -2399,6 +2418,7 @@ msgstr "該企業的郵遞區號"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. street::*
@@ -2501,6 +2521,7 @@ msgstr "由兩個字母組成的 ISO 國家代碼，例如 DE 或 US"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. street::*
@@ -2876,6 +2897,7 @@ msgstr "以 24 小時制表示的打烊時間，例如 17:00"
 #. estate::*
 #. fade::*
 #. feast::*
+#. shutter::*
 #. street::*
 #. wander::*
 #: schema.json
@@ -2890,6 +2912,7 @@ msgstr "標題字型"
 #. estate::*
 #. fade::*
 #. feast::*
+#. shutter::*
 #. street::*
 #. wander::*
 #: schema.json
@@ -2906,6 +2929,7 @@ msgstr "以逗號分隔、用於標題的字型清單"
 #. grove::*
 #. launch::*
 #. mane::*
+#. shutter::*
 #. torque::*
 #. wander::*
 #: schema.json
@@ -3094,6 +3118,7 @@ msgstr "向搜尋引擎顯示的業務類型"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. tonic::*
 #. torque::*
 #: schema.json

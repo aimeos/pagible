@@ -1,0 +1,461 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh\n"
+
+#. content.showcase
+#: schema.json
+msgctxt "st"
+msgid "Photo showcase"
+msgstr "照片展示"
+
+#. content.showcase
+#: schema.json
+msgctxt "sd"
+msgid "Full screen slideshow of crossfading photos with headline, text, buttons, frame counter and captions"
+msgstr "全屏幻灯片，照片交叉淡入淡出，配有标题、文字、按钮、帧计数器和图片说明"
+
+#. content.showcase.subtitle
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown above the headline, e.g. the name or specialty of the photographer"
+msgstr "显示在标题上方的简短文字，例如摄影师的姓名或专长"
+
+#. content.showcase.title
+#: schema.json
+msgctxt "fh"
+msgid "Main headline shown on top of the photos"
+msgstr "显示在照片上方的主标题"
+
+#. content.showcase.text
+#: schema.json
+msgctxt "fh"
+msgid "Short introduction below the headline"
+msgstr "标题下方的简短介绍"
+
+#. content.showcase.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos shown one after another, their descriptions are used as captions"
+msgstr "依次显示的照片，其描述用作图片说明"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fn"
+msgid "interval"
+msgstr "间隔"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "fh"
+msgid "How long each photo is shown before the next one fades in"
+msgstr "每张照片显示多长时间后淡入下一张"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "4 seconds"
+msgstr "4 秒"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "6 seconds"
+msgstr "6 秒"
+
+#. content.showcase.interval
+#: schema.json
+msgctxt "op"
+msgid "9 seconds"
+msgstr "9 秒"
+
+#. content.series
+#: schema.json
+msgctxt "st"
+msgid "Portfolio series"
+msgstr "作品集系列"
+
+#. content.series
+#: schema.json
+msgctxt "sd"
+msgid "Grid of photo series or projects with category, year and link, filterable by category"
+msgstr "摄影系列或项目网格，包含类别、年份和链接，可按类别筛选"
+
+#. content.series.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the portfolio"
+msgstr "显示在作品集上方的可选标题"
+
+#. content.series.items
+#: schema.json
+msgctxt "fn"
+msgid "Series"
+msgstr "系列"
+
+#. content.series.items
+#: schema.json
+msgctxt "fh"
+msgid "Photo series or projects of the portfolio"
+msgstr "作品集中的摄影系列或项目"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fn"
+msgid "Cover photo"
+msgstr "封面照片"
+
+#. content.series.items.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo representing the series"
+msgstr "代表该系列的照片"
+
+#. content.series.items.title
+#: schema.json
+msgctxt "fh"
+msgid "Name of the series or project"
+msgstr "系列或项目名称"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fn"
+msgid "category"
+msgstr "类别"
+
+#. content.series.items.category
+#: schema.json
+msgctxt "fh"
+msgid "Category used for the filter buttons, e.g. Portrait or Landscape"
+msgstr "用于筛选按钮的类别，例如人像或风光"
+
+#. content.series.items.year
+#. content.frame.year
+#: schema.json
+msgctxt "fn"
+msgid "year"
+msgstr "年份"
+
+#. content.series.items.year
+#: schema.json
+msgctxt "fh"
+msgid "Year or period the series was shot, e.g. 2025"
+msgstr "拍摄该系列的年份或时间段，例如 2025"
+
+#. content.series.items.url
+#: schema.json
+msgctxt "fh"
+msgid "Page showing the whole series"
+msgstr "展示完整系列的页面"
+
+#. content.series.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the series in an even grid or as an editorial layout with alternating sizes"
+msgstr "以均匀网格或尺寸交替的杂志式布局显示系列"
+
+#. content.series.layout
+#: schema.json
+msgctxt "op"
+msgid "Editorial"
+msgstr "杂志式"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fn"
+msgid "Category filter"
+msgstr "类别筛选"
+
+#. content.series.filter
+#: schema.json
+msgctxt "fh"
+msgid "Show buttons to filter the series by category"
+msgstr "显示按类别筛选系列的按钮"
+
+#. content.frame
+#: schema.json
+msgctxt "st"
+msgid "Featured photo"
+msgstr "精选照片"
+
+#. content.frame
+#: schema.json
+msgctxt "sd"
+msgid "Single photo shown large with title, story and camera data like lens, settings and location"
+msgstr "大尺寸显示的单张照片，附标题、故事及镜头、参数和地点等拍摄信息"
+
+#. content.frame.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown in large size"
+msgstr "以大尺寸显示的照片"
+
+#. content.frame.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the photo"
+msgstr "照片标题"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fn"
+msgid "Story"
+msgstr "故事"
+
+#. content.frame.text
+#: schema.json
+msgctxt "fh"
+msgid "The story behind the photo"
+msgstr "照片背后的故事"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fn"
+msgid "camera"
+msgstr "相机"
+
+#. content.frame.camera
+#: schema.json
+msgctxt "fh"
+msgid "Camera used, e.g. Leica M11"
+msgstr "所用相机，例如 Leica M11"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fn"
+msgid "lens"
+msgstr "镜头"
+
+#. content.frame.lens
+#: schema.json
+msgctxt "fh"
+msgid "Lens used, e.g. 35mm f/1.4"
+msgstr "所用镜头，例如 35mm f/1.4"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fn"
+msgid "settings"
+msgstr "参数"
+
+#. content.frame.settings
+#: schema.json
+msgctxt "fh"
+msgid "Exposure settings, e.g. f/2.8 · 1/250 s · ISO 200"
+msgstr "曝光参数，例如 f/2.8 · 1/250 s · ISO 200"
+
+#. content.frame.location
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photo was taken"
+msgstr "照片的拍摄地点"
+
+#. content.frame.year
+#: schema.json
+msgctxt "fh"
+msgid "Year the photo was taken"
+msgstr "照片的拍摄年份"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the photo across the full width or next to the story"
+msgstr "以全宽显示照片，或显示在故事旁边"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Full width"
+msgstr "全宽"
+
+#. content.frame.layout
+#: schema.json
+msgctxt "op"
+msgid "Photo and story side by side"
+msgstr "照片与故事并排"
+
+#. content.gallery
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "图库"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
+msgstr "以瀑布流、等高行或胶片条布局展示的照片和视频，可在全屏灯箱中打开"
+
+#. content.gallery.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "图库上方显示的可选标题"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "照片和视频"
+
+#. content.gallery.files
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "图库中的照片和视频，其说明文字以字幕形式显示"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
+msgstr "以列、等高行或可水平滚动的胶片条显示照片"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "瀑布流"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "等高行"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Filmstrip"
+msgstr "胶片条"
+
+#. config.studio
+#: schema.json
+msgctxt "st"
+msgid "Photographer"
+msgstr "摄影师"
+
+#. config.studio.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the photographer or studio"
+msgstr "摄影师或工作室名称"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fn"
+msgid "specialty"
+msgstr "专长"
+
+#. config.studio.specialty
+#: schema.json
+msgctxt "fh"
+msgid "What you photograph, e.g. Portrait and wedding photography"
+msgstr "您拍摄的内容，例如人像和婚礼摄影"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fn"
+msgid "Portrait"
+msgstr "肖像"
+
+#. config.studio.photo
+#: schema.json
+msgctxt "fh"
+msgid "Portrait of the photographer shown in the footer"
+msgstr "显示在页脚的摄影师肖像"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fn"
+msgid "bio"
+msgstr "简介"
+
+#. config.studio.bio
+#: schema.json
+msgctxt "fh"
+msgid "One or two sentences about the photographer shown in the footer"
+msgstr "显示在页脚的一两句摄影师简介"
+
+#. config.studio.locality
+#: schema.json
+msgctxt "fh"
+msgid "City the photographer is based in"
+msgstr "摄影师所在城市"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fn"
+msgid "country"
+msgstr "国家"
+
+#. config.studio.country
+#: schema.json
+msgctxt "fh"
+msgid "Country the photographer is based in"
+msgstr "摄影师所在国家"
+
+#. config.studio.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for bookings and questions"
+msgstr "用于预订和咨询的电子邮件地址"
+
+#. config.studio.telephone
+#: schema.json
+msgctxt "fh"
+msgid "Phone number in international format"
+msgstr "国际格式的电话号码"
+
+#. config.studio.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the booking or contact page, shown as a button in the header"
+msgstr "预约或联系页面的链接，以按钮形式显示在页眉"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fn"
+msgid "availability"
+msgstr "档期"
+
+#. config.studio.availability
+#: schema.json
+msgctxt "fh"
+msgid "Short note about free dates shown in the footer, e.g. Booking for spring 2027"
+msgstr "显示在页脚的空闲档期简短说明，例如 2027 年春季接受预约"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fn"
+msgid "Social profiles"
+msgstr "社交媒体主页"
+
+#. config.studio.profiles
+#: schema.json
+msgctxt "fh"
+msgid "Links to the profiles of the photographer, e.g. on Instagram or Behance"
+msgstr "摄影师个人主页链接，例如 Instagram 或 Behance"
+
+#. config.studio.profiles.label
+#: schema.json
+msgctxt "fh"
+msgid "Name of the network, e.g. Instagram"
+msgstr "平台名称，例如 Instagram"
+
+#. config.studio.profiles.url
+#: schema.json
+msgctxt "fh"
+msgid "Link to the profile"
+msgstr "主页链接"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme"
+msgstr "主题"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "shutter::theme-dark"
+msgstr "深色主题"

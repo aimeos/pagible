@@ -2221,6 +2221,14 @@ msgid "Location"
 msgstr "Localização"
 
 #. aura::*
+#. folio::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photo"
+msgstr "Foto"
+
+#. aura::*
 #. axis::*
 #. bloom::*
 #. brew::*
@@ -2235,6 +2243,7 @@ msgstr "Localização"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. tonic::*
@@ -2255,6 +2264,14 @@ msgstr "Arredondamento de cantos como valor de comprimento em CSS, por exemplo, 
 
 #. axis::*
 #. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Fotografias"
+
+#. axis::*
+#. drive::*
 #. estate::*
 #: schema.json
 msgctxt "fn"
@@ -2265,6 +2282,7 @@ msgstr "Estado"
 #. bloom::*
 #. burrow::*
 #. drive::*
+#. shutter::*
 #. wander::*
 #: schema.json
 msgctxt "fh"
@@ -2274,6 +2292,7 @@ msgstr "Introdução opcional apresentada abaixo do título"
 #. axis::*
 #. bloom::*
 #. drive::*
+#. shutter::*
 #: schema.json
 msgctxt "op"
 msgid "Grid"
@@ -2399,6 +2418,7 @@ msgstr "Código postal da empresa"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. street::*
@@ -2501,6 +2521,7 @@ msgstr "Código de país ISO de duas letras, por exemplo, DE ou US"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. solar::*
 #. solid::*
 #. street::*
@@ -2876,6 +2897,7 @@ msgstr "Hora de encerramento em formato de 24 horas, por exemplo, 17:00"
 #. estate::*
 #. fade::*
 #. feast::*
+#. shutter::*
 #. street::*
 #. wander::*
 #: schema.json
@@ -2890,6 +2912,7 @@ msgstr "Tipo de letra do título"
 #. estate::*
 #. fade::*
 #. feast::*
+#. shutter::*
 #. street::*
 #. wander::*
 #: schema.json
@@ -2906,6 +2929,7 @@ msgstr "Lista de tipos de letra separados por vírgulas utilizados para os títu
 #. grove::*
 #. launch::*
 #. mane::*
+#. shutter::*
 #. torque::*
 #. wander::*
 #: schema.json
@@ -3094,6 +3118,7 @@ msgstr "Tipo de negócio exibido para os mecanismos de busca"
 #. mane::*
 #. medical::*
 #. paws::*
+#. shutter::*
 #. tonic::*
 #. torque::*
 #: schema.json

@@ -1,0 +1,24 @@
+/**
+ * Shutter Theme - Page layout with alternating paper and mat board sections
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > div {
+    padding: clamp(4.5rem, 9vw, 7.5rem) 1rem;
+}
+
+.cms-content > :is(.hero, .shutter-showcase) {
+    padding: 0;
+}
+
+.cms-content[data-section=main] > :nth-child(odd):not(.hero, .shutter-showcase) {
+    background: var(--pico-background-color);
+}
+
+.cms-content[data-section=main] > :nth-child(even):not(.hero, .shutter-showcase) {
+    background: var(--pico-card-sectioning-background-color);
+}
+
+.cms-content > :last-child:not(.hero, .shutter-showcase) {
+    padding-bottom: clamp(5rem, 10vw, 8.5rem);
+}

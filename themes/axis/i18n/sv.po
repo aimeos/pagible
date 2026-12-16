@@ -17,12 +17,6 @@ msgstr "Arkitekturprojekt med bildgalleri, faktablad med plats, år, typologi, y
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Foton"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "Foton, visualiseringar eller ritningar av projektet, den första visas i portfolion"

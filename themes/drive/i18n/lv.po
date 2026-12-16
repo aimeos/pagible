@@ -17,12 +17,6 @@ msgstr "Transportlīdzekļa informācija ar fotogaleriju, cenu, galvenajiem fakt
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotogrāfijas"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "Transportlīdzekļa fotogrāfijas; pirmā no tām ir redzama inventāra sarakstā"

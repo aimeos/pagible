@@ -1,0 +1,224 @@
+/**
+ * Shutter Theme - Photography packages as quiet cards, the highlighted one in darkroom black
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.pricing > .container > .subtitle {
+    max-width: 44rem;
+    margin: -1.5rem 0 3rem;
+    color: var(--pico-muted-color);
+    font-size: 1.1rem;
+}
+
+.pricing-toggle {
+    margin-bottom: 2.5rem;
+    text-align: center;
+}
+
+.pricing-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: stretch;
+    gap: 2.5rem 2rem;
+    padding-top: 1rem;
+}
+
+.pricing-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: calc(var(--pico-border-radius) * 1.5);
+    background: var(--pico-card-background-color);
+    box-shadow: var(--pico-card-box-shadow);
+    text-align: center;
+}
+
+/* The highlighted package in deep sea blue with cream text */
+.pricing-item.highlight {
+    --pico-color: #C9C5BE;
+    --pico-muted-color: #A8A39B;
+    --pico-muted-border-color: #F2EFEA26;
+    --pico-contrast: #F2EFEA;
+    --pico-h3-color: #F2EFEA;
+    color: #C9C5BE;
+    background: #0C0C0C;
+}
+
+.pricing-item.highlight .name {
+    color: #F2EFEA;
+}
+
+.pricing-item .badge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    z-index: 2;
+    padding: 0.4rem 1.1rem;
+    border-radius: var(--pico-border-radius);
+    color: #0C0C0C;
+    background: #E0553F;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    translate: -50% -50%;
+}
+
+[dir=rtl] .pricing-item .badge {
+    translate: 50% -50%;
+}
+
+.pricing-item.highlight:not(:has(picture)) .pricing-header {
+    padding-top: 3.5rem;
+}
+
+.pricing-item picture {
+    display: block;
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: calc(var(--pico-border-radius) * 1.5) calc(var(--pico-border-radius) * 1.5) 0 0;
+}
+
+.pricing-item .pricing-image img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.pricing-header,
+.pricing-item .features,
+.pricing-item > .btn,
+.pricing-item > form {
+    margin-inline: 2rem;
+}
+
+.pricing-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 2.25rem;
+}
+
+.pricing-header .name {
+    order: 1;
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 2.4vw, 2rem);
+}
+
+.pricing-header .cms-text {
+    order: 2;
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.pricing-header .price {
+    order: 3;
+    margin-top: 1.5rem;
+    color: var(--pico-contrast);
+    line-height: 1.1;
+}
+
+.pricing-header .price .pricing-price:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem 0.35rem;
+}
+
+.pricing-header .price .amount {
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(2.25rem, 3.5vw, 2.75rem);
+}
+
+.pricing-header .price .currency {
+    font-family: var(--pico-font-family-display);
+    font-size: 1.35rem;
+}
+
+.pricing-header .price .unit {
+    flex-basis: 100%;
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+}
+
+.pricing-item .features {
+    flex-grow: 1;
+    margin-top: 1.75rem;
+    padding-block: 1.5rem 1rem;
+    border-top: 1px solid var(--pico-muted-border-color);
+    color: var(--pico-color);
+    font-size: 0.95rem;
+    text-align: start;
+}
+
+.pricing-item .features ul {
+    margin-bottom: 0;
+    padding-inline-start: 0;
+}
+
+.pricing-item .features li {
+    position: relative;
+    margin-bottom: 0;
+    padding-block: 0.35rem;
+    padding-inline-start: 1.5rem;
+    list-style: none;
+}
+
+.pricing-item .features li::before {
+    content: "";
+    position: absolute;
+    top: 0.85em;
+    inset-inline-start: 0;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--pico-primary);
+}
+
+.pricing-item.highlight .features li::before {
+    background: #E0553F;
+}
+
+.pricing-item > .btn,
+.pricing-item > form {
+    margin-block: 0.75rem 2.25rem;
+}
+
+.pricing-item > .btn {
+    width: calc(100% - 4rem);
+}
+
+.pricing-item > form .btn {
+    width: 100%;
+}
+
+.pricing-item:not(.highlight) > .btn,
+.pricing-item:not(.highlight) > form .btn {
+    border-color: var(--pico-primary-border);
+    color: var(--pico-primary);
+    background: transparent;
+}
+
+.pricing-item:not(.highlight) > .btn:hover,
+.pricing-item:not(.highlight) > form .btn:hover {
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+}
+
+.pricing-item.highlight > .btn,
+.pricing-item.highlight > form .btn {
+    border-color: #E0553F;
+    color: #0C0C0C;
+    background: #E0553F;
+}
+
+.pricing-item.highlight > .btn:hover,
+.pricing-item.highlight > form .btn:hover {
+    border-color: #F2EFEA;
+    color: #0C0C0C;
+    background: #F2EFEA;
+}

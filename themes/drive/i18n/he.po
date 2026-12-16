@@ -17,12 +17,6 @@ msgstr "פרטי הרכב, כולל גלריית תמונות, מחיר, נתו�
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "תמונות"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "תמונות של הרכב; התמונה הראשונה מופיעה ברשימת המלאי"

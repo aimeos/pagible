@@ -47,12 +47,6 @@ msgstr "Linn või piirkond, kus elate, nt Berliin, Saksamaa"
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "Foto"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "Ruudukujuline foto või avatar postituste all"

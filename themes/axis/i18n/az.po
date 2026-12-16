@@ -17,12 +17,6 @@ msgstr "Layihə səhifələri üçün şəkil qalereyası, yer, il, tipologiya, 
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Şəkillər"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "Layihənin fotoşəkilləri, vizualizasiyaları və ya çertyojları; birincisi portfolioda göstərilir"

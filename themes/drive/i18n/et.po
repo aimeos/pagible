@@ -17,12 +17,6 @@ msgstr "Sõiduki üksikasjad koos fotogalerii, hinna, põhiandmete, varustuse, t
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotod"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "Sõiduki fotod, millest esimene on esitatud inventarinimekirjas"

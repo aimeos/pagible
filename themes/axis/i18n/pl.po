@@ -17,12 +17,6 @@ msgstr "Projekt architektoniczny z galerią zdjęć, kartą danych z lokalizacj�
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Zdjęcia"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "Zdjęcia, wizualizacje lub rysunki projektu, pierwsze jest wyświetlane w portfolio"

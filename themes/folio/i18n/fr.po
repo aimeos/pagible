@@ -47,12 +47,6 @@ msgstr "Ville ou région où vous vivez, p. ex. Berlin, Allemagne"
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "Photo"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "Photo carrée ou avatar affiché sous les articles"

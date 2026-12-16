@@ -1,0 +1,104 @@
+/**
+ * Shutter Theme - Call to action in the darkroom under a red safelight glow, framed by viewfinder corners
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content[data-section] > div.cta:not(.hero) {
+    position: relative;
+    overflow: hidden;
+    color: #C9C5BE;
+    background:
+        radial-gradient(ellipse at 85% 0%, #B3261E40 0%, #B3261E00 55%),
+        radial-gradient(ellipse at 10% 100%, #5A565066 0%, #5A565000 50%),
+        #0C0C0C;
+}
+
+/* Viewfinder corners around the call to action */
+.cms-content[data-section] > div.cta:not(.hero)::before {
+    content: "";
+    position: absolute;
+    inset: clamp(1.25rem, 3vw, 2.5rem);
+    background:
+        linear-gradient(#F2EFEA66, #F2EFEA66) top left / 2rem 1px no-repeat,
+        linear-gradient(#F2EFEA66, #F2EFEA66) top left / 1px 2rem no-repeat,
+        linear-gradient(#F2EFEA66, #F2EFEA66) top right / 2rem 1px no-repeat,
+        linear-gradient(#F2EFEA66, #F2EFEA66) top right / 1px 2rem no-repeat,
+        linear-gradient(#F2EFEA66, #F2EFEA66) bottom left / 2rem 1px no-repeat,
+        linear-gradient(#F2EFEA66, #F2EFEA66) bottom left / 1px 2rem no-repeat,
+        linear-gradient(#F2EFEA66, #F2EFEA66) bottom right / 2rem 1px no-repeat,
+        linear-gradient(#F2EFEA66, #F2EFEA66) bottom right / 1px 2rem no-repeat;
+    pointer-events: none;
+}
+
+.cta .container {
+    position: relative;
+    z-index: 1;
+    max-width: 50rem !important;
+    text-align: center;
+}
+
+.cta .title {
+    margin-bottom: 1.5rem;
+    color: #FFFFFF;
+    font-size: clamp(2.3rem, 5vw, 3.6rem);
+    text-align: center;
+}
+
+.cta .title em {
+    color: #EA7560;
+}
+
+.cta .title::before {
+    margin-inline: auto;
+    background-color: #E0553F;
+}
+
+.cta .cms-text {
+    max-width: 38rem;
+    margin-inline: auto;
+    color: #C9C5BE;
+    font-size: 1.15rem;
+}
+
+.cta .cms-text :is(p, li) {
+    color: inherit;
+}
+
+.cta .cms-text a {
+    color: #F2EFEA;
+    text-decoration-color: #E0553F;
+}
+
+.cta .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.cta .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.cta .btn {
+    margin: 0;
+    border-color: #F2EFEA;
+    color: #F2EFEA;
+    background: transparent;
+}
+
+.cta .btn:first-child {
+    border-color: #E0553F;
+    color: #0C0C0C;
+    background: #E0553F;
+}
+
+.cta .btn:hover,
+.cta .btn:focus-visible,
+.cta .btn:first-child:hover,
+.cta .btn:first-child:focus-visible {
+    border-color: #F2EFEA;
+    color: #0C0C0C;
+    background: #F2EFEA;
+}

@@ -17,12 +17,6 @@ msgstr "Podrobnosti o vozilu s fotogalerijo, ceno, ključnimi podatki, opremo, t
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotografije"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "Fotografije vozila; prva je prikazana v seznamu inventarja"

@@ -1,0 +1,63 @@
+/**
+ * Shutter Theme - Journal article with a wide lead photo and a drop cap
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.article .title {
+    max-width: 18em;
+    margin: 1rem auto clamp(2rem, 4vw, 3rem);
+    font-size: clamp(2.4rem, 5.5vw, 4.25rem);
+    line-height: 1.04;
+    text-align: center;
+}
+
+.article .cover {
+    display: block;
+    margin: 0 0 clamp(2.5rem, 5vw, 4rem);
+    overflow: hidden;
+    border-radius: var(--pico-border-radius);
+    box-shadow: var(--pico-box-shadow);
+}
+
+.article .cover img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.article .cms-text {
+    max-width: 42rem;
+    margin-inline: auto;
+    font-size: 1.125rem;
+    line-height: 1.8;
+}
+
+/* Drop cap in the display serif */
+.article .cms-text > p:first-child::first-letter {
+    float: inline-start;
+    margin: 0.08em 0.12em 0 0;
+    color: var(--pico-primary);
+    font-family: var(--pico-font-family-display);
+    font-size: 4.4em;
+    font-weight: 600;
+    line-height: 0.8;
+}
+
+[dir=rtl] .article .cms-text > p:first-child::first-letter {
+    margin: 0.08em 0 0 0.12em;
+}
+
+.article .cms-text :is(h2, h3) {
+    margin-bottom: 0.75rem;
+}
+
+.article .cms-text img {
+    display: block;
+    margin-block: 2rem;
+}
+
+.article .cms-text blockquote {
+    margin-block: 2.5rem;
+}

@@ -17,12 +17,6 @@ msgstr "Avtomobilin fotoqalereya, qiymət, əsas faktlar, avadanlıq, texniki m�
 
 #. content.vehicle.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Şəkillər"
-
-#. content.vehicle.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos of the vehicle, the first one is shown in the inventory"
 msgstr "Nəqliyyat vasitəsinin şəkilləri, ilk şəkli inventarda göstərilir"

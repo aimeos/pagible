@@ -47,12 +47,6 @@ msgstr "거주하는 도시 또는 지역, 예: 독일 베를린"
 
 #. config.profile.avatar
 #: schema.json
-msgctxt "fn"
-msgid "Photo"
-msgstr "사진"
-
-#. config.profile.avatar
-#: schema.json
 msgctxt "fh"
 msgid "Square photo or avatar of you shown below the posts"
 msgstr "글 아래에 표시되는 정사각형 사진 또는 아바타"

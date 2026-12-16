@@ -1,0 +1,179 @@
+/**
+ * Shutter Theme - Journal entries as photo cards with a date eyebrow and a large title
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content .list .list-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.cms-content .list .first,
+.cms-content .list .second {
+    width: 100%;
+}
+
+.cms-content .list .second,
+.cms-content .list .list-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.cms-content .list .list-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem 2rem;
+}
+
+.cms-content .list .list-item {
+    --pico-text-decoration: none;
+    display: block;
+    height: 100%;
+    color: var(--pico-color);
+    text-decoration: none;
+}
+
+.cms-content .list .list-item picture {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-muted-background-color);
+}
+
+.cms-content .list .list-item img {
+    display: block;
+    width: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.cms-content .list :is(.first, .list-cards) img {
+    aspect-ratio: 4 / 3;
+}
+
+.cms-content .list .first img {
+    aspect-ratio: 3 / 2;
+}
+
+.cms-content .list .date {
+    color: var(--pico-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.cms-content .list .date-day::after {
+    content: " ";
+}
+
+.cms-content .list h3 {
+    margin: 0.4rem 0 0;
+    color: var(--pico-h3-color);
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    line-height: 1.2;
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.2em;
+}
+
+.cms-content .list :is(.first, .list-cards) .content {
+    padding: 1.1rem 0.25rem 0;
+}
+
+.cms-content .list .first h3 {
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+}
+
+.cms-content .list .list-item:hover h3,
+.cms-content .list .list-item:focus-visible h3 {
+    color: var(--pico-primary);
+    text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cms-content .list .list-item img {
+        transition: transform 0.6s ease;
+    }
+
+    .cms-content .list .list-item h3 {
+        transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+
+    .cms-content .list .list-item:hover img {
+        transform: scale(1.05);
+    }
+}
+
+/* Secondary list and list items: photo beside the title */
+.cms-content .list .second .list-item,
+.cms-content .list .list-list .list-item {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.cms-content .list .second picture,
+.cms-content .list .list-list picture {
+    flex: 2;
+}
+
+.cms-content .list .second img,
+.cms-content .list .list-list img {
+    aspect-ratio: 4 / 3;
+}
+
+.cms-content .list .second .content,
+.cms-content .list .list-list .content {
+    flex: 3;
+}
+
+.cms-content .list .second h3 {
+    font-size: 1.2rem;
+}
+
+.cms-content .list .list-list .intro {
+    display: -webkit-box;
+    margin: 0.5rem 0 0;
+    overflow: hidden;
+    color: var(--pico-muted-color);
+    font-size: 0.95rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+.cms-content .list .list-empty {
+    margin: 1rem 0 0;
+    color: var(--pico-muted-color);
+}
+
+.cms-content .list nav .pagination {
+    margin: 3rem auto 0;
+}
+
+@media (min-width: 768px) {
+    .cms-content .list .list-default {
+        flex-direction: row;
+        gap: 3rem;
+    }
+
+    .cms-content .list .list-default .first {
+        width: 58%;
+    }
+
+    .cms-content .list .list-default .second {
+        width: 42%;
+    }
+
+    .cms-content .list .list-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .cms-content .list .list-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

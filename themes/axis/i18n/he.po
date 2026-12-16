@@ -17,12 +17,6 @@ msgstr "פרויקט אדריכלי עם גלריית תמונות, גיליון
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "תמונות"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "תמונות, הדמיות או תוכניות של הפרויקט, הראשונה מוצגת בתיק העבודות"

@@ -17,12 +17,6 @@ msgstr "Projecte d'arquitectura amb galeria d'imatges, fitxa tècnica amb ubicac
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotos"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "Fotos, renders o plànols del projecte; la primera imatge es mostra al portafoli"

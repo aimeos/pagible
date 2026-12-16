@@ -17,12 +17,6 @@ msgstr "គម្រោងស្ថាបត្យកម្មដែលមាន
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "រូបថត"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "រូបថត រូបភាពរេនឌ័រ ឬប្លង់របស់គម្រោង រូបទីមួយត្រូវបង្ហាញក្នុងផលប័ត្រ"

@@ -17,12 +17,6 @@ msgstr "프로젝트 상세 페이지용 건축 프로젝트로, 이미지 갤�
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "사진"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "프로젝트의 사진, 렌더링 또는 도면이며 첫 번째 이미지가 포트폴리오에 표시됩니다"

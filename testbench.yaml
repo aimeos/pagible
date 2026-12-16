@@ -37,3 +37,4 @@ providers:
   - Aimeos\Cms\VoltServiceProvider
   - Aimeos\Cms\WanderServiceProvider
   - Aimeos\Cms\BurrowServiceProvider
+  - Aimeos\Cms\ShutterServiceProvider

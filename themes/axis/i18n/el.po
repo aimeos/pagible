@@ -17,12 +17,6 @@ msgstr "Αρχιτεκτονικό έργο με γκαλερί εικόνων, 
 
 #. content.project.files
 #: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Φωτογραφίες"
-
-#. content.project.files
-#: schema.json
 msgctxt "fh"
 msgid "Photos, renderings or plans of the project, the first one is shown in the portfolio"
 msgstr "Φωτογραφίες, φωτορεαλιστικές απεικονίσεις ή σχέδια του έργου· η πρώτη εμφανίζεται στο χαρτοφυλάκιο"
