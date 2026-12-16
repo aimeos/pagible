@@ -59,19 +59,19 @@ msgstr ""
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
+msgid "Photos and videos"
 msgstr ""
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
 msgstr ""
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
 msgstr ""
 
 #. content.photos.text
@@ -83,13 +83,13 @@ msgstr ""
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
 msgstr ""
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
 msgstr ""
 
 #. content.photos.layout
@@ -119,7 +119,7 @@ msgstr ""
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
 msgstr ""
 
 #. content.trips.title

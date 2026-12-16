@@ -60,20 +60,20 @@ msgstr "הקדמה קצרה אופציונלית מתחת לכותרת"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "תמונות"
+msgid "Photos and videos"
+msgstr "תמונות וסרטונים"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "כל תמונות הטיול בשורות ששומרות על צורתן, כריבועים אחידים או זו מתחת לזו, נפתחות בתצוגת מסך מלא עם מצגת שקופיות"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "כל התמונות והסרטונים של טיול בשורות השומרות על צורתם, כריבועים שווים או אחד מתחת לשני, הנפתחים בתצוגת מסך מלא עם מצגת"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "כותרת אופציונלית המוצגת מעל התמונות, למשל היום או המקום"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "כותרת אופציונלית מעל התמונות והסרטונים, למשל היום או המקום"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "טקסט אופציונלי המוצג מתחת לכותרת"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "הוסיפו כמה תמונות שתרצו, התיאורים שלהן יוצגו ככיתובים"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "הוסיפו כמה תמונות וסרטונים קצרים שתרצו, התיאורים שלהם מוצגים ככיתובים"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "שורות שומרות על צורת התמונות, ריבועים חותכים אותן באופן אחיד וגדול מציג תמונה אחת מתחת לשנייה"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "שורות שומרות על צורת התמונות והסרטונים, ריבועים חותכים אותם באופן אחיד וגדול מציג אותם אחד מתחת לשני"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "סקירת טיולים"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "מציג רשימה של דפי הטיולים מתחת לדף עם תמונת השער, המקום, התאריך ומספר התמונות שלהם, טיולים חדשים מופיעים אוטומטית. העתיקו דף טיול כדי להתחיל טיול חדש עם תמונת שער ותמונות"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "מציג את דפי הטיולים מתחת לדף עם תמונת שער, מקום, תאריך ומספר התמונות והסרטונים, טיולים חדשים מופיעים אוטומטית. העתיקו דף טיול כדי להתחיל טיול חדש עם שער ותמונות"
 
 #. content.trips.title
 #: schema.json

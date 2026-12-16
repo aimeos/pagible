@@ -2248,7 +2248,6 @@ msgstr "照片"
 #. axis::*
 #. drive::*
 #. shutter::*
-#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photos"
@@ -2272,6 +2271,7 @@ msgstr "相簿上方顯示的可選標題"
 
 #. album::*
 #. shutter::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fn"

@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Όλες οι φωτογραφίες προστατεύονται από πνευματικά δικαιώματα",
     ":count photo|:count photos": ":count φωτογραφία|:count φωτογραφίες",
+    ":count video|:count videos": ":count βίντεο|:count βίντεο",
     "Enlarge photo": "Μεγέθυνση φωτογραφίας",
+    "Play video": "Αναπαραγωγή βίντεο",
     "Full screen": "Πλήρης οθόνη",
     ":name is hidden because it has no photos yet": "Η σελίδα :name είναι κρυφή επειδή δεν έχει ακόμη φωτογραφίες",
     "Next": "Επόμενο",

@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "ภาพถ่ายทั้งหมดได้รับความคุ้มครองตามกฎหมายลิขสิทธิ์",
     ":count photo|:count photos": ":count รูป",
+    ":count video|:count videos": ":count วิดีโอ",
     "Enlarge photo": "ขยายภาพ",
+    "Play video": "เล่นวิดีโอ",
     "Full screen": "เต็มหน้าจอ",
     ":name is hidden because it has no photos yet": ":name ถูกซ่อนเพราะยังไม่มีรูปภาพ",
     "Next": "ถัดไป",

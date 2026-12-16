@@ -60,20 +60,20 @@ msgstr "Необов'язковий короткий вступ під заго�
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Фотографії"
+msgid "Photos and videos"
+msgstr "Фото й відео"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Усі фото подорожі в рядах зі збереженням форми, у вигляді однакових квадратів або одне під одним, відкриваються в повноекранному лайтбоксі зі слайд-шоу"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Усі фото й відео подорожі в рядах зі збереженням форми, рівними квадратами або одне під одним, відкриваються в повноекранному перегляді зі слайд-шоу"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Необов'язковий заголовок над фотографіями, напр. день або місце"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Необов'язковий заголовок над фото й відео, наприклад день або місце"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Необов'язковий текст під заголовком"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Додайте стільки фотографій, скільки хочете, їхні описи показуються як підписи"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Додайте скільки завгодно фото й коротких відео, їхні описи показуються як підписи"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Ряди зберігають форму фотографій, квадрати обрізають їх рівномірно, а великий режим показує фотографії одну під одною"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Ряди зберігають форму фото й відео, квадрати обрізають їх однаково, а великий вигляд показує їх одне під одним"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Огляд подорожей"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Показує сторінки подорожей під сторінкою з фото обкладинки, місцем, датою та кількістю фотографій; нові подорожі з'являються автоматично. Скопіюйте сторінку подорожі, щоб почати нову подорож з обкладинкою та фотографіями"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Показує сторінки подорожей під сторінкою з обкладинкою, місцем, датою та кількістю фото й відео, нові подорожі з'являються автоматично. Скопіюйте сторінку подорожі, щоб почати нову з обкладинкою та фото"
 
 #. content.trips.title
 #: schema.json

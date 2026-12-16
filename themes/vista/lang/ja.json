@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "すべての写真は著作権で保護されています",
     ":count photo|:count photos": "写真 :count 枚",
+    ":count video|:count videos": "動画 :count 本",
     "Enlarge photo": "写真を拡大",
+    "Play video": "動画を再生",
     "Full screen": "全画面表示",
     ":name is hidden because it has no photos yet": ":name はまだ写真がないため非表示です",
     "Next": "次へ",

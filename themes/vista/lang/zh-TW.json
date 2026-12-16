@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "所有照片均受著作權保護",
     ":count photo|:count photos": ":count 張照片",
+    ":count video|:count videos": ":count 部影片",
     "Enlarge photo": "放大照片",
+    "Play video": "播放影片",
     "Full screen": "全螢幕",
     ":name is hidden because it has no photos yet": ":name 已隱藏，因為還沒有照片",
     "Next": "下一頁",

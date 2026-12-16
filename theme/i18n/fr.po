@@ -2248,7 +2248,6 @@ msgstr "Photo"
 #. axis::*
 #. drive::*
 #. shutter::*
-#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photos"
@@ -2272,6 +2271,7 @@ msgstr "Titre facultatif au-dessus de la galerie"
 
 #. album::*
 #. shutter::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fn"

@@ -60,20 +60,20 @@ msgstr "Introducere scurtă și opțională sub titlu"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Fotografii"
+msgid "Photos and videos"
+msgstr "Fotografii și videoclipuri"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Toate fotografiile unei călătorii în rânduri care păstrează forma, ca pătrate egale sau una sub cealaltă, deschizându-se într-o lightbox pe tot ecranul cu prezentare de diapozitive"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Toate fotografiile și videoclipurile unei călătorii în rânduri care le păstrează forma, ca pătrate egale sau una sub alta, care se deschid într-o vizualizare pe tot ecranul cu prezentare"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Titlu opțional afișat deasupra fotografiilor, de ex. ziua sau locul"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Titlu opțional deasupra fotografiilor și videoclipurilor, de ex. ziua sau locul"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Text opțional afișat sub titlu"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Adăugați câte fotografii doriți, descrierile lor sunt afișate ca legende"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Adaugă câte fotografii și videoclipuri scurte dorești, descrierile lor sunt afișate ca legende"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Rândurile păstrează forma fotografiilor, pătratele le decupează uniform, iar modul mare arată o fotografie sub cealaltă"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Rândurile păstrează forma fotografiilor și videoclipurilor, pătratele le decupează uniform, iar mare le afișează una sub alta"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Prezentare generală a călătoriilor"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Afișează paginile de călătorie sub o pagină cu fotografia de copertă, locul, data și numărul de fotografii; călătoriile noi apar automat. Copiați o pagină de călătorie pentru a începe o călătorie nouă cu copertă și fotografii"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Listează paginile de călătorie de sub o pagină cu fotografia de copertă, locul, data și numărul de fotografii și videoclipuri, călătoriile noi apar automat. Copiază o pagină de călătorie pentru a începe una nouă cu copertă și fotografii"
 
 #. content.trips.title
 #: schema.json

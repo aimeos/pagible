@@ -7,6 +7,7 @@
 
 namespace Tests;
 
+use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\VistaDemo;
@@ -90,6 +91,18 @@ class VistaDemoTest extends ThemeTestAbstract
 
         $this->get( '/' )->assertSeeInOrder( ['Iceland', 'West Coast', 'Japan'] );
         $this->get( '/japan' )->assertSee( '<h1 class="title">' . e( $page->title ?: $page->name ) . '</h1>', false );
+    }
+
+
+    public function testVideo() : void
+    {
+        // videos in the photos are counted separately and play in the lightbox
+        $page = PageView::where( 'path', 'japan' )->firstOrFail();
+        $item = collect( $page->content )->first( fn( $el ) => $el->type === 'vista::photos' );
+        File::whereKey( $item->data->files[1]->id )->toBase()->update( ['mime' => 'video/mp4'] );
+
+        $this->get( '/' )->assertSee( '3 photos · 1 video' );
+        $this->get( '/japan' )->assertSee( 'data-video', false )->assertSee( 'Play video' )->assertSee( 'class="photos-badge"', false );
     }
 
 

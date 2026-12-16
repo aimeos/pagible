@@ -60,20 +60,20 @@ msgstr "Neprivalomas trumpas įvadas po antrašte"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Nuotraukos"
+msgid "Photos and videos"
+msgstr "Nuotraukos ir vaizdo įrašai"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Visos kelionės nuotraukos eilutėse, išlaikant jų formą, kaip vienodi kvadratai arba viena po kita, atsidaro per visą ekraną su skaidrių demonstracija"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Visos kelionės nuotraukos ir vaizdo įrašai eilutėse, išlaikančiose jų formą, vienodais kvadratais arba vienas po kito, atsidarantys viso ekrano peržiūroje su skaidrių demonstracija"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Neprivaloma antraštė virš nuotraukų, pvz., diena ar vieta"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Neprivaloma antraštė virš nuotraukų ir vaizdo įrašų, pvz., diena ar vieta"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Neprivalomas tekstas po antrašte"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Pridėkite tiek nuotraukų, kiek norite, jų aprašymai rodomi kaip antraštės"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Pridėkite tiek nuotraukų ir trumpų vaizdo įrašų, kiek norite, jų aprašymai rodomi kaip paaiškinimai"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Eilutės išlaiko nuotraukų formą, kvadratai jas vienodai apkerpa, o didelis rodo vieną nuotrauką po kitos"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Eilutės išlaiko nuotraukų ir vaizdo įrašų formą, kvadratai juos vienodai apkerpa, o didelis rodo vieną po kito"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Kelionių apžvalga"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Pateikiamas kelionių puslapių sąrašas po puslapiu kartu su jų viršelio nuotrauka, vieta, data ir nuotraukų skaičiumi, naujos kelionės atsiranda automatiškai. Nukopijuokite kelionės puslapį, kad pradėtumėte naują kelionę su viršeliu ir nuotraukomis"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Išvardija puslapio kelionių puslapius su viršelio nuotrauka, vieta, data ir nuotraukų bei vaizdo įrašų skaičiumi, naujos kelionės atsiranda automatiškai. Nukopijuokite kelionės puslapį, kad pradėtumėte naują kelionę su viršeliu ir nuotraukomis"
 
 #. content.trips.title
 #: schema.json

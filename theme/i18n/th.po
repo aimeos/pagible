@@ -2248,7 +2248,6 @@ msgstr "รูปภาพ"
 #. axis::*
 #. drive::*
 #. shutter::*
-#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photos"
@@ -2272,6 +2271,7 @@ msgstr "หัวข้อเสริมที่แสดงเหนือแ
 
 #. album::*
 #. shutter::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fn"

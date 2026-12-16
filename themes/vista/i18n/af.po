@@ -60,20 +60,20 @@ msgstr "Opsionele kort inleiding onder die opskrif"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Foto's"
+msgid "Photos and videos"
+msgstr "Foto's en video's"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Alle foto's van 'n reis in rye wat hul vorm behou, as egalige vierkante of een onder die ander, wat in 'n volskerm-liggies met skyfievertoning open"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Alle foto's en video's van 'n reis in rye wat hul vorms behou, as gelyke vierkante of onder mekaar, wat in 'n volskerm-ligkas met skyfievertoning oopmaak"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Opsionele opskrif bo die foto's vertoon, bv. die dag of plek"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Opsionele opskrif bo die foto's en video's, bv. die dag of plek"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Opsionele teks onder die opskrif vertoon"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Voeg soveel foto's by as wat jy wil, hul beskrywings word as onderskrifte vertoon"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Voeg soveel foto's en kort video's by as wat jy wil, hul beskrywings word as byskrifte gewys"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Rye behou die vorm van die foto's, vierkante sny hulle eweredig en Groot vertoon een foto onder die ander"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Rye behou die vorms van die foto's en video's, vierkante sny hulle eweredig en groot wys een onder die ander"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Reisoorsig"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Lys die reisbladsye onder 'n bladsy met hul omslagfoto, plek, datum en aantal foto's, nuwe reise verskyn outomaties. Kopieer 'n reisbladsy om 'n nuwe reis met 'n omslag en foto's te begin"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Lys die reisbladsye onder 'n bladsy met hul voorbladfoto, plek, datum en aantal foto's en video's, nuwe reise verskyn outomaties. Kopieer 'n reisbladsy om 'n nuwe reis met 'n voorblad en foto's te begin"
 
 #. content.trips.title
 #: schema.json

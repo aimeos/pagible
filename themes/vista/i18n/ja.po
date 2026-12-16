@@ -60,20 +60,20 @@ msgstr "見出しの下に表示する任意の短い導入文"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "写真"
+msgid "Photos and videos"
+msgstr "写真と動画"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "旅のすべての写真を、元の形を保った行、均等な正方形、または縦に並べて表示し、フルスクリーンのライトボックスでスライドショーとして開きます"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "旅行のすべての写真と動画を、形を保った行、均等な正方形、または縦並びで表示し、スライドショー付きの全画面ビューで開きます"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "写真の上に表示する任意の見出し。例えば日付や場所"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "写真と動画の上に表示する任意の見出し（例：日付や場所）"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "見出しの下に表示する任意のテキスト"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "好きなだけ写真を追加できます。説明文はキャプションとして表示されます"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "写真や短い動画を好きなだけ追加できます。説明はキャプションとして表示されます"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "「行」は写真の形をそのまま保ち、「正方形」は均等にトリミングし、「大きく」は写真を縦に1枚ずつ表示します"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "行は写真と動画の形を保ち、正方形は均等に切り抜き、大は縦に並べて表示します"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "旅の一覧"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "ページ配下の旅ページを、表紙写真・場所・日付・写真枚数とともに一覧表示します。新しい旅は自動的に追加されます。旅のページをコピーすると、表紙と写真付きで新しい旅を始められます"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "ページの下にある旅行ページを、カバー写真、場所、日付、写真と動画の数とともに一覧表示します。新しい旅行は自動的に表示されます。旅行ページをコピーすると、カバーと写真付きの新しい旅行を始められます"
 
 #. content.trips.title
 #: schema.json

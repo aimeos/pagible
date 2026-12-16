@@ -25,8 +25,18 @@
 		@foreach($photos as $file)
 			<li class="photos-item">
 				<figure>
-					<a href="{{ cmsasset($page, $file) }}" class="photos-open" aria-label="{{ __('Enlarge photo') }}: {{ cmstext($page, $file, 'description') ?? cms($file, 'name') }}">
-						<x-cms::image :page="$page" :file="$file" :sizes="($data->layout ?? '') === 'large' ? '(max-width: 1320px) 100vw, 1320px' : '(max-width: 576px) 100vw, (max-width: 1024px) 50vw, 33vw'" />
+					<a href="{{ cmsasset($page, $file) }}" class="photos-open" @if($video = str_starts_with((string) cms($file, 'mime'), 'video/')) data-video @endif
+						aria-label="{{ $video ? __('Play video') : __('Enlarge photo') }}: {{ cmstext($page, $file, 'description') ?? cms($file, 'name') }}">
+						@if($video && empty((array) cms($file, 'previews', [])))
+							<video src="{{ cmsasset($page, $file) }}#t=0.1" preload="metadata" muted playsinline aria-hidden="true"></video>
+						@else
+							<x-cms::image :page="$page" :file="$file" :sizes="($data->layout ?? '') === 'large' ? '(max-width: 1320px) 100vw, 1320px' : '(max-width: 576px) 100vw, (max-width: 1024px) 50vw, 33vw'" />
+						@endif
+						@if($video)
+							<span class="photos-badge" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></svg>
+							</span>
+						@endif
 					</a>
 					@if($caption = cmstext($page, $file, 'description'))
 						<figcaption>{{ $caption }}</figcaption>

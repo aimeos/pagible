@@ -2247,7 +2247,6 @@ msgstr ""
 #. axis::*
 #. drive::*
 #. shutter::*
-#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photos"
@@ -2271,6 +2270,7 @@ msgstr ""
 
 #. album::*
 #. shutter::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fn"

@@ -60,20 +60,20 @@ msgstr "សេចក្ដីផ្ដើមខ្លីស្រេចចិត
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "រូបថត"
+msgid "Photos and videos"
+msgstr "រូបថត និងវីដេអូ"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "រូបថតទាំងអស់នៃការធ្វើដំណើរជាជួរដែលរក្សារូបរាងដើម ជាការ៉េស្មើគ្នា ឬដាក់តម្រៀបពីលើចុះក្រោម បើកនៅក្នុងប្រអប់បង្ហាញពេញអេក្រង់ជាមួយការបញ្ចាំងស្លាយ"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "រូបថត និងវីដេអូទាំងអស់នៃដំណើរ ជាជួរដែលរក្សារាងដើម ជាការ៉េស្មើៗ ឬមួយនៅក្រោមមួយ ដែលបើកក្នុងទិដ្ឋភាពពេញអេក្រង់ជាមួយការបញ្ចាំងស្លាយ"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "ចំណងជើងស្រេចចិត្តបង្ហាញនៅខាងលើរូបថត ឧទាហរណ៍ ថ្ងៃ ឬទីកន្លែង"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "ចំណងជើងស្រេចចិត្តបង្ហាញខាងលើរូបថត និងវីដេអូ ឧ. ថ្ងៃ ឬទីកន្លែង"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "អត្ថបទស្រេចចិត្តបង្ហាញនៅ
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "បន្ថែមរូបថតតាមដែលអ្នកចង់បាន ការពិពណ៌នារបស់វានឹងបង្ហាញជាចំណងជើងរូបភាព"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "បន្ថែមរូបថត និងវីដេអូខ្លីៗតាមចិត្ត ការពិពណ៌នារបស់វាត្រូវបានបង្ហាញជាចំណងជើងរូបភាព"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "ជួរ រក្សារូបរាងដើមរបស់រូបថត ការ៉េ កាត់ឲ្យស្មើគ្នា និង ធំ បង្ហាញរូបថតមួយពីលើចុះក្រោម"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "ជួររក្សារាងរបស់រូបថត និងវីដេអូ ការ៉េកាត់វាស្មើៗ ហើយធំបង្ហាញមួយនៅក្រោមមួយ"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "ទិដ្ឋភាពទូទៅនៃដំណើរ"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "រាយបញ្ជីទំព័រដំណើរនៅក្រោមទំព័រជាមួយរូបថតគម្រប ទីកន្លែង កាលបរិច្ឆេទ និងចំនួនរូបថត ដំណើរថ្មីៗនឹងបង្ហាញដោយស្វ័យប្រវត្តិ។ ចម្លងទំព័រដំណើរមួយ ដើម្បីចាប់ផ្ដើមដំណើរថ្មីជាមួយគម្រប និងរូបថត"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "បង្ហាញទំព័រដំណើរនៅក្រោមទំព័រមួយ ជាមួយរូបថតគម្រប ទីកន្លែង កាលបរិច្ឆេទ និងចំនួនរូបថត និងវីដេអូ ដំណើរថ្មីលេចឡើងដោយស្វ័យប្រវត្តិ។ ចម្លងទំព័រដំណើរមួយ ដើម្បីចាប់ផ្ដើមដំណើរថ្មីជាមួយគម្រប និងរូបថត"
 
 #. content.trips.title
 #: schema.json

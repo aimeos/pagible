@@ -60,20 +60,20 @@ msgstr "Opcionális rövid bevezető a cím alatt"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Fotók"
+msgid "Photos and videos"
+msgstr "Fotók és videók"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Az utazás összes fotója sorokban, megtartva az arányukat, egyenlő négyzetekként vagy egymás alatt, teljes képernyős diavetítésben megnyitva"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Egy utazás összes fotója és videója alakjukat megtartó sorokban, egyforma négyzetekként vagy egymás alatt, diavetítéses teljes képernyős nézetben nyílnak meg"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Opcionális cím a fotók felett, pl. a nap vagy a hely"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Opcionális címsor a fotók és videók felett, pl. a nap vagy a hely"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Opcionális szöveg a cím alatt"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Adj hozzá annyi fotót, amennyit csak szeretnél, a leírásaik képaláírásként jelennek meg"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Adj hozzá annyi fotót és rövid videót, amennyit szeretnél, a leírásuk képaláírásként jelenik meg"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "A sorok megtartják a fotók arányait, a négyzetek egyenletesen vágják le őket, a nagy pedig egymás alatt jeleníti meg a fotókat"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "A sorok megtartják a fotók és videók alakját, a négyzetek egyformán vágják őket, a nagy nézet egymás alatt mutatja őket"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Utazások áttekintése"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Felsorolja az oldal alatti utazásoldalakat a borítóképükkel, hellyel, dátummal és fotók számával, az új utazások automatikusan megjelennek. Másolj le egy utazásoldalt, hogy borítóval és fotókkal kezdj új utazást"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Felsorolja egy oldal alatti utazásoldalakat borítófotóval, hellyel, dátummal, valamint a fotók és videók számával, az új utazások automatikusan megjelennek. Másolj le egy utazásoldalt, hogy borítóval és fotókkal új utazást kezdj"
 
 #. content.trips.title
 #: schema.json

@@ -1,17 +1,20 @@
 /**
- * Vista Theme - Cinematic video frame with a letterbox caption
+ * Vista Theme - Videos in their own shape, upright phone videos limited to the screen height
  * @license MIT, https://opensource.org/license/MIT
  */
 
 .video video {
     display: block;
-    width: 100%;
+    width: auto;
+    min-width: min(100%, 20rem);
     max-width: 100%;
-    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: 85svh;
+    margin-inline: auto;
     border-radius: var(--pico-border-radius);
     background: var(--pico-background-color);
     box-shadow: 0 2rem 4rem -2rem color-mix(in srgb, var(--pico-background-color) 60%, transparent);
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .video .caption:not(:empty) {

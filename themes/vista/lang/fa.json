@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "تمامی حقوق عکس‌ها محفوظ است",
     ":count photo|:count photos": ":count عکس|:count عکس",
+    ":count video|:count videos": ":count ویدیو|:count ویدیو",
     "Enlarge photo": "بزرگ‌نمایی عکس",
+    "Play video": "پخش ویدیو",
     "Full screen": "تمام صفحه",
     ":name is hidden because it has no photos yet": ":name پنهان است چون هنوز عکسی ندارد",
     "Next": "بعدی",

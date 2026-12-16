@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Alle bilder er beskyttet av opphavsrett",
     ":count photo|:count photos": ":count bilde|:count bilder",
+    ":count video|:count videos": ":count video|:count videoer",
     "Enlarge photo": "Forstørr bilde",
+    "Play video": "Spill av video",
     "Full screen": "Fullskjerm",
     ":name is hidden because it has no photos yet": ":name er skjult fordi den ikke har bilder ennå",
     "Next": "Neste",

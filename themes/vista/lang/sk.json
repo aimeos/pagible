@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Všetky fotografie sú chránené autorským právom",
     ":count photo|:count photos": ":count fotka|:count fotky|:count fotiek",
+    ":count video|:count videos": ":count video|:count videá|:count videí",
     "Enlarge photo": "Zväčšiť fotografiu",
+    "Play video": "Prehrať video",
     "Full screen": "Celá obrazovka",
     ":name is hidden because it has no photos yet": ":name je skrytá, pretože zatiaľ nemá žiadne fotky",
     "Next": "Ďalej",

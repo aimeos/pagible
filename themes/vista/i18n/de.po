@@ -60,20 +60,20 @@ msgstr "Optionale kurze Einleitung unter der Überschrift"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Fotos"
+msgid "Photos and videos"
+msgstr "Fotos und Videos"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Alle Fotos einer Reise in Zeilen, die ihre Form behalten, als gleichmäßige Quadrate oder untereinander, öffnen sich in einer Vollbild-Lightbox mit Diashow"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Alle Fotos und Videos einer Reise in Reihen mit ihren Formen, als gleichmäßige Quadrate oder untereinander, die sich in einer Vollbild-Ansicht mit Diashow öffnen"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Optionale Überschrift über den Fotos, z. B. der Tag oder Ort"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Optionale Überschrift über den Fotos und Videos, z. B. der Tag oder Ort"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Optionaler Text unter der Überschrift"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Füge so viele Fotos hinzu, wie du möchtest, ihre Beschreibungen werden als Bildunterschriften angezeigt"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Füge beliebig viele Fotos und kurze Videos hinzu, ihre Beschreibungen werden als Bildunterschriften angezeigt"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Zeilen behalten die Form der Fotos, Quadrate schneiden sie gleichmäßig zu und Groß zeigt ein Foto unter dem anderen"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Reihen behalten die Formen der Fotos und Videos, Quadrate schneiden sie gleichmäßig zu und Groß zeigt sie untereinander"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Reiseübersicht"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Listet die Reiseseiten unterhalb einer Seite mit Titelbild, Ort, Datum und Fotoanzahl auf, neue Reisen erscheinen automatisch. Kopiere eine Reiseseite, um eine neue Reise mit Titelbild und Fotos zu beginnen"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Listet die Reiseseiten unter einer Seite mit Titelfoto, Ort, Datum und Anzahl der Fotos und Videos auf, neue Reisen erscheinen automatisch. Kopiere eine Reiseseite, um eine neue Reise mit Titelbild und Fotos zu beginnen"
 
 #. content.trips.title
 #: schema.json

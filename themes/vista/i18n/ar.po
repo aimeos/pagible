@@ -60,20 +60,20 @@ msgstr "مقدمة قصيرة اختيارية أسفل العنوان"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "الصور"
+msgid "Photos and videos"
+msgstr "الصور ومقاطع الفيديو"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "جميع صور الرحلة في صفوف تحافظ على أشكالها، كمربعات متساوية أو واحدة أسفل الأخرى، تُفتح في عارض بملء الشاشة مع عرض شرائح"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "جميع صور ومقاطع فيديو الرحلة في صفوف تحافظ على أشكالها، أو كمربعات متساوية أو واحدة تحت الأخرى، وتفتح في عارض بملء الشاشة مع عرض شرائح"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "عنوان اختياري يُعرض فوق الصور، مثلاً اليوم أو المكان"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "عنوان اختياري يظهر فوق الصور ومقاطع الفيديو، مثل اليوم أو المكان"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "نص اختياري يُعرض أسفل العنوان"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "أضف أي عدد تريده من الصور، تظهر أوصافها كتسميات توضيحية"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "أضف ما تشاء من الصور ومقاطع الفيديو القصيرة، وتظهر أوصافها كتعليقات"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "الصفوف تحافظ على شكل الصور، والمربعات تقصّها بالتساوي، وكبير يعرض صورة أسفل الأخرى"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "تحافظ الصفوف على أشكال الصور ومقاطع الفيديو، وتقصّها المربعات بالتساوي، ويعرضها الحجم الكبير واحدة تحت الأخرى"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "نظرة عامة على الرحلات"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "يسرد صفحات الرحلات أسفل صفحة مع صورة الغلاف والمكان والتاريخ وعدد الصور، وتظهر الرحلات الجديدة تلقائياً. انسخ صفحة رحلة لبدء رحلة جديدة بغلاف وصور"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "يعرض صفحات الرحلات تحت صفحة ما مع صورة الغلاف والمكان والتاريخ وعدد الصور ومقاطع الفيديو، وتظهر الرحلات الجديدة تلقائيًا. انسخ صفحة رحلة لبدء رحلة جديدة بغلاف وصور"
 
 #. content.trips.title
 #: schema.json

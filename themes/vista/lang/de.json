@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Alle Fotos sind urheberrechtlich geschützt",
     ":count photo|:count photos": ":count Foto|:count Fotos",
+    ":count video|:count videos": ":count Video|:count Videos",
     "Enlarge photo": "Foto vergrößern",
+    "Play video": "Video abspielen",
     "Full screen": "Vollbild",
     ":name is hidden because it has no photos yet": ":name ist ausgeblendet, weil es noch keine Fotos enthält",
     "Next": "Weiter",

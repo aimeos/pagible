@@ -60,20 +60,20 @@ msgstr "Pengantar singkat opsional di bawah judul"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Foto"
+msgid "Photos and videos"
+msgstr "Foto dan video"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Semua foto perjalanan dalam baris yang mempertahankan bentuk aslinya, sebagai kotak yang rata atau satu di bawah yang lain, terbuka dalam lightbox layar penuh dengan tayangan slide"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Semua foto dan video perjalanan dalam baris yang mempertahankan bentuknya, sebagai kotak rata atau satu di bawah yang lain, terbuka dalam tampilan layar penuh dengan tayangan slide"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Judul opsional yang ditampilkan di atas foto, misalnya hari atau tempat"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Judul opsional di atas foto dan video, misalnya hari atau tempat"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Teks opsional yang ditampilkan di bawah judul"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Tambahkan foto sebanyak yang Anda inginkan, deskripsinya akan ditampilkan sebagai keterangan"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Tambahkan foto dan video pendek sebanyak yang Anda mau, deskripsinya ditampilkan sebagai keterangan"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Baris mempertahankan bentuk foto, kotak memotongnya secara merata, dan besar menampilkan satu foto di bawah yang lain"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Baris mempertahankan bentuk foto dan video, kotak memotongnya secara merata dan besar menampilkannya satu di bawah yang lain"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Ikhtisar perjalanan"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Menampilkan daftar halaman perjalanan di bawah sebuah halaman beserta foto sampul, tempat, tanggal, dan jumlah foto masing-masing, perjalanan baru muncul secara otomatis. Salin halaman perjalanan untuk memulai perjalanan baru dengan sampul dan foto"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Menampilkan halaman perjalanan di bawah suatu halaman dengan foto sampul, tempat, tanggal, dan jumlah foto serta video, perjalanan baru muncul otomatis. Salin halaman perjalanan untuk memulai perjalanan baru dengan sampul dan foto"
 
 #. content.trips.title
 #: schema.json

@@ -60,20 +60,20 @@ msgstr "مقدمه کوتاه اختیاری زیر عنوان"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "عکس‌ها"
+msgid "Photos and videos"
+msgstr "عکس‌ها و ویدیوها"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "همه عکس‌های یک سفر در ردیف‌هایی که شکل خود را حفظ می‌کنند، به‌صورت مربع‌های یکسان یا یکی زیر دیگری، که در نمایشگر تمام‌صفحه با اسلایدشو باز می‌شوند"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "همه عکس‌ها و ویدیوهای یک سفر در ردیف‌هایی که شکلشان را حفظ می‌کنند، به‌صورت مربع‌های یکسان یا زیر هم، که در نمایشگر تمام‌صفحه با نمایش اسلاید باز می‌شوند"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "عنوان اختیاری که بالای عکس‌ها نمایش داده می‌شود، مثلاً روز یا مکان"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "تیتر اختیاری بالای عکس‌ها و ویدیوها، مثلاً روز یا مکان"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "متن اختیاری که زیر عنوان نمایش داده می‌
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "هر تعداد عکس که می‌خواهید اضافه کنید، توضیحات آن‌ها به‌صورت زیرنویس نمایش داده می‌شود"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "هر تعداد عکس و ویدیوی کوتاه که می‌خواهید اضافه کنید، توضیحات آن‌ها به‌عنوان زیرنویس نمایش داده می‌شود"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "ردیف‌ها شکل عکس‌ها را حفظ می‌کنند، مربع‌ها آن‌ها را به‌طور یکسان برش می‌زنند و بزرگ یک عکس را زیر دیگری نمایش می‌دهد"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "ردیف‌ها شکل عکس‌ها و ویدیوها را حفظ می‌کنند، مربع‌ها آن‌ها را یکسان برش می‌دهند و حالت بزرگ آن‌ها را زیر هم نشان می‌دهد"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "مرور سفرها"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "صفحات سفر را زیر یک صفحه همراه با تصویر جلد، مکان، تاریخ و تعداد عکس‌ها فهرست می‌کند، سفرهای جدید به‌طور خودکار نمایش داده می‌شوند. یک صفحهٔ سفر را کپی کنید تا سفر جدیدی با تصویر جلد و عکس‌ها شروع کنید"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "صفحات سفر زیر یک صفحه را با عکس جلد، مکان، تاریخ و تعداد عکس‌ها و ویدیوها فهرست می‌کند، سفرهای جدید خودکار ظاهر می‌شوند. برای شروع سفر جدید با جلد و عکس، یک صفحه سفر را کپی کنید"
 
 #. content.trips.title
 #: schema.json

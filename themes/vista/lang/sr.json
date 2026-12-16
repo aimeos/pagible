@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Све фотографије су заштићене ауторским правом",
     ":count photo|:count photos": ":count fotografija|:count fotografije|:count fotografija",
+    ":count video|:count videos": ":count video|:count videa|:count videa",
     "Enlarge photo": "Увећај фотографију",
+    "Play video": "Пусти видео",
     "Full screen": "Ceo ekran",
     ":name is hidden because it has no photos yet": ":name je skrivena jer još nema fotografija",
     "Next": "Следеће",

@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Kõik fotod on autoriõigusega kaitstud",
     ":count photo|:count photos": ":count foto|:count fotot",
+    ":count video|:count videos": ":count video|:count videot",
     "Enlarge photo": "Suurenda fotot",
+    "Play video": "Esita video",
     "Full screen": "Täisekraan",
     ":name is hidden because it has no photos yet": ":name on peidetud, sest sellel pole veel fotosid",
     "Next": "Järgmine",

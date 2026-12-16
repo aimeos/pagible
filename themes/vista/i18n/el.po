@@ -60,20 +60,20 @@ msgstr "Προαιρετική σύντομη εισαγωγή κάτω από �
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Φωτογραφίες"
+msgid "Photos and videos"
+msgstr "Φωτογραφίες και βίντεο"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Όλες οι φωτογραφίες ενός ταξιδιού σε σειρές που διατηρούν το σχήμα τους, ως ομοιόμορφα τετράγωνα ή η μία κάτω από την άλλη, ανοίγοντας σε προβολή πλήρους οθόνης με παρουσίαση διαφανειών"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Όλες οι φωτογραφίες και τα βίντεο ενός ταξιδιού σε σειρές που διατηρούν το σχήμα τους, ως ίσα τετράγωνα ή το ένα κάτω από το άλλο, που ανοίγουν σε προβολή πλήρους οθόνης με παρουσίαση"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Προαιρετικός τίτλος που εμφανίζεται πάνω από τις φωτογραφίες, π.χ. η ημέρα ή η τοποθεσία"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Προαιρετική επικεφαλίδα πάνω από τις φωτογραφίες και τα βίντεο, π.χ. η μέρα ή το μέρος"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Προαιρετικό κείμενο που εμφανίζεται κά
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Προσθέστε όσες φωτογραφίες θέλετε, οι περιγραφές τους εμφανίζονται ως λεζάντες"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Προσθέστε όσες φωτογραφίες και σύντομα βίντεο θέλετε, οι περιγραφές τους εμφανίζονται ως λεζάντες"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Οι σειρές διατηρούν το σχήμα των φωτογραφιών, τα τετράγωνα τις περικόπτουν ομοιόμορφα και η επιλογή Μεγάλο εμφανίζει μία φωτογραφία κάτω από την άλλη"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Οι σειρές διατηρούν το σχήμα των φωτογραφιών και των βίντεο, τα τετράγωνα τα περικόπτουν ομοιόμορφα και το μεγάλο τα δείχνει το ένα κάτω από το άλλο"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Επισκόπηση ταξιδιών"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Παραθέτει τις σελίδες ταξιδιών κάτω από μια σελίδα με τη φωτογραφία εξωφύλλου, την τοποθεσία, την ημερομηνία και τον αριθμό φωτογραφιών, τα νέα ταξίδια εμφανίζονται αυτόματα. Αντιγράψτε μια σελίδα ταξιδιού για να ξεκινήσετε ένα νέο ταξίδι με εξώφυλλο και φωτογραφίες"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Εμφανίζει τις σελίδες ταξιδιών κάτω από μια σελίδα με φωτογραφία εξωφύλλου, τόπο, ημερομηνία και αριθμό φωτογραφιών και βίντεο, τα νέα ταξίδια εμφανίζονται αυτόματα. Αντιγράψτε μια σελίδα ταξιδιού για να ξεκινήσετε νέο ταξίδι με εξώφυλλο και φωτογραφίες"
 
 #. content.trips.title
 #: schema.json

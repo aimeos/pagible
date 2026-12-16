@@ -2248,7 +2248,6 @@ msgstr "写真"
 #. axis::*
 #. drive::*
 #. shutter::*
-#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photos"
@@ -2272,6 +2271,7 @@ msgstr "ギャラリーの上に表示される任意の見出し"
 
 #. album::*
 #. shutter::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fn"

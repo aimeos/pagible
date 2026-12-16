@@ -25,7 +25,7 @@ Use a dark, quiet layout where the holiday photos carry the page and everything 
 - Home page: a `vista::cover` with the name of the album, a `vista::trips` overview of the trip pages and optionally a `vista::photos` element in the `squares` layout with favourite photos.
 - Navigation: there's no header or menu, visitors navigate by the trip overview on the home page and the breadcrumb (starting with Home). There's no footer section, only a copyright line.
 - Trip pages: subpages of the home page, each starting with a `vista::cover` (one wide photo, a short headline with an italic accent, place, the first day of the trip as `YYYY-MM-DD` (shown as month and year) and one or two sentences; without headline the page title is shown) followed by one or more `vista::photos` elements, e.g. one per place or day.
-- Photos: use `rows` for most trips, `squares` for many similar photos and `large` for two to four outstanding photos with longer captions.
+- Photos: use `rows` for most trips, `squares` for many similar photos and `large` for two to four outstanding photos with longer captions. Short videos can be mixed with the photos; set a cover image in their file details so they look good in squares and the trip overview.
 - Trip overview: lists the subpages of the page it's placed on, keep the default `-date` order (latest trips first) or use `_lft` for the page tree order; the cover photo, place and date come from the trip cover of each page.
 
 ## Accessibility

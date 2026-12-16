@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Visi fotoattēli ir aizsargāti ar autortiesībām",
     ":count photo|:count photos": ":count fotoattēlu|:count fotoattēls|:count fotoattēli",
+    ":count video|:count videos": ":count video|:count video|:count video",
     "Enlarge photo": "Palielināt foto",
+    "Play video": "Atskaņot video",
     "Full screen": "Pilnekrāns",
     ":name is hidden because it has no photos yet": ":name ir paslēpta, jo tai vēl nav fotoattēlu",
     "Next": "Nākamais",

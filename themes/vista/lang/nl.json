@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Alle foto's zijn auteursrechtelijk beschermd",
     ":count photo|:count photos": ":count foto|:count foto's",
+    ":count video|:count videos": ":count video|:count video's",
     "Enlarge photo": "Foto vergroten",
+    "Play video": "Video afspelen",
     "Full screen": "Volledig scherm",
     ":name is hidden because it has no photos yet": ":name is verborgen omdat er nog geen foto's zijn",
     "Next": "Volgende",

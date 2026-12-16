@@ -60,20 +60,20 @@ msgstr "Valgfri kort introduksjon under overskriften"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Bilder"
+msgid "Photos and videos"
+msgstr "Bilder og videoer"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Alle bildene fra en tur i rader som beholder formen sin, som jevne firkanter eller ett under det andre, og som åpnes i en fullskjerms lysboks med lysbildefremvisning"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Alle bilder og videoer fra en reise i rader som beholder formen, som like kvadrater eller under hverandre, som åpnes i fullskjermvisning med lysbildefremvisning"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Valgfri overskrift over bildene, f.eks. dagen eller stedet"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Valgfri overskrift over bildene og videoene, f.eks. dagen eller stedet"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Valgfri tekst under overskriften"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Legg til så mange bilder du vil, beskrivelsene deres vises som bildetekster"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Legg til så mange bilder og korte videoer du vil, beskrivelsene vises som bildetekster"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Rader beholder formen på bildene, firkanter beskjærer dem jevnt og stor viser ett bilde under det andre"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Rader beholder formen på bildene og videoene, kvadrater beskjærer dem likt og stor viser dem under hverandre"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Turoversikt"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Viser turssidene under en side med forsidebildet, stedet, datoen og antall bilder, nye turer vises automatisk. Kopier en turside for å starte en ny tur med forsidebilde og bilder"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Viser reisesidene under en side med forsidebilde, sted, dato og antall bilder og videoer, nye reiser vises automatisk. Kopier en reiseside for å starte en ny reise med forside og bilder"
 
 #. content.trips.title
 #: schema.json

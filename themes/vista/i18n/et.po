@@ -60,20 +60,20 @@ msgstr "Valikuline lühike sissejuhatus pealkirja all"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Fotod"
+msgid "Photos and videos"
+msgstr "Fotod ja videod"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Reisi kõik fotod ridades, mis säilitavad nende kuju, ühtlaste ruutudena või üksteise all, avanevad täisekraanivaates koos slaidiesitlusega"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Kõik reisi fotod ja videod ridades, mis säilitavad nende kuju, ühtlaste ruutudena või üksteise all, avanevad täisekraanvaates koos slaidiseansiga"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Valikuline pealkiri, mis kuvatakse fotode kohal, nt päev või koht"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Valikuline pealkiri fotode ja videote kohal, nt päev või koht"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Valikuline tekst, mis kuvatakse pealkirja all"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Lisa nii palju fotosid kui soovid, nende kirjeldused kuvatakse allkirjadena"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Lisa nii palju fotosid ja lühikesi videoid kui soovid, nende kirjeldused kuvatakse allkirjadena"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Read säilitavad fotode kuju, ruudud kärbivad neid ühtlaselt ja Suur kuvab ühe foto teise all"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Read säilitavad fotode ja videote kuju, ruudud kärbivad neid ühtlaselt ja suur näitab neid üksteise all"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Reiside ülevaade"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Loetleb reisilehed lehe all koos nende kaanepildi, koha, kuupäeva ja fotode arvuga, uued reisid ilmuvad automaatselt. Kopeeri reisileht, et alustada uut reisi kaanepildi ja fotodega"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Loetleb lehe all olevad reisilehed kaanefoto, koha, kuupäeva ning fotode ja videote arvuga, uued reisid ilmuvad automaatselt. Kopeeri reisileht, et alustada uut reisi kaane ja fotodega"
 
 #. content.trips.title
 #: schema.json

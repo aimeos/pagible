@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Minden fotó szerzői jogi védelem alatt áll",
     ":count photo|:count photos": ":count fotó|:count fotó",
+    ":count video|:count videos": ":count videó|:count videó",
     "Enlarge photo": "Fotó nagyítása",
+    "Play video": "Videó lejátszása",
     "Full screen": "Teljes képernyő",
     ":name is hidden because it has no photos yet": ":name rejtett, mert még nincsenek fotói",
     "Next": "Következő",

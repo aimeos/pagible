@@ -60,20 +60,20 @@ msgstr "Voliteľný krátky úvod pod nadpisom"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Fotografie"
+msgid "Photos and videos"
+msgstr "Fotky a videá"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Všetky fotografie výletu v riadkoch so zachovaním tvaru, ako rovnaké štvorce alebo jedna pod druhou, otvárajú sa v lightboxe na celú obrazovku s prezentáciou"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Všetky fotky a videá z cesty v radoch zachovávajúcich ich tvar, ako rovnaké štvorce alebo pod sebou, otvárané v celoobrazovkovom prehliadači s prezentáciou"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Voliteľný nadpis zobrazený nad fotografiami, napr. deň alebo miesto"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Voliteľný nadpis nad fotkami a videami, napr. deň alebo miesto"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Voliteľný text zobrazený pod nadpisom"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Pridajte toľko fotografií, koľko chcete, ich popisy sa zobrazujú ako titulky"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Pridajte ľubovoľný počet fotiek a krátkych videí, ich popisy sa zobrazia ako popisky"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Riadky zachovávajú tvar fotografií, štvorce ich rovnomerne orežú a veľký režim zobrazí fotografie jednu pod druhou"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Rady zachovávajú tvar fotiek a videí, štvorce ich orezávajú rovnako a veľké zobrazenie ich ukazuje pod sebou"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Prehľad výletov"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Zobrazuje stránky výletov pod stránkou s titulnou fotografiou, miestom, dátumom a počtom fotografií; nové výlety sa objavia automaticky. Skopírujte stránku výletu a začnite nový výlet s titulnou fotkou a fotkami"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Vypisuje stránky ciest pod stránkou s titulnou fotkou, miestom, dátumom a počtom fotiek a videí, nové cesty sa zobrazia automaticky. Skopírujte stránku cesty a začnite novú cestu s titulnou fotkou a fotkami"
 
 #. content.trips.title
 #: schema.json

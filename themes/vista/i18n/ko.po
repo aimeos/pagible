@@ -60,20 +60,20 @@ msgstr "제목 아래에 표시되는 선택적 짧은 소개 문구"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "사진"
+msgid "Photos and videos"
+msgstr "사진 및 동영상"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "여행의 모든 사진을 원래 형태를 유지한 줄, 고른 정사각형, 또는 세로로 나열해 보여주며, 전체 화면 라이트박스에서 슬라이드쇼로 열립니다"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "여행의 모든 사진과 동영상을 모양을 유지한 행, 균일한 정사각형 또는 위아래로 보여 주며 슬라이드쇼가 있는 전체 화면 보기로 엽니다"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "사진 위에 표시되는 선택적 제목, 예: 날짜나 장소"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "사진과 동영상 위에 표시되는 선택 제목(예: 날짜나 장소)"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "제목 아래에 표시되는 선택적 텍스트"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "원하는 만큼 사진을 추가하세요, 사진 설명은 캡션으로 표시됩니다"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "사진과 짧은 동영상을 원하는 만큼 추가하세요. 설명은 캡션으로 표시됩니다"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "줄은 사진의 원래 형태를 유지하고, 정사각형은 고르게 잘라내며, 크게는 사진을 세로로 하나씩 보여줍니다"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "행은 사진과 동영상의 모양을 유지하고, 정사각형은 균일하게 자르며, 크게는 위아래로 보여 줍니다"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "여행 개요"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "표지 사진, 장소, 날짜, 사진 수와 함께 페이지 아래의 여행 페이지를 목록으로 보여주며, 새 여행은 자동으로 나타납니다. 여행 페이지를 복사하면 커버와 사진이 있는 새 여행을 시작할 수 있습니다"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "페이지 아래의 여행 페이지를 표지 사진, 장소, 날짜, 사진 및 동영상 수와 함께 나열하며 새 여행은 자동으로 표시됩니다. 여행 페이지를 복사하면 표지와 사진이 있는 새 여행을 시작할 수 있습니다"
 
 #. content.trips.title
 #: schema.json

@@ -1,15 +1,19 @@
 /**
- * Vista Theme - Photo rows in their natural shapes and a full screen lightbox with slideshow and swipe
+ * Vista Theme - Photo and video rows in their natural shapes and a full screen lightbox with slideshow and swipe
  * @license MIT, https://opensource.org/license/MIT
  */
 
 document.querySelectorAll('.photos-list').forEach(list => {
 
-    // rows keep the shapes of the photos as soon as their size is known
+    // rows keep the shapes of the photos and videos as soon as their size is known
     if(list.classList.contains('layout-rows')) {
         list.querySelectorAll('.photos-item img').forEach(img => {
             const ratio = () => img.naturalWidth && img.closest('.photos-item').style.setProperty('--ratio', (img.naturalWidth / img.naturalHeight).toFixed(3));
             img.complete ? ratio() : img.addEventListener('load', ratio, {once: true});
+        });
+        list.querySelectorAll('.photos-item video').forEach(video => {
+            const ratio = () => video.videoWidth && video.closest('.photos-item').style.setProperty('--ratio', (video.videoWidth / video.videoHeight).toFixed(3));
+            video.readyState ? ratio() : video.addEventListener('loadedmetadata', ratio, {once: true});
         });
     }
 
@@ -27,11 +31,24 @@ document.querySelectorAll('.photos-list').forEach(list => {
     const play = dialog.querySelector('.photos-play');
     const full = dialog.querySelector('.photos-full');
     let current = 0;
+    let playing = false;
     let timer = null;
     let startX = null;
 
     const image = link => {
         const thumb = link.querySelector('img');
+
+        // videos play with controls, the photo shown in the list is their poster
+        if(link.hasAttribute('data-video')) {
+            const el = document.createElement('video');
+            el.src = link.href;
+            el.controls = true;
+            el.playsInline = true;
+            el.poster = thumb?.currentSrc || '';
+            el.setAttribute('aria-label', link.getAttribute('aria-label') || '');
+            return el;
+        }
+
         const el = document.createElement('img');
 
         // the browser picks the best preview for the screen, the original file otherwise
@@ -48,25 +65,47 @@ document.querySelectorAll('.photos-list').forEach(list => {
         current = (idx + links.length) % links.length;
 
         const link = links[current];
-        media.replaceChildren(image(link));
+        const el = image(link);
+        const next = links[(current + 1) % links.length];
+
+        media.replaceChildren(el);
         caption.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent.trim() || '';
         count.textContent = links.length > 1 ? (current + 1) + ' / ' + links.length : '';
 
+        // browsers may only play videos with sound after a click, muted otherwise
+        if(el.tagName === 'VIDEO') el.play()?.catch(() => { el.muted = true; el.play()?.catch(() => {}); });
+
         // load the next photo in advance, so it appears without delay
-        if(links.length > 1) image(links[(current + 1) % links.length]);
+        if(links.length > 1 && !next.hasAttribute('data-video')) image(next);
+
+        if(playing) schedule();
+    };
+
+    // the slideshow shows photos for some seconds and plays videos to their end
+    const schedule = () => {
+        const video = media.querySelector('video');
+
+        clearTimeout(timer);
+
+        if(video) {
+            video.onended = () => playing && show(current + 1);
+        } else {
+            timer = setTimeout(() => show(current + 1), 4500);
+        }
     };
 
     const stop = () => {
-        clearInterval(timer);
-        timer = null;
+        clearTimeout(timer);
+        playing = false;
         dialog.classList.remove('playing');
         play.setAttribute('aria-label', play.dataset.play);
     };
 
     const toggle = () => {
-        if(timer) return stop();
+        if(playing) return stop();
 
-        timer = setInterval(() => show(current + 1), 4500);
+        playing = true;
+        schedule();
         dialog.classList.add('playing');
         play.setAttribute('aria-label', play.dataset.pause);
     };
@@ -101,7 +140,7 @@ document.querySelectorAll('.photos-list').forEach(list => {
 
         if(ev.key === 'ArrowLeft') { stop(); show(current + (rtl ? 1 : -1)); }
         if(ev.key === 'ArrowRight') { stop(); show(current + (rtl ? -1 : 1)); }
-        if(ev.key === ' ' && !ev.target.matches('button')) { ev.preventDefault(); toggle(); }
+        if(ev.key === ' ' && !ev.target.matches('button, video')) { ev.preventDefault(); toggle(); }
     });
 
     // swipe left and right on touch screens

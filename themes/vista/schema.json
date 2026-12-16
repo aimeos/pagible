@@ -46,13 +46,13 @@
         },
         "photos": {
             "group": "media",
-            "label": "Photos",
-            "description": "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow",
+            "label": "Photos and videos",
+            "description": "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M22 16V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2m-11-4 2.03 2.71L16 11l4 5H8l3-4M2 6v14a2 2 0 0 0 2 2h14v-2H4V6H2z\"/></svg>",
             "fields": {
                 "title": {
                     "type": "string",
-                    "hint": "Optional headline shown above the photos, e.g. the day or place",
+                    "hint": "Optional headline shown above the photos and videos, e.g. the day or place",
                     "max": 100
                 },
                 "text": {
@@ -61,15 +61,15 @@
                 },
                 "files": {
                     "type": "images",
-                    "label": "Photos",
-                    "hint": "Add as many photos as you like, their descriptions are shown as captions",
-                    "accept": "image/*",
+                    "label": "Photos and videos",
+                    "hint": "Add as many photos and short videos as you like, their descriptions are shown as captions",
+                    "accept": "image/*,video/*",
                     "min": 1,
                     "required": true
                 },
                 "layout": {
                     "type": "select",
-                    "hint": "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other",
+                    "hint": "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other",
                     "default": "rows",
                     "options": [
                         {
@@ -91,7 +91,7 @@
         "trips": {
             "group": "content",
             "label": "Trip overview",
-            "description": "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos",
+            "description": "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z\"/></svg>",
             "fields": {
                 "title": {

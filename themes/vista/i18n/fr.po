@@ -60,20 +60,20 @@ msgstr "Introduction courte facultative sous le titre"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Photos"
+msgid "Photos and videos"
+msgstr "Photos et vidéos"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Toutes les photos d'un voyage en lignes conservant leur forme, en carrés uniformes ou les unes sous les autres, s'ouvrant dans une visionneuse plein écran avec diaporama"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Toutes les photos et vidéos d'un voyage en rangées conservant leur forme, en carrés réguliers ou les unes sous les autres, s'ouvrant dans une visionneuse plein écran avec diaporama"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Titre facultatif affiché au-dessus des photos, par ex. le jour ou le lieu"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Titre facultatif au-dessus des photos et vidéos, par ex. le jour ou le lieu"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Texte facultatif affiché sous le titre"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Ajoutez autant de photos que vous le souhaitez, leurs descriptions apparaissent comme légendes"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Ajoutez autant de photos et de courtes vidéos que vous le souhaitez, leurs descriptions s'affichent en légende"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Les lignes conservent la forme des photos, les carrés les recadrent uniformément et Grand affiche une photo sous l'autre"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Les rangées conservent la forme des photos et vidéos, les carrés les recadrent uniformément et le grand format les affiche les unes sous les autres"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Aperçu des voyages"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Liste les pages de voyage sous une page avec leur photo de couverture, lieu, date et nombre de photos, les nouveaux voyages apparaissent automatiquement. Copiez une page de voyage pour commencer un nouveau voyage avec couverture et photos"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Liste les pages de voyage sous une page avec leur photo de couverture, lieu, date et nombre de photos et vidéos, les nouveaux voyages apparaissent automatiquement. Copiez une page de voyage pour commencer un nouveau voyage avec couverture et photos"
 
 #. content.trips.title
 #: schema.json

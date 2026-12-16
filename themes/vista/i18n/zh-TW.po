@@ -60,20 +60,20 @@ msgstr "標題下方的選填簡短引言"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "照片"
+msgid "Photos and videos"
+msgstr "照片和影片"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "以列狀呈現旅程的所有照片並保留原本形狀，可排成等大的方形或一張接一張排列，點按後以全螢幕燈箱配投影片播放開啟"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "旅程的所有照片和影片以保持原形的列、均等方格或上下排列顯示，並在附幻燈片播放的全螢幕檢視中開啟"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "照片上方顯示的選填標題，例如日期或地點"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "照片和影片上方的選填標題，例如日期或地點"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "標題下方顯示的選填文字"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "新增任意數量的照片，其描述會顯示為圖說"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "可隨意加入照片和短片，其說明會顯示為圖說"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "列狀會保留照片原本的形狀，方形會將照片均勻裁切，大圖模式則將照片一張接一張往下排列"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "列會保持照片和影片的形狀，方格會均等裁切，大圖則上下逐一顯示"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "旅程總覽"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "在某個頁面下方列出旅程頁面，並顯示封面照片、地點、日期與照片數量；新增的旅程會自動顯示。複製一個旅行頁面，即可開始帶有封面和相片的新旅行"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "列出某頁面下的旅程頁面，包含封面照片、地點、日期以及照片和影片數量，新旅程會自動出現。複製旅程頁面即可開始含封面和照片的新旅程"
 
 #. content.trips.title
 #: schema.json

@@ -42,12 +42,16 @@
     cursor: zoom-in;
 }
 
+.photos-open[data-video] {
+    cursor: pointer;
+}
+
 .photos-open picture {
     display: block;
     height: 100%;
 }
 
-.photos-open img {
+.photos-open :is(img, video) {
     display: block;
     width: 100%;
     height: 100%;
@@ -56,7 +60,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .photos-open img {
+    .photos-open :is(img, video) {
         transition: transform 0.6s ease, filter 0.6s ease;
     }
 
@@ -65,9 +69,27 @@
     }
 }
 
-.photos-open:is(:hover, :focus-visible) img {
+.photos-open:is(:hover, :focus-visible) :is(img, video) {
     transform: scale(1.03);
     filter: brightness(1.08);
+}
+
+/* Play symbol on videos */
+.photos-badge {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: auto;
+    padding-inline-start: 0.2rem;
+    border: 1px solid color-mix(in srgb, var(--pico-contrast) 60%, transparent);
+    border-radius: 50%;
+    color: var(--pico-contrast);
+    background: color-mix(in srgb, var(--pico-background-color) 45%, transparent);
+    backdrop-filter: blur(0.25rem);
+    pointer-events: none;
 }
 
 /* Captions of rows and squares appear over the photo when pointing at it */
@@ -168,14 +190,14 @@
     vertical-align: top;
 }
 
-.layout-large .photos-open img {
+.layout-large .photos-open :is(img, video) {
     width: auto;
     max-width: 100%;
     height: auto;
     max-height: 90vh;
 }
 
-.layout-large .photos-open:is(:hover, :focus-visible) img {
+.layout-large .photos-open:is(:hover, :focus-visible) :is(img, video) {
     transform: none;
 }
 
@@ -239,7 +261,7 @@
     min-height: 0;
 }
 
-.photos-media img {
+.photos-media :is(img, video) {
     display: block;
     max-width: 100%;
     max-height: 100%;
@@ -249,7 +271,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .photos-media img {
+    .photos-media :is(img, video) {
         animation: photos-in 0.45s ease both;
     }
 }

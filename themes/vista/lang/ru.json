@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Все фотографии защищены авторским правом",
     ":count photo|:count photos": ":count фотография|:count фотографии|:count фотографий",
+    ":count video|:count videos": ":count видео|:count видео|:count видео",
     "Enlarge photo": "Увеличить фото",
+    "Play video": "Воспроизвести видео",
     "Full screen": "Во весь экран",
     ":name is hidden because it has no photos yet": ":name скрыта, потому что в ней ещё нет фотографий",
     "Next": "Далее",

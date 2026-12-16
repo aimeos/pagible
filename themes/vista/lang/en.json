@@ -1,8 +1,10 @@
 {
     ":count photo|:count photos": ":count photo|:count photos",
+    ":count video|:count videos": ":count video|:count videos",
     ":name is hidden because it has no photos yet": ":name is hidden because it has no photos yet",
     "All photos are protected by copyright": "All photos are protected by copyright",
     "Enlarge photo": "Enlarge photo",
+    "Play video": "Play video",
     "Full screen": "Full screen",
     "Next": "Next",
     "No trips below :page yet, add a subpage with a trip cover and photos for each trip": "No trips below :page yet, add a subpage with a trip cover and photos for each trip",

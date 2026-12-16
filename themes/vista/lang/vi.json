@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Mọi ảnh đều được bảo vệ bản quyền",
     ":count photo|:count photos": ":count ảnh",
+    ":count video|:count videos": ":count video",
     "Enlarge photo": "Phóng to ảnh",
+    "Play video": "Phát video",
     "Full screen": "Toàn màn hình",
     ":name is hidden because it has no photos yet": ":name đang bị ẩn vì chưa có ảnh nào",
     "Next": "Tiếp theo",

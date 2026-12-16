@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Kaikki kuvat ovat tekijänoikeudella suojattuja",
     ":count photo|:count photos": ":count kuva|:count kuvaa",
+    ":count video|:count videos": ":count video|:count videota",
     "Enlarge photo": "Suurenna kuva",
+    "Play video": "Toista video",
     "Full screen": "Koko näyttö",
     ":name is hidden because it has no photos yet": ":name on piilotettu, koska siinä ei ole vielä kuvia",
     "Next": "Seuraava",

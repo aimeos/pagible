@@ -60,20 +60,20 @@ msgstr "Đoạn giới thiệu ngắn, không bắt buộc, bên dưới tiêu �
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Ảnh"
+msgid "Photos and videos"
+msgstr "Ảnh và video"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Tất cả ảnh của một chuyến đi xếp thành hàng giữ nguyên hình dạng, dưới dạng hình vuông đều nhau hoặc xếp chồng lên nhau, mở trong hộp đèn toàn màn hình kèm trình chiếu"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Tất cả ảnh và video của chuyến đi theo hàng giữ nguyên hình dạng, dạng ô vuông đều hoặc xếp chồng từ trên xuống, mở trong chế độ xem toàn màn hình có trình chiếu"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Tiêu đề không bắt buộc hiển thị phía trên ảnh, ví dụ: ngày hoặc địa điểm"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Tiêu đề tùy chọn hiển thị phía trên ảnh và video, ví dụ ngày hoặc địa điểm"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Văn bản không bắt buộc hiển thị bên dưới tiêu đề"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Thêm bao nhiêu ảnh tùy thích, phần mô tả của ảnh sẽ hiển thị dưới dạng chú thích"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Thêm bao nhiêu ảnh và video ngắn tùy thích, mô tả của chúng được hiển thị làm chú thích"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Chế độ hàng giữ nguyên hình dạng ảnh, chế độ hình vuông cắt ảnh đều nhau, còn chế độ lớn hiển thị từng ảnh xếp chồng lên nhau"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Hàng giữ nguyên hình dạng của ảnh và video, ô vuông cắt chúng đều nhau và lớn hiển thị lần lượt từ trên xuống"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Tổng quan chuyến đi"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Liệt kê các trang chuyến đi bên dưới một trang với ảnh bìa, địa điểm, ngày và số lượng ảnh; các chuyến đi mới sẽ tự động xuất hiện. Sao chép một trang chuyến đi để bắt đầu chuyến đi mới với ảnh bìa và ảnh"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Liệt kê các trang chuyến đi bên dưới một trang với ảnh bìa, địa điểm, ngày và số lượng ảnh và video, chuyến đi mới tự động xuất hiện. Sao chép một trang chuyến đi để bắt đầu chuyến đi mới với ảnh bìa và ảnh"
 
 #. content.trips.title
 #: schema.json

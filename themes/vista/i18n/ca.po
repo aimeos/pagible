@@ -60,20 +60,20 @@ msgstr "Introducció curta opcional sota el títol"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Fotos"
+msgid "Photos and videos"
+msgstr "Fotos i vídeos"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Totes les fotos d'un viatge en files que mantenen la seva forma, com a quadrats uniformes o una sota l'altra, que s'obren en un visor a pantalla completa amb presentació de diapositives"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Totes les fotos i vídeos d'un viatge en files que mantenen la seva forma, com a quadrats iguals o un sota l'altre, que s'obren en un visor a pantalla completa amb presentació"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Títol opcional mostrat sobre les fotos, p. ex. el dia o el lloc"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Titular opcional sobre les fotos i els vídeos, p. ex. el dia o el lloc"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Text opcional mostrat sota el títol"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Afegiu tantes fotos com vulgueu, les seves descripcions es mostren com a peus de foto"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Afegeix tantes fotos i vídeos curts com vulguis, les seves descripcions es mostren com a peus"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Les files mantenen la forma de les fotos, els quadrats les retallen uniformement i Gran mostra una foto sota l'altra"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Les files mantenen la forma de les fotos i els vídeos, els quadrats els retallen per igual i el format gran els mostra un sota l'altre"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Resum de viatges"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Llista les pàgines de viatges sota una pàgina amb la seva foto de portada, lloc, data i nombre de fotos, els viatges nous apareixen automàticament. Copia una pàgina de viatge per començar un viatge nou amb portada i fotos"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Llista les pàgines de viatge sota una pàgina amb la foto de portada, el lloc, la data i el nombre de fotos i vídeos, els viatges nous apareixen automàticament. Copia una pàgina de viatge per començar-ne un de nou amb portada i fotos"
 
 #. content.trips.title
 #: schema.json

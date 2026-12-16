@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Toate fotografiile sunt protejate de drepturi de autor",
     ":count photo|:count photos": ":count fotografie|:count fotografii|:count de fotografii",
+    ":count video|:count videos": ":count videoclip|:count videoclipuri|:count de videoclipuri",
     "Enlarge photo": "Mărește fotografia",
+    "Play video": "Redă videoclipul",
     "Full screen": "Ecran complet",
     ":name is hidden because it has no photos yet": ":name este ascunsă deoarece nu are încă fotografii",
     "Next": "Următorul",

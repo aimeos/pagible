@@ -60,20 +60,20 @@ msgstr "Başlığın altında istəyə bağlı qısa giriş"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Fotolar"
+msgid "Photos and videos"
+msgstr "Fotolar və videolar"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Bir səyahətin bütün fotoları formalarını qoruyan sıralarla, bərabər kvadratlar və ya bir-birinin altında, slayd-şousu olan tam ekran görüntüləyicidə açılır"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Səyahətin bütün foto və videoları formalarını saxlayan sıralarda, bərabər kvadratlar və ya bir-birinin altında, slayd şousu olan tam ekran baxışda açılır"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Fotoların üstündə göstərilən istəyə bağlı başlıq, məs. gün və ya yer"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Foto və videoların üstündə göstərilən istəyə bağlı başlıq, məsələn, gün və ya yer"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Başlığın altında göstərilən istəyə bağlı mətn"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "İstədiyiniz qədər foto əlavə edin, onların təsvirləri altyazı kimi göstərilir"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "İstədiyiniz qədər foto və qısa video əlavə edin, onların təsvirləri alt yazı kimi göstərilir"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Sıralar fotoların formasını qoruyur, kvadratlar onları bərabər kəsir və Böyük bir fotonu digərinin altında göstərir"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Sıralar foto və videoların formalarını saxlayır, kvadratlar onları bərabər kəsir, böyük isə bir-birinin altında göstərir"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Səyahətlərə baxış"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Bir səhifənin altındakı səyahət səhifələrini örtük fotosu, yer, tarix və foto sayı ilə sadalayır, yeni səyahətlər avtomatik görünür. Örtük və fotolarla yeni səyahətə başlamaq üçün səyahət səhifəsini kopyalayın"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Bir səhifənin altındakı səyahət səhifələrini üz fotosu, yer, tarix və foto və video sayı ilə göstərir, yeni səyahətlər avtomatik görünür. Üz və fotolarla yeni səyahətə başlamaq üçün səyahət səhifəsini kopyalayın"
 
 #. content.trips.title
 #: schema.json

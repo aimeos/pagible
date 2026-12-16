@@ -48,12 +48,17 @@ class Trips
 
         $request->attributes->set( 'cms.pagination', $pages->currentPage() );
 
+        $this->media( $pages->getCollection() );
+
         $ids = $pages->getCollection()->pluck( 'fileId' )->filter( fn( $id ) => is_string( $id ) )->unique()->values()->all();
         $files = $ids
             ? File::whereIn( 'cms_files.id', $ids )->get( ['cms_files.id', 'cms_files.tenant_id', 'disk', 'name', 'mime', 'path', 'previews', 'description'] )->keyBy( 'id' )
             : collect();
 
-        $pages->getCollection()->each( fn( $trip ) => $trip->file = $files->get( $trip->fileId ) );
+        // videos without poster can't be shown as cover photo
+        $pages->getCollection()->each( fn( $trip ) => $trip->file = ( $file = $files->get( $trip->fileId ) )
+            && ( str_starts_with( (string) $file->mime, 'image/' ) || !empty( (array) $file->previews ) ) ? $file : null
+        );
 
         return $pages;
     }
@@ -92,10 +97,32 @@ class Trips
 
 
     /**
+     * Counts the photos and videos of the trips and uses a photo as cover if there's no trip cover.
+     *
+     * @param Collection<int, \stdClass> $trips Trips of the current page
+     */
+    protected function media( Collection $trips ) : void
+    {
+        $ids = $trips->pluck( 'files' )->flatten()->unique()->values();
+        $mimes = $ids->chunk( 500 )->reduce( fn( array $map, Collection $chunk ) => $map
+            + File::whereIn( 'cms_files.id', $chunk->all() )->pluck( 'cms_files.mime', 'cms_files.id' )->all(), [] );
+
+        foreach( $trips as $trip )
+        {
+            $photos = array_values( array_filter( $trip->files, fn( $id ) => !str_starts_with( (string) ( $mimes[$id] ?? '' ), 'video/' ) ) );
+
+            $trip->photos = count( $photos );
+            $trip->videos = count( $trip->files ) - $trip->photos;
+            $trip->fileId = $trip->cover ? $trip->fileId : ( $photos[0] ?? $trip->fileId );
+        }
+    }
+
+
+    /**
      * Returns the overview data of a trip page.
      *
      * The cover photo, place and date are taken from the first trip cover,
-     * the first photo of the page is used as cover if there's no trip cover.
+     * the first photo or video of the page is used as cover if there's no trip cover.
      * Pages without trip cover and photos (e.g. imprint) aren't trips.
      */
     protected function trip( PageView $trip, bool $editor ) : ?\stdClass
@@ -116,11 +143,14 @@ class Trips
 
         return (object) [
             'page' => $trip,
-            'fileId' => is_string( $id = $cover->data->file->id ?? null ) ? $id : $photos->first(),
+            'fileId' => ( $own = is_string( $id = $cover->data->file->id ?? null ) ) ? $id : $photos->first(),
             'file' => null,
+            'cover' => $own,
+            'files' => $photos->all(),
             'place' => $cover->data->place ?? null,
             'date' => is_string( $date = $cover->data->date ?? null ) ? $date : null,
             'photos' => $photos->count(),
+            'videos' => 0,
         ];
     }
 }

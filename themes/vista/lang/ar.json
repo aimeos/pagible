@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "جميع الصور محمية بموجب حقوق النشر",
     ":count photo|:count photos": "لا صور (:count)|صورة واحدة (:count)|صورتان (:count)|:count صور|:count صورة|:count صورة",
+    ":count video|:count videos": "لا فيديوهات (:count)|فيديو واحد (:count)|فيديوهان (:count)|:count فيديوهات|:count فيديو|:count فيديو",
     "Enlarge photo": "تكبير الصورة",
+    "Play video": "تشغيل الفيديو",
     "Full screen": "ملء الشاشة",
     ":name is hidden because it has no photos yet": "الصفحة :name مخفية لأنها لا تحتوي على صور بعد",
     "Next": "التالي",

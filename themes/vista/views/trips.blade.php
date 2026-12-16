@@ -29,8 +29,11 @@
 						<h3 class="trip-title">
 							<a href="{{ cmsroute('cms.page', ['path' => $trip->page->path], $trip->page->domain ?? null) }}">{{ cms($trip->page, 'name') }}</a>
 						</h3>
-						@if($trip->photos > 0)
-							<span class="trip-count">{{ trans_choice(':count photo|:count photos', $trip->photos, ['count' => $trip->photos]) }}</span>
+						@if($trip->photos > 0 || $trip->videos > 0)
+							<span class="trip-count">{{ collect([
+								$trip->photos > 0 ? trans_choice(':count photo|:count photos', $trip->photos, ['count' => $trip->photos]) : null,
+								$trip->videos > 0 ? trans_choice(':count video|:count videos', $trip->videos, ['count' => $trip->videos]) : null,
+							])->filter()->implode(' · ') }}</span>
 						@endif
 					</div>
 				</article>

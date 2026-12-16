@@ -18,10 +18,10 @@ Select *Vista* as **Theme** in the page properties of the root page; new subpage
 Creating a holiday album takes three steps:
 
 1. Add a subpage of the home page for each trip, or copy an existing trip page to start with its elements
-2. Add a **Trip cover** (one photo, place and the first day of the trip) and a **Photos** element with all photos of the trip
+2. Add a **Trip cover** (one photo, place and the first day of the trip) and a **Photos** element with all photos and short videos of the trip
 3. Publish the page
 
-The **Trip overview** on the home page lists the new trip automatically with its cover photo, place, month and number of photos, sorted by travel date. The cover shows the page title if its headline is empty and the first photo is used if there's no trip cover. Trips without photos stay hidden from visitors, editors see a note instead. Nothing else needs to be updated by hand. Photo descriptions are used as alt texts and captions.
+The **Trip overview** on the home page lists the new trip automatically with its cover photo, place, month and number of photos and videos, sorted by travel date. The cover shows the page title if its headline is empty and the first photo is used if there's no trip cover. Trips without photos stay hidden from visitors, editors see a note instead. Nothing else needs to be updated by hand. Photo descriptions are used as alt texts and captions.
 
 ## Design
 
@@ -42,10 +42,10 @@ The **Trip overview** on the home page lists the new trip automatically with its
 | Element | Description |
 |---------|-------------|
 | Trip cover | Full screen photo with place, travel month, headline (the page title if empty) and an optional introduction; the breadcrumb floats over it and an arrow scrolls to the photos. Without motion preferences, the photo zooms slowly and the text rises in |
-| Photos | Any number of photos as `rows` (justified rows keeping the shapes of the photos), `squares` or `large` (one below the other with captions), with an optional headline and text. Each photo opens in a full screen lightbox with captions, counter, slideshow, full screen mode, arrow keys, space for play/pause and swipe gestures |
-| Trip overview | Cards of the subpages of the page it's placed on with cover photo, place, date and number of photos; the first trip is shown large. Sorted by travel date (latest or oldest first, trips without date by creation day) or page tree position and paginated after 24 trips |
+| Photos | Any number of photos and videos as `rows` (justified rows keeping their shapes), `squares` or `large` (one below the other with captions), with an optional headline and text. Each one opens in a full screen lightbox with captions, counter, slideshow, full screen mode, arrow keys, space for play/pause and swipe gestures. Videos show a play badge and their cover image (or first frame), play in the lightbox and the slideshow continues when they have ended |
+| Trip overview | Cards of the subpages of the page it's placed on with cover photo, place, date and number of photos and videos; the first trip is shown large. Sorted by travel date (latest or oldest first, trips without date by creation day) or page tree position and paginated after 24 trips |
 
-The bundled hero, article, blog, cards, contact, pricing, table, timeline, testimonial, questions, image-text and call to action elements are restyled to match.
+Videos of the bundled video element keep their shape, upright phone videos are limited to the screen height. The bundled hero, article, blog, cards, contact, pricing, table, timeline, testimonial, questions, image-text and call to action elements are restyled to match.
 
 ## Customization
 

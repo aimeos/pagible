@@ -60,20 +60,20 @@ msgstr "Neobligāts īss ievads zem virsraksta"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Fotoattēli"
+msgid "Photos and videos"
+msgstr "Fotoattēli un video"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Visi ceļojuma fotoattēli rindās, saglabājot to formu, kā vienādi kvadrāti vai viens zem otra, atverot pilnekrāna skatā ar slaidrādi"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Visi ceļojuma fotoattēli un video rindās, kas saglabā to formu, kā vienādi kvadrāti vai viens zem otra, atveras pilnekrāna skatā ar slaidrādi"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Neobligāts virsraksts virs fotoattēliem, piem., diena vai vieta"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Neobligāts virsraksts virs fotoattēliem un video, piem., diena vai vieta"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Neobligāts teksts zem virsraksta"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Pievienojiet tik daudz fotoattēlu, cik vēlaties, to apraksti tiks rādīti kā paraksti"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Pievienojiet tik daudz fotoattēlu un īsu video, cik vēlaties, to apraksti tiek rādīti kā paraksti"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Rindas saglabā fotoattēlu formu, kvadrāti tos vienmērīgi apgriež, bet lielais formāts rāda vienu fotoattēlu zem otra"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Rindas saglabā fotoattēlu un video formu, kvadrāti tos apgriež vienādi, bet liels rāda vienu zem otra"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Ceļojumu pārskats"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Parāda ceļojumu lapu sarakstu zem lapas kopā ar to vāka fotoattēlu, vietu, datumu un fotoattēlu skaitu, jauni ceļojumi parādās automātiski. Kopējiet ceļojuma lapu, lai sāktu jaunu ceļojumu ar vāka attēlu un fotoattēliem"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Uzskaita lapas ceļojumu lapas ar vāka fotoattēlu, vietu, datumu un fotoattēlu un video skaitu, jauni ceļojumi parādās automātiski. Nokopējiet ceļojuma lapu, lai sāktu jaunu ceļojumu ar vāku un fotoattēliem"
 
 #. content.trips.title
 #: schema.json

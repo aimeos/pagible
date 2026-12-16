@@ -60,20 +60,20 @@ msgstr "Neobavezan kratak uvod ispod naslova"
 #. content.photos
 #: schema.json
 msgctxt "st"
-msgid "Photos"
-msgstr "Fotografije"
+msgid "Photos and videos"
+msgstr "Fotografije i videozapisi"
 
 #. content.photos
 #: schema.json
 msgctxt "sd"
-msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
-msgstr "Sve fotografije putovanja u redovima koji zadržavaju njihov oblik, kao jednaki kvadrati ili jedna ispod druge, otvaraju se u prikazu preko cijelog zaslona sa slideshowom"
+msgid "All photos and videos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Sve fotografije i videozapisi s putovanja u redovima koji čuvaju njihov oblik, kao jednaki kvadrati ili jedno ispod drugog, otvaraju se u prikazu preko cijelog zaslona s dijaprojekcijom"
 
 #. content.photos.title
 #: schema.json
 msgctxt "fh"
-msgid "Optional headline shown above the photos, e.g. the day or place"
-msgstr "Neobavezan naslov prikazan iznad fotografija, npr. dan ili mjesto"
+msgid "Optional headline shown above the photos and videos, e.g. the day or place"
+msgstr "Neobavezan naslov iznad fotografija i videozapisa, npr. dan ili mjesto"
 
 #. content.photos.text
 #: schema.json
@@ -84,14 +84,14 @@ msgstr "Neobavezan tekst prikazan ispod naslova"
 #. content.photos.files
 #: schema.json
 msgctxt "fh"
-msgid "Add as many photos as you like, their descriptions are shown as captions"
-msgstr "Dodajte onoliko fotografija koliko želite, njihovi opisi prikazuju se kao natpisi"
+msgid "Add as many photos and short videos as you like, their descriptions are shown as captions"
+msgstr "Dodajte koliko god želite fotografija i kratkih videozapisa, njihovi opisi prikazuju se kao natpisi"
 
 #. content.photos.layout
 #: schema.json
 msgctxt "fh"
-msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
-msgstr "Redovi zadržavaju oblik fotografija, kvadrati ih jednako obrezuju, a veliko prikazuje jednu fotografiju ispod druge"
+msgid "Rows keep the shapes of the photos and videos, squares crop them evenly and large shows one below the other"
+msgstr "Redovi čuvaju oblik fotografija i videozapisa, kvadrati ih jednako obrezuju, a veliki prikaz ih prikazuje jedno ispod drugog"
 
 #. content.photos.layout
 #: schema.json
@@ -120,8 +120,8 @@ msgstr "Pregled putovanja"
 #. content.trips
 #: schema.json
 msgctxt "sd"
-msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
-msgstr "Prikazuje popis stranica putovanja ispod stranice s njihovom naslovnom fotografijom, mjestom, datumom i brojem fotografija, nova putovanja se pojavljuju automatski. Kopirajte stranicu putovanja da biste započeli novo putovanje s naslovnicom i fotografijama"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos and videos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Prikazuje stranice putovanja ispod stranice s naslovnom fotografijom, mjestom, datumom i brojem fotografija i videozapisa, nova putovanja pojavljuju se automatski. Kopirajte stranicu putovanja za novo putovanje s naslovnicom i fotografijama"
 
 #. content.trips.title
 #: schema.json

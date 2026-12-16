@@ -1,7 +1,9 @@
 {
     "All photos are protected by copyright": "Semua foto dilindungi hak cipta",
     ":count photo|:count photos": ":count foto",
+    ":count video|:count videos": ":count video",
     "Enlarge photo": "Perbesar foto",
+    "Play video": "Putar video",
     "Full screen": "Layar penuh",
     ":name is hidden because it has no photos yet": ":name disembunyikan karena belum memiliki foto",
     "Next": "Berikutnya",
