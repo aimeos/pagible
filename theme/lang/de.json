@@ -83,7 +83,7 @@
     "Insufficient permissions": "Insufficient permissions",
     "Invalid content in refine response": "Invalid content in refine response",
     "Invalid image": "Invalid image",
-    "Invalid language code \":codes\"|Invalid language codes \":codes\"": "Invalid language code \":codes\"|Invalid language codes \":codes\"",
+    "Invalid language code \":codes\"|Invalid language codes \":codes\"": "Ungültiger Sprachcode \":codes\"|Ungültige Sprachcodes \":codes\"",
     "Invalid refine response: :errors": "Invalid refine response: :errors",
     "Invalid schedule \":schedule\"": "Invalid schedule \":schedule\"",
     "Invalid transcription returned": "Invalid transcription returned",
