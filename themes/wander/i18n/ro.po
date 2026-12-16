@@ -161,45 +161,15 @@ msgstr "Sfaturi practice pentru călătorie, o listă scurtă funcționează cel
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galerie"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
 msgstr "Fotografii și videoclipuri într-o grilă de tip masonry sau mozaic, care se deschid într-o casetă pe tot ecranul"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Titlu opțional afișat deasupra galeriei"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Fotografii și videoclipuri"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Fotografiile și videoclipurile din galerie, descrierile lor sunt afișate ca text explicativ"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in their own proportions or as a mosaic with large highlights"
 msgstr "Afișează fotografiile în proporțiile lor originale sau ca mozaic cu evidențieri mari"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Masonry"
 
 #. content.gallery.layout
 #: schema.json

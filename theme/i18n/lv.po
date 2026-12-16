@@ -2211,15 +2211,29 @@ msgctxt "fh"
 msgid "Custom JavaScript code added to all pages"
 msgstr "Pielāgots JavaScript kods, kas pievienots visām lapām"
 
-#. aura::*
+#. album::*
 #. axis::*
-#. estate::*
-#. folio::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. shutter::*
+#. wander::*
 #: schema.json
-msgctxt "fn"
-msgid "Location"
-msgstr "Atrašanās vieta"
+msgctxt "fh"
+msgid "Optional introduction shown below the headline"
+msgstr "Papildu ievads, kas redzams zem virsraksta"
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr "Tīkls"
+
+#. album::*
 #. aura::*
 #. folio::*
 #. shutter::*
@@ -2228,6 +2242,56 @@ msgctxt "fn"
 msgid "Photo"
 msgstr "Foto"
 
+#. album::*
+#. axis::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Fotogrāfijas"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Galerija"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Izvēles virsraksts, kas tiek rādīts virs galerijas"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Fotoattēli un video"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Galerijas fotoattēli un video, to apraksti tiek rādīti kā paraksti"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Masonry"
+
+#. album::*
 #. aura::*
 #. axis::*
 #. bloom::*
@@ -2254,6 +2318,65 @@ msgctxt "fn"
 msgid "email"
 msgstr "E-pasts"
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Virsraksta fonts"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Ar komatu atdalīts virsrakstiem izmantoto fontu saraksts"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. shutter::*
+#. torque::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Stūru noapaļošana kā CSS garums, piemēram, 1rem vai 0, lai iegūtu asus stūrus"
+
+#. aura::*
+#. axis::*
+#. estate::*
+#. folio::*
+#: schema.json
+msgctxt "fn"
+msgid "Location"
+msgstr "Atrašanās vieta"
+
 #. aura::*
 #. folio::*
 #. manual::*
@@ -2264,39 +2387,11 @@ msgstr "Stūru noapaļošana kā CSS garums, piemēram, 0.5rem vai 0, lai iegūt
 
 #. axis::*
 #. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Fotogrāfijas"
-
-#. axis::*
-#. drive::*
 #. estate::*
 #: schema.json
 msgctxt "fn"
 msgid "Status"
 msgstr "Statuss"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. shutter::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Papildu ievads, kas redzams zem virsraksta"
-
-#. axis::*
-#. bloom::*
-#. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "op"
-msgid "Grid"
-msgstr "Tīkls"
 
 #. axis::*
 #. drive::*
@@ -2889,53 +2984,6 @@ msgstr "Slēgšanas laiks"
 msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Slēgšanas laiks 24 stundu formātā, piemēram, 17:00"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Virsraksta fonts"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Ar komatu atdalīts virsrakstiem izmantoto fontu saraksts"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. fade::*
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. shutter::*
-#. torque::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Stūru noapaļošana kā CSS garums, piemēram, 1rem vai 0, lai iegūtu asus stūrus"
 
 #. bloom::*
 #. burrow::*

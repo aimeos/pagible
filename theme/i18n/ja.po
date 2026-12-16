@@ -2211,15 +2211,29 @@ msgctxt "fh"
 msgid "Custom JavaScript code added to all pages"
 msgstr "すべてのページに追加するカスタムJavaScriptコード"
 
-#. aura::*
+#. album::*
 #. axis::*
-#. estate::*
-#. folio::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. shutter::*
+#. wander::*
 #: schema.json
-msgctxt "fn"
-msgid "Location"
-msgstr "所在地"
+msgctxt "fh"
+msgid "Optional introduction shown below the headline"
+msgstr "見出しの下に表示される任意の紹介文"
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr "グリッド"
+
+#. album::*
 #. aura::*
 #. folio::*
 #. shutter::*
@@ -2228,6 +2242,56 @@ msgctxt "fn"
 msgid "Photo"
 msgstr "写真"
 
+#. album::*
+#. axis::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "写真"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "ギャラリー"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "ギャラリーの上に表示される任意の見出し"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "写真と動画"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "ギャラリーの写真と動画。説明はキャプションとして表示されます"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "マソンリー"
+
+#. album::*
 #. aura::*
 #. axis::*
 #. bloom::*
@@ -2254,6 +2318,65 @@ msgctxt "fn"
 msgid "email"
 msgstr "メール"
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "見出しフォント"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "見出しに使用するカンマ区切りのフォントリスト"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. shutter::*
+#. torque::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "CSSの長さ単位としての角の丸め。例：1rem、または鋭角にする場合は0"
+
+#. aura::*
+#. axis::*
+#. estate::*
+#. folio::*
+#: schema.json
+msgctxt "fn"
+msgid "Location"
+msgstr "所在地"
+
 #. aura::*
 #. folio::*
 #. manual::*
@@ -2264,39 +2387,11 @@ msgstr "CSSの長さ単位としての角の丸め。例：0.5rem、または鋭
 
 #. axis::*
 #. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "写真"
-
-#. axis::*
-#. drive::*
 #. estate::*
 #: schema.json
 msgctxt "fn"
 msgid "Status"
 msgstr "ステータス"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. shutter::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "見出しの下に表示される任意の紹介文"
-
-#. axis::*
-#. bloom::*
-#. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "op"
-msgid "Grid"
-msgstr "グリッド"
 
 #. axis::*
 #. drive::*
@@ -2889,53 +2984,6 @@ msgstr "閉店時間"
 msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "24時間形式での閉店時間（例：17:00）"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "見出しフォント"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "見出しに使用するカンマ区切りのフォントリスト"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. fade::*
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. shutter::*
-#. torque::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "CSSの長さ単位としての角の丸め。例：1rem、または鋭角にする場合は0"
 
 #. bloom::*
 #. burrow::*

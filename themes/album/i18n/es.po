@@ -1,0 +1,424 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+#. content.shelf
+#: schema.json
+msgctxt "st"
+msgid "Book shelf"
+msgstr "Estantería"
+
+#. content.shelf
+#: schema.json
+msgctxt "sd"
+msgid "Photo book pages shown as clothbound covers standing on a shelf or in a grid, with a lock badge for invite only books"
+msgstr "Páginas de álbumes de fotos mostradas como cubiertas encuadernadas en tela en una estantería o en una cuadrícula, con un candado para los libros solo con invitación"
+
+#. content.shelf.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the shelf"
+msgstr "Título opcional mostrado sobre la estantería"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the books standing on shelf boards or as an even grid"
+msgstr "Mostrar los libros de pie en baldas o en una cuadrícula uniforme"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "op"
+msgid "Shelf"
+msgstr "Estantería"
+
+#. content.shelf.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose subpages with a photo book are shown, the subpages of the current page if empty"
+msgstr "Página cuyas subpáginas con un álbum de fotos se muestran, las subpáginas de la página actual si está vacío"
+
+#. content.shelf.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the books"
+msgstr "Orden de los libros"
+
+#. content.shelf.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of books shown at once"
+msgstr "Número máximo de libros mostrados a la vez"
+
+#. content.book
+#: schema.json
+msgctxt "st"
+msgid "Photo book"
+msgstr "Álbum de fotos"
+
+#. content.book
+#: schema.json
+msgctxt "sd"
+msgid "Browsable photo book with full bleed, framed and text pages shown as two page spreads"
+msgstr "Álbum de fotos hojeable con páginas a sangre, enmarcadas y de texto mostradas como dobles páginas"
+
+#. content.book.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the book"
+msgstr "Título opcional mostrado sobre el libro"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fn"
+msgid "pages"
+msgstr "Páginas"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fh"
+msgid "Pages in reading order, e.g. text pages, photos with captions or a special layout"
+msgstr "Páginas en orden de lectura, p. ej. páginas de texto, fotos con pie o un diseño especial"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "fh"
+msgid "Photo across the whole page, photo with margin and caption or a page with text only"
+msgstr "Foto a toda página, foto con margen y pie de foto o una página solo con texto"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Full bleed photo"
+msgstr "Foto a sangre"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Framed photo"
+msgstr "Foto enmarcada"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Text page"
+msgstr "Página de texto"
+
+#. content.book.pages.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the page, not used for text pages"
+msgstr "Foto de la página, no se usa en las páginas de texto"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fn"
+msgid "caption"
+msgstr "Pie de foto"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fh"
+msgid "Short caption below the photo, the description of the photo is used if empty"
+msgstr "Pie de foto breve bajo la foto, si está vacío se usa la descripción de la foto"
+
+#. content.book.pages.text
+#: schema.json
+msgctxt "fh"
+msgid "Text of a text page, e.g. a letter, a poem or the story of the day"
+msgstr "Texto de una página de texto, p. ej. una carta, un poema o la historia del día"
+
+#. content.book.files
+#: schema.json
+msgctxt "fh"
+msgid "Upload or select many photos at once, each one becomes a framed page after the pages above, the first and last page of the book are full bleed. Their descriptions are the captions, let the AI describe the photos in the file details"
+msgstr "Sube o selecciona muchas fotos a la vez, cada una se convierte en una página enmarcada después de las páginas anteriores, la primera y la última página del libro van a sangre. Sus descripciones son los pies de foto, deja que la IA describa las fotos en los detalles del archivo"
+
+#. content.book.order
+#: schema.json
+msgctxt "fn"
+msgid "Photo order"
+msgstr "Orden de las fotos"
+
+#. content.book.order
+#: schema.json
+msgctxt "fh"
+msgid "Order of the photos above, sorting by file name keeps photos from cameras and phones in the order they were taken"
+msgstr "Orden de las fotos anteriores, ordenar por nombre de archivo mantiene las fotos de cámaras y móviles en el orden en que se tomaron"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "As selected"
+msgstr "Según la selección"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "By file name"
+msgstr "Por nombre de archivo"
+
+#. content.book.color
+#: schema.json
+msgctxt "fn"
+msgid "Book cloth"
+msgstr "Tela del libro"
+
+#. content.book.color
+#: schema.json
+msgctxt "fh"
+msgid "Color of the cloth binding on the book shelf, alternating colors are used if empty"
+msgstr "Color de la encuadernación en tela en la estantería, se usan colores alternos si está vacío"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Oxblood"
+msgstr "Sangre de buey"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Forest green"
+msgstr "Verde bosque"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Navy blue"
+msgstr "Azul marino"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Natural linen"
+msgstr "Lino natural"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Slate grey"
+msgstr "Gris pizarra"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fn"
+msgid "Two page spreads"
+msgstr "Dobles páginas"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fh"
+msgid "Show two pages side by side on wide screens like an open book"
+msgstr "Mostrar dos páginas una al lado de la otra en pantallas anchas como un libro abierto"
+
+#. content.chapter
+#: schema.json
+msgctxt "st"
+msgid "Chapter"
+msgstr "Capítulo"
+
+#. content.chapter
+#: schema.json
+msgctxt "sd"
+msgid "Chapter opener with label, title, date, place, short story and an optional photo"
+msgstr "Apertura de capítulo con etiqueta, título, fecha, lugar, una breve historia y una foto opcional"
+
+#. content.chapter.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the chapter, the page name if empty"
+msgstr "Título del capítulo, el nombre de la página si está vacío"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Fecha"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fh"
+msgid "Date or period of the chapter, e.g. June 2026"
+msgstr "Fecha o periodo del capítulo, p. ej. Junio de 2026"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Lugar"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photos of the chapter were taken"
+msgstr "Lugar donde se tomaron las fotos del capítulo"
+
+#. content.chapter.text
+#: schema.json
+msgctxt "fh"
+msgid "Short story introducing the chapter"
+msgstr "Breve historia que presenta el capítulo"
+
+#. content.chapter.file
+#: schema.json
+msgctxt "fh"
+msgid "Optional photo shown next to the text, the first photo of the book if empty"
+msgstr "Foto opcional junto al texto, la primera foto del libro si está vacío"
+
+#. content.invite
+#: schema.json
+msgctxt "st"
+msgid "Private notice"
+msgstr "Aviso privado"
+
+#. content.invite
+#: schema.json
+msgctxt "sd"
+msgid "Notice with a wax seal explaining who can see the photo books and how to get access"
+msgstr "Aviso con un sello de lacre que explica quién puede ver los álbumes de fotos y cómo obtener acceso"
+
+#. content.invite.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the notice"
+msgstr "Título del aviso"
+
+#. content.invite.text
+#: schema.json
+msgctxt "fh"
+msgid "Who can see the books and how to get an invitation"
+msgstr "Quién puede ver los libros y cómo conseguir una invitación"
+
+#. content.invite.buttons
+#: schema.json
+msgctxt "fh"
+msgid "Buttons below the text, a button for the request link of the album owner settings is shown if empty"
+msgstr "Botones bajo el texto, si está vacío se muestra un botón para el enlace de solicitud de los ajustes del propietario del álbum"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fn"
+msgid "Sign in button"
+msgstr "Botón de inicio de sesión"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fh"
+msgid "Show a sign in button if the web site has a login page"
+msgstr "Mostrar un botón de inicio de sesión si el sitio web tiene una página de acceso"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos as mounted prints in a masonry, justified or album layout that open in a full screen lightbox"
+msgstr "Fotos y vídeos como copias montadas en un diseño de mosaico, filas justificadas o álbum que se abren en una lightbox a pantalla completa"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fn"
+msgid "Add book photos"
+msgstr "Añadir fotos del libro"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fh"
+msgid "Also show the photos of the photo books on the same page, so they don't have to be selected twice"
+msgstr "Mostrar también las fotos de los álbumes de la misma página, para no tener que seleccionarlas dos veces"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as prints with photo corners on album pages"
+msgstr "Mostrar las fotos en columnas, en filas de igual altura o como copias con esquineras en páginas de álbum"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "Filas justificadas"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Album pages"
+msgstr "Páginas de álbum"
+
+#. config.owner
+#: schema.json
+msgctxt "st"
+msgid "Album owner"
+msgstr "Propietario del álbum"
+
+#. config.owner.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the family or person the photo books belong to, the website title if empty"
+msgstr "Nombre de la familia o persona a la que pertenecen los libros de fotos, el título del sitio web si está vacío"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fn"
+msgid "tagline"
+msgstr "Lema"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown in the footer, e.g. Our family albums since 1962"
+msgstr "Línea corta mostrada en el pie de página, p. ej. Nuestros álbumes familiares desde 1962"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fn"
+msgid "monogram"
+msgstr "Monograma"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fh"
+msgid "Up to three initials pressed into the seal in the footer and on the private notices"
+msgstr "Hasta tres iniciales grabadas en el sello del pie de página y en los avisos privados"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fn"
+msgid "Privacy note"
+msgstr "Nota de privacidad"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fh"
+msgid "Short note in the footer explaining who can see the private books"
+msgstr "Nota breve en el pie de página que explica quién puede ver los libros privados"
+
+#. config.owner.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for access requests and questions"
+msgstr "Dirección de correo electrónico para solicitudes de acceso y preguntas"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fn"
+msgid "Request access link"
+msgstr "Enlace para solicitar acceso"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page where visitors can ask for an invitation, shown in the header, the email address is used if empty"
+msgstr "Enlace a la página donde los visitantes pueden pedir una invitación, se muestra en la cabecera, si está vacío se usa la dirección de correo"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "album::theme"
+msgstr "Tema"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "album::theme-dark"
+msgstr "Tema oscuro"

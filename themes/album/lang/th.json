@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "ภาพถ่ายทั้งหมดเป็นส่วนตัวและได้รับการคุ้มครองลิขสิทธิ์",
+    "Ask for an invitation": "ขอคำเชิญ",
+    ":count page|:count pages": ":count หน้า",
+    "Enlarge photo": "ขยายภาพ",
+    "Full screen": "เต็มหน้าจอ",
+    "Gallery": "แกลเลอรี",
+    "Invite only": "เฉพาะผู้ได้รับเชิญ",
+    "Next": "ถัดไป",
+    "Page :page of :total": "หน้า :page จาก :total",
+    "Pages :from–:to of :total": "หน้า :from–:to จาก :total",
+    "Photo book": "โฟโต้บุ๊ก",
+    "Play video": "เล่นวิดีโอ",
+    "Previous": "ก่อนหน้า",
+    "Private album, only visible to invited guests": "อัลบั้มส่วนตัว แสดงเฉพาะแขกที่ได้รับเชิญ",
+    "Request access": "ขอสิทธิ์เข้าถึง",
+    "Book :number": "เล่มที่ :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "ยังไม่มีสมุดภาพใต้ :page เพิ่มหน้าย่อยที่มีสมุดภาพเพื่อเติมชั้นหนังสือ",
+    ":name is not on the shelf because its photo book has no photos": ":name ไม่อยู่บนชั้นหนังสือเพราะสมุดภาพไม่มีรูปภาพ",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "สาธารณะ: ทุกคนดูหนังสือเล่มนี้ได้ จำกัดหน้าในการตั้งค่าการเข้าถึงเพื่อแสดงเฉพาะแขกที่ได้รับเชิญ"
+}

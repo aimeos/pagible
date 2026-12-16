@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Kõik fotod on privaatsed ja autoriõigusega kaitstud",
+    "Ask for an invitation": "Küsi kutset",
+    ":count page|:count pages": ":count lehekülg|:count lehekülge",
+    "Enlarge photo": "Suurenda fotot",
+    "Full screen": "Täisekraan",
+    "Gallery": "Galerii",
+    "Invite only": "Ainult kutsega",
+    "Next": "Järgmine",
+    "Page :page of :total": "Lehekülg :page / :total",
+    "Pages :from–:to of :total": "Leheküljed :from–:to / :total",
+    "Photo book": "Fotoraamat",
+    "Play video": "Esita video",
+    "Previous": "Eelmine",
+    "Private album, only visible to invited guests": "Privaatne album, nähtav ainult kutsutud külalistele",
+    "Request access": "Taotle ligipääsu",
+    "Book :number": "Raamat :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": ":page all pole veel fotoraamatuid, lisa riiuli täitmiseks fotoraamatuga alamlehti",
+    ":name is not on the shelf because its photo book has no photos": ":name pole riiulil, sest selle fotoraamatus pole fotosid",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Avalik: seda raamatut näevad kõik. Piira lehte selle juurdepääsuseadetes, et näidata seda ainult kutsutud külalistele"
+}

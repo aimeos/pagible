@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Toate fotografiile sunt private și protejate de drepturi de autor",
+    "Ask for an invitation": "Cereți o invitație",
+    ":count page|:count pages": ":count pagină|:count pagini|:count de pagini",
+    "Enlarge photo": "Mărește fotografia",
+    "Full screen": "Ecran complet",
+    "Gallery": "Galerie",
+    "Invite only": "Doar cu invitație",
+    "Next": "Următorul",
+    "Page :page of :total": "Pagina :page din :total",
+    "Pages :from–:to of :total": "Paginile :from–:to din :total",
+    "Photo book": "Carte foto",
+    "Play video": "Redă videoclipul",
+    "Previous": "Anterior",
+    "Private album, only visible to invited guests": "Album privat, vizibil doar pentru invitați",
+    "Request access": "Solicitați acces",
+    "Book :number": "Cartea :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Încă nu există cărți foto sub :page, adaugă subpagini cu o carte foto pentru a umple raftul",
+    ":name is not on the shelf because its photo book has no photos": ":name nu este pe raft pentru că albumul său foto nu are fotografii",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Public: oricine poate vedea această carte. Restricționează pagina în setările de acces pentru a o afișa doar invitaților"
+}

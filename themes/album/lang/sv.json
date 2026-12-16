@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Alla foton är privata och skyddade av upphovsrätt",
+    "Ask for an invitation": "Be om en inbjudan",
+    ":count page|:count pages": ":count sida|:count sidor",
+    "Enlarge photo": "Förstora bilden",
+    "Full screen": "Helskärm",
+    "Gallery": "Galleri",
+    "Invite only": "Endast för inbjudna",
+    "Next": "Nästa",
+    "Page :page of :total": "Sida :page av :total",
+    "Pages :from–:to of :total": "Sidor :from–:to av :total",
+    "Photo book": "Fotobok",
+    "Play video": "Spela upp video",
+    "Previous": "Föregående",
+    "Private album, only visible to invited guests": "Privat album, endast synligt för inbjudna gäster",
+    "Request access": "Begär åtkomst",
+    "Book :number": "Bok :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Inga fotoböcker under :page än, lägg till undersidor med en fotobok för att fylla hyllan",
+    ":name is not on the shelf because its photo book has no photos": ":name står inte i hyllan eftersom dess fotobok saknar foton",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Offentlig: alla kan se den här boken. Begränsa sidan i dess åtkomstinställningar för att bara visa den för inbjudna gäster"
+}

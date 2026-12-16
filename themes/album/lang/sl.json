@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Vse fotografije so zasebne in zaščitene z avtorskimi pravicami",
+    "Ask for an invitation": "Prosite za povabilo",
+    ":count page|:count pages": ":count stran|:count strani|:count strani|:count strani",
+    "Enlarge photo": "Povečaj fotografijo",
+    "Full screen": "Celozaslonski način",
+    "Gallery": "Galerija",
+    "Invite only": "Samo s povabilom",
+    "Next": "Naprej",
+    "Page :page of :total": "Stran :page od :total",
+    "Pages :from–:to of :total": "Strani :from–:to od :total",
+    "Photo book": "Fotoknjiga",
+    "Play video": "Predvajaj video",
+    "Previous": "Nazaj",
+    "Private album, only visible to invited guests": "Zasebni album, viden samo povabljenim gostom",
+    "Request access": "Zaprosi za dostop",
+    "Book :number": "Knjiga :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Pod :page še ni foto knjig, dodajte podstrani s foto knjigo, da napolnite polico",
+    ":name is not on the shelf because its photo book has no photos": ":name ni na polici, ker njegova foto knjiga nima fotografij",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Javno: to knjigo lahko vidi vsak. Omejite stran v nastavitvah dostopa, da jo vidijo le povabljeni gostje"
+}

@@ -2211,15 +2211,29 @@ msgctxt "fh"
 msgid "Custom JavaScript code added to all pages"
 msgstr "Codice JavaScript personalizzato aggiunto a tutte le pagine"
 
-#. aura::*
+#. album::*
 #. axis::*
-#. estate::*
-#. folio::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. shutter::*
+#. wander::*
 #: schema.json
-msgctxt "fn"
-msgid "Location"
-msgstr "Posizione"
+msgctxt "fh"
+msgid "Optional introduction shown below the headline"
+msgstr "Introduzione facoltativa riportata sotto il titolo"
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr "Griglia"
+
+#. album::*
 #. aura::*
 #. folio::*
 #. shutter::*
@@ -2228,6 +2242,56 @@ msgctxt "fn"
 msgid "Photo"
 msgstr "Foto"
 
+#. album::*
+#. axis::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Foto"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Galleria"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Titolo facoltativo sopra la galleria"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Foto e video"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Foto e video della galleria, le relative descrizioni sono mostrate come didascalie"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Masonry"
+
+#. album::*
 #. aura::*
 #. axis::*
 #. bloom::*
@@ -2254,6 +2318,65 @@ msgctxt "fn"
 msgid "email"
 msgstr "Email"
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Font del titolo"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Elenco di font separati da virgola utilizzati per i titoli"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. shutter::*
+#. torque::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Arrotondamento degli angoli come lunghezza CSS, ad esempio 1rem o 0 per angoli a spigolo vivo"
+
+#. aura::*
+#. axis::*
+#. estate::*
+#. folio::*
+#: schema.json
+msgctxt "fn"
+msgid "Location"
+msgstr "Posizione"
+
 #. aura::*
 #. folio::*
 #. manual::*
@@ -2264,39 +2387,11 @@ msgstr "Arrotondamento degli angoli come lunghezza CSS, ad esempio 0.5rem o 0 pe
 
 #. axis::*
 #. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Foto"
-
-#. axis::*
-#. drive::*
 #. estate::*
 #: schema.json
 msgctxt "fn"
 msgid "Status"
 msgstr "Stato"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. shutter::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr "Introduzione facoltativa riportata sotto il titolo"
-
-#. axis::*
-#. bloom::*
-#. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "op"
-msgid "Grid"
-msgstr "Griglia"
 
 #. axis::*
 #. drive::*
@@ -2889,53 +2984,6 @@ msgstr "Orario di chiusura"
 msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Orario di chiusura in formato 24 ore, ad es. 17:00"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Font del titolo"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Elenco di font separati da virgola utilizzati per i titoli"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. fade::*
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. shutter::*
-#. torque::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Arrotondamento degli angoli come lunghezza CSS, ad esempio 1rem o 0 per angoli a spigolo vivo"
 
 #. bloom::*
 #. burrow::*

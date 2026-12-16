@@ -1,0 +1,424 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ro\n"
+
+#. content.shelf
+#: schema.json
+msgctxt "st"
+msgid "Book shelf"
+msgstr "Raft de cărți"
+
+#. content.shelf
+#: schema.json
+msgctxt "sd"
+msgid "Photo book pages shown as clothbound covers standing on a shelf or in a grid, with a lock badge for invite only books"
+msgstr "Pagini de fotocărți afișate ca coperți legate în pânză pe un raft sau într-o grilă, cu un lacăt pentru cărțile doar pe bază de invitație"
+
+#. content.shelf.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the shelf"
+msgstr "Titlu opțional afișat deasupra raftului"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show the books standing on shelf boards or as an even grid"
+msgstr "Afișează cărțile în picioare pe rafturi sau într-o grilă uniformă"
+
+#. content.shelf.layout
+#: schema.json
+msgctxt "op"
+msgid "Shelf"
+msgstr "Raft"
+
+#. content.shelf.parent-page
+#: schema.json
+msgctxt "fh"
+msgid "Page whose subpages with a photo book are shown, the subpages of the current page if empty"
+msgstr "Pagina ale cărei subpagini cu o fotocarte sunt afișate, subpaginile paginii curente dacă e gol"
+
+#. content.shelf.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the books"
+msgstr "Ordinea de sortare a cărților"
+
+#. content.shelf.limit
+#: schema.json
+msgctxt "fh"
+msgid "Maximum number of books shown at once"
+msgstr "Numărul maxim de cărți afișate simultan"
+
+#. content.book
+#: schema.json
+msgctxt "st"
+msgid "Photo book"
+msgstr "Carte foto"
+
+#. content.book
+#: schema.json
+msgctxt "sd"
+msgid "Browsable photo book with full bleed, framed and text pages shown as two page spreads"
+msgstr "Carte foto răsfoibilă cu pagini cu fotografie până la margine, cu fotografie înrămată și cu text, afișate ca pagini duble"
+
+#. content.book.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the book"
+msgstr "Titlu opțional afișat deasupra cărții"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fn"
+msgid "pages"
+msgstr "Pagini"
+
+#. content.book.pages
+#: schema.json
+msgctxt "fh"
+msgid "Pages in reading order, e.g. text pages, photos with captions or a special layout"
+msgstr "Pagini în ordinea lecturii, de ex. pagini de text, fotografii cu legendă sau un aspect special"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "fh"
+msgid "Photo across the whole page, photo with margin and caption or a page with text only"
+msgstr "Fotografie pe toată pagina, fotografie cu margine și legendă sau o pagină doar cu text"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Full bleed photo"
+msgstr "Fotografie până la margine"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Framed photo"
+msgstr "Fotografie înrămată"
+
+#. content.book.pages.layout
+#: schema.json
+msgctxt "op"
+msgid "Text page"
+msgstr "Pagină de text"
+
+#. content.book.pages.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo of the page, not used for text pages"
+msgstr "Fotografia paginii, nefolosită pentru paginile de text"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fn"
+msgid "caption"
+msgstr "Legendă"
+
+#. content.book.pages.caption
+#: schema.json
+msgctxt "fh"
+msgid "Short caption below the photo, the description of the photo is used if empty"
+msgstr "Legendă scurtă sub fotografie, dacă lipsește se folosește descrierea fotografiei"
+
+#. content.book.pages.text
+#: schema.json
+msgctxt "fh"
+msgid "Text of a text page, e.g. a letter, a poem or the story of the day"
+msgstr "Textul unei pagini de text, de ex. o scrisoare, o poezie sau povestea zilei"
+
+#. content.book.files
+#: schema.json
+msgctxt "fh"
+msgid "Upload or select many photos at once, each one becomes a framed page after the pages above, the first and last page of the book are full bleed. Their descriptions are the captions, let the AI describe the photos in the file details"
+msgstr "Încarcă sau selectează multe fotografii deodată, fiecare devine o pagină încadrată după paginile de mai sus, prima și ultima pagină a cărții sunt fără margini. Descrierile lor sunt legendele, lasă IA să descrie fotografiile în detaliile fișierului"
+
+#. content.book.order
+#: schema.json
+msgctxt "fn"
+msgid "Photo order"
+msgstr "Ordinea fotografiilor"
+
+#. content.book.order
+#: schema.json
+msgctxt "fh"
+msgid "Order of the photos above, sorting by file name keeps photos from cameras and phones in the order they were taken"
+msgstr "Ordinea fotografiilor de mai sus, sortarea după numele fișierului păstrează fotografiile de pe camere și telefoane în ordinea în care au fost făcute"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "As selected"
+msgstr "Ca la selecție"
+
+#. content.book.order
+#: schema.json
+msgctxt "op"
+msgid "By file name"
+msgstr "După numele fișierului"
+
+#. content.book.color
+#: schema.json
+msgctxt "fn"
+msgid "Book cloth"
+msgstr "Pânză de legătorie"
+
+#. content.book.color
+#: schema.json
+msgctxt "fh"
+msgid "Color of the cloth binding on the book shelf, alternating colors are used if empty"
+msgstr "Culoarea legăturii din pânză pe raft, se folosesc culori alternante dacă e gol"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Oxblood"
+msgstr "Sânge de bou"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Forest green"
+msgstr "Verde pădure"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Navy blue"
+msgstr "Bleumarin"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Natural linen"
+msgstr "In natural"
+
+#. content.book.color
+#: schema.json
+msgctxt "op"
+msgid "Slate grey"
+msgstr "Gri ardezie"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fn"
+msgid "Two page spreads"
+msgstr "Pagini duble"
+
+#. content.book.spreads
+#: schema.json
+msgctxt "fh"
+msgid "Show two pages side by side on wide screens like an open book"
+msgstr "Afișează două pagini una lângă alta pe ecrane late, ca o carte deschisă"
+
+#. content.chapter
+#: schema.json
+msgctxt "st"
+msgid "Chapter"
+msgstr "Capitol"
+
+#. content.chapter
+#: schema.json
+msgctxt "sd"
+msgid "Chapter opener with label, title, date, place, short story and an optional photo"
+msgstr "Deschidere de capitol cu etichetă, titlu, dată, loc, poveste scurtă și o fotografie opțională"
+
+#. content.chapter.title
+#: schema.json
+msgctxt "fh"
+msgid "Title of the chapter, the page name if empty"
+msgstr "Titlul capitolului, numele paginii dacă e gol"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Dată"
+
+#. content.chapter.date
+#: schema.json
+msgctxt "fh"
+msgid "Date or period of the chapter, e.g. June 2026"
+msgstr "Data sau perioada capitolului, de ex. iunie 2026"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Loc"
+
+#. content.chapter.place
+#: schema.json
+msgctxt "fh"
+msgid "Place where the photos of the chapter were taken"
+msgstr "Locul în care au fost făcute fotografiile capitolului"
+
+#. content.chapter.text
+#: schema.json
+msgctxt "fh"
+msgid "Short story introducing the chapter"
+msgstr "Poveste scurtă care introduce capitolul"
+
+#. content.chapter.file
+#: schema.json
+msgctxt "fh"
+msgid "Optional photo shown next to the text, the first photo of the book if empty"
+msgstr "Fotografie opțională lângă text, prima fotografie a cărții dacă e gol"
+
+#. content.invite
+#: schema.json
+msgctxt "st"
+msgid "Private notice"
+msgstr "Notificare privată"
+
+#. content.invite
+#: schema.json
+msgctxt "sd"
+msgid "Notice with a wax seal explaining who can see the photo books and how to get access"
+msgstr "Notificare cu sigiliu de ceară care explică cine poate vedea cărțile foto și cum se obține accesul"
+
+#. content.invite.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the notice"
+msgstr "Titlul notificării"
+
+#. content.invite.text
+#: schema.json
+msgctxt "fh"
+msgid "Who can see the books and how to get an invitation"
+msgstr "Cine poate vedea cărțile și cum se obține o invitație"
+
+#. content.invite.buttons
+#: schema.json
+msgctxt "fh"
+msgid "Buttons below the text, a button for the request link of the album owner settings is shown if empty"
+msgstr "Butoane sub text, dacă e gol se afișează un buton pentru linkul de solicitare din setările proprietarului albumului"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fn"
+msgid "Sign in button"
+msgstr "Buton de autentificare"
+
+#. content.invite.login
+#: schema.json
+msgctxt "fh"
+msgid "Show a sign in button if the web site has a login page"
+msgstr "Afișează un buton de autentificare dacă site-ul are o pagină de autentificare"
+
+#. content.gallery
+#: schema.json
+msgctxt "sd"
+msgid "Photos and videos as mounted prints in a masonry, justified or album layout that open in a full screen lightbox"
+msgstr "Fotografii și videoclipuri ca printuri montate într-un aspect masonry, pe rânduri aliniate sau de album, care se deschid într-un lightbox pe tot ecranul"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fn"
+msgid "Add book photos"
+msgstr "Adaugă fotografiile din carte"
+
+#. content.gallery.book
+#: schema.json
+msgctxt "fh"
+msgid "Also show the photos of the photo books on the same page, so they don't have to be selected twice"
+msgstr "Afișează și fotografiile din fotocărțile de pe aceeași pagină, ca să nu trebuiască selectate de două ori"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "fh"
+msgid "Show photos in columns, in rows of equal height or as prints with photo corners on album pages"
+msgstr "Afișează fotografiile în coloane, pe rânduri de înălțime egală sau ca printuri cu colțare pe pagini de album"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Justified rows"
+msgstr "Rânduri aliniate"
+
+#. content.gallery.layout
+#: schema.json
+msgctxt "op"
+msgid "Album pages"
+msgstr "Pagini de album"
+
+#. config.owner
+#: schema.json
+msgctxt "st"
+msgid "Album owner"
+msgstr "Proprietarul albumului"
+
+#. config.owner.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the family or person the photo books belong to, the website title if empty"
+msgstr "Numele familiei sau persoanei căreia îi aparțin cărțile foto, titlul site-ului dacă e gol"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fn"
+msgid "tagline"
+msgstr "Slogan"
+
+#. config.owner.tagline
+#: schema.json
+msgctxt "fh"
+msgid "Short line shown in the footer, e.g. Our family albums since 1962"
+msgstr "Rând scurt afișat în subsol, de ex. Albumele familiei noastre din 1962"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fn"
+msgid "monogram"
+msgstr "Monogramă"
+
+#. config.owner.monogram
+#: schema.json
+msgctxt "fh"
+msgid "Up to three initials pressed into the seal in the footer and on the private notices"
+msgstr "Până la trei inițiale imprimate în sigiliul din subsol și pe notificările private"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fn"
+msgid "Privacy note"
+msgstr "Notă de confidențialitate"
+
+#. config.owner.note
+#: schema.json
+msgctxt "fh"
+msgid "Short note in the footer explaining who can see the private books"
+msgstr "Notă scurtă în subsol care explică cine poate vedea cărțile private"
+
+#. config.owner.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for access requests and questions"
+msgstr "Adresă de email pentru cereri de acces și întrebări"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fn"
+msgid "Request access link"
+msgstr "Link pentru cerere de acces"
+
+#. config.owner.request
+#: schema.json
+msgctxt "fh"
+msgid "Link to the page where visitors can ask for an invitation, shown in the header, the email address is used if empty"
+msgstr "Link către pagina unde vizitatorii pot cere o invitație, afișat în antet, adresa de e-mail este folosită dacă e gol"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "album::theme"
+msgstr "Temă"
+
+#. config.theme-dark
+#: schema.json
+msgctxt "st"
+msgid "album::theme-dark"
+msgstr "Temă întunecată"

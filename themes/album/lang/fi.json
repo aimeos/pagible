@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Kaikki kuvat ovat yksityisiä ja tekijänoikeuden suojaamia",
+    "Ask for an invitation": "Pyydä kutsua",
+    ":count page|:count pages": ":count sivu|:count sivua",
+    "Enlarge photo": "Suurenna kuva",
+    "Full screen": "Koko näyttö",
+    "Gallery": "Galleria",
+    "Invite only": "Vain kutsutuille",
+    "Next": "Seuraava",
+    "Page :page of :total": "Sivu :page / :total",
+    "Pages :from–:to of :total": "Sivut :from–:to / :total",
+    "Photo book": "Valokuvakirja",
+    "Play video": "Toista video",
+    "Previous": "Edellinen",
+    "Private album, only visible to invited guests": "Yksityinen albumi, näkyy vain kutsutuille vieraille",
+    "Request access": "Pyydä pääsyä",
+    "Book :number": "Kirja :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": ":page-sivun alla ei ole vielä valokuvakirjoja, lisää alasivuja, joilla on valokuvakirja, täyttääksesi hyllyn",
+    ":name is not on the shelf because its photo book has no photos": ":name ei ole hyllyssä, koska sen valokuvakirjassa ei ole kuvia",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Julkinen: kaikki näkevät tämän kirjan. Rajoita sivua sen käyttöoikeusasetuksissa, jotta se näkyy vain kutsutuille vieraille"
+}

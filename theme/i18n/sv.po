@@ -2211,15 +2211,29 @@ msgctxt "fh"
 msgid "Custom JavaScript code added to all pages"
 msgstr "Anpassad JavaScript-kod tillagd på alla sidor"
 
-#. aura::*
+#. album::*
 #. axis::*
-#. estate::*
-#. folio::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. shutter::*
+#. wander::*
 #: schema.json
-msgctxt "fn"
-msgid "Location"
-msgstr "Plats"
+msgctxt "fh"
+msgid "Optional introduction shown below the headline"
+msgstr ""
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "op"
+msgid "Grid"
+msgstr ""
+
+#. album::*
 #. aura::*
 #. folio::*
 #. shutter::*
@@ -2228,6 +2242,56 @@ msgctxt "fn"
 msgid "Photo"
 msgstr "Foto"
 
+#. album::*
+#. axis::*
+#. drive::*
+#. shutter::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos"
+msgstr "Foton"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "st"
+msgid "Gallery"
+msgstr "Galleri"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the gallery"
+msgstr "Valfri rubrik ovanför galleriet"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "Photos and videos"
+msgstr "Foton och videor"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Photos and videos of the gallery, their descriptions are shown as captions"
+msgstr "Galleriets foton och videor, deras beskrivningar visas som bildtexter"
+
+#. album::*
+#. shutter::*
+#. wander::*
+#: schema.json
+msgctxt "op"
+msgid "Masonry"
+msgstr "Murverk"
+
+#. album::*
 #. aura::*
 #. axis::*
 #. bloom::*
@@ -2254,6 +2318,65 @@ msgctxt "fn"
 msgid "email"
 msgstr "E-post"
 
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fn"
+msgid "--pico-font-family-display"
+msgstr "Rubriktypsnitt"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. estate::*
+#. fade::*
+#. feast::*
+#. shutter::*
+#. street::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for headlines"
+msgstr "Kommaseparerad lista över typsnitt som används för rubriker"
+
+#. album::*
+#. axis::*
+#. bloom::*
+#. burrow::*
+#. drive::*
+#. fade::*
+#. glow::*
+#. grove::*
+#. launch::*
+#. mane::*
+#. shutter::*
+#. torque::*
+#. wander::*
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
+msgstr "Avrundning av hörn som CSS-längd, t.ex. 1rem eller 0 för skarpa hörn"
+
+#. aura::*
+#. axis::*
+#. estate::*
+#. folio::*
+#: schema.json
+msgctxt "fn"
+msgid "Location"
+msgstr "Plats"
+
 #. aura::*
 #. folio::*
 #. manual::*
@@ -2264,39 +2387,11 @@ msgstr "Avrundning av hörn som CSS-längd, t.ex. 0.5rem eller 0 för skarpa hö
 
 #. axis::*
 #. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "fn"
-msgid "Photos"
-msgstr "Foton"
-
-#. axis::*
-#. drive::*
 #. estate::*
 #: schema.json
 msgctxt "fn"
 msgid "Status"
 msgstr "Status"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. shutter::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Optional introduction shown below the headline"
-msgstr ""
-
-#. axis::*
-#. bloom::*
-#. drive::*
-#. shutter::*
-#: schema.json
-msgctxt "op"
-msgid "Grid"
-msgstr ""
 
 #. axis::*
 #. drive::*
@@ -2889,53 +2984,6 @@ msgstr "Stänger"
 msgctxt "fh"
 msgid "Closing time in 24 hour format, e.g. 17:00"
 msgstr "Stängningstid i 24-timmarsformat, t.ex. 17:00"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fn"
-msgid "--pico-font-family-display"
-msgstr "Rubriktypsnitt"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. estate::*
-#. fade::*
-#. feast::*
-#. shutter::*
-#. street::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Comma separated list of fonts used for headlines"
-msgstr "Kommaseparerad lista över typsnitt som används för rubriker"
-
-#. axis::*
-#. bloom::*
-#. burrow::*
-#. drive::*
-#. fade::*
-#. glow::*
-#. grove::*
-#. launch::*
-#. mane::*
-#. shutter::*
-#. torque::*
-#. wander::*
-#: schema.json
-msgctxt "fh"
-msgid "Rounding of corners as CSS length, e.g. 1rem or 0 for sharp corners"
-msgstr "Avrundning av hörn som CSS-längd, t.ex. 1rem eller 0 för skarpa hörn"
 
 #. bloom::*
 #. burrow::*

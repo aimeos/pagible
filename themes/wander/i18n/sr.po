@@ -161,45 +161,15 @@ msgstr "Практични савети за путовање, најбоље ф
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Галерија"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
 msgstr "Фотографије и видео снимци у распореду тип циглице или мозаик, који се отварају преко целог екрана"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Опциони наслов изнад галерије"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Фотографије и видео снимци"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Фотографије и видео снимци галерије, њихови описи су приказани као натписи"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in their own proportions or as a mosaic with large highlights"
 msgstr "Приказ фотографија у њиховим изворним пропорцијама или као мозаик са великим истицањима"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Циглице"
 
 #. content.gallery.layout
 #: schema.json

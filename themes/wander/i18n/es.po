@@ -161,45 +161,15 @@ msgstr "Consejos prácticos para el viaje, una lista breve funciona mejor"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galería"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
 msgstr "Fotos y vídeos en una cuadrícula tipo masonry o mosaico que se abren en una vista a pantalla completa"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Titular opcional mostrado encima de la galería"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Fotos y vídeos"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Fotos y vídeos de la galería, cuyas descripciones se muestran como pies de foto"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in their own proportions or as a mosaic with large highlights"
 msgstr "Mostrar las fotos con sus proporciones originales o como un mosaico con grandes destacados"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Masonry"
 
 #. content.gallery.layout
 #: schema.json

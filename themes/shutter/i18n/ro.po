@@ -276,45 +276,15 @@ msgstr "Fotografie și poveste alăturate"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galerie"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "Fotografii și videoclipuri într-un aspect masonry, pe rânduri aliniate sau ca bandă de film, care se deschid într-un lightbox pe tot ecranul"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Titlu opțional afișat deasupra galeriei"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Fotografii și videoclipuri"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Fotografiile și videoclipurile din galerie, descrierile lor sunt afișate ca text explicativ"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "Afișează fotografiile în coloane, pe rânduri de înălțime egală sau ca bandă de film derulabilă orizontal"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Masonry"
 
 #. content.gallery.layout
 #: schema.json

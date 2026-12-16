@@ -276,45 +276,15 @@ msgstr "Снимка и история една до друга"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Галерия"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "Снимки и видеа в мозаечно, подравнено или филмово оформление, които се отварят в lightbox на цял екран"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "По избор заглавие, показано над галерията"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Снимки и видеа"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Снимки и видеа от галерията, чиито описания се показват като надписи"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "Показване на снимките в колони, в редове с еднаква височина или като хоризонтално превъртаща се филмова лента"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Masonry"
 
 #. content.gallery.layout
 #: schema.json

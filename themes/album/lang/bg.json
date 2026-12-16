@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Всички снимки са лични и защитени с авторско право",
+    "Ask for an invitation": "Поискайте покана",
+    ":count page|:count pages": ":count страница|:count страници",
+    "Enlarge photo": "Увеличи снимката",
+    "Full screen": "Цял екран",
+    "Gallery": "Галерия",
+    "Invite only": "Само с покана",
+    "Next": "Напред",
+    "Page :page of :total": "Страница :page от :total",
+    "Pages :from–:to of :total": "Страници :from–:to от :total",
+    "Photo book": "Фотокнига",
+    "Play video": "Пусни видеото",
+    "Previous": "Назад",
+    "Private album, only visible to invited guests": "Личен албум, видим само за поканени гости",
+    "Request access": "Поискайте достъп",
+    "Book :number": "Книга :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Все още няма фотокниги под :page, добавете подстраници с фотокнига, за да напълните рафта",
+    ":name is not on the shelf because its photo book has no photos": ":name не е на рафта, защото фотокнигата му няма снимки",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Публична: всеки може да види тази книга. Ограничете страницата в настройките за достъп, за да я показвате само на поканени гости"
+}

@@ -38,3 +38,4 @@ providers:
   - Aimeos\Cms\WanderServiceProvider
   - Aimeos\Cms\BurrowServiceProvider
   - Aimeos\Cms\ShutterServiceProvider
+  - Aimeos\Cms\AlbumServiceProvider

@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Všetky fotografie sú súkromné a chránené autorským právom",
+    "Ask for an invitation": "Požiadajte o pozvánku",
+    ":count page|:count pages": ":count strana|:count strany|:count strán",
+    "Enlarge photo": "Zväčšiť fotografiu",
+    "Full screen": "Celá obrazovka",
+    "Gallery": "Galéria",
+    "Invite only": "Len na pozvanie",
+    "Next": "Ďalej",
+    "Page :page of :total": "Strana :page z :total",
+    "Pages :from–:to of :total": "Strany :from–:to z :total",
+    "Photo book": "Fotokniha",
+    "Play video": "Prehrať video",
+    "Previous": "Späť",
+    "Private album, only visible to invited guests": "Súkromný album, viditeľný len pre pozvaných hostí",
+    "Request access": "Požiadať o prístup",
+    "Book :number": "Kniha :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Pod :page zatiaľ nie sú žiadne fotoknihy, pridajte podstránky s fotoknihou a zaplňte knižnicu",
+    ":name is not on the shelf because its photo book has no photos": ":name nie je v knižnici, pretože jeho fotokniha nemá žiadne fotografie",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Verejné: túto knihu vidí každý. Obmedzte stránku v nastaveniach prístupu, aby ju videli len pozvaní hostia"
+}

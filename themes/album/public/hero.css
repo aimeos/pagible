@@ -1,0 +1,305 @@
+/**
+ * Album Theme - Split hero with a scattered stack of prints with photo corners or a full width photo with the text at the bottom
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > .hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--pico-background-color);
+}
+
+.hero > .container {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    max-width: 1320px !important;
+    padding: clamp(4rem, 8vw, 6.5rem) 1rem;
+}
+
+.hero > .container:has(.second) {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    min-height: min(50rem, calc(100svh - 7rem));
+}
+
+.hero .first {
+    position: relative;
+    z-index: 1;
+    max-width: 42rem;
+}
+
+.hero > .container:not(:has(.second, > .background)) .first {
+    margin-inline: auto;
+    text-align: center;
+}
+
+/* Eyebrow with a thin rule in front */
+.hero .subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    color: var(--pico-primary);
+    font-size: 1.1rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.12em;
+}
+
+.hero .subtitle::before {
+    content: "";
+    width: 2.5rem;
+    border-top: 1px solid #B48A4A;
+}
+
+.hero .title {
+    margin-bottom: 1.5rem;
+    font-size: clamp(2.8rem, 6vw, 5.25rem);
+    line-height: 1.06;
+}
+
+.hero .cms-text {
+    max-width: 34rem;
+    color: var(--pico-muted-color);
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+}
+
+.hero > .container:not(:has(.second, > .background)) .cms-text {
+    margin-inline: auto;
+}
+
+.hero .cms-text p {
+    color: inherit;
+}
+
+.hero .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+}
+
+.hero > .container:not(:has(.second, > .background)) .actions {
+    justify-content: center;
+}
+
+/* Prints with a white border and photo corners, scattered like on a table */
+
+.hero .second {
+    position: relative;
+    padding-block: 2rem 3rem;
+}
+
+.hero .photo {
+    margin: 0;
+    padding: clamp(0.6rem, 1.4vw, 1rem) clamp(0.6rem, 1.4vw, 1rem) 0;
+    border-radius: 0;
+    background: var(--pico-card-background-color);
+    box-shadow: 0 2rem 3rem -1.75rem #3A2A1A80;
+    rotate: -2deg;
+}
+
+.hero .photo::before,
+.hero .photo::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    width: 2rem;
+    height: 2rem;
+    background: #B48A4A;
+    pointer-events: none;
+}
+
+.hero .photo::before {
+    inset-block-start: -0.4rem;
+    inset-inline-start: -0.4rem;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.hero .photo::after {
+    inset-block-end: -0.4rem;
+    inset-inline-end: -0.4rem;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.hero .photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.hero .photo figcaption {
+    padding: 0.7rem 0.25rem 0.9rem;
+    overflow: hidden;
+    color: var(--pico-color);
+    font-family: var(--pico-font-family-display);
+    font-size: 0.95rem;
+    font-style: italic;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hero .photo:not(:has(figcaption)) {
+    padding-bottom: clamp(0.6rem, 1.4vw, 1rem);
+}
+
+.hero .second > .photo:first-child {
+    max-width: 28rem;
+    margin-inline: auto;
+}
+
+.hero .stack > .photo:first-child {
+    width: 72%;
+}
+
+.hero .stack > .photo:not(:first-child) {
+    position: absolute;
+    z-index: 1;
+    width: 40%;
+}
+
+.hero .stack > .photo:not(:first-child) img {
+    aspect-ratio: 1;
+}
+
+.hero .stack > .photo:not(:first-child) figcaption {
+    font-size: 0.8rem;
+}
+
+.hero .stack > .photo:nth-child(2) {
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    rotate: 4deg;
+}
+
+.hero .stack > .photo:nth-child(3) {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: 34%;
+    rotate: -5deg;
+}
+
+.hero .second > .photo:first-child {
+    position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero .photo {
+        transition: rotate 0.4s ease, translate 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .hero .photo:hover {
+        z-index: 2;
+        translate: 0 -0.375rem;
+        rotate: 0deg;
+        box-shadow: 0 2.5rem 3.5rem -1.75rem #3A2A1A99;
+    }
+}
+
+/* Full width background photo with dark gradient and the text at the bottom */
+
+.hero > .container:has(> .background) {
+    position: static;
+    align-items: end;
+    min-height: min(50rem, calc(100svh - 7rem));
+    padding-block: 10rem clamp(3rem, 7vw, 5.5rem);
+}
+
+.hero > .container > .background {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    margin: 0;
+    background: #14110F;
+}
+
+.hero > .container > .background img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.hero > .container:has(> .background)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(to top, #14110FE6 0%, #14110F99 35%, #14110F00 70%),
+        linear-gradient(to bottom, #14110F66 0%, #14110F00 25%);
+}
+
+.hero > .container:has(> .background) .first {
+    max-width: 46rem;
+}
+
+.hero > .container:has(> .background) .subtitle {
+    color: #E8CE9C;
+}
+
+.hero > .container:has(> .background) .title {
+    color: #FBF6EC;
+    text-shadow: 0 0.125rem 1.5rem #14110F66;
+}
+
+.hero > .container:has(> .background) .cms-text {
+    color: #F2EAD9;
+}
+
+.hero > .container:has(> .background) .btn:not(:first-child) {
+    border-color: #F2EAD9;
+    color: #F2EAD9;
+}
+
+.hero > .container:has(> .background) .btn:not(:first-child):hover,
+.hero > .container:has(> .background) .btn:not(:first-child):focus-visible {
+    color: #14110F;
+    background: #F2EAD9;
+}
+
+.hero > .container:has(> .background) .photo {
+    box-shadow: 0 1.75rem 3rem -1rem #000000B3;
+}
+
+@keyframes hero-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero > .container > .background.zoom img {
+        animation: hero-zoom 12s ease-in-out infinite alternate;
+    }
+}
+
+@media (max-width: 767px) {
+    .hero > .container:has(.second) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+        min-height: 0;
+        padding-block: 2rem 4rem;
+    }
+
+    .hero .second {
+        order: -1;
+        width: min(100%, 26rem);
+        margin-inline: auto;
+        padding-block: 1.5rem 2rem;
+    }
+
+    .hero > .container:has(> .background) {
+        min-height: min(40rem, calc(100svh - 5rem));
+        padding-block: 12rem 3rem;
+    }
+
+    .hero > .container:has(> .background) .second {
+        display: none;
+    }
+}

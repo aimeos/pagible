@@ -276,45 +276,15 @@ msgstr "사진과 스토리 나란히"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "갤러리"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "전체 화면 라이트박스로 열리는 매스너리, 정렬 행 또는 필름 스트립 레이아웃의 사진과 동영상"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "갤러리 위에 표시되는 선택적 제목"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "사진 및 동영상"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "갤러리의 사진과 동영상, 설명은 캡션으로 표시됩니다"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "사진을 열, 같은 높이의 행 또는 가로로 스크롤되는 필름 스트립으로 표시"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "매스너리"
 
 #. content.gallery.layout
 #: schema.json

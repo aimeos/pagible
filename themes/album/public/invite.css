@@ -1,0 +1,63 @@
+/**
+ * Album Theme - Private notice like a sealed invitation card with sign in and request buttons
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.invite-card {
+    position: relative;
+    max-width: 38rem;
+    margin: 2.5rem auto 0;
+    padding: 4rem 2rem 2.5rem;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: 0.25rem;
+    background: var(--pico-card-background-color);
+    box-shadow:
+        inset 0 0 0 0.5rem var(--pico-card-background-color),
+        inset 0 0 0 calc(0.5rem + 1px) #B48A4A66,
+        0 1.5rem 2.5rem -1.75rem #3A2A1A80;
+    text-align: center;
+}
+
+@media (min-width: 576px) {
+    .invite-card {
+        padding-inline: 3.5rem;
+    }
+}
+
+.invite-card .seal {
+    position: absolute;
+    inset-block-start: -2.5rem;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+}
+
+[dir=rtl] .invite-card .seal {
+    translate: 50% 0;
+}
+
+.invite-card .title {
+    margin: 0 0 1rem;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.invite-card .cms-text {
+    color: var(--pico-muted-color);
+}
+
+.invite-card .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.invite-card .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}
+
+.invite-card .actions .btn {
+    margin: 0;
+}

@@ -276,45 +276,15 @@ msgstr "Kuva ja tarina rinnakkain"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galleria"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "Valokuvat ja videot tiiliruudukkona, tasatuissa riveissä tai filminauhana, avautuvat koko näytön katselunäkymään"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Valinnainen otsikko gallerian yläpuolella"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Valokuvat ja videot"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Gallerian valokuvat ja videot, niiden kuvaukset näytetään kuvateksteinä"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "Näytä kuvat sarakkeissa, samankorkuisissa riveissä tai vaakasuunnassa vieritettävänä filminauhana"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Tiiliruudukko"
 
 #. content.gallery.layout
 #: schema.json

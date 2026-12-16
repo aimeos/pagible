@@ -1,0 +1,98 @@
+/**
+ * Album Theme - Call to action on dark book cloth inside a gilt double frame
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content[data-section] > div.cta:not(.hero) {
+    position: relative;
+    overflow: hidden;
+    color: #D8CDBB;
+    background:
+        radial-gradient(ellipse at 50% 0%, #7B2D2659 0%, #7B2D2600 60%),
+        repeating-linear-gradient(45deg, #FFFFFF05 0 2px, #00000000 2px 5px),
+        #241A16;
+}
+
+/* Gilt double frame like the border tooling on a book cover */
+.cms-content[data-section] > div.cta:not(.hero)::before {
+    content: "";
+    position: absolute;
+    inset: clamp(1rem, 3vw, 2.25rem);
+    border: 3px double #B48A4A99;
+    pointer-events: none;
+}
+
+.cta .container {
+    position: relative;
+    z-index: 1;
+    max-width: 50rem !important;
+    text-align: center;
+}
+
+.cta .title {
+    margin-bottom: 1.5rem;
+    color: #F2EAD9;
+    font-size: clamp(2.2rem, 4.8vw, 3.4rem);
+    text-align: center;
+}
+
+.cta .title em {
+    color: #E8CE9C;
+}
+
+.cta .title::before {
+    margin-inline: auto;
+}
+
+.cta .cms-text {
+    max-width: 38rem;
+    margin-inline: auto;
+    color: #D8CDBB;
+    font-size: 1.15rem;
+}
+
+.cta .cms-text :is(p, li) {
+    color: inherit;
+}
+
+.cta .cms-text a {
+    color: #F2EAD9;
+    text-decoration-color: #C9A063;
+}
+
+.cta .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.cta .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.cta .btn {
+    margin: 0;
+    border-color: #F2EAD9;
+    color: #F2EAD9;
+    background: transparent;
+    box-shadow: none;
+}
+
+.cta .btn:first-child {
+    border-color: #C9A063;
+    color: #241A16;
+    background: #C9A063;
+    box-shadow: none;
+}
+
+.cta .btn:hover,
+.cta .btn:focus-visible,
+.cta .btn:first-child:hover,
+.cta .btn:first-child:focus-visible {
+    border-color: #F2EAD9;
+    color: #241A16;
+    background: #F2EAD9;
+    box-shadow: none;
+}

@@ -1,0 +1,348 @@
+/**
+ * Album Theme - Browsable photo book with paper pages on cloth boards, shown as two page spreads
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.book-head {
+    max-width: 46rem;
+    margin: 0 auto 3rem;
+    text-align: center;
+}
+
+.book-head h2 {
+    margin-bottom: 1rem;
+}
+
+.book-head h2::before {
+    margin-inline: auto;
+}
+
+.book-head .cms-text {
+    color: var(--pico-muted-color);
+}
+
+/* The open book: paper pages on dark cloth boards */
+
+.book-viewer {
+    max-width: 68rem;
+    margin: 0 auto;
+}
+
+.book-track {
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    padding: 0.55rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border-radius: 0.4rem;
+    background:
+        repeating-linear-gradient(0deg, #FFFFFF08 0 1px, #00000000 1px 3px),
+        #5A201B;
+    box-shadow:
+        inset 0 0 0 1px #00000040,
+        0 2rem 3rem -1.75rem #1F1A16B3;
+    scroll-padding-inline: 0.55rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.book-track::-webkit-scrollbar {
+    display: none;
+}
+
+.book-track:focus-visible {
+    outline: 0.125rem solid var(--pico-primary);
+    outline-offset: 0.25rem;
+}
+
+@media (min-width: 768px) {
+    .book-viewer.spreads .book-track {
+        grid-auto-columns: 50%;
+    }
+
+    .book-viewer.spreads .book-page:nth-child(2n) {
+        scroll-snap-align: none;
+    }
+}
+
+.book-page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    aspect-ratio: 4 / 5;
+    margin: 0;
+    padding: 9% 10% 12%;
+    overflow: hidden;
+    color: #2B2520;
+    background: #FBF8F2;
+    scroll-snap-align: start;
+}
+
+/* Shadow of the gutter where the pages meet the binding */
+.book-page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #00000000 88%, #3A2A1A1F 96%, #3A2A1A40);
+    pointer-events: none;
+}
+
+.book-viewer.spreads .book-page:nth-child(2n)::after {
+    background: linear-gradient(270deg, #00000000 88%, #3A2A1A1F 96%, #3A2A1A40);
+}
+
+[dir=rtl] .book-page::after {
+    background: linear-gradient(270deg, #00000000 88%, #3A2A1A1F 96%, #3A2A1A40);
+}
+
+[dir=rtl] .book-viewer.spreads .book-page:nth-child(2n)::after {
+    background: linear-gradient(90deg, #00000000 88%, #3A2A1A1F 96%, #3A2A1A40);
+}
+
+@media (max-width: 767px) {
+    .book-page::after,
+    [dir=rtl] .book-page::after,
+    .book-viewer.spreads .book-page:nth-child(2n)::after,
+    [dir=rtl] .book-viewer.spreads .book-page:nth-child(2n)::after {
+        background: linear-gradient(90deg, #3A2A1A26, #00000000 6%, #00000000 94%, #3A2A1A26);
+    }
+}
+
+.book-page figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 0;
+    margin: 0;
+}
+
+.book-page picture {
+    display: contents;
+}
+
+.book-page img {
+    display: block;
+    max-width: 100%;
+    min-height: 0;
+    border-radius: 0;
+    object-fit: contain;
+    box-shadow: 0 0.15rem 0.5rem #3A2A1A33;
+}
+
+.book-page figcaption {
+    margin-top: 1rem;
+    color: #5C5046;
+    font-family: var(--pico-font-family-display);
+    font-size: 0.95rem;
+    font-style: italic;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.book-page .folio {
+    position: absolute;
+    inset-block-end: 4%;
+    inset-inline: 0;
+    color: #8C7F70;
+    font-size: 0.85rem;
+    font-variant-numeric: oldstyle-nums;
+    text-align: center;
+}
+
+/* Photo across the whole page with the caption on top of it */
+
+.book-page.layout-full {
+    padding: 0;
+}
+
+.book-page.layout-full figure {
+    height: 100%;
+}
+
+.book-page.layout-full img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    box-shadow: none;
+}
+
+.book-page.layout-full figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    padding: 3rem 1.5rem 1.25rem;
+    color: #FBF6EC;
+    background: linear-gradient(to top, #14110FB3, #14110F00);
+}
+
+.book-page.layout-full .folio {
+    display: none;
+}
+
+/* Text page like a letter or a poem */
+
+.book-page.layout-text {
+    justify-content: center;
+    padding-inline: 13%;
+}
+
+.book-page.layout-text .cms-text {
+    overflow: auto;
+    font-family: var(--pico-font-family-display);
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    line-height: 1.65;
+    scrollbar-width: thin;
+}
+
+.book-page.layout-text .cms-text :is(p, li, h2, h3, h4) {
+    color: #2B2520;
+}
+
+.book-page.layout-text .cms-text > p:first-child::first-letter {
+    float: inline-start;
+    margin: 0.08em 0.1em 0 0;
+    color: #7B2D26;
+    font-size: 3.4em;
+    line-height: 0.8;
+}
+
+.book-page.layout-text .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+/* Controls below the book */
+
+.book-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 34rem;
+    margin: 1.5rem auto 0;
+}
+
+.book-controls[hidden] {
+    display: none;
+}
+
+.book-controls button {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: 50%;
+    color: var(--pico-contrast);
+    background: var(--pico-card-background-color);
+}
+
+.book-controls button:hover:not(:disabled),
+.book-controls button:focus-visible {
+    border-color: var(--pico-primary);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+}
+
+.book-controls button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+[dir=rtl] .book-controls :is(.book-prev, .book-next) svg {
+    scale: -1 1;
+}
+
+.book-status {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.book-count {
+    margin: 0 0 0.4rem;
+    color: var(--pico-muted-color);
+    font-variant-caps: all-small-caps;
+    font-variant-numeric: oldstyle-nums;
+    letter-spacing: 0.08em;
+}
+
+.book-progress {
+    height: 2px;
+    overflow: hidden;
+    background: var(--pico-muted-border-color);
+}
+
+.book-progress span {
+    display: block;
+    height: 100%;
+    background: #B48A4A;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+[dir=rtl] .book-progress span {
+    transform-origin: right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .book-track {
+        scroll-behavior: smooth;
+    }
+
+    .book-progress span {
+        transition: transform 0.3s ease;
+    }
+
+    .book-controls button {
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+}
+
+/* Full screen reading on a dark table */
+
+.book-viewer:fullscreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: none;
+    padding: 1.5rem;
+    background: #14110F;
+}
+
+.book-viewer:fullscreen .book-track {
+    width: min(100%, calc((100vh - 7rem) * 0.8));
+}
+
+.book-viewer.spreads:fullscreen .book-track {
+    width: min(100%, calc((100vh - 7rem) * 1.6));
+}
+
+@media (max-width: 767px) {
+    .book-viewer.spreads:fullscreen .book-track {
+        width: min(100%, calc((100vh - 7rem) * 0.8));
+    }
+}
+
+.book-viewer:fullscreen .book-controls {
+    width: 100%;
+    color: #D8CDBB;
+}
+
+.book-viewer:fullscreen .book-count {
+    color: #D8CDBB;
+}
+
+.book-viewer:fullscreen .book-progress {
+    background: #F2EAD926;
+}
+
+.book-viewer:fullscreen .book-controls button {
+    border-color: #F2EAD940;
+    color: #F2EAD9;
+    background: #F2EAD91A;
+}

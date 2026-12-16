@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Усі фотографії приватні та захищені авторським правом",
+    "Ask for an invitation": "Попросити запрошення",
+    ":count page|:count pages": ":count сторінка|:count сторінки|:count сторінок",
+    "Enlarge photo": "Збільшити фото",
+    "Full screen": "На весь екран",
+    "Gallery": "Галерея",
+    "Invite only": "Лише за запрошенням",
+    "Next": "Далі",
+    "Page :page of :total": "Сторінка :page з :total",
+    "Pages :from–:to of :total": "Сторінки :from–:to з :total",
+    "Photo book": "Фотокнига",
+    "Play video": "Відтворити відео",
+    "Previous": "Назад",
+    "Private album, only visible to invited guests": "Приватний альбом, видимий лише запрошеним гостям",
+    "Request access": "Запросити доступ",
+    "Book :number": "Книга :number",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Під :page ще немає фотокниг, додайте підсторінки з фотокнигою, щоб заповнити полицю",
+    ":name is not on the shelf because its photo book has no photos": ":name немає на полиці, бо в його фотокнизі немає фото",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Публічна: цю книгу бачать усі. Обмежте сторінку в налаштуваннях доступу, щоб її бачили лише запрошені гості"
+}

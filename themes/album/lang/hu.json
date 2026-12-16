@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Minden fotó privát és szerzői jogvédelem alatt áll",
+    "Ask for an invitation": "Kérjen meghívót",
+    ":count page|:count pages": ":count oldal|:count oldal",
+    "Enlarge photo": "Fotó nagyítása",
+    "Full screen": "Teljes képernyő",
+    "Gallery": "Galéria",
+    "Invite only": "Csak meghívással",
+    "Next": "Következő",
+    "Page :page of :total": ":page. oldal / :total",
+    "Pages :from–:to of :total": ":from–:to. oldal / :total",
+    "Photo book": "Fotókönyv",
+    "Play video": "Videó lejátszása",
+    "Previous": "Előző",
+    "Private album, only visible to invited guests": "Privát album, csak a meghívott vendégek láthatják",
+    "Request access": "Hozzáférés kérése",
+    "Book :number": ":number. könyv",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Még nincsenek fotókönyvek a(z) :page alatt, adj hozzá fotókönyvet tartalmazó aloldalakat a polc feltöltéséhez",
+    ":name is not on the shelf because its photo book has no photos": ":name nincs a polcon, mert a fotókönyvében nincsenek fotók",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Nyilvános: mindenki láthatja ezt a könyvet. Korlátozd az oldalt a hozzáférési beállításaiban, hogy csak a meghívott vendégek lássák"
+}

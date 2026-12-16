@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "所有照片皆為私人照片，受著作權保護",
+    "Ask for an invitation": "申請邀請",
+    ":count page|:count pages": ":count 頁",
+    "Enlarge photo": "放大照片",
+    "Full screen": "全螢幕",
+    "Gallery": "相簿",
+    "Invite only": "僅限受邀者",
+    "Next": "下一張",
+    "Page :page of :total": "第 :page 頁，共 :total 頁",
+    "Pages :from–:to of :total": "第 :from–:to 頁，共 :total 頁",
+    "Photo book": "相片書",
+    "Play video": "播放影片",
+    "Previous": "上一張",
+    "Private album, only visible to invited guests": "私人相簿，僅受邀賓客可見",
+    "Request access": "申請存取",
+    "Book :number": "第 :number 冊",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": ":page 下還沒有相簿，新增含相簿的子頁面來填滿書架",
+    ":name is not on the shelf because its photo book has no photos": ":name 不在書架上，因為它的相簿沒有照片",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "公開：所有人都能看到這本相簿。請在頁面的存取設定中加以限制，只讓受邀的訪客觀看"
+}

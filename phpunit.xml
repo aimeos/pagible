@@ -125,6 +125,9 @@
     <testsuite name="Shutter">
       <directory>./themes/shutter/tests/</directory>
     </testsuite>
+    <testsuite name="Album">
+      <directory>./themes/album/tests/</directory>
+    </testsuite>
     <testsuite name="Search">
       <directory>./search/tests/</directory>
     </testsuite>

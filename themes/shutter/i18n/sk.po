@@ -276,45 +276,15 @@ msgstr "Fotografia a príbeh vedľa seba"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galéria"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox"
 msgstr "Fotografie a videá vo voľnej mriežke, zarovnaných riadkoch alebo filmovom páse, ktoré sa otvárajú v celoobrazovkovom lightboxe"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Voliteľný nadpis nad galériou"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Fotky a videá"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Fotky a videá galérie, ich popisy sa zobrazujú ako titulky"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in columns, in rows of equal height or as a horizontally scrolling filmstrip"
 msgstr "Zobraziť fotografie v stĺpcoch, v riadkoch rovnakej výšky alebo ako vodorovne posúvateľný filmový pás"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Voľná mriežka"
 
 #. content.gallery.layout
 #: schema.json

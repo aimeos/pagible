@@ -161,45 +161,15 @@ msgstr "Gezi için pratik ipuçları, kısa bir liste en iyi sonucu verir"
 
 #. content.gallery
 #: schema.json
-msgctxt "st"
-msgid "Gallery"
-msgstr "Galeri"
-
-#. content.gallery
-#: schema.json
 msgctxt "sd"
 msgid "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox"
 msgstr "Tam ekran görüntüleyicide açılan, duvar örgüsü veya mozaik düzeninde fotoğraf ve videolar"
-
-#. content.gallery.title
-#: schema.json
-msgctxt "fh"
-msgid "Optional headline shown above the gallery"
-msgstr "Galerinin üstünde gösterilen isteğe bağlı başlık"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fn"
-msgid "Photos and videos"
-msgstr "Fotoğraflar ve videolar"
-
-#. content.gallery.files
-#: schema.json
-msgctxt "fh"
-msgid "Photos and videos of the gallery, their descriptions are shown as captions"
-msgstr "Galerinin fotoğrafları ve videoları, açıklamaları altyazı olarak gösterilir"
 
 #. content.gallery.layout
 #: schema.json
 msgctxt "fh"
 msgid "Show photos in their own proportions or as a mosaic with large highlights"
 msgstr "Fotoğrafları kendi oranlarında mı yoksa büyük vurgulu bir mozaik olarak mı gösterileceğini seçin"
-
-#. content.gallery.layout
-#: schema.json
-msgctxt "op"
-msgid "Masonry"
-msgstr "Duvar örgüsü"
 
 #. content.gallery.layout
 #: schema.json

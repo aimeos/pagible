@@ -1,0 +1,21 @@
+{
+    "All photos are private and protected by copyright": "Visos nuotraukos yra privačios ir saugomos autorių teisių",
+    "Ask for an invitation": "Paprašykite kvietimo",
+    ":count page|:count pages": ":count puslapis|:count puslapiai|:count puslapių",
+    "Enlarge photo": "Padidinti nuotrauką",
+    "Full screen": "Visas ekranas",
+    "Gallery": "Galerija",
+    "Invite only": "Tik su kvietimu",
+    "Next": "Kitas",
+    "Page :page of :total": "Puslapis :page iš :total",
+    "Pages :from–:to of :total": "Puslapiai :from–:to iš :total",
+    "Photo book": "Fotoknyga",
+    "Play video": "Paleisti vaizdo įrašą",
+    "Previous": "Ankstesnis",
+    "Private album, only visible to invited guests": "Privatus albumas, matomas tik pakviestiems svečiams",
+    "Request access": "Prašyti prieigos",
+    "Book :number": ":number knyga",
+    "No photo books below :page yet, add subpages with a photo book to fill the shelf": "Po :page dar nėra fotoknygų, pridėkite subpuslapių su fotoknyga, kad užpildytumėte lentyną",
+    ":name is not on the shelf because its photo book has no photos": ":name nėra lentynoje, nes jo fotoknygoje nėra nuotraukų",
+    "Public: everyone can see this book. Restrict the page in its access settings to show it to invited guests only": "Vieša: šią knygą mato visi. Apribokite puslapį jo prieigos nustatymuose, kad jį matytų tik pakviesti svečiai"
+}
