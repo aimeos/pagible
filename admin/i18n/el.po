@@ -2085,6 +2085,15 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Γλώσσες"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Κωδικοί γλωσσών χωρισμένοι με κόμμα, ο πρώτος χρησιμοποιείται για νέες "
+"σελίδες. Οι εναλλακτικές γλώσσες ακολουθούν μετά από άνω και κάτω τελεία, "
+"π.χ. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Βάθος πλοήγησης"
@@ -2333,6 +2342,28 @@ msgstr "Δεν υπάρχουν ρυθμίσεις που να ταιριάζο�
 
 msgid "Reset to default"
 msgstr "Επαναφορά προεπιλογής"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Η γλώσσα χρησιμοποιείται δύο φορές"
+
+#~ msgid "Language code"
+#~ msgstr "Κωδικός γλώσσας"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Εναλλακτικές γλώσσες"
+
+#~ msgid "Move up"
+#~ msgstr "Μετακίνηση πάνω"
+
+#~ msgid "Move down"
+#~ msgstr "Μετακίνηση κάτω"
+
+#~ msgid "Add language"
+#~ msgstr "Προσθήκη γλώσσας"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Γλώσσες του περιεχομένου, η πρώτη χρησιμοποιείται για νέες σελίδες"
 
 #~ msgid "Used by pages"
 #~ msgstr "Χρησιμοποιούνται από σελίδες"

@@ -182,7 +182,7 @@ class Vehicles
             $builder->whereIn( 'status', PageStatus::reachable() );
         }
 
-        // list the vehicles in the language of the current page, see "cms.translate.fallback"
+        // list the vehicles in the language of the current page, see "cms.locales-mode"
         $page->localize( $builder );
 
         /** @var Collection<int, \stdClass> $list */

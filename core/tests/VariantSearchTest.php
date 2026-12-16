@@ -67,7 +67,7 @@ class VariantSearchTest extends CoreTestAbstract
     {
         $page = PageView::where( 'path', 'blog' )->firstOrFail();
         $source = (string) $page->lang;
-        config( ['cms.locales' => [$source, 'de', 'fr']] );
+        config( ['cms.locales' => $source . ',de,fr'] );
 
         $variant = Permission::system( fn() => Variants::add( $page->id, 'de' ) );
 
@@ -97,7 +97,7 @@ class VariantSearchTest extends CoreTestAbstract
     {
         $page = PageView::where( 'path', 'blog' )->firstOrFail();
         $source = (string) $page->lang;
-        config( ['cms.locales' => [$source, 'de', 'de-CH']] );
+        config( ['cms.locales' => $source . ',de,de-CH'] );
 
         $variant = Permission::system( fn() => Variants::add( $page->id, 'de' ) );
 
@@ -119,7 +119,7 @@ class VariantSearchTest extends CoreTestAbstract
         $ids = $pages->pluck( 'id' )->map( fn( $id ) => (string) $id )->all();
         $locales = array_values( array_unique( [...$pages->pluck( 'source' )->all(), 'de', 'de-CH', 'fr', 'lb'] ) );
         // "lb" falls back to two languages, so the first existing one must be used
-        config( ['cms.locales' => $locales, 'cms.translate.chains' => ['lb' => ['de', 'fr']]] );
+        config( ['cms.locales' => implode( ',', $locales ) . ':de|fr'] );
         mt_srand( 4321 );
 
         foreach( $ids as $id )
@@ -251,7 +251,8 @@ class VariantSearchTest extends CoreTestAbstract
         $page = PageView::where( 'path', 'blog' )->firstOrFail();
         $id = (string) $page->id;
         $locales = [(string) $page->lang, 'de', 'de-CH', 'fr', 'lb'];
-        config( ['cms.locales' => $locales, 'cms.translate.chains' => ['lb' => ['de', 'fr']]] );
+        // the last language "lb" falls back to "de" and "fr"
+        config( ['cms.locales' => implode( ',', $locales ) . ':de|fr'] );
         Scout::sync( PageView::class, [$id] );
 
         $steps = [
@@ -277,7 +278,7 @@ class VariantSearchTest extends CoreTestAbstract
     public function testOnlyVariantsOfAffectedLanguagesAreReindexed(): void
     {
         $page = PageView::where( 'path', 'blog' )->firstOrFail();
-        config( ['cms.locales' => [(string) $page->lang, 'de', 'de-CH', 'fr']] );
+        config( ['cms.locales' => $page->lang . ',de,de-CH,fr'] );
 
         $de = Permission::system( fn() => Variants::add( $page->id, 'de' ) );
         $fr = Permission::system( fn() => Variants::add( $page->id, 'fr' ) );
@@ -297,7 +298,7 @@ class VariantSearchTest extends CoreTestAbstract
         $page = PageView::where( 'path', 'blog' )->firstOrFail();
         $id = (string) $page->id;
         $locales = [(string) $page->lang, 'de', 'de-CH', 'fr'];
-        config( ['cms.locales' => $locales] );
+        config( ['cms.locales' => implode( ',', $locales )] );
 
         $de = Permission::system( fn() => Variants::add( $id, 'de' ) );
         PageVariant::findOrFail( $de->variant_id )->forceFill( ['lang' => 'fr'] )->save();
@@ -312,7 +313,7 @@ class VariantSearchTest extends CoreTestAbstract
         $page = PageView::where( 'path', 'blog' )->firstOrFail();
         $id = (string) $page->id;
         $locales = [(string) $page->lang, 'de', 'de-CH', 'fr'];
-        config( ['cms.locales' => $locales] );
+        config( ['cms.locales' => implode( ',', $locales )] );
 
         Permission::system( fn() => Variants::add( $id, 'de' ) );
         Permission::system( fn() => Pages::save( $id, ['lang' => 'de-CH'] ) );
@@ -327,7 +328,7 @@ class VariantSearchTest extends CoreTestAbstract
     public function testTrashedVariantsAreNotReindexedWithoutSoftDeletes(): void
     {
         $page = PageView::where( 'path', 'blog' )->firstOrFail();
-        config( ['cms.locales' => [(string) $page->lang, 'de', 'de-CH', 'fr'], 'scout.soft_delete' => false] );
+        config( ['cms.locales' => $page->lang . ',de,de-CH,fr', 'scout.soft_delete' => false] );
 
         Permission::system( fn() => Variants::add( $page->id, 'de' ) );
         $variant = Permission::system( fn() => Variants::add( $page->id, 'de-CH' ) );
@@ -345,7 +346,7 @@ class VariantSearchTest extends CoreTestAbstract
     {
         $page = PageView::where( 'path', 'blog' )->firstOrFail();
         $source = (string) $page->lang;
-        config( ['cms.locales' => [$source, 'de', 'fr']] );
+        config( ['cms.locales' => $source . ',de,fr'] );
         $this->engine->updates = [];
 
         ( new PageView() )->getConnection()->transaction( function() use ( $page ) {

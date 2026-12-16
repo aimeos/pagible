@@ -2087,6 +2087,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Kalbos"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Kableliais atskirti kalbų kodai, pirmasis naudojamas naujiems puslapiams. "
+"Atsarginės kalbos rašomos po dvitaškio, pvz. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Navigacijos gylis"
@@ -2333,6 +2341,28 @@ msgstr "Atitinkančių nustatymų nėra"
 
 msgid "Reset to default"
 msgstr "Atkurti numatytąjį"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Kalba naudojama du kartus"
+
+#~ msgid "Language code"
+#~ msgstr "Kalbos kodas"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Atsarginės kalbos"
+
+#~ msgid "Move up"
+#~ msgstr "Perkelti aukštyn"
+
+#~ msgid "Move down"
+#~ msgstr "Perkelti žemyn"
+
+#~ msgid "Add language"
+#~ msgstr "Pridėti kalbą"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Turinio kalbos, pirmoji naudojama naujiems puslapiams"
 
 #~ msgid "Used by pages"
 #~ msgstr "Naudojama puslapiuose"

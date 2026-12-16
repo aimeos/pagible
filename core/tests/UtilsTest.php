@@ -8,11 +8,16 @@
 namespace Tests;
 
 use Aimeos\Cms\Utils;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Group;
 
 
 class UtilsTest extends CoreTestAbstract
 {
+    use CmsWithMigrations;
+    use RefreshDatabase;
+
+
     public function testTextDir()
     {
         $this->assertEquals( 'rtl', Utils::textDir( 'ar' ) );
@@ -223,23 +228,45 @@ class UtilsTest extends CoreTestAbstract
 
     public function testChain()
     {
-        config( ['cms.locales' => []] );
+        config( ['cms.locales' => 'de,de-CH,zh,zh-Hant,zh-Hant-TW', 'app.locale' => 'en'] );
 
+        // the first language is the default one, not the application locale
+        $this->assertEquals( 'de', Utils::defaultLocale() );
         $this->assertEquals( ['de'], Utils::chain( 'de' ) );
         $this->assertEquals( ['de-CH', 'de'], Utils::chain( 'de-CH' ) );
         $this->assertEquals( ['zh-Hant-TW', 'zh-Hant', 'zh'], Utils::chain( 'zh-Hant-TW' ) );
         $this->assertEquals( [], Utils::chain( '' ) );
 
-        config( ['cms.translate.chains' => ['lb' => ['de', 'fr', "x'y"], 'de-CH' => []]] );
+        // the application locale is used without valid languages
+        config( ['cms.locales' => 'X Y', 'app.locale' => 'fr'] );
+
+        try {
+            $this->assertEquals( ['fr'], Utils::locales() );
+            $this->assertEquals( 'fr', Utils::defaultLocale() );
+            $this->assertEquals( ['de-CH'], Utils::chain( 'de-CH' ) );
+        } finally {
+            config( ['app.locale' => 'en'] );
+        }
+
+        // entries with fallback languages replace the derived ones, others keep them
+        config( ['cms.locales' => "de,fr,lb:de|fr|x'y,de-CH:"] );
 
         $this->assertEquals( ['lb', 'de', 'fr'], Utils::chain( 'lb' ) );
+        $this->assertEquals( ['de-CH', 'de'], Utils::chain( 'de-CH' ) );
+
+        // invalid, duplicate and self references are skipped
+        config( ['cms.locales' => ' de , fr,lb: fr|lb|fr|de,lb:it,X Y,de-CH:it'] );
+        $this->assertEquals( ['de', 'fr', 'lb', 'de-CH'], Utils::locales() );
+        $this->assertEquals( ['lb', 'fr', 'de'], Utils::chain( 'lb' ) );
+
+        // listed fallback languages replace the derived ones even if they are skipped
         $this->assertEquals( ['de-CH'], Utils::chain( 'de-CH' ) );
     }
 
 
     public function testText()
     {
-        config( ['cms.locales' => []] );
+        config( ['cms.locales' => 'de,de-CH'] );
 
         $this->assertEquals( 'Hallo', Utils::text( (object) ['de' => 'Hallo'], 'de-CH' ) );
         $this->assertEquals( 'Hallo', Utils::text( ['de' => 'Hallo'], 'de' ) );
@@ -252,12 +279,12 @@ class UtilsTest extends CoreTestAbstract
     public function testChainLocales()
     {
         // fallback languages which aren't configured are skipped, the language itself is kept
-        config( ['cms.locales' => ['en', 'de', 'zh-Hant-TW', 'zh']] );
+        config( ['cms.locales' => 'en,de,zh-Hant-TW,zh'] );
 
         $this->assertEquals( ['de-CH', 'de'], Utils::chain( 'de-CH' ) );
         $this->assertEquals( ['zh-Hant-TW', 'zh'], Utils::chain( 'zh-Hant-TW' ) );
 
-        config( ['cms.translate.chains' => ['lb' => ['fr', 'de']]] );
+        config( ['cms.locales' => 'en,de,lb:fr|de'] );
         $this->assertEquals( ['lb', 'de'], Utils::chain( 'lb' ) );
     }
 

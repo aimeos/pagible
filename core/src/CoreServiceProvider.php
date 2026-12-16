@@ -38,7 +38,7 @@ class CoreServiceProvider extends Provider
             $basedir . '/config/cms.php' => config_path( 'cms.php' ),
         ], 'cms-config' );
 
-        // valid language codes and the ones from "cms.locales" (or any valid one if none are configured)
+        // valid language codes and the ones from "cms.locales"
         Validator::extend( 'cms_lang', fn( $attribute, $value ) => is_string( $value ) && Utils::isValidLang( $value ),
             'The :attribute must be a valid language code.' );
         Validator::extend( 'cms_locale', fn( $attribute, $value ) => is_string( $value ) && Utils::isLocale( $value ),
@@ -119,6 +119,20 @@ class CoreServiceProvider extends Provider
         // Watch::listen() above. Warnings fall back to the default log channel when
         // no cms.watch.channel is configured.
         Event::listen( [PermissionChanged::class, SettingsSaved::class], [LogListener::class, 'handle'] );
+
+        // external search engines index the pages for the languages falling back to their variants
+        Event::listen( SettingsSaved::class, function( SettingsSaved $event ) {
+            if( in_array( 'cms.locales', [...$event->saved, ...$event->reset], true ) && Scout::usesExternalSearch() )
+            {
+                try {
+                    // reindexing all pages takes too long for the request saving the settings
+                    Jobs\IndexPages::dispatch( Tenancy::value() );
+                } catch( \Throwable $e ) {
+                    // the saved settings stay valid, "php artisan cms:index" reindexes the pages
+                    report( $e );
+                }
+            }
+        } );
     }
 
 
@@ -166,6 +180,14 @@ class CoreServiceProvider extends Provider
      */
     protected function settings() : void
     {
+        // each fallback language adds a join to the page queries
+        $langs = 50;
+        $fallbacks = 3;
+
+        // the lookahead limits the length of each code like Utils::isValidLang()
+        $code = '(?=[^,:|]{1,' . Utils::LANGLEN . '}([,:|]|$))' . Utils::LANGCHECK;
+        $entry = $code . '(:' . $code . '(\\|' . $code . '){0,' . ( $fallbacks - 1 ) . '})?';
+
         Settings::register( 'core', [
             'cms.navdepth' => [
                 'type' => 'number',
@@ -174,7 +196,16 @@ class CoreServiceProvider extends Provider
                 'min' => 1,
                 'max' => 4,
             ],
-            'cms.translate.fallback' => [
+            'cms.locales' => [
+                'type' => 'string',
+                'label' => 'Languages',
+                'hint' => 'Comma separated language codes, the first one is used for new pages. Fallback languages follow after a colon, e.g. en,de,lb:de|fr',
+                'pattern' => '^' . $entry . '(,' . $entry . '){0,' . ( $langs - 1 ) . '}$',
+                'required' => true,
+                // languages and fallback languages with their separators
+                'max' => $langs * ( $fallbacks + 1 ) * ( Utils::LANGLEN + 1 ),
+            ],
+            'cms.locales-mode' => [
                 'type' => 'select',
                 'label' => 'Missing translations',
                 'hint' => 'Pages without variant in the current language are hidden or shown in their source language',

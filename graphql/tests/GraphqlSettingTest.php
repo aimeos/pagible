@@ -23,7 +23,10 @@ class GraphqlSettingTest extends GraphqlTestAbstract
         $this->bootRefreshesSchemaCache();
 
         config( ['cms.navdepth' => 3, 'cms.test.token' => 'global-secret'] );
-        Settings::register( 'test', ['cms.test.token' => ['type' => 'string', 'secret' => true]] );
+        Settings::register( 'test', [
+            'cms.test.token' => ['type' => 'string', 'secret' => true],
+            'cms.test.group' => ['type' => 'composite', 'fields' => ['name' => ['type' => 'string']]],
+        ] );
 
         $this->user = \App\Models\User::create( [
             'name' => 'Test editor',
@@ -82,6 +85,20 @@ class GraphqlSettingTest extends GraphqlTestAbstract
         $this->assertStringNotContainsString( 'tenant-secret', $response->getContent() );
         $this->assertSame( 4, Settings::get( 'cms.navdepth' ) );
         $this->assertSame( 'tenant-secret', Settings::get( 'cms.test.token' ) );
+    }
+
+
+    public function testSaveSettingsNested(): void
+    {
+        // nested JSON objects are decoded as stdClass by the JSON scalar
+        $response = $this->actingAs( $this->user )->graphQL( '
+            mutation($input: JSON!) {
+                saveCmsSettings(input: $input) { key }
+            }
+        ', ['input' => json_encode( ['cms.test.group' => ['name' => 'test']] )] );
+
+        $this->assertNull( $response->json( 'errors' ), $response->getContent() );
+        $this->assertSame( ['name' => 'test'], Settings::get( 'cms.test.group' ) );
     }
 
 

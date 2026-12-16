@@ -10,6 +10,9 @@ namespace Tests;
 use Aimeos\Cms\Events\SettingsSaved;
 use Aimeos\Cms\Exceptions\InvalidInputException;
 use Aimeos\Cms\Exceptions\PermissionException;
+use Aimeos\Cms\Jobs\IndexModels;
+use Aimeos\Cms\Jobs\IndexPages;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Setting;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Settings;
@@ -21,6 +24,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 
 
 class SettingsTest extends CoreTestAbstract
@@ -73,7 +77,7 @@ class SettingsTest extends CoreTestAbstract
     {
         $core = array_filter( Settings::describe(), fn( $item ) => $item['group'] === 'core' );
 
-        $this->assertEquals( ['cms.navdepth', 'cms.translate.fallback', 'cms.image.quality'], array_values( array_column( $core, 'key' ) ) );
+        $this->assertEquals( ['cms.navdepth', 'cms.locales', 'cms.locales-mode', 'cms.image.quality'], array_values( array_column( $core, 'key' ) ) );
         $this->assertEquals( 'number', Settings::field( 'cms.navdepth' )['type'] );
         $this->assertNull( Settings::field( 'cms.db' ) );
     }
@@ -131,10 +135,10 @@ class SettingsTest extends CoreTestAbstract
         Event::fake( [SettingsSaved::class] );
         config( ['cms.navdepth' => 3, 'cms.watch.channel' => 'cms'] );
 
-        Settings::save( ['cms.navdepth' => '4', 'cms.translate.fallback' => 'source'], $this->actor() );
+        Settings::save( ['cms.navdepth' => '4', 'cms.locales-mode' => 'source'], $this->actor() );
 
         $this->assertSame( 4, Settings::get( 'cms.navdepth' ) );
-        $this->assertSame( 'source', Settings::get( 'cms.translate.fallback' ) );
+        $this->assertSame( 'source', Settings::get( 'cms.locales-mode' ) );
         $this->assertTrue( Settings::overridden( 'cms.navdepth' ) );
         $this->assertEquals( 'editor@testbench', Setting::where( 'key', 'cms.navdepth' )->value( 'editor' ) );
 
@@ -142,7 +146,7 @@ class SettingsTest extends CoreTestAbstract
 
         $this->assertSame( 3, Settings::get( 'cms.navdepth' ) );
         $this->assertFalse( Settings::overridden( 'cms.navdepth' ) );
-        $this->assertSame( 'source', Settings::get( 'cms.translate.fallback' ) );
+        $this->assertSame( 'source', Settings::get( 'cms.locales-mode' ) );
 
         Event::assertDispatched( SettingsSaved::class, fn( SettingsSaved $e ) => $e->reset === ['cms.navdepth'] && $e->tenant === 'test' );
         // the saving user is the actor, not the authenticated one
@@ -171,7 +175,7 @@ class SettingsTest extends CoreTestAbstract
             ['cms.navdepth' => INF],
             ['cms.navdepth' => 2.5],
             ['cms.navdepth' => '2.5'],
-            ['cms.translate.fallback' => 'other'],
+            ['cms.locales-mode' => 'other'],
             ['cms.image.quality' => 5],
             ['cms.test.service' => 'string'],
             ['cms.test.service' => ['provider' => 'unknown']],
@@ -388,18 +392,96 @@ class SettingsTest extends CoreTestAbstract
     }
 
 
-    public function testDefaultLocale()
+    public function testLocales()
     {
-        config( ['cms.locales' => ['de', 'fr'], 'app.locale' => 'en'] );
-        $this->assertSame( 'de', Utils::defaultLocale() );
+        Settings::save( ['cms.locales' => 'fr,lb:fr|de,de,de-CH,it'], $this->actor() );
 
-        config( ['cms.locales' => ['en', 'de'], 'app.locale' => 'de'] );
-        $this->assertSame( 'de', Utils::defaultLocale() );
+        $this->assertSame( 'fr,lb:fr|de,de,de-CH,it', Settings::get( 'cms.locales' ) );
+        $this->assertEquals( ['fr', 'lb', 'de', 'de-CH', 'it'], Utils::locales() );
+        $this->assertSame( 'fr', Utils::defaultLocale() );
+        $this->assertEquals( ['lb', 'fr', 'de'], Utils::chain( 'lb' ) );
+        $this->assertEquals( ['de-CH', 'de'], Utils::chain( 'de-CH' ) );
+        $this->assertTrue( Utils::isLocale( 'lb' ) );
+        $this->assertFalse( Utils::isLocale( 'en' ) );
+    }
 
-        config( ['cms.locales' => [], 'app.locale' => 'en'] );
-        $this->assertSame( 'en', Utils::defaultLocale() );
 
-        config( ['cms.locales' => ['en', 'de', 'fr']] );
+    public function testLocalesTenant()
+    {
+        Settings::save( ['cms.locales' => 'fr,de'], $this->actor() );
+
+        // the tenant languages don't leak into other tenants
+        Tenancy::valueUsing( fn() => 'other' );
+        $this->assertEquals( ['en', 'de', 'fr'], Utils::locales() );
+    }
+
+
+    public function testLocalesIgnored()
+    {
+        // duplicate languages, the language itself and unlisted fallback languages are skipped
+        Settings::save( ['cms.locales' => 'fr,lb:lb|it|de,de,fr'], $this->actor() );
+
+        $this->assertEquals( ['fr', 'lb', 'de'], Utils::locales() );
+        $this->assertEquals( ['lb', 'de'], Utils::chain( 'lb' ) );
+    }
+
+
+    public function testLocalesInvalid()
+    {
+        $invalid = [
+            '',
+            ['en'],
+            'EN',
+            'en,',
+            'en, de',
+            'en,de:',
+            'en:de|fr|it|es,de,fr,it,es',
+            str_repeat( 'a', 11 ),
+            str_repeat( 'en,', 50 ) . 'en',
+            'zh-Hant-TWX,de',
+            'en,lb:zh-Hant-TWX',
+        ];
+
+        foreach( $invalid as $value )
+        {
+            try {
+                Settings::save( ['cms.locales' => $value], $this->actor() );
+                $this->fail( 'Saved invalid languages: ' . json_encode( $value ) );
+            } catch( InvalidInputException $e ) {
+                $this->assertSame( 0, Setting::count() );
+            }
+        }
+    }
+
+
+    public function testLocalesReindex()
+    {
+        $page = Permission::system( fn() => \Aimeos\Cms\Facades\Pages::add( ['lang' => 'en', 'name' => 'Home', 'path' => ''] ) );
+        $scout = config( 'scout' );
+        config( ['scout.driver' => 'meilisearch', 'scout.queue' => ['connection' => 'database', 'queue' => 'scout']] );
+        Queue::fake();
+
+        try {
+            Settings::save( ['cms.navdepth' => 2], $this->actor() );
+            Queue::assertNothingPushed();
+
+            // the pages are reindexed by a queued job instead of the request saving the settings
+            Settings::save( ['cms.locales' => 'en,de'], $this->actor() );
+            Queue::assertNotPushed( IndexModels::class );
+
+            // only one job per tenant waits in the queue
+            Settings::save( ['cms.locales' => 'en,fr'], $this->actor() );
+
+            $jobs = Queue::pushed( IndexPages::class );
+            $this->assertCount( 1, $jobs );
+            $this->assertSame( 'database', $jobs->first()->connection );
+            $this->assertSame( 'scout', $jobs->first()->queue );
+
+            unserialize( serialize( $jobs->first() ) )->handle();
+            Queue::assertPushed( IndexModels::class, fn( IndexModels $job ) => $job->model === PageView::class && in_array( (string) $page->id, $job->ids, true ) );
+        } finally {
+            config( ['scout' => $scout] );
+        }
     }
 
 

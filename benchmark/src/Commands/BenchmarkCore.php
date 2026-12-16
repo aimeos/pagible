@@ -258,7 +258,7 @@ class BenchmarkCore extends Command
 
         // translations are only allowed into configured languages
         $locales = config( 'cms.locales' );
-        config( ['cms.locales' => array_unique( [...(array) $locales, $lang] )] );
+        config( ['cms.locales' => in_array( $lang, Utils::locales(), true ) ? $locales : $locales . ',' . $lang] );
 
         try {
             Permission::system( fn() => $this->variantBenchmarks( $root, $domain, $tries, $lang, $translated, $missing ) );

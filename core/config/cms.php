@@ -152,14 +152,35 @@ return [
     |
     | The list of supported locales for the content. This is used to generate
     | the locale switcher in the admin panel and to validate the locale of the
-    | pages and elements. The application locale is the default locale for the
-    | content if it's in the list, otherwise the first one. Only the application
-    | locale is used by default, so single-language sites don't show any
-    | translation features. Add more locales as comma separated list, e.g.
-    | CMS_LOCALES="en,de,fr".
+    | pages and elements. The first locale is the default locale for new
+    | content, the application locale is used if the list is empty. Only the
+    | application locale is used by default, so single-language sites don't
+    | show any translation features. Add more locales as comma separated
+    | list, e.g. CMS_LOCALES="en,de,fr".
+    |
+    | Fallback languages follow after a colon, e.g. "en,de,lb:de|fr", see the
+    | README for details.
+    |
+    | Tenants can change the locales in the settings panel, which reindexes
+    | the pages in a queued job. External search engines should use
+    | SCOUT_QUEUE=true then, so large sites don't exceed the job timeout.
+    | Run "php artisan cms:index" after changing the locales here.
     |
     */
-    'locales' => explode( ',', env( 'CMS_LOCALES', env( 'APP_LOCALE', 'en' ) ) ),
+    'locales' => env( 'CMS_LOCALES', env( 'APP_LOCALE', 'en' ) ),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Locales mode
+    |--------------------------------------------------------------------------
+    |
+    | How menus, breadcrumbs and page lists show pages without a visible
+    | variant in the current language or its fallback languages: "hide"
+    | leaves them out together with their sub-pages, "source" shows them with
+    | the name and URL of their source language variant.
+    |
+    */
+    'locales-mode' => env( 'CMS_LOCALES_FALLBACK', 'hide' ),
 
     /*
     |--------------------------------------------------------------------------
@@ -217,29 +238,6 @@ return [
     'queue' => [
         'connection' => env( 'CMS_QUEUE_CONNECTION' ),
         'name' => env( 'CMS_QUEUE' ),
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Translations
-    |--------------------------------------------------------------------------
-    |
-    | How menus, breadcrumbs and page lists show pages without a visible
-    | variant in the current language: "hide" leaves them out together with
-    | their sub-pages, "source" shows them with the name and URL of their
-    | source language variant.
-    |
-    | In "source" mode and for editors, regional languages show the variant
-    | of their parent language before the source variant, e.g. "de-CH" uses
-    | "de". The "chains" setting replaces these fallback languages, e.g.
-    | ['de-CH' => ['de'], 'lb' => ['de', 'fr']]. Languages not listed in
-    | "locales" are skipped. Each fallback language adds a join to the page
-    | queries, so keep the chains short.
-    |
-    */
-    'translate' => [
-        'fallback' => env( 'CMS_TRANSLATE_FALLBACK', 'hide' ),
-        'chains' => [],
     ],
 
     /*

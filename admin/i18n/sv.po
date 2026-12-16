@@ -2048,6 +2048,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Språk"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Kommaseparerade språkkoder, den första används för nya sidor. Reservspråk "
+"följer efter ett kolon, t.ex. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Navigeringsdjup"
@@ -2293,6 +2301,28 @@ msgstr "Inga matchande inställningar"
 
 msgid "Reset to default"
 msgstr "Återställ till standard"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Språket används två gånger"
+
+#~ msgid "Language code"
+#~ msgstr "Språkkod"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Reservspråk"
+
+#~ msgid "Move up"
+#~ msgstr "Flytta upp"
+
+#~ msgid "Move down"
+#~ msgstr "Flytta ner"
+
+#~ msgid "Add language"
+#~ msgstr "Lägg till språk"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Innehållets språk, det första används för nya sidor"
 
 #~ msgid "Used by pages"
 #~ msgstr "Används av sidor"

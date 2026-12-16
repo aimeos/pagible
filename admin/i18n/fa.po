@@ -2055,6 +2055,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "زبان‌ها"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"کدهای زبان جداشده با ویرگول، اولی برای صفحات جدید استفاده می‌شود. زبان‌های "
+"جایگزین پس از دونقطه می‌آیند، مثلاً en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "عمق ناوبری"
@@ -2300,6 +2308,28 @@ msgstr "تنظیمات منطبقی وجود ندارد"
 
 msgid "Reset to default"
 msgstr "بازنشانی به پیش‌فرض"
+
+#~ msgid "Language is used twice"
+#~ msgstr "زبان دو بار استفاده شده است"
+
+#~ msgid "Language code"
+#~ msgstr "کد زبان"
+
+#~ msgid "Fallback languages"
+#~ msgstr "زبان‌های جایگزین"
+
+#~ msgid "Move up"
+#~ msgstr "انتقال به بالا"
+
+#~ msgid "Move down"
+#~ msgstr "انتقال به پایین"
+
+#~ msgid "Add language"
+#~ msgstr "افزودن زبان"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "زبان‌های محتوا، اولی برای صفحات جدید استفاده می‌شود"
 
 #~ msgid "Used by pages"
 #~ msgstr "استفاده‌شده در صفحات"

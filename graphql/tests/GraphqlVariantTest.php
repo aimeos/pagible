@@ -218,15 +218,18 @@ class GraphqlVariantTest extends GraphqlTestAbstract
 
     public function testAddPageDefaultLanguage()
     {
-        config( ['app.locale' => 'de'] );
+        $locales = config( 'cms.locales' );
+        config( ['cms.locales' => 'de,en'] );
 
-        $response = $this->actingAs( $this->user )->graphQL( '
-            mutation {
-                addPage(input: {name: "Default", path: "default-lang"}) { id lang source }
-            }
-        ' )->assertGraphQLErrorFree();
-
-        config( ['app.locale' => 'en'] );
+        try {
+            $response = $this->actingAs( $this->user )->graphQL( '
+                mutation {
+                    addPage(input: {name: "Default", path: "default-lang"}) { id lang source }
+                }
+            ' )->assertGraphQLErrorFree();
+        } finally {
+            config( ['cms.locales' => $locales] );
+        }
 
         $this->assertEquals( 'de', $response->json( 'data.addPage.lang' ) );
         $this->assertEquals( 'de', $response->json( 'data.addPage.source' ) );
@@ -571,7 +574,7 @@ class GraphqlVariantTest extends GraphqlTestAbstract
     public function testPageTranslationStates()
     {
         $locales = config( 'cms.locales' );
-        config( ['cms.locales' => ['en', 'de', 'fr']] );
+        config( ['cms.locales' => 'en,de,fr'] );
 
         try
         {

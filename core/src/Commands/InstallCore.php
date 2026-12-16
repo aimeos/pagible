@@ -61,6 +61,38 @@ class InstallCore extends Command
 
 
     /**
+     * Converts the former language entries of the CMS configuration.
+     *
+     * "locales" was an array and is a comma separated string now, "translate.fallback" has been
+     * replaced by "locales-mode" and "translate.chains" by the fallback languages in "locales".
+     * Entries which can't be converted safely are reported to be changed manually.
+     *
+     * @param string $content Content of the configuration file
+     * @param string $filename Name of the configuration file
+     * @return string Updated content
+     */
+    protected function locales( string $content, string $filename ) : string
+    {
+        $pattern = "/^(?<indent>[ \t]*)'locales'[ \t]*=>[ \t]*explode\([ \t]*','[ \t]*,[ \t]*(?<value>.+?)[ \t]*\)[ \t]*,[ \t]*$/m";
+        $content = (string) preg_replace( $pattern, "$1'locales' => $2,", $content, 1 );
+
+        if( preg_match( "/^[ \t]*'locales'[ \t]*=>[ \t]*(\[|array\(|explode\()/m", $content ) ) {
+            $this->error( "  File [$filename] contains a [locales] array, replace it by a comma separated string manually." );
+        }
+
+        // the fallback value is kept as it is, so the existing environment variable still works
+        $pattern = "/^(?<indent>[ \t]*)'translate'[ \t]*=>[ \t]*\[\s*'fallback'[ \t]*=>[ \t]*(?<value>[^\n]+?)[ \t]*,\s*'chains'[ \t]*=>[ \t]*\[\s*\][ \t]*,?\s*\][ \t]*,[ \t]*$/m";
+        $content = (string) preg_replace( $pattern, "$1'locales-mode' => $2,", $content, 1 );
+
+        if( preg_match( "/^[ \t]*'translate'[ \t]*=>/m", $content ) ) {
+            $this->error( "  File [$filename] contains a [translate] entry, move its [chains] to [locales], replace [fallback] by [locales-mode] and remove it manually." );
+        }
+
+        return $content;
+    }
+
+
+    /**
      * Updates existing CMS configuration entries.
      *
      * @return int 0 on success, 1 on failure
@@ -72,6 +104,7 @@ class InstallCore extends Command
         $result = $this->patch( $filename, function( string $content ) use ( $filename ) {
 
             $content = str_replace( 'throttle:cms-admin', 'throttle:cms-broadcast', $content );
+            $content = $this->locales( $content, $filename );
 
             if( preg_match( "/^[ \t]*'disks'[ \t]*=>/m", $content ) ) {
                 return $content;

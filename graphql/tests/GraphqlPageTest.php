@@ -433,6 +433,7 @@ class GraphqlPageTest extends GraphqlTestAbstract
     public function testPageParent()
     {
         $page = PageView::where('tag', 'article')->firstOrFail();
+        \Aimeos\Cms\Utils::locales(); // tenant settings are loaded once per request
 
         $this->expectsDatabaseQueryCount( 3 );
         $response = $this->actingAs( $this->user )->graphQL( "{
@@ -500,6 +501,7 @@ class GraphqlPageTest extends GraphqlTestAbstract
     public function testPageAncestors()
     {
         $page = PageView::where('tag', 'article')->firstOrFail();
+        \Aimeos\Cms\Utils::locales(); // tenant settings are loaded once per request
 
         $this->expectsDatabaseQueryCount( 2 );
         $response = $this->actingAs( $this->user )->graphQL( "{

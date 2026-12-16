@@ -2089,6 +2089,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Jazyky"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Kódy jazykov oddelené čiarkou, prvý sa použije pre nové stránky. Záložné "
+"jazyky nasledujú za dvojbodkou, napr. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Hĺbka navigácie"
@@ -2336,6 +2344,28 @@ msgstr "Žiadne zodpovedajúce nastavenia"
 
 msgid "Reset to default"
 msgstr "Obnoviť predvolené"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Jazyk je použitý dvakrát"
+
+#~ msgid "Language code"
+#~ msgstr "Kód jazyka"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Záložné jazyky"
+
+#~ msgid "Move up"
+#~ msgstr "Posunúť nahor"
+
+#~ msgid "Move down"
+#~ msgstr "Posunúť nadol"
+
+#~ msgid "Add language"
+#~ msgstr "Pridať jazyk"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Jazyky obsahu, prvý sa použije pre nové stránky"
 
 #~ msgid "Used by pages"
 #~ msgstr "Použité stránkami"

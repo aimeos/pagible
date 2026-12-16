@@ -169,14 +169,23 @@ class Scout
 
 
     /**
-     * Adds all pages, elements and files including the trashed ones to the search index.
+     * Adds all pages including the trashed ones to the search index.
      */
-    public static function rebuild() : void
+    public static function pages() : void
     {
         // queued Scout jobs restore pages by their page ID, which loses all variants except one
         Models\Page::withTrashed()->toBase()->select( 'id' )->chunkById( Models\Base::CHUNK, function( $rows ) {
             self::index( Models\PageView::class, $rows->pluck( 'id' )->map( strval( ... ) )->all() );
         } );
+    }
+
+
+    /**
+     * Adds all pages, elements and files including the trashed ones to the search index.
+     */
+    public static function rebuild() : void
+    {
+        self::pages();
 
         foreach( [Models\Element::class, Models\File::class] as $model ) {
             $model::makeAllSearchableQuery()->withoutGlobalScope( SoftDeletingScope::class )->searchable( 50 ); // @phpstan-ignore method.notFound

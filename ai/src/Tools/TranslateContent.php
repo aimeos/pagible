@@ -58,8 +58,8 @@ class TranslateContent extends Tool
         $v = $request->validate( [
             'texts' => 'required|array|min:1|max:50',
             'texts.*' => 'string|max:10000',
-            'to' => 'required|string|max:10|cms_lang',
-            'from' => 'nullable|string|max:10|cms_lang',
+            'to' => 'required|string|cms_lang',
+            'from' => 'nullable|string|cms_lang',
             'context' => 'nullable|string|max:30000',
         ], [
             'texts.required' => 'You must provide an array of texts to translate.',

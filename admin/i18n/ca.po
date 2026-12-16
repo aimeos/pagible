@@ -2074,6 +2074,15 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Idiomes"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Codis d'idioma separats per comes, el primer s'utilitza per a les pàgines "
+"noves. Els idiomes alternatius van després de dos punts, p. ex. en,de,lb:de|"
+"fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Profunditat de navegació"
@@ -2319,6 +2328,28 @@ msgstr "Cap configuració coincident"
 
 msgid "Reset to default"
 msgstr "Restableix al valor per defecte"
+
+#~ msgid "Language is used twice"
+#~ msgstr "L'idioma s'utilitza dues vegades"
+
+#~ msgid "Language code"
+#~ msgstr "Codi d'idioma"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Idiomes alternatius"
+
+#~ msgid "Move up"
+#~ msgstr "Mou amunt"
+
+#~ msgid "Move down"
+#~ msgstr "Mou avall"
+
+#~ msgid "Add language"
+#~ msgstr "Afegeix un idioma"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Idiomes del contingut, el primer s'utilitza per a les pàgines noves"
 
 #~ msgid "Used by pages"
 #~ msgstr "Utilitzats per pàgines"

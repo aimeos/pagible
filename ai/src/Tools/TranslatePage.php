@@ -55,7 +55,7 @@ class TranslatePage extends Tool
         $v = $request->validate( [
             'id' => 'required|string|max:36',
             'lang' => 'required|array|min:1|max:100',
-            'lang.*' => 'string|max:10|cms_lang',
+            'lang.*' => 'string|cms_lang',
         ], [
             'id.required' => 'You must specify the ID of the page to translate.',
             'lang.required' => 'You must specify an array of language codes to translate the page into, e.g., ["de", "fr"].',

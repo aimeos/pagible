@@ -53,7 +53,7 @@ class TranscribeAudio extends Tool
     {
         $v = $request->validate( [
             'file' => 'required|string|max:36',
-            'lang' => 'nullable|string|max:10|cms_lang',
+            'lang' => 'nullable|string|cms_lang',
         ], [
             'file.required' => 'You must specify the UUID of the audio file to transcribe.',
         ] );

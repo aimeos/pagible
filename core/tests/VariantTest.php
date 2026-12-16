@@ -171,7 +171,7 @@ class VariantTest extends CoreTestAbstract
     {
         $page = $this->page();
         $locales = config( 'cms.locales' );
-        config( ['cms.locales' => [...$locales, 'zh-Hant']] );
+        config( ['cms.locales' => $locales . ',zh-Hant'] );
 
         try {
             $variant = Variants::add( $page->id, 'zh-Hant', $this->user );
@@ -1231,7 +1231,7 @@ class VariantTest extends CoreTestAbstract
 
     public function testFallbackChain()
     {
-        config( ['cms.locales' => ['en', 'de', 'de-CH', 'fr']] );
+        config( ['cms.locales' => 'en,de,de-CH,fr'] );
 
         $page = $this->page();
         $parent = $this->page();
@@ -1262,14 +1262,14 @@ class VariantTest extends CoreTestAbstract
         $this->assertEquals( [$page->id => 'de-CH', $parent->id => 'de', $other->id => 'en'], $langs( PageView::fallback( 'de-CH', true )->withTrashed() ) );
 
         // configured chains replace the derived ones
-        config( ['cms.translate.chains' => ['de-CH' => ['fr']]] );
+        config( ['cms.locales' => 'en,de,de-CH:fr,fr'] );
         $this->assertEquals( [$page->id => 'en', $parent->id => 'en', $other->id => 'en'], $langs( PageView::fallback( 'de-CH' ) ) );
     }
 
 
     public function testFallbackHintSqlServer()
     {
-        config( ['cms.locales' => ['en', 'de', 'de-CH']] );
+        config( ['cms.locales' => 'en,de,de-CH'] );
 
         $sql = function( $query ) {
             $conn = $query->getConnection();
@@ -1300,7 +1300,7 @@ class VariantTest extends CoreTestAbstract
 
     public function testFallbackHintMysql()
     {
-        config( ['cms.locales' => ['en', 'de', 'de-CH']] );
+        config( ['cms.locales' => 'en,de,de-CH'] );
 
         $hinted = function( $query ) {
             $conn = $query->getConnection();
@@ -1340,7 +1340,7 @@ class VariantTest extends CoreTestAbstract
 
     public function testFallbackCountIndexMysql()
     {
-        config( ['cms.locales' => ['en', 'de', 'de-CH']] );
+        config( ['cms.locales' => 'en,de,de-CH'] );
 
         $sql = function( $query ) {
             $conn = $query->getConnection();
@@ -1360,7 +1360,7 @@ class VariantTest extends CoreTestAbstract
 
     public function testFallbackCount()
     {
-        config( ['cms.locales' => ['en', 'de', 'de-CH']] );
+        config( ['cms.locales' => 'en,de,de-CH'] );
 
         $pages = [$this->page(), $this->page(), $this->page(), $this->page(), $this->page()];
         $ids = array_map( fn( $page ) => $page->id, $pages );
@@ -1405,7 +1405,7 @@ class VariantTest extends CoreTestAbstract
 
     public function testSourceCount()
     {
-        config( ['cms.locales' => ['en', 'de']] );
+        config( ['cms.locales' => 'en,de'] );
 
         $pages = [$this->page(), $this->page(), $this->page()];
         $ids = array_map( fn( $page ) => $page->id, $pages );
@@ -1436,7 +1436,7 @@ class VariantTest extends CoreTestAbstract
 
     public function testFallbackCountRandom()
     {
-        config( ['cms.locales' => ['en', 'de', 'de-CH']] );
+        config( ['cms.locales' => 'en,de,de-CH'] );
         mt_srand( 1234 );
 
         $variants = [];
