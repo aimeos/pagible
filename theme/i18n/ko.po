@@ -2217,6 +2217,7 @@ msgstr "모든 페이지에 추가되는 사용자 정의 JavaScript 코드"
 #. burrow::*
 #. drive::*
 #. shutter::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fh"
@@ -2237,6 +2238,7 @@ msgstr "그리드"
 #. aura::*
 #. folio::*
 #. shutter::*
+#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photo"
@@ -2246,6 +2248,7 @@ msgstr "사진"
 #. axis::*
 #. drive::*
 #. shutter::*
+#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photos"
@@ -2328,6 +2331,7 @@ msgstr "이메일"
 #. feast::*
 #. shutter::*
 #. street::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fn"

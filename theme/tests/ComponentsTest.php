@@ -77,6 +77,18 @@ class ComponentsTest extends CoreTestAbstract
     }
 
 
+    public function testBreadcrumbHome()
+    {
+        $html = $this->squish( Blade::render( '<x-cms::breadcrumb :page="$page" :nav="$nav" :home="true" />', [
+            'page' => $this->node( 'page-id', 'Page', 2, 3 ),
+            'nav' => $this->nav( ancestors: [$this->node( 'root-id', 'Root', 1, 4 )] ),
+        ] ) );
+
+        $this->assertMatchesRegularExpression( '#<a role="button" href="[^"]*">Root</a>#', $html );
+        $this->assertStringContainsString( '<li>Page</li>', $html );
+    }
+
+
     public function testLanguages()
     {
         $variants = [(object) ['lang' => 'de', 'url' => '/de'], (object) ['lang' => 'en', 'url' => '/en']];

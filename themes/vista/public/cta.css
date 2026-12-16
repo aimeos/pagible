@@ -1,0 +1,87 @@
+/**
+ * Vista Theme - Call to action under a warm golden hour glow
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content[data-section] > div.cta:not(.hero) {
+    position: relative;
+    overflow: hidden;
+    color: var(--pico-color);
+    background:
+        radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--pico-primary) 25%, transparent) 0%, transparent 55%),
+        radial-gradient(ellipse at 10% 100%, color-mix(in srgb, var(--pico-secondary) 40%, transparent) 0%, transparent 50%),
+        var(--pico-card-background-color);
+}
+
+.cta .container {
+    position: relative;
+    z-index: 1;
+    max-width: 50rem !important;
+    text-align: center;
+}
+
+.cta .title {
+    margin-bottom: 1.5rem;
+    color: var(--pico-contrast-hover);
+    font-size: clamp(2.3rem, 5vw, 3.6rem);
+    text-align: center;
+}
+
+.cta .title em {
+    color: var(--pico-primary-hover);
+}
+
+.cta .title::before {
+    margin-inline: auto;
+    background-color: var(--pico-primary-background);
+}
+
+.cta .cms-text {
+    max-width: 38rem;
+    margin-inline: auto;
+    color: var(--pico-color);
+    font-size: 1.15rem;
+}
+
+.cta .cms-text :is(p, li) {
+    color: inherit;
+}
+
+.cta .cms-text a {
+    color: var(--pico-contrast);
+    text-decoration-color: var(--pico-primary);
+}
+
+.cta .cms-text > :last-child {
+    margin-bottom: 0;
+}
+
+.cta .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.cta .btn {
+    margin: 0;
+    border-color: var(--pico-contrast-border);
+    color: var(--pico-contrast);
+    background: transparent;
+}
+
+.cta .btn:first-child {
+    border-color: var(--pico-primary-border);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+}
+
+.cta .btn:hover,
+.cta .btn:focus-visible,
+.cta .btn:first-child:hover,
+.cta .btn:first-child:focus-visible {
+    border-color: var(--pico-contrast-border);
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast-background);
+}

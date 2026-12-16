@@ -1,0 +1,196 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: lt\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Trip cover"
+msgstr "Kelionės viršelis"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen photo opening a trip with headline, place and travel date"
+msgstr "Visą ekraną užimanti nuotrauka, pradedanti kelionę su antrašte, vieta ir kelionės data"
+
+#. content.cover.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown full screen, choose a wide one with a calm lower part"
+msgstr "Nuotrauka rodoma visame ekrane, pasirinkite plačią nuotrauką su ramia apatine dalimi"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the trip, e.g. Two weeks on the Lofoten, the page title if empty"
+msgstr "Kelionės antraštė, pvz., Dvi savaitės Lofotenuose, jei tuščia – puslapio pavadinimas"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Vieta"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fh"
+msgid "Where you have been, e.g. Lofoten, Norway"
+msgstr "Kur buvote, pvz., Lofotenai, Norvegija"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Data"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fh"
+msgid "First day of the trip, shown as month and year and used to sort the trips"
+msgstr "Pirmoji kelionės diena, rodoma kaip mėnuo ir metai ir naudojama kelionėms rikiuoti"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional short introduction below the headline"
+msgstr "Neprivalomas trumpas įvadas po antrašte"
+
+#. content.photos
+#: schema.json
+msgctxt "st"
+msgid "Photos"
+msgstr "Nuotraukos"
+
+#. content.photos
+#: schema.json
+msgctxt "sd"
+msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Visos kelionės nuotraukos eilutėse, išlaikant jų formą, kaip vienodi kvadratai arba viena po kita, atsidaro per visą ekraną su skaidrių demonstracija"
+
+#. content.photos.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the photos, e.g. the day or place"
+msgstr "Neprivaloma antraštė virš nuotraukų, pvz., diena ar vieta"
+
+#. content.photos.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional text shown below the headline"
+msgstr "Neprivalomas tekstas po antrašte"
+
+#. content.photos.files
+#: schema.json
+msgctxt "fh"
+msgid "Add as many photos as you like, their descriptions are shown as captions"
+msgstr "Pridėkite tiek nuotraukų, kiek norite, jų aprašymai rodomi kaip antraštės"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "fh"
+msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
+msgstr "Eilutės išlaiko nuotraukų formą, kvadratai jas vienodai apkerpa, o didelis rodo vieną nuotrauką po kitos"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Rows"
+msgstr "Eilutės"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Squares"
+msgstr "Kvadratai"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Large"
+msgstr "Didelis"
+
+#. content.trips
+#: schema.json
+msgctxt "st"
+msgid "Trip overview"
+msgstr "Kelionių apžvalga"
+
+#. content.trips
+#: schema.json
+msgctxt "sd"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Pateikiamas kelionių puslapių sąrašas po puslapiu kartu su jų viršelio nuotrauka, vieta, data ir nuotraukų skaičiumi, naujos kelionės atsiranda automatiškai. Nukopijuokite kelionės puslapį, kad pradėtumėte naują kelionę su viršeliu ir nuotraukomis"
+
+#. content.trips.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trips"
+msgstr "Neprivaloma antraštė virš kelionių"
+
+#. content.trips.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the trips, by travel date or by position in the page tree"
+msgstr "Kelionių tvarka pagal kelionės datą arba vietą puslapių medyje"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Latest trips"
+msgstr "Naujausios kelionės"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest trips"
+msgstr "Seniausios kelionės"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "vista::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-font-family-display
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for the headlines"
+msgstr "Kableliais atskirtas šriftų, naudojamų antraštėms, sąrašas"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fn"
+msgid "--pico-muted-color"
+msgstr "Prislopinto teksto spalva"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fh"
+msgid "Color of less important texts like places, dates and captions"
+msgstr "Mažiau svarbių tekstų, pvz., vietų, datų ir paveikslėlių aprašų, spalva"
+
+#. config.theme.--pico-background-color
+#: schema.json
+msgctxt "fh"
+msgid "Background color of the pages, cards and fields are derived from it"
+msgstr "Puslapių fono spalva, kortelės ir laukai išvedami iš jos"
+
+#. config.theme.--pico-contrast
+#: schema.json
+msgctxt "fh"
+msgid "Color of headlines, buttons and texts on photos"
+msgstr "Antraščių, mygtukų ir tekstų ant nuotraukų spalva"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color of links, highlights and focus rings"
+msgstr "Nuorodų, paryškinimų ir fokuso rėmelių akcento spalva"
+
+#. config.theme.--pico-border-radius
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 0.375rem or 0 for sharp corners"
+msgstr "Kampų suapvalinimas kaip CSS ilgis, pvz., 0.375rem arba 0 aštriems kampams"

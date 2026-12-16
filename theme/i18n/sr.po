@@ -2217,6 +2217,7 @@ msgstr "Прилагођени JavaScript код додат на све стра
 #. burrow::*
 #. drive::*
 #. shutter::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fh"
@@ -2237,6 +2238,7 @@ msgstr ""
 #. aura::*
 #. folio::*
 #. shutter::*
+#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photo"
@@ -2246,6 +2248,7 @@ msgstr "Фото"
 #. axis::*
 #. drive::*
 #. shutter::*
+#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photos"
@@ -2328,6 +2331,7 @@ msgstr "е-пошта"
 #. feast::*
 #. shutter::*
 #. street::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fn"

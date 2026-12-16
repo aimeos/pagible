@@ -72,6 +72,7 @@ jobs:
           - { package: themes/burrow, repo: pagible-themes-burrow }
           - { package: themes/shutter, repo: pagible-themes-shutter }
           - { package: themes/album, repo: pagible-themes-album }
+          - { package: themes/vista, repo: pagible-themes-vista }
     steps:
       - uses: actions/checkout@v5
 

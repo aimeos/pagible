@@ -1,0 +1,39 @@
+/**
+ * Vista Theme - Deferred styles for content
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.caption:not(:empty) {
+    max-width: 60rem;
+    margin: 0.75rem auto;
+    color: var(--pico-muted-color);
+    font-size: 0.8rem;
+    font-style: italic;
+}
+
+pre:has(code[class*="language-"]),
+pre:has(> code) {
+    padding: 2rem;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-code-background-color);
+}
+
+.cms-content table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.cms-content th,
+.cms-content td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    vertical-align: middle;
+}
+
+.cms-content th {
+    color: var(--pico-contrast);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}

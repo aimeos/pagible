@@ -1,0 +1,380 @@
+/**
+ * Vista Theme - Dark gallery design for holiday photos with golden hour accents
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+:root[data-theme=dark] {
+    --pico-font-family-sans-serif: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --pico-font-family-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --pico-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --pico-nav-breadcrumb-divider: '/';
+    --pico-block-spacing-vertical: 0;
+    --pico-nav-element-spacing-horizontal: 0.5rem;
+    --pico-nav-element-spacing-vertical: 0.75rem;
+    --pico-border-radius: 0.375rem;
+    /* Base colors set in the theme settings, all others are derived from them */
+    --pico-color: #D6D2CA;
+    --pico-muted-color: #9C978E;
+    --pico-background-color: #0B0C0E;
+    --pico-contrast: #F4F1EA;
+    --pico-primary: #E9A55C;
+    --pico-text-selection-color: color-mix(in srgb, var(--pico-primary) 25%, transparent);
+    --pico-muted-border-color: color-mix(in srgb, var(--pico-background-color) 88%, var(--pico-contrast));
+    --pico-muted-background-color: color-mix(in srgb, var(--pico-background-color) 95%, var(--pico-contrast));
+    --pico-card-background-color: color-mix(in srgb, var(--pico-background-color) 95%, var(--pico-contrast));
+    --pico-card-sectioning-background-color: color-mix(in srgb, var(--pico-background-color) 97%, var(--pico-contrast));
+    --pico-card-box-shadow: 0 1.5rem 3rem -1.5rem #000000CC;
+    --pico-contrast-border: var(--pico-contrast);
+    --pico-contrast-background: var(--pico-contrast);
+    --pico-contrast-underline: var(--pico-contrast);
+    --pico-contrast-hover: color-mix(in srgb, var(--pico-contrast) 50%, #FFFFFF);
+    --pico-contrast-hover-border: var(--pico-contrast-hover);
+    --pico-contrast-hover-background: var(--pico-contrast-hover);
+    --pico-contrast-hover-underline: var(--pico-contrast-hover);
+    --pico-contrast-focus: color-mix(in srgb, var(--pico-contrast) 20%, transparent);
+    --pico-contrast-inverse: var(--pico-background-color);
+    --pico-primary-background: var(--pico-primary);
+    --pico-primary-border: var(--pico-primary);
+    --pico-primary-underline: color-mix(in srgb, var(--pico-primary) 40%, transparent);
+    --pico-primary-hover: color-mix(in srgb, var(--pico-primary) 75%, #FFFFFF);
+    --pico-primary-hover-background: var(--pico-primary-hover);
+    --pico-primary-hover-border: var(--pico-primary-hover);
+    --pico-primary-hover-underline: var(--pico-primary-hover);
+    --pico-primary-focus: color-mix(in srgb, var(--pico-primary) 35%, transparent);
+    --pico-primary-inverse: var(--pico-background-color);
+    --pico-secondary: color-mix(in srgb, var(--pico-muted-color) 60%, var(--pico-contrast));
+    --pico-secondary-background: var(--pico-secondary);
+    --pico-secondary-border: var(--pico-secondary);
+    --pico-secondary-underline: color-mix(in srgb, var(--pico-secondary) 40%, transparent);
+    --pico-secondary-hover: var(--pico-contrast);
+    --pico-secondary-hover-background: var(--pico-contrast);
+    --pico-secondary-hover-border: var(--pico-contrast);
+    --pico-secondary-hover-underline: var(--pico-contrast);
+    --pico-secondary-focus: color-mix(in srgb, var(--pico-secondary) 35%, transparent);
+    --pico-secondary-inverse: var(--pico-background-color);
+    --pico-h1-color: var(--pico-contrast);
+    --pico-h2-color: var(--pico-contrast);
+    --pico-h3-color: var(--pico-contrast);
+    --pico-h4-color: var(--pico-contrast);
+    --pico-h5-color: var(--pico-color);
+    --pico-h6-color: var(--pico-muted-color);
+    --pico-box-shadow: 0 1.5rem 3rem -1.5rem #000000CC;
+    --pico-dropdown-color: var(--pico-color);
+    --pico-dropdown-border-color: var(--pico-muted-border-color);
+    --pico-dropdown-background-color: var(--pico-card-background-color);
+    --pico-dropdown-hover-background-color: color-mix(in srgb, var(--pico-background-color) 91%, var(--pico-contrast));
+    --pico-dropdown-box-shadow: 0 1rem 2rem -1rem #000000CC;
+    --pico-modal-overlay-background-color: #000000CC;
+    --pico-code-background-color: color-mix(in srgb, var(--pico-background-color) 50%, #000000);
+    --pico-code-color: var(--pico-color);
+    --pico-form-element-background-color: var(--pico-card-background-color);
+    --pico-form-element-border-color: color-mix(in srgb, var(--pico-background-color) 80%, var(--pico-contrast));
+    --pico-form-element-color: var(--pico-contrast);
+    --pico-form-element-placeholder-color: color-mix(in srgb, var(--pico-muted-color) 80%, var(--pico-background-color));
+    --pico-form-element-focus-color: var(--pico-primary);
+    color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+    :host,
+    :root {
+        --pico-font-size: 1.0625rem !important;
+    }
+}
+
+body {
+    background-color: var(--pico-background-color);
+    font-family: var(--pico-font-family-sans-serif);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+    outline: 0.125rem solid var(--pico-primary);
+    outline-offset: 0.1875rem;
+}
+
+::selection {
+    background: var(--pico-text-selection-color);
+}
+
+:where(a:not([role=button]):not([role=menuitem])),
+:where(a:not([role=button]):not([role=menuitem]):visited) {
+    color: var(--pico-contrast);
+    text-decoration-color: var(--pico-primary-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+}
+
+:where(a:not([role=button]):not([role=menuitem]):hover) {
+    color: var(--pico-primary);
+    text-decoration-color: currentColor;
+}
+
+.skip-link {
+    position: fixed;
+    inset-block-start: -10rem;
+    inset-inline-start: 1rem;
+    z-index: 1000;
+    padding: 0.75rem 1.25rem;
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    inset-block-start: 1rem;
+}
+
+/* Breadcrumb as the only navigation, floating over the photo on pages starting with a trip cover */
+
+nav ol:first-of-type,
+nav ul:first-of-type,
+nav ol:last-of-type,
+nav ul:last-of-type {
+    margin: 0;
+}
+
+nav.breadcrumb {
+    padding-block-start: 1.5rem;
+    background: var(--pico-background-color);
+}
+
+nav.breadcrumb > ul {
+    max-width: 1440px;
+    margin: auto;
+    padding-inline: 1rem;
+}
+
+nav.breadcrumb li,
+nav.breadcrumb a {
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-sans-serif);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+body:has(.cms-content[data-section=main] > .vista-cover:first-child) > nav.breadcrumb {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 10;
+    padding-block-end: 2rem;
+    background: linear-gradient(color-mix(in srgb, var(--pico-background-color) 70%, transparent), transparent);
+}
+
+body:has(.cms-content[data-section=main] > .vista-cover:first-child) > nav.breadcrumb :is(li, a) {
+    color: var(--pico-contrast);
+}
+
+/* Typography: calm serif headlines with italic accents */
+
+.container {
+    max-width: 1320px !important;
+}
+
+.cms-text {
+    white-space: pre-line;
+}
+
+.cms-text :is(p, li) {
+    color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--pico-h1-color);
+    font-family: var(--pico-font-family-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+:is(h1, h2, h3, h4) em {
+    color: var(--pico-primary);
+    font-style: italic;
+}
+
+h1 {
+    font-size: clamp(2.75rem, 7vw, 6rem);
+}
+
+h2 {
+    margin-bottom: 2.5rem;
+    font-size: clamp(2rem, 4.4vw, 3.5rem);
+}
+
+/* Short golden line in front of section headlines like a horizon at sunset */
+.container > h2::before,
+.list > h2::before,
+:is(.photos-head, .trips-head) h2::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin-bottom: 1.25rem;
+    border-radius: 1px;
+    background: linear-gradient(90deg, var(--pico-primary), transparent);
+}
+
+h3 {
+    font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+    letter-spacing: -0.025em;
+}
+
+h4,
+h5,
+h6 {
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
+}
+
+.cms-text :is(h2, h3, h4) {
+    margin-top: 1.5em;
+}
+
+.cms-text :is(h2, h3, h4)::before {
+    display: none;
+}
+
+img {
+    border-radius: var(--pico-border-radius);
+}
+
+hr {
+    border-top: 1px solid var(--pico-muted-border-color);
+}
+
+mark {
+    padding: 0 0.25em;
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+}
+
+blockquote {
+    margin-inline: 0;
+    padding: 0.5rem 0 0.5rem 1.5rem;
+    border-inline-start: 2px solid var(--pico-primary);
+    color: var(--pico-contrast);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.4em;
+    font-style: italic;
+    line-height: 1.45;
+}
+
+blockquote footer {
+    margin-top: 0.75rem;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-sans-serif);
+    font-size: 0.6em;
+    font-style: normal;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* Buttons: solid light primary, outlined secondary */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    margin: 0.35rem 0;
+    padding: 0.75rem 1.6rem;
+    border: 1px solid var(--pico-contrast);
+    border-radius: 2rem;
+    color: var(--pico-contrast);
+    background: transparent;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    border-color: var(--pico-contrast);
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+    text-decoration: none;
+}
+
+.btn:first-child,
+.btn-primary {
+    border-color: var(--pico-contrast);
+    color: var(--pico-contrast-inverse);
+    background: var(--pico-contrast);
+}
+
+.btn:first-child:hover,
+.btn:first-child:focus-visible,
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    border-color: var(--pico-primary-background);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary-background);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn {
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+.file,
+.audio,
+.image,
+.video {
+    display: block;
+    max-width: 100%;
+    margin: auto;
+    text-align: center;
+}
+
+/* Quiet footer with the copyright note */
+
+body > footer.bottom {
+    margin: 0;
+    border-top: 1px solid var(--pico-muted-border-color);
+    color: var(--pico-muted-color);
+    background-color: var(--pico-background-color);
+    font-size: calc(var(--pico-font-size) * 0.85);
+}
+
+body > footer.bottom .container {
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+body > footer.bottom .copyright {
+    letter-spacing: 0.08em;
+}
+
+/* Skip rendering off-screen sections */
+
+.cms-content[data-section="main"] > * + * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--cms-content-size, 40rem);
+}

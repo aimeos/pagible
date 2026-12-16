@@ -1,0 +1,14 @@
+{
+    "All photos are protected by copyright": "جميع الصور محمية بموجب حقوق النشر",
+    ":count photo|:count photos": "لا صور (:count)|صورة واحدة (:count)|صورتان (:count)|:count صور|:count صورة|:count صورة",
+    "Enlarge photo": "تكبير الصورة",
+    "Full screen": "ملء الشاشة",
+    ":name is hidden because it has no photos yet": "الصفحة :name مخفية لأنها لا تحتوي على صور بعد",
+    "Next": "التالي",
+    "No trips below :page yet, add a subpage with a trip cover and photos for each trip": "لا توجد رحلات تحت :page بعد، أضف صفحة فرعية بغلاف رحلة وصور لكل رحلة",
+    "Pause slideshow": "إيقاف عرض الشرائح مؤقتًا",
+    "Photos": "الصور",
+    "Play slideshow": "تشغيل عرض الشرائح",
+    "Previous": "السابق",
+    "Scroll to the photos": "انتقل إلى الصور"
+}

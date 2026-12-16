@@ -1,0 +1,196 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: id\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Trip cover"
+msgstr "Sampul perjalanan"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen photo opening a trip with headline, place and travel date"
+msgstr "Foto layar penuh yang membuka sebuah perjalanan dengan judul, tempat, dan tanggal perjalanan"
+
+#. content.cover.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown full screen, choose a wide one with a calm lower part"
+msgstr "Foto ditampilkan layar penuh, pilih yang lebar dengan bagian bawah yang tenang"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the trip, e.g. Two weeks on the Lofoten, the page title if empty"
+msgstr "Judul perjalanan, mis. Dua minggu di Lofoten, judul halaman jika kosong"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Tempat"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fh"
+msgid "Where you have been, e.g. Lofoten, Norway"
+msgstr "Tempat yang Anda kunjungi, misalnya Lofoten, Norwegia"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Tanggal"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fh"
+msgid "First day of the trip, shown as month and year and used to sort the trips"
+msgstr "Hari pertama perjalanan, ditampilkan sebagai bulan dan tahun dan dipakai untuk mengurutkan perjalanan"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional short introduction below the headline"
+msgstr "Pengantar singkat opsional di bawah judul"
+
+#. content.photos
+#: schema.json
+msgctxt "st"
+msgid "Photos"
+msgstr "Foto"
+
+#. content.photos
+#: schema.json
+msgctxt "sd"
+msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Semua foto perjalanan dalam baris yang mempertahankan bentuk aslinya, sebagai kotak yang rata atau satu di bawah yang lain, terbuka dalam lightbox layar penuh dengan tayangan slide"
+
+#. content.photos.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the photos, e.g. the day or place"
+msgstr "Judul opsional yang ditampilkan di atas foto, misalnya hari atau tempat"
+
+#. content.photos.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional text shown below the headline"
+msgstr "Teks opsional yang ditampilkan di bawah judul"
+
+#. content.photos.files
+#: schema.json
+msgctxt "fh"
+msgid "Add as many photos as you like, their descriptions are shown as captions"
+msgstr "Tambahkan foto sebanyak yang Anda inginkan, deskripsinya akan ditampilkan sebagai keterangan"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "fh"
+msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
+msgstr "Baris mempertahankan bentuk foto, kotak memotongnya secara merata, dan besar menampilkan satu foto di bawah yang lain"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Rows"
+msgstr "Baris"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Squares"
+msgstr "Kotak"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Large"
+msgstr "Besar"
+
+#. content.trips
+#: schema.json
+msgctxt "st"
+msgid "Trip overview"
+msgstr "Ikhtisar perjalanan"
+
+#. content.trips
+#: schema.json
+msgctxt "sd"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Menampilkan daftar halaman perjalanan di bawah sebuah halaman beserta foto sampul, tempat, tanggal, dan jumlah foto masing-masing, perjalanan baru muncul secara otomatis. Salin halaman perjalanan untuk memulai perjalanan baru dengan sampul dan foto"
+
+#. content.trips.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trips"
+msgstr "Judul opsional yang ditampilkan di atas perjalanan"
+
+#. content.trips.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the trips, by travel date or by position in the page tree"
+msgstr "Urutan perjalanan berdasarkan tanggal perjalanan atau posisi di pohon halaman"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Latest trips"
+msgstr "Perjalanan terbaru"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest trips"
+msgstr "Perjalanan terlama"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "vista::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-font-family-display
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for the headlines"
+msgstr "Daftar font yang dipisahkan koma digunakan untuk judul-judul"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fn"
+msgid "--pico-muted-color"
+msgstr "Warna teks redup"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fh"
+msgid "Color of less important texts like places, dates and captions"
+msgstr "Warna teks yang kurang penting seperti tempat, tanggal, dan keterangan"
+
+#. config.theme.--pico-background-color
+#: schema.json
+msgctxt "fh"
+msgid "Background color of the pages, cards and fields are derived from it"
+msgstr "Warna latar halaman, kartu dan kolom diturunkan darinya"
+
+#. config.theme.--pico-contrast
+#: schema.json
+msgctxt "fh"
+msgid "Color of headlines, buttons and texts on photos"
+msgstr "Warna judul, tombol, dan teks di atas foto"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color of links, highlights and focus rings"
+msgstr "Warna aksen untuk tautan, sorotan, dan cincin fokus"
+
+#. config.theme.--pico-border-radius
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 0.375rem or 0 for sharp corners"
+msgstr "Kelengkungan sudut sebagai panjang CSS, misalnya 0.375rem atau 0 untuk sudut tajam"

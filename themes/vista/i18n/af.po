@@ -1,0 +1,196 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: af\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Trip cover"
+msgstr "Reisomslag"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen photo opening a trip with headline, place and travel date"
+msgstr "Volskermfoto wat 'n reis open met opskrif, plek en reisdatum"
+
+#. content.cover.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown full screen, choose a wide one with a calm lower part"
+msgstr "Foto wat volskerm vertoon word, kies een wat breed is met 'n rustige onderste gedeelte"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the trip, e.g. Two weeks on the Lofoten, the page title if empty"
+msgstr "Opskrif van die reis, bv. Twee weke op die Lofoten, die bladsytitel indien leeg"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Plek"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fh"
+msgid "Where you have been, e.g. Lofoten, Norway"
+msgstr "Waar jy was, bv. Lofote, Noorweë"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Datum"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fh"
+msgid "First day of the trip, shown as month and year and used to sort the trips"
+msgstr "Eerste dag van die reis, gewys as maand en jaar en gebruik om die reise te sorteer"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional short introduction below the headline"
+msgstr "Opsionele kort inleiding onder die opskrif"
+
+#. content.photos
+#: schema.json
+msgctxt "st"
+msgid "Photos"
+msgstr "Foto's"
+
+#. content.photos
+#: schema.json
+msgctxt "sd"
+msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Alle foto's van 'n reis in rye wat hul vorm behou, as egalige vierkante of een onder die ander, wat in 'n volskerm-liggies met skyfievertoning open"
+
+#. content.photos.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the photos, e.g. the day or place"
+msgstr "Opsionele opskrif bo die foto's vertoon, bv. die dag of plek"
+
+#. content.photos.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional text shown below the headline"
+msgstr "Opsionele teks onder die opskrif vertoon"
+
+#. content.photos.files
+#: schema.json
+msgctxt "fh"
+msgid "Add as many photos as you like, their descriptions are shown as captions"
+msgstr "Voeg soveel foto's by as wat jy wil, hul beskrywings word as onderskrifte vertoon"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "fh"
+msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
+msgstr "Rye behou die vorm van die foto's, vierkante sny hulle eweredig en Groot vertoon een foto onder die ander"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Rows"
+msgstr "Rye"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Squares"
+msgstr "Vierkante"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Large"
+msgstr "Groot"
+
+#. content.trips
+#: schema.json
+msgctxt "st"
+msgid "Trip overview"
+msgstr "Reisoorsig"
+
+#. content.trips
+#: schema.json
+msgctxt "sd"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Lys die reisbladsye onder 'n bladsy met hul omslagfoto, plek, datum en aantal foto's, nuwe reise verskyn outomaties. Kopieer 'n reisbladsy om 'n nuwe reis met 'n omslag en foto's te begin"
+
+#. content.trips.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trips"
+msgstr "Opsionele opskrif bo die reise vertoon"
+
+#. content.trips.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the trips, by travel date or by position in the page tree"
+msgstr "Sorteervolgorde van die reise, volgens reisdatum of volgens posisie in die bladsyboom"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Latest trips"
+msgstr "Nuutste reise"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest trips"
+msgstr "Oudste reise"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "vista::theme"
+msgstr "Tema"
+
+#. config.theme.--pico-font-family-display
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for the headlines"
+msgstr "Kommageskeide lys van lettertipes wat vir die opskrifte gebruik word"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fn"
+msgid "--pico-muted-color"
+msgstr "Gedempte teks"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fh"
+msgid "Color of less important texts like places, dates and captions"
+msgstr "Kleur van minder belangrike tekste soos plekke, datums en byskrifte"
+
+#. config.theme.--pico-background-color
+#: schema.json
+msgctxt "fh"
+msgid "Background color of the pages, cards and fields are derived from it"
+msgstr "Agtergrondkleur van die bladsye, kaarte en velde word daarvan afgelei"
+
+#. config.theme.--pico-contrast
+#: schema.json
+msgctxt "fh"
+msgid "Color of headlines, buttons and texts on photos"
+msgstr "Kleur van opskrifte, knoppies en tekste op foto's"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color of links, highlights and focus rings"
+msgstr "Aksentkleur van skakels, beklemtonings en fokusringe"
+
+#. config.theme.--pico-border-radius
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 0.375rem or 0 for sharp corners"
+msgstr "Afronding van hoeke as CSS-lengte, bv. 0.375rem of 0 vir skerp hoeke"

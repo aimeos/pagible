@@ -1,0 +1,24 @@
+/**
+ * Vista Theme - Cinematic video frame with a letterbox caption
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.video video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-background-color);
+    box-shadow: 0 2rem 4rem -2rem color-mix(in srgb, var(--pico-background-color) 60%, transparent);
+    object-fit: cover;
+}
+
+.video .caption:not(:empty) {
+    max-width: 46rem;
+    margin: 1.25rem auto 0;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-display);
+    font-style: italic;
+    text-align: center;
+}

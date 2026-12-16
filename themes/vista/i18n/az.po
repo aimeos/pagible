@@ -1,0 +1,196 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: az\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Trip cover"
+msgstr "Səyahət örtüyü"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen photo opening a trip with headline, place and travel date"
+msgstr "Başlıq, yer və səyahət tarixi ilə bir səyahəti açan tam ekran foto"
+
+#. content.cover.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown full screen, choose a wide one with a calm lower part"
+msgstr "Tam ekranda göstərilən foto, aşağı hissəsi sakit olan geniş bir foto seçin"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the trip, e.g. Two weeks on the Lofoten, the page title if empty"
+msgstr "Səyahətin başlığı, məs. Lofotendə iki həftə, boş olarsa səhifə başlığı"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Yer"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fh"
+msgid "Where you have been, e.g. Lofoten, Norway"
+msgstr "Harada olduğunuz, məs. Lofoten, Norveç"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Tarix"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fh"
+msgid "First day of the trip, shown as month and year and used to sort the trips"
+msgstr "Səyahətin ilk günü, ay və il kimi göstərilir və səyahətləri sıralamaq üçün istifadə olunur"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional short introduction below the headline"
+msgstr "Başlığın altında istəyə bağlı qısa giriş"
+
+#. content.photos
+#: schema.json
+msgctxt "st"
+msgid "Photos"
+msgstr "Fotolar"
+
+#. content.photos
+#: schema.json
+msgctxt "sd"
+msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Bir səyahətin bütün fotoları formalarını qoruyan sıralarla, bərabər kvadratlar və ya bir-birinin altında, slayd-şousu olan tam ekran görüntüləyicidə açılır"
+
+#. content.photos.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the photos, e.g. the day or place"
+msgstr "Fotoların üstündə göstərilən istəyə bağlı başlıq, məs. gün və ya yer"
+
+#. content.photos.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional text shown below the headline"
+msgstr "Başlığın altında göstərilən istəyə bağlı mətn"
+
+#. content.photos.files
+#: schema.json
+msgctxt "fh"
+msgid "Add as many photos as you like, their descriptions are shown as captions"
+msgstr "İstədiyiniz qədər foto əlavə edin, onların təsvirləri altyazı kimi göstərilir"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "fh"
+msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
+msgstr "Sıralar fotoların formasını qoruyur, kvadratlar onları bərabər kəsir və Böyük bir fotonu digərinin altında göstərir"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Rows"
+msgstr "Sıralar"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Squares"
+msgstr "Kvadratlar"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Large"
+msgstr "Böyük"
+
+#. content.trips
+#: schema.json
+msgctxt "st"
+msgid "Trip overview"
+msgstr "Səyahətlərə baxış"
+
+#. content.trips
+#: schema.json
+msgctxt "sd"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Bir səhifənin altındakı səyahət səhifələrini örtük fotosu, yer, tarix və foto sayı ilə sadalayır, yeni səyahətlər avtomatik görünür. Örtük və fotolarla yeni səyahətə başlamaq üçün səyahət səhifəsini kopyalayın"
+
+#. content.trips.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trips"
+msgstr "Səyahətlərin üstündə göstərilən istəyə bağlı başlıq"
+
+#. content.trips.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the trips, by travel date or by position in the page tree"
+msgstr "Səyahətlərin sıralanması, səyahət tarixinə və ya səhifə ağacındakı mövqeyə görə"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Latest trips"
+msgstr "Ən yeni səyahətlər"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest trips"
+msgstr "Ən köhnə səyahətlər"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "vista::theme"
+msgstr "Mövzu"
+
+#. config.theme.--pico-font-family-display
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for the headlines"
+msgstr "Başlıqlar üçün istifadə olunan vergüllə ayrılmış şrift siyahısı"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fn"
+msgid "--pico-muted-color"
+msgstr "Solğun mətn rəngi"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fh"
+msgid "Color of less important texts like places, dates and captions"
+msgstr "Yerlər, tarixlər və başlıqlar kimi daha az vacib mətnlərin rəngi"
+
+#. config.theme.--pico-background-color
+#: schema.json
+msgctxt "fh"
+msgid "Background color of the pages, cards and fields are derived from it"
+msgstr "Səhifələrin fon rəngi, kartlar və sahələr ondan törədilir"
+
+#. config.theme.--pico-contrast
+#: schema.json
+msgctxt "fh"
+msgid "Color of headlines, buttons and texts on photos"
+msgstr "Başlıqların, düymələrin və fotolar üzərindəki mətnlərin rəngi"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color of links, highlights and focus rings"
+msgstr "Keçidlər, vurğular və fokus halqaları üçün vurğu rəngi"
+
+#. config.theme.--pico-border-radius
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 0.375rem or 0 for sharp corners"
+msgstr "Künclərin CSS uzunluğu kimi yuvarlanması, məs. 0.375rem və ya iti künclər üçün 0"

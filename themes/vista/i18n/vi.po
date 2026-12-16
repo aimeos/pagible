@@ -1,0 +1,196 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: vi\n"
+
+#. content.cover
+#: schema.json
+msgctxt "st"
+msgid "Trip cover"
+msgstr "Ảnh bìa chuyến đi"
+
+#. content.cover
+#: schema.json
+msgctxt "sd"
+msgid "Full screen photo opening a trip with headline, place and travel date"
+msgstr "Ảnh toàn màn hình mở đầu một chuyến đi với tiêu đề, địa điểm và ngày đi"
+
+#. content.cover.file
+#: schema.json
+msgctxt "fh"
+msgid "Photo shown full screen, choose a wide one with a calm lower part"
+msgstr "Ảnh hiển thị toàn màn hình, hãy chọn ảnh rộng có phần dưới trông yên tĩnh"
+
+#. content.cover.title
+#: schema.json
+msgctxt "fh"
+msgid "Headline of the trip, e.g. Two weeks on the Lofoten, the page title if empty"
+msgstr "Tiêu đề chuyến đi, ví dụ Hai tuần ở Lofoten, dùng tiêu đề trang nếu để trống"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fn"
+msgid "place"
+msgstr "Địa điểm"
+
+#. content.cover.place
+#: schema.json
+msgctxt "fh"
+msgid "Where you have been, e.g. Lofoten, Norway"
+msgstr "Nơi bạn đã đến, ví dụ: Lofoten, Na Uy"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fn"
+msgid "date"
+msgstr "Ngày"
+
+#. content.cover.date
+#: schema.json
+msgctxt "fh"
+msgid "First day of the trip, shown as month and year and used to sort the trips"
+msgstr "Ngày đầu tiên của chuyến đi, hiển thị theo tháng và năm và dùng để sắp xếp các chuyến đi"
+
+#. content.cover.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional short introduction below the headline"
+msgstr "Đoạn giới thiệu ngắn, không bắt buộc, bên dưới tiêu đề"
+
+#. content.photos
+#: schema.json
+msgctxt "st"
+msgid "Photos"
+msgstr "Ảnh"
+
+#. content.photos
+#: schema.json
+msgctxt "sd"
+msgid "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow"
+msgstr "Tất cả ảnh của một chuyến đi xếp thành hàng giữ nguyên hình dạng, dưới dạng hình vuông đều nhau hoặc xếp chồng lên nhau, mở trong hộp đèn toàn màn hình kèm trình chiếu"
+
+#. content.photos.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the photos, e.g. the day or place"
+msgstr "Tiêu đề không bắt buộc hiển thị phía trên ảnh, ví dụ: ngày hoặc địa điểm"
+
+#. content.photos.text
+#: schema.json
+msgctxt "fh"
+msgid "Optional text shown below the headline"
+msgstr "Văn bản không bắt buộc hiển thị bên dưới tiêu đề"
+
+#. content.photos.files
+#: schema.json
+msgctxt "fh"
+msgid "Add as many photos as you like, their descriptions are shown as captions"
+msgstr "Thêm bao nhiêu ảnh tùy thích, phần mô tả của ảnh sẽ hiển thị dưới dạng chú thích"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "fh"
+msgid "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other"
+msgstr "Chế độ hàng giữ nguyên hình dạng ảnh, chế độ hình vuông cắt ảnh đều nhau, còn chế độ lớn hiển thị từng ảnh xếp chồng lên nhau"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Rows"
+msgstr "Hàng"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Squares"
+msgstr "Hình vuông"
+
+#. content.photos.layout
+#: schema.json
+msgctxt "op"
+msgid "Large"
+msgstr "Lớn"
+
+#. content.trips
+#: schema.json
+msgctxt "st"
+msgid "Trip overview"
+msgstr "Tổng quan chuyến đi"
+
+#. content.trips
+#: schema.json
+msgctxt "sd"
+msgid "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos"
+msgstr "Liệt kê các trang chuyến đi bên dưới một trang với ảnh bìa, địa điểm, ngày và số lượng ảnh; các chuyến đi mới sẽ tự động xuất hiện. Sao chép một trang chuyến đi để bắt đầu chuyến đi mới với ảnh bìa và ảnh"
+
+#. content.trips.title
+#: schema.json
+msgctxt "fh"
+msgid "Optional headline shown above the trips"
+msgstr "Tiêu đề không bắt buộc hiển thị phía trên các chuyến đi"
+
+#. content.trips.order
+#: schema.json
+msgctxt "fh"
+msgid "Sort order of the trips, by travel date or by position in the page tree"
+msgstr "Thứ tự các chuyến đi, theo ngày đi hoặc theo vị trí trong cây trang"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Latest trips"
+msgstr "Chuyến đi mới nhất"
+
+#. content.trips.order
+#: schema.json
+msgctxt "op"
+msgid "Oldest trips"
+msgstr "Chuyến đi cũ nhất"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "vista::theme"
+msgstr "Giao diện"
+
+#. config.theme.--pico-font-family-display
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of fonts used for the headlines"
+msgstr "Danh sách phông chữ cách nhau bằng dấu phẩy, dùng cho tiêu đề"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fn"
+msgid "--pico-muted-color"
+msgstr "Màu chữ mờ"
+
+#. config.theme.--pico-muted-color
+#: schema.json
+msgctxt "fh"
+msgid "Color of less important texts like places, dates and captions"
+msgstr "Màu của các văn bản ít quan trọng hơn như địa điểm, ngày tháng và chú thích"
+
+#. config.theme.--pico-background-color
+#: schema.json
+msgctxt "fh"
+msgid "Background color of the pages, cards and fields are derived from it"
+msgstr "Màu nền của các trang, thẻ và trường nhập được suy ra từ màu này"
+
+#. config.theme.--pico-contrast
+#: schema.json
+msgctxt "fh"
+msgid "Color of headlines, buttons and texts on photos"
+msgstr "Màu của tiêu đề, nút và chữ trên ảnh"
+
+#. config.theme.--pico-primary
+#: schema.json
+msgctxt "fh"
+msgid "Accent color of links, highlights and focus rings"
+msgstr "Màu nhấn cho liên kết, điểm nổi bật và vòng tiêu điểm"
+
+#. config.theme.--pico-border-radius
+#: schema.json
+msgctxt "fh"
+msgid "Rounding of corners as CSS length, e.g. 0.375rem or 0 for sharp corners"
+msgstr "Độ bo góc dưới dạng độ dài CSS, ví dụ: 0.375rem hoặc 0 để có góc sắc"

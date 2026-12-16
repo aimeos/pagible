@@ -51,6 +51,8 @@ parameters:
 		- themes/shutter/database/seeders
 		- themes/album/src
 		- themes/album/database/seeders
+		- themes/vista/src
+		- themes/vista/database/seeders
 		- themes/flow/src
 		- themes/flow/database/seeders
 		- themes/glass/src

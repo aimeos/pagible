@@ -1,0 +1,24 @@
+/**
+ * Vista Theme - Page layout with calm night sections, the photos follow each other closely
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.cms-content > div {
+    padding: clamp(3.5rem, 7vw, 6rem) 1rem;
+}
+
+.cms-content > :is(.hero, .vista-cover) {
+    padding: 0;
+}
+
+.cms-content[data-section=main] > .vista-photos + .vista-photos {
+    padding-top: 0;
+}
+
+.cms-content[data-section=main] > :is(.cta, .questions, .contact) {
+    background: var(--pico-card-sectioning-background-color);
+}
+
+.cms-content > :last-child:not(.hero, .vista-cover) {
+    padding-bottom: clamp(4.5rem, 9vw, 7.5rem);
+}

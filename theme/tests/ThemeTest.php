@@ -1212,22 +1212,28 @@ class ThemeTest extends ThemeTestAbstract
 		foreach( $paths as $path )
 		{
 			$view = (string) file_get_contents( $path );
-			$start = strpos( $view, "@if(Route::has('login'))" );
 
-			$this->assertIsInt( $start, $path );
+			// layouts without header (e.g. vista) have no login link
+			if( str_contains( $view, '<header' ) )
+			{
+				$start = strpos( $view, "@if(Route::has('login'))" );
 
-			$end = strpos( $view, '@endif', $start );
+				$this->assertIsInt( $start, $path );
 
-			$this->assertIsInt( $end, $path );
+				$end = strpos( $view, '@endif', $start );
 
-			$block = substr( $view, $start, $end - $start );
+				$this->assertIsInt( $end, $path );
 
-			$this->assertStringContainsString( '<li class="login">', $block, $path );
-			$this->assertStringContainsString( 'href="{{ route(\'login\') }}"', $block, $path );
-			$this->assertStringContainsString( 'aria-label="{{ __(\'Login\') }}"', $block, $path );
-			$this->assertStringContainsString( '<svg', $block, $path );
-			$this->assertSame( 1, substr_count( $view, "Route::has('login')" ), $path );
-			$this->assertSame( 1, substr_count( $view, "route('login')" ), $path );
+				$block = substr( $view, $start, $end - $start );
+
+				$this->assertStringContainsString( '<li class="login">', $block, $path );
+				$this->assertStringContainsString( 'href="{{ route(\'login\') }}"', $block, $path );
+				$this->assertStringContainsString( 'aria-label="{{ __(\'Login\') }}"', $block, $path );
+				$this->assertStringContainsString( '<svg', $block, $path );
+				$this->assertSame( 1, substr_count( $view, "Route::has('login')" ), $path );
+				$this->assertSame( 1, substr_count( $view, "route('login')" ), $path );
+			}
+
 			$this->assertStringContainsString( "type-{{ cms(\$page, 'type') ?: 'page' }}", $view, $path );
 			$this->assertStringNotContainsString( '$icon', $view, $path );
 			$this->assertStringNotContainsString( '$logo', $view, $path );

@@ -2217,6 +2217,7 @@ msgstr "Egyéni JavaScript-kód minden oldalhoz hozzáadva"
 #. burrow::*
 #. drive::*
 #. shutter::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fh"
@@ -2237,6 +2238,7 @@ msgstr "Rács"
 #. aura::*
 #. folio::*
 #. shutter::*
+#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photo"
@@ -2246,6 +2248,7 @@ msgstr "Fotó"
 #. axis::*
 #. drive::*
 #. shutter::*
+#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photos"
@@ -2328,6 +2331,7 @@ msgstr "E-mail"
 #. feast::*
 #. shutter::*
 #. street::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fn"

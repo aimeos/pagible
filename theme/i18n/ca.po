@@ -2217,6 +2217,7 @@ msgstr "Codi JavaScript personalitzat afegit a totes les pàgines"
 #. burrow::*
 #. drive::*
 #. shutter::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fh"
@@ -2237,6 +2238,7 @@ msgstr "Griu"
 #. aura::*
 #. folio::*
 #. shutter::*
+#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photo"
@@ -2246,6 +2248,7 @@ msgstr "Foto"
 #. axis::*
 #. drive::*
 #. shutter::*
+#. vista::*
 #: schema.json
 msgctxt "fn"
 msgid "Photos"
@@ -2328,6 +2331,7 @@ msgstr "correu electrònic"
 #. feast::*
 #. shutter::*
 #. street::*
+#. vista::*
 #. wander::*
 #: schema.json
 msgctxt "fn"

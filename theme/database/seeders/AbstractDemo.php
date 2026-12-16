@@ -419,7 +419,7 @@ abstract class AbstractDemo
             'editor' => 'demo',
         ] );
 
-        $version->elements()->attach( $elementId );
+        $version->elements()->attach( array_filter( [$elementId] ) );
         $version->files()->attach( array_unique( array_merge( $fileIds, $this->ids( $aux ) ) ) );
         $page->variant->update( ['latest_id' => $version->id] );
         $page->latest_id = $version->id;

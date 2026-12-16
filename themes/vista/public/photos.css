@@ -1,0 +1,368 @@
+/**
+ * Vista Theme - Photos in rows keeping their shapes, as even squares or one below the other with a full screen lightbox
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.photos-head {
+    max-width: 46rem;
+    margin-bottom: 2.5rem;
+}
+
+.photos-head h2 {
+    margin-bottom: 1rem;
+}
+
+.photos-head .cms-text {
+    color: var(--pico-muted-color);
+}
+
+.photos-list {
+    margin: 0;
+    padding: 0;
+}
+
+.photos-item {
+    margin: 0;
+    list-style: none;
+}
+
+.photos-item figure {
+    position: relative;
+    height: 100%;
+    margin: 0;
+}
+
+.photos-open {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-muted-background-color);
+    cursor: zoom-in;
+}
+
+.photos-open picture {
+    display: block;
+    height: 100%;
+}
+
+.photos-open img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .photos-open img {
+        transition: transform 0.6s ease, filter 0.6s ease;
+    }
+
+    .photos-item figcaption {
+        transition: opacity 0.25s ease, translate 0.25s ease;
+    }
+}
+
+.photos-open:is(:hover, :focus-visible) img {
+    transform: scale(1.03);
+    filter: brightness(1.08);
+}
+
+/* Captions of rows and squares appear over the photo when pointing at it */
+.photos-list:not(.layout-large) figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2rem 0.9rem 0.75rem;
+    border-radius: 0 0 var(--pico-border-radius) var(--pico-border-radius);
+    color: var(--pico-contrast);
+    background: linear-gradient(to top, color-mix(in srgb, var(--pico-background-color) 85%, transparent), transparent);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    opacity: 0;
+    translate: 0 0.5rem;
+    pointer-events: none;
+}
+
+.photos-list:not(.layout-large) figure:is(:hover, :focus-within) figcaption {
+    opacity: 1;
+    translate: 0 0;
+}
+
+@media (hover: none) {
+    .photos-list:not(.layout-large) figcaption {
+        display: none;
+    }
+}
+
+/* Rows: photos keep their shapes and fill the width, the script adds the proportions */
+
+.photos-list.layout-rows {
+    --row: clamp(11rem, 26vw, 20rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.photos-list.layout-rows::after {
+    content: "";
+    flex-grow: 999;
+}
+
+.layout-rows .photos-item {
+    flex: var(--ratio, 1.5) 1 calc(var(--ratio, 1.5) * var(--row) * 0.75);
+    height: var(--row);
+    max-width: 100%;
+}
+
+@media (max-width: 575px) {
+    .photos-list.layout-rows {
+        --row: 14rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .photos-list.layout-rows {
+        gap: 0.75rem;
+    }
+}
+
+/* Squares: even tiles for many photos */
+
+.photos-list.layout-squares {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(10rem, 45%), 1fr));
+    gap: 0.5rem;
+}
+
+.layout-squares .photos-item {
+    aspect-ratio: 1;
+}
+
+@media (min-width: 768px) {
+    .photos-list.layout-squares {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+}
+
+/* Large: one photo below the other in full size with the caption below */
+
+.photos-list.layout-large {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+}
+
+.layout-large figure {
+    text-align: center;
+}
+
+.layout-large :is(figure, .photos-open, picture) {
+    height: auto;
+}
+
+.layout-large .photos-open {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+}
+
+.layout-large .photos-open img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 90vh;
+}
+
+.layout-large .photos-open:is(:hover, :focus-visible) img {
+    transform: none;
+}
+
+.layout-large figcaption {
+    max-width: 46rem;
+    margin: 0.9rem auto 0;
+    color: var(--pico-muted-color);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.1rem;
+    font-style: italic;
+    text-align: center;
+}
+
+/* Full screen lightbox */
+
+.photos-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--pico-contrast);
+    background: #050506;
+}
+
+.photos-dialog::backdrop {
+    background: #050506E6;
+}
+
+.photos-dialog[open] {
+    position: fixed;
+    inset: 0;
+    display: block;
+}
+
+/* dialogs can't be shown full screen, so the content inside is used */
+.photos-view {
+    position: relative;
+    height: 100%;
+    background: #050506;
+}
+
+.photos-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin: 0;
+    padding: 4.25rem 5rem 1.5rem;
+}
+
+.photos-media {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+}
+
+.photos-media img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0.125rem;
+    object-fit: contain;
+    box-shadow: 0 2rem 6rem #000000;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .photos-media img {
+        animation: photos-in 0.45s ease both;
+    }
+}
+
+@keyframes photos-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.photos-caption {
+    min-height: 1.5rem;
+    max-width: 46rem;
+    margin-top: 1rem;
+    color: var(--pico-color);
+    font-family: var(--pico-font-family-display);
+    font-size: 1.1rem;
+    font-style: italic;
+    text-align: center;
+}
+
+.photos-count {
+    position: absolute;
+    inset-block-start: 1.4rem;
+    inset-inline-start: 1.5rem;
+    margin: 0;
+    color: var(--pico-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+}
+
+.photos-tools {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+    z-index: 1;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.photos-dialog button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--pico-contrast) 20%, transparent);
+    border-radius: 50%;
+    color: var(--pico-contrast-hover);
+    background: color-mix(in srgb, var(--pico-contrast) 8%, transparent);
+}
+
+.photos-dialog button[hidden] {
+    display: none;
+}
+
+.photos-dialog button:hover,
+.photos-dialog button:focus-visible {
+    border-color: var(--pico-primary);
+    color: var(--pico-primary-inverse);
+    background: var(--pico-primary);
+}
+
+.photos-dialog :is(.photos-prev, .photos-next) {
+    position: absolute;
+    inset-block-start: 50%;
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: 0 -50%;
+}
+
+.photos-dialog .photos-prev {
+    inset-inline-start: 1rem;
+}
+
+.photos-dialog .photos-next {
+    inset-inline-end: 1rem;
+}
+
+.photos-play .icon-pause,
+.photos-dialog.playing .photos-play .icon-play {
+    display: none;
+}
+
+.photos-dialog.playing .photos-play .icon-pause {
+    display: block;
+}
+
+.photos-dialog.single :is(.photos-prev, .photos-next, .photos-play) {
+    display: none;
+}
+
+[dir=rtl] .photos-dialog :is(.photos-prev, .photos-next) svg {
+    scale: -1 1;
+}
+
+@media (max-width: 767px) {
+    .photos-stage {
+        padding: 4.25rem 0.5rem 5.5rem;
+    }
+
+    .photos-dialog :is(.photos-prev, .photos-next) {
+        inset-block: auto 1.25rem;
+        translate: none;
+    }
+
+    .photos-dialog .photos-prev {
+        inset-inline-start: calc(50% - 4.25rem);
+    }
+
+    .photos-dialog .photos-next {
+        inset-inline-end: calc(50% - 4.25rem);
+    }
+}

@@ -39,3 +39,4 @@ providers:
   - Aimeos\Cms\BurrowServiceProvider
   - Aimeos\Cms\ShutterServiceProvider
   - Aimeos\Cms\AlbumServiceProvider
+  - Aimeos\Cms\VistaServiceProvider

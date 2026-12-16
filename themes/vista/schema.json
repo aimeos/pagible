@@ -1,0 +1,185 @@
+{
+    "label": "Vista",
+    "description": "Dark gallery design for holiday photos with full screen trip covers, photo rows in their natural shapes, a full screen lightbox with slideshow and swipe and trip overviews that fill themselves",
+    "maintainer": "Aimeos",
+    "email": "info@aimeos.org",
+    "website": "https://pagible.com",
+    "types": {
+        "page": {
+            "sections": [
+                "main"
+            ]
+        }
+    },
+    "content": {
+        "cover": {
+            "group": "media",
+            "label": "Trip cover",
+            "description": "Full screen photo opening a trip with headline, place and travel date",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z\"/></svg>",
+            "fields": {
+                "file": {
+                    "type": "image",
+                    "label": "Photo",
+                    "hint": "Photo shown full screen, choose a wide one with a calm lower part",
+                    "required": true
+                },
+                "title": {
+                    "type": "string",
+                    "hint": "Headline of the trip, e.g. Two weeks on the Lofoten, the page title if empty",
+                    "max": 120
+                },
+                "place": {
+                    "type": "string",
+                    "hint": "Where you have been, e.g. Lofoten, Norway",
+                    "max": 80
+                },
+                "date": {
+                    "type": "date",
+                    "hint": "First day of the trip, shown as month and year and used to sort the trips"
+                },
+                "text": {
+                    "type": "markdown",
+                    "hint": "Optional short introduction below the headline"
+                }
+            }
+        },
+        "photos": {
+            "group": "media",
+            "label": "Photos",
+            "description": "All photos of a trip in rows keeping their shapes, as even squares or one below the other, opening in a full screen lightbox with slideshow",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M22 16V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2m-11-4 2.03 2.71L16 11l4 5H8l3-4M2 6v14a2 2 0 0 0 2 2h14v-2H4V6H2z\"/></svg>",
+            "fields": {
+                "title": {
+                    "type": "string",
+                    "hint": "Optional headline shown above the photos, e.g. the day or place",
+                    "max": 100
+                },
+                "text": {
+                    "type": "markdown",
+                    "hint": "Optional text shown below the headline"
+                },
+                "files": {
+                    "type": "images",
+                    "label": "Photos",
+                    "hint": "Add as many photos as you like, their descriptions are shown as captions",
+                    "accept": "image/*",
+                    "min": 1,
+                    "required": true
+                },
+                "layout": {
+                    "type": "select",
+                    "hint": "Rows keep the shapes of the photos, squares crop them evenly and large shows one photo below the other",
+                    "default": "rows",
+                    "options": [
+                        {
+                            "value": "rows",
+                            "label": "Rows"
+                        },
+                        {
+                            "value": "squares",
+                            "label": "Squares"
+                        },
+                        {
+                            "value": "large",
+                            "label": "Large"
+                        }
+                    ]
+                }
+            }
+        },
+        "trips": {
+            "group": "content",
+            "label": "Trip overview",
+            "description": "Lists the trip pages below a page with their cover photo, place, date and number of photos, new trips appear automatically. Copy a trip page to start a new trip with a cover and photos",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z\"/></svg>",
+            "fields": {
+                "title": {
+                    "type": "string",
+                    "hint": "Optional headline shown above the trips",
+                    "max": 100
+                },
+                "text": {
+                    "type": "markdown",
+                    "hint": "Optional introduction shown below the headline"
+                },
+                "order": {
+                    "type": "select",
+                    "hint": "Sort order of the trips, by travel date or by position in the page tree",
+                    "default": "-date",
+                    "options": [
+                        {
+                            "value": "-date",
+                            "label": "Latest trips"
+                        },
+                        {
+                            "value": "date",
+                            "label": "Oldest trips"
+                        },
+                        {
+                            "value": "_lft",
+                            "label": "Position"
+                        }
+                    ]
+                },
+                "action": {
+                    "type": "hidden",
+                    "value": "\\Aimeos\\Cms\\Actions\\Trips"
+                }
+            }
+        }
+    },
+    "config": {
+        "theme": {
+            "group": "theme",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M20 14H6C3.8 14 2 15.8 2 18S3.8 22 6 22H20C21.1 22 22 21.1 22 20V16C22 14.9 21.1 14 20 14M6 20C4.9 20 4 19.1 4 18S4.9 16 6 16 8 16.9 8 18 7.1 20 6 20M6.3 12L13 5.3C13.8 4.5 15 4.5 15.8 5.3L18.6 8.1C19.4 8.9 19.4 10.1 18.6 10.9L17.7 12H6.3M2 13.5V4C2 2.9 2.9 2 4 2H8C9.1 2 10 2.9 10 4V5.5L2 13.5Z\" /></svg>",
+            "fields": {
+                "--pico-font-family-sans-serif": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for the text",
+                    "default": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+                },
+                "--pico-font-family-display": {
+                    "type": "string",
+                    "hint": "Comma separated list of fonts used for the headlines",
+                    "default": "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif"
+                },
+                "--pico-color": {
+                    "type": "color",
+                    "hint": "Default text color",
+                    "default": "#D6D2CA"
+                },
+                "--pico-muted-color": {
+                    "type": "color",
+                    "hint": "Color of less important texts like places, dates and captions",
+                    "default": "#9C978E"
+                },
+                "--pico-background-color": {
+                    "type": "color",
+                    "hint": "Background color of the pages, cards and fields are derived from it",
+                    "default": "#0B0C0E"
+                },
+                "--pico-contrast": {
+                    "type": "color",
+                    "hint": "Color of headlines, buttons and texts on photos",
+                    "default": "#F4F1EA"
+                },
+                "--pico-primary": {
+                    "type": "color",
+                    "hint": "Accent color of links, highlights and focus rings",
+                    "default": "#E9A55C"
+                },
+                "--pico-border-radius": {
+                    "type": "string",
+                    "hint": "Rounding of corners as CSS length, e.g. 0.375rem or 0 for sharp corners",
+                    "default": "0.375rem"
+                },
+                "--pico-nav-breadcrumb-divider": {
+                    "type": "string",
+                    "hint": "Character shown between the breadcrumb links",
+                    "default": "/"
+                }
+            }
+        }
+    }
+}

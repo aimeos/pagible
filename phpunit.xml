@@ -128,6 +128,9 @@
     <testsuite name="Album">
       <directory>./themes/album/tests/</directory>
     </testsuite>
+    <testsuite name="Vista">
+      <directory>./themes/vista/tests/</directory>
+    </testsuite>
     <testsuite name="Search">
       <directory>./search/tests/</directory>
     </testsuite>

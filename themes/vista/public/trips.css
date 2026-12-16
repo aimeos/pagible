@@ -1,0 +1,168 @@
+/**
+ * Vista Theme - Trips as large photo cards with the place, date and name over the photo
+ * @license MIT, https://opensource.org/license/MIT
+ */
+
+.trips-head {
+    max-width: 46rem;
+    margin-bottom: 2.5rem;
+}
+
+.trips-head h2 {
+    margin-bottom: 1rem;
+}
+
+.trips-head .cms-text {
+    color: var(--pico-muted-color);
+}
+
+.trips-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0 0 2rem;
+    padding: 0;
+}
+
+@media (min-width: 640px) {
+    .trips-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* The latest trip gets the full width */
+    .trips-list .trip:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .trips-list .trip:first-child article {
+        aspect-ratio: 21 / 9;
+    }
+}
+
+@media (min-width: 1024px) {
+    .trips-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    .trips-list .trip:first-child {
+        grid-column: span 2;
+    }
+
+    .trips-list .trip:first-child article {
+        aspect-ratio: auto;
+        height: 100%;
+    }
+}
+
+.trip {
+    margin: 0;
+    list-style: none;
+}
+
+.trip article {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 4 / 5;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--pico-border-radius);
+    isolation: isolate;
+    box-shadow: none;
+    background: var(--pico-muted-background-color);
+}
+
+.trip picture {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+}
+
+.trip img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.trip article::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, color-mix(in srgb, var(--pico-background-color) 90%, transparent) 0%, color-mix(in srgb, var(--pico-background-color) 40%, transparent) 35%, transparent 65%);
+}
+
+.trip-body {
+    padding: 1.25rem 1.25rem 1.1rem;
+}
+
+.trip-meta {
+    margin-bottom: 0.35rem;
+    color: color-mix(in srgb, var(--pico-contrast) 80%, transparent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.trip-title {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+}
+
+.trip:first-child .trip-title {
+    font-size: clamp(1.8rem, 3.6vw, 3rem);
+}
+
+.trip-title a {
+    color: var(--pico-contrast-hover);
+    text-decoration: none;
+}
+
+/* The whole card opens the trip */
+.trip-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.trip-title a:focus-visible {
+    outline: 0;
+}
+
+.trip article:has(a:focus-visible) {
+    outline: 0.125rem solid var(--pico-primary);
+    outline-offset: 0.1875rem;
+}
+
+.trip-count {
+    display: inline-block;
+    margin-top: 0.6rem;
+    color: var(--pico-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .trip img {
+        transition: transform 0.8s ease;
+    }
+}
+
+.trip article:hover img,
+.trip article:has(a:focus-visible) img {
+    transform: scale(1.05);
+}
+
+.trips-notes p {
+    padding: 0.75rem 1rem;
+    border: 1px dashed var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    color: var(--pico-muted-color);
+    font-size: 0.9rem;
+}
