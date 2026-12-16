@@ -68,6 +68,9 @@ class Permission
         'file:relocate',
 
         'page:config',
+
+        'setting:view',
+        'setting:save',
     ];
 
     /**

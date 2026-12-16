@@ -35,6 +35,7 @@ export default {
       :label="$gettext('Search for')"
       :prepend-inner-icon="mdiMagnify"
       variant="underlined"
+      autocomplete="off"
       hide-details
       clearable
     ></v-text-field>

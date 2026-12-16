@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "转录文件出错"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "必须选择目标语言"
 
 msgid "Error translating texts"
 msgstr "文本翻译错误"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "添加访问值"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "访问值"
@@ -132,7 +132,7 @@ msgid "Purge"
 msgstr "永久删除"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "选择%{name}"
 
 msgid "No entries found"
 msgstr "未找到条目"
@@ -198,7 +198,7 @@ msgid "Close"
 msgstr "关闭"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "我能为您做些什么？"
@@ -282,7 +282,7 @@ msgid "Content"
 msgstr "内容"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "来自 %{editor} 的冲突"
@@ -343,7 +343,7 @@ msgid "New"
 msgstr "新条目"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "命令"
@@ -373,7 +373,7 @@ msgid "Menu"
 msgstr "菜单"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "查看历史"
@@ -418,7 +418,7 @@ msgid "no"
 msgstr "否"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "加载详细信息时出错"
 
 msgid "Error fetching references"
 msgstr "获取引用时出错"
@@ -527,7 +527,7 @@ msgid "Create file"
 msgstr "创建文件"
 
 msgid "Upload files"
-msgstr ""
+msgstr "上传文件"
 
 msgid "Upload file"
 msgstr "上传文件"
@@ -597,7 +597,7 @@ msgid "Error downloading image"
 msgstr "下载图片时出错"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "加载图像编辑器时出错"
 
 msgid "Error editing image"
 msgstr "图像编辑错误"
@@ -675,7 +675,7 @@ msgid "Upscale image"
 msgstr "提升图像分辨率"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "放大 %{factor} 倍"
 
 msgid "Download"
 msgstr "下载"
@@ -684,7 +684,7 @@ msgid "Undo"
 msgstr "撤销"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "上一次编辑 %{num}"
 
 msgid "Original"
 msgstr "原始版本"
@@ -697,7 +697,7 @@ msgstr "网格视图"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
+msgstr[0] "%{name}：已使用 %{num} 次"
 
 msgid "Protect access"
 msgstr "使用页面访问权限保护"
@@ -706,7 +706,7 @@ msgid "Only visitors allowed to view the page using the file can download it"
 msgstr "只有获准查看包含该文件的页面的访客才能下载该文件"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "没有需要翻译的内容"
 
 msgid "Transcriptions"
 msgstr "转录"
@@ -721,10 +721,10 @@ msgid "Transcribe file content"
 msgstr "转录文件内容"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "已忽略无效的 URL：%{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "至少有一个 URL 长度超过 255 个字符"
@@ -877,7 +877,7 @@ msgid "Close preview"
 msgstr "关闭预览"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "表格预览"
@@ -994,7 +994,7 @@ msgstr "只有拥有其中一个角色的访问者才能查看该页面"
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
+msgstr[0] "递归应用（%{num}）"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1123,7 +1123,7 @@ msgid "Not CMS content"
 msgstr "非 CMS 内容"
 
 msgid "Page preview"
-msgstr ""
+msgstr "页面预览"
 
 msgid "Detail"
 msgstr "详细信息"
@@ -1305,6 +1305,9 @@ msgstr "仅 %{lang} 中的元素"
 msgid "Uncategorized"
 msgstr "未分类"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "已保存，输入新值以替换"
+
 msgid "General"
 msgstr "常规"
 
@@ -1397,7 +1400,7 @@ msgid "Save & leave"
 msgstr "保存并退出"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "请至少选择两个文本、代码或标题元素"
 
 msgid "Not available for this content element"
 msgstr "此内容元素不可用"
@@ -1406,7 +1409,7 @@ msgid "Error splitting text"
 msgstr "拆分文本时出错"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "拆分时元素已被更改，请重新拆分"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "优化期间更改的元素已保持不变"
@@ -1418,10 +1421,10 @@ msgid "Element is already shared"
 msgstr "元素已共享"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "共享完成前元素已被删除"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "共享时元素已被更改，请重新共享"
 
 msgid "Unable to make element shared"
 msgstr "无法共享元素"
@@ -1430,13 +1433,13 @@ msgid "Element is not shared"
 msgstr "元素未共享"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "获取共享元素时出错"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "共享元素已成功发布"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "共享元素计划于 %{date} 发布"
 
 msgid "Error publishing shared element"
 msgstr "发布共享元素出错"
@@ -1484,7 +1487,7 @@ msgid "File is required"
 msgstr "需要文件"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "编辑%{name}"
 
 msgid "name"
 msgstr "名称"
@@ -1493,22 +1496,22 @@ msgid "description"
 msgstr "描述"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "已达到图片数量上限"
 
 msgid "Map location"
 msgstr "地图位置"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}：点击地图设置位置"
 
 msgid "Click the map to set the location"
 msgstr "点击地图以设置位置"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "放大"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "缩小"
 
 msgid "Clear location"
 msgstr "清除位置"
@@ -1556,10 +1559,10 @@ msgid "Link attribute"
 msgstr "链接属性"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "加载文件详细信息时出错"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "无法编码画布"
 
 msgid "Translate descriptions"
 msgstr "翻译说明"
@@ -1710,7 +1713,7 @@ msgid "Edited by me"
 msgstr "由我编辑"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "AI 草稿"
 
 msgid "languages"
 msgstr "语言"
@@ -1823,7 +1826,7 @@ msgid "No languages"
 msgstr "无语言"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "获取后端角色时出错"
 
 msgid "Error checking the session, please try again"
 msgstr "检查会话时出错，请重试"
@@ -1871,7 +1874,7 @@ msgid "Sorry, something went wrong."
 msgstr "抱歉，出了点问题。"
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "所选内容过大，无法复制到剪贴板"
 
 msgid "Permission denied"
 msgstr "权限被拒绝"
@@ -1898,6 +1901,9 @@ msgstr "翻译完成"
 msgid "Users"
 msgstr "用户"
 
+msgid "Settings"
+msgstr "设置"
+
 msgid "Go to pages"
 msgstr "转到页面"
 
@@ -1909,6 +1915,9 @@ msgstr "转到共享元素"
 
 msgid "Go to users"
 msgstr "转到用户"
+
+msgid "Go to settings"
+msgstr "转到设置"
 
 msgctxt "cs"
 msgid "main"
@@ -1981,6 +1990,116 @@ msgstr "语言"
 msgctxt "fn"
 msgid "main"
 msgstr "主图"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "AI"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "核心"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "语言"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "导航深度"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "导航菜单中显示的层级数"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "缺少翻译"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr "当前语言中没有变体的页面将被隐藏或以其源语言显示"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "隐藏"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "源语言"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "图像质量"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "生成的预览图像质量（百分比）"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "提供商"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "模型"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "API 密钥"
+
+msgctxt "fn"
+msgid "write"
+msgstr "写作"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "智能体"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "优化"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "描述"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "翻译"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "擦除"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "生成图像"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "局部重绘"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "抠图"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "重绘"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "扩展图像"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "提升分辨率"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "转录"
 
 msgctxt "ai"
 msgid "Done"
@@ -2090,6 +2209,37 @@ msgstr "已移至回收站"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "编辑器"
+
+msgid "state"
+msgstr "状态"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Unsaved"
+msgstr "未保存"
+
+msgid "Invalid"
+msgstr "无效"
+
+msgid "Error fetching settings"
+msgstr "获取设置时出错"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr "设置已保存，已发布页面将在缓存过期后显示更改"
+
+msgid "Error saving settings"
+msgstr "保存设置时出错"
+
+msgid "No settings available"
+msgstr "没有可用的设置"
+
+msgid "No matching settings"
+msgstr "没有匹配的设置"
+
+msgid "Reset to default"
+msgstr "重置为默认值"
 
 #~ msgid "Used by pages"
 #~ msgstr "被页面使用"

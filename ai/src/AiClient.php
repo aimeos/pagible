@@ -172,12 +172,16 @@ final class AiClient
      */
     public static function name( string $op ) : string
     {
-        return strtolower( (string) config( self::config( $op ) . '.provider' ) );
+        // the API key isn't needed, so a key which can't be decrypted doesn't break the check
+        $config = (array) Settings::masked( self::config( $op ), [] );
+        return strtolower( (string) ( $config['provider'] ?? '' ) );
     }
 
 
     /**
      * Returns the request options of the AI operation without client settings like the API key.
+     *
+     * The options are always the global ones, tenant settings only change the client settings.
      *
      * @param string $op AI operation, its configuration key is returned by config()
      * @return array<string, mixed> Request options, e.g. the image size
@@ -286,12 +290,16 @@ final class AiClient
      */
     private static function prisma( string $type, string $op, ?string $log ) : Provider
     {
-        $config = (array) config( self::config( $op ), [] );
+        $key = self::config( $op );
+        $config = (array) Settings::get( $key, [] );
 
-        return Prisma::type( $type )->observe( Generated::observer( $log ) )
+        $provider = Prisma::type( $type )->observe( Generated::observer( $log ) )
             ->using( $config['provider'] ?? null, $config )
             ->model( $config['model'] ?? null )
             ->withClientOptions( ['timeout' => self::timeout(), 'connect_timeout' => self::CONNECT_TIMEOUT] );
+
+        // providers configured by tenants must never reach hosts in internal networks
+        return Settings::overridden( $key ) ? $provider->withInternalHosts( false ) : $provider;
     }
 
 

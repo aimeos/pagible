@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "파일 전사 오류"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "대상 언어는 필수입니다"
 
 msgid "Error translating texts"
 msgstr "텍스트 번역 오류"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "액세스 값 추가"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "액세스 값"
@@ -133,7 +133,7 @@ msgid "Purge"
 msgstr "영구 삭제"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "%{name} 선택"
 
 msgid "No entries found"
 msgstr "항목을 찾을 수 없습니다."
@@ -199,7 +199,7 @@ msgid "Close"
 msgstr "닫기"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "무엇을 도와드릴까요?"
@@ -283,7 +283,7 @@ msgid "Content"
 msgstr "콘텐츠"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "%{editor} 님의 변경 사항과 충돌"
@@ -344,7 +344,7 @@ msgid "New"
 msgstr "새 항목"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "명령"
@@ -374,7 +374,7 @@ msgid "Menu"
 msgstr "메뉴"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "기록 보기"
@@ -419,7 +419,7 @@ msgid "no"
 msgstr "아니요"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "세부 정보 불러오기 오류"
 
 msgid "Error fetching references"
 msgstr "참조 가져오기 오류"
@@ -528,7 +528,7 @@ msgid "Create file"
 msgstr "파일 만들기"
 
 msgid "Upload files"
-msgstr ""
+msgstr "파일 업로드"
 
 msgid "Upload file"
 msgstr "파일 업로드"
@@ -598,7 +598,7 @@ msgid "Error downloading image"
 msgstr "이미지 다운로드 오류"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "이미지 편집기 불러오기 오류"
 
 msgid "Error editing image"
 msgstr "이미지 편집 오류"
@@ -676,7 +676,7 @@ msgid "Upscale image"
 msgstr "이미지 해상도 높이기"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "%{factor}배 확대"
 
 msgid "Download"
 msgstr "다운로드"
@@ -685,7 +685,7 @@ msgid "Undo"
 msgstr "실행 취소"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "이전 편집 %{num}"
 
 msgid "Original"
 msgstr "원본"
@@ -698,7 +698,7 @@ msgstr "그리드 보기"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
+msgstr[0] "%{name}: %{num}회 사용됨"
 
 msgid "Protect access"
 msgstr "페이지 접근 권한으로 보호"
@@ -708,7 +708,7 @@ msgstr ""
 "파일이 포함된 페이지를 볼 수 있는 방문자만 파일을 다운로드할 수 있습니다"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "번역할 내용이 없습니다"
 
 msgid "Transcriptions"
 msgstr "전사"
@@ -723,10 +723,10 @@ msgid "Transcribe file content"
 msgstr "파일 콘텐츠 전사"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "잘못된 URL 무시됨: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "하나 이상의 URL이 255자보다 깁니다."
@@ -879,7 +879,7 @@ msgid "Close preview"
 msgstr "미리보기 닫기"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "테이블 미리보기"
@@ -998,7 +998,7 @@ msgstr "이 역할 중 하나를 가진 방문자만 페이지를 볼 수 있습
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
+msgstr[0] "하위 항목에 적용 (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1129,7 +1129,7 @@ msgid "Not CMS content"
 msgstr "CMS 콘텐츠가 아님"
 
 msgid "Page preview"
-msgstr ""
+msgstr "페이지 미리보기"
 
 msgid "Detail"
 msgstr "세부 정보"
@@ -1315,6 +1315,9 @@ msgstr "%{lang} 요소만"
 msgid "Uncategorized"
 msgstr "분류되지 않음"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "저장됨, 바꾸려면 새 값을 입력하세요"
+
 msgid "General"
 msgstr "일반"
 
@@ -1409,7 +1412,7 @@ msgid "Save & leave"
 msgstr "저장하고 나가기"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "텍스트, 코드 또는 제목 요소를 두 개 이상 선택하세요"
 
 msgid "Not available for this content element"
 msgstr "이 콘텐츠 요소에는 사용할 수 없습니다."
@@ -1418,7 +1421,7 @@ msgid "Error splitting text"
 msgstr "텍스트 분할 중 오류"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "분할 중에 요소가 변경되었습니다. 다시 분할하세요"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "개선 중에 변경된 요소는 그대로 유지되었습니다"
@@ -1430,10 +1433,10 @@ msgid "Element is already shared"
 msgstr "요소가 이미 공유되었습니다."
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "공유가 완료되기 전에 요소가 삭제되었습니다"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "공유 중에 요소가 변경되었습니다. 다시 공유하세요"
 
 msgid "Unable to make element shared"
 msgstr "요소를 공유할 수 없습니다."
@@ -1442,13 +1445,13 @@ msgid "Element is not shared"
 msgstr "요소가 공유되어 있지 않습니다."
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "공유 요소 가져오기 오류"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "공유 요소가 성공적으로 게시되었습니다"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "공유 요소가 %{date}에 게시될 예정입니다"
 
 msgid "Error publishing shared element"
 msgstr "공유 요소 게시 중 오류 발생"
@@ -1496,7 +1499,7 @@ msgid "File is required"
 msgstr "파일이 필요합니다."
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "%{name} 편집"
 
 msgid "name"
 msgstr "이름"
@@ -1505,22 +1508,22 @@ msgid "description"
 msgstr "설명"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "최대 이미지 수에 도달했습니다"
 
 msgid "Map location"
 msgstr "지도 위치"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: 지도를 클릭하여 위치를 설정하세요"
 
 msgid "Click the map to set the location"
 msgstr "지도를 클릭하여 위치를 설정하세요"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "확대"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "축소"
 
 msgid "Clear location"
 msgstr "위치 지우기"
@@ -1568,10 +1571,10 @@ msgid "Link attribute"
 msgstr "링크 속성"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "파일 세부 정보 불러오기 오류"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "캔버스를 인코딩할 수 없습니다"
 
 msgid "Translate descriptions"
 msgstr "설명 번역"
@@ -1724,7 +1727,7 @@ msgid "Edited by me"
 msgstr "내가 편집함"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "AI 초안"
 
 msgid "languages"
 msgstr "언어"
@@ -1837,7 +1840,7 @@ msgid "No languages"
 msgstr "언어 없음"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "백엔드 역할 가져오기 오류"
 
 msgid "Error checking the session, please try again"
 msgstr "세션 확인 중 오류가 발생했습니다. 다시 시도하세요"
@@ -1885,7 +1888,7 @@ msgid "Sorry, something went wrong."
 msgstr "죄송합니다. 문제가 발생했습니다."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "선택 항목이 너무 커서 클립보드에 복사할 수 없습니다"
 
 msgid "Permission denied"
 msgstr "권한 거부됨"
@@ -1912,6 +1915,9 @@ msgstr "번역 완료"
 msgid "Users"
 msgstr "사용자"
 
+msgid "Settings"
+msgstr "설정"
+
 msgid "Go to pages"
 msgstr "페이지로 이동"
 
@@ -1923,6 +1929,9 @@ msgstr "공유 요소로 이동"
 
 msgid "Go to users"
 msgstr "사용자로 이동"
+
+msgid "Go to settings"
+msgstr "설정으로 이동"
 
 msgctxt "cs"
 msgid "main"
@@ -1995,6 +2004,116 @@ msgstr "언어"
 msgctxt "fn"
 msgid "main"
 msgstr "대표 이미지"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "AI"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "핵심"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "언어"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "내비게이션 깊이"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "내비게이션 메뉴에 표시되는 단계 수"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "누락된 번역"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr "현재 언어의 변형이 없는 페이지는 숨기거나 원본 언어로 표시합니다"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "숨기기"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "원본 언어"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "이미지 품질"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "생성되는 미리보기 이미지의 품질(%)"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "제공업체"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "모델"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "API 키"
+
+msgctxt "fn"
+msgid "write"
+msgstr "글쓰기"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "에이전트"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "다듬기"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "설명"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "번역"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "지우기"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "이미지 생성"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "부분 편집"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "배경 제거"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "다시 그리기"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "이미지 확장"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "해상도 높이기"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "전사"
 
 msgctxt "ai"
 msgid "Done"
@@ -2105,6 +2224,39 @@ msgstr "휴지통"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "편집기"
+
+msgid "state"
+msgstr "상태"
+
+msgid "Default"
+msgstr "기본값"
+
+msgid "Unsaved"
+msgstr "저장 안 됨"
+
+msgid "Invalid"
+msgstr "잘못됨"
+
+msgid "Error fetching settings"
+msgstr "설정 가져오기 오류"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"설정이 저장되었습니다. 게시된 페이지는 캐시가 만료된 후 변경 사항이 표시됩니"
+"다"
+
+msgid "Error saving settings"
+msgstr "설정 저장 오류"
+
+msgid "No settings available"
+msgstr "사용 가능한 설정 없음"
+
+msgid "No matching settings"
+msgstr "일치하는 설정 없음"
+
+msgid "Reset to default"
+msgstr "기본값으로 재설정"
 
 #~ msgid "Used by pages"
 #~ msgstr "페이지에서 사용 중"

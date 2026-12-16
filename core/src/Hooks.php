@@ -28,6 +28,9 @@ final class Hooks
     /** @var array<int, string> Registered permission actions */
     public array $actions = Permission::ACTIONS;
 
+    /** @var array<string, array<string, mixed>> Registered settings with their group by config key, see Settings::register() */
+    public array $settings = [];
+
     /** Custom permission check callback */
     public ?\Closure $can = null;
 

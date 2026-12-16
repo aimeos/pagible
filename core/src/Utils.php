@@ -317,6 +317,20 @@ class Utils
 
 
     /**
+     * Returns the default language for new pages.
+     *
+     * @return string The application locale if configured in "cms.locales", else the first configured language
+     */
+    public static function defaultLocale() : string
+    {
+        $locale = (string) config( 'app.locale', 'en' );
+        $locales = self::locales();
+
+        return !$locales || in_array( $locale, $locales, true ) ? $locale : $locales[0];
+    }
+
+
+    /**
      * Returns the configured language codes.
      *
      * @return array<int, string> Language codes from "cms.locales"

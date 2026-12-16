@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Chyba pri prepise súboru"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Cieľový jazyk je povinný"
 
 msgid "Error translating texts"
 msgstr "Chyba pri preklade textov"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Pridať hodnotu prístupu"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Prístupová hodnota"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Natrvalo odstrániť"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Vybrať %{name}"
 
 msgid "No entries found"
 msgstr "Nenašli sa žiadne záznamy"
@@ -200,7 +200,7 @@ msgid "Close"
 msgstr "Zatvoriť"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Čo pre vás môžem urobiť?"
@@ -284,7 +284,7 @@ msgid "Content"
 msgstr "Obsah"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Konflikty od %{editor}"
@@ -345,7 +345,7 @@ msgid "New"
 msgstr "Nový"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Príkazy"
@@ -380,7 +380,7 @@ msgid "Menu"
 msgstr "Ponuka"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Zobraziť históriu"
@@ -425,7 +425,7 @@ msgid "no"
 msgstr "nie"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Chyba pri načítaní podrobností"
 
 msgid "Error fetching references"
 msgstr "Chyba pri načítaní odkazov"
@@ -536,7 +536,7 @@ msgid "Create file"
 msgstr "Vytvoriť súbor"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Nahrať súbory"
 
 msgid "Upload file"
 msgstr "Nahrať súbor"
@@ -608,7 +608,7 @@ msgid "Error downloading image"
 msgstr "Chyba pri sťahovaní obrázka"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Chyba pri načítaní editora obrázkov"
 
 msgid "Error editing image"
 msgstr "Chyba pri úprave obrázka"
@@ -686,7 +686,7 @@ msgid "Upscale image"
 msgstr "Zvýšiť rozlíšenie obrázka"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Zväčšiť %{factor}x"
 
 msgid "Download"
 msgstr "Stiahnuť"
@@ -695,7 +695,7 @@ msgid "Undo"
 msgstr "Vrátiť späť"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Predchádzajúca úprava %{num}"
 
 msgid "Original"
 msgstr "Originál"
@@ -708,9 +708,9 @@ msgstr "Zobrazenie mriežky"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%{name}: použité %{num}-krát"
+msgstr[1] "%{name}: použité %{num}-krát"
+msgstr[2] "%{name}: použité %{num}-krát"
 
 msgid "Protect access"
 msgstr "Chrániť pomocou prístupu k stránke"
@@ -721,7 +721,7 @@ msgstr ""
 "týmto súborom"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Nie je čo prekladať"
 
 msgid "Transcriptions"
 msgstr "Prepisy"
@@ -736,10 +736,10 @@ msgid "Transcribe file content"
 msgstr "Prepísať obsah súboru"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Neplatné URL adresy boli ignorované: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Aspoň jedna adresa URL je dlhšia ako 255 znakov"
@@ -904,7 +904,7 @@ msgid "Close preview"
 msgstr "Zavrieť ukážku"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Ukážka tabuľky"
@@ -1026,9 +1026,9 @@ msgstr "Stránku môžu zobraziť len návštevníci s jednou z týchto rolí"
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Použiť rekurzívne (%{num})"
+msgstr[1] "Použiť rekurzívne (%{num})"
+msgstr[2] "Použiť rekurzívne (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1167,7 +1167,7 @@ msgid "Not CMS content"
 msgstr "Nie je obsah CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Náhľad stránky"
 
 msgid "Detail"
 msgstr "Detail"
@@ -1358,6 +1358,9 @@ msgstr "Iba prvky v jazyku %{lang}"
 msgid "Uncategorized"
 msgstr "Nezaradené"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "Uložené, zadajte novú hodnotu na jej nahradenie"
+
 msgid "General"
 msgstr "Všeobecné"
 
@@ -1453,7 +1456,7 @@ msgid "Save & leave"
 msgstr "Uložiť a opustiť"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Vyberte aspoň dva textové, kódové alebo nadpisové prvky"
 
 msgid "Not available for this content element"
 msgstr "Nie je k dispozícii pre tento prvok obsahu"
@@ -1462,7 +1465,7 @@ msgid "Error splitting text"
 msgstr "Chyba pri rozdeľovaní textu"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Prvok bol počas rozdeľovania zmenený, rozdeľte ho prosím znova"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Prvky zmenené počas vylepšenia zostali nezmenené"
@@ -1474,10 +1477,10 @@ msgid "Element is already shared"
 msgstr "Prvok je už zdieľaný"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Prvok bol odstránený skôr, ako bol nastavený ako zdieľaný"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Prvok bol zmenený pri nastavovaní ako zdieľaný, skúste to prosím znova"
 
 msgid "Unable to make element shared"
 msgstr "Nie je možné vytvoriť zdieľaný prvok"
@@ -1486,13 +1489,13 @@ msgid "Element is not shared"
 msgstr "Prvok nie je zdieľaný"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Chyba pri načítaní zdieľaného prvku"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Zdieľaný prvok bol úspešne publikovaný"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Zdieľaný prvok naplánovaný na publikovanie na %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Chyba pri publikovaní zdieľaného prvku"
@@ -1540,7 +1543,7 @@ msgid "File is required"
 msgstr "Súbor je povinný"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Upraviť %{name}"
 
 msgid "name"
 msgstr "názov"
@@ -1549,22 +1552,22 @@ msgid "description"
 msgstr "popis"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Bol dosiahnutý maximálny počet obrázkov"
 
 msgid "Map location"
 msgstr "Poloha na mape"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Kliknite do mapy na nastavenie polohy"
 
 msgid "Click the map to set the location"
 msgstr "Kliknutím na mapu nastavíte polohu"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Priblížiť"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Oddialiť"
 
 msgid "Clear location"
 msgstr "Vymazať polohu"
@@ -1612,10 +1615,10 @@ msgid "Link attribute"
 msgstr "Atribút odkazu"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Chyba pri načítaní podrobností súboru"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Plátno nie je možné zakódovať"
 
 msgid "Translate descriptions"
 msgstr "Preložiť popisy"
@@ -1776,7 +1779,7 @@ msgid "Edited by me"
 msgstr "Upravené mnou"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Koncepty AI"
 
 msgid "languages"
 msgstr "jazyky"
@@ -1895,7 +1898,7 @@ msgid "No languages"
 msgstr "Žiadne jazyky"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Chyba pri načítaní rolí backendu"
 
 msgid "Error checking the session, please try again"
 msgstr "Chyba pri kontrole relácie, skúste to znova"
@@ -1955,7 +1958,7 @@ msgid "Sorry, something went wrong."
 msgstr "Prepáčte, niečo sa pokazilo."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Výber je pre schránku príliš veľký"
 
 msgid "Permission denied"
 msgstr "Povolenie zamietnuté"
@@ -1984,6 +1987,9 @@ msgstr "Preklad dokončený"
 msgid "Users"
 msgstr "Používatelia"
 
+msgid "Settings"
+msgstr "Nastavenia"
+
 msgid "Go to pages"
 msgstr "Prejsť na stránky"
 
@@ -1995,6 +2001,9 @@ msgstr "Prejsť na zdieľané prvky"
 
 msgid "Go to users"
 msgstr "Prejsť na používateľov"
+
+msgid "Go to settings"
+msgstr "Prejsť do nastavení"
 
 msgctxt "cs"
 msgid "main"
@@ -2067,6 +2076,118 @@ msgstr "jazyk"
 msgctxt "fn"
 msgid "main"
 msgstr "Hlavný obrázok"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "AI"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "základné"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "Jazyky"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "Hĺbka navigácie"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "Počet úrovní zobrazených v navigačných ponukách"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "Chýbajúce preklady"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+"Stránky bez variantu v aktuálnom jazyku sú skryté alebo zobrazené vo "
+"východiskovom jazyku"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "Skryť"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "Východiskový jazyk"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "Kvalita obrázkov"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "Kvalita generovaných náhľadových obrázkov v percentách"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "Poskytovateľ"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "Model"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "API kľúč"
+
+msgctxt "fn"
+msgid "write"
+msgstr "písanie"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "agent"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "vylepšenie"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "popis"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "preklad"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "mazanie"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "generovanie obrázkov"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "vyplnenie oblasti"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "odstránenie pozadia"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "premaľovanie"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "rozšírenie obrázka"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "zvýšenie rozlíšenia"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "prepis"
 
 msgctxt "ai"
 msgid "Done"
@@ -2182,6 +2303,39 @@ msgstr "V koši"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+msgid "state"
+msgstr "stav"
+
+msgid "Default"
+msgstr "Predvolené"
+
+msgid "Unsaved"
+msgstr "Neuložené"
+
+msgid "Invalid"
+msgstr "Neplatné"
+
+msgid "Error fetching settings"
+msgstr "Chyba pri načítaní nastavení"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"Nastavenia uložené, publikované stránky zobrazia zmeny po vypršaní ich "
+"vyrovnávacej pamäte"
+
+msgid "Error saving settings"
+msgstr "Chyba pri ukladaní nastavení"
+
+msgid "No settings available"
+msgstr "Nie sú k dispozícii žiadne nastavenia"
+
+msgid "No matching settings"
+msgstr "Žiadne zodpovedajúce nastavenia"
+
+msgid "Reset to default"
+msgstr "Obnoviť predvolené"
 
 #~ msgid "Used by pages"
 #~ msgstr "Použité stránkami"

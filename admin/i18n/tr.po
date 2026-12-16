@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Dosya yazıya dökülürken hata oluştu"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Hedef dil gerekli"
 
 msgid "Error translating texts"
 msgstr "Metin çevirisinde hata"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Erişim değeri ekle"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Erişim değeri"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Kalıcı olarak sil"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "%{name} seç"
 
 msgid "No entries found"
 msgstr "Kayıt bulunamadı"
@@ -200,7 +200,7 @@ msgid "Close"
 msgstr "Kapat"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Sizin için ne yapabilirim?"
@@ -284,7 +284,7 @@ msgid "Content"
 msgstr "İçerik"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "%{editor} kaynaklı çakışmalar"
@@ -345,7 +345,7 @@ msgid "New"
 msgstr "Yeni"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Komutlar"
@@ -377,7 +377,7 @@ msgid "Menu"
 msgstr "Menü"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Geçmişi görüntüle"
@@ -422,7 +422,7 @@ msgid "no"
 msgstr "Hayır"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Ayrıntılar yüklenirken hata oluştu"
 
 msgid "Error fetching references"
 msgstr "Referanslar getirilirken hata oluştu"
@@ -532,7 +532,7 @@ msgid "Create file"
 msgstr "Dosya oluştur"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Dosya yükle"
 
 msgid "Upload file"
 msgstr "Dosya yükle"
@@ -604,7 +604,7 @@ msgid "Error downloading image"
 msgstr "Görsel indirilirken hata oluştu"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Görüntü düzenleyici yüklenirken hata oluştu"
 
 msgid "Error editing image"
 msgstr "Görüntü düzenlenirken hata oluştu"
@@ -682,7 +682,7 @@ msgid "Upscale image"
 msgstr "Görüntü çözünürlüğünü artır"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Ölçek %{factor}x"
 
 msgid "Download"
 msgstr "İndir"
@@ -691,7 +691,7 @@ msgid "Undo"
 msgstr "Geri al"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Önceki düzenleme %{num}"
 
 msgid "Original"
 msgstr "Orijinal"
@@ -704,8 +704,8 @@ msgstr "Izgara görünümü"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: %{num} kez kullanıldı"
+msgstr[1] "%{name}: %{num} kez kullanıldı"
 
 msgid "Protect access"
 msgstr "Sayfa erişimiyle koru"
@@ -716,7 +716,7 @@ msgstr ""
 "ziyaretçiler indirebilir"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Çevrilecek bir şey yok"
 
 msgid "Transcriptions"
 msgstr "Transkripsiyonlar"
@@ -733,10 +733,10 @@ msgid "Transcribe file content"
 msgstr "Dosya içeriğini yazıya dök"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Geçersiz URL'ler yok sayıldı: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "En az bir URL 255 karakterden daha uzun"
@@ -895,7 +895,7 @@ msgid "Close preview"
 msgstr "Önizlemeyi kapat"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Tablo önizlemesi"
@@ -1021,8 +1021,8 @@ msgstr ""
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Özyinelemeli uygula (%{num})"
+msgstr[1] "Özyinelemeli uygula (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1157,7 +1157,7 @@ msgid "Not CMS content"
 msgstr "CMS içeriği değil"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Sayfa önizlemesi"
 
 msgid "Detail"
 msgstr "Detay"
@@ -1350,6 +1350,9 @@ msgstr "Yalnızca %{lang} dilindeki öğeler"
 msgid "Uncategorized"
 msgstr "Kategorize edilmemiş"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "Kaydedildi, değiştirmek için yeni bir değer girin"
+
 msgid "General"
 msgstr "Genel"
 
@@ -1446,7 +1449,7 @@ msgid "Save & leave"
 msgstr "Kaydet ve çık"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "En az iki metin, kod veya başlık öğesi seçin"
 
 msgid "Not available for this content element"
 msgstr "Bu içerik öğesi için mevcut değil"
@@ -1455,7 +1458,7 @@ msgid "Error splitting text"
 msgstr "Metin bölünürken hata oluştu"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Öğe bölme sırasında değiştirildi, lütfen tekrar bölün"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "İyileştirme sırasında değiştirilen öğeler değiştirilmeden korundu"
@@ -1467,10 +1470,10 @@ msgid "Element is already shared"
 msgstr "Öğe zaten paylaşılıyor"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Öğe, paylaşım tamamlanmadan kaldırıldı"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Öğe paylaşım sırasında değiştirildi, lütfen tekrar paylaşın"
 
 msgid "Unable to make element shared"
 msgstr "Öğe paylaşılan hale getirilemiyor"
@@ -1479,13 +1482,13 @@ msgid "Element is not shared"
 msgstr "Öğe paylaşılmıyor"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Paylaşılan öğe getirilirken hata oluştu"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Paylaşılan öğe başarıyla yayınlandı"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Paylaşılan öğenin %{date} tarihinde yayınlanması planlandı"
 
 msgid "Error publishing shared element"
 msgstr "Paylaşılan öğe yayınlanırken hata oluştu"
@@ -1533,7 +1536,7 @@ msgid "File is required"
 msgstr "Dosya gereklidir"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "%{name} düzenle"
 
 msgid "name"
 msgstr "isim"
@@ -1542,22 +1545,22 @@ msgid "description"
 msgstr "Açıklama"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Maksimum görüntü sayısına ulaşıldı"
 
 msgid "Map location"
 msgstr "Harita konumu"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Konumu ayarlamak için haritaya tıklayın"
 
 msgid "Click the map to set the location"
 msgstr "Konumu ayarlamak için haritaya tıklayın"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Yakınlaştır"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Uzaklaştır"
 
 msgid "Clear location"
 msgstr "Konumu temizle"
@@ -1605,10 +1608,10 @@ msgid "Link attribute"
 msgstr "Bağlantı özniteliği"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Dosya ayrıntıları yüklenirken hata oluştu"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Tuval kodlanamıyor"
 
 msgid "Translate descriptions"
 msgstr "Açıklamaları çevir"
@@ -1767,7 +1770,7 @@ msgid "Edited by me"
 msgstr "Benim tarafımdan düzenlendi"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Yapay zeka taslakları"
 
 msgid "languages"
 msgstr "diller"
@@ -1883,7 +1886,7 @@ msgid "No languages"
 msgstr "Dil yok"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Arka uç rolleri alınırken hata oluştu"
 
 msgid "Error checking the session, please try again"
 msgstr "Oturum denetlenirken hata oluştu, lütfen tekrar deneyin"
@@ -1937,7 +1940,7 @@ msgid "Sorry, something went wrong."
 msgstr "Üzgünüz, bir şeyler ters gitti."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Seçim pano için çok büyük"
 
 msgid "Permission denied"
 msgstr "İzin reddedildi"
@@ -1965,6 +1968,9 @@ msgstr "Çeviri tamamlandı"
 msgid "Users"
 msgstr "Kullanıcılar"
 
+msgid "Settings"
+msgstr "Ayarlar"
+
 msgid "Go to pages"
 msgstr "Sayfalara git"
 
@@ -1976,6 +1982,9 @@ msgstr "Paylaşılan öğelere git"
 
 msgid "Go to users"
 msgstr "Kullanıcılara git"
+
+msgid "Go to settings"
+msgstr "Ayarlara git"
 
 msgctxt "cs"
 msgid "main"
@@ -2048,6 +2057,118 @@ msgstr "dil"
 msgctxt "fn"
 msgid "main"
 msgstr "Ana görüntü"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "yapay zeka"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "temel"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "Diller"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "Gezinme derinliği"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "Gezinme menülerinde gösterilen seviye sayısı"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "Eksik çeviriler"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+"Geçerli dilde varyantı olmayan sayfalar gizlenir veya kaynak dillerinde "
+"gösterilir"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "Gizle"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "Kaynak dil"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "Görüntü kalitesi"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "Oluşturulan önizleme görüntülerinin yüzde olarak kalitesi"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "Sağlayıcı"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "Model"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "API anahtarı"
+
+msgctxt "fn"
+msgid "write"
+msgstr "yazma"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "ajan"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "iyileştirme"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "betimleme"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "çeviri"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "silme"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "üretme"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "doldurma"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "ayırma"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "yeniden boyama"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "genişletme"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "büyütme"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "transkripsiyon"
 
 msgctxt "ai"
 msgid "Done"
@@ -2161,6 +2282,39 @@ msgstr "Çöp kutusunda"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Düzenleyici"
+
+msgid "state"
+msgstr "durum"
+
+msgid "Default"
+msgstr "Varsayılan"
+
+msgid "Unsaved"
+msgstr "Kaydedilmedi"
+
+msgid "Invalid"
+msgstr "Geçersiz"
+
+msgid "Error fetching settings"
+msgstr "Ayarlar alınırken hata oluştu"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"Ayarlar kaydedildi, yayınlanan sayfalar önbellekleri sona erdikten sonra "
+"değişiklikleri gösterir"
+
+msgid "Error saving settings"
+msgstr "Ayarlar kaydedilirken hata oluştu"
+
+msgid "No settings available"
+msgstr "Kullanılabilir ayar yok"
+
+msgid "No matching settings"
+msgstr "Eşleşen ayar yok"
+
+msgid "Reset to default"
+msgstr "Varsayılana sıfırla"
 
 #~ msgid "Used by pages"
 #~ msgstr "Sayfalarda kullanılıyor"

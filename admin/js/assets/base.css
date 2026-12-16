@@ -258,7 +258,9 @@ kbd {
   display: block;
 }
 
+/* closed panels have a transparent border, so opening them doesn't shift the content */
 .list .v-expansion-panel {
+  border: 1px solid transparent;
   border-radius: 0;
 }
 

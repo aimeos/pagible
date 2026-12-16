@@ -17,7 +17,7 @@ msgid "Error transcribing file"
 msgstr "Ошибка при транскрибировании файла"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Требуется целевой язык"
 
 msgid "Error translating texts"
 msgstr "Ошибка при переводе текстов"
@@ -105,7 +105,7 @@ msgid "Add access value"
 msgstr "Добавить значение доступа"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Значение доступа"
@@ -136,7 +136,7 @@ msgid "Purge"
 msgstr "Удалить навсегда"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Выберите %{name}"
 
 msgid "No entries found"
 msgstr "Записи не найдены"
@@ -203,7 +203,7 @@ msgid "Close"
 msgstr "Закрыть"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Что я могу для вас сделать?"
@@ -287,7 +287,7 @@ msgid "Content"
 msgstr "Содержание"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Конфликты с изменениями от %{editor}"
@@ -348,7 +348,7 @@ msgid "New"
 msgstr "Новый"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Команды"
@@ -386,7 +386,7 @@ msgid "Menu"
 msgstr "Меню"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Посмотреть историю"
@@ -431,7 +431,7 @@ msgid "no"
 msgstr "нет"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Ошибка загрузки сведений"
 
 msgid "Error fetching references"
 msgstr "Ошибка при получении ссылок"
@@ -543,7 +543,7 @@ msgid "Create file"
 msgstr "Создать файл"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Загрузить файлы"
 
 msgid "Upload file"
 msgstr "Загрузить файл"
@@ -616,7 +616,7 @@ msgid "Error downloading image"
 msgstr "Ошибка загрузки изображения"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Ошибка загрузки редактора изображений"
 
 msgid "Error editing image"
 msgstr "Ошибка при редактировании изображения"
@@ -694,7 +694,7 @@ msgid "Upscale image"
 msgstr "Повысить разрешение изображения"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Масштаб %{factor}x"
 
 msgid "Download"
 msgstr "Скачать"
@@ -703,7 +703,7 @@ msgid "Undo"
 msgstr "Отменить"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Предыдущее изменение %{num}"
 
 msgid "Original"
 msgstr "Оригинал"
@@ -716,9 +716,9 @@ msgstr "Вид сеткой"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%{name}: использовано %{num} раз"
+msgstr[1] "%{name}: использовано %{num} раза"
+msgstr[2] "%{name}: использовано %{num} раз"
 
 msgid "Protect access"
 msgstr "Ограничить доступ"
@@ -729,7 +729,7 @@ msgstr ""
 "этим файлом"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Нечего переводить"
 
 msgid "Transcriptions"
 msgstr "Транскрипции"
@@ -745,10 +745,10 @@ msgid "Transcribe file content"
 msgstr "Транскрибировать содержимое файла"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Пропущены неверные URL-адреса: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "По крайней мере один URL-адрес длиннее 255 символов"
@@ -913,7 +913,7 @@ msgid "Close preview"
 msgstr "Закрыть предварительный просмотр"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Предварительный просмотр таблицы"
@@ -1036,9 +1036,9 @@ msgstr "Просматривать страницу могут только по
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Применить рекурсивно (%{num})"
+msgstr[1] "Применить рекурсивно (%{num})"
+msgstr[2] "Применить рекурсивно (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1176,7 +1176,7 @@ msgid "Not CMS content"
 msgstr "Не содержимое CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Предпросмотр страницы"
 
 msgid "Detail"
 msgstr "Подробности"
@@ -1367,6 +1367,9 @@ msgstr "Только элементы на языке %{lang}"
 msgid "Uncategorized"
 msgstr "Без категории"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "Сохранено, введите новое значение, чтобы заменить его"
+
 msgid "General"
 msgstr "Общие"
 
@@ -1464,6 +1467,7 @@ msgstr "Сохранить и выйти"
 
 msgid "Select at least two text, code or heading elements"
 msgstr ""
+"Выберите не менее двух текстовых элементов, элементов кода или заголовков"
 
 msgid "Not available for this content element"
 msgstr "Недоступно для этого элемента содержимого"
@@ -1472,7 +1476,7 @@ msgid "Error splitting text"
 msgstr "Ошибка при разделении текста"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Элемент был изменён во время разделения, разделите его ещё раз"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Элементы, изменённые во время улучшения, оставлены без изменений"
@@ -1484,10 +1488,12 @@ msgid "Element is already shared"
 msgstr "Элемент уже является общим"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Элемент был удалён до завершения общего доступа"
 
 msgid "The element was changed while sharing, please share it again"
 msgstr ""
+"Элемент был изменён во время общего доступа, предоставьте общий доступ ещё "
+"раз"
 
 msgid "Unable to make element shared"
 msgstr "Невозможно сделать элемент общим"
@@ -1496,13 +1502,13 @@ msgid "Element is not shared"
 msgstr "Элемент не является общим"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Ошибка при получении общего элемента"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Общий элемент успешно опубликован"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Общий элемент запланирован к публикации на %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Ошибка публикации общего элемента"
@@ -1550,7 +1556,7 @@ msgid "File is required"
 msgstr "Требуется файл"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Редактировать %{name}"
 
 msgid "name"
 msgstr "имя"
@@ -1559,22 +1565,22 @@ msgid "description"
 msgstr "описание"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Достигнуто максимальное количество изображений"
 
 msgid "Map location"
 msgstr "Местоположение на карте"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: нажмите на карту, чтобы задать местоположение"
 
 msgid "Click the map to set the location"
 msgstr "Нажмите на карту, чтобы задать местоположение"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Увеличить"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Уменьшить"
 
 msgid "Clear location"
 msgstr "Очистить местоположение"
@@ -1622,10 +1628,10 @@ msgid "Link attribute"
 msgstr "Атрибут ссылки"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Ошибка загрузки сведений о файле"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Не удалось закодировать холст"
 
 msgid "Translate descriptions"
 msgstr "Перевести описания"
@@ -1783,7 +1789,7 @@ msgid "Edited by me"
 msgstr "Отредактировано мной"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Черновики ИИ"
 
 msgid "languages"
 msgstr "языки"
@@ -1902,7 +1908,7 @@ msgid "No languages"
 msgstr "Нет языков"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Ошибка при получении ролей бэкенда"
 
 msgid "Error checking the session, please try again"
 msgstr "Ошибка проверки сеанса, попробуйте ещё раз"
@@ -1962,7 +1968,7 @@ msgid "Sorry, something went wrong."
 msgstr "Извините, что-то пошло не так."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Выделение слишком велико для буфера обмена"
 
 msgid "Permission denied"
 msgstr "Доступ запрещён"
@@ -1991,6 +1997,9 @@ msgstr "Перевод завершён"
 msgid "Users"
 msgstr "Пользователи"
 
+msgid "Settings"
+msgstr "Настройки"
+
 msgid "Go to pages"
 msgstr "Перейти к страницам"
 
@@ -2002,6 +2011,9 @@ msgstr "Перейти к общим элементам"
 
 msgid "Go to users"
 msgstr "Перейти к пользователям"
+
+msgid "Go to settings"
+msgstr "Перейти к настройкам"
 
 msgctxt "cs"
 msgid "main"
@@ -2074,6 +2086,118 @@ msgstr "язык"
 msgctxt "fn"
 msgid "main"
 msgstr "Главное изображение"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "ИИ"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "основные"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "Языки"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "Глубина навигации"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "Количество уровней, отображаемых в меню навигации"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "Отсутствующие переводы"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+"Страницы без варианта на текущем языке скрываются или отображаются на "
+"исходном языке"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "Скрыть"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "Исходный язык"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "Качество изображений"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "Качество создаваемых изображений предпросмотра в процентах"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "Провайдер"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "Модель"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "API-ключ"
+
+msgctxt "fn"
+msgid "write"
+msgstr "написание"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "агент"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "улучшение"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "описание"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "перевод"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "удаление объектов"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "генерация"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "дорисовка"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "удаление фона"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "перерисовка"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "расширение"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "увеличение"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "транскрипция"
 
 msgctxt "ai"
 msgid "Done"
@@ -2189,6 +2313,39 @@ msgstr "В корзине"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Редактор"
+
+msgid "state"
+msgstr "состояние"
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "Unsaved"
+msgstr "Не сохранено"
+
+msgid "Invalid"
+msgstr "Недопустимо"
+
+msgid "Error fetching settings"
+msgstr "Ошибка при получении настроек"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"Настройки сохранены, опубликованные страницы покажут изменения после "
+"истечения срока их кеша"
+
+msgid "Error saving settings"
+msgstr "Ошибка сохранения настроек"
+
+msgid "No settings available"
+msgstr "Нет доступных настроек"
+
+msgid "No matching settings"
+msgstr "Нет подходящих настроек"
+
+msgid "Reset to default"
+msgstr "Сбросить по умолчанию"
 
 #~ msgid "Used by pages"
 #~ msgstr "Используются страницами"

@@ -480,7 +480,6 @@ export default {
 /* the virtual list measures the offset height without margins, Vuetify's animated gaps
    around open panels would change the scroll height while scrolling */
 .v-expansion-panel {
-  border-inline-start: 3px solid transparent;
   margin-top: 0;
 }
 

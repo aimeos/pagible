@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Virhe tiedoston puhtaaksikirjoituksessa"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Kohdekieli on pakollinen"
 
 msgid "Error translating texts"
 msgstr "Virhe tekstien kääntämisessä"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Lisää käyttöoikeusarvo"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Käyttöoikeusarvo"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Poista pysyvästi"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Valitse: %{name}"
 
 msgid "No entries found"
 msgstr "Merkintöjä ei löytynyt"
@@ -200,7 +200,7 @@ msgid "Close"
 msgstr "Sulje"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Mitä voin tehdä hyväksesi?"
@@ -284,7 +284,7 @@ msgid "Content"
 msgstr "Sisältö"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Ristiriidat käyttäjän %{editor} muutoksissa"
@@ -345,7 +345,7 @@ msgid "New"
 msgstr "Uusi"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Komennot"
@@ -377,7 +377,7 @@ msgid "Menu"
 msgstr "Valikko"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Näytä historia"
@@ -422,7 +422,7 @@ msgid "no"
 msgstr "ei"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Virhe tietojen lataamisessa"
 
 msgid "Error fetching references"
 msgstr "Virhe viittausten noutamisessa"
@@ -533,7 +533,7 @@ msgid "Create file"
 msgstr "Luo tiedosto"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Lähetä tiedostoja"
 
 msgid "Upload file"
 msgstr "Lähetä tiedosto"
@@ -606,7 +606,7 @@ msgid "Error downloading image"
 msgstr "Virhe kuvan lataamisessa"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Virhe kuvaeditorin lataamisessa"
 
 msgid "Error editing image"
 msgstr "Virhe kuvan muokkaamisessa"
@@ -684,7 +684,7 @@ msgid "Upscale image"
 msgstr "Suurenna kuvan tarkkuutta"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Skaalaa %{factor}x"
 
 msgid "Download"
 msgstr "Lataa"
@@ -693,7 +693,7 @@ msgid "Undo"
 msgstr "Kumoa"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Edellinen muokkaus %{num}"
 
 msgid "Original"
 msgstr "Alkuperäinen"
@@ -706,8 +706,8 @@ msgstr "Ruudukkonäkymä"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: käytetty %{num} kerran"
+msgstr[1] "%{name}: käytetty %{num} kertaa"
 
 msgid "Protect access"
 msgstr "Rajoita pääsyä"
@@ -718,7 +718,7 @@ msgstr ""
 "ladata sen"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Ei käännettävää"
 
 msgid "Transcriptions"
 msgstr "Transkriptiot"
@@ -734,10 +734,10 @@ msgid "Transcribe file content"
 msgstr "Kirjoita tiedoston sisältö puhtaaksi"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Virheelliset URL-osoitteet ohitettiin: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Ainakin yksi URL-osoite on yli 255 merkkiä pitkä"
@@ -896,7 +896,7 @@ msgid "Close preview"
 msgstr "Sulje esikatselu"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Taulukon esikatselu"
@@ -1018,8 +1018,8 @@ msgstr "Vain vierailijat, joilla on jokin näistä rooleista, voivat nähdä siv
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Käytä rekursiivisesti (%{num})"
+msgstr[1] "Käytä rekursiivisesti (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1154,7 +1154,7 @@ msgid "Not CMS content"
 msgstr "Ei CMS-sisältöä"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Sivun esikatselu"
 
 msgid "Detail"
 msgstr "Tiedot"
@@ -1342,6 +1342,9 @@ msgstr "Vain elementit kielellä %{lang}"
 msgid "Uncategorized"
 msgstr "Luokittelematon"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "Tallennettu, korvaa syöttämällä uusi arvo"
+
 msgid "General"
 msgstr "Yleiset"
 
@@ -1437,7 +1440,7 @@ msgid "Save & leave"
 msgstr "Tallenna ja poistu"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Valitse vähintään kaksi teksti-, koodi- tai otsikkoelementtiä"
 
 msgid "Not available for this content element"
 msgstr "Ei käytettävissä tälle sisältöelementille"
@@ -1446,7 +1449,7 @@ msgid "Error splitting text"
 msgstr "Virhe tekstin jakamisessa"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Elementtiä muutettiin osiin jakamisen aikana, jaa se osiin uudelleen"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Parannuksen aikana muutetut elementit säilytettiin ennallaan"
@@ -1458,10 +1461,10 @@ msgid "Element is already shared"
 msgstr "Elementti on jo jaettu"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Elementti poistettiin ennen kuin jakaminen valmistui"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Elementtiä muutettiin jakamisen aikana, jaa se uudelleen"
 
 msgid "Unable to make element shared"
 msgstr "Elementtiä ei voida tehdä jaetuksi"
@@ -1470,13 +1473,13 @@ msgid "Element is not shared"
 msgstr "Elementti ei ole jaettu"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Virhe jaetun elementin noutamisessa"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Jaettu elementti julkaistu onnistuneesti"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Jaettu elementti on ajastettu julkaistavaksi %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Virhe jaetun elementin julkaisemisessa"
@@ -1524,7 +1527,7 @@ msgid "File is required"
 msgstr "Tiedosto on pakollinen"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Muokkaa: %{name}"
 
 msgid "name"
 msgstr "nimi"
@@ -1533,22 +1536,22 @@ msgid "description"
 msgstr "kuvaus"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Kuvien enimmäismäärä saavutettu"
 
 msgid "Map location"
 msgstr "Sijainti kartalla"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Aseta sijainti napsauttamalla karttaa"
 
 msgid "Click the map to set the location"
 msgstr "Aseta sijainti napsauttamalla karttaa"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Lähennä"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Loitonna"
 
 msgid "Clear location"
 msgstr "Tyhjennä sijainti"
@@ -1596,10 +1599,10 @@ msgid "Link attribute"
 msgstr "Linkin määrite"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Virhe tiedoston tietojen lataamisessa"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Piirtoaluetta ei voi koodata"
 
 msgid "Translate descriptions"
 msgstr "Käännä kuvaukset"
@@ -1757,7 +1760,7 @@ msgid "Edited by me"
 msgstr "Minun muokkaamani"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Tekoälyluonnokset"
 
 msgid "languages"
 msgstr "kielet"
@@ -1873,7 +1876,7 @@ msgid "No languages"
 msgstr "Ei kieliä"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Virhe hallintapuolen roolien noutamisessa"
 
 msgid "Error checking the session, please try again"
 msgstr "Virhe istunnon tarkistuksessa, yritä uudelleen"
@@ -1927,7 +1930,7 @@ msgid "Sorry, something went wrong."
 msgstr "Valitettavasti jotain meni pieleen."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Valinta on liian suuri leikepöydälle"
 
 msgid "Permission denied"
 msgstr "Lupa evätty"
@@ -1955,6 +1958,9 @@ msgstr "Käännös valmis"
 msgid "Users"
 msgstr "Käyttäjät"
 
+msgid "Settings"
+msgstr "Asetukset"
+
 msgid "Go to pages"
 msgstr "Siirry sivuihin"
 
@@ -1966,6 +1972,9 @@ msgstr "Siirry jaettuihin elementteihin"
 
 msgid "Go to users"
 msgstr "Siirry käyttäjiin"
+
+msgid "Go to settings"
+msgstr "Siirry asetuksiin"
 
 msgctxt "cs"
 msgid "main"
@@ -2038,6 +2047,118 @@ msgstr "kieli"
 msgctxt "fn"
 msgid "main"
 msgstr "Pääkuva"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "tekoäly"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "ydin"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "Kielet"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "Navigoinnin syvyys"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "Navigointivalikoissa näytettävien tasojen määrä"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "Puuttuvat käännökset"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+"Sivut, joilla ei ole kieliversiota nykyisellä kielellä, piilotetaan tai "
+"näytetään lähdekielellään"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "Piilota"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "Lähdekieli"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "Kuvanlaatu"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "Luotujen esikatselukuvien laatu prosentteina"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "Palveluntarjoaja"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "Malli"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "API-avain"
+
+msgctxt "fn"
+msgid "write"
+msgstr "kirjoitus"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "agentti"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "tarkennus"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "kuvailu"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "käännös"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "poisto"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "kuvan luonti"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "täyttö"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "taustan poisto"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "uudelleenmaalaus"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "laajennus"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "suurennus"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "litterointi"
 
 msgctxt "ai"
 msgid "Done"
@@ -2151,6 +2272,39 @@ msgstr "Roskakorissa"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editori"
+
+msgid "state"
+msgstr "tila"
+
+msgid "Default"
+msgstr "Oletus"
+
+msgid "Unsaved"
+msgstr "Tallentamaton"
+
+msgid "Invalid"
+msgstr "Virheellinen"
+
+msgid "Error fetching settings"
+msgstr "Virhe asetusten noutamisessa"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"Asetukset tallennettu, julkaistut sivut näyttävät muutokset, kun niiden "
+"välimuisti on vanhentunut"
+
+msgid "Error saving settings"
+msgstr "Virhe asetusten tallentamisessa"
+
+msgid "No settings available"
+msgstr "Asetuksia ei ole saatavilla"
+
+msgid "No matching settings"
+msgstr "Ei vastaavia asetuksia"
+
+msgid "Reset to default"
+msgstr "Palauta oletus"
 
 #~ msgid "Used by pages"
 #~ msgstr "Sivujen käytössä"

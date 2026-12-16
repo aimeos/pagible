@@ -461,6 +461,8 @@ class GraphqlPageTest extends GraphqlTestAbstract
     {
         $page = PageView::where('tag', 'blog')->firstOrFail();
 
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 3 );
 
         $this->actingAs( $this->user )->graphQL( "{
@@ -592,6 +594,8 @@ class GraphqlPageTest extends GraphqlTestAbstract
     {
         $page = PageView::where('tag', 'disabled')->firstOrFail();
 
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 6 );
         $response = $this->actingAs( $this->user )->graphQL( "{
             page(id: \"{$page->id}\") {
@@ -903,6 +907,8 @@ class GraphqlPageTest extends GraphqlTestAbstract
     {
         $root = PageView::where('tag', 'root')->firstOrFail();
 
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 9 );
 
         $response = $this->actingAs($this->user)->graphQL('
@@ -1123,6 +1129,8 @@ class GraphqlPageTest extends GraphqlTestAbstract
     {
         $root = PageView::where('tag', 'root')->firstOrFail();
 
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 5 );
         $response = $this->actingAs( $this->user )->graphQL( '
             mutation {
@@ -1161,6 +1169,8 @@ class GraphqlPageTest extends GraphqlTestAbstract
         $root = PageView::where('tag', 'root')->firstOrFail();
         $root->page->delete();
 
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 5 );
         $response = $this->actingAs( $this->user )->graphQL( '
             mutation {

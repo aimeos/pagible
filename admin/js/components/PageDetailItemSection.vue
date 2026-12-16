@@ -170,9 +170,3 @@ export default {
     </v-sheet>
   </v-container>
 </template>
-
-<style scoped>
-.v-expansion-panel {
-  border-inline-start: 3px solid transparent;
-}
-</style>

@@ -3,7 +3,7 @@
  */
 
 import { watch } from 'vue'
-import { mdiFileTree, mdiFolderMultipleImage, mdiKeyVariant, mdiShareVariant } from '@mdi/js'
+import { mdiCogOutline, mdiFileTree, mdiFolderMultipleImage, mdiKeyVariant, mdiShareVariant } from '@mdi/js'
 import { createRouter, createWebHistory } from 'vue-router'
 import { useClipboardStore, useSessionStore, useUserStore, useMessageStore, usePluginStore, useViewStack } from './stores'
 import { urladmin } from './config'
@@ -101,6 +101,16 @@ const router = createRouter({
         permission: ['access:view', 'user:access', 'user:permission', 'user:create'],
         title: 'Users',
         nav: { icon: mdiKeyVariant, key: 'u', label: 'Go to users' }
+      }
+    },
+    {
+      path: '/settings',
+      name: 'setting:view',
+      component: () => import('./views/SettingsView.vue'),
+      meta: {
+        auth: true,
+        title: 'Settings',
+        nav: { icon: mdiCogOutline, key: 's', label: 'Go to settings' }
       }
     }
   ]

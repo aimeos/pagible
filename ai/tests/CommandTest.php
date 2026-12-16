@@ -133,6 +133,62 @@ class AiCommandTest extends AiTestAbstract
     }
 
 
+    public function testDescriptionTenantProvider(): void
+    {
+        config( ['cms.ai.write.provider' => null, 'cms.ai.describe.provider' => null] );
+
+        // only the tenant configured a provider in the settings
+        \Aimeos\Cms\Models\Setting::query()->insert( [
+            'tenant_id' => 'test',
+            'key' => 'cms.ai.write',
+            'value' => json_encode( ['provider' => 'openai', 'model' => 'gpt-5', 'api_key' => \Illuminate\Support\Facades\Crypt::encryptString( 'key' )] ),
+            'editor' => 'test',
+        ] );
+        \Illuminate\Support\Facades\Cache::memo()->flush();
+
+        Prisma::fake( $this->responses( TextResponse::fromText( 'Generated meta description' ) ) );
+
+        $this->artisan( 'cms:description' )
+            ->expectsOutputToContain( 'file descriptions are skipped' )
+            ->assertExitCode( 0 );
+    }
+
+
+    public function testDescriptionNoTenantNoProvider(): void
+    {
+        config( ['cms.ai.write.provider' => null, 'cms.ai.describe.provider' => null] );
+
+        $db = \Aimeos\Cms\DB::connection();
+        $db->table( 'cms_files' )->delete();
+        $db->table( 'cms_pages' )->delete();
+
+        $this->artisan( 'cms:description' )
+            ->expectsOutputToContain( 'No AI provider configured' )
+            ->assertExitCode( 1 );
+    }
+
+
+    public function testDescriptionStopKey(): void
+    {
+        $command = new \Aimeos\Cms\Commands\Description();
+        $key = fn( string $op ) => ( fn() => $this->key( $op ) )->call( $command );
+
+        // tenants using the global configuration share the stop state
+        $this->assertSame( 'write', $key( 'write' ) );
+
+        \Aimeos\Cms\Models\Setting::query()->insert( [
+            'tenant_id' => 'test',
+            'key' => 'cms.ai.write',
+            'value' => json_encode( ['provider' => 'openai'] ),
+            'editor' => 'test',
+        ] );
+        \Illuminate\Support\Facades\Cache::memo()->flush();
+
+        $this->assertSame( 'write:test', $key( 'write' ) );
+        $this->assertSame( 'describe', $key( 'describe' ) );
+    }
+
+
     public function testDescriptionShorten(): void
     {
         config( ['cms.ai.describe.provider' => null] );

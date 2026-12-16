@@ -41,6 +41,9 @@ export default {
     >
 
     <template #append>
+      <!-- view actions like saving -->
+      <slot />
+
       <AppBarControls />
 
       <v-btn

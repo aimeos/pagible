@@ -388,6 +388,8 @@ class GraphqlFileTest extends GraphqlTestAbstract
         imagedestroy( $img );
         $preview = new UploadedFile( $tmpPreview, 'test-preview-1.jpg', 'image/jpeg', null, true );
 
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 3 );
         $response = $this->actingAs( $this->user )->multipartGraphQL( [
             'query' => '
@@ -501,6 +503,8 @@ class GraphqlFileTest extends GraphqlTestAbstract
     {
         $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
 
+        // settings are cached and not loaded by each request
+        \Aimeos\Cms\Settings::get( 'cms.navdepth' );
         $this->expectsDatabaseQueryCount( 10 );
 
         $response = $this->actingAs($this->user)->multipartGraphQL([

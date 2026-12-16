@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Hiba a fájl átírásakor"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "A célnyelv megadása kötelező"
 
 msgid "Error translating texts"
 msgstr "Hiba a szövegek fordításában"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Hozzáférési érték hozzáadása"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Hozzáférési érték"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Végleges törlés"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "%{name} kiválasztása"
 
 msgid "No entries found"
 msgstr "Nem található bejegyzés"
@@ -203,7 +203,7 @@ msgid "Close"
 msgstr "Bezárás"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Mit tehetek Önért?"
@@ -287,7 +287,7 @@ msgid "Content"
 msgstr "Tartalom"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "%{editor} ütköző módosításai"
@@ -348,7 +348,7 @@ msgid "New"
 msgstr "Új"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Parancsok"
@@ -380,7 +380,7 @@ msgid "Menu"
 msgstr "Menü"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Előzmények megtekintése"
@@ -425,7 +425,7 @@ msgid "no"
 msgstr "nem"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Hiba a részletek betöltésekor"
 
 msgid "Error fetching references"
 msgstr "Hiba a hivatkozások lekérdezésében"
@@ -537,7 +537,7 @@ msgid "Create file"
 msgstr "Fájl létrehozása"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Fájlok feltöltése"
 
 msgid "Upload file"
 msgstr "Fájl feltöltése"
@@ -611,7 +611,7 @@ msgid "Error downloading image"
 msgstr "Hiba a kép letöltésekor"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Hiba a képszerkesztő betöltésekor"
 
 msgid "Error editing image"
 msgstr "Hiba a kép szerkesztésében"
@@ -689,7 +689,7 @@ msgid "Upscale image"
 msgstr "Kép felbontásának növelése"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Nagyítás %{factor}x"
 
 msgid "Download"
 msgstr "Letöltés"
@@ -698,7 +698,7 @@ msgid "Undo"
 msgstr "Visszavonás"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Előző szerkesztés %{num}"
 
 msgid "Original"
 msgstr "Eredeti"
@@ -711,8 +711,8 @@ msgstr "Rácsnézet"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: %{num} alkalommal használva"
+msgstr[1] "%{name}: %{num} alkalommal használva"
 
 msgid "Protect access"
 msgstr "Hozzáférés védelme"
@@ -723,7 +723,7 @@ msgstr ""
 "fájlt tartalmazó oldalt"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Nincs mit lefordítani"
 
 msgid "Transcriptions"
 msgstr "Átiratok"
@@ -739,10 +739,10 @@ msgid "Transcribe file content"
 msgstr "A fájl tartalmának átírása"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Figyelmen kívül hagyott érvénytelen URL-ek: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Legalább egy URL-cím hosszabb 255 karakternél"
@@ -902,7 +902,7 @@ msgid "Close preview"
 msgstr "Előnézet bezárása"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Táblázat előnézete"
@@ -1025,8 +1025,8 @@ msgstr ""
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Alkalmazás rekurzívan (%{num})"
+msgstr[1] "Alkalmazás rekurzívan (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1162,7 +1162,7 @@ msgid "Not CMS content"
 msgstr "Nem CMS tartalom"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Oldal előnézete"
 
 msgid "Detail"
 msgstr "Részletek"
@@ -1354,6 +1354,9 @@ msgstr "Csak a(z) %{lang} nyelvű elemek"
 msgid "Uncategorized"
 msgstr "Nem kategorizált"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "Mentve, adjon meg új értéket a cseréjéhez"
+
 msgid "General"
 msgstr "Általános"
 
@@ -1449,7 +1452,7 @@ msgid "Save & leave"
 msgstr "Mentés és kilépés"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Válasszon ki legalább két szöveg-, kód- vagy címsorelemet"
 
 msgid "Not available for this content element"
 msgstr "Nem elérhető ehhez a tartalmi elemhez"
@@ -1458,7 +1461,7 @@ msgid "Error splitting text"
 msgstr "Hiba a szöveg felosztásakor"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Az elem megváltozott a felosztás közben, kérjük, ossza fel újra"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "A finomítás közben módosított elemek változatlanok maradtak"
@@ -1470,10 +1473,10 @@ msgid "Element is already shared"
 msgstr "Az elem már megosztott"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Az elemet eltávolították, mielőtt a megosztás befejeződött"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Az elem megváltozott a megosztás közben, kérjük, ossza meg újra"
 
 msgid "Unable to make element shared"
 msgstr "Nem lehet megosztott elemet létrehozni"
@@ -1482,13 +1485,13 @@ msgid "Element is not shared"
 msgstr "Az elem nincs megosztva"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Hiba a megosztott elem lekérésekor"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "A megosztott elem sikeresen közzétéve"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "A megosztott elem közzététele ütemezve: %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Hiba a megosztott elem közzétételében"
@@ -1537,7 +1540,7 @@ msgid "File is required"
 msgstr "Fájl szükséges"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "%{name} szerkesztése"
 
 msgid "name"
 msgstr "név"
@@ -1546,22 +1549,22 @@ msgid "description"
 msgstr "leírás"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Elérte a képek maximális számát"
 
 msgid "Map location"
 msgstr "Hely a térképen"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Kattintson a térképre a helyszín beállításához"
 
 msgid "Click the map to set the location"
 msgstr "Kattintson a térképre a hely megadásához"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Nagyítás"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Kicsinyítés"
 
 msgid "Clear location"
 msgstr "Hely törlése"
@@ -1609,10 +1612,10 @@ msgid "Link attribute"
 msgstr "Hivatkozás attribútuma"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Hiba a fájl részleteinek betöltésekor"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "A vászon nem kódolható"
 
 msgid "Translate descriptions"
 msgstr "Leírások fordítása"
@@ -1771,7 +1774,7 @@ msgid "Edited by me"
 msgstr "Általam szerkesztve"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "AI-piszkozatok"
 
 msgid "languages"
 msgstr "nyelvek"
@@ -1887,7 +1890,7 @@ msgid "No languages"
 msgstr "Nincs nyelv"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Hiba a háttérrendszer-szerepkörök lekérésekor"
 
 msgid "Error checking the session, please try again"
 msgstr "Hiba a munkamenet ellenőrzésekor, próbálja újra"
@@ -1941,7 +1944,7 @@ msgid "Sorry, something went wrong."
 msgstr "Elnézést, valami hiba történt."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "A kijelölés túl nagy a vágólaphoz"
 
 msgid "Permission denied"
 msgstr "Engedély megtagadva"
@@ -1969,6 +1972,9 @@ msgstr "A fordítás befejeződött"
 msgid "Users"
 msgstr "Felhasználók"
 
+msgid "Settings"
+msgstr "Beállítások"
+
 msgid "Go to pages"
 msgstr "Ugrás az oldalakhoz"
 
@@ -1980,6 +1986,9 @@ msgstr "Ugrás a megosztott elemekhez"
 
 msgid "Go to users"
 msgstr "Ugrás a felhasználókhoz"
+
+msgid "Go to settings"
+msgstr "Ugrás a beállításokhoz"
 
 msgctxt "cs"
 msgid "main"
@@ -2052,6 +2061,118 @@ msgstr "nyelv"
 msgctxt "fn"
 msgid "main"
 msgstr "Fő kép"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "AI"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "alapvető"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "Nyelvek"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "Navigáció mélysége"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "A navigációs menükben megjelenített szintek száma"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "Hiányzó fordítások"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+"Az aktuális nyelvű változat nélküli oldalak rejtve maradnak vagy a "
+"forrásnyelvükön jelennek meg"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "Elrejtés"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "Forrásnyelv"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "Képminőség"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "A generált előnézeti képek minősége százalékban"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "Szolgáltató"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "Modell"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "API-kulcs"
+
+msgctxt "fn"
+msgid "write"
+msgstr "írás"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "ügynök"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "finomítás"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "leírás"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "fordítás"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "törlés"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "képgenerálás"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "kitöltés"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "háttér eltávolítása"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "átfestés"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "kép kiterjesztése"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "felbontás növelése"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "átírás"
 
 msgctxt "ai"
 msgid "Done"
@@ -2165,6 +2286,39 @@ msgstr "Kukában"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Szerkesztő"
+
+msgid "state"
+msgstr "állapot"
+
+msgid "Default"
+msgstr "Alapértelmezett"
+
+msgid "Unsaved"
+msgstr "Nem mentett"
+
+msgid "Invalid"
+msgstr "Érvénytelen"
+
+msgid "Error fetching settings"
+msgstr "Hiba a beállítások lekérésekor"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"Beállítások mentve, a közzétett oldalak a gyorsítótáruk lejárta után "
+"mutatják a változásokat"
+
+msgid "Error saving settings"
+msgstr "Hiba a beállítások mentésekor"
+
+msgid "No settings available"
+msgstr "Nincsenek elérhető beállítások"
+
+msgid "No matching settings"
+msgstr "Nincsenek egyező beállítások"
+
+msgid "Reset to default"
+msgstr "Visszaállítás alapértelmezettre"
 
 #~ msgid "Used by pages"
 #~ msgstr "Oldalak által használt"

@@ -5,7 +5,7 @@ import { shortcuts } from '../../../js/shortcuts'
 
 describe('ShortcutDialog', () => {
   const all = Object.fromEntries(
-    [...Object.values(commands).flatMap((cmd) => cmd.permission || []), 'page:view', 'file:view', 'element:view', 'access:view', 'page:chat']
+    [...Object.values(commands).flatMap((cmd) => cmd.permission || []), 'page:view', 'file:view', 'element:view', 'access:view', 'setting:view', 'page:chat']
       .map((perm) => [perm, true])
   )
 
@@ -34,7 +34,7 @@ describe('ShortcutDialog', () => {
   it('lists every command and route of the catalog with its keys', () => {
     mount()
 
-    const go = [['Go to pages', 'P'], ['Go to media', 'M'], ['Go to shared elements', 'E'], ['Go to users', 'U']]
+    const go = [['Go to pages', 'P'], ['Go to media', 'M'], ['Go to shared elements', 'E'], ['Go to users', 'U'], ['Go to settings', 'S']]
       .map(([label, key]) => ({ label: () => label, keys: ['G', key] }))
 
     for (const entry of [...Object.values(commands), ...go]) {

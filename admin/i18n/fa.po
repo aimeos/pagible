@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "خطا در رونویسی فایل"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "زبان مقصد الزامی است"
 
 msgid "Error translating texts"
 msgstr "خطا در ترجمه متن‌ها"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "افزودن مقدار دسترسی"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "مقدار دسترسی"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "حذف دائمی"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "انتخاب %{name}"
 
 msgid "No entries found"
 msgstr "موردی یافت نشد"
@@ -201,7 +201,7 @@ msgid "Close"
 msgstr "بستن"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "چه کاری می‌توانم برای شما انجام دهم؟"
@@ -285,7 +285,7 @@ msgid "Content"
 msgstr "محتوا"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "تعارض‌ها از سوی %{editor}"
@@ -346,7 +346,7 @@ msgid "New"
 msgstr "جدید"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "فرمان‌ها"
@@ -377,7 +377,7 @@ msgid "Menu"
 msgstr "منو"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "مشاهده تاریخچه"
@@ -422,7 +422,7 @@ msgid "no"
 msgstr "خیر"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "خطا در بارگیری جزئیات"
 
 msgid "Error fetching references"
 msgstr "خطا در دریافت ارجاع‌ها"
@@ -533,7 +533,7 @@ msgid "Create file"
 msgstr "ایجاد فایل"
 
 msgid "Upload files"
-msgstr ""
+msgstr "بارگذاری فایل‌ها"
 
 msgid "Upload file"
 msgstr "بارگذاری فایل"
@@ -606,7 +606,7 @@ msgid "Error downloading image"
 msgstr "خطا در دانلود تصویر"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "خطا در بارگیری ویرایشگر تصویر"
 
 msgid "Error editing image"
 msgstr "خطا در ویرایش تصویر"
@@ -684,7 +684,7 @@ msgid "Upscale image"
 msgstr "افزایش وضوح تصویر"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "بزرگ‌نمایی %{factor}x"
 
 msgid "Download"
 msgstr "دانلود"
@@ -693,7 +693,7 @@ msgid "Undo"
 msgstr "واگرد"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "ویرایش قبلی %{num}"
 
 msgid "Original"
 msgstr "اصلی"
@@ -706,8 +706,8 @@ msgstr "نمای شبکه‌ای"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: %{num} بار استفاده شده"
+msgstr[1] "%{name}: %{num} بار استفاده شده"
 
 msgid "Protect access"
 msgstr "محافظت از دسترسی"
@@ -718,7 +718,7 @@ msgstr ""
 "را دانلود کنند"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "چیزی برای ترجمه وجود ندارد"
 
 msgid "Transcriptions"
 msgstr "رونویسی‌ها"
@@ -734,10 +734,10 @@ msgid "Transcribe file content"
 msgstr "رونویسی محتوای فایل"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "URLهای نامعتبر نادیده گرفته شدند: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "دست‌کم یکی از URLها بیش از ۲۵۵ نویسه است"
@@ -896,7 +896,7 @@ msgid "Close preview"
 msgstr "بستن پیش‌نمایش"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "پیش‌نمایش جدول"
@@ -1017,8 +1017,8 @@ msgstr ""
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "اعمال بازگشتی (%{num})"
+msgstr[1] "اعمال بازگشتی (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1151,7 +1151,7 @@ msgid "Not CMS content"
 msgstr "محتوای CMS نیست"
 
 msgid "Page preview"
-msgstr ""
+msgstr "پیش‌نمایش صفحه"
 
 msgid "Detail"
 msgstr "جزئیات"
@@ -1340,6 +1340,9 @@ msgstr "فقط عناصر به %{lang}"
 msgid "Uncategorized"
 msgstr "دسته‌بندی‌نشده"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "ذخیره شد، برای جایگزینی مقدار جدیدی وارد کنید"
+
 msgid "General"
 msgstr "عمومی"
 
@@ -1434,7 +1437,7 @@ msgid "Save & leave"
 msgstr "ذخیره و خروج"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "حداقل دو عنصر متن، کد یا عنوان را انتخاب کنید"
 
 msgid "Not available for this content element"
 msgstr "برای این عنصر محتوا در دسترس نیست"
@@ -1443,7 +1446,7 @@ msgid "Error splitting text"
 msgstr "خطا در تقسیم متن"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "عنصر در حین تقسیم تغییر کرد، لطفاً دوباره آن را تقسیم کنید"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "عناصری که در حین بهبود تغییر کردند بدون تغییر حفظ شدند"
@@ -1455,10 +1458,10 @@ msgid "Element is already shared"
 msgstr "عنصر از قبل مشترک است"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "عنصر پیش از پایان اشتراک‌گذاری حذف شد"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "عنصر در حین اشتراک‌گذاری تغییر کرد، لطفاً دوباره آن را به اشتراک بگذارید"
 
 msgid "Unable to make element shared"
 msgstr "امکان مشترک کردن عنصر وجود ندارد"
@@ -1467,13 +1470,13 @@ msgid "Element is not shared"
 msgstr "عنصر مشترک نیست"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "خطا در دریافت عنصر مشترک"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "عنصر مشترک با موفقیت منتشر شد"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "عنصر مشترک برای انتشار در %{date} زمان‌بندی شد"
 
 msgid "Error publishing shared element"
 msgstr "خطا در انتشار عنصر مشترک"
@@ -1521,7 +1524,7 @@ msgid "File is required"
 msgstr "فایل الزامی است"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "ویرایش %{name}"
 
 msgid "name"
 msgstr "نام"
@@ -1530,22 +1533,22 @@ msgid "description"
 msgstr "توضیحات"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "به حداکثر تعداد تصاویر رسیدید"
 
 msgid "Map location"
 msgstr "موقعیت روی نقشه"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: برای تعیین موقعیت روی نقشه کلیک کنید"
 
 msgid "Click the map to set the location"
 msgstr "برای تعیین مکان روی نقشه کلیک کنید"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "بزرگ‌نمایی"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "کوچک‌نمایی"
 
 msgid "Clear location"
 msgstr "پاک کردن مکان"
@@ -1593,10 +1596,10 @@ msgid "Link attribute"
 msgstr "ویژگی پیوند"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "خطا در بارگیری جزئیات فایل"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "کدگذاری بوم ممکن نیست"
 
 msgid "Translate descriptions"
 msgstr "ترجمه توضیحات"
@@ -1752,7 +1755,7 @@ msgid "Edited by me"
 msgstr "ویرایش‌شده توسط من"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "پیش‌نویس‌های هوش مصنوعی"
 
 msgid "languages"
 msgstr "زبان‌ها"
@@ -1868,7 +1871,7 @@ msgid "No languages"
 msgstr "هیچ زبانی"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "خطا در دریافت نقش‌های بک‌اند"
 
 msgid "Error checking the session, please try again"
 msgstr "خطا در بررسی نشست، لطفاً دوباره تلاش کنید"
@@ -1922,7 +1925,7 @@ msgid "Sorry, something went wrong."
 msgstr "متأسفیم، مشکلی پیش آمد."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "انتخاب برای کلیپ‌بورد بیش از حد بزرگ است"
 
 msgid "Permission denied"
 msgstr "دسترسی رد شد"
@@ -1950,6 +1953,9 @@ msgstr "ترجمه به پایان رسید"
 msgid "Users"
 msgstr "کاربران"
 
+msgid "Settings"
+msgstr "تنظیمات"
+
 msgid "Go to pages"
 msgstr "رفتن به صفحه‌ها"
 
@@ -1961,6 +1967,9 @@ msgstr "رفتن به عناصر مشترک"
 
 msgid "Go to users"
 msgstr "رفتن به کاربران"
+
+msgid "Go to settings"
+msgstr "رفتن به تنظیمات"
 
 msgctxt "cs"
 msgid "main"
@@ -2033,6 +2042,118 @@ msgstr "زبان"
 msgctxt "fn"
 msgid "main"
 msgstr "اصلی"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "هوش مصنوعی"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "هسته"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "زبان‌ها"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "عمق ناوبری"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "تعداد سطوح نمایش داده‌شده در منوهای ناوبری"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "ترجمه‌های ناموجود"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+"صفحه‌هایی که نسخه‌ای به زبان فعلی ندارند پنهان می‌شوند یا به زبان مبدأ نمایش "
+"داده می‌شوند"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "پنهان کردن"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "زبان مبدأ"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "کیفیت تصویر"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "کیفیت تصاویر پیش‌نمایش تولیدشده به درصد"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "ارائه‌دهنده"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "مدل"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "کلید API"
+
+msgctxt "fn"
+msgid "write"
+msgstr "نوشتن"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "عامل"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "بهبود"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "توصیف"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "ترجمه"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "پاک کردن"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "تولید تصویر"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "ترمیم"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "جداسازی"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "بازنقاشی"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "گسترش تصویر"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "افزایش وضوح"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "رونویسی"
 
 msgctxt "ai"
 msgid "Done"
@@ -2146,6 +2267,39 @@ msgstr "در سطل زباله"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "ویرایشگر"
+
+msgid "state"
+msgstr "وضعیت"
+
+msgid "Default"
+msgstr "پیش‌فرض"
+
+msgid "Unsaved"
+msgstr "ذخیره‌نشده"
+
+msgid "Invalid"
+msgstr "نامعتبر"
+
+msgid "Error fetching settings"
+msgstr "خطا در دریافت تنظیمات"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"تنظیمات ذخیره شد، صفحه‌های منتشرشده پس از انقضای حافظه پنهان تغییرات را نشان "
+"می‌دهند"
+
+msgid "Error saving settings"
+msgstr "خطا در ذخیره تنظیمات"
+
+msgid "No settings available"
+msgstr "تنظیماتی موجود نیست"
+
+msgid "No matching settings"
+msgstr "تنظیمات منطبقی وجود ندارد"
+
+msgid "Reset to default"
+msgstr "بازنشانی به پیش‌فرض"
 
 #~ msgid "Used by pages"
 #~ msgstr "استفاده‌شده در صفحات"

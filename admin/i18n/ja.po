@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "ファイルの文字起こしエラー"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "翻訳先の言語は必須です"
 
 msgid "Error translating texts"
 msgstr "テキストの翻訳エラー"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "アクセス値の追加"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "アクセス値"
@@ -133,7 +133,7 @@ msgid "Purge"
 msgstr "完全に削除"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "%{name}を選択"
 
 msgid "No entries found"
 msgstr "エントリーが見つかりません"
@@ -199,7 +199,7 @@ msgid "Close"
 msgstr "閉じる"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "何をお手伝いしましょうか？"
@@ -283,7 +283,7 @@ msgid "Content"
 msgstr "内容"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "%{editor} からの競合"
@@ -344,7 +344,7 @@ msgid "New"
 msgstr "新規"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "コマンド"
@@ -374,7 +374,7 @@ msgid "Menu"
 msgstr "メニュー"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "履歴を見る"
@@ -419,7 +419,7 @@ msgid "no"
 msgstr "いいえ"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "詳細の読み込みエラー"
 
 msgid "Error fetching references"
 msgstr "参照の取得エラー"
@@ -528,7 +528,7 @@ msgid "Create file"
 msgstr "ファイル作成"
 
 msgid "Upload files"
-msgstr ""
+msgstr "ファイルのアップロード"
 
 msgid "Upload file"
 msgstr "ファイルのアップロード"
@@ -600,7 +600,7 @@ msgid "Error downloading image"
 msgstr "画像のダウンロード中にエラーが発生しました"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "画像エディターの読み込みエラー"
 
 msgid "Error editing image"
 msgstr "画像編集エラー"
@@ -678,7 +678,7 @@ msgid "Upscale image"
 msgstr "画像を高解像度化"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "%{factor}倍に拡大"
 
 msgid "Download"
 msgstr "ダウンロード"
@@ -687,7 +687,7 @@ msgid "Undo"
 msgstr "元に戻す"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "以前の編集 %{num}"
 
 msgid "Original"
 msgstr "オリジナル"
@@ -700,7 +700,7 @@ msgstr "グリッドビュー"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
+msgstr[0] "%{name}: %{num} 回使用"
 
 msgid "Protect access"
 msgstr "ページのアクセス権で保護"
@@ -709,7 +709,7 @@ msgid "Only visitors allowed to view the page using the file can download it"
 msgstr "ファイルを含むページの閲覧が許可された訪問者のみがダウンロードできます"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "翻訳する内容がありません"
 
 msgid "Transcriptions"
 msgstr "文字起こし"
@@ -724,10 +724,10 @@ msgid "Transcribe file content"
 msgstr "ファイルの内容を文字起こし"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "無効な URL を無視しました: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "少なくとも1つのURLが255文字を超えています"
@@ -881,7 +881,7 @@ msgid "Close preview"
 msgstr "プレビューを閉じる"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "テーブルのプレビュー"
@@ -1000,7 +1000,7 @@ msgstr "これらのロールのいずれかを持つ訪問者のみがページ
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
+msgstr[0] "再帰的に適用 (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1131,7 +1131,7 @@ msgid "Not CMS content"
 msgstr "CMSコンテンツではない"
 
 msgid "Page preview"
-msgstr ""
+msgstr "ページのプレビュー"
 
 msgid "Detail"
 msgstr "詳細"
@@ -1318,6 +1318,9 @@ msgstr "%{lang} の要素のみ"
 msgid "Uncategorized"
 msgstr "未分類"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "保存済み。置き換えるには新しい値を入力してください"
+
 msgid "General"
 msgstr "一般"
 
@@ -1412,7 +1415,7 @@ msgid "Save & leave"
 msgstr "保存して退出"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "テキスト、コード、見出し要素を 2 つ以上選択してください"
 
 msgid "Not available for this content element"
 msgstr "このコンテンツ要素では使用できません。"
@@ -1421,7 +1424,7 @@ msgid "Error splitting text"
 msgstr "テキストの分割エラー"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "分割中に要素が変更されました。もう一度分割してください"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "改善中に変更された要素はそのまま保持されました"
@@ -1433,10 +1436,10 @@ msgid "Element is already shared"
 msgstr "要素はすでに共有されています"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "共有が完了する前に要素が削除されました"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "共有中に要素が変更されました。もう一度共有してください"
 
 msgid "Unable to make element shared"
 msgstr "要素を共有にできません"
@@ -1445,13 +1448,13 @@ msgid "Element is not shared"
 msgstr "要素は共有されていません"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "共有要素の取得エラー"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "共有要素を公開しました"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "共有要素は %{date} に公開予定です"
 
 msgid "Error publishing shared element"
 msgstr "共有要素の公開エラー"
@@ -1499,7 +1502,7 @@ msgid "File is required"
 msgstr "ファイルが必要"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "%{name}を編集"
 
 msgid "name"
 msgstr "名称"
@@ -1508,22 +1511,22 @@ msgid "description"
 msgstr "説明"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "画像の最大数に達しました"
 
 msgid "Map location"
 msgstr "地図上の位置"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: 地図をクリックして位置を設定"
 
 msgid "Click the map to set the location"
 msgstr "地図をクリックして位置を設定してください"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "拡大"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "縮小"
 
 msgid "Clear location"
 msgstr "位置をクリア"
@@ -1571,10 +1574,10 @@ msgid "Link attribute"
 msgstr "リンク属性"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "ファイル詳細の読み込みエラー"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "キャンバスをエンコードできません"
 
 msgid "Translate descriptions"
 msgstr "説明を翻訳"
@@ -1727,7 +1730,7 @@ msgid "Edited by me"
 msgstr "自分が編集"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "AI の下書き"
 
 msgid "languages"
 msgstr "言語"
@@ -1840,7 +1843,7 @@ msgid "No languages"
 msgstr "言語なし"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "バックエンドロールの取得エラー"
 
 msgid "Error checking the session, please try again"
 msgstr "セッションの確認中にエラーが発生しました。もう一度お試しください"
@@ -1888,7 +1891,7 @@ msgid "Sorry, something went wrong."
 msgstr "申し訳ありませんが、問題が発生しました。"
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "選択範囲が大きすぎてクリップボードにコピーできません"
 
 msgid "Permission denied"
 msgstr "権限がありません"
@@ -1915,6 +1918,9 @@ msgstr "翻訳が完了しました"
 msgid "Users"
 msgstr "ユーザー"
 
+msgid "Settings"
+msgstr "設定"
+
 msgid "Go to pages"
 msgstr "ページへ移動"
 
@@ -1926,6 +1932,9 @@ msgstr "共有要素へ移動"
 
 msgid "Go to users"
 msgstr "ユーザーへ移動"
+
+msgid "Go to settings"
+msgstr "設定へ移動"
 
 msgctxt "cs"
 msgid "main"
@@ -1998,6 +2007,116 @@ msgstr "言語"
 msgctxt "fn"
 msgid "main"
 msgstr "メイン画像"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "AI"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "コア"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "対応言語"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "ナビゲーションの深さ"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "ナビゲーションメニューに表示される階層数"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "未翻訳"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr "現在の言語のバリアントがないページは非表示、または原語で表示されます"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "非表示"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "原語"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "画像品質"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "生成されるプレビュー画像の品質 (パーセント)"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "プロバイダー"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "モデル"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "API キー"
+
+msgctxt "fn"
+msgid "write"
+msgstr "執筆"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "エージェント"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "改善"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "記述"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "翻訳"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "消去"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "画像生成"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "部分修正"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "背景除去"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "再描画"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "画像拡張"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "高解像度化"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "文字起こし"
 
 msgctxt "ai"
 msgid "Done"
@@ -2109,6 +2228,39 @@ msgstr "ゴミ箱内"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "エディター"
+
+msgid "state"
+msgstr "状態"
+
+msgid "Default"
+msgstr "デフォルト"
+
+msgid "Unsaved"
+msgstr "未保存"
+
+msgid "Invalid"
+msgstr "無効"
+
+msgid "Error fetching settings"
+msgstr "設定の取得エラー"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"設定を保存しました。公開済みページにはキャッシュの有効期限が切れた後に反映さ"
+"れます"
+
+msgid "Error saving settings"
+msgstr "設定の保存エラー"
+
+msgid "No settings available"
+msgstr "利用可能な設定はありません"
+
+msgid "No matching settings"
+msgstr "一致する設定はありません"
+
+msgid "Reset to default"
+msgstr "デフォルトに戻す"
 
 #~ msgid "Used by pages"
 #~ msgstr "ページで使用中"

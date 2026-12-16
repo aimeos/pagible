@@ -3138,14 +3138,6 @@ msgctxt "fh"
 msgid "Show call and booking buttons at the bottom of the screen on phones"
 msgstr "Mostra i pulsanti per chiamare e prenotare in fondo allo schermo sui telefoni"
 
-#. counsel::*
-#. medical::*
-#. paws::*
-#: schema.json
-msgctxt "fn"
-msgid "Languages"
-msgstr "Lingue"
-
 #. fade::*
 #. glow::*
 #. mane::*

@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Kesalahan saat mentranskripsikan file"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Bahasa target wajib diisi"
 
 msgid "Error translating texts"
 msgstr "Kesalahan dalam menerjemahkan teks"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Tambahkan nilai akses"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Nilai akses"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Hapus permanen"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Pilih %{name}"
 
 msgid "No entries found"
 msgstr "Tidak ada entri yang ditemukan"
@@ -200,7 +200,7 @@ msgid "Close"
 msgstr "Tutup"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Apa yang bisa saya lakukan untuk Anda?"
@@ -284,7 +284,7 @@ msgid "Content"
 msgstr "Konten"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Konflik dari %{editor}"
@@ -345,7 +345,7 @@ msgid "New"
 msgstr "Baru"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Perintah"
@@ -376,7 +376,7 @@ msgid "Menu"
 msgstr "Menu"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Lihat riwayat"
@@ -421,7 +421,7 @@ msgid "no"
 msgstr "tidak"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Kesalahan memuat detail"
 
 msgid "Error fetching references"
 msgstr "Kesalahan mengambil referensi"
@@ -530,7 +530,7 @@ msgid "Create file"
 msgstr "Buat file"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Unggah file"
 
 msgid "Upload file"
 msgstr "Unggah file"
@@ -602,7 +602,7 @@ msgid "Error downloading image"
 msgstr "Kesalahan saat mengunduh gambar"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Kesalahan memuat editor gambar"
 
 msgid "Error editing image"
 msgstr "Kesalahan pengeditan gambar"
@@ -680,7 +680,7 @@ msgid "Upscale image"
 msgstr "Tingkatkan resolusi gambar"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Skala %{factor}x"
 
 msgid "Download"
 msgstr "Unduh"
@@ -689,7 +689,7 @@ msgid "Undo"
 msgstr "Urungkan"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Edit sebelumnya %{num}"
 
 msgid "Original"
 msgstr "Asli"
@@ -702,7 +702,7 @@ msgstr "Tampilan kisi"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
+msgstr[0] "%{name}: digunakan %{num} kali"
 
 msgid "Protect access"
 msgstr "Lindungi dengan akses halaman"
@@ -713,7 +713,7 @@ msgstr ""
 "tersebut yang dapat mengunduhnya"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Tidak ada yang perlu diterjemahkan"
 
 msgid "Transcriptions"
 msgstr "Transkripsi"
@@ -729,10 +729,10 @@ msgid "Transcribe file content"
 msgstr "Transkripsikan konten file"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "URL tidak valid diabaikan: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Setidaknya satu URL memiliki panjang lebih dari 255 karakter"
@@ -885,7 +885,7 @@ msgid "Close preview"
 msgstr "Tutup pratinjau"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Pratinjau tabel"
@@ -1006,7 +1006,7 @@ msgstr ""
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
+msgstr[0] "Terapkan secara rekursif (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1139,7 +1139,7 @@ msgid "Not CMS content"
 msgstr "Bukan konten CMS"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Pratinjau halaman"
 
 msgid "Detail"
 msgstr "Detail"
@@ -1327,6 +1327,9 @@ msgstr "Hanya elemen dalam %{lang}"
 msgid "Uncategorized"
 msgstr "Tanpa kategori"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "Tersimpan, masukkan nilai baru untuk menggantinya"
+
 msgid "General"
 msgstr "Umum"
 
@@ -1423,7 +1426,7 @@ msgid "Save & leave"
 msgstr "Simpan & keluar"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Pilih setidaknya dua elemen teks, kode, atau judul"
 
 msgid "Not available for this content element"
 msgstr "Tidak tersedia untuk elemen konten ini"
@@ -1432,7 +1435,7 @@ msgid "Error splitting text"
 msgstr "Kesalahan memisahkan teks"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Elemen diubah saat dipisah, silakan pisahkan lagi"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Elemen yang berubah selama penyempurnaan dibiarkan tanpa perubahan"
@@ -1444,10 +1447,10 @@ msgid "Element is already shared"
 msgstr "Elemen sudah dibagikan"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Elemen dihapus sebelum berbagi selesai"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Elemen diubah saat dibagikan, silakan bagikan lagi"
 
 msgid "Unable to make element shared"
 msgstr "Tidak dapat membuat elemen dibagikan"
@@ -1456,13 +1459,13 @@ msgid "Element is not shared"
 msgstr "Elemen tidak dibagikan"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Kesalahan mengambil elemen bersama"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Elemen bersama berhasil diterbitkan"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Elemen bersama dijadwalkan terbit pada %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Kesalahan menerbitkan elemen bersama"
@@ -1510,7 +1513,7 @@ msgid "File is required"
 msgstr "Diperlukan file"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Edit %{name}"
 
 msgid "name"
 msgstr "Nama"
@@ -1519,22 +1522,22 @@ msgid "description"
 msgstr "Deskripsi"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Jumlah gambar maksimum tercapai"
 
 msgid "Map location"
 msgstr "Lokasi peta"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Klik peta untuk menentukan lokasi"
 
 msgid "Click the map to set the location"
 msgstr "Klik peta untuk menetapkan lokasi"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Perbesar"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Perkecil"
 
 msgid "Clear location"
 msgstr "Hapus lokasi"
@@ -1582,10 +1585,10 @@ msgid "Link attribute"
 msgstr "Atribut tautan"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Kesalahan memuat detail file"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Kanvas tidak dapat dienkode"
 
 msgid "Translate descriptions"
 msgstr "Terjemahkan deskripsi"
@@ -1739,7 +1742,7 @@ msgid "Edited by me"
 msgstr "Diedit oleh saya"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "Draf AI"
 
 msgid "languages"
 msgstr "Bahasa"
@@ -1853,7 +1856,7 @@ msgid "No languages"
 msgstr "Tidak ada bahasa"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Kesalahan mengambil peran backend"
 
 msgid "Error checking the session, please try again"
 msgstr "Kesalahan saat memeriksa sesi, silakan coba lagi"
@@ -1901,7 +1904,7 @@ msgid "Sorry, something went wrong."
 msgstr "Maaf, ada yang tidak beres."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Pilihan terlalu besar untuk clipboard"
 
 msgid "Permission denied"
 msgstr "Izin ditolak"
@@ -1928,6 +1931,9 @@ msgstr "Terjemahan selesai"
 msgid "Users"
 msgstr "Pengguna"
 
+msgid "Settings"
+msgstr "Pengaturan"
+
 msgid "Go to pages"
 msgstr "Buka halaman"
 
@@ -1939,6 +1945,9 @@ msgstr "Buka elemen bersama"
 
 msgid "Go to users"
 msgstr "Buka pengguna"
+
+msgid "Go to settings"
+msgstr "Buka pengaturan"
 
 msgctxt "cs"
 msgid "main"
@@ -2011,6 +2020,118 @@ msgstr "Bahasa"
 msgctxt "fn"
 msgid "main"
 msgstr "Gambar utama"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "AI"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "inti"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "Bahasa"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "Kedalaman navigasi"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "Jumlah tingkat yang ditampilkan di menu navigasi"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "Terjemahan yang hilang"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+"Halaman tanpa varian dalam bahasa saat ini disembunyikan atau ditampilkan "
+"dalam bahasa sumbernya"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "Sembunyikan"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "Bahasa sumber"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "Kualitas gambar"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "Kualitas gambar pratinjau yang dihasilkan dalam persen"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "Penyedia"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "Model"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "Kunci API"
+
+msgctxt "fn"
+msgid "write"
+msgstr "tulis"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "agen"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "perbaiki"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "deskripsikan"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "terjemahkan"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "hapus objek"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "buat gambar"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "isi area"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "isolasi"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "lukis ulang"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "perluas"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "perbesar resolusi"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "transkripsi"
 
 msgctxt "ai"
 msgid "Done"
@@ -2124,6 +2245,39 @@ msgstr "Di sampah"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
+
+msgid "state"
+msgstr "status"
+
+msgid "Default"
+msgstr "Bawaan"
+
+msgid "Unsaved"
+msgstr "Belum disimpan"
+
+msgid "Invalid"
+msgstr "Tidak valid"
+
+msgid "Error fetching settings"
+msgstr "Kesalahan mengambil pengaturan"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"Pengaturan disimpan, halaman yang diterbitkan menampilkan perubahan setelah "
+"cache-nya kedaluwarsa"
+
+msgid "Error saving settings"
+msgstr "Kesalahan menyimpan pengaturan"
+
+msgid "No settings available"
+msgstr "Tidak ada pengaturan yang tersedia"
+
+msgid "No matching settings"
+msgstr "Tidak ada pengaturan yang cocok"
+
+msgid "Reset to default"
+msgstr "Atur ulang ke bawaan"
 
 #~ msgid "Used by pages"
 #~ msgstr "Digunakan oleh halaman"

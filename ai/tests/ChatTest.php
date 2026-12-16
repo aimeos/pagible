@@ -7,6 +7,7 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Aimeos\Prisma\Prisma;
 use Aimeos\Prisma\Responses\TextResponse;
 use Aimeos\Prisma\Tools\Step;
@@ -16,6 +17,10 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class ChatTest extends AiTestAbstract
 {
+    // settings are read from the database
+    use CmsWithMigrations;
+    use RefreshDatabase;
+
     protected function defineEnvironment( $app )
     {
         parent::defineEnvironment( $app );

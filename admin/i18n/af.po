@@ -16,7 +16,7 @@ msgid "Error transcribing file"
 msgstr "Kon nie lêer transkribeer nie"
 
 msgid "Target language is required"
-msgstr ""
+msgstr "Teikentaal is verpligtend"
 
 msgid "Error translating texts"
 msgstr "Kon nie tekste vertaal nie"
@@ -103,7 +103,7 @@ msgid "Add access value"
 msgstr "Voeg toegangswaarde by"
 
 msgid "%{label} ‒ %{hint}"
-msgstr ""
+msgstr "%{label} ‒ %{hint}"
 
 msgid "Access value"
 msgstr "Toegangswaarde"
@@ -134,7 +134,7 @@ msgid "Purge"
 msgstr "Skrap permanent"
 
 msgid "Select %{name}"
-msgstr ""
+msgstr "Kies %{name}"
 
 msgid "No entries found"
 msgstr "Geen inskrywings gevind nie"
@@ -200,7 +200,7 @@ msgid "Close"
 msgstr "Maak toe"
 
 msgid "%{question} %{hint}"
-msgstr ""
+msgstr "%{question} %{hint}"
 
 msgid "What shall I do for you?"
 msgstr "Wat kan ek vir u doen?"
@@ -284,7 +284,7 @@ msgid "Content"
 msgstr "Inhoud"
 
 msgid "%{label}: %{value}"
-msgstr ""
+msgstr "%{label}: %{value}"
 
 msgid "Conflicts from %{editor}"
 msgstr "Konflikte van %{editor}"
@@ -345,7 +345,7 @@ msgid "New"
 msgstr "Nuut"
 
 msgid "%{name} (%{lang})"
-msgstr ""
+msgstr "%{name} (%{lang})"
 
 msgid "Commands"
 msgstr "Opdragte"
@@ -380,7 +380,7 @@ msgid "Menu"
 msgstr "Kieslys"
 
 msgid "%{action} (%{keys})"
-msgstr ""
+msgstr "%{action} (%{keys})"
 
 msgid "View history"
 msgstr "Bekyk geskiedenis"
@@ -425,7 +425,7 @@ msgid "no"
 msgstr "Nee"
 
 msgid "Error loading details"
-msgstr ""
+msgstr "Kon nie besonderhede laai nie"
 
 msgid "Error fetching references"
 msgstr "Kon nie verwysings haal nie"
@@ -536,7 +536,7 @@ msgid "Create file"
 msgstr "Skep lêer"
 
 msgid "Upload files"
-msgstr ""
+msgstr "Laai lêers op"
 
 msgid "Upload file"
 msgstr "Laai lêer op"
@@ -609,7 +609,7 @@ msgid "Error downloading image"
 msgstr "Fout met aflaai van beeld"
 
 msgid "Error loading image editor"
-msgstr ""
+msgstr "Kon nie prentredigeerder laai nie"
 
 msgid "Error editing image"
 msgstr "Kon nie prent wysig nie"
@@ -687,7 +687,7 @@ msgid "Upscale image"
 msgstr "Skaal prent op"
 
 msgid "Scale %{factor}x"
-msgstr ""
+msgstr "Skaal %{factor}x"
 
 msgid "Download"
 msgstr "Laai af"
@@ -696,7 +696,7 @@ msgid "Undo"
 msgstr "Ontdoen"
 
 msgid "Previous edit %{num}"
-msgstr ""
+msgstr "Vorige wysiging %{num}"
 
 msgid "Original"
 msgstr "Oorspronklik"
@@ -709,8 +709,8 @@ msgstr "Roosteraansig"
 
 msgid "%{name}: used %{num} time"
 msgid_plural "%{name}: used %{num} times"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{name}: %{num} keer gebruik"
+msgstr[1] "%{name}: %{num} keer gebruik"
 
 msgid "Protect access"
 msgstr "Beskerm toegang"
@@ -719,7 +719,7 @@ msgid "Only visitors allowed to view the page using the file can download it"
 msgstr "Slegs besoekers wat die bladsy met die lêer mag bekyk, kan dit aflaai"
 
 msgid "Nothing to translate"
-msgstr ""
+msgstr "Niks om te vertaal nie"
 
 msgid "Transcriptions"
 msgstr "Transkripsies"
@@ -734,10 +734,10 @@ msgid "Transcribe file content"
 msgstr "Transkribeer lêerinhoud"
 
 msgid "%{action}: %{option}"
-msgstr ""
+msgstr "%{action}: %{option}"
 
 msgid "Ignored invalid URLs: %{urls}"
-msgstr ""
+msgstr "Ongeldige URL's geïgnoreer: %{urls}"
 
 msgid "At least one URL is longer than 255 characters"
 msgstr "Ten minste een URL is langer as 255 karakters"
@@ -896,7 +896,7 @@ msgid "Close preview"
 msgstr "Maak voorskou toe"
 
 msgid "%{label} · %{name}"
-msgstr ""
+msgstr "%{label} · %{name}"
 
 msgid "Table preview"
 msgstr "Tabelvoorskou"
@@ -1016,8 +1016,8 @@ msgstr "Slegs besoekers met een van hierdie rolle kan die bladsy bekyk"
 
 msgid "Apply recursively (%{num})"
 msgid_plural "Apply recursively (%{num})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Pas rekursief toe (%{num})"
+msgstr[1] "Pas rekursief toe (%{num})"
 
 msgid "Apply access settings to %{num} page."
 msgid_plural "Apply access settings to %{num} pages."
@@ -1151,7 +1151,7 @@ msgid "Not CMS content"
 msgstr "Nie CMS-inhoud nie"
 
 msgid "Page preview"
-msgstr ""
+msgstr "Bladsyvoorskou"
 
 msgid "Detail"
 msgstr "Besonderhede"
@@ -1342,6 +1342,9 @@ msgstr "Slegs elemente in %{lang}"
 msgid "Uncategorized"
 msgstr "Ongekategoriseer"
 
+msgid "Saved, enter a new value to replace it"
+msgstr "Gestoor, voer 'n nuwe waarde in om dit te vervang"
+
 msgid "General"
 msgstr "Algemeen"
 
@@ -1436,7 +1439,7 @@ msgid "Save & leave"
 msgstr "Stoor en gaan weg"
 
 msgid "Select at least two text, code or heading elements"
-msgstr ""
+msgstr "Kies ten minste twee teks-, kode- of opskrifelemente"
 
 msgid "Not available for this content element"
 msgstr "Nie beskikbaar vir hierdie inhoudselement nie"
@@ -1445,7 +1448,7 @@ msgid "Error splitting text"
 msgstr "Kon nie teks verdeel nie"
 
 msgid "The element was changed while splitting, please split it again"
-msgstr ""
+msgstr "Die element is tydens verdeling verander, verdeel dit asseblief weer"
 
 msgid "Elements changed during the refinement were kept unchanged"
 msgstr "Elemente wat tydens die verfyning verander is, is onveranderd gelaat"
@@ -1457,10 +1460,10 @@ msgid "Element is already shared"
 msgstr "Element word reeds gedeel"
 
 msgid "The element was removed before sharing finished"
-msgstr ""
+msgstr "Die element is verwyder voordat deling voltooi is"
 
 msgid "The element was changed while sharing, please share it again"
-msgstr ""
+msgstr "Die element is tydens deling verander, deel dit asseblief weer"
 
 msgid "Unable to make element shared"
 msgstr "Kan nie element gedeel maak nie"
@@ -1469,13 +1472,13 @@ msgid "Element is not shared"
 msgstr "Element word nie gedeel nie"
 
 msgid "Error fetching shared element"
-msgstr ""
+msgstr "Kon nie gedeelde element haal nie"
 
 msgid "Shared element published successfully"
-msgstr ""
+msgstr "Gedeelde element suksesvol gepubliseer"
 
 msgid "Shared element scheduled for publishing at %{date}"
-msgstr ""
+msgstr "Gedeelde element geskeduleer vir publisering op %{date}"
 
 msgid "Error publishing shared element"
 msgstr "Kon nie gedeelde element publiseer nie"
@@ -1524,7 +1527,7 @@ msgid "File is required"
 msgstr "Lêer is verpligtend"
 
 msgid "Edit %{name}"
-msgstr ""
+msgstr "Wysig %{name}"
 
 msgid "name"
 msgstr "Naam"
@@ -1533,22 +1536,22 @@ msgid "description"
 msgstr "Beskrywing"
 
 msgid "Maximum number of images reached"
-msgstr ""
+msgstr "Maksimum aantal prente bereik"
 
 msgid "Map location"
 msgstr "Kaartligging"
 
 msgid "%{label}: Click the map to set the location"
-msgstr ""
+msgstr "%{label}: Klik op die kaart om die ligging te stel"
 
 msgid "Click the map to set the location"
 msgstr "Klik op die kaart om die ligging te stel"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "Zoem in"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "Zoem uit"
 
 msgid "Clear location"
 msgstr "Vee ligging uit"
@@ -1596,10 +1599,10 @@ msgid "Link attribute"
 msgstr "Skakelkenmerk"
 
 msgid "Error loading file details"
-msgstr ""
+msgstr "Kon nie lêerbesonderhede laai nie"
 
 msgid "Canvas can not be encoded"
-msgstr ""
+msgstr "Doek kan nie geënkodeer word nie"
 
 msgid "Translate descriptions"
 msgstr "Vertaal beskrywings"
@@ -1754,7 +1757,7 @@ msgid "Edited by me"
 msgstr "Deur my gewysig"
 
 msgid "AI drafts"
-msgstr ""
+msgstr "KI-konsepte"
 
 msgid "languages"
 msgstr "Tale"
@@ -1870,7 +1873,7 @@ msgid "No languages"
 msgstr "Geen tale"
 
 msgid "Error fetching backend roles"
-msgstr ""
+msgstr "Kon nie backend-rolle haal nie"
 
 msgid "Error checking the session, please try again"
 msgstr "Fout met die sessiekontrole, probeer asseblief weer"
@@ -1924,7 +1927,7 @@ msgid "Sorry, something went wrong."
 msgstr "Jammer, iets het verkeerd geloop."
 
 msgid "The selection is too large for the clipboard"
-msgstr ""
+msgstr "Die keuse is te groot vir die knipbord"
 
 msgid "Permission denied"
 msgstr "Toestemming geweier"
@@ -1952,6 +1955,9 @@ msgstr "Vertaling voltooi"
 msgid "Users"
 msgstr "Gebruikers"
 
+msgid "Settings"
+msgstr "Instellings"
+
 msgid "Go to pages"
 msgstr "Gaan na bladsye"
 
@@ -1963,6 +1969,9 @@ msgstr "Gaan na gedeelde elemente"
 
 msgid "Go to users"
 msgstr "Gaan na gebruikers"
+
+msgid "Go to settings"
+msgstr "Gaan na instellings"
 
 msgctxt "cs"
 msgid "main"
@@ -2035,6 +2044,118 @@ msgstr "Taal"
 msgctxt "fn"
 msgid "main"
 msgstr "Hoofprent"
+
+msgctxt "settings group"
+msgid "ai"
+msgstr "KI"
+
+msgctxt "settings group"
+msgid "core"
+msgstr "kern"
+
+msgctxt "fn"
+msgid "Languages"
+msgstr "Tale"
+
+msgctxt "fn"
+msgid "Navigation depth"
+msgstr "Navigasiediepte"
+
+msgctxt "fh"
+msgid "Number of levels shown in the navigation menus"
+msgstr "Aantal vlakke wat in die navigasiekieslyste gewys word"
+
+msgctxt "fn"
+msgid "Missing translations"
+msgstr "Ontbrekende vertalings"
+
+msgctxt "fh"
+msgid ""
+"Pages without variant in the current language are hidden or shown in their "
+"source language"
+msgstr ""
+"Bladsye sonder variant in die huidige taal word versteek of in hul brontaal "
+"gewys"
+
+msgctxt "op"
+msgid "Hide"
+msgstr "Versteek"
+
+msgctxt "op"
+msgid "Source language"
+msgstr "Brontaal"
+
+msgctxt "fn"
+msgid "Image quality"
+msgstr "Prentkwaliteit"
+
+msgctxt "fh"
+msgid "Quality of the generated preview images in percent"
+msgstr "Kwaliteit van die gegenereerde voorskouprente in persent"
+
+msgctxt "fn"
+msgid "Provider"
+msgstr "Verskaffer"
+
+msgctxt "fn"
+msgid "Model"
+msgstr "Model"
+
+msgctxt "fn"
+msgid "API key"
+msgstr "API-sleutel"
+
+msgctxt "fn"
+msgid "write"
+msgstr "skryf"
+
+msgctxt "fn"
+msgid "agent"
+msgstr "agent"
+
+msgctxt "fn"
+msgid "refine"
+msgstr "verfyn"
+
+msgctxt "fn"
+msgid "describe"
+msgstr "beskryf"
+
+msgctxt "fn"
+msgid "translate"
+msgstr "vertaal"
+
+msgctxt "fn"
+msgid "erase"
+msgstr "uitvee"
+
+msgctxt "fn"
+msgid "imagine"
+msgstr "genereer prente"
+
+msgctxt "fn"
+msgid "inpaint"
+msgstr "invul"
+
+msgctxt "fn"
+msgid "isolate"
+msgstr "isoleer"
+
+msgctxt "fn"
+msgid "repaint"
+msgstr "oorverf"
+
+msgctxt "fn"
+msgid "uncrop"
+msgstr "uitbrei"
+
+msgctxt "fn"
+msgid "upscale"
+msgstr "opskaal"
+
+msgctxt "fn"
+msgid "transcribe"
+msgstr "transkribeer"
 
 msgctxt "ai"
 msgid "Done"
@@ -2148,6 +2269,39 @@ msgstr "In asblik"
 msgctxt "editing interface"
 msgid "Editor"
 msgstr "Redigeerder"
+
+msgid "state"
+msgstr "status"
+
+msgid "Default"
+msgstr "Verstek"
+
+msgid "Unsaved"
+msgstr "Ongestoor"
+
+msgid "Invalid"
+msgstr "Ongeldig"
+
+msgid "Error fetching settings"
+msgstr "Kon nie instellings haal nie"
+
+msgid ""
+"Settings saved, published pages show the changes after their cache expired"
+msgstr ""
+"Instellings gestoor, gepubliseerde bladsye wys die veranderinge nadat hul "
+"kas verval het"
+
+msgid "Error saving settings"
+msgstr "Kon nie instellings stoor nie"
+
+msgid "No settings available"
+msgstr "Geen instellings beskikbaar nie"
+
+msgid "No matching settings"
+msgstr "Geen ooreenstemmende instellings nie"
+
+msgid "Reset to default"
+msgstr "Stel terug na verstek"
 
 #~ msgid "Used by pages"
 #~ msgstr "Deur bladsye gebruik"
