@@ -98,14 +98,11 @@ class AlbumDemoTest extends ThemeTestAbstract
         // remove the owner name from the stored config of the root page
         $db = DB::connection( config( 'cms.db', 'sqlite' ) );
 
-        foreach( ['cms_pages', 'cms_page_variants'] as $table )
+        foreach( $db->table( 'cms_page_variants' )->where( 'config', 'like', '%album::owner%' )->get( ['id', 'config'] ) as $row )
         {
-            foreach( $db->table( $table )->where( 'config', 'like', '%album::owner%' )->get( ['id', 'config'] ) as $row )
-            {
-                $config = json_decode( $row->config );
-                unset( $config->{'album::owner'}->data->name );
-                $db->table( $table )->where( 'id', $row->id )->update( ['config' => json_encode( $config )] );
-            }
+            $config = json_decode( $row->config );
+            unset( $config->{'album::owner'}->data->name );
+            $db->table( 'cms_page_variants' )->where( 'id', $row->id )->update( ['config' => json_encode( $config )] );
         }
 
         $this->get( '/' )->assertSee( '<span class="name">Albers Family Photo Books</span>', false );
