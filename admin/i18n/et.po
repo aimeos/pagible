@@ -2052,6 +2052,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Keeled"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Komadega eraldatud keelekoodid, esimest kasutatakse uute lehtede jaoks. "
+"Varukeeled järgnevad pärast koolonit, nt en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Navigatsiooni sügavus"
@@ -2297,6 +2305,28 @@ msgstr "Sobivaid seadeid pole"
 
 msgid "Reset to default"
 msgstr "Lähtesta vaikeväärtusele"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Keelt kasutatakse kaks korda"
+
+#~ msgid "Language code"
+#~ msgstr "Keelekood"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Varukeeled"
+
+#~ msgid "Move up"
+#~ msgstr "Liiguta üles"
+
+#~ msgid "Move down"
+#~ msgstr "Liiguta alla"
+
+#~ msgid "Add language"
+#~ msgstr "Lisa keel"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Sisu keeled, esimest kasutatakse uute lehtede jaoks"
 
 #~ msgid "Used by pages"
 #~ msgstr "Lehtedel kasutusel"

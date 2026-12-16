@@ -29,6 +29,18 @@ class Utils
      */
     public const AIDRAFT = 'AI draft';
 
+    /**
+     * Regular expression without delimiters for language codes like "de" or "zh-Hant".
+     *
+     * Valid codes are also limited to LANGLEN characters, see isValidLang().
+     */
+    public const LANGCHECK = '[a-z]{2,3}(-[A-Za-z0-9]{2,8})*';
+
+    /**
+     * Maximum length of valid language codes.
+     */
+    public const LANGLEN = 10;
+
     private static ?\HTMLPurifier $purifier = null;
 
 
@@ -265,79 +277,112 @@ class Utils
      */
     public static function isValidLang( string $code ) : bool
     {
-        return strlen( $code ) <= 10 && preg_match( '/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/', $code ) === 1;
+        return strlen( $code ) <= self::LANGLEN && preg_match( '/^' . self::LANGCHECK . '$/', $code ) === 1;
     }
 
 
     /**
-     * Tests if the value is a valid language code from "cms.locales" (if configured).
+     * Tests if the value is a language code from "cms.locales".
      *
      * @param string $code Language code
-     * @return bool TRUE if the code is valid and configured
+     * @return bool TRUE if the code is configured
      */
     public static function isLocale( string $code ) : bool
     {
-        $locales = self::locales();
-        return self::isValidLang( $code ) && ( !$locales || in_array( $code, $locales, true ) );
+        return in_array( $code, self::locales(), true );
     }
 
 
     /**
      * Returns the languages whose variants are shown for the given language, most preferred first.
      *
-     * Regional languages fall back to their parent languages (e.g. "de-CH" to "de") unless
-     * "cms.translate.chains" lists the fallback languages. Fallback languages not in "cms.locales"
-     * (if configured) are skipped because they can't have variants. The source language of each
-     * page is used last by the page queries and isn't part of the list.
+     * Regional languages fall back to their parent languages (e.g. "de-CH" to "de") unless their
+     * entry in "cms.locales" lists the fallback languages, which replace the derived ones then.
+     * Fallback languages not in "cms.locales" are skipped because they can't have variants. The
+     * source language of each page is used last by the page queries and isn't part of the list.
      *
      * @param string $lang Language code
      * @return list<string> Language code followed by its fallback languages
      */
     public static function chain( string $lang ) : array
     {
-        $chains = (array) config( 'cms.translate.chains', [] );
-        $list = [];
+        $languages = self::languages();
+        $list = $languages[$lang] ?? [];
 
-        if( isset( $chains[$lang] ) ) {
-            $list = array_map( 'strval', (array) $chains[$lang] );
-        } else {
-            for( $code = $lang; ( $pos = strrpos( $code, '-' ) ) !== false; ) {
-                $list[] = $code = substr( $code, 0, $pos );
+        if( !$list )
+        {
+            // e.g. "zh-Hant-TW" falls back to "zh-Hant" and "zh"
+            for( $code = $lang; ( $pos = strrpos( $code, '-' ) ) !== false; )
+            {
+                $code = substr( $code, 0, $pos );
+                $list[] = $code;
             }
         }
 
-        // each fallback language adds a join to the page queries
-        if( $locales = self::locales() ) {
-            $list = array_intersect( $list, $locales );
-        }
+        // unlisted languages can't have variants
+        $list = array_intersect( $list, array_keys( $languages ) );
 
-        // the codes are added to the page queries as escaped literals
-        return array_values( array_unique( array_filter( [$lang, ...$list], fn( $code ) => self::isValidLang( $code ) ) ) );
+        // the codes are added to the page queries as escaped literals, the configured ones are valid
+        return array_values( array_unique( [...( self::isValidLang( $lang ) ? [$lang] : [] ), ...$list] ) );
     }
 
 
     /**
      * Returns the default language for new pages.
      *
-     * @return string The application locale if configured in "cms.locales", else the first configured language
+     * @return string The first language from "cms.locales"
      */
     public static function defaultLocale() : string
     {
-        $locale = (string) config( 'app.locale', 'en' );
-        $locales = self::locales();
+        return self::locales()[0];
+    }
 
-        return !$locales || in_array( $locale, $locales, true ) ? $locale : $locales[0];
+
+    /**
+     * Returns the languages of the current tenant and their fallback languages.
+     *
+     * "cms.locales" contains comma separated language codes, each optionally followed by its
+     * fallback languages after a colon, e.g. "en,de,lb:de|fr". Invalid and duplicate language
+     * codes are skipped, the fallback languages are filtered by chain(). The application locale
+     * is used if no valid language is configured.
+     *
+     * @return non-empty-array<string, list<string>> Listed fallback languages by language code
+     */
+    private static function languages() : array
+    {
+        /** @var array<string, array<string, list<string>>> $cache */
+        static $cache = [];
+
+        // parsed once per value because chain() is called for each text and page
+        $value = strval( Settings::get( 'cms.locales', '' ) );
+
+        if( !isset( $cache[$value] ) )
+        {
+            $cache[$value] = [];
+
+            foreach( explode( ',', $value ) as $entry )
+            {
+                [$code, $list] = explode( ':', $entry, 2 ) + [1 => ''];
+                $code = trim( $code );
+
+                if( self::isValidLang( $code ) && !isset( $cache[$value][$code] ) ) {
+                    $cache[$value][$code] = array_values( array_filter( array_map( trim( ... ), explode( '|', $list ) ) ) );
+                }
+            }
+        }
+
+        return $cache[$value] ?: [(string) config( 'app.locale', 'en' ) => []];
     }
 
 
     /**
      * Returns the configured language codes.
      *
-     * @return array<int, string> Language codes from "cms.locales"
+     * @return non-empty-list<string> Language codes from "cms.locales"
      */
     public static function locales() : array
     {
-        return array_map( 'strval', (array) config( 'cms.locales', [] ) );
+        return array_keys( self::languages() );
     }
 
 

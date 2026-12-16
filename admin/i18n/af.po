@@ -2057,6 +2057,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Tale"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Kommageskeide taalkodes, die eerste een word vir nuwe bladsye gebruik. "
+"Terugvaltale volg na 'n dubbelpunt, bv. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Navigasiediepte"
@@ -2302,6 +2310,28 @@ msgstr "Geen ooreenstemmende instellings nie"
 
 msgid "Reset to default"
 msgstr "Stel terug na verstek"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Taal word twee keer gebruik"
+
+#~ msgid "Language code"
+#~ msgstr "Taalkode"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Terugvaltale"
+
+#~ msgid "Move up"
+#~ msgstr "Skuif op"
+
+#~ msgid "Move down"
+#~ msgstr "Skuif af"
+
+#~ msgid "Add language"
+#~ msgstr "Voeg taal by"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Tale van die inhoud, die eerste een word vir nuwe bladsye gebruik"
 
 #~ msgid "Used by pages"
 #~ msgstr "Deur bladsye gebruik"

@@ -2077,6 +2077,15 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Idiomas"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Códigos de idioma separados por vírgulas, o primeiro é usado para novas "
+"páginas. Os idiomas alternativos seguem após dois pontos, p. ex. en,de,lb:de|"
+"fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Profundidade da navegação"
@@ -2323,6 +2332,28 @@ msgstr "Nenhuma definição correspondente"
 
 msgid "Reset to default"
 msgstr "Repor predefinição"
+
+#~ msgid "Language is used twice"
+#~ msgstr "O idioma é usado duas vezes"
+
+#~ msgid "Language code"
+#~ msgstr "Código do idioma"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Idiomas alternativos"
+
+#~ msgid "Move up"
+#~ msgstr "Mover para cima"
+
+#~ msgid "Move down"
+#~ msgstr "Mover para baixo"
+
+#~ msgid "Add language"
+#~ msgstr "Adicionar idioma"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Idiomas do conteúdo, o primeiro é usado para novas páginas"
 
 #~ msgid "Used by pages"
 #~ msgstr "Utilizados por páginas"

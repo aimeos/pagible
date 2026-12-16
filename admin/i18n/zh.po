@@ -2003,6 +2003,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "语言"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"以逗号分隔的语言代码，第一个用于新页面。后备语言写在冒号之后，例如 "
+"en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "导航深度"
@@ -2240,6 +2248,28 @@ msgstr "没有匹配的设置"
 
 msgid "Reset to default"
 msgstr "重置为默认值"
+
+#~ msgid "Language is used twice"
+#~ msgstr "语言重复使用"
+
+#~ msgid "Language code"
+#~ msgstr "语言代码"
+
+#~ msgid "Fallback languages"
+#~ msgstr "后备语言"
+
+#~ msgid "Move up"
+#~ msgstr "上移"
+
+#~ msgid "Move down"
+#~ msgstr "下移"
+
+#~ msgid "Add language"
+#~ msgstr "添加语言"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "内容语言，第一个用于新页面"
 
 #~ msgid "Used by pages"
 #~ msgstr "被页面使用"

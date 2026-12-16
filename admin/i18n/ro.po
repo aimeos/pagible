@@ -2104,6 +2104,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Limbi"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Coduri de limbă separate prin virgulă, primul este folosit pentru paginile "
+"noi. Limbile de rezervă urmează după două puncte, de ex. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Adâncimea navigării"
@@ -2352,6 +2360,28 @@ msgstr "Nicio setare potrivită"
 
 msgid "Reset to default"
 msgstr "Resetați la valoarea implicită"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Limba este folosită de două ori"
+
+#~ msgid "Language code"
+#~ msgstr "Cod limbă"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Limbi de rezervă"
+
+#~ msgid "Move up"
+#~ msgstr "Mută în sus"
+
+#~ msgid "Move down"
+#~ msgstr "Mută în jos"
+
+#~ msgid "Add language"
+#~ msgstr "Adaugă limbă"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Limbile conținutului, prima este folosită pentru paginile noi"
 
 #~ msgid "Used by pages"
 #~ msgstr "Folosite de pagini"

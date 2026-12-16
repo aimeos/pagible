@@ -74,7 +74,7 @@ abstract class TranslateTestAbstract extends AiTestAbstract
 
     protected function tearDown(): void
     {
-        config( ['cms.ai.ratelimit' => 60, 'cms.locales' => ['en', 'de'], 'queue.default' => 'sync'] );
+        config( ['cms.ai.ratelimit' => 60, 'cms.locales' => 'en,de', 'queue.default' => 'sync'] );
         parent::tearDown();
     }
 

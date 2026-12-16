@@ -978,12 +978,6 @@ describe('useLanguageStore', () => {
     expect(languages.default()).to.equal('de')
   })
 
-  it('falls back to en without available locales', () => {
-    const languages = useLanguageStore()
-    languages.available = []
-    expect(languages.default()).to.equal('en')
-  })
-
   it('returns native language names', () => {
     const languages = useLanguageStore()
     expect(languages.translate('de')).to.equal('Deutsch')

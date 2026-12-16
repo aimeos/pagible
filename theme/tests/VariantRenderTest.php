@@ -37,13 +37,13 @@ class VariantRenderTest extends ThemeTestAbstract
         $this->user->tenant_id = 'test';
         $this->user->cmsperms = ['admin'];
 
-        config( ['cms.translate.fallback' => 'hide', 'app.fallback_locale' => 'en'] );
+        config( ['cms.locales-mode' => 'hide', 'app.fallback_locale' => 'en'] );
     }
 
 
     protected function tearDown(): void
     {
-        config( ['cms.translate.fallback' => 'hide', 'cms.locales' => ['en', 'de'], 'app.fallback_locale' => 'en'] );
+        config( ['cms.locales-mode' => 'hide', 'cms.locales' => 'en,de', 'app.fallback_locale' => 'en'] );
         parent::tearDown();
     }
 
@@ -83,7 +83,7 @@ class VariantRenderTest extends ThemeTestAbstract
 
     public function testRtlLanguage()
     {
-        config( ['cms.locales' => ['en', 'de', 'ar']] );
+        config( ['cms.locales' => 'en,de,ar'] );
 
         $this->variant( $this->blog(), 'ar', 'blog-ar' );
 
@@ -126,7 +126,7 @@ class VariantRenderTest extends ThemeTestAbstract
     {
         $blog = $this->blog();
         $this->variant( $blog, 'de', 'blog-de' );
-        config( ['cms.locales' => ['en', 'de', 'fr']] );
+        config( ['cms.locales' => 'en,de,fr'] );
         Variants::add( $blog->id, 'fr', $this->user );
 
         $response = $this->get( '/blog' );
@@ -148,9 +148,9 @@ class VariantRenderTest extends ThemeTestAbstract
         $this->assertCount( 0, ( new Blog() )( $this->request(), $deBlog, $item )->getCollection() );
         $this->assertCount( 1, ( new Blog() )( $this->request(), $blog, $item )->getCollection() );
 
-        config( ['cms.translate.fallback' => 'source'] );
+        config( ['cms.locales-mode' => 'source'] );
         $this->assertCount( 1, ( new Blog() )( $this->request(), $deBlog, $item )->getCollection() );
-        config( ['cms.translate.fallback' => 'hide'] );
+        config( ['cms.locales-mode' => 'hide'] );
 
         $this->variant( $article, 'de', 'artikel', ['type' => 'blog'] );
         $result = ( new Blog() )( $this->request(), $deBlog, $item )->getCollection();
@@ -160,7 +160,7 @@ class VariantRenderTest extends ThemeTestAbstract
         $this->assertSame( 'artikel', $result->first()->path );
 
         // translated articles replace their source variants instead of being listed twice
-        config( ['cms.translate.fallback' => 'source'] );
+        config( ['cms.locales-mode' => 'source'] );
         $result = ( new Blog() )( $this->request(), $deBlog, $item );
         $this->assertSame( 1, $result->total() );
         $this->assertSame( 'artikel', $result->getCollection()->first()->path );
@@ -172,7 +172,7 @@ class VariantRenderTest extends ThemeTestAbstract
         $this->assertSame( 1, $result->total() );
         $this->assertSame( $article->path, $result->getCollection()->first()->path );
         $german->variant->update( ['status' => 1] );
-        config( ['cms.translate.fallback' => 'hide'] );
+        config( ['cms.locales-mode' => 'hide'] );
 
         // only pages of the current domain
         $deBlog->domain = 'other.tld';
@@ -189,10 +189,10 @@ class VariantRenderTest extends ThemeTestAbstract
 
         $this->assertNotContains( 'Blog', $names() );
 
-        config( ['cms.translate.fallback' => 'source'] );
+        config( ['cms.locales-mode' => 'source'] );
         $this->assertContains( 'Blog', $names() );
 
-        config( ['cms.translate.fallback' => 'hide'] );
+        config( ['cms.locales-mode' => 'hide'] );
         $this->variant( $this->blog(), 'de', 'blog-de', ['name' => 'Blog DE'] );
         $this->assertContains( 'Blog DE', $names() );
 

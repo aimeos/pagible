@@ -34,13 +34,13 @@ class JsonapiVariantTest extends JsonapiTestAbstract
         $this->user->tenant_id = 'test';
         $this->user->cmsperms = ['admin'];
 
-        config( ['cms.translate.fallback' => 'hide'] );
+        config( ['cms.locales-mode' => 'hide'] );
     }
 
 
     protected function tearDown(): void
     {
-        config( ['cms.translate.fallback' => 'hide'] );
+        config( ['cms.locales-mode' => 'hide'] );
         parent::tearDown();
     }
 
@@ -129,10 +129,10 @@ class JsonapiVariantTest extends JsonapiTestAbstract
         // no German variant of the blog page and fallback is "hide"
         $this->assertFalse( $included()->has( $blog->id ) );
 
-        config( ['cms.translate.fallback' => 'source'] );
+        config( ['cms.locales-mode' => 'source'] );
         $this->assertSame( 'blog', $included()->get( $blog->id )['attributes']['path'] ?? null );
 
-        config( ['cms.translate.fallback' => 'hide'] );
+        config( ['cms.locales-mode' => 'hide'] );
         $this->variant( $blog, 'de', 'blog-de' );
         $this->assertSame( 'blog-de', $included()->get( $blog->id )['attributes']['path'] ?? null );
     }

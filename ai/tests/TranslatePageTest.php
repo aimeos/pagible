@@ -542,7 +542,7 @@ class TranslatePageTest extends TranslateTestAbstract
         CmsServer::actingAs( $this->user )->tool( \Aimeos\Cms\Tools\TranslatePage::class, ['id' => $page->id, 'lang' => ['de']] )->assertOk();
 
         // existing variants can be updated even if their language isn't configured anymore
-        config( ['cms.locales' => ['en']] );
+        config( ['cms.locales' => 'en'] );
 
         CmsServer::actingAs( $this->user )->tool( \Aimeos\Cms\Tools\TranslatePage::class, ['id' => $page->id, 'lang' => ['de']] )
             ->assertOk()->assertSee( ['"total":0'] );

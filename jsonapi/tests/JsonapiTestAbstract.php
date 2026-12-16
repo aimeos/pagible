@@ -13,7 +13,7 @@ abstract class JsonapiTestAbstract extends CmsTestAbstract
 	protected function defineEnvironment( $app )
 	{
 		parent::defineEnvironment( $app );
-		$app['config']->set('cms.locales', ['en', 'de', 'fr'] );
+		$app['config']->set('cms.locales', 'en,de,fr' );
 	}
 
 

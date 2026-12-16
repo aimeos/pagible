@@ -2116,6 +2116,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Jeziki"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Kode jezikov, ločene z vejico, prva se uporabi za nove strani. Nadomestni "
+"jeziki sledijo za dvopičjem, npr. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Globina navigacije"
@@ -2365,6 +2373,28 @@ msgstr "Ni ujemajočih se nastavitev"
 
 msgid "Reset to default"
 msgstr "Ponastavi na privzeto"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Jezik je uporabljen dvakrat"
+
+#~ msgid "Language code"
+#~ msgstr "Koda jezika"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Nadomestni jeziki"
+
+#~ msgid "Move up"
+#~ msgstr "Premakni gor"
+
+#~ msgid "Move down"
+#~ msgstr "Premakni dol"
+
+#~ msgid "Add language"
+#~ msgstr "Dodaj jezik"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Jeziki vsebine, prvi se uporabi za nove strani"
 
 #~ msgid "Used by pages"
 #~ msgstr "Uporabljeno na straneh"

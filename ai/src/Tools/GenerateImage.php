@@ -71,7 +71,7 @@ class GenerateImage extends Tool
             'files' => 'array|max:10',
             'files.*' => 'string|max:36',
             'name' => 'nullable|string|max:255',
-            'lang' => 'nullable|string|max:10|cms_locale',
+            'lang' => 'nullable|string|cms_locale',
             'description' => 'array',
         ], [
             'prompt.required' => 'You must provide a prompt describing the image to generate.',

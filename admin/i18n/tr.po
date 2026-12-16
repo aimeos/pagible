@@ -2070,6 +2070,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Diller"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Virgülle ayrılmış dil kodları, ilki yeni sayfalar için kullanılır. Yedek "
+"diller iki nokta üst üsteden sonra gelir, ör. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Gezinme derinliği"
@@ -2315,6 +2323,28 @@ msgstr "Eşleşen ayar yok"
 
 msgid "Reset to default"
 msgstr "Varsayılana sıfırla"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Dil iki kez kullanılıyor"
+
+#~ msgid "Language code"
+#~ msgstr "Dil kodu"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Yedek diller"
+
+#~ msgid "Move up"
+#~ msgstr "Yukarı taşı"
+
+#~ msgid "Move down"
+#~ msgstr "Aşağı taşı"
+
+#~ msgid "Add language"
+#~ msgstr "Dil ekle"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "İçeriğin dilleri, ilki yeni sayfalar için kullanılır"
 
 #~ msgid "Used by pages"
 #~ msgstr "Sayfalarda kullanılıyor"

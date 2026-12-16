@@ -56,7 +56,7 @@ class RefineContent extends Tool
             'id' => 'required|string|max:36',
             'prompt' => 'required|string|max:2000',
             'context' => 'nullable|string|max:30000',
-            'lang' => 'nullable|string|max:10|cms_locale',
+            'lang' => 'nullable|string|cms_locale',
         ], [
             'id.required' => 'You must specify the ID of the page to refine.',
             'prompt.required' => 'You must provide a prompt describing how to refine the content.',

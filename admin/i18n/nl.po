@@ -2074,6 +2074,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Talen"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Door komma's gescheiden taalcodes, de eerste wordt gebruikt voor nieuwe "
+"pagina's. Terugvaltalen volgen na een dubbele punt, bijv. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Navigatiediepte"
@@ -2319,6 +2327,28 @@ msgstr "Geen overeenkomende instellingen"
 
 msgid "Reset to default"
 msgstr "Terugzetten naar standaard"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Taal wordt twee keer gebruikt"
+
+#~ msgid "Language code"
+#~ msgstr "Taalcode"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Terugvaltalen"
+
+#~ msgid "Move up"
+#~ msgstr "Omhoog"
+
+#~ msgid "Move down"
+#~ msgstr "Omlaag"
+
+#~ msgid "Add language"
+#~ msgstr "Taal toevoegen"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Talen van de inhoud, de eerste wordt gebruikt voor nieuwe pagina's"
 
 #~ msgid "Used by pages"
 #~ msgstr "Gebruikt door pagina's"

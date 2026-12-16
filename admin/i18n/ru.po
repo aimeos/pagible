@@ -2099,6 +2099,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Языки"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Коды языков через запятую, первый используется для новых страниц. Резервные "
+"языки указываются после двоеточия, напр. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Глубина навигации"
@@ -2346,6 +2354,28 @@ msgstr "Нет подходящих настроек"
 
 msgid "Reset to default"
 msgstr "Сбросить по умолчанию"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Язык используется дважды"
+
+#~ msgid "Language code"
+#~ msgstr "Код языка"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Резервные языки"
+
+#~ msgid "Move up"
+#~ msgstr "Переместить вверх"
+
+#~ msgid "Move down"
+#~ msgstr "Переместить вниз"
+
+#~ msgid "Add language"
+#~ msgstr "Добавить язык"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Языки контента, первый используется для новых страниц"
 
 #~ msgid "Used by pages"
 #~ msgstr "Используются страницами"

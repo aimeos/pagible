@@ -260,7 +260,7 @@ trait PageTree
      */
     public static function fallbackToSource() : bool
     {
-        return Settings::get( 'cms.translate.fallback', 'hide' ) === 'source';
+        return Settings::get( 'cms.locales-mode', 'hide' ) === 'source';
     }
 
 
@@ -268,7 +268,7 @@ trait PageTree
      * Uses the variants in the language of this page for a navigation query.
      *
      * Pages without a visible variant in that language are left out or replaced by their
-     * source variant depending on the "cms.translate.fallback" setting. Editors see
+     * source variant depending on the "cms.locales-mode" setting. Editors see
      * unpublished variants too. Queries of models without a language, e.g. when eager
      * loading relations, keep using the source variants.
      *

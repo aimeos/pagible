@@ -53,7 +53,7 @@ class DescribeFile extends Tool
     {
         $v = $request->validate( [
             'file' => 'required|string|max:36',
-            'lang' => 'nullable|string|max:10|cms_locale',
+            'lang' => 'nullable|string|cms_locale',
         ], [
             'file.required' => 'You must specify the UUID of the file to describe.',
         ] );

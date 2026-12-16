@@ -97,6 +97,100 @@ class InstallCoreTest extends CoreTestAbstract
     }
 
 
+    public function testConvertsExistingLocalesConfiguration() : void
+    {
+        $path = base_path( 'config/cms.php' );
+        $backup = file_exists( $path ) ? file_get_contents( $path ) : null;
+        $config = config( 'cms' );
+
+        try
+        {
+            if( !is_dir( dirname( $path ) ) ) {
+                mkdir( dirname( $path ), 0755, true );
+            }
+
+            file_put_contents( $path, "<?php\nreturn [\n"
+                . "    'disks' => [],\n"
+                . "    'locales' => explode( ',', env( 'CMS_LOCALES', env( 'APP_LOCALE', 'en' ) ) ),\n"
+                . "    'translate' => [\n"
+                . "        'fallback' => env( 'CMS_TRANSLATE_FALLBACK', 'show' ),\n"
+                . "        'chains' => [],\n"
+                . "    ],\n"
+                . "];\n" );
+
+            $command = new InstallCore();
+            $command->setOutput( new OutputStyle( new ArrayInput( [] ), new BufferedOutput() ) );
+            $result = ( new \ReflectionMethod( $command, 'config' ) )->invoke( $command );
+
+            $content = (string) file_get_contents( $path );
+
+            $this->assertSame( 0, $result );
+            $this->assertStringContainsString( "    'locales' => env( 'CMS_LOCALES', env( 'APP_LOCALE', 'en' ) ),\n", $content );
+            $this->assertStringContainsString( "    'locales-mode' => env( 'CMS_TRANSLATE_FALLBACK', 'show' ),\n", $content );
+            $this->assertStringNotContainsString( 'explode', $content );
+            $this->assertStringNotContainsString( "'translate'", $content );
+            $this->assertSame( 'show', config( 'cms.locales-mode' ) );
+        }
+        finally
+        {
+            config( ['cms' => $config] );
+
+            if( $backup !== null ) {
+                file_put_contents( $path, $backup );
+            } else {
+                @unlink( $path );
+            }
+        }
+    }
+
+
+    public function testReportsCustomLocalesConfiguration() : void
+    {
+        $path = base_path( 'config/cms.php' );
+        $backup = file_exists( $path ) ? file_get_contents( $path ) : null;
+        $config = config( 'cms' );
+
+        try
+        {
+            if( !is_dir( dirname( $path ) ) ) {
+                mkdir( dirname( $path ), 0755, true );
+            }
+
+            $file = "<?php\nreturn [\n"
+                . "    'disks' => [],\n"
+                . "    'locales' => ['en', 'de'],\n"
+                . "    'translate' => [\n"
+                . "        'fallback' => 'hide',\n"
+                . "        'chains' => ['lb' => ['de']],\n"
+                . "    ],\n"
+                . "];\n";
+
+            file_put_contents( $path, $file );
+
+            $output = new BufferedOutput();
+            $command = new InstallCore();
+            $command->setOutput( new OutputStyle( new ArrayInput( [] ), $output ) );
+            ( new \ReflectionMethod( $command, 'config' ) )->invoke( $command );
+
+            $text = $output->fetch();
+
+            $this->assertSame( $file, file_get_contents( $path ) );
+            $this->assertStringContainsString( 'contains a [locales] array', $text );
+            $this->assertStringContainsString( 'contains a [translate] entry', $text );
+        }
+        finally
+        {
+            config( ['cms' => $config] );
+
+            if( $backup !== null ) {
+                file_put_contents( $path, $backup );
+            } else {
+                @unlink( $path );
+            }
+        }
+    }
+
+
     public function testDbCreatesSqliteFileOnly() : void
     {
         $path = sys_get_temp_dir() . '/cms-install-' . uniqid() . '.sqlite';

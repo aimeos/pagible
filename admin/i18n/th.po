@@ -2009,6 +2009,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "ภาษา"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"รหัสภาษาคั่นด้วยจุลภาค ภาษาแรกจะใช้สำหรับหน้าใหม่ ภาษาสำรองตามหลังเครื่องหมายทวิภาค เช่น "
+"en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "ความลึกของเมนูนำทาง"
@@ -2246,6 +2254,28 @@ msgstr "ไม่มีการตั้งค่าที่ตรงกัน
 
 msgid "Reset to default"
 msgstr "รีเซ็ตเป็นค่าเริ่มต้น"
+
+#~ msgid "Language is used twice"
+#~ msgstr "ภาษาถูกใช้ซ้ำสองครั้ง"
+
+#~ msgid "Language code"
+#~ msgstr "รหัสภาษา"
+
+#~ msgid "Fallback languages"
+#~ msgstr "ภาษาสำรอง"
+
+#~ msgid "Move up"
+#~ msgstr "ย้ายขึ้น"
+
+#~ msgid "Move down"
+#~ msgstr "ย้ายลง"
+
+#~ msgid "Add language"
+#~ msgstr "เพิ่มภาษา"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "ภาษาของเนื้อหา ภาษาแรกจะใช้สำหรับหน้าใหม่"
 
 #~ msgid "Used by pages"
 #~ msgstr "ใช้โดยหน้า"

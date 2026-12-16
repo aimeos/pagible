@@ -58,7 +58,7 @@ class PagesTest extends TranslateTestAbstract
         $first = $this->page();
         $second = $this->page();
 
-        config( ['cms.locales' => ['en', 'de', 'fr']] );
+        config( ['cms.locales' => 'en,de,fr'] );
         Translation\Pages::dispatch( [$second->id, $first->id], ['de', 'fr'], $this->user );
 
         $pairs = Queue::pushed( TranslatePage::class )->map( fn( $job ) => [$job->id, $job->lang] )->values()->all();
@@ -72,12 +72,12 @@ class PagesTest extends TranslateTestAbstract
 
         $page = $this->page();
         $limit = config( 'cms.ai.ratelimit' );
-        config( ['cms.locales' => ['en', 'de', 'fr'], 'cms.ai.ratelimit' => 1] );
+        config( ['cms.locales' => 'en,de,fr', 'cms.ai.ratelimit' => 1] );
 
         try {
             Translation\Pages::dispatch( [$page->id], ['de', 'fr'], $this->user );
         } finally {
-            config( ['cms.locales' => ['en', 'de'], 'cms.ai.ratelimit' => $limit] );
+            config( ['cms.locales' => 'en,de', 'cms.ai.ratelimit' => $limit] );
         }
 
         // locks of lost jobs expire after the jobs would have been retried
@@ -93,13 +93,13 @@ class PagesTest extends TranslateTestAbstract
         $page = $this->page();
         $limit = config( 'cms.ai.ratelimit' );
         $langs = array_map( fn( $idx ) => sprintf( 'de-%03d', $idx ), range( 1, intdiv( TranslatePage::RETRY, 60 ) + 1 ) );
-        config( ['cms.locales' => $langs, 'cms.ai.ratelimit' => 1] );
+        config( ['cms.locales' => implode( ',', $langs ), 'cms.ai.ratelimit' => 1] );
 
         try {
             $this->expectException( \Aimeos\Cms\Exception::class );
             Translation\Pages::dispatch( [$page->id], $langs, $this->user );
         } finally {
-            config( ['cms.locales' => ['en', 'de'], 'cms.ai.ratelimit' => $limit] );
+            config( ['cms.locales' => 'en,de', 'cms.ai.ratelimit' => $limit] );
             Queue::assertNothingPushed();
         }
     }
@@ -111,12 +111,12 @@ class PagesTest extends TranslateTestAbstract
 
         $page = $this->page();
         $langs = array_map( fn( $idx ) => sprintf( 'de-%03d', $idx ), range( 1, 600 ) );
-        config( ['cms.locales' => $langs] );
+        config( ['cms.locales' => implode( ',', $langs )] );
 
         try {
             $batch = Translation\Pages::dispatch( [$page->id], [...$langs, 'de-001'], $this->user );
         } finally {
-            config( ['cms.locales' => ['en', 'de']] );
+            config( ['cms.locales' => 'en,de'] );
         }
 
         $this->assertSame( 600, $batch['total'] );
@@ -177,16 +177,15 @@ class PagesTest extends TranslateTestAbstract
     public function testDispatchNoLocales()
     {
         Queue::fake();
-        config( ['cms.locales' => []] );
+        config( ['cms.locales' => ''] );
 
         try {
-            $batch = Translation\Pages::dispatch( [$this->page()->id], ['es'], $this->user );
-            $this->assertSame( 1, $batch['total'] );
-
+            // only the application locale is available without configured languages
             $this->expectException( \Aimeos\Cms\Exception::class );
-            Translation\Pages::dispatch( ['page-1'], ['no language'], $this->user );
+            Translation\Pages::dispatch( [$this->page()->id], ['es'], $this->user );
         } finally {
-            config( ['cms.locales' => ['en', 'de']] );
+            config( ['cms.locales' => 'en,de'] );
+            Queue::assertNothingPushed();
         }
     }
 

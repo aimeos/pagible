@@ -2017,6 +2017,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "언어"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"쉼표로 구분된 언어 코드, 첫 번째 언어가 새 페이지에 사용됩니다. 대체 언어는 "
+"콜론 뒤에 옵니다(예: en,de,lb:de|fr)"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "내비게이션 깊이"
@@ -2257,6 +2265,28 @@ msgstr "일치하는 설정 없음"
 
 msgid "Reset to default"
 msgstr "기본값으로 재설정"
+
+#~ msgid "Language is used twice"
+#~ msgstr "언어가 두 번 사용되었습니다"
+
+#~ msgid "Language code"
+#~ msgstr "언어 코드"
+
+#~ msgid "Fallback languages"
+#~ msgstr "대체 언어"
+
+#~ msgid "Move up"
+#~ msgstr "위로 이동"
+
+#~ msgid "Move down"
+#~ msgstr "아래로 이동"
+
+#~ msgid "Add language"
+#~ msgstr "언어 추가"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "콘텐츠 언어, 첫 번째 언어가 새 페이지에 사용됩니다"
 
 #~ msgid "Used by pages"
 #~ msgstr "페이지에서 사용 중"

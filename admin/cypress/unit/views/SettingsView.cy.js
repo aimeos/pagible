@@ -2,7 +2,7 @@ import { h } from 'vue'
 import SettingsView from '../../../js/views/SettingsView.vue'
 import NumberField from '../../../js/fields/Number.vue'
 import StringField from '../../../js/fields/String.vue'
-import { useMessageStore, useUserStore, useViewStack } from '../../../js/stores'
+import { useLanguageStore, useMessageStore, useUserStore, useViewStack } from '../../../js/stores'
 
 const stubs = {
   // buttons emitting the filter values of the sidebar items
@@ -199,6 +199,20 @@ describe('SettingsView', () => {
         expect(useViewStack().base.dirty).to.equal(false)
         expect(useMessageStore().queue.at(-1).text).to.contain('Settings saved')
       })
+    })
+  })
+
+  it('updates the content languages after saving', () => {
+    const field = { type: 'string', label: 'Languages' }
+    const saved = [...items(), item('core', 'cms.locales', field, 'de, lb:de|fr,de', 'en', true)]
+    const mutate = cy.stub().resolves({ data: { saveCmsSettings: saved } })
+
+    mountSettings({ mutate }).then(() => {
+      expand('cms.token')
+      cy.get('[data-key="cms.token"] input').type('secret')
+      cy.get('.btn-save').click()
+
+      cy.then(() => expect(useLanguageStore().available).to.deep.equal(['de', 'lb']))
     })
   })
 
