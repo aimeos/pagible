@@ -20,7 +20,7 @@ import Navigation from '../components/Navigation.vue'
 import { commands, hint } from '../commands'
 import { fieldLabel } from '../field'
 import { useShortcuts } from '../shortcuts'
-import { useMessageStore, useUserStore, useViewStack } from '../stores'
+import { useLanguageStore, useMessageStore, useUserStore, useViewStack } from '../stores'
 import { parseJson, safeParse } from '../json'
 
 // milliseconds the "saved" state is shown after saving
@@ -89,6 +89,7 @@ export default {
 
     return {
       DEFAULTS,
+      languages: useLanguageStore(),
       messages: useMessageStore(),
       user: useUserStore(),
       viewStack: useViewStack(),
@@ -289,6 +290,17 @@ export default {
       delete this.edits[item.key]
     },
 
+    // the content languages of the admin follow the saved languages, e.g. "en,de,lb:de|fr"
+    locales() {
+      const value = this.items.find((entry) => entry.key === 'cms.locales')?.value
+      // duplicates are skipped like in Utils::locales() on the server
+      const codes = [...new Set(String(value || '').split(',').map((entry) => entry.split(':')[0].trim()).filter(Boolean))]
+
+      if (codes.length) {
+        this.languages.available = codes
+      }
+    },
+
     async save() {
       if (!this.dirty || this.readonly) {
         return true
@@ -312,6 +324,7 @@ export default {
 
         this.items = response.data.saveCmsSettings.map(decode)
         this.edits = {}
+        this.locales()
         this.messages.add(this.$gettext('Settings saved, published pages show the changes after their cache expired'), 'success')
 
         clearTimeout(this.savedTimer)

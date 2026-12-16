@@ -2017,6 +2017,12 @@ msgctxt "fn"
 msgid "Languages"
 msgstr ""
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr ""

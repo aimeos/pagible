@@ -2074,6 +2074,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Nyelvek"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Vesszővel elválasztott nyelvkódok, az elsőt használja az új oldalakhoz. A "
+"tartalék nyelvek kettőspont után következnek, pl. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Navigáció mélysége"
@@ -2319,6 +2327,28 @@ msgstr "Nincsenek egyező beállítások"
 
 msgid "Reset to default"
 msgstr "Visszaállítás alapértelmezettre"
+
+#~ msgid "Language is used twice"
+#~ msgstr "A nyelv kétszer szerepel"
+
+#~ msgid "Language code"
+#~ msgstr "Nyelvkód"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Tartalék nyelvek"
+
+#~ msgid "Move up"
+#~ msgstr "Mozgatás fel"
+
+#~ msgid "Move down"
+#~ msgstr "Mozgatás le"
+
+#~ msgid "Add language"
+#~ msgstr "Nyelv hozzáadása"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "A tartalom nyelvei, az elsőt használja az új oldalakhoz"
 
 #~ msgid "Used by pages"
 #~ msgstr "Oldalak által használt"

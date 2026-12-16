@@ -82,6 +82,7 @@ if ($pgettext) {
   $pgettext('settings group', 'ai')
   $pgettext('settings group', 'core')
   $pgettext('fn', 'Languages')
+  $pgettext('fh', 'Comma separated language codes, the first one is used for new pages. Fallback languages follow after a colon, e.g. en,de,lb:de|fr')
   $pgettext('fn', 'Navigation depth')
   $pgettext('fh', 'Number of levels shown in the navigation menus')
   $pgettext('fn', 'Missing translations')

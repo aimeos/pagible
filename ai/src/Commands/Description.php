@@ -139,7 +139,7 @@ class Description extends Command
             return null;
         }
 
-        $lang = $file->lang ?: ( Utils::locales()[0] ?? app()->getLocale() );
+        $lang = $file->lang ?: Utils::defaultLocale();
         return [$lang => Ai::describe( Media::media( $file ), $lang )];
     }
 

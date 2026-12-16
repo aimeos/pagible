@@ -17,6 +17,7 @@ use Aimeos\Cms\Query\PageBuilder;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Scout;
+use Aimeos\Cms\Utils;
 use Database\Seeders\TestSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Query\Grammars\SqlServerGrammar;
@@ -471,6 +472,8 @@ class PageAccessTest extends CoreTestAbstract
     public function testGenericAncestorsUseOneQuery(): void
     {
         $page = PageView::where( 'path', 'hidden' )->firstOrFail();
+        Utils::locales(); // tenant settings are loaded once per request
+
         DB::flushQueryLog();
         DB::enableQueryLog();
 

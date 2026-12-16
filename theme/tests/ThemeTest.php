@@ -15,6 +15,7 @@ use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
@@ -23,6 +24,10 @@ use Illuminate\Support\Facades\Storage;
 
 class ThemeTest extends ThemeTestAbstract
 {
+	use CmsWithMigrations;
+	use RefreshDatabase;
+
+
 	public function testAudioAndVideoUseLazyLoading() : void
 	{
 		$page = ( new PageView() )->forceFill( [

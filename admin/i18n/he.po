@@ -2039,6 +2039,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "שפות"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"קודי שפה מופרדים בפסיקים, הראשון משמש לדפים חדשים. שפות חלופיות מופיעות אחרי "
+"נקודתיים, למשל en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "עומק הניווט"
@@ -2280,6 +2288,28 @@ msgstr "אין הגדרות תואמות"
 
 msgid "Reset to default"
 msgstr "אפס לברירת המחדל"
+
+#~ msgid "Language is used twice"
+#~ msgstr "השפה בשימוש פעמיים"
+
+#~ msgid "Language code"
+#~ msgstr "קוד שפה"
+
+#~ msgid "Fallback languages"
+#~ msgstr "שפות חלופיות"
+
+#~ msgid "Move up"
+#~ msgstr "הזז למעלה"
+
+#~ msgid "Move down"
+#~ msgstr "הזז למטה"
+
+#~ msgid "Add language"
+#~ msgstr "הוסף שפה"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "שפות התוכן, הראשונה משמשת לדפים חדשים"
 
 #~ msgid "Used by pages"
 #~ msgstr "בשימוש בדפים"

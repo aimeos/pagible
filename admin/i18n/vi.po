@@ -2038,6 +2038,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Ngôn ngữ"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Mã ngôn ngữ phân tách bằng dấu phẩy, mã đầu tiên được dùng cho trang mới. "
+"Ngôn ngữ dự phòng đứng sau dấu hai chấm, ví dụ en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Độ sâu điều hướng"
@@ -2281,6 +2289,29 @@ msgstr "Không có cài đặt phù hợp"
 
 msgid "Reset to default"
 msgstr "Đặt lại về mặc định"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Ngôn ngữ được dùng hai lần"
+
+#~ msgid "Language code"
+#~ msgstr "Mã ngôn ngữ"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Ngôn ngữ dự phòng"
+
+#~ msgid "Move up"
+#~ msgstr "Di chuyển lên"
+
+#~ msgid "Move down"
+#~ msgstr "Di chuyển xuống"
+
+#~ msgid "Add language"
+#~ msgstr "Thêm ngôn ngữ"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr ""
+#~ "Các ngôn ngữ của nội dung, ngôn ngữ đầu tiên được dùng cho trang mới"
 
 #~ msgid "Used by pages"
 #~ msgstr "Được trang sử dụng"

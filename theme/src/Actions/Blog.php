@@ -40,7 +40,7 @@ class Blog
 
         $attr = ['id', 'lang', 'path', 'name', 'title', 'to', 'domain', 'content', 'created_at', 'latest_id'];
 
-        // list the articles in the language of the current page, see "cms.translate.fallback"
+        // list the articles in the language of the current page, see "cms.locales-mode"
         $page->localize( $builder = PageView::query() );
         $builder->active()->access( $request->user() );
 

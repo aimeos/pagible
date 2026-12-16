@@ -36,15 +36,14 @@ After installation, the configuration is available in `config/cms.php`:
 | `image.driver` | `gd` | Intervention Image driver used for image processing, `gd` or `imagick` (`CMS_IMAGE_DRIVER`) |
 | `image.quality` | `75` | Quality (1-100) of the WebP/JPEG preview images (`CMS_IMAGE_QUALITY`) |
 | `image.preview-sizes` | `480x270`, `720x405`, `960x540`, `1920x1080` | List of `['width' => ..., 'height' => ...]` pairs with the maximum width and height of the previews generated for uploaded images |
-| `locales` | `APP_LOCALE` (`en`) | Comma-separated ISO language codes (env `CMS_LOCALES`), e.g. `en,de,fr`. First locale is the default for new content. With only one locale, the admin hides all translation features |
+| `locales` | `APP_LOCALE` (`en`) | Comma-separated ISO language codes (env `CMS_LOCALES`), e.g. `en,de,fr`. First locale is the default for new content. With only one locale, the admin hides all translation features. Entries can list their fallback languages, see [languages](#languages) |
+| `locales-mode` | `hide` | How menus, breadcrumbs and page lists show pages without a visible variant in the current language: `hide` leaves them out together with their sub-pages, `source` shows the source language variant (`CMS_LOCALES_FALLBACK`) |
 | `lock` | `30` | Timeout in seconds for page tree changes, which are done one after another to keep the tree consistent (`CMS_LOCK`) |
 | `multidomain` | `false` | Use separate page trees per domain instead of sharing the pages across all domains (`CMS_MULTIDOMAIN`) |
 | `navdepth` | `2` | Maximum depth of the navigation tree menu (`CMS_NAVDEPTH`) |
 | `prune` | `30` | Days before trashed pages, elements and files are permanently removed. Set to `false` to disable (`CMS_PRUNE`) |
 | `queue.connection` | default connection | Queue connection for the CMS background jobs (`CMS_QUEUE_CONNECTION`) |
 | `queue.name` | default queue | Queue name for the CMS background jobs (`CMS_QUEUE`) |
-| `translate.fallback` | `hide` | How menus, breadcrumbs and page lists show pages without a visible variant in the current language: `hide` leaves them out together with their sub-pages, `source` shows the source language variant (`CMS_TRANSLATE_FALLBACK`) |
-| `translate.chains` | `[]` | Fallback languages replacing the default ones, e.g. `['de-CH' => ['de'], 'lb' => ['de', 'fr']]`. Without an entry, regional languages fall back to their parent language (`de-CH` to `de`). Keep the chains short for fast page queries |
 | `upload.filesize` | `50` | Maximum file upload size in MB (`CMS_UPLOAD_FILESIZE`) |
 | `upload.maxpixels` | `16777216` | Maximum decoded size of uploaded images in pixels, 4096 x 4096 by default (`CMS_UPLOAD_MAXPIXELS`) |
 | `upload.mimetypes` | See below | Allowed MIME types or prefixes for all CMS interfaces (`CMS_UPLOAD_MIMETYPES`) |
@@ -57,7 +56,15 @@ The configuration files of all installed CMS packages can be published again wit
 
 ### Languages
 
-Add the languages of your content as comma-separated list to the `.env` file, e.g. `CMS_LOCALES="en,de,fr"`. The first one is the default language for new content. With only one language, the admin panel hides all translation features.
+Add the languages of your content as comma-separated list to the `.env` file, e.g. `CMS_LOCALES="en,de,fr"`. The first one is the default language for new content, the application locale is used if the list is empty. With only one language, the admin panel hides all translation features.
+
+Regional languages fall back to their parent language, e.g. `de-CH` shows the `de` variants of pages without a `de-CH` variant. To use other fallback languages, add them after a colon and separate them by `|`:
+
+```
+CMS_LOCALES="en,de,fr,lb:de|fr"
+```
+
+Fallback languages must be languages of the list. Each one adds a join to the page queries, so keep the lists short. Tenants can change the languages and their fallback languages in the settings panel of the admin, up to 50 languages with up to three fallback languages each. Saving the languages reindexes the pages of external search engines in a queued job, so use `SCOUT_QUEUE=true` for large sites to stay within the job timeout. After changing `CMS_LOCALES`, run `php artisan cms:index`.
 
 ### Files
 
@@ -93,7 +100,7 @@ The core package schedules `cms:publish` every 30 minutes and `model:prune` dail
 
 The search index is updated after pages, elements and files have been changed. In production, set `SCOUT_QUEUE=true` so indexing runs in queued jobs instead of during the request, and run a queue worker (see [Queue and scheduler](#queue-and-scheduler)).
 
-Pages are indexed once per language variant. For page searches with language fallback, external Scout engines (Meilisearch, Typesense, Algolia) filter by the `langs` field, or by `langs_trashed` when trashed items are included. Add both fields to the filterable attributes of the engine's page index and reindex the pages after changing `cms.locales`. Page lists filtered by translation state also need the `lang`, `stale` and `editor` fields as filterable attributes.
+Pages are indexed once per language variant. For page searches with language fallback, external Scout engines (Meilisearch, Typesense, Algolia) filter by the `langs` field, or by `langs_trashed` when trashed items are included. Add both fields to the filterable attributes of the engine's page index and reindex the pages after changing `cms.locales` in the configuration. Changes in the settings panel reindex the pages of the tenant automatically. Page lists filtered by translation state also need the `lang`, `stale` and `editor` fields as filterable attributes.
 
 ## Commands
 
@@ -561,7 +568,7 @@ Pages are read through the `Aimeos\Cms\Models\PageView` model, which combines th
 | Method | Returns |
 |--------|---------|
 | `language( ?string $lang )` | The variant of the language, pages without it are skipped; `null` uses the source language (default) |
-| `fallback( string $lang )` | The variant of the language or of its fallback languages (e.g. `de-CH` → `de`, see `cms.translate.chains`), else the source variant |
+| `fallback( string $lang )` | The variant of the language or of its fallback languages (e.g. `de-CH` → `de`, see `cms.locales`), else the source variant |
 | `visible( string $lang )` | Like `fallback()`, but only published variants whose status isn't `0`, which is what visitors see. New variants are inactive until you save them with `status` `1` or `2` and publish them |
 | `localized( string $lang, bool $editor )` | `fallback()` for editors and `visible()` for visitors |
 | `allVariants()` | All variants, so each page is returned once per language |
@@ -657,6 +664,12 @@ php artisan vendor:publish --tag=cms-graphql --force
 The last command updates the published GraphQL schema files used by the admin panel.
 
 The former `disk` setting in `config/cms.php` has been replaced by `disks.public` and `disks.private`. `php artisan cms:install:core` (also run by `cms:install`) converts an existing `disk` entry automatically.
+
+The language settings have changed. `php artisan cms:install:core` converts the unchanged `locales` and `translate` entries of a published `config/cms.php` and reports the ones to change manually:
+
+* `locales` is a comma separated string instead of an array. Replace `explode( ',', env( 'CMS_LOCALES', ... ) )` by `env( 'CMS_LOCALES', env( 'APP_LOCALE', 'en' ) )` in a published `config/cms.php`, otherwise all requests fail.
+* `translate.fallback` has been renamed to `locales-mode` and its environment variable `CMS_TRANSLATE_FALLBACK` to `CMS_LOCALES_FALLBACK`. The converted configuration keeps using `CMS_TRANSLATE_FALLBACK`.
+* `translate.chains` has been removed. Add the fallback languages to `CMS_LOCALES` instead, e.g. `CMS_LOCALES="en,de,fr,lb:de|fr"` for `['lb' => ['de', 'fr']]`.
 
 ## License
 

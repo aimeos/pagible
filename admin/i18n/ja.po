@@ -2020,6 +2020,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "対応言語"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"カンマ区切りの言語コード。最初の言語が新しいページに使用されます。フォール"
+"バック言語はコロンの後に続けます（例: en,de,lb:de|fr）"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "ナビゲーションの深さ"
@@ -2261,6 +2269,28 @@ msgstr "一致する設定はありません"
 
 msgid "Reset to default"
 msgstr "デフォルトに戻す"
+
+#~ msgid "Language is used twice"
+#~ msgstr "言語が重複しています"
+
+#~ msgid "Language code"
+#~ msgstr "言語コード"
+
+#~ msgid "Fallback languages"
+#~ msgstr "フォールバック言語"
+
+#~ msgid "Move up"
+#~ msgstr "上へ移動"
+
+#~ msgid "Move down"
+#~ msgstr "下へ移動"
+
+#~ msgid "Add language"
+#~ msgstr "言語を追加"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "コンテンツの言語。最初の言語が新しいページに使用されます"
 
 #~ msgid "Used by pages"
 #~ msgstr "ページで使用中"

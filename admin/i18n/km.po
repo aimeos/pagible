@@ -2011,6 +2011,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "ភាសា"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"កូដភាសាបំបែកដោយសញ្ញាក្បៀស ភាសាទីមួយត្រូវបានប្រើសម្រាប់ទំព័រថ្មី។ ភាសាជំនួសតាមក្រោយសញ្ញាចុចពីរ ឧ. "
+"en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "ជម្រៅម៉ឺនុយរុករក"
@@ -2248,6 +2256,28 @@ msgstr "គ្មានការកំណត់ដែលត្រូវគ្ន
 
 msgid "Reset to default"
 msgstr "កំណត់ទៅលំនាំដើមវិញ"
+
+#~ msgid "Language is used twice"
+#~ msgstr "ភាសាត្រូវបានប្រើពីរដង"
+
+#~ msgid "Language code"
+#~ msgstr "កូដភាសា"
+
+#~ msgid "Fallback languages"
+#~ msgstr "ភាសាជំនួស"
+
+#~ msgid "Move up"
+#~ msgstr "ផ្លាស់ទីឡើងលើ"
+
+#~ msgid "Move down"
+#~ msgstr "ផ្លាស់ទីចុះក្រោម"
+
+#~ msgid "Add language"
+#~ msgstr "បន្ថែមភាសា"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "ភាសានៃមាតិកា ភាសាទីមួយត្រូវបានប្រើសម្រាប់ទំព័រថ្មី"
 
 #~ msgid "Used by pages"
 #~ msgstr "ប្រើដោយទំព័រ"

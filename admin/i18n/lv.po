@@ -2094,6 +2094,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Valodas"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Ar komatu atdalīti valodu kodi, pirmais tiek izmantots jaunām lapām. "
+"Rezerves valodas seko pēc kola, piem. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Navigācijas dziļums"
@@ -2341,6 +2349,28 @@ msgstr "Nav atbilstošu iestatījumu"
 
 msgid "Reset to default"
 msgstr "Atiestatīt uz noklusējumu"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Valoda ir izmantota divreiz"
+
+#~ msgid "Language code"
+#~ msgstr "Valodas kods"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Rezerves valodas"
+
+#~ msgid "Move up"
+#~ msgstr "Pārvietot augšup"
+
+#~ msgid "Move down"
+#~ msgstr "Pārvietot lejup"
+
+#~ msgid "Add language"
+#~ msgstr "Pievienot valodu"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Satura valodas, pirmā tiek izmantota jaunām lapām"
 
 #~ msgid "Used by pages"
 #~ msgstr "Izmanto lapas"

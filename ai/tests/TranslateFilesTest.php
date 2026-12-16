@@ -53,7 +53,7 @@ class TranslateFilesTest extends TranslateTestAbstract
 
     public function testGraphqlTranslateFilesBatched()
     {
-        config( ['cms.locales' => ['en', 'de', 'fr']] );
+        config( ['cms.locales' => 'en,de,fr'] );
 
         $files = File::with( 'latest' )->take( 2 )->get();
 
@@ -86,7 +86,7 @@ class TranslateFilesTest extends TranslateTestAbstract
     public function testGraphqlTranslateFilesMaximum()
     {
         $langs = array_map( fn( $i ) => 'l' . chr( 97 + $i ), range( 0, 10 ) );
-        config( ['cms.locales' => ['en', ...$langs]] );
+        config( ['cms.locales' => 'en,' . implode( ',', $langs )] );
 
         $fake = Prisma::fake( [] );
 
@@ -137,7 +137,7 @@ class TranslateFilesTest extends TranslateTestAbstract
 
     public function testGraphqlTranslateFilesThrottledKeepsTranslated()
     {
-        config( ['cms.ai.ratelimit' => 2, 'cms.locales' => ['en', 'de', 'fr']] );
+        config( ['cms.ai.ratelimit' => 2, 'cms.locales' => 'en,de,fr'] );
 
         $key = 'cms-translate:' . sha1( (string) Tenancy::value() );
         $file = File::firstOrFail();
@@ -166,7 +166,7 @@ class TranslateFilesTest extends TranslateTestAbstract
 
     public function testGraphqlTranslateFilesThrottledKeepsSourceGroup()
     {
-        config( ['cms.ai.ratelimit' => 2, 'cms.locales' => ['en', 'de', 'fr']] );
+        config( ['cms.ai.ratelimit' => 2, 'cms.locales' => 'en,de,fr'] );
 
         $key = 'cms-translate:' . sha1( (string) Tenancy::value() );
         [$en, $de] = File::with( 'latest' )->take( 2 )->get()->all();

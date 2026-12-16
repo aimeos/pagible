@@ -14,7 +14,7 @@ use LaravelJsonApi\Eloquent\Filters\Where;
  * Returns the variants of the pages in the given language.
  *
  * The language is also passed to the included navigation relations, which show
- * pages without variant in that language depending on "cms.translate.fallback".
+ * pages without variant in that language depending on "cms.locales-mode".
  */
 class WhereLang extends Where
 {

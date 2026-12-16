@@ -11,10 +11,16 @@ use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\PagibleServiceProvider;
 use Aimeos\Cms\Schema;
 use Aimeos\Cms\Validation;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 
 class PagibleThemeTest extends ThemeTestAbstract
 {
+    // the image views read the tenant languages from the settings table
+    use CmsWithMigrations;
+    use RefreshDatabase;
+
+
     public function testTextTrioSchema() : void
     {
         $schema = Schema::get( 'pagible' )['content']['pagible::text-trio'];

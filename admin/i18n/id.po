@@ -2033,6 +2033,14 @@ msgctxt "fn"
 msgid "Languages"
 msgstr "Bahasa"
 
+msgctxt "fh"
+msgid ""
+"Comma separated language codes, the first one is used for new pages. "
+"Fallback languages follow after a colon, e.g. en,de,lb:de|fr"
+msgstr ""
+"Kode bahasa dipisahkan koma, yang pertama digunakan untuk halaman baru. "
+"Bahasa cadangan ditulis setelah titik dua, mis. en,de,lb:de|fr"
+
 msgctxt "fn"
 msgid "Navigation depth"
 msgstr "Kedalaman navigasi"
@@ -2278,6 +2286,28 @@ msgstr "Tidak ada pengaturan yang cocok"
 
 msgid "Reset to default"
 msgstr "Atur ulang ke bawaan"
+
+#~ msgid "Language is used twice"
+#~ msgstr "Bahasa digunakan dua kali"
+
+#~ msgid "Language code"
+#~ msgstr "Kode bahasa"
+
+#~ msgid "Fallback languages"
+#~ msgstr "Bahasa cadangan"
+
+#~ msgid "Move up"
+#~ msgstr "Pindah ke atas"
+
+#~ msgid "Move down"
+#~ msgstr "Pindah ke bawah"
+
+#~ msgid "Add language"
+#~ msgstr "Tambah bahasa"
+
+#~ msgctxt "fh"
+#~ msgid "Languages of the content, the first one is used for new pages"
+#~ msgstr "Bahasa konten, yang pertama digunakan untuk halaman baru"
 
 #~ msgid "Used by pages"
 #~ msgstr "Digunakan oleh halaman"

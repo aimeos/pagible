@@ -3,7 +3,7 @@
  */
 
 import { defineStore } from './define'
-import { locales as appLocales, locale as appLocale } from '../config'
+import { locales as appLocales } from '../config'
 
 // languages without native names in the browser's locale data
 const names = new Map([['zg', 'ⵜⴰⵎⴰⵣⵉⵖⵜ']])
@@ -16,8 +16,9 @@ export const useLanguageStore = defineStore('language', {
   }),
 
   actions: {
+    // first available language like Utils::defaultLocale() on the server
     default() {
-      return this.available.includes(appLocale) ? appLocale : this.available[0] || 'en'
+      return this.available[0]
     },
 
     /**
