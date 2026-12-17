@@ -1197,6 +1197,42 @@ msgstr "เป็นปัจจุบัน"
 msgid "Error fetching translation states"
 msgstr "เกิดข้อผิดพลาดในการดึงสถานะการแปล"
 
+msgid "Error creating access link"
+msgstr "เกิดข้อผิดพลาดในการสร้างลิงก์เข้าถึง"
+
+msgid "Revoke all links"
+msgstr "เพิกถอนลิงก์ทั้งหมด"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"ลิงก์เข้าถึงทั้งหมดของเว็บไซต์จะใช้งานไม่ได้ รวมถึงลิงก์ที่ผู้เยี่ยมชมเปิดไปแล้ว "
+"คุณต้องการดำเนินการต่อหรือไม่?"
+
+msgid "All access links have been revoked"
+msgstr "เพิกถอนลิงก์เข้าถึงทั้งหมดแล้ว"
+
+msgid "Error revoking access links"
+msgstr "เกิดข้อผิดพลาดในการเพิกถอนลิงก์เข้าถึง"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr "ลิงก์แชร์ช่วยให้ผู้เยี่ยมชมที่ไม่มีบัญชีเข้าถึงหน้านี้ได้จนกว่าลิงก์จะหมดอายุ"
+
+msgid "Valid for days"
+msgstr "ใช้ได้ (วัน)"
+
+msgid "Include sub-pages"
+msgstr "รวมหน้าย่อย"
+
+msgid "Access link"
+msgstr "ลิงก์เข้าถึง"
+
+msgid "Create link"
+msgstr "สร้างลิงก์"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr "ใช้ปุ่มลูกศรเพื่อนำทาง ใช้ปุ่ม Alt พร้อมกับปุ่มลูกศรเพื่อจัดลำดับใหม่"
 

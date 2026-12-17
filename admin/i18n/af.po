@@ -1224,6 +1224,44 @@ msgstr "Op datum"
 msgid "Error fetching translation states"
 msgstr "Kon nie vertaalstatusse haal nie"
 
+msgid "Error creating access link"
+msgstr "Fout met skep van toegangskakel"
+
+msgid "Revoke all links"
+msgstr "Herroep alle skakels"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Alle toegangskakels van die webwerf sal ophou werk, insluitend dié wat "
+"besoekers reeds oopgemaak het. Wil jy voortgaan?"
+
+msgid "All access links have been revoked"
+msgstr "Alle toegangskakels is herroep"
+
+msgid "Error revoking access links"
+msgstr "Fout met herroep van toegangskakels"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Deelskakels gee besoekers sonder 'n rekening toegang tot hierdie bladsy "
+"totdat die skakel verval"
+
+msgid "Valid for days"
+msgstr "Geldig vir dae"
+
+msgid "Include sub-pages"
+msgstr "Sluit subbladsye in"
+
+msgid "Access link"
+msgstr "Toegangskakel"
+
+msgid "Create link"
+msgstr "Skep skakel"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Gebruik die pyltjiesleutels om te navigeer. Alt plus pyltjiesleutels om te "

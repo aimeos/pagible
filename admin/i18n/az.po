@@ -1227,6 +1227,44 @@ msgstr "Aktualdır"
 msgid "Error fetching translation states"
 msgstr "Tərcümə vəziyyətləri alınarkən xəta baş verdi"
 
+msgid "Error creating access link"
+msgstr "Giriş linki yaradılarkən xəta"
+
+msgid "Revoke all links"
+msgstr "Bütün linkləri ləğv et"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Saytın bütün giriş linkləri, ziyarətçilərin artıq açdıqları da daxil "
+"olmaqla, işləməyi dayandıracaq. Davam etmək istəyirsiniz?"
+
+msgid "All access links have been revoked"
+msgstr "Bütün giriş linkləri ləğv edildi"
+
+msgid "Error revoking access links"
+msgstr "Giriş linkləri ləğv edilərkən xəta"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Paylaşım linkləri hesabı olmayan ziyarətçilərə link bitənə qədər bu səhifəyə "
+"giriş imkanı verir"
+
+msgid "Valid for days"
+msgstr "Etibarlılıq müddəti (gün)"
+
+msgid "Include sub-pages"
+msgstr "Alt səhifələri daxil et"
+
+msgid "Access link"
+msgstr "Giriş linki"
+
+msgid "Create link"
+msgstr "Link yarat"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Naviqasiya üçün ox düymələrindən istifadə edin. Sıranı dəyişmək üçün Alt və "

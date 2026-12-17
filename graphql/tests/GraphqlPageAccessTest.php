@@ -38,6 +38,13 @@ class GraphqlPageAccessTest extends GraphqlTestAbstract
     }
 
 
+    protected function defineRoutes( $router ) : void
+    {
+        // access links redirect to the page route of the theme package
+        $router->get( '{path?}', fn() => '' )->where( 'path', '.*' )->name( 'cms.page' );
+    }
+
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -265,6 +272,71 @@ class GraphqlPageAccessTest extends GraphqlTestAbstract
             ->assertGraphQLErrorFree();
 
         $this->assertSame( [''], PageAccess::where( 'page_id', $page->id )->pluck( 'value' )->all() );
+    }
+
+
+    public function testAddPageLink(): void
+    {
+        $page = PageView::where( 'path', 'hidden' )->firstOrFail();
+        $this->user = new \App\Models\User( ['cmsperms' => ['page:access']] );
+
+        $response = $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!, $days: Int) {
+                addPageLink(id: $id, descendants: true, days: $days)
+            }
+        ', ['id' => $page->id, 'days' => 3] );
+
+        $response->assertGraphQLErrorFree();
+        $url = (string) $response->json( 'data.addPageLink' );
+        parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $params );
+
+        $this->assertStringContainsString( '/cmslink?', $url );
+        $this->assertSame( (string) $page->variant_id, $params['variant'] );
+        $this->assertSame( '1', $params['sub'] );
+        $this->assertEqualsWithDelta( now()->addDays( 3 )->getTimestamp(), (int) $params['expires'], 2 );
+        $this->assertNotEmpty( $params['signature'] );
+    }
+
+
+    public function testAddPageLinkRejectsInvalidDays(): void
+    {
+        $page = PageView::where( 'path', 'hidden' )->firstOrFail();
+
+        $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!) {
+                addPageLink(id: $id, days: 31)
+            }
+        ', ['id' => $page->id] )->assertGraphQLErrorMessage( 'Access links must be valid for 1 to 30 days.' );
+    }
+
+
+    public function testAddPageLinkRequiresPermission(): void
+    {
+        $page = PageView::where( 'path', 'hidden' )->firstOrFail();
+        $this->user = new \App\Models\User( ['cmsperms' => ['page:save']] );
+
+        $response = $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!) {
+                addPageLink(id: $id)
+            }
+        ', ['id' => $page->id] );
+
+        $this->assertNotEmpty( $response->json( 'errors' ) );
+        $this->assertNull( $response->json( 'data.addPageLink' ) );
+    }
+
+
+    public function testRevokePageLinks(): void
+    {
+        $this->user = new \App\Models\User( ['cmsperms' => ['page:access']] );
+
+        $this->actingAs( $this->user )->graphQL( '
+            mutation {
+                revokePageLinks
+            }
+        ' )->assertGraphQLErrorFree()->assertJsonPath( 'data.revokePageLinks', true );
+
+        $this->assertGreaterThan( 0, \Aimeos\Cms\Settings::internal( 'cms.links.revoked', 0 ) );
     }
 
 

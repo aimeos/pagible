@@ -1228,6 +1228,44 @@ msgstr "Güncel"
 msgid "Error fetching translation states"
 msgstr "Çeviri durumları alınırken hata oluştu"
 
+msgid "Error creating access link"
+msgstr "Erişim bağlantısı oluşturulurken hata"
+
+msgid "Revoke all links"
+msgstr "Tüm bağlantıları iptal et"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Ziyaretçilerin zaten açtıkları da dahil olmak üzere sitenin tüm erişim "
+"bağlantıları çalışmayı durduracak. Devam etmek istiyor musunuz?"
+
+msgid "All access links have been revoked"
+msgstr "Tüm erişim bağlantıları iptal edildi"
+
+msgid "Error revoking access links"
+msgstr "Erişim bağlantıları iptal edilirken hata"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Paylaşım bağlantıları, hesabı olmayan ziyaretçilere bağlantının süresi "
+"dolana kadar bu sayfaya erişim sağlar"
+
+msgid "Valid for days"
+msgstr "Geçerlilik (gün)"
+
+msgid "Include sub-pages"
+msgstr "Alt sayfaları dahil et"
+
+msgid "Access link"
+msgstr "Erişim bağlantısı"
+
+msgid "Create link"
+msgstr "Bağlantı oluştur"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Gezinmek için ok tuşlarını kullanın. Sırayı değiştirmek için Alt tuşuna "

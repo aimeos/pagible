@@ -1234,6 +1234,44 @@ msgstr "Ажурно"
 msgid "Error fetching translation states"
 msgstr "Грешка при учитавању стања превода"
 
+msgid "Error creating access link"
+msgstr "Грешка при креирању везе за приступ"
+
+msgid "Revoke all links"
+msgstr "Опозови све везе"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Све везе за приступ сајту престаће да раде, укључујући и оне које су "
+"посетиоци већ отворили. Да ли желите да наставите?"
+
+msgid "All access links have been revoked"
+msgstr "Све везе за приступ су опозване"
+
+msgid "Error revoking access links"
+msgstr "Грешка при опозиву веза за приступ"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Везе за дељење дају посетиоцима без налога приступ овој страници док веза не "
+"истекне"
+
+msgid "Valid for days"
+msgstr "Важи дана"
+
+msgid "Include sub-pages"
+msgstr "Укључи подстранице"
+
+msgid "Access link"
+msgstr "Веза за приступ"
+
+msgid "Create link"
+msgstr "Креирај везу"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "За навигацију користите тастере са стрелицама. Alt и тастери са стрелицама "

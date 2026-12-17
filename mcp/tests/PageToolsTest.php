@@ -28,6 +28,13 @@ class PageToolsTest extends McpTestAbstract
     protected $seeder = TestSeeder::class;
 
 
+    protected function defineRoutes( $router ) : void
+    {
+        // access links redirect to the page route of the theme package
+        $router->get( '{path?}', fn() => '' )->where( 'path', '.*' )->name( 'cms.page' );
+    }
+
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -539,6 +546,46 @@ class PageToolsTest extends McpTestAbstract
         ] );
 
         $response->assertHasErrors( ['access'] );
+    }
+
+
+    public function testAddPageLink()
+    {
+        $page = PageView::where( 'name', 'Hidden' )->firstOrFail();
+        $this->user = new \App\Models\User( ['cmsperms' => ['page:access']] );
+
+        $response = CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\AddPageLink::class, [
+            'id' => $page->id,
+            'days' => 2,
+        ] );
+
+        $response->assertOk()->assertSee( ['cmslink?', 'signature='] );
+    }
+
+
+    public function testAddPageLinkRequiresPageAccessPermission()
+    {
+        $page = PageView::where( 'name', 'Hidden' )->firstOrFail();
+        $this->user->cmsperms = ['page:publish', 'page:save'];
+
+        $response = CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\AddPageLink::class, [
+            'id' => $page->id,
+        ] );
+
+        $response->assertHasErrors( ['Tool [add-page-link] not found.'] );
+    }
+
+
+    public function testAddPageLinkRejectsInvalidDays()
+    {
+        $page = PageView::where( 'name', 'Hidden' )->firstOrFail();
+
+        $response = CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\AddPageLink::class, [
+            'id' => $page->id,
+            'days' => 31,
+        ] );
+
+        $response->assertStructuredContent( ['error' => 'Access links must be valid for 1 to 30 days.'] );
     }
 
 

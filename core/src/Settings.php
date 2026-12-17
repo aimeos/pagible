@@ -10,6 +10,7 @@ namespace Aimeos\Cms;
 use Aimeos\Cms\Events\SettingsSaved;
 use Aimeos\Cms\Models\Setting;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 
@@ -33,8 +34,14 @@ class Settings
     /** Cache key of the stored values, prefixed by the tenant */
     private const CACHE = 'cms-settings';
 
-    /** Seconds the stored values are cached, limits stale values if a read races with a save */
+    /** Seconds the stored values are cached */
     private const CACHE_TTL = 86400;
+
+    /** Seconds the lock for refilling or removing the cache is held at most */
+    private const LOCK_TTL = 10;
+
+    /** Seconds to wait for the lock before reading or removing without it */
+    private const LOCK_WAIT = 5;
 
     /** @var array<int, string> Field types usable for settings */
     private const TYPES = ['composite', 'number', 'select', 'slider', 'string', 'switch'];
@@ -105,6 +112,42 @@ class Settings
         }
 
         return config( $key, $default );
+    }
+
+
+    /**
+     * Returns an internal value of the current tenant which isn't configurable in the settings panel.
+     *
+     * Internal values are stored like settings but aren't registered, so they are neither shown
+     * nor can be changed by Settings::save() and there's no configuration value as fallback.
+     *
+     * @param string $key Internal key, e.g. "cms.links.revoked"
+     * @param mixed $default Value if the tenant has no value stored
+     * @return mixed Stored value of the tenant or the default value
+     */
+    public static function internal( string $key, mixed $default = null ) : mixed
+    {
+        return self::registered( $key ) === null ? self::stored()[$key] ?? $default : $default;
+    }
+
+
+    /**
+     * Stores an internal value of the current tenant, the caller checks the permissions.
+     *
+     * @param string $key Internal key which must not be registered as setting, e.g. "cms.links.revoked"
+     * @param mixed $value JSON encodable value
+     * @param Authenticatable|null $user User changing the value
+     * @throws \LogicException If the key is registered as setting
+     */
+    public static function persist( string $key, mixed $value, ?Authenticatable $user = null ) : void
+    {
+        if( self::registered( $key ) !== null ) {
+            throw new \LogicException( sprintf( 'Setting "%s" must be saved by Settings::save()', $key ) );
+        }
+
+        Setting::query()->upsert( [self::row( $key, $value, Utils::editor( $user ) )], ['tenant_id', 'key'], ['value', 'editor', 'updated_at'] );
+
+        self::forget();
     }
 
 
@@ -213,12 +256,7 @@ class Settings
                 continue;
             }
 
-            $rows[] = [
-                'tenant_id' => $tenant,
-                'key' => $key,
-                'value' => json_encode( $value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ),
-                'editor' => $editor,
-            ];
+            $rows[] = self::row( $key, $value, $editor );
         }
 
         DB::connection()->transaction( function() use ( $reset, $rows ) {
@@ -232,7 +270,7 @@ class Settings
         } );
 
         // reloaded on the next read, so settings saved concurrently by others are cached too
-        Cache::memo()->forget( Tenancy::key( self::CACHE ) );
+        self::forget();
 
         Watch::dispatch( SettingsSaved::class, fn() => self::audit( $user, array_column( $rows, 'key' ), $reset, $tenant ) );
     }
@@ -403,6 +441,25 @@ class Settings
 
 
     /**
+     * Returns the database row of a tenant value.
+     *
+     * @param string $key Setting or internal key
+     * @param mixed $value JSON encodable value
+     * @param string $editor Name of the editor changing the value
+     * @return array{tenant_id: string, key: string, value: string, editor: string}
+     */
+    private static function row( string $key, mixed $value, string $editor ) : array
+    {
+        return [
+            'tenant_id' => Tenancy::value(),
+            'key' => $key,
+            'value' => json_encode( $value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ),
+            'editor' => $editor,
+        ];
+    }
+
+
+    /**
      * Replaces the secret of a string field or the secrets of a composite value.
      *
      * The callback gets the secret (NULL if missing) and the sub-field code (NULL for string
@@ -435,15 +492,54 @@ class Settings
 
 
     /**
+     * Removes the cached values of the current tenant after they have been changed.
+     *
+     * Done under the lock of stored(), so a refill which read the values before the change
+     * can't write them back after the cache has been removed.
+     */
+    private static function forget() : void
+    {
+        $key = Tenancy::key( self::CACHE );
+
+        try {
+            Cache::lock( $key . ':lock', self::LOCK_TTL )->block( self::LOCK_WAIT, fn() => Cache::memo()->forget( $key ) );
+        } catch( LockTimeoutException $e ) {
+            Cache::memo()->forget( $key ); // better than keeping the old values for a day
+        }
+    }
+
+
+    /**
      * Returns the stored values of the current tenant, secrets are still encrypted.
      *
      * Cached for a day and memoized for the request, saving the settings removes the cache.
+     * Refilled under a lock shared with forget(), so concurrent changes are never overwritten
+     * by older values, e.g. revoked access links.
      *
      * @return array<string, mixed> Stored values by configuration key
      */
     private static function stored() : array
     {
-        /** @var array<string, mixed> */
-        return Cache::memo()->remember( Tenancy::key( self::CACHE ), self::CACHE_TTL, fn() => Setting::query()->pluck( 'value', 'key' )->all() );
+        $key = Tenancy::key( self::CACHE );
+
+        if( is_array( $stored = Cache::memo()->get( $key ) ) ) {
+            return $stored;
+        }
+
+        $load = fn() => Setting::query()->pluck( 'value', 'key' )->all();
+
+        try {
+            return Cache::lock( $key . ':lock', self::LOCK_TTL )->block( self::LOCK_WAIT, function() use ( $key, $load ) {
+                // refilled by another request while waiting, the memoized miss must be bypassed
+                if( !is_array( $stored = Cache::get( $key ) ) ) {
+                    $stored = $load();
+                }
+
+                Cache::memo()->put( $key, $stored, self::CACHE_TTL );
+                return $stored;
+            } );
+        } catch( LockTimeoutException $e ) {
+            return $load(); // correct values without caching them
+        }
     }
 }

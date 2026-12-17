@@ -4,6 +4,7 @@ namespace Aimeos\Cms;
 
 use Aimeos\Cms\Events\Channel;
 use Aimeos\Cms\Events\Bulk;
+use Aimeos\Cms\Events\LinkChanged;
 use Aimeos\Cms\Events\PermissionChanged;
 use Aimeos\Cms\Events\SettingsSaved;
 use Aimeos\Cms\Listeners\LogListener;
@@ -49,6 +50,7 @@ class CoreServiceProvider extends Provider
         $this->watch();
         Utils::limit( 'cms-asset', 300 );
         Utils::limit( 'cms-broadcast', 120 );
+        Utils::limit( 'cms-link', 60, false );
         // copies of whole subtrees are expensive, shared by the GraphQL API and MCP
         Utils::limit( 'cms-copy', 10 );
         $this->settings();
@@ -114,11 +116,11 @@ class CoreServiceProvider extends Provider
         $actions = array_filter( Action::cases(), fn( Action $action ) => $action->single() );
         Watch::listen( [...array_map( fn( Action $action ) => $action->event(), $actions ), Bulk::class] );
 
-        // Permission grants and settings are security-relevant and must always be audited, so this
+        // Permission grants, access links and settings are security-relevant and must always be audited, so this
         // listener is registered unconditionally — NOT through the watch-channel-gated
         // Watch::listen() above. Warnings fall back to the default log channel when
         // no cms.watch.channel is configured.
-        Event::listen( [PermissionChanged::class, SettingsSaved::class], [LogListener::class, 'handle'] );
+        Event::listen( [LinkChanged::class, PermissionChanged::class, SettingsSaved::class], [LogListener::class, 'handle'] );
 
         // external search engines index the pages for the languages falling back to their variants
         Event::listen( SettingsSaved::class, function( SettingsSaved $event ) {

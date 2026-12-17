@@ -35,11 +35,11 @@ The package provides these tools, which are only offered to users with the requi
 | Area | Tools |
 |------|-------|
 | General | `get-access`, `get-locales`, `get-schemas` |
-| Pages | `get-page`, `get-page-tree`, `get-page-history`, `search-pages`, `add-page`, `save-page`, `set-page-access`, `publish-page`, `drop-page`, `drop-page-variant`, `restore-page`, `restore-page-variant`, `move-page`, `copy-page` |
+| Pages | `get-page`, `get-page-tree`, `get-page-history`, `search-pages`, `add-page`, `save-page`, `set-page-access`, `add-page-link`, `publish-page`, `drop-page`, `drop-page-variant`, `restore-page`, `restore-page-variant`, `move-page`, `copy-page` |
 | Elements | `get-element`, `search-elements`, `add-element`, `save-element`, `publish-element`, `drop-element`, `restore-element` |
 | Files | `get-file`, `search-files`, `add-file`, `relocate-file`, `save-file`, `publish-file`, `drop-file`, `restore-file` |
 
-Each tool requires the `<resource>:<action>` permission of its name, e.g. `page:save` for `save-page` or `file:publish` for `publish-file`. Exceptions are the read tools of pages, elements and files (`get-page`, `get-page-tree`, `get-page-history`, `search-pages`, etc.), which need `page:view`, `element:view` or `file:view`, `restore-*` (`page:keep`, `element:keep`, `file:keep`), `copy-page` (`page:add`), `set-page-access` (`page:access`), `get-access` (`access:view`) and the variant tools (`variant:drop`, `variant:keep`, also granted by `page:drop` and `page:keep`). `get-locales` and `get-schemas` are available to all users with any CMS permission.
+Each tool requires the `<resource>:<action>` permission of its name, e.g. `page:save` for `save-page` or `file:publish` for `publish-file`. Exceptions are the read tools of pages, elements and files (`get-page`, `get-page-tree`, `get-page-history`, `search-pages`, etc.), which need `page:view`, `element:view` or `file:view`, `restore-*` (`page:keep`, `element:keep`, `file:keep`), `copy-page` (`page:add`), `set-page-access` and `add-page-link` (`page:access`), `get-access` (`access:view`) and the variant tools (`variant:drop`, `variant:keep`, also granted by `page:drop` and `page:keep`). `get-locales` and `get-schemas` are available to all users with any CMS permission.
 
 ## Custom tools
 

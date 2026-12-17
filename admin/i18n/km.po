@@ -1199,6 +1199,41 @@ msgstr "ទាន់សម័យ"
 msgid "Error fetching translation states"
 msgstr "កំហុសក្នុងការទាញយកស្ថានភាពការបកប្រែ"
 
+msgid "Error creating access link"
+msgstr "កំហុសក្នុងការបង្កើតតំណចូលប្រើ"
+
+msgid "Revoke all links"
+msgstr "ដកហូតតំណទាំងអស់"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"តំណចូលប្រើទាំងអស់របស់គេហទំព័រនឹងឈប់ដំណើរការ រួមទាំងតំណដែលអ្នកទស្សនាបានបើករួចហើយ។ តើអ្នកចង់បន្តទេ?"
+
+msgid "All access links have been revoked"
+msgstr "តំណចូលប្រើទាំងអស់ត្រូវបានដកហូត"
+
+msgid "Error revoking access links"
+msgstr "កំហុសក្នុងការដកហូតតំណចូលប្រើ"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr "តំណចែករំលែកផ្តល់សិទ្ធិឱ្យអ្នកទស្សនាដែលគ្មានគណនីចូលប្រើទំព័រនេះ រហូតដល់តំណផុតកំណត់"
+
+msgid "Valid for days"
+msgstr "មានសុពលភាពចំនួនថ្ងៃ"
+
+msgid "Include sub-pages"
+msgstr "រួមបញ្ចូលទំព័ររង"
+
+msgid "Access link"
+msgstr "តំណចូលប្រើ"
+
+msgid "Create link"
+msgstr "បង្កើតតំណ"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr "ប្រើគ្រាប់ចុចព្រួញដើម្បីរុករក។ Alt បូកគ្រាប់ចុចព្រួញដើម្បីតម្រៀបឡើងវិញ។"
 

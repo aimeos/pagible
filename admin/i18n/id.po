@@ -1210,6 +1210,44 @@ msgstr "Terbaru"
 msgid "Error fetching translation states"
 msgstr "Kesalahan mengambil status terjemahan"
 
+msgid "Error creating access link"
+msgstr "Kesalahan saat membuat tautan akses"
+
+msgid "Revoke all links"
+msgstr "Cabut semua tautan"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Semua tautan akses situs akan berhenti berfungsi, termasuk yang sudah dibuka "
+"pengunjung. Apakah Anda ingin melanjutkan?"
+
+msgid "All access links have been revoked"
+msgstr "Semua tautan akses telah dicabut"
+
+msgid "Error revoking access links"
+msgstr "Kesalahan saat mencabut tautan akses"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Tautan berbagi memberi pengunjung tanpa akun akses ke halaman ini hingga "
+"tautan kedaluwarsa"
+
+msgid "Valid for days"
+msgstr "Berlaku selama hari"
+
+msgid "Include sub-pages"
+msgstr "Sertakan subhalaman"
+
+msgid "Access link"
+msgstr "Tautan akses"
+
+msgid "Create link"
+msgstr "Buat tautan"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Gunakan tombol panah untuk menavigasi. Tekan tombol Alt bersama tombol panah "

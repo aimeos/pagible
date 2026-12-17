@@ -1241,6 +1241,44 @@ msgstr "Atnaujinta"
 msgid "Error fetching translation states"
 msgstr "Klaida gaunant vertimų būsenas"
 
+msgid "Error creating access link"
+msgstr "Klaida kuriant prieigos nuorodą"
+
+msgid "Revoke all links"
+msgstr "Atšaukti visas nuorodas"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Visos svetainės prieigos nuorodos nustos veikti, įskaitant tas, kurias "
+"lankytojai jau atidarė. Ar norite tęsti?"
+
+msgid "All access links have been revoked"
+msgstr "Visos prieigos nuorodos atšauktos"
+
+msgid "Error revoking access links"
+msgstr "Klaida atšaukiant prieigos nuorodas"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Bendrinimo nuorodos suteikia lankytojams be paskyros prieigą prie šio "
+"puslapio, kol nuoroda nebegalios"
+
+msgid "Valid for days"
+msgstr "Galioja dienų"
+
+msgid "Include sub-pages"
+msgstr "Įtraukti subpuslapius"
+
+msgid "Access link"
+msgstr "Prieigos nuoroda"
+
+msgid "Create link"
+msgstr "Sukurti nuorodą"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Naršykite naudodami rodyklių klavišus. Norėdami pakeisti tvarką, spauskite "

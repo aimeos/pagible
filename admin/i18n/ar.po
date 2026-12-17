@@ -1266,6 +1266,44 @@ msgstr "محدَّث"
 msgid "Error fetching translation states"
 msgstr "خطأ في جلب حالات الترجمة"
 
+msgid "Error creating access link"
+msgstr "خطأ في إنشاء رابط الوصول"
+
+msgid "Revoke all links"
+msgstr "إلغاء جميع الروابط"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"ستتوقف جميع روابط الوصول للموقع عن العمل، بما في ذلك الروابط التي فتحها "
+"الزوار بالفعل. هل تريد المتابعة؟"
+
+msgid "All access links have been revoked"
+msgstr "تم إلغاء جميع روابط الوصول"
+
+msgid "Error revoking access links"
+msgstr "خطأ في إلغاء روابط الوصول"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"تمنح روابط المشاركة الزوار بدون حساب إمكانية الوصول إلى هذه الصفحة حتى تنتهي "
+"صلاحية الرابط"
+
+msgid "Valid for days"
+msgstr "صالح لعدد أيام"
+
+msgid "Include sub-pages"
+msgstr "تضمين الصفحات الفرعية"
+
+msgid "Access link"
+msgstr "رابط الوصول"
+
+msgid "Create link"
+msgstr "إنشاء رابط"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "استخدم مفاتيح الأسهم للتنقل. اضغط على مفتاح Alt مع مفاتيح الأسهم لإعادة "

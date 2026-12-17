@@ -2,6 +2,7 @@
 
 <script>
 import PageAccess from './PageAccess.vue'
+import PageLink from './PageLink.vue'
 import PageDetailItemProps from './PageDetailItemProps.vue'
 import PageDetailItemSection from './PageDetailItemSection.vue'
 import { useUserStore } from '../stores'
@@ -10,6 +11,7 @@ import { invalid } from '../utils'
 export default {
   components: {
     PageAccess,
+    PageLink,
     PageDetailItemProps,
     PageDetailItemSection
   },
@@ -114,6 +116,14 @@ export default {
             :access="item.access"
             :descendants="item.has || 0"
             @applied="$emit('update:access', $event)"
+          />
+
+          <!-- access links are only useful for restricted pages -->
+          <PageLink
+            v-if="Array.isArray(item.access)"
+            :id="item.id"
+            :lang="item.lang || null"
+            :descendants="item.has || 0"
           />
         </v-window-item>
       </v-window>

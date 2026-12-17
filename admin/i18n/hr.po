@@ -1237,6 +1237,44 @@ msgstr "Ažurno"
 msgid "Error fetching translation states"
 msgstr "Pogreška pri dohvaćanju stanja prijevoda"
 
+msgid "Error creating access link"
+msgstr "Pogreška pri izradi poveznice za pristup"
+
+msgid "Revoke all links"
+msgstr "Opozovi sve poveznice"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Sve poveznice za pristup stranici prestat će raditi, uključujući one koje su "
+"posjetitelji već otvorili. Želite li nastaviti?"
+
+msgid "All access links have been revoked"
+msgstr "Sve poveznice za pristup su opozvane"
+
+msgid "Error revoking access links"
+msgstr "Pogreška pri opozivu poveznica za pristup"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Poveznice za dijeljenje daju posjetiteljima bez računa pristup ovoj stranici "
+"dok poveznica ne istekne"
+
+msgid "Valid for days"
+msgstr "Vrijedi dana"
+
+msgid "Include sub-pages"
+msgstr "Uključi podstranice"
+
+msgid "Access link"
+msgstr "Poveznica za pristup"
+
+msgid "Create link"
+msgstr "Izradi poveznicu"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Za navigaciju koristite tipke sa strelicama. Alt i tipke sa strelicama "

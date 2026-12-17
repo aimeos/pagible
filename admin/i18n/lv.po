@@ -1241,6 +1241,44 @@ msgstr "Aktuāls"
 msgid "Error fetching translation states"
 msgstr "Kļūda, ielādējot tulkojumu statusus"
 
+msgid "Error creating access link"
+msgstr "Kļūda, veidojot piekļuves saiti"
+
+msgid "Revoke all links"
+msgstr "Atsaukt visas saites"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Visas vietnes piekļuves saites pārstās darboties, ieskaitot tās, kuras "
+"apmeklētāji jau ir atvēruši. Vai vēlaties turpināt?"
+
+msgid "All access links have been revoked"
+msgstr "Visas piekļuves saites ir atsauktas"
+
+msgid "Error revoking access links"
+msgstr "Kļūda, atsaucot piekļuves saites"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Koplietošanas saites ļauj apmeklētājiem bez konta piekļūt šai lapai, līdz "
+"saitei beidzas derīgums"
+
+msgid "Valid for days"
+msgstr "Derīga dienas"
+
+msgid "Include sub-pages"
+msgstr "Iekļaut apakšlapas"
+
+msgid "Access link"
+msgstr "Piekļuves saite"
+
+msgid "Create link"
+msgstr "Izveidot saiti"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Lai pārvietotos, izmantojiet bultu taustiņus. Lai mainītu secību, nospiediet "

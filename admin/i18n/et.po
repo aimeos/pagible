@@ -1220,6 +1220,44 @@ msgstr "Ajakohane"
 msgid "Error fetching translation states"
 msgstr "Viga tõlkeolekute toomisel"
 
+msgid "Error creating access link"
+msgstr "Viga juurdepääsulingi loomisel"
+
+msgid "Revoke all links"
+msgstr "Tühista kõik lingid"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Kõik saidi juurdepääsulingid lakkavad töötamast, sealhulgas need, mille "
+"külastajad on juba avanud. Kas soovite jätkata?"
+
+msgid "All access links have been revoked"
+msgstr "Kõik juurdepääsulingid on tühistatud"
+
+msgid "Error revoking access links"
+msgstr "Viga juurdepääsulinkide tühistamisel"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Jagamislingid annavad kontota külastajatele juurdepääsu sellele lehele kuni "
+"lingi aegumiseni"
+
+msgid "Valid for days"
+msgstr "Kehtiv päevi"
+
+msgid "Include sub-pages"
+msgstr "Kaasa alamlehed"
+
+msgid "Access link"
+msgstr "Juurdepääsulink"
+
+msgid "Create link"
+msgstr "Loo link"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Liikumiseks kasutage nooleklahve. Järjestuse muutmiseks kasutage Alt-klahvi "

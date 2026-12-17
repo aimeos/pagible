@@ -1252,6 +1252,44 @@ msgstr "Posodobljeno"
 msgid "Error fetching translation states"
 msgstr "Napaka pri pridobivanju stanj prevodov"
 
+msgid "Error creating access link"
+msgstr "Napaka pri ustvarjanju povezave za dostop"
+
+msgid "Revoke all links"
+msgstr "Prekliči vse povezave"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Vse povezave za dostop do spletnega mesta bodo prenehale delovati, vključno "
+"s tistimi, ki so jih obiskovalci že odprli. Želite nadaljevati?"
+
+msgid "All access links have been revoked"
+msgstr "Vse povezave za dostop so preklicane"
+
+msgid "Error revoking access links"
+msgstr "Napaka pri preklicu povezav za dostop"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Povezave za deljenje obiskovalcem brez računa omogočajo dostop do te strani, "
+"dokler povezava ne poteče"
+
+msgid "Valid for days"
+msgstr "Veljavna dni"
+
+msgid "Include sub-pages"
+msgstr "Vključi podstrani"
+
+msgid "Access link"
+msgstr "Povezava za dostop"
+
+msgid "Create link"
+msgstr "Ustvari povezavo"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Za premikanje uporabite puščične tipke. Za spreminjanje vrstnega reda "

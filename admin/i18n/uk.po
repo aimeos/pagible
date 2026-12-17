@@ -1244,6 +1244,44 @@ msgstr "Актуальний"
 msgid "Error fetching translation states"
 msgstr "Помилка отримання стану перекладів"
 
+msgid "Error creating access link"
+msgstr "Помилка під час створення посилання доступу"
+
+msgid "Revoke all links"
+msgstr "Відкликати всі посилання"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Усі посилання доступу до сайту перестануть працювати, включно з тими, які "
+"відвідувачі вже відкрили. Продовжити?"
+
+msgid "All access links have been revoked"
+msgstr "Усі посилання доступу відкликано"
+
+msgid "Error revoking access links"
+msgstr "Помилка під час відкликання посилань доступу"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Посилання для спільного доступу дозволяють відвідувачам без облікового "
+"запису відкривати цю сторінку до закінчення терміну дії посилання"
+
+msgid "Valid for days"
+msgstr "Дійсне днів"
+
+msgid "Include sub-pages"
+msgstr "Включити підсторінки"
+
+msgid "Access link"
+msgstr "Посилання доступу"
+
+msgid "Create link"
+msgstr "Створити посилання"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Для навігації використовуйте клавіші зі стрілками. Для зміни порядку "

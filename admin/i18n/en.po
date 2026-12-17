@@ -1204,6 +1204,40 @@ msgstr ""
 msgid "Error fetching translation states"
 msgstr ""
 
+msgid "Error creating access link"
+msgstr ""
+
+msgid "Revoke all links"
+msgstr ""
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+
+msgid "All access links have been revoked"
+msgstr ""
+
+msgid "Error revoking access links"
+msgstr ""
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+
+msgid "Valid for days"
+msgstr ""
+
+msgid "Include sub-pages"
+msgstr ""
+
+msgid "Access link"
+msgstr ""
+
+msgid "Create link"
+msgstr ""
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 

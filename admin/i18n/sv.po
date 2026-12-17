@@ -1216,6 +1216,44 @@ msgstr "Aktuell"
 msgid "Error fetching translation states"
 msgstr "Fel vid hämtning av översättningsstatus"
 
+msgid "Error creating access link"
+msgstr "Fel vid skapande av åtkomstlänk"
+
+msgid "Revoke all links"
+msgstr "Återkalla alla länkar"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Alla åtkomstlänkar till webbplatsen slutar fungera, även de som besökare "
+"redan har öppnat. Vill du fortsätta?"
+
+msgid "All access links have been revoked"
+msgstr "Alla åtkomstlänkar har återkallats"
+
+msgid "Error revoking access links"
+msgstr "Fel vid återkallande av åtkomstlänkar"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Delningslänkar ger besökare utan konto åtkomst till den här sidan tills "
+"länken upphör att gälla"
+
+msgid "Valid for days"
+msgstr "Giltig i dagar"
+
+msgid "Include sub-pages"
+msgstr "Inkludera undersidor"
+
+msgid "Access link"
+msgstr "Åtkomstlänk"
+
+msgid "Create link"
+msgstr "Skapa länk"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Använd piltangenterna för att navigera. Tryck på Alt och piltangenterna för "

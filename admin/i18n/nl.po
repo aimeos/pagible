@@ -1234,6 +1234,44 @@ msgstr "Up-to-date"
 msgid "Error fetching translation states"
 msgstr "Fout bij het ophalen van de vertaalstatussen"
 
+msgid "Error creating access link"
+msgstr "Fout bij het maken van de toegangslink"
+
+msgid "Revoke all links"
+msgstr "Alle links intrekken"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Alle toegangslinks van de site werken niet meer, ook de links die bezoekers "
+"al hebben geopend. Wilt u doorgaan?"
+
+msgid "All access links have been revoked"
+msgstr "Alle toegangslinks zijn ingetrokken"
+
+msgid "Error revoking access links"
+msgstr "Fout bij het intrekken van de toegangslinks"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Deellinks geven bezoekers zonder account toegang tot deze pagina totdat de "
+"link verloopt"
+
+msgid "Valid for days"
+msgstr "Geldig voor dagen"
+
+msgid "Include sub-pages"
+msgstr "Subpagina's opnemen"
+
+msgid "Access link"
+msgstr "Toegangslink"
+
+msgid "Create link"
+msgstr "Link maken"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Gebruik de pijltjestoetsen om te navigeren. Druk op Alt in combinatie met de "
