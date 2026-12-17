@@ -14,6 +14,12 @@ msgctxt "sd"
 msgid "Rooms, suites or stay options with photos, space, suitable pets, features and prices per night or day"
 msgstr ""
 
+#. content.suites
+#: schema.json
+msgctxt "sg"
+msgid "burrow"
+msgstr ""
+
 #. content.suites.subtitle
 #: schema.json
 msgctxt "fh"

@@ -15,6 +15,16 @@ msgctxt "sd"
 msgid "Photo book pages shown as clothbound covers standing on a shelf or in a grid, with a lock badge for invite only books"
 msgstr "Fotoboksider vist som tøyinnbundne omslag på en hylle eller i et rutenett, med et låsemerke for bøker kun for inviterte"
 
+#. content.shelf
+#. content.book
+#. content.chapter
+#. content.invite
+#. content.gallery
+#: schema.json
+msgctxt "sg"
+msgid "album"
+msgstr "Album"
+
 #. content.shelf.title
 #: schema.json
 msgctxt "fh"

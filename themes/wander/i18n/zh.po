@@ -15,6 +15,14 @@ msgctxt "sd"
 msgid "Full screen video intro with headline, text and buttons on top"
 msgstr "全屏视频引导，顶部带有标题、文字和按钮"
 
+#. content.cover
+#. content.trip
+#. content.gallery
+#: schema.json
+msgctxt "sg"
+msgid "wander"
+msgstr "Wander"
+
 #. content.cover.subtitle
 #: schema.json
 msgctxt "fh"

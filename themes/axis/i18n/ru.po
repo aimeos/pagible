@@ -15,6 +15,13 @@ msgctxt "sd"
 msgid "Architecture project with image gallery, facts sheet with location, year, typology, area and status, description, credits and enquiry button for project detail pages"
 msgstr "Архитектурный проект с галереей изображений, карточкой данных (место, год, типология, площадь, статус), описанием, авторами и кнопкой запроса для страниц проектов"
 
+#. content.project
+#. content.projects
+#: schema.json
+msgctxt "sg"
+msgid "axis"
+msgstr "Axis"
+
 #. content.project.files
 #: schema.json
 msgctxt "fh"

@@ -15,6 +15,13 @@ msgctxt "sd"
 msgid "Vehicle details with photo gallery, price, key facts, equipment, technical data and enquiry form for vehicle detail pages"
 msgstr "Vehikeldetails met fotogalery, prys, sleutelfeite, toerusting, tegniese data en navraagvorm vir voertuigdetailbladsye"
 
+#. content.vehicle
+#. content.vehicles
+#: schema.json
+msgctxt "sg"
+msgid "drive"
+msgstr "Drive"
+
 #. content.vehicle.files
 #: schema.json
 msgctxt "fh"

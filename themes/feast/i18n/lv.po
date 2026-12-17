@@ -15,6 +15,12 @@ msgctxt "sd"
 msgid "Printed menu card with courses, dishes, dietary markers and a price per guest"
 msgstr ""
 
+#. content.menu
+#: schema.json
+msgctxt "sg"
+msgid "feast"
+msgstr "Feast"
+
 #. content.menu.subtitle
 #: schema.json
 msgctxt "fh"

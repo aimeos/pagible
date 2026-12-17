@@ -27,7 +27,7 @@
     "content": {
         "suites": {
             "label": "Suites",
-            "group": "content",
+            "group": "burrow",
             "description": "Rooms, suites or stay options with photos, space, suitable pets, features and prices per night or day",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 3 2 12h3v8h14v-8h3L12 3m0 7.5c.8 0 1.5.7 1.5 1.5s-.7 1.5-1.5 1.5-1.5-.7-1.5-1.5.7-1.5 1.5-1.5m-3 1c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1m6 0c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1m-3 3c1.7 0 3 1.1 3 2.3 0 .7-.6 1.2-1.3 1.2H10.3c-.7 0-1.3-.5-1.3-1.2 0-1.2 1.3-2.3 3-2.3Z\"/></svg>",
             "fields": {

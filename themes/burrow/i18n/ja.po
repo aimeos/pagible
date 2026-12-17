@@ -15,6 +15,12 @@ msgctxt "sd"
 msgid "Rooms, suites or stay options with photos, space, suitable pets, features and prices per night or day"
 msgstr "写真、広さ、対応するペット、特徴、1泊または1日あたりの料金を備えた客室、スイート、宿泊プラン"
 
+#. content.suites
+#: schema.json
+msgctxt "sg"
+msgid "burrow"
+msgstr "Burrow"
+
 #. content.suites.subtitle
 #: schema.json
 msgctxt "fh"

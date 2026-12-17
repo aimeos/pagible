@@ -15,6 +15,14 @@ msgctxt "sd"
 msgid "Full screen video intro with headline, text and buttons on top"
 msgstr "Video uvod preko cijelog zaslona s naslovom, tekstom i gumbima"
 
+#. content.cover
+#. content.trip
+#. content.gallery
+#: schema.json
+msgctxt "sg"
+msgid "wander"
+msgstr "Wander"
+
 #. content.cover.subtitle
 #: schema.json
 msgctxt "fh"

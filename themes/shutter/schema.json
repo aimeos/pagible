@@ -26,7 +26,7 @@
     },
     "content": {
         "showcase": {
-            "group": "media",
+            "group": "shutter",
             "label": "Photo showcase",
             "description": "Full screen slideshow of crossfading photos with headline, text, buttons, frame counter and captions",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10m0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6\"/></svg>",
@@ -95,7 +95,7 @@
             }
         },
         "series": {
-            "group": "content",
+            "group": "shutter",
             "label": "Portfolio series",
             "description": "Grid of photo series or projects with category, year and link, filterable by category",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z\"/></svg>",
@@ -170,7 +170,7 @@
             }
         },
         "frame": {
-            "group": "media",
+            "group": "shutter",
             "label": "Featured photo",
             "description": "Single photo shown large with title, story and camera data like lens, settings and location",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21 3H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M5 17l3.5-4.5 2.5 3 3.5-4.5 4.5 6z\"/></svg>",
@@ -236,7 +236,7 @@
         },
         "gallery": {
             "label": "Gallery",
-            "group": "media",
+            "group": "shutter",
             "description": "Photos and videos in a masonry, justified or filmstrip layout that open in a full screen lightbox",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M22 16V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2m-11-4 2.03 2.71L16 11l4 5H8zM2 6v14a2 2 0 0 0 2 2h14v-2H4V6z\"/></svg>",
             "fields": {

@@ -33,7 +33,7 @@
     "content": {
         "project": {
             "label": "Project",
-            "group": "content",
+            "group": "axis",
             "description": "Architecture project with image gallery, facts sheet with location, year, typology, area and status, description, credits and enquiry button for project detail pages",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 21V9l9-6 9 6v12h-6v-7H9v7H3m2-2h2v-7h10v7h2V10.07l-7-4.67-7 4.67V19Z\"/></svg>",
             "fields": {
@@ -177,7 +177,7 @@
         },
         "projects": {
             "label": "Projects",
-            "group": "content",
+            "group": "axis",
             "description": "Project portfolio listing the project detail pages as an image grid, with a featured project or as a drawing-list index with optional typology filters",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 3h8v8H3V3m2 2v4h4V5H5m8-2h8v8h-8V3m2 2v4h4V5h-4M3 13h8v8H3v-8m2 2v4h4v-4H5m8-2h8v8h-8v-8m2 2v4h4v-4h-4Z\"/></svg>",
             "fields": {

@@ -14,6 +14,12 @@ msgctxt "sd"
 msgid "Large product photos with prices, reduced prices, sale badges and an end date for seasonal offers"
 msgstr ""
 
+#. content.offers
+#: schema.json
+msgctxt "sg"
+msgid "bloom"
+msgstr ""
+
 #. content.offers.subtitle
 #: schema.json
 msgctxt "fh"

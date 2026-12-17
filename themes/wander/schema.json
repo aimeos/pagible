@@ -26,7 +26,7 @@
     },
     "content": {
         "cover": {
-            "group": "media",
+            "group": "wander",
             "label": "Cover video",
             "description": "Full screen video intro with headline, text and buttons on top",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M18,4L20,8H17L15,4H13L15,8H12L10,4H8L10,8H7L5,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V4H18Z\" /></svg>",
@@ -79,7 +79,7 @@
         },
         "trip": {
             "label": "Trip facts",
-            "group": "content",
+            "group": "wander",
             "description": "Destination, travel time, best season, budget and practical tips of a trip shown as a ticket card",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7m0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5\"/></svg>",
             "fields": {
@@ -130,7 +130,7 @@
         },
         "gallery": {
             "label": "Gallery",
-            "group": "media",
+            "group": "wander",
             "description": "Photos and videos in a masonry or mosaic grid that open in a full screen lightbox",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M22 16V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2m-11-4 2.03 2.71L16 11l4 5H8zM2 6v14a2 2 0 0 0 2 2h14v-2H4V6z\"/></svg>",
             "fields": {

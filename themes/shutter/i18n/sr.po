@@ -15,6 +15,15 @@ msgctxt "sd"
 msgid "Full screen slideshow of crossfading photos with headline, text, buttons, frame counter and captions"
 msgstr "Слајд-шоу преко целог екрана са фотографијама које се претапају, насловом, текстом, дугмадима, бројачем кадрова и натписима"
 
+#. content.showcase
+#. content.series
+#. content.frame
+#. content.gallery
+#: schema.json
+msgctxt "sg"
+msgid "shutter"
+msgstr "Shutter"
+
 #. content.showcase.subtitle
 #: schema.json
 msgctxt "fh"

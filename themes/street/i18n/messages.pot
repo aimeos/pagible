@@ -14,6 +14,12 @@ msgctxt "sd"
 msgid "Weekly schedule of the places, days and times where the food truck serves"
 msgstr ""
 
+#. content.stops
+#: schema.json
+msgctxt "sg"
+msgid "street"
+msgstr ""
+
 #. content.stops.title
 #: schema.json
 msgctxt "fh"
