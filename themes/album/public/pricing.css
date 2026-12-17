@@ -74,7 +74,7 @@
 .pricing-item picture {
     display: block;
     flex: 0 0 auto;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
     border-radius: calc(var(--pico-border-radius) * 1.5) calc(var(--pico-border-radius) * 1.5) 0 0;
 }

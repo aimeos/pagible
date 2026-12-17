@@ -34,7 +34,7 @@
 }
 
 .cards .card-item img {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
     transition: transform 0.35s ease;
     width: 100%;

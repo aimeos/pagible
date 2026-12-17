@@ -208,7 +208,7 @@
 }
 
 .hero .second.multiple.swiffy-slider {
-    --swiffy-slider-item-ratio: 16 / 10;
+    --swiffy-slider-item-ratio: 3 / 2;
     display: block;
 }
 

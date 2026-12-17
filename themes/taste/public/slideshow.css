@@ -44,7 +44,7 @@
 }
 
 .slider-container img {
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 16 / 9;
     border-radius: 0;
     object-fit: cover;
 }

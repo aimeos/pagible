@@ -79,6 +79,7 @@
                     "type": "image",
                     "label": "image",
                     "hint": "Image shown next to the text",
+                    "ratio": "4:3",
                     "required": true
                 },
                 "position": {
@@ -291,6 +292,7 @@
                 "file": {
                     "type": "image",
                     "hint": "Image shown in full width of the content area",
+                    "ratio": "16:9",
                     "required": true
                 },
                 "main": {
@@ -314,6 +316,7 @@
                     "type": "images",
                     "label": "images",
                     "hint": "Images shown one after another, drag to change the order",
+                    "ratio": "16:9",
                     "min": 2
                 },
                 "main": {
@@ -337,12 +340,14 @@
                     "type": "image",
                     "label": "before image",
                     "hint": "Image showing the state before the change",
+                    "ratio": "3:2",
                     "required": true
                 },
                 "after": {
                     "type": "image",
                     "label": "after image",
                     "hint": "Image showing the result, both images should have the same size",
+                    "ratio": "3:2",
                     "required": true
                 },
                 "main": {
@@ -428,12 +433,14 @@
                 "files": {
                     "type": "images",
                     "label": "images",
-                    "hint": "Images shown next to the text"
+                    "hint": "Images shown next to the text",
+                    "ratio": "4:3"
                 },
                 "background": {
                     "type": "image",
                     "label": "background",
-                    "hint": "Image shown behind the text"
+                    "hint": "Image shown behind the text",
+                    "ratio": "16:9"
                 },
                 "background-animation": {
                     "type": "select",
@@ -555,7 +562,8 @@
                         "file": {
                             "type": "image",
                             "label": "image",
-                            "hint": "Image shown at the top of the card"
+                            "hint": "Image shown at the top of the card",
+                            "ratio": "4:3"
                         },
                         "text": {
                             "type": "markdown",
@@ -601,7 +609,8 @@
                         "file": {
                             "type": "image",
                             "label": "image",
-                            "hint": "Photo of the person"
+                            "hint": "Photo of the person",
+                            "ratio": "1:1"
                         }
                     }
                 }
@@ -623,6 +632,7 @@
                     "type": "images",
                     "label": "Gallery",
                     "hint": "Images of the article, the first one is used as preview image",
+                    "ratio": "16:9",
                     "min": 1
                 },
                 "author-name": {
@@ -861,7 +871,8 @@
                         "file": {
                             "type": "image",
                             "label": "image",
-                            "hint": "Image shown at the top of the price plan"
+                            "hint": "Image shown at the top of the price plan",
+                            "ratio": "3:2"
                         },
                         "access": {
                             "type": "autocomplete",

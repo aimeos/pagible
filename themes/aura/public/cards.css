@@ -94,7 +94,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
     border-radius: 0;
     transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);

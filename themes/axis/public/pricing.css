@@ -78,7 +78,7 @@
 .pricing-item picture {
     display: block;
     flex: 0 0 auto;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
 }
 

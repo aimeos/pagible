@@ -61,7 +61,7 @@
     display: block;
     flex: 0 0 auto;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
     border-bottom: 0.1875rem solid var(--pico-contrast-border);
     border-radius: calc(var(--pico-border-radius) - 0.1875rem) calc(var(--pico-border-radius) - 0.1875rem) 0 0;

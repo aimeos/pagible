@@ -68,6 +68,7 @@
                     "type": "images",
                     "label": "Photos",
                     "hint": "Photos shown one after another, their descriptions are used as captions",
+                    "ratio": "16:9",
                     "accept": "image/*",
                     "min": 1,
                     "max": 12
@@ -119,6 +120,7 @@
                             "type": "image",
                             "label": "Cover photo",
                             "hint": "Photo representing the series",
+                            "ratio": "4:5",
                             "required": true
                         },
                         "title": {
@@ -177,6 +179,7 @@
                     "type": "image",
                     "label": "Photo",
                     "hint": "Photo shown in large size",
+                    "ratio": "3:2",
                     "required": true
                 },
                 "title": {
@@ -250,6 +253,7 @@
                     "type": "images",
                     "label": "Photos and videos",
                     "hint": "Photos and videos of the gallery, their descriptions are shown as captions",
+                    "ratio": "3:2",
                     "accept": "image/*,video/*",
                     "min": 1,
                     "max": 48

@@ -41,6 +41,7 @@
                     "type": "images",
                     "label": "Photos",
                     "hint": "Photos, renderings or plans of the project, the first one is shown in the portfolio",
+                    "ratio": "4:3",
                     "required": true
                 },
                 "name": {
