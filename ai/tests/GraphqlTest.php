@@ -96,8 +96,47 @@ class GraphqlTest extends AiTestAbstract
         ] );
 
         $fake->assertCalled( 'imagine', fn( $args ) => $args[0] === "Generate content\n\nThis is a test context." );
-        // configurations of older versions have no preferred sizes
-        $fake->assertCalled( 'imagine', fn( $args ) => ( $args[2]['size'][0] ?? null ) === '1536x1024' );
+    }
+
+
+    public function testImagineRatio()
+    {
+        $image = base64_encode( $this->pngBinary() );
+        $fake = Prisma::fake( [FileResponse::fromBase64( $image, 'image/png' )] );
+
+        $this->actingAs( $this->user )->graphQL( '
+            mutation {
+                imagine(prompt: "Generate content", ratio: "16:9")
+            }
+        ' )->assertJson( ['data' => ['imagine' => $image]] );
+
+        $fake->assertCalled( 'imagine', fn( $args ) => $args[2]['size'] === '16:9' );
+    }
+
+
+    public function testImagineRatioNull()
+    {
+        $image = base64_encode( $this->pngBinary() );
+        $fake = Prisma::fake( [FileResponse::fromBase64( $image, 'image/png' )] );
+
+        // the admin always sends the ratio, which is NULL for fields without one
+        $this->actingAs( $this->user )->graphQL( '
+            mutation($ratio: String) {
+                imagine(prompt: "Generate content", ratio: $ratio)
+            }
+        ', ['ratio' => null] )->assertJson( ['data' => ['imagine' => $image]] );
+
+        $fake->assertCalled( 'imagine', fn( $args ) => !isset( $args[2]['size'] ) );
+    }
+
+
+    public function testImagineRatioInvalid()
+    {
+        $this->actingAs( $this->user )->graphQL( '
+            mutation {
+                imagine(prompt: "Generate content", ratio: "16x9")
+            }
+        ' )->assertGraphQLValidationKeys( ['ratio'] );
     }
 
 

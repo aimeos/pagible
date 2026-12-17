@@ -21,12 +21,6 @@ use Aimeos\Prisma\Responses\FileResponse;
 final class Ai
 {
     /**
-     * Preferred sizes of generated images, landscape first.
-     */
-    private const SIZES = ['1536x1024', '1792x1024', '1024x1024'];
-
-
-    /**
      * Describes an image, audio or video file.
      *
      * @param PrismaFile $media Audio, image or video file, e.g. by Media::load() or Media::media()
@@ -69,18 +63,18 @@ final class Ai
      * @param string $prompt Description of the image
      * @param array<int, Image> $images Reference images
      * @param string|null $context Additional context like style, mood or brand guidelines
+     * @param string|null $ratio Aspect ratio of the image like "16:9"
      * @return string Base64 encoded image
      * @throws Exception If no image is returned
      * @throws PrismaException If no provider is configured or the request fails
      */
-    public static function imagine( string $prompt, array $images = [], ?string $context = null ) : string
+    public static function imagine( string $prompt, array $images = [], ?string $context = null, ?string $ratio = null ) : string
     {
         // image providers have no system prompt, so the context is part of the prompt
         $prompt .= $context ? "\n\n" . $context : '';
+        $size = $ratio ? ['size' => $ratio] : [];
 
-        // published configs of older versions have no sizes
-        $fn = fn( Provider $p, array $o ) => $p->imagine( $prompt, $images, $o + ['size' => self::SIZES] ); // @phpstan-ignore-line method.notFound
-        return self::image( 'imagine', $fn );
+        return self::image( 'imagine', fn( Provider $p, array $o ) => $p->imagine( $prompt, $images, $size + $o ) ); // @phpstan-ignore-line method.notFound
     }
 
 

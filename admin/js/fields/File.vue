@@ -245,6 +245,7 @@ export default {
           :accept="config.accept || profile.accept"
           :context="context"
           :disk="protect ? 'private' : 'public'"
+          :ratio="config.ratio"
           @select="select($event)"
           @upload="add($event)"
         />

@@ -182,6 +182,32 @@ describe('FileAiDialog', () => {
     })
   })
 
+  it('passes the aspect ratio to the imagine mutation', () => {
+    const mutate = cy.stub().resolves({ data: {} })
+
+    mountDialog({ ratio: '16:9' }, { 'image:imagine': true }, { mutate }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileAiDialog).vm
+
+      vm.chat = 'a red ball'
+      vm.create()
+
+      expect(mutate.firstCall.args[0].variables.ratio).to.equal('16:9')
+    })
+  })
+
+  it('sends no aspect ratio if the schema ratio is invalid', () => {
+    const mutate = cy.stub().resolves({ data: {} })
+
+    mountDialog({ ratio: '16/9' }, { 'image:imagine': true }, { mutate }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileAiDialog).vm
+
+      vm.chat = 'a red ball'
+      vm.create()
+
+      expect(mutate.firstCall.args[0].variables.ratio).to.equal(null)
+    })
+  })
+
   it('drops image responses arriving after the dialog was removed', () => {
     let resolve
     const mutate = cy.stub().returns(new Promise((res) => (resolve = res)))

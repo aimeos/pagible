@@ -9,6 +9,7 @@ namespace Aimeos\Cms\Tools;
 
 use Aimeos\Cms\Ai;
 use Aimeos\Cms\Facades\Files;
+use Aimeos\Cms\JsonSchema as CmsSchema;
 use Aimeos\Cms\Media;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Http\UploadedFile;
@@ -50,6 +51,8 @@ class GenerateImage extends Tool
             'files' => $schema->array()
                 ->items( $schema->string() )
                 ->description( 'Optional UUIDs of existing JPEG, PNG or WebP image files to use as visual references.' ),
+            'ratio' => $schema->string()
+                ->description( 'Aspect ratio of the image like "16:9", use the aspect ratio in the description of the schema field the image is for.' ),
             'name' => $schema->string()
                 ->description( 'Display name for the new file. Defaults to "' . self::NAME . '".' ),
             'lang' => $schema->string()
@@ -70,6 +73,7 @@ class GenerateImage extends Tool
             'context' => 'nullable|string|max:2000',
             'files' => 'array|max:10',
             'files.*' => 'string|max:36',
+            'ratio' => ['nullable', 'string', 'regex:' . CmsSchema::RATIO],
             'name' => 'nullable|string|max:255',
             'lang' => 'nullable|string|cms_locale',
             'description' => 'array',
@@ -77,7 +81,8 @@ class GenerateImage extends Tool
             'prompt.required' => 'You must provide a prompt describing the image to generate.',
         ] );
 
-        $base64 = Ai::imagine( $v['prompt'], Media::load( $v['files'] ?? [], $request->user() ), $v['context'] ?? null );
+        $files = Media::load( $v['files'] ?? [], $request->user() );
+        $base64 = Ai::imagine( $v['prompt'], $files, $v['context'] ?? null, $v['ratio'] ?? null );
 
         $data = array_filter( ['lang' => $v['lang'] ?? null, 'description' => $v['description'] ?? null] );
 

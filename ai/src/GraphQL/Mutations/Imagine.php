@@ -20,6 +20,7 @@ final class Imagine
      */
     public function __invoke( $rootValue, array $args ) : string
     {
-        return Ai::imagine( $args['prompt'], Media::load( $args['files'] ?? [], Auth::user() ), $args['context'] ?? null );
+        $files = Media::load( $args['files'] ?? [], Auth::user() );
+        return Ai::imagine( $args['prompt'], $files, $args['context'] ?? null, $args['ratio'] ?? null );
     }
 }

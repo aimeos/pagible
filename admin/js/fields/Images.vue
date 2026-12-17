@@ -382,6 +382,7 @@ export default {
       :accept="config.accept || profiles.image.accept"
       :context="context"
       :disk="protect ? 'private' : 'public'"
+      :ratio="config.ratio"
       @select="select($event)"
       @upload="add($event)"
       class="add"
