@@ -41,6 +41,7 @@
                     "type": "images",
                     "label": "Photos",
                     "hint": "Photos of the vehicle, the first one is shown in the inventory",
+                    "ratio": "3:2",
                     "required": true
                 },
                 "make": {

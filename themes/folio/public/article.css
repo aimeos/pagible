@@ -36,7 +36,7 @@
     display: block;
     margin: 2rem 0 0;
     overflow: hidden;
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 16 / 9;
     border: 1px solid var(--pico-muted-border-color);
 }
 

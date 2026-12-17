@@ -42,7 +42,7 @@
 .vehicle-gallery img {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
     border-radius: 0;
     object-fit: cover;
 }

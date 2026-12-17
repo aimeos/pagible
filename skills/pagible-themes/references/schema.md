@@ -68,8 +68,8 @@ Element types are stored with the schema name as prefix (`app::promo`). The bund
 | `select`, `radio` | string | Require `options`: `[{"value": "a", "label": "A"}]`; `select` with `multiple` stores a list |
 | `combobox` | string | Options plus free input |
 | `autocomplete` | string | Data source via `api-type` (`GQL`), `query` with `_term_`, `list-key`, `item-title`, `item-value` |
-| `image`, `audio`, `video`, `file`, `media` | `{id, type: "file"}` | Resolve with `cms($files, $data->field?->id ?? null)` |
-| `images` | list of `{id, type: "file"}` | |
+| `image`, `audio`, `video`, `file`, `media` | `{id, type: "file"}` | Resolve with `cms($files, $data->field?->id ?? null)`; `image` and `media` accept `ratio` |
+| `images` | list of `{id, type: "file"}` | `ratio` |
 | `items` | list of objects | Nested fields in `item`; `min`/`max` limit the number of entries |
 | `table` | list of rows, each a list of strings | `min`/`max` limit the rows |
 | `map` | `{latitude, longitude, zoom}` | Location picked on a map |
@@ -86,7 +86,7 @@ Every field accepts `label` (defaults to the field name), `hint`, `required`, `d
     "max": 6,
     "item": {
         "title": {"type": "string", "hint": "Name of the feature", "required": true},
-        "file": {"type": "image", "label": "image", "hint": "Icon of the feature"},
+        "file": {"type": "image", "label": "image", "hint": "Icon of the feature", "ratio": "1:1"},
         "url": {"type": "url", "hint": "Page with details", "rel": true}
     }
 }
@@ -99,6 +99,7 @@ Every field accepts `label` (defaults to the field name), `hint`, `required`, `d
 - Mark only what the view can't render without as `required`.
 - Use `max` on strings shown in tight spaces (headlines, buttons) and on `items`.
 - AI content refinement can only keep file references the schema defines, so add a file field for every image the view shows.
+- Set `ratio` (e.g. `"16:9"`, `"3:2"`, `"1:1"`) on image fields to the aspect ratio the view displays them in. AI image generation creates images in that ratio, or in the closest one the provider supports.
 
 ## Translation of labels and hints
 

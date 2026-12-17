@@ -386,6 +386,25 @@ class AiToolsTest extends AiTestAbstract
     }
 
 
+    public function testGenerateImageRatio()
+    {
+        Storage::fake( 'public' );
+        $fake = Prisma::fake( [FileResponse::fromBinary( $this->pngBinary(), 'image/png' )] );
+
+        CmsServer::actingAs( $this->user )->tool( \Aimeos\Cms\Tools\GenerateImage::class, [
+            'prompt' => 'A blue abstract hero banner',
+            'ratio' => '9:16',
+        ] )->assertOk();
+
+        $fake->assertCalled( 'imagine', fn( $args ) => ( $args[2]['size'] ?? null ) === '9:16' );
+
+        CmsServer::actingAs( $this->user )->tool( \Aimeos\Cms\Tools\GenerateImage::class, [
+            'prompt' => 'A blue abstract hero banner',
+            'ratio' => 'wide',
+        ] )->assertHasErrors();
+    }
+
+
     public function testFilesChecksUser()
     {
         $user = new \App\Models\User( ['cmsperms' => ['page:view']] );

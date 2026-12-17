@@ -212,7 +212,7 @@
     .hero .second {
         order: -1;
         min-height: 0;
-        aspect-ratio: 16 / 10;
+        aspect-ratio: 3 / 2;
         margin-inline: -1rem;
     }
 

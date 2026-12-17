@@ -134,9 +134,8 @@ return [
     |
     | Define the AI tools used for content generation. Each tool has a provider,
     | model, and API key. The base URL for the provider is optional. Use any
-    | provider supported by Prisma. All other keys (e.g. "size" of "imagine")
-    | are passed as request options to the provider, which ignores the ones
-    | it doesn't support.
+    | provider supported by Prisma. All other keys are passed as request
+    | options to the provider, which ignores the ones it doesn't support.
     |
     */
     'write' => [ // Generate text content based on prompts
@@ -175,7 +174,6 @@ return [
         'provider' => env( 'CMS_AI_IMAGINE', 'gemini' ),
         'model' => env( 'CMS_AI_IMAGINE_MODEL' ),
         'api_key' => env( 'CMS_AI_IMAGINE_API_KEY' ),
-        'size' => ['1536x1024', '1792x1024', '1024x1024'], // preferred image sizes, landscape first
     ],
     'inpaint' => [ // Change selected parts of images based on prompt
         'provider' => env( 'CMS_AI_INPAINT', 'gemini' ),

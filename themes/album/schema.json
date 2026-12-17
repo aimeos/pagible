@@ -138,7 +138,8 @@
                         "file": {
                             "type": "image",
                             "label": "Photo",
-                            "hint": "Photo of the page, not used for text pages"
+                            "hint": "Photo of the page, not used for text pages",
+                            "ratio": "4:5"
                         },
                         "caption": {
                             "type": "string",
@@ -155,6 +156,7 @@
                     "type": "images",
                     "label": "Photos",
                     "hint": "Upload or select many photos at once, each one becomes a framed page after the pages above, the first and last page of the book are full bleed. Their descriptions are the captions, let the AI describe the photos in the file details",
+                    "ratio": "4:5",
                     "accept": "image/*",
                     "max": 120
                 },
@@ -237,7 +239,8 @@
                 "file": {
                     "type": "image",
                     "label": "Photo",
-                    "hint": "Optional photo shown next to the text, the first photo of the book if empty"
+                    "hint": "Optional photo shown next to the text, the first photo of the book if empty",
+                    "ratio": "4:3"
                 },
                 "action": {
                     "type": "hidden",
@@ -306,6 +309,7 @@
                     "type": "images",
                     "label": "Photos and videos",
                     "hint": "Photos and videos of the gallery, their descriptions are shown as captions",
+                    "ratio": "4:3",
                     "accept": "image/*,video/*",
                     "max": 48
                 },

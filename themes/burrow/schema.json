@@ -68,7 +68,8 @@
                         "file": {
                             "type": "image",
                             "label": "image",
-                            "hint": "Photo of the room, suite or run, landscape format works best"
+                            "hint": "Photo of the room, suite or run, landscape format works best",
+                            "ratio": "4:3"
                         },
                         "name": {
                             "type": "string",

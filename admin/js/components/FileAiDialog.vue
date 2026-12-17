@@ -17,8 +17,8 @@ import { mdiDelete } from '@mdi/js'
 const MAX_NAME_LENGTH = 250
 
 const IMAGINE = gql`
-  mutation ($prompt: String!, $context: String, $files: [String!]) {
-    imagine(prompt: $prompt, context: $context, files: $files)
+  mutation ($prompt: String!, $context: String, $files: [String!], $ratio: String) {
+    imagine(prompt: $prompt, context: $context, files: $files, ratio: $ratio)
   }
 `
 
@@ -33,6 +33,8 @@ export default {
     modelValue: { type: Boolean, required: true },
     context: { type: [Object, null], default: null },
     disk: { type: String, default: 'public' },
+    // aspect ratio of the generated image like "16:9"
+    ratio: { type: String, default: null },
     // files added while editing a page use its language if writable
     lang: { type: String, default: null }
   },
@@ -125,7 +127,9 @@ export default {
         variables: {
           prompt,
           context: this.context ? 'Context in JSON format:\n' + JSON.stringify(this.context) : '',
-          files: this.used.map((item) => item.id)
+          files: this.used.map((item) => item.id),
+          // invalid ratios in theme schemas would fail the validation
+          ratio: /^[1-9][0-9]?:[1-9][0-9]?$/.test(this.ratio) ? this.ratio : null
         }
       })
 

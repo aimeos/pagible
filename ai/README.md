@@ -29,7 +29,7 @@ After installation, the configuration is available in `config/cms/ai.php`. Each 
 
 All providers supported by PHP Prisma can be used for the features they implement, see the [list of supported providers](https://github.com/aimeos/prisma#supported-providers).
 
-If no model is configured, the provider's default model is used. Other keys of a feature are passed as request options to the provider, which ignores the ones it doesn't support. The `imagine` feature uses this for its `size` option, a list of preferred image sizes (default: `['1536x1024', '1792x1024', '1024x1024']`, landscape first).
+If no model is configured, the provider's default model is used. Other keys of a feature are passed as request options to the provider, which ignores the ones it doesn't support.
 
 Global settings:
 

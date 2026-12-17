@@ -191,6 +191,40 @@ class JsonSchemaTest extends CoreTestAbstract
     }
 
 
+    public function testRatioDescription() : void
+    {
+        Schema::source( fn() => [
+            'test' => [
+                'content' => [
+                    'teaser' => [
+                        'fields' => [
+                            'file' => ['type' => 'image', 'hint' => 'Teaser image.', 'ratio' => '16:9'],
+                            'files' => ['type' => 'images', 'ratio' => '1:1'],
+                            'invalid' => ['type' => 'image', 'ratio' => 'wide'],
+                        ],
+                    ],
+                ],
+            ],
+        ] );
+
+        try
+        {
+            foreach( [false, true] as $strict )
+            {
+                $fields = $this->fields( JsonSchema::build( strict: $strict ), 'test::teaser' );
+
+                $this->assertSame( 'Teaser image. Aspect ratio 16:9', $fields['file']['description'] );
+                $this->assertSame( 'Aspect ratio 1:1', $fields['files']['description'] );
+                $this->assertArrayNotHasKey( 'description', $fields['invalid'] );
+            }
+        }
+        finally
+        {
+            Schema::source( null );
+        }
+    }
+
+
     public function testRequiredNotEmpty() : void
     {
         Schema::source( fn() => [

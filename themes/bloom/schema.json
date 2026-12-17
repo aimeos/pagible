@@ -84,6 +84,7 @@
                             "type": "image",
                             "label": "image",
                             "hint": "Large photo of the product, portrait format works best",
+                            "ratio": "4:5",
                             "required": true
                         },
                         "name": {

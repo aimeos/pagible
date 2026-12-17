@@ -54,7 +54,9 @@ export default {
     grid: { type: Boolean, default: false },
     imagine: { type: Boolean, default: false },
     mime: { type: String, default: '' },
-    multiple: { type: Boolean, default: false }
+    multiple: { type: Boolean, default: false },
+    // aspect ratio of generated images like "16:9"
+    ratio: { type: String, default: null }
   },
 
   // files added while editing a page use its language if writable
@@ -158,7 +160,7 @@ export default {
       <div class="icon-group">
         <v-btn
           v-if="imagine && user.can('image:imagine')"
-          @click="open(FileAiDialog, { context, disk, lang: pageLang?.() })"
+          @click="open(FileAiDialog, { context, disk, lang: pageLang?.(), ratio })"
           :title="$gettext('Create file')"
           :icon="mdiCreation"
           class="btn-create"
