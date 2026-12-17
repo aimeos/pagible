@@ -1234,6 +1234,44 @@ msgstr "Naprakész"
 msgid "Error fetching translation states"
 msgstr "Hiba a fordítási állapotok lekérésekor"
 
+msgid "Error creating access link"
+msgstr "Hiba a hozzáférési link létrehozásakor"
+
+msgid "Revoke all links"
+msgstr "Összes link visszavonása"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"A webhely összes hozzáférési linkje működésképtelenné válik, beleértve "
+"azokat is, amelyeket a látogatók már megnyitottak. Folytatja?"
+
+msgid "All access links have been revoked"
+msgstr "Az összes hozzáférési link visszavonva"
+
+msgid "Error revoking access links"
+msgstr "Hiba a hozzáférési linkek visszavonásakor"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"A megosztási linkek fiók nélküli látogatóknak is hozzáférést adnak ehhez az "
+"oldalhoz a link lejártáig"
+
+msgid "Valid for days"
+msgstr "Érvényesség napokban"
+
+msgid "Include sub-pages"
+msgstr "Aloldalak belefoglalása"
+
+msgid "Access link"
+msgstr "Hozzáférési link"
+
+msgid "Create link"
+msgstr "Link létrehozása"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "A navigáláshoz használja a nyílgombokat. Az elemek sorrendjének "

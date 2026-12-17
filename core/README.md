@@ -38,6 +38,7 @@ After installation, the configuration is available in `config/cms.php`:
 | `image.preview-sizes` | `480x270`, `720x405`, `960x540`, `1920x1080` | List of `['width' => ..., 'height' => ...]` pairs with the maximum width and height of the previews generated for uploaded images |
 | `locales` | `APP_LOCALE` (`en`) | Comma-separated ISO language codes (env `CMS_LOCALES`), e.g. `en,de,fr`. First locale is the default for new content. With only one locale, the admin hides all translation features. Entries can list their fallback languages, see [languages](#languages) |
 | `locales-mode` | `hide` | How menus, breadcrumbs and page lists show pages without a visible variant in the current language: `hide` leaves them out together with their sub-pages, `source` shows the source language variant (`CMS_LOCALES_FALLBACK`) |
+| `links.maxdays` | `30` | Maximum number of days access links can be valid (`CMS_LINKS_MAXDAYS`) |
 | `lock` | `30` | Timeout in seconds for page tree changes, which are done one after another to keep the tree consistent (`CMS_LOCK`) |
 | `multidomain` | `false` | Use separate page trees per domain instead of sharing the pages across all domains (`CMS_MULTIDOMAIN`) |
 | `navdepth` | `2` | Maximum depth of the navigation tree menu (`CMS_NAVDEPTH`) |
@@ -83,6 +84,7 @@ The core package registers these rate limiters for the `throttle` middleware. Th
 | `cms-asset` | `300` | Delivery of protected files by the `cms.asset` route |
 | `cms-broadcast` | `120` | The `/broadcasting/auth` route (`broadcast-middleware` setting) |
 | `cms-copy` | `10` | Page copies through the GraphQL API and MCP |
+| `cms-link` | `60` | Opening [access links](#access-links) by the `cms.link` route, per IP address |
 
 To change a limit, register a limiter with the same name by `RateLimiter::for()` in the `boot()` method of your application service provider.
 
@@ -315,6 +317,23 @@ Permission::system( fn() => PageAccess::set( [$page->id], null ) );
 ```
 
 `null` removes the restrictions and an empty list allows all logged-in users. Values must exist in the access catalog, and up to 250 values of at most 100 characters are allowed. Up to 1,000 pages can be changed at once, which also applies to the pages of a subtree with `descendants: true`, which requires exactly one page ID. Don't save or delete `PageAccess` models directly because caches and the search index wouldn't be updated.
+
+#### Access links
+
+Visitors without an account can view a restricted page, optionally including its sub-pages, through a temporary access link. The links are signed URLs that aren't stored. Opening one adds the grant to the visitor's session until the link expires and redirects to the page URL. Granted pages are also shown in the navigation, and responses for visitors with links are never cached publicly. Creating and revoking links requires the `page:access` permission and the page route of the theme package:
+
+```php
+use Aimeos\Cms\Links;
+
+$url = Links::create( $page->id, 'en', descendants: true, days: 14, user: $request->user() );
+Links::revoke( $request->user() );
+```
+
+Links are valid for 7 days by default and for at most `cms.links.maxdays` days (`CMS_LINKS_MAXDAYS`, 30). Single links can't be revoked. `Links::revoke()` invalidates all links of the current tenant, including the ones visitors have already opened. Creating and revoking links is written to the audit log as `cms.link` entries.
+
+Links including sub-pages grant access to the current sub-pages of the shared page whenever they are opened. This also includes pages created or moved below it later and sub-pages with stricter access rules of their own, so revoke the links before moving confidential pages into a shared section.
+
+The revocation time is cached with the tenant settings, so installations with several application servers need a shared cache store (e.g. `database` or `redis`). With a local store like `file`, other servers accept revoked links until their settings cache expires after up to 24 hours.
 
 ## Multi-tenancy
 

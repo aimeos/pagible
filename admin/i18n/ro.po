@@ -1250,6 +1250,44 @@ msgstr "Actualizat"
 msgid "Error fetching translation states"
 msgstr "Eroare la preluarea stărilor traducerilor"
 
+msgid "Error creating access link"
+msgstr "Eroare la crearea linkului de acces"
+
+msgid "Revoke all links"
+msgstr "Revocă toate linkurile"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Toate linkurile de acces ale site-ului nu vor mai funcționa, inclusiv cele "
+"deja deschise de vizitatori. Doriți să continuați?"
+
+msgid "All access links have been revoked"
+msgstr "Toate linkurile de acces au fost revocate"
+
+msgid "Error revoking access links"
+msgstr "Eroare la revocarea linkurilor de acces"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Linkurile de partajare oferă vizitatorilor fără cont acces la această pagină "
+"până la expirarea linkului"
+
+msgid "Valid for days"
+msgstr "Valabil timp de zile"
+
+msgid "Include sub-pages"
+msgstr "Include subpaginile"
+
+msgid "Access link"
+msgstr "Link de acces"
+
+msgid "Create link"
+msgstr "Creează link"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Folosiți tastele săgeată pentru a naviga. Apăsați tasta Alt împreună cu "

@@ -14,6 +14,7 @@ use Aimeos\Cms\Exception;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Query\Literal;
 use Aimeos\Cms\Invalidation;
+use Aimeos\Cms\Links;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Utils;
 use Aimeos\Nestedset\NestedSet;
@@ -403,23 +404,31 @@ class PageAccess extends Model
 
 
     /**
-     * Returns the access-rule predicate for a tenant-valid frontend user.
+     * Returns the access-rule predicate for a tenant-valid frontend user and the opened access links.
      *
      * @return (\Closure(Builder<PageAccess>): void)|null
      */
     private static function rules( ?Authenticatable $user ) : ?\Closure
     {
-        if( !$user || !Tenancy::allows( $user, Tenancy::value() ) ) {
+        $values = $user && Tenancy::allows( $user, Tenancy::value() ) ? app( Access::class )->allowed( $user ) : null;
+        $pages = Links::pages();
+
+        if( $values === null && $pages === null ) {
             return null;
         }
 
-        $values = app( Access::class )->allowed( $user );
-
-        return function( Builder $query ) use ( $values ) : void {
-            $query->where( 'value', '' );
+        return function( Builder $query ) use ( $values, $pages ) : void {
+            if( $values !== null ) {
+                $query->where( 'value', '' );
+            }
 
             if( $values ) {
                 $query->orWhereIn( 'value', $values );
+            }
+
+            // access links grant the pages regardless of their rules, also the ones for authenticated users only
+            if( $pages !== null ) {
+                $query->orWhereIn( 'page_id', $pages );
             }
         };
     }

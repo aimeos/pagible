@@ -1195,6 +1195,40 @@ msgstr "已是最新"
 msgid "Error fetching translation states"
 msgstr "取得翻譯狀態時發生錯誤"
 
+msgid "Error creating access link"
+msgstr "建立存取連結時發生錯誤"
+
+msgid "Revoke all links"
+msgstr "撤銷所有連結"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr "網站的所有存取連結都將失效，包括訪客已開啟的連結。是否要繼續？"
+
+msgid "All access links have been revoked"
+msgstr "已撤銷所有存取連結"
+
+msgid "Error revoking access links"
+msgstr "撤銷存取連結時發生錯誤"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr "分享連結可讓沒有帳號的訪客在連結到期前存取此頁面"
+
+msgid "Valid for days"
+msgstr "有效天數"
+
+msgid "Include sub-pages"
+msgstr "包含子頁面"
+
+msgid "Access link"
+msgstr "存取連結"
+
+msgid "Create link"
+msgstr "建立連結"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr "使用方向鍵瀏覽，按 Alt 加方向鍵可重新排序。"
 

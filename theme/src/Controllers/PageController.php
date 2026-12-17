@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Routing\Controller;
+use Aimeos\Cms\Links;
 use Aimeos\Cms\Models\Nav;
 use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageView;
@@ -80,7 +81,10 @@ class PageController extends Controller
             abort( 404 );
         }
 
-        if( $route?->access_exists && !$user ) {
+        // visitors with access links are checked by the access rules of the page
+        $links = !$user && Links::granted();
+
+        if( $route?->access_exists && !$user && !$links ) {
             throw new AuthenticationException();
         }
 
@@ -114,7 +118,7 @@ class PageController extends Controller
 
         $response = new Response( $html, 200, array_filter( ['Content-Type' => 'text/html', 'Content-Language' => $page->lang] ) );
 
-        if( $user || $access->access_exists || !$page->cache ) {
+        if( $user || $links || $access->access_exists || !$page->cache ) {
             return $response->header( 'Cache-Control', 'no-store, private' );
         }
 

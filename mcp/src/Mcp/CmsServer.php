@@ -50,6 +50,7 @@ class CmsServer extends Server
         \Aimeos\Cms\Tools\AddPage::class,
         \Aimeos\Cms\Tools\SavePage::class,
         \Aimeos\Cms\Tools\SetPageAccess::class,
+        \Aimeos\Cms\Tools\AddPageLink::class,
         \Aimeos\Cms\Tools\PublishPage::class,
         \Aimeos\Cms\Tools\DropPage::class,
         \Aimeos\Cms\Tools\DropPageVariant::class,

@@ -1225,6 +1225,44 @@ msgstr "Ajan tasalla"
 msgid "Error fetching translation states"
 msgstr "Virhe käännösten tilojen hakemisessa"
 
+msgid "Error creating access link"
+msgstr "Virhe käyttölinkin luonnissa"
+
+msgid "Revoke all links"
+msgstr "Peruuta kaikki linkit"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Kaikki sivuston käyttölinkit lakkaavat toimimasta, myös ne, jotka kävijät "
+"ovat jo avanneet. Haluatko jatkaa?"
+
+msgid "All access links have been revoked"
+msgstr "Kaikki käyttölinkit on peruutettu"
+
+msgid "Error revoking access links"
+msgstr "Virhe käyttölinkkien peruutuksessa"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Jakolinkit antavat kävijöille ilman tiliä pääsyn tälle sivulle, kunnes "
+"linkki vanhenee"
+
+msgid "Valid for days"
+msgstr "Voimassa päivää"
+
+msgid "Include sub-pages"
+msgstr "Sisällytä alasivut"
+
+msgid "Access link"
+msgstr "Käyttölinkki"
+
+msgid "Create link"
+msgstr "Luo linkki"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Liiku nuolinäppäimillä. Järjestä uudelleen painamalla Alt-näppäintä ja "

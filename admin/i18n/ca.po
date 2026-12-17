@@ -1231,6 +1231,44 @@ msgstr "Actualitzat"
 msgid "Error fetching translation states"
 msgstr "Error en obtenir els estats de traducció"
 
+msgid "Error creating access link"
+msgstr "Error en crear l'enllaç d'accés"
+
+msgid "Revoke all links"
+msgstr "Revoca tots els enllaços"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Tots els enllaços d'accés del lloc deixaran de funcionar, inclosos els que "
+"els visitants ja han obert. Voleu continuar?"
+
+msgid "All access links have been revoked"
+msgstr "S'han revocat tots els enllaços d'accés"
+
+msgid "Error revoking access links"
+msgstr "Error en revocar els enllaços d'accés"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Els enllaços compartits donen accés a aquesta pàgina als visitants sense "
+"compte fins que l'enllaç caduqui"
+
+msgid "Valid for days"
+msgstr "Vàlid durant dies"
+
+msgid "Include sub-pages"
+msgstr "Inclou les subpàgines"
+
+msgid "Access link"
+msgstr "Enllaç d'accés"
+
+msgid "Create link"
+msgstr "Crea l'enllaç"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Utilitzeu les tecles de fletxa per navegar. Alt i les tecles de fletxa per "

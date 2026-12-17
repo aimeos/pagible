@@ -1200,6 +1200,44 @@ msgstr "최신 상태"
 msgid "Error fetching translation states"
 msgstr "번역 상태를 가져오는 중 오류 발생"
 
+msgid "Error creating access link"
+msgstr "액세스 링크 생성 중 오류"
+
+msgid "Revoke all links"
+msgstr "모든 링크 취소"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"방문자가 이미 연 링크를 포함하여 사이트의 모든 액세스 링크가 더 이상 작동하"
+"지 않습니다. 계속하시겠습니까?"
+
+msgid "All access links have been revoked"
+msgstr "모든 액세스 링크가 취소되었습니다"
+
+msgid "Error revoking access links"
+msgstr "액세스 링크 취소 중 오류"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"공유 링크를 사용하면 계정이 없는 방문자도 링크가 만료될 때까지 이 페이지에 액"
+"세스할 수 있습니다"
+
+msgid "Valid for days"
+msgstr "유효 기간(일)"
+
+msgid "Include sub-pages"
+msgstr "하위 페이지 포함"
+
+msgid "Access link"
+msgstr "액세스 링크"
+
+msgid "Create link"
+msgstr "링크 생성"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "화살표 키를 사용하여 이동하세요. Alt 키와 화살표 키를 함께 누르면 순서를 바"

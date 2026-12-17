@@ -1212,6 +1212,44 @@ msgstr "Đã cập nhật"
 msgid "Error fetching translation states"
 msgstr "Lỗi khi tải trạng thái bản dịch"
 
+msgid "Error creating access link"
+msgstr "Lỗi khi tạo liên kết truy cập"
+
+msgid "Revoke all links"
+msgstr "Thu hồi tất cả liên kết"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Tất cả liên kết truy cập của trang web sẽ ngừng hoạt động, kể cả những liên "
+"kết khách truy cập đã mở. Bạn có muốn tiếp tục không?"
+
+msgid "All access links have been revoked"
+msgstr "Đã thu hồi tất cả liên kết truy cập"
+
+msgid "Error revoking access links"
+msgstr "Lỗi khi thu hồi liên kết truy cập"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Liên kết chia sẻ cho phép khách truy cập không có tài khoản truy cập trang "
+"này cho đến khi liên kết hết hạn"
+
+msgid "Valid for days"
+msgstr "Hiệu lực trong số ngày"
+
+msgid "Include sub-pages"
+msgstr "Bao gồm trang con"
+
+msgid "Access link"
+msgstr "Liên kết truy cập"
+
+msgid "Create link"
+msgstr "Tạo liên kết"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Sử dụng các phím mũi tên để di chuyển. Nhấn phím Alt cùng với các phím mũi "

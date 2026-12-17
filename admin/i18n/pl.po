@@ -1248,6 +1248,44 @@ msgstr "Aktualne"
 msgid "Error fetching translation states"
 msgstr "Błąd podczas pobierania stanów tłumaczeń"
 
+msgid "Error creating access link"
+msgstr "Błąd podczas tworzenia linku dostępu"
+
+msgid "Revoke all links"
+msgstr "Unieważnij wszystkie linki"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Wszystkie linki dostępu do witryny przestaną działać, w tym te, które "
+"odwiedzający już otworzyli. Czy chcesz kontynuować?"
+
+msgid "All access links have been revoked"
+msgstr "Wszystkie linki dostępu zostały unieważnione"
+
+msgid "Error revoking access links"
+msgstr "Błąd podczas unieważniania linków dostępu"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Linki udostępniania dają odwiedzającym bez konta dostęp do tej strony do "
+"czasu wygaśnięcia linku"
+
+msgid "Valid for days"
+msgstr "Ważny przez dni"
+
+msgid "Include sub-pages"
+msgstr "Uwzględnij podstrony"
+
+msgid "Access link"
+msgstr "Link dostępu"
+
+msgid "Create link"
+msgstr "Utwórz link"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Do poruszania się używaj klawiszy strzałek. Aby zmienić kolejność, naciśnij "

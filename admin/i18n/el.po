@@ -1243,6 +1243,45 @@ msgstr "Ενημερωμένο"
 msgid "Error fetching translation states"
 msgstr "Σφάλμα ανάκτησης καταστάσεων μετάφρασης"
 
+msgid "Error creating access link"
+msgstr "Σφάλμα κατά τη δημιουργία συνδέσμου πρόσβασης"
+
+msgid "Revoke all links"
+msgstr "Ανάκληση όλων των συνδέσμων"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Όλοι οι σύνδεσμοι πρόσβασης του ιστότοπου θα σταματήσουν να λειτουργούν, "
+"συμπεριλαμβανομένων αυτών που έχουν ήδη ανοίξει οι επισκέπτες. Θέλετε να "
+"συνεχίσετε;"
+
+msgid "All access links have been revoked"
+msgstr "Όλοι οι σύνδεσμοι πρόσβασης ανακλήθηκαν"
+
+msgid "Error revoking access links"
+msgstr "Σφάλμα κατά την ανάκληση των συνδέσμων πρόσβασης"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Οι σύνδεσμοι κοινής χρήσης δίνουν σε επισκέπτες χωρίς λογαριασμό πρόσβαση σε "
+"αυτή τη σελίδα έως ότου λήξει ο σύνδεσμος"
+
+msgid "Valid for days"
+msgstr "Ισχύς σε ημέρες"
+
+msgid "Include sub-pages"
+msgstr "Συμπερίληψη υποσελίδων"
+
+msgid "Access link"
+msgstr "Σύνδεσμος πρόσβασης"
+
+msgid "Create link"
+msgstr "Δημιουργία συνδέσμου"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Χρησιμοποιήστε τα βελάκια για να περιηγηθείτε. Πατήστε το πλήκτρο Alt μαζί "

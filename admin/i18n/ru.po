@@ -1248,6 +1248,44 @@ msgstr "Актуально"
 msgid "Error fetching translation states"
 msgstr "Ошибка при получении состояний перевода"
 
+msgid "Error creating access link"
+msgstr "Ошибка при создании ссылки доступа"
+
+msgid "Revoke all links"
+msgstr "Отозвать все ссылки"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Все ссылки доступа к сайту перестанут работать, включая те, которые "
+"посетители уже открыли. Продолжить?"
+
+msgid "All access links have been revoked"
+msgstr "Все ссылки доступа отозваны"
+
+msgid "Error revoking access links"
+msgstr "Ошибка при отзыве ссылок доступа"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Ссылки для общего доступа позволяют посетителям без учётной записи открывать "
+"эту страницу до истечения срока действия ссылки"
+
+msgid "Valid for days"
+msgstr "Действительна дней"
+
+msgid "Include sub-pages"
+msgstr "Включить подстраницы"
+
+msgid "Access link"
+msgstr "Ссылка доступа"
+
+msgid "Create link"
+msgstr "Создать ссылку"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Для перемещения используйте клавиши со стрелками. Для изменения порядка "

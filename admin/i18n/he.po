@@ -1211,6 +1211,42 @@ msgstr "מעודכן"
 msgid "Error fetching translation states"
 msgstr "שגיאה בטעינת מצבי התרגום"
 
+msgid "Error creating access link"
+msgstr "שגיאה ביצירת קישור גישה"
+
+msgid "Revoke all links"
+msgstr "בטל את כל הקישורים"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"כל קישורי הגישה של האתר יפסיקו לעבוד, כולל אלה שמבקרים כבר פתחו. האם להמשיך?"
+
+msgid "All access links have been revoked"
+msgstr "כל קישורי הגישה בוטלו"
+
+msgid "Error revoking access links"
+msgstr "שגיאה בביטול קישורי הגישה"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"קישורי שיתוף מעניקים למבקרים ללא חשבון גישה לדף זה עד שתוקף הקישור יפוג"
+
+msgid "Valid for days"
+msgstr "תקף למשך ימים"
+
+msgid "Include sub-pages"
+msgstr "כלול דפי משנה"
+
+msgid "Access link"
+msgstr "קישור גישה"
+
+msgid "Create link"
+msgstr "צור קישור"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "השתמש במקשי החצים כדי לנווט. לחץ על מקש Alt יחד עם מקשי החצים כדי לשנות את "

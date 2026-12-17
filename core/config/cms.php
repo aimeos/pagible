@@ -195,6 +195,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Access links
+    |--------------------------------------------------------------------------
+    |
+    | Editors can share restricted pages with visitors who have no account by
+    | signed links. The links grant access for the browser session until they
+    | expire. New links are valid for 7 days by default and "maxdays" is the
+    | maximum lifetime editors can choose. Single links can't be revoked, only
+    | all links of a tenant at once.
+    |
+    */
+    'links' => [
+        'maxdays' => (int) env( 'CMS_LINKS_MAXDAYS', 30 ),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Multi-domain support
     |--------------------------------------------------------------------------
     |

@@ -1194,6 +1194,40 @@ msgstr "已是最新"
 msgid "Error fetching translation states"
 msgstr "获取翻译状态时出错"
 
+msgid "Error creating access link"
+msgstr "创建访问链接时出错"
+
+msgid "Revoke all links"
+msgstr "撤销所有链接"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr "网站的所有访问链接都将失效，包括访客已打开的链接。是否继续？"
+
+msgid "All access links have been revoked"
+msgstr "已撤销所有访问链接"
+
+msgid "Error revoking access links"
+msgstr "撤销访问链接时出错"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr "分享链接可让没有账户的访客在链接过期前访问此页面"
+
+msgid "Valid for days"
+msgstr "有效天数"
+
+msgid "Include sub-pages"
+msgstr "包含子页面"
+
+msgid "Access link"
+msgstr "访问链接"
+
+msgid "Create link"
+msgstr "创建链接"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr "使用方向键进行导航。按住 Alt 键并配合方向键可重新排序。"
 

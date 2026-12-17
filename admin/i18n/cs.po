@@ -1235,6 +1235,44 @@ msgstr "Aktuální"
 msgid "Error fetching translation states"
 msgstr "Chyba při načítání stavů překladu"
 
+msgid "Error creating access link"
+msgstr "Chyba při vytváření přístupového odkazu"
+
+msgid "Revoke all links"
+msgstr "Zrušit všechny odkazy"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Všechny přístupové odkazy webu přestanou fungovat, včetně těch, které již "
+"návštěvníci otevřeli. Chcete pokračovat?"
+
+msgid "All access links have been revoked"
+msgstr "Všechny přístupové odkazy byly zrušeny"
+
+msgid "Error revoking access links"
+msgstr "Chyba při rušení přístupových odkazů"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Sdílené odkazy umožňují návštěvníkům bez účtu přístup k této stránce, dokud "
+"platnost odkazu nevyprší"
+
+msgid "Valid for days"
+msgstr "Platnost ve dnech"
+
+msgid "Include sub-pages"
+msgstr "Zahrnout podstránky"
+
+msgid "Access link"
+msgstr "Přístupový odkaz"
+
+msgid "Create link"
+msgstr "Vytvořit odkaz"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "K pohybu používejte šipky. Ke změně pořadí použijte klávesu Alt spolu se "

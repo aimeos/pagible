@@ -1217,6 +1217,44 @@ msgstr "Oppdatert"
 msgid "Error fetching translation states"
 msgstr "Feil ved henting av oversettelsesstatuser"
 
+msgid "Error creating access link"
+msgstr "Feil ved oppretting av tilgangslenke"
+
+msgid "Revoke all links"
+msgstr "Tilbakekall alle lenker"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Alle tilgangslenker til nettstedet slutter å virke, også de besøkende "
+"allerede har åpnet. Vil du fortsette?"
+
+msgid "All access links have been revoked"
+msgstr "Alle tilgangslenker er tilbakekalt"
+
+msgid "Error revoking access links"
+msgstr "Feil ved tilbakekalling av tilgangslenker"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Delingslenker gir besøkende uten konto tilgang til denne siden til lenken "
+"utløper"
+
+msgid "Valid for days"
+msgstr "Gyldig i dager"
+
+msgid "Include sub-pages"
+msgstr "Inkluder undersider"
+
+msgid "Access link"
+msgstr "Tilgangslenke"
+
+msgid "Create link"
+msgstr "Opprett lenke"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Bruk piltastene til å navigere. Bruk Alt-tasten sammen med piltastene for å "

@@ -1237,6 +1237,44 @@ msgstr "Aggiornata"
 msgid "Error fetching translation states"
 msgstr "Errore nel recupero degli stati di traduzione"
 
+msgid "Error creating access link"
+msgstr "Errore durante la creazione del link di accesso"
+
+msgid "Revoke all links"
+msgstr "Revoca tutti i link"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Tutti i link di accesso del sito smetteranno di funzionare, compresi quelli "
+"già aperti dai visitatori. Vuoi continuare?"
+
+msgid "All access links have been revoked"
+msgstr "Tutti i link di accesso sono stati revocati"
+
+msgid "Error revoking access links"
+msgstr "Errore durante la revoca dei link di accesso"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"I link di condivisione consentono ai visitatori senza account di accedere a "
+"questa pagina fino alla scadenza del link"
+
+msgid "Valid for days"
+msgstr "Valido per giorni"
+
+msgid "Include sub-pages"
+msgstr "Includi sottopagine"
+
+msgid "Access link"
+msgstr "Link di accesso"
+
+msgid "Create link"
+msgstr "Crea link"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Usa i tasti freccia per navigare. Tasti Alt + tasti freccia per cambiare "

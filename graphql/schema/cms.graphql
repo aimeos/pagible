@@ -262,6 +262,14 @@ extend type Mutation {
   setPageAccess(id: [ID!]! @rulesForArray(apply: ["max:1000"]), access: [String!] @rulesForArray(apply: ["nullable", "max:250"]), descendants: Boolean = false): Int!
     @guard @cmsPermission(action: "page:access") @throttle(name: "cms-graphql")
 
+  "Create a temporary signed link granting visitors access to a page and optionally its sub-pages; with 'lang' to the variant in that language, otherwise to the source variant; returns the absolute URL"
+  addPageLink(id: ID!, lang: String @rules(apply: ["nullable", "string", "cms_lang"]), descendants: Boolean = false, days: Int @rules(apply: ["nullable", "integer", "min:1"])): String!
+    @guard @cmsPermission(action: "page:access") @throttle(name: "cms-graphql")
+
+  "Revoke all access links of the tenant including the ones already opened by visitors"
+  revokePageLinks: Boolean!
+    @guard @cmsPermission(action: "page:access") @throttle(name: "cms-graphql")
+
   "Apply the same values to several existing pages at once, optionally including all sub-pages; with 'lang' to their variants in that language, otherwise to their source variants; returns the ids saved"
   bulkPage(id: [ID!]! @rulesForArray(apply: ["max:1000"]), input: PageInput!, descendants: Boolean = false, lang: String @rules(apply: ["nullable", "string", "cms_lang"])): BulkResult!
     @guard @cmsPermission(action: "page:save") @throttle(name: "cms-graphql")

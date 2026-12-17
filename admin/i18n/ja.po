@@ -1202,6 +1202,44 @@ msgstr "最新"
 msgid "Error fetching translation states"
 msgstr "翻訳状態の取得エラー"
 
+msgid "Error creating access link"
+msgstr "アクセスリンクの作成中にエラーが発生しました"
+
+msgid "Revoke all links"
+msgstr "すべてのリンクを無効化"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"訪問者がすでに開いたものも含め、サイトのすべてのアクセスリンクが機能しなくな"
+"ります。続行しますか？"
+
+msgid "All access links have been revoked"
+msgstr "すべてのアクセスリンクが無効化されました"
+
+msgid "Error revoking access links"
+msgstr "アクセスリンクの無効化中にエラーが発生しました"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"共有リンクを使うと、アカウントを持たない訪問者もリンクの有効期限までこのペー"
+"ジにアクセスできます"
+
+msgid "Valid for days"
+msgstr "有効日数"
+
+msgid "Include sub-pages"
+msgstr "サブページを含める"
+
+msgid "Access link"
+msgstr "アクセスリンク"
+
+msgid "Create link"
+msgstr "リンクを作成"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "移動には矢印キーを使用してください。順序を変更するには、Altキーと矢印キーを同"

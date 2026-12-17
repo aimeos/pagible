@@ -1238,6 +1238,44 @@ msgstr "Актуално"
 msgid "Error fetching translation states"
 msgstr "Грешка при извличане на състоянията на превода"
 
+msgid "Error creating access link"
+msgstr "Грешка при създаване на връзка за достъп"
+
+msgid "Revoke all links"
+msgstr "Отмени всички връзки"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"Всички връзки за достъп до сайта ще спрат да работят, включително тези, "
+"които посетителите вече са отворили. Искате ли да продължите?"
+
+msgid "All access links have been revoked"
+msgstr "Всички връзки за достъп са отменени"
+
+msgid "Error revoking access links"
+msgstr "Грешка при отменяне на връзките за достъп"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"Връзките за споделяне дават на посетители без акаунт достъп до тази "
+"страница, докато връзката не изтече"
+
+msgid "Valid for days"
+msgstr "Валидна за дни"
+
+msgid "Include sub-pages"
+msgstr "Включи подстраниците"
+
+msgid "Access link"
+msgstr "Връзка за достъп"
+
+msgid "Create link"
+msgstr "Създай връзка"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "Използвайте клавишите със стрелки за навигация. Натиснете Alt заедно с "

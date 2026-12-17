@@ -392,6 +392,20 @@ class SettingsTest extends CoreTestAbstract
     }
 
 
+    public function testCacheLockReleased()
+    {
+        Settings::save( ['cms.navdepth' => 4], $this->actor() );
+        Cache::memo()->flush();
+
+        $this->assertSame( 4, Settings::get( 'cms.navdepth' ) );
+
+        // refills and removals share the lock, so it must be free again afterwards
+        $lock = Cache::lock( \Aimeos\Cms\Tenancy::key( 'cms-settings' ) . ':lock', 10 );
+        $this->assertTrue( $lock->get() );
+        $lock->release();
+    }
+
+
     public function testLocales()
     {
         Settings::save( ['cms.locales' => 'fr,lb:fr|de,de,de-CH,it'], $this->actor() );
@@ -482,6 +496,43 @@ class SettingsTest extends CoreTestAbstract
         } finally {
             config( ['scout' => $scout] );
         }
+    }
+
+
+    public function testInternalValues()
+    {
+        $this->assertSame( 0, Settings::internal( 'cms.links.revoked', 0 ) );
+
+        Settings::persist( 'cms.links.revoked', 123, $this->actor() );
+        Settings::persist( 'cms.links.revoked', 456, $this->actor() );
+
+        $this->assertSame( 456, Settings::internal( 'cms.links.revoked', 0 ) );
+        $this->assertSame( 1, Setting::where( 'key', 'cms.links.revoked' )->count() );
+
+        // internal values are neither settings nor shown in the settings panel
+        $this->assertFalse( Settings::overridden( 'cms.links.revoked' ) );
+        $this->assertNotContains( 'cms.links.revoked', array_column( Settings::describe(), 'key' ) );
+
+        Tenancy::valueUsing( fn() => 'other' );
+        $this->assertSame( 0, Settings::internal( 'cms.links.revoked', 0 ) );
+    }
+
+
+    public function testInternalValuesCantOverwriteSettings()
+    {
+        Settings::save( ['cms.navdepth' => 4], $this->actor() );
+
+        $this->assertNull( Settings::internal( 'cms.navdepth' ) );
+
+        $this->expectException( \LogicException::class );
+        Settings::persist( 'cms.navdepth', 1 );
+    }
+
+
+    public function testSaveRejectsInternalValues()
+    {
+        $this->expectException( InvalidInputException::class );
+        Settings::save( ['cms.links.revoked' => 0], $this->actor() );
     }
 
 

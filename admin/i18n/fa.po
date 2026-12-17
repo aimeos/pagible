@@ -1222,6 +1222,44 @@ msgstr "به‌روز"
 msgid "Error fetching translation states"
 msgstr "خطا در دریافت وضعیت ترجمه‌ها"
 
+msgid "Error creating access link"
+msgstr "خطا در ایجاد پیوند دسترسی"
+
+msgid "Revoke all links"
+msgstr "لغو همه پیوندها"
+
+msgid ""
+"All access links of the site will stop working, including the ones visitors "
+"already opened. Do you want to continue?"
+msgstr ""
+"همه پیوندهای دسترسی سایت از کار خواهند افتاد، از جمله پیوندهایی که "
+"بازدیدکنندگان قبلاً باز کرده‌اند. آیا می‌خواهید ادامه دهید؟"
+
+msgid "All access links have been revoked"
+msgstr "همه پیوندهای دسترسی لغو شدند"
+
+msgid "Error revoking access links"
+msgstr "خطا در لغو پیوندهای دسترسی"
+
+msgid ""
+"Share links grant visitors without an account access to this page until the "
+"link expires"
+msgstr ""
+"پیوندهای اشتراک‌گذاری به بازدیدکنندگان بدون حساب کاربری تا زمان انقضای پیوند "
+"اجازه دسترسی به این صفحه را می‌دهند"
+
+msgid "Valid for days"
+msgstr "معتبر برای چند روز"
+
+msgid "Include sub-pages"
+msgstr "شامل زیرصفحه‌ها"
+
+msgid "Access link"
+msgstr "پیوند دسترسی"
+
+msgid "Create link"
+msgstr "ایجاد پیوند"
+
 msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
 msgstr ""
 "برای پیمایش از کلیدهای جهت‌نما استفاده کنید. برای تغییر ترتیب، Alt را همراه "
