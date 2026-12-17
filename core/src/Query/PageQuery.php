@@ -140,11 +140,12 @@ class PageQuery extends QueryBuilder
      * Uses the variant with the given ID.
      *
      * @param string $id Variant ID
+     * @param bool $trashed Include the variant if it's soft-deleted
      * @return static Same builder for fluent interface
      */
-    public function variant( string $id ) : static
+    public function variant( string $id, bool $trashed = true ) : static
     {
-        $this->base()->variants( 'variant', $id );
+        $this->base()->variants( 'variant', $id, $trashed );
         return $this;
     }
 

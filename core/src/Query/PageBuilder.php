@@ -256,7 +256,6 @@ class PageBuilder extends Builder
                 break;
             case 'variant':
                 $cond->where( $col( 'variant_id' ), '=', $literal );
-                $trashed = true;
                 break;
         }
 

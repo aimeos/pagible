@@ -27,8 +27,7 @@ class LinkController extends Controller
     {
         $page = Nav::query()
             ->select( 'id', 'domain', 'path' )
-            ->variant( (string) $request->query( 'variant' ) )
-            ->whereNull( 'variant_deleted_at' ) // the variant lookup includes trashed variants
+            ->variant( (string) $request->query( 'variant' ), trashed: false )
             ->active()
             ->first() ?? abort( 404 );
 
