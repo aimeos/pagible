@@ -1,0 +1,1 @@
+import{t as e}from"./VSwitch-vPK-VpwR.js";import t from"./Checkbox-BrEcHx5Y.js";var n={extends:t,tag:e,attrs:{color:`primary`,density:`compact`}};export{n as default};
