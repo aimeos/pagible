@@ -12,7 +12,10 @@ Route::match(['GET', 'HEAD'], 'cmsadminasset/{file}/{variant?}', [Controllers\Ad
     ->middleware(['web', 'auth', 'throttle:cms-admin-asset'])
     ->name('cms.admin.asset');
 
-Route::get('cmsadmin/{path?}', [Controllers\AdminController::class, 'index'])
+// an empty path would catch all URLs of the site
+$adminpath = trim((string) config('cms.admin.path'), '/') ?: 'cmsadmin';
+
+Route::get($adminpath . '/{path?}', [Controllers\AdminController::class, 'index'])
     ->middleware(['web'])
     ->where(['path' => '.*'])
     ->name('cms.admin');

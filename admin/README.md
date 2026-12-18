@@ -50,7 +50,7 @@ All permissions, roles and how to assign them are described in the [core README]
 
 | Route | Name | Middleware | Description |
 |-------|------|------------|-------------|
-| `GET /cmsadmin/{path?}` | `cms.admin` | `web` | Admin single page application |
+| `GET /cmsadmin/{path?}` | `cms.admin` | `web` | Admin single page application, the path can be changed by `CMS_ADMIN_PATH` (`cms.admin.path`) |
 | `GET /cmsadminasset/{file}/{variant?}` | `cms.admin.asset` | `web`, `auth`, `throttle:cms-admin-asset` | Latest version of files on the private disk, or one of their preview sizes; requires the `file:view` permission |
 | `GET /cmsproxy` | `cms.proxy` | `web`, `auth`, `throttle:cms-proxy` | Proxy for media from external URLs; requires the `file:view` permission and a signed token |
 
@@ -63,6 +63,12 @@ All options are in `config/cms/admin.php`.
 ### Theme Colors
 
 The `colors` section defines the Vuetify theme for the `light` and `dark` modes. Each mode contains a `colors` list with 24 color tokens, e.g. `background`, `surface`, `surface-light`, `primary`, `secondary`, `error`, `info`, `success`, `warning`, `text-primary`, `text-secondary`, `map-accent`, `nav-accent`, `border-light` and the `on-*` colors, and a `variables` list with Vuetify theme variables like `selected-opacity`. Color values use the 6-digit hex format (`#RRGGBB`).
+
+### Admin Path
+
+| Option | Env variable | Default | Description |
+|--------|--------------|---------|-------------|
+| `path` | `CMS_ADMIN_PATH` | `cmsadmin` | URL path of the admin panel, e.g. `adm` for `https://example.com/adm`. The admin panel uses the URL of the `cms.admin` route, so no new build is required |
 
 ### Login
 

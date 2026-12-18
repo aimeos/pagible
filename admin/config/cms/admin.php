@@ -79,6 +79,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Admin path
+    |--------------------------------------------------------------------------
+    |
+    | URL path of the admin panel, e.g. "adm" for "https://mydomain.tld/adm".
+    | The default is "cmsadmin". The admin panel uses the URL of the
+    | "cms.admin" route, so changing the path requires no new build.
+    |
+    */
+    'path' => env( 'CMS_ADMIN_PATH', 'cmsadmin' ),
+
+    /*
+    |--------------------------------------------------------------------------
     | Login page
     |--------------------------------------------------------------------------
     |
