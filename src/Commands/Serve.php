@@ -87,7 +87,7 @@ class Serve extends ServeCommand
             '-d',
             'post_max_size=100M',
             '-d',
-            'cms.serve.links='.base64_encode(json_encode($this->links(), JSON_THROW_ON_ERROR)),
+            'cms.serve.links="'.base64_encode(json_encode($this->links(), JSON_THROW_ON_ERROR)).'"',
             __DIR__.'/../server.php',
         ];
     }
