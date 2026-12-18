@@ -128,6 +128,56 @@ class PluginTest extends AdminTestAbstract
     }
 
 
+    public function testRegisterPanelWithPosition()
+    {
+        Plugin::register( 'products', [
+            'label' => 'Products',
+            'permission' => 'product:view',
+            'component' => '/a.js',
+            'position' => 0,
+        ] );
+
+        $this->assertSame( 0, Plugin::all()['panels']['products']['position'] );
+    }
+
+
+    public function testRegisterPanelWithoutPosition()
+    {
+        Plugin::register( 'products', [
+            'label' => 'Products',
+            'permission' => 'product:view',
+            'component' => '/a.js',
+            'position' => null,
+        ] );
+
+        $this->assertArrayNotHasKey( 'position', Plugin::all()['panels']['products'] );
+    }
+
+
+    #[DataProvider( 'invalidPositionProvider' )]
+    public function testRegisterPanelInvalidPosition( mixed $position )
+    {
+        $this->expectException( \InvalidArgumentException::class );
+
+        Plugin::register( 'products', [
+            'label' => 'Products',
+            'permission' => 'product:view',
+            'component' => '/a.js',
+            'position' => $position,
+        ] );
+    }
+
+
+    public static function invalidPositionProvider() : array
+    {
+        return [
+            'negative' => [-1],
+            'string' => ['100'],
+            'float' => [1.5],
+        ];
+    }
+
+
     public function testRegisterPanelWithI18n()
     {
         Plugin::i18n( 'commerce', '/vendor/cms/commerce/i18n/{locale}.json' );
@@ -207,6 +257,30 @@ class PluginTest extends AdminTestAbstract
         ] );
 
         $this->assertSame( 'page:metrics', Plugin::all()['subpanels']['page']['metrics']['permission'] );
+    }
+
+
+    public function testRegisterSubpanelWithPosition()
+    {
+        Plugin::register( 'page:metrics', [
+            'label' => 'Metrics',
+            'component' => '/vendor/cms/metrics/index.js',
+            'position' => 250,
+        ] );
+
+        $this->assertSame( 250, Plugin::all()['subpanels']['page']['metrics']['position'] );
+    }
+
+
+    public function testRegisterSubpanelInvalidPosition()
+    {
+        $this->expectException( \InvalidArgumentException::class );
+
+        Plugin::register( 'page:metrics', [
+            'label' => 'Metrics',
+            'component' => '/vendor/cms/metrics/index.js',
+            'position' => -1,
+        ] );
     }
 
 

@@ -89,6 +89,11 @@ export default {
   },
 
   computed: {
+    // weights of the built-in tabs, see DetailShell
+    tabs() {
+      return { file: 100, refs: 200 }
+    },
+
     changeTargets() {
       return markRaw({ data: this.item, aux: this.item })
     }
@@ -260,7 +265,7 @@ export default {
     :item="item"
     :label="$gettext('File')"
     :loading="loading"
-    refs
+    :tabs="tabs"
   >
     <template #actions>
       <v-btn
@@ -274,7 +279,7 @@ export default {
       <input @change="replace($event)" ref="upload" type="file" hidden />
     </template>
 
-    <template #tabs>
+    <template #tab-file>
       <v-tab value="file" :class="{ changed: dirty.file }">{{
         $gettext('File')
       }}</v-tab>

@@ -188,6 +188,11 @@ export default {
   },
 
   computed: {
+    // weights of the built-in tabs, see DetailShell
+    tabs() {
+      return { ...(this.app.urlpage && { editor: 100 }), content: 200, page: 300 }
+    },
+
     // instructions for the AI model, not translated like those of the element and file lists
     // the chat works on the language variant shown in the editor, the page tools use the source variant otherwise
     chatContext() {
@@ -697,6 +702,7 @@ export default {
     :assets="assets"
     :label="$gettext('Page')"
     :loading="loading"
+    :tabs="tabs"
   >
     <template #actions>
       <span class="btn-lang-switch" v-if="langs.length > 1">
@@ -759,10 +765,12 @@ export default {
       />
     </template>
 
-    <template #tabs>
-      <v-tab v-if="app.urlpage" value="editor" @click="aside = editorElement ? 'editor' : ''">
+    <template #tab-editor>
+      <v-tab value="editor" @click="aside = editorElement ? 'editor' : ''">
         {{ $pgettext('editing interface', 'Editor') }}
       </v-tab>
+    </template>
+    <template #tab-content>
       <v-tab
         value="content"
         :class="{ changed: dirty.content, error: hasContentError, conflict: hasContentConflict }"
@@ -770,6 +778,8 @@ export default {
       >
         {{ $gettext('Content') }}
       </v-tab>
+    </template>
+    <template #tab-page>
       <v-tab
         value="page"
         :class="{ changed: dirty.page, error: hasPageError, conflict: hasPageConflict }"
@@ -780,7 +790,7 @@ export default {
     </template>
 
     <template #windows>
-      <v-window-item v-if="app.urlpage" value="editor">
+      <v-window-item v-if="'editor' in tabs" value="editor">
         <PageDetailEditor
           ref="editor"
           :aside-visible="aside === 'editor' && drawer.aside"

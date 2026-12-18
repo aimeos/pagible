@@ -26,14 +26,14 @@ class Plugin
     /**
      * Registered top-level navigation panels indexed by key.
      *
-     * @var array<string, array<string, string>>
+     * @var array<string, array<string, int|string>>
      */
     private static array $panels = [];
 
     /**
      * Registered editor sub-panels indexed by host and key.
      *
-     * @var array<string, array<string, array<string, string>>>
+     * @var array<string, array<string, array<string, int|string>>>
      */
     private static array $subpanels = [];
 
@@ -47,8 +47,8 @@ class Plugin
      * @param bool $versioned TRUE to add the file versions to the component and catalog URLs
      * @return array{
      *   i18n: array<string, string>,
-     *   panels: array<string, array<string, string>>,
-     *   subpanels: array<string, array<string, array<string, string>>>
+     *   panels: array<string, array<string, int|string>>,
+     *   subpanels: array<string, array<string, array<string, int|string>>>
      * }
      */
     public static function all( bool $versioned = false ) : array
@@ -112,9 +112,12 @@ class Plugin
      * element or file editor and inherits the host view's permission. An optional "permission"
      * additionally restricts a sub-panel to users with that permission. An "i18n" context
      * without registered catalog adds the catalog from "/vendor/cms/<i18n>/i18n/".
+     * An optional non-negative integer "position" sorts the panel by weight between the built-in
+     * navigation panels or editor tabs (weights listed in the README, "Admin Extensions"),
+     * panels without position are appended in registration order.
      *
      * @param string $key Panel key, e.g. "products" or "page:settings"
-     * @param array<string, string> $definition Definition with "label", "component" and optional "icon"/"i18n"/"permission"
+     * @param array{label: string, component: string, icon?: string, i18n?: string, permission?: string, position?: int|null} $definition Definition with "label", "component" and optional "icon"/"i18n"/"permission"/"position"
      * @throws \InvalidArgumentException If the key, definition or component URL is invalid
      * @throws \LogicException If the key is already registered
      */
@@ -130,10 +133,26 @@ class Plugin
             self::i18n( $definition['i18n'] );
         }
 
-        if( strpos( $key, ':' ) === false ) {
-            self::panel( $key, $definition );
+        if( isset( $definition['position'] ) && ( !is_int( $definition['position'] ) || $definition['position'] < 0 ) ) {
+            throw new \InvalidArgumentException( "Plugin '$key' requires a non-negative integer 'position'" );
+        }
+
+        $toplevel = strpos( $key, ':' ) === false;
+
+        // optional values which are missing or empty strings are left out of the entry
+        $panel = array_filter( [
+            'label' => $definition['label'],
+            'permission' => $definition['permission'] ?? null,
+            'component' => $definition['component'],
+            'icon' => $toplevel ? $definition['icon'] ?? null : null,
+            'i18n' => $definition['i18n'] ?? null,
+            'position' => $definition['position'] ?? null,
+        ], fn( $value ) => $value !== null && $value !== '' );
+
+        if( $toplevel ) {
+            self::panel( $key, $panel );
         } else {
-            self::subpanel( $key, $definition );
+            self::subpanel( $key, $panel );
         }
     }
 
@@ -162,32 +181,18 @@ class Plugin
      * Registers a top-level navigation panel.
      *
      * @param string $key Panel key matching "[a-z0-9_-]+"
-     * @param array<string, string> $definition Panel definition
-     * @throws \InvalidArgumentException If the key or required fields are invalid
+     * @param array<string, int|string> $panel Panel entry
+     * @throws \InvalidArgumentException If the key or the permission is invalid
      * @throws \LogicException If the key is already registered
      */
-    private static function panel( string $key, array $definition ) : void
+    private static function panel( string $key, array $panel ) : void
     {
         if( !preg_match( '/^[a-z0-9_-]+$/', $key ) ) {
             throw new \InvalidArgumentException( "Invalid plugin key '$key'" );
         }
 
-        if( empty( $definition['permission'] ) ) {
+        if( !isset( $panel['permission'] ) ) {
             throw new \InvalidArgumentException( "Plugin '$key' requires a 'permission'" );
-        }
-
-        $panel = [
-            'label' => $definition['label'],
-            'permission' => $definition['permission'],
-            'component' => $definition['component'],
-        ];
-
-        if( !empty( $definition['icon'] ) ) {
-            $panel['icon'] = $definition['icon'];
-        }
-
-        if( isset( $definition['i18n'] ) ) {
-            $panel['i18n'] = $definition['i18n'];
         }
 
         self::add( self::$panels, $key, $panel, "Plugin '$key' is already registered" );
@@ -198,30 +203,17 @@ class Plugin
      * Registers an editor sub-panel.
      *
      * @param string $key Sub-panel key like "page:settings"
-     * @param array<string, string> $definition Sub-panel definition
+     * @param array<string, int|string> $panel Sub-panel entry
      * @throws \InvalidArgumentException If the host or key is invalid
      * @throws \LogicException If the key is already registered
      */
-    private static function subpanel( string $key, array $definition ) : void
+    private static function subpanel( string $key, array $panel ) : void
     {
         if( !preg_match( '/^(page|element|file):[a-z0-9_-]+$/', $key ) ) {
             throw new \InvalidArgumentException( "Invalid sub-panel key '$key'" );
         }
 
         [$host, $name] = explode( ':', $key, 2 );
-
-        $panel = [
-            'label' => $definition['label'],
-            'component' => $definition['component'],
-        ];
-
-        if( isset( $definition['i18n'] ) ) {
-            $panel['i18n'] = $definition['i18n'];
-        }
-
-        if( !empty( $definition['permission'] ) ) {
-            $panel['permission'] = $definition['permission'];
-        }
 
         self::$subpanels[$host] ??= [];
         self::add( self::$subpanels[$host], $name, $panel, "Plugin '$key' is already registered" );

@@ -187,6 +187,18 @@ describe('PageDetail', () => {
     cy.contains('.v-tab', 'Settings').should('exist')
   })
 
+  it('orders plugin sub-panels between the built-in tabs by position', () => {
+    mountDetail({ 'page:metrics': true }, {}, {}, {
+      last: { label: 'Last', component: { template: '<div />' } },
+      first: { label: 'First', position: 0, component: { template: '<div />' } },
+      between: { label: 'Between', position: 250, component: { template: '<div />' } },
+      same: { label: 'Same', position: 200, component: { template: '<div />' } },
+    })
+    cy.get('.detail-tabs .v-tab').then((tabs) => {
+      expect([...tabs].map((tab) => tab.innerText.trim())).to.deep.equal(['First', 'Editor', 'Content', 'Same', 'Between', 'Page', 'Last'])
+    })
+  })
+
   it('hides plugin sub-panels without their permission', () => {
     mountDetail({}, {}, {}, subpanels)
     cy.contains('.v-tab', 'Metrics').should('not.exist')
