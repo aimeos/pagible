@@ -13,9 +13,9 @@ import logger from './log'
 import { confirm } from './modal'
 import router, { addPluginRoutes } from './routes'
 import { connect } from './session'
-import { useMessageStore } from './stores'
+import { useMessageStore, useUserStore } from './stores'
 import { flushOnHide } from './stores/setting'
-import { pageUrl } from './urls'
+import { fileurl, pageUrl } from './urls'
 import vuetify from './vuetify'
 import App from './App.vue'
 
@@ -78,7 +78,9 @@ app
 
 // Expose host services to plugin panels and sub-panels.
 app.provide('apollo', apolloClient)
+app.provide('can', (action) => useUserStore(pinia).can(action))
 app.provide('confirm', confirm)
+app.provide('fileUrl', fileurl)
 app.provide('messages', useMessageStore(pinia))
 app.provide('pageUrl', pageUrl)
 

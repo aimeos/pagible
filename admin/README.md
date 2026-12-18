@@ -135,10 +135,14 @@ The admin injects these shared objects into all extension components:
 | Injection | Description |
 |-----------|-------------|
 | `apollo` | Shared Apollo GraphQL client |
+| `can` | Checks the permissions of the signed-in user like the admin, `can('page:save')` or `can(['page:save', 'page:add'])` for any of them |
 | `confirm` | Purge confirmation, `await confirm.purge([{ name, info }], hint)` resolves to `true` if confirmed |
+| `fileUrl` | Builds the URL of a public or private file for the admin, `fileUrl(file, path = null)` returns the URL of the original or of the given preview path |
 | `messages` | Snackbar message store |
 | `pageUrl` | Builds the frontend URL of a page, `pageUrl(page, absolute = false)` uses the `domain` and `path` of the page |
 | `pluginAside` | Adds the filter sidebar to top-level panels, `null` in editor sub-panels |
+
+To open the editors of the admin, use the route names `page:detail`, `file:detail` and `element:detail`, e.g. `this.$router.push({ name: 'page:detail', params: { id } })`.
 
 `pluginAside(content, defaults)` shows the filter sidebar of the core list views together with its toggle button in the app bar. `content` is a function returning the filter groups, so translated labels stay up to date, and `defaults` contains the initial filter values used on reset. It returns the reactive filter, which the admin stores per user:
 

@@ -40,6 +40,28 @@ describe('Images', () => {
     cy.get('.add').should('exist')
   })
 
+  it('previews videos and offers videos of the media library if videos are accepted', () => {
+    mountImages({
+      config: { accept: 'image/*,video/*' },
+      modelValue: [{ id: '1', type: 'file' }, { id: '3', type: 'file' }],
+      assets: { ...imageAssets, '3': { disk: 'public', id: '3', name: 'c.mp4', path: '/files/c.mp4', mime: 'video/mp4', previews: {} } },
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ImagesField).vm
+      expect(vm.profile.filter.mime).to.include('video/mp4')
+      expect(vm.profile.mime).to.equal('')
+    })
+    cy.get('.image-preview video').should('have.length', 1)
+    cy.get('.image-preview .video-badge').should('have.length', 1)
+  })
+
+  it('offers only images of the media library by default', () => {
+    mountImages().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ImagesField).vm
+      expect(vm.profile.filter.mime).not.to.include('video/mp4')
+      expect(vm.profile.mime).to.equal('image/')
+    })
+  })
+
   it('shows upload button', () => {
     mountImages()
     cy.get('.add button.btn-upload').should('exist')
