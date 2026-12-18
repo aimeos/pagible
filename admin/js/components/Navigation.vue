@@ -28,6 +28,18 @@ export default {
     }
   },
 
+  watch: {
+    // a single panel needs no navigation, it's closed unless the user opened or closed it before
+    'panels.length': {
+      immediate: true,
+      handler(num) {
+        if (num < 2 && this.drawer.nav === null) {
+          this.drawer.nav = false
+        }
+      }
+    }
+  },
+
   methods: {
     toggle() {
       if (this.mobile) {
