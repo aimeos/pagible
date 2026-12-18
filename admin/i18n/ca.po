@@ -441,6 +441,24 @@ msgstr "Error en enregistrar l'àudio"
 msgid "Dictate"
 msgstr "Dicta"
 
+msgid "Change language"
+msgstr "Canvia l'idioma"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Language of the content"
+msgstr "Idioma del contingut"
+
+msgid "Change tag"
+msgstr "Canvia l'etiqueta"
+
+msgid "File tag"
+msgstr "Etiqueta del fitxer"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Identificador intern per agrupar fitxers, p. ex. per campanya"
+
 msgid "Edit properties"
 msgstr "Edita les propietats"
 
@@ -448,12 +466,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Aplica les propietats seleccionades a %{num} entrada."
 msgstr[1] "Aplica les propietats seleccionades a %{num} entrades."
-
-msgid "Language"
-msgstr "Idioma"
-
-msgid "Language of the content"
-msgstr "Idioma del contingut"
 
 msgid "Apply"
 msgstr "Aplica"
@@ -1083,9 +1095,6 @@ msgstr "Tipus de pàgina"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Plantilla del tema que defineix el disseny de la pàgina"
-
-msgid "Change tag"
-msgstr "Canvia l'etiqueta"
 
 msgid "Page tag"
 msgstr "Etiqueta de la pàgina"

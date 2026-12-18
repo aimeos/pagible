@@ -629,9 +629,9 @@ export const flatList = {
       if (!this.user.can(`${this.type}:save`)) return this.messages.denied()
 
       const ids = list.map((item) => item.id)
-      const lang = await ask(EditBulkDialog, { count: ids.length })
+      const input = await ask(EditBulkDialog, { count: ids.length, type: this.type })
 
-      if (lang) return this.save(lang, ids, !item)
+      if (input) return this.save(input, ids, !item)
     },
 
     // the cached result is also evicted by changes made elsewhere, e.g. by uploading files in a field;
@@ -725,8 +725,8 @@ export const flatList = {
       return this.search(true)
     },
 
-    // saves the language of the items, "uncheck" unchecks all items afterwards, otherwise the checked ones stay checked
-    save(lang, ids, uncheck = false) {
+    // saves the properties of the items, "uncheck" unchecks all items afterwards, otherwise the checked ones stay checked
+    save(input, ids, uncheck = false) {
       if (!this.user.can(`${this.type}:save`)) return this.messages.denied()
 
       const selected = uncheck ? null : new Set(this.checked)
@@ -736,7 +736,7 @@ export const flatList = {
           mutation: mutation('bulk', this.type),
           variables: {
             id: ids,
-            input: { lang }
+            input
           }
         })
         .then(() => {
@@ -748,7 +748,7 @@ export const flatList = {
           })
         })
         .catch((error) => {
-          this.messages.error(this.failed('save'), error, ids, lang)
+          this.messages.error(this.failed('save'), error, ids, input)
         })
     },
 

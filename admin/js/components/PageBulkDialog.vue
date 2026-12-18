@@ -5,7 +5,7 @@ import { VSelect } from 'vuetify/components/VSelect'
 import { VTextField } from 'vuetify/components/VTextField'
 import CmsDialog from './Dialog.vue'
 import { useAppStore, useMessageStore, useSchemaStore } from '../stores'
-import { domain, MAX_FIELD_LENGTH } from '../rules'
+import { domain, MAX_FIELD_LENGTH, MAX_TAG } from '../rules'
 import { CACHE_MINUTES, cacheItems, localeItems, statusItems } from '../options'
 import { pageBulk } from '../pages'
 
@@ -80,7 +80,7 @@ export default {
         select('type', this.$gettext('Change page type'), this.$gettext('Page type'),
           this.$gettext('Template of the theme which defines the page layout'), this.typeItems),
         text('tag', this.$gettext('Change tag'), this.$gettext('Page tag'),
-          this.$gettext('Internal identifier to find the page in templates, e.g. blog'), 30),
+          this.$gettext('Internal identifier to find the page in templates, e.g. blog'), MAX_TAG),
         this.app.multidomain && text('domain', this.$gettext('Change domain'), this.$gettext('Domain'),
           this.$gettext('Domain the page is available at, e.g. example.com'), MAX_FIELD_LENGTH, { rules: this.domainRules, hideDetails: false })
       ].filter(Boolean)

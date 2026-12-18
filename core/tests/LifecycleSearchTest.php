@@ -105,6 +105,22 @@ class LifecycleSearchTest extends CoreTestAbstract
     }
 
 
+    public function testFileTagIsVersionedPublishedAndIndexed(): void
+    {
+        $tag = '0193f5a2-7c1e-7b3a-9f4d-2c8e6a1b5d70';
+        $file = File::query()->where( 'mime', 'image/jpeg' )->firstOrFail();
+
+        $file = Files::save( (string) $file->id, ['tag' => $tag], $this->user, $file->latest_id );
+
+        $this->assertSame( $tag, $file->latest->data->tag );
+        $this->assertSame( $tag, $this->engine->document( File::class )['tag'] ?? null );
+
+        Files::publishMany( [(string) $file->id], $this->user );
+
+        $this->assertSame( $tag, File::findOrFail( $file->id )->tag );
+    }
+
+
     public function testPublishIndexesPublishedVersionsSynchronously(): void
     {
         $file = File::query()->where( 'mime', 'image/jpeg' )->firstOrFail();

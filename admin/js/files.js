@@ -18,6 +18,7 @@ export const FILE_FIELDS = gql`
     lang
     mime
     name
+    tag
     path
     previews
     description

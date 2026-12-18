@@ -48,7 +48,7 @@ class SavePage extends Tool
         'config.*.files' => 'present|array',
         'config.*.files.*' => 'string|max:36',
         'to' => 'string|max:255',
-        'tag' => 'string|max:30',
+        'tag' => 'string|max:40',
         'theme' => 'string|max:30',
         'type' => 'string|max:30',
         'domain' => 'string|max:255',

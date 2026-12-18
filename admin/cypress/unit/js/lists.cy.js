@@ -416,7 +416,7 @@ describe('flatList', () => {
       return Promise.resolve(vm.items)
     })
 
-    return methods.save.call(vm, 'de', ['3']).then(() => {
+    return methods.save.call(vm, { lang: 'de' }, ['3']).then(() => {
       expect([...vm.checked]).to.deep.equal(['2'])
     })
   })
@@ -429,7 +429,7 @@ describe('flatList', () => {
       search: cy.stub().resolves([])
     })
 
-    return methods.save.call(vm, 'de', ['1', '2'], true).then(() => {
+    return methods.save.call(vm, { lang: 'de' }, ['1', '2'], true).then(() => {
       expect(vm.$apollo.mutate.firstCall.args[0].variables).to.deep.equal({ id: ['1', '2'], input: { lang: 'de' } })
       expect(vm.checked.size).to.equal(0)
     })
@@ -439,7 +439,7 @@ describe('flatList', () => {
     const can = cy.stub().returns(false)
     const vm = list({ user: { can }, $apollo: { mutate: cy.stub() } })
 
-    methods.save.call(vm, 'de', ['1'])
+    methods.save.call(vm, { lang: 'de' }, ['1'])
 
     expect(can).to.have.been.calledOnceWith('file:save')
     expect(vm.messages.denied).to.have.been.calledOnce
@@ -451,11 +451,23 @@ describe('flatList', () => {
     const editing = methods.edit.call(vm, [{ id: '1' }, { id: '2' }])
 
     expect(modal.component).to.equal(EditBulkDialog)
-    expect(modal.props).to.deep.equal({ count: 2 })
-    close('de')
+    expect(modal.props).to.deep.equal({ count: 2, type: 'file' })
+    close({ lang: 'de' })
 
     return editing.then(() => {
-      expect(vm.save).to.have.been.calledOnceWith('de', ['1', '2'], true)
+      expect(vm.save).to.have.been.calledOnceWith({ lang: 'de' }, ['1', '2'], true)
+    })
+  })
+
+  it('saves the tag of the items', () => {
+    const vm = list({ save: cy.stub().resolves() })
+    const editing = methods.edit.call(vm, [{ id: '1' }])
+
+    expect(modal.props).to.deep.equal({ count: 1, type: 'file' })
+    close({ tag: 'deck-1' })
+
+    return editing.then(() => {
+      expect(vm.save).to.have.been.calledOnceWith({ tag: 'deck-1' }, ['1'], true)
     })
   })
 

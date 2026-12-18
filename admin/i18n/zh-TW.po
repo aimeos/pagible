@@ -435,18 +435,30 @@ msgstr "錄音時發生錯誤"
 msgid "Dictate"
 msgstr "語音輸入"
 
-msgid "Edit properties"
-msgstr "編輯屬性"
-
-msgid "Apply the selected properties to %{num} entry."
-msgid_plural "Apply the selected properties to %{num} entries."
-msgstr[0] "將選取的屬性套用至 %{num} 個項目。"
+msgid "Change language"
+msgstr "變更語言"
 
 msgid "Language"
 msgstr "語言"
 
 msgid "Language of the content"
 msgstr "內容的語言"
+
+msgid "Change tag"
+msgstr "變更標籤"
+
+msgid "File tag"
+msgstr "檔案標籤"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "用於將檔案分組的內部識別碼，例如依行銷活動"
+
+msgid "Edit properties"
+msgstr "編輯屬性"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "將選取的屬性套用至 %{num} 個項目。"
 
 msgid "Apply"
 msgstr "套用"
@@ -1050,9 +1062,6 @@ msgstr "頁面類型"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "定義頁面版面配置的主題範本"
-
-msgid "Change tag"
-msgstr "變更標籤"
 
 msgid "Page tag"
 msgstr "頁面標籤"

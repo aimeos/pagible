@@ -440,6 +440,24 @@ msgstr "Грешка при снимању звука"
 msgid "Dictate"
 msgstr "Диктирај"
 
+msgid "Change language"
+msgstr "Промени језик"
+
+msgid "Language"
+msgstr "Језик"
+
+msgid "Language of the content"
+msgstr "Језик садржаја"
+
+msgid "Change tag"
+msgstr "Промени ознаку"
+
+msgid "File tag"
+msgstr "Ознака датотеке"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Интерни идентификатор за груписање датотека, нпр. по кампањи"
+
 msgid "Edit properties"
 msgstr "Уреди својства"
 
@@ -448,12 +466,6 @@ msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Примени изабрана својства на %{num} унос."
 msgstr[1] "Примени изабрана својства на %{num} уноса."
 msgstr[2] "Примени изабрана својства на %{num} уноса."
-
-msgid "Language"
-msgstr "Језик"
-
-msgid "Language of the content"
-msgstr "Језик садржаја"
 
 msgid "Apply"
 msgstr "Примени"
@@ -1087,9 +1099,6 @@ msgstr "Тип странице"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Шаблон теме који одређује распоред странице"
-
-msgid "Change tag"
-msgstr "Промени ознаку"
 
 msgid "Page tag"
 msgstr "Ознака странице"

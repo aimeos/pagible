@@ -443,6 +443,24 @@ msgstr "Error al grabar audio"
 msgid "Dictate"
 msgstr "Dictar"
 
+msgid "Change language"
+msgstr "Cambiar idioma"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Language of the content"
+msgstr "Idioma del contenido"
+
+msgid "Change tag"
+msgstr "Cambiar etiqueta"
+
+msgid "File tag"
+msgstr "Etiqueta del archivo"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Identificador interno para agrupar archivos, p. ej. por campaña"
+
 msgid "Edit properties"
 msgstr "Editar propiedades"
 
@@ -450,12 +468,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Aplicar las propiedades seleccionadas a %{num} entrada."
 msgstr[1] "Aplicar las propiedades seleccionadas a %{num} entradas."
-
-msgid "Language"
-msgstr "Idioma"
-
-msgid "Language of the content"
-msgstr "Idioma del contenido"
 
 msgid "Apply"
 msgstr "Aplicar"
@@ -1087,9 +1099,6 @@ msgstr "Tipo de página"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Plantilla del tema que define el diseño de la página"
-
-msgid "Change tag"
-msgstr "Cambiar etiqueta"
 
 msgid "Page tag"
 msgstr "Etiqueta de página"

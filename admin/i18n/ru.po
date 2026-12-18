@@ -448,6 +448,24 @@ msgstr "Ошибка при записи звука"
 msgid "Dictate"
 msgstr "Диктовать"
 
+msgid "Change language"
+msgstr "Изменить язык"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Language of the content"
+msgstr "Язык содержимого"
+
+msgid "Change tag"
+msgstr "Изменить тег"
+
+msgid "File tag"
+msgstr "Тег файла"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Внутренний идентификатор для группировки файлов, например по кампании"
+
 msgid "Edit properties"
 msgstr "Редактировать свойства"
 
@@ -456,12 +474,6 @@ msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Применить выбранные свойства к %{num} записи."
 msgstr[1] "Применить выбранные свойства к %{num} записям."
 msgstr[2] "Применить выбранные свойства к %{num} записям."
-
-msgid "Language"
-msgstr "Язык"
-
-msgid "Language of the content"
-msgstr "Язык содержимого"
 
 msgid "Apply"
 msgstr "Применить"
@@ -1099,9 +1111,6 @@ msgstr "Тип страницы"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Шаблон темы, определяющий макет страницы"
-
-msgid "Change tag"
-msgstr "Изменить тег"
 
 msgid "Page tag"
 msgstr "Тег страницы"

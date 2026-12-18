@@ -439,6 +439,24 @@ msgstr "خطا در ضبط صدا"
 msgid "Dictate"
 msgstr "دیکته"
 
+msgid "Change language"
+msgstr "تغییر زبان"
+
+msgid "Language"
+msgstr "زبان"
+
+msgid "Language of the content"
+msgstr "زبان محتوا"
+
+msgid "Change tag"
+msgstr "تغییر برچسب"
+
+msgid "File tag"
+msgstr "برچسب فایل"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "شناسه داخلی برای گروه‌بندی فایل‌ها، مثلاً بر اساس کمپین"
+
 msgid "Edit properties"
 msgstr "ویرایش ویژگی‌ها"
 
@@ -446,12 +464,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "اعمال ویژگی‌های انتخاب‌شده بر %{num} مورد."
 msgstr[1] "اعمال ویژگی‌های انتخاب‌شده بر %{num} مورد."
-
-msgid "Language"
-msgstr "زبان"
-
-msgid "Language of the content"
-msgstr "زبان محتوا"
 
 msgid "Apply"
 msgstr "اعمال"
@@ -1076,9 +1088,6 @@ msgstr "نوع صفحه"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "قالبی از پوسته که چیدمان صفحه را تعیین می‌کند"
-
-msgid "Change tag"
-msgstr "تغییر برچسب"
 
 msgid "Page tag"
 msgstr "برچسب صفحه"

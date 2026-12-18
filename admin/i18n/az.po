@@ -440,6 +440,25 @@ msgstr "Səs yazılarkən xəta baş verdi"
 msgid "Dictate"
 msgstr "Diktə et"
 
+msgid "Change language"
+msgstr "Dili dəyiş"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Language of the content"
+msgstr "Məzmunun dili"
+
+msgid "Change tag"
+msgstr "Teqi dəyiş"
+
+msgid "File tag"
+msgstr "Fayl teqi"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr ""
+"Faylları qruplaşdırmaq üçün daxili identifikator, məs. kampaniyaya görə"
+
 msgid "Edit properties"
 msgstr "Xüsusiyyətləri redaktə et"
 
@@ -447,12 +466,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Seçilmiş xüsusiyyətləri %{num} qeydə tətbiq et."
 msgstr[1] "Seçilmiş xüsusiyyətləri %{num} qeydə tətbiq et."
-
-msgid "Language"
-msgstr "Dil"
-
-msgid "Language of the content"
-msgstr "Məzmunun dili"
 
 msgid "Apply"
 msgstr "Tətbiq et"
@@ -1079,9 +1092,6 @@ msgstr "Səhifə növü"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Səhifə tərtibatını müəyyən edən mövzu şablonu"
-
-msgid "Change tag"
-msgstr "Teqi dəyiş"
 
 msgid "Page tag"
 msgstr "Səhifə teqi"

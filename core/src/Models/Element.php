@@ -160,7 +160,7 @@ class Element extends Base
      */
     public function toSearchableArray(): array
     {
-        return $this->searchableVersion( ['name', 'type', 'data', 'deleted_at', 'latest_id'], 'type' );
+        return $this->searchableVersion( ['name', 'type', 'data', 'deleted_at', 'latest_id'], ['type'] );
     }
 
 

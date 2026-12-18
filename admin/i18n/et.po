@@ -439,6 +439,24 @@ msgstr "Viga heli salvestamisel"
 msgid "Dictate"
 msgstr "Dikteeri"
 
+msgid "Change language"
+msgstr "Muuda keelt"
+
+msgid "Language"
+msgstr "Keel"
+
+msgid "Language of the content"
+msgstr "Sisu keel"
+
+msgid "Change tag"
+msgstr "Muuda silti"
+
+msgid "File tag"
+msgstr "Faili silt"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Sisemine identifikaator failide rühmitamiseks, nt kampaania järgi"
+
 msgid "Edit properties"
 msgstr "Muuda omadusi"
 
@@ -446,12 +464,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Rakenda valitud omadused %{num} kirjele."
 msgstr[1] "Rakenda valitud omadused %{num} kirjele."
-
-msgid "Language"
-msgstr "Keel"
-
-msgid "Language of the content"
-msgstr "Sisu keel"
 
 msgid "Apply"
 msgstr "Rakenda"
@@ -1074,9 +1086,6 @@ msgstr "Lehekülje tüüp"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Teema mall, mis määrab lehekülje paigutuse"
-
-msgid "Change tag"
-msgstr "Muuda silti"
 
 msgid "Page tag"
 msgstr "Lehekülje silt"

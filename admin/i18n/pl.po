@@ -445,6 +445,24 @@ msgstr "Błąd nagrywania dźwięku"
 msgid "Dictate"
 msgstr "Dyktuj"
 
+msgid "Change language"
+msgstr "Zmień język"
+
+msgid "Language"
+msgstr "Język"
+
+msgid "Language of the content"
+msgstr "Język treści"
+
+msgid "Change tag"
+msgstr "Zmień tag"
+
+msgid "File tag"
+msgstr "Tag pliku"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Wewnętrzny identyfikator do grupowania plików, np. według kampanii"
+
 msgid "Edit properties"
 msgstr "Edytuj właściwości"
 
@@ -453,12 +471,6 @@ msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Zastosuj wybrane właściwości do %{num} wpisu."
 msgstr[1] "Zastosuj wybrane właściwości do %{num} wpisów."
 msgstr[2] "Zastosuj wybrane właściwości do %{num} wpisów."
-
-msgid "Language"
-msgstr "Język"
-
-msgid "Language of the content"
-msgstr "Język treści"
 
 msgid "Apply"
 msgstr "Zastosuj"
@@ -1096,9 +1108,6 @@ msgstr "Typ strony"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Szablon motywu określający układ strony"
-
-msgid "Change tag"
-msgstr "Zmień tag"
 
 msgid "Page tag"
 msgstr "Tag strony"

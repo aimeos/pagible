@@ -443,6 +443,24 @@ msgstr "Σφάλμα εγγραφής ήχου"
 msgid "Dictate"
 msgstr "Υπαγόρευση"
 
+msgid "Change language"
+msgstr "Αλλαγή γλώσσας"
+
+msgid "Language"
+msgstr "Γλώσσα"
+
+msgid "Language of the content"
+msgstr "Γλώσσα του περιεχομένου"
+
+msgid "Change tag"
+msgstr "Αλλαγή ετικέτας"
+
+msgid "File tag"
+msgstr "Ετικέτα αρχείου"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Εσωτερικό αναγνωριστικό για την ομαδοποίηση αρχείων, π.χ. ανά καμπάνια"
+
 msgid "Edit properties"
 msgstr "Επεξεργασία ιδιοτήτων"
 
@@ -450,12 +468,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Εφαρμογή των επιλεγμένων ιδιοτήτων σε %{num} καταχώρηση."
 msgstr[1] "Εφαρμογή των επιλεγμένων ιδιοτήτων σε %{num} καταχωρήσεις."
-
-msgid "Language"
-msgstr "Γλώσσα"
-
-msgid "Language of the content"
-msgstr "Γλώσσα του περιεχομένου"
 
 msgid "Apply"
 msgstr "Εφαρμογή"
@@ -1090,9 +1102,6 @@ msgstr "Τύπος σελίδας"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Πρότυπο του θέματος που καθορίζει τη διάταξη της σελίδας"
-
-msgid "Change tag"
-msgstr "Αλλαγή ετικέτας"
 
 msgid "Page tag"
 msgstr "Ετικέτα σελίδας"

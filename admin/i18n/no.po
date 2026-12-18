@@ -440,6 +440,24 @@ msgstr "Feil ved lydopptak"
 msgid "Dictate"
 msgstr "Dikter"
 
+msgid "Change language"
+msgstr "Endre språk"
+
+msgid "Language"
+msgstr "Språk"
+
+msgid "Language of the content"
+msgstr "Språk for innholdet"
+
+msgid "Change tag"
+msgstr "Bytt tagg"
+
+msgid "File tag"
+msgstr "Filtagg"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Intern identifikator for å gruppere filer, f.eks. etter kampanje"
+
 msgid "Edit properties"
 msgstr "Rediger egenskaper"
 
@@ -447,12 +465,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Bruk de valgte egenskapene til %{num} oppføring."
 msgstr[1] "Bruk de valgte egenskapene til %{num} oppføringer."
-
-msgid "Language"
-msgstr "Språk"
-
-msgid "Language of the content"
-msgstr "Språk for innholdet"
 
 msgid "Apply"
 msgstr "Bruk"
@@ -1071,9 +1083,6 @@ msgstr "Sidetype"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Temaets mal som definerer sidens layout"
-
-msgid "Change tag"
-msgstr "Bytt tagg"
 
 msgid "Page tag"
 msgstr "Sidetagg"

@@ -279,7 +279,7 @@ return new class extends Migration
             $table->string( 'title' );
             $table->string( 'type', 30 );
             $table->string( 'theme', 30 );
-            $table->string( 'tag', 30 );
+            $table->string( 'tag', 40 );
             $table->smallInteger( 'cache' );
             $table->smallInteger( 'status' );
             $table->json( 'meta' );

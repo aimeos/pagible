@@ -444,6 +444,24 @@ msgstr "Napaka pri snemanju zvoka"
 msgid "Dictate"
 msgstr "Narekuj"
 
+msgid "Change language"
+msgstr "Spremeni jezik"
+
+msgid "Language"
+msgstr "Jezik"
+
+msgid "Language of the content"
+msgstr "Jezik vsebine"
+
+msgid "Change tag"
+msgstr "Spremeni oznako"
+
+msgid "File tag"
+msgstr "Oznaka datoteke"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Interni identifikator za združevanje datotek, npr. po kampanji"
+
 msgid "Edit properties"
 msgstr "Uredi lastnosti"
 
@@ -453,12 +471,6 @@ msgstr[0] "Uporabi izbrane lastnosti za %{num} vnos."
 msgstr[1] "Uporabi izbrane lastnosti za %{num} vnosa."
 msgstr[2] "Uporabi izbrane lastnosti za %{num} vnose."
 msgstr[3] "Uporabi izbrane lastnosti za %{num} vnosov."
-
-msgid "Language"
-msgstr "Jezik"
-
-msgid "Language of the content"
-msgstr "Jezik vsebine"
 
 msgid "Apply"
 msgstr "Uporabi"
@@ -1102,9 +1114,6 @@ msgstr "Vrsta strani"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Predloga teme, ki določa postavitev strani"
-
-msgid "Change tag"
-msgstr "Spremeni oznako"
 
 msgid "Page tag"
 msgstr "Oznaka strani"

@@ -65,6 +65,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                 lang
                 mime
                 name
+                tag
                 path
                 previews
                 description
@@ -125,6 +126,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                     lang
                     mime
                     name
+                    tag
                     path
                     previews
                     description
@@ -283,6 +285,55 @@ class GraphqlFileTest extends GraphqlTestAbstract
 
         $response->assertJsonPath( 'data.files', null );
         $this->assertNotEmpty( $response->json( 'errors' ) );
+    }
+
+
+    public function testFilesTag()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+        $file->forceFill( ['tag' => 'published-tag'] )->saveQuietly();
+
+        // the saved tag is only stored in the draft version until the file is published
+        $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!) {
+                saveFile(id: $id, input: {tag: "campaign-2026"}) {
+                    id
+                }
+            }
+        ', ['id' => $file->id] )->assertJsonPath( 'data.saveFile.id', $file->id );
+
+        $query = 'query($tag: String) {
+            files(filter: {tag: $tag}) {
+                data {
+                    id
+                }
+            }
+        }';
+
+        $this->actingAs( $this->user )->graphQL( $query, ['tag' => 'campaign-2026'] )
+            ->assertJsonPath( 'data.files.data', [['id' => $file->id]] );
+
+        $this->actingAs( $this->user )->graphQL( $query, ['tag' => 'published-tag'] )
+            ->assertJsonPath( 'data.files.data', [] );
+    }
+
+
+    public function testSaveFileRejectsLongTag()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+
+        $response = $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!, $tag: String) {
+                saveFile(id: $id, input: {tag: $tag}) {
+                    id
+                }
+            }
+        ', ['id' => $file->id, 'tag' => str_repeat( 'a', 41 )] );
+
+        $response->assertJsonPath( 'data.saveFile', null );
+        $this->assertNotEmpty( $response->json( 'errors' ) );
+        // the rejected save doesn't create a new version
+        $this->assertSame( $file->latest_id, File::findOrFail( $file->id )->latest_id );
     }
 
 
@@ -514,6 +565,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                         transcription: "{\"en\": \"Test file transcription\"}"
                         description: "{\"en\": \"Test file description\"}"
                         name: "test file"
+                        tag: "0193f5a2-7c1e-7b3a-9f4d-2c8e6a1b5d70"
                         lang: "en-GB"
                     }, preview: $preview) {
                         id
@@ -552,6 +604,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
             'mime' => 'image/jpeg',
             'lang' => 'en-GB',
             'name' => 'test file',
+            'tag' => '0193f5a2-7c1e-7b3a-9f4d-2c8e6a1b5d70',
             'path' => $file->path,
             'previews' => (array) ( $file->latest?->data?->previews ?? [] ),
             'scheduled' => 0,
@@ -614,6 +667,34 @@ class GraphqlFileTest extends GraphqlTestAbstract
             $this->assertEquals( 'de', $fresh->latest->lang );
             $this->assertFalse( (bool) $fresh->latest->published );
             $this->assertEquals( $fresh->latest_id, $latest[$file->id] );
+        }
+    }
+
+
+    public function testBulkFileTag()
+    {
+        $files = File::get();
+        $ids = $files->map( fn( $file ) => '"' . $file->id . '"' )->implode( ', ' );
+        $langs = $files->mapWithKeys( fn( $file ) => [$file->id => $file->latest?->lang] );
+
+        $response = $this->actingAs( $this->user )->graphQL( '
+            mutation {
+                bulkFile(id: [' . $ids . '], input: { tag: "campaign-2026" }) {
+                    ids
+                    failed
+                }
+            }
+        ' );
+
+        $response->assertJsonCount( $files->count(), 'data.bulkFile.ids' );
+        $this->assertSame( 0, $response->json( 'data.bulkFile.failed' ) );
+
+        foreach( $files as $file )
+        {
+            $fresh = File::findOrFail( $file->id );
+            $this->assertEquals( 'campaign-2026', $fresh->latest->data->tag );
+            // properties which are not passed stay unchanged
+            $this->assertEquals( $langs[$file->id], $fresh->latest->lang );
         }
     }
 

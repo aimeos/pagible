@@ -448,6 +448,24 @@ msgstr "Eroare la înregistrarea audio"
 msgid "Dictate"
 msgstr "Dictați"
 
+msgid "Change language"
+msgstr "Schimbă limba"
+
+msgid "Language"
+msgstr "Limba"
+
+msgid "Language of the content"
+msgstr "Limba conținutului"
+
+msgid "Change tag"
+msgstr "Schimbați eticheta"
+
+msgid "File tag"
+msgstr "Etichetă de fișier"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Identificator intern pentru gruparea fișierelor, de ex. după campanie"
+
 msgid "Edit properties"
 msgstr "Editați proprietățile"
 
@@ -456,12 +474,6 @@ msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Aplicați proprietățile selectate la %{num} intrare."
 msgstr[1] "Aplicați proprietățile selectate la %{num} intrări."
 msgstr[2] "Aplicați proprietățile selectate la %{num} de intrări."
-
-msgid "Language"
-msgstr "Limba"
-
-msgid "Language of the content"
-msgstr "Limba conținutului"
 
 msgid "Apply"
 msgstr "Aplicați"
@@ -1099,9 +1111,6 @@ msgstr "Tipul paginii"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Șablonul temei care definește aspectul paginii"
-
-msgid "Change tag"
-msgstr "Schimbați eticheta"
 
 msgid "Page tag"
 msgstr "Etichetă de pagină"

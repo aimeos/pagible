@@ -180,7 +180,7 @@ extend type Query {
     @find
 
   "Get available files"
-  files(filter: FileFilter, sort: _ @orderBy(columns: ["id", "latest_id", "name", "mime", "lang", "editor", "byversions_count"]), publish: Publish, trashed: Trashed): [File!]
+  files(filter: FileFilter, sort: _ @orderBy(columns: ["id", "latest_id", "name", "tag", "mime", "lang", "editor", "byversions_count"]), publish: Publish, trashed: Trashed): [File!]
     @paginate(resolver: "\\Aimeos\\Cms\\GraphQL\\Query@files", defaultCount: 100)
     @guard @cmsPermission(action: "file:view") @throttle(name: "cms-graphql")
 }
@@ -737,6 +737,9 @@ type File {
   "Descriptive name of the file"
   name: String
 
+  "Tag name to identify a file, e.g. to group files by campaign, deck or import batch"
+  tag: String
+
   "Description of the file in different languages with ISO language code as key"
   description: JSON
 
@@ -799,6 +802,9 @@ input FileFilter {
   "Descriptive name of the stored files"
   name: String
 
+  "Tag name to identify a file, e.g. to group files by campaign, deck or import batch"
+  tag: String
+
   "Name of the last user who added, updated or deleted the files"
   editor: String
 
@@ -812,6 +818,9 @@ input FileInput {
 
   "Descriptive name of the stored file"
   name: String
+
+  "Tag name to identify a file, e.g. to group files by campaign, deck or import batch"
+  tag: String
 
   "URL or relative path within the storage of the file"
   path: String

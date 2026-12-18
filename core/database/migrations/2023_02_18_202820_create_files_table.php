@@ -35,6 +35,7 @@ return new class extends Migration
             $table->string('mime', 100);
             $table->string('lang', 5)->nullable();
             $table->string('name');
+            $table->string('tag', 40)->default('');
             $table->string('path');
             $table->json('previews');
             $table->json('description');
@@ -45,6 +46,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['mime', 'tenant_id']);
+            $table->index(['tag', 'tenant_id']);
             $table->index(['deleted_at', 'tenant_id']);
             $table->index(['latest_id']);
             $table->index(['tenant_id', 'id'], 'cms_files_tenant_id_id_index');

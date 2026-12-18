@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  * @property string $mime
  * @property string|null $lang
  * @property string $name
+ * @property string $tag
  * @property string|null $path
  * @property mixed $previews
  * @property \stdClass $description
@@ -60,7 +61,7 @@ class File extends Base
 
     /** @var list<string> Columns for eager-loading file relations */
     public const SELECT_COLUMNS = [
-        'cms_files.id', 'cms_files.tenant_id', 'cms_files.latest_id', 'disk', 'name', 'mime', 'path',
+        'cms_files.id', 'cms_files.tenant_id', 'cms_files.latest_id', 'disk', 'name', 'tag', 'mime', 'path',
         'previews', 'description', 'transcription', 'created_at',
     ];
 
@@ -76,6 +77,7 @@ class File extends Base
         'mime' => '',
         'lang' => null,
         'name' => '',
+        'tag' => '',
         'path' => '',
         'previews' => '{}',
         'description' => '{}',
@@ -91,6 +93,7 @@ class File extends Base
     protected $casts = [
         'disk' => 'string',
         'name' => AsString::class,
+        'tag' => AsString::class,
         'previews' => 'object',
         'description' => 'object',
         'transcription' => 'object',
@@ -106,6 +109,7 @@ class File extends Base
         'description',
         'name',
         'lang',
+        'tag',
     ];
 
     /**
@@ -119,6 +123,7 @@ class File extends Base
         'name',
         'mime',
         'path',
+        'tag',
         'previews',
         'description',
         'transcription',
@@ -139,7 +144,7 @@ class File extends Base
      */
     public function __toString() : string
     {
-        $parts = [$this->name ?? ''];
+        $parts = [$this->tag ?? '', $this->name ?? ''];
 
         foreach( [$this->description, $this->transcription] as $texts ) {
             foreach( (array) $texts as $lang => $value ) {
@@ -279,7 +284,7 @@ class File extends Base
      */
     public function toSearchableArray(): array
     {
-        return $this->searchableVersion( ['name', 'mime', 'description', 'transcription', 'deleted_at', 'latest_id'], 'mime' );
+        return $this->searchableVersion( ['name', 'tag', 'mime', 'description', 'transcription', 'deleted_at', 'latest_id'], ['mime', 'tag'] );
     }
 
 

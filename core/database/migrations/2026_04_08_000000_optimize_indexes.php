@@ -27,7 +27,7 @@ return new class extends Migration
         'status' => 'SMALLINT',
         'cache'  => 'SMALLINT',
         'name'   => 'VARCHAR(255)',
-        'tag'    => 'VARCHAR(30)',
+        'tag'    => 'VARCHAR(40)',
         'to'     => 'VARCHAR(255)',
     ];
 

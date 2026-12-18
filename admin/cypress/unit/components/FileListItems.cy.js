@@ -365,8 +365,8 @@ describe('FileListItems', () => {
 
       const editing = vm.runAction('edit', item)
       expect(modal.component).to.equal(EditBulkDialog)
-      expect(modal.props).to.deep.equal({ count: 1 })
-      close('de')
+      expect(modal.props).to.deep.equal({ count: 1, type: 'file' })
+      close({ lang: 'de' })
 
       return editing.then(() => {
         expect(mutate).to.have.been.calledOnce

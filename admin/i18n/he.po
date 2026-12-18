@@ -437,6 +437,24 @@ msgstr "שגיאה בהקלטת שמע"
 msgid "Dictate"
 msgstr "הכתבה"
 
+msgid "Change language"
+msgstr "שינוי שפה"
+
+msgid "Language"
+msgstr "שפה"
+
+msgid "Language of the content"
+msgstr "שפת התוכן"
+
+msgid "Change tag"
+msgstr "שנה תג"
+
+msgid "File tag"
+msgstr "תג קובץ"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "מזהה פנימי לקיבוץ קבצים, למשל לפי קמפיין"
+
 msgid "Edit properties"
 msgstr "עריכת מאפיינים"
 
@@ -444,12 +462,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "החל את המאפיינים שנבחרו על רשומה אחת."
 msgstr[1] "החל את המאפיינים שנבחרו על %{num} רשומות."
-
-msgid "Language"
-msgstr "שפה"
-
-msgid "Language of the content"
-msgstr "שפת התוכן"
 
 msgid "Apply"
 msgstr "החל"
@@ -1065,9 +1077,6 @@ msgstr "סוג הדף"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "תבנית בערכת הנושא שמגדירה את פריסת הדף"
-
-msgid "Change tag"
-msgstr "שנה תג"
 
 msgid "Page tag"
 msgstr "תג דף"

@@ -442,6 +442,24 @@ msgstr "Hiba a hangfelvételkor"
 msgid "Dictate"
 msgstr "Diktálás"
 
+msgid "Change language"
+msgstr "Nyelv módosítása"
+
+msgid "Language"
+msgstr "Nyelv"
+
+msgid "Language of the content"
+msgstr "A tartalom nyelve"
+
+msgid "Change tag"
+msgstr "Címke módosítása"
+
+msgid "File tag"
+msgstr "Fájlcímke"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Belső azonosító a fájlok csoportosításához, pl. kampány szerint"
+
 msgid "Edit properties"
 msgstr "Tulajdonságok szerkesztése"
 
@@ -449,12 +467,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Alkalmazza a kiválasztott tulajdonságokat %{num} bejegyzésre."
 msgstr[1] "Alkalmazza a kiválasztott tulajdonságokat %{num} bejegyzésre."
-
-msgid "Language"
-msgstr "Nyelv"
-
-msgid "Language of the content"
-msgstr "A tartalom nyelve"
 
 msgid "Apply"
 msgstr "Alkalmaz"
@@ -1084,9 +1096,6 @@ msgstr "Oldaltípus"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "A téma sablonja, amely meghatározza az oldal elrendezését"
-
-msgid "Change tag"
-msgstr "Címke módosítása"
 
 msgid "Page tag"
 msgstr "Oldalcímke"

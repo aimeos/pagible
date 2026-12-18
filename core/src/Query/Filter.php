@@ -64,7 +64,7 @@ class Filter
             $builder->whereIn( 'mime', (array) $filter['mime'] );
         }
 
-        return static::common( $builder, $filter, ['lang', 'editor'] );
+        return static::common( $builder, $filter, ['lang', 'editor', 'tag'] );
     }
 
 

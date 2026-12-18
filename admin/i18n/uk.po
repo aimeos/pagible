@@ -444,6 +444,24 @@ msgstr "Помилка при записі звуку"
 msgid "Dictate"
 msgstr "Диктувати"
 
+msgid "Change language"
+msgstr "Змінити мову"
+
+msgid "Language"
+msgstr "Мова"
+
+msgid "Language of the content"
+msgstr "Мова вмісту"
+
+msgid "Change tag"
+msgstr "Змінити тег"
+
+msgid "File tag"
+msgstr "Тег файлу"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Внутрішній ідентифікатор для групування файлів, наприклад за кампанією"
+
 msgid "Edit properties"
 msgstr "Редагувати властивості"
 
@@ -452,12 +470,6 @@ msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Застосувати вибрані властивості до %{num} запису."
 msgstr[1] "Застосувати вибрані властивості до %{num} записів."
 msgstr[2] "Застосувати вибрані властивості до %{num} записів."
-
-msgid "Language"
-msgstr "Мова"
-
-msgid "Language of the content"
-msgstr "Мова вмісту"
 
 msgid "Apply"
 msgstr "Застосувати"
@@ -1095,9 +1107,6 @@ msgstr "Тип сторінки"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Шаблон теми, який визначає макет сторінки"
-
-msgid "Change tag"
-msgstr "Змінити тег"
 
 msgid "Page tag"
 msgstr "Тег сторінки"

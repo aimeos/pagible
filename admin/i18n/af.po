@@ -442,6 +442,24 @@ msgstr "Kon nie klank opneem nie"
 msgid "Dictate"
 msgstr "Dikteer"
 
+msgid "Change language"
+msgstr "Verander taal"
+
+msgid "Language"
+msgstr "Taal"
+
+msgid "Language of the content"
+msgstr "Taal van die inhoud"
+
+msgid "Change tag"
+msgstr "Verander merker"
+
+msgid "File tag"
+msgstr "Lêermerker"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Interne identifiseerder om lêers te groepeer, bv. volgens veldtog"
+
 msgid "Edit properties"
 msgstr "Wysig eienskappe"
 
@@ -449,12 +467,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Pas die gekose eienskappe op %{num} inskrywing toe."
 msgstr[1] "Pas die gekose eienskappe op %{num} inskrywings toe."
-
-msgid "Language"
-msgstr "Taal"
-
-msgid "Language of the content"
-msgstr "Taal van die inhoud"
 
 msgid "Apply"
 msgstr "Pas toe"
@@ -1076,9 +1088,6 @@ msgstr "Bladsytipe"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Sjabloon van die tema wat die bladsyuitleg bepaal"
-
-msgid "Change tag"
-msgstr "Verander merker"
 
 msgid "Page tag"
 msgstr "Bladsymerker"
