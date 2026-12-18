@@ -436,18 +436,30 @@ msgstr "오디오 녹음 중 오류"
 msgid "Dictate"
 msgstr "받아쓰기"
 
-msgid "Edit properties"
-msgstr "속성 편집"
-
-msgid "Apply the selected properties to %{num} entry."
-msgid_plural "Apply the selected properties to %{num} entries."
-msgstr[0] "선택한 속성을 %{num}개 항목에 적용합니다."
+msgid "Change language"
+msgstr "언어 변경"
 
 msgid "Language"
 msgstr "언어"
 
 msgid "Language of the content"
 msgstr "콘텐츠의 언어"
+
+msgid "Change tag"
+msgstr "태그 변경"
+
+msgid "File tag"
+msgstr "파일 태그"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "파일을 그룹화하기 위한 내부 식별자입니다. 예: 캠페인별"
+
+msgid "Edit properties"
+msgstr "속성 편집"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "선택한 속성을 %{num}개 항목에 적용합니다."
 
 msgid "Apply"
 msgstr "적용"
@@ -1055,9 +1067,6 @@ msgstr "페이지 유형"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "페이지 레이아웃을 정의하는 테마의 템플릿"
-
-msgid "Change tag"
-msgstr "태그 변경"
 
 msgid "Page tag"
 msgstr "페이지 태그"

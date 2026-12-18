@@ -425,6 +425,24 @@ msgstr ""
 msgid "Dictate"
 msgstr ""
 
+msgid "Change language"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Language of the content"
+msgstr ""
+
+msgid "Change tag"
+msgstr ""
+
+msgid "File tag"
+msgstr ""
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr ""
+
 msgid "Edit properties"
 msgstr ""
 
@@ -432,12 +450,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Language"
-msgstr ""
-
-msgid "Language of the content"
-msgstr ""
 
 msgid "Apply"
 msgstr ""
@@ -1049,9 +1061,6 @@ msgid "Page type"
 msgstr ""
 
 msgid "Template of the theme which defines the page layout"
-msgstr ""
-
-msgid "Change tag"
 msgstr ""
 
 msgid "Page tag"

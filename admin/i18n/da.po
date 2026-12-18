@@ -439,6 +439,24 @@ msgstr "Fejl ved optagelse af lyd"
 msgid "Dictate"
 msgstr "Diktér"
 
+msgid "Change language"
+msgstr "Skift sprog"
+
+msgid "Language"
+msgstr "Sprog"
+
+msgid "Language of the content"
+msgstr "Sprog for indholdet"
+
+msgid "Change tag"
+msgstr "Skift tag"
+
+msgid "File tag"
+msgstr "Fil-tag"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Internt id til at gruppere filer, f.eks. efter kampagne"
+
 msgid "Edit properties"
 msgstr "Rediger egenskaber"
 
@@ -446,12 +464,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Anvend de valgte egenskaber på %{num} post."
 msgstr[1] "Anvend de valgte egenskaber på %{num} poster."
-
-msgid "Language"
-msgstr "Sprog"
-
-msgid "Language of the content"
-msgstr "Sprog for indholdet"
 
 msgid "Apply"
 msgstr "Anvend"
@@ -1070,9 +1082,6 @@ msgstr "Sidetype"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Temaets skabelon, der definerer sidens layout"
-
-msgid "Change tag"
-msgstr "Skift tag"
 
 msgid "Page tag"
 msgstr "Side-tag"

@@ -436,18 +436,30 @@ msgstr "កំហុសក្នុងការថតសំឡេង"
 msgid "Dictate"
 msgstr "បញ្ចូលដោយសំឡេង"
 
-msgid "Edit properties"
-msgstr "កែសម្រួលលក្ខណៈសម្បត្តិ"
-
-msgid "Apply the selected properties to %{num} entry."
-msgid_plural "Apply the selected properties to %{num} entries."
-msgstr[0] "អនុវត្តលក្ខណៈសម្បត្តិដែលបានជ្រើសរើសទៅលើធាតុបញ្ចូល %{num}។"
+msgid "Change language"
+msgstr "ប្ដូរភាសា"
 
 msgid "Language"
 msgstr "ភាសា"
 
 msgid "Language of the content"
 msgstr "ភាសានៃមាតិកា"
+
+msgid "Change tag"
+msgstr "ប្តូរស្លាក"
+
+msgid "File tag"
+msgstr "ស្លាកឯកសារ"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "អត្តសញ្ញាណផ្ទៃក្នុងដើម្បីដាក់ឯកសារជាក្រុម ឧ. តាមយុទ្ធនាការ"
+
+msgid "Edit properties"
+msgstr "កែសម្រួលលក្ខណៈសម្បត្តិ"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "អនុវត្តលក្ខណៈសម្បត្តិដែលបានជ្រើសរើសទៅលើធាតុបញ្ចូល %{num}។"
 
 msgid "Apply"
 msgstr "អនុវត្ត"
@@ -1054,9 +1066,6 @@ msgstr "ប្រភេទទំព័រ"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "គំរូនៃរចនាប័ទ្មដែលកំណត់ប្លង់ទំព័រ"
-
-msgid "Change tag"
-msgstr "ប្តូរស្លាក"
 
 msgid "Page tag"
 msgstr "ស្លាកទំព័រ"

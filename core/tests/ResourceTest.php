@@ -1412,7 +1412,7 @@ class ResourceTest extends CoreTestAbstract
             fn() => FileResource::bulk( [$file->id], ['lang' => 'zh-Hant-TW-x'], $this->user ),
             fn() => Pages::add( ['lang' => 'en', 'name' => 'A', 'title' => $long, 'path' => 'res-' . Utils::uid()], $this->user ),
             fn() => Pages::save( $page->id, ['status' => 32768], $this->user ),
-            fn() => Pages::bulk( [$page->id], ['tag' => str_repeat( 'a', 31 )], $this->user ),
+            fn() => Pages::bulk( [$page->id], ['tag' => str_repeat( 'a', 41 )], $this->user ),
         ];
 
         foreach( $calls as $idx => $call )

@@ -443,6 +443,24 @@ msgstr "خطأ في تسجيل الصوت"
 msgid "Dictate"
 msgstr "إملاء"
 
+msgid "Change language"
+msgstr "تغيير اللغة"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Language of the content"
+msgstr "لغة المحتوى"
+
+msgid "Change tag"
+msgstr "تغيير العلامة"
+
+msgid "File tag"
+msgstr "علامة الملف"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "معرّف داخلي لتجميع الملفات، مثلاً حسب الحملة"
+
 msgid "Edit properties"
 msgstr "تعديل الخصائص"
 
@@ -454,12 +472,6 @@ msgstr[2] "قم بتطبيق الخصائص المحددة على %{num} من ا
 msgstr[3] "قم بتطبيق الخصائص المحددة على %{num} من الإدخالات."
 msgstr[4] "قم بتطبيق الخصائص المحددة على %{num} من الإدخالات."
 msgstr[5] "قم بتطبيق الخصائص المحددة على %{num} من الإدخالات."
-
-msgid "Language"
-msgstr "اللغة"
-
-msgid "Language of the content"
-msgstr "لغة المحتوى"
 
 msgid "Apply"
 msgstr "تطبيق"
@@ -1116,9 +1128,6 @@ msgstr "نوع الصفحة"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "نموذج داخل القالب يحدد تخطيط الصفحة"
-
-msgid "Change tag"
-msgstr "تغيير العلامة"
 
 msgid "Page tag"
 msgstr "علامة الصفحة"

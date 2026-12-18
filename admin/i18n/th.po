@@ -435,18 +435,30 @@ msgstr "เกิดข้อผิดพลาดในการบันทึ
 msgid "Dictate"
 msgstr "พิมพ์ด้วยเสียง"
 
-msgid "Edit properties"
-msgstr "แก้ไขคุณสมบัติ"
-
-msgid "Apply the selected properties to %{num} entry."
-msgid_plural "Apply the selected properties to %{num} entries."
-msgstr[0] "ใช้คุณสมบัติที่เลือกกับ %{num} รายการ"
+msgid "Change language"
+msgstr "เปลี่ยนภาษา"
 
 msgid "Language"
 msgstr "ภาษา"
 
 msgid "Language of the content"
 msgstr "ภาษาของเนื้อหา"
+
+msgid "Change tag"
+msgstr "เปลี่ยนแท็ก"
+
+msgid "File tag"
+msgstr "แท็กของไฟล์"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "ตัวระบุภายในสำหรับจัดกลุ่มไฟล์ เช่น ตามแคมเปญ"
+
+msgid "Edit properties"
+msgstr "แก้ไขคุณสมบัติ"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "ใช้คุณสมบัติที่เลือกกับ %{num} รายการ"
 
 msgid "Apply"
 msgstr "ใช้"
@@ -1052,9 +1064,6 @@ msgstr "ประเภทของหน้า"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "เทมเพลตของธีมที่กำหนดโครงร่างของหน้า"
-
-msgid "Change tag"
-msgstr "เปลี่ยนแท็ก"
 
 msgid "Page tag"
 msgstr "แท็กของหน้า"

@@ -39,7 +39,7 @@ return new class extends Migration
             $table->string('title');
             $table->string('domain');
             $table->string('lang', 5);
-            $table->string('tag', 30);
+            $table->string('tag', 40);
             $table->string('type', 30);
             $table->string('theme', 30);
             $table->smallInteger('cache');

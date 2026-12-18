@@ -75,6 +75,7 @@ class Presenter
             'id' => $item->id,
             'latest_id' => $item->latest_id,
             'name' => $data['name'] ?? $item->name ?? '',
+            'tag' => $data['tag'] ?? $item->tag ?? '',
             'mime' => $data['mime'] ?? $item->mime ?? '',
             'path' => $data['path'] ?? $item->path ?? '',
         ];

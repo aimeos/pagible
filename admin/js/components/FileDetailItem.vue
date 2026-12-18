@@ -11,6 +11,7 @@ import { useUserStore, useLanguageStore, useMessageStore } from '../stores'
 import { mdiContentCopy } from '@mdi/js'
 import { copyText } from '../clipboard'
 import { relocateFiles } from '../files'
+import { MAX_TAG } from '../rules'
 import { fileurl } from '../urls'
 
 const FileDetailItemImage = defineAsyncComponent(() => import('./FileDetailItemImage.vue'))
@@ -45,6 +46,7 @@ export default {
       languages: useLanguageStore(),
       messages: useMessageStore(),
       copyText,
+      MAX_TAG,
       mdiContentCopy
     }
   },
@@ -133,6 +135,19 @@ export default {
         permission="file:save"
         @patch="$emit('patch', $event)"
       />
+      <v-row>
+        <v-col cols="12" md="6">
+          <v-text-field
+            :readonly="readonly"
+            :modelValue="item.tag"
+            @update:modelValue="$emit('patch', { tag: $event })"
+            variant="underlined"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('File tag'), hint: $gettext('Internal identifier to group files, e.g. by campaign') })"
+            :maxlength="MAX_TAG"
+            :counter="MAX_TAG"
+          ></v-text-field>
+        </v-col>
+      </v-row>
       <v-row>
         <v-col cols="12" class="file-url-col">
           <a :href="url" target="_blank" rel="noopener noreferrer" class="file-url">{{ url }}</a>

@@ -611,10 +611,10 @@ abstract class Base extends Model
      * Returns the searchable data of the item and its latest version.
      *
      * @param array<string> $attrs Attributes whose changes require reindexing
-     * @param string $field Version data field which is indexed under the same name
+     * @param array<string> $fields Version data fields which are indexed under the same names
      * @return array<string, mixed> Searchable data or empty if no indexed attribute has changed
      */
-    protected function searchableVersion( array $attrs, string $field ) : array
+    protected function searchableVersion( array $attrs, array $fields ) : array
     {
         if( !empty( $this->getChanges() ) && !$this->wasChanged( $attrs ) ) {
             return [];
@@ -628,7 +628,7 @@ abstract class Base extends Model
             'tenant_id' => $this->tenant_id ?? '',
             'lang' => $version?->lang,
             'editor' => $version->editor ?? '',
-            $field => $version?->data->{$field} ?? '',
+            ...array_map( fn( $field ) => $version?->data->{$field} ?? '', array_combine( $fields, $fields ) ),
             'published' => (bool) ( $version->published ?? false ),
             'scheduled' => (int) ( $version?->data->scheduled ?? 0 ),
         ];

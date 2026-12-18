@@ -21,7 +21,7 @@ use Laravel\Scout\Builder;
 #[IsReadOnly]
 #[Name('search-files')]
 #[Title('Search files by keyword')]
-#[Description('Lists and searches media files. Optional: term (full-text search), mime, lang, trashed, publish, editor. Without term, returns all matching files. Returns up to 25 results.')]
+#[Description('Lists and searches media files. Optional: term (full-text search), mime, lang, tag, trashed, publish, editor. Without term, returns all matching files. Returns up to 25 results.')]
 class SearchFiles extends SearchTool
 {
     protected const MODEL = File::class;
@@ -31,7 +31,8 @@ class SearchFiles extends SearchTool
     protected const RULES = [
         'term' => 'string|max:255',
         'mime' => 'string|max:50',
-        'lang' => 'nullable|string|max:10',
+        'lang' => SaveFile::RULES['lang'],
+        'tag' => SaveFile::RULES['tag'],
     ] + parent::FILTERS;
 
 
@@ -75,6 +76,8 @@ class SearchFiles extends SearchTool
                 ->description('Filter by MIME type prefix, e.g., "image" for all images, "video" for all videos.'),
             'lang' => $schema->string()
                 ->description('Filter by ISO language code, e.g., "en" or "de".'),
+            'tag' => $schema->string()
+                ->description('Filter by exact file tag, e.g., a campaign, deck or import batch ID.'),
             ...$this->filters( $schema ),
         ];
     }

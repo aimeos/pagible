@@ -17,6 +17,7 @@ const baseItem = {
   path: 'images/photo.jpg',
   mime: 'image/jpeg',
   lang: 'en',
+  tag: 'deck-1',
   previews: {},
   description: {},
   transcription: {},

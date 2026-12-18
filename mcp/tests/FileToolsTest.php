@@ -141,6 +141,31 @@ class FileToolsTest extends McpTestAbstract
     }
 
 
+    public function testAddFileTagAndSearchByTag()
+    {
+        Http::fake([
+            'https://example.com/*' => Http::response( 'plain text content', 200 ),
+        ]);
+
+        $tag = '0193f5a2-7c1e-7b3a-9f4d-2c8e6a1b5d70';
+
+        CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\AddFile::class, [
+            'url' => 'https://example.com/slide.txt',
+            'name' => 'Tagged slide',
+            'tag' => $tag,
+        ] )->assertOk()->assertSee( [$tag] );
+
+        $file = File::where( 'name', 'Tagged slide' )->firstOrFail();
+        $this->assertSame( $tag, $file->tag );
+        $this->assertSame( $tag, $file->latest->data->tag );
+
+        $response = CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\SearchFiles::class, [
+            'tag' => $tag,
+        ] );
+        $response->assertOk()->assertSee( ['Tagged slide'] )->assertDontSee( ['Test image'] );
+    }
+
+
     public function testAddFileContent()
     {
         Storage::fake( 'public' );

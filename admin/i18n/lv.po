@@ -443,6 +443,24 @@ msgstr "Kļūda, ierakstot audio"
 msgid "Dictate"
 msgstr "Diktēt"
 
+msgid "Change language"
+msgstr "Mainīt valodu"
+
+msgid "Language"
+msgstr "Valoda"
+
+msgid "Language of the content"
+msgstr "Satura valoda"
+
+msgid "Change tag"
+msgstr "Mainīt birku"
+
+msgid "File tag"
+msgstr "Faila birka"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Iekšējais identifikators failu grupēšanai, piemēram, pēc kampaņas"
+
 msgid "Edit properties"
 msgstr "Rediģēt rekvizītus"
 
@@ -451,12 +469,6 @@ msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Lietot atlasītos rekvizītus %{num} ierakstam."
 msgstr[1] "Lietot atlasītos rekvizītus %{num} ierakstiem."
 msgstr[2] "Lietot atlasītos rekvizītus %{num} ierakstiem."
-
-msgid "Language"
-msgstr "Valoda"
-
-msgid "Language of the content"
-msgstr "Satura valoda"
 
 msgid "Apply"
 msgstr "Lietot"
@@ -1092,9 +1104,6 @@ msgstr "Lapas tips"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Tēmas veidne, kas nosaka lapas izkārtojumu"
-
-msgid "Change tag"
-msgstr "Mainīt birku"
 
 msgid "Page tag"
 msgstr "Lapas birka"

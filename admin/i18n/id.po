@@ -438,18 +438,30 @@ msgstr "Kesalahan merekam audio"
 msgid "Dictate"
 msgstr "Dikte"
 
-msgid "Edit properties"
-msgstr "Edit properti"
-
-msgid "Apply the selected properties to %{num} entry."
-msgid_plural "Apply the selected properties to %{num} entries."
-msgstr[0] "Terapkan properti yang dipilih ke %{num} entri."
+msgid "Change language"
+msgstr "Ubah bahasa"
 
 msgid "Language"
 msgstr "Bahasa"
 
 msgid "Language of the content"
 msgstr "Bahasa konten"
+
+msgid "Change tag"
+msgstr "Ubah tag"
+
+msgid "File tag"
+msgstr "Tag file"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Pengenal internal untuk mengelompokkan file, mis. berdasarkan kampanye"
+
+msgid "Edit properties"
+msgstr "Edit properti"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "Terapkan properti yang dipilih ke %{num} entri."
 
 msgid "Apply"
 msgstr "Terapkan"
@@ -1064,9 +1076,6 @@ msgstr "Jenis halaman"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Template tema yang menentukan tata letak halaman"
-
-msgid "Change tag"
-msgstr "Ubah tag"
 
 msgid "Page tag"
 msgstr "Tag halaman"

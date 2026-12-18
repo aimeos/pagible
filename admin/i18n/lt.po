@@ -444,6 +444,24 @@ msgstr "Klaida įrašant garsą"
 msgid "Dictate"
 msgstr "Diktuoti"
 
+msgid "Change language"
+msgstr "Keisti kalbą"
+
+msgid "Language"
+msgstr "Kalba"
+
+msgid "Language of the content"
+msgstr "Turinio kalba"
+
+msgid "Change tag"
+msgstr "Keisti žymą"
+
+msgid "File tag"
+msgstr "Failo žyma"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Vidinis identifikatorius failams grupuoti, pvz., pagal kampaniją"
+
 msgid "Edit properties"
 msgstr "Redaguoti ypatybes"
 
@@ -452,12 +470,6 @@ msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Taikyti pasirinktas ypatybes %{num} įrašui."
 msgstr[1] "Taikyti pasirinktas ypatybes %{num} įrašams."
 msgstr[2] "Taikyti pasirinktas ypatybes %{num} įrašų."
-
-msgid "Language"
-msgstr "Kalba"
-
-msgid "Language of the content"
-msgstr "Turinio kalba"
 
 msgid "Apply"
 msgstr "Taikyti"
@@ -1094,9 +1106,6 @@ msgstr "Puslapio tipas"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Temos šablonas, apibrėžiantis puslapio išdėstymą"
-
-msgid "Change tag"
-msgstr "Keisti žymą"
 
 msgid "Page tag"
 msgstr "Puslapio žyma"

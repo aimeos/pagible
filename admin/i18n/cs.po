@@ -440,6 +440,24 @@ msgstr "Chyba při nahrávání zvuku"
 msgid "Dictate"
 msgstr "Diktovat"
 
+msgid "Change language"
+msgstr "Změnit jazyk"
+
+msgid "Language"
+msgstr "Jazyk"
+
+msgid "Language of the content"
+msgstr "Jazyk obsahu"
+
+msgid "Change tag"
+msgstr "Změnit značku"
+
+msgid "File tag"
+msgstr "Značka souboru"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Interní identifikátor pro seskupení souborů, např. podle kampaně"
+
 msgid "Edit properties"
 msgstr "Upravit vlastnosti"
 
@@ -448,12 +466,6 @@ msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Použít vybrané vlastnosti na %{num} položku."
 msgstr[1] "Použít vybrané vlastnosti na %{num} položky."
 msgstr[2] "Použít vybrané vlastnosti na %{num} položek."
-
-msgid "Language"
-msgstr "Jazyk"
-
-msgid "Language of the content"
-msgstr "Jazyk obsahu"
 
 msgid "Apply"
 msgstr "Použít"
@@ -1085,9 +1097,6 @@ msgstr "Typ stránky"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Šablona motivu, která určuje rozvržení stránky"
-
-msgid "Change tag"
-msgstr "Změnit značku"
 
 msgid "Page tag"
 msgstr "Značka stránky"

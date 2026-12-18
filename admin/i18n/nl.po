@@ -442,6 +442,24 @@ msgstr "Fout bij het opnemen van audio"
 msgid "Dictate"
 msgstr "Dicteren"
 
+msgid "Change language"
+msgstr "Taal wijzigen"
+
+msgid "Language"
+msgstr "Taal"
+
+msgid "Language of the content"
+msgstr "Taal van de inhoud"
+
+msgid "Change tag"
+msgstr "Tag wijzigen"
+
+msgid "File tag"
+msgstr "Bestandstag"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Interne identificatie om bestanden te groeperen, bijv. per campagne"
+
 msgid "Edit properties"
 msgstr "Eigenschappen bewerken"
 
@@ -449,12 +467,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Pas de geselecteerde eigenschappen toe op %{num} item."
 msgstr[1] "Pas de geselecteerde eigenschappen toe op %{num} items."
-
-msgid "Language"
-msgstr "Taal"
-
-msgid "Language of the content"
-msgstr "Taal van de inhoud"
 
 msgid "Apply"
 msgstr "Toepassen"
@@ -1087,9 +1099,6 @@ msgstr "Paginatype"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Sjabloon van het thema dat de paginalay-out bepaalt"
-
-msgid "Change tag"
-msgstr "Tag wijzigen"
 
 msgid "Page tag"
 msgstr "Paginatag"

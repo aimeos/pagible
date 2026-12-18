@@ -435,18 +435,30 @@ msgstr "录音时出错"
 msgid "Dictate"
 msgstr "语音输入"
 
-msgid "Edit properties"
-msgstr "编辑属性"
-
-msgid "Apply the selected properties to %{num} entry."
-msgid_plural "Apply the selected properties to %{num} entries."
-msgstr[0] "将所选属性应用到 %{num} 个条目。"
+msgid "Change language"
+msgstr "更改语言"
 
 msgid "Language"
 msgstr "语言"
 
 msgid "Language of the content"
 msgstr "内容的语言"
+
+msgid "Change tag"
+msgstr "更改标签"
+
+msgid "File tag"
+msgstr "文件标签"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "用于对文件分组的内部标识符，例如按营销活动"
+
+msgid "Edit properties"
+msgstr "编辑属性"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "将所选属性应用到 %{num} 个条目。"
 
 msgid "Apply"
 msgstr "应用"
@@ -1049,9 +1061,6 @@ msgstr "页面类型"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "定义页面布局的主题模板"
-
-msgid "Change tag"
-msgstr "更改标签"
 
 msgid "Page tag"
 msgstr "页面标签"

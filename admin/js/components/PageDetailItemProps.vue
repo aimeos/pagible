@@ -2,7 +2,7 @@
 
 <script>
 import gql from 'graphql-tag'
-import { domain, MAX_FIELD_LENGTH } from '../rules'
+import { domain, MAX_FIELD_LENGTH, MAX_TAG } from '../rules'
 import { useAppStore, useMessageStore, useUserStore, useSchemaStore } from '../stores'
 import { cacheItems, localeItems, statusItems } from '../options'
 import { debounce, INPUT_DELAY, latest, REQUEST_DELAY, slugify } from '../utils'
@@ -38,7 +38,7 @@ export default {
     const app = useAppStore()
     const messages = useMessageStore()
 
-    return { app, messages, user, schemas, slugify, localeItems, cacheItems: cacheItems(), statusItems: statusItems(), MAX_FIELD_LENGTH }
+    return { app, messages, user, schemas, slugify, localeItems, cacheItems: cacheItems(), statusItems: statusItems(), MAX_FIELD_LENGTH, MAX_TAG }
   },
 
   created() {
@@ -319,8 +319,8 @@ export default {
             :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Page tag'), hint: $gettext('Internal identifier to find the page in templates, e.g. blog') })"
             @update:modelValue="update('tag', $event)"
             variant="underlined"
-            maxlength="30"
-            counter="30"
+            :maxlength="MAX_TAG"
+            :counter="MAX_TAG"
           ></v-text-field>
           <v-select
             ref="cache"

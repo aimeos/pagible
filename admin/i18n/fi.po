@@ -439,6 +439,24 @@ msgstr "Virhe äänen tallentamisessa"
 msgid "Dictate"
 msgstr "Sanele"
 
+msgid "Change language"
+msgstr "Vaihda kieli"
+
+msgid "Language"
+msgstr "Kieli"
+
+msgid "Language of the content"
+msgstr "Sisällön kieli"
+
+msgid "Change tag"
+msgstr "Vaihda tunniste"
+
+msgid "File tag"
+msgstr "Tiedoston tunniste"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Sisäinen tunniste tiedostojen ryhmittelyyn, esim. kampanjan mukaan"
+
 msgid "Edit properties"
 msgstr "Muokkaa ominaisuuksia"
 
@@ -446,12 +464,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Käytä valittuja ominaisuuksia %{num} merkintään."
 msgstr[1] "Käytä valittuja ominaisuuksia %{num} merkintään."
-
-msgid "Language"
-msgstr "Kieli"
-
-msgid "Language of the content"
-msgstr "Sisällön kieli"
 
 msgid "Apply"
 msgstr "Käytä"
@@ -1078,9 +1090,6 @@ msgstr "Sivun tyyppi"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Teeman malli, joka määrittää sivun asettelun"
-
-msgid "Change tag"
-msgstr "Vaihda tunniste"
 
 msgid "Page tag"
 msgstr "Sivun tunniste"

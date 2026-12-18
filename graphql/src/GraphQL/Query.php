@@ -62,7 +62,7 @@ final class Query
         ?ResolveInfo $resolveInfo = null ) : LengthAwarePaginator
     {
         $filter = $args['filter'] ?? [];
-        $available = ['disk', 'lang', 'name', 'mime', 'path', 'previews', 'description', 'transcription', 'editor',
+        $available = ['disk', 'lang', 'name', 'tag', 'mime', 'path', 'previews', 'description', 'transcription', 'editor',
             'created_at', 'updated_at', 'deleted_at'];
         $fields = $resolveInfo
             ? (array) ( $resolveInfo->getFieldSelection( 1 )['data'] ?? [] )
@@ -86,7 +86,7 @@ final class Query
 
         Filter::files( $search, $filter + $args );
 
-        $allowed = ['id', 'latest_id', 'name', 'mime', 'lang', 'editor', 'byversions_count'];
+        $allowed = ['id', 'latest_id', 'name', 'tag', 'mime', 'lang', 'editor', 'byversions_count'];
         return $this->paginate( $search, $args, $allowed, 'id', 'desc' );
     }
 

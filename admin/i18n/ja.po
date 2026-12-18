@@ -436,18 +436,30 @@ msgstr "録音エラー"
 msgid "Dictate"
 msgstr "ディクテーション"
 
-msgid "Edit properties"
-msgstr "プロパティを編集"
-
-msgid "Apply the selected properties to %{num} entry."
-msgid_plural "Apply the selected properties to %{num} entries."
-msgstr[0] "選択したプロパティを %{num} エントリに適用します。"
+msgid "Change language"
+msgstr "言語を変更"
 
 msgid "Language"
 msgstr "言語"
 
 msgid "Language of the content"
 msgstr "コンテンツの言語"
+
+msgid "Change tag"
+msgstr "タグを変更する"
+
+msgid "File tag"
+msgstr "ファイルタグ"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "ファイルをグループ化するための内部識別子。例: キャンペーン別"
+
+msgid "Edit properties"
+msgstr "プロパティを編集"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "選択したプロパティを %{num} エントリに適用します。"
 
 msgid "Apply"
 msgstr "適用"
@@ -1057,9 +1069,6 @@ msgstr "ページタイプ"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "ページレイアウトを定義するテーマのテンプレート"
-
-msgid "Change tag"
-msgstr "タグを変更する"
 
 msgid "Page tag"
 msgstr "ページタグ"

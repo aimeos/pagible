@@ -19,12 +19,22 @@ use Laravel\Mcp\Request;
 
 #[Name('save-file')]
 #[Title('Save file metadata or content')]
-#[Description('Saves the name, description, language, or content of an existing media file. Pass "url" or "content" to replace the file itself. Creates a new draft version. Returns the updated file as a JSON object.')]
+#[Description('Saves the name, tag, description, language, or content of an existing media file. Pass "url" or "content" to replace the file itself. Creates a new draft version. Returns the updated file as a JSON object.')]
 class SaveFile extends Tool
 {
     use Concerns\Upload;
 
     protected const PERMISSIONS = ['file:save'];
+
+    /**
+     * Validation rules shared with add-file and search-files.
+     */
+    public const RULES = [
+        'name' => 'string|max:255',
+        'lang' => 'nullable|string|max:10',
+        'tag' => 'string|max:40',
+        'description' => 'array',
+    ];
 
 
     /**
@@ -34,9 +44,7 @@ class SaveFile extends Tool
     {
         $v = $request->validate([
             'id' => 'required|string|max:36',
-            'name' => 'string|max:255',
-            'lang' => 'nullable|string|max:10',
-            'description' => 'array',
+            ...self::RULES,
             'latest_id' => 'required|string|max:36',
             'url' => 'prohibits:content|string|max:500|url:http,https',
             'content' => 'string|max:8388608',
@@ -76,6 +84,8 @@ class SaveFile extends Tool
                 ->description( 'New display name for the file.' ),
             'lang' => $schema->string()
                 ->description( 'ISO language code for the file, e.g., "en" or "de".' ),
+            'tag' => $schema->string()
+                ->description( 'Tag to identify and group files, e.g. a campaign, deck or import batch ID.' ),
             'description' => $schema->object()
                 ->description( 'Multilingual description object, e.g., {"en": "A sunset photo", "de": "Ein Sonnenuntergangsfoto"}. Used as alt text for images.' ),
             'url' => $schema->string()

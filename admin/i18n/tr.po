@@ -439,6 +439,24 @@ msgstr "Ses kaydedilirken hata oluştu"
 msgid "Dictate"
 msgstr "Dikte et"
 
+msgid "Change language"
+msgstr "Dili değiştir"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Language of the content"
+msgstr "İçeriğin dili"
+
+msgid "Change tag"
+msgstr "Etiketi değiştir"
+
+msgid "File tag"
+msgstr "Dosya etiketi"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Dosyaları gruplamak için dahili tanımlayıcı, örn. kampanyaya göre"
+
 msgid "Edit properties"
 msgstr "Özellikleri düzenle"
 
@@ -446,12 +464,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Seçilen özellikleri %{num} kayda uygulayın."
 msgstr[1] "Seçilen özellikleri %{num} kayda uygulayın."
-
-msgid "Language"
-msgstr "Dil"
-
-msgid "Language of the content"
-msgstr "İçeriğin dili"
 
 msgid "Apply"
 msgstr "Uygula"
@@ -1082,9 +1094,6 @@ msgstr "Sayfa türü"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Sayfa düzenini tanımlayan tema şablonu"
-
-msgid "Change tag"
-msgstr "Etiketi değiştir"
 
 msgid "Page tag"
 msgstr "Sayfa etiketi"

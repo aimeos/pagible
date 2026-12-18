@@ -40,16 +40,14 @@ class AddFile extends Tool
             'url' => 'required_without:content|prohibits:content|string|max:500|url:http,https',
             'content' => 'string|max:8388608',
             'disk' => 'sometimes|string|in:public,private',
-            'name' => 'string|max:255',
-            'lang' => 'nullable|string|max:10',
-            'description' => 'array',
+            ...SaveFile::RULES,
         ], [
             'url.required_without' => 'You must specify the URL of the file to add, e.g., "https://example.com/image.jpg", or its base64 encoded content.',
             'content.max' => 'The file content must not exceed 8 MB, pass a URL instead.',
             'url.url' => 'The URL must be a valid "http" or "https" URL.',
         ] );
 
-        $values = array_intersect_key( $v, array_flip( ['name', 'lang', 'description'] ) );
+        $values = array_intersect_key( $v, array_flip( ['name', 'lang', 'tag', 'description'] ) );
         $file = $this->upload( $v, fn( ?UploadedFile $upload ) => Files::add( $upload ?? $v['url'], $values, $request->user(), $v['disk'] ?? null ) );
 
         return Response::structured( Presenter::item( $file ) );
@@ -75,6 +73,8 @@ class AddFile extends Tool
                 ->description('Display name for the file. If omitted, the URL or "file" is used as the name.'),
             'lang' => $schema->string()
                 ->description('ISO language code, e.g., "en" or "de".'),
+            'tag' => $schema->string()
+                ->description('Tag to identify and group files, e.g. a campaign, deck or import batch ID.'),
             'description' => $schema->object()
                 ->description('Multilingual description object, e.g., {"en": "A sunset photo", "de": "Ein Sonnenuntergangsfoto"}. Used as alt text for images.'),
         ];

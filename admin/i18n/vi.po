@@ -437,18 +437,30 @@ msgstr "Lỗi khi ghi âm"
 msgid "Dictate"
 msgstr "Đọc chính tả"
 
-msgid "Edit properties"
-msgstr "Chỉnh sửa thuộc tính"
-
-msgid "Apply the selected properties to %{num} entry."
-msgid_plural "Apply the selected properties to %{num} entries."
-msgstr[0] "Áp dụng các thuộc tính đã chọn cho %{num} mục."
+msgid "Change language"
+msgstr "Đổi ngôn ngữ"
 
 msgid "Language"
 msgstr "Ngôn ngữ"
 
 msgid "Language of the content"
 msgstr "Ngôn ngữ của nội dung"
+
+msgid "Change tag"
+msgstr "Thay đổi thẻ"
+
+msgid "File tag"
+msgstr "Thẻ tệp"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Mã định danh nội bộ để nhóm tệp, ví dụ theo chiến dịch"
+
+msgid "Edit properties"
+msgstr "Chỉnh sửa thuộc tính"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "Áp dụng các thuộc tính đã chọn cho %{num} mục."
 
 msgid "Apply"
 msgstr "Áp dụng"
@@ -1063,9 +1075,6 @@ msgstr "Loại trang"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Mẫu của giao diện xác định bố cục trang"
-
-msgid "Change tag"
-msgstr "Thay đổi thẻ"
 
 msgid "Page tag"
 msgstr "Thẻ trang"

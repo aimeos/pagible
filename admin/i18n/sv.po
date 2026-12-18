@@ -438,6 +438,24 @@ msgstr "Fel vid ljudinspelning"
 msgid "Dictate"
 msgstr "Diktera"
 
+msgid "Change language"
+msgstr "Ändra språk"
+
+msgid "Language"
+msgstr "Språk"
+
+msgid "Language of the content"
+msgstr "Språk för innehållet"
+
+msgid "Change tag"
+msgstr "Byt tagg"
+
+msgid "File tag"
+msgstr "Filens tagg"
+
+msgid "Internal identifier to group files, e.g. by campaign"
+msgstr "Internt id för att gruppera filer, t.ex. efter kampanj"
+
 msgid "Edit properties"
 msgstr "Redigera egenskaper"
 
@@ -445,12 +463,6 @@ msgid "Apply the selected properties to %{num} entry."
 msgid_plural "Apply the selected properties to %{num} entries."
 msgstr[0] "Tillämpa de valda egenskaperna på %{num} post."
 msgstr[1] "Tillämpa de valda egenskaperna på %{num} poster."
-
-msgid "Language"
-msgstr "Språk"
-
-msgid "Language of the content"
-msgstr "Språk för innehållet"
 
 msgid "Apply"
 msgstr "Tillämpa"
@@ -1069,9 +1081,6 @@ msgstr "Sidtyp"
 
 msgid "Template of the theme which defines the page layout"
 msgstr "Temats mall som definierar sidans layout"
-
-msgid "Change tag"
-msgstr "Byt tagg"
 
 msgid "Page tag"
 msgstr "Sidans tagg"
