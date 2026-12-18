@@ -98,6 +98,7 @@ if( class_exists( Plugin::class ) ) {
         'permission' => 'product:view',
         'icon' => 'M12,2A10,10 0 0,0 2,12 ...', // SVG path data, e.g. from @mdi/js
         'i18n' => 'commerce',
+        'position' => 150, // between Pages and Media
     ] );
 
     // additional tab in the page editor
@@ -105,6 +106,7 @@ if( class_exists( Plugin::class ) ) {
         'label' => 'Products',
         'component' => '/vendor/cms/commerce/page.js',
         'i18n' => 'commerce',
+        'position' => 250, // between Content and Page
     ] );
 }
 ```
@@ -116,6 +118,16 @@ if( class_exists( Plugin::class ) ) {
 | `permission` | Permission required to see the panel; required for top-level panels, sub-panels inherit the permission of the editor and can be restricted further |
 | `icon` | Path data (`d` attribute) of a 24x24 SVG icon for a top-level panel in the navigation, e.g. from `@mdi/js` (optional) |
 | `i18n` | Translation catalog key and gettext context of the panel (optional, see [Translations](#translations)) |
+| `position` | Non-negative integer weight of the panel in the navigation or of the tab in the editor, `0` shows it first. Panels with equal weight or without position (`null`, the default, appends the panel) keep their registration order (optional, see below) |
+
+The built-in panels and editor tabs have these weights:
+
+| Location | Weights |
+|----------|---------|
+| Navigation | Pages `100`, Media `200`, Shared elements `300`, Users `400`, Settings `500` |
+| Page editor | Editor `100`, Content `200`, Page `300` |
+| Element editor | Element `100`, Used by `200` |
+| File editor | File `100`, Used by `200` |
 
 Top-level panel keys consist of `a-z`, `0-9`, `_` and `-` (e.g. `products`) and the panel is shown at `/cmsadmin/<key>`. Sub-panel keys use the editor as prefix: `page:<name>`, `element:<name>` or `file:<name>`. Registering the same key twice with a different definition throws an exception.
 

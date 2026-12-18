@@ -78,6 +78,11 @@ export default {
   },
 
   computed: {
+    // weights of the built-in tabs, see DetailShell
+    tabs() {
+      return { element: 100, refs: 200 }
+    },
+
     changeTargets() {
       return markRaw({ data: this.item })
     }
@@ -149,9 +154,9 @@ export default {
     :assets="assets"
     :label="$gettext('Element')"
     :loading="loading"
-    refs
+    :tabs="tabs"
   >
-    <template #tabs>
+    <template #tab-element>
       <v-tab value="element" :class="{ changed: dirty.element, error: error }">{{
         $gettext('Element')
       }}</v-tab>

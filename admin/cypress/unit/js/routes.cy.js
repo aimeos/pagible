@@ -187,4 +187,21 @@ describe('panels()', () => {
       remove()
     }
   })
+
+  it('sorts the panels by position and appends panels without position', () => {
+    const route = (name, position) => ({ path: '/' + name, name, component: {}, meta: { permission: name, title: name, nav: { position } } })
+    const removes = [
+      router.addRoute(route('last', null)),
+      router.addRoute(route('first', 0)),
+      router.addRoute(route('between', 150)),
+      router.addRoute(route('same', 100))
+    ]
+    useUserStore().me = { permission: { 'page:view': true, 'file:view': true, last: true, first: true, between: true, same: true } }
+
+    try {
+      expect(panels().map((panel) => panel.name)).to.deep.equal(['first', 'page:view', 'same', 'between', 'file:view', 'last'])
+    } finally {
+      removes.forEach((remove) => remove())
+    }
+  })
 })

@@ -1,5 +1,14 @@
 import { isProxy, reactive } from 'vue'
-import { chunked, clone, composing, debounce, formatDate, invalid, latest, stringify, uid } from '../../../js/utils'
+import { byPosition, chunked, clone, composing, debounce, formatDate, invalid, latest, stringify, uid } from '../../../js/utils'
+
+describe('byPosition()', () => {
+  it('sorts by weight with equal weights in order and entries without weight last', () => {
+    const list = [{ id: 'a' }, { id: 'b', position: 200 }, { id: 'c', position: 0 }, { id: 'd', position: 200 }, { id: 'e', position: null }]
+
+    expect(byPosition(list).map((item) => item.id)).to.deep.equal(['c', 'b', 'd', 'a', 'e'])
+    expect(list[0].id).to.equal('a')
+  })
+})
 
 describe('uid()', () => {
   it('returns a string of length 6', () => {

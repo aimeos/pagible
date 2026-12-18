@@ -63,6 +63,15 @@ export function clone(value) {
   return copy
 }
 
+/**
+ * Returns a copy of the list sorted by the "position" weight of the entries, entries without one last
+ * The sort is stable, so entries with equal or no weight keep their order
+ */
+export function byPosition(list) {
+  const weight = (item) => item.position ?? Number.MAX_SAFE_INTEGER
+  return [...list].sort((a, b) => weight(a) - weight(b))
+}
+
 // Delay before server requests triggered by typing (searches, lookups, validation requests)
 export const REQUEST_DELAY = 500
 // Delay before local updates triggered by typing or repeated events

@@ -10,6 +10,7 @@ import { urladmin } from './config'
 import { connectionError, unreachable } from './graphql'
 import gettext, { pluginLabel } from './i18n'
 import { close, dismiss, modal } from './modal'
+import { byPosition } from './utils'
 
 function itemProps() {
   return route => ({ initial: { id: route.params.id } })
@@ -34,7 +35,7 @@ const router = createRouter({
       meta: {
         auth: true,
         title: 'Pages',
-        nav: { icon: mdiFileTree, key: 'p', label: 'Go to pages' }
+        nav: { icon: mdiFileTree, key: 'p', position: 100, label: 'Go to pages' }
       }
     },
     {
@@ -56,7 +57,7 @@ const router = createRouter({
       meta: {
         auth: true,
         title: 'Media',
-        nav: { icon: mdiFolderMultipleImage, key: 'm', label: 'Go to media' }
+        nav: { icon: mdiFolderMultipleImage, key: 'm', position: 200, label: 'Go to media' }
       }
     },
     {
@@ -78,7 +79,7 @@ const router = createRouter({
       meta: {
         auth: true,
         title: 'Shared elements',
-        nav: { icon: mdiShareVariant, key: 'e', label: 'Go to shared elements' }
+        nav: { icon: mdiShareVariant, key: 'e', position: 300, label: 'Go to shared elements' }
       }
     },
     {
@@ -100,7 +101,7 @@ const router = createRouter({
         auth: true,
         permission: ['access:view', 'user:access', 'user:permission', 'user:create'],
         title: 'Users',
-        nav: { icon: mdiKeyVariant, key: 'u', label: 'Go to users' }
+        nav: { icon: mdiKeyVariant, key: 'u', position: 400, label: 'Go to users' }
       }
     },
     {
@@ -110,7 +111,7 @@ const router = createRouter({
       meta: {
         auth: true,
         title: 'Settings',
-        nav: { icon: mdiCogOutline, key: 's', label: 'Go to settings' }
+        nav: { icon: mdiCogOutline, key: 's', position: 500, label: 'Go to settings' }
       }
     }
   ]
@@ -220,19 +221,19 @@ export function addPluginRoutes() {
         permission: panel.permission,
         title: panel.label,
         i18n: panel.i18n,
-        nav: { svg: panel.icon }
+        nav: { svg: panel.icon, position: panel.position }
       }
     })
   }
 }
 
 /**
- * Returns the navigation panels the user may access, the built-in ones first
+ * Returns the navigation panels the user may access, ordered by their "position" weight
+ * Panels without position follow in the order they are added, equal weights keep that order too
  * "key" is the second key after "g" navigating to the panel, plugin panels have none
  */
 export function panels(user = useUserStore()) {
-  // static paths have the same rank, so the routes are kept in the order they are added
-  return router.getRoutes()
+  const list = router.getRoutes()
     .filter((route) => route.meta.nav && user.can(route.meta.permission || route.name))
     .map(({ name, path, meta }) => ({
       ...meta.nav,
@@ -242,6 +243,9 @@ export function panels(user = useUserStore()) {
       label: meta.nav.label ? gettext.$gettext(meta.nav.label) : '',
       title: pluginLabel({ label: meta.title, i18n: meta.i18n })
     }))
+
+  // static paths have the same rank, so the routes are kept in the order they are added for equal weights
+  return byPosition(list)
 }
 
 watch(

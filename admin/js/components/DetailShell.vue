@@ -6,10 +6,16 @@ import DetailAppBar from './DetailAppBar.vue'
 import DetailRefs from './DetailRefs.vue'
 import { pluginLabel } from '../i18n'
 import { usePluginStore, useUserStore } from '../stores'
+import { byPosition } from '../utils'
 
 /**
  * Layout of the page, element and file detail views with the app bar, the tabs including
  * the "Used by" and plugin sub-panels and the aside
+ *
+ * The "tabs" prop maps the values of the built-in tabs to their weights. Each tab is rendered
+ * by the view's "tab-<value>" slot, except "refs" which is the "Used by" tab of the shell.
+ * The plugin sub-panels are placed in between by their "position" weight and sub-panels
+ * without position come last.
  */
 export default {
   components: {
@@ -24,9 +30,9 @@ export default {
     assets: { type: Object, default: () => ({}) },
     label: { type: String, required: true },
     loading: { type: Boolean, default: false },
-    // shows the "Used by" tab
-    refs: { type: Boolean, default: false },
-    tab: { type: String, required: true }
+    tab: { type: String, required: true },
+    // weights of the built-in tabs by value, e.g. { element: 100, refs: 200 }
+    tabs: { type: Object, required: true }
   },
 
   emits: ['update:tab'],
@@ -64,13 +70,40 @@ export default {
     }
   },
 
+  watch: {
+    // dev-only check of the slot contract, a tab without "tab-<value>" slot would silently be missing
+    tabs: {
+      immediate: true,
+      handler(tabs) {
+        if (import.meta.env.DEV) {
+          for (const key of Object.keys(tabs)) {
+            if (key !== 'refs' && !this.$slots['tab-' + key]) {
+              console.warn(`DetailShell: missing slot "tab-${key}" for tab "${key}"`)
+            }
+          }
+        }
+      }
+    }
+  },
+
   computed: {
+    // built-in and plugin tabs ordered by weight
+    ordered() {
+      return byPosition([
+        ...Object.entries(this.tabs).map(([id, position]) => ({ id, position })),
+        ...Object.entries(this.subpanels).map(([id, sp]) => ({ id, sp, position: sp.position }))
+      ])
+    },
+
+    // permitted plugin sub-panels by tab value "ext-<key>"
     subpanels() {
       const subpanels = this.plugins.subpanels[this.bar.type] || {}
 
       // sub-panels with their own permission are only shown if the user has it
       return Object.fromEntries(
-        Object.entries(subpanels).filter(([, sp]) => !sp.permission || this.user.can(sp.permission))
+        Object.entries(subpanels)
+          .filter(([, sp]) => !sp.permission || this.user.can(sp.permission))
+          .map(([key, sp]) => ['ext-' + key, sp])
       )
     }
   }
@@ -95,21 +128,21 @@ export default {
         fixed-tabs
         hide-slider
       >
-        <slot name="tabs" />
-        <v-tab v-if="refs" value="refs">{{ $gettext('Used by') }}</v-tab>
-        <v-tab v-for="(sp, key) in subpanels" :key="key" :value="'ext-' + key">
-          {{ pluginLabel(sp, this) }}
-        </v-tab>
+        <template v-for="tab in ordered" :key="tab.id">
+          <v-tab v-if="tab.sp" :value="tab.id">{{ pluginLabel(tab.sp, this) }}</v-tab>
+          <v-tab v-else-if="tab.id === 'refs'" value="refs">{{ $gettext('Used by') }}</v-tab>
+          <slot v-else :name="'tab-' + tab.id" />
+        </template>
       </v-tabs>
 
       <v-window :model-value="tab" :touch="false">
         <slot name="windows" />
 
-        <v-window-item v-if="refs" value="refs">
+        <v-window-item v-if="'refs' in tabs" value="refs">
           <DetailRefs :item="item" :type="bar.type" />
         </v-window-item>
 
-        <v-window-item v-for="(sp, key) in subpanels" :key="key" :value="'ext-' + key">
+        <v-window-item v-for="(sp, id) in subpanels" :key="id" :value="id">
           <component :is="sp.component" :item="item" :assets="assets" />
         </v-window-item>
       </v-window>
