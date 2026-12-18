@@ -1,6 +1,7 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
+import { mdiPlayCircle } from '@mdi/js'
 import { VueDraggable } from 'vue-draggable-plus'
 import { revokeBlob } from '../files'
 import { moveStep, DRAG_ANIMATION } from '../utils'
@@ -9,7 +10,7 @@ import FileField, { components, profiles, useFileField } from '../filefield'
 /**
  * Configuration:
  * - `hint`: string, description shown below the field while it has focus
- * - `accept`: string, accepted file types for uploads, "image/*" by default
+ * - `accept`: string, accepted file types for uploads, "image/*" by default, "image/*,video/*" also allows videos
  * - `max`: int, maximum number of images allowed
  * - `min`: int, minimum number of images required
  * - `required`: boolean, if true, at least one image is required
@@ -29,7 +30,7 @@ export default {
   },
 
   setup() {
-    return { ...useFileField(), DRAG_ANIMATION, profiles }
+    return { ...useFileField(), DRAG_ANIMATION, mdiPlayCircle }
   },
 
   data() {
@@ -59,6 +60,11 @@ export default {
 
     isPrivate() {
       return this.images.some((item) => item.disk === 'private')
+    },
+
+    // fields accepting videos also offer the videos of the media library
+    profile() {
+      return /video/.test(this.config.accept || '') ? { ...profiles.image, filter: profiles.media.filter, mime: '' } : profiles.image
     }
   },
 
@@ -360,12 +366,23 @@ export default {
         @click="user.can('file:view') && open(item)"
         @keydown="move($event, idx)"
       >
+        <video
+          v-if="item.mime?.startsWith('video/') && !Object.keys(item.previews || {}).length"
+          :src="previewUrl(item) + '#t=0.1'"
+          :aria-label="description(item)"
+          draggable="false"
+          preload="metadata"
+          muted
+          playsinline
+        />
         <v-img
+          v-else
           :srcset="filesrcset(item)"
           :src="previewUrl(item)"
           :alt="description(item)"
           draggable="false"
         />
+        <v-icon v-if="item.mime?.startsWith('video/')" :icon="mdiPlayCircle" class="video-badge" size="32" />
       </button>
 
       <FileActionMenu
@@ -378,8 +395,8 @@ export default {
 
     <FileAdd
       v-if="!readonly && !full"
-      v-bind="profiles.image"
-      :accept="config.accept || profiles.image.accept"
+      v-bind="profile"
+      :accept="config.accept || profile.accept"
       :context="context"
       :disk="protect ? 'private' : 'public'"
       :ratio="config.ratio"
@@ -417,6 +434,7 @@ export default {
   cursor: pointer;
   height: 100%;
   padding: 0;
+  position: relative;
   width: 100%;
 }
 
@@ -425,9 +443,20 @@ export default {
   cursor: default;
 }
 
-.images .image-preview .v-img {
+.images .image-preview .v-img,
+.images .image-preview video {
+  display: block;
   height: 100%;
   width: 100%;
+}
+
+.images .image-preview .video-badge {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: rgb(var(--v-theme-surface));
+  filter: drop-shadow(0 0 4px rgba(var(--v-theme-on-surface), 0.6));
+  pointer-events: none;
 }
 
 .images .add {

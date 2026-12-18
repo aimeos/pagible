@@ -31,6 +31,7 @@ import * as directives from 'vuetify/directives'
 import { createPinia, setActivePinia } from 'pinia'
 import { createGettext } from 'vue3-gettext'
 import DOMPurify from 'dompurify'
+import { fileurl } from '../../js/urls'
 
 import 'vuetify/styles'
 
@@ -245,6 +246,8 @@ Cypress.Commands.add('mount', (Component, options = {}) => {
         ...restOptions.global?.mocks,
       },
       provide: {
+        can: () => true,
+        fileUrl: fileurl,
         write: () => Promise.resolve(''),
         translate: () => Promise.resolve(''),
         ...restOptions.global?.provide,

@@ -179,7 +179,7 @@ export default {
         URL.revokeObjectURL(path)
       })
 
-      return { pending: { disk, path, uploading: true }, promise }
+      return { pending: { disk, path, mime: file.type, uploading: true }, promise }
     }
   }
 }
