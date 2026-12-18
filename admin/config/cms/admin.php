@@ -87,7 +87,7 @@ return [
     | "cms.admin" route, so changing the path requires no new build.
     |
     */
-    'path' => trim( env( 'CMS_ADMIN_PATH', 'cmsadmin' ), '/' ),
+    'path' => env( 'CMS_ADMIN_PATH', 'cmsadmin' ),
 
     /*
     |--------------------------------------------------------------------------
