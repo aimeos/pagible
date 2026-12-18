@@ -111,7 +111,7 @@ php artisan cms:user -e admin@example.com
 
 Use `php artisan cms:install --seed` instead to add example pages too. The command runs the installers of all CMS packages (`cms:install:*`), and each package README lists its own `cms:*` commands.
 
-Set `APP_URL` in your `.env` file to your domain. For a quick local test, use `APP_URL=http://localhost:8000`, start the web server with `php artisan cms:serve` and open `http://localhost:8000/cmsadmin`. `cms:serve` works like `php artisan serve` but allows uploads up to 100MB and serves the uploaded files from the public storage. On your own domain, the admin panel is available at `https://mydomain.tld/cmsadmin`.
+Set `APP_URL` in your `.env` file to your domain. For a quick local test, use `APP_URL=http://localhost:8000`, start the web server with `php artisan cms:serve` and open `http://localhost:8000/cmsadmin`. `cms:serve` works like `php artisan serve` but allows uploads up to 100MB and serves the uploaded files from the public storage. On your own domain, the admin panel is available at `https://mydomain.tld/cmsadmin`. To use a different path, e.g. `https://mydomain.tld/adm`, set `CMS_ADMIN_PATH=adm` in your `.env` file.
 
 Roles and permissions are described in the [core README](core/README.md#permissions) and on the [authorization and permissions](https://pagible.com/authorization-and-permissions) page.
 
