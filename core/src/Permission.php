@@ -74,6 +74,18 @@ class Permission
     ];
 
     /**
+     * Returns the known actions granted by the roles and permissions.
+     *
+     * @param array<int, string> $entries Roles and permissions like ["editor", "page:*", "!page:purge"]
+     * @return array<int, string> Unique action names
+     */
+    public static function actions( array $entries ) : array
+    {
+        return array_values( array_intersect( array_unique( self::resolve( $entries ) ), self::all() ) );
+    }
+
+
+    /**
      * Returns the list of all available actions.
      *
      * @return array<int, string> List of action names

@@ -217,7 +217,7 @@ extend type Mutation {
     @throttle(name: "cms-graphql")
     @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@setAccess")
 
-  "Replace raw CMS roles and permissions assigned to a user (super-admin capability); 'langs' replaces the writable languages if passed (requires an unrestricted user), NULL for unrestricted"
+  "Replace raw CMS roles and permissions assigned to a user, only permissions held by the current user can be granted; 'langs' replaces the writable languages if passed (requires an unrestricted user), NULL for unrestricted"
   setUserPermissions(id: ID!, permissions: [String!]! @rulesForArray(apply: ["max:250"]), langs: [String!] @rulesForArray(apply: ["nullable", "max:100"])): [String!]!
     @guard @cmsPermission(action: "user:permission")
     @throttle(name: "cms-graphql")

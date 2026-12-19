@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
+use Symfony\Component\Mime\MimeTypes;
 
 
 /**
@@ -24,6 +25,11 @@ class Uploads
      * Maximum number of animation frames decoded, larger animations decode only their first frame.
      */
     public const MAX_FRAMES = 1000;
+
+    /**
+     * MIME types of file extensions which are mapped to other types by default.
+     */
+    private const MIMETYPES = ['3gp' => 'video/3gpp', 'mp4' => 'video/mp4'];
 
 
     /**
@@ -75,6 +81,34 @@ class Uploads
         }
 
         return $mime;
+    }
+
+
+    /**
+     * Returns the MIME type of a file by its extension.
+     *
+     * Used for files the client stored directly, whose content isn't read by the server.
+     *
+     * @param string $path File path or name
+     * @return string MIME type or "application/octet-stream" if the extension is unknown
+     */
+    public static function mimetypeOf( string $path ) : string
+    {
+        $ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+
+        return self::MIMETYPES[$ext] ?? MimeTypes::getDefault()->getMimeTypes( $ext )[0] ?? 'application/octet-stream';
+    }
+
+
+    /**
+     * Returns the safe file extension of a MIME type.
+     *
+     * @param string $mime MIME type, e.g. "image/jpeg"
+     * @return string File extension like "jpg" or "bin" if the type is unknown or unsafe
+     */
+    public static function extensionOf( string $mime ) : string
+    {
+        return self::extension( MimeTypes::getDefault()->getExtensions( strtolower( $mime ) )[0] ?? null );
     }
 
 

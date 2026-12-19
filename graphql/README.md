@@ -69,7 +69,7 @@ Except for the current user operations, all queries and mutations require the ma
 
 ## Users
 
-`createUser` creates a user of the current tenant with a random password and without access values or permissions, so your application needs a password reset or invitation flow. `cmsUser` looks up a user by email and returns an ID for `setUserAccess` (frontend access values) and `setUserPermissions` (CMS roles and permissions). The permissions `user:create`, `user:access` and `user:permission` are checked separately and users of other tenants are never returned or changed.
+`createUser` creates a user of the current tenant with a random password and without access values or permissions, so your application needs a password reset or invitation flow. `cmsUser` looks up a user by email and returns an ID for `setUserAccess` (frontend access values) and `setUserPermissions` (CMS roles and permissions). The permissions `user:create`, `user:access` and `user:permission` are checked separately and users of other tenants are never returned or changed. `setUserPermissions` can only grant roles and permissions the current user holds itself, permissions the user already has are kept.
 
 ## Audit logging
 

@@ -15,6 +15,19 @@ use Illuminate\Support\Facades\Cache;
 
 class FilesTest extends CoreTestAbstract
 {
+    public function testKeyFitsPathColumn()
+    {
+        $file = new File();
+        $file->setUniqueIds();
+        $key = $file->key( str_repeat( 'ä', 200 ) . '.jpg', 'jpg', '640' );
+
+        $this->assertStringStartsWith( $file->dir() . '/', $key );
+        $this->assertLessThanOrEqual( 255, strlen( $key ) );
+        $this->assertSame( str_repeat( 'ä', 64 ) . '_640_', substr( basename( $key ), 0, 133 ) );
+        $this->assertTrue( mb_check_encoding( $key, 'UTF-8' ) );
+    }
+
+
     public function testNormalizePathCanonicalizesStorageAliases()
     {
         $id = ( new \Aimeos\Cms\Models\File() )->newUniqueId();
