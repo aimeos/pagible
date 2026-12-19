@@ -333,18 +333,18 @@ trait StoresFiles
      * @param string $filename Name of the file
      * @param string|null $ext File extension to use, if not given, the original file extension is used
      * @param string $size Names of the preview sizes, if used
+     * @param int $max Maximum length of the new file name in bytes
      * @return string New file name
      */
-    protected function filename( string $filename, ?string $ext = null, string $size = '' ) : string
+    protected function filename( string $filename, ?string $ext = null, string $size = '', int $max = 255 ) : string
     {
         $regex = '/([[:cntrl:]]|[[:blank:]]|\/|\.)+/smu';
 
-        $ext = Uploads::extension( $ext ?: pathinfo( $filename, PATHINFO_EXTENSION ) );
-        $name = preg_replace( $regex, '', pathinfo( $filename, PATHINFO_FILENAME ) );
-
         $hash = strtr( base64_encode( random_bytes( 3 ) ), '+/', '-_' );
+        $suffix = '_' . $size . '_' . $hash . '.' . Uploads::extension( $ext ?: pathinfo( $filename, PATHINFO_EXTENSION ) );
 
-        return $name . '_' . $size . '_' . $hash . '.' . $ext;
+        $name = (string) preg_replace( $regex, '', pathinfo( $filename, PATHINFO_FILENAME ) );
+        return mb_strcut( $name, 0, max( 0, min( 128, $max - strlen( $suffix ) ) ) ) . $suffix;
     }
 
 
@@ -511,6 +511,23 @@ trait StoresFiles
     {
         $this->setUniqueIds();
         return FileStorage::prefix( Tenancy::value() ) . (string) $this->getAttribute( 'id' );
+    }
+
+
+    /**
+     * Returns a new storage path in the UUID directory of the file.
+     *
+     * The name is shortened so the path fits into the database column.
+     *
+     * @param string $name Name of the file
+     * @param string $ext Safe file extension
+     * @param string $size Names of the preview sizes, if used
+     * @return string Storage path, e.g. "cms/{tenant}/{uuid}/{name}_{size}_{hash}.{ext}"
+     */
+    public function key( string $name, string $ext, string $size = '' ) : string
+    {
+        $dir = $this->dir() . '/';
+        return $dir . $this->filename( $name, $ext, $size, 255 - strlen( $dir ) );
     }
 
 

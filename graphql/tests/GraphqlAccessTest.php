@@ -321,7 +321,7 @@ class GraphqlAccessTest extends GraphqlTestAbstract
     public function testSetsUserPermissionsById(): void
     {
         $member = $this->frontend( 'member@example.com', ['viewer'] );
-        $this->user->cmsperms = ['user:permission'];
+        $this->user->cmsperms = ['user:permission', 'editor'];
 
         $this->actingAs( $this->user )->graphQL( '
             mutation($id: ID!, $permissions: [String!]!) {
@@ -344,7 +344,7 @@ class GraphqlAccessTest extends GraphqlTestAbstract
     public function testSetsUserLanguagesWithPermissions(): void
     {
         $member = $this->frontend( 'member@example.com', ['viewer'] );
-        $this->user->cmsperms = ['user:permission'];
+        $this->user->cmsperms = ['user:permission', 'editor'];
 
         $query = '
             mutation($id: ID!, $permissions: [String!]!, $langs: [String!]) {
@@ -375,7 +375,7 @@ class GraphqlAccessTest extends GraphqlTestAbstract
     public function testRestrictedUserCannotSetUserLanguages(): void
     {
         $member = $this->frontend( 'member@example.com', ['viewer'] );
-        $this->user->forceFill( ['cmsperms' => ['user:permission'], 'cmslangs' => json_encode( ['de'] )] );
+        $this->user->forceFill( ['cmsperms' => ['user:permission', 'editor'], 'cmslangs' => json_encode( ['de'] )] );
 
         $query = '
             mutation($id: ID!, $permissions: [String!]!, $langs: [String!]) {
@@ -464,7 +464,7 @@ class GraphqlAccessTest extends GraphqlTestAbstract
     public function testRepeatedPermissionUpdatesReturnTheLatestAssignments(): void
     {
         $member = $this->frontend( 'member@example.com' );
-        $this->user->cmsperms = ['user:permission'];
+        $this->user->cmsperms = ['user:permission', 'viewer'];
 
         $this->actingAs( $this->user )->graphQL( '
             mutation($id: ID!) {
@@ -486,7 +486,7 @@ class GraphqlAccessTest extends GraphqlTestAbstract
     public function testPermissionManagerCanDelegateAdminRole(): void
     {
         $member = $this->frontend();
-        $this->user->cmsperms = ['user:permission'];
+        $this->user->cmsperms = ['admin', 'user:permission'];
 
         $this->actingAs( $this->user )->graphQL( '
             mutation($id: ID!) {
@@ -553,7 +553,7 @@ class GraphqlAccessTest extends GraphqlTestAbstract
     }
 
 
-    public function testUserPermissionCanAssignUnheldPermissionsToOtherUsers(): void
+    public function testUserPermissionCannotAssignUnheldPermissions(): void
     {
         $member = $this->frontend( 'member@example.com', ['page:view'] );
         $this->user->forceFill( ['cmsperms' => ['user:permission', 'page:view']] )->save();
@@ -565,9 +565,27 @@ class GraphqlAccessTest extends GraphqlTestAbstract
         ', [
             'id' => (string) $member->getKey(),
             'permissions' => ['admin'],
-        ] )->assertExactJson( ['data' => ['setUserPermissions' => ['admin']]] );
+        ] )->assertGraphQLErrorMessage( 'Insufficient permissions to grant "page:save"' );
 
-        $this->assertSame( ['admin'], $member->fresh()->cmsperms );
+        $this->assertSame( ['page:view'], $member->fresh()->cmsperms );
+    }
+
+
+    public function testUserPermissionKeepsUnheldPermissionsOfOtherUsers(): void
+    {
+        $member = $this->frontend( 'member@example.com', ['page:purge', 'page:view'] );
+        $this->user->forceFill( ['cmsperms' => ['user:permission', 'viewer']] )->save();
+
+        $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!, $permissions: [String!]!) {
+                setUserPermissions(id: $id, permissions: $permissions)
+            }
+        ', [
+            'id' => (string) $member->getKey(),
+            'permissions' => ['page:purge', 'viewer'],
+        ] )->assertExactJson( ['data' => ['setUserPermissions' => ['page:purge', 'viewer']]] );
+
+        $this->assertSame( ['page:purge', 'viewer'], $member->fresh()->cmsperms );
     }
 
 

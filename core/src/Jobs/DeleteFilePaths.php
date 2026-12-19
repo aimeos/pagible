@@ -35,58 +35,85 @@ class DeleteFilePaths implements ShouldQueue
 
     public function handle(): void
     {
-        FileStorage::storageLock( $this->tenant, function() {
-            $owners = [];
-
-            foreach( $this->paths as $path )
-            {
-                if( ( $path = FileStorage::normalizePath( $path, $this->tenant ) ) !== null
-                    && ( $owner = FileStorage::owner( $this->tenant, $path ) ) !== null ) {
-                    $owners[$owner][$path] = true;
-                }
-            }
-
-            foreach( $owners as $owner => $paths ) {
-                $this->delete( (string) $owner, $paths );
-            }
-        } );
+        FileStorage::storageLock( $this->tenant, fn() => $this->delete( $this->unused() ) );
     }
 
 
     /**
-     * Deletes valid paths that are still unreferenced while holding the storage lock.
+     * Returns the valid paths which aren't referenced by their file or its versions.
      *
-     * @param array<string, bool> $paths Candidate deletion paths
+     * Uses one query for all files and one for their versions.
+     *
+     * @return list<string> Unreferenced paths
      */
-    private function delete( string $owner, array $paths ): void
+    protected function unused(): array
     {
-        $file = File::withoutTenancy()->withTrashed()->select( 'id', 'path', 'previews' )
-            ->where( 'tenant_id', $this->tenant )
-            ->where( 'id', $owner )->first();
-
-        // versions are purged before their file, so a missing file has no versions
-        $versions = $file ? Version::withoutTenancy()->select( 'id', 'data' )
-            ->where( 'tenant_id', $this->tenant )
-            ->where( 'versionable_type', File::class )
-            ->where( 'versionable_id', $file->id )
-            ->lazyById() : [];
-
-        if( $this->forget( $paths, $file ) ) {
-            return;
+        if( !( $owners = $this->owners() ) ) {
+            return [];
         }
 
-        foreach( $versions as $version )
+        $files = File::withoutTenancy()->withTrashed()->select( 'id', 'path', 'previews' )
+            ->where( 'tenant_id', $this->tenant )
+            ->whereIn( 'id', array_keys( $owners ) )
+            ->get();
+
+        $pending = [];
+
+        foreach( $files as $file )
         {
-            if( $this->forget( $paths, $version->data ?? null ) ) {
-                return;
+            if( $this->forget( $owners[$id = (string) $file->id], $file ) ) {
+                unset( $owners[$id] );
+            } else {
+                $pending[$id] = true;
             }
         }
 
-        foreach( ['public', 'private'] as $disk ) {
-            FileStorage::disk( $disk )->delete( array_keys( $paths ) );
+        // versions are purged before their file, so a missing file has no versions
+        $versions = $pending ? Version::withoutTenancy()->select( 'id', 'versionable_id', 'data' )
+            ->where( 'tenant_id', $this->tenant )
+            ->where( 'versionable_type', File::class )
+            ->whereIn( 'versionable_id', array_keys( $pending ) )
+            ->lazyById() : [];
+
+        foreach( $versions as $version )
+        {
+            $id = (string) $version->versionable_id;
+
+            if( isset( $pending[$id] ) && $this->forget( $owners[$id], $version->data ?? null ) )
+            {
+                unset( $owners[$id], $pending[$id] );
+
+                if( !$pending ) {
+                    break;
+                }
+            }
         }
 
-        FilesRemoved::dispatch( $this->tenant, array_keys( $paths ) );
+        $unused = [];
+
+        foreach( $owners as $paths ) {
+            array_push( $unused, ...array_keys( $paths ) );
+        }
+
+        return $unused;
+    }
+
+
+    /**
+     * Deletes the paths from both storage disks.
+     *
+     * @param list<string> $paths Unreferenced paths
+     */
+    private function delete( array $paths ): void
+    {
+        if( $paths )
+        {
+            foreach( ['public', 'private'] as $disk ) {
+                FileStorage::disk( $disk )->delete( $paths );
+            }
+
+            FilesRemoved::dispatch( $this->tenant, $paths );
+        }
     }
 
 
@@ -107,5 +134,26 @@ class DeleteFilePaths implements ShouldQueue
         }
 
         return !$paths;
+    }
+
+
+    /**
+     * Returns the valid paths grouped by the ID of the file owning them.
+     *
+     * @return array<string, array<string, bool>> Paths as keys by file ID
+     */
+    private function owners(): array
+    {
+        $owners = [];
+
+        foreach( $this->paths as $path )
+        {
+            if( ( $path = FileStorage::normalizePath( $path, $this->tenant ) ) !== null
+                && ( $owner = FileStorage::owner( $this->tenant, $path ) ) !== null ) {
+                $owners[$owner][$path] = true;
+            }
+        }
+
+        return $owners;
     }
 }

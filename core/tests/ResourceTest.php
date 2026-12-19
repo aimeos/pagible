@@ -2670,6 +2670,44 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testFileCleanupQueriesAllFilesTogether()
+    {
+        config( ['cms.disks.public.name' => 'cleanup-batch'] );
+        $storage = Storage::fake( 'cleanup-batch' );
+        $paths = $kept = [];
+
+        foreach( range( 1, 3 ) as $num )
+        {
+            $file = new File();
+            $file->setUniqueIds();
+            $dir = $file->dir();
+            array_push( $paths, $dir . '/current.txt', $dir . '/old.txt', $dir . '/unused.txt' );
+
+            // the last file doesn't exist any more
+            if( $num < 3 )
+            {
+                File::forceCreate( [
+                    'id' => $file->id, 'disk' => 'public', 'mime' => 'text/plain', 'name' => 'a.txt',
+                    'path' => $dir . '/current.txt', 'editor' => 'test',
+                ] )->versions()->forceCreate( ['editor' => 'test', 'data' => ['path' => $dir . '/old.txt', 'previews' => []]] );
+
+                array_push( $kept, $dir . '/current.txt', $dir . '/old.txt' );
+            }
+        }
+
+        foreach( $paths as $path ) {
+            $storage->put( $path, 'x' );
+        }
+
+        DB::enableQueryLog();
+        ( new DeleteFilePaths( 'test', $paths ) )->handle();
+
+        $this->assertLessThanOrEqual( 2, count( DB::getQueryLog() ) );
+        $storage->assertExists( $kept );
+        $storage->assertMissing( array_values( array_diff( $paths, $kept ) ) );
+    }
+
+
     public function testFileCleanupJobsAreCombinedAcrossDisks()
     {
         config( ['cms.versions' => 1] );

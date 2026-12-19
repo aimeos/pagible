@@ -30,6 +30,26 @@ class UploadsTest extends CoreTestAbstract
     }
 
 
+    public function testExtensionOf()
+    {
+        $this->assertSame( 'jpg', Uploads::extensionOf( 'image/jpeg' ) );
+        $this->assertSame( 'mp4', Uploads::extensionOf( 'video/mp4' ) );
+        $this->assertSame( 'mov', Uploads::extensionOf( 'video/quicktime' ) );
+        $this->assertSame( 'bin', Uploads::extensionOf( 'text/html' ) );
+        $this->assertSame( 'bin', Uploads::extensionOf( 'x/unknown' ) );
+    }
+
+
+    public function testMimetypeOf()
+    {
+        $this->assertSame( 'video/mp4', Uploads::mimetypeOf( 'a/b.mp4' ) );
+        $this->assertSame( 'video/3gpp', Uploads::mimetypeOf( 'b.3GP' ) );
+        $this->assertSame( 'video/quicktime', Uploads::mimetypeOf( 'b.mov' ) );
+        $this->assertSame( 'image/webp', Uploads::mimetypeOf( 'b.webp' ) );
+        $this->assertSame( 'application/octet-stream', Uploads::mimetypeOf( 'b' ) );
+    }
+
+
     public function testExtensionNeutralized()
     {
         $this->assertSame( 'bin', Uploads::extension( 'php' ) );
