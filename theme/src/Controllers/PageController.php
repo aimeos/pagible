@@ -234,7 +234,10 @@ class PageController extends Controller
      */
     protected function ancestors( PageView $page, \Closure $callback ) : PageView
     {
-        return $page->setRelation( 'ancestors', $callback( $page->ancestors()->getQuery() )->get() );
+        // root pages have no ancestors, which saves the query for home pages
+        $list = $page->isRoot() ? $page->newCollection() : $callback( $page->ancestors()->getQuery() )->get();
+
+        return $page->setRelation( 'ancestors', $list );
     }
 
 
