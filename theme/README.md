@@ -316,7 +316,7 @@ Pagible adds the sitemap declarations after the published rules unless they are 
 
 ### Authenticated page caching
 
-Anonymous public pages are cached as complete responses by the `ServeCachedPage` middleware, which runs before the `web` middleware group. Requests with the Laravel session cookie or an `Authorization` header bypass the cache and are rendered privately. For production:
+Anonymous public pages are cached as complete responses by the `ServeCachedPage` middleware, which runs before the `web` middleware group. Requests with the Laravel session cookie or an `Authorization` header bypass the cache and are rendered privately. Visitors with access links get the pages cached for the visitors with the same links instead, which are only served by the application. For production:
 
 - Register a bypass callback if your application uses other authentication indicators, e.g. an SSO cookie:
 

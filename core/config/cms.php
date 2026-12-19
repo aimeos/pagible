@@ -94,7 +94,14 @@ return [
     | Use the filesystem disks defined in ./config/filesystems.php to store
     | uploaded files. Public files keep their direct URLs while private files
     | are delivered after the access rules of their page have been checked.
-    | Public and private must name different filesystem disks.
+    | Public and private must name different filesystem disks. The "ttl" is
+    | the lifetime of temporary storage URLs in seconds and "cookie" the time
+    | the files of a restricted page are delivered after viewing the page.
+    | "limit" is the number of these files per minute and IP address.
+    | Local private files can be sent by the web server instead of PHP using
+    | "sendfile": an internal Nginx location mapped to the disk root (e.g.
+    | "/cms-private") for X-Accel-Redirect or a header name which gets the
+    | absolute path (e.g. "X-Sendfile" for Apache).
     |
     */
     'disks' => [
@@ -104,6 +111,9 @@ return [
         'private' => [
             'name' => env( 'CMS_PRIVATE_DISK', 'local' ),
             'ttl' => (int) env( 'CMS_PRIVATE_TTL', 300 ),
+            'cookie' => (int) env( 'CMS_PRIVATE_COOKIE', 3600 ),
+            'limit' => (int) env( 'CMS_PRIVATE_LIMIT', 1200 ),
+            'sendfile' => env( 'CMS_PRIVATE_SENDFILE', '' ),
         ],
     ],
 

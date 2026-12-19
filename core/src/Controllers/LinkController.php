@@ -21,10 +21,19 @@ class LinkController extends Controller
      *
      * The signature is already validated by the route middleware and the variant is only found
      * in the tenant of the link. The link parameters are removed by the redirect, so they
-     * don't leak by the browser history or referrers.
+     * don't leak by the browser history or referrers. The grant is stored in a signed cookie,
+     * so no session is started.
      */
     public function show( Request $request ) : RedirectResponse
     {
+        $expires = $request->integer( 'expires' );
+        $issued = $request->integer( 'iat' );
+
+        // expired and revoked links are rejected before the page is looked up
+        if( !Links::valid( $expires, $issued ) ) {
+            abort( 410 );
+        }
+
         $page = Nav::query()
             ->select( 'id', 'domain', 'path' )
             ->variant( (string) $request->query( 'variant' ), trashed: false )
@@ -33,16 +42,9 @@ class LinkController extends Controller
 
         $url = Utils::pageUrl( (string) $page->path, (string) $page->domain ) ?? abort( 404 );
 
-        if( !Links::grant( (string) $page->id, $request->boolean( 'sub' ),
-            $request->integer( 'expires' ), $request->integer( 'iat' ) )
-        ) {
-            abort( 410 );
-        }
+        $cookie = Links::grant( (string) $page->id, $request->boolean( 'sub' ), $expires, $issued );
 
-        // the grant elevates the session like a login, so a planted session ID must not keep it
-        $request->session()->regenerate();
-
-        return redirect()->to( $url )->withHeaders( [
+        return redirect()->to( $url )->withCookie( $cookie )->withHeaders( [
             'Cache-Control' => 'no-store, private',
             'Referrer-Policy' => 'no-referrer',
         ] );

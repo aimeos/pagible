@@ -7,10 +7,10 @@
 namespace Aimeos\Cms\Controllers;
 
 use Aimeos\Cms\FileResponse;
+use Aimeos\Cms\Links;
 use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Permission;
-use Aimeos\Cms\Tenancy;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Aimeos\Cms\DB;
@@ -21,46 +21,36 @@ class AssetController extends Controller
 {
     /**
      * Delivers a private File after checking access to the page using it.
+     *
+     * Files of restricted pages the visitor has just viewed are already delivered by the
+     * ServeSignedAsset middleware.
      */
     public function show( Request $request, string $page, string $file,
         int|string|null $variant = null ) : Response
     {
-        $editor = false;
-        $signed = $request->hasValidSignature();
+        $user = $request->user();
+        $editor = Permission::can( 'page:view', $user ) && Permission::can( 'file:view', $user );
+        $query = PageView::select( 'id', 'tenant_id' );
 
-        if( $signed && ( !$request->query->has( 'tenant' )
-            || !hash_equals( Tenancy::value(), (string) $request->query( 'tenant' ) ) ) ) {
-            abort( 403 );
+        // the status of the variants referencing the file is checked in attached()
+        if( !$editor ) {
+            $query->withAccess( $user );
         }
 
-        if( !$signed )
-        {
-            $user = $request->user();
-            $editor = Permission::can( 'page:view', $user ) && Permission::can( 'file:view', $user );
-            $query = PageView::select( 'id', 'tenant_id' );
+        $owner = $query->findOrFail( $page );
 
-            // the status of the variants referencing the file is checked in attached()
-            if( !$editor ) {
-                $query->withAccess( $user );
-            }
-
-            $owner = $query->findOrFail( $page );
-
-            if( !$editor ) {
-                PageAccess::check( $owner, $user );
-            }
-
-            if( !$this->attached( $owner, $file, $editor ) ) {
-                abort( 404 );
-            }
+        if( !$editor ) {
+            PageAccess::check( $owner, $user );
         }
 
-        return FileResponse::make(
-            $file,
-            $variant,
-            $editor,
-            $signed && $request->query->has( 'expires' ) ? $request->integer( 'expires' ) : null,
-        );
+        if( !$this->attached( $owner, $file, $editor ) ) {
+            abort( 404 );
+        }
+
+        // browsers of visitors with access links must not keep the files longer than the links are valid
+        $expires = $user ? null : Links::expiry();
+
+        return FileResponse::make( $file, $variant, $editor, $expires, $request->query->has( 'v' ) );
     }
 
 

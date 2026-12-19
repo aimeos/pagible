@@ -98,22 +98,26 @@ class HelpersTest extends CoreTestAbstract
 
     public function testCmsAssetSignsPrivateFileForRestrictedRender()
     {
-        config( ['cms.disks.private.ttl' => 120] );
-        $page = ( new \Aimeos\Cms\Models\PageView() )->forceFill( ['id' => 'page-id'] );
+        $page = ( new \Aimeos\Cms\Models\PageView() )->forceFill( ['id' => 'page-id', 'access_exists' => true] )
+            ->setRelation( 'files', new \Illuminate\Database\Eloquent\Collection() )
+            ->setRelation( 'elements', new \Illuminate\Database\Eloquent\Collection() );
         $file = ( new \Aimeos\Cms\Models\File() )->forceFill( [
             'id' => 'file-id', 'disk' => 'private', 'path' => 'cms/test/private.pdf',
         ] );
-        request()->attributes->set( 'cms.asset-token-page', (string) $page->id );
+        $grant = \Aimeos\Cms\FileResponse::bind( $page );
 
         $url = cmsasset( $page, $file );
         $query = [];
         parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
 
-        $this->assertArrayHasKey( 'expires', $query );
+        $this->assertArrayNotHasKey( 'expires', $query );
         $this->assertArrayHasKey( 'signature', $query );
-        $this->assertSame( \Aimeos\Cms\Tenancy::value(), $query['tenant'] ?? null );
-        $this->assertGreaterThan( now()->timestamp, (int) $query['expires'] );
-        $this->assertLessThanOrEqual( now()->addSeconds( 120 )->timestamp, (int) $query['expires'] );
+        $this->assertArrayNotHasKey( 'tenant', $query );
+        $this->assertSame( $grant[1] ?? null, $query['r'] ?? null );
+        $this->assertSame( hash( 'crc32b', 'cms/test/private.pdf' ), $query['v'] ?? null );
+        // the URLs stay the same, so the pages containing them can be cached
+        $this->travel( 1 )->days();
+        $this->assertSame( $url, cmsasset( $page, $file ) );
     }
 
 
@@ -126,7 +130,10 @@ class HelpersTest extends CoreTestAbstract
 
         $this->assertStringNotContainsString( 'signature=', cmsasset( $page, $file ) );
 
-        request()->attributes->set( 'cms.asset-token-page', 'other-page' );
+        $other = ( new \Aimeos\Cms\Models\PageView() )->forceFill( ['id' => 'other-page', 'access_exists' => true] )
+            ->setRelation( 'files', new \Illuminate\Database\Eloquent\Collection() )
+            ->setRelation( 'elements', new \Illuminate\Database\Eloquent\Collection() );
+        \Aimeos\Cms\FileResponse::bind( $other );
 
         $this->assertStringNotContainsString( 'signature=', cmsasset( $page, $file ) );
     }

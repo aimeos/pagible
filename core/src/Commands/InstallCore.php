@@ -128,6 +128,9 @@ class InstallCore extends Command
                 "{$indent}    'private' => [",
                 "{$indent}        'name' => env( 'CMS_PRIVATE_DISK', 'local' ),",
                 "{$indent}        'ttl' => (int) env( 'CMS_PRIVATE_TTL', 300 ),",
+                "{$indent}        'cookie' => (int) env( 'CMS_PRIVATE_COOKIE', 3600 ),",
+                "{$indent}        'limit' => (int) env( 'CMS_PRIVATE_LIMIT', 1200 ),",
+                "{$indent}        'sendfile' => env( 'CMS_PRIVATE_SENDFILE', '' ),",
                 "{$indent}    ],",
                 "{$indent}],",
             ] );

@@ -14,6 +14,7 @@ use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Query\SearchQuery;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\ServiceProvider as Provider;
 use Aimeos\Cms\Commands\InstallCore;
@@ -48,11 +49,15 @@ class CoreServiceProvider extends Provider
         Watch::registerChannel();
         $this->broadcast();
         $this->watch();
-        Utils::limit( 'cms-asset', 300 );
+        Utils::limit( 'cms-asset', 600 );
+        // applied before the session is started, so the user isn't known yet
+        Utils::limit( 'cms-asset-signed', max( 1, (int) config( 'cms.disks.private.limit', 1200 ) ), false );
         Utils::limit( 'cms-broadcast', 120 );
         Utils::limit( 'cms-link', 60, false );
         // copies of whole subtrees are expensive, shared by the GraphQL API and MCP
         Utils::limit( 'cms-copy', 10 );
+        // signed instead of encrypted, so they are read before the session is started
+        EncryptCookies::except( [Links::COOKIE, FileResponse::COOKIE] );
         $this->settings();
         $this->userCasts();
         $this->schedule();
