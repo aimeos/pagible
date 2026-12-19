@@ -107,18 +107,9 @@ class PageController extends Controller
 
         $html = $this->render( $page, $page->content ?? [], $page->lang, $user );
 
-        // Database-first transition safety: re-read the rule after rendering so a
-        // concurrent insert or permission change cannot expose or cache the response.
-        $access = PageView::query()
-            ->select( 'id' )
-            ->withAccess( $user )
-            ->findOrFail( $page->id );
-
-        PageAccess::check( $access, $user );
-
         $response = new Response( $html, 200, array_filter( ['Content-Type' => 'text/html', 'Content-Language' => $page->lang] ) );
 
-        if( $user || $links || $access->access_exists || !$page->cache ) {
+        if( $user || $links || $page->access_exists || !$page->cache ) {
             return $response->header( 'Cache-Control', 'no-store, private' );
         }
 
