@@ -213,15 +213,28 @@ class UserResolver
         // users restricted to some languages could otherwise widen the scope of other accounts
         Permission::checkUnrestricted( $actor, array_key_exists( 'langs', $args ) );
 
-        // and they can't give roles to users who may write other languages, checked on the locked user
-        $check = ( $scope = Permission::langs( $actor ) ) === null ? null : function( Authenticatable $locked ) use ( $scope ) {
-            if( ( $langs = Permission::langs( $locked ) ) === null || array_diff( $langs, $scope ) ) {
+        $entries = $args['permissions'];
+        $scope = Permission::langs( $actor );
+
+        $check = function( Authenticatable $locked ) use ( $actor, $entries, $scope ) {
+            // they can't give roles to users who may write other languages
+            if( $scope !== null && ( ( $langs = Permission::langs( $locked ) ) === null || array_diff( $langs, $scope ) ) ) {
                 throw new PermissionException( 'Insufficient permissions for the languages of the user' );
+            }
+
+            // and they can only grant the permissions they have themselves
+            $added = array_diff( Permission::actions( $entries ), Permission::actions( Permission::assigned( $locked ) ) );
+
+            foreach( $added as $action )
+            {
+                if( $actor && !Permission::can( $action, $actor ) ) {
+                    throw new PermissionException( sprintf( 'Insufficient permissions to grant "%s"', $action ) );
+                }
             }
         };
 
         // Audited via the PermissionChanged event dispatched by Permission::set().
-        return Permission::set( $user, $args['permissions'] ?? [], array_key_exists( 'langs', $args ) ? $args['langs'] : false, $check );
+        return Permission::set( $user, $entries, array_key_exists( 'langs', $args ) ? $args['langs'] : false, $check );
     }
 
 
