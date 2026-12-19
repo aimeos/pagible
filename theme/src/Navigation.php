@@ -48,7 +48,8 @@ final class Navigation
      */
     public function ancestors() : Collection
     {
-        return $this->ancestors ??= collect( $this->loaded() ?? $this->query()->whereAncestorOf( $this->page )->defaultOrder()->get() )
+        // root pages have no ancestors, also not for editors whose ancestors aren't loaded with the page
+        return $this->ancestors ??= collect( $this->page->isRoot() ? [] : ( $this->loaded() ?? $this->query()->whereAncestorOf( $this->page )->defaultOrder()->get() ) )
             ->whereInstanceOf( PageView::class )
             ->filter( fn( PageView $page ) => $this->state( $page ) === NavState::Show )
             ->values();
