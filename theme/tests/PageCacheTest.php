@@ -97,6 +97,33 @@ class PageCacheTest extends ThemeTestAbstract
     }
 
 
+    public function testRestrictedRenderWaitsForConcurrentRendering(): void
+    {
+        config( ['cms.theme.cache' => 'array', 'cms.theme.lock' => 1] );
+        $key = ( new \ReflectionMethod( PageCache::class, 'restrictedKey' ) )->invoke( null, 'shared', '', 'scope' );
+        $store = Cache::store( 'array' )->getStore();
+
+        if( !$store instanceof \Illuminate\Contracts\Cache\LockProvider ) {
+            $this->fail( 'Theme cache store must support locks' );
+        }
+
+        $lock = $store->lock( $key . ':render', 1 );
+        $this->assertTrue( $lock->get() );
+        $start = hrtime( true );
+
+        try {
+            $response = PageCache::restricted( fn() => new Response( 'restricted-render', 200 ), 'shared', '', 'scope', 5 );
+        } finally {
+            $lock->release();
+        }
+
+        $this->assertGreaterThan( 500, ( hrtime( true ) - $start ) / 1_000_000 );
+        $this->assertInstanceOf( Response::class, $response );
+        $this->assertSame( 'restricted-render', $response->getContent() );
+        $this->assertSame( 'restricted-render', PageCache::restrictedResponse( 'shared', '', 'scope' )?->getContent() );
+    }
+
+
     private function cache( string $path, string $html ): void
     {
         config( ['cms.theme.cache' => 'array'] );

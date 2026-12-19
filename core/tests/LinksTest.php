@@ -11,6 +11,7 @@ use Aimeos\Cms\Events\LinkChanged;
 use Aimeos\Cms\Links;
 use Aimeos\Cms\Listeners\LogListener;
 use Aimeos\Cms\Models\PageView;
+use Aimeos\Cms\SignedCookie;
 use Database\Seeders\TestSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -113,7 +114,10 @@ class LinksTest extends CoreTestAbstract
 
         $response->assertRedirect( 'http://localhost/page/hidden' );
         $response->assertHeader( 'Referrer-Policy', 'no-referrer' );
-        $this->assertArrayHasKey( (string) $page->id, session( Links::SESSION )['test']['page'] ?? [] );
+        $response->assertCookieMissing( (string) config( 'session.cookie' ) );
+
+        request()->cookies->set( Links::COOKIE, (string) $response->getCookie( Links::COOKIE, false )?->getValue() );
+        $this->assertArrayHasKey( (string) $page->id, SignedCookie::get( Links::COOKIE )['test']['page'] ?? [] );
     }
 
 
@@ -126,31 +130,27 @@ class LinksTest extends CoreTestAbstract
 
     public function testGrantRejectsRevokedLinks() : void
     {
-        $this->startSession();
-        request()->setLaravelSession( app( 'session.store' ) );
-
         $issued = now()->getTimestampMs();
         $expires = now()->addDay()->getTimestamp();
 
         $this->travel( 1 )->seconds();
         Links::revoke( $this->editor() );
 
-        $this->assertFalse( Links::grant( 'page-1', false, $expires, $issued ) );
-        $this->assertTrue( Links::grant( 'page-1', false, $expires, now()->addSecond()->getTimestampMs() ) );
+        $this->assertFalse( Links::valid( $expires, $issued ) );
+        $this->assertTrue( Links::valid( $expires, now()->addSecond()->getTimestampMs() ) );
+
+        $this->grant( 'page-1', $expires, now()->addSecond()->getTimestampMs() );
         $this->assertTrue( Links::granted() );
     }
 
 
     public function testGrantKeepsLatestGrants() : void
     {
-        $this->startSession();
-        request()->setLaravelSession( app( 'session.store' ) );
-
         for( $i = 1; $i <= 12; $i++ ) {
-            Links::grant( 'page-' . $i, false, now()->addDays( $i )->getTimestamp(), now()->getTimestampMs() );
+            $this->grant( 'page-' . $i, now()->addDays( $i )->getTimestamp() );
         }
 
-        $grants = session( Links::SESSION )['test']['page'];
+        $grants = SignedCookie::get( Links::COOKIE )['test']['page'];
 
         $this->assertCount( 10, $grants );
         $this->assertArrayNotHasKey( 'page-1', $grants );
@@ -161,19 +161,69 @@ class LinksTest extends CoreTestAbstract
 
     public function testGrantKeepsOpenedLink() : void
     {
-        $this->startSession();
-        request()->setLaravelSession( app( 'session.store' ) );
-
         for( $i = 1; $i <= 10; $i++ ) {
-            Links::grant( 'page-' . $i, false, now()->addDays( 10 + $i )->getTimestamp(), now()->getTimestampMs() );
+            $this->grant( 'page-' . $i, now()->addDays( 10 + $i )->getTimestamp() );
         }
 
-        Links::grant( 'page-new', false, now()->addDay()->getTimestamp(), now()->getTimestampMs() );
-        $grants = session( Links::SESSION )['test']['page'];
+        $this->grant( 'page-new', now()->addDay()->getTimestamp() );
+        $grants = SignedCookie::get( Links::COOKIE )['test']['page'];
 
         $this->assertCount( 10, $grants );
         $this->assertArrayHasKey( 'page-new', $grants );
         $this->assertArrayNotHasKey( 'page-1', $grants );
+    }
+
+
+    public function testGrantDropsGrantsOfOtherTenantsFirst() : void
+    {
+        for( $i = 1; $i <= 8; $i++ ) {
+            \Aimeos\Cms\Tenancy::run( 'other', fn() => $this->grant( 'other-' . $i, now()->addDays( $i )->getTimestamp() ) );
+        }
+
+        for( $i = 1; $i <= 5; $i++ ) {
+            $this->grant( 'page-' . $i, now()->addDays( $i )->getTimestamp() );
+        }
+
+        $links = SignedCookie::get( Links::COOKIE );
+
+        $this->assertCount( 5, $links['test']['page'] );
+        $this->assertCount( 5, $links['other']['page'] );
+        $this->assertArrayHasKey( 'other-8', $links['other']['page'] );
+        $this->assertArrayNotHasKey( 'other-3', $links['other']['page'] );
+    }
+
+
+    public function testGrantCookieExpiresWithLastGrant() : void
+    {
+        $this->freezeSecond();
+        $this->grant( 'page-1', now()->addDays( 3 )->getTimestamp() );
+        $cookie = $this->grant( 'page-2', now()->addDay()->getTimestamp() );
+
+        $this->assertSame( now()->addDays( 3 )->getTimestamp(), $cookie->getExpiresTime() );
+    }
+
+
+    public function testTamperedGrantCookieIsIgnored() : void
+    {
+        $cookie = $this->grant( 'page-1', now()->addDay()->getTimestamp() );
+        [$data, $mac] = explode( '.', (string) $cookie->getValue() );
+        $json = (string) str_replace( 'page-1', 'page-2', (string) base64_decode( strtr( $data, '-_', '+/' ) ) );
+
+        request()->cookies->set( Links::COOKIE, rtrim( strtr( base64_encode( $json ), '+/', '-_' ), '=' ) . '.' . $mac );
+
+        $this->assertFalse( Links::granted() );
+    }
+
+
+    /**
+     * Adds the grant to the cookie of the current request like a browser.
+     */
+    protected function grant( string $page, int $expires, ?int $issued = null ) : \Symfony\Component\HttpFoundation\Cookie
+    {
+        $cookie = Links::grant( $page, false, $expires, $issued ?? now()->getTimestampMs() );
+
+        request()->cookies->set( Links::COOKIE, (string) $cookie->getValue() );
+        return $cookie;
     }
 
 

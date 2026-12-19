@@ -39,9 +39,13 @@ class InstallCoreTest extends CoreTestAbstract
             $this->assertStringContainsString( "'disks' =>", $content );
             $this->assertStringContainsString( "'name' => env( 'CMS_DISK', 'media' )", $content );
             $this->assertStringContainsString( "'ttl' => (int) env( 'CMS_PRIVATE_TTL', 300 )", $content );
+            $this->assertStringContainsString( "'cookie' => (int) env( 'CMS_PRIVATE_COOKIE', 3600 )", $content );
+            $this->assertStringContainsString( "'limit' => (int) env( 'CMS_PRIVATE_LIMIT', 1200 )", $content );
+            $this->assertStringContainsString( "'sendfile' => env( 'CMS_PRIVATE_SENDFILE', '' )", $content );
             $this->assertSame( 'media', config( 'cms.disks.public.name' ) );
             $this->assertSame( 'local', config( 'cms.disks.private.name' ) );
             $this->assertSame( 300, config( 'cms.disks.private.ttl' ) );
+            $this->assertSame( 3600, config( 'cms.disks.private.cookie' ) );
         }
         finally
         {

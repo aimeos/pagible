@@ -33,6 +33,9 @@ After installation, the configuration is available in `config/cms.php`:
 | `disks.public.name` | `public` | Filesystem disk for public uploads (`CMS_DISK`) |
 | `disks.private.name` | `local` | Filesystem disk for page-access-protected uploads (`CMS_PRIVATE_DISK`) |
 | `disks.private.ttl` | `300` | Lifetime in seconds of temporary private storage URLs (`CMS_PRIVATE_TTL`) |
+| `disks.private.cookie` | `3600` | Seconds the private files of a restricted page are delivered after the page has been viewed, at most until the access links of the visitor expire. Access changes and logouts take effect for the files of already viewed pages after this time at most (`CMS_PRIVATE_COOKIE`) |
+| `disks.private.limit` | `1200` | Private files of viewed restricted pages delivered per minute and IP address, e.g. for large galleries (`CMS_PRIVATE_LIMIT`) |
+| `disks.private.sendfile` | `''` | Lets the web server send local private files: an internal Nginx location mapped to the private disk root for `X-Accel-Redirect` (e.g. `/cms-private`) or a header name which gets the absolute path (e.g. `X-Sendfile` for Apache) (`CMS_PRIVATE_SENDFILE`) |
 | `image.driver` | `gd` | Intervention Image driver used for image processing, `gd` or `imagick` (`CMS_IMAGE_DRIVER`) |
 | `image.quality` | `75` | Quality (1-100) of the WebP/JPEG preview images (`CMS_IMAGE_QUALITY`) |
 | `image.preview-sizes` | `480x270`, `720x405`, `960x540`, `1920x1080` | List of `['width' => ..., 'height' => ...]` pairs with the maximum width and height of the previews generated for uploaded images |
@@ -71,7 +74,22 @@ Fallback languages must be languages of the list. Each one adds a join to the pa
 
 Uploads are stored on the Laravel disk set by `CMS_DISK`. `CMS_UPLOAD_MIMETYPES` is a comma-separated list. The default MIME types are `application/gzip`, `application/pdf`, `application/vnd.*`, `application/zip`, `audio/*`, `image/*`, `text/*`, and `video/*`.
 
-Uploads are public by default. File fields can opt into page access protection, which stores the file on the private disk and authorizes delivery against the page using it. Protected files are delivered by the `cmsasset/{page}/{file}/{variant?}` route (named `cms.asset`) after checking the access rules of the page. The private disk is the `local` disk by default, set `CMS_PRIVATE_DISK` only to use another non-public disk. The public and private disk names must be different.
+Uploads are public by default. File fields can opt into page access protection, which stores the file on the private disk and authorizes delivery against the page using it. Protected files are delivered by the `cmsasset/{page}/{file}/{variant?}` route (named `cms.asset`) after checking the access rules of the page. Restricted pages contain signed file URLs and set the signed `cms_files` cookie, so the files are delivered without session and database lookups for `disks.private.cookie` seconds after the page has been viewed. The URLs and the cookie contain the revision of the private files in the page, so files removed from the page aren't delivered anymore after the page has been viewed again. The private disk is the `local` disk by default, set `CMS_PRIVATE_DISK` only to use another non-public disk. The public and private disk names must be different.
+
+File URLs in pages contain the `v` parameter, which changes when the file is replaced. Browsers reuse these files privately for `disks.private.cookie` seconds, while editors always get the latest file.
+
+By default, PHP reads the private files and sends them to the browser. To free the PHP process right after the access check, let the web server send local files instead. For Nginx, add an internal location mapped to the root of the private disk and set `CMS_PRIVATE_SENDFILE=/cms-private`:
+
+```nginx
+location /cms-private/ {
+    internal;
+    alias /path/to/storage/app/private/;
+    add_header Content-Security-Policy "sandbox; default-src 'none'" always;
+    add_header X-Content-Type-Options nosniff always;
+}
+```
+
+For Apache with `mod_xsendfile`, enable `XSendFile On`, allow the private disk with `XSendFilePath /path/to/storage/app/private` and set `CMS_PRIVATE_SENDFILE=X-Sendfile`. Remote disks are not affected because their files are delivered by temporary URLs.
 
 Relocating existing files between the public and private disk requires `file:relocate` (uploading a new file to the private disk only needs `file:add`) and accepts at most 100 files per request.
 
@@ -320,7 +338,7 @@ Permission::system( fn() => PageAccess::set( [$page->id], null ) );
 
 #### Access links
 
-Visitors without an account can view a restricted page, optionally including its sub-pages, through a temporary access link. The links are signed URLs that aren't stored. Opening one adds the grant to the visitor's session until the link expires and redirects to the page URL. Granted pages are also shown in the navigation, and responses for visitors with links are never cached publicly. Creating and revoking links requires the `page:access` permission and the page route of the theme package:
+Visitors without an account can view a restricted page, optionally including its sub-pages, through a temporary access link. The links are signed URLs that aren't stored. Opening one adds the grant to the signed `cms_links` cookie until the link expires and redirects to the page URL, no session is started. Granted pages are also shown in the navigation, and responses for visitors with links are never cached publicly. If the page cache of a page is enabled, the application caches the rendered page for visitors with the same grants who aren't logged in, for twelve hours at most, and serves it before the session is started without database queries. Browsers revalidate these pages on every request and get an empty `304 Not Modified` response while the page is unchanged. Publishing, access changes and moved pages invalidate these pages of the tenant. Private files of the granted pages are delivered until the first link of the visitor expires, and revoking the links stops their delivery too. Browsers keep these files at most until then. Creating and revoking links requires the `page:access` permission and the page route of the theme package:
 
 ```php
 use Aimeos\Cms\Links;

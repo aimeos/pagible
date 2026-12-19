@@ -52,7 +52,10 @@ class ThemeServiceProvider extends Provider
             }
 
             try {
-                Utils::knowDomain( $event->domain, $event->tenant );
+                // tree changes don't contain routes
+                if( $event->paths ) {
+                    Utils::knowDomain( $event->domain, $event->tenant );
+                }
             } catch( \Throwable $e ) {
                 report( $e );
             }
