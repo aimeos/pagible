@@ -205,6 +205,7 @@ class CashierStripeTest extends CashierTestAbstract
                 'role' => 'frontend.course',
                 'end' => null,
                 'at' => $stored['test|stripe|pi_1']['at'],
+                'qty' => 1,
             ],
         ], $stored );
     }
