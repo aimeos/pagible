@@ -53,6 +53,18 @@ class Invalidation
 
 
     /**
+     * Invalidates the pages depending on the page tree, e.g. after a page has been moved.
+     *
+     * Cached pages of visitors with access links depend on the granted sub-trees and are
+     * invalidated, the publicly cached pages expire.
+     */
+    public static function tree() : void
+    {
+        PageInvalidated::dispatch( '', [] );
+    }
+
+
+    /**
      * Invalidates the published pages using the Elements, the Files directly or the Files through an Element.
      *
      * The pages are invalidated by queued jobs, so publishing content shared by many pages doesn't slow down

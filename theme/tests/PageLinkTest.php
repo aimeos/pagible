@@ -8,7 +8,10 @@
 namespace Tests;
 
 use Aimeos\Cms\Access;
+use Aimeos\Cms\FileResponse;
 use Aimeos\Cms\Links;
+use Aimeos\Cms\SignedCookie;
+use Aimeos\Cms\Facades\Pages;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageView;
@@ -32,6 +35,50 @@ class PageLinkTest extends ThemeTestAbstract
     }
 
 
+    /**
+     * Keeps the CMS cookies of the responses for the next requests like browsers.
+     */
+    public function call( $method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null )
+    {
+        $response = parent::call( $method, $uri, $parameters, $cookies, $files, $server, $content );
+
+        foreach( $response->headers->getCookies() as $cookie ) {
+            if( in_array( $cookie->getName(), [Links::COOKIE, FileResponse::COOKIE], true ) ) {
+                $this->withUnencryptedCookie( $cookie->getName(), (string) $cookie->getValue() );
+            }
+        }
+
+        return $response;
+    }
+
+
+    public function testLinkVisitorSessionIsNotStored(): void
+    {
+        $this->opened();
+        config( ['session.driver' => 'file'] );
+        $files = fn() => glob( config( 'session.files' ) . '/*' ) ?: [];
+        $before = $files();
+
+        $this->get( '/hidden' )->assertOk()->assertCookieMissing( (string) config( 'session.cookie' ) );
+
+        $this->assertSame( $before, $files() );
+    }
+
+
+    public function testLinkVisitorKeepsSessionWithState(): void
+    {
+        $page = $this->restrict( 'hidden', [] );
+        $this->restrict( 'blog', [] );
+
+        $this->get( $this->link( $page->id ) )->assertRedirect();
+
+        // the intended URL is stored in the session for the redirect after the login
+        $response = $this->get( '/blog' )->assertRedirect( '/login' );
+        $response->assertCookie( (string) config( 'session.cookie' ) );
+        $this->assertSame( 'http://localhost/blog', session( 'url.intended' ) );
+    }
+
+
     public function testLinkGrantsRestrictedPage(): void
     {
         $page = $this->restrict( 'hidden', ['frontend.member'] );
@@ -42,20 +89,19 @@ class PageLinkTest extends ThemeTestAbstract
         $response = $this->get( $url );
         $response->assertRedirect( 'http://localhost/hidden' );
         $response->assertHeader( 'Referrer-Policy', 'no-referrer' );
+        $response->assertCookieMissing( (string) config( 'session.cookie' ) );
         $this->assertStringContainsString( 'no-store', (string) $response->headers->get( 'Cache-Control' ) );
 
         $response = $this->get( '/hidden' );
         $response->assertOk();
-        $this->assertStringContainsString( 'no-store', (string) $response->headers->get( 'Cache-Control' ) );
+        $this->assertStringContainsString( 'no-cache', (string) $response->headers->get( 'Cache-Control' ) );
         $this->assertStringContainsString( 'private', (string) $response->headers->get( 'Cache-Control' ) );
     }
 
 
     public function testLinkGrantsAuthenticatedOnlyPage(): void
     {
-        $page = $this->restrict( 'hidden', [] );
-
-        $this->get( $this->link( $page->id ) )->assertRedirect();
+        $this->opened();
         $this->get( '/hidden' )->assertOk();
     }
 
@@ -97,9 +143,182 @@ class PageLinkTest extends ThemeTestAbstract
         $this->get( '/hidden' )->assertDontSee( '>Blog</summary>', false );
         $this->get( $this->link( $blog->id ) )->assertRedirect();
 
-        // browsers send the session cookie after opening the link which bypasses the page cache
-        $this->withCookie( (string) config( 'session.cookie' ), 'session' )
-            ->get( '/hidden' )->assertSee( '>Blog</summary>', false );
+        // the publicly cached page doesn't contain the granted pages
+        $this->get( '/hidden' )->assertSee( '>Blog</summary>', false );
+    }
+
+
+    public function testLinkDoesNotStartSession(): void
+    {
+        $this->opened();
+
+        $response = $this->get( '/hidden' )->assertOk();
+        $response->assertCookieMissing( (string) config( 'session.cookie' ) );
+        $response->assertCookieMissing( 'XSRF-TOKEN' );
+        $response->assertCookie( FileResponse::COOKIE, null, false );
+    }
+
+
+    public function testLinkCachesRestrictedPage(): void
+    {
+        $this->freezeSecond();
+
+        $page = $this->opened( 10 );
+        $this->get( '/hidden' )->assertOk()->assertSee( 'Hidden page' );
+
+        $this->title( $page, 'Changed page' );
+
+        $response = $this->get( '/hidden' );
+        $response->assertOk()->assertSee( 'Hidden page' );
+        $response->assertHeaderMissing( 'Expires' );
+        $this->assertStringContainsString( 'no-cache', (string) $response->headers->get( 'Cache-Control' ) );
+        $this->assertStringContainsString( 'private', (string) $response->headers->get( 'Cache-Control' ) );
+
+        $this->travel( 601 )->seconds();
+        $this->get( '/hidden' )->assertOk()->assertSee( 'Changed page' );
+    }
+
+
+    public function testLinkPageIsRevalidatedByBrowser(): void
+    {
+        $this->opened( 1440 );
+
+        // editors and logged in users request the same URL, so the browser must not reuse the page
+        $response = $this->get( '/hidden' )->assertOk();
+        $this->assertStringContainsString( 'no-cache', (string) $response->headers->get( 'Cache-Control' ) );
+        $this->assertStringNotContainsString( 'max-age', (string) $response->headers->get( 'Cache-Control' ) );
+    }
+
+
+    public function testLinkCacheAnswersSameVersionWithNotModified(): void
+    {
+        $this->opened( 10 );
+        $etag = (string) $this->get( '/hidden' )->assertOk()->headers->get( 'ETag' );
+        $this->assertStringStartsWith( 'W/"', $etag );
+
+        $response = $this->withHeader( 'If-None-Match', $etag )->get( '/hidden' );
+        $response->assertStatus( 304 )->assertHeader( 'ETag', $etag );
+        $this->assertSame( '', $response->getContent() );
+        $this->assertStringContainsString( 'private', (string) $response->headers->get( 'Cache-Control' ) );
+        $this->assertNotNull( $response->getCookie( \Aimeos\Cms\FileResponse::COOKIE, false ) );
+
+        // a new rendering of the page has another version
+        \Aimeos\Cms\PageCache::invalidate( '', ['hidden'], 'test' );
+
+        $response = $this->withHeader( 'If-None-Match', $etag )->get( '/hidden' );
+        $response->assertOk()->assertSee( 'Hidden page' );
+        $this->assertNotSame( $etag, $response->headers->get( 'ETag' ) );
+    }
+
+
+    public function testLinkCacheIgnoresPagesWithQueryParameters(): void
+    {
+        $this->opened( 10 );
+        $this->get( '/hidden?page=2' )->assertOk();
+
+        // the page with query parameters isn't stored for the visitors with the same links
+        $this->assertGreaterThan( 0, $this->pageQueries( fn() => $this->get( '/hidden' )->assertOk() ) );
+    }
+
+
+    public function testLinkCacheIsServedWithoutQueries(): void
+    {
+        $this->opened( 10 );
+        $this->get( '/hidden' )->assertOk();
+
+        $this->assertSame( [], $this->queries( fn() => $this->get( '/hidden' )->assertOk()
+            ->assertCookie( FileResponse::COOKIE, null, false ) ) );
+    }
+
+
+    public function testLinkCacheIsServedWithSessionCookie(): void
+    {
+        $this->opened( 10 );
+        $this->get( '/hidden' )->assertOk();
+
+        // a session cookie, e.g. from a login form, bypasses the middleware, so only the route is looked up
+        $this->assertSame( 1, $this->pageQueries( fn() => $this->withCookie( (string) config( 'session.cookie' ), 'session' )
+            ->get( '/hidden' )->assertOk()->assertSee( 'Hidden page' ) ) );
+    }
+
+
+    public function testLinkCacheIsInvalidated(): void
+    {
+        $page = $this->opened( 10 );
+        $this->get( '/hidden' )->assertOk()->assertSee( 'Hidden page' );
+
+        $this->title( $page, 'Changed page' );
+        \Aimeos\Cms\PageCache::invalidate( '', ['hidden'], 'test' );
+
+        $this->get( '/hidden' )->assertOk()->assertSee( 'Changed page' );
+    }
+
+
+    public function testLinkCacheIsInvalidatedByAccessChanges(): void
+    {
+        $page = $this->opened( 10 );
+        $this->get( '/hidden' )->assertOk()->assertSee( 'Hidden page' );
+
+        // the access rules of other pages change the navigation
+        $this->title( $page, 'Changed page' );
+        $this->restrict( 'blog', [] );
+
+        $this->get( '/hidden' )->assertOk()->assertSee( 'Changed page' );
+    }
+
+
+    public function testLinkCacheIsInvalidatedByMove(): void
+    {
+        $blog = $this->restrict( 'blog', [], true );
+        $page = PageView::where( 'path', 'welcome-to-laravelcms' )->firstOrFail();
+        $this->cache( $page, 10 );
+
+        $this->get( $this->link( $blog->id, true ) )->assertRedirect();
+        $this->get( '/welcome-to-laravelcms' )->assertOk();
+
+        // the page isn't in the granted sub-tree any more
+        Permission::system( fn() => Pages::move( $page->id, ref: $blog->id ) );
+
+        $this->get( '/welcome-to-laravelcms' )->assertRedirect( '/login' );
+    }
+
+
+    public function testLinkCacheIsSeparatedByGrants(): void
+    {
+        $page = $this->restrict( 'hidden', [] );
+        $blog = $this->restrict( 'blog', [] );
+        $this->cache( $page, 10 );
+
+        $this->get( $this->link( $page->id ) )->assertRedirect();
+        $this->get( '/hidden' )->assertOk()->assertSee( 'Hidden page' );
+
+        $this->title( $page, 'Changed page' );
+
+        // visitors with other grants may see other pages in the navigation
+        $this->get( $this->link( $blog->id ) )->assertRedirect();
+        $this->get( '/hidden' )->assertOk()->assertSee( 'Changed page' );
+    }
+
+
+    public function testLinkCacheIsNotUsedWithoutPageCache(): void
+    {
+        $page = $this->opened( 0 );
+        $this->get( '/hidden' )->assertOk();
+
+        $this->title( $page, 'Changed page' );
+
+        $this->get( '/hidden' )->assertOk()->assertSee( 'Changed page' );
+    }
+
+
+    public function testLinkCacheIsNotUsedForUsers(): void
+    {
+        $page = $this->opened( 10 );
+        $this->get( '/hidden' )->assertOk();
+
+        $this->title( $page, 'Changed page' );
+
+        $this->actingAs( new \App\Models\User() )->get( '/hidden' )->assertOk()->assertSee( 'Changed page' );
     }
 
 
@@ -120,7 +339,9 @@ class PageLinkTest extends ThemeTestAbstract
 
         $this->travel( 2 )->days();
 
-        $this->get( $url )->assertForbidden();
+        // the signature is checked first, the expired link is rejected without looking up the page
+        $this->assertSame( 0, $this->pageQueries( fn() => $this->get( $url )->assertForbidden() ) );
+
         $this->get( '/hidden' )->assertRedirect( '/login' );
     }
 
@@ -151,7 +372,9 @@ class PageLinkTest extends ThemeTestAbstract
         Permission::system( fn() => Links::revoke() );
 
         $this->get( '/hidden' )->assertRedirect( '/login' );
-        $this->get( $second )->assertGone();
+
+        // revoked links are rejected without looking up the page
+        $this->assertSame( 0, $this->pageQueries( fn() => $this->get( $second )->assertGone() ) );
 
         $this->travel( 1 )->seconds();
         $this->get( $this->link( $page->id ) )->assertRedirect();
@@ -190,8 +413,7 @@ class PageLinkTest extends ThemeTestAbstract
         \Illuminate\Support\Facades\DB::connection( 'testing' )->table( 'cms_page_variants' )
             ->where( 'id', $page->variant_id )->update( ['deleted_at' => now()] );
 
-        $this->get( $url )->assertNotFound();
-        $this->assertNull( session( Links::SESSION ) );
+        $this->get( $url )->assertNotFound()->assertCookieMissing( Links::COOKIE );
     }
 
 
@@ -235,7 +457,7 @@ class PageLinkTest extends ThemeTestAbstract
     }
 
 
-    public function testSessionKeepsLimitedNumberOfGrants(): void
+    public function testCookieKeepsLimitedNumberOfGrants(): void
     {
         $page = $this->restrict( 'hidden', [] );
 
@@ -243,11 +465,32 @@ class PageLinkTest extends ThemeTestAbstract
             $this->get( $this->link( $page->id, false, $i ) )->assertRedirect();
         }
 
-        $grants = session( Links::SESSION )['test']['page'] ?? [];
+        request()->cookies->set( Links::COOKIE, $this->unencryptedCookies[Links::COOKIE] ?? '' );
+        $grants = SignedCookie::get( Links::COOKIE )['test']['page'] ?? [];
 
         // the same page is granted once using the link with the latest expiry
         $this->assertCount( 1, $grants );
         $this->assertEquals( now()->addDays( 5 )->getTimestamp(), $grants[$page->id][0], '', 2 );
+    }
+
+
+    /**
+     * Sets the minutes the page may be cached.
+     */
+    protected function cache( PageView $page, int $minutes ) : void
+    {
+        \Illuminate\Support\Facades\DB::connection( 'testing' )->table( 'cms_page_variants' )
+            ->where( 'id', $page->variant_id )->update( ['cache' => $minutes] );
+    }
+
+
+    /**
+     * Changes the title of the page without invalidating the cached pages.
+     */
+    protected function title( PageView $page, string $title ) : void
+    {
+        \Illuminate\Support\Facades\DB::connection( 'testing' )->table( 'cms_page_variants' )
+            ->where( 'id', $page->variant_id )->update( ['title' => $title] );
     }
 
 
@@ -257,6 +500,54 @@ class PageLinkTest extends ThemeTestAbstract
     protected function link( string $id, bool $descendants = false, ?int $days = null ) : string
     {
         return Permission::system( fn() => Links::create( $id, null, $descendants, $days ) );
+    }
+
+
+    /**
+     * Restricts the "hidden" page and opens an access link to it.
+     *
+     * @param int|null $minutes Minutes the page is cached or NULL to keep the setting
+     */
+    protected function opened( ?int $minutes = null ) : PageView
+    {
+        $page = $this->restrict( 'hidden', [] );
+
+        if( $minutes !== null ) {
+            $this->cache( $page, $minutes );
+        }
+
+        $this->get( $this->link( $page->id ) )->assertRedirect();
+        return $page;
+    }
+
+
+    /**
+     * Returns the number of statements reading the pages executed by the callback.
+     */
+    protected function pageQueries( \Closure $fn ) : int
+    {
+        return count( array_filter( $this->queries( $fn ), fn( $query ) => str_contains( $query, 'cms_page' ) ) );
+    }
+
+
+    /**
+     * Returns the SQL statements executed by the callback.
+     *
+     * @return list<string>
+     */
+    protected function queries( \Closure $fn ) : array
+    {
+        $db = \Illuminate\Support\Facades\DB::connection( 'testing' );
+        $db->flushQueryLog();
+        $db->enableQueryLog();
+
+        try {
+            $fn();
+        } finally {
+            $db->disableQueryLog();
+        }
+
+        return array_column( $db->getQueryLog(), 'query' );
     }
 
 

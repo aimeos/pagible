@@ -806,10 +806,16 @@ class PageControllerTest extends ThemeTestAbstract
         $user->cmsperms = [];
         \Illuminate\Support\Facades\Gate::define( 'frontend.member', fn() => true );
 
-        $this->actingAs( $user )->get( '/hidden' )->assertOk();
+        $response = $this->actingAs( $user )->get( '/hidden' )->assertOk();
 
         $this->assertIsString( $url );
         $this->assertStringContainsString( 'signature=', $url );
+
+        // the URL and the cookie are bound to the same revision of the private files
+        parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
+        $cookie = $response->getCookie( \Aimeos\Cms\FileResponse::COOKIE, false );
+        $this->assertIsString( $query['r'] ?? null );
+        $this->assertStringContainsString( '"' . $page->id . '":["' . $query['r'] . '",', (string) base64_decode( strtr( explode( '.', (string) $cookie?->getValue() )[0], '-_', '+/' ) ) );
     }
 
 

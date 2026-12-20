@@ -157,6 +157,8 @@ class Pages
             return $page;
         } );
 
+        Invalidation::tree();
+
         $page->announce( Action::Moved, $editor );
         return $page;
     }

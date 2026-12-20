@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Routing\Controller;
+use Aimeos\Cms\FileResponse;
 use Aimeos\Cms\Links;
 use Aimeos\Cms\Models\Nav;
 use Aimeos\Cms\Models\PageAccess;
@@ -73,16 +74,20 @@ class PageController extends Controller
 
         $route = $request->attributes->get( 'cms.page' );
 
-        if( !$route instanceof Nav && !$user ) {
+        // the middleware has already looked up the route and the cached page
+        $checked = $route instanceof Nav;
+
+        // visitors with access links are checked by the access rules of the page
+        $links = !$user && Links::granted();
+
+        // without the route lookup of the middleware, the access is checked by the same query
+        if( !$user && !$checked ) {
             $route = Nav::lookup( $path, $domain );
         }
 
         if( !$route && !$user ) {
             abort( 404 );
         }
-
-        // visitors with access links are checked by the access rules of the page
-        $links = !$user && Links::granted();
 
         if( $route?->access_exists && !$user && !$links ) {
             throw new AuthenticationException();
@@ -92,6 +97,33 @@ class PageController extends Controller
             return redirect( $to, Response::HTTP_MOVED_PERMANENTLY );
         }
 
+        // visitors with the same access links share the rendered page, access is checked before as it's only
+        // cached by the application and logged in users get pages with their own CSRF token, pages with query
+        // parameters can differ (e.g. pagination) and are not shared
+        if( $links && $route?->cache && !$request->query() )
+        {
+            PageAccess::check( $route, null );
+
+            $fn = fn() => $this->show( $path, $domain, null, $route, true );
+            return PageCache::restricted( $fn, $path, $domain, Links::scope(), (int) $route->cache, lookup: !$checked );
+        }
+
+        return $this->show( $path, $domain, $user, $route, $links );
+    }
+
+
+    /**
+     * Returns the published page for a given URL.
+     *
+     * @param string $path Page URL segment
+     * @param string $domain Requested domain
+     * @param Authenticatable|null $user Frontend user
+     * @param Nav|null $route Preloaded anonymous route projection
+     * @param bool $links Whether the anonymous visitor has opened access links
+     * @return Response|RedirectResponse Response of the controller action
+     */
+    protected function show( string $path, string $domain, ?Authenticatable $user, ?Nav $route, bool $links )
+    {
         $page = $this->published( $path, $domain, $user, $route );
 
         PageAccess::check( $page, $user );
@@ -100,29 +132,43 @@ class PageController extends Controller
             return redirect( $to, Response::HTTP_MOVED_PERMANENTLY );
         }
 
-        $request->attributes->set(
-            'cms.asset-token-page',
-            $page->access_exists ? (string) $page->id : null,
-        );
+        // the signed file URLs in restricted pages are bound to the private files the visitor gets
+        $grant = FileResponse::bind( $page );
 
         $html = $this->render( $page, $page->content ?? [], $page->lang, $user );
 
-        // Database-first transition safety: re-read the rule after rendering so a
-        // concurrent insert or permission change cannot expose or cache the response.
-        $access = PageView::query()
-            ->select( 'id' )
-            ->withAccess( $user )
-            ->findOrFail( $page->id );
-
-        PageAccess::check( $access, $user );
-
         $response = new Response( $html, 200, array_filter( ['Content-Type' => 'text/html', 'Content-Language' => $page->lang] ) );
 
-        if( $user || $links || $access->access_exists || !$page->cache ) {
-            return $response->header( 'Cache-Control', 'no-store, private' );
+        // the signed file URLs in restricted pages are only accepted together with the cookie
+        if( $grant ) {
+            $response->withCookie( FileResponse::cookie( ...$grant ) );
         }
 
+        return $this->policy( $response, $page, $user, $links );
+    }
+
+
+    /**
+     * Adds the cache policy of the published page to the response.
+     *
+     * @param Response $response Response of the rendered page
+     * @param PageView $page Published page with its access decision
+     * @param Authenticatable|null $user Frontend user
+     * @param bool $links Whether the anonymous visitor has opened access links
+     * @return Response Response with cache headers
+     */
+    protected function policy( Response $response, PageView $page, ?Authenticatable $user, bool $links ) : Response
+    {
         $maxage = (int) $page->cache * 60;
+
+        // the browsers of visitors with access links may keep the page but must revalidate it
+        if( $links && $maxage ) {
+            return $response->header( 'Cache-Control', PageCache::privatePolicy() );
+        }
+
+        if( $user || $page->access_exists || !$maxage ) {
+            return $response->header( 'Cache-Control', 'no-store, private' );
+        }
 
         return $response
             ->header( 'Cache-Control', PageCache::policy( $maxage ) )
@@ -234,7 +280,10 @@ class PageController extends Controller
      */
     protected function ancestors( PageView $page, \Closure $callback ) : PageView
     {
-        return $page->setRelation( 'ancestors', $callback( $page->ancestors()->getQuery() )->get() );
+        // root pages have no ancestors, which saves the query for home pages
+        $list = $page->isRoot() ? $page->newCollection() : $callback( $page->ancestors()->getQuery() )->get();
+
+        return $page->setRelation( 'ancestors', $list );
     }
 
 

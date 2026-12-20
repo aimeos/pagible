@@ -92,7 +92,8 @@ if( !function_exists( 'cmsasset' ) )
             return !$path || str_starts_with( $path, 'http' ) ? $path : \Aimeos\Cms\FileStorage::disk( 'public' )->url( $path );
         }
 
-        return \Aimeos\Cms\FileResponse::url( $page, (string) cms( $file, 'id' ), $found ? (int) $key : null );
+        return \Aimeos\Cms\FileResponse::url( $page, (string) cms( $file, 'id' ), $found ? (int) $key : null,
+            is_string( $path ) ? $path : '' );
     }
 }
 

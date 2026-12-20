@@ -152,6 +152,18 @@ class NavigationTest extends ThemeTestAbstract
     }
 
 
+    public function testRootPageAncestorsUseNoQuery(): void
+    {
+        $page = PageView::whereNull( 'parent_id' )->firstOrFail();
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        // also without ancestors loaded with the page like for editors
+        $this->assertCount( 0, ( new Navigation( $page, null ) )->ancestors() );
+        $this->assertCount( 0, DB::getQueryLog() );
+    }
+
+
     public function testLoadedAncestorsMatchQueriedAncestors(): void
     {
         $article = PageView::where( 'path', 'welcome-to-laravelcms' )->firstOrFail();

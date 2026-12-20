@@ -9,12 +9,14 @@ namespace Tests;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Access;
 use Aimeos\Cms\FileResponse;
+use Aimeos\Cms\Links;
 use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Facades\Variants;
+use Aimeos\Cms\SignedCookie;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\TestSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,6 +53,7 @@ class AssetControllerTest extends CoreTestAbstract
     public function testAssetRateLimiter()
     {
         $this->assertNotNull( RateLimiter::limiter( 'cms-asset' ) );
+        $this->assertNotNull( RateLimiter::limiter( 'cms-asset-signed' ) );
     }
 
 
@@ -102,25 +105,98 @@ class AssetControllerTest extends CoreTestAbstract
     {
         [$page, $file] = $this->asset();
         Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
-        $url = URL::temporarySignedRoute(
-            'cms.asset',
-            now()->addMinute(),
-            ['page' => $page->id, 'file' => $file->id, 'tenant' => Tenancy::value()],
-        );
+        $url = $this->signed( $page->id, $file->id );
+        $this->granted( $page->id );
+        \Aimeos\Cms\Settings::internal( 'cms.links.revoked' ); // the revocation time is read from the cached settings
         $this->expectsDatabaseQueryCount( 1 );
 
         $response = $this->get( $url )->assertOk();
 
         $this->assertSame( 'private document', $response->baseResponse->getFile()->getContent() );
+        $response->assertCookieMissing( (string) config( 'session.cookie' ) );
     }
 
 
-    public function testSignedPrivateRemoteUrlDoesNotOutlivePageToken()
+    public function testSignedPrivateFileIsRateLimited()
     {
+        [$page, $file] = $this->asset();
+        Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
+        RateLimiter::for( 'cms-asset-signed', fn() => \Illuminate\Cache\RateLimiting\Limit::perMinute( 1 ) );
+        $url = $this->signed( $page->id, $file->id );
+        $this->granted( $page->id );
+
+        $this->get( $url )->assertOk();
+        $this->get( $url )->assertStatus( 429 );
+    }
+
+
+    public function testSignedPrivateFileRequiresCookie()
+    {
+        [$page, $file] = $this->asset();
+        Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
+
+        $this->get( $this->signed( $page->id, $file->id ) )->assertRedirect( '/login' );
+    }
+
+
+    public function testPrivateFileCookieRequiresSignedUrl()
+    {
+        [$page, $file] = $this->asset();
+        Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
+        $this->granted( $page->id );
+
+        $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )
+            ->assertRedirect( '/login' );
+    }
+
+
+    public function testPrivateFileCookieExpires()
+    {
+        [$page, $file] = $this->asset();
+        Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
+        config( ['cms.disks.private.cookie' => 60] );
+        $url = $this->signed( $page->id, $file->id );
+        $this->granted( $page->id );
+
+        $this->travel( 61 )->seconds();
+
+        $this->get( $url )->assertRedirect( '/login' );
+    }
+
+
+    public function testPrivateFileCookieEndsWithAccessLinks()
+    {
+        $this->freezeSecond();
+        $expires = now()->getTimestamp() + 300;
+        request()->cookies->set( Links::COOKIE, (string) Links::grant( 'page', false, $expires, now()->getTimestampMs() )->getValue() );
+        request()->cookies->set( FileResponse::COOKIE, (string) FileResponse::cookie( 'page', 'rev' )->getValue() );
+
+        $this->assertSame( $expires, FileResponse::granted( 'page', 'rev' ) );
+    }
+
+
+    public function testRevokedAccessLinksRevokePrivateFileCookie()
+    {
+        [$page, $file] = $this->asset();
+        Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
+        $url = $this->signed( $page->id, $file->id );
+        $this->granted( $page->id );
+
+        $this->travel( 1 )->seconds();
+        Permission::system( fn() => Links::revoke() );
+
+        $this->get( $url )->assertRedirect( '/login' );
+    }
+
+
+    public function testSignedPrivateRemoteUrlDoesNotOutliveCookie()
+    {
+        $this->freezeSecond();
         [$page, $file] = $this->asset();
         config( [
             'cms.disks.private.name' => 'asset-signed',
             'cms.disks.private.ttl' => 300,
+            'cms.disks.private.cookie' => 30,
         ] );
         $expiration = now()->addSeconds( 30 );
         $target = 'https://storage.example/private.txt?signature=test';
@@ -138,11 +214,8 @@ class AssetControllerTest extends CoreTestAbstract
         )->andReturn( $target );
         Storage::shouldReceive( 'disk' )->with( 'asset-signed' )->andReturn( $storage );
 
-        $url = URL::temporarySignedRoute(
-            'cms.asset',
-            $expiration,
-            ['page' => $page->id, 'file' => $file->id, 'tenant' => Tenancy::value()],
-        );
+        $url = $this->signed( $page->id, $file->id );
+        $this->granted( $page->id );
 
         $this->get( $url )->assertRedirect( $target );
     }
@@ -155,8 +228,9 @@ class AssetControllerTest extends CoreTestAbstract
         $url = URL::temporarySignedRoute(
             'cms.asset',
             now()->subMinute(),
-            ['page' => $page->id, 'file' => $file->id, 'tenant' => Tenancy::value()],
+            ['page' => $page->id, 'file' => $file->id, 'r' => 'rev'],
         );
+        $this->granted( $page->id );
 
         $this->get( $url )->assertRedirect( '/login' );
     }
@@ -165,26 +239,145 @@ class AssetControllerTest extends CoreTestAbstract
     public function testSignedPrivateFileTokenIsBoundToTenant()
     {
         [$page, $file] = $this->asset();
-        $url = URL::temporarySignedRoute(
-            'cms.asset',
-            now()->addMinute(),
-            ['page' => $page->id, 'file' => $file->id, 'tenant' => Tenancy::value()],
-        );
+        $url = $this->signed( $page->id, $file->id );
+        $this->granted( $page->id );
 
-        Tenancy::run( 'other', fn() => $this->get( $url )->assertForbidden() );
+        Tenancy::run( 'other', fn() => $this->get( $url )->assertNotFound() );
     }
 
 
-    public function testSignedPrivateFileTokenRequiresTenant()
+    public function testSignedPrivateFileRequiresSameRevision()
     {
         [$page, $file] = $this->asset();
-        $url = URL::temporarySignedRoute(
-            'cms.asset',
-            now()->addMinute(),
-            ['page' => $page->id, 'file' => $file->id],
-        );
+        Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
+        $url = $this->signed( $page->id, $file->id, ['r' => 'old'] );
 
-        $this->get( $url )->assertForbidden();
+        // the page has been viewed again after a file has been removed
+        $this->granted( $page->id, 'new' );
+
+        $this->get( $url )->assertRedirect( '/login' );
+    }
+
+
+    public function testRevisionChangesWithPrivateFiles()
+    {
+        $file = fn( string $id, string $disk = 'private' ) => ( new File() )->forceFill( ['id' => $id, 'disk' => $disk] );
+        $page = fn( array $files, array $elementFiles = [] ) => ( new PageView() )
+            ->setRelation( 'files', collect( $files ) )
+            ->setRelation( 'elements', collect( [( new Element() )->setRelation( 'files', collect( $elementFiles ) )] ) );
+
+        $revision = FileResponse::revision( $page( [$file( 'a' ), $file( 'p', 'public' )], [$file( 'b' )] ) );
+
+        $this->assertSame( $revision, FileResponse::revision( $page( [$file( 'b' ), $file( 'a' )] ) ) );
+        $this->assertNotSame( $revision, FileResponse::revision( $page( [$file( 'a' )] ) ) );
+        $this->assertNotSame( $revision, FileResponse::revision( $page( [$file( 'a' ), $file( 'b' ), $file( 'c' )] ) ) );
+    }
+
+
+    public function testVersionedSignedFileIsCachedByBrowsers()
+    {
+        [$page, $file] = $this->asset();
+        Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
+        config( ['cms.disks.private.cookie' => 600] );
+        $url = $this->signed( $page->id, $file->id, ['v' => 'abc'] );
+        $this->granted( $page->id );
+
+        $this->get( $url )->assertOk()->assertHeader( 'Cache-Control', 'max-age=600, private' );
+    }
+
+
+    public function testFileCookieDropsPagesOfOtherTenantsFirst()
+    {
+        $add = fn( string $page ) => request()->cookies->set( FileResponse::COOKIE, (string) FileResponse::cookie( $page, 'rev' )->getValue() );
+
+        for( $i = 1; $i <= 15; $i++ ) {
+            Tenancy::run( 'other', fn() => $add( 'other-' . $i ) );
+        }
+
+        for( $i = 1; $i <= 10; $i++ ) {
+            $add( 'page-' . $i );
+        }
+
+        $pages = SignedCookie::get( FileResponse::COOKIE );
+
+        $this->assertCount( 10, $pages['test'] );
+        $this->assertCount( 10, $pages['other'] );
+        $this->assertArrayHasKey( 'other-15', $pages['other'] );
+        $this->assertArrayNotHasKey( 'other-5', $pages['other'] );
+    }
+
+
+    public function testFileCookieReplacesOldRevisionOfPage()
+    {
+        $add = fn( string $revision ) => request()->cookies->set( FileResponse::COOKIE, (string) FileResponse::cookie( 'page', $revision )->getValue() );
+
+        // the page is viewed again after a file has been removed
+        $add( 'old' );
+        $add( 'new' );
+
+        $this->assertNull( FileResponse::granted( 'page', 'old' ) );
+        $this->assertNotNull( FileResponse::granted( 'page', 'new' ) );
+        $this->assertCount( 1, SignedCookie::get( FileResponse::COOKIE )['test'] );
+    }
+
+
+    public function testVersionedFileIsCachedByBrowsers()
+    {
+        [$page, $file] = $this->asset();
+        config( ['cms.disks.private.cookie' => 600] );
+
+        $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id, 'v' => 'abc'], false ) )
+            ->assertOk()->assertHeader( 'Cache-Control', 'max-age=600, private' );
+
+        $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )
+            ->assertOk()->assertHeader( 'Cache-Control', 'no-store, private' );
+    }
+
+
+    public function testVersionedFileIsNotCachedLongerThanAccessLinks()
+    {
+        $this->freezeSecond();
+        [$page, $file] = $this->asset();
+        Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
+        $link = Links::grant( $page->id, false, now()->getTimestamp() + 300, now()->getTimestampMs() );
+        $this->withUnencryptedCookie( Links::COOKIE, (string) $link->getValue() );
+
+        $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id, 'v' => 'abc'], false ) )
+            ->assertOk()->assertHeader( 'Cache-Control', 'max-age=300, private' );
+    }
+
+
+    public function testSendfileUsesInternalLocation()
+    {
+        [$page, $file] = $this->asset();
+        config( ['cms.disks.private.sendfile' => '/cms-private/'] );
+
+        $response = $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )->assertOk();
+
+        $response->assertHeader( 'X-Accel-Redirect', '/cms-private/' . $file->path );
+        $response->assertHeader( 'Content-Type', 'application/octet-stream' );
+        $response->assertHeader( 'Content-Disposition', 'attachment; filename=private.txt' );
+        $this->assertSame( '', $response->getContent() );
+    }
+
+
+    public function testSendfileUsesAbsolutePath()
+    {
+        [$page, $file] = $this->asset();
+        config( ['cms.disks.private.sendfile' => 'X-Sendfile'] );
+
+        $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )
+            ->assertOk()->assertHeader( 'X-Sendfile', Storage::disk( 'asset-private' )->path( $file->path ) );
+    }
+
+
+    public function testSendfileRequiresExistingFile()
+    {
+        [$page, $file] = $this->asset();
+        config( ['cms.disks.private.sendfile' => 'X-Sendfile'] );
+        Storage::disk( 'asset-private' )->delete( $file->path );
+
+        $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )->assertNotFound();
     }
 
 
@@ -370,6 +563,30 @@ class AssetControllerTest extends CoreTestAbstract
         PageVariant::whereKey( $variant->variant_id )->update( ['status' => 1] );
         PageVariant::whereKey( $variant->variant_id )->delete();
         $this->get( $url )->assertNotFound();
+    }
+
+
+    /**
+     * Adds the cookie allowing access to the private files of the page to the next requests.
+     */
+    private function granted( string $page, string $revision = 'rev' ) : void
+    {
+        $this->withUnencryptedCookie( FileResponse::COOKIE, (string) FileResponse::cookie( $page, $revision )->getValue() );
+    }
+
+
+    /**
+     * Returns the signed URL of the private file used by the page.
+     *
+     * @param array<string, string> $params Additional URL parameters
+     */
+    private function signed( string $page, string $file, array $params = [] ) : string
+    {
+        return URL::temporarySignedRoute(
+            'cms.asset',
+            now()->addMinute(),
+            $params + ['page' => $page, 'file' => $file, 'r' => 'rev'],
+        );
     }
 
 

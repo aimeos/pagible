@@ -14,6 +14,7 @@ use Aimeos\Nestedset\NestedSet;
  * Nav model
  *
  * @property bool $access_exists
+ * @property bool $access_allowed
  */
 class Nav extends PageView
 {
@@ -28,6 +29,10 @@ class Nav extends PageView
      * Finds the lightweight published page projection for a frontend route.
      *
      * The returned model is partial and must be treated as read-only.
+     *
+     * @param string $path Page URL segment
+     * @param string $domain Requested domain
+     * @return self|null Partial page with access_exists (and access_allowed for access links) or NULL if not found
      */
     public static function lookup( string $path, string $domain ) : ?self
     {
@@ -35,7 +40,8 @@ class Nav extends PageView
             ->allVariants()
             ->select( 'id', 'variant_id', 'tenant_id', 'domain', 'path', 'to', 'cache', 'status' );
 
-        PageAccess::exists( $query, 'access_exists' );
+        // without access links, only access_exists is added
+        PageAccess::flags( $query, null );
 
         return $query->whereIn( 'status', [1, 2] )
             ->where( 'domain', $domain )

@@ -13,6 +13,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Aimeos\Cms\Events\Observed;
+use Aimeos\Cms\Links;
 use Aimeos\Cms\Models\Nav;
 use Aimeos\Cms\PageCache;
 use Aimeos\Cms\Utils;
@@ -27,6 +28,9 @@ use Aimeos\Cms\Watch;
  * it is returned verbatim with a "public" cache policy and no Set-Cookie header.
  * That lets a CDN cache and serve it. Requests that carry a session cookie (i.e.
  * potential editors) or that have query parameters fall through to the full stack.
+ *
+ * Visitors with access links get the pages cached for the visitors with the same
+ * links instead, which are private and only served by the application.
  */
 class ServeCachedPage
 {
@@ -64,7 +68,13 @@ class ServeCachedPage
         {
             $path = trim( $request->getPathInfo(), '/' );
 
-            if( $response = PageCache::response( $path, $domain, fresh: true ) ) {
+            // visitors with access links also see the granted pages, e.g. in the navigation
+            $links = Links::granted();
+            $response = $links
+                ? PageCache::restrictedResponse( $path, $domain, Links::scope() )
+                : PageCache::response( $path, $domain, fresh: true );
+
+            if( $response ) {
                 Origin::mark( $request, true );
 
                 if( $start !== null ) {
@@ -79,12 +89,29 @@ class ServeCachedPage
             $request->attributes->set( 'cms.page', $page );
             Origin::mark( $request, $page !== null );
 
-            $response = match( true ) {
-                !$page => new Response( '', 404 ),
-                $page->access_exists => $next( $request ),
-                $page->cache > 0 => PageCache::remember( fn() => $next( $request ), $page ),
-                default => $next( $request ),
-            };
+            // the session of visitors with access links is only stored if it contains state
+            $store = $links ? app( 'session' )->driver() : null;
+            $handler = $store?->getHandler();
+            $store?->setHandler( self::deferred( $handler, fn() => self::stateful( $request ) ) );
+
+            try
+            {
+                $response = match( true ) {
+                    !$page => new Response( '', 404 ),
+                    $links, $page->access_exists => $next( $request ),
+                    $page->cache > 0 => PageCache::remember( fn() => $next( $request ), $page ),
+                    default => $next( $request ),
+                };
+            }
+            finally
+            {
+                // the session store is shared by the requests of a long-running worker
+                $store?->setHandler( $handler );
+            }
+
+            if( $links && $response instanceof \Symfony\Component\HttpFoundation\Response && !self::stateful( $request ) ) {
+                self::sessionless( $response );
+            }
         }
         else {
             $response = $next( $request );
@@ -162,5 +189,66 @@ class ServeCachedPage
 
         return !self::$bypassCallback
             || !(bool) ( self::$bypassCallback )( $request );
+    }
+
+
+    /**
+     * Returns a session handler which only writes sessions that contain state.
+     *
+     * Requests with a session cookie bypass this middleware, so the session is always new
+     * and doesn't need to be read from the store.
+     *
+     * @param \SessionHandlerInterface $handler Session handler of the store
+     * @param \Closure $stateful Returns if the session must be stored
+     */
+    private static function deferred( \SessionHandlerInterface $handler, Closure $stateful ) : \SessionHandlerInterface
+    {
+        return new class( $handler, $stateful ) implements \SessionHandlerInterface
+        {
+            public function __construct( private \SessionHandlerInterface $handler, private Closure $stateful ) {}
+
+            public function close() : bool { return true; }
+
+            public function destroy( string $id ) : bool { return $this->handler->destroy( $id ); }
+
+            public function gc( int $max ) : int|false { return $this->handler->gc( $max ); }
+
+            public function open( string $path, string $name ) : bool { return true; }
+
+            public function read( string $id ) : string { return ''; }
+
+            public function write( string $id, string $data ) : bool
+            {
+                return !( $this->stateful )() || $this->handler->write( $id, $data );
+            }
+        };
+    }
+
+
+    /**
+     * Removes the session and XSRF cookies of the "web" middleware from the response.
+     *
+     * The access links are stored in a cookie, so the session isn't needed and isn't sent,
+     * otherwise the next requests of the visitor would bypass this middleware.
+     */
+    private static function sessionless( \Symfony\Component\HttpFoundation\Response $response ) : void
+    {
+        $response->headers->removeCookie( (string) config( 'session.cookie' ), config( 'session.path' ), config( 'session.domain' ) );
+        $response->headers->removeCookie( 'XSRF-TOKEN', config( 'session.path' ), config( 'session.domain' ) );
+    }
+
+
+    /**
+     * Tests whether the session contains state, e.g. after a remember-me login or
+     * the intended URL before a login redirect.
+     */
+    private static function stateful( Request $request ) : bool
+    {
+        if( !$request->hasSession() ) {
+            return false;
+        }
+
+        return Auth::guard()->hasUser()
+            || array_diff_key( $request->session()->all(), ['_token' => 1, '_previous' => 1, '_flash' => 1] );
     }
 }
