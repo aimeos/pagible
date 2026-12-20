@@ -446,6 +446,40 @@ class ModelTest extends CoreTestAbstract
     }
 
 
+    public function testFileAddSavesFirstDraftVersion(): void
+    {
+        $file = new File();
+        $file->setUniqueIds();
+        $file->forceFill( [
+            'disk' => 'public',
+            'lang' => 'en',
+            'mime' => 'image/png',
+            'name' => 'test.png',
+            'path' => 'https://example.com/test.png',
+            'description' => ['en' => 'Test description'],
+        ] );
+
+        $this->assertSame( $file, $file->add( 'editor-a' ) );
+        $this->assertTrue( $file->exists );
+        $this->assertSame( 'editor-a', $file->editor );
+
+        $saved = File::with( 'latest' )->findOrFail( $file->id );
+        $version = $saved->latest;
+
+        $this->assertNotNull( $version );
+        $this->assertSame( $saved->latest_id, $version->id );
+        $this->assertEquals( 1, $saved->versions()->count() );
+        $this->assertSame( 'en', $version->lang );
+        $this->assertSame( 'editor-a', $version->editor );
+        $this->assertSame( 'test.png', $version->data->name );
+        $this->assertSame( 'https://example.com/test.png', $version->data->path );
+        $this->assertObjectNotHasProperty( 'disk', $version->data );
+        $this->assertObjectNotHasProperty( 'description', $version->data );
+        $this->assertEquals( 'Test description', $version->aux->description->en );
+        $this->assertEquals( 0, $version->files()->count() );
+    }
+
+
     public function testVersionToStringPage(): void
     {
         $version = new Version( [
