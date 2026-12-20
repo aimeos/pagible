@@ -249,6 +249,28 @@ delivery and there is no separate reconciliation job, so monitor webhook
 endpoints and exhausted deliveries. If every retry for a one-time refund or
 chargeback is exhausted, permanent access may require manual revocation.
 
+## Audit log
+
+When the CMS watch log is enabled (`CMS_LOG_CHANNEL`, see the core README),
+every change of payment-derived access is written as a `cms.cashier` entry:
+
+| action | when |
+|---|---|
+| `grant` | a payment source gives the user a role, moves to another role, or is paid again after its end date passed |
+| `renew` | a subscription is paid through a new end date before the current one passes |
+| `revoke` | a source loses its role after deletion, refund, or chargeback |
+| `ignored` | a payment with signed CMS metadata doesn't grant access, logged as warning with a `reason` (`metadata`, `source`, `user`, `verify`, or `period`) |
+
+Entries contain `user_id`, `provider`, `source_id`, `role`, `end`, `occurred_at`,
+and `tenant_id`. Use `provider` and `source_id` to find the payment or
+subscription in the provider dashboard, e.g. to see whether a revocation was
+caused by a refund or a chargeback. Scheduled cancellations are recorded by
+Cashier's `subscriptions` table and the provider, access ends with the `revoke`
+entry. Repeated and out-of-order webhooks which don't change access, payments
+without CMS metadata, and subscriptions running out at their end date aren't
+logged, the end date is part of the last `grant` or `renew` entry. Entries are
+written after the change is committed and are never sampled.
+
 ## Frontend authorization
 
 Payment roles are added to the existing Pagible `Access` grants. They do not replace a custom Bouncer, Laratrust, Spatie, or `Access::using()` resolver. Page rendering, navigation, and JSON:API apply them the same way, and your own pages and APIs can check them too, e.g. to show premium features:

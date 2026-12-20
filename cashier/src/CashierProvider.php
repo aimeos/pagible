@@ -6,6 +6,7 @@
 
 namespace Aimeos\Cms;
 
+use Aimeos\Cms\Events\CashierChanged;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -105,18 +106,27 @@ abstract class CashierProvider
     protected function grant( array|object $data, string $id, string $kind, mixed $end = null, mixed $at = null ) : void
     {
         $provider = $this->provider;
-        $meta = $this->meta( $data );
 
-        if( !$meta || $meta['provider'] !== $provider || $meta['kind'] !== $kind
-            || $id === '' || !( $user = $this->user( $meta ) ) || !$this->verify( $data, $meta, $user )
-        ) {
+        if( !( $meta = $this->meta( $data ) ) ) {
             return;
         }
 
+        $user = null;
         $date = $this->end( $end );
         $occurred = $this->end( $at );
 
-        if( ( $kind === 'subscription' && !$date ) || ( $kind === 'once' && $end !== null )  || ( $at !== null && !$occurred ) ) {
+        $reason = match( true ) {
+            $meta['provider'] !== $provider || $meta['kind'] !== $kind => 'metadata',
+            $id === '' => 'source',
+            !( $user = $this->user( $meta ) ) => 'user',
+            !$this->verify( $data, $meta, $user ) => 'verify',
+            ( $kind === 'subscription' && !$date ) || ( $kind === 'once' && $end !== null ) || ( $at !== null && !$occurred ) => 'period',
+            default => null,
+        };
+
+        if( $reason || !$user )
+        {
+            $this->ignored( $meta, $id, (string) $reason );
             return;
         }
 
@@ -129,6 +139,27 @@ abstract class CashierProvider
             $date,
             $occurred ?? new \DateTimeImmutable(),
         );
+    }
+
+
+    /**
+     * Audits a signed CMS payment which doesn't grant access.
+     *
+     * Payments without CMS metadata belong to the application and are not audited.
+     *
+     * @param TokenData $meta
+     */
+    protected function ignored( array $meta, string $id, string $reason ) : void
+    {
+        Watch::dispatch( CashierChanged::class, fn() => new CashierChanged(
+            action: 'ignored',
+            userId: $meta['user'],
+            provider: $this->provider,
+            sourceId: $id,
+            role: $meta['access'],
+            reason: $reason,
+            tenant: $meta['tenant'],
+        ) );
     }
 
 

@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms;
 
+use Aimeos\Cms\Events\CashierChanged;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\RateLimiter;
@@ -44,5 +45,6 @@ class CashierServiceProvider extends Provider
         }
 
         Access::extend( fn( Authenticatable $user ) => app( CashierAccess::class )->roles( $user ) );
+        Watch::listen( [CashierChanged::class] );
     }
 }

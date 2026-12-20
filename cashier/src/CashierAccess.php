@@ -6,6 +6,7 @@
 
 namespace Aimeos\Cms;
 
+use Aimeos\Cms\Events\CashierChanged;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -182,6 +183,46 @@ class CashierAccess
 
 
     /**
+     * Dispatches audit events for the granted, renewed, and revoked payment sources.
+     *
+     * Revocations of sources without access and changes which neither touch the role
+     * nor the end date (e.g. newer event times only) are not audited.
+     *
+     * @param array<string, array{role: string|null, end: int|null, at: int}> $current Access projection before the change
+     * @param array<string, array{role: string|null, end: int|null, at: int}> $access Access projection after the change
+     */
+    private function audit( Model $user, array $current, array $access ) : void
+    {
+        foreach( $access as $key => $value )
+        {
+            $old = $current[$key] ?? ['role' => null, 'end' => null];
+
+            if( ( $value['role'] === null && $old['role'] === null )
+                || ( $value['role'] === $old['role'] && $value['end'] === $old['end'] )
+                || !( $parts = $this->parts( $key ) )
+            ) {
+                continue;
+            }
+
+            Watch::dispatch( CashierChanged::class, fn() => new CashierChanged(
+                action: match( true ) {
+                    $value['role'] === null => 'revoke',
+                    $value['role'] === $old['role'] => 'renew',
+                    default => 'grant',
+                },
+                userId: (string) $user->getKey(),
+                provider: $parts['provider'],
+                sourceId: $parts['id'],
+                role: (string) ( $value['role'] ?? $old['role'] ),
+                end: $value['end'],
+                occurred: $value['at'],
+                tenant: $parts['tenant'],
+            ) );
+        }
+    }
+
+
+    /**
      * Serializes one access projection mutation under a user-row lock.
      *
      * @param callable(array<string, mixed>): array<string, mixed> $callback Projection mutation
@@ -206,8 +247,10 @@ class CashierAccess
             ksort( $access, SORT_STRING );
             $value = $access ?: null;
 
-            if( $current !== $access ) {
+            if( $current !== $access )
+            {
                 $stored->setAttribute( 'access', $value )->saveQuietly();
+                $this->audit( $user, $current, $access );
             }
 
             $user->setAttribute( 'access', $value );
