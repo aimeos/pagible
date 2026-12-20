@@ -145,7 +145,7 @@ To build a component with the shared Vite configuration of the admin package:
 
 1. Install the `vite` and `@vitejs/plugin-vue` npm packages in your project.
 2. Put the component into `src/index.js` in the `admin/` directory of your package.
-3. Run `vite build --config <path>/plugin/vite.config.js` in that directory, where `<path>` is `vendor/aimeos/pagible-admin` when installed with Composer. It builds `src/index.js` to `dist/index.js`, inlines the CSS into the module and keeps `vue`, `graphql-tag` and `vue-draggable-plus` (sortable lists) external, which the admin provides.
+3. Run `vite build --config <path>/plugin/vite.config.js` in that directory, where `<path>` is `vendor/aimeos/pagible-admin` when installed with Composer. It builds `src/index.js` to `dist/index.js`, inlines the CSS into the module and keeps `vue`, `vue-router`, `vuetify` (composables like `useDisplay`), `graphql-tag` and `vue-draggable-plus` (sortable lists) external, which the admin provides.
 4. Publish `dist/` to the public directory, e.g. `public/vendor/cms/<key>`, with the `cms-admin` tag.
 
 The admin injects these shared objects into all extension components:
