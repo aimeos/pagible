@@ -48,7 +48,7 @@ use Aimeos\Cms\Publication;
  * Applications can replace it by a subclass overriding the public or protected methods, e.g. with
  * `$this->app->singleton( \Aimeos\Cms\Resource\Files::class, MyFiles::class )` in their service provider.
  *
- * @phpstan-type StoredFile array{disk: string, path: string|null, mime: string|null, previews: array<int|string, mixed>|null, prepared: bool}
+ * @phpstan-type StoredFile array{disk: string, path: string|null, mime: string|null, previews: array<int|string, mixed>|null, prepared: bool, sizes: array<string, int>}
  * @phpstan-type FileInput array{name?: string|null, lang?: string|null, tag?: string|null, description?: array<string, string>|object|null, transcription?: array<string, string>|object|null, path?: string|null, previews?: array<int|string, string>|null, ...}
  */
 class Files
@@ -96,6 +96,7 @@ class Files
 
         try
         {
+            $file->measure();
             Validation::limits( File::class, $file->only( ['lang', 'mime', 'name', 'path', 'tag'] ) );
 
             $result = File::locked( function() use ( $file, $editor ) {
@@ -213,7 +214,7 @@ class Files
 
         Validation::limits( File::class, $input );
         $editor = Utils::editor( $user );
-        $stored = ['disk' => 'public', 'path' => null, 'mime' => null, 'previews' => null, 'prepared' => false];
+        $stored = ['disk' => 'public', 'path' => null, 'mime' => null, 'previews' => null, 'prepared' => false, 'sizes' => []];
 
         // checked again while the file is locked
         if( Permission::langs( $user ) !== null ) {
@@ -539,6 +540,14 @@ class Files
         $orig->checkPaths( $paths );
         $file->editor = $editor;
 
+        // the sizes of prepared files are known, the others are requested from the storage
+        if( $file->path !== $path || (array) $file->previews != (array) $previews ) {
+            $sizes = $stored['sizes'] ?? [];
+            $file->measure( $sizes );
+        } else {
+            $file->kbytes = (int) $orig->latestValue( 'kbytes' );
+        }
+
         if( $file->path !== $path )
         {
             $file->mime = $stored['mime'] ?? Uploads::mimetype( $file->path, (string) $file->disk );
@@ -609,5 +618,10 @@ class Files
             // previews of the previous image don't belong to the new path, they are created for supported images
             $stored['previews'] = $tmp->syncPreviews( [] ) ?? [];
         }
+
+        // sizes of the stored files and of the managed paths used, so saving doesn't request them from the storage
+        $tmp->path = $tmp->path ?: $currentPath;
+        $tmp->previews = $stored['previews'] ?? $tmp->previews;
+        $tmp->measure( $stored['sizes'] );
     }
 }

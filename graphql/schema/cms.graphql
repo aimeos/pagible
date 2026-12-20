@@ -752,6 +752,9 @@ type File {
   "Preview images of the stored file if any"
   previews: JSON!
 
+  "KiB of the stored file and its previews, rounded up, remote files aren't counted"
+  kbytes: Int!
+
   "Name of the last user who added, updated or deleted the file"
   editor: String!
 

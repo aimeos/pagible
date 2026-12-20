@@ -612,7 +612,8 @@ class ResourceTest extends CoreTestAbstract
                 File::withoutTenancy()->whereKey( $file->id )->update( ['disk' => 'private'] );
                 return $stream;
             } );
-        Storage::shouldReceive( 'disk' )->once()->with( 'race-public' )->andReturn( $storage );
+        $storage->shouldReceive( 'size' )->once()->with( $path )->andReturn( 17 );
+        Storage::shouldReceive( 'disk' )->twice()->with( 'race-public' )->andReturn( $storage );
 
         try {
             FileResource::save( $file->id, ['path' => $path], $this->user );

@@ -387,9 +387,10 @@ class Previews extends Command
      *
      * @param PreviewSource $source
      * @param array<int, string> $map New previews as width/path pairs
+     * @param int $kbytes KiB of the file and the new previews
      * @return bool TRUE if the previews have been stored, FALSE if the file has been changed
      */
-    protected function store( array $source, array $map ) : bool
+    protected function store( array $source, array $map, int $kbytes ) : bool
     {
         $file = $source['file'];
         $version = $source['version'];
@@ -398,13 +399,14 @@ class Previews extends Command
             return false;
         }
 
-        DB::transaction( function() use ( $file, $map, $version ) {
-            $values = ['previews' => json_encode( (object) $map )];
+        DB::transaction( function() use ( $file, $map, $kbytes, $version ) {
+            $values = ['previews' => json_encode( (object) $map ), 'kbytes' => $kbytes];
 
             if( $version )
             {
                 $data = clone $version->data;
                 $data->previews = (object) $map;
+                $data->kbytes = $kbytes;
 
                 $new = $file->versions()->forceCreate( [
                     'lang' => $version->lang,
@@ -453,8 +455,17 @@ class Previews extends Command
         {
             $map = $item['file']->syncPreviews( $item['previews'], $plan );
             $created = array_values( array_diff( (array) $map, $item['previews'] ) );
-            // FALSE if the file has been changed meanwhile
-            $updated = $map !== null && File::locked( fn() => $this->store( $source, $map ) );
+
+            if( $map !== null )
+            {
+                // the sizes of the new previews are known, the kept files are requested before locking the storage
+                // and the file itself is compared with the current one by store()
+                $copy = clone $item['file'];
+                $copy->previews = $map;
+                $kbytes = $copy->measure();
+                // FALSE if the file has been changed meanwhile
+                $updated = File::locked( fn() => $this->store( $source, $map, $kbytes ) );
+            }
         }
         finally
         {

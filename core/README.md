@@ -188,6 +188,21 @@ php artisan cms:previews [--tenant=ID] [--id=ID]... [--force]
 
 If the command is stopped, run it again to update the remaining files. Only one instance runs at a time. Files changed while the command is running are skipped and updated by the next run. Skipped and failed files are logged as `cms.previews` warnings, failures make the command fail. If tenants are managed by stancl/tenancy, use `php artisan tenants:run cms:previews` to process all tenants.
 
+### cms:sizes
+
+Updates the sizes of the stored files in the `kbytes` column of the files and their versions. The size is the KiB of the stored file and its previews, rounded up. Remote files aren't counted. New files get their size when they are stored, so run the command once after upgrading to fill in the sizes of the existing files. It can be run again any time, e.g. after files have been changed directly in the storage.
+
+```bash
+php artisan cms:sizes [--tenant=ID] [--id=ID]...
+```
+
+| Option | Description |
+|--------|-------------|
+| `--tenant=ID` | Only update files of this tenant (`--tenant=` for the default, empty tenant); all tenants if omitted |
+| `--id=ID` | Only update the files with these IDs (can be used multiple times) |
+
+Files whose stored files are missing are reported and make the command fail, the other files are updated. If tenants are managed by stancl/tenancy, use `php artisan tenants:run cms:sizes` to process all tenants.
+
 ## Permissions
 
 The CMS permissions of a user are stored as list of roles, permissions and deny entries in the `cmsperms` column of the user, e.g. assigned by the [cms:user](#cmsuser) command. Permissions are named `group:action`:

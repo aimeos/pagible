@@ -32,6 +32,10 @@ use Aimeos\Cms\Tenancy;
  */
 trait StoresFiles
 {
+    /** @var array<string, int> Bytes of the files stored by this instance by path */
+    protected array $written = [];
+
+
     /**
      * Adds the uploaded file to the storage and returns the path to it
      *
@@ -58,10 +62,12 @@ trait StoresFiles
             }
 
             $stored = $disk->put( $path, $content );
+            $this->written[$path] = strlen( $content );
         }
         else
         {
             $stored = $disk->putFileAs( $dir, $upload, $name );
+            $this->written[$path] = (int) $upload->getSize();
         }
 
         if( !$stored ) {
@@ -343,6 +349,31 @@ trait StoresFiles
 
         $name = (string) preg_replace( $regex, '', pathinfo( $filename, PATHINFO_FILENAME ) );
         return mb_strcut( $name, 0, max( 0, min( 128, $max - strlen( $suffix ) ) ) ) . $suffix;
+    }
+
+
+    /**
+     * Updates the KiB of the stored file and its previews, rounded up.
+     *
+     * Remote files aren't counted and files used several times, e.g. the file itself as preview, count once.
+     * The sizes of the files stored by this instance are known, the others are retrieved from the storage.
+     *
+     * @param array<string, int> $known Known bytes by path, the retrieved ones are added
+     * @return int KiB of the stored files
+     */
+    public function measure( array &$known = [] ) : int
+    {
+        $storage = null;
+        $bytes = 0;
+
+        foreach( self::paths( [$this] ) as $path )
+        {
+            if( !str_starts_with( $path, 'http' ) ) {
+                $bytes += $known[$path] ??= $this->written[$path] ?? ( $storage ??= $this->storage() )->size( $path );
+            }
+        }
+
+        return $this->kbytes = (int) ceil( $bytes / 1024 );
     }
 
 

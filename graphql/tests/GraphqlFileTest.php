@@ -68,6 +68,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                 tag
                 path
                 previews
+                kbytes
                 description
                 transcription
                 editor
@@ -129,6 +130,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                     tag
                     path
                     previews
+                    kbytes
                     description
                     transcription
                     editor
@@ -607,6 +609,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
             'tag' => '0193f5a2-7c1e-7b3a-9f4d-2c8e6a1b5d70',
             'path' => $file->path,
             'previews' => (array) ( $file->latest?->data?->previews ?? [] ),
+            'kbytes' => $file->latest?->data?->kbytes,
             'scheduled' => 0,
         ];
 

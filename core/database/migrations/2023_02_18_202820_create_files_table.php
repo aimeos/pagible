@@ -38,6 +38,7 @@ return new class extends Migration
             $table->string('tag', 40)->default('');
             $table->string('path');
             $table->json('previews');
+            $table->unsignedInteger('kbytes')->default(0);
             $table->json('description');
             $table->json('transcription');
             $table->uuid('latest_id')->nullable();

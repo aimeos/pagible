@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  * @property string $tag
  * @property string|null $path
  * @property mixed $previews
+ * @property int $kbytes
  * @property \stdClass $description
  * @property \stdClass $transcription
  * @property string $editor
@@ -62,7 +63,7 @@ class File extends Base
     /** @var list<string> Columns for eager-loading file relations */
     public const SELECT_COLUMNS = [
         'cms_files.id', 'cms_files.tenant_id', 'cms_files.latest_id', 'disk', 'name', 'tag', 'mime', 'path',
-        'previews', 'description', 'transcription', 'created_at',
+        'previews', 'kbytes', 'description', 'transcription', 'created_at',
     ];
 
 
@@ -80,6 +81,7 @@ class File extends Base
         'tag' => '',
         'path' => '',
         'previews' => '{}',
+        'kbytes' => 0,
         'description' => '{}',
         'transcription' => '{}',
         'editor' => '',
@@ -95,6 +97,7 @@ class File extends Base
         'name' => AsString::class,
         'tag' => AsString::class,
         'previews' => 'object',
+        'kbytes' => 'integer',
         'description' => 'object',
         'transcription' => 'object',
     ];
@@ -125,6 +128,7 @@ class File extends Base
         'path',
         'tag',
         'previews',
+        'kbytes',
         'description',
         'transcription',
     ];
@@ -409,6 +413,7 @@ class File extends Base
             'previews' => (array) $version->data->previews,
             'path' => $version->data->path,
             'mime' => $version->data->mime,
+            'kbytes' => (int) ( $version->data->kbytes ?? 0 ),
         ];
     }
 
