@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Luotu käyttäjä ei kuulu nykyiseen vuokralaiseen",
+    "Either input \"path\" or \"file\" argument must be provided": "Joko syöte \"path\" tai argumentti \"file\" on annettava",
+    "Insufficient permissions for the languages of the user": "Riittämättömät käyttöoikeudet käyttäjän kieliin",
+    "Insufficient permissions to grant \":action\"": "Riittämättömät käyttöoikeudet oikeuden \":action\" myöntämiseen",
+    "Invalid credentials": "Virheelliset tunnistetiedot",
+    "Login failed": "Kirjautuminen epäonnistui",
+    "Not authenticated": "Ei todennettu",
+    "Page not found": "Sivua ei löytynyt",
+    "The access value must be provided explicitly.": "Käyttöoikeusarvo on annettava erikseen.",
+    "Too many login attempts": "Liian monta kirjautumisyritystä",
+    "User already exists": "Käyttäjä on jo olemassa",
+    "User data must be valid UTF-8 JSON": "Käyttäjätietojen on oltava kelvollista UTF-8-JSONia",
+    "User data too large (:size KB), maximum is 64 KB": "Käyttäjätiedot ovat liian suuret (:size KB), enimmäiskoko on 64 KB",
+    "User not found": "Käyttäjää ei löytynyt",
+    "You cannot change your own permissions": "Et voi muuttaa omia käyttöoikeuksiasi"
+}

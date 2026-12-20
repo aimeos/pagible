@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "URL של Webhook לא תקין או אסור.",
+    "Invalid webhook events.": "אירועי Webhook לא תקינים.",
+    "Invalid webhook name.": "שם Webhook לא תקין.",
+    "Invalid webhook selection.": "בחירת Webhook לא תקינה.",
+    "The webhook limit has been reached.": "הגעתם למגבלת ה-Webhooks.",
+    "Webhook not found.": "ה-Webhook לא נמצא.",
+    "Webhooks are disabled by the server configuration.": "Webhooks מושבתים בתצורת השרת."
+}

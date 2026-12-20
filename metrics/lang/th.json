@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "ดึงข้อมูลคีย์เวิร์ดไม่สำเร็จ",
+    "No keyword service configured": "ไม่ได้กำหนดค่าบริการคีย์เวิร์ด",
+    "URL \":url\" is not the URL of a page": "URL \":url\" ไม่ใช่ URL ของหน้า"
+}

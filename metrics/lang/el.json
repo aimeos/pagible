@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Η ανάκτηση των δεδομένων λέξεων-κλειδιών απέτυχε",
+    "No keyword service configured": "Δεν έχει ρυθμιστεί υπηρεσία λέξεων-κλειδιών",
+    "URL \":url\" is not the URL of a page": "Το URL \":url\" δεν είναι URL σελίδας"
+}

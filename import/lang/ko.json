@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "잘못된 --domain 값 \":value\", <domain> 또는 <domain>:<root page UID> 형식을 사용하세요(예: --domain=example.com:1)",
+    "Invalid :system language: :value": "잘못된 :system 언어: :value",
+    "Invalid language URL: :url": "잘못된 언어 URL: :url",
+    "Invalid TYPO3 page UID: :value": "잘못된 TYPO3 페이지 UID: :value",
+    "Invalid WordPress table prefix: :prefix": "잘못된 WordPress 테이블 접두사: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla 언어 :langs이(가) 동일한 언어 코드 \":code\"을(를) 사용합니다. --language로 각각 고유한 코드에 매핑하세요",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla 메뉴 유형 \":type\"이(가) 모호합니다. --menu로 :types 중 하나를 사용하세요",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla 메뉴 유형 \":type\"을(를) 찾을 수 없습니다. Joomla 사이트에 메뉴가 없습니다",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla 메뉴 유형 \":type\"을(를) 찾을 수 없습니다. --menu로 :types 중 하나를 사용하세요",
+    "TYPO3 page UID not found: :uids": "TYPO3 페이지 UID를 찾을 수 없습니다: :uids",
+    "Unable to normalize SVG file": "SVG 파일을 정규화할 수 없습니다",
+    "Unable to read SVG file": "SVG 파일을 읽을 수 없습니다"
+}

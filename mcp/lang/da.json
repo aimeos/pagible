@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Ugyldigt filindhold, skal være base64-kodet",
+    "Too many copies, try again in :seconds seconds.": "For mange kopier, prøv igen om :seconds sekunder.",
+    "You must specify either an ID or a path.": "Du skal angive enten et ID eller en sti."
+}

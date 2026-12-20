@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Pengguna yang dibuat bukan bagian dari tenant saat ini",
+    "Either input \"path\" or \"file\" argument must be provided": "Argumen input \"path\" atau \"file\" harus diberikan",
+    "Insufficient permissions for the languages of the user": "Izin tidak mencukupi untuk bahasa pengguna",
+    "Insufficient permissions to grant \":action\"": "Izin tidak mencukupi untuk memberikan \":action\"",
+    "Invalid credentials": "Kredensial tidak valid",
+    "Login failed": "Login gagal",
+    "Not authenticated": "Belum diautentikasi",
+    "Page not found": "Halaman tidak ditemukan",
+    "The access value must be provided explicitly.": "Nilai akses harus diberikan secara eksplisit.",
+    "Too many login attempts": "Terlalu banyak percobaan login",
+    "User already exists": "Pengguna sudah ada",
+    "User data must be valid UTF-8 JSON": "Data pengguna harus berupa JSON UTF-8 yang valid",
+    "User data too large (:size KB), maximum is 64 KB": "Data pengguna terlalu besar (:size KB), maksimum 64 KB",
+    "User not found": "Pengguna tidak ditemukan",
+    "You cannot change your own permissions": "Anda tidak dapat mengubah izin Anda sendiri"
+}

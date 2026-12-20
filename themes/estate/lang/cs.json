@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Požádat o prohlídku",
     "Address": "Adresa",
-    "Source page": "Zdrojová stránka",
     "Ask about similar properties": "Zeptat se na podobné nemovitosti",
     "Minimum rooms": "Minimální počet pokojů",
     ":currency :value per :period": ":value :currency za :period",

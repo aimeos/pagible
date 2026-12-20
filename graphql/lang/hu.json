@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "A létrehozott felhasználó nem az aktuális bérlőhöz tartozik",
+    "Either input \"path\" or \"file\" argument must be provided": "Meg kell adni a \"path\" vagy a \"file\" bemeneti argumentumot",
+    "Insufficient permissions for the languages of the user": "Nincs elegendő jogosultság a felhasználó nyelveihez",
+    "Insufficient permissions to grant \":action\"": "Nincs elegendő jogosultság a(z) \":action\" megadásához",
+    "Invalid credentials": "Érvénytelen hitelesítési adatok",
+    "Login failed": "Sikertelen bejelentkezés",
+    "Not authenticated": "Nincs hitelesítve",
+    "Page not found": "Az oldal nem található",
+    "The access value must be provided explicitly.": "A hozzáférési értéket kifejezetten meg kell adni.",
+    "Too many login attempts": "Túl sok bejelentkezési kísérlet",
+    "User already exists": "A felhasználó már létezik",
+    "User data must be valid UTF-8 JSON": "A felhasználói adatoknak érvényes UTF-8 JSON-nak kell lenniük",
+    "User data too large (:size KB), maximum is 64 KB": "A felhasználói adatok túl nagyok (:size KB), a maximum 64 KB",
+    "User not found": "A felhasználó nem található",
+    "You cannot change your own permissions": "Nem módosíthatja a saját jogosultságait"
+}

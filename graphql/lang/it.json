@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "L'utente creato non appartiene al tenant corrente",
+    "Either input \"path\" or \"file\" argument must be provided": "È necessario fornire l'argomento di input \"path\" o \"file\"",
+    "Insufficient permissions for the languages of the user": "Permessi insufficienti per le lingue dell'utente",
+    "Insufficient permissions to grant \":action\"": "Permessi insufficienti per concedere \":action\"",
+    "Invalid credentials": "Credenziali non valide",
+    "Login failed": "Accesso non riuscito",
+    "Not authenticated": "Non autenticato",
+    "Page not found": "Pagina non trovata",
+    "The access value must be provided explicitly.": "Il valore di accesso deve essere fornito esplicitamente.",
+    "Too many login attempts": "Troppi tentativi di accesso",
+    "User already exists": "L'utente esiste già",
+    "User data must be valid UTF-8 JSON": "I dati utente devono essere JSON UTF-8 valido",
+    "User data too large (:size KB), maximum is 64 KB": "Dati utente troppo grandi (:size KB), il massimo è 64 KB",
+    "User not found": "Utente non trovato",
+    "You cannot change your own permissions": "Non puoi modificare i tuoi permessi"
+}

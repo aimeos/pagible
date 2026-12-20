@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Valor de --domain inválido \":value\", use <domain> ou <domain>:<root page UID>, por exemplo --domain=example.com:1",
+    "Invalid :system language: :value": "Idioma :system inválido: :value",
+    "Invalid language URL: :url": "URL de idioma inválida: :url",
+    "Invalid TYPO3 page UID: :value": "UID de página do TYPO3 inválido: :value",
+    "Invalid WordPress table prefix: :prefix": "Prefixo de tabela do WordPress inválido: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Os idiomas do Joomla :langs usam o mesmo código de idioma \":code\", mapeie cada um para um código próprio com --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "O tipo de menu do Joomla \":type\" é ambíguo, use um de :types com --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Tipo de menu do Joomla \":type\" não encontrado, o site Joomla não tem menus",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Tipo de menu do Joomla \":type\" não encontrado, use um de :types com --menu",
+    "TYPO3 page UID not found: :uids": "UID de página do TYPO3 não encontrado: :uids",
+    "Unable to normalize SVG file": "Não foi possível normalizar o arquivo SVG",
+    "Unable to read SVG file": "Não foi possível ler o arquivo SVG"
+}

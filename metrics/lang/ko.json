@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "키워드 데이터를 가져오지 못했습니다",
+    "No keyword service configured": "구성된 키워드 서비스가 없습니다",
+    "URL \":url\" is not the URL of a page": "URL \":url\"은(는) 페이지의 URL이 아닙니다"
+}

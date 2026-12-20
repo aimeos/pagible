@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "תוכן קובץ לא תקין, חייב להיות מקודד ב-base64",
+    "Too many copies, try again in :seconds seconds.": "יותר מדי העתקות, נסו שוב בעוד :seconds שניות.",
+    "You must specify either an ID or a path.": "יש לציין ID או נתיב."
+}

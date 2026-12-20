@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Užsakyti apžiūrą",
     "Address": "Adresas",
-    "Source page": "Šaltinio puslapis",
     "Ask about similar properties": "Teirautis apie panašius objektus",
     "Minimum rooms": "Mažiausias kambarių skaičius",
     ":currency :value per :period": ":value :currency per :period",

@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "عنوان URL للـ webhook غير صالح أو غير مسموح به.",
+    "Invalid webhook events.": "أحداث webhook غير صالحة.",
+    "Invalid webhook name.": "اسم webhook غير صالح.",
+    "Invalid webhook selection.": "اختيار webhook غير صالح.",
+    "The webhook limit has been reached.": "تم الوصول إلى الحد الأقصى لعدد webhooks.",
+    "Webhook not found.": "لم يتم العثور على webhook.",
+    "Webhooks are disabled by the server configuration.": "تم تعطيل webhooks بواسطة إعدادات الخادم."
+}

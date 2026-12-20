@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Pridobivanje podatkov o ključnih besedah ni uspelo",
+    "No keyword service configured": "Nobena storitev ključnih besed ni konfigurirana",
+    "URL \":url\" is not the URL of a page": "URL \":url\" ni URL strani"
+}

@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Načítanie údajov o kľúčových slovách zlyhalo",
+    "No keyword service configured": "Nie je nakonfigurovaná žiadna služba kľúčových slov",
+    "URL \":url\" is not the URL of a page": "URL \":url\" nie je URL stránky"
+}

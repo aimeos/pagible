@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "A kulcsszóadatok lekérése sikertelen",
+    "No keyword service configured": "Nincs kulcsszószolgáltatás beállítva",
+    "URL \":url\" is not the URL of a page": "A(z) \":url\" URL nem egy oldal URL-je"
+}

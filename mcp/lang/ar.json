@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "محتوى الملف غير صالح، يجب أن يكون مُرمَّزًا بـ base64",
+    "Too many copies, try again in :seconds seconds.": "عدد كبير جدًا من النسخ، حاول مرة أخرى بعد :seconds ثانية.",
+    "You must specify either an ID or a path.": "يجب تحديد ID أو مسار."
+}

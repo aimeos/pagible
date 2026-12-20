@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Pyydä esittely",
     "Address": "Osoite",
-    "Source page": "Lähdesivu",
     "Ask about similar properties": "Kysy samankaltaisista kohteista",
     "Minimum rooms": "Huoneiden vähimmäismäärä",
     ":currency :value per :period": ":value :currency / :period",

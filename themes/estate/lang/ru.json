@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Запросить просмотр",
     "Address": "Адрес",
-    "Source page": "Исходная страница",
     "Ask about similar properties": "Узнать о похожих объектах",
     "Minimum rooms": "Минимальное количество комнат",
     ":currency :value per :period": ":value :currency за :period",

@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "המשתמש שנוצר אינו שייך לדייר הנוכחי",
+    "Either input \"path\" or \"file\" argument must be provided": "יש לספק את הארגומנט \"path\" או \"file\"",
+    "Insufficient permissions for the languages of the user": "אין הרשאות מספיקות עבור השפות של המשתמש",
+    "Insufficient permissions to grant \":action\"": "אין הרשאות מספיקות להעניק את \":action\"",
+    "Invalid credentials": "פרטי התחברות שגויים",
+    "Login failed": "ההתחברות נכשלה",
+    "Not authenticated": "לא מאומת",
+    "Page not found": "הדף לא נמצא",
+    "The access value must be provided explicitly.": "יש לספק את ערך הגישה במפורש.",
+    "Too many login attempts": "יותר מדי ניסיונות התחברות",
+    "User already exists": "המשתמש כבר קיים",
+    "User data must be valid UTF-8 JSON": "נתוני המשתמש חייבים להיות JSON תקין בקידוד UTF-8",
+    "User data too large (:size KB), maximum is 64 KB": "נתוני המשתמש גדולים מדי (:size KB), המקסימום הוא 64 KB",
+    "User not found": "המשתמש לא נמצא",
+    "You cannot change your own permissions": "אינכם יכולים לשנות את ההרשאות של עצמכם"
+}

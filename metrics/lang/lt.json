@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Nepavyko gauti raktažodžių duomenų",
+    "No keyword service configured": "Nesukonfigūruota raktažodžių paslauga",
+    "URL \":url\" is not the URL of a page": "URL \":url\" nėra puslapio URL"
+}

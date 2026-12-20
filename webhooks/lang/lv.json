@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Nederīgs vai neatļauts webhook URL.",
+    "Invalid webhook events.": "Nederīgi webhook notikumi.",
+    "Invalid webhook name.": "Nederīgs webhook nosaukums.",
+    "Invalid webhook selection.": "Nederīga webhook atlase.",
+    "The webhook limit has been reached.": "Sasniegts webhook ierobežojums.",
+    "Webhook not found.": "Webhook nav atrasts.",
+    "Webhooks are disabled by the server configuration.": "Webhook ir atspējoti servera konfigurācijā."
+}

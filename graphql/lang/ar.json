@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "المستخدم الذي تم إنشاؤه لا ينتمي إلى المستأجر الحالي",
+    "Either input \"path\" or \"file\" argument must be provided": "يجب توفير المدخل \"path\" أو الوسيط \"file\"",
+    "Insufficient permissions for the languages of the user": "أذونات غير كافية للغات المستخدم",
+    "Insufficient permissions to grant \":action\"": "أذونات غير كافية لمنح \":action\"",
+    "Invalid credentials": "بيانات اعتماد غير صالحة",
+    "Login failed": "فشل تسجيل الدخول",
+    "Not authenticated": "غير مُصادَق عليه",
+    "Page not found": "لم يتم العثور على الصفحة",
+    "The access value must be provided explicitly.": "يجب توفير قيمة الوصول بشكل صريح.",
+    "Too many login attempts": "محاولات تسجيل دخول كثيرة جدًا",
+    "User already exists": "المستخدم موجود بالفعل",
+    "User data must be valid UTF-8 JSON": "يجب أن تكون بيانات المستخدم JSON صالحًا بترميز UTF-8",
+    "User data too large (:size KB), maximum is 64 KB": "بيانات المستخدم كبيرة جدًا (:size KB)، الحد الأقصى 64 KB",
+    "User not found": "لم يتم العثور على المستخدم",
+    "You cannot change your own permissions": "لا يمكنك تغيير أذوناتك الخاصة"
+}

@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Созданный пользователь не принадлежит текущему арендатору",
+    "Either input \"path\" or \"file\" argument must be provided": "Необходимо указать аргумент \"path\" или \"file\"",
+    "Insufficient permissions for the languages of the user": "Недостаточно прав для языков пользователя",
+    "Insufficient permissions to grant \":action\"": "Недостаточно прав для предоставления \":action\"",
+    "Invalid credentials": "Неверные учётные данные",
+    "Login failed": "Ошибка входа",
+    "Not authenticated": "Не аутентифицирован",
+    "Page not found": "Страница не найдена",
+    "The access value must be provided explicitly.": "Значение доступа должно быть указано явно.",
+    "Too many login attempts": "Слишком много попыток входа",
+    "User already exists": "Пользователь уже существует",
+    "User data must be valid UTF-8 JSON": "Данные пользователя должны быть корректным JSON в кодировке UTF-8",
+    "User data too large (:size KB), maximum is 64 KB": "Данные пользователя слишком велики (:size KB), максимум 64 KB",
+    "User not found": "Пользователь не найден",
+    "You cannot change your own permissions": "Нельзя изменить собственные права"
+}

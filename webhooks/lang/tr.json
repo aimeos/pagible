@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Geçersiz veya izin verilmeyen webhook URL adresi.",
+    "Invalid webhook events.": "Geçersiz webhook olayları.",
+    "Invalid webhook name.": "Geçersiz webhook adı.",
+    "Invalid webhook selection.": "Geçersiz webhook seçimi.",
+    "The webhook limit has been reached.": "Webhook sınırına ulaşıldı.",
+    "Webhook not found.": "Webhook bulunamadı.",
+    "Webhooks are disabled by the server configuration.": "Webhook'lar sunucu yapılandırması tarafından devre dışı bırakıldı."
+}

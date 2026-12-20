@@ -1,0 +1,5 @@
+{
+    "Invalid or missing URL": "Nieprawidłowy lub brakujący URL",
+    "Unauthorized": "Brak autoryzacji",
+    "Upstream request timed out": "Przekroczono limit czasu żądania do serwera zewnętrznego"
+}

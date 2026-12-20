@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "建立的使用者不屬於目前租戶",
+    "Either input \"path\" or \"file\" argument must be provided": "必須提供 \"path\" 或 \"file\" 參數",
+    "Insufficient permissions for the languages of the user": "對該使用者的語言權限不足",
+    "Insufficient permissions to grant \":action\"": "權限不足，無法授予 \":action\"",
+    "Invalid credentials": "憑證無效",
+    "Login failed": "登入失敗",
+    "Not authenticated": "未驗證",
+    "Page not found": "找不到頁面",
+    "The access value must be provided explicitly.": "必須明確提供存取值。",
+    "Too many login attempts": "登入嘗試次數過多",
+    "User already exists": "使用者已存在",
+    "User data must be valid UTF-8 JSON": "使用者資料必須是有效的 UTF-8 JSON",
+    "User data too large (:size KB), maximum is 64 KB": "使用者資料過大（:size KB），上限為 64 KB",
+    "User not found": "找不到使用者",
+    "You cannot change your own permissions": "您無法變更自己的權限"
+}

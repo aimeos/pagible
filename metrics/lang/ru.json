@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Не удалось получить данные по ключевым словам",
+    "No keyword service configured": "Сервис ключевых слов не настроен",
+    "URL \":url\" is not the URL of a page": "URL \":url\" не является URL страницы"
+}

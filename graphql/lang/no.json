@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Den opprettede brukeren tilhører ikke gjeldende tenant",
+    "Either input \"path\" or \"file\" argument must be provided": "Enten inndataargumentet \"path\" eller \"file\" må oppgis",
+    "Insufficient permissions for the languages of the user": "Utilstrekkelige tillatelser for brukerens språk",
+    "Insufficient permissions to grant \":action\"": "Utilstrekkelige tillatelser til å tildele \":action\"",
+    "Invalid credentials": "Ugyldig påloggingsinformasjon",
+    "Login failed": "Pålogging mislyktes",
+    "Not authenticated": "Ikke autentisert",
+    "Page not found": "Siden ble ikke funnet",
+    "The access value must be provided explicitly.": "Tilgangsverdien må oppgis eksplisitt.",
+    "Too many login attempts": "For mange påloggingsforsøk",
+    "User already exists": "Brukeren finnes allerede",
+    "User data must be valid UTF-8 JSON": "Brukerdata må være gyldig UTF-8-JSON",
+    "User data too large (:size KB), maximum is 64 KB": "Brukerdata er for store (:size KB), maksimum er 64 KB",
+    "User not found": "Fant ikke brukeren",
+    "You cannot change your own permissions": "Du kan ikke endre dine egne tillatelser"
+}

@@ -1,0 +1,5 @@
+{
+    "Invalid or missing URL": "Неважећи или недостајући URL",
+    "Unauthorized": "Неовлашћен приступ",
+    "Upstream request timed out": "Истекло је време за захтев ка изворном серверу"
+}

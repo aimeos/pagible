@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Giá trị --domain không hợp lệ \":value\", hãy dùng <domain> hoặc <domain>:<root page UID>, ví dụ --domain=example.com:1",
+    "Invalid :system language: :value": "Ngôn ngữ :system không hợp lệ: :value",
+    "Invalid language URL: :url": "URL ngôn ngữ không hợp lệ: :url",
+    "Invalid TYPO3 page UID: :value": "UID trang TYPO3 không hợp lệ: :value",
+    "Invalid WordPress table prefix: :prefix": "Tiền tố bảng WordPress không hợp lệ: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Các ngôn ngữ Joomla :langs dùng chung mã ngôn ngữ \":code\", hãy ánh xạ mỗi ngôn ngữ sang mã riêng bằng --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Loại menu Joomla \":type\" không rõ ràng, hãy dùng một trong :types với --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Không tìm thấy loại menu Joomla \":type\", trang Joomla không có menu nào",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Không tìm thấy loại menu Joomla \":type\", hãy dùng một trong :types với --menu",
+    "TYPO3 page UID not found: :uids": "Không tìm thấy UID trang TYPO3: :uids",
+    "Unable to normalize SVG file": "Không thể chuẩn hóa tệp SVG",
+    "Unable to read SVG file": "Không thể đọc tệp SVG"
+}

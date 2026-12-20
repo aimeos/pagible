@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Sukurtas naudotojas nepriklauso dabartiniam nuomininkui",
+    "Either input \"path\" or \"file\" argument must be provided": "Turi būti nurodytas įvesties argumentas \"path\" arba \"file\"",
+    "Insufficient permissions for the languages of the user": "Nepakanka teisių naudotojo kalboms",
+    "Insufficient permissions to grant \":action\"": "Nepakanka teisių suteikti \":action\"",
+    "Invalid credentials": "Neteisingi prisijungimo duomenys",
+    "Login failed": "Prisijungti nepavyko",
+    "Not authenticated": "Neautentifikuota",
+    "Page not found": "Puslapis nerastas",
+    "The access value must be provided explicitly.": "Prieigos reikšmė turi būti nurodyta aiškiai.",
+    "Too many login attempts": "Per daug bandymų prisijungti",
+    "User already exists": "Naudotojas jau egzistuoja",
+    "User data must be valid UTF-8 JSON": "Naudotojo duomenys turi būti tinkamas UTF-8 JSON",
+    "User data too large (:size KB), maximum is 64 KB": "Naudotojo duomenys per dideli (:size KB), daugiausia 64 KB",
+    "User not found": "Naudotojas nerastas",
+    "You cannot change your own permissions": "Negalite keisti savo teisių"
+}

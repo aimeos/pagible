@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Utilizatorul creat nu aparține tenantului curent",
+    "Either input \"path\" or \"file\" argument must be provided": "Trebuie furnizat fie argumentul \"path\", fie \"file\"",
+    "Insufficient permissions for the languages of the user": "Permisiuni insuficiente pentru limbile utilizatorului",
+    "Insufficient permissions to grant \":action\"": "Permisiuni insuficiente pentru a acorda \":action\"",
+    "Invalid credentials": "Date de autentificare nevalide",
+    "Login failed": "Autentificarea a eșuat",
+    "Not authenticated": "Neautentificat",
+    "Page not found": "Pagina nu a fost găsită",
+    "The access value must be provided explicitly.": "Valoarea de acces trebuie furnizată explicit.",
+    "Too many login attempts": "Prea multe încercări de autentificare",
+    "User already exists": "Utilizatorul există deja",
+    "User data must be valid UTF-8 JSON": "Datele utilizatorului trebuie să fie JSON UTF-8 valid",
+    "User data too large (:size KB), maximum is 64 KB": "Datele utilizatorului sunt prea mari (:size KB), maximul este 64 KB",
+    "User not found": "Utilizatorul nu a fost găsit",
+    "You cannot change your own permissions": "Nu vă puteți modifica propriile permisiuni"
+}

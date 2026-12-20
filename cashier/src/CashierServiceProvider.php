@@ -34,6 +34,7 @@ class CashierServiceProvider extends Provider
         } );
 
         $this->loadMigrationsFrom( $basedir . '/database/migrations' );
+        $this->loadJsonTranslationsFrom( $basedir . '/lang' );
         $this->loadRoutesFrom( $basedir . '/routes/cashier.php' );
 
         if( $this->app->runningInConsole() ) {

@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "ファイルの内容が無効です。base64 でエンコードする必要があります",
+    "Too many copies, try again in :seconds seconds.": "コピーが多すぎます。:seconds 秒後に再試行してください。",
+    "You must specify either an ID or a path.": "ID またはパスのいずれかを指定する必要があります。"
+}

@@ -1,0 +1,5 @@
+{
+    "Invalid or missing URL": "URL が無効か、指定されていません",
+    "Unauthorized": "権限がありません",
+    "Upstream request timed out": "上流サーバーへのリクエストがタイムアウトしました"
+}

@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Ongeldige --domain-waarde \":value\", gebruik <domain> of <domain>:<root page UID> soos --domain=example.com:1",
+    "Invalid :system language: :value": "Ongeldige taal vir :system: :value",
+    "Invalid language URL: :url": "Ongeldige taal-URL: :url",
+    "Invalid TYPO3 page UID: :value": "Ongeldige TYPO3-bladsy-UID: :value",
+    "Invalid WordPress table prefix: :prefix": "Ongeldige WordPress-tabelvoorvoegsel: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla-tale :langs gebruik dieselfde taalkode \":code\", koppel elkeen aan sy eie kode met --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla-kieslystipe \":type\" is dubbelsinnig, gebruik een van :types met --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla-kieslystipe \":type\" nie gevind nie, die Joomla-webwerf het geen kieslyste nie",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla-kieslystipe \":type\" nie gevind nie, gebruik een van :types met --menu",
+    "TYPO3 page UID not found: :uids": "TYPO3-bladsy-UID nie gevind nie: :uids",
+    "Unable to normalize SVG file": "Kan nie SVG-lêer normaliseer nie",
+    "Unable to read SVG file": "Kan nie SVG-lêer lees nie"
+}

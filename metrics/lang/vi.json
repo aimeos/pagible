@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Không thể lấy dữ liệu từ khóa",
+    "No keyword service configured": "Chưa cấu hình dịch vụ từ khóa",
+    "URL \":url\" is not the URL of a page": "URL \":url\" không phải là URL của một trang"
+}

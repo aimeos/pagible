@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "ขอนัดชม",
     "Address": "ที่อยู่",
-    "Source page": "หน้าต้นทาง",
     "Ask about similar properties": "สอบถามอสังหาริมทรัพย์ที่คล้ายกัน",
     "Minimum rooms": "จำนวนห้องขั้นต่ำ",
     ":currency :value per :period": ":value :currency / :period",

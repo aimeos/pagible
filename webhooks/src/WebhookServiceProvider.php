@@ -31,6 +31,7 @@ class WebhookServiceProvider extends Provider
 
         Permission::register( 'config:webhook' );
         $this->loadMigrationsFrom( $basedir . '/database/migrations' );
+        $this->loadJsonTranslationsFrom( $basedir . '/lang' );
         $this->publishes( [
             $basedir . '/config/cms/webhooks.php' => config_path( 'cms/webhooks.php' ),
         ], 'cms-config' );

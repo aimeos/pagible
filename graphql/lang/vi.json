@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Người dùng được tạo không thuộc tenant hiện tại",
+    "Either input \"path\" or \"file\" argument must be provided": "Phải cung cấp đối số \"path\" hoặc \"file\"",
+    "Insufficient permissions for the languages of the user": "Không đủ quyền cho các ngôn ngữ của người dùng",
+    "Insufficient permissions to grant \":action\"": "Không đủ quyền để cấp \":action\"",
+    "Invalid credentials": "Thông tin đăng nhập không hợp lệ",
+    "Login failed": "Đăng nhập thất bại",
+    "Not authenticated": "Chưa xác thực",
+    "Page not found": "Không tìm thấy trang",
+    "The access value must be provided explicitly.": "Giá trị truy cập phải được cung cấp rõ ràng.",
+    "Too many login attempts": "Quá nhiều lần thử đăng nhập",
+    "User already exists": "Người dùng đã tồn tại",
+    "User data must be valid UTF-8 JSON": "Dữ liệu người dùng phải là JSON UTF-8 hợp lệ",
+    "User data too large (:size KB), maximum is 64 KB": "Dữ liệu người dùng quá lớn (:size KB), tối đa là 64 KB",
+    "User not found": "Không tìm thấy người dùng",
+    "You cannot change your own permissions": "Bạn không thể thay đổi quyền của chính mình"
+}

@@ -12,6 +12,7 @@
     <testsuite name="Root">
       <file>./tests/InstallTest.php</file>
       <file>./tests/ServeTest.php</file>
+      <file>./tests/PackageTranslationsTest.php</file>
     </testsuite>
     <testsuite name="Core">
       <directory>./core/tests/</directory>

@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Ogiltigt filinnehåll, måste vara base64-kodat",
+    "Too many copies, try again in :seconds seconds.": "För många kopior, försök igen om :seconds sekunder.",
+    "You must specify either an ID or a path.": "Du måste ange antingen ett ID eller en sökväg."
+}

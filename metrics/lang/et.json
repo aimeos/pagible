@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Märksõnaandmete toomine ebaõnnestus",
+    "No keyword service configured": "Märksõnateenust pole seadistatud",
+    "URL \":url\" is not the URL of a page": "URL \":url\" ei ole lehe URL"
+}

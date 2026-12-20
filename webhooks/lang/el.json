@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Μη έγκυρο ή μη επιτρεπόμενο URL webhook.",
+    "Invalid webhook events.": "Μη έγκυρα συμβάντα webhook.",
+    "Invalid webhook name.": "Μη έγκυρο όνομα webhook.",
+    "Invalid webhook selection.": "Μη έγκυρη επιλογή webhook.",
+    "The webhook limit has been reached.": "Συμπληρώθηκε το όριο webhooks.",
+    "Webhook not found.": "Το webhook δεν βρέθηκε.",
+    "Webhooks are disabled by the server configuration.": "Τα webhooks έχουν απενεργοποιηθεί από τη ρύθμιση του διακομιστή."
+}

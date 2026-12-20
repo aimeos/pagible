@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Den oprettede bruger tilhører ikke den aktuelle lejer",
+    "Either input \"path\" or \"file\" argument must be provided": "Enten input \"path\" eller argumentet \"file\" skal angives",
+    "Insufficient permissions for the languages of the user": "Utilstrækkelige tilladelser til brugerens sprog",
+    "Insufficient permissions to grant \":action\"": "Utilstrækkelige tilladelser til at tildele \":action\"",
+    "Invalid credentials": "Ugyldige loginoplysninger",
+    "Login failed": "Login mislykkedes",
+    "Not authenticated": "Ikke godkendt",
+    "Page not found": "Siden blev ikke fundet",
+    "The access value must be provided explicitly.": "Adgangsværdien skal angives eksplicit.",
+    "Too many login attempts": "For mange loginforsøg",
+    "User already exists": "Brugeren findes allerede",
+    "User data must be valid UTF-8 JSON": "Brugerdata skal være gyldig UTF-8 JSON",
+    "User data too large (:size KB), maximum is 64 KB": "Brugerdata er for store (:size KB), maksimum er 64 KB",
+    "User not found": "Brugeren blev ikke fundet",
+    "You cannot change your own permissions": "Du kan ikke ændre dine egne tilladelser"
+}

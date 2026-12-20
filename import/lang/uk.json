@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Недійсне значення --domain \":value\", використовуйте <domain> або <domain>:<root page UID>, наприклад --domain=example.com:1",
+    "Invalid :system language: :value": "Недійсна мова :system: :value",
+    "Invalid language URL: :url": "Недійсний URL мови: :url",
+    "Invalid TYPO3 page UID: :value": "Недійсний UID сторінки TYPO3: :value",
+    "Invalid WordPress table prefix: :prefix": "Недійсний префікс таблиць WordPress: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Мови Joomla :langs використовують однаковий код мови \":code\", призначте кожній власний код за допомогою --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Тип меню Joomla \":type\" неоднозначний, використовуйте один із :types з --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Тип меню Joomla \":type\" не знайдено, сайт Joomla не має меню",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Тип меню Joomla \":type\" не знайдено, використовуйте один із :types з --menu",
+    "TYPO3 page UID not found: :uids": "UID сторінки TYPO3 не знайдено: :uids",
+    "Unable to normalize SVG file": "Не вдалося нормалізувати файл SVG",
+    "Unable to read SVG file": "Не вдалося прочитати файл SVG"
+}

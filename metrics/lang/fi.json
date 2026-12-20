@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Avainsanatietojen hakeminen epäonnistui",
+    "No keyword service configured": "Avainsanapalvelua ei ole määritetty",
+    "URL \":url\" is not the URL of a page": "URL \":url\" ei ole sivun URL"
+}

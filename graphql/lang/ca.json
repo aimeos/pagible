@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "L'usuari creat no pertany a l'inquilí actual",
+    "Either input \"path\" or \"file\" argument must be provided": "Cal proporcionar l'entrada \"path\" o l'argument \"file\"",
+    "Insufficient permissions for the languages of the user": "Permisos insuficients per als idiomes de l'usuari",
+    "Insufficient permissions to grant \":action\"": "Permisos insuficients per concedir \":action\"",
+    "Invalid credentials": "Credencials no vàlides",
+    "Login failed": "Error en iniciar la sessió",
+    "Not authenticated": "No autenticat",
+    "Page not found": "No s'ha trobat la pàgina",
+    "The access value must be provided explicitly.": "Cal proporcionar el valor d'accés explícitament.",
+    "Too many login attempts": "Massa intents d'inici de sessió",
+    "User already exists": "L'usuari ja existeix",
+    "User data must be valid UTF-8 JSON": "Les dades de l'usuari han de ser JSON UTF-8 vàlid",
+    "User data too large (:size KB), maximum is 64 KB": "Dades de l'usuari massa grans (:size KB), el màxim és 64 KB",
+    "User not found": "No s'ha trobat l'usuari",
+    "You cannot change your own permissions": "No podeu canviar els vostres propis permisos"
+}

@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Nederīga --domain vērtība \":value\", izmantojiet <domain> vai <domain>:<root page UID>, piem., --domain=example.com:1",
+    "Invalid :system language: :value": "Nederīga :system valoda: :value",
+    "Invalid language URL: :url": "Nederīgs valodas URL: :url",
+    "Invalid TYPO3 page UID: :value": "Nederīgs TYPO3 lapas UID: :value",
+    "Invalid WordPress table prefix: :prefix": "Nederīgs WordPress tabulu prefikss: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla valodas :langs izmanto vienu un to pašu valodas kodu \":code\", ar --language piešķiriet katrai savu kodu",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla izvēlnes tips \":type\" nav viennozīmīgs, ar --menu izmantojiet vienu no :types",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla izvēlnes tips \":type\" nav atrasts, Joomla vietnei nav izvēlņu",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla izvēlnes tips \":type\" nav atrasts, ar --menu izmantojiet vienu no :types",
+    "TYPO3 page UID not found: :uids": "TYPO3 lapas UID nav atrasts: :uids",
+    "Unable to normalize SVG file": "Nevar normalizēt SVG failu",
+    "Unable to read SVG file": "Nevar nolasīt SVG failu"
+}

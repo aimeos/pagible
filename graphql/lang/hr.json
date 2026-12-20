@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Stvoreni korisnik ne pripada trenutnom zakupcu",
+    "Either input \"path\" or \"file\" argument must be provided": "Mora se navesti ulazni argument \"path\" ili \"file\"",
+    "Insufficient permissions for the languages of the user": "Nedovoljne dozvole za jezike korisnika",
+    "Insufficient permissions to grant \":action\"": "Nedovoljne dozvole za dodjelu \":action\"",
+    "Invalid credentials": "Nevažeći podaci za prijavu",
+    "Login failed": "Prijava nije uspjela",
+    "Not authenticated": "Niste prijavljeni",
+    "Page not found": "Stranica nije pronađena",
+    "The access value must be provided explicitly.": "Vrijednost pristupa mora se izričito navesti.",
+    "Too many login attempts": "Previše pokušaja prijave",
+    "User already exists": "Korisnik već postoji",
+    "User data must be valid UTF-8 JSON": "Korisnički podaci moraju biti valjani UTF-8 JSON",
+    "User data too large (:size KB), maximum is 64 KB": "Korisnički podaci su preveliki (:size KB), najviše 64 KB",
+    "User not found": "Korisnik nije pronađen",
+    "You cannot change your own permissions": "Ne možete mijenjati vlastite dozvole"
+}

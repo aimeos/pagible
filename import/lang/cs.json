@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Neplatná hodnota --domain \":value\", použijte <domain> nebo <domain>:<root page UID>, např. --domain=example.com:1",
+    "Invalid :system language: :value": "Neplatný jazyk :system: :value",
+    "Invalid language URL: :url": "Neplatná URL jazyka: :url",
+    "Invalid TYPO3 page UID: :value": "Neplatné UID stránky TYPO3: :value",
+    "Invalid WordPress table prefix: :prefix": "Neplatný prefix tabulek WordPress: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Jazyky Joomla :langs používají stejný kód jazyka \":code\", přiřaďte každému vlastní kód pomocí --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Typ menu Joomla \":type\" není jednoznačný, použijte jeden z :types s --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Typ menu Joomla \":type\" nebyl nalezen, web Joomla nemá žádná menu",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Typ menu Joomla \":type\" nebyl nalezen, použijte jeden z :types s --menu",
+    "TYPO3 page UID not found: :uids": "UID stránky TYPO3 nebylo nalezeno: :uids",
+    "Unable to normalize SVG file": "Soubor SVG nelze normalizovat",
+    "Unable to read SVG file": "Soubor SVG nelze přečíst"
+}

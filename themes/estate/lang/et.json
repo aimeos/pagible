@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Broneeri vaatamine",
     "Address": "Aadress",
-    "Source page": "Lähteleht",
     "Ask about similar properties": "Küsi sarnaste objektide kohta",
     "Minimum rooms": "Minimaalne tubade arv",
     ":currency :value per :period": ":value :currency :period kohta",

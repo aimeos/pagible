@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "無效的 --domain 值 \":value\"，請使用 <domain> 或 <domain>:<root page UID>，例如 --domain=example.com:1",
+    "Invalid :system language: :value": "無效的 :system 語言：:value",
+    "Invalid language URL: :url": "無效的語言 URL：:url",
+    "Invalid TYPO3 page UID: :value": "無效的 TYPO3 頁面 UID：:value",
+    "Invalid WordPress table prefix: :prefix": "無效的 WordPress 資料表前綴：:prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla 語言 :langs 使用了相同的語言代碼 \":code\"，請使用 --language 為每種語言對應各自的代碼",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla 選單類型 \":type\" 不明確，請透過 --menu 使用 :types 其中之一",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "找不到 Joomla 選單類型 \":type\"，該 Joomla 網站沒有選單",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "找不到 Joomla 選單類型 \":type\"，請透過 --menu 使用 :types 其中之一",
+    "TYPO3 page UID not found: :uids": "找不到 TYPO3 頁面 UID：:uids",
+    "Unable to normalize SVG file": "無法正規化 SVG 檔案",
+    "Unable to read SVG file": "無法讀取 SVG 檔案"
+}

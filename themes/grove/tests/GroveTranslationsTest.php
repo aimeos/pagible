@@ -16,7 +16,7 @@ class GroveTranslationsTest extends ThemeTestAbstract
     public function testTranslations() : void
     {
         $dir = dirname( __DIR__ );
-        $shared = array_keys( (array) json_decode( (string) file_get_contents( dirname( $dir, 2 ) . '/theme/lang/en.json' ), true ) );
+        $shared = $this->sharedKeys( dirname( $dir, 2 ) . '/theme/lang', dirname( $dir, 2 ) . '/core/lang' );
 
         $this->assertTranslations( $dir . '/lang', [$dir . '/views', $dir . '/src'], $shared );
     }

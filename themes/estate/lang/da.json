@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Anmod om en fremvisning",
     "Address": "Adresse",
-    "Source page": "Kildeside",
     "Ask about similar properties": "Spørg om lignende ejendomme",
     "Minimum rooms": "Minimum antal værelser",
     ":currency :value per :period": ":value :currency pr. :period",

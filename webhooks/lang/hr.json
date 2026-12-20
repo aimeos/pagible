@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Nevažeći ili nedopušteni URL webhooka.",
+    "Invalid webhook events.": "Nevažeći događaji webhooka.",
+    "Invalid webhook name.": "Nevažeći naziv webhooka.",
+    "Invalid webhook selection.": "Nevažeći odabir webhooka.",
+    "The webhook limit has been reached.": "Dosegnuto je ograničenje broja webhookova.",
+    "Webhook not found.": "Webhook nije pronađen.",
+    "Webhooks are disabled by the server configuration.": "Webhookovi su onemogućeni konfiguracijom poslužitelja."
+}
