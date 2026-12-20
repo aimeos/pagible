@@ -229,6 +229,40 @@ class PreviewsCommandTest extends CoreTestAbstract
     }
 
 
+    public function testPreviewsFileItself(): void
+    {
+        config( ['cms.image.preview-sizes' => [['width' => 480]]] );
+
+        $file = $this->file();
+        $previews = (array) $file->previews + [1200 => $file->path];
+
+        // the file itself is the preview of the larger sizes, e.g. if the browser scaled it down before uploading
+        $version = Version::findOrFail( $file->latest_id );
+        $data = $version->data;
+        $data->previews = (object) $previews;
+        Version::whereKey( $version->id )->toBase()->update( ['data' => json_encode( $data )] );
+        File::whereKey( $file->id )->toBase()->update( ['previews' => json_encode( $data->previews )] );
+
+        config( ['cms.image.preview-sizes' => [['width' => 480], ['width' => 1920]]] );
+
+        $this->artisan( 'cms:previews' )
+            ->expectsOutput( 'Tenant "test": 0 file(s) updated, 0 skipped, 0 failed' )
+            ->assertExitCode( 0 );
+
+        config( ['cms.image.preview-sizes' => [['width' => 640], ['width' => 1920]]] );
+
+        $this->artisan( 'cms:previews' )
+            ->expectsOutput( 'Tenant "test": 1 file(s) updated, 0 skipped, 0 failed' )
+            ->assertExitCode( 0 );
+
+        $updated = (array) File::findOrFail( $file->id )->previews;
+
+        $this->assertEquals( [640, 1200], array_keys( $updated ) );
+        $this->assertStringContainsString( '_640_', $updated[640] );
+        $this->assertEquals( $file->path, $updated[1200] );
+    }
+
+
     public function testPreviewsSkipsChangedFile(): void
     {
         config( ['cms.image.preview-sizes' => [['width' => 480]]] );

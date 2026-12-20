@@ -451,7 +451,7 @@ class PageLinkTest extends ThemeTestAbstract
 
         parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $params );
 
-        $this->assertEquals( now()->addDays( 7 )->getTimestamp(), (int) $params['expires'], '', 2 );
+        $this->assertEqualsWithDelta( now()->addDays( 7 )->getTimestamp(), (int) $params['expires'], 2 );
         $this->assertArrayNotHasKey( 'tenant', $params );
         $this->assertSame( (string) PageView::where( 'path', 'hidden' )->value( 'variant_id' ), $params['variant'] );
     }
@@ -470,7 +470,7 @@ class PageLinkTest extends ThemeTestAbstract
 
         // the same page is granted once using the link with the latest expiry
         $this->assertCount( 1, $grants );
-        $this->assertEquals( now()->addDays( 5 )->getTimestamp(), $grants[$page->id][0], '', 2 );
+        $this->assertEqualsWithDelta( now()->addDays( 5 )->getTimestamp(), $grants[$page->id][0], 2 );
     }
 
 

@@ -70,8 +70,9 @@ trait FilePreviews
     /**
      * Compares the previews with the configured sizes without generating images.
      *
-     * The configured size of a preview is taken from its file name. Previews of files which
-     * aren't supported images as well as remote and SVG previews are never changed.
+     * The configured size of a preview is taken from its file name. The file itself used as preview,
+     * e.g. if it was scaled down before uploading, is the preview of the sizes at least as wide.
+     * Previews of files which aren't supported images as well as remote and SVG previews are never changed.
      *
      * @param array<int|string, string> $previews Existing previews as width/path pairs
      * @param bool $force Replace all previews
@@ -104,8 +105,12 @@ trait FilePreviews
                 return ['keep' => $all, 'missing' => []];
             }
 
+            $names = $path === (string) $this->path
+                ? array_filter( $config, fn( $size ) => ( $size['width'] ?? $width ) >= $width )
+                : array_flip( self::previewSizes( $path ) );
+
             // previews without the sizes in their file names are replaced
-            if( ( $names = array_flip( self::previewSizes( $path ) ) ) && array_intersect_key( $config, $names ) ) {
+            if( $names && array_intersect_key( $config, $names ) ) {
                 $missing = array_diff_key( $missing, $names );
                 $keep[$width] = $path;
             }
@@ -140,7 +145,7 @@ trait FilePreviews
         {
             // all sizes are required to find the ones resulting in the same width as the missing sizes
             try {
-                $map = $this->storePreviews( $resource, $map, $this->name ?: 'image' );
+                $map = $this->storePreviews( $resource, $map, $this->name ?: 'image', array_keys( $sizes ) );
             } finally {
                 fclose( $resource );
             }
@@ -239,7 +244,7 @@ trait FilePreviews
 
 
     /**
-     * Stores previews of the image for the sizes not contained in the file names of the existing previews.
+     * Stores previews of the image for the missing sizes or all sizes.
      *
      * Sizes resulting in the same width, e.g. because the image is smaller, share one preview
      * whose file name contains all of them. An existing preview of that width is replaced if
@@ -248,16 +253,17 @@ trait FilePreviews
      * @param UploadedFile|resource $resource Uploaded image or image file handle
      * @param array<int, string> $map Existing previews as width/path pairs
      * @param string $filename Name of the original file
+     * @param array<int, int|string>|null $missing Names of the missing sizes or NULL for all sizes
      * @return array<int, string> Existing and new previews as width/path pairs
      */
-    protected function storePreviews( mixed $resource, array $map, string $filename ) : array
+    protected function storePreviews( mixed $resource, array $map, string $filename, ?array $missing = null ) : array
     {
         $manager = $this->imageManager();
         $image = Uploads::image( $manager, $resource );
         $ext = $manager->driver()->supports( 'image/webp' ) ? 'webp' : 'jpg';
         $quality = (int) Settings::get( 'cms.image.quality', 75 );
         $disk = $this->storage();
-        $existing = array_merge( ...array_map( self::previewSizes( ... ), array_values( $map ) ) );
+        $existing = [];
         $targets = [];
         $created = [];
 
@@ -265,7 +271,11 @@ trait FilePreviews
         {
             $target = $image->size()->scaleDown( $size['width'] ?? null, $size['height'] ?? null );
             $targets[$target->width()][0] ??= $target;
-            $targets[$target->width()][1][] = self::sizeName( $size );
+            $targets[$target->width()][1][] = $name = self::sizeName( $size );
+
+            if( $missing !== null && !in_array( $name, array_map( 'strval', $missing ), true ) ) {
+                $existing[] = $name;
+            }
         }
 
         krsort( $targets );
