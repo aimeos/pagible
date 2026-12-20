@@ -5,3 +5,9 @@ testbench.yaml  export-ignore
 .gitattributes  export-ignore
 .gitignore      export-ignore
 .github/        export-ignore
+/admin/cypress/ export-ignore
+/admin/src/     export-ignore
+/admin/i18n/    export-ignore
+/admin/package.json export-ignore
+/admin/eslint.config.js export-ignore
+/admin/.gitignore export-ignore

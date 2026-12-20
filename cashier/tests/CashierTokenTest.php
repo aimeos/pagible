@@ -91,6 +91,31 @@ class CashierTokenTest extends CashierTestAbstract
     }
 
 
+    public function testQuantityIsSignedOnlyForSeveralItems(): void
+    {
+        $tokens = app( CashierToken::class );
+        $user = ( new \App\Models\User() )->forceFill( ['id' => 1] );
+        $product = ['access' => 'frontend.pro', 'kind' => 'once', 'reference' => 'price_test'];
+
+        $single = $tokens->create( $user, 'test', $product + ['quantity' => 1] );
+        $pack = $tokens->create( $user, 'test', $product + ['quantity' => 10] );
+
+        $this->assertArrayNotHasKey( 'q', $tokens->parse( $single ) ?? [] );
+        $this->assertSame( 1, $tokens->read( $single )['quantity'] ?? null );
+        $this->assertSame( 1, $tokens->read( $tokens->create( $user, 'test', $product ) )['quantity'] ?? null );
+        $this->assertSame( 10, $tokens->read( $pack )['quantity'] ?? null );
+    }
+
+
+    public function testInvalidQuantityIsRejected(): void
+    {
+        $tokens = app( CashierToken::class );
+        $data = ['u' => '1', 't' => 'test', 'a' => 'frontend.pro', 'p' => 'test', 'k' => 'once', 'r' => 'price_test'];
+
+        $this->assertNull( $tokens->read( $tokens->make( $data + ['q' => 0] ) ) );
+    }
+
+
     public function testPreviousApplicationKeyVerifiesExistingToken(): void
     {
         $old = 'base64:' . base64_encode( 'old-cashier-signing-key' );

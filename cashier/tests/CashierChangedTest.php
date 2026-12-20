@@ -11,6 +11,7 @@ use Aimeos\Cms\CashierProvider;
 use Aimeos\Cms\CashierToken;
 use Aimeos\Cms\Events\CashierChanged;
 use Aimeos\Cms\Listeners\LogListener;
+use Aimeos\Cms\Models\CashierEvent;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -51,21 +52,11 @@ class CashierChangedTest extends CashierTestAbstract
 
     public function testGrantDispatchesAuditEvent(): void
     {
-        $end = now()->addMonth()->startOfSecond();
-        $at = now()->startOfSecond();
-
-        app( CashierAccess::class )->grant( $this->stored, 'test', 'frontend.pro', 'stripe', 'sub_1', $end, $at );
+        app( CashierAccess::class )->grant( $this->stored, 'test', 'frontend.pro', 'stripe', 'sub_1', now()->addMonth() );
 
         Event::assertDispatchedTimes( CashierChanged::class, 1 );
         Event::assertDispatched( CashierChanged::class, fn( CashierChanged $e ) =>
-            $e->action === 'grant'
-            && $e->userId === (string) $this->stored->id
-            && $e->provider === 'stripe'
-            && $e->sourceId === 'sub_1'
-            && $e->role === 'frontend.pro'
-            && $e->end === $end->timestamp * 1000
-            && $e->occurred === $at->timestamp * 1000
-            && $e->tenant === 'test'
+            $e->entry->action === 'grant' && CashierEvent::sole()->is( $e->entry )
         );
     }
 
@@ -82,7 +73,23 @@ class CashierChangedTest extends CashierTestAbstract
 
         Event::assertDispatchedTimes( CashierChanged::class, 2 );
         Event::assertDispatched( CashierChanged::class, fn( CashierChanged $e ) =>
-            $e->action === 'renew' && $e->end === $end->copy()->addMonth()->timestamp * 1000
+            $e->entry->action === 'renew' && $e->entry->ends_at?->getTimestamp() === $end->copy()->addMonth()->timestamp
+        );
+    }
+
+
+    public function testQuantityChangeDispatchesRenewal(): void
+    {
+        $access = app( CashierAccess::class );
+        $end = now()->addMonth()->startOfSecond();
+        $at = now()->startOfSecond();
+
+        $access->grant( $this->stored, 'test', 'frontend.pro', 'stripe', 'sub_1', $end, $at );
+        $access->grant( $this->stored, 'test', 'frontend.pro', 'stripe', 'sub_1', $end, $at->copy()->addSecond(), 5 );
+
+        Event::assertDispatchedTimes( CashierChanged::class, 2 );
+        Event::assertDispatched( CashierChanged::class, fn( CashierChanged $e ) =>
+            $e->entry->action === 'renew' && $e->entry->quantity === 5
         );
     }
 
@@ -96,7 +103,7 @@ class CashierChangedTest extends CashierTestAbstract
         $access->grant( $this->stored, 'test', 'frontend.new', 'stripe', 'sub_1', now()->addMonth(), $at->copy()->addSecond() );
 
         Event::assertDispatched( CashierChanged::class, fn( CashierChanged $e ) =>
-            $e->action === 'grant' && $e->role === 'frontend.new'
+            $e->entry->action === 'grant' && $e->entry->role === 'frontend.new'
         );
     }
 
@@ -110,11 +117,21 @@ class CashierChangedTest extends CashierTestAbstract
         $access->remove( $this->stored, 'test', 'stripe', 'pi_1', $at->copy()->addSecond() );
 
         Event::assertDispatched( CashierChanged::class, fn( CashierChanged $e ) =>
-            $e->action === 'revoke'
-            && $e->role === 'frontend.pro'
-            && $e->sourceId === 'pi_1'
-            && $e->occurred === $at->copy()->addSecond()->timestamp * 1000
+            $e->entry->action === 'revoke'
+            && $e->entry->role === 'frontend.pro'
+            && $e->entry->source_id === 'pi_1'
+            && $e->entry->occurred_at->getTimestamp() === $at->copy()->addSecond()->timestamp
         );
+    }
+
+
+    public function testQuantityOfSignedPaymentIsGrantedAndRevoked(): void
+    {
+        $this->provider()->paid( ['metadata' => ['cms' => $this->token( 'once', quantity: 3 )]], 'pi_1', 'once' );
+        app( CashierAccess::class )->remove( $this->stored, 'test', 'stripe', 'pi_1', now()->addSecond() );
+
+        $this->assertDatabaseHas( 'cms_cashier_events', ['action' => 'grant', 'quantity' => 3] );
+        $this->assertDatabaseHas( 'cms_cashier_events', ['action' => 'revoke', 'quantity' => 3] );
     }
 
 
@@ -140,6 +157,7 @@ class CashierChangedTest extends CashierTestAbstract
         }
 
         Event::assertNotDispatched( CashierChanged::class );
+        $this->assertDatabaseCount( 'cms_cashier_events', 0 );
     }
 
 
@@ -148,15 +166,17 @@ class CashierChangedTest extends CashierTestAbstract
     {
         $this->provider()->paid( ['metadata' => ['cms' => $this->token( $kind, $user )]], 'pi_1', 'once' );
 
-        Event::assertDispatched( CashierChanged::class, fn( CashierChanged $e ) =>
-            $e->action === 'ignored'
-            && $e->reason === $reason
-            && $e->userId === ( $user ?? (string) $this->stored->id )
-            && $e->provider === 'stripe'
-            && $e->sourceId === 'pi_1'
-            && $e->role === 'frontend.pro'
-            && $e->tenant === 'test'
-        );
+        Event::assertDispatched( CashierChanged::class, fn( CashierChanged $e ) => $e->entry->action === 'ignored' );
+        $this->assertDatabaseHas( 'cms_cashier_events', [
+            'tenant_id' => 'test',
+            'user_id' => $user ?? (string) $this->stored->id,
+            'action' => 'ignored',
+            'provider' => 'stripe',
+            'source_id' => 'pi_1',
+            'role' => 'frontend.pro',
+            'quantity' => 1,
+            'reason' => $reason,
+        ] );
     }
 
 
@@ -172,6 +192,7 @@ class CashierChangedTest extends CashierTestAbstract
         $this->provider()->paid( ['metadata' => []], 'pi_1', 'once' );
 
         Event::assertNotDispatched( CashierChanged::class );
+        $this->assertDatabaseCount( 'cms_cashier_events', 0 );
     }
 
 
@@ -184,23 +205,25 @@ class CashierChangedTest extends CashierTestAbstract
             && $ctx['provider'] === 'stripe'
             && $ctx['source_id'] === 'sub_1'
             && $ctx['role'] === 'frontend.pro'
-            && $ctx['end'] === '2027-01-01T00:00:00+00:00'
+            && $ctx['quantity'] === 3
+            && $ctx['ends_at'] === '2027-01-01T00:00:00+00:00'
             && $ctx['occurred_at'] === '2026-12-01T00:00:00+00:00'
             && $ctx['tenant_id'] === 'test'
             && !isset( $ctx['reason'] )
         ) );
         Log::shouldReceive( 'channel' )->with( 'cms' )->andReturn( $logger );
 
-        ( new LogListener() )->handle( new CashierChanged(
-            action: 'grant',
-            userId: '1',
-            provider: 'stripe',
-            sourceId: 'sub_1',
-            role: 'frontend.pro',
-            end: 1798761600000,
-            occurred: 1796083200000,
-            tenant: 'test',
-        ) );
+        ( new LogListener() )->handle( new CashierChanged( ( new CashierEvent() )->forceFill( [
+            'tenant_id' => 'test',
+            'user_id' => '1',
+            'action' => 'grant',
+            'provider' => 'stripe',
+            'source_id' => 'sub_1',
+            'role' => 'frontend.pro',
+            'quantity' => 3,
+            'ends_at' => '2027-01-01 00:00:00',
+            'occurred_at' => '2026-12-01 00:00:00',
+        ] ) ) );
     }
 
 
@@ -212,7 +235,12 @@ class CashierChangedTest extends CashierTestAbstract
         ) );
         Log::shouldReceive( 'channel' )->with( 'cms' )->andReturn( $logger );
 
-        ( new LogListener() )->handle( new CashierChanged( action: 'ignored', userId: '1', reason: 'verify' ) );
+        ( new LogListener() )->handle( new CashierChanged( ( new CashierEvent() )->forceFill( [
+            'user_id' => '1',
+            'action' => 'ignored',
+            'reason' => 'verify',
+            'occurred_at' => now(),
+        ] ) ) );
     }
 
 
@@ -245,13 +273,14 @@ class CashierChangedTest extends CashierTestAbstract
     }
 
 
-    private function token( string $kind, ?string $user = null ): string
+    private function token( string $kind, ?string $user = null, int $quantity = 1 ): string
     {
         $owner = $user ? ( new \App\Models\User() )->forceFill( ['id' => $user] ) : $this->stored;
 
         return app( CashierToken::class )->create( $owner, 'stripe', [
             'access' => 'frontend.pro',
             'kind' => $kind,
+            'quantity' => $quantity,
             'reference' => 'price_1',
         ] );
     }

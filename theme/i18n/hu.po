@@ -1228,6 +1228,18 @@ msgctxt "fh"
 msgid "Role granted to customers after the payment to access protected pages"
 msgstr "A fizetés után az ügyfeleknek adott szerepkör a védett oldalak eléréséhez"
 
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fn"
+msgid "Quantity"
+msgstr "Mennyiség"
+
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fh"
+msgid "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one"
+msgstr "Egy fizetéssel vásárolt tételek száma, pl. 10 egy tízes csomaghoz, üres egyhez"
+
 #. content.pricing.items.prices
 #: schema.json
 msgctxt "fn"

@@ -1228,6 +1228,18 @@ msgctxt "fh"
 msgid "Role granted to customers after the payment to access protected pages"
 msgstr "결제 후 고객에게 부여되어 보호된 페이지에 접근할 수 있는 역할"
 
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fn"
+msgid "Quantity"
+msgstr "수량"
+
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fh"
+msgid "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one"
+msgstr "한 번의 결제로 구매하는 항목 수, 예: 10개 묶음은 10, 1개는 비워 둠"
+
 #. content.pricing.items.prices
 #: schema.json
 msgctxt "fn"

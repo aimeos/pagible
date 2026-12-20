@@ -1228,6 +1228,18 @@ msgctxt "fh"
 msgid "Role granted to customers after the payment to access protected pages"
 msgstr "Função concedida aos clientes após o pagamento para acessar páginas protegidas"
 
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fn"
+msgid "Quantity"
+msgstr "Quantidade"
+
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fh"
+msgid "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one"
+msgstr "Número de itens comprados com um pagamento, por ex. 10 para um pacote com dez, vazio para um"
+
 #. content.pricing.items.prices
 #: schema.json
 msgctxt "fn"

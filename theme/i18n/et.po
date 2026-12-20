@@ -1228,6 +1228,18 @@ msgctxt "fh"
 msgid "Role granted to customers after the payment to access protected pages"
 msgstr "Roll, mis antakse kliendile pärast maksmist kaitstud lehtedele juurdepääsuks"
 
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fn"
+msgid "Quantity"
+msgstr "Kogus"
+
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fh"
+msgid "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one"
+msgstr "Ühe maksega ostetud ühikute arv, nt 10 kümnese paketi jaoks, tühi ühe jaoks"
+
 #. content.pricing.items.prices
 #: schema.json
 msgctxt "fn"

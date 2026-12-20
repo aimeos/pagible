@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "cashier"
+msgid "Granted"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Renewed"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Revoked"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Ignored"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Payment doesn't match the product"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Payment without ID"
+msgstr ""
+
+msgctxt "cashier"
+msgid "User not found"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Payment doesn't match the signed data"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Invalid billing period"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Purchases"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Action"
+msgstr ""
+
+msgctxt "cashier"
+msgid "All"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Error fetching purchases"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Deleted user (%{id})"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Access granted, renewed, and revoked by payments and ignored payments."
+msgstr ""
+
+msgctxt "cashier"
+msgid "Role, payment ID, or e-mail"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Refresh"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Entries: %{count}"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Until: %{date}"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Unlimited"
+msgstr ""
+
+msgctxt "cashier"
+msgid "Loading"
+msgstr ""
+
+msgctxt "cashier"
+msgid "No entries found"
+msgstr ""

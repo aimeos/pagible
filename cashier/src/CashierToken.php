@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  *   access: string,
  *   provider: string,
  *   kind: string,
+ *   quantity: int,
  *   reference: string,
  * }
  */
@@ -28,10 +29,14 @@ class CashierToken
     /**
      * Creates signed metadata binding a trusted product to its user and tenant.
      *
+     * The quantity is only added if more than one item is bought.
+     *
      * @param ProductData $product
      */
     public function create( Authenticatable $user, string $provider, array $product ) : string
     {
+        $quantity = $product['quantity'] ?? 1;
+
         return $this->make( [
             'u' => (string) ( $user instanceof Model ? $user->getKey() : $user->getAuthIdentifier() ),
             't' => Tenancy::value(),
@@ -39,7 +44,7 @@ class CashierToken
             'p' => $provider,
             'k' => $product['kind'],
             'r' => $product['reference'],
-        ] );
+        ] + ( $quantity > 1 ? ['q' => $quantity] : [] ) );
     }
 
 
@@ -116,11 +121,14 @@ class CashierToken
             }
         }
 
+        $quantity = $payload['q'] ?? 1;
+
         if( $payload['u'] === '' || mb_strlen( $payload['t'] ) > 250
             || $payload['a'] === '' || mb_strlen( $payload['a'] ) > 100
             || $payload['p'] === '' || mb_strlen( $payload['p'] ) > 32
             || $payload['r'] === '' || mb_strlen( $payload['r'] ) > 255
             || !in_array( $payload['k'], ['once', 'subscription'], true )
+            || !CashierAccess::isQuantity( $quantity )
         ) {
             return null;
         }
@@ -131,6 +139,7 @@ class CashierToken
             'access' => $payload['a'],
             'provider' => $payload['p'],
             'kind' => $payload['k'],
+            'quantity' => $quantity,
             'reference' => $payload['r'],
         ];
     }

@@ -183,6 +183,8 @@ it exists in the current tenant's `Access` catalog.
 
 The CMS pricing fields have these meanings:
 
+* **Quantity:** Number of items bought with one payment, from 1 to 10000.
+  Empty means one item. See [Bought quantities](#bought-quantities).
 * **Payment type:** Use `subscription` or `once`.
 * **Payment reference:** The provider-specific value that is charged, e.g. a
   provider price ID. Its format is described in the provider package README.
@@ -261,8 +263,9 @@ every change of payment-derived access is written as a `cms.cashier` entry:
 | `revoke` | a source loses its role after deletion, refund, or chargeback |
 | `ignored` | a payment with signed CMS metadata doesn't grant access, logged as warning with a `reason` (`metadata`, `source`, `user`, `verify`, or `period`) |
 
-Entries contain `user_id`, `provider`, `source_id`, `role`, `end`, `occurred_at`,
-and `tenant_id`. Use `provider` and `source_id` to find the payment or
+Entries contain `user_id`, `provider`, `source_id`, `role`, `quantity`, `ends_at`,
+`occurred_at`, and `tenant_id`. The `quantity` of `revoke` entries is the number
+of items that aren't available anymore. Use `provider` and `source_id` to find the payment or
 subscription in the provider dashboard, e.g. to see whether a revocation was
 caused by a refund or a chargeback. Scheduled cancellations are recorded by
 Cashier's `subscriptions` table and the provider, access ends with the `revoke`
@@ -270,6 +273,39 @@ entry. Repeated and out-of-order webhooks which don't change access, payments
 without CMS metadata, and subscriptions running out at their end date aren't
 logged, the end date is part of the last `grant` or `renew` entry. Entries are
 written after the change is committed and are never sampled.
+
+## Purchase history
+
+The same entries are stored in the `cms_cashier_events` table together with the
+`users.access` change, so tenant admins can see them without access to the log
+channel or the provider dashboard. The admin panel "Purchases" lists the entries
+of the current tenant, newest first, filtered by action, role, payment source
+ID, or user e-mail address, and shows the number of matching entries. It
+requires the `aimeos/pagible-admin` and `aimeos/pagible-graphql` packages and
+the `cashier:view` permission. `cms:install:cashier` publishes its files, run
+`php artisan vendor:publish --tag=cms-admin --force` after updates.
+
+Your own code can query the entries with the `Aimeos\Cms\Models\CashierEvent`
+model, which is limited to the current tenant:
+
+```php
+use Aimeos\Cms\Models\CashierEvent;
+
+$entries = CashierEvent::where( 'user_id', (string) $user->getKey() )->latest( 'occurred_at' )->get();
+```
+
+Entries are kept until the user is deleted, models with `SoftDeletes` remove
+them on `forceDelete()` only. Payments received after the user was deleted are
+kept as `ignored` entries, so you can refund them or cancel the subscription.
+To delete older entries, set the number of days to keep them for the daily
+scheduled `model:prune` command:
+
+```bash
+CMS_CASHIER_RETENTION=730
+```
+
+Publish the configuration with `php artisan vendor:publish --tag=cms-config` to
+change it in `config/cms/cashier.php` instead.
 
 ## Frontend authorization
 
@@ -286,6 +322,35 @@ if( in_array( 'premium-members', $roles, true ) ) {
 ```
 
 `allowed()` returns all access values of the user in the current tenant, i.e. active payment roles and other grants of the configured access catalog, and is memoized for the request. Payment roles count only if they are part of the catalog. Don't read `users.access` directly, it contains revoked and expired sources too.
+
+## Bought quantities
+
+To sell packs, e.g. 1, 3, or 10 course seats or credits, add one pricing package
+per pack with the same access role and set its **Quantity**. The quantity isn't
+displayed, so mention it in the package name or description, e.g. "10 seats". It
+is signed into the checkout metadata (Mollie: the subscription plan), so buyers
+can't change it, and every payment source keeps its own quantity.
+
+`quantity()` returns the number of items bought by all active payment sources of
+a role in the current tenant. Revoked, refunded, charged-back, and expired
+sources don't count, so the result drops when bought items aren't available
+anymore:
+
+```php
+use Aimeos\Cms\CashierAccess;
+
+$bought = app( CashierAccess::class )->quantity( $request->user(), 'course-seats' );
+$used = $team->members()->count(); // counted by your application
+
+if( $used >= $bought ) {
+    // ask for another pack
+}
+```
+
+Pagible Cashier only knows what was bought. Your application counts the used
+items and decides what happens when more are used than bought, e.g. shows
+"4 of 10 used" in its own admin plugin or blocks new items. The purchase history
+shows the quantity of each entry.
 
 ## License
 

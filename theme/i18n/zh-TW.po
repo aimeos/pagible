@@ -1228,6 +1228,18 @@ msgctxt "fh"
 msgid "Role granted to customers after the payment to access protected pages"
 msgstr "客戶付款後授予的角色，用於存取受保護的頁面"
 
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fn"
+msgid "Quantity"
+msgstr "數量"
+
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fh"
+msgid "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one"
+msgstr "一次付款購買的項目數，例如十件裝填 10，一件留空"
+
 #. content.pricing.items.prices
 #: schema.json
 msgctxt "fn"

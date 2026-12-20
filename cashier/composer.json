@@ -10,6 +10,8 @@
         "aimeos/pagible-core": "*@dev"
     },
     "suggest": {
+        "aimeos/pagible-admin": "For the purchase history panel",
+        "aimeos/pagible-graphql": "For the purchase history GraphQL API",
         "aimeos/pagible-cashier-stripe": "Stripe payment provider",
         "aimeos/pagible-cashier-paddle": "Paddle payment provider",
         "aimeos/pagible-cashier-mollie": "Mollie payment provider"

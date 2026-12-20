@@ -6,7 +6,7 @@
 
 namespace Aimeos\Cms;
 
-use Aimeos\Cms\Events\CashierChanged;
+use Aimeos\Cms\Models\CashierEvent;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -138,28 +138,32 @@ abstract class CashierProvider
             $id,
             $date,
             $occurred ?? new \DateTimeImmutable(),
+            $meta['quantity'],
         );
     }
 
 
     /**
-     * Audits a signed CMS payment which doesn't grant access.
+     * Records a signed CMS payment which doesn't grant access in the purchase history.
      *
-     * Payments without CMS metadata belong to the application and are not audited.
+     * Payments without CMS metadata belong to the application and are not recorded.
      *
      * @param TokenData $meta
      */
     protected function ignored( array $meta, string $id, string $reason ) : void
     {
-        Watch::dispatch( CashierChanged::class, fn() => new CashierChanged(
-            action: 'ignored',
-            userId: $meta['user'],
-            provider: $this->provider,
-            sourceId: $id,
-            role: $meta['access'],
-            reason: $reason,
-            tenant: $meta['tenant'],
-        ) );
+        CashierEvent::forceCreate( [
+            'tenant_id' => $meta['tenant'],
+            'user_id' => $meta['user'],
+            'action' => 'ignored',
+            'provider' => $this->provider,
+            // provider IDs of ignored payments aren't validated
+            'source_id' => mb_substr( $id, 0, 255 ),
+            'role' => $meta['access'],
+            'quantity' => $meta['quantity'],
+            'reason' => $reason,
+            'occurred_at' => now(),
+        ] );
     }
 
 

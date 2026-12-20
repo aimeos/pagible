@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  *   description: string,
  *   interval: int,
  *   kind: string,
+ *   quantity?: int,
  *   reference: string,
  *   url: string,
  * }
@@ -67,10 +68,12 @@ class CashierProduct
         $kind = $price ? $this->text( $price->kind ?? null, 32 ) : '';
         $currency = $price->currency ?? null;
         $interval = $price->interval ?? 0;
+        $quantity = $package->quantity ?? 1;
 
         if( !$price || !app( Access::class )->has( $role ) || !in_array( $kind, ['once', 'subscription'], true )
             || !is_string( $currency ) || !preg_match( '/^[A-Z]{3}$/D', $currency )
             || !is_int( $interval ) || $interval < 0 || $interval > 365
+            || !CashierAccess::isQuantity( $quantity )
         ) {
             abort( 404, __( 'Unknown product' ) );
         }
@@ -84,6 +87,7 @@ class CashierProduct
             'description' => is_string( $package->name ?? null ) ? trim( $package->name ) : '',
             'interval' => $interval,
             'kind' => $kind,
+            'quantity' => $quantity,
             'reference' => $this->text( $price->reference ?? null, 255 ),
             'url' => str_starts_with( $url, '/' ) && Utils::isValidUrl( $url, false ) ? $url : '/',
         ];

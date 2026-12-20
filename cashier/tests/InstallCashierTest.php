@@ -40,6 +40,8 @@ class InstallCashierTest extends CashierTestAbstract
         $this->assertNull( $command->question );
         $this->assertSame( [
             ['vendor:publish', ['--tag' => 'cashier-migrations']],
+            ['vendor:publish', ['--provider' => 'Aimeos\Cms\CashierServiceProvider']],
+            ['lighthouse:clear-cache', []],
             ['migrate', []],
             ['cashier:webhook', []],
             ['cms:cashier:check', []],
@@ -72,6 +74,8 @@ class InstallCashierTest extends CashierTestAbstract
         $this->assertTrue( $command->confirmDefault );
         $this->assertSame( [
             ['vendor:publish', ['--tag' => 'cashier-migrations']],
+            ['vendor:publish', ['--provider' => 'Aimeos\Cms\CashierServiceProvider']],
+            ['lighthouse:clear-cache', []],
             ['migrate', []],
             ['cashier:webhook', []],
             ['cms:cashier:check', []],
@@ -88,6 +92,8 @@ class InstallCashierTest extends CashierTestAbstract
         $this->assertSame( 0, $this->runCommand( $command, ['--no-migrate' => true] ) );
         $this->assertSame( [
             ['vendor:publish', ['--tag' => 'cashier-migrations']],
+            ['vendor:publish', ['--provider' => 'Aimeos\Cms\CashierServiceProvider']],
+            ['lighthouse:clear-cache', []],
             ['cms:cashier:check', []],
         ], $command->calls );
     }
@@ -124,6 +130,8 @@ class InstallCashierTest extends CashierTestAbstract
         $this->assertSame( 0, $this->runCommand( $command ) );
         $this->assertSame( [
             ['vendor:publish', ['--tag' => 'cashier-migrations']],
+            ['vendor:publish', ['--provider' => 'Aimeos\Cms\CashierServiceProvider']],
+            ['lighthouse:clear-cache', []],
             ['migrate', []],
             ['cms:cashier:check', []],
         ], $command->calls );
@@ -139,6 +147,8 @@ class InstallCashierTest extends CashierTestAbstract
         $this->assertSame( 0, $this->runCommand( $command, ['--force' => true] ) );
         $this->assertSame( [
             ['vendor:publish', ['--tag' => 'cashier-migrations']],
+            ['vendor:publish', ['--provider' => 'Aimeos\Cms\CashierServiceProvider']],
+            ['lighthouse:clear-cache', []],
             ['migrate', ['--force' => true]],
             ['cms:cashier:check', []],
         ], $command->calls );
@@ -155,6 +165,8 @@ class InstallCashierTest extends CashierTestAbstract
         $this->assertNull( $command->question );
         $this->assertSame( [
             ['vendor:publish', ['--tag' => 'cashier-migrations']],
+            ['vendor:publish', ['--provider' => 'Aimeos\Cms\CashierServiceProvider']],
+            ['lighthouse:clear-cache', []],
             ['migrate', []],
             ['cms:cashier:check', []],
         ], $command->calls );

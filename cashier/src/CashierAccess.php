@@ -6,9 +6,11 @@
 
 namespace Aimeos\Cms;
 
-use Aimeos\Cms\Events\CashierChanged;
+use Aimeos\Cms\Models\CashierEvent;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 
 
 /**
@@ -18,6 +20,7 @@ class CashierAccess
 {
     public const BYTES = 131072;
     public const LIMIT = 128;
+    public const MAX_QUANTITY = 10000;
     public const SUBSCRIPTION_PREFIX = 'cms-access:';
 
 
@@ -39,10 +42,16 @@ class CashierAccess
 
     /**
      * Adds or renews a permanent or expiring payment source.
+     *
+     * The quantity is the number of items bought by the source.
      */
     public function grant( Authenticatable $user, string $tenant, string $role, string $provider,
-        string $id, ?\DateTimeInterface $end, ?\DateTimeInterface $at = null ) : void
+        string $id, ?\DateTimeInterface $end, ?\DateTimeInterface $at = null, int $quantity = 1 ) : void
     {
+        if( !self::isQuantity( $quantity ) ) {
+            throw new \InvalidArgumentException( 'Invalid quantity.' );
+        }
+
         $role = self::text( $role, 100, 'access role' );
         $source = $this->source( $provider, $id );
         $tenant = $this->tenantId( $tenant );
@@ -61,6 +70,7 @@ class CashierAccess
             'role' => $role,
             'end' => $end ? $this->stamp( $end ) : null,
             'at' => $stamp,
+            'qty' => $quantity,
         ];
 
         $this->mutate( $user, function( array $access ) use ( $key, $stamp, $value ) {
@@ -73,6 +83,15 @@ class CashierAccess
             $access[$key] = $value;
             return $access;
         } );
+    }
+
+
+    /**
+     * Tests whether the value is a valid number of bought items.
+     */
+    public static function isQuantity( mixed $value ) : bool
+    {
+        return is_int( $value ) && $value >= 1 && $value <= self::MAX_QUANTITY;
     }
 
 
@@ -95,6 +114,31 @@ class CashierAccess
         }
 
         return false;
+    }
+
+
+    /**
+     * Returns the number of items bought by the active payment sources of the role in the current tenant.
+     *
+     * Revoked, refunded, and expired sources don't count.
+     */
+    public function quantity( Authenticatable $user, string $role ) : int
+    {
+        if( !$user instanceof Model ) {
+            return 0;
+        }
+
+        $tenant = Tenancy::value();
+        $quantity = 0;
+
+        foreach( $this->values( $user->getAttribute( 'access' ) ) as $key => $source )
+        {
+            if( $source['role'] === $role && ( $parts = $this->parts( $key ) ) && $parts['tenant'] === $tenant ) {
+                $quantity += $source['qty'] ?? 1;
+            }
+        }
+
+        return $quantity;
     }
 
 
@@ -183,13 +227,13 @@ class CashierAccess
 
 
     /**
-     * Dispatches audit events for the granted, renewed, and revoked payment sources.
+     * Records the granted, renewed, and revoked payment sources in the purchase history.
      *
-     * Revocations of sources without access and changes which neither touch the role
-     * nor the end date (e.g. newer event times only) are not audited.
+     * Revocations of sources without access and changes of the event time only are not audited.
+     * Revocations contain the quantity which isn't available anymore.
      *
-     * @param array<string, array{role: string|null, end: int|null, at: int}> $current Access projection before the change
-     * @param array<string, array{role: string|null, end: int|null, at: int}> $access Access projection after the change
+     * @param array<string, array{role: string|null, end: int|null, at: int, qty?: int}> $current Access projection before the change
+     * @param array<string, array{role: string|null, end: int|null, at: int, qty?: int}> $access Access projection after the change
      */
     private function audit( Model $user, array $current, array $access ) : void
     {
@@ -197,28 +241,35 @@ class CashierAccess
         {
             $old = $current[$key] ?? ['role' => null, 'end' => null];
 
-            if( ( $value['role'] === null && $old['role'] === null )
-                || ( $value['role'] === $old['role'] && $value['end'] === $old['end'] )
-                || !( $parts = $this->parts( $key ) )
-            ) {
+            if( Arr::except( $value, 'at' ) == Arr::except( $old, 'at' ) || !( $parts = $this->parts( $key ) ) ) {
                 continue;
             }
 
-            Watch::dispatch( CashierChanged::class, fn() => new CashierChanged(
-                action: match( true ) {
+            CashierEvent::forceCreate( [
+                'tenant_id' => $parts['tenant'],
+                'user_id' => (string) $user->getKey(),
+                'action' => match( true ) {
                     $value['role'] === null => 'revoke',
                     $value['role'] === $old['role'] => 'renew',
                     default => 'grant',
                 },
-                userId: (string) $user->getKey(),
-                provider: $parts['provider'],
-                sourceId: $parts['id'],
-                role: (string) ( $value['role'] ?? $old['role'] ),
-                end: $value['end'],
-                occurred: $value['at'],
-                tenant: $parts['tenant'],
-            ) );
+                'provider' => $parts['provider'],
+                'source_id' => $parts['id'],
+                'role' => (string) ( $value['role'] ?? $old['role'] ),
+                'quantity' => ( $value['role'] === null ? $old : $value )['qty'] ?? 1,
+                'ends_at' => $value['end'] !== null ? $this->date( $value['end'] ) : null,
+                'occurred_at' => $this->date( $value['at'] ),
+            ] );
         }
+    }
+
+
+    /**
+     * Converts a Unix timestamp in milliseconds to a date in the application time zone.
+     */
+    private function date( int $ms ) : Carbon
+    {
+        return Carbon::createFromTimestampMs( $ms )->setTimezone( date_default_timezone_get() );
     }
 
 
@@ -289,8 +340,10 @@ class CashierAccess
     /**
      * Removes malformed entries and expires elapsed grants.
      *
+     * Active entries always contain the quantity, older entries without it count as one.
+     *
      * @param array<string, mixed> $access Raw access projection
-     * @return array<string, array{role: string|null, end: int|null, at: int}>
+     * @return array<string, array{role: string|null, end: int|null, at: int, qty?: int}>
      */
     private function prune( array $access ) : array
     {
@@ -312,8 +365,10 @@ class CashierAccess
             $role = is_string( $source['role'] ) ? trim( $source['role'] ) : null;
             $end = $source['end'];
             $at = $source['at'] ?? 0;
+            $qty = $source['qty'] ?? 1;
 
-            if( !is_int( $at ) || $at < 0 || ( $role !== null && ( $role === '' || mb_strlen( $role ) > 100 ) )
+            if( !is_int( $at ) || $at < 0 || !self::isQuantity( $qty )
+                || ( $role !== null && ( $role === '' || mb_strlen( $role ) > 100 ) )
                 || ( $role === null && $end !== null ) || ( $role !== null && $end !== null && ( !is_int( $end ) || $end < 0 ) )
             ) {
                 continue;
@@ -327,7 +382,7 @@ class CashierAccess
                 'role' => $role,
                 'end' => $end,
                 'at' => $at,
-            ];
+            ] + ( $role !== null ? ['qty' => $qty] : [] );
         }
 
         return $result;
@@ -393,7 +448,7 @@ class CashierAccess
     /**
      * Decodes and normalizes the stored user access projection.
      *
-     * @return array<string, array{role: string|null, end: int|null, at: int}>
+     * @return array<string, array{role: string|null, end: int|null, at: int, qty?: int}>
      */
     private function values( mixed $access ) : array
     {

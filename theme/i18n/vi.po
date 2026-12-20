@@ -1228,6 +1228,18 @@ msgctxt "fh"
 msgid "Role granted to customers after the payment to access protected pages"
 msgstr "Vai trò được cấp cho khách hàng sau khi thanh toán để truy cập các trang được bảo vệ"
 
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fn"
+msgid "Quantity"
+msgstr "Số lượng"
+
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fh"
+msgid "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one"
+msgstr "Số mục mua với một lần thanh toán, ví dụ 10 cho gói mười, để trống cho một"
+
 #. content.pricing.items.prices
 #: schema.json
 msgctxt "fn"
