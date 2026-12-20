@@ -42,6 +42,7 @@ class ViteTest extends AdminTestAbstract
             'js/shims/vue-router.js' => ['file' => 'assets/router-b.js'],
             'js/shims/vuetify.js' => ['file' => 'assets/vuetify-c.js'],
             'js/shims/graphql-tag.js' => ['file' => 'assets/gql-d.js'],
+            'js/shims/vue-draggable-plus.js' => ['file' => 'assets/draggable-e.js'],
         ] );
 
         $this->assertEquals( [
@@ -49,6 +50,7 @@ class ViteTest extends AdminTestAbstract
             'vue-router' => asset( $this->dir . '/assets/router-b.js' ),
             'vuetify' => asset( $this->dir . '/assets/vuetify-c.js' ),
             'graphql-tag' => asset( $this->dir . '/assets/gql-d.js' ),
+            'vue-draggable-plus' => asset( $this->dir . '/assets/draggable-e.js' ),
         ], Vite::imports( $path ) );
     }
 
