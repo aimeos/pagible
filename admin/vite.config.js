@@ -66,7 +66,7 @@ export default defineConfig({
       }
     },
     {
-      // Emit the shared-runtime shims (vue, vue-router, vuetify, graphql-tag) as entry
+      // Emit the shared-runtime shims (vue, vue-router, vuetify, graphql-tag, vue-draggable-plus) as entry
       // chunks with a strict signature so their `export *` re-exports survive tree-shaking
       // and stay addressable in the manifest for the plugin import map. preserveSignature is
       // set per-chunk here instead of globally: a global setting would force the full
@@ -75,7 +75,7 @@ export default defineConfig({
       name: 'cms-plugin-shims',
       apply: 'build',
       buildStart() {
-        for(const name of ['vue', 'vue-router', 'vuetify', 'graphql-tag']) {
+        for(const name of ['vue', 'vue-router', 'vuetify', 'graphql-tag', 'vue-draggable-plus']) {
           this.emitFile({
             type: 'chunk',
             id: fileURLToPath(new URL(`./js/shims/${name}.js`, import.meta.url)),

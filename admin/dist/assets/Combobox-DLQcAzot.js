@@ -1,1 +1,0 @@
-import{t as e}from"./VCombobox-CtGK3hm7.js";import t from"./Autocomplete-C_F6rEJP.js";var n={extends:t,tag:e,computed:{returnObject(){return!1}}};export{n as default};

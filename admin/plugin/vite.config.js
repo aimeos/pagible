@@ -27,7 +27,7 @@ export default defineConfig({
       fileName: () => 'index.js'
     },
     rollupOptions: {
-      external: ['graphql-tag', 'vue']
+      external: ['graphql-tag', 'vue', 'vue-draggable-plus']
     }
   }
 })
