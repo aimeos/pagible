@@ -78,6 +78,8 @@ export const REQUEST_DELAY = 500
 export const INPUT_DELAY = 300
 // Duration of drag and drop reorder animations
 export const DRAG_ANIMATION = 300
+// Long press before dragging items without handle on touch screens, so the page still scrolls
+export const DRAG_DELAY = 300
 
 /**
  * Checks if the key event belongs to the input of an input method editor, e.g. Enter confirming a CJK word

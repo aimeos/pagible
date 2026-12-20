@@ -310,7 +310,7 @@ export default {
       @update:modelValue="reorder"
       :dataKey="itemKey"
       :scroller="scroller"
-      :disabled="readonly || $vuetify.display.smAndDown"
+      :disabled="readonly"
       handle=".item-handle"
       :group="'items-' + $.uid"
       :animation="DRAG_ANIMATION"

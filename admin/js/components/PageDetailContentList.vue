@@ -370,7 +370,7 @@ export default {
         @rangeChange="start = $event.start"
         dataKey="id"
         :scroller="scroller"
-        :disabled="$vuetify.display.smAndDown || !canSave"
+        :disabled="!canSave"
         handle=".item-handle"
         group="content"
         :animation="0"
