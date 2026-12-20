@@ -35,7 +35,7 @@ trait Upload
         $data = base64_decode( (string) preg_replace( '/^data:[^,]*;base64,/', '', $input['content'], 1 ), true );
 
         if( !$data ) {
-            throw new \Aimeos\Cms\Exceptions\InvalidInputException( 'Invalid file content, must be base64 encoded' );
+            throw new \Aimeos\Cms\Exceptions\InvalidInputException( __( 'Invalid file content, must be base64 encoded' ) );
         }
 
         return Uploads::upload( $data, basename( $input['name'] ?? '' ) ?: 'file', null, $fn );

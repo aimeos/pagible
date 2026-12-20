@@ -144,7 +144,7 @@ class Elements
         Permission::check( 'element:save', $user );
 
         if( isset( $input['type'] ) || isset( $input['data'] ) ) {
-            throw new InvalidInputException( 'Bulk edits cannot change the type or data of an element' );
+            throw new InvalidInputException( __( 'Bulk edits cannot change the type or data of an element' ) );
         }
 
         Validation::limits( Element::class, $input );

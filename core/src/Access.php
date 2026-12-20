@@ -158,11 +158,11 @@ class Access
     public function add( string $value ) : array
     {
         if( !( $callback = Hooks::get()->access->add ) ) {
-            throw new Exception( 'Adding access values is not available.' );
+            throw new Exception( __( 'Adding access values is not available.' ) );
         }
 
         if( $this->has( $value = self::value( $value ) ) ) {
-            throw new Exception( sprintf( 'Access value "%s" already exists.', $value ) );
+            throw new Exception( __( 'Access value ":value" already exists.', ['value' => $value] ) );
         }
 
         $callback( $value );
@@ -183,13 +183,13 @@ class Access
     public function delete( iterable $values ) : array
     {
         if( !( $callback = Hooks::get()->access->delete ) ) {
-            throw new Exception( 'Deleting access values is not available.' );
+            throw new Exception( __( 'Deleting access values is not available.' ) );
         }
 
         $values = self::normalize( $values );
 
         if( count( $values ) > self::MAX_CHANGE_VALUES ) {
-            throw new Exception( sprintf( 'No more than %d access values may be deleted at once.', self::MAX_CHANGE_VALUES ) );
+            throw new Exception( __( 'No more than :max access values may be deleted at once.', ['max' => self::MAX_CHANGE_VALUES] ) );
         }
 
         if( $values = $this->known( $values ) )
@@ -211,7 +211,7 @@ class Access
     public function set( Authenticatable $user, iterable $values ) : array
     {
         $tenant = Tenancy::value();
-        $error = 'Frontend access can only be changed for users in the current tenant.';
+        $error = __( 'Frontend access can only be changed for users in the current tenant.' );
 
         if( !Tenancy::allows( $user, $tenant ) ) {
             throw new Exception( $error );
@@ -220,11 +220,11 @@ class Access
         $values = self::normalize( $values );
 
         if( count( $values ) > self::MAX_CHANGE_VALUES ) {
-            throw new Exception( sprintf( 'No more than %d user access values may be changed at once.', self::MAX_CHANGE_VALUES ) );
+            throw new Exception( __( 'No more than :max user access values may be changed at once.', ['max' => self::MAX_CHANGE_VALUES] ) );
         }
 
         if( $unknown = array_diff( $values, $this->known( $values ) ) ) {
-            throw new Exception( sprintf( 'Unknown frontend access value "%s".', reset( $unknown ) ) );
+            throw new Exception( __( 'Unknown frontend access value ":value".', ['value' => reset( $unknown )] ) );
         }
 
         // persisted users are locked to serialize the changes
@@ -244,7 +244,7 @@ class Access
      */
     public static function normalize( iterable $values, ?int $max = null ) : array
     {
-        return Validation::stringList( $values, 'Access values', self::MAX_VALUE_LENGTH, $max );
+        return Validation::stringList( $values, __( 'Access values' ), self::MAX_VALUE_LENGTH, $max );
     }
 
 
@@ -418,7 +418,7 @@ class Access
     private function userAccess( Authenticatable $user, ?array $values = null ) : array
     {
         if( !( $callback = Hooks::get()->access->userAccess ) ) {
-            throw new Exception( 'User access assignments are not available.' );
+            throw new Exception( __( 'User access assignments are not available.' ) );
         }
 
         $this->context();

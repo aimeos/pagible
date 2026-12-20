@@ -37,7 +37,7 @@ final class SettingResolver
     public function save( mixed $root, array $args ) : array
     {
         // lists and scalars are rejected as unknown settings, values of composite settings are validated as objects too
-        Settings::save( (array) $args['input'], Auth::guard()->user() ?? throw new Error( 'Not authenticated' ) );
+        Settings::save( (array) $args['input'], Auth::guard()->user() ?? throw new Error( __( 'Not authenticated' ) ) );
 
         return Settings::describe();
     }

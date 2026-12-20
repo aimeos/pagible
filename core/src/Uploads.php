@@ -47,7 +47,7 @@ class Uploads
             $response = SafeHttp::request( $path, ['stream' => true], ['Range' => 'bytes=0-299'] );
 
             if( !$response->successful() ) {
-                throw new InvalidInputException( 'URL not accessible' );
+                throw new InvalidInputException( __( 'URL not accessible' ) );
             }
 
             $body = $response->toPsrResponse()->getBody();
@@ -57,27 +57,27 @@ class Uploads
         else
         {
             if( ( $path = FileStorage::normalizePath( $path ) ) === null ) {
-                throw new Exception( 'Invalid file path' );
+                throw new Exception( __( 'Invalid file path' ) );
             }
 
             $stream = FileStorage::disk( $disk )->readStream( $path );
 
             if( !$stream ) {
-                throw new Exception( 'File not accessible' );
+                throw new Exception( __( 'File not accessible' ) );
             }
 
             $buffer = fread( $stream, 300 );
             fclose( $stream );
 
             if( $buffer === false ) {
-                throw new Exception( 'File not readable' );
+                throw new Exception( __( 'File not readable' ) );
             }
         }
 
         $finfo = new \finfo( FILEINFO_MIME_TYPE );
 
         if( ( $mime = $finfo->buffer( $buffer ) ) === false ) {
-            throw new Exception( 'Failed to get mime type' );
+            throw new Exception( __( 'Failed to get mime type' ) );
         }
 
         return $mime;
@@ -154,8 +154,8 @@ class Uploads
         $allowed = config( 'cms.upload.mimetypes', [] );
 
         if( !str_starts_with( $mime, $prefix ) || $allowed && !Str::startsWith( $mime, $allowed ) ) {
-            throw new InvalidInputException( sprintf( '%s type "%s" not allowed, permitted types: %s',
-                $label, $mime, implode( ', ', $allowed ) ) );
+            throw new InvalidInputException( __( ':label type ":mime" not allowed, permitted types: :types',
+                ['label' => $label, 'mime' => $mime, 'types' => implode( ', ', $allowed )] ) );
         }
     }
 
@@ -213,7 +213,7 @@ class Uploads
                 @unlink( $path );
             }
 
-            throw new Exception( 'Unable to create temporary file' );
+            throw new Exception( __( 'Unable to create temporary file' ) );
         }
 
         try {
@@ -241,7 +241,7 @@ class Uploads
         $result = @gzdecode( $content, $max + 1 );
 
         if( $result === false || strlen( $result ) > $max ) {
-            throw new InvalidInputException( 'Decompressed SVG exceeds the maximum upload size' );
+            throw new InvalidInputException( __( 'Decompressed SVG exceeds the maximum upload size' ) );
         }
 
         return $result;
@@ -276,15 +276,15 @@ class Uploads
      */
     public static function checkUpload( UploadedFile $upload, bool $preview = false ) : void
     {
-        $label = $preview ? 'Preview' : 'File';
+        $label = $preview ? __( 'Preview' ) : __( 'File' );
 
         if( !$upload->isValid() ) {
-            throw new InvalidInputException( sprintf( 'Invalid %s upload', strtolower( $label ) ) );
+            throw new InvalidInputException( __( 'Invalid :label upload', ['label' => strtolower( $label )] ) );
         }
 
         if( $upload->getSize() > self::maxSize() ) {
-            throw new InvalidInputException( sprintf( '%s size of %s MB exceeds the maximum of %s MB',
-                $label, round( $upload->getSize() / 1024 / 1024, 3 ), self::maxMegabytes() ) );
+            throw new InvalidInputException( __( ':label size of :size MB exceeds the maximum of :max MB',
+                ['label' => $label, 'size' => round( $upload->getSize() / 1024 / 1024, 3 ), 'max' => self::maxMegabytes()] ) );
         }
 
         $mime = (string) $upload->getMimeType();
@@ -304,7 +304,7 @@ class Uploads
         $max = self::maxPixels();
 
         if( $info[1] < 1 || $info[0] < 1 || $info[0] > intdiv( $max, $info[1] ) ) {
-            throw new InvalidInputException( sprintf( 'Image exceeds the maximum size of %d pixels', $max ) );
+            throw new InvalidInputException( __( 'Image exceeds the maximum size of :max pixels', ['max' => $max] ) );
         }
     }
 
@@ -352,7 +352,7 @@ class Uploads
 
         // ImageMagick decodes all frames of animated WebP images even if only the first one is requested
         if( self::info( $path )[2] !== IMAGETYPE_GIF ) {
-            throw new InvalidInputException( sprintf( 'Animation exceeds the maximum size of %d pixels', self::maxPixels() ) );
+            throw new InvalidInputException( __( 'Animation exceeds the maximum size of :max pixels', ['max' => self::maxPixels()] ) );
         }
 
         $imagick = new \Imagick();
@@ -372,7 +372,7 @@ class Uploads
     protected static function info( string $path ) : array
     {
         if( !( $info = @getimagesize( $path ) ) ) {
-            throw new InvalidInputException( 'Invalid image' );
+            throw new InvalidInputException( __( 'Invalid image' ) );
         }
 
         return [(int) $info[0], (int) $info[1], (int) $info[2]];
@@ -395,7 +395,7 @@ class Uploads
         }
 
         if( !is_string( $path ) || $path === '' ) {
-            throw new InvalidInputException( 'Invalid image' );
+            throw new InvalidInputException( __( 'Invalid image' ) );
         }
 
         return $path;

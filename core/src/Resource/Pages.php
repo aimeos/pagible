@@ -515,7 +515,7 @@ class Pages
         }
 
         if( !$copy ) {
-            throw new ConflictException( sprintf( 'Page "%1$s" has not been copied', $id ) );
+            throw new ConflictException( __( 'Page ":id" has not been copied', ['id' => $id] ) );
         }
 
         $ids = array_map( fn( $node ) => (string) $node['id'], $nodes );
@@ -760,7 +760,7 @@ class Pages
         $sizes = $this->copySizes( $pages, $variants->pluck( 'page_id', 'page_id' )->all(), $rootId );
 
         if( !isset( $sizes[$rootId] ) ) {
-            throw new ConflictException( sprintf( 'Page "%1$s" has no variants', $id ) );
+            throw new ConflictException( __( 'Page ":id" has no variants', ['id' => $id] ) );
         }
 
         return [$rootId, $pages, $variants->toBase()->groupBy( 'page_id' ), $sizes];

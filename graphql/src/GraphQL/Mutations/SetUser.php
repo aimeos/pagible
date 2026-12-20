@@ -23,17 +23,16 @@ final class SetUser
     public function __invoke( $rootValue, array $args ): Authenticatable
     {
         /** @var \Illuminate\Foundation\Auth\User $user */
-        $user = Auth::guard()->user() ?? throw new Error( 'Not authenticated' );
+        $user = Auth::guard()->user() ?? throw new Error( __( 'Not authenticated' ) );
 
         try {
             $settings = json_encode( $args['settings'], JSON_THROW_ON_ERROR );
         } catch( \JsonException ) {
-            throw new Error( 'User data must be valid UTF-8 JSON' );
+            throw new Error( __( 'User data must be valid UTF-8 JSON' ) );
         }
 
         if( $settings && strlen( (string) $settings ) > 65535 ) {
-            $msg = 'User data too large (%s KB), maximum is 64 KB';
-            throw new Error( sprintf( $msg, round( strlen( (string) $settings ) / 1024 ) ) );
+            throw new Error( __( 'User data too large (:size KB), maximum is 64 KB', ['size' => round( strlen( (string) $settings ) / 1024 )] ) );
         }
 
         $user->setAttribute( 'cmsdata', $settings );

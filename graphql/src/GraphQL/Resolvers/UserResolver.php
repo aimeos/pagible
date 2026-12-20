@@ -116,12 +116,12 @@ class UserResolver
                 $user->forceFill( $attributes )->save();
 
                 if( !Tenancy::allows( $user, $tenant ) ) {
-                    throw new Error( 'Created user does not belong to the current tenant' );
+                    throw new Error( __( 'Created user does not belong to the current tenant' ) );
                 }
             } );
         }
         catch( UniqueConstraintViolationException ) {
-            throw new Error( 'User already exists' );
+            throw new Error( __( 'User already exists' ) );
         }
 
         UserChanged::fire( 'create', $user );
@@ -180,7 +180,7 @@ class UserResolver
      */
     public function setAccess( mixed $root, array $args ) : array
     {
-        $user = $this->findId( $args['id'] ?? null ) ?? throw new Error( 'User not found' );
+        $user = $this->findId( $args['id'] ?? null ) ?? throw new Error( __( 'User not found' ) );
         $result = app( Access::class )->set( $user, $args['access'] ?? [] );
 
         UserChanged::fire( 'access', $user, $result );
@@ -199,7 +199,7 @@ class UserResolver
      */
     public function setPermissions( mixed $root, array $args ) : array
     {
-        $user = $this->findId( $args['id'] ?? null ) ?? throw new Error( 'User not found' );
+        $user = $this->findId( $args['id'] ?? null ) ?? throw new Error( __( 'User not found' ) );
 
         // Users may never change their own permissions: granting would be a
         // privilege-escalation path, and even shedding could lock the last
@@ -207,7 +207,7 @@ class UserResolver
         $actor = Auth::user();
 
         if( $actor && (string) $actor->getAuthIdentifier() === (string) $user->getAuthIdentifier() ) {
-            throw new Error( 'You cannot change your own permissions' );
+            throw new Error( __( 'You cannot change your own permissions' ) );
         }
 
         // users restricted to some languages could otherwise widen the scope of other accounts
@@ -219,7 +219,7 @@ class UserResolver
         $check = function( Authenticatable $locked ) use ( $actor, $entries, $scope ) {
             // they can't give roles to users who may write other languages
             if( $scope !== null && ( ( $langs = Permission::langs( $locked ) ) === null || array_diff( $langs, $scope ) ) ) {
-                throw new PermissionException( 'Insufficient permissions for the languages of the user' );
+                throw new PermissionException( __( 'Insufficient permissions for the languages of the user' ) );
             }
 
             // and they can only grant the permissions they have themselves
@@ -228,7 +228,7 @@ class UserResolver
             foreach( $added as $action )
             {
                 if( $actor && !Permission::can( $action, $actor ) ) {
-                    throw new PermissionException( sprintf( 'Insufficient permissions to grant "%s"', $action ) );
+                    throw new PermissionException( __( 'Insufficient permissions to grant ":action"', ['action' => $action] ) );
                 }
             }
         };

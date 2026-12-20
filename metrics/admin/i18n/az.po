@@ -138,7 +138,7 @@ msgstr "Faiz"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "Mövqe"
 
 msgctxt "metrics"
 msgid "Metrics"

@@ -184,19 +184,19 @@ class Schema
         $file = $path . '/schema.json';
 
         if( !file_exists( $file ) ) {
-            throw new Exception( sprintf( 'Missing schema.json in "%s"', $path ) );
+            throw new Exception( __( 'Missing schema.json in ":path"', ['path' => $path] ) );
         }
 
         $json = file_get_contents( $file );
 
         if( $json === false || strlen( $json ) > 1048576 ) {
-            throw new Exception( sprintf( 'Invalid schema.json in "%s"', $path ) );
+            throw new Exception( __( 'Invalid schema.json in ":path"', ['path' => $path] ) );
         }
 
         $data = json_decode( $json, true );
 
         if( !is_array( $data ) ) {
-            throw new Exception( sprintf( 'Invalid JSON in schema.json at "%s"', $path ) );
+            throw new Exception( __( 'Invalid JSON in schema.json at ":path"', ['path' => $path] ) );
         }
 
         if( isset( $data['website'] ) && !Utils::isValidUrl( $data['website'], strict: false ) ) {

@@ -138,7 +138,7 @@ msgstr "Persent"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "Posisie"
 
 msgctxt "metrics"
 msgid "Metrics"

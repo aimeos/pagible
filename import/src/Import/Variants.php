@@ -38,7 +38,7 @@ class Variants
         }
 
         if( !is_string( $host = parse_url( $base, PHP_URL_HOST ) ) || $host === '' ) {
-            throw new InvalidOption( "Invalid language URL: {$base}" );
+            throw new InvalidOption( __( 'Invalid language URL: :url', ['url' => $base] ) );
         }
 
         return ['lang' => $code, 'domain' => $host];
@@ -63,7 +63,7 @@ class Variants
             $parts = explode( ':', is_string( $value ) ? $value : '', 3 );
 
             if( count( $parts ) < 2 || !preg_match( $keyPattern, $parts[0] ) || !Utils::isValidLang( $parts[1] ) ) {
-                throw new InvalidOption( "Invalid {$system} language: {$value}" );
+                throw new InvalidOption( __( 'Invalid :system language: :value', ['system' => $system, 'value' => $value] ) );
             }
 
             $languages[$parts[0]] = self::language( $parts[1], $parts[2] ?? null );

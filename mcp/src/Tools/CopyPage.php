@@ -44,7 +44,7 @@ class CopyPage extends Tool
         $key = sha1( 'cms-copy' . $limit->key );
 
         if( RateLimiter::tooManyAttempts( $key, $limit->maxAttempts ) ) {
-            throw new \Aimeos\Cms\Exception( sprintf( 'Too many copies, try again in %1$d seconds.', RateLimiter::availableIn( $key ) ) );
+            throw new \Aimeos\Cms\Exception( __( 'Too many copies, try again in :seconds seconds.', ['seconds' => RateLimiter::availableIn( $key )] ) );
         }
 
         RateLimiter::hit( $key, $limit->decaySeconds );

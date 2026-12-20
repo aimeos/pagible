@@ -54,17 +54,17 @@ class Validation
         foreach( $values as $value )
         {
             if( !is_string( $value ) || ( $value = trim( $value ) ) === '' ) {
-                throw new InvalidInputException( sprintf( '%1$s must be non-empty strings.', $label ) );
+                throw new InvalidInputException( __( ':label must be non-empty strings.', ['label' => $label] ) );
             }
 
             if( mb_strlen( $value ) > $length ) {
-                throw new InvalidInputException( sprintf( '%1$s may not be longer than %2$d characters.', $label, $length ) );
+                throw new InvalidInputException( __( ':label may not be longer than :length characters.', ['label' => $label, 'length' => $length] ) );
             }
 
             $result[$value] = true;
 
             if( $max !== null && count( $result ) > $max ) {
-                throw new InvalidInputException( sprintf( '%1$s may not exceed %2$d entries.', $label, $max ) );
+                throw new InvalidInputException( __( ':label may not exceed :max entries.', ['label' => $label, 'max' => $max] ) );
             }
         }
 
@@ -93,11 +93,11 @@ class Validation
             if( isset( self::NUMBERS[$key] ) )
             {
                 if( filter_var( $value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => $max]] ) === false ) {
-                    throw new InvalidInputException( sprintf( 'Invalid value for "%s", expected an integer between 0 and %d', $key, $max ) );
+                    throw new InvalidInputException( __( 'Invalid value for ":key", expected an integer between 0 and :max', ['key' => $key, 'max' => $max] ) );
                 }
             }
             elseif( !is_scalar( $value ) || mb_strlen( (string) $value ) > $max ) {
-                throw new InvalidInputException( sprintf( 'Invalid value for "%s", expected up to %d characters', $key, $max ) );
+                throw new InvalidInputException( __( 'Invalid value for ":key", expected up to :max characters', ['key' => $key, 'max' => $max] ) );
             }
         }
     }
@@ -140,11 +140,11 @@ class Validation
         self::limits( PageView::class, $input );
 
         if( !Utils::isValidUrl( $input['to'] ?? null, strict: false ) ) {
-            throw new InvalidInputException( sprintf( 'Invalid URL "%s" in "to" field', $input['to'] ?? '' ) );
+            throw new InvalidInputException( __( 'Invalid URL ":url" in "to" field', ['url' => $input['to'] ?? ''] ) );
         }
 
         if( isset( $input['lang'] ) && !Utils::isValidLang( (string) $input['lang'] ) ) {
-            throw new InvalidInputException( sprintf( 'Invalid language code "%1$s"', $input['lang'] ) );
+            throw new InvalidInputException( __( 'Invalid language code ":lang"', ['lang' => $input['lang']] ) );
         }
 
         if( !Permission::allowed( 'page:config', $user ) ) {
@@ -199,10 +199,10 @@ class Validation
 
             if( $type === 'reference' ) {
                 if( !is_string( $item['refid'] ?? null ) || $item['refid'] === '' ) {
-                    throw new InvalidInputException( 'Invalid content reference ID' );
+                    throw new InvalidInputException( __( 'Invalid content reference ID' ) );
                 }
             } elseif( !$type || !isset( $schemas[$type] ) ) {
-                throw new InvalidInputException( sprintf( 'Unknown content type "%s"', $type ?? '' ) );
+                throw new InvalidInputException( __( 'Unknown content type ":type"', ['type' => $type ?? ''] ) );
             }
 
             $group = $item['group'] ?? $default;
@@ -303,7 +303,7 @@ class Validation
     public static function structured( array|object|null $items, string $section, bool $strict = false ) : object
     {
         if( is_null( $items ) ) {
-            throw new InvalidInputException( sprintf( 'Invalid %s structure: expected an object keyed by type', $section ) );
+            throw new InvalidInputException( __( 'Invalid :section structure: expected an object keyed by type', ['section' => $section] ) );
         }
 
         $schemas = Schema::schemas( section: $section );
@@ -312,13 +312,13 @@ class Validation
         $items = (array) $items;
 
         if( $items && array_is_list( $items ) ) {
-            throw new InvalidInputException( sprintf( 'Invalid %s structure: entries must be keyed by type', $section ) );
+            throw new InvalidInputException( __( 'Invalid :section structure: entries must be keyed by type', ['section' => $section] ) );
         }
 
         foreach( $items as $key => $value )
         {
             if( !is_array( $value ) && !is_object( $value ) ) {
-                throw new InvalidInputException( sprintf( 'Invalid %s entry "%s": entry must be an object', $section, $key ) );
+                throw new InvalidInputException( __( 'Invalid :section entry ":key": entry must be an object', ['section' => $section, 'key' => $key] ) );
             }
 
             $value = (array) $value;
@@ -326,38 +326,38 @@ class Validation
             sort( $keys );
 
             if( $keys !== ['data', 'files', 'type'] ) {
-                throw new InvalidInputException( sprintf( 'Invalid %s entry "%s": expected type, data and files', $section, $key ) );
+                throw new InvalidInputException( __( 'Invalid :section entry ":key": expected type, data and files', ['section' => $section, 'key' => $key] ) );
             }
 
             $entryType = $value['type'];
 
             if( !is_string( $key ) || $key === '' || $entryType !== $key ) {
-                throw new InvalidInputException( sprintf( 'Invalid %s entry "%s": key and type must match', $section, $key ) );
+                throw new InvalidInputException( __( 'Invalid :section entry ":key": key and type must match', ['section' => $section, 'key' => $key] ) );
             }
 
             if( !isset( $schemas[$entryType] ) )
             {
                 if( $strict ) {
-                    throw new InvalidInputException( sprintf( 'Unknown %s type "%s"', $section, $entryType ) );
+                    throw new InvalidInputException( __( 'Unknown :section type ":type"', ['section' => $section, 'type' => $entryType] ) );
                 }
 
                 continue;
             }
 
             if( !is_array( $value['data'] ) && !is_object( $value['data'] ) ) {
-                throw new InvalidInputException( sprintf( 'Invalid %s entry "%s": data must be an object', $section, $key ) );
+                throw new InvalidInputException( __( 'Invalid :section entry ":key": data must be an object', ['section' => $section, 'key' => $key] ) );
             }
 
             if( !is_array( $value['files'] ) || !array_is_list( $value['files'] )
                 || array_filter( $value['files'], fn( $id ) => !is_string( $id ) )
             ) {
-                throw new InvalidInputException( sprintf( 'Invalid %s entry "%s": files must be a list of strings', $section, $key ) );
+                throw new InvalidInputException( __( 'Invalid :section entry ":key": files must be a list of strings', ['section' => $section, 'key' => $key] ) );
             }
 
             $entry = self::entry( $entryType, $value['data'], $section, $schemas );
 
             if( $entry->files !== $value['files'] ) {
-                throw new InvalidInputException( sprintf( 'Invalid %s entry "%s": files must match data references', $section, $key ) );
+                throw new InvalidInputException( __( 'Invalid :section entry ":key": files must match data references', ['section' => $section, 'key' => $key] ) );
             }
 
             $result->{$entryType} = $entry;
@@ -385,7 +385,7 @@ class Validation
         foreach( $values as $key => $value )
         {
             if( !is_string( $key ) || ( $field = Settings::field( $key ) ) === null ) {
-                throw new InvalidInputException( sprintf( 'Unknown setting "%s"', mb_substr( (string) $key, 0, 100 ) ) );
+                throw new InvalidInputException( __( 'Unknown setting ":key"', ['key' => mb_substr( (string) $key, 0, 100 )] ) );
             }
 
             $result[$key] = $value === null ? null : self::setting( $field, $value, $key );
@@ -490,10 +490,10 @@ class Validation
      */
     private static function setting( array $field, mixed $value, string $name ) : mixed
     {
-        $invalid = fn( string $msg = 'Invalid value of setting "%s"' ) => new InvalidInputException( sprintf( $msg, $name ) );
+        $invalid = fn( ?string $msg = null ) => new InvalidInputException( $msg ?? __( 'Invalid value of setting ":name"', ['name' => $name] ) );
 
         if( !empty( $field['required'] ) && ( $value === '' || $value === [] || ( $value === false && !empty( $field['secret'] ) ) ) ) {
-            throw $invalid( 'Setting "%s" requires a value' );
+            throw $invalid( __( 'Setting ":name" requires a value', ['name' => $name] ) );
         }
 
         if( !empty( $field['secret'] ) ) {
@@ -573,7 +573,7 @@ class Validation
         }
 
         if( array_diff_key( $value, $fields ) ) {
-            throw new InvalidInputException( sprintf( 'Unknown entries in setting "%s"', $name ) );
+            throw new InvalidInputException( __( 'Unknown entries in setting ":name"', ['name' => $name] ) );
         }
 
         $result = [];
@@ -583,7 +583,7 @@ class Validation
             if( ( $value[$code] ?? null ) === null )
             {
                 if( !empty( $field['required'] ) ) {
-                    throw new InvalidInputException( sprintf( 'Setting "%s" requires a value', $name . '.' . $code ) );
+                    throw new InvalidInputException( __( 'Setting ":name" requires a value', ['name' => $name . '.' . $code] ) );
                 }
 
                 continue;
@@ -677,7 +677,7 @@ class Validation
         $schemas = Schema::schemas( section: 'content' );
 
         if( $strict && !isset( $schemas[$type] ) ) {
-            throw new InvalidInputException( sprintf( 'Unknown element type "%s"', $type ) );
+            throw new InvalidInputException( __( 'Unknown element type ":type"', ['type' => $type] ) );
         }
 
         if( $data === null ) {
@@ -703,11 +703,11 @@ class Validation
         try {
             $date = Carbon::parse( $at );
         } catch( \Exception $e ) {
-            throw new InvalidInputException( sprintf( 'Invalid publish date "%s"', $at ), 0, $e );
+            throw new InvalidInputException( __( 'Invalid publish date ":date"', ['date' => $at] ), 0, $e );
         }
 
         if( $date->isPast() ) {
-            throw new InvalidInputException( 'Publish date must be in the future' );
+            throw new InvalidInputException( __( 'Publish date must be in the future' ) );
         }
     }
 }

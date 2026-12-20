@@ -27,7 +27,7 @@ final class CmsLogin
 
 		if( RateLimiter::tooManyAttempts( $key, 3 ) ) {
 			Authed::fire( 'login-fail', $email );
-			throw new Error( "Too many login attempts" );
+			throw new Error( __( 'Too many login attempts' ) );
 		}
 
 		$guard = Auth::guard();
@@ -36,7 +36,7 @@ final class CmsLogin
 		{
 			RateLimiter::hit( $key, 60 );
 			Authed::fire( 'login-fail', $email );
-			throw new Error( 'Invalid credentials' );
+			throw new Error( __( 'Invalid credentials' ) );
 		}
 
 		RateLimiter::clear( $key );
@@ -46,7 +46,7 @@ final class CmsLogin
 			request()->session()->regenerate();
 		}
 
-		$user = $guard->user() ?? throw new Error( 'Login failed' );
+		$user = $guard->user() ?? throw new Error( __( 'Login failed' ) );
 
 		Authed::fire( 'login', $email );
 

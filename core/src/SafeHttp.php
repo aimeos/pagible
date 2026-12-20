@@ -61,7 +61,7 @@ class SafeHttp
             $response->toPsrResponse()->getBody()->close();
 
             if( $location === '' || $redirects >= 2 ) {
-                throw new InvalidInputException( sprintf( 'Too many or invalid redirects for "%s"', $url ) );
+                throw new InvalidInputException( __( 'Too many or invalid redirects for ":url"', ['url' => $url] ) );
             }
 
             $url = (string) UriResolver::resolve( new Uri( $url ), new Uri( $location ) );
@@ -165,7 +165,7 @@ class SafeHttp
         // Syntactic validation only; the host is resolved once below and the
         // result reused for both the allow-check and the connection pin.
         if( !Utils::isValidUrl( $url, strict: false ) ) {
-            throw new InvalidInputException( sprintf( 'Invalid or unsafe URL "%s"', $url ) );
+            throw new InvalidInputException( __( 'Invalid or unsafe URL ":url"', ['url' => $url] ) );
         }
 
         $parsed = (array) parse_url( $url );
@@ -173,7 +173,7 @@ class SafeHttp
         $port = $parsed['port'] ?? ( ( $parsed['scheme'] ?? '' ) === 'https' ? 443 : 80 );
 
         if( !( $ip = static::resolve( $host ) ) ) {
-            throw new InvalidInputException( sprintf( 'Host "%s" does not resolve to an allowed address', $host ) );
+            throw new InvalidInputException( __( 'Host ":host" does not resolve to an allowed address', ['host' => $host] ) );
         }
 
         return [

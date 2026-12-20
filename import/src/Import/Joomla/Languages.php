@@ -364,8 +364,8 @@ class Languages
         foreach( $used as $lang => $list )
         {
             if( count( $list ) > 1 && array_intersect( $list, $tags ) !== [] ) {
-                throw new InvalidOption( sprintf( 'Joomla languages %1$s use the same language code "%2$s", map each one to its own code with --language',
-                    implode( ', ', $list ), $lang ) );
+                throw new InvalidOption( __( 'Joomla languages :langs use the same language code ":code", map each one to its own code with --language',
+                    ['langs' => implode( ', ', $list ), 'code' => $lang] ) );
             }
         }
     }

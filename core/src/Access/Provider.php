@@ -42,7 +42,7 @@ abstract class Provider
     protected static function itemNames( mixed $items ) : array
     {
         if( !is_iterable( $items ) ) {
-            throw new Exception( 'Access provider returned an invalid assignment list.' );
+            throw new Exception( __( 'Access provider returned an invalid assignment list.' ) );
         }
 
         return collect( $items )->pluck( 'name' )->all();
@@ -59,7 +59,7 @@ abstract class Provider
         }
 
         if( !$model instanceof Model ) {
-            throw new Exception( 'Configured permission model must be an Eloquent model.' );
+            throw new Exception( __( 'Configured permission model must be an Eloquent model.' ) );
         }
 
         return $model;

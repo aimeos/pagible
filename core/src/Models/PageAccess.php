@@ -161,7 +161,7 @@ class PageAccess extends Model
         sort( $ids, SORT_STRING );
 
         if( $descendants && count( $ids ) !== 1 ) {
-            throw new Exception( 'Descendant access changes require exactly one root page.' );
+            throw new Exception( __( 'Descendant access changes require exactly one root page.' ) );
         }
 
         $values = $access === null ? null : self::normalize( $access );
@@ -174,7 +174,7 @@ class PageAccess extends Model
             [$changed, $reindex, $existing] = self::changes( $pages, $values, $root );
 
             if( $values !== null && count( $changed ) * max( 1, count( $values ) ) > PageView::MAX_BULK ) {
-                throw new Exception( sprintf( 'No more than %d page access assignments may be changed at once.', PageView::MAX_BULK ) );
+                throw new Exception( __( 'No more than :max page access assignments may be changed at once.', ['max' => PageView::MAX_BULK] ) );
             }
 
             if( $changed && $values === null ) {
@@ -331,17 +331,17 @@ class PageAccess extends Model
     private static function normalize( array $values ) : array
     {
         if( !Permission::has( 'access:view' ) ) {
-            throw new Exception( 'Frontend access restrictions are not available.' );
+            throw new Exception( __( 'Frontend access restrictions are not available.' ) );
         }
 
         $result = Access::normalize( $values );
 
         if( count( $result ) > self::MAX_VALUES ) {
-            throw new Exception( sprintf( 'A page may not require more than %d access values.', self::MAX_VALUES ) );
+            throw new Exception( __( 'A page may not require more than :max access values.', ['max' => self::MAX_VALUES] ) );
         }
 
         if( $unknown = array_diff( $result, app( Access::class )->known( $result ) ) ) {
-            throw new Exception( sprintf( 'Unknown frontend access value "%s".', reset( $unknown ) ) );
+            throw new Exception( __( 'Unknown frontend access value ":value".', ['value' => reset( $unknown )] ) );
         }
 
         return $result;

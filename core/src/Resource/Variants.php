@@ -288,7 +288,7 @@ class Variants
         DB::transaction( function() use ( $ids, $lang, $hashes, $user ) {
 
             $pages = $this->lockVariants( $ids, $lang, $user, trashed: false, strict: true,
-                error: 'The source language can\'t be marked as up to date' );
+                error: __( 'The source language can\'t be marked as up to date' ) );
 
             foreach( $pages as $page ) {
                 Sync::state( $page, $hashes[(string) $page->id] ?? throw ( new ModelNotFoundException() )->setModel( PageView::class, (string) $page->id ), stale: false );
@@ -345,7 +345,7 @@ class Variants
 
         // existing variants in unconfigured languages (e.g. imported ones) can still be translated
         if( !$variant && !Utils::isLocale( $lang ) ) {
-            throw new InvalidInputException( sprintf( 'Invalid language code "%1$s"', $lang ) );
+            throw new InvalidInputException( __( 'Invalid language code ":lang"', ['lang' => $lang] ) );
         }
         Permission::check( 'variant:add', $user, !$variant );
 
@@ -355,7 +355,7 @@ class Variants
 
         // trashed variants are already rejected by translatable()
         if( $add && $variant ) {
-            throw new ConflictException( sprintf( 'Language "%1$s" already exists', $lang ) );
+            throw new ConflictException( __( 'Language ":lang" already exists', ['lang' => $lang] ) );
         }
 
         // translate outside of the transaction because the AI call is slow
@@ -376,7 +376,7 @@ class Variants
             if( !$variant )
             {
                 if( PageVariant::withTrashed()->where( 'page_id', $source->id )->where( 'lang', $lang )->exists() ) {
-                    throw new ConflictException( sprintf( 'Language "%1$s" already exists', $lang ) );
+                    throw new ConflictException( __( 'Language ":lang" already exists', ['lang' => $lang] ) );
                 }
 
                 $path = $result['slug'] !== '' ? $result['slug'] : (string) ( $result['data']['path'] ?? '' );
@@ -670,13 +670,13 @@ class Variants
      * @param Authenticatable|null $user Authenticated user whose writable languages are checked
      * @param bool $trashed TRUE to include trashed variants
      * @param bool $strict TRUE to throw if a page has no variant in the language or it's the source variant
-     * @param string $error Error message if strict and a variant is the source variant
+     * @param string|null $error Error message if strict and a variant is the source variant
      * @return Collection<int, PageView> Pages with the variant of the language
      * @throws ConflictException If strict and the variant is the source variant of a page
      * @throws \Aimeos\Cms\Exceptions\PermissionException If the language of a variant isn't writable
      */
     protected function lockVariants( array $ids, string $lang, ?Authenticatable $user, bool $trashed, bool $strict,
-        string $error = 'The source language can not be deleted, change the source language first' ) : Collection
+        ?string $error = null ) : Collection
     {
         // only the columns required to check the variants to keep the locked rows small
         $pages = PageRows::views( PageView::withTrashed()->language( $lang, $trashed )->whereKey( $ids )->lockForUpdate()
@@ -687,7 +687,7 @@ class Variants
         }
 
         if( $strict && $pages->contains( fn( PageView $page ) => $page->isSourceVariant() ) ) {
-            throw new ConflictException( $error );
+            throw new ConflictException( $error ?? __( 'The source language can not be deleted, change the source language first' ) );
         }
 
         $pages = $pages->reject( fn( PageView $page ) => $page->isSourceVariant() )->values();
@@ -710,13 +710,13 @@ class Variants
         $source = PageView::with( 'latest' )->findOrFail( $id );
 
         if( $source->lang === $lang ) {
-            throw new InvalidInputException( 'The source language can\'t be translated' );
+            throw new InvalidInputException( __( 'The source language can\'t be translated' ) );
         }
 
         $variant = PageView::withTrashed()->language( $lang, trashed: true )->with( 'latest' )->find( $id );
 
         if( $variant && $variant->getAttribute( 'variant_deleted_at' ) !== null ) {
-            throw new ConflictException( sprintf( 'Language "%1$s" is in the trash, restore it instead', $lang ) );
+            throw new ConflictException( __( 'Language ":lang" is in the trash, restore it instead', ['lang' => $lang] ) );
         }
 
         return [$source, $variant];
