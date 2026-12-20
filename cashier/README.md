@@ -251,6 +251,24 @@ delivery and there is no separate reconciliation job, so monitor webhook
 endpoints and exhausted deliveries. If every retry for a one-time refund or
 chargeback is exhausted, permanent access may require manual revocation.
 
+### Tenancy
+
+Payment providers send webhooks to one URL without tenant context. In a
+tenant-aware application, the webhooks are therefore handled in the tenant of
+the local owner of the provider customer or payment, including the provider's
+own Cashier webhook handlers:
+
+* Stripe matches the customer of the event against the `stripe_id` column of
+  the users. Disputes carry no customer, so their charge is retrieved from
+  Stripe after the webhook signature has been verified.
+* Paddle matches the `customer_id` of the event against its customers table.
+* Mollie uses the owner of the local Cashier payment.
+
+The tenant is read from the `tenant_id` column of the owner, which is loaded
+without global scopes. Webhooks of unknown customers are handled without
+tenant. For Stancl, see the
+[core Stancl tenancy documentation](../core/README.md#stancl-tenancy-mode).
+
 ## Audit log
 
 When the CMS watch log is enabled (`CMS_LOG_CHANNEL`, see the core README),

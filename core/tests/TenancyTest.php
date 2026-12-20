@@ -199,6 +199,66 @@ class TenancyTest extends CoreTestAbstract
     }
 
 
+    public function testRunInitializesStanclTenantFromCentralContext(): void
+    {
+        $tenancy = $this->stanclTenancy();
+        Tenancy::set( '' );
+
+        $result = Tenancy::run( 'other', fn() => Tenancy::value() );
+
+        $this->assertSame( 'other', $result );
+        $this->assertSame( '', Tenancy::value() );
+        $this->assertSame( ['initialize:other', 'end'], $tenancy->calls );
+    }
+
+
+    public function testRunEndsStanclTenantAfterFailure(): void
+    {
+        $tenancy = $this->stanclTenancy();
+        Tenancy::set( '' );
+
+        try {
+            Tenancy::run( 'other', fn() => throw new \RuntimeException( 'failed' ) );
+            $this->fail( 'The tenant operation should fail.' );
+        } catch( \RuntimeException $e ) {
+            $this->assertSame( 'failed', $e->getMessage() );
+        }
+
+        $this->assertSame( '', Tenancy::value() );
+        $this->assertSame( ['initialize:other', 'end'], $tenancy->calls );
+    }
+
+
+    public function testRunRejectsStanclTenantSwitch(): void
+    {
+        $tenancy = $this->stanclTenancy();
+        Tenancy::set( 'test' );
+
+        $this->expectException( \LogicException::class );
+
+        try {
+            Tenancy::run( 'other', fn() => null );
+        } finally {
+            $this->assertSame( [], $tenancy->calls );
+        }
+    }
+
+
+    public function testRunRejectsUnsafeStanclTenant(): void
+    {
+        $tenancy = $this->stanclTenancy();
+        Tenancy::set( '' );
+
+        $this->expectException( \InvalidArgumentException::class );
+
+        try {
+            Tenancy::run( '../other', fn() => null );
+        } finally {
+            $this->assertSame( [], $tenancy->calls );
+        }
+    }
+
+
     public function testRunSwitchesAndRestoresGenericTenantContext(): void
     {
         $result = Tenancy::run( 'other', fn() => Tenancy::value() );
@@ -429,6 +489,18 @@ class TenancyTest extends CoreTestAbstract
     }
 
 
+    private function stanclTenancy(): StanclTenancyFake
+    {
+        $this->stanclFakes();
+        Tenancy::stancl();
+
+        $tenancy = new StanclTenancyFake();
+        app()->instance( 'Stancl\\Tenancy\\Tenancy', $tenancy );
+
+        return $tenancy;
+    }
+
+
     private function stanclFakes(): void
     {
         $initializing = 'Stancl\\Tenancy\\Events\\InitializingTenancy';
@@ -452,6 +524,27 @@ final class StanclEventFake
     public function __construct( object $tenant )
     {
         $this->tenancy = (object) ['tenant' => $tenant];
+    }
+}
+
+
+final class StanclTenancyFake
+{
+    /** @var list<string> */
+    public array $calls = [];
+
+
+    public function end(): void
+    {
+        $this->calls[] = 'end';
+        Event::dispatch( 'Stancl\\Tenancy\\Events\\TenancyEnded', [new StanclEventFake( new StanclTenantFake( '' ) )] );
+    }
+
+
+    public function initialize( string $id ): void
+    {
+        $this->calls[] = 'initialize:' . $id;
+        Event::dispatch( 'Stancl\\Tenancy\\Events\\InitializingTenancy', [new StanclEventFake( new StanclTenantFake( $id ) )] );
     }
 }
 

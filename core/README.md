@@ -376,7 +376,7 @@ Applications using `stancl/tenancy` in single-database mode can connect Stancl's
 \Aimeos\Cms\Tenancy::stancl();
 ```
 
-Stancl remains the source of tenant identification and PagibleAI follows its tenant switches. Disable Stancl's `DatabaseTenancyBootstrapper`; PagibleAI applies its own `tenant_id` query scopes on the shared database.
+Stancl remains the source of tenant identification and PagibleAI follows its tenant switches. `Tenancy::run()` initializes the tenant using Stancl and ends it afterwards if called without tenant context, e.g. in provider webhooks or commands, but doesn't switch from one tenant to another. Disable Stancl's `DatabaseTenancyBootstrapper`; PagibleAI applies its own `tenant_id` query scopes on the shared database.
 
 Initialize Stancl tenancy before any PagibleAI middleware or controller queries CMS models. This is especially important for the theme's complete-page cache middleware, which intentionally runs before Laravel's `web` middleware. Prefer applying Stancl's initialization middleware globally before the CMS routes. If only the catch-all page route needs domain initialization, add it to the outer page route group in the application's `config/cms/theme.php`:
 

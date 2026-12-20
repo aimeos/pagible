@@ -9,6 +9,8 @@ namespace Aimeos\Cms;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Laravel\Paddle\Cashier;
 
 
@@ -30,6 +32,18 @@ class CashierPaddle extends CashierProvider
     public function cancel( Authenticatable $user, string $subscription ) : void
     {
         $this->cancelSubscription( $user, $subscription, 'paddle_id' );
+    }
+
+
+    /**
+     * Returns the local payer of a Paddle webhook from its customer.
+     */
+    public function payer( Request $request ) : ?Model
+    {
+        $id = $request->json( 'data.customer_id' );
+        $customer = is_string( $id ) && $id !== '' ? Cashier::$customerModel::query()->where( 'paddle_id', $id )->first() : null;
+
+        return $customer?->billable()->withoutGlobalScopes()->first();
     }
 
 

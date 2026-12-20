@@ -7,8 +7,11 @@
 namespace Aimeos\Cms;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Checkout;
+use Laravel\Cashier\Http\Middleware\VerifyWebhookSignature;
 
 
 /**
@@ -39,6 +42,28 @@ class CashierStripe extends CashierProvider
     public function cancel( Authenticatable $user, string $subscription ) : void
     {
         $this->cancelSubscription( $user, $subscription, 'stripe_id' );
+    }
+
+
+    /**
+     * Returns the local payer of a Stripe webhook from its customer.
+     */
+    public function payer( Request $request ) : ?Model
+    {
+        $data = $request->json( 'data.object' );
+        $data = is_array( $data ) ? $data : [];
+        $customer = ( $data['object'] ?? null ) === 'customer' ? ( $data['id'] ?? null ) : ( $data['customer'] ?? null );
+
+        if( $customer === null && $request->json( 'type' ) === 'charge.dispute.created' )
+        {
+            // disputes carry no customer, so verify the signature before calling the API
+            ( new VerifyWebhookSignature() )->handle( $request, fn() => null );
+            $customer = data_get( $this->charge( $data['charge'] ?? null ), 'customer' );
+        }
+
+        return is_string( $customer ) && $customer !== ''
+            ? Cashier::$customerModel::query()->withoutGlobalScopes()->where( 'stripe_id', $customer )->first()
+            : null;
     }
 
 
@@ -92,12 +117,14 @@ class CashierStripe extends CashierProvider
     /**
      * Resolves the charge behind a Stripe dispute.
      *
+     * The charge is retrieved once per request because the tenant lookup and the webhook need it.
+     *
      * @return array<string, mixed>|object
      */
     protected function charge( mixed $charge ) : array|object
     {
         if( is_string( $charge ) && $charge !== '' ) {
-            return Cashier::stripe()->charges->retrieve( $charge, ['expand' => ['invoice']] );
+            return once( fn() => Cashier::stripe()->charges->retrieve( $charge, ['expand' => ['invoice']] ) );
         }
 
         return is_array( $charge ) || is_object( $charge ) ? $charge : [];

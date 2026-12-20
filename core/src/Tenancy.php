@@ -204,7 +204,8 @@ class Tenancy
     /**
      * Returns whether the tenant lifecycle is managed by stancl/tenancy.
      *
-     * In managed mode, operations can only run in the tenant context initialized by Stancl.
+     * In managed mode, operations can only run in the tenant context initialized by Stancl
+     * or start from the central context, see run().
      */
     public static function managed() : bool
     {
@@ -215,8 +216,10 @@ class Tenancy
     /**
      * Runs an operation in the requested tenant context.
      *
-     * Stancl owns its tenant lifecycle and must have initialized the context before
-     * the operation starts. Generic integrations are switched temporarily and restored.
+     * Stancl owns its tenant lifecycle, so operations from the central context, e.g. provider
+     * webhooks, initialize the tenant using Stancl and end it afterwards. Switching from one
+     * tenant to another isn't allowed in that case. Generic integrations are switched temporarily
+     * and restored.
      *
      * @template T
      * @param \Closure():T $callback
@@ -230,8 +233,25 @@ class Tenancy
             return $callback();
         }
 
-        if( self::managed() ) {
-            throw new \LogicException( 'Operation was not initialized in its tenant context.' );
+        if( self::managed() )
+        {
+            if( $previous !== '' ) {
+                throw new \LogicException( 'Operation was not initialized in its tenant context.' );
+            }
+
+            // Stancl's Tenant::run() doesn't end tenancy if the callback fails
+            $tenancy = app( 'Stancl\\Tenancy\\Tenancy' );
+            $id = self::check( $id );
+
+            try
+            {
+                $tenancy->initialize( $id );
+                return $callback();
+            }
+            finally
+            {
+                $tenancy->end();
+            }
         }
 
         self::set( $id );

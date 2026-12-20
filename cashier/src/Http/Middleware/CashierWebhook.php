@@ -6,6 +6,7 @@
 
 namespace Aimeos\Cms\Http\Middleware;
 
+use Aimeos\Cms\CashierProvider;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 
 /**
- * Disables provider webhooks until signature verification is configured.
+ * Disables provider webhooks until signature verification is configured and handles them in their tenant.
  */
 class CashierWebhook
 {
@@ -26,7 +27,7 @@ class CashierWebhook
             abort( 503 );
         }
 
-        return $next( $request );
+        return app( CashierProvider::class )->tenant( $request, $next );
     }
 
 
