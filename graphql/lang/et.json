@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Loodud kasutaja ei kuulu praegusele rentnikule",
+    "Either input \"path\" or \"file\" argument must be provided": "Tuleb anda kas sisend \"path\" või argument \"file\"",
+    "Insufficient permissions for the languages of the user": "Kasutaja keelte jaoks pole piisavalt õigusi",
+    "Insufficient permissions to grant \":action\"": "Ebapiisavad õigused \":action\" andmiseks",
+    "Invalid credentials": "Vigased sisselogimisandmed",
+    "Login failed": "Sisselogimine ebaõnnestus",
+    "Not authenticated": "Autentimata",
+    "Page not found": "Lehte ei leitud",
+    "The access value must be provided explicitly.": "Juurdepääsu väärtus tuleb anda selgesõnaliselt.",
+    "Too many login attempts": "Liiga palju sisselogimiskatseid",
+    "User already exists": "Kasutaja on juba olemas",
+    "User data must be valid UTF-8 JSON": "Kasutaja andmed peavad olema kehtiv UTF-8 JSON",
+    "User data too large (:size KB), maximum is 64 KB": "Kasutaja andmed on liiga suured (:size KB), maksimum on 64 KB",
+    "User not found": "Kasutajat ei leitud",
+    "You cannot change your own permissions": "Te ei saa oma õigusi muuta"
+}

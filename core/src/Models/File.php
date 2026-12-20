@@ -157,6 +157,27 @@ class File extends Base
 
 
     /**
+     * Saves the new file with its first draft version.
+     *
+     * @param string $editor Name of the editor
+     * @return static Saved file
+     */
+    public function add( string $editor ) : static
+    {
+        $this->editor = $editor;
+
+        // Saves the file with its draft version so the draft (latest=true) row is indexed
+        $this->draft( [
+            'lang' => $this->lang,
+            'editor' => $editor,
+            ...self::snapshot( $this->toArray() ),
+        ], [] );
+
+        return $this;
+    }
+
+
+    /**
      * Get all (shared) content elements referencing the file.
      *
      * @return BelongsToMany<Element, $this> Eloquent relationship to the element referencing the file

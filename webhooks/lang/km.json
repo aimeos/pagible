@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "URL webhook មិនត្រឹមត្រូវ ឬមិនត្រូវបានអនុញ្ញាត។",
+    "Invalid webhook events.": "ព្រឹត្តិការណ៍ webhook មិនត្រឹមត្រូវ។",
+    "Invalid webhook name.": "ឈ្មោះ webhook មិនត្រឹមត្រូវ។",
+    "Invalid webhook selection.": "ការជ្រើសរើស webhook មិនត្រឹមត្រូវ។",
+    "The webhook limit has been reached.": "បានដល់ដែនកំណត់ webhook ហើយ។",
+    "Webhook not found.": "រកមិនឃើញ webhook ទេ។",
+    "Webhooks are disabled by the server configuration.": "Webhook ត្រូវបានបិទដោយការកំណត់រចនាសម្ព័ន្ធម៉ាស៊ីនមេ។"
+}

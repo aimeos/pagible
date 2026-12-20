@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Недійсний або заборонений URL вебхука.",
+    "Invalid webhook events.": "Недійсні події вебхука.",
+    "Invalid webhook name.": "Недійсна назва вебхука.",
+    "Invalid webhook selection.": "Недійсний вибір вебхука.",
+    "The webhook limit has been reached.": "Досягнуто ліміту вебхуків.",
+    "Webhook not found.": "Вебхук не знайдено.",
+    "Webhooks are disabled by the server configuration.": "Вебхуки вимкнено в конфігурації сервера."
+}

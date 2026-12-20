@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "キーワードデータの取得に失敗しました",
+    "No keyword service configured": "キーワードサービスが設定されていません",
+    "URL \":url\" is not the URL of a page": "URL \":url\" はページの URL ではありません"
+}

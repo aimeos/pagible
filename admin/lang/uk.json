@@ -1,0 +1,5 @@
+{
+    "Invalid or missing URL": "Недійсний або відсутній URL",
+    "Unauthorized": "Не авторизовано",
+    "Upstream request timed out": "Минув час очікування відповіді від вищестоящого сервера"
+}

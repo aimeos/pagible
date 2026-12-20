@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "방문 예약 신청",
     "Address": "주소",
-    "Source page": "원본 페이지",
     "Ask about similar properties": "유사 매물 문의",
     "Minimum rooms": "최소 방 개수",
     ":currency :value per :period": ":value :currency / :period",

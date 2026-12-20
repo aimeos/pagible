@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Μη έγκυρο περιεχόμενο αρχείου, πρέπει να είναι κωδικοποιημένο σε base64",
+    "Too many copies, try again in :seconds seconds.": "Πάρα πολλά αντίγραφα, δοκιμάστε ξανά σε :seconds δευτερόλεπτα.",
+    "You must specify either an ID or a path.": "Πρέπει να ορίσετε είτε ένα ID είτε μια διαδρομή."
+}

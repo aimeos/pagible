@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Закажите разгледање",
     "Address": "Адреса",
-    "Source page": "Изворна страница",
     "Ask about similar properties": "Распитајте се о сличним некретнинама",
     "Minimum rooms": "Минималан број соба",
     ":currency :value per :period": ":value :currency / :period",

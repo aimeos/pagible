@@ -13,6 +13,8 @@ class ImportServiceProvider extends Provider
 {
     public function boot(): void
     {
+        $this->loadJsonTranslationsFrom( dirname( __DIR__ ) . '/lang' );
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 DrupalImport::class,

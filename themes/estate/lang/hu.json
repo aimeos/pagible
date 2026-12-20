@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Megtekintés kérése",
     "Address": "Cím",
-    "Source page": "Forrásoldal",
     "Ask about similar properties": "Érdeklődés hasonló ingatlanokról",
     "Minimum rooms": "Szobák minimális száma",
     ":currency :value per :period": ":value :currency / :period",

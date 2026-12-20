@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "获取关键词数据失败",
+    "No keyword service configured": "未配置关键词服务",
+    "URL \":url\" is not the URL of a page": "URL \":url\" 不是页面的 URL"
+}

@@ -22,6 +22,7 @@ class GraphqlServiceProvider extends Provider
     public function boot(): void
     {
         $basedir = dirname( __DIR__ );
+        $this->loadJsonTranslationsFrom( $basedir . '/lang' );
         $middleware = (array) config( 'lighthouse.field_middleware', [] );
 
         config( ['lighthouse.field_middleware' => array_values( array_unique( [

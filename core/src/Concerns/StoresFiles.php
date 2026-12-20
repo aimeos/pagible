@@ -54,8 +54,7 @@ trait StoresFiles
             $content = file_get_contents( $upload->getRealPath() );
 
             if( !( $content = Uploads::cleanSvg( $content ) ) ) {
-                $msg = 'Invalid file "%s"';
-                throw new InvalidInputException( sprintf( $msg, $upload->getClientOriginalName() ) );
+                throw new InvalidInputException( __( 'Invalid file ":name"', ['name' => $upload->getClientOriginalName()] ) );
             }
 
             $stored = $disk->put( $path, $content );
@@ -66,8 +65,7 @@ trait StoresFiles
         }
 
         if( !$stored ) {
-            $msg = 'Unable to store file "%s" to "%s"';
-            throw new Exception( sprintf( $msg, $upload->getClientOriginalName(), $path ) );
+            throw new Exception( __( 'Unable to store file ":name" to ":path"', ['name' => $upload->getClientOriginalName(), 'path' => $path] ) );
         }
 
         $this->path = $path;
@@ -118,7 +116,7 @@ trait StoresFiles
         $response = SafeHttp::request( $url, ['stream' => true], ['User-Agent' => 'Pagible/1.0 (+https://pagible.com)'] );
 
         if( !$response->successful() ) {
-            throw new InvalidInputException( sprintf( 'Failed to download "%s"', $url ) );
+            throw new InvalidInputException( __( 'Failed to download ":url"', ['url' => $url] ) );
         }
 
         $limit = Uploads::maxMegabytes();
@@ -126,8 +124,8 @@ trait StoresFiles
         $body = $response->toPsrResponse()->getBody();
         $length = trim( $response->header( 'Content-Length' ) );
         $message = $driver
-            ? sprintf( 'Remote file exceeds the maximum size of %s MB', $limit )
-            : 'Remote file exceeds the maximum upload size';
+            ? __( 'Remote file exceeds the maximum size of :max MB', ['max' => $limit] )
+            : __( 'Remote file exceeds the maximum upload size' );
 
         try
         {
@@ -172,7 +170,7 @@ trait StoresFiles
     protected static function spool( StreamInterface $body, string $bytes, int $max, string $message )
     {
         if( !( $tmp = tmpfile() ) ) {
-            throw new Exception( 'Unable to create temporary file' );
+            throw new Exception( __( 'Unable to create temporary file' ) );
         }
 
         fwrite( $tmp, $bytes );
@@ -209,7 +207,7 @@ trait StoresFiles
         $path = stream_get_meta_data( $resource )['uri'] ?? null;
 
         if( !is_string( $path ) ) {
-            throw new Exception( 'Unable to create temporary file' );
+            throw new Exception( __( 'Unable to create temporary file' ) );
         }
 
         $name = basename( (string) parse_url( $url, PHP_URL_PATH ) ) ?: 'file';
@@ -236,7 +234,7 @@ trait StoresFiles
         if( $source instanceof UploadedFile ) {
             Uploads::checkUpload( $source );
         } elseif( is_string( $source ) && str_starts_with( $source, 'http' ) && !Utils::isValidUrl( $source ) ) {
-            throw new InvalidInputException( sprintf( 'Invalid URL "%s"', $source ) );
+            throw new InvalidInputException( __( 'Invalid URL ":url"', ['url' => $source] ) );
         }
 
         if( $preview ) {
@@ -369,12 +367,12 @@ trait StoresFiles
             if( $source->exists( $path ) ) {
                 self::transfer( $source, $target, $path );
             } elseif( !$target->exists( $path ) ) {
-                throw new Exception( sprintf( 'File "%s" is missing from both storage disks', $path ) );
+                throw new Exception( __( 'File ":path" is missing from both storage disks', ['path' => $path] ) );
             }
         }
 
         if( !$paths->isEmpty() && !$source->delete( $paths->all() ) ) {
-            throw new Exception( sprintf( 'Unable to remove files "%s" from their previous disk', $paths->implode( '", "' ) ) );
+            throw new Exception( __( 'Unable to remove files ":paths" from their previous disk', ['paths' => $paths->implode( '", "' )] ) );
         }
 
         // builder updates don't sync the search index
@@ -404,12 +402,12 @@ trait StoresFiles
         $size = $source->size( $path );
 
         if( !( $stream = $source->readStream( $path ) ) ) {
-            throw new Exception( sprintf( 'Unable to read file "%s"', $path ) );
+            throw new Exception( __( 'Unable to read file ":path"', ['path' => $path] ) );
         }
 
         try {
             if( !$target->writeStream( $path, $stream ) ) {
-                throw new Exception( sprintf( 'Unable to store file "%s"', $path ) );
+                throw new Exception( __( 'Unable to store file ":path"', ['path' => $path] ) );
             }
         } finally {
             if( is_resource( $stream ) ) {
@@ -418,7 +416,7 @@ trait StoresFiles
         }
 
         if( !$target->exists( $path ) || $size !== $target->size( $path ) ) {
-            throw new Exception( sprintf( 'Unable to verify file "%s"', $path ) );
+            throw new Exception( __( 'Unable to verify file ":path"', ['path' => $path] ) );
         }
     }
 
@@ -437,7 +435,7 @@ trait StoresFiles
             ->select( 'data' )->cursor()->pluck( 'data' ) ) );
 
         if( $disk === 'private' && $paths->contains( fn( $path ) => str_starts_with( $path, 'http' ) ) ) {
-            throw new Exception( 'Remote files cannot be relocated' );
+            throw new Exception( __( 'Remote files cannot be relocated' ) );
         }
 
         $paths = $paths->reject( fn( $path ) => str_starts_with( $path, 'http' ) )->values();
@@ -466,14 +464,14 @@ trait StoresFiles
             if( is_string( $path ) && str_starts_with( $path, 'http' ) )
             {
                 if( $this->getAttribute( 'disk' ) === 'private' ) {
-                    throw new Exception( 'Private files cannot use remote paths' );
+                    throw new Exception( __( 'Private files cannot use remote paths' ) );
                 }
 
                 continue;
             }
 
             if( !FileStorage::owns( $tenant, (string) $this->id, $path ) ) {
-                throw new Exception( sprintf( 'File path "%s" is outside its UUID directory', (string) $path ) );
+                throw new Exception( __( 'File path ":path" is outside its UUID directory', ['path' => (string) $path] ) );
             }
         }
     }
@@ -498,7 +496,7 @@ trait StoresFiles
             $value = FileStorage::checkPath( (string) $path );
 
             if( !str_starts_with( $value, 'http' ) && !$storage->exists( $value ) ) {
-                throw new Exception( sprintf( 'Prepared file "%s" is not available', (string) $path ) );
+                throw new Exception( __( 'Prepared file ":path" is not available', ['path' => (string) $path] ) );
             }
         }
     }

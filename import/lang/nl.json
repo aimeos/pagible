@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Ongeldige --domain-waarde \":value\", gebruik <domain> of <domain>:<root page UID>, bijv. --domain=example.com:1",
+    "Invalid :system language: :value": "Ongeldige :system-taal: :value",
+    "Invalid language URL: :url": "Ongeldige taal-URL: :url",
+    "Invalid TYPO3 page UID: :value": "Ongeldige TYPO3-pagina-UID: :value",
+    "Invalid WordPress table prefix: :prefix": "Ongeldig WordPress-tabelprefix: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla-talen :langs gebruiken dezelfde taalcode \":code\", wijs elk een eigen code toe met --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla-menutype \":type\" is niet eenduidig, gebruik een van :types met --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla-menutype \":type\" niet gevonden, de Joomla-site heeft geen menu's",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla-menutype \":type\" niet gevonden, gebruik een van :types met --menu",
+    "TYPO3 page UID not found: :uids": "TYPO3-pagina-UID niet gevonden: :uids",
+    "Unable to normalize SVG file": "Kan SVG-bestand niet normaliseren",
+    "Unable to read SVG file": "Kan SVG-bestand niet lezen"
+}

@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Contingut del fitxer no vàlid, ha d'estar codificat en base64",
+    "Too many copies, try again in :seconds seconds.": "Massa còpies, torneu-ho a provar d'aquí a :seconds segons.",
+    "You must specify either an ID or a path.": "Heu d'especificar un ID o un camí."
+}

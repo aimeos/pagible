@@ -17,6 +17,8 @@ class TranslationsTest extends ThemeTestAbstract
     {
         $dir = dirname( __DIR__ );
 
-        $this->assertTranslations( $dir . '/lang', [$dir . '/views', $dir . '/src'] );
+        $shared = $this->sharedKeys( dirname( $dir ) . '/core/lang' );
+
+        $this->assertTranslations( $dir . '/lang', [$dir . '/views', $dir . '/src'], $shared );
     }
 }

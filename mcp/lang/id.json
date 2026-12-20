@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Konten file tidak valid, harus dienkode base64",
+    "Too many copies, try again in :seconds seconds.": "Terlalu banyak salinan, coba lagi dalam :seconds detik.",
+    "You must specify either an ID or a path.": "Anda harus menentukan ID atau path."
+}

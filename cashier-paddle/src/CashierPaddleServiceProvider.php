@@ -19,6 +19,7 @@ class CashierPaddleServiceProvider extends Provider
     public function boot(): void
     {
         $this->loadViewsFrom( dirname( __DIR__ ) . '/resources/views', 'cms-cashier' );
+        $this->loadJsonTranslationsFrom( dirname( __DIR__ ) . '/lang' );
 
         CashierWebhook::register( 'cashier.webhook_secret', WebhookReceived::class,
             fn( WebhookReceived $event ) => app( CashierPaddle::class )->webhook( $event->payload )

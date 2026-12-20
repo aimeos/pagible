@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Vytvořený uživatel nepatří k aktuálnímu tenantovi",
+    "Either input \"path\" or \"file\" argument must be provided": "Musí být zadán vstup \"path\" nebo argument \"file\"",
+    "Insufficient permissions for the languages of the user": "Nedostatečná oprávnění pro jazyky uživatele",
+    "Insufficient permissions to grant \":action\"": "Nedostatečná oprávnění k udělení \":action\"",
+    "Invalid credentials": "Neplatné přihlašovací údaje",
+    "Login failed": "Přihlášení selhalo",
+    "Not authenticated": "Neověřeno",
+    "Page not found": "Stránka nebyla nalezena",
+    "The access value must be provided explicitly.": "Hodnota přístupu musí být zadána explicitně.",
+    "Too many login attempts": "Příliš mnoho pokusů o přihlášení",
+    "User already exists": "Uživatel již existuje",
+    "User data must be valid UTF-8 JSON": "Uživatelská data musí být platný JSON v kódování UTF-8",
+    "User data too large (:size KB), maximum is 64 KB": "Uživatelská data jsou příliš velká (:size KB), maximum je 64 KB",
+    "User not found": "Uživatel nebyl nalezen",
+    "You cannot change your own permissions": "Nemůžete měnit svá vlastní oprávnění"
+}

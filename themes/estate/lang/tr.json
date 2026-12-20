@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Gezme randevusu talep edin",
     "Address": "Adres",
-    "Source page": "Kaynak sayfa",
     "Ask about similar properties": "Benzer mülkler hakkında bilgi alın",
     "Minimum rooms": "Minimum oda sayısı",
     ":currency :value per :period": ":value :currency / :period",

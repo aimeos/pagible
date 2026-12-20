@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Ugyldig eller ikke tillatt webhook-URL.",
+    "Invalid webhook events.": "Ugyldige webhook-hendelser.",
+    "Invalid webhook name.": "Ugyldig webhook-navn.",
+    "Invalid webhook selection.": "Ugyldig webhook-valg.",
+    "The webhook limit has been reached.": "Grensen for webhooks er nådd.",
+    "Webhook not found.": "Fant ikke webhooken.",
+    "Webhooks are disabled by the server configuration.": "Webhooks er deaktivert i serverkonfigurasjonen."
+}

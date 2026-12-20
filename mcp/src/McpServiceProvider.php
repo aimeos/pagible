@@ -10,6 +10,7 @@ class McpServiceProvider extends Provider
     {
         // MCP server registration is handled by laravel/mcp package discovery
         Utils::limit( 'cms-mcp', 120 );
+        $this->loadJsonTranslationsFrom( dirname( __DIR__ ) . '/lang' );
 
         if( $this->app->runningInConsole() )
         {

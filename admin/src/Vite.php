@@ -17,10 +17,11 @@ final class Vite
      * Shared dependencies re-exported for plugins, keyed by bare specifier.
      */
     private const SHIMS = [
-        'vue'         => 'js/shims/vue.js',
-        'vue-router'  => 'js/shims/vue-router.js',
-        'vuetify'     => 'js/shims/vuetify.js',
-        'graphql-tag' => 'js/shims/graphql-tag.js',
+        'vue'                => 'js/shims/vue.js',
+        'vue-router'         => 'js/shims/vue-router.js',
+        'vuetify'            => 'js/shims/vuetify.js',
+        'graphql-tag'        => 'js/shims/graphql-tag.js',
+        'vue-draggable-plus' => 'js/shims/vue-draggable-plus.js',
     ];
 
     /** @var array<string, array<string, mixed>> */

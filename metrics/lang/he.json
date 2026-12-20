@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "אחזור נתוני מילות המפתח נכשל",
+    "No keyword service configured": "לא הוגדר שירות מילות מפתח",
+    "URL \":url\" is not the URL of a page": "ה-URL \":url\" אינו URL של עמוד"
+}

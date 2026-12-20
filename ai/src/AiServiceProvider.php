@@ -72,6 +72,7 @@ class AiServiceProvider extends Provider
         $basedir = dirname( __DIR__ );
 
         $this->loadViewsFrom( $basedir . '/views', 'cms' );
+        $this->loadJsonTranslationsFrom( $basedir . '/lang' );
         $this->loadRoutesFrom( $basedir . '/routes/ai.php' );
         $this->loadMigrationsFrom( $basedir . '/database/migrations' );
         // like the other limits, 0 means no limit

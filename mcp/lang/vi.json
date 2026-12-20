@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Nội dung tệp không hợp lệ, phải được mã hóa base64",
+    "Too many copies, try again in :seconds seconds.": "Quá nhiều bản sao, hãy thử lại sau :seconds giây.",
+    "You must specify either an ID or a path.": "Bạn phải chỉ định ID hoặc đường dẫn."
+}

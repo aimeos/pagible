@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Virheellinen --domain-arvo \":value\", käytä muotoa <domain> tai <domain>:<root page UID>, esim. --domain=example.com:1",
+    "Invalid :system language: :value": "Virheellinen kieli (:system): :value",
+    "Invalid language URL: :url": "Virheellinen kielen URL: :url",
+    "Invalid TYPO3 page UID: :value": "Virheellinen TYPO3-sivun UID: :value",
+    "Invalid WordPress table prefix: :prefix": "Virheellinen WordPress-taulun etuliite: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla-kielet :langs käyttävät samaa kielikoodia \":code\", määritä kullekin oma koodi valitsimella --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla-valikkotyyppi \":type\" on moniselitteinen, käytä jotakin näistä: :types valitsimella --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla-valikkotyyppiä \":type\" ei löytynyt, Joomla-sivustolla ei ole valikoita",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla-valikkotyyppiä \":type\" ei löytynyt, käytä jotakin näistä: :types valitsimella --menu",
+    "TYPO3 page UID not found: :uids": "TYPO3-sivun UID-tunnusta ei löytynyt: :uids",
+    "Unable to normalize SVG file": "SVG-tiedostoa ei voitu normalisoida",
+    "Unable to read SVG file": "SVG-tiedostoa ei voitu lukea"
+}

@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Vigane --domain väärtus \":value\", kasutage <domain> või <domain>:<root page UID>, nt --domain=example.com:1",
+    "Invalid :system language: :value": "Vigane :system keel: :value",
+    "Invalid language URL: :url": "Vigane keele URL: :url",
+    "Invalid TYPO3 page UID: :value": "Vigane TYPO3 lehe UID: :value",
+    "Invalid WordPress table prefix: :prefix": "Vigane WordPressi tabeli prefiks: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla keeled :langs kasutavad sama keelekoodi \":code\", määrake igaühele oma kood valikuga --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla menüütüüp \":type\" on mitmetähenduslik, kasutage valikuga --menu ühte järgmistest: :types",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla menüütüüpi \":type\" ei leitud, Joomla saidil pole menüüsid",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla menüütüüpi \":type\" ei leitud, kasutage valikuga --menu ühte järgmistest: :types",
+    "TYPO3 page UID not found: :uids": "TYPO3 lehe UID-d ei leitud: :uids",
+    "Unable to normalize SVG file": "SVG-faili ei õnnestunud normaliseerida",
+    "Unable to read SVG file": "SVG-faili ei õnnestunud lugeda"
+}

@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Vigane faili sisu, peab olema base64-kodeeritud",
+    "Too many copies, try again in :seconds seconds.": "Liiga palju koopiaid, proovige uuesti :seconds sekundi pärast.",
+    "You must specify either an ID or a path.": "Peate määrama kas ID või tee."
+}

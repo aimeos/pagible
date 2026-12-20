@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Demander une visite",
     "Address": "Adresse",
-    "Source page": "Page source",
     "Ask about similar properties": "Se renseigner sur des biens similaires",
     "Minimum rooms": "Nombre minimum de pièces",
     ":currency :value per :period": ":value :currency par :period",

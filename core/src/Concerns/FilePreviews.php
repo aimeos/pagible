@@ -180,7 +180,7 @@ trait FilePreviews
         $path = $dir . '/' . $this->filename( $this->name ?: 'image.svg', 'svg' );
 
         if( !$disk->put( $path, $content ) ) {
-            throw new Exception( sprintf( 'Unable to store preview "%s"', $path ) );
+            throw new Exception( __( 'Unable to store preview ":path"', ['path' => $path] ) );
         }
 
         $widths = array_filter( array_column( config( 'cms.image.preview-sizes', [[]] ), 'width' ) );
@@ -217,13 +217,13 @@ trait FilePreviews
         $disk = $this->storage();
 
         if( !( $stream = $disk->readStream( $path ) ) ) {
-            throw new Exception( sprintf( 'Unable to read file "%s"', $path ) );
+            throw new Exception( __( 'Unable to read file ":path"', ['path' => $path] ) );
         }
 
         try
         {
             if( !( $tmp = tmpfile() ) ) {
-                throw new Exception( 'Unable to create temporary file' );
+                throw new Exception( __( 'Unable to create temporary file' ) );
             }
 
             stream_copy_to_stream( $stream, $tmp );
@@ -286,7 +286,7 @@ trait FilePreviews
                 $path = $this->dir() . '/' . $this->filename( $filename, $ext, implode( '-', $names ) );
 
                 if( !$disk->put( $path, $image->encodeByExtension( $ext, quality: $quality )->toFilePointer() ) ) {
-                    throw new Exception( sprintf( 'Unable to store preview "%s"', $path ) );
+                    throw new Exception( __( 'Unable to store preview ":path"', ['path' => $path] ) );
                 }
 
                 $map[$width] = $created[] = $path;

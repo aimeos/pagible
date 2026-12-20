@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Érvénytelen vagy nem engedélyezett webhook URL.",
+    "Invalid webhook events.": "Érvénytelen webhook események.",
+    "Invalid webhook name.": "Érvénytelen webhook név.",
+    "Invalid webhook selection.": "Érvénytelen webhook kiválasztás.",
+    "The webhook limit has been reached.": "Elérte a webhookok maximális számát.",
+    "Webhook not found.": "A webhook nem található.",
+    "Webhooks are disabled by the server configuration.": "A webhookok le vannak tiltva a szerver konfigurációjában."
+}

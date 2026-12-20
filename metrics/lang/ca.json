@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "No s'han pogut obtenir les dades de paraules clau",
+    "No keyword service configured": "No hi ha cap servei de paraules clau configurat",
+    "URL \":url\" is not the URL of a page": "La URL \":url\" no és la URL d'una pàgina"
+}

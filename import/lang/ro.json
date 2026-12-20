@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Valoare --domain nevalidă \":value\", folosiți <domain> sau <domain>:<root page UID>, de ex. --domain=example.com:1",
+    "Invalid :system language: :value": "Limbă :system nevalidă: :value",
+    "Invalid language URL: :url": "URL de limbă nevalid: :url",
+    "Invalid TYPO3 page UID: :value": "UID de pagină TYPO3 nevalid: :value",
+    "Invalid WordPress table prefix: :prefix": "Prefix de tabel WordPress nevalid: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Limbile Joomla :langs folosesc același cod de limbă \":code\", asociați fiecăreia propriul cod cu --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Tipul de meniu Joomla \":type\" este ambiguu, folosiți unul dintre :types cu --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Tipul de meniu Joomla \":type\" nu a fost găsit, site-ul Joomla nu are meniuri",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Tipul de meniu Joomla \":type\" nu a fost găsit, folosiți unul dintre :types cu --menu",
+    "TYPO3 page UID not found: :uids": "UID de pagină TYPO3 negăsit: :uids",
+    "Unable to normalize SVG file": "Fișierul SVG nu poate fi normalizat",
+    "Unable to read SVG file": "Fișierul SVG nu poate fi citit"
+}

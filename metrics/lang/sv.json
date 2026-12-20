@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Det gick inte att hämta nyckelordsdata",
+    "No keyword service configured": "Ingen nyckelordstjänst konfigurerad",
+    "URL \":url\" is not the URL of a page": "\":url\" är inte en sidas URL"
+}

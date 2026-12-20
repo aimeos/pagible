@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "مقدار --domain نامعتبر است \":value\"، از <domain> یا <domain>:<root page UID> مانند --domain=example.com:1 استفاده کنید",
+    "Invalid :system language: :value": "زبان :system نامعتبر است: :value",
+    "Invalid language URL: :url": "URL زبان نامعتبر است: :url",
+    "Invalid TYPO3 page UID: :value": "UID صفحه TYPO3 نامعتبر است: :value",
+    "Invalid WordPress table prefix: :prefix": "پیشوند جدول WordPress نامعتبر است: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "زبان‌های Joomla :langs از کد زبان یکسان \":code\" استفاده می‌کنند، هر کدام را با --language به کد خودش نگاشت کنید",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "نوع منوی Joomla \":type\" مبهم است، یکی از :types را با --menu استفاده کنید",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "نوع منوی Joomla \":type\" یافت نشد، سایت Joomla هیچ منویی ندارد",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "نوع منوی Joomla \":type\" یافت نشد، یکی از :types را با --menu استفاده کنید",
+    "TYPO3 page UID not found: :uids": "UID صفحه TYPO3 یافت نشد: :uids",
+    "Unable to normalize SVG file": "نرمال‌سازی فایل SVG ممکن نیست",
+    "Unable to read SVG file": "خواندن فایل SVG ممکن نیست"
+}

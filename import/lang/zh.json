@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "无效的 --domain 值 \":value\"，请使用 <domain> 或 <domain>:<root page UID>，例如 --domain=example.com:1",
+    "Invalid :system language: :value": "无效的 :system 语言：:value",
+    "Invalid language URL: :url": "无效的语言 URL：:url",
+    "Invalid TYPO3 page UID: :value": "无效的 TYPO3 页面 UID：:value",
+    "Invalid WordPress table prefix: :prefix": "无效的 WordPress 表前缀：:prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla 语言 :langs 使用了相同的语言代码 \":code\"，请使用 --language 为每种语言映射各自的代码",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla 菜单类型 \":type\" 不明确，请通过 --menu 使用 :types 之一",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "未找到 Joomla 菜单类型 \":type\"，该 Joomla 站点没有菜单",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "未找到 Joomla 菜单类型 \":type\"，请通过 --menu 使用 :types 之一",
+    "TYPO3 page UID not found: :uids": "未找到 TYPO3 页面 UID：:uids",
+    "Unable to normalize SVG file": "无法规范化 SVG 文件",
+    "Unable to read SVG file": "无法读取 SVG 文件"
+}

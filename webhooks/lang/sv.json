@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Ogiltig eller otillåten webhook-URL.",
+    "Invalid webhook events.": "Ogiltiga webhook-händelser.",
+    "Invalid webhook name.": "Ogiltigt webhook-namn.",
+    "Invalid webhook selection.": "Ogiltigt webhook-val.",
+    "The webhook limit has been reached.": "Gränsen för antal webhooks har nåtts.",
+    "Webhook not found.": "Webhooken hittades inte.",
+    "Webhooks are disabled by the server configuration.": "Webhooks är inaktiverade i serverkonfigurationen."
+}

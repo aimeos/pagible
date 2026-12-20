@@ -25,7 +25,7 @@ final class AddFile
     public function __invoke( $rootValue, array $args ) : File
     {
         if( empty( $args['input']['path'] ) && empty( $args['file'] ) ) {
-            throw new Error( 'Either input "path" or "file" argument must be provided' );
+            throw new Error( __( 'Either input "path" or "file" argument must be provided' ) );
         }
 
         $source = $args['file'] ?? $args['input']['path'];

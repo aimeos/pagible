@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Yaradılmış istifadəçi cari icarəçiyə aid deyil",
+    "Either input \"path\" or \"file\" argument must be provided": "Ya \"path\" girişi, ya da \"file\" arqumenti verilməlidir",
+    "Insufficient permissions for the languages of the user": "İstifadəçinin dilləri üçün kifayət qədər icazə yoxdur",
+    "Insufficient permissions to grant \":action\"": "\":action\" vermək üçün kifayət qədər icazə yoxdur",
+    "Invalid credentials": "Yanlış giriş məlumatları",
+    "Login failed": "Giriş uğursuz oldu",
+    "Not authenticated": "Autentifikasiya olunmayıb",
+    "Page not found": "Səhifə tapılmadı",
+    "The access value must be provided explicitly.": "Giriş dəyəri açıq şəkildə verilməlidir.",
+    "Too many login attempts": "Həddən artıq giriş cəhdi",
+    "User already exists": "İstifadəçi artıq mövcuddur",
+    "User data must be valid UTF-8 JSON": "İstifadəçi məlumatları etibarlı UTF-8 JSON olmalıdır",
+    "User data too large (:size KB), maximum is 64 KB": "İstifadəçi məlumatları çox böyükdür (:size KB), maksimum 64 KB",
+    "User not found": "İstifadəçi tapılmadı",
+    "You cannot change your own permissions": "Öz icazələrinizi dəyişə bilməzsiniz"
+}

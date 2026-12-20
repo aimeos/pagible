@@ -91,13 +91,13 @@ class FileStorage
     public static function diskName( string $disk ) : string
     {
         if( !in_array( $disk, ['public', 'private'], true ) ) {
-            throw new Exception( sprintf( 'Invalid file disk "%s"', $disk ) );
+            throw new Exception( __( 'Invalid file disk ":disk"', ['disk' => $disk] ) );
         }
 
         $name = (string) config( "cms.disks.{$disk}.name", $disk === 'private' ? 'local' : 'public' );
 
         if( $disk === 'private' && $name === (string) config( 'cms.disks.public.name', 'public' ) ) {
-            throw new Exception( 'Public and private file disks must be different' );
+            throw new Exception( __( 'Public and private file disks must be different' ) );
         }
 
         return $name;
@@ -147,7 +147,7 @@ class FileStorage
             : self::normalizePath( $path );
 
         if( $value === null ) {
-            throw new Exception( sprintf( 'Invalid file path "%s"', $path ) );
+            throw new Exception( __( 'Invalid file path ":path"', ['path' => $path] ) );
         }
 
         return $value;

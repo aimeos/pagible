@@ -31,7 +31,7 @@ class Metrics
     public static function get( string $url, int $days ) : array
     {
         if( !self::owned( $url ) ) {
-            throw new Exception( sprintf( 'URL "%s" is not the URL of a page', $url ) );
+            throw new Exception( __( 'URL ":url" is not the URL of a page', ['url' => $url] ) );
         }
 
         $data = [];

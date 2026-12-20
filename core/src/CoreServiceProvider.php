@@ -35,6 +35,7 @@ class CoreServiceProvider extends Provider
         $basedir = dirname( __DIR__ );
 
         $this->loadMigrationsFrom( $basedir . '/database/migrations' );
+        $this->loadJsonTranslationsFrom( $basedir . '/lang' );
         $this->loadRoutesFrom( $basedir . '/routes/core.php' );
         $this->publishes( [
             $basedir . '/config/cms.php' => config_path( 'cms.php' ),

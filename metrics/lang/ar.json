@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "فشل جلب بيانات الكلمات المفتاحية",
+    "No keyword service configured": "لم يتم تكوين خدمة الكلمات المفتاحية",
+    "URL \":url\" is not the URL of a page": "عنوان URL \":url\" ليس عنوان URL لصفحة"
+}

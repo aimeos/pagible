@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "URL de webhook nevalid sau nepermis.",
+    "Invalid webhook events.": "Evenimente webhook nevalide.",
+    "Invalid webhook name.": "Nume de webhook nevalid.",
+    "Invalid webhook selection.": "Selecție de webhook nevalidă.",
+    "The webhook limit has been reached.": "Limita de webhook-uri a fost atinsă.",
+    "Webhook not found.": "Webhook-ul nu a fost găsit.",
+    "Webhooks are disabled by the server configuration.": "Webhook-urile sunt dezactivate prin configurația serverului."
+}

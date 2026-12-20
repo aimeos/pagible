@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Neveljavna vrednost --domain \":value\", uporabite <domain> ali <domain>:<root page UID>, npr. --domain=example.com:1",
+    "Invalid :system language: :value": "Neveljaven jezik :system: :value",
+    "Invalid language URL: :url": "Neveljaven URL jezika: :url",
+    "Invalid TYPO3 page UID: :value": "Neveljaven UID strani TYPO3: :value",
+    "Invalid WordPress table prefix: :prefix": "Neveljavna predpona tabel WordPress: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Jeziki Joomla :langs uporabljajo isto jezikovno kodo \":code\", vsakemu dodelite lastno kodo z --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Vrsta menija Joomla \":type\" je dvoumna, uporabite eno od :types z --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Vrste menija Joomla \":type\" ni mogoče najti, spletno mesto Joomla nima menijev",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Vrste menija Joomla \":type\" ni mogoče najti, uporabite eno od :types z --menu",
+    "TYPO3 page UID not found: :uids": "UID strani TYPO3 ni mogoče najti: :uids",
+    "Unable to normalize SVG file": "Datoteke SVG ni mogoče normalizirati",
+    "Unable to read SVG file": "Datoteke SVG ni mogoče prebrati"
+}

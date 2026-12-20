@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Webhook URL 无效或不被允许。",
+    "Invalid webhook events.": "无效的 Webhook 事件。",
+    "Invalid webhook name.": "无效的 Webhook 名称。",
+    "Invalid webhook selection.": "无效的 Webhook 选择。",
+    "The webhook limit has been reached.": "已达到 Webhook 数量上限。",
+    "Webhook not found.": "未找到 Webhook。",
+    "Webhooks are disabled by the server configuration.": "服务器配置已禁用 Webhook。"
+}

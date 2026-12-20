@@ -68,7 +68,7 @@ class Files
                 $filename = basename( rawurldecode( (string) parse_url( $path, PHP_URL_PATH ) ) ) ?: $name;
 
                 if( !is_string( $tmp ) ) {
-                    throw new Exception( 'Unable to create temporary file' );
+                    throw new Exception( __( 'Unable to create temporary file' ) );
                 }
 
                 $file->ingest( new UploadedFile( $tmp, $filename, $mime, null, true ) );

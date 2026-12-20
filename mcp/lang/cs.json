@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Neplatný obsah souboru, musí být kódován v base64",
+    "Too many copies, try again in :seconds seconds.": "Příliš mnoho kopií, zkuste to znovu za :seconds sekund.",
+    "You must specify either an ID or a path.": "Musíte zadat ID nebo cestu."
+}

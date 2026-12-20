@@ -17,6 +17,7 @@ class AdminServiceProvider extends Provider
         );
 
         $this->loadViewsFrom( $basedir . '/views', 'cms' );
+        $this->loadJsonTranslationsFrom( $basedir . '/lang' );
         $this->loadRoutesFrom( $basedir . '/routes/admin.php' );
         Utils::limit( 'cms-admin-asset', 300 );
         Utils::limit( 'cms-proxy', 30, false );

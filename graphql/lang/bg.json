@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Създаденият потребител не принадлежи към текущия наемател",
+    "Either input \"path\" or \"file\" argument must be provided": "Трябва да се подаде входът \"path\" или аргументът \"file\"",
+    "Insufficient permissions for the languages of the user": "Недостатъчни права за езиците на потребителя",
+    "Insufficient permissions to grant \":action\"": "Недостатъчни права за предоставяне на \":action\"",
+    "Invalid credentials": "Невалидни идентификационни данни",
+    "Login failed": "Неуспешен вход",
+    "Not authenticated": "Не сте удостоверени",
+    "Page not found": "Страницата не е намерена",
+    "The access value must be provided explicitly.": "Стойността за достъп трябва да бъде зададена изрично.",
+    "Too many login attempts": "Твърде много опити за вход",
+    "User already exists": "Потребителят вече съществува",
+    "User data must be valid UTF-8 JSON": "Потребителските данни трябва да са валиден UTF-8 JSON",
+    "User data too large (:size KB), maximum is 64 KB": "Потребителските данни са твърде големи (:size KB), максимумът е 64 KB",
+    "User not found": "Потребителят не е намерен",
+    "You cannot change your own permissions": "Не можете да променяте собствените си права"
+}

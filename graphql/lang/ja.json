@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "作成されたユーザーは現在のテナントに属していません",
+    "Either input \"path\" or \"file\" argument must be provided": "入力引数 \"path\" または \"file\" のいずれかを指定する必要があります",
+    "Insufficient permissions for the languages of the user": "ユーザーの言語に対する権限がありません",
+    "Insufficient permissions to grant \":action\"": "\":action\" を付与する権限がありません",
+    "Invalid credentials": "認証情報が無効です",
+    "Login failed": "ログインに失敗しました",
+    "Not authenticated": "認証されていません",
+    "Page not found": "ページが見つかりません",
+    "The access value must be provided explicitly.": "アクセス値を明示的に指定する必要があります。",
+    "Too many login attempts": "ログイン試行回数が多すぎます",
+    "User already exists": "ユーザーは既に存在します",
+    "User data must be valid UTF-8 JSON": "ユーザーデータは有効な UTF-8 の JSON である必要があります",
+    "User data too large (:size KB), maximum is 64 KB": "ユーザーデータが大きすぎます（:size KB）。上限は 64 KB です",
+    "User not found": "ユーザーが見つかりません",
+    "You cannot change your own permissions": "自分自身の権限は変更できません"
+}

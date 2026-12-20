@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "檔案內容無效，必須為 base64 編碼",
+    "Too many copies, try again in :seconds seconds.": "複製次數過多，請在 :seconds 秒後重試。",
+    "You must specify either an ID or a path.": "必須指定 ID 或路徑。"
+}

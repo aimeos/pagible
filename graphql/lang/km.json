@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "អ្នកប្រើដែលបានបង្កើតមិនមែនជារបស់អ្នកជួលបច្ចុប្បន្នទេ",
+    "Either input \"path\" or \"file\" argument must be provided": "ត្រូវតែផ្តល់អាគុយម៉ង់បញ្ចូល \"path\" ឬ \"file\"",
+    "Insufficient permissions for the languages of the user": "សិទ្ធិមិនគ្រប់គ្រាន់សម្រាប់ភាសារបស់អ្នកប្រើ",
+    "Insufficient permissions to grant \":action\"": "សិទ្ធិមិនគ្រប់គ្រាន់ដើម្បីផ្តល់ \":action\"",
+    "Invalid credentials": "ព័ត៌មានផ្ទៀងផ្ទាត់មិនត្រឹមត្រូវ",
+    "Login failed": "ការចូលបានបរាជ័យ",
+    "Not authenticated": "មិនទាន់បានផ្ទៀងផ្ទាត់",
+    "Page not found": "រកមិនឃើញទំព័រ",
+    "The access value must be provided explicitly.": "តម្លៃសិទ្ធិចូលប្រើត្រូវតែផ្តល់ឱ្យយ៉ាងច្បាស់លាស់។",
+    "Too many login attempts": "ការព្យាយាមចូលច្រើនដងពេក",
+    "User already exists": "អ្នកប្រើមានរួចហើយ",
+    "User data must be valid UTF-8 JSON": "ទិន្នន័យអ្នកប្រើត្រូវតែជា JSON UTF-8 ដែលត្រឹមត្រូវ",
+    "User data too large (:size KB), maximum is 64 KB": "ទិន្នន័យអ្នកប្រើធំពេក (:size KB) អតិបរមាគឺ 64 KB",
+    "User not found": "រកមិនឃើញអ្នកប្រើ",
+    "You cannot change your own permissions": "អ្នកមិនអាចផ្លាស់ប្តូរសិទ្ធិផ្ទាល់ខ្លួនរបស់អ្នកបានទេ"
+}

@@ -139,7 +139,7 @@ msgstr "Ποσοστό"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "Θέση"
 
 msgctxt "metrics"
 msgid "Metrics"

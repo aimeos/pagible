@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "ការទាញយកទិន្នន័យពាក្យគន្លឹះបានបរាជ័យ",
+    "No keyword service configured": "មិនបានកំណត់សេវាពាក្យគន្លឹះទេ",
+    "URL \":url\" is not the URL of a page": "URL \":url\" មិនមែនជា URL របស់ទំព័រទេ"
+}

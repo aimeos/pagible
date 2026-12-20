@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Açar söz məlumatlarının alınması uğursuz oldu",
+    "No keyword service configured": "Açar söz xidməti konfiqurasiya edilməyib",
+    "URL \":url\" is not the URL of a page": "URL \":url\" səhifənin URL-i deyil"
+}

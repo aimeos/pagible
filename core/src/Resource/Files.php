@@ -76,7 +76,7 @@ class Files
 
         // local paths are only stored by the file storage itself
         if( is_string( $source ) && !str_starts_with( $source, 'http' ) ) {
-            throw new InvalidInputException( sprintf( 'Invalid URL "%s"', $source ) );
+            throw new InvalidInputException( __( 'Invalid URL ":url"', ['url' => $source] ) );
         }
 
         $file = new File();
@@ -101,18 +101,7 @@ class Files
             $result = File::locked( function() use ( $file, $editor ) {
                 $file->checkStored( [$file->path, ...(array) $file->previews] );
 
-                return DB::transaction( function() use ( $file, $editor ) {
-                    $file->editor = $editor;
-
-                    // Saves the file with its draft version so the draft (latest=true) row is indexed
-                    $file->draft( [
-                        'lang' => $file->lang,
-                        'editor' => $editor,
-                        ...File::snapshot( $file->toArray() ),
-                    ], [] );
-
-                    return $file;
-                } );
+                return DB::transaction( fn() => $file->add( $editor ) );
             } );
         }
         catch( \Throwable $t )
@@ -154,10 +143,7 @@ class Files
     {
         FileStorage::diskName( $disk );
         if( count( array_unique( $ids ) ) > self::MAX_RELOCATE ) {
-            throw new InvalidInputException( sprintf(
-                'No more than %d files may be relocated at once.',
-                self::MAX_RELOCATE,
-            ) );
+            throw new InvalidInputException( __( 'No more than :max files may be relocated at once.', ['max' => self::MAX_RELOCATE] ) );
         }
 
         $ids = File::bulkIds( $ids );
@@ -244,7 +230,7 @@ class Files
                 Langs::authorize( $file, $user, $input );
 
                 if( $stored['prepared'] && $file->getAttribute( 'disk' ) !== $stored['disk'] ) {
-                    throw new ConflictException( 'File disk changed while saving; retry the request' );
+                    throw new ConflictException( __( 'File disk changed while saving; retry the request' ) );
                 }
 
                 $file->checkStored( [$stored['path'], ...( $stored['previews'] ?? [] )] );
@@ -287,7 +273,7 @@ class Files
         Permission::check( 'file:save', $user );
 
         if( isset( $input['path'] ) || isset( $input['previews'] ) ) {
-            throw new InvalidInputException( 'Bulk edits cannot change the path or previews of a file' );
+            throw new InvalidInputException( __( 'Bulk edits cannot change the path or previews of a file' ) );
         }
 
         Validation::limits( File::class, $input );

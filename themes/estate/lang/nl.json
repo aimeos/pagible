@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Bezichtiging aanvragen",
     "Address": "Adres",
-    "Source page": "Bronpagina",
     "Ask about similar properties": "Informeer naar vergelijkbare woningen",
     "Minimum rooms": "Minimumaantal kamers",
     ":currency :value per :period": ":value :currency per :period",

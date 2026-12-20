@@ -75,7 +75,7 @@ class Tree
             $value = (string) $value;
 
             if( !ctype_digit( $value ) || (int) $value < 1 ) {
-                throw new InvalidOption( "Invalid TYPO3 page UID: {$value}" );
+                throw new InvalidOption( __( 'Invalid TYPO3 page UID: :value', ['value' => $value] ) );
             }
 
             $ids[] = (int) $value;
@@ -394,7 +394,7 @@ class Tree
     public function select( array $uids ): Collection
     {
         if( $missing = array_values( array_diff( $uids, $this->pages->keys()->map( fn( $uid ) => (int) $uid )->all() ) ) ) {
-            throw new InvalidOption( 'TYPO3 page UID not found: ' . implode( ', ', $missing ) );
+            throw new InvalidOption( __( 'TYPO3 page UID not found: :uids', ['uids' => implode( ', ', $missing )] ) );
         }
 
         return Collection::make( $uids )->map( fn( $uid ) => $this->pages->get( $uid ) )->values();

@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Geçersiz --domain değeri \":value\", <domain> veya <domain>:<root page UID> kullanın, ör. --domain=example.com:1",
+    "Invalid :system language: :value": "Geçersiz :system dili: :value",
+    "Invalid language URL: :url": "Geçersiz dil URL adresi: :url",
+    "Invalid TYPO3 page UID: :value": "Geçersiz TYPO3 sayfa UID değeri: :value",
+    "Invalid WordPress table prefix: :prefix": "Geçersiz WordPress tablo öneki: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": ":langs Joomla dilleri aynı dil kodunu (\":code\") kullanıyor, --language ile her birini kendi koduna eşleyin",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla menü türü \":type\" belirsiz, --menu ile :types türlerinden birini kullanın",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla menü türü \":type\" bulunamadı, Joomla sitesinde menü yok",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla menü türü \":type\" bulunamadı, --menu ile :types türlerinden birini kullanın",
+    "TYPO3 page UID not found: :uids": "TYPO3 sayfa UID değeri bulunamadı: :uids",
+    "Unable to normalize SVG file": "SVG dosyası normalleştirilemedi",
+    "Unable to read SVG file": "SVG dosyası okunamadı"
+}

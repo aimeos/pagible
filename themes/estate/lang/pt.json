@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Pedir uma visita",
     "Address": "Morada",
-    "Source page": "Página de origem",
     "Ask about similar properties": "Perguntar por imóveis semelhantes",
     "Minimum rooms": "Mínimo de divisões",
     ":currency :value per :period": ":value :currency por :period",

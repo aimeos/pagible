@@ -40,7 +40,7 @@ class GetPage extends Tool
         ] );
 
         if( ( $v['id'] ?? null ) === null && ( $v['path'] ?? null ) === null ) {
-            throw new \Aimeos\Cms\Exception( 'You must specify either an ID or a path.' );
+            throw new \Aimeos\Cms\Exception( __( 'You must specify either an ID or a path.' ) );
         }
 
         $canAccess = Permission::can( 'page:access', $request->user() );

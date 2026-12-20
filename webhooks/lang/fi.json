@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Virheellinen tai kielletty webhook-URL.",
+    "Invalid webhook events.": "Virheelliset webhook-tapahtumat.",
+    "Invalid webhook name.": "Virheellinen webhook-nimi.",
+    "Invalid webhook selection.": "Virheellinen webhook-valinta.",
+    "The webhook limit has been reached.": "Webhookien enimmäismäärä on saavutettu.",
+    "Webhook not found.": "Webhookia ei löytynyt.",
+    "Webhooks are disabled by the server configuration.": "Webhookit on poistettu käytöstä palvelimen määrityksissä."
+}

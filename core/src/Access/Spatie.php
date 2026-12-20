@@ -54,7 +54,7 @@ class Spatie extends Provider
     private static function prepare( Authenticatable $user ) : void
     {
         if( !$user instanceof Model ) {
-            throw new Exception( 'Spatie access requires an Eloquent user model.' );
+            throw new Exception( __( 'Spatie access requires an Eloquent user model.' ) );
         }
 
         $user->unsetRelation( 'roles' );

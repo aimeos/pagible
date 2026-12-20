@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "잘못되었거나 허용되지 않은 웹훅 URL입니다.",
+    "Invalid webhook events.": "잘못된 웹훅 이벤트입니다.",
+    "Invalid webhook name.": "잘못된 웹훅 이름입니다.",
+    "Invalid webhook selection.": "잘못된 웹훅 선택입니다.",
+    "The webhook limit has been reached.": "웹훅 한도에 도달했습니다.",
+    "Webhook not found.": "웹훅을 찾을 수 없습니다.",
+    "Webhooks are disabled by the server configuration.": "서버 구성에 의해 웹훅이 비활성화되었습니다."
+}

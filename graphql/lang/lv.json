@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Izveidotais lietotājs nepieder pašreizējam nomniekam",
+    "Either input \"path\" or \"file\" argument must be provided": "Jānorāda ievades arguments \"path\" vai \"file\"",
+    "Insufficient permissions for the languages of the user": "Nepietiekamas atļaujas lietotāja valodām",
+    "Insufficient permissions to grant \":action\"": "Nepietiekamas atļaujas, lai piešķirtu \":action\"",
+    "Invalid credentials": "Nederīgi pieteikšanās dati",
+    "Login failed": "Pieteikšanās neizdevās",
+    "Not authenticated": "Nav autentificēts",
+    "Page not found": "Lapa nav atrasta",
+    "The access value must be provided explicitly.": "Piekļuves vērtība ir jānorāda skaidri.",
+    "Too many login attempts": "Pārāk daudz pieteikšanās mēģinājumu",
+    "User already exists": "Lietotājs jau eksistē",
+    "User data must be valid UTF-8 JSON": "Lietotāja datiem jābūt derīgam UTF-8 JSON",
+    "User data too large (:size KB), maximum is 64 KB": "Lietotāja dati ir pārāk lieli (:size KB), maksimums ir 64 KB",
+    "User not found": "Lietotājs nav atrasts",
+    "You cannot change your own permissions": "Jūs nevarat mainīt savas atļaujas"
+}

@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "ค่า --domain \":value\" ไม่ถูกต้อง ให้ใช้ <domain> หรือ <domain>:<root page UID> เช่น --domain=example.com:1",
+    "Invalid :system language: :value": "ภาษา :system ไม่ถูกต้อง: :value",
+    "Invalid language URL: :url": "URL ภาษาไม่ถูกต้อง: :url",
+    "Invalid TYPO3 page UID: :value": "UID หน้า TYPO3 ไม่ถูกต้อง: :value",
+    "Invalid WordPress table prefix: :prefix": "คำนำหน้าตาราง WordPress ไม่ถูกต้อง: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "ภาษา Joomla :langs ใช้รหัสภาษาเดียวกัน \":code\" ให้แมปแต่ละภาษาเป็นรหัสของตัวเองด้วย --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "ประเภทเมนู Joomla \":type\" กำกวม ให้ใช้หนึ่งใน :types ด้วย --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "ไม่พบประเภทเมนู Joomla \":type\" ไซต์ Joomla ไม่มีเมนู",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "ไม่พบประเภทเมนู Joomla \":type\" ให้ใช้หนึ่งใน :types ด้วย --menu",
+    "TYPO3 page UID not found: :uids": "ไม่พบ UID หน้า TYPO3: :uids",
+    "Unable to normalize SVG file": "ไม่สามารถทำให้ไฟล์ SVG เป็นมาตรฐานได้",
+    "Unable to read SVG file": "ไม่สามารถอ่านไฟล์ SVG ได้"
+}

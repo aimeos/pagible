@@ -102,7 +102,7 @@ class Images
         $content = stream_get_contents( $resource );
 
         if( !is_string( $content ) ) {
-            throw new Exception( 'Unable to read SVG file' );
+            throw new Exception( __( 'Unable to read SVG file' ) );
         }
 
         $normalized = (string) preg_replace( '/^\xEF\xBB\xBF/', '', $content );
@@ -135,7 +135,7 @@ class Images
             rewind( $resource );
 
             if( !ftruncate( $resource, 0 ) || fwrite( $resource, $normalized ) !== strlen( $normalized ) ) {
-                throw new Exception( 'Unable to normalize SVG file' );
+                throw new Exception( __( 'Unable to normalize SVG file' ) );
             }
         }
 

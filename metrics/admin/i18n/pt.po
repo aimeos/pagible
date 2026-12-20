@@ -139,7 +139,7 @@ msgstr "Percentagem"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "Posição"
 
 msgctxt "metrics"
 msgid "Metrics"

@@ -139,7 +139,7 @@ msgstr "Phần trăm"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "Vị trí"
 
 msgctxt "metrics"
 msgid "Metrics"

@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "擷取關鍵字資料失敗",
+    "No keyword service configured": "未設定關鍵字服務",
+    "URL \":url\" is not the URL of a page": "URL \":url\" 不是頁面的 URL"
+}

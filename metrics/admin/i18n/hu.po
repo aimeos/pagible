@@ -139,7 +139,7 @@ msgstr "Százalék"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "Helyezés"
 
 msgctxt "metrics"
 msgid "Metrics"

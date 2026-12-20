@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Недопустимое содержимое файла, требуется кодировка base64",
+    "Too many copies, try again in :seconds seconds.": "Слишком много копий, повторите попытку через :seconds сек.",
+    "You must specify either an ID or a path.": "Необходимо указать ID или путь."
+}

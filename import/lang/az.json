@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Yanlış --domain dəyəri \":value\", <domain> və ya <domain>:<root page UID> istifadə edin, məsələn --domain=example.com:1",
+    "Invalid :system language: :value": "Yanlış :system dili: :value",
+    "Invalid language URL: :url": "Yanlış dil URL-i: :url",
+    "Invalid TYPO3 page UID: :value": "Yanlış TYPO3 səhifə UID-i: :value",
+    "Invalid WordPress table prefix: :prefix": "Yanlış WordPress cədvəl prefiksi: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla dilləri :langs eyni dil kodundan \":code\" istifadə edir, --language ilə hər birini öz koduna uyğunlaşdırın",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla menyu tipi \":type\" birmənalı deyil, --menu ilə bunlardan birini istifadə edin: :types",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla menyu tipi \":type\" tapılmadı, Joomla saytında menyu yoxdur",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla menyu tipi \":type\" tapılmadı, --menu ilə bunlardan birini istifadə edin: :types",
+    "TYPO3 page UID not found: :uids": "TYPO3 səhifə UID-i tapılmadı: :uids",
+    "Unable to normalize SVG file": "SVG faylını normallaşdırmaq mümkün olmadı",
+    "Unable to read SVG file": "SVG faylını oxumaq mümkün olmadı"
+}

@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Hentning af søgeordsdata mislykkedes",
+    "No keyword service configured": "Ingen søgeordstjeneste konfigureret",
+    "URL \":url\" is not the URL of a page": "URL \":url\" er ikke URL'en til en side"
+}

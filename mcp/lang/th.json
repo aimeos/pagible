@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "เนื้อหาไฟล์ไม่ถูกต้อง ต้องเข้ารหัสแบบ base64",
+    "Too many copies, try again in :seconds seconds.": "คัดลอกบ่อยเกินไป โปรดลองอีกครั้งใน :seconds วินาที",
+    "You must specify either an ID or a path.": "คุณต้องระบุ ID หรือพาธ"
+}

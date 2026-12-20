@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Αίτημα επίσκεψης",
     "Address": "Διεύθυνση",
-    "Source page": "Σελίδα προέλευσης",
     "Ask about similar properties": "Ρωτήστε για παρόμοια ακίνητα",
     "Minimum rooms": "Ελάχιστος αριθμός δωματίων",
     ":currency :value per :period": ":value :currency ανά :period",

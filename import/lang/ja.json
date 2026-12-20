@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "--domain の値 \":value\" が無効です。<domain> または <domain>:<root page UID> の形式で指定してください（例: --domain=example.com:1）",
+    "Invalid :system language: :value": "無効な :system 言語: :value",
+    "Invalid language URL: :url": "無効な言語 URL: :url",
+    "Invalid TYPO3 page UID: :value": "無効な TYPO3 ページ UID: :value",
+    "Invalid WordPress table prefix: :prefix": "無効な WordPress テーブルプレフィックス: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla の言語 :langs が同じ言語コード \":code\" を使用しています。--language でそれぞれに固有のコードを割り当ててください",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla のメニュータイプ \":type\" があいまいです。--menu で :types のいずれかを指定してください",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla のメニュータイプ \":type\" が見つかりません。Joomla サイトにメニューがありません",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla のメニュータイプ \":type\" が見つかりません。--menu で :types のいずれかを指定してください",
+    "TYPO3 page UID not found: :uids": "TYPO3 ページ UID が見つかりません: :uids",
+    "Unable to normalize SVG file": "SVG ファイルを正規化できません",
+    "Unable to read SVG file": "SVG ファイルを読み込めません"
+}

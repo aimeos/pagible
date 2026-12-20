@@ -140,7 +140,7 @@ msgstr "Відсоток"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "Позиція"
 
 msgctxt "metrics"
 msgid "Metrics"

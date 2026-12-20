@@ -66,6 +66,27 @@ trait ChecksTranslations
 
 
     /**
+     * Returns the keys of the English translations in the given language directories.
+     *
+     * @param string ...$langDirs Language directories of the packages the tested one depends on
+     * @return array<int, string>
+     */
+    protected function sharedKeys( string ...$langDirs ) : array
+    {
+        $keys = [];
+
+        foreach( $langDirs as $dir )
+        {
+            if( file_exists( $dir . '/en.json' ) ) {
+                $keys = array_merge( $keys, array_keys( $this->translations( $dir . '/en.json' ) ) );
+            }
+        }
+
+        return array_values( array_unique( $keys ) );
+    }
+
+
+    /**
      * Returns the keys from the persistent-strings.json file of the language directory.
      *
      * @return array<int, string>

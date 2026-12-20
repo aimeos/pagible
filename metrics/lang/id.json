@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Gagal mengambil data kata kunci",
+    "No keyword service configured": "Tidak ada layanan kata kunci yang dikonfigurasi",
+    "URL \":url\" is not the URL of a page": "URL \":url\" bukan URL halaman"
+}

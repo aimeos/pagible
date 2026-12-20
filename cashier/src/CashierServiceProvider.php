@@ -41,6 +41,7 @@ class CashierServiceProvider extends Provider
 
         Permission::register( 'cashier:view' );
         $this->loadMigrationsFrom( $basedir . '/database/migrations' );
+        $this->loadJsonTranslationsFrom( $basedir . '/lang' );
         $this->loadRoutesFrom( $basedir . '/routes/cashier.php' );
         $this->publishes( [
             $basedir . '/config/cms/cashier.php' => config_path( 'cms/cashier.php' ),

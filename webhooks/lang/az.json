@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Yanlış və ya icazə verilməyən webhook URL-i.",
+    "Invalid webhook events.": "Yanlış webhook hadisələri.",
+    "Invalid webhook name.": "Yanlış webhook adı.",
+    "Invalid webhook selection.": "Yanlış webhook seçimi.",
+    "The webhook limit has been reached.": "Webhook limitinə çatılıb.",
+    "Webhook not found.": "Webhook tapılmadı.",
+    "Webhooks are disabled by the server configuration.": "Webhook-lar server konfiqurasiyası ilə deaktiv edilib."
+}

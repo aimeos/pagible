@@ -21,7 +21,7 @@ final class SetPageAccess
     public function __invoke( $rootValue, array $args ) : int
     {
         if( !array_key_exists( 'access', $args ) ) {
-            throw new Exception( 'The access value must be provided explicitly.' );
+            throw new Exception( __( 'The access value must be provided explicitly.' ) );
         }
 
         return PageAccess::set(

@@ -387,7 +387,7 @@ final class Publication
 
         if( ( $elements && ( !$canElements || !$canFiles ) )
             || ( $files && !$canFiles ) ) {
-            throw new PermissionException( 'Insufficient permissions' );
+            throw new PermissionException( __( 'Insufficient permissions' ) );
         }
 
         // the drafts of the dependencies must be in the writable languages too, including the files of elements

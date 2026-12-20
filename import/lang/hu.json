@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Érvénytelen --domain érték: \":value\", használja a <domain> vagy <domain>:<root page UID> formát, pl. --domain=example.com:1",
+    "Invalid :system language: :value": "Érvénytelen :system nyelv: :value",
+    "Invalid language URL: :url": "Érvénytelen nyelvi URL: :url",
+    "Invalid TYPO3 page UID: :value": "Érvénytelen TYPO3 oldal UID: :value",
+    "Invalid WordPress table prefix: :prefix": "Érvénytelen WordPress táblaelőtag: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "A(z) :langs Joomla nyelvek ugyanazt a nyelvkódot használják (\":code\"), rendeljen mindegyikhez saját kódot a --language opcióval",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "A(z) \":type\" Joomla menütípus nem egyértelmű, használja a következők egyikét: :types a --menu opcióval",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "A(z) \":type\" Joomla menütípus nem található, a Joomla oldalnak nincsenek menüi",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "A(z) \":type\" Joomla menütípus nem található, használja a következők egyikét: :types a --menu opcióval",
+    "TYPO3 page UID not found: :uids": "A TYPO3 oldal UID nem található: :uids",
+    "Unable to normalize SVG file": "Az SVG fájl nem normalizálható",
+    "Unable to read SVG file": "Az SVG fájl nem olvasható"
+}

@@ -75,7 +75,7 @@ class Site
             [$domain, $root] = array_pad( explode( ':', $entry = (string) $entry, 2 ), 2, '' );
 
             if( $root !== '' && !ctype_digit( $root ) ) {
-                throw new InvalidOption( "Invalid --domain value \"{$entry}\", use <domain> or <domain>:<root page UID> like --domain=example.com:1" );
+                throw new InvalidOption( __( 'Invalid --domain value ":value", use <domain> or <domain>:<root page UID> like --domain=example.com:1', ['value' => $entry] ) );
             }
 
             if( (int) $root ) {

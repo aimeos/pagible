@@ -58,14 +58,14 @@ class Links
         Permission::check( 'page:access', $user );
 
         if( !Route::has( 'cms.page' ) ) {
-            throw new Exception( 'Access links require the page route of the theme package.' );
+            throw new Exception( __( 'Access links require the page route of the theme package.' ) );
         }
 
         $max = max( 1, (int) config( 'cms.links.maxdays', 30 ) );
         $days ??= min( $max, self::DAYS );
 
         if( $days < 1 || $days > $max ) {
-            throw new Exception( sprintf( 'Access links must be valid for 1 to %d days.', $max ) );
+            throw new Exception( __( 'Access links must be valid for 1 to :max days.', ['max' => $max] ) );
         }
 
         // the source language is read by a subquery, so only one statement is required

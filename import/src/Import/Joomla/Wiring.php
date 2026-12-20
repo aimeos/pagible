@@ -156,15 +156,15 @@ final class Wiring
         $matches = array_values( array_unique( array_filter( $known, fn( $type ) => mb_strtolower( $type ) === $lower ) ) );
 
         if( count( $matches ) > 1 ) {
-            throw new InvalidOption( sprintf( 'Joomla menu type "%1$s" is ambiguous, use one of %2$s with --menu', $menuType, implode( ', ', $matches ) ) );
+            throw new InvalidOption( __( 'Joomla menu type ":type" is ambiguous, use one of :types with --menu', ['type' => $menuType, 'types' => implode( ', ', $matches )] ) );
         }
 
         if( $matches === [] && $known !== [] ) {
-            throw new InvalidOption( sprintf( 'Joomla menu type "%1$s" not found, use one of %2$s with --menu', $menuType, implode( ', ', $known ) ) );
+            throw new InvalidOption( __( 'Joomla menu type ":type" not found, use one of :types with --menu', ['type' => $menuType, 'types' => implode( ', ', $known )] ) );
         }
 
         if( $matches === [] && $hasTypes ) {
-            throw new InvalidOption( sprintf( 'Joomla menu type "%1$s" not found, the Joomla site has no menus', $menuType ) );
+            throw new InvalidOption( __( 'Joomla menu type ":type" not found, the Joomla site has no menus', ['type' => $menuType] ) );
         }
 
         return $matches[0] ?? $menuType;
