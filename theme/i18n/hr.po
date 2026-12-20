@@ -1228,6 +1228,18 @@ msgctxt "fh"
 msgid "Role granted to customers after the payment to access protected pages"
 msgstr "Uloga koju kupci dobivaju nakon plaćanja za pristup zaštićenim stranicama"
 
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fn"
+msgid "Quantity"
+msgstr "Količina"
+
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fh"
+msgid "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one"
+msgstr "Broj stavki kupljenih jednim plaćanjem, npr. 10 za paket od deset, prazno za jednu"
+
 #. content.pricing.items.prices
 #: schema.json
 msgctxt "fn"

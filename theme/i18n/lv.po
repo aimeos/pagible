@@ -1228,6 +1228,18 @@ msgctxt "fh"
 msgid "Role granted to customers after the payment to access protected pages"
 msgstr "Loma, kas piešķirta klientiem pēc maksājuma, lai piekļūtu aizsargātām lapām"
 
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fn"
+msgid "Quantity"
+msgstr "Daudzums"
+
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fh"
+msgid "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one"
+msgstr "Ar vienu maksājumu nopirkto vienību skaits, piem., 10 desmit vienību paketei, tukšs vienai"
+
 #. content.pricing.items.prices
 #: schema.json
 msgctxt "fn"

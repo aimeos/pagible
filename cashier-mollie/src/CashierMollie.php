@@ -71,7 +71,8 @@ class CashierMollie extends CashierProvider
         $plan = (string) ( $subscription->plan ?? '' );
 
         if( $end && $this->plans->matches( $plan, (string) ( $subscription->name ?? '' ) ) ) {
-            $this->access->grant( $source['user'], $source['tenant'], $source['role'], $this->provider, $source['id'], $end, $at );
+            $this->access->grant( $source['user'], $source['tenant'], $source['role'], $this->provider, $source['id'], $end, $at,
+                $this->plans->quantity( $plan ) );
         }
     }
 

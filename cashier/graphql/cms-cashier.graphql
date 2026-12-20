@@ -1,0 +1,39 @@
+"UTC date and time in ISO 8601 format, which browsers don't mistake for their local time"
+scalar CmsCashierDateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTimeUtc")
+
+"Purchase history entry of a payment-derived access change or an ignored CMS payment"
+type CmsCashierEvent {
+  id: ID!
+  "grant, renew, revoke, or ignored"
+  action: String!
+  user_id: String!
+  "NULL if the user doesn't exist anymore"
+  user: CmsCashierUser @belongsTo
+  provider: String!
+  source_id: String!
+  role: String!
+  "Number of items granted, renewed, revoked, or ignored"
+  quantity: Int!
+  "Why a payment was ignored: metadata, source, user, verify, or period"
+  reason: String!
+  "End of the access, NULL for unlimited access"
+  ends_at: CmsCashierDateTime
+  occurred_at: CmsCashierDateTime!
+}
+
+"User of a purchase history entry"
+type CmsCashierUser {
+  name: String
+  email: String
+}
+
+extend type Query {
+  "Purchase history of the tenant, newest first"
+  cmsCashierEvents(
+    action: String @rules(apply: ["in:grant,renew,revoke,ignored"])
+    "Role, payment source ID, or user e-mail address"
+    term: String @rules(apply: ["max:255"])
+  ): [CmsCashierEvent!]!
+    @guard @cmsPermission(action: "cashier:view") @throttle(name: "cms-graphql")
+    @paginate(builder: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\CashierResolver@events", defaultCount: 50, maxCount: 100)
+}

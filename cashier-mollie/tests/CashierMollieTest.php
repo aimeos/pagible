@@ -280,7 +280,8 @@ class CashierMollieTest extends CashierTestAbstract
         $payment = new MolliePaymentStub( 'tr_retry', $token );
         $this->app->instance( CashierAccess::class, new class extends CashierAccess {
             public function grant( Authenticatable $user, string $tenant, string $role,
-                string $provider, string $id, ?\DateTimeInterface $end, ?\DateTimeInterface $at = null
+                string $provider, string $id, ?\DateTimeInterface $end, ?\DateTimeInterface $at = null,
+                int $quantity = 1
             ) : void {
                 throw new \RuntimeException( 'Projection unavailable.' );
             }
@@ -419,6 +420,35 @@ class CashierMollieTest extends CashierTestAbstract
     }
 
 
+    public function testSubscriptionGrantsQuantityOfPlan(): void
+    {
+        $name = $this->entitlement( 'frontend.pro' );
+        $plans = app( CashierMolliePlan::class );
+        $plan = $plans->create( [
+            'reference' => '19.00',
+            'currency' => 'EUR',
+            'interval' => 30,
+            'description' => 'Professional',
+            'quantity' => 10,
+        ], $name );
+
+        $this->assertSame( 10, $plans->quantity( $plan ) );
+        $this->assertSame( 1, $plans->quantity( 'cms.invalid' ) );
+
+        app( CashierMollie::class )->subscription( (object) [
+            'id' => 654,
+            'name' => $name,
+            'plan' => $plan,
+            'owner' => $this->stored,
+            'cycle_ends_at' => now()->addMonth(),
+        ] );
+
+        $stored = $this->storedAccess();
+        $this->assertIsArray( $stored );
+        $this->assertSame( 10, $stored['test|mollie|654']['qty'] ?? null );
+    }
+
+
     public function testServiceProviderBindsDriver(): void
     {
         $this->assertInstanceOf( CashierMollie::class, app( CashierProvider::class ) );
@@ -446,7 +476,8 @@ class CashierMollieTest extends CashierTestAbstract
     {
         $this->app->instance( CashierAccess::class, new class extends CashierAccess {
             public function grant( Authenticatable $user, string $tenant, string $role,
-                string $provider, string $id, ?\DateTimeInterface $end, ?\DateTimeInterface $at = null
+                string $provider, string $id, ?\DateTimeInterface $end, ?\DateTimeInterface $at = null,
+                int $quantity = 1
             ) : void {
                 throw new \RuntimeException( 'Projection unavailable.' );
             }

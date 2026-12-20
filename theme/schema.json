@@ -883,6 +883,13 @@
                             "list-key": "access",
                             "item-value": "value"
                         },
+                        "quantity": {
+                            "type": "number",
+                            "label": "Quantity",
+                            "hint": "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one",
+                            "min": 1,
+                            "max": 10000
+                        },
                         "prices": {
                             "type": "items",
                             "required": true,

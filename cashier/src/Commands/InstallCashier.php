@@ -6,8 +6,10 @@
 
 namespace Aimeos\Cms\Commands;
 
+use Aimeos\Cms\CashierServiceProvider;
 use Aimeos\Cms\CashierSetup;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Artisan;
 
 
 class InstallCashier extends Command
@@ -21,7 +23,7 @@ class InstallCashier extends Command
 
 
     /**
-     * Publishes provider migrations and optionally completes local setup.
+     * Publishes provider migrations and the package files, and optionally completes local setup.
      */
     public function handle(): int
     {
@@ -60,6 +62,14 @@ class InstallCashier extends Command
 
         $this->components->info( 'Publishing ' . ucfirst( $provider ) . ' Cashier migrations' );
         $result = $this->call( 'vendor:publish', ['--tag' => 'cashier-migrations'] );
+
+        // configuration and purchase history panel
+        $this->components->info( 'Publishing CMS cashier files' );
+        $result += $this->call( 'vendor:publish', ['--provider' => CashierServiceProvider::class] );
+
+        if( array_key_exists( 'lighthouse:clear-cache', Artisan::all() ) ) {
+            $result += $this->call( 'lighthouse:clear-cache' );
+        }
 
         if( $result !== Command::SUCCESS ) {
             return $this->done( Command::FAILURE );

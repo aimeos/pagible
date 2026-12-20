@@ -204,6 +204,7 @@ class CashierAccessTest extends CashierTestAbstract
             'role' => 'frontend.pro',
             'end' => $renewed->timestamp * 1000,
             'at' => $updated->timestamp * 1000,
+            'qty' => 1,
         ], $stored[$this->tenant() . '|stripe|sub_1'] );
     }
 
@@ -225,6 +226,25 @@ class CashierAccessTest extends CashierTestAbstract
         $stored = $this->storedAccess( $this->stored );
         $this->assertIsArray( $stored );
         $this->assertSame( 'frontend.new', $stored[$this->tenant() . '|stripe|sub_1']['role'] );
+    }
+
+
+    public function testGrantRejectsInvalidQuantity(): void
+    {
+        $this->expectException( \InvalidArgumentException::class );
+
+        app( CashierAccess::class )->grant( $this->stored, $this->tenant(), 'frontend.pro', 'stripe', 'pi_1', null, null, 0 );
+    }
+
+
+    public function testIsQuantity(): void
+    {
+        $this->assertTrue( CashierAccess::isQuantity( 1 ) );
+        $this->assertTrue( CashierAccess::isQuantity( CashierAccess::MAX_QUANTITY ) );
+
+        foreach( [0, CashierAccess::MAX_QUANTITY + 1, '3', 2.5, null] as $value ) {
+            $this->assertFalse( CashierAccess::isQuantity( $value ) );
+        }
     }
 
 
@@ -316,6 +336,7 @@ class CashierAccessTest extends CashierTestAbstract
             'role' => 'frontend.course',
             'end' => null,
             'at' => $created->getTimestamp() * 1000,
+            'qty' => 1,
         ], $stored[$this->tenant() . '|stripe|pi_1'] );
         $this->assertArrayNotHasKey( '|stripe|pi_1', $stored );
         $this->assertSame( ['frontend.course'], $access->roles( $this->stored ) );
@@ -354,6 +375,7 @@ class CashierAccessTest extends CashierTestAbstract
                 'role' => 'frontend.pro',
                 'end' => null,
                 'at' => $stored[$this->tenant() . '|paddle|txn_1']['at'],
+                'qty' => 1,
             ],
             $this->tenant() . '|stripe|sub_1' => [
                 'role' => null,
@@ -393,6 +415,44 @@ class CashierAccessTest extends CashierTestAbstract
         );
 
         $this->assertNull( $this->storedAccess( $this->stored ) );
+    }
+
+
+    public function testQuantitySumsActiveSourcesOfRoleInTenant(): void
+    {
+        $access = app( CashierAccess::class );
+        $at = now()->subMinute()->startOfSecond();
+
+        $access->grant( $this->stored, $this->tenant(), 'frontend.pro', 'stripe', 'pi_1', null, $at );
+        $access->grant( $this->stored, $this->tenant(), 'frontend.pro', 'stripe', 'pi_3', null, $at, 3 );
+        $access->grant( $this->stored, $this->tenant(), 'frontend.pro', 'stripe', 'sub_10', now()->addMonth(), $at, 10 );
+        $access->grant( $this->stored, $this->tenant(), 'frontend.pro', 'stripe', 'pi_refunded', null, $at, 10 );
+        $access->remove( $this->stored, $this->tenant(), 'stripe', 'pi_refunded', $at->copy()->addSecond() );
+        $access->grant( $this->stored, $this->tenant(), 'frontend.other', 'stripe', 'pi_other', null, $at, 10 );
+        $access->grant( $this->stored, 'tenant-b', 'frontend.pro', 'stripe', 'pi_tenant', null, $at, 10 );
+
+        $this->assertSame( 14, $access->quantity( $this->stored, 'frontend.pro' ) );
+        $this->assertSame( 0, $access->quantity( $this->stored, 'frontend.unknown' ) );
+
+        $stored = $this->storedAccess( $this->stored );
+        $this->assertIsArray( $stored );
+        $stored[$this->tenant() . '|stripe|sub_10']['end'] = now()->subSecond()->getTimestampMs();
+        $this->stored->forceFill( ['access' => $stored] )->saveQuietly();
+
+        $this->assertSame( 4, $access->quantity( $this->stored, 'frontend.pro' ) );
+    }
+
+
+    public function testQuantityIgnoresInvalidAndCountsMissingQuantityAsOne(): void
+    {
+        $this->stored->forceFill( ['access' => [
+            $this->tenant() . '|stripe|pi_1' => ['role' => 'frontend.pro', 'end' => null, 'at' => 1, 'qty' => '3'],
+            $this->tenant() . '|stripe|pi_2' => ['role' => 'frontend.pro', 'end' => null, 'at' => 1, 'qty' => 10001],
+            $this->tenant() . '|stripe|pi_3' => ['role' => 'frontend.pro', 'end' => null, 'at' => 1, 'qty' => 2],
+            $this->tenant() . '|stripe|pi_4' => ['role' => 'frontend.pro', 'end' => null, 'at' => 1],
+        ]] )->saveQuietly();
+
+        $this->assertSame( 3, app( CashierAccess::class )->quantity( $this->stored, 'frontend.pro' ) );
     }
 
 

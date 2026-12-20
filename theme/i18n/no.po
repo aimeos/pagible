@@ -1228,6 +1228,18 @@ msgctxt "fh"
 msgid "Role granted to customers after the payment to access protected pages"
 msgstr "Rolle gitt til kunder etter betaling for tilgang til beskyttede sider"
 
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fn"
+msgid "Quantity"
+msgstr "Antall"
+
+#. content.pricing.items.quantity
+#: schema.json
+msgctxt "fh"
+msgid "Number of items bought with one payment, e.g. 10 for a pack of ten, empty for one"
+msgstr "Antall enheter kjøpt med én betaling, f.eks. 10 for en pakke med ti, tom for én"
+
 #. content.pricing.items.prices
 #: schema.json
 msgctxt "fn"

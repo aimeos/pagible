@@ -33,11 +33,18 @@ class CashierMolliePlan implements PlanRepository
     /**
      * Creates a durable signed plan name from a trusted product snapshot.
      *
+     * The quantity is only added if more than one item is bought.
+     *
      * @param array<string, mixed> $product
      */
     public function create( array $product, string $type ) : string
     {
         $price = $this->valid( $product, true );
+        $quantity = $product['quantity'] ?? 1;
+
+        if( !CashierAccess::isQuantity( $quantity ) ) {
+            throw new \InvalidArgumentException( 'Invalid quantity.' );
+        }
 
         return $this->name( [
             'v' => $price['reference'],
@@ -45,7 +52,7 @@ class CashierMolliePlan implements PlanRepository
             'i' => $price['interval'],
             'd' => $price['description'],
             'b' => $this->binding( $type ),
-        ] );
+        ] + ( $quantity > 1 ? ['q' => $quantity] : [] ) );
     }
 
 
@@ -95,6 +102,15 @@ class CashierMolliePlan implements PlanRepository
 
 
     /**
+     * Returns the number of items bought with a signed plan, one if the plan is invalid.
+     */
+    public function quantity( string $name ) : int
+    {
+        return $this->read( $name )['q'] ?? 1;
+    }
+
+
+    /**
      * Returns a compact 128-bit binding for the canonical subscription name.
      */
     private function binding( string $type ) : string
@@ -106,7 +122,7 @@ class CashierMolliePlan implements PlanRepository
     /**
      * Keeps the signed plan name within Mollie's 255-byte limit.
      *
-     * @param array{v: string, c: string, i: int, d: string, b: string} $data
+     * @param array{v: string, c: string, i: int, d: string, b: string, q?: int} $data
      * @throws \InvalidArgumentException If the plan remains too long without its description
      */
     private function name( array $data ) : string
@@ -171,7 +187,7 @@ class CashierMolliePlan implements PlanRepository
     /**
      * Reads and validates a signed dynamic-plan payload.
      *
-     * @return array{v: string, c: string, i: int, d: string, b: string}|null
+     * @return array{v: string, c: string, i: int, d: string, b: string, q?: int}|null
      */
     private function read( string $name ) : ?array
     {
@@ -192,7 +208,9 @@ class CashierMolliePlan implements PlanRepository
             }
         }
 
-        if( !is_int( $data['i'] ?? null ) || !preg_match( '/^[A-Za-z0-9_-]{22}$/D', $data['b'] ) ) {
+        if( !is_int( $data['i'] ?? null ) || !preg_match( '/^[A-Za-z0-9_-]{22}$/D', $data['b'] )
+            || !CashierAccess::isQuantity( $data['q'] ?? 1 )
+        ) {
             return null;
         }
 

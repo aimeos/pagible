@@ -408,6 +408,20 @@ class CashierControllerTest extends CashierTestAbstract
     }
 
 
+    public function testCheckoutRejectsInvalidQuantity(): void
+    {
+        $content = json_decode( json_encode( $this->page->content, JSON_THROW_ON_ERROR ), true, flags: JSON_THROW_ON_ERROR );
+
+        $content[0]['data']['items'][0]['quantity'] = 0;
+        $this->page->variant->update( ['content' => $content] );
+
+        $this->actingAs( $this->storedUser() )->postJson(
+            route( 'cms.cashier' ),
+            $this->checkout(),
+        )->assertNotFound();
+    }
+
+
     public function testCheckoutRejectsMoreThanFivePrices(): void
     {
         $content = json_decode( json_encode( $this->page->content, JSON_THROW_ON_ERROR ), true, flags: JSON_THROW_ON_ERROR );
@@ -572,7 +586,24 @@ class CashierControllerTest extends CashierTestAbstract
         $this->assertSame( 'stripe', $meta['provider'] ?? null );
         $this->assertSame( 'frontend.pro', $meta['access'] ?? null );
         $this->assertSame( 'price_test123', $meta['reference'] ?? null );
+        $this->assertSame( 1, $meta['quantity'] ?? null );
         $this->assertSame( url( '/account' ), $provider->url );
+    }
+
+
+    public function testCheckoutSignsPackageQuantity(): void
+    {
+        $content = json_decode( json_encode( $this->page->content, JSON_THROW_ON_ERROR ), true, flags: JSON_THROW_ON_ERROR );
+        $content[0]['data']['items'][0]['quantity'] = 10;
+        $this->page->variant->update( ['content' => $content] );
+
+        $this->actingAs( $this->storedUser() )
+            ->post( route( 'cms.cashier' ), $this->checkout() )
+            ->assertRedirect();
+
+        $provider = app( CashierProvider::class );
+        $this->assertInstanceOf( CashierControllerDriver::class, $provider );
+        $this->assertSame( 10, app( CashierToken::class )->read( (string) ( $provider->metadata['cms'] ?? '' ) )['quantity'] ?? null );
     }
 
 
