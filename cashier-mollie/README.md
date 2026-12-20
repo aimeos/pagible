@@ -31,7 +31,7 @@ The installer publishes and runs the migrations:
 php artisan cms:install:cashier
 ```
 
-Run Laravel's scheduler continuously. The package schedules Mollie's `cashier:run` command every five minutes to create subscription renewal payments.
+Run Laravel's scheduler continuously. The package schedules its `cms:cashier:run` command every five minutes to create subscription renewal payments. It works like Mollie's `cashier:run` command but processes the due order items in the tenants of their owners, so schedule it instead of `cashier:run` in tenant-aware applications.
 
 ## Webhooks
 

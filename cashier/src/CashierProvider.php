@@ -9,6 +9,7 @@ namespace Aimeos\Cms;
 use Aimeos\Cms\Models\CashierEvent;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 
 
 /**
@@ -50,6 +51,52 @@ abstract class CashierProvider
         $product['url'] = url( $product['url'] );
 
         return $this->start( $user, $product, $metadata );
+    }
+
+
+    /**
+     * Returns the local payer, i.e. the owner of the provider customer or payment of a webhook, NULL if unknown.
+     *
+     * Owners must be loaded without global scopes because webhooks have no tenant context.
+     * Implementations must verify the webhook signature before calling the provider API.
+     */
+    public function payer( Request $request ) : ?Model
+    {
+        return null;
+    }
+
+
+    /**
+     * Handles a webhook in the tenant of its payer, which also covers the provider's own webhook handlers.
+     *
+     * Webhooks arrive without tenant context and are handled without tenant if the payer is unknown.
+     */
+    public function tenant( Request $request, \Closure $next ) : mixed
+    {
+        if( !Tenancy::configured() ) {
+            return $next( $request );
+        }
+
+        $tenant = $this->tenantOf( $this->payer( $request ) );
+
+        return $tenant !== null ? Tenancy::run( $tenant, fn() => $next( $request ) ) : $next( $request );
+    }
+
+
+    /**
+     * Returns the tenant of a payment owner, NULL if the owner is unknown.
+     *
+     * Owners must be loaded without global scopes because webhooks and scheduled billing
+     * have no tenant context. Without tenancy configuration, all owners belong to the
+     * default tenant.
+     */
+    public function tenantOf( ?Model $owner ) : ?string
+    {
+        if( !$owner ) {
+            return null;
+        }
+
+        return Tenancy::configured() ? (string) $owner->getAttribute( 'tenant_id' ) : '';
     }
 
 

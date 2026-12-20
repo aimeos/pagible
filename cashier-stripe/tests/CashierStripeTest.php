@@ -10,7 +10,13 @@ use Aimeos\Cms\CashierAccess;
 use Aimeos\Cms\CashierProvider;
 use Aimeos\Cms\CashierStripe;
 use Aimeos\Cms\CashierToken;
+use Aimeos\Cms\Tenancy;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Testing\TestResponse;
 use Laravel\Cashier\Checkout;
 use Laravel\Cashier\Events\WebhookReceived;
 use Laravel\Cashier\SubscriptionBuilder;
@@ -31,10 +37,14 @@ class CashierStripeTest extends CashierTestAbstract
         parent::setUp();
 
         config()->set( 'cashier.webhook.secret', 'whsec_test' );
+        Schema::table( 'users', function( Blueprint $table ) {
+            $table->string( 'stripe_id' )->nullable();
+        } );
         $this->stored = \App\Models\User::forceCreate( [
             'name' => 'Test',
             'email' => 'test@example.com',
             'password' => 'password',
+            'stripe_id' => 'cus_1',
         ] );
     }
 
@@ -112,6 +122,81 @@ class CashierStripeTest extends CashierTestAbstract
         $this->postJson( route( 'cashier.webhook' ), [
             'type' => 'customer.subscription.created',
         ] )->assertStatus( 503 );
+    }
+
+
+    public function testWebhookRunsInCustomerTenant(): void
+    {
+        $tenants = [];
+        Event::listen( WebhookReceived::class, function() use ( &$tenants ) {
+            $tenants[] = Tenancy::value();
+        } );
+        $token = $this->token( 'once', 'frontend.course' );
+        Tenancy::set( '' );
+
+        $this->webhook( [
+            'type' => 'checkout.session.completed',
+            'data' => ['object' => [
+                'id' => 'cs_1',
+                'mode' => 'payment',
+                'customer' => 'cus_1',
+                'payment_status' => 'paid',
+                'payment_intent' => 'pi_1',
+                'metadata' => ['cms' => $token],
+            ]],
+        ] )->assertOk();
+
+        $this->assertSame( ['test'], $tenants );
+        $this->assertSame( '', Tenancy::value() );
+        $this->assertSame( 'frontend.course', $this->storedAccess()['test|stripe|pi_1']['role'] ?? null );
+    }
+
+
+    public function testWebhookVerifiesSignatureBeforeDisputeLookup(): void
+    {
+        $this->webhook( [
+            'type' => 'charge.dispute.created',
+            'data' => ['object' => ['charge' => 'ch_1']],
+        ], 't=' . time() . ',v1=invalid' )->assertForbidden();
+    }
+
+
+    public function testPayerOfCustomerWebhooks(): void
+    {
+        $driver = new class(
+            app( CashierAccess::class ),
+            app( CashierToken::class ),
+        ) extends CashierStripe {
+            public array $requested = [];
+
+
+            protected function charge( mixed $charge ) : array|object
+            {
+                $this->requested[] = $charge;
+                return ['id' => 'ch_1', 'customer' => 'cus_1'];
+            }
+        };
+
+        $this->assertTrue( $this->stored->is( $driver->payer( $this->signed( [
+            'type' => 'invoice.paid',
+            'data' => ['object' => ['customer' => 'cus_1']],
+        ] ) ) ) );
+        $this->assertTrue( $this->stored->is( $driver->payer( $this->signed( [
+            'type' => 'customer.updated',
+            'data' => ['object' => ['object' => 'customer', 'id' => 'cus_1']],
+        ] ) ) ) );
+        $this->assertSame( [], $driver->requested );
+
+        $this->assertTrue( $this->stored->is( $driver->payer( $this->signed( [
+            'type' => 'charge.dispute.created',
+            'data' => ['object' => ['charge' => 'ch_1']],
+        ] ) ) ) );
+        $this->assertSame( ['ch_1'], $driver->requested );
+
+        $this->assertNull( $driver->payer( $this->signed( [
+            'type' => 'invoice.paid',
+            'data' => ['object' => ['customer' => 'cus_unknown']],
+        ] ) ) );
     }
 
 
@@ -264,10 +349,6 @@ class CashierStripeTest extends CashierTestAbstract
 
     public function testRefundFallsBackToVerifiedCustomerOwnership(): void
     {
-        \Illuminate\Support\Facades\Schema::table( 'users', function( \Illuminate\Database\Schema\Blueprint $table ) {
-            $table->string( 'stripe_id' )->nullable();
-        } );
-        $this->stored->setAttribute( 'stripe_id', 'cus_1' )->save();
         app( CashierAccess::class )->grant(
             $this->stored,
             'test',
@@ -328,10 +409,6 @@ class CashierStripeTest extends CashierTestAbstract
 
     public function testDisputeResolvesChargeBeforeRevokingSubscription(): void
     {
-        \Illuminate\Support\Facades\Schema::table( 'users', function( \Illuminate\Database\Schema\Blueprint $table ) {
-            $table->string( 'stripe_id' )->nullable();
-        } );
-        $this->stored->setAttribute( 'stripe_id', 'cus_1' )->save();
         app( CashierAccess::class )->grant(
             $this->stored,
             'test',
@@ -543,6 +620,24 @@ class CashierStripeTest extends CashierTestAbstract
     }
 
 
+    private function signature( string $body ): string
+    {
+        $time = time();
+        return 't=' . $time . ',v1=' . hash_hmac( 'sha256', $time . '.' . $body, 'whsec_test' );
+    }
+
+
+    private function signed( array $payload ): Request
+    {
+        $body = (string) json_encode( $payload );
+
+        return Request::create( '/stripe/webhook', 'POST', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_STRIPE_SIGNATURE' => $this->signature( $body ),
+        ], $body );
+    }
+
+
     private function storedAccess(): ?array
     {
         $access = $this->stored->refresh()->getAttribute( 'access' );
@@ -557,5 +652,16 @@ class CashierStripeTest extends CashierTestAbstract
             'kind' => $kind,
             'reference' => 'price_test',
         ] );
+    }
+
+
+    private function webhook( array $payload, ?string $signature = null ): TestResponse
+    {
+        $body = (string) json_encode( $payload );
+
+        return $this->call( 'POST', route( 'cashier.webhook' ), [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_STRIPE_SIGNATURE' => $signature ?? $this->signature( $body ),
+        ], $body );
     }
 }

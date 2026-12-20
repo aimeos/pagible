@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Charge\ChargeItemBuilder;
 use Laravel\Cashier\Charge\FirstPaymentChargeBuilder;
@@ -74,6 +75,20 @@ class CashierMollie extends CashierProvider
             $this->access->grant( $source['user'], $source['tenant'], $source['role'], $this->provider, $source['id'], $end, $at,
                 $this->plans->quantity( $plan ) );
         }
+    }
+
+
+    /**
+     * Returns the local payer of a Mollie webhook from the owner of its Cashier payment.
+     *
+     * Mollie webhooks only contain the payment ID, so no provider API call is necessary to find the owner.
+     */
+    public function payer( Request $request ) : ?Model
+    {
+        $id = CashierMolliePayment::id( $request->input( 'id' ) );
+        $payment = Cashier::$paymentModel::query()->where( 'mollie_payment_id', $id )->first();
+
+        return $payment?->owner()->withoutGlobalScopes()->first();
     }
 
 

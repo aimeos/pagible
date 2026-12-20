@@ -10,9 +10,12 @@ use Aimeos\Cms\CashierAccess;
 use Aimeos\Cms\CashierProvider;
 use Aimeos\Cms\CashierPaddle;
 use Aimeos\Cms\CashierToken;
+use Aimeos\Cms\Tenancy;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 use Laravel\Paddle\Events\WebhookReceived;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -242,6 +245,27 @@ class CashierPaddleTest extends CashierTestAbstract
     }
 
 
+    public function testWebhookRunsInCustomerTenant(): void
+    {
+        $tenants = [];
+        Event::listen( WebhookReceived::class, function() use ( &$tenants ) {
+            $tenants[] = Tenancy::value();
+        } );
+        Tenancy::set( '' );
+
+        foreach( ['ctm_1', 'ctm_unknown'] as $customer )
+        {
+            $this->webhook( [
+                'event_type' => 'transaction.payment_failed',
+                'data' => ['id' => 'txn_1', 'customer_id' => $customer],
+            ] )->assertOk();
+        }
+
+        $this->assertSame( ['test', ''], $tenants );
+        $this->assertSame( '', Tenancy::value() );
+    }
+
+
     public function testWebhookEndpointRequiresSecret(): void
     {
         config()->set( 'cashier.webhook_secret', '' );
@@ -415,5 +439,17 @@ class CashierPaddleTest extends CashierTestAbstract
         ] );
 
         return $tokens->make( ['cms' => $cms, 'source' => $source] );
+    }
+
+
+    private function webhook( array $payload ): TestResponse
+    {
+        $body = (string) json_encode( $payload );
+        $time = time();
+
+        return $this->call( 'POST', route( 'cashier.webhook' ), [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_PADDLE_SIGNATURE' => 'ts=' . $time . ';h1=' . hash_hmac( 'sha256', $time . ':' . $body, 'pdl_test' ),
+        ], $body );
     }
 }

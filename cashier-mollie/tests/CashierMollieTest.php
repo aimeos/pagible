@@ -13,6 +13,7 @@ use Aimeos\Cms\CashierMolliePlan;
 use Aimeos\Cms\CashierMollieServiceProvider;
 use Aimeos\Cms\CashierProvider;
 use Aimeos\Cms\CashierToken;
+use Aimeos\Cms\Http\Middleware\MollieWebhook;
 use Aimeos\Cms\Tenancy;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Console\Scheduling\Schedule;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -27,6 +29,8 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Mollie\Contracts\GetMolliePayment;
 use Laravel\Cashier\Mollie\GetMolliePayment as MolliePayment;
+use Laravel\Cashier\Order\Order as CashierOrder;
+use Laravel\Cashier\Order\OrderItemCollection;
 use Laravel\Cashier\Plan\Contracts\PlanRepository;
 use Mollie\Api\Contracts\Connector;
 use Mollie\Api\Exceptions\ApiException;
@@ -460,7 +464,7 @@ class CashierMollieTest extends CashierTestAbstract
     {
         $events = collect( app( Schedule::class )->events() );
         $cashier = $events->first( fn( $event ) =>
-            str_contains( (string) $event->command, 'cashier:run' )
+            str_contains( (string) $event->command, 'cms:cashier:run' )
         );
 
         $this->assertNotNull( $cashier );
@@ -517,6 +521,44 @@ class CashierMollieTest extends CashierTestAbstract
             $first->timestamp * 1000,
             $this->storedAccess()['test|mollie|123']['end'] ?? null,
         );
+    }
+
+
+    public function testRunProcessesDueItemsInOwnerTenant(): void
+    {
+        $class = Cashier::$orderItemModel;
+        $item = $this->item( $this->order(), null );
+        $item->forceFill( ['order_id' => null] )->save();
+        $class::forceCreate( ['owner_id' => 999] + $item->replicate()->getAttributes() );
+        $previous = Cashier::$orderModel;
+        Cashier::useOrderModel( CashierMollieOrderFake::class );
+        CashierMollieOrderFake::$processed = [];
+        Tenancy::set( '' );
+
+        try {
+            $this->artisan( 'cms:cashier:run' )
+                ->expectsOutput( 'Skipped 1 order items of unknown owners.' )
+                ->expectsOutput( 'Created 1 orders.' )
+                ->assertSuccessful();
+        } finally {
+            Cashier::useOrderModel( $previous );
+        }
+
+        $this->assertSame( ['test:1'], CashierMollieOrderFake::$processed );
+        $this->assertSame( '', Tenancy::value() );
+    }
+
+
+    public function testWebhookRunsInPaymentOwnerTenant(): void
+    {
+        $this->payment( $this->order(), ['mollie_payment_id' => 'tr_tenant'] );
+        Tenancy::set( '' );
+
+        $tenant = ( new MollieWebhook() )->handle( Request::create( '/', 'POST', ['id' => 'tr_tenant'] ), fn() => Tenancy::value() );
+
+        $this->assertSame( 'test', $tenant );
+        $this->assertSame( '', Tenancy::value() );
+        $this->assertNull( app( CashierMollie::class )->payer( Request::create( '/', 'POST', ['id' => 'tr_unknown'] ) ) );
     }
 
 
@@ -889,6 +931,31 @@ class CashierMollieTest extends CashierTestAbstract
             ->andReturn( $payment );
 
         $this->app->instance( MolliePayment::class, $payments );
+    }
+}
+
+
+class CashierMollieOrderFake extends CashierOrder
+{
+    /** @var list<string> */
+    public static array $processed = [];
+
+    private int $count = 0;
+
+
+    public static function createFromItems( OrderItemCollection $items, $overrides = [], $process_items = true )
+    {
+        $order = new static();
+        $order->count = $items->count();
+
+        return $order;
+    }
+
+
+    public function processPayment()
+    {
+        static::$processed[] = Tenancy::value() . ':' . $this->count;
+        return $this;
     }
 }
 

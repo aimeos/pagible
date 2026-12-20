@@ -76,6 +76,7 @@ class CashierMollieServiceProvider extends Provider
 
         if( $this->app->runningInConsole() )
         {
+            $this->commands( [Commands\RunCashier::class] );
             $this->migrations();
             $this->callAfterResolving( Schedule::class, fn( Schedule $schedule ) => $this->schedule( $schedule ) );
         }
@@ -120,7 +121,7 @@ class CashierMollieServiceProvider extends Provider
      */
     private function schedule( Schedule $schedule ) : void
     {
-        $schedule->command( 'cashier:run' )
+        $schedule->command( 'cms:cashier:run' )
             ->everyFiveMinutes()
             ->withoutOverlapping( 15 )
             ->onOneServer()

@@ -6,12 +6,13 @@
 
 namespace Aimeos\Cms\Http\Middleware;
 
+use Aimeos\Cms\CashierMollie;
 use Aimeos\Cms\CashierMolliePayment;
 use Illuminate\Http\Request;
 
 
 /**
- * Validates untrusted Mollie webhook input before the upstream controller.
+ * Validates untrusted Mollie webhook input and handles it in the tenant of the payment owner.
  */
 class MollieWebhook
 {
@@ -22,6 +23,6 @@ class MollieWebhook
     {
         CashierMolliePayment::id( $request->input( 'id' ) );
 
-        return $next( $request );
+        return app( CashierMollie::class )->tenant( $request, $next );
     }
 }
