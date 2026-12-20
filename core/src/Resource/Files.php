@@ -101,18 +101,7 @@ class Files
             $result = File::locked( function() use ( $file, $editor ) {
                 $file->checkStored( [$file->path, ...(array) $file->previews] );
 
-                return DB::transaction( function() use ( $file, $editor ) {
-                    $file->editor = $editor;
-
-                    // Saves the file with its draft version so the draft (latest=true) row is indexed
-                    $file->draft( [
-                        'lang' => $file->lang,
-                        'editor' => $editor,
-                        ...File::snapshot( $file->toArray() ),
-                    ], [] );
-
-                    return $file;
-                } );
+                return DB::transaction( fn() => $file->add( $editor ) );
             } );
         }
         catch( \Throwable $t )
