@@ -20,6 +20,7 @@ class MetricsServiceProvider extends Provider
     {
         $basedir = dirname( __DIR__ );
 
+        $this->loadJsonTranslationsFrom( $basedir . '/lang' );
         Permission::register( 'page:metrics' );
         $this->publishes( [
             $basedir . '/admin/dist' => public_path( 'vendor/cms/metrics' ),

@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "قيمة --domain غير صالحة \":value\"، استخدم <domain> أو <domain>:<root page UID> مثل --domain=example.com:1",
+    "Invalid :system language: :value": "لغة :system غير صالحة: :value",
+    "Invalid language URL: :url": "عنوان URL للغة غير صالح: :url",
+    "Invalid TYPO3 page UID: :value": "UID صفحة TYPO3 غير صالح: :value",
+    "Invalid WordPress table prefix: :prefix": "بادئة جداول WordPress غير صالحة: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "لغات Joomla :langs تستخدم رمز اللغة نفسه \":code\"، اربط كل واحدة برمزها الخاص باستخدام --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "نوع قائمة Joomla \":type\" غامض، استخدم أحد :types مع --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "لم يتم العثور على نوع قائمة Joomla \":type\"، موقع Joomla لا يحتوي على قوائم",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "لم يتم العثور على نوع قائمة Joomla \":type\"، استخدم أحد :types مع --menu",
+    "TYPO3 page UID not found: :uids": "لم يتم العثور على UID صفحة TYPO3: :uids",
+    "Unable to normalize SVG file": "تعذّر توحيد ملف SVG",
+    "Unable to read SVG file": "تعذّرت قراءة ملف SVG"
+}

@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Створений користувач не належить до поточного орендаря",
+    "Either input \"path\" or \"file\" argument must be provided": "Потрібно вказати аргумент \"path\" або \"file\"",
+    "Insufficient permissions for the languages of the user": "Недостатньо прав для мов користувача",
+    "Insufficient permissions to grant \":action\"": "Недостатньо прав для надання \":action\"",
+    "Invalid credentials": "Недійсні облікові дані",
+    "Login failed": "Не вдалося увійти",
+    "Not authenticated": "Не автентифіковано",
+    "Page not found": "Сторінку не знайдено",
+    "The access value must be provided explicitly.": "Значення доступу потрібно вказати явно.",
+    "Too many login attempts": "Забагато спроб входу",
+    "User already exists": "Користувач уже існує",
+    "User data must be valid UTF-8 JSON": "Дані користувача мають бути коректним JSON у кодуванні UTF-8",
+    "User data too large (:size KB), maximum is 64 KB": "Дані користувача завеликі (:size KB), максимум 64 KB",
+    "User not found": "Користувача не знайдено",
+    "You cannot change your own permissions": "Ви не можете змінити власні дозволи"
+}

@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "URL webhook tidak valid atau tidak diizinkan.",
+    "Invalid webhook events.": "Event webhook tidak valid.",
+    "Invalid webhook name.": "Nama webhook tidak valid.",
+    "Invalid webhook selection.": "Pilihan webhook tidak valid.",
+    "The webhook limit has been reached.": "Batas webhook telah tercapai.",
+    "Webhook not found.": "Webhook tidak ditemukan.",
+    "Webhooks are disabled by the server configuration.": "Webhook dinonaktifkan oleh konfigurasi server."
+}

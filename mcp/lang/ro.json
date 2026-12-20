@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Conținut de fișier nevalid, trebuie să fie codificat base64",
+    "Too many copies, try again in :seconds seconds.": "Prea multe copii, încercați din nou peste :seconds secunde.",
+    "You must specify either an ID or a path.": "Trebuie să specificați fie un ID, fie o cale."
+}

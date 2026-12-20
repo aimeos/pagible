@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Ο χρήστης που δημιουργήθηκε δεν ανήκει στον τρέχοντα μισθωτή",
+    "Either input \"path\" or \"file\" argument must be provided": "Πρέπει να δοθεί είτε η είσοδος \"path\" είτε το όρισμα \"file\"",
+    "Insufficient permissions for the languages of the user": "Ανεπαρκή δικαιώματα για τις γλώσσες του χρήστη",
+    "Insufficient permissions to grant \":action\"": "Ανεπαρκή δικαιώματα για την παραχώρηση \":action\"",
+    "Invalid credentials": "Μη έγκυρα διαπιστευτήρια",
+    "Login failed": "Η σύνδεση απέτυχε",
+    "Not authenticated": "Δεν έχει γίνει ταυτοποίηση",
+    "Page not found": "Η σελίδα δεν βρέθηκε",
+    "The access value must be provided explicitly.": "Η τιμή πρόσβασης πρέπει να δοθεί ρητά.",
+    "Too many login attempts": "Πάρα πολλές προσπάθειες σύνδεσης",
+    "User already exists": "Ο χρήστης υπάρχει ήδη",
+    "User data must be valid UTF-8 JSON": "Τα δεδομένα χρήστη πρέπει να είναι έγκυρο JSON σε UTF-8",
+    "User data too large (:size KB), maximum is 64 KB": "Τα δεδομένα χρήστη είναι πολύ μεγάλα (:size KB), το μέγιστο είναι 64 KB",
+    "User not found": "Ο χρήστης δεν βρέθηκε",
+    "You cannot change your own permissions": "Δεν μπορείτε να αλλάξετε τα δικά σας δικαιώματα"
+}

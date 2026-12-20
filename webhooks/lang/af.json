@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Ongeldige of nie-toegelate webhook-URL.",
+    "Invalid webhook events.": "Ongeldige webhook-gebeurtenisse.",
+    "Invalid webhook name.": "Ongeldige webhook-naam.",
+    "Invalid webhook selection.": "Ongeldige webhook-keuse.",
+    "The webhook limit has been reached.": "Die webhook-limiet is bereik.",
+    "Webhook not found.": "Webhook nie gevind nie.",
+    "Webhooks are disabled by the server configuration.": "Webhooks is deur die bedienerkonfigurasie gedeaktiveer."
+}

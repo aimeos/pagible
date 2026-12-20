@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1",
+    "Invalid :system language: :value": "Invalid :system language: :value",
+    "Invalid language URL: :url": "Invalid language URL: :url",
+    "Invalid TYPO3 page UID: :value": "Invalid TYPO3 page UID: :value",
+    "Invalid WordPress table prefix: :prefix": "Invalid WordPress table prefix: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla menu type \":type\" is ambiguous, use one of :types with --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla menu type \":type\" not found, the Joomla site has no menus",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla menu type \":type\" not found, use one of :types with --menu",
+    "TYPO3 page UID not found: :uids": "TYPO3 page UID not found: :uids",
+    "Unable to normalize SVG file": "Unable to normalize SVG file",
+    "Unable to read SVG file": "Unable to read SVG file"
+}

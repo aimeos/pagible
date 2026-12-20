@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "ผู้ใช้ที่สร้างไม่ได้อยู่ในผู้เช่าปัจจุบัน",
+    "Either input \"path\" or \"file\" argument must be provided": "ต้องระบุอาร์กิวเมนต์ \"path\" หรือ \"file\" อย่างใดอย่างหนึ่ง",
+    "Insufficient permissions for the languages of the user": "สิทธิ์ไม่เพียงพอสำหรับภาษาของผู้ใช้",
+    "Insufficient permissions to grant \":action\"": "สิทธิ์ไม่เพียงพอที่จะให้สิทธิ์ \":action\"",
+    "Invalid credentials": "ข้อมูลรับรองไม่ถูกต้อง",
+    "Login failed": "เข้าสู่ระบบไม่สำเร็จ",
+    "Not authenticated": "ยังไม่ได้ยืนยันตัวตน",
+    "Page not found": "ไม่พบหน้า",
+    "The access value must be provided explicitly.": "ต้องระบุค่าการเข้าถึงอย่างชัดเจน",
+    "Too many login attempts": "พยายามเข้าสู่ระบบหลายครั้งเกินไป",
+    "User already exists": "มีผู้ใช้นี้อยู่แล้ว",
+    "User data must be valid UTF-8 JSON": "ข้อมูลผู้ใช้ต้องเป็น JSON แบบ UTF-8 ที่ถูกต้อง",
+    "User data too large (:size KB), maximum is 64 KB": "ข้อมูลผู้ใช้มีขนาดใหญ่เกินไป (:size KB) สูงสุดคือ 64 KB",
+    "User not found": "ไม่พบผู้ใช้",
+    "You cannot change your own permissions": "คุณไม่สามารถเปลี่ยนสิทธิ์ของตัวเองได้"
+}

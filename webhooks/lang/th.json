@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "URL ของเว็บฮุกไม่ถูกต้องหรือไม่ได้รับอนุญาต",
+    "Invalid webhook events.": "อีเวนต์ของเว็บฮุกไม่ถูกต้อง",
+    "Invalid webhook name.": "ชื่อเว็บฮุกไม่ถูกต้อง",
+    "Invalid webhook selection.": "การเลือกเว็บฮุกไม่ถูกต้อง",
+    "The webhook limit has been reached.": "ถึงขีดจำกัดจำนวนเว็บฮุกแล้ว",
+    "Webhook not found.": "ไม่พบเว็บฮุก",
+    "Webhooks are disabled by the server configuration.": "เว็บฮุกถูกปิดใช้งานโดยการกำหนดค่าเซิร์ฟเวอร์"
+}

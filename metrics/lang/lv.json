@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Neizdevās iegūt atslēgvārdu datus",
+    "No keyword service configured": "Nav konfigurēts atslēgvārdu pakalpojums",
+    "URL \":url\" is not the URL of a page": "URL \":url\" nav lapas URL"
+}

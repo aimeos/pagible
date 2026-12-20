@@ -77,7 +77,7 @@ class Reader
     {
         // WordPress itself refuses to run with other characters in $table_prefix
         if( preg_match( '/[^a-z0-9_]/i', $prefix ) ) {
-            throw new InvalidOption( "Invalid WordPress table prefix: {$prefix}" );
+            throw new InvalidOption( __( 'Invalid WordPress table prefix: :prefix', ['prefix' => $prefix] ) );
         }
     }
 

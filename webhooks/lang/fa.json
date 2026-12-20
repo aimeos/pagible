@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "URL وب‌هوک نامعتبر یا غیرمجاز است.",
+    "Invalid webhook events.": "رویدادهای وب‌هوک نامعتبر است.",
+    "Invalid webhook name.": "نام وب‌هوک نامعتبر است.",
+    "Invalid webhook selection.": "انتخاب وب‌هوک نامعتبر است.",
+    "The webhook limit has been reached.": "به سقف تعداد وب‌هوک‌ها رسیده‌اید.",
+    "Webhook not found.": "وب‌هوک یافت نشد.",
+    "Webhooks are disabled by the server configuration.": "وب‌هوک‌ها توسط پیکربندی سرور غیرفعال شده‌اند."
+}

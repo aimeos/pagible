@@ -54,7 +54,7 @@ GRAPHQL;
                     : in_array( false, $allowed, true );
 
                 if( $denied ) {
-                    throw new Error( 'Insufficient permissions' );
+                    throw new Error( __( 'Insufficient permissions' ) );
                 }
 
                 return $resolver( $root, $args, $context, $resolveInfo );

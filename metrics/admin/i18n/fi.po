@@ -139,7 +139,7 @@ msgstr "Prosentti"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "Sijoitus"
 
 msgctxt "metrics"
 msgid "Metrics"

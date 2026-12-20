@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Webhook URL が無効か、許可されていません。",
+    "Invalid webhook events.": "Webhook イベントが無効です。",
+    "Invalid webhook name.": "Webhook 名が無効です。",
+    "Invalid webhook selection.": "Webhook の選択が無効です。",
+    "The webhook limit has been reached.": "Webhook の上限に達しました。",
+    "Webhook not found.": "Webhook が見つかりません。",
+    "Webhooks are disabled by the server configuration.": "Webhook はサーバー設定で無効化されています。"
+}

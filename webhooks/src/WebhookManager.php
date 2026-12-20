@@ -62,7 +62,7 @@ class WebhookManager
         try {
             $url = $this->client->canonical( trim( $url ) );
         } catch( WebhookException ) {
-            throw new Exception( 'Invalid or disallowed webhook URL.' );
+            throw new Exception( __( 'Invalid or disallowed webhook URL.' ) );
         }
 
         $events = $this->events( $events );
@@ -72,7 +72,7 @@ class WebhookManager
 
         $webhook = DB::lockedTransaction( function() use ( $actor, $events, $name, $secret, $status, $url ) {
             if( Webhook::query()->count() >= max( 1, (int) config( 'cms.webhooks.limit', 25 ) ) ) {
-                throw new Exception( 'The webhook limit has been reached.' );
+                throw new Exception( __( 'The webhook limit has been reached.' ) );
             }
 
             return Webhook::forceCreate( [
@@ -104,7 +104,7 @@ class WebhookManager
 
         // Independent of the limit because subscriptions above a lowered limit are listed too
         if( $ids === [] || count( $ids ) > self::PURGE_MAX ) {
-            throw new Exception( 'Invalid webhook selection.' );
+            throw new Exception( __( 'Invalid webhook selection.' ) );
         }
 
         $actor = Utils::editor( $user );
@@ -142,7 +142,7 @@ class WebhookManager
         $tenant = $this->authorize( $user );
 
         if( !(bool) config( 'cms.webhooks.enabled', false ) ) {
-            throw new Exception( 'Webhooks are disabled by the server configuration.' );
+            throw new Exception( __( 'Webhooks are disabled by the server configuration.' ) );
         }
 
         $webhook = $this->find( $id );
@@ -287,7 +287,7 @@ class WebhookManager
         $events = array_values( array_unique( array_filter( $events, 'is_string' ) ) );
 
         if( $events === [] || array_diff( $events, self::EVENTS ) !== [] ) {
-            throw new Exception( 'Invalid webhook events.' );
+            throw new Exception( __( 'Invalid webhook events.' ) );
         }
 
         sort( $events );
@@ -297,14 +297,14 @@ class WebhookManager
 
     private function find( string $id ) : Webhook
     {
-        return Webhook::query()->find( $id ) ?? throw new Exception( 'Webhook not found.' );
+        return Webhook::query()->find( $id ) ?? throw new Exception( __( 'Webhook not found.' ) );
     }
 
 
     private function name( string $name ) : string
     {
         if( mb_strlen( $name = trim( $name ) ) > 100 ) {
-            throw new Exception( 'Invalid webhook name.' );
+            throw new Exception( __( 'Invalid webhook name.' ) );
         }
 
         return $name;

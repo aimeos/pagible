@@ -138,7 +138,7 @@ msgstr "百分比"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "排名"
 
 msgctxt "metrics"
 msgid "Metrics"

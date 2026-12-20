@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "មាតិកាឯកសារមិនត្រឹមត្រូវ ត្រូវតែអ៊ិនកូដជា base64",
+    "Too many copies, try again in :seconds seconds.": "ចម្លងច្រើនពេក សូមព្យាយាមម្តងទៀតក្នុងរយៈពេល :seconds វិនាទី។",
+    "You must specify either an ID or a path.": "អ្នកត្រូវតែបញ្ជាក់ ID ឬផ្លូវ។"
+}

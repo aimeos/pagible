@@ -53,13 +53,13 @@ class Bouncer extends Provider
         $relation = self::call( $user, 'abilities' );
 
         if( !is_object( $relation ) ) {
-            throw new Exception( 'Bouncer user abilities relation is not available.' );
+            throw new Exception( __( 'Bouncer user abilities relation is not available.' ) );
         }
 
         $related = self::call( $relation, 'getRelated' );
 
         if( !$related instanceof Model ) {
-            throw new Exception( 'Bouncer ability model is not available.' );
+            throw new Exception( __( 'Bouncer ability model is not available.' ) );
         }
 
         self::call( $relation, 'whereNull', $related->qualifyColumn( 'entity_type' ) );

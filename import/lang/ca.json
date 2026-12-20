@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Valor de --domain no vàlid \":value\", utilitzeu <domain> o <domain>:<root page UID>, com ara --domain=example.com:1",
+    "Invalid :system language: :value": "Idioma de :system no vàlid: :value",
+    "Invalid language URL: :url": "URL d'idioma no vàlida: :url",
+    "Invalid TYPO3 page UID: :value": "UID de pàgina de TYPO3 no vàlid: :value",
+    "Invalid WordPress table prefix: :prefix": "Prefix de taules de WordPress no vàlid: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Els idiomes de Joomla :langs utilitzen el mateix codi d'idioma \":code\", assigneu a cadascun el seu propi codi amb --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "El tipus de menú de Joomla \":type\" és ambigu, utilitzeu un de :types amb --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "No s'ha trobat el tipus de menú de Joomla \":type\", el lloc Joomla no té menús",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "No s'ha trobat el tipus de menú de Joomla \":type\", utilitzeu un de :types amb --menu",
+    "TYPO3 page UID not found: :uids": "No s'ha trobat l'UID de pàgina de TYPO3: :uids",
+    "Unable to normalize SVG file": "No s'ha pogut normalitzar el fitxer SVG",
+    "Unable to read SVG file": "No s'ha pogut llegir el fitxer SVG"
+}

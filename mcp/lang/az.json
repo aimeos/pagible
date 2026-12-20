@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Yanlış fayl məzmunu, base64 ilə kodlanmalıdır",
+    "Too many copies, try again in :seconds seconds.": "Həddən artıq nüsxə, :seconds saniyədən sonra yenidən cəhd edin.",
+    "You must specify either an ID or a path.": "ID və ya yol göstərməlisiniz."
+}

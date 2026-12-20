@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Nevažeći sadržaj datoteke, mora biti kodiran u base64",
+    "Too many copies, try again in :seconds seconds.": "Previše kopija, pokušajte ponovno za :seconds s.",
+    "You must specify either an ID or a path.": "Morate navesti ID ili putanju."
+}

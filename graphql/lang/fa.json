@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "کاربر ایجادشده به مستأجر فعلی تعلق ندارد",
+    "Either input \"path\" or \"file\" argument must be provided": "باید ورودی \"path\" یا آرگومان \"file\" ارائه شود",
+    "Insufficient permissions for the languages of the user": "مجوزهای ناکافی برای زبان‌های کاربر",
+    "Insufficient permissions to grant \":action\"": "مجوزهای ناکافی برای اعطای \":action\"",
+    "Invalid credentials": "اطلاعات ورود نامعتبر است",
+    "Login failed": "ورود ناموفق بود",
+    "Not authenticated": "احراز هویت نشده",
+    "Page not found": "صفحه یافت نشد",
+    "The access value must be provided explicitly.": "مقدار دسترسی باید به‌صراحت ارائه شود.",
+    "Too many login attempts": "تلاش‌های ورود بیش از حد",
+    "User already exists": "کاربر از قبل وجود دارد",
+    "User data must be valid UTF-8 JSON": "داده‌های کاربر باید JSON معتبر با کدگذاری UTF-8 باشد",
+    "User data too large (:size KB), maximum is 64 KB": "داده‌های کاربر بیش از حد بزرگ است (:size KB)، حداکثر 64 KB است",
+    "User not found": "کاربر یافت نشد",
+    "You cannot change your own permissions": "نمی‌توانید مجوزهای خود را تغییر دهید"
+}

@@ -31,7 +31,7 @@ final class ClearCache
             ->get();
 
         if( count( $ids ) !== $roots->count() ) {
-            throw new \Aimeos\Cms\Exception( 'Page not found' );
+            throw new \Aimeos\Cms\Exception( __( 'Page not found' ) );
         }
 
         /** @var \Illuminate\Database\Eloquent\Collection<int, PageView> $pages */

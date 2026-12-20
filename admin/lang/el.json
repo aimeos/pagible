@@ -1,0 +1,5 @@
+{
+    "Invalid or missing URL": "Μη έγκυρο ή ελλείπον URL",
+    "Unauthorized": "Μη εξουσιοδοτημένο",
+    "Upstream request timed out": "Λήξη χρόνου του αιτήματος προς την εξωτερική υπηρεσία"
+}

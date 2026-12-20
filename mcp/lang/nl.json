@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Ongeldige bestandsinhoud, moet base64-gecodeerd zijn",
+    "Too many copies, try again in :seconds seconds.": "Te veel kopieën, probeer het over :seconds seconden opnieuw.",
+    "You must specify either an ID or a path.": "U moet een ID of een pad opgeven."
+}

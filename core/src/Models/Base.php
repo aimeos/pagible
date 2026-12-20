@@ -106,10 +106,7 @@ abstract class Base extends Model
     public static function checkBulk( int $count ) : void
     {
         if( $count > static::MAX_BULK ) {
-            throw new InvalidInputException( sprintf(
-                'No more than %d items may be changed at once.',
-                static::MAX_BULK,
-            ) );
+            throw new InvalidInputException( __( 'No more than :max items may be changed at once.', ['max' => static::MAX_BULK] ) );
         }
     }
 

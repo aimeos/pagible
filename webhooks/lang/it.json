@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "URL del webhook non valido o non consentito.",
+    "Invalid webhook events.": "Eventi del webhook non validi.",
+    "Invalid webhook name.": "Nome del webhook non valido.",
+    "Invalid webhook selection.": "Selezione del webhook non valida.",
+    "The webhook limit has been reached.": "È stato raggiunto il limite di webhook.",
+    "Webhook not found.": "Webhook non trovato.",
+    "Webhooks are disabled by the server configuration.": "I webhook sono disabilitati dalla configurazione del server."
+}

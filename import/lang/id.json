@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Nilai --domain tidak valid \":value\", gunakan <domain> atau <domain>:<root page UID> seperti --domain=example.com:1",
+    "Invalid :system language: :value": "Bahasa :system tidak valid: :value",
+    "Invalid language URL: :url": "URL bahasa tidak valid: :url",
+    "Invalid TYPO3 page UID: :value": "UID halaman TYPO3 tidak valid: :value",
+    "Invalid WordPress table prefix: :prefix": "Prefiks tabel WordPress tidak valid: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Bahasa Joomla :langs menggunakan kode bahasa yang sama \":code\", petakan masing-masing ke kodenya sendiri dengan --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Tipe menu Joomla \":type\" ambigu, gunakan salah satu dari :types dengan --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Tipe menu Joomla \":type\" tidak ditemukan, situs Joomla tidak memiliki menu",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Tipe menu Joomla \":type\" tidak ditemukan, gunakan salah satu dari :types dengan --menu",
+    "TYPO3 page UID not found: :uids": "UID halaman TYPO3 tidak ditemukan: :uids",
+    "Unable to normalize SVG file": "Tidak dapat menormalkan file SVG",
+    "Unable to read SVG file": "Tidak dapat membaca file SVG"
+}

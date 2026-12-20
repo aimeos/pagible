@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Neplatná nebo nepovolená URL webhooku.",
+    "Invalid webhook events.": "Neplatné události webhooku.",
+    "Invalid webhook name.": "Neplatný název webhooku.",
+    "Invalid webhook selection.": "Neplatný výběr webhooku.",
+    "The webhook limit has been reached.": "Byl dosažen limit webhooků.",
+    "Webhook not found.": "Webhook nebyl nalezen.",
+    "Webhooks are disabled by the server configuration.": "Webhooky jsou zakázány konfigurací serveru."
+}

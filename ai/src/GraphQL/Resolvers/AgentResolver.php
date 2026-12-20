@@ -101,6 +101,6 @@ final class AgentResolver
      */
     private static function user() : Authenticatable
     {
-        return Auth::user() ?? throw new PermissionException( 'Insufficient permissions' );
+        return Auth::user() ?? throw new PermissionException( __( 'Insufficient permissions' ) );
     }
 }

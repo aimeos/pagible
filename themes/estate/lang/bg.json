@@ -62,7 +62,6 @@
     ":currency :value": ":value :currency",
     "Request a viewing": "Заявете оглед",
     "Address": "Адрес",
-    "Source page": "Изходна страница",
     "Ask about similar properties": "Запитване за подобни имоти",
     "Minimum rooms": "Минимален брой стаи",
     ":currency :value per :period": ":value :currency на :period",

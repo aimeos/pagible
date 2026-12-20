@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Неважећа вредност --domain \":value\", користите <domain> или <domain>:<root page UID>, нпр. --domain=example.com:1",
+    "Invalid :system language: :value": "Неважећи :system језик: :value",
+    "Invalid language URL: :url": "Неважећи URL језика: :url",
+    "Invalid TYPO3 page UID: :value": "Неважећи UID TYPO3 странице: :value",
+    "Invalid WordPress table prefix: :prefix": "Неважећи префикс WordPress табеле: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla језици :langs користе исти код језика \":code\", доделите сваком сопствени код помоћу --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Тип Joomla менија \":type\" је двосмислен, користите један од :types уз --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Тип Joomla менија \":type\" није пронађен, Joomla сајт нема меније",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Тип Joomla менија \":type\" није пронађен, користите један од :types уз --menu",
+    "TYPO3 page UID not found: :uids": "UID TYPO3 странице није пронађен: :uids",
+    "Unable to normalize SVG file": "Није могуће нормализовати SVG датотеку",
+    "Unable to read SVG file": "Није могуће прочитати SVG датотеку"
+}

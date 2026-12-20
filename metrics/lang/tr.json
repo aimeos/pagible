@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Anahtar kelime verileri alınamadı",
+    "No keyword service configured": "Yapılandırılmış anahtar kelime hizmeti yok",
+    "URL \":url\" is not the URL of a page": "\":url\" adresi bir sayfanın URL adresi değil"
+}

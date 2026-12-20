@@ -81,14 +81,14 @@ class AdminController extends Controller
         if( !$user instanceof Authenticatable || !Permission::can( 'file:view', $user )
             || !$token->valid( (string) $request->query( 'token', '' ), $user )
         ) {
-            abort( 403, 'Unauthorized' );
+            abort( 403, __( 'Unauthorized' ) );
         }
 
         $url = (string) $request->query( 'url' );
         $range = $request->header( 'Range' ) ?: null;
 
         if( empty( $url ) || !\Aimeos\Cms\Utils::isValidUrl( $url ) ) {
-            abort( 400, 'Invalid or missing URL' );
+            abort( 400, __( 'Invalid or missing URL' ) );
         }
 
         try
@@ -103,7 +103,7 @@ class AdminController extends Controller
         catch( \Exception $e )
         {
             Log::warning( 'Proxy fetch failed', ['url' => $url, 'error' => $e->getMessage()] );
-            abort( 504, 'Upstream request timed out' );
+            abort( 504, __( 'Upstream request timed out' ) );
         }
 
         $maxsize = (int) config( 'cms.admin.proxy.maxsize', 10 ) * 1024 * 1024;

@@ -46,7 +46,7 @@ class Laratrust extends Provider
         $relation = self::call( $user, 'permissions' );
 
         if( !is_object( $relation ) ) {
-            throw new Exception( 'Laratrust user permissions relation is not available.' );
+            throw new Exception( __( 'Laratrust user permissions relation is not available.' ) );
         }
 
         if( ( $tenant = self::team() ) !== null )

@@ -230,7 +230,7 @@ class Permission
     public static function checkLang( ?string $lang, ?Authenticatable $user, bool $needed = true ) : void
     {
         if( $needed && !self::writable( $lang, $user ) ) {
-            throw new PermissionException( sprintf( 'Insufficient permissions for language "%1$s"', $lang ?? '' ) );
+            throw new PermissionException( __( 'Insufficient permissions for language ":lang"', ['lang' => $lang ?? ''] ) );
         }
     }
 
@@ -247,7 +247,7 @@ class Permission
     public static function checkUnrestricted( ?Authenticatable $user, bool $needed = true ) : void
     {
         if( $needed && self::langs( $user ) !== null ) {
-            throw new PermissionException( 'Insufficient permissions for all languages' );
+            throw new PermissionException( __( 'Insufficient permissions for all languages' ) );
         }
     }
 
@@ -350,7 +350,7 @@ class Permission
     public static function check( string $action, ?Authenticatable $user, bool $needed = true ) : void
     {
         if( ( $needed || !$user ) && !self::allowed( $action, $user ) ) {
-            throw new PermissionException( 'Insufficient permissions' );
+            throw new PermissionException( __( 'Insufficient permissions' ) );
         }
     }
 
@@ -437,11 +437,11 @@ class Permission
         $langs = is_array( $langs ) ? self::normalizeLangs( $langs ) : $langs;
 
         if( !$user instanceof Model || !$user->exists || $user->getKey() === null ) {
-            throw new Exception( 'CMS permission assignment requires a persisted Eloquent user.' );
+            throw new Exception( __( 'CMS permission assignment requires a persisted Eloquent user.' ) );
         }
 
         $tenant = Tenancy::value();
-        $error = 'CMS permissions can only be changed for users in the current tenant.';
+        $error = __( 'CMS permissions can only be changed for users in the current tenant.' );
 
         if( !Tenancy::allows( $user, $tenant ) ) {
             throw new Exception( $error );
@@ -458,7 +458,7 @@ class Permission
             foreach( $entries as $entry )
             {
                 if( !self::valid( $entry ) && !in_array( $entry, $existing, true ) ) {
-                    throw new InvalidInputException( sprintf( 'Unknown CMS role or permission "%s".', $entry ) );
+                    throw new InvalidInputException( __( 'Unknown CMS role or permission ":name".', ['name' => $entry] ) );
                 }
             }
 
@@ -534,7 +534,7 @@ class Permission
      */
     private static function normalize( iterable $entries ) : array
     {
-        return Validation::stringList( $entries, 'CMS permissions', self::MAX_LENGTH, self::MAX_ASSIGNMENTS );
+        return Validation::stringList( $entries, __( 'CMS permissions' ), self::MAX_LENGTH, self::MAX_ASSIGNMENTS );
     }
 
 
@@ -552,14 +552,14 @@ class Permission
         foreach( $langs as $lang )
         {
             if( !is_string( $lang ) || !Utils::isValidLang( $lang ) ) {
-                throw new InvalidInputException( sprintf( 'Invalid language code "%1$s"', is_scalar( $lang ) ? $lang : gettype( $lang ) ) );
+                throw new InvalidInputException( __( 'Invalid language code ":lang"', ['lang' => is_scalar( $lang ) ? $lang : gettype( $lang )] ) );
             }
 
             $result[$lang] = $lang;
         }
 
         if( count( $result ) > self::MAX_LANGS ) {
-            throw new InvalidInputException( sprintf( 'No more than %d languages may be assigned.', self::MAX_LANGS ) );
+            throw new InvalidInputException( __( 'No more than :max languages may be assigned.', ['max' => self::MAX_LANGS] ) );
         }
 
         sort( $result, SORT_STRING );

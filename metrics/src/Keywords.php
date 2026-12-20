@@ -130,7 +130,7 @@ class Keywords
     protected static function fetch( \Closure $fetch ) : array
     {
         if( self::driver() === 'none' ) {
-            throw new \Aimeos\Cms\Exception( 'No keyword service configured' );
+            throw new \Aimeos\Cms\Exception( __( 'No keyword service configured' ) );
         }
 
         try {
@@ -138,7 +138,7 @@ class Keywords
         } catch( \Throwable $e ) {
             // exception messages may contain internal details like service URLs
             report( $e );
-            throw new \Aimeos\Cms\Exception( 'Fetching the keyword data failed' );
+            throw new \Aimeos\Cms\Exception( __( 'Fetching the keyword data failed' ) );
         }
     }
 

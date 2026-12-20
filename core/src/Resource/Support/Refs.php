@@ -107,7 +107,7 @@ final class Refs
         }
 
         if( $missing = array_filter( $ids, fn( $id ) => !isset( $existing[$id] ) ) ) {
-            throw new ConflictException( sprintf( '%s not available: %s', class_basename( $model ), implode( ', ', $missing ) ) );
+            throw new ConflictException( __( ':type not available: :ids', ['type' => class_basename( $model ), 'ids' => implode( ', ', $missing )] ) );
         }
 
         return $ids;

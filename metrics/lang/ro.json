@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Preluarea datelor despre cuvinte cheie a eșuat",
+    "No keyword service configured": "Niciun serviciu de cuvinte cheie configurat",
+    "URL \":url\" is not the URL of a page": "URL-ul \":url\" nu este URL-ul unei pagini"
+}

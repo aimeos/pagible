@@ -139,7 +139,7 @@ msgstr "אחוז"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "מיקום"
 
 msgctxt "metrics"
 msgid "Metrics"

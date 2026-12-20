@@ -139,7 +139,7 @@ msgstr "Yüzde"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "Sıralama"
 
 msgctxt "metrics"
 msgid "Metrics"

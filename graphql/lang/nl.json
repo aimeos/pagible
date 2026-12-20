@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "De aangemaakte gebruiker hoort niet bij de huidige tenant",
+    "Either input \"path\" or \"file\" argument must be provided": "Het invoerargument \"path\" of \"file\" moet worden opgegeven",
+    "Insufficient permissions for the languages of the user": "Onvoldoende rechten voor de talen van de gebruiker",
+    "Insufficient permissions to grant \":action\"": "Onvoldoende rechten om \":action\" toe te kennen",
+    "Invalid credentials": "Ongeldige inloggegevens",
+    "Login failed": "Inloggen mislukt",
+    "Not authenticated": "Niet geauthenticeerd",
+    "Page not found": "Pagina niet gevonden",
+    "The access value must be provided explicitly.": "De toegangswaarde moet expliciet worden opgegeven.",
+    "Too many login attempts": "Te veel inlogpogingen",
+    "User already exists": "Gebruiker bestaat al",
+    "User data must be valid UTF-8 JSON": "Gebruikersgegevens moeten geldige UTF-8-JSON zijn",
+    "User data too large (:size KB), maximum is 64 KB": "Gebruikersgegevens te groot (:size KB), maximaal 64 KB",
+    "User not found": "Gebruiker niet gevonden",
+    "You cannot change your own permissions": "U kunt uw eigen rechten niet wijzigen"
+}

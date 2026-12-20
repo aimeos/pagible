@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Netinkamas arba neleidžiamas webhook URL.",
+    "Invalid webhook events.": "Netinkami webhook įvykiai.",
+    "Invalid webhook name.": "Netinkamas webhook pavadinimas.",
+    "Invalid webhook selection.": "Netinkamas webhook pasirinkimas.",
+    "The webhook limit has been reached.": "Pasiektas webhook limitas.",
+    "Webhook not found.": "Webhook nerastas.",
+    "Webhooks are disabled by the server configuration.": "Webhook išjungti serverio konfigūracijoje."
+}

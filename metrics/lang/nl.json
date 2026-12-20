@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "Ophalen van de zoekwoordgegevens is mislukt",
+    "No keyword service configured": "Geen zoekwoordservice geconfigureerd",
+    "URL \":url\" is not the URL of a page": "URL \":url\" is geen URL van een pagina"
+}

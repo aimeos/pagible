@@ -338,7 +338,7 @@ class JsonSchema
             'combobox' => self::combobox( $field, $strict ),
             'html', 'markdown', 'plaintext', 'select', 'string', 'text' => self::text( $type, $field ),
             default => $strict
-                ? throw new Exception( sprintf( 'Unsupported schema field type "%s"', $type ) )
+                ? throw new Exception( __( 'Unsupported schema field type ":type"', ['type' => $type] ) )
                 : ['type' => 'string'],
         };
 

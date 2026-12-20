@@ -184,11 +184,11 @@ final class PageEdits
         {
             // new languages must be configured so they don't become allowed for AI translation
             if( !Utils::isLocale( (string) $input['lang'] ) ) {
-                throw new InvalidInputException( sprintf( 'Invalid language code "%1$s"', $input['lang'] ) );
+                throw new InvalidInputException( __( 'Invalid language code ":lang"', ['lang' => $input['lang']] ) );
             }
 
             if( PageVariant::withTrashed()->where( 'page_id', $page->id )->where( 'lang', $input['lang'] )->exists() ) {
-                throw new ConflictException( sprintf( 'The page already has a variant in "%1$s"', $input['lang'] ) );
+                throw new ConflictException( __( 'The page already has a variant in ":lang"', ['lang' => $input['lang']] ) );
             }
         }
 

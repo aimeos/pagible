@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "URL webhook không hợp lệ hoặc không được phép.",
+    "Invalid webhook events.": "Sự kiện webhook không hợp lệ.",
+    "Invalid webhook name.": "Tên webhook không hợp lệ.",
+    "Invalid webhook selection.": "Lựa chọn webhook không hợp lệ.",
+    "The webhook limit has been reached.": "Đã đạt giới hạn webhook.",
+    "Webhook not found.": "Không tìm thấy webhook.",
+    "Webhooks are disabled by the server configuration.": "Webhook đã bị tắt bởi cấu hình máy chủ."
+}

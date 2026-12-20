@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Érvénytelen fájltartalom, base64 kódolásúnak kell lennie",
+    "Too many copies, try again in :seconds seconds.": "Túl sok másolás, próbálja újra :seconds másodperc múlva.",
+    "You must specify either an ID or a path.": "Meg kell adnia egy ID-t vagy egy elérési utat."
+}

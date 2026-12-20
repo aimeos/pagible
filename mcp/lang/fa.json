@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "محتوای فایل نامعتبر است، باید با base64 کدگذاری شده باشد",
+    "Too many copies, try again in :seconds seconds.": "تعداد کپی‌ها بیش از حد است، :seconds ثانیه دیگر دوباره تلاش کنید.",
+    "You must specify either an ID or a path.": "باید یک ID یا یک مسیر مشخص کنید."
+}

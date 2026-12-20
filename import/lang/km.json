@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "តម្លៃ --domain មិនត្រឹមត្រូវ \":value\" សូមប្រើ <domain> ឬ <domain>:<root page UID> ដូចជា --domain=example.com:1",
+    "Invalid :system language: :value": "ភាសា :system មិនត្រឹមត្រូវ៖ :value",
+    "Invalid language URL: :url": "URL ភាសាមិនត្រឹមត្រូវ៖ :url",
+    "Invalid TYPO3 page UID: :value": "UID ទំព័រ TYPO3 មិនត្រឹមត្រូវ៖ :value",
+    "Invalid WordPress table prefix: :prefix": "បុព្វបទតារាង WordPress មិនត្រឹមត្រូវ៖ :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "ភាសា Joomla :langs ប្រើកូដភាសាដូចគ្នា \":code\" សូមកំណត់កូដផ្ទាល់ខ្លួនឱ្យភាសានីមួយៗដោយប្រើ --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "ប្រភេទម៉ឺនុយ Joomla \":type\" មិនច្បាស់លាស់ សូមប្រើមួយក្នុងចំណោម :types ជាមួយ --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "រកមិនឃើញប្រភេទម៉ឺនុយ Joomla \":type\" ទេ គេហទំព័រ Joomla មិនមានម៉ឺនុយទេ",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "រកមិនឃើញប្រភេទម៉ឺនុយ Joomla \":type\" ទេ សូមប្រើមួយក្នុងចំណោម :types ជាមួយ --menu",
+    "TYPO3 page UID not found: :uids": "រកមិនឃើញ UID ទំព័រ TYPO3៖ :uids",
+    "Unable to normalize SVG file": "មិនអាចធ្វើឱ្យឯកសារ SVG មានលក្ខណៈស្តង់ដារបានទេ",
+    "Unable to read SVG file": "មិនអាចអានឯកសារ SVG បានទេ"
+}

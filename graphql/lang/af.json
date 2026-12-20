@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Die geskepte gebruiker behoort nie aan die huidige huurder nie",
+    "Either input \"path\" or \"file\" argument must be provided": "Óf die invoer \"path\" óf die \"file\"-argument moet verskaf word",
+    "Insufficient permissions for the languages of the user": "Onvoldoende toestemmings vir die tale van die gebruiker",
+    "Insufficient permissions to grant \":action\"": "Onvoldoende toestemmings om \":action\" toe te ken",
+    "Invalid credentials": "Ongeldige aanmeldbewyse",
+    "Login failed": "Aanmelding het misluk",
+    "Not authenticated": "Nie geverifieer nie",
+    "Page not found": "Bladsy nie gevind nie",
+    "The access value must be provided explicitly.": "Die toegangswaarde moet uitdruklik verskaf word.",
+    "Too many login attempts": "Te veel aanmeldpogings",
+    "User already exists": "Gebruiker bestaan reeds",
+    "User data must be valid UTF-8 JSON": "Gebruikerdata moet geldige UTF-8 JSON wees",
+    "User data too large (:size KB), maximum is 64 KB": "Gebruikerdata te groot (:size KB), maksimum is 64 KB",
+    "User not found": "Gebruiker nie gevind nie",
+    "You cannot change your own permissions": "Jy kan nie jou eie toestemmings verander nie"
+}

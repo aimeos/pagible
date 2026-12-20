@@ -1,0 +1,5 @@
+{
+    "Fetching the keyword data failed": "La récupération des données de mots-clés a échoué",
+    "No keyword service configured": "Aucun service de mots-clés configuré",
+    "URL \":url\" is not the URL of a page": "L'URL \":url\" n'est pas l'URL d'une page"
+}

@@ -138,7 +138,7 @@ msgstr "درصد"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "رتبه"
 
 msgctxt "metrics"
 msgid "Metrics"

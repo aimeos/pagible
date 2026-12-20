@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Ogiltigt värde för --domain \":value\", använd <domain> eller <domain>:<root page UID>, t.ex. --domain=example.com:1",
+    "Invalid :system language: :value": "Ogiltigt språk för :system: :value",
+    "Invalid language URL: :url": "Ogiltig språk-URL: :url",
+    "Invalid TYPO3 page UID: :value": "Ogiltigt sid-UID för TYPO3: :value",
+    "Invalid WordPress table prefix: :prefix": "Ogiltigt tabellprefix för WordPress: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Joomla-språken :langs använder samma språkkod \":code\", mappa vart och ett till en egen kod med --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Joomla-menytypen \":type\" är tvetydig, använd en av :types med --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Joomla-menytypen \":type\" hittades inte, Joomla-webbplatsen har inga menyer",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Joomla-menytypen \":type\" hittades inte, använd en av :types med --menu",
+    "TYPO3 page UID not found: :uids": "Sid-UID för TYPO3 hittades inte: :uids",
+    "Unable to normalize SVG file": "Det gick inte att normalisera SVG-filen",
+    "Unable to read SVG file": "Det gick inte att läsa SVG-filen"
+}

@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Netinkamas failo turinys, jis turi būti užkoduotas base64",
+    "Too many copies, try again in :seconds seconds.": "Per daug kopijų, bandykite dar kartą po :seconds s.",
+    "You must specify either an ID or a path.": "Turite nurodyti ID arba kelią."
+}

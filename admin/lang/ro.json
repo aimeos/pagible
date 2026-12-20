@@ -1,0 +1,5 @@
+{
+    "Invalid or missing URL": "URL nevalid sau lipsă",
+    "Unauthorized": "Neautorizat",
+    "Upstream request timed out": "Cererea către serverul upstream a expirat"
+}

@@ -1,0 +1,14 @@
+{
+    "Invalid --domain value \":value\", use <domain> or <domain>:<root page UID> like --domain=example.com:1": "Μη έγκυρη τιμή --domain \":value\", χρησιμοποιήστε <domain> ή <domain>:<root page UID>, π.χ. --domain=example.com:1",
+    "Invalid :system language: :value": "Μη έγκυρη γλώσσα :system: :value",
+    "Invalid language URL: :url": "Μη έγκυρο URL γλώσσας: :url",
+    "Invalid TYPO3 page UID: :value": "Μη έγκυρο UID σελίδας TYPO3: :value",
+    "Invalid WordPress table prefix: :prefix": "Μη έγκυρο πρόθεμα πινάκων WordPress: :prefix",
+    "Joomla languages :langs use the same language code \":code\", map each one to its own code with --language": "Οι γλώσσες Joomla :langs χρησιμοποιούν τον ίδιο κωδικό γλώσσας \":code\", αντιστοιχίστε την καθεμία στον δικό της κωδικό με --language",
+    "Joomla menu type \":type\" is ambiguous, use one of :types with --menu": "Ο τύπος μενού Joomla \":type\" είναι διφορούμενος, χρησιμοποιήστε έναν από τους :types με --menu",
+    "Joomla menu type \":type\" not found, the Joomla site has no menus": "Ο τύπος μενού Joomla \":type\" δεν βρέθηκε, ο ιστότοπος Joomla δεν έχει μενού",
+    "Joomla menu type \":type\" not found, use one of :types with --menu": "Ο τύπος μενού Joomla \":type\" δεν βρέθηκε, χρησιμοποιήστε έναν από τους :types με --menu",
+    "TYPO3 page UID not found: :uids": "Δεν βρέθηκε UID σελίδας TYPO3: :uids",
+    "Unable to normalize SVG file": "Δεν ήταν δυνατή η κανονικοποίηση του αρχείου SVG",
+    "Unable to read SVG file": "Δεν ήταν δυνατή η ανάγνωση του αρχείου SVG"
+}

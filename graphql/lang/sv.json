@@ -1,0 +1,17 @@
+{
+    "Created user does not belong to the current tenant": "Den skapade användaren tillhör inte den aktuella klienten",
+    "Either input \"path\" or \"file\" argument must be provided": "Antingen argumentet \"path\" eller \"file\" måste anges",
+    "Insufficient permissions for the languages of the user": "Otillräcklig behörighet för användarens språk",
+    "Insufficient permissions to grant \":action\"": "Otillräcklig behörighet för att bevilja \":action\"",
+    "Invalid credentials": "Ogiltiga inloggningsuppgifter",
+    "Login failed": "Inloggningen misslyckades",
+    "Not authenticated": "Inte autentiserad",
+    "Page not found": "Sidan hittades inte",
+    "The access value must be provided explicitly.": "Åtkomstvärdet måste anges explicit.",
+    "Too many login attempts": "För många inloggningsförsök",
+    "User already exists": "Användaren finns redan",
+    "User data must be valid UTF-8 JSON": "Användardata måste vara giltig JSON i UTF-8",
+    "User data too large (:size KB), maximum is 64 KB": "Användardata för stor (:size KB), max är 64 KB",
+    "User not found": "Användaren hittades inte",
+    "You cannot change your own permissions": "Du kan inte ändra dina egna behörigheter"
+}

@@ -1,0 +1,5 @@
+{
+    "Invalid file content, must be base64 encoded": "Conteúdo de ficheiro inválido, deve estar codificado em base64",
+    "Too many copies, try again in :seconds seconds.": "Demasiadas cópias, tente novamente dentro de :seconds segundos.",
+    "You must specify either an ID or a path.": "Tem de especificar um ID ou um caminho."
+}

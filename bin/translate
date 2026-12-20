@@ -7,9 +7,10 @@
  *
  * Usage: php bin/translate [<lang> ...]   (default: all locales from admin/i18n/LINGUAS)
  *
- * Themes with an own "lang" directory get the strings used in their views and classes, all other
- * strings (packages, base theme and themes without "lang" directory) are stored in theme/lang.
- * Theme strings already stored in theme/lang stay there and are not added to the theme files.
+ * Each package gets the strings used in its views and classes stored in its own "lang" directory,
+ * except strings already used by one of the packages it depends on (according to composer.json).
+ * Themes without an own "lang" directory store their strings in theme/lang. Theme strings already
+ * stored in theme/lang stay there and are not added to the theme files.
  *
  * Strings translated dynamically, e.g. __( $option['label'] ), can't be found in the code and
  * must be listed in the "persistent-strings.json" file (JSON array) of the "lang" directory.
@@ -64,32 +65,63 @@ function package_strings(string $dir, array $strings): array
 }
 
 
-// Collect the strings of the themes having their own language files
+// Collect the packages and themes with their Pagible dependencies
 $rel = fn($path) => substr($path, strlen($workingPath) + 1);
-$themeDirs = array_map(fn($dir) => dirname($dir), glob($workingPath . '/themes/*/lang', GLOB_ONLYDIR));
-$themes = [];
+$names = $requires = [];
 
-foreach ($themeDirs as $dir) {
-    $dirs = array_map($rel, array_filter([$dir . '/src', $dir . '/views'], 'is_dir'));
-    $themes[$rel($dir)] = package_strings($rel($dir), $dirs ? extract_strings($dirs) : []);
+foreach (glob($workingPath . '/{*,themes/*}/composer.json', GLOB_BRACE) as $file) {
+    $json = read_json($file);
+    $dir = $rel(dirname($file));
+
+    if (str_starts_with($json['name'] ?? '', 'aimeos/pagible-')) {
+        $names[$json['name']] = $dir;
+        $requires[$dir] = array_keys($json['require'] ?? []);
+    }
 }
 
-// All other packages are stored in theme/lang
-$baseDirs = array_filter(
-    glob($workingPath . '/{*,themes/*}/{src,views,resources/views}', GLOB_BRACE | GLOB_ONLYDIR),
-    fn($dir) => !in_array(preg_replace('#/(src|views|resources/views)$#', '', $dir), $themeDirs)
-);
-$base = package_strings('theme', extract_strings(array_map($rel, $baseDirs)));
-$baseExisting = array_keys(read_json($workingPath . '/theme/lang/en.json'));
+$names['aimeos/pagible'] = '.';
+$requires['.'] = array_keys(read_json($workingPath . '/composer.json')['require'] ?? []);
+
+/**
+ * Returns all Pagible packages the given package directory depends on
+ */
+$deps = function(string $dir, array $seen = []) use (&$deps, $names, $requires): array {
+    foreach ($requires[$dir] ?? [] as $name) {
+        if (isset($names[$name]) && !isset($seen[$names[$name]])) {
+            $seen = $deps($names[$name], $seen + [$names[$name] => true]);
+        }
+    }
+    return $seen;
+};
+
+$strings = [];
+
+foreach ($requires as $dir => $list) {
+    $dirs = $dir === '.' ? [] : array_map($rel, glob("$workingPath/$dir/{src,views,resources/views}", GLOB_BRACE | GLOB_ONLYDIR));
+    $strings[$dir] = package_strings($dir, $dirs ? extract_strings($dirs) : []);
+}
+
+// Strings are stored in the package using them unless one of its dependencies uses them too.
+// Themes without an own "lang" directory store their strings in theme/lang.
+$targets = [];
+
+foreach ($strings as $dir => $list) {
+    $inherited = array_merge(...array_values(array_intersect_key($strings, $deps($dir)))) ?: [];
+    $target = str_starts_with($dir, 'themes/') && !is_dir("$workingPath/$dir/lang") ? 'theme' : $dir;
+    $targets[$target] = array_values(array_unique(array_merge($targets[$target] ?? [], array_diff($list, $inherited))));
+}
 
 // Theme strings already stored in theme/lang stay there unless the theme has an own translation
-$used = array_unique(array_merge($base, ...array_values($themes)));
-$targets = ['theme' => array_unique(array_merge($base, array_intersect($baseExisting, $used)))];
+$baseExisting = array_keys(read_json($workingPath . '/theme/lang/en.json'));
 
-foreach ($themes as $dir => $strings) {
-    $own = array_keys(read_json("$workingPath/$dir/lang/en.json"));
-    $targets[$dir] = array_values(array_diff($strings, array_diff($baseExisting, $own)));
+foreach (glob($workingPath . '/themes/*/lang', GLOB_ONLYDIR) as $dir) {
+    $dir = $rel(dirname($dir));
+    $keep = array_intersect($targets[$dir] ?? [], array_diff($baseExisting, array_keys(read_json("$workingPath/$dir/lang/en.json"))));
+    $targets[$dir] = array_values(array_diff($targets[$dir] ?? [], $keep));
+    $targets['theme'] = array_values(array_unique(array_merge($targets['theme'] ?? [], $keep)));
 }
+
+$targets = array_filter($targets, fn($list, $dir) => $dir !== '.' && ($list || is_dir("$workingPath/$dir/lang")), ARRAY_FILTER_USE_BOTH);
 
 
 // Update the language files, existing translations are reused even if they are in another file
@@ -172,6 +204,7 @@ foreach ($languages as $lang) {
             continue;
         }
 
+        is_dir(dirname($files[$dir])) || mkdir(dirname($files[$dir]), 0755, true);
         file_put_contents($files[$dir], json_encode($strings ?: new stdClass, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
     }
 }

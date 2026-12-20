@@ -138,7 +138,7 @@ msgstr "النسبة المئوية"
 
 msgctxt "search ranking"
 msgid "Position"
-msgstr ""
+msgstr "الترتيب"
 
 msgctxt "metrics"
 msgid "Metrics"

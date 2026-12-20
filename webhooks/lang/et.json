@@ -1,0 +1,9 @@
+{
+    "Invalid or disallowed webhook URL.": "Vigane või keelatud webhooki URL.",
+    "Invalid webhook events.": "Vigased webhooki sündmused.",
+    "Invalid webhook name.": "Vigane webhooki nimi.",
+    "Invalid webhook selection.": "Vigane webhooki valik.",
+    "The webhook limit has been reached.": "Webhookide limiit on täis.",
+    "Webhook not found.": "Webhooki ei leitud.",
+    "Webhooks are disabled by the server configuration.": "Webhookid on serveri seadistusega keelatud."
+}
