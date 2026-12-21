@@ -9,6 +9,8 @@ namespace Tests;
 
 use Aimeos\Cms\Commands\CheckSchema;
 use Aimeos\Cms\Schema;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\View;
 
 
 class CheckSchemaTest extends ThemeTestAbstract
@@ -76,6 +78,63 @@ class CheckSchemaTest extends ThemeTestAbstract
             unlink( $dir . '/schema.json' );
             rmdir( $dir . '/public' );
             rmdir( $dir );
+        }
+    }
+
+
+    public function testShared() : void
+    {
+        $dir = sys_get_temp_dir() . '/cms-check-' . uniqid();
+        mkdir( $dir . '/views', 0777, true );
+        mkdir( $dir . '/own', 0777, true );
+        file_put_contents( $dir . '/views/xylophone.blade.php', '' );
+        file_put_contents( $dir . '/own/marimba.blade.php', '' );
+        file_put_contents( $dir . '/schema.json', json_encode( ['content' => [
+            'heading' => ['fields' => ['title' => ['type' => 'string']]],
+            'xylophone' => ['fields' => ['title' => ['type' => 'string']]],
+            'marimba' => ['fields' => ['title' => ['type' => 'string']]],
+        ]] ) );
+
+        try
+        {
+            Schema::register( $dir, 'shared', prefix: false );
+            View::addNamespace( 'cms', $dir . '/views' );
+            View::addNamespace( 'shared', $dir . '/own' );
+
+            $this->artisan( 'cms:schema:check', ['theme' => ['shared']] )
+                ->expectsOutput( 'shared: "marimba" has no view' )
+                ->doesntExpectOutputToContain( '"xylophone" has no view' )
+                ->expectsOutput( 'shared: "heading" is already defined by another schema and ignored' )
+                ->doesntExpectOutputToContain( '"xylophone" is already' )
+                ->assertExitCode( 1 );
+        }
+        finally
+        {
+            File::deleteDirectory( $dir );
+        }
+    }
+
+
+    public function testTypesWithoutPrefix() : void
+    {
+        $dir = sys_get_temp_dir() . '/cms-check-' . uniqid();
+        mkdir( $dir );
+        file_put_contents( $dir . '/schema.json', json_encode( [
+            'types' => ['page' => ['sections' => ['main']]],
+            'config' => ['shared-config' => ['fields' => ['color' => ['type' => 'color']]]],
+        ] ) );
+
+        try
+        {
+            Schema::register( $dir, 'shared', prefix: false );
+
+            $this->artisan( 'cms:schema:check', ['theme' => ['shared']] )
+                ->expectsOutput( 'shared: Page types require a schema registered with prefix' )
+                ->assertExitCode( 1 );
+        }
+        finally
+        {
+            File::deleteDirectory( $dir );
         }
     }
 

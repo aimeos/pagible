@@ -109,6 +109,8 @@ Element types are stored with the schema name as prefix (`app::promo`) and rende
 | `$action` | Return value of the action class or `null` |
 | `$page`, `$theme`, `$nav` | Current page, theme name and navigation of the layout |
 
+Elements shared by several themes are registered without prefix by setting `protected bool $prefix = false;` in the [`ThemeProvider`](#building-a-theme) of the package (or with `Schema::register( $path, 'app', prefix: false )` and `View::addNamespace( 'cms', $path . '/views' )` in an application). Their types have no prefix (`promo`) and each theme renders them with its own view (`<theme>::promo`), otherwise the view of the package in the `cms` namespace is used (`cms::promo`). This way pages keep their content when the theme changes. Schemas without page `types` only add elements and aren't selectable as themes, while themes with page `types` must keep the prefix for their layouts and theme config. The bundled elements and names registered before are kept and `cms:schema:check` warns about them. Don't use the names of bundled elements for the views of such packages, because they can replace the bundled views in the shared `cms` namespace.
+
 ```blade
 <section class="promo">
     <h2>{{ $data->title }}</h2>

@@ -23,6 +23,10 @@ class Theme
     /**
      * Discovers tenant themes from the configured storage disk.
      *
+     * The themes are cached per tenant and memoized for the current request because
+     * Schema::schemas() asks for them e.g. for each rendered content element. With a TTL
+     * of 0, nothing is cached and the disk is scanned for each call.
+     *
      * @return array<string, array<string, mixed>> Discovered themes keyed by name
      */
     public static function discover() : array
@@ -35,7 +39,7 @@ class Theme
 
         $ttl = config( 'cms.theme.ttl', 0 );
 
-        return Cache::remember( 'cms-themes_' . Tenancy::value(), $ttl, function() use ( $diskName ) {
+        return Cache::memo()->remember( 'cms-themes_' . Tenancy::value(), $ttl, function() use ( $diskName ) {
             $themes = [];
             $disk = Storage::disk( $diskName );
 

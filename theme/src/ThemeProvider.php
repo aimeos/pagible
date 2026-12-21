@@ -24,6 +24,15 @@ abstract class ThemeProvider extends Provider
      */
     protected string $name;
 
+    /**
+     * Prefix the element types with the theme name, e.g. "mytheme::promo"
+     *
+     * Without prefix, the elements are shared by all themes like the bundled ones and their
+     * views are added to the "cms" namespace, which is used if the page theme has no own view.
+     * Only for packages without page types, whose layouts and theme config need the prefix.
+     */
+    protected bool $prefix = true;
+
 
     public function boot() : void
     {
@@ -33,8 +42,8 @@ abstract class ThemeProvider extends Provider
 
         $basedir = dirname( (string) ( new \ReflectionClass( static::class ) )->getFileName(), 2 );
 
-        Schema::register( $basedir, $this->name );
-        View::addNamespace( $this->name, $basedir . '/views' );
+        Schema::register( $basedir, $this->name, $this->prefix );
+        View::addNamespace( $this->prefix ? $this->name : 'cms', $basedir . '/views' );
 
         if( is_dir( $basedir . '/lang' ) ) {
             $this->loadJsonTranslationsFrom( $basedir . '/lang' );

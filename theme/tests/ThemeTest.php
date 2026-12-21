@@ -7,6 +7,7 @@
 
 namespace Tests;
 
+use Aimeos\Cms\Hooks;
 use Aimeos\Cms\Requests\ContactRequest;
 use Aimeos\Cms\Schema;
 use Aimeos\Cms\Theme;
@@ -1138,6 +1139,50 @@ class ThemeTest extends ThemeTestAbstract
 	}
 
 
+	public function testRegisterWithoutPrefix()
+	{
+		$path = $this->createTestTheme( 'shared', [
+			'content' => [
+				'xylophone' => ['group' => 'shared', 'fields' => ['title' => ['type' => 'string']]],
+				'heading' => ['group' => 'shared', 'fields' => ['title' => ['type' => 'number']]],
+			],
+		] );
+
+		$core = Schema::get( 'cms' );
+		unset( Hooks::get()->themes['cms'] );
+
+		Schema::register( $path, 'shared', prefix: false );
+		Schema::register( $core['path'], 'cms', prefix: false );
+
+		$schemas = Schema::schemas( section: 'content' );
+
+		$this->assertEquals( 'cms', array_key_first( Schema::all() ) );
+		$this->assertArrayHasKey( 'xylophone', $schemas );
+		$this->assertEquals( 'basic', $schemas['heading']['group'] );
+	}
+
+
+	public function testRegisterProviderWithoutPrefix()
+	{
+		$path = $this->createTestTheme( 'shared-provider', [
+			'content' => ['xylophone' => ['group' => 'shared', 'fields' => []]],
+		] );
+
+		@mkdir( $path . '/src' );
+		file_put_contents( $path . '/views/xylophone.blade.php', 'shared view' );
+		file_put_contents( $path . '/src/SharedProvider.php', '<?php class SharedProvider extends \\Aimeos\\Cms\\ThemeProvider {
+			protected string $name = "shared";
+			protected bool $prefix = false;
+		}' );
+
+		require_once $path . '/src/SharedProvider.php';
+		$this->app->register( \SharedProvider::class );
+
+		$this->assertArrayHasKey( 'xylophone', Schema::schemas( section: 'content' ) );
+		$this->assertEquals( 'shared view', view( 'cms::xylophone' )->render() );
+	}
+
+
 	public function testAll()
 	{
 		$all = Schema::all();
@@ -1171,7 +1216,7 @@ class ThemeTest extends ThemeTestAbstract
             'label' => 'Changed',
             'content' => ['second' => ['fields' => []]],
         ] ) );
-        Cache::forget( 'cms-themes_test' );
+        Cache::memo()->forget( 'cms-themes_test' );
 
         $schemas = Schema::schemas( 'content' );
 
