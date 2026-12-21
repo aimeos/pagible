@@ -71,7 +71,7 @@ class Files
                     throw new Exception( __( 'Unable to create temporary file' ) );
                 }
 
-                $file->ingest( new UploadedFile( $tmp, $filename, $mime, null, true ) );
+                $file->ingest( new UploadedFile( $tmp, $filename, $mime, null, true ) )->measure();
             }, fn() => $file->discard( true ) );
         }
         finally

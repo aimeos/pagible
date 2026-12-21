@@ -51,6 +51,7 @@ return new class extends Migration
             $table->index(['deleted_at', 'tenant_id']);
             $table->index(['latest_id']);
             $table->index(['tenant_id', 'id'], 'cms_files_tenant_id_id_index');
+            $table->index(['tenant_id', 'kbytes']);
         });
     }
 };

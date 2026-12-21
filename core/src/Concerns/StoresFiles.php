@@ -32,10 +32,6 @@ use Aimeos\Cms\Tenancy;
  */
 trait StoresFiles
 {
-    /** @var array<string, int> Bytes of the files stored by this instance by path */
-    protected array $written = [];
-
-
     /**
      * Adds the uploaded file to the storage and returns the path to it
      *
@@ -62,12 +58,10 @@ trait StoresFiles
             }
 
             $stored = $disk->put( $path, $content );
-            $this->written[$path] = strlen( $content );
         }
         else
         {
             $stored = $disk->putFileAs( $dir, $upload, $name );
-            $this->written[$path] = (int) $upload->getSize();
         }
 
         if( !$stored ) {
@@ -353,27 +347,43 @@ trait StoresFiles
 
 
     /**
-     * Updates the KiB of the stored file and its previews, rounded up.
+     * Updates the KiB of all files stored in the directory of the file if they have changed, rounded up.
      *
-     * Remote files aren't counted and files used several times, e.g. the file itself as preview, count once.
-     * The sizes of the files stored by this instance are known, the others are retrieved from the storage.
+     * Includes the stored files of all versions which haven't been pruned yet. Remote files aren't
+     * counted. Lists the directory of the file, which requires the permission to list the files on S3.
+     * Writes the size to the file row only, it doesn't change the versions or the published values.
+     * New files are saved with the size by the caller. Requires the ID, tenant, disk and KiB of the file.
+     * Listing errors are reported and keep the previous size, so storing and deleting files never fails.
      *
-     * @param array<string, int> $known Known bytes by path, the retrieved ones are added
-     * @return int KiB of the stored files
+     * @param int|null $bytes Bytes of the stored files if already known, listed if NULL
+     * @return bool TRUE if the size has been updated, FALSE if it's unchanged or can't be listed
      */
-    public function measure( array &$known = [] ) : int
+    public function measure( ?int $bytes = null ) : bool
     {
-        $storage = null;
-        $bytes = 0;
+        $this->setUniqueIds();
+        $id = (string) $this->id;
+        $tenant = $this->exists ? (string) $this->tenant_id : Tenancy::value();
 
-        foreach( self::paths( [$this] ) as $path )
-        {
-            if( !str_starts_with( $path, 'http' ) ) {
-                $bytes += $known[$path] ??= $this->written[$path] ?? ( $storage ??= $this->storage() )->size( $path );
-            }
+        try {
+            $bytes ??= FileStorage::sizes( $tenant, (string) $this->disk, $id )[strtolower( $id )] ?? 0;
+        } catch( \Throwable $t ) {
+            report( $t );
+            return false;
         }
 
-        return $this->kbytes = (int) ceil( $bytes / 1024 );
+        if( ( $kbytes = (int) ceil( $bytes / 1024 ) ) === $this->kbytes ) {
+            return false;
+        }
+
+        $this->kbytes = $kbytes;
+
+        if( $this->exists )
+        {
+            static::withoutTenancy()->withTrashed()->whereKey( $id )->toBase()->update( ['kbytes' => $kbytes] );
+            $this->syncOriginalAttribute( 'kbytes' );
+        }
+
+        return true;
     }
 
 

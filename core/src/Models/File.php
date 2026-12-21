@@ -63,7 +63,7 @@ class File extends Base
     /** @var list<string> Columns for eager-loading file relations */
     public const SELECT_COLUMNS = [
         'cms_files.id', 'cms_files.tenant_id', 'cms_files.latest_id', 'disk', 'name', 'tag', 'mime', 'path',
-        'previews', 'kbytes', 'description', 'transcription', 'created_at',
+        'previews', 'description', 'transcription', 'created_at',
     ];
 
 
@@ -128,7 +128,6 @@ class File extends Base
         'path',
         'tag',
         'previews',
-        'kbytes',
         'description',
         'transcription',
     ];
@@ -314,6 +313,19 @@ class File extends Base
 
 
     /**
+     * Returns the KiB of the stored files of the current tenant for checking the storage quota.
+     *
+     * Includes trashed files and the files of older versions which haven't been pruned yet.
+     *
+     * @return int KiB of all stored files
+     */
+    public static function usage() : int
+    {
+        return (int) static::withTrashed()->sum( 'kbytes' );
+    }
+
+
+    /**
      * Interact with the "description" property.
      *
      * @return Attribute<mixed, mixed> Eloquent attribute for the "description" property
@@ -413,7 +425,6 @@ class File extends Base
             'previews' => (array) $version->data->previews,
             'path' => $version->data->path,
             'mime' => $version->data->mime,
-            'kbytes' => (int) ( $version->data->kbytes ?? 0 ),
         ];
     }
 

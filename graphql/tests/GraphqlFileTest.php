@@ -54,7 +54,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
             'versions' => $file->versions->map( fn( $item ) => ['published' => $item->published] )->all(),
             'created_at' => (string) $file->created_at,
             'updated_at' => (string) $file->updated_at,
-        ] + collect($file->getAttributes())->except(['tenant_id', 'latest_id'])->all();
+        ] + collect($file->getAttributes())->except(['tenant_id', 'latest_id', 'kbytes'])->all();
 
         $this->expectsDatabaseQueryCount(5);
 
@@ -68,7 +68,6 @@ class GraphqlFileTest extends GraphqlTestAbstract
                 tag
                 path
                 previews
-                kbytes
                 description
                 transcription
                 editor
@@ -113,7 +112,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                 'byversions_count' => $file->byversions()->count(),
                 'created_at' => (string) $file->created_at,
                 'updated_at' => (string) $file->updated_at,
-            ] + collect($file->getAttributes())->except(['tenant_id', 'latest_id'])->all();
+            ] + collect($file->getAttributes())->except(['tenant_id', 'latest_id', 'kbytes'])->all();
         } )->all();
 
         $this->expectsDatabaseQueryCount(3);
@@ -130,7 +129,6 @@ class GraphqlFileTest extends GraphqlTestAbstract
                     tag
                     path
                     previews
-                    kbytes
                     description
                     transcription
                     editor
@@ -558,7 +556,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
 
         // settings are cached and not loaded by each request
         \Aimeos\Cms\Settings::get( 'cms.navdepth' );
-        $this->expectsDatabaseQueryCount( 10 );
+        $this->expectsDatabaseQueryCount( 11 );
 
         $response = $this->actingAs($this->user)->multipartGraphQL([
             'query' => '
@@ -609,7 +607,6 @@ class GraphqlFileTest extends GraphqlTestAbstract
             'tag' => '0193f5a2-7c1e-7b3a-9f4d-2c8e6a1b5d70',
             'path' => $file->path,
             'previews' => (array) ( $file->latest?->data?->previews ?? [] ),
-            'kbytes' => $file->latest?->data?->kbytes,
             'scheduled' => 0,
         ];
 

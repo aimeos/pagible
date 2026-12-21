@@ -188,7 +188,6 @@ trait FilePreviews
             throw new Exception( __( 'Unable to store preview ":path"', ['path' => $path] ) );
         }
 
-        $this->written[$path] = strlen( $content );
         $widths = array_filter( array_column( config( 'cms.image.preview-sizes', [[]] ), 'width' ) );
 
         $this->mime = 'image/svg+xml';
@@ -296,13 +295,9 @@ trait FilePreviews
 
                 $path = $this->dir() . '/' . $this->filename( $filename, $ext, implode( '-', $names ) );
 
-                $encoded = $image->encodeByExtension( $ext, quality: $quality );
-
-                if( !$disk->put( $path, $encoded->toFilePointer() ) ) {
+                if( !$disk->put( $path, $image->encodeByExtension( $ext, quality: $quality )->toFilePointer() ) ) {
                     throw new Exception( __( 'Unable to store preview ":path"', ['path' => $path] ) );
                 }
-
-                $this->written[$path] = $encoded->size();
 
                 $map[$width] = $created[] = $path;
             }

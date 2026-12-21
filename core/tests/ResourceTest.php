@@ -612,8 +612,7 @@ class ResourceTest extends CoreTestAbstract
                 File::withoutTenancy()->whereKey( $file->id )->update( ['disk' => 'private'] );
                 return $stream;
             } );
-        $storage->shouldReceive( 'size' )->once()->with( $path )->andReturn( 17 );
-        Storage::shouldReceive( 'disk' )->twice()->with( 'race-public' )->andReturn( $storage );
+        Storage::shouldReceive( 'disk' )->once()->with( 'race-public' )->andReturn( $storage );
 
         try {
             FileResource::save( $file->id, ['path' => $path], $this->user );
@@ -2703,7 +2702,8 @@ class ResourceTest extends CoreTestAbstract
         DB::enableQueryLog();
         ( new DeleteFilePaths( 'test', $paths ) )->handle();
 
-        $this->assertLessThanOrEqual( 2, count( DB::getQueryLog() ) );
+        // two queries for the referenced paths and one size update for each existing file
+        $this->assertLessThanOrEqual( 4, count( DB::getQueryLog() ) );
         $storage->assertExists( $kept );
         $storage->assertMissing( array_values( array_diff( $paths, $kept ) ) );
     }
@@ -2811,7 +2811,8 @@ class ResourceTest extends CoreTestAbstract
             'name' => 'current.bin', 'path' => $current, 'editor' => 'test',
         ] );
 
-        $this->expectsDatabaseQueryCount( 2 );
+        // two queries for the referenced paths, one for updating the size of the file
+        $this->expectsDatabaseQueryCount( 3 );
 
         ( new DeleteFilePaths( 'test', [$current, $orphan] ) )->handle();
 
