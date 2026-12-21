@@ -4,7 +4,7 @@
 import { mdiPlayCircle } from '@mdi/js'
 import { VueDraggable } from 'vue-draggable-plus'
 import { revokeBlob } from '../files'
-import { moveStep, DRAG_ANIMATION } from '../utils'
+import { moveStep, DRAG_ANIMATION, DRAG_DELAY } from '../utils'
 import FileField, { components, profiles, useFileField } from '../filefield'
 
 /**
@@ -30,7 +30,7 @@ export default {
   },
 
   setup() {
-    return { ...useFileField(), DRAG_ANIMATION, mdiPlayCircle }
+    return { ...useFileField(), DRAG_ANIMATION, DRAG_DELAY, mdiPlayCircle }
   },
 
   data() {
@@ -345,6 +345,8 @@ export default {
     :group="group"
     class="images"
     :animation="DRAG_ANIMATION"
+    :delay="DRAG_DELAY"
+    :delayOnTouchOnly="true"
   >
     <div
       v-for="(item, idx) in images"
