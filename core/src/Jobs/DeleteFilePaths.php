@@ -129,7 +129,7 @@ class DeleteFilePaths implements ShouldQueue
      *
      * @param non-empty-list<string> $paths Unreferenced paths
      */
-    private function delete( array $paths ): void
+    protected function delete( array $paths ): void
     {
         foreach( ['public', 'private'] as $disk ) {
             FileStorage::disk( $disk )->delete( $paths );
