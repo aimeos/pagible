@@ -164,7 +164,7 @@ class DeleteFilePaths implements ShouldQueue
      *
      * @return array<string, array<string, bool>> Paths as keys by lower case file ID
      */
-    private function owners(): array
+    protected function owners(): array
     {
         $owners = [];
 
