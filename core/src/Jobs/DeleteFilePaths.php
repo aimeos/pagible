@@ -42,7 +42,10 @@ class DeleteFilePaths implements ShouldQueue
 
             if( $paths = $this->unused( $owners, $files ) ) {
                 $this->delete( $paths );
-                return $files;
+
+                // only the files whose paths were deleted use less storage
+                $ids = array_flip( array_map( fn( $path ) => strtolower( (string) FileStorage::owner( $this->tenant, $path ) ), $paths ) );
+                return $files->filter( fn( $file ) => isset( $ids[strtolower( (string) $file->id )] ) );
             }
         } );
 

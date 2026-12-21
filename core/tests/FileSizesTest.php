@@ -124,6 +124,25 @@ class FileSizesTest extends CoreTestAbstract
     }
 
 
+    public function testDeletePathsMeasuresOnlyTheirFiles(): void
+    {
+        $file = $this->file();
+        $other = $this->file();
+        $path = $file->dir() . '/unused.jpg';
+
+        Storage::disk( 'sizes-public' )->put( $path, str_repeat( 'x', 3000 ) );
+        File::whereKey( $file->id )->toBase()->update( ['kbytes' => $file->kbytes + 3] );
+        File::whereKey( $other->id )->toBase()->update( ['kbytes' => $other->kbytes + 3] );
+
+        // the used path of the other file is kept and its size isn't measured again
+        ( new DeleteFilePaths( 'test', [$path, $other->path] ) )->handle();
+        $this->assertFalse( Storage::disk( 'sizes-public' )->exists( $path ) );
+        $this->assertTrue( Storage::disk( 'sizes-public' )->exists( $other->path ) );
+        $this->assertSame( $file->kbytes, File::findOrFail( $file->id )->kbytes );
+        $this->assertSame( $other->kbytes + 3, File::findOrFail( $other->id )->kbytes );
+    }
+
+
     public function testPreviewsCommand(): void
     {
         $file = $this->file();
