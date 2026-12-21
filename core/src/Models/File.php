@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  * @property string $tag
  * @property string|null $path
  * @property mixed $previews
+ * @property int $kbytes
  * @property \stdClass $description
  * @property \stdClass $transcription
  * @property string $editor
@@ -80,6 +81,7 @@ class File extends Base
         'tag' => '',
         'path' => '',
         'previews' => '{}',
+        'kbytes' => 0,
         'description' => '{}',
         'transcription' => '{}',
         'editor' => '',
@@ -95,6 +97,7 @@ class File extends Base
         'name' => AsString::class,
         'tag' => AsString::class,
         'previews' => 'object',
+        'kbytes' => 'integer',
         'description' => 'object',
         'transcription' => 'object',
     ];
@@ -306,6 +309,19 @@ class File extends Base
     public function toSearchableArray(): array
     {
         return $this->searchableVersion( ['name', 'tag', 'mime', 'description', 'transcription', 'deleted_at', 'latest_id'], ['mime', 'tag'] );
+    }
+
+
+    /**
+     * Returns the KiB of the stored files of the current tenant for checking the storage quota.
+     *
+     * Includes trashed files and the files of older versions which haven't been pruned yet.
+     *
+     * @return int KiB of all stored files
+     */
+    public static function usage() : int
+    {
+        return (int) static::withTrashed()->sum( 'kbytes' );
     }
 
 

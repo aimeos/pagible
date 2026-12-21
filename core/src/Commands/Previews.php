@@ -364,7 +364,7 @@ class Previews extends Command
      */
     protected function source( string $id ) : array
     {
-        $file = File::withTrashed()->select( 'id', 'disk', 'mime', 'name', 'path', 'previews', 'latest_id' )->find( $id );
+        $file = File::withTrashed()->select( 'id', 'tenant_id', 'disk', 'mime', 'name', 'path', 'previews', 'kbytes', 'latest_id' )->find( $id );
 
         if( !$file ) {
             return ['file' => null, 'version' => null, 'item' => null];
@@ -461,6 +461,10 @@ class Previews extends Command
             if( !$updated ) {
                 $disk->delete( $created );
             }
+        }
+
+        if( $updated ) {
+            $source['file']?->measure();
         }
 
         return ['updated' => $updated, 'skipped' => $map !== null && !$updated];

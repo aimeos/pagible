@@ -89,6 +89,12 @@ IDs externally when both copies must coexist.
 
 After restoring the data, the command rebuilds the page tree and the search index and flushes the application's default cache store (`Cache::flush()`). This isn't limited to the restored tenant: it clears the cache of all tenants and also removes sessions and rate limits stored in that cache. If sessions use the cache, configure a separate cache store for them (`SESSION_STORE`). `--media-only` skips these steps.
 
+Backups created before the file sizes were stored restore their files with a size of 0, and `--media-only` keeps the stored sizes. Update the sizes of the restored tenant afterwards:
+
+```bash
+php artisan cms:sizes --tenant=ID
+```
+
 If `aimeos/pagible-cdn` is installed, purge the CDN caches after restoring:
 
 ```bash

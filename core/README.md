@@ -188,6 +188,22 @@ php artisan cms:previews [--tenant=ID] [--id=ID]... [--force]
 
 If the command is stopped, run it again to update the remaining files. Only one instance runs at a time. Files changed while the command is running are skipped and updated by the next run. Skipped and failed files are logged as `cms.previews` warnings, failures make the command fail. If tenants are managed by stancl/tenancy, use `php artisan tenants:run cms:previews` to process all tenants.
 
+### cms:sizes
+
+Updates the sizes of the stored files in the `kbytes` column of the files. The size is the KiB of all files in the storage directory of a file, rounded up, including the files of older versions until they are pruned. Remote files aren't counted. The size is updated whenever files are stored or deleted (listing errors are logged and keep the previous size), so run the command once after upgrading to fill in the sizes of the existing files. It can be run again any time, e.g. after files have been changed directly in the storage. The storage directory of each tenant is listed once per disk and the directories of files saved meanwhile are listed again. Previews or old versions removed while the command runs may need another run. On S3 compatible storages, listing the files requires the `s3:ListBucket` permission. The directory of the default (empty) tenant contains the directories of the other tenants, so updating the default tenant lists the files of all tenants.
+
+`File::usage()` returns the KiB used by all files of the current tenant, including trashed files and the files of older versions, e.g. to check a storage quota.
+
+```bash
+php artisan cms:sizes [--tenant=ID]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--tenant=ID` | Only update files of this tenant (`--tenant=` for the default, empty tenant); all tenants if omitted |
+
+Tenants whose storage can't be listed are reported and make the command fail, the other tenants are updated. If tenants are managed by stancl/tenancy, use `php artisan tenants:run cms:sizes` to process all tenants.
+
 ## Permissions
 
 The CMS permissions of a user are stored as list of roles, permissions and deny entries in the `cmsperms` column of the user, e.g. assigned by the [cms:user](#cmsuser) command. Permissions are named `group:action`:

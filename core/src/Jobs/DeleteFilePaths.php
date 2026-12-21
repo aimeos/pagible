@@ -12,6 +12,7 @@ use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\Version;
 use Aimeos\Cms\FileStorage;
 use Illuminate\Bus\Queueable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 
@@ -35,33 +36,57 @@ class DeleteFilePaths implements ShouldQueue
 
     public function handle(): void
     {
-        FileStorage::storageLock( $this->tenant, fn() => $this->delete( $this->unused() ) );
+        $files = FileStorage::storageLock( $this->tenant, function() {
+            $owners = $this->owners();
+            $files = $this->files( array_keys( $owners ) );
+
+            if( $paths = $this->unused( $owners, $files ) ) {
+                $this->delete( $paths );
+                return $files;
+            }
+        } );
+
+        // measured outside the lock to not block other storage changes, unchanged sizes aren't written
+        $files?->each( fn( $file ) => $file->measure() );
+    }
+
+
+    /**
+     * Returns the files owning the paths.
+     *
+     * @param list<string> $ids File IDs
+     * @return Collection<int, File> Files of the tenant
+     */
+    protected function files( array $ids ): Collection
+    {
+        if( !$ids ) {
+            return new Collection();
+        }
+
+        return File::withoutTenancy()->withTrashed()->select( 'id', 'tenant_id', 'disk', 'path', 'previews', 'kbytes' )
+            ->where( 'tenant_id', $this->tenant )
+            ->whereIn( 'id', $ids )
+            ->get();
     }
 
 
     /**
      * Returns the valid paths which aren't referenced by their file or its versions.
      *
-     * Uses one query for all files and one for their versions.
+     * Uses one query for the versions of the files.
      *
+     * @param array<string, array<string, bool>> $owners Candidate paths as keys by lower case file ID
+     * @param Collection<int, File> $files Files owning the paths
      * @return list<string> Unreferenced paths
      */
-    protected function unused(): array
+    protected function unused( array $owners, Collection $files ): array
     {
-        if( !( $owners = $this->owners() ) ) {
-            return [];
-        }
-
-        $files = File::withoutTenancy()->withTrashed()->select( 'id', 'path', 'previews' )
-            ->where( 'tenant_id', $this->tenant )
-            ->whereIn( 'id', array_keys( $owners ) )
-            ->get();
-
         $pending = [];
 
         foreach( $files as $file )
         {
-            if( $this->forget( $owners[$id = (string) $file->id], $file ) ) {
+            // SQL Server returns upper case UUIDs
+            if( $this->forget( $owners[$id = strtolower( (string) $file->id )], $file ) ) {
                 unset( $owners[$id] );
             } else {
                 $pending[$id] = true;
@@ -77,7 +102,7 @@ class DeleteFilePaths implements ShouldQueue
 
         foreach( $versions as $version )
         {
-            $id = (string) $version->versionable_id;
+            $id = strtolower( (string) $version->versionable_id );
 
             if( isset( $pending[$id] ) && $this->forget( $owners[$id], $version->data ?? null ) )
             {
@@ -102,18 +127,15 @@ class DeleteFilePaths implements ShouldQueue
     /**
      * Deletes the paths from both storage disks.
      *
-     * @param list<string> $paths Unreferenced paths
+     * @param non-empty-list<string> $paths Unreferenced paths
      */
     private function delete( array $paths ): void
     {
-        if( $paths )
-        {
-            foreach( ['public', 'private'] as $disk ) {
-                FileStorage::disk( $disk )->delete( $paths );
-            }
-
-            FilesRemoved::dispatch( $this->tenant, $paths );
+        foreach( ['public', 'private'] as $disk ) {
+            FileStorage::disk( $disk )->delete( $paths );
         }
+
+        FilesRemoved::dispatch( $this->tenant, $paths );
     }
 
 
@@ -140,7 +162,7 @@ class DeleteFilePaths implements ShouldQueue
     /**
      * Returns the valid paths grouped by the ID of the file owning them.
      *
-     * @return array<string, array<string, bool>> Paths as keys by file ID
+     * @return array<string, array<string, bool>> Paths as keys by lower case file ID
      */
     private function owners(): array
     {
@@ -150,7 +172,7 @@ class DeleteFilePaths implements ShouldQueue
         {
             if( ( $path = FileStorage::normalizePath( $path, $this->tenant ) ) !== null
                 && ( $owner = FileStorage::owner( $this->tenant, $path ) ) !== null ) {
-                $owners[$owner][$path] = true;
+                $owners[strtolower( $owner )][$path] = true;
             }
         }
 

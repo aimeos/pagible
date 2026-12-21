@@ -96,6 +96,8 @@ class Files
 
         try
         {
+            // the directory of the new file only contains the files stored by this request
+            $file->measure();
             Validation::limits( File::class, $file->only( ['lang', 'mime', 'name', 'path', 'tag'] ) );
 
             $result = File::locked( function() use ( $file, $editor ) {
@@ -252,6 +254,11 @@ class Files
                 'previews' => $stored['previews'] ?? [],
             ] )->discard( true );
             throw $t;
+        }
+
+        // measured after the commit so the files stored by this request are included
+        if( $stored['prepared'] ) {
+            $file->measure();
         }
 
         $file->announce( Action::Saved, $editor );

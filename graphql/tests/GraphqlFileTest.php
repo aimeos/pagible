@@ -54,7 +54,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
             'versions' => $file->versions->map( fn( $item ) => ['published' => $item->published] )->all(),
             'created_at' => (string) $file->created_at,
             'updated_at' => (string) $file->updated_at,
-        ] + collect($file->getAttributes())->except(['tenant_id', 'latest_id'])->all();
+        ] + collect($file->getAttributes())->except(['tenant_id', 'latest_id', 'kbytes'])->all();
 
         $this->expectsDatabaseQueryCount(5);
 
@@ -112,7 +112,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                 'byversions_count' => $file->byversions()->count(),
                 'created_at' => (string) $file->created_at,
                 'updated_at' => (string) $file->updated_at,
-            ] + collect($file->getAttributes())->except(['tenant_id', 'latest_id'])->all();
+            ] + collect($file->getAttributes())->except(['tenant_id', 'latest_id', 'kbytes'])->all();
         } )->all();
 
         $this->expectsDatabaseQueryCount(3);
@@ -556,7 +556,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
 
         // settings are cached and not loaded by each request
         \Aimeos\Cms\Settings::get( 'cms.navdepth' );
-        $this->expectsDatabaseQueryCount( 10 );
+        $this->expectsDatabaseQueryCount( 11 );
 
         $response = $this->actingAs($this->user)->multipartGraphQL([
             'query' => '

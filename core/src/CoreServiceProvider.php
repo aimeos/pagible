@@ -20,6 +20,7 @@ use Illuminate\Support\ServiceProvider as Provider;
 use Aimeos\Cms\Commands\InstallCore;
 use Aimeos\Cms\Commands\Previews;
 use Aimeos\Cms\Commands\Publish;
+use Aimeos\Cms\Commands\Sizes;
 use Aimeos\Cms\Commands\User;
 use Aimeos\Cms\Contracts\SearchesFields;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -151,6 +152,7 @@ class CoreServiceProvider extends Provider
             $this->commands( [
                 InstallCore::class,
                 Previews::class,
+                Sizes::class,
                 Publish::class,
                 User::class,
             ] );

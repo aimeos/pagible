@@ -347,6 +347,47 @@ trait StoresFiles
 
 
     /**
+     * Updates the KiB of all files stored in the directory of the file if they have changed, rounded up.
+     *
+     * Includes the stored files of all versions which haven't been pruned yet. Remote files aren't
+     * counted. Lists the directory of the file, which requires the permission to list the files on S3.
+     * Writes the size to the file row only, it doesn't change the versions or the published values.
+     * New files are saved with the size by the caller. Requires the ID, tenant, disk and KiB of the file.
+     * Listing errors are reported and keep the previous size, so storing and deleting files never fails.
+     *
+     * @param int|null $bytes Bytes of the stored files if already known, listed if NULL
+     * @return bool TRUE if the size has been updated, FALSE if it's unchanged or can't be listed
+     */
+    public function measure( ?int $bytes = null ) : bool
+    {
+        $this->setUniqueIds();
+        $id = (string) $this->id;
+        $tenant = $this->exists ? (string) $this->tenant_id : Tenancy::value();
+
+        try {
+            $bytes ??= FileStorage::sizes( $tenant, (string) $this->disk, $id )[strtolower( $id )] ?? 0;
+        } catch( \Throwable $t ) {
+            report( $t );
+            return false;
+        }
+
+        if( ( $kbytes = (int) ceil( $bytes / 1024 ) ) === $this->kbytes ) {
+            return false;
+        }
+
+        $this->kbytes = $kbytes;
+
+        if( $this->exists )
+        {
+            static::withoutTenancy()->withTrashed()->whereKey( $id )->toBase()->update( ['kbytes' => $kbytes] );
+            $this->syncOriginalAttribute( 'kbytes' );
+        }
+
+        return true;
+    }
+
+
+    /**
      * Moves the current and historical managed paths to another logical disk.
      *
      * The caller must hold the tenant storage lock.

@@ -11,6 +11,7 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use League\Flysystem\FileAttributes;
 
 
 /**
@@ -117,6 +118,46 @@ class FileStorage
         }
 
         return explode( '/', substr( $path, strlen( self::prefix( $tenant ) ) ), 2 )[0];
+    }
+
+    /**
+     * Returns the bytes of the files stored in the directories of the tenant or of one file by file ID.
+     *
+     * Uses one listing request per 1000 files on S3, which requires the permission to list the files.
+     * For the default tenant, the directories of all tenants are listed because its prefix contains them.
+     * Their paths have no owner or the tenant ID as owner, which never matches a file ID.
+     *
+     * @param string $tenant Tenant ID
+     * @param string $disk Logical disk, either "public" or "private"
+     * @param string|null $id File ID to list only the directory of this file
+     * @return array<string, int> Bytes by lower case file ID
+     */
+    public static function sizes( string $tenant, string $disk, ?string $id = null ) : array
+    {
+        $sizes = $seen = [];
+        // SQL Server returns upper case UUIDs, so the files of one file can be stored in two directories
+        $dirs = $id !== null ? array_unique( [strtolower( $id ), $id] ) : [''];
+
+        foreach( $dirs as $dir )
+        {
+            foreach( self::disk( $disk )->getDriver()->listContents( self::prefix( $tenant ) . $dir, true ) as $item )
+            {
+                // case-insensitive storages return the same files for both directories in the requested case
+                if( !$item instanceof FileAttributes || isset( $seen[$key = strtolower( $path = $item->path() )] ) ) {
+                    continue;
+                }
+
+                if( count( $dirs ) > 1 ) {
+                    $seen[$key] = true;
+                }
+
+                if( $owner = self::owner( $tenant, $path ) ) {
+                    $sizes[$owner = strtolower( $owner )] = ( $sizes[$owner] ?? 0 ) + (int) $item->fileSize();
+                }
+            }
+        }
+
+        return $sizes;
     }
 
     /**

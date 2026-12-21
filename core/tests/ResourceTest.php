@@ -2702,7 +2702,8 @@ class ResourceTest extends CoreTestAbstract
         DB::enableQueryLog();
         ( new DeleteFilePaths( 'test', $paths ) )->handle();
 
-        $this->assertLessThanOrEqual( 2, count( DB::getQueryLog() ) );
+        // two queries for the referenced paths and one size update for each existing file
+        $this->assertLessThanOrEqual( 4, count( DB::getQueryLog() ) );
         $storage->assertExists( $kept );
         $storage->assertMissing( array_values( array_diff( $paths, $kept ) ) );
     }
@@ -2810,7 +2811,8 @@ class ResourceTest extends CoreTestAbstract
             'name' => 'current.bin', 'path' => $current, 'editor' => 'test',
         ] );
 
-        $this->expectsDatabaseQueryCount( 2 );
+        // two queries for the referenced paths, one for updating the size of the file
+        $this->expectsDatabaseQueryCount( 3 );
 
         ( new DeleteFilePaths( 'test', [$current, $orphan] ) )->handle();
 
