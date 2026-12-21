@@ -25,7 +25,7 @@ class ThemeServiceProvider extends Provider
         Utils::limit( 'cms-search', 60, false );
         Utils::limit( 'cms-sitemap', 10, false );
         Schema::source( fn() => Theme::discover() );
-        Schema::register( $basedir, 'cms' );
+        Schema::register( $basedir, 'cms', prefix: false );
 
         View::addNamespace( 'cms', $basedir . '/views' );
 

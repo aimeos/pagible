@@ -58,7 +58,7 @@ class CheckSchema extends Command
                 $this->error( $theme . ': ' . $error );
             }
 
-            foreach( $this->warnings( $data ) as $warning ) {
+            foreach( [...$this->clashes( $data ), ...$this->warnings( $data )] as $warning ) {
                 $this->warn( $theme . ': ' . $warning );
             }
         }
@@ -97,6 +97,35 @@ class CheckSchema extends Command
 
 
     /**
+     * Returns warnings for the keys of a theme which another schema defines before.
+     *
+     * Only the first registered schema of a key is used, e.g. if a schema registered without
+     * prefix uses the name of a bundled element.
+     *
+     * @param array<string, mixed> $data Theme data
+     * @return array<int, string> Warning messages
+     */
+    protected function clashes( array $data ) : array
+    {
+        $warnings = [];
+
+        foreach( Schema::SECTIONS as $section )
+        {
+            $schemas = Schema::schemas( $section );
+
+            foreach( (array) ( $data[$section] ?? [] ) as $key => $schema )
+            {
+                if( ( $schemas[$key] ?? $schema ) !== $schema ) {
+                    $warnings[] = sprintf( '"%s" is already defined by another schema and ignored', $key );
+                }
+            }
+        }
+
+        return $warnings;
+    }
+
+
+    /**
      * Returns the errors of all schemas of a theme.
      *
      * @param array<string, mixed> $data Theme data
@@ -105,8 +134,14 @@ class CheckSchema extends Command
     protected function errors( string $theme, array $data ) : array
     {
         $errors = [];
+        $keys = array_merge( ...array_map( fn( $section ) => array_keys( (array) ( $data[$section] ?? [] ) ), Schema::SECTIONS ) );
 
-        foreach( ['content', 'meta', 'config'] as $section )
+        // layouts and theme config of page types need the theme name as prefix
+        if( $theme !== 'cms' && !empty( $data['types'] ) && array_filter( $keys, fn( $key ) => !str_contains( (string) $key, '::' ) ) ) {
+            $errors[] = 'Page types require a schema registered with prefix';
+        }
+
+        foreach( Schema::SECTIONS as $section )
         {
             foreach( (array) ( $data[$section] ?? [] ) as $key => $schema )
             {
@@ -118,7 +153,7 @@ class CheckSchema extends Command
                 }
 
                 // themes from the storage disk resolve their views at runtime
-                if( $section !== 'config' && isset( $data['path'] ) && !$this->view( $theme, $key ) ) {
+                if( $section !== 'config' && isset( $data['path'] ) && !$this->view( $key ) ) {
                     $errors[] = sprintf( '"%s" has no view', $key );
                 }
             }
@@ -222,9 +257,9 @@ class CheckSchema extends Command
     /**
      * Tests if one of the views Theme::names() resolves for the schema exists.
      */
-    protected function view( string $theme, string $key ) : bool
+    protected function view( string $key ) : bool
     {
-        $names = Theme::names( new PageView( ['theme' => $theme] ), (object) ['type' => $key] );
+        $names = Theme::names( new PageView( ['theme' => 'cms'] ), (object) ['type' => $key] );
 
         return collect( $names )->contains( fn( $name ) => View::exists( $name ) );
     }

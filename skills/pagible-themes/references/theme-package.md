@@ -59,7 +59,7 @@ class MythemeServiceProvider extends ThemeProvider
 }
 ```
 
-`$name` must match `[a-z0-9_-]+`. It is used as schema name, view namespace (`mytheme::`) and asset directory (`public/vendor/cms/mytheme/`). `ThemeProvider` registers the schema, views, `lang/` translations and the admin catalog in `public/i18n/` and publishes `public/` with the `cms-theme` tag. To register more services, override `boot()` and call `parent::boot()`.
+`$name` must match `[a-z0-9_-]+`. It is used as schema name, view namespace (`mytheme::`) and asset directory (`public/vendor/cms/mytheme/`). `ThemeProvider` registers the schema, views, `lang/` translations and the admin catalog in `public/i18n/` and publishes `public/` with the `cms-theme` tag. Packages that only add elements shared by all themes set `protected bool $prefix = false;`: their element types have no prefix and their views are added to the `cms` namespace. To register more services, override `boot()` and call `parent::boot()`.
 
 ## schema.json of a theme
 

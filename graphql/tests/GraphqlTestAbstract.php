@@ -28,7 +28,7 @@ abstract class GraphqlTestAbstract extends CmsTestAbstract
 		$app['config']->set( 'lighthouse.namespaces.mutations', ['Aimeos\\Cms\\GraphQL\\Mutations'] );
 		$app['config']->set( 'lighthouse.namespaces.directives', ['Aimeos\\Cms\\GraphQL\\Directives'] );
 
-		\Aimeos\Cms\Schema::register( dirname( __DIR__, 2 ) . '/theme', 'cms' );
+		\Aimeos\Cms\Schema::register( dirname( __DIR__, 2 ) . '/theme', 'cms', prefix: false );
 	}
 
 

@@ -58,9 +58,10 @@ export const useSchemaStore = defineStore('schema', {
         }))
 
         for (const theme of list) {
-          for (const key in theme.content) content[key] = markRaw(theme.content[key])
-          for (const key in theme.meta) meta[key] = markRaw(theme.meta[key])
-          for (const key in theme.config) config[key] = markRaw(theme.config[key])
+          // first definition wins like in Schema::schemas(), the core theme is sent first
+          for (const key in theme.content) content[key] ??= markRaw(theme.content[key])
+          for (const key in theme.meta) meta[key] ??= markRaw(theme.meta[key])
+          for (const key in theme.config) config[key] ??= markRaw(theme.config[key])
         }
 
         this.themes = Object.freeze(Object.fromEntries(list.map(t => [t.name, t])))

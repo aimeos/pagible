@@ -49,7 +49,7 @@ Section names are rendered by the page type layout (`$content['main']`, `$conten
 | `icon` | Inline 24x24 SVG using `fill="currentColor"` (e.g. Material Design Icons) |
 | `fields` | Field definitions keyed by the property name in `$data` |
 
-Element types are stored with the schema name as prefix (`app::promo`). The bundled elements have no prefix (`hero`, `cards`).
+Element types are stored with the schema name as prefix (`app::promo`). The bundled elements have no prefix (`hero`, `cards`). Elements shared by several themes are registered by a `ThemeProvider` with `protected bool $prefix = false;` (in an application: `Schema::register( $path, 'app', prefix: false )` and `View::addNamespace( 'cms', $path . '/views' )`): their types have no prefix either and each theme renders them with its own view (`<theme>::promo`), falling back to the package view added to the `cms` namespace (`cms::promo`). Names registered before are kept, `cms:schema:check` warns about them. Never name the views of such packages like bundled elements (e.g. `heading.blade.php`), as they can replace the bundled views in the shared `cms` namespace. Themes with page `types` must keep the prefix.
 
 ## Field types
 

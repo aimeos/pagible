@@ -13,6 +13,12 @@ namespace Aimeos\Cms;
 class Schema
 {
     /**
+     * Schema sections whose keys are element, meta and config types
+     */
+    public const SECTIONS = ['content', 'meta', 'config'];
+
+
+    /**
      * Returns the action handler of a content element type.
      *
      * The handler is only taken from the trusted schema and must never be read from the
@@ -30,13 +36,14 @@ class Schema
 
 
     /**
-     * Returns all registered and discovered themes merged.
+     * Returns all registered and discovered themes merged with the core theme first.
      *
      * @return array<string, array<string, mixed>> All available themes
      */
     public static function all() : array
     {
-        return array_merge( self::loaded(), Hooks::get()->themes );
+        $all = array_merge( self::loaded(), Hooks::get()->themes );
+        return array_intersect_key( $all, ['cms' => true] ) + $all;
     }
 
 
@@ -70,15 +77,19 @@ class Schema
     /**
      * Registers a theme from a given path.
      *
+     * Without prefix, the content elements of the schema are shared by all themes like the
+     * core elements and rendered by the views of the page theme or the "cms" namespace.
+     *
      * @param string $path Base path of the theme
      * @param string $name Theme identifier
+     * @param bool $prefix Prefix the schema keys with the theme name, e.g. "app::promo"
      */
-    public static function register( string $path, string $name ) : void
+    public static function register( string $path, string $name, bool $prefix = true ) : void
     {
         $data = self::meta( $path );
         $data['path'] = $path;
 
-        if( $name !== 'cms' ) {
+        if( $prefix ) {
             $data = self::prefix( $data, $name );
         }
 
@@ -89,7 +100,8 @@ class Schema
     /**
      * Returns the flattened schemas of one section across all themes.
      *
-     * Core keys are un-prefixed, non-core keys are prefixed with "{name}::".
+     * Core keys and keys of schemas registered without prefix are un-prefixed, other keys are
+     * prefixed with "{name}::". The first schema of a key wins and the core schemas come first.
      *
      * @param string $section Schema section (content, meta, config)
      * @return array<string, mixed> Flattened schemas
@@ -210,7 +222,7 @@ class Schema
 
 
     /**
-     * Prefixes schema keys with the theme name for non-core themes.
+     * Prefixes schema keys with the theme name.
      *
      * @param array<string, mixed> $data Theme data
      * @param string $name Theme name
@@ -218,7 +230,7 @@ class Schema
      */
     private static function prefix( array $data, string $name ) : array
     {
-        foreach( ['content', 'meta', 'config'] as $section )
+        foreach( self::SECTIONS as $section )
         {
             if( !empty( $data[$section] ) ) {
                 $data[$section] = array_combine( array_map( fn( $key ) => $name . '::' . $key, array_keys( $data[$section] ) ), $data[$section] );
