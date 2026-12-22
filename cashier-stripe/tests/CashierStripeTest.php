@@ -72,7 +72,8 @@ class CashierStripeTest extends CashierTestAbstract
                 && $data['line_items'] === [['price' => 'price_test', 'quantity' => 1]]
                 && $data['allow_promotion_codes'] === false
                 && !isset( $data['customer_update'] )
-                && !isset( $data['invoice_creation'] ) )
+                && !isset( $data['invoice_creation'] )
+                && !isset( $data['consent_collection'] ) )
             ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
         $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
 
@@ -138,6 +139,29 @@ class CashierStripeTest extends CashierTestAbstract
     }
 
 
+    public function testCheckoutRequiresTerms(): void
+    {
+        config()->set( 'cms.cashier.terms', ' I agree to the [terms](https://example.com/terms) ' );
+
+        $sessions = \Mockery::mock();
+        $sessions->shouldReceive( 'create' )
+            ->once()
+            ->withArgs( fn( $data ) => $data['consent_collection'] === ['terms_of_service' => 'required']
+                && $data['custom_text'] === ['terms_of_service_acceptance' => ['message' => 'I agree to the [terms](https://example.com/terms)']] )
+            ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
+        $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
+
+        $result = app( CashierStripe::class )->checkout( $this->checkoutUser(), [
+            'access' => 'frontend.course',
+            'kind' => 'once',
+            'reference' => 'price_test',
+            'url' => '/account',
+        ] );
+
+        $this->assertSame( 'cs_1', $result->id );
+    }
+
+
     public function testCheckoutRequiresWebhookSecret(): void
     {
         config()->set( 'cashier.webhook.secret', '' );
@@ -159,6 +183,7 @@ class CashierStripeTest extends CashierTestAbstract
     public function testSubscriptionCheckoutPassesOptions(): void
     {
         Cashier::calculateTaxes();
+        config()->set( 'cms.cashier.terms', 'I agree to the terms' );
 
         $checkout = new Checkout( null, Session::constructFrom( [
             'id' => 'cs_1',
@@ -169,7 +194,8 @@ class CashierStripeTest extends CashierTestAbstract
             ->once()
             ->withArgs( fn( $options ) => ( $options['allow_promotion_codes'] ?? null ) === true
                 && ( $options['customer_update'] ?? null ) === ['address' => 'auto']
-                && !isset( $options['invoice_creation'] ) )
+                && !isset( $options['invoice_creation'] )
+                && ( $options['consent_collection'] ?? null ) === ['terms_of_service' => 'required'] )
             ->andReturn( $checkout );
         $user = $this->checkoutUser();
         $user->shouldReceive( 'newSubscription' )

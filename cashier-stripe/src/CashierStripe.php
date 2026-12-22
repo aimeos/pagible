@@ -202,7 +202,7 @@ class CashierStripe extends CashierProvider
             'cancel_url' => $this->previous(),
             // only checkouts of the application enable them, pricing elements never do
             'allow_promotion_codes' => !empty( $product['promotions'] ),
-        ] + $this->tax();
+        ] + $this->tax() + $this->terms();
 
         if( $product['kind'] === 'once' )
         {
@@ -240,6 +240,24 @@ class CashierStripe extends CashierProvider
     protected function invoice() : array
     {
         return Cashier::$calculatesTaxes ? ['invoice_creation' => ['enabled' => true]] : [];
+    }
+
+
+    /**
+     * Returns the checkout options for the required checkbox accepting the terms if a text is configured.
+     *
+     * Stripe links the terms URL from the public details of the account and rejects the checkout without it.
+     *
+     * @return array<string, mixed>
+     */
+    protected function terms() : array
+    {
+        $text = trim( (string) config( 'cms.cashier.terms' ) );
+
+        return $text !== '' ? [
+            'consent_collection' => ['terms_of_service' => 'required'],
+            'custom_text' => ['terms_of_service_acceptance' => ['message' => $text]],
+        ] : [];
     }
 
 
