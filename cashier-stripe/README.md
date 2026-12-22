@@ -91,6 +91,8 @@ Checkouts made free by a 100% promotion code grant access too, with the Checkout
 
 With `CMS_CASHIER_TAX=true`, which calls Laravel Cashier's `Cashier::calculateTaxes()` and therefore enables Stripe Tax for all Cashier payments of your application, the checkout calculates the taxes with [Stripe Tax](https://docs.stripe.com/tax), requires the billing address and lets businesses enter their tax ID, e.g. their EU VAT ID for the reverse charge. The address, name and tax ID are saved to the Stripe customer.
 
+One-time payments also create an invoice, because businesses need one with both tax IDs for the reverse charge, and subscriptions get invoices anyway. Stripe charges a fee for each invoice of a one-time payment. Enter your business details and tax ID for the invoices in the Stripe dashboard and enable emailing invoices to customers.
+
 Activate Stripe Tax in test and live mode before, otherwise Stripe rejects the checkout:
 
 * Enter the origin address of your business in the tax settings.

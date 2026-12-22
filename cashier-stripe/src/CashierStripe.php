@@ -214,7 +214,7 @@ class CashierStripe extends CashierProvider
                 'customer' => $customer,
                 'metadata' => $metadata,
                 'payment_intent_data' => ['metadata' => $metadata],
-            ] );
+            ] + $this->invoice() );
         }
 
         $type = CashierAccess::subscription( Tenancy::value(), $product['access'] );
@@ -225,6 +225,21 @@ class CashierStripe extends CashierProvider
                 'metadata' => $metadata,
                 'subscription_data' => ['metadata' => $metadata],
             ] );
+    }
+
+
+    /**
+     * Returns the checkout options for an invoice of one-time payments if taxes are calculated.
+     *
+     * Businesses need an invoice with both tax IDs for the reverse charge, while subscriptions get
+     * invoices anyway. The invoices of one-time payments are ignored by the webhook because they
+     * have no subscription and the payment is granted by the completed checkout.
+     *
+     * @return array<string, mixed>
+     */
+    protected function invoice() : array
+    {
+        return Cashier::$calculatesTaxes ? ['invoice_creation' => ['enabled' => true]] : [];
     }
 
 
