@@ -57,6 +57,8 @@ class CashierStripeTest extends CashierTestAbstract
     {
         Cashier::$calculatesTaxes = false;
         config()->set( 'cms.cashier.tax', false );
+        config()->set( 'cms.cashier.invoices', null );
+        config()->set( 'cms.cashier.terms', '' );
 
         parent::tearDown();
     }
@@ -65,30 +67,17 @@ class CashierStripeTest extends CashierTestAbstract
     #[DataProvider( 'checkoutCustomers' )]
     public function testCheckoutUsesStripeCustomer( ?string $stripeId, int $created ): void
     {
-        $sessions = \Mockery::mock();
-        $sessions->shouldReceive( 'create' )
-            ->once()
-            ->withArgs( fn( $data ) => $data['customer'] === 'cus_1'
-                && $data['line_items'] === [['price' => 'price_test', 'quantity' => 1]]
-                && $data['allow_promotion_codes'] === false
-                && !isset( $data['customer_update'] )
-                && !isset( $data['invoice_creation'] )
-                && !isset( $data['consent_collection'] ) )
-            ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
-        $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
-
         $user = $this->checkoutUser();
         $user->setAttribute( 'stripe_id', $stripeId );
         $user->shouldReceive( 'createAsStripeCustomer' )->times( $created )->andReturn( (object) ['id' => 'cus_1'] );
 
-        $result = app( CashierStripe::class )->checkout( $user, [
-            'access' => 'frontend.course',
-            'kind' => 'once',
-            'reference' => 'price_test',
-            'url' => '/account',
-        ] );
-
-        $this->assertSame( 'cs_1', $result->id );
+        $this->checkoutWith( fn( $data ) => $data['customer'] === 'cus_1'
+            && $data['line_items'] === [['price' => 'price_test', 'quantity' => 1]]
+            && $data['allow_promotion_codes'] === false
+            && !isset( $data['customer_update'] )
+            && !isset( $data['invoice_creation'] )
+            && !isset( $data['consent_collection'] )
+            && $data['locale'] === 'auto', user: $user );
     }
 
 
@@ -116,26 +105,12 @@ class CashierStripeTest extends CashierTestAbstract
     {
         Cashier::calculateTaxes();
 
-        $sessions = \Mockery::mock();
-        $sessions->shouldReceive( 'create' )
-            ->once()
-            ->withArgs( fn( $data ) => $data['customer'] === 'cus_1'
-                && $data['automatic_tax'] === ['enabled' => true]
-                && $data['billing_address_collection'] === 'required'
-                && $data['customer_update'] === ['address' => 'auto', 'name' => 'auto']
-                && $data['tax_id_collection'] === ['enabled' => true]
-                && $data['invoice_creation']['enabled'] === true )
-            ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
-        $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
-
-        $result = app( CashierStripe::class )->checkout( $this->checkoutUser(), [
-            'access' => 'frontend.course',
-            'kind' => 'once',
-            'reference' => 'price_test',
-            'url' => '/account',
-        ] );
-
-        $this->assertSame( 'cs_1', $result->id );
+        $this->checkoutWith( fn( $data ) => $data['customer'] === 'cus_1'
+            && $data['automatic_tax'] === ['enabled' => true]
+            && $data['billing_address_collection'] === 'required'
+            && $data['customer_update'] === ['address' => 'auto', 'name' => 'auto']
+            && $data['tax_id_collection'] === ['enabled' => true]
+            && $data['invoice_creation']['enabled'] === true );
     }
 
 
@@ -143,22 +118,87 @@ class CashierStripeTest extends CashierTestAbstract
     {
         config()->set( 'cms.cashier.terms', ' I agree to the [terms](https://example.com/terms) ' );
 
-        $sessions = \Mockery::mock();
-        $sessions->shouldReceive( 'create' )
-            ->once()
-            ->withArgs( fn( $data ) => $data['consent_collection'] === ['terms_of_service' => 'required']
-                && $data['custom_text'] === ['terms_of_service_acceptance' => ['message' => 'I agree to the [terms](https://example.com/terms)']] )
-            ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
-        $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
+        $this->checkoutWith( fn( $data ) => $data['consent_collection'] === ['terms_of_service' => 'required']
+            && $data['custom_text'] === ['terms_of_service_acceptance' => ['message' => 'I agree to the [terms](https://example.com/terms)']] );
+    }
 
-        $result = app( CashierStripe::class )->checkout( $this->checkoutUser(), [
-            'access' => 'frontend.course',
-            'kind' => 'once',
-            'reference' => 'price_test',
-            'url' => '/account',
-        ] );
 
-        $this->assertSame( 'cs_1', $result->id );
+    public function testCheckoutTranslatesTerms(): void
+    {
+        // key used by this test only because the translator lines aren't reset
+        config()->set( 'cms.cashier.terms', 'cashier.terms_translated' );
+        app( 'translator' )->addLines( ['cashier.terms_translated' => 'Ich stimme den AGB zu'], 'de' );
+
+        // Laravel style codes are accepted and regional languages use the base language of the checkout
+        $this->checkoutWith( fn( $data ) => $data['locale'] === 'de'
+            && $data['custom_text'] === ['terms_of_service_acceptance' => ['message' => 'Ich stimme den AGB zu']], ['locale' => 'de_CH'] );
+    }
+
+
+    public function testCheckoutTranslatesTermsInBaseLanguage(): void
+    {
+        // key used by this test only because the translator lines aren't reset
+        config()->set( 'cms.cashier.terms', 'cashier.terms_base' );
+        app( 'translator' )->addLines( ['cashier.terms_base' => 'J\'accepte les conditions'], 'fr' );
+
+        // Stripe supports "fr-CA" but the application only has a French translation
+        $this->checkoutWith( fn( $data ) => $data['locale'] === 'fr-CA'
+            && $data['custom_text'] === ['terms_of_service_acceptance' => ['message' => 'J\'accepte les conditions']], ['locale' => 'fr-CA'] );
+    }
+
+
+    public function testCheckoutTranslatesTermsInBuyerLanguage(): void
+    {
+        // key used by this test only because the translator lines aren't reset
+        config()->set( 'cms.cashier.terms', 'cashier.terms_buyer' );
+        app( 'translator' )->addLines( ['cashier.terms_buyer' => 'Jeg godtar vilkårene'], 'no' );
+
+        // Stripe calls Norwegian "nb" but the application translation uses "no"
+        $this->checkoutWith( fn( $data ) => $data['locale'] === 'nb'
+            && $data['custom_text'] === ['terms_of_service_acceptance' => ['message' => 'Jeg godtar vilkårene']], ['locale' => 'no'] );
+    }
+
+
+    #[DataProvider( 'checkoutInvoices' )]
+    public function testCheckoutInvoices( bool|string|null $invoices, bool $taxes, bool $created ): void
+    {
+        config()->set( 'cms.cashier.invoices', $invoices );
+        Cashier::$calculatesTaxes = $taxes;
+
+        $method = new \ReflectionMethod( CashierStripe::class, 'invoice' );
+        $this->assertSame( $created ? ['invoice_creation' => ['enabled' => true]] : [], $method->invoke( app( CashierStripe::class ) ) );
+    }
+
+
+    public static function checkoutInvoices(): iterable
+    {
+        yield 'unset without taxes' => [null, false, false];
+        yield 'unset with taxes' => [null, true, true];
+        yield 'disabled with taxes' => [false, true, false];
+        yield 'enabled without taxes' => [true, false, true];
+        yield 'empty with taxes' => ['', true, true];
+        yield 'off as text with taxes' => ['off', true, false];
+        yield 'unrecognized with taxes' => ['enabled', true, true];
+    }
+
+
+    #[DataProvider( 'checkoutLocales' )]
+    public function testCheckoutLocale( string $lang, ?string $locale ): void
+    {
+        $method = new \ReflectionMethod( CashierStripe::class, 'locale' );
+        $this->assertSame( $locale, $method->invoke( app( CashierStripe::class ), $lang ) );
+    }
+
+
+    public static function checkoutLocales(): iterable
+    {
+        yield 'language' => ['de', 'de'];
+        yield 'region' => ['pt-BR', 'pt-BR'];
+        yield 'region lower case' => ['zh-tw', 'zh-TW'];
+        yield 'base language' => ['de-CH', 'de'];
+        yield 'norwegian' => ['no', 'nb'];
+        yield 'unsupported' => ['af', null];
+        yield 'unknown' => ['', null];
     }
 
 
@@ -760,6 +800,24 @@ class CashierStripeTest extends CashierTestAbstract
         $user->exists = true;
 
         return $user;
+    }
+
+
+    private function checkoutWith( \Closure $args, array $product = [], ?\App\Models\User $user = null ): void
+    {
+        $sessions = \Mockery::mock();
+        $sessions->shouldReceive( 'create' )->once()->withArgs( $args )
+            ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
+        $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
+
+        $result = app( CashierStripe::class )->checkout( $user ?? $this->checkoutUser(), $product + [
+            'access' => 'frontend.course',
+            'kind' => 'once',
+            'reference' => 'price_test',
+            'url' => '/account',
+        ] );
+
+        $this->assertSame( 'cs_1', $result->id );
     }
 
 

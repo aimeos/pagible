@@ -151,6 +151,7 @@ class CashierControllerTest extends CashierTestAbstract
         );
 
         $this->assertSame( 'CHF', $find( 'de' )['currency'] );
+        $this->assertSame( 'de', $find( 'de' )['locale'] );
         $this->assertSame( 'EUR', $find( 'en' )['currency'] );
         $this->assertSame( 'EUR', $find( null )['currency'] );
 
