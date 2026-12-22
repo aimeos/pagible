@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  *   description: string,
  *   interval: int,
  *   kind: string,
+ *   promotions?: bool,
  *   quantity?: int,
  *   reference: string,
  *   url: string,

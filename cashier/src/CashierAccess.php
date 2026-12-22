@@ -144,15 +144,18 @@ class CashierAccess
 
     /**
      * Removes a revoked, refunded, charged-back, or ended payment source.
+     *
+     * @return bool TRUE if an active payment source has been ended, FALSE if none or only ended ones matched
      */
-    public function remove( Authenticatable $user, ?string $tenant, string $provider, string $id, ?\DateTimeInterface $at = null ) : void
+    public function remove( Authenticatable $user, ?string $tenant, string $provider, string $id, ?\DateTimeInterface $at = null ) : bool
     {
         $tenant = $tenant === null ? null : $this->tenantId( $tenant );
         $source = $this->source( $provider, $id );
         $key = $tenant === null ? null : $tenant . '|' . $source;
         $stamp = $this->stamp( $at );
+        $ended = false;
 
-        $this->mutate( $user, function( array $access ) use ( $key, $source, $stamp ) {
+        $this->mutate( $user, function( array $access ) use ( $key, $source, $stamp, &$ended ) {
             $keys = $key === null
                 ? array_filter( array_keys( $access ), fn( string $item ) => str_ends_with( $item, '|' . $source ) )
                 : [$key];
@@ -161,13 +164,17 @@ class CashierAccess
             {
                 $current = $access[$candidate] ?? null;
 
-                if( ( $current['at'] ?? -1 ) <= $stamp ) {
+                if( ( $current['at'] ?? -1 ) <= $stamp )
+                {
+                    $ended = $ended || is_string( $current['role'] ?? null );
                     $access[$candidate] = ['role' => null, 'end' => null, 'at' => $stamp];
                 }
             }
 
             return $access;
         } );
+
+        return $ended;
     }
 
 

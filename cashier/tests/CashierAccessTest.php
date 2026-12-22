@@ -386,6 +386,23 @@ class CashierAccessTest extends CashierTestAbstract
     }
 
 
+    public function testRemoveReturnsIfActiveSourceEnded(): void
+    {
+        $access = app( CashierAccess::class );
+        $at = now()->subMinute()->startOfSecond();
+
+        $access->grant( $this->stored, $this->tenant(), 'frontend.pro', 'stripe', 'pi_1', null, $at );
+        $access->grant( $this->stored, $this->tenant(), 'frontend.pro', 'stripe', 'pi_2', null, $at->copy()->addSeconds( 2 ) );
+
+        $this->assertTrue( $access->remove( $this->stored, $this->tenant(), 'stripe', 'pi_1', $at->copy()->addSecond() ) );
+        $this->assertFalse( $access->remove( $this->stored, $this->tenant(), 'stripe', 'pi_1', $at->copy()->addSeconds( 2 ) ) );
+        $this->assertFalse( $access->remove( $this->stored, $this->tenant(), 'stripe', 'missing' ) );
+        // stale events don't end newer sources
+        $this->assertFalse( $access->remove( $this->stored, $this->tenant(), 'stripe', 'pi_2', $at->copy()->addSecond() ) );
+        $this->assertTrue( $access->remove( $this->stored, null, 'stripe', 'pi_2' ) );
+    }
+
+
     public function testRemoveUnknownTenantDropsMatchingSources(): void
     {
         $access = app( CashierAccess::class );

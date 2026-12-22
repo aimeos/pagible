@@ -370,6 +370,34 @@ items and decides what happens when more are used than bought, e.g. shows
 "4 of 10 used" in its own admin plugin or blocks new items. The purchase history
 shows the quantity of each entry.
 
+## Checkout from your application
+
+Applications can sell products without pricing element, e.g. packs offered in
+their own admin plugin. Build the product data on the server, never from request
+values, and start the checkout of the configured provider:
+
+```php
+use Aimeos\Cms\CashierProvider;
+
+$response = app( CashierProvider::class )->checkout( $request->user(), [
+    'access' => 'course-seats',
+    'currency' => 'EUR',
+    'description' => '10 seats',
+    'interval' => 0,
+    'kind' => 'once',
+    'quantity' => 10,
+    'reference' => 'price_...', // payment reference of the provider
+    'url' => '/admin/seats', // local page shown after checkout
+    'promotions' => true, // optional, lets buyers enter promotion codes (Stripe only)
+] );
+```
+
+The response opens the payment page of the provider (a redirect for Stripe and
+Mollie, a view for Paddle). Access is granted by
+the webhook like for pricing elements, also if a 100% promotion code makes the
+checkout free. Promotion codes are only accepted by checkouts with `promotions`
+enabled, pricing elements never enable them.
+
 ## License
 
 MIT
