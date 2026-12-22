@@ -102,6 +102,18 @@ Activate Stripe Tax in test and live mode before, otherwise Stripe rejects the c
 
 Stripe applies the reverse charge to any tax ID in a valid format and verifies EU VAT IDs afterwards without blocking the checkout. Review unverified tax IDs of your customers in the Stripe dashboard, because you owe the tax if a buyer entered an invalid one.
 
+## Terms
+
+Set `CMS_CASHIER_TERMS` to show a required checkbox for accepting your terms before customers can pay, for one-time payments and subscriptions. The value is the text next to the checkbox, up to 1200 characters, and may contain Markdown links:
+
+```
+CMS_CASHIER_TERMS="I agree to the [terms](https://example.com/terms) and want access right away. I know that I lose my right of withdrawal with it."
+```
+
+In the EU, consumers can withdraw from online purchases within 14 days. For digital content, the right of withdrawal only ends early if they expressly agree that delivery starts right away and confirm that they lose the right, so the text should include both. Have a lawyer check the wording.
+
+Enter the URL of your terms in the public details of your Stripe account in test and live mode before, otherwise Stripe rejects the checkout. The text is shown as is in all languages of the checkout, so write it in the language of your terms or in several languages. Without a text, no checkbox is shown.
+
 ## License
 
 MIT

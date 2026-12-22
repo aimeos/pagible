@@ -330,6 +330,11 @@ change it in `config/cms/cashier.php` instead.
 Set `CMS_CASHIER_TAX=true` to calculate taxes in the Stripe checkout, see the
 [Stripe provider README](https://github.com/aimeos/pagible-cashier-stripe#taxes) for the setup.
 
+## Terms
+
+Set `CMS_CASHIER_TERMS` to the text of a required checkbox for accepting your terms in the Stripe
+checkout, see the [Stripe provider README](https://github.com/aimeos/pagible-cashier-stripe#terms).
+
 ## Frontend authorization
 
 Payment roles are added to the existing Pagible `Access` grants. They do not replace a custom Bouncer, Laratrust, Spatie, or `Access::using()` resolver. Page rendering, navigation, and JSON:API apply them the same way, and your own pages and APIs can check them too, e.g. to show premium features:
