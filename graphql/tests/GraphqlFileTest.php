@@ -70,6 +70,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                 previews
                 description
                 transcription
+                focus
                 editor
                 created_at
                 updated_at
@@ -131,6 +132,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                     previews
                     description
                     transcription
+                    focus
                     editor
                     created_at
                     updated_at
@@ -333,6 +335,48 @@ class GraphqlFileTest extends GraphqlTestAbstract
         $response->assertJsonPath( 'data.saveFile', null );
         $this->assertNotEmpty( $response->json( 'errors' ) );
         // the rejected save doesn't create a new version
+        $this->assertSame( $file->latest_id, File::findOrFail( $file->id )->latest_id );
+    }
+
+
+    public function testSaveFileFocus()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+
+        $response = $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!, $focus: [Int!]) {
+                saveFile(id: $id, input: {focus: $focus}) {
+                    id
+                    latest {
+                        aux
+                    }
+                }
+            }
+        ', ['id' => $file->id, 'focus' => [30, 60]] );
+
+        $this->assertSame( [30, 60], json_decode( $response->json( 'data.saveFile.latest.aux' ), true )['focus'] ?? null );
+    }
+
+
+    public function testSaveFileRejectsInvalidFocus()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+
+        foreach( [[30], [30, 60, 90], [-1, 60], [30, 101]] as $focus )
+        {
+            $response = $this->actingAs( $this->user )->graphQL( '
+                mutation($id: ID!, $focus: [Int!]) {
+                    saveFile(id: $id, input: {focus: $focus}) {
+                        id
+                    }
+                }
+            ', ['id' => $file->id, 'focus' => $focus] );
+
+            $response->assertJsonPath( 'data.saveFile', null );
+            $this->assertNotEmpty( $response->json( 'errors' ), json_encode( $focus ) );
+        }
+
+        // the rejected saves don't create a new version
         $this->assertSame( $file->latest_id, File::findOrFail( $file->id )->latest_id );
     }
 
@@ -613,6 +657,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
         $expectedLatestAux = [
             'description' => (array) ( $file->latest?->aux?->description ?? [] ),
             'transcription' => (array) ( $file->latest?->aux?->transcription ?? [] ),
+            'focus' => null,
         ];
 
         // Assert scalar fields

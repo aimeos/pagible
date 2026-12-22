@@ -517,6 +517,14 @@ class Merge
      */
     private static function value( mixed $base, mixed $current, mixed $incoming ) : array|string|null
     {
+        // lists of scalars like a focal point are single values which can't be merged by position
+        foreach( [$current, $incoming] as $value )
+        {
+            if( is_array( $value ) && $value && array_is_list( $value ) && array_filter( $value, 'is_scalar' ) === $value ) {
+                return null;
+            }
+        }
+
         if( self::isMap( $base ) && self::isMap( $current ) && self::isMap( $incoming ) ) {
             return self::try( (array) $base, (array) $current, (array) $incoming );
         }

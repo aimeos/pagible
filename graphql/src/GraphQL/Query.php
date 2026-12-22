@@ -62,7 +62,7 @@ final class Query
         ?ResolveInfo $resolveInfo = null ) : LengthAwarePaginator
     {
         $filter = $args['filter'] ?? [];
-        $available = ['disk', 'lang', 'name', 'tag', 'mime', 'path', 'previews', 'description', 'transcription', 'editor',
+        $available = ['disk', 'lang', 'name', 'tag', 'mime', 'path', 'previews', 'description', 'transcription', 'focus', 'editor',
             'created_at', 'updated_at', 'deleted_at'];
         $fields = $resolveInfo
             ? (array) ( $resolveInfo->getFieldSelection( 1 )['data'] ?? [] )

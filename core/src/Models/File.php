@@ -40,6 +40,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  * @property int $kbytes
  * @property \stdClass $description
  * @property \stdClass $transcription
+ * @property list<int>|null $focus
  * @property string $editor
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -63,7 +64,7 @@ class File extends Base
     /** @var list<string> Columns for eager-loading file relations */
     public const SELECT_COLUMNS = [
         'cms_files.id', 'cms_files.tenant_id', 'cms_files.latest_id', 'disk', 'name', 'tag', 'mime', 'path',
-        'previews', 'description', 'transcription', 'created_at',
+        'previews', 'description', 'transcription', 'focus', 'created_at',
     ];
 
 
@@ -100,6 +101,7 @@ class File extends Base
         'kbytes' => 'integer',
         'description' => 'object',
         'transcription' => 'object',
+        'focus' => 'array',
     ];
 
     /**
@@ -110,6 +112,7 @@ class File extends Base
     protected $fillable = [
         'transcription',
         'description',
+        'focus',
         'name',
         'lang',
         'tag',
@@ -130,6 +133,7 @@ class File extends Base
         'previews',
         'description',
         'transcription',
+        'focus',
     ];
 
     /**
@@ -284,14 +288,14 @@ class File extends Base
 
 
     /**
-     * Splits file version fields into indexed data and auxiliary text.
+     * Splits file version fields into indexed data and auxiliary data like texts and the focal point.
      *
      * @param array<string, mixed> $data File version fields
      * @return array{data: array<string, mixed>, aux: array<string, mixed>}
      */
     public static function snapshot( array $data ) : array
     {
-        $aux = array_flip( ['description', 'transcription'] );
+        $aux = array_flip( ['description', 'transcription', 'focus'] );
         $skip = $aux + ['disk' => true];
 
         return [

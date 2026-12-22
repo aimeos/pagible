@@ -93,7 +93,7 @@ References to shared elements (`{"type": "reference", "refid": "..."}`) are reso
 
 | Component | Use for |
 |-----------|---------|
-| `<x-cms::image :page="$page" :file="$file" sizes="..." />` | Responsive `<picture>` with `srcset`, lazy loading and translated alt text; add `main` for the largest image above the fold |
+| `<x-cms::image :page="$page" :file="$file" sizes="..." />` | Responsive `<picture>` with `srcset`, lazy loading and translated alt text; add `main` for the largest image above the fold. Files with a focal point get an inline `object-position`, which keeps it visible in images cropped with `object-fit: cover` |
 | `<x-cms::video :page="$page" :file="$file" />` | Video with poster and translated title; `autoplay` plays muted in a loop |
 | `<x-cms::buttons :buttons="$data->buttons ?? []" />` | Button list from `items` with `label`, `url` and `url-rel` |
 | `<x-cms::head>`, `brand`, `menu`, `languages`, `breadcrumb`, `search` | Layout parts, see [theme-package.md](theme-package.md) |

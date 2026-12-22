@@ -118,7 +118,7 @@ class Vehicles
         $ids = $vehicles->map( $id )->filter( fn( $id ) => is_string( $id ) )->unique()->values()->all();
 
         $files = $ids
-            ? File::whereIn( 'cms_files.id', $ids )->get( ['cms_files.id', 'cms_files.tenant_id', 'disk', 'name', 'mime', 'path', 'previews', 'description'] )->keyBy( 'id' )
+            ? File::whereIn( 'cms_files.id', $ids )->get( ['cms_files.id', 'cms_files.tenant_id', 'disk', 'name', 'mime', 'path', 'previews', 'description', 'focus'] )->keyBy( 'id' )
             : collect();
 
         $vehicles->each( fn( $vehicle ) => $vehicle->file = $files->get( $id( $vehicle ) ) );
