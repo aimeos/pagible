@@ -77,12 +77,21 @@ The installer and readiness check finish with a **Developer next steps** section
 * **Payment reference:** A Stripe price ID (`price_...`).
 * **Payment type:** Must match whether the Stripe price is recurring (`subscription`) or one-time (`once`).
 * **Billing interval:** Not used.
+* **Currency:** Must be the currency of the Stripe price; use one Stripe price per currency.
 
 See the [Pagible Cashier guide](https://github.com/aimeos/pagible-cashier) for the access catalog, pricing element, and restricted-page workflow.
 
 ## Checkout
 
-Checkout opens Stripe's hosted checkout page.
+Checkout opens Stripe's hosted checkout page. To let buyers enter promotion codes created in the Stripe dashboard, enable them in your `.env` file:
+
+```bash
+CMS_CASHIER_PROMOTIONS=true
+```
+
+Limit promotion codes to their products in the Stripe dashboard, otherwise a 100% code unlocks every product.
+
+Checkouts made free by a 100% promotion code grant access too, with the Checkout session ID (`cs_...`) as payment source.
 
 ## License
 

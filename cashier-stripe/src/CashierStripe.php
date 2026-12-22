@@ -81,7 +81,8 @@ class CashierStripe extends CashierProvider
 
         if( in_array( $type, ['checkout.session.completed', 'checkout.session.async_payment_succeeded'], true )
             && ( $data['mode'] ?? null ) === 'payment'
-            && ( $data['payment_status'] ?? null ) === 'paid'
+            // 100% promotion codes complete the checkout without payment
+            && in_array( $data['payment_status'] ?? null, ['paid', 'no_payment_required'], true )
         ) {
             $this->grant( $data, (string) ( $data['payment_intent'] ?? $data['id'] ?? '' ), 'once', null, $at );
         }
@@ -196,12 +197,20 @@ class CashierStripe extends CashierProvider
             abort( 503 );
         }
 
-        $urls = ['success_url' => $product['url'], 'cancel_url' => $this->previous()];
+        $options = [
+            'success_url' => $product['url'],
+            'cancel_url' => $this->previous(),
+            'allow_promotion_codes' => (bool) config( 'cms.cashier.promotions' ),
+        ];
 
         if( $product['kind'] === 'once' )
         {
-            /** @phpstan-ignore method.notFound */
-            return $user->checkout( [$product['reference'] => 1], $urls + [
+            // existing customers don't need to be retrieved from Stripe again
+            /** @phpstan-ignore method.notFound, method.notFound */
+            $customer = $user->stripeId() ?: $user->createAsStripeCustomer()->id;
+
+            return Checkout::guest()->create( [$product['reference'] => 1], $options + [
+                'customer' => $customer,
                 'metadata' => $metadata,
                 'payment_intent_data' => ['metadata' => $metadata],
             ] );
@@ -211,7 +220,7 @@ class CashierStripe extends CashierProvider
 
         /** @phpstan-ignore method.notFound */
         return $user->newSubscription( $type, $product['reference'] )
-            ->checkout( $urls + [
+            ->checkout( $options + [
                 'metadata' => $metadata,
                 'subscription_data' => ['metadata' => $metadata],
             ] );

@@ -20,7 +20,9 @@ use Illuminate\Testing\TestResponse;
 use Laravel\Cashier\Checkout;
 use Laravel\Cashier\Events\WebhookReceived;
 use Laravel\Cashier\SubscriptionBuilder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\Checkout\Session;
+use Stripe\StripeClient;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 
@@ -49,14 +51,21 @@ class CashierStripeTest extends CashierTestAbstract
     }
 
 
-    public function testCheckoutReturnsCashierCheckout(): void
+    #[DataProvider( 'checkoutCustomers' )]
+    public function testCheckoutUsesStripeCustomer( ?string $stripeId, int $created ): void
     {
-        $checkout = new Checkout( null, Session::constructFrom( [
-            'id' => 'cs_1',
-            'url' => 'https://checkout.stripe.test/session',
-        ] ) );
+        $sessions = \Mockery::mock();
+        $sessions->shouldReceive( 'create' )
+            ->once()
+            ->withArgs( fn( $data ) => $data['customer'] === 'cus_1'
+                && $data['line_items'] === [['price' => 'price_test', 'quantity' => 1]]
+                && $data['allow_promotion_codes'] === false )
+            ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
+        $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
+
         $user = $this->checkoutUser();
-        $user->shouldReceive( 'checkout' )->once()->andReturn( $checkout );
+        $user->setAttribute( 'stripe_id', $stripeId );
+        $user->shouldReceive( 'createAsStripeCustomer' )->times( $created )->andReturn( (object) ['id' => 'cus_1'] );
 
         $result = app( CashierStripe::class )->checkout( $user, [
             'access' => 'frontend.course',
@@ -65,7 +74,14 @@ class CashierStripeTest extends CashierTestAbstract
             'url' => '/account',
         ] );
 
-        $this->assertSame( $checkout, $result );
+        $this->assertSame( 'cs_1', $result->id );
+    }
+
+
+    public static function checkoutCustomers(): iterable
+    {
+        yield 'existing customer' => ['cus_1', 0];
+        yield 'new customer' => [null, 1];
     }
 
 
@@ -87,14 +103,19 @@ class CashierStripeTest extends CashierTestAbstract
     }
 
 
-    public function testSubscriptionCheckoutUsesTenantMarker(): void
+    public function testSubscriptionCheckoutPassesOptions(): void
     {
+        config()->set( 'cms.cashier.promotions', true );
+
         $checkout = new Checkout( null, Session::constructFrom( [
             'id' => 'cs_1',
             'url' => 'https://checkout.stripe.test/session',
         ] ) );
         $builder = \Mockery::mock( SubscriptionBuilder::class );
-        $builder->shouldReceive( 'checkout' )->once()->andReturn( $checkout );
+        $builder->shouldReceive( 'checkout' )
+            ->once()
+            ->withArgs( fn( $options ) => ( $options['allow_promotion_codes'] ?? null ) === true )
+            ->andReturn( $checkout );
         $user = $this->checkoutUser();
         $user->shouldReceive( 'newSubscription' )
             ->once()
@@ -293,6 +314,31 @@ class CashierStripeTest extends CashierTestAbstract
                 'qty' => 1,
             ],
         ], $stored );
+    }
+
+
+    #[DataProvider( 'checkoutStatuses' )]
+    public function testCheckoutGrantsByPaymentStatus( string $status, ?string $role ): void
+    {
+        app( CashierStripe::class )->webhook( [
+            'type' => 'checkout.session.completed',
+            'data' => ['object' => [
+                'id' => 'cs_1',
+                'mode' => 'payment',
+                'payment_status' => $status,
+                'payment_intent' => null,
+                'metadata' => ['cms' => $this->token( 'once', 'frontend.course' )],
+            ]],
+        ] );
+
+        $this->assertSame( $role, $this->storedAccess()['test|stripe|cs_1']['role'] ?? null );
+    }
+
+
+    public static function checkoutStatuses(): iterable
+    {
+        yield 'free by promotion code' => ['no_payment_required', 'frontend.course'];
+        yield 'unpaid' => ['unpaid', null];
     }
 
 
