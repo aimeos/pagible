@@ -329,11 +329,12 @@ change it in `config/cms/cashier.php` instead.
 
 Set `CMS_CASHIER_TAX=true` to calculate taxes in the Stripe checkout, see the
 [Stripe provider README](https://github.com/aimeos/pagible-cashier-stripe#taxes) for the setup.
+One-time payments then also create invoices, set `CMS_CASHIER_INVOICES` to enable or disable them separately.
 
 ## Terms
 
-Set `CMS_CASHIER_TERMS` to the text of a required checkbox for accepting your terms in the Stripe
-checkout, see the [Stripe provider README](https://github.com/aimeos/pagible-cashier-stripe#terms).
+Set `CMS_CASHIER_TERMS` to the translation key or text of a required checkbox for accepting your terms
+in the Stripe checkout, see the [Stripe provider README](https://github.com/aimeos/pagible-cashier-stripe#terms).
 
 ## Frontend authorization
 
@@ -399,6 +400,7 @@ $response = app( CashierProvider::class )->checkout( $request->user(), [
     'reference' => 'price_...', // payment reference of the provider
     'url' => '/admin/seats', // local page shown after checkout
     'promotions' => true, // optional, lets buyers enter promotion codes (Stripe only)
+    'locale' => 'de', // optional, language of the buyer for the checkout and the terms text (Stripe only)
 ] );
 ```
 

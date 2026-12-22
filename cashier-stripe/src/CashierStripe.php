@@ -9,6 +9,7 @@ namespace Aimeos\Cms;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Checkout;
 use Laravel\Cashier\Http\Middleware\VerifyWebhookSignature;
@@ -31,6 +32,16 @@ class CashierStripe extends CashierProvider
         'invoice.paid',
         'charge.refunded',
         'charge.dispute.created',
+    ];
+
+    // languages of the Stripe checkout page by lower case language code
+    protected const LOCALES = [
+        'bg' => 'bg', 'cs' => 'cs', 'da' => 'da', 'de' => 'de', 'el' => 'el', 'en' => 'en', 'en-gb' => 'en-GB',
+        'es' => 'es', 'es-419' => 'es-419', 'et' => 'et', 'fi' => 'fi', 'fil' => 'fil', 'fr' => 'fr', 'fr-ca' => 'fr-CA',
+        'hr' => 'hr', 'hu' => 'hu', 'id' => 'id', 'it' => 'it', 'ja' => 'ja', 'ko' => 'ko', 'lt' => 'lt', 'lv' => 'lv',
+        'ms' => 'ms', 'mt' => 'mt', 'nb' => 'nb', 'nl' => 'nl', 'no' => 'nb', 'pl' => 'pl', 'pt' => 'pt', 'pt-br' => 'pt-BR',
+        'ro' => 'ro', 'ru' => 'ru', 'sk' => 'sk', 'sl' => 'sl', 'sv' => 'sv', 'th' => 'th', 'tr' => 'tr', 'vi' => 'vi',
+        'zh' => 'zh', 'zh-hk' => 'zh-HK', 'zh-tw' => 'zh-TW',
     ];
 
     protected string $provider = 'stripe';
@@ -197,12 +208,19 @@ class CashierStripe extends CashierProvider
             abort( 503 );
         }
 
+        // Laravel style codes like "pt_BR" too
+        $lang = strtr( (string) ( $product['locale'] ?? '' ), '_', '-' );
+        $lang = Utils::isValidLang( $lang ) ? $lang : '';
+        $locale = $this->locale( $lang );
+
         $options = [
             'success_url' => $product['url'],
             'cancel_url' => $this->previous(),
             // only checkouts of the application enable them, pricing elements never do
             'allow_promotion_codes' => !empty( $product['promotions'] ),
-        ] + $this->tax() + $this->terms();
+            // unsupported languages let Stripe choose the language of the browser
+            'locale' => $locale ?? 'auto',
+        ] + $this->tax() + $this->terms( $lang, $locale );
 
         if( $product['kind'] === 'once' )
         {
@@ -229,7 +247,7 @@ class CashierStripe extends CashierProvider
 
 
     /**
-     * Returns the checkout options for an invoice of one-time payments if taxes are calculated.
+     * Returns the checkout options for an invoice of one-time payments if invoices are enabled or taxes are calculated.
      *
      * Businesses need an invoice with both tax IDs for the reverse charge, while subscriptions get
      * invoices anyway. The invoices of one-time payments are ignored by the webhook because they
@@ -239,20 +257,54 @@ class CashierStripe extends CashierProvider
      */
     protected function invoice() : array
     {
-        return Cashier::$calculatesTaxes ? ['invoice_creation' => ['enabled' => true]] : [];
+        // empty and unrecognized values like "CMS_CASHIER_INVOICES=" are unset too
+        $flag = config( 'cms.cashier.invoices' );
+        $enabled = $flag !== null && $flag !== '' ? filter_var( $flag, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE ) : null;
+
+        return ( $enabled ?? Cashier::$calculatesTaxes ) ? ['invoice_creation' => ['enabled' => true]] : [];
+    }
+
+
+    /**
+     * Returns the language of the Stripe checkout page for the language of the buyer.
+     *
+     * Regional languages without own checkout language use the base language, e.g. "de" for "de-CH".
+     *
+     * @param string $lang Language of the buyer, e.g. "pt-BR", or empty if unknown
+     * @return string|null Stripe checkout language, e.g. "pt-BR", or NULL if unsupported
+     */
+    protected function locale( string $lang ) : ?string
+    {
+        $lang = strtolower( $lang );
+        return static::LOCALES[$lang] ?? static::LOCALES[explode( '-', $lang )[0]] ?? null;
     }
 
 
     /**
      * Returns the checkout options for the required checkbox accepting the terms if a text is configured.
      *
-     * Stripe links the terms URL from the public details of the account and rejects the checkout without it.
+     * The configured value is translated into the language of the buyer or of the checkout page, e.g. "no"
+     * or "nb", each also with Laravel style codes and the base language, so translation keys and untranslated
+     * texts both work. Stripe links the terms URL from the public details of the account and rejects the
+     * checkout without it.
      *
+     * @param string $lang Language of the buyer, e.g. "es-MX", or empty if unknown
+     * @param string|null $locale Stripe checkout language, e.g. "es", or NULL for the application language
      * @return array<string, mixed>
      */
-    protected function terms() : array
+    protected function terms( string $lang, ?string $locale ) : array
     {
-        $text = trim( (string) config( 'cms.cashier.terms' ) );
+        if( ( $key = trim( (string) config( 'cms.cashier.terms' ) ) ) === '' ) {
+            return [];
+        }
+
+        // regional translations like "fr-CA" or Laravel style "fr_CA" first, then the base language
+        $codes = collect( [$lang, $locale] )->filter()
+            ->flatMap( fn( $code ) => [$code, strtr( $code, '-', '_' ), explode( '-', $code )[0]] );
+        $locale = $codes->first( fn( $code ) => Lang::hasForLocale( $key, $code ) ) ?? $locale;
+
+        $text = Lang::get( $key, [], $locale );
+        $text = is_string( $text ) ? trim( $text ) : '';
 
         return $text !== '' ? [
             'consent_collection' => ['terms_of_service' => 'required'],

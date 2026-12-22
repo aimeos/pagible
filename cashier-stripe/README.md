@@ -87,11 +87,13 @@ Checkout opens Stripe's hosted checkout page. Buyers can enter promotion codes c
 
 Checkouts made free by a 100% promotion code grant access too, with the Checkout session ID (`cs_...`) as payment source.
 
+The checkout page is shown in the language of the buyer: the language of the page for pricing elements and the `locale` of the product data for checkouts of your application. Regional languages without own Stripe language use the base language, e.g. German for `de-CH`, and languages Stripe doesn't support use the language of the browser.
+
 ## Taxes
 
 With `CMS_CASHIER_TAX=true`, which calls Laravel Cashier's `Cashier::calculateTaxes()` and therefore enables Stripe Tax for all Cashier payments of your application, the checkout calculates the taxes with [Stripe Tax](https://docs.stripe.com/tax), requires the billing address and lets businesses enter their tax ID, e.g. their EU VAT ID for the reverse charge. The address, name and tax ID are saved to the Stripe customer.
 
-One-time payments also create an invoice, because businesses need one with both tax IDs for the reverse charge, and subscriptions get invoices anyway. Stripe charges a fee for each invoice of a one-time payment. Enter your business details and tax ID for the invoices in the Stripe dashboard and enable emailing invoices to customers.
+One-time payments also create an invoice, because businesses need one with both tax IDs for the reverse charge, and subscriptions get invoices anyway. Stripe charges a fee for each invoice of a one-time payment. Set `CMS_CASHIER_INVOICES=false` to create no invoices for one-time payments, or `CMS_CASHIER_INVOICES=true` to create them without calculating taxes, e.g. if you're exempt from VAT. Unset, invoices follow the tax calculation, also if your application calls `Cashier::calculateTaxes()` itself. Enter your business details and tax ID for the invoices in the Stripe dashboard and enable emailing invoices to customers.
 
 Activate Stripe Tax in test and live mode before, otherwise Stripe rejects the checkout:
 
@@ -104,15 +106,25 @@ Stripe applies the reverse charge to any tax ID in a valid format and verifies E
 
 ## Terms
 
-Set `CMS_CASHIER_TERMS` to show a required checkbox for accepting your terms before customers can pay, for one-time payments and subscriptions. The value is the text next to the checkbox, up to 1200 characters, and may contain Markdown links:
+Set `CMS_CASHIER_TERMS` to show a required checkbox for accepting your terms before customers can pay, for one-time payments and subscriptions. The value is the translation key of the text next to the checkbox:
 
 ```
-CMS_CASHIER_TERMS="I agree to the [terms](https://example.com/terms) and want access right away. I know that I lose my right of withdrawal with it."
+CMS_CASHIER_TERMS=cashier.terms
 ```
+
+Add the text in each language to your translation files, e.g. `lang/en/cashier.php` and `lang/de/cashier.php`. It can have up to 1200 characters and may contain Markdown links:
+
+```php
+return [
+    'terms' => 'I agree to the [terms](https://example.com/terms) and want access right away. I know that I lose my right of withdrawal with it.',
+];
+```
+
+The text is shown in the language of the buyer or of the checkout page (see [Checkout](#checkout)), e.g. from `lang/pt-BR/cashier.php`, `lang/pt_BR/cashier.php` or `lang/pt/cashier.php` for `pt-BR`, and from `lang/no/cashier.php` or `lang/nb/cashier.php` for Norwegian, and in the fallback language of your application if there's no translation. If Stripe chooses the language of the browser, the current language of your application is used. A text instead of a translation key is shown as is in all languages.
 
 In the EU, consumers can withdraw from online purchases within 14 days. For digital content, the right of withdrawal only ends early if they expressly agree that delivery starts right away and confirm that they lose the right, so the text should include both. Have a lawyer check the wording.
 
-Enter the URL of your terms in the public details of your Stripe account in test and live mode before, otherwise Stripe rejects the checkout. The text is shown as is in all languages of the checkout, so write it in the language of your terms or in several languages. Without a text, no checkbox is shown.
+Enter the URL of your terms in the public details of your Stripe account in test and live mode before, otherwise Stripe rejects the checkout. Without a value, no checkbox is shown.
 
 ## License
 

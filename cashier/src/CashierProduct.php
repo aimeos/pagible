@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  *   description: string,
  *   interval: int,
  *   kind: string,
+ *   locale?: string,
  *   promotions?: bool,
  *   quantity?: int,
  *   reference: string,
@@ -88,6 +89,8 @@ class CashierProduct
             'description' => is_string( $package->name ?? null ) ? trim( $package->name ) : '',
             'interval' => $interval,
             'kind' => $kind,
+            // language of the checkout and the terms text
+            'locale' => (string) $page->lang,
             'quantity' => $quantity,
             'reference' => $this->text( $price->reference ?? null, 255 ),
             'url' => str_starts_with( $url, '/' ) && Utils::isValidUrl( $url, false ) ? $url : '/',
