@@ -71,7 +71,8 @@ class CashierStripeTest extends CashierTestAbstract
             ->withArgs( fn( $data ) => $data['customer'] === 'cus_1'
                 && $data['line_items'] === [['price' => 'price_test', 'quantity' => 1]]
                 && $data['allow_promotion_codes'] === false
-                && !isset( $data['customer_update'] ) )
+                && !isset( $data['customer_update'] )
+                && !isset( $data['invoice_creation'] ) )
             ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
         $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
 
@@ -121,7 +122,8 @@ class CashierStripeTest extends CashierTestAbstract
                 && $data['automatic_tax'] === ['enabled' => true]
                 && $data['billing_address_collection'] === 'required'
                 && $data['customer_update'] === ['address' => 'auto', 'name' => 'auto']
-                && $data['tax_id_collection'] === ['enabled' => true] )
+                && $data['tax_id_collection'] === ['enabled' => true]
+                && $data['invoice_creation']['enabled'] === true )
             ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
         $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
 
@@ -166,7 +168,8 @@ class CashierStripeTest extends CashierTestAbstract
         $builder->shouldReceive( 'checkout' )
             ->once()
             ->withArgs( fn( $options ) => ( $options['allow_promotion_codes'] ?? null ) === true
-                && ( $options['customer_update'] ?? null ) === ['address' => 'auto'] )
+                && ( $options['customer_update'] ?? null ) === ['address' => 'auto']
+                && !isset( $options['invoice_creation'] ) )
             ->andReturn( $checkout );
         $user = $this->checkoutUser();
         $user->shouldReceive( 'newSubscription' )
@@ -443,6 +446,21 @@ class CashierStripeTest extends CashierTestAbstract
         $this->assertIsArray( $stored );
         $this->assertSame( 'frontend.pro', $stored['test|stripe|sub_1']['role'] );
         $this->assertSame( 400000, $stored['test|stripe|sub_1']['at'] );
+    }
+
+
+    public function testPaidInvoiceOfOneTimePaymentGrantsNothing(): void
+    {
+        app( CashierStripe::class )->webhook( [
+            'type' => 'invoice.paid',
+            'data' => ['object' => [
+                'customer' => 'cus_1',
+                'payment_intent' => 'pi_1',
+                'metadata' => ['cms' => $this->token( 'once', 'frontend.course' )],
+            ]],
+        ] );
+
+        $this->assertEmpty( $this->storedAccess() );
     }
 
 
