@@ -746,6 +746,9 @@ type File {
   "Transcribtion of the file content in different languages with ISO language code as key"
   transcription: JSON
 
+  "Focal point of the image as horizontal and vertical position in percent, e.g. [30, 60], kept visible in cropped images"
+  focus: [Int!]
+
   "Relative path to the stored file"
   path: String!
 
@@ -833,6 +836,9 @@ input FileInput {
 
   "Transcribtion of the file content in different languages with ISO language code as key"
   transcription: JSON
+
+  "Focal point of the image as horizontal and vertical position in percent, e.g. [30, 60], or NULL to remove it"
+  focus: [Int!] @rulesForArray(apply: ["nullable", "size:2"]) @rules(apply: ["integer", "between:0,100"])
 }
 
 type Version {

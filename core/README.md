@@ -464,7 +464,7 @@ $this->app->singleton( \Aimeos\Cms\Resource\Pages::class, \App\Cms\MyPages::clas
 | `content` | List of content elements, e.g. `['type' => 'text', 'group' => 'main', 'data' => ['text' => 'Hello']]`; `id` and `group` are generated if missing and the element types and their `data` are validated against the `schema.json` of the themes |
 | `meta`, `config` | Meta and configuration entries keyed by their type, e.g. `['meta-tags' => ['type' => 'meta-tags', 'data' => [...]]]` |
 
-`Elements::add()` takes `type`, `name`, `lang` and `data`, while `Files::add()` stores an uploaded file and `Files::save()` accepts `name`, `lang`, `description` and `transcription` (both keyed by language). Invalid values and unknown element types throw an `InvalidInputException`.
+`Elements::add()` takes `type`, `name`, `lang` and `data`, while `Files::add()` stores an uploaded file and `Files::save()` accepts `name`, `lang`, `description` and `transcription` (both keyed by language) and `focus`, the focal point of an image as `[x, y]` in whole percent or `null` to remove it (not validated, the theme ignores values other than two integers). Invalid values and unknown element types throw an `InvalidInputException`.
 
 ### Single and multiple items
 

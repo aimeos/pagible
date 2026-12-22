@@ -588,6 +588,29 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSaveFileFocus()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+
+        $file = FileResource::save( $file->id, ['focus' => [30, 60]], $this->user );
+
+        $this->assertSame( [30, 60], $file->latest?->aux->focus );
+        $this->assertNull( File::findOrFail( $file->id )->focus );
+
+        FileResource::publish( $file->id, $this->user );
+        $this->assertSame( [30, 60], File::findOrFail( $file->id )->focus );
+
+        $file = FileResource::save( $file->id, ['name' => 'Keeps focus'], $this->user );
+        $this->assertSame( [30, 60], $file->latest?->aux->focus );
+
+        $file = FileResource::save( $file->id, ['focus' => null], $this->user );
+        $this->assertNull( $file->latest?->aux->focus );
+
+        FileResource::publish( $file->id, $this->user );
+        $this->assertNull( File::findOrFail( $file->id )->focus );
+    }
+
+
     public function testSaveFileRejectsDiskChangeAfterPathPreparation()
     {
         config( [

@@ -274,6 +274,31 @@ class ComponentsTest extends CoreTestAbstract
     }
 
 
+    public function testImageFocus()
+    {
+        $file = $this->file()->forceFill( ['focus' => [30, 60]] );
+        $html = $this->render( '<x-cms::image :page="$page" :file="$file" />', $file );
+
+        $this->assertStringContainsString( 'style="object-position: 30% 60%">', $html );
+
+        foreach( [['30%; color: red', 60], ['50', 30, 60]] as $focus )
+        {
+            $file->forceFill( ['focus' => $focus] );
+            $this->assertStringNotContainsString( 'style=', $this->render( '<x-cms::image :page="$page" :file="$file" />', $file ) );
+        }
+    }
+
+
+    public function testImageFocusRemovedInDraft()
+    {
+        $version = ( new \Aimeos\Cms\Models\Version() )->forceFill( ['data' => [], 'aux' => ['focus' => null]] );
+        $file = $this->file()->forceFill( ['focus' => [30, 60]] )->setRelation( 'latest', $version );
+        $this->actingAs( new \App\Models\User( ['cmsperms' => ['page:view']] ) );
+
+        $this->assertStringNotContainsString( 'object-position', $this->render( '<x-cms::image :page="$page" :file="$file" />', $file ) );
+    }
+
+
     public function testImageNoPath()
     {
         $file = ( new \Aimeos\Cms\Models\File() )->forceFill( ['id' => 'file-id'] );
