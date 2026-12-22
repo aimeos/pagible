@@ -87,6 +87,19 @@ Checkout opens Stripe's hosted checkout page. Buyers can enter promotion codes c
 
 Checkouts made free by a 100% promotion code grant access too, with the Checkout session ID (`cs_...`) as payment source.
 
+## Taxes
+
+With `CMS_CASHIER_TAX=true`, which calls Laravel Cashier's `Cashier::calculateTaxes()` and therefore enables Stripe Tax for all Cashier payments of your application, the checkout calculates the taxes with [Stripe Tax](https://docs.stripe.com/tax), requires the billing address and lets businesses enter their tax ID, e.g. their EU VAT ID for the reverse charge. The address, name and tax ID are saved to the Stripe customer.
+
+Activate Stripe Tax in test and live mode before, otherwise Stripe rejects the checkout:
+
+* Enter the origin address of your business in the tax settings.
+* Choose the default tax behavior of prices: **inclusive** if taxes are included in the price, as required for consumers in the EU, or **exclusive** to add them at checkout.
+* Choose the default tax code or the tax code of your products, e.g. one for software as a service.
+* Add the tax registrations of the countries you collect taxes in, e.g. the EU One-Stop-Shop. Stripe calculates no tax for countries without a registration.
+
+Stripe applies the reverse charge to any tax ID in a valid format and verifies EU VAT IDs afterwards without blocking the checkout. Review unverified tax IDs of your customers in the Stripe dashboard, because you owe the tax if a buyer entered an invalid one.
+
 ## License
 
 MIT

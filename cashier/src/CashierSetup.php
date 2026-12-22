@@ -140,6 +140,7 @@ class CashierSetup
             'stripe' => [
                 'Create recurring and/or one-time Stripe prices and use their price_... IDs in CMS pricing.',
                 'Create the verified webhook with cms:install:cashier --webhook or cashier:webhook and save its signing secret.',
+                'If you collect taxes, activate Stripe Tax with the origin address, the default tax behavior of prices, and the tax registrations in test and live mode.',
                 'Complete a test purchase, cancellation, refund, and dispute before using live credentials.',
             ],
             default => [],

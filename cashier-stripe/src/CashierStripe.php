@@ -202,7 +202,7 @@ class CashierStripe extends CashierProvider
             'cancel_url' => $this->previous(),
             // only checkouts of the application enable them, pricing elements never do
             'allow_promotion_codes' => !empty( $product['promotions'] ),
-        ];
+        ] + $this->tax();
 
         if( $product['kind'] === 'once' )
         {
@@ -225,6 +225,20 @@ class CashierStripe extends CashierProvider
                 'metadata' => $metadata,
                 'subscription_data' => ['metadata' => $metadata],
             ] );
+    }
+
+
+    /**
+     * Returns the checkout options Laravel Cashier doesn't add itself if taxes are calculated.
+     *
+     * Cashier enables Stripe Tax, the tax ID collection and the required billing address. Stripe Tax also
+     * requires the address of existing customers, so the address entered in the checkout is saved.
+     *
+     * @return array<string, mixed>
+     */
+    protected function tax() : array
+    {
+        return Cashier::$calculatesTaxes ? ['customer_update' => ['address' => 'auto']] : [];
     }
 
 
