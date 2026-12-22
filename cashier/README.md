@@ -325,6 +325,11 @@ CMS_CASHIER_RETENTION=730
 Publish the configuration with `php artisan vendor:publish --tag=cms-config` to
 change it in `config/cms/cashier.php` instead.
 
+## Taxes
+
+Set `CMS_CASHIER_TAX=true` to calculate taxes in the Stripe checkout, see the
+[Stripe provider README](https://github.com/aimeos/pagible-cashier-stripe#taxes) for the setup.
+
 ## Frontend authorization
 
 Payment roles are added to the existing Pagible `Access` grants. They do not replace a custom Bouncer, Laratrust, Spatie, or `Access::using()` resolver. Page rendering, navigation, and JSON:API apply them the same way, and your own pages and APIs can check them too, e.g. to show premium features:

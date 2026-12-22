@@ -17,9 +17,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
+use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Checkout;
 use Laravel\Cashier\Events\WebhookReceived;
 use Laravel\Cashier\SubscriptionBuilder;
+use Orchestra\Testbench\Attributes\DefineEnvironment;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\Checkout\Session;
 use Stripe\StripeClient;
@@ -51,6 +53,15 @@ class CashierStripeTest extends CashierTestAbstract
     }
 
 
+    protected function tearDown(): void
+    {
+        Cashier::$calculatesTaxes = false;
+        config()->set( 'cms.cashier.tax', false );
+
+        parent::tearDown();
+    }
+
+
     #[DataProvider( 'checkoutCustomers' )]
     public function testCheckoutUsesStripeCustomer( ?string $stripeId, int $created ): void
     {
@@ -59,7 +70,8 @@ class CashierStripeTest extends CashierTestAbstract
             ->once()
             ->withArgs( fn( $data ) => $data['customer'] === 'cus_1'
                 && $data['line_items'] === [['price' => 'price_test', 'quantity' => 1]]
-                && $data['allow_promotion_codes'] === false )
+                && $data['allow_promotion_codes'] === false
+                && !isset( $data['customer_update'] ) )
             ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
         $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
 
@@ -85,6 +97,45 @@ class CashierStripeTest extends CashierTestAbstract
     }
 
 
+    protected function defineTax( $app ): void
+    {
+        $app['config']->set( 'cms.cashier.tax', true );
+    }
+
+
+    #[DefineEnvironment( 'defineTax' )]
+    public function testServiceProviderCalculatesTaxes(): void
+    {
+        $this->assertTrue( Cashier::$calculatesTaxes );
+    }
+
+
+    public function testCheckoutCalculatesTaxes(): void
+    {
+        Cashier::calculateTaxes();
+
+        $sessions = \Mockery::mock();
+        $sessions->shouldReceive( 'create' )
+            ->once()
+            ->withArgs( fn( $data ) => $data['customer'] === 'cus_1'
+                && $data['automatic_tax'] === ['enabled' => true]
+                && $data['billing_address_collection'] === 'required'
+                && $data['customer_update'] === ['address' => 'auto', 'name' => 'auto']
+                && $data['tax_id_collection'] === ['enabled' => true] )
+            ->andReturn( Session::constructFrom( ['id' => 'cs_1', 'url' => 'https://checkout.stripe.test/session'] ) );
+        $this->app->bind( StripeClient::class, fn() => (object) ['checkout' => (object) ['sessions' => $sessions]] );
+
+        $result = app( CashierStripe::class )->checkout( $this->checkoutUser(), [
+            'access' => 'frontend.course',
+            'kind' => 'once',
+            'reference' => 'price_test',
+            'url' => '/account',
+        ] );
+
+        $this->assertSame( 'cs_1', $result->id );
+    }
+
+
     public function testCheckoutRequiresWebhookSecret(): void
     {
         config()->set( 'cashier.webhook.secret', '' );
@@ -105,6 +156,8 @@ class CashierStripeTest extends CashierTestAbstract
 
     public function testSubscriptionCheckoutPassesOptions(): void
     {
+        Cashier::calculateTaxes();
+
         $checkout = new Checkout( null, Session::constructFrom( [
             'id' => 'cs_1',
             'url' => 'https://checkout.stripe.test/session',
@@ -112,7 +165,8 @@ class CashierStripeTest extends CashierTestAbstract
         $builder = \Mockery::mock( SubscriptionBuilder::class );
         $builder->shouldReceive( 'checkout' )
             ->once()
-            ->withArgs( fn( $options ) => ( $options['allow_promotion_codes'] ?? null ) === true )
+            ->withArgs( fn( $options ) => ( $options['allow_promotion_codes'] ?? null ) === true
+                && ( $options['customer_update'] ?? null ) === ['address' => 'auto'] )
             ->andReturn( $checkout );
         $user = $this->checkoutUser();
         $user->shouldReceive( 'newSubscription' )
