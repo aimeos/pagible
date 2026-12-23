@@ -19,7 +19,7 @@ use Laravel\Mcp\Request;
 
 #[Name('save-file')]
 #[Title('Save file metadata or content')]
-#[Description('Saves the name, tag, description, language, or content of an existing media file. Pass "url" or "content" to replace the file itself. Creates a new draft version. Returns the updated file as a JSON object.')]
+#[Description('Saves the name, tag, description, meta data like the focal point, language, or content of an existing media file. Pass "url" or "content" to replace the file itself. Creates a new draft version. Returns the updated file as a JSON object.')]
 class SaveFile extends Tool
 {
     use Concerns\Upload;
@@ -34,6 +34,7 @@ class SaveFile extends Tool
         'lang' => 'nullable|string|max:10',
         'tag' => 'string|max:40',
         'description' => 'array',
+        'meta' => 'nullable|array',
     ];
 
 
@@ -88,6 +89,8 @@ class SaveFile extends Tool
                 ->description( 'Tag to identify and group files, e.g. a campaign, deck or import batch ID.' ),
             'description' => $schema->object()
                 ->description( 'Multilingual description object, e.g., {"en": "A sunset photo", "de": "Ein Sonnenuntergangsfoto"}. Used as alt text for images.' ),
+            'meta' => $schema->object()
+                ->description( 'Meta data replacing the existing one; send all entries you want to keep. Supported: "focus", the focal point of an image kept visible in cropped images as horizontal and vertical position in whole percent, e.g., {"focus": [30, 60]}.' ),
             'url' => $schema->string()
                 ->description( 'The URL of a file replacing the current file, e.g., "https://example.com/photo.jpg". Previews are regenerated for images.' ),
             'content' => $schema->string()

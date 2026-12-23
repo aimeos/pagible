@@ -271,6 +271,16 @@ class MergeTest extends CoreTestAbstract
     }
 
 
+    public function testStructuredNestedScalarList()
+    {
+        $base = ['meta' => ['focus' => [50, 50]]];
+        [$result, $diff] = Merge::structured( $base, ['meta' => ['focus' => [20, 50]]], ['meta' => ['focus' => [50, 80]]] );
+
+        $this->assertEquals( ['meta' => ['focus' => [50, 80]]], $result );
+        $this->assertNotEmpty( $diff );
+    }
+
+
     public function testStructuredScalarList()
     {
         [$result, $diff] = Merge::structured( ['focus' => [50, 50]], ['focus' => [20, 50]], ['focus' => [50, 80]] );

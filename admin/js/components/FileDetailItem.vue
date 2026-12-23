@@ -72,6 +72,15 @@ export default {
   },
 
   methods: {
+    // a sent meta object replaces the stored one, so the other entries are kept
+    setFocus(value) {
+      // clicking the same point again must not mark the file as changed
+      if (this.readonly || value?.join() === this.item.meta?.focus?.join()) return
+
+      const { focus, ...meta } = this.item.meta || {}
+      this.$emit('patch', { meta: value ? { ...meta, focus: value } : meta })
+    },
+
     setProtect(value) {
       if (this.protectReadonly) return Promise.resolve(this.messages.denied())
 
@@ -169,6 +178,7 @@ export default {
             :item="item"
             :readonly="readonly"
             @update:file="$emit('update:file', $event)"
+            @update:focus="setFocus($event)"
             @use="use($event)"
           />
           <FileDetailItemVideo

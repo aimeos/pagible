@@ -70,7 +70,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                 previews
                 description
                 transcription
-                focus
+                meta
                 editor
                 created_at
                 updated_at
@@ -132,7 +132,7 @@ class GraphqlFileTest extends GraphqlTestAbstract
                     previews
                     description
                     transcription
-                    focus
+                    meta
                     editor
                     created_at
                     updated_at
@@ -339,44 +339,42 @@ class GraphqlFileTest extends GraphqlTestAbstract
     }
 
 
-    public function testSaveFileFocus()
+    public function testSaveFileMeta()
     {
         $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
 
         $response = $this->actingAs( $this->user )->graphQL( '
-            mutation($id: ID!, $focus: [Int!]) {
-                saveFile(id: $id, input: {focus: $focus}) {
+            mutation($id: ID!, $meta: JSON) {
+                saveFile(id: $id, input: {meta: $meta}) {
                     id
                     latest {
-                        aux
+                        data
                     }
                 }
             }
-        ', ['id' => $file->id, 'focus' => [30, 60]] );
+        ', ['id' => $file->id, 'meta' => json_encode( ['focus' => [30, 60]] )] );
 
-        $this->assertSame( [30, 60], json_decode( $response->json( 'data.saveFile.latest.aux' ), true )['focus'] ?? null );
+        $this->assertSame( ['focus' => [30, 60]], json_decode( $response->json( 'data.saveFile.latest.data' ), true )['meta'] ?? null );
     }
 
 
-    public function testSaveFileRejectsInvalidFocus()
+    public function testSaveFileRejectsInvalidMeta()
     {
         $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
 
-        foreach( [[30], [30, 60, 90], [-1, 60], [30, 101]] as $focus )
-        {
-            $response = $this->actingAs( $this->user )->graphQL( '
-                mutation($id: ID!, $focus: [Int!]) {
-                    saveFile(id: $id, input: {focus: $focus}) {
-                        id
-                    }
+        // the values are validated by the core, which tests the invalid cases
+        $response = $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!, $meta: JSON) {
+                saveFile(id: $id, input: {meta: $meta}) {
+                    id
                 }
-            ', ['id' => $file->id, 'focus' => $focus] );
+            }
+        ', ['id' => $file->id, 'meta' => json_encode( ['focus' => [30, 101]] )] );
 
-            $response->assertJsonPath( 'data.saveFile', null );
-            $this->assertNotEmpty( $response->json( 'errors' ), json_encode( $focus ) );
-        }
+        $response->assertJsonPath( 'data.saveFile', null );
+        $this->assertNotEmpty( $response->json( 'errors' ) );
 
-        // the rejected saves don't create a new version
+        // the rejected save doesn't create a new version
         $this->assertSame( $file->latest_id, File::findOrFail( $file->id )->latest_id );
     }
 
@@ -651,13 +649,13 @@ class GraphqlFileTest extends GraphqlTestAbstract
             'tag' => '0193f5a2-7c1e-7b3a-9f4d-2c8e6a1b5d70',
             'path' => $file->path,
             'previews' => (array) ( $file->latest?->data?->previews ?? [] ),
+            'meta' => [],
             'scheduled' => 0,
         ];
 
         $expectedLatestAux = [
             'description' => (array) ( $file->latest?->aux?->description ?? [] ),
             'transcription' => (array) ( $file->latest?->aux?->transcription ?? [] ),
-            'focus' => null,
         ];
 
         // Assert scalar fields

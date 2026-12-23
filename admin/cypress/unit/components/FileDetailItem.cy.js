@@ -260,6 +260,28 @@ describe('FileDetailItem', () => {
     })
   })
 
+  it('sets and removes the focal point keeping the other meta data', () => {
+    mountDetail({ item: { meta: { focus: [10, 20], other: 1 } } }, { 'file:save': true }).then(() => {
+      const wrapper = Cypress.vueWrapper.findComponent(FileDetailItem)
+
+      wrapper.vm.setFocus([10, 20])
+      wrapper.vm.setFocus([30, 60])
+      wrapper.vm.setFocus(null)
+
+      expect(wrapper.emitted('patch')).to.deep.equal([[{ meta: { focus: [30, 60], other: 1 } }], [{ meta: { other: 1 } }]])
+    })
+  })
+
+  it('does not change the meta data without focal point to remove', () => {
+    mountDetail({ item: { meta: {} } }, { 'file:save': true }).then(() => {
+      const wrapper = Cypress.vueWrapper.findComponent(FileDetailItem)
+
+      wrapper.vm.setFocus(null)
+
+      expect(wrapper.emitted('patch')).to.equal(undefined)
+    })
+  })
+
   it('skips translation when all texts are empty', () => {
     mountDetail({ item: { description: { en: '', de: null } } }, { 'file:save': true, 'text:translate': true }).then(() => {
       const wrapper = Cypress.vueWrapper.findComponent(FileDetailItem)

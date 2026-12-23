@@ -49,7 +49,7 @@ use Aimeos\Cms\Publication;
  * `$this->app->singleton( \Aimeos\Cms\Resource\Files::class, MyFiles::class )` in their service provider.
  *
  * @phpstan-type StoredFile array{disk: string, path: string|null, mime: string|null, previews: array<int|string, mixed>|null, prepared: bool}
- * @phpstan-type FileInput array{name?: string|null, lang?: string|null, tag?: string|null, description?: array<string, string>|object|null, transcription?: array<string, string>|object|null, focus?: array<int, int>|null, path?: string|null, previews?: array<int|string, string>|null, ...}
+ * @phpstan-type FileInput array{name?: string|null, lang?: string|null, tag?: string|null, description?: array<string, string>|object|null, transcription?: array<string, string>|object|null, meta?: array{focus?: list<int>|null}|object|null, path?: string|null, previews?: array<int|string, string>|null, ...}
  */
 class Files
 {

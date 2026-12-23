@@ -10,6 +10,7 @@ use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\PageStatus;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Theme;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -118,7 +119,7 @@ class Vehicles
         $ids = $vehicles->map( $id )->filter( fn( $id ) => is_string( $id ) )->unique()->values()->all();
 
         $files = $ids
-            ? File::whereIn( 'cms_files.id', $ids )->get( ['cms_files.id', 'cms_files.tenant_id', 'disk', 'name', 'mime', 'path', 'previews', 'description', 'focus'] )->keyBy( 'id' )
+            ? File::whereIn( 'cms_files.id', $ids )->get( Theme::IMAGE_COLUMNS )->keyBy( 'id' )
             : collect();
 
         $vehicles->each( fn( $vehicle ) => $vehicle->file = $files->get( $id( $vehicle ) ) );

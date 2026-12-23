@@ -276,14 +276,15 @@ class ComponentsTest extends CoreTestAbstract
 
     public function testImageFocus()
     {
-        $file = $this->file()->forceFill( ['focus' => [30, 60]] );
+        $file = $this->file()->forceFill( ['meta' => ['focus' => [30, 60]]] );
         $html = $this->render( '<x-cms::image :page="$page" :file="$file" />', $file );
 
         $this->assertStringContainsString( 'style="object-position: 30% 60%">', $html );
 
         foreach( [['30%; color: red', 60], ['50', 30, 60]] as $focus )
         {
-            $file->forceFill( ['focus' => $focus] );
+            // invalid values written to the database directly bypass the validation of the model
+            $file->setRawAttributes( ['meta' => json_encode( ['focus' => $focus] )] + $file->getAttributes() );
             $this->assertStringNotContainsString( 'style=', $this->render( '<x-cms::image :page="$page" :file="$file" />', $file ) );
         }
     }
@@ -291,8 +292,8 @@ class ComponentsTest extends CoreTestAbstract
 
     public function testImageFocusRemovedInDraft()
     {
-        $version = ( new \Aimeos\Cms\Models\Version() )->forceFill( ['data' => [], 'aux' => ['focus' => null]] );
-        $file = $this->file()->forceFill( ['focus' => [30, 60]] )->setRelation( 'latest', $version );
+        $version = ( new \Aimeos\Cms\Models\Version() )->forceFill( ['data' => ['meta' => new \stdClass()]] );
+        $file = $this->file()->forceFill( ['meta' => ['focus' => [30, 60]]] )->setRelation( 'latest', $version );
         $this->actingAs( new \App\Models\User( ['cmsperms' => ['page:view']] ) );
 
         $this->assertStringNotContainsString( 'object-position', $this->render( '<x-cms::image :page="$page" :file="$file" />', $file ) );

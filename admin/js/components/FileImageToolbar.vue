@@ -9,6 +9,8 @@ import { useUserStore } from '../stores'
 import { fileurl } from '../urls'
 import {
   mdiClose,
+  mdiCrosshairs,
+  mdiCrosshairsOff,
   mdiCropFree,
   mdiCrop,
   mdiEraser,
@@ -43,6 +45,10 @@ export default {
   props: {
     // a running AI operation disables the other actions
     busy: { type: Boolean, default: false },
+    // focal point of the image as [x, y] in percent or null
+    focus: { type: Array, default: null },
+    // clicking into the image sets the focal point
+    focusing: { type: Boolean, default: false },
     height: { type: Number, default: 0 },
     // previous edits for undo as {blob, url} objects
     images: { type: Array, default: () => [] },
@@ -55,8 +61,8 @@ export default {
   },
 
   emits: [
-    'aspect', 'clear', 'crop', 'download', 'erase', 'flip', 'inpaint', 'isolate',
-    'monochrome', 'repaint', 'replace', 'rotate', 'uncrop', 'upscale', 'use'
+    'aspect', 'clear', 'crop', 'download', 'erase', 'flip', 'focusing', 'inpaint', 'isolate',
+    'monochrome', 'repaint', 'replace', 'rotate', 'uncrop', 'update:focus', 'upscale', 'use'
   ],
 
   data() {
@@ -73,6 +79,8 @@ export default {
       user: useUserStore(),
       fileurl,
       mdiClose,
+      mdiCrosshairs,
+      mdiCrosshairsOff,
       mdiCropFree,
       mdiCrop,
       mdiEraser,
@@ -174,6 +182,23 @@ export default {
       :title="$gettext('Crop selected area')"
       :icon="mdiCrop"
       class="btn-crop no-rtl"
+    />
+
+    <v-btn
+      @click="$emit('focusing', !focusing)"
+      :active="focusing"
+      :disabled="busy"
+      :title="$gettext('Set focal point kept visible in cropped images')"
+      :icon="mdiCrosshairs"
+      class="btn-focus no-rtl"
+    />
+
+    <v-btn
+      v-if="focus"
+      @click="$emit('update:focus', null)"
+      :title="$gettext('Remove focal point')"
+      :icon="mdiCrosshairsOff"
+      class="btn-focus-remove no-rtl"
     />
 
     <v-btn

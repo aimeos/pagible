@@ -20,6 +20,12 @@ use Illuminate\Support\Facades\View;
  */
 class Theme
 {
+    /** @var list<string> File columns rendered by the image component */
+    public const IMAGE_COLUMNS = [
+        'cms_files.id', 'cms_files.tenant_id', 'disk', 'name', 'mime', 'path', 'previews', 'description', 'meta',
+    ];
+
+
     /**
      * Discovers tenant themes from the configured storage disk.
      *

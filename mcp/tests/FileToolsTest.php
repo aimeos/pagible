@@ -310,6 +310,42 @@ class FileToolsTest extends McpTestAbstract
     }
 
 
+    public function testSaveFileMeta()
+    {
+        $file = File::where( 'name', 'Test image' )->first();
+
+        $response = CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\SaveFile::class, [
+            'id' => $file->id,
+            'latest_id' => $file->latest_id,
+            'meta' => ['focus' => [30, 60]],
+        ] );
+
+        $response->assertOk()->assertSee( ['"meta":{"focus":[30,60]}'] );
+        $this->assertSame( [30, 60], $file->fresh()->latest->data->meta->focus );
+
+        $response = CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\GetFile::class, [
+            'id' => $file->id,
+        ] );
+
+        $response->assertOk()->assertSee( ['"meta":{"focus":[30,60]}'] );
+    }
+
+
+    public function testSaveFileMetaInvalid()
+    {
+        $file = File::where( 'name', 'Test image' )->first();
+
+        $response = CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\SaveFile::class, [
+            'id' => $file->id,
+            'latest_id' => $file->latest_id,
+            'meta' => ['focus' => [30, 160]],
+        ] );
+
+        $response->assertOk()->assertSee( ['Invalid focal point'] );
+        $this->assertSame( $file->latest_id, $file->fresh()->latest_id );
+    }
+
+
     public function testSaveFileContent()
     {
         Storage::fake( 'public' );

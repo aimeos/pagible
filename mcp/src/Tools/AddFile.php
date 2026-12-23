@@ -47,7 +47,7 @@ class AddFile extends Tool
             'url.url' => 'The URL must be a valid "http" or "https" URL.',
         ] );
 
-        $values = array_intersect_key( $v, array_flip( ['name', 'lang', 'tag', 'description'] ) );
+        $values = array_intersect_key( $v, array_flip( ['name', 'lang', 'tag', 'description', 'meta'] ) );
         $file = $this->upload( $v, fn( ?UploadedFile $upload ) => Files::add( $upload ?? $v['url'], $values, $request->user(), $v['disk'] ?? null ) );
 
         return Response::structured( Presenter::item( $file ) );
@@ -77,6 +77,8 @@ class AddFile extends Tool
                 ->description('Tag to identify and group files, e.g. a campaign, deck or import batch ID.'),
             'description' => $schema->object()
                 ->description('Multilingual description object, e.g., {"en": "A sunset photo", "de": "Ein Sonnenuntergangsfoto"}. Used as alt text for images.'),
+            'meta' => $schema->object()
+                ->description('Meta data of the file. Supported: "focus", the focal point of an image kept visible in cropped images as horizontal and vertical position in whole percent, e.g., {"focus": [30, 60]}.'),
         ];
     }
 }

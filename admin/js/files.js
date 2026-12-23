@@ -23,6 +23,7 @@ export const FILE_FIELDS = gql`
     previews
     description
     transcription
+    meta
     editor
     created_at
     updated_at
@@ -146,7 +147,7 @@ export function normalizeFile(data = {}) {
     id: data.id
   }
 
-  for (const field of ['previews', 'description', 'transcription']) {
+  for (const field of ['previews', 'description', 'transcription', 'meta']) {
     item[field] = Object.freeze(parseJson(item[field]))
   }
 

@@ -30,12 +30,11 @@ if( !function_exists( 'cms' ) )
         }
         else if( \Aimeos\Cms\Permission::previews() )
         {
-            $latest = $item->latest ?? null;
-            $aux = (array) ( $latest->aux ?? [] );
-
-            // NULL values in the draft are removed values, e.g. a focal point, not the published ones
-            $val = $latest?->data->{$first}
-                ?? ( array_key_exists( $first, $aux ) ? $aux[$first] : $latest->{$first} ?? $item->{$first} ?? null );
+            $val = $item->latest?->data->{$first}
+                ?? $item->latest?->aux->{$first}
+                ?? $item->latest->{$first}
+                ?? $item->{$first}
+                ?? null;
         }
         else if( !$parts && $item instanceof \Aimeos\Cms\Models\PageView
             && in_array( \Aimeos\Cms\Models\PageVariant::CASTS[$first] ?? null, ['string', \Aimeos\Cms\Casts\AsString::class], true )

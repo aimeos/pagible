@@ -588,26 +588,61 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
-    public function testSaveFileFocus()
+    public function testSaveFileMeta()
     {
         $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
 
-        $file = FileResource::save( $file->id, ['focus' => [30, 60]], $this->user );
+        $file = FileResource::save( $file->id, ['meta' => ['focus' => [30, 60]]], $this->user );
 
-        $this->assertSame( [30, 60], $file->latest?->aux->focus );
-        $this->assertNull( File::findOrFail( $file->id )->focus );
-
-        FileResource::publish( $file->id, $this->user );
-        $this->assertSame( [30, 60], File::findOrFail( $file->id )->focus );
-
-        $file = FileResource::save( $file->id, ['name' => 'Keeps focus'], $this->user );
-        $this->assertSame( [30, 60], $file->latest?->aux->focus );
-
-        $file = FileResource::save( $file->id, ['focus' => null], $this->user );
-        $this->assertNull( $file->latest?->aux->focus );
+        $this->assertSame( [30, 60], $file->latest?->data->meta->focus );
+        $this->assertNull( File::findOrFail( $file->id )->meta->focus ?? null );
 
         FileResource::publish( $file->id, $this->user );
-        $this->assertNull( File::findOrFail( $file->id )->focus );
+        $this->assertSame( [30, 60], File::findOrFail( $file->id )->meta->focus );
+
+        $file = FileResource::save( $file->id, ['name' => 'Keeps meta'], $this->user );
+        $this->assertSame( [30, 60], $file->latest?->data->meta->focus );
+
+        $file = FileResource::save( $file->id, ['meta' => ['focus' => null]], $this->user );
+        $this->assertEquals( new \stdClass(), $file->latest?->data->meta );
+
+        FileResource::publish( $file->id, $this->user );
+        $this->assertEquals( new \stdClass(), File::findOrFail( $file->id )->meta );
+    }
+
+
+    public function testAddFileMeta()
+    {
+        $file = FileResource::add( UploadedFile::fake()->image( 'focus.jpg' ), ['meta' => ['focus' => [10, 90]]], $this->user );
+
+        $this->assertSame( [10, 90], $file->meta->focus );
+        $this->assertSame( [10, 90], $file->latest?->data->meta->focus );
+    }
+
+
+    public function testSaveFileMetaInvalid()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+
+        $cases = [
+            [['focus' => [30]], 'Invalid focal point'],
+            [['focus' => [30, 101]], 'Invalid focal point'],
+            [['focus' => [30.5, 60]], 'Invalid focal point'],
+            [['other' => 1], 'Unknown file meta data "other"'],
+            ['focus', 'Invalid file meta data'],
+        ];
+
+        foreach( $cases as [$meta, $message] )
+        {
+            try {
+                FileResource::save( $file->id, ['meta' => $meta], $this->user );
+                $this->fail( 'No exception for ' . json_encode( $meta ) );
+            } catch( \Aimeos\Cms\Exceptions\InvalidInputException $e ) {
+                $this->assertStringStartsWith( $message, $e->getMessage() );
+            }
+        }
+
+        $this->assertSame( $file->latest_id, File::findOrFail( $file->id )->latest_id );
     }
 
 

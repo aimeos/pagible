@@ -87,6 +87,7 @@ class Presenter
                 'previews' => $data['previews'] ?? $item->previews ?? [],
                 'description' => $aux['description'] ?? $item->description ?? new \stdClass(),
                 'transcription' => $aux['transcription'] ?? $item->transcription ?? new \stdClass(),
+                'meta' => $data['meta'] ?? $item->meta ?? new \stdClass(),
                 'published' => $version->published ?? false,
                 'publish_at' => $version->publish_at ?? null,
             ];

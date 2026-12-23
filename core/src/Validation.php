@@ -104,6 +104,39 @@ class Validation
 
 
     /**
+     * Validates the meta data of a file, e.g. the focal point of an image.
+     *
+     * Only known keys are accepted and keys with NULL values are removed.
+     *
+     * @param mixed $meta Meta data of the file
+     * @return \stdClass Validated meta data
+     * @throws InvalidInputException If the meta data contains unknown keys or invalid values
+     */
+    public static function fileMeta( mixed $meta ) : \stdClass
+    {
+        if( $meta !== null && !is_array( $meta ) && !is_object( $meta ) ) {
+            throw new InvalidInputException( __( 'Invalid file meta data, expected an object' ) );
+        }
+
+        $result = new \stdClass();
+
+        foreach( (array) $meta as $key => $value )
+        {
+            if( $value === null ) {
+                continue;
+            }
+
+            $result->{$key} = match( $key ) {
+                'focus' => self::focus( $value ),
+                default => throw new InvalidInputException( __( 'Unknown file meta data ":key"', ['key' => $key] ) ),
+            };
+        }
+
+        return $result;
+    }
+
+
+    /**
      * Shortens the strings of the scalar fields to the storage limits of the model.
      *
      * Used for generated values like translations which shouldn't fail because of their length.
@@ -424,6 +457,27 @@ class Validation
         }
 
         return array_values( array_unique( $ids ) );
+    }
+
+
+    /**
+     * Validates the focal point of an image as horizontal and vertical position in percent.
+     *
+     * @param mixed $value Focal point, e.g. [30, 60]
+     * @return list<int> Validated focal point
+     * @throws InvalidInputException If the value isn't a list of two integers between 0 and 100
+     */
+    private static function focus( mixed $value ) : array
+    {
+        $valid = is_array( $value ) && array_is_list( $value ) && count( $value ) === 2 && array_filter( $value,
+            fn( $pos ) => is_int( $pos ) && $pos >= 0 && $pos <= 100
+        ) === $value;
+
+        if( !$valid ) {
+            throw new InvalidInputException( __( 'Invalid focal point, expected two integers between 0 and 100' ) );
+        }
+
+        return $value;
     }
 
 

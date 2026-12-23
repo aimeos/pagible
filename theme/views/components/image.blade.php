@@ -1,5 +1,5 @@
 @props(['page', 'file', 'main' => false, 'sizes' => '100vw', 'class' => ''])
-@php($focus = array_values((array) cms($file, 'focus')))
+@php($focus = array_values((array) cms($file, 'meta.focus')))
 <picture class="{{ join(' ', (array) $class) }}" itemscope itemprop="image" itemtype="http://schema.org/ImageObject"@if($attributes->isNotEmpty()) {{ $attributes }}@endif>
 	<meta itemprop="representativeOfPage" content="{{ $main ? 'true' : 'false' }}">
 	@if($preview = current(array_reverse((array) cms($file, 'previews', []))) ?: cms($file, 'path') )
