@@ -819,6 +819,31 @@ class PageControllerTest extends ThemeTestAbstract
     }
 
 
+    public function testPublicPageHidesPrivateFilesFromGuests(): void
+    {
+        [$id, $response, $files] = $this->blogWithPrivateFile();
+
+        $this->assertNotContains( $id, $files );
+        $response->assertCookieMissing( \Aimeos\Cms\FileResponse::COOKIE );
+    }
+
+
+    public function testPublicPageShowsPrivateFilesToUsers(): void
+    {
+        $this->actingAs( $this->viewer() );
+        [$id, $response, $files] = $this->blogWithPrivateFile();
+
+        $this->assertContains( $id, $files );
+        $this->assertNotNull( $response->getCookie( \Aimeos\Cms\FileResponse::COOKIE, false ) );
+    }
+
+
+    public function testPublicPageWithoutPrivateFilesSetsNoFileCookie(): void
+    {
+        $this->actingAs( $this->viewer() )->get( '/blog' )->assertOk()->assertCookieMissing( \Aimeos\Cms\FileResponse::COOKIE );
+    }
+
+
     public function testRestrictedPageReturnsUnauthorizedForJsonGuest(): void
     {
         $page = PageView::where( 'path', 'hidden' )->firstOrFail();
@@ -999,6 +1024,37 @@ class PageControllerTest extends ThemeTestAbstract
             ['gzip' => base64_encode( (string) gzencode( $html, 6 ) ), 'freshUntil' => $expires->getTimestamp()],
             60,
         );
+    }
+
+
+    /**
+     * Attaches a private file to the blog page and requests the page.
+     *
+     * @return array{0: string, 1: \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response>, 2: list<string>} File ID, response and IDs of the files in the rendered page
+     */
+    private function blogWithPrivateFile(): array
+    {
+        $page = PageView::where( 'path', 'blog' )->firstOrFail();
+        $file = File::forceCreate( [
+            'disk' => 'private', 'mime' => 'text/plain', 'name' => 'private.txt',
+            'path' => 'cms/test/private.txt', 'editor' => 'test',
+        ] );
+        DB::connection( config( 'cms.db', 'sqlite' ) )->table( 'cms_page_file' )->insert( [
+            'variant_id' => $page->variant_id,
+            'file_id' => $file->id,
+        ] );
+
+        $files = null;
+        View::composer( '*', function( $view ) use ( &$files ) {
+            if( ( $page = $view->getData()['page'] ?? null ) instanceof PageView ) {
+                $files ??= $page->files->pluck( 'id' )->map( fn( $id ) => (string) $id )->all();
+            }
+        } );
+
+        $response = $this->get( '/blog' )->assertOk();
+        $this->assertIsArray( $files );
+
+        return [(string) $file->id, $response, $files];
     }
 
 

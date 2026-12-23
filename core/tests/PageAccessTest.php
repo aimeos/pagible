@@ -9,6 +9,7 @@ namespace Tests;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Access;
 use Aimeos\Cms\Exception;
+use Aimeos\Cms\Events\AccessChanged;
 use Aimeos\Cms\Events\PageInvalidated;
 use Aimeos\Cms\Jobs\IndexModels;
 use Aimeos\Cms\Models\Page;
@@ -372,6 +373,67 @@ class PageAccessTest extends CoreTestAbstract
         $this->assertSame( 2, Permission::system( fn() => PageAccess::set( [$restricted->id, $public->id], ['member'] ) ) );
         $this->assertInvalidated( ['blog'] );
         $this->assertSame( [[$public->id]], $search->updates );
+    }
+
+
+    public function testAccessChangesDispatchEventForChangedPages(): void
+    {
+        $restricted = PageView::where( 'path', 'hidden' )->firstOrFail();
+        $public = PageView::where( 'path', 'blog' )->firstOrFail();
+
+        Permission::system( fn() => PageAccess::set( [$restricted->id], ['member'] ) );
+        Event::fake( [AccessChanged::class] );
+
+        // unchanged access doesn't dispatch events
+        Permission::system( fn() => PageAccess::set( [$restricted->id], ['member'] ) );
+        Permission::system( fn() => PageAccess::set( [$public->id], null ) );
+
+        Permission::system( fn() => PageAccess::set( [$restricted->id, $public->id], ['member', 'alpha'] ) );
+        Permission::system( fn() => PageAccess::set( [$public->id], [] ) );
+        Permission::system( fn() => PageAccess::set( [$public->id], null ) );
+
+        $events = [];
+        Event::assertDispatched( AccessChanged::class, function( AccessChanged $event ) use ( &$events ) {
+            $events[] = [$event->tenant, $event->pages, $event->access, $event->editor];
+            return true;
+        } );
+
+        $ids = [$restricted->id, $public->id];
+        sort( $ids, SORT_STRING );
+        $tenant = \Aimeos\Cms\Tenancy::value();
+        $editor = 'system'; // editor name of system operations
+
+        $this->assertSame( [
+            [$tenant, $ids, ['alpha', 'member'], $editor],
+            [$tenant, [$public->id], [], $editor],
+            [$tenant, [$public->id], null, $editor],
+        ], $events );
+    }
+
+
+    public function testDescendantAccessChangesDispatchEventForAllPages(): void
+    {
+        $page = PageView::where( 'tag', 'root' )->firstOrFail();
+        Event::fake( [AccessChanged::class] );
+
+        $count = Permission::system( fn() => PageAccess::set( [$page->id], [], descendants: true ) );
+
+        Event::assertDispatched( AccessChanged::class, fn( AccessChanged $event ) => $event->access === []
+            && count( $event->pages ) === $count && in_array( $page->id, $event->pages, true ) );
+    }
+
+
+    public function testAccessChangedEventIsNotDispatchedAfterRollback(): void
+    {
+        $page = PageView::where( 'path', 'blog' )->firstOrFail();
+        Event::fake( [AccessChanged::class] );
+
+        $this->assertThrows( fn() => DB::connection( config( 'cms.db', 'sqlite' ) )->transaction( function() use ( $page ) {
+            Permission::system( fn() => PageAccess::set( [$page->id], ['member'] ) );
+            throw new \RuntimeException( 'rollback' );
+        } ), \RuntimeException::class );
+
+        Event::assertNotDispatched( AccessChanged::class );
     }
 
 

@@ -240,7 +240,7 @@ class Access
      * Returns canonical access values.
      *
      * @param iterable<mixed> $values
-     * @return array<int, string>
+     * @return list<string>
      */
     public static function normalize( iterable $values, ?int $max = null ) : array
     {

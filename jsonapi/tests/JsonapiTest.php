@@ -10,6 +10,8 @@ namespace Tests;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Access;
 use Aimeos\Cms\Concerns\ResolvesFiles;
+use Aimeos\Cms\Http\Middleware\ScopeJsonapi;
+use Aimeos\Cms\Links;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\PageAccess;
@@ -117,15 +119,9 @@ class JsonapiTest extends JsonapiTestAbstract
     public function testPrivateFileUsesCoreAssetRoute()
     {
         $page = PageView::where( 'tag', 'root' )->firstOrFail();
-        $file = File::forceCreate( [
-            'disk' => 'private',
-            'mime' => 'image/svg+xml',
-            'name' => 'private.svg',
-            'path' => 'cms/test/private.svg',
-            'previews' => [500 => 'cms/test/private-500.svg'],
-            'editor' => 'test',
-        ] );
+        $file = $this->privateFile( ['previews' => [500 => 'cms/test/private-500.svg']] );
         $items = [(object) ['files' => [$file->id]]];
+        $this->actingAs( $this->viewer() );
         $result = $this->resolveFiles( $page, $items, collect( [$file->id => $file] ) );
         $asset = $result[0]->files[$file->id];
 
@@ -134,6 +130,38 @@ class JsonapiTest extends JsonapiTestAbstract
             "/cmsasset/{$page->id}/{$file->id}/500",
             ( (array) $asset->previews )[500],
         );
+    }
+
+
+    public function testPrivateFileOfRestrictedPageIsShownToAccessLinks()
+    {
+        $page = PageView::where( 'tag', 'root' )->firstOrFail();
+        Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
+        $file = $this->privateFile();
+        $link = Links::grant( $page->id, false, now()->getTimestamp() + 300, now()->getTimestampMs() );
+        request()->cookies->set( Links::COOKIE, (string) $link->getValue() );
+
+        try {
+            $page = ( new ScopeJsonapi )->handle( request(), fn() => PageView::findOrFail( $page->id ) );
+        } finally {
+            request()->cookies->remove( Links::COOKIE );
+        }
+
+        $items = [(object) ['files' => [$file->id]]];
+        $result = $this->resolveFiles( $page, $items, collect( [$file->id => $file] ) );
+
+        $this->assertArrayHasKey( $file->id, (array) ( $result[0]->files ?? [] ) );
+    }
+
+
+    public function testPrivateFileOfPublicPageIsHiddenFromGuests()
+    {
+        $page = PageView::where( 'tag', 'root' )->firstOrFail();
+        $file = $this->privateFile();
+        $items = [(object) ['files' => [$file->id]]];
+        $result = $this->resolveFiles( $page, $items, collect( [$file->id => $file] ) );
+
+        $this->assertObjectNotHasProperty( 'files', $result[0] );
     }
 
 
@@ -525,6 +553,23 @@ class JsonapiTest extends JsonapiTestAbstract
 
         $response->assertFetchedOne( $page );
         $this->assertNotContains( $child->id, collect( $response->json( 'included', [] ) )->pluck( 'id' ) );
+    }
+
+
+    /**
+     * Creates a file stored on the private disk.
+     *
+     * @param array<string, mixed> $attributes Additional file attributes
+     */
+    private function privateFile( array $attributes = [] ): File
+    {
+        return File::forceCreate( [
+            'disk' => 'private',
+            'mime' => 'image/svg+xml',
+            'name' => 'private.svg',
+            'path' => 'cms/test/private.svg',
+            'editor' => 'test',
+        ] + $attributes );
     }
 
 

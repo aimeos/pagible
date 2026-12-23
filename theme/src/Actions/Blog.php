@@ -8,8 +8,10 @@
 namespace Aimeos\Cms\Actions;
 
 use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
+use Aimeos\Cms\Tenancy;
 use Illuminate\Http\Request;
 
 
@@ -34,7 +36,8 @@ class Blog
         $order = $sort[0] === '-' ? substr( $sort, 1 ) : $sort;
         $dir = $sort[0] === '-' ? 'desc' : 'asc';
 
-        $editor = \Aimeos\Cms\Permission::previews( $request->user() );
+        $user = $request->user();
+        $editor = \Aimeos\Cms\Permission::previews( $user );
 
         $with = $editor ? ['latest' => fn( $q ) => $q->select( Version::AUX_COLUMNS )] : [];
 
@@ -42,7 +45,7 @@ class Blog
 
         // list the articles in the language of the current page, see "cms.locales-mode"
         $page->localize( $builder = PageView::query() );
-        $builder->active()->access( $request->user() );
+        $builder->active()->access( $user );
 
         if( $pid = $item->data->{'parent-page'}->value ?? null ) {
             $builder->where( 'parent_id', $pid );
@@ -74,8 +77,14 @@ class Blog
             ? File::whereIn( 'cms_files.id', $ids )->get( ['cms_files.id', 'cms_files.tenant_id', 'disk', 'name', 'mime', 'path', 'previews', 'description', 'focus'] )->keyBy( 'id' )
             : collect();
 
-        $pages->getCollection()->each( function( $page ) use ( $files, $fileIds, $editor ) {
-            $used = collect( $fileIds( $page ) )->mapWithKeys( fn( $id ) => [$id => $files->get( $id )] )->filter();
+        // private files in public pages are only for logged in users, restricted pages are only listed for visitors with access
+        $restricted = $files->contains( 'disk', 'private' ) && !Tenancy::allows( $user, Tenancy::value() )
+            ? PageAccess::whereIn( 'page_id', $pages->getCollection()->modelKeys() )->pluck( 'page_id' )
+            : null;
+
+        $pages->getCollection()->each( function( $page ) use ( $files, $fileIds, $editor, $restricted ) {
+            $used = collect( $fileIds( $page ) )->mapWithKeys( fn( $id ) => [$id => $files->get( $id )] )
+                ->filter( fn( $file ) => $file && ( !$restricted || $file->disk !== 'private' || $restricted->contains( $page->getKey() ) ) );
 
             $page->setRelation( 'files', $used );
             $latest = $editor ? $page->getRelation( 'latest' ) : null;

@@ -4,6 +4,7 @@ namespace Aimeos\Cms;
 
 use Aimeos\Cms\Events\CmsJsonapi;
 use Aimeos\Cms\Models\Nav;
+use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
 use Aimeos\Cms\Scopes\Status;
@@ -24,6 +25,11 @@ class JsonapiServiceProvider extends Provider
 
                 ( new Status() )->apply( $query, $query->getModel() );
                 $query->access( $request->user() );
+
+                // private files of restricted pages are allowed for visitors with access links
+                if( $query->getModel() instanceof PageView && Links::granted() ) {
+                    PageAccess::exists( $query, 'access_exists' );
+                }
 
                 // editors get the drafts in single reads, includes and lists
                 if( Permission::can( 'page:view', $request->user() ) ) {

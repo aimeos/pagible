@@ -10,6 +10,7 @@ use Aimeos\Cms\Access;
 use Aimeos\Cms\Concerns\Connection;
 use Aimeos\Cms\Concerns\Tenancy as HasTenancy;
 use Aimeos\Cms\DB;
+use Aimeos\Cms\Events\AccessChanged;
 use Aimeos\Cms\Exception;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Query\Literal;
@@ -194,6 +195,8 @@ class PageAccess extends Model
             if( Scout::usesExternalSearch() ) {
                 Scout::index( PageView::class, $reindex );
             }
+
+            AccessChanged::dispatch( Tenancy::value(), $changed, $values, Utils::editor( $user ) );
         }
 
         return count( $pages );
@@ -326,7 +329,7 @@ class PageAccess extends Model
      * Validates and canonicalizes submitted frontend access values.
      *
      * @param array<int, mixed> $values
-     * @return array<int, string>
+     * @return list<string>
      */
     private static function normalize( array $values ) : array
     {

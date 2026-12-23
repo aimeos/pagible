@@ -55,6 +55,15 @@ abstract class CmsTestAbstract extends \Orchestra\Testbench\TestCase
     }
 
 
+    /**
+     * Returns a logged in user of the tenant without CMS permissions.
+     */
+    protected function viewer() : \App\Models\User
+    {
+        return new \App\Models\User( ['cmsperms' => []] );
+    }
+
+
     protected function tearDown(): void
     {
         \Aimeos\Cms\Access::resetExtensions();

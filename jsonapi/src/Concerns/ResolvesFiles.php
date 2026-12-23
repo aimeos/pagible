@@ -44,6 +44,8 @@ trait ResolvesFiles
         $version = $this->version( $model );
         $filesById = null;
         $lang = (string) $model->lang;
+        // "access_exists" is only selected for visitors with access links, others only get public pages
+        $allowed = FileResponse::allowed( $model, auth()->user() );
 
         foreach( (array) $items as $item )
         {
@@ -54,7 +56,8 @@ trait ResolvesFiles
 
                 foreach( (array) $item->files as $id )
                 {
-                    if( $file = $filesById[$id] ?? null )
+                    // private files in public pages are only for logged in users
+                    if( ( $file = $filesById[$id] ?? null ) && ( $allowed || $file->disk !== 'private' ) )
                     {
                         $file = clone $file;
                         $file->description = Utils::text( $file->description, $lang );
