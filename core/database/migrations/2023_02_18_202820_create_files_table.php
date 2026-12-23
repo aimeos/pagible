@@ -41,7 +41,7 @@ return new class extends Migration
             $table->unsignedInteger('kbytes')->default(0);
             $table->json('description');
             $table->json('transcription');
-            $table->json('focus')->nullable();
+            $table->json('meta')->nullable();
             $table->uuid('latest_id')->nullable();
             $table->string('editor');
             $table->softDeletes();

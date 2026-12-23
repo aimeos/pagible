@@ -109,4 +109,28 @@ describe('FileImageToolbar', () => {
       expect(wrapper.vm.factors).to.deep.equal([4, 2])
     })
   })
+
+  it('toggles setting the focal point and removes it outside of the focus mode', () => {
+    const attrs = { focus: [30, 60], 'onUpdate:focus': cy.stub().as('focus'), onFocusing: cy.stub().as('focusing') }
+
+    mountToolbar(attrs).then(() => {
+      cy.get('.btn-focus').click()
+      cy.get('.btn-focus-remove').click()
+      cy.get('@focusing').should('have.been.calledOnceWith', true)
+      cy.get('@focus').should('have.been.calledOnceWith', null)
+    })
+  })
+
+  it('disables setting the focal point while busy', () => {
+    mountToolbar({ busy: true }).then(() => {
+      cy.get('.btn-focus').should('be.disabled')
+    })
+  })
+
+  it('hides the remove button without focal point', () => {
+    mountToolbar({ focusing: true }).then(() => {
+      cy.get('.btn-focus').should('exist')
+      cy.get('.btn-focus-remove').should('not.exist')
+    })
+  })
 })

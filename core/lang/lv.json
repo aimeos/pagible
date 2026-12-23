@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Nezināms iestatījums \":key\"",
     "Unsupported schema field type \":type\"": "Neatbalstīts shēmas lauka tips \":type\"",
     "URL not accessible": "URL nav pieejams",
-    "User access assignments are not available.": "Lietotāju piekļuves piešķīrumi nav pieejami."
+    "User access assignments are not available.": "Lietotāju piekļuves piešķīrumi nav pieejami.",
+    "Invalid file meta data, expected an object": "Nederīgi faila metadati, gaidīts objekts",
+    "Invalid focal point, expected two integers between 0 and 100": "Nederīgs fokusa punkts, gaidīti divi veseli skaitļi no 0 līdz 100",
+    "Unknown file meta data \":key\"": "Nezināmi faila metadati \":key\""
 }

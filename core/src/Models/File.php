@@ -16,6 +16,7 @@ use Aimeos\Cms\Concerns\Referenced;
 use Aimeos\Cms\Jobs\DeleteFilePaths;
 use Aimeos\Cms\ContentType;
 use Aimeos\Cms\FileStorage;
+use Aimeos\Cms\Validation;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,7 +41,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  * @property int $kbytes
  * @property \stdClass $description
  * @property \stdClass $transcription
- * @property list<int>|null $focus
+ * @property \stdClass|null $meta
  * @property string $editor
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -64,7 +65,7 @@ class File extends Base
     /** @var list<string> Columns for eager-loading file relations */
     public const SELECT_COLUMNS = [
         'cms_files.id', 'cms_files.tenant_id', 'cms_files.latest_id', 'disk', 'name', 'tag', 'mime', 'path',
-        'previews', 'description', 'transcription', 'focus', 'created_at',
+        'previews', 'description', 'transcription', 'meta', 'created_at',
     ];
 
 
@@ -85,6 +86,7 @@ class File extends Base
         'kbytes' => 0,
         'description' => '{}',
         'transcription' => '{}',
+        'meta' => '{}',
         'editor' => '',
     ];
 
@@ -101,7 +103,7 @@ class File extends Base
         'kbytes' => 'integer',
         'description' => 'object',
         'transcription' => 'object',
-        'focus' => 'array',
+        'meta' => 'object',
     ];
 
     /**
@@ -112,7 +114,7 @@ class File extends Base
     protected $fillable = [
         'transcription',
         'description',
-        'focus',
+        'meta',
         'name',
         'lang',
         'tag',
@@ -133,7 +135,7 @@ class File extends Base
         'previews',
         'description',
         'transcription',
-        'focus',
+        'meta',
     ];
 
     /**
@@ -288,14 +290,14 @@ class File extends Base
 
 
     /**
-     * Splits file version fields into indexed data and auxiliary data like texts and the focal point.
+     * Splits file version fields into indexed data and auxiliary texts like descriptions and transcriptions.
      *
      * @param array<string, mixed> $data File version fields
      * @return array{data: array<string, mixed>, aux: array<string, mixed>}
      */
     public static function snapshot( array $data ) : array
     {
-        $aux = array_flip( ['description', 'transcription', 'focus'] );
+        $aux = array_flip( ['description', 'transcription'] );
         $skip = $aux + ['disk' => true];
 
         return [
@@ -401,6 +403,21 @@ class File extends Base
                 ->whereIn( 'id', $drop->modelKeys() )->delete();
             self::deletePaths( self::paths( $drop->pluck( 'data' ) )->diff( $paths ), $tenant );
         };
+    }
+
+
+    /**
+     * Interact with the "meta" property.
+     *
+     * Validates the meta data for all writers, e.g. resources, imports and publishing versions.
+     *
+     * @return Attribute<mixed, mixed> Eloquent attribute for the "meta" property
+     */
+    protected function meta(): Attribute
+    {
+        return Attribute::make(
+            set: fn( $value ) => json_encode( Validation::fileMeta( $value ) ),
+        );
     }
 
 

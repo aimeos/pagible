@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "ការកំណត់ \":key\" មិនស្គាល់",
     "Unsupported schema field type \":type\"": "ប្រភេទវាលគ្រោងការណ៍ \":type\" មិនគាំទ្រ",
     "URL not accessible": "មិនអាចចូលប្រើ URL បានទេ",
-    "User access assignments are not available.": "ការចាត់តាំងសិទ្ធិចូលប្រើរបស់អ្នកប្រើមិនមានទេ។"
+    "User access assignments are not available.": "ការចាត់តាំងសិទ្ធិចូលប្រើរបស់អ្នកប្រើមិនមានទេ។",
+    "Invalid file meta data, expected an object": "ទិន្នន័យមេតារបស់ឯកសារមិនត្រឹមត្រូវ ត្រូវការវត្ថុមួយ",
+    "Invalid focal point, expected two integers between 0 and 100": "ចំណុចផ្ដោតមិនត្រឹមត្រូវ ត្រូវការចំនួនគត់ពីររវាង 0 និង 100",
+    "Unknown file meta data \":key\"": "ទិន្នន័យមេតារបស់ឯកសារមិនស្គាល់ \":key\""
 }

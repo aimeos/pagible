@@ -21,7 +21,7 @@ use Laravel\Mcp\Request;
 #[IsReadOnly]
 #[Name('get-file')]
 #[Title('Get file details by ID')]
-#[Description('Retrieves full details for a media file including name, MIME type, path, preview URLs, descriptions, and transcription data. Returns the file as a JSON object. The returned latest_id identifies the version you read — pass it back to save-file so concurrent edits are merged instead of overwritten.')]
+#[Description('Retrieves full details for a media file including name, MIME type, path, preview URLs, descriptions, transcription and meta data like the focal point. Returns the file as a JSON object. The returned latest_id identifies the version you read — pass it back to save-file so concurrent edits are merged instead of overwritten.')]
 class GetFile extends Tool
 {
     protected const PERMISSIONS = ['file:view'];

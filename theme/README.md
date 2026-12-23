@@ -503,7 +503,7 @@ These PHP functions are available in all views:
 
 Other attributes like `id` or `data-*` are added to the `<picture>` element.
 
-If the file has a focal point, the `<img>` gets its position in percent, e.g. `style="object-position: 30% 60%"`, which keeps it visible in images cropped with `object-fit: cover`.
+If the file has a focal point in its meta data (`meta.focus`), the `<img>` gets its position in percent, e.g. `style="object-position: 30% 60%"`, which keeps it visible in images cropped with `object-fit: cover`.
 
 `<x-cms::video>` renders a `<video>` with the title in the page language and the last preview image as poster. Without `autoplay`, it shows the player controls and loads nothing until played; with `autoplay`, it plays muted in a loop like an animated image. The slot is the fallback content for browsers without video support:
 

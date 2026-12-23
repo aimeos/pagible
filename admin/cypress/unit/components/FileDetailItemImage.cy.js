@@ -388,4 +388,67 @@ describe('FileDetailItemImage', () => {
     cy.get('.action-menu-list .v-list-item').last().focus().type('{enter}')
     cy.get('@use').should('have.been.calledOnce')
   })
+
+  it('sets the focal point at the clicked position', () => {
+    cy.mount(FileDetailItemImage, {
+      props: { item: { ...item }, readonly: false },
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileDetailItemImage).vm
+      const rect = { left: 100, top: 50, width: 200, height: 100 }
+
+      vm.cropper = { clear: cy.stub(), destroy: cy.stub(), setDragMode: cy.stub() }
+      vm.canvas = { getBoundingClientRect: () => rect }
+
+      // ignored unless the focal point is set
+      vm.pick({ clientX: 160, clientY: 110 })
+      vm.setFocusing(true)
+      vm.pick({ clientX: 160, clientY: 110 })
+      // outside of the image
+      vm.pick({ clientX: 50, clientY: 110 })
+      // while an AI operation is running
+      vm.loading = { 'image:uncrop': true }
+      vm.pick({ clientX: 160, clientY: 110 })
+
+      expect(vm.cropper.clear).to.have.been.calledOnce
+      expect(wrapper.findComponent(FileDetailItemImage).emitted('update:focus')).to.deep.equal([[[30, 60]]])
+    })
+  })
+
+  it('shows the focal point marker within the image', () => {
+    cy.mount(FileDetailItemImage, {
+      props: { item: { ...item, meta: { focus: [50, 25] } }, readonly: false },
+    }).then(({ wrapper }) => {
+      // the marker is moved into the element of cropper.js which shows the image
+      const canvas = document.createElement('div')
+
+      canvas.className = 'test-canvas'
+      canvas.style.cssText = 'position: absolute; width: 200px; height: 100px'
+      wrapper.element.appendChild(canvas)
+      wrapper.findComponent(FileDetailItemImage).vm.canvas = canvas
+    })
+
+    cy.get('.test-canvas .focus-marker').should('have.css', 'left', '100px').and('have.css', 'top', '25px')
+  })
+
+  it('removes the focal point when the image section may change', () => {
+    cy.mount(FileDetailItemImage, {
+      props: { item: { ...item, meta: { focus: [30, 60] } }, readonly: false },
+    }).then(({ wrapper }) => {
+      const image = wrapper.findComponent(FileDetailItemImage)
+      const vm = image.vm
+
+      vm.cropper = { replace: cy.stub(), reset: cy.stub(), clear: cy.stub(), destroy: cy.stub() }
+      vm.images = [{ blob: new Blob(['a']), url: 'blob:a' }, { blob: new Blob(['b']), url: 'blob:b' }]
+
+      // edits keeping the image section
+      vm.replace(new Blob(['png']))
+      expect(image.emitted('update:focus')).to.equal(undefined)
+
+      vm.replace(new Blob(['png']), null, true)
+      vm.replace(vm.images[1].blob, 1)
+      vm.use([{ id: 'f1', path: 'files/old.png' }])
+
+      expect(image.emitted('update:focus')).to.deep.equal([[null], [null], [null]])
+    })
+  })
 })

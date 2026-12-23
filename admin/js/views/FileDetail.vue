@@ -10,7 +10,7 @@ import { safeParse } from '../json'
 import { clone } from '../utils'
 
 // fields the user edits, which are kept if they were changed while saving
-const EDITABLE = ['description', 'lang', 'name', 'tag', 'transcription']
+const EDITABLE = ['description', 'lang', 'meta', 'name', 'tag', 'transcription']
 
 // fields of the latest version and the history versions
 const FILE_VERSION_FIELDS = `
@@ -119,7 +119,8 @@ export default {
           path: item.path,
           previews: item.previews,
           description: clone(item.description),
-          transcription: clone(item.transcription)
+          transcription: clone(item.transcription),
+          meta: clone(item.meta)
         }),
         files: this.media(item)
       })
@@ -208,6 +209,7 @@ export default {
           input: {
             transcription: JSON.stringify(this.item.transcription || {}),
             description: JSON.stringify(this.item.description || {}),
+            meta: JSON.stringify(this.item.meta || {}),
             // keep previews updated in the meantime (e.g. by cms:previews) if unchanged
             ...(previews !== this.savedPreviews ? { previews } : {}),
             path: this.item.path,

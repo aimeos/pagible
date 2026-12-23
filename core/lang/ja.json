@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "不明な設定 \":key\"",
     "Unsupported schema field type \":type\"": "サポートされていないスキーマフィールドタイプ \":type\"",
     "URL not accessible": "URL にアクセスできません",
-    "User access assignments are not available.": "ユーザーアクセスの割り当ては利用できません。"
+    "User access assignments are not available.": "ユーザーアクセスの割り当ては利用できません。",
+    "Invalid file meta data, expected an object": "ファイルのメタデータが無効です。オブジェクトが必要です",
+    "Invalid focal point, expected two integers between 0 and 100": "フォーカルポイントが無効です。0から100までの整数が2つ必要です",
+    "Unknown file meta data \":key\"": "不明なファイルのメタデータ \":key\""
 }

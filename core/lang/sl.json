@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Neznana nastavitev \":key\"",
     "Unsupported schema field type \":type\"": "Nepodprta vrsta polja sheme \":type\"",
     "URL not accessible": "URL ni dostopen",
-    "User access assignments are not available.": "Dodelitve dostopa uporabnikov niso na voljo."
+    "User access assignments are not available.": "Dodelitve dostopa uporabnikov niso na voljo.",
+    "Invalid file meta data, expected an object": "Neveljavni metapodatki datoteke, pričakovan je objekt",
+    "Invalid focal point, expected two integers between 0 and 100": "Neveljavna žariščna točka, pričakovani sta dve celi števili med 0 in 100",
+    "Unknown file meta data \":key\"": "Neznani metapodatki datoteke \":key\""
 }

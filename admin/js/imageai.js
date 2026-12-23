@@ -161,7 +161,8 @@ export const imageAi = {
               throw new Error(`No data in ${action} mutation result`, { cause: response })
             }
 
-            this.replace(blob)
+            // uncropping changes the image section
+            this.replace(blob, null, action === 'image:uncrop')
           }
         })
         .catch((error) => this.destroyed || this.messages.error(msg, error))

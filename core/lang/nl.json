@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Onbekende instelling \":key\"",
     "Unsupported schema field type \":type\"": "Niet-ondersteund veldtype \":type\" in schema",
     "URL not accessible": "URL niet toegankelijk",
-    "User access assignments are not available.": "Toewijzingen van gebruikerstoegang zijn niet beschikbaar."
+    "User access assignments are not available.": "Toewijzingen van gebruikerstoegang zijn niet beschikbaar.",
+    "Invalid file meta data, expected an object": "Ongeldige metagegevens van het bestand, object verwacht",
+    "Invalid focal point, expected two integers between 0 and 100": "Ongeldig focuspunt, twee gehele getallen tussen 0 en 100 verwacht",
+    "Unknown file meta data \":key\"": "Onbekende metagegevens van het bestand \":key\""
 }

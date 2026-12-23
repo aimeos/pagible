@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "הגדרה לא ידועה \":key\"",
     "Unsupported schema field type \":type\"": "סוג שדה סכמה לא נתמך \":type\"",
     "URL not accessible": "ה-URL אינו נגיש",
-    "User access assignments are not available.": "הקצאות גישת משתמשים אינן זמינות."
+    "User access assignments are not available.": "הקצאות גישת משתמשים אינן זמינות.",
+    "Invalid file meta data, expected an object": "מטא-נתוני קובץ לא תקינים, צפוי אובייקט",
+    "Invalid focal point, expected two integers between 0 and 100": "נקודת מוקד לא תקינה, צפויים שני מספרים שלמים בין 0 ל-100",
+    "Unknown file meta data \":key\"": "מטא-נתוני קובץ לא ידועים \":key\""
 }

@@ -12,6 +12,7 @@ use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
 use Aimeos\Cms\Tenancy;
+use Aimeos\Cms\Theme;
 use Illuminate\Http\Request;
 
 
@@ -74,7 +75,7 @@ class Blog
         $ids = $pages->getCollection()->flatMap( $fileIds )->filter()->unique()->values()->all();
 
         $files = $ids
-            ? File::whereIn( 'cms_files.id', $ids )->get( ['cms_files.id', 'cms_files.tenant_id', 'disk', 'name', 'mime', 'path', 'previews', 'description', 'focus'] )->keyBy( 'id' )
+            ? File::whereIn( 'cms_files.id', $ids )->get( Theme::IMAGE_COLUMNS )->keyBy( 'id' )
             : collect();
 
         // private files in public pages are only for logged in users, restricted pages are only listed for visitors with access

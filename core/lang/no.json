@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Ukjent innstilling \":key\"",
     "Unsupported schema field type \":type\"": "Felttypen \":type\" i schema støttes ikke",
     "URL not accessible": "URL-en er ikke tilgjengelig",
-    "User access assignments are not available.": "Tildeling av brukertilgang er ikke tilgjengelig."
+    "User access assignments are not available.": "Tildeling av brukertilgang er ikke tilgjengelig.",
+    "Invalid file meta data, expected an object": "Ugyldige filmetadata, forventet et objekt",
+    "Invalid focal point, expected two integers between 0 and 100": "Ugyldig fokuspunkt, forventet to heltall mellom 0 og 100",
+    "Unknown file meta data \":key\"": "Ukjente filmetadata \":key\""
 }

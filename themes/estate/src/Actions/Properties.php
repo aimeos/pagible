@@ -11,6 +11,7 @@ use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\PageStatus;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Schema;
+use Aimeos\Cms\Theme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -152,7 +153,7 @@ class Properties
             ->values()
             ->all();
         $files = $ids
-            ? File::whereIn( 'cms_files.id', $ids )->get( ['cms_files.id', 'cms_files.tenant_id', 'disk', 'name', 'mime', 'path', 'previews', 'description', 'focus'] )->keyBy( 'id' )
+            ? File::whereIn( 'cms_files.id', $ids )->get( Theme::IMAGE_COLUMNS )->keyBy( 'id' )
             : collect();
 
         $pages->getCollection()->each( function( Model $pageItem ) use ( $files, $fileIds, $editor ) {

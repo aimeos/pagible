@@ -362,9 +362,11 @@ class PageAccess extends Model
         $pages = [];
 
         foreach( array_chunk( $ids, self::CHUNK_SIZE ) as $chunk ) {
-            array_push( $pages, ...Nav::whereIn( 'id', $chunk )->orderBy( 'id' )->pluck( 'id' )->map( strval( ... ) )->all() );
+            array_push( $pages, ...Nav::whereIn( 'id', $chunk )->pluck( 'id' )->map( strval( ... ) )->all() );
         }
 
+        // SQL Server sorts UUIDs differently, so sort in PHP for the same order on all databases
+        sort( $pages, SORT_STRING );
         return $pages;
     }
 

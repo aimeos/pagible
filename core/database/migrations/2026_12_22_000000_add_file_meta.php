@@ -20,18 +20,17 @@ return new class extends Migration
 
 
     /**
-     * Adds the focal point of the images to existing installations.
+     * Adds the meta data of the files like the focal point of images to existing installations.
      */
     public function up(): void
     {
         $schema = Schema::connection( \Aimeos\Cms\DB::name() );
 
-        if( $schema->hasColumn( 'cms_files', 'focus' ) ) {
-            return;
+        if( !$schema->hasColumn( 'cms_files', 'meta' ) )
+        {
+            $schema->table( 'cms_files', function( Blueprint $table ) {
+                $table->json( 'meta' )->nullable();
+            } );
         }
-
-        $schema->table( 'cms_files', function( Blueprint $table ) {
-            $table->json( 'focus' )->nullable();
-        } );
     }
 };

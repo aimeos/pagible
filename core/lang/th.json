@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "ไม่รู้จักการตั้งค่า \":key\"",
     "Unsupported schema field type \":type\"": "ไม่รองรับประเภทฟิลด์สคีมา \":type\"",
     "URL not accessible": "ไม่สามารถเข้าถึง URL ได้",
-    "User access assignments are not available.": "การกำหนดการเข้าถึงของผู้ใช้ไม่พร้อมใช้งาน"
+    "User access assignments are not available.": "การกำหนดการเข้าถึงของผู้ใช้ไม่พร้อมใช้งาน",
+    "Invalid file meta data, expected an object": "ข้อมูลเมตาของไฟล์ไม่ถูกต้อง ต้องเป็นออบเจ็กต์",
+    "Invalid focal point, expected two integers between 0 and 100": "จุดโฟกัสไม่ถูกต้อง ต้องเป็นจำนวนเต็มสองค่าระหว่าง 0 ถึง 100",
+    "Unknown file meta data \":key\"": "ข้อมูลเมตาของไฟล์ที่ไม่รู้จัก \":key\""
 }

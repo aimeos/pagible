@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "تنظیم ناشناخته \":key\"",
     "Unsupported schema field type \":type\"": "نوع فیلد طرح‌واره پشتیبانی‌نشده \":type\"",
     "URL not accessible": "URL در دسترس نیست",
-    "User access assignments are not available.": "تخصیص‌های دسترسی کاربر در دسترس نیستند."
+    "User access assignments are not available.": "تخصیص‌های دسترسی کاربر در دسترس نیستند.",
+    "Invalid file meta data, expected an object": "فراداده فایل نامعتبر است، یک شیء انتظار می‌رفت",
+    "Invalid focal point, expected two integers between 0 and 100": "نقطه کانونی نامعتبر است، دو عدد صحیح بین 0 و 100 انتظار می‌رفت",
+    "Unknown file meta data \":key\"": "فراداده ناشناخته فایل \":key\""
 }

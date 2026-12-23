@@ -2,6 +2,7 @@
 
 <script>
 import { markRaw } from 'vue'
+import { mdiCrosshairs } from '@mdi/js'
 import FileImageToolbar from './FileImageToolbar.vue'
 import { useUserStore, useMessageStore } from '../stores'
 import { canvasBlob } from '../files'
@@ -21,13 +22,17 @@ export default {
     readonly: { type: Boolean, default: false }
   },
 
-  emits: ['update:file', 'use'],
+  emits: ['update:file', 'update:focus', 'use'],
 
   data() {
     return {
       selected: false,
       cropLabel: null,
       cropper: null,
+      // clicking into the image sets the focal point
+      focusing: false,
+      // element of cropper.js showing the image, which contains the focal point marker
+      canvas: null,
       images: [],
       // URL of an image from the server shown instead of the last edit
       source: null,
@@ -37,7 +42,7 @@ export default {
   },
 
   setup() {
-    return { user: useUserStore(), messages: useMessageStore(), fileurl }
+    return { user: useUserStore(), messages: useMessageStore(), fileurl, mdiCrosshairs }
   },
 
   created() {
@@ -62,6 +67,11 @@ export default {
   },
 
   computed: {
+    // focal point as [x, y] in percent, validated by the backend
+    focus() {
+      return this.item.meta?.focus || null
+    },
+
     svg() {
       return this.item.mime?.startsWith('image/svg')
     }
@@ -79,11 +89,14 @@ export default {
     aspect(ratio) {
       if (!this.cropper) return
 
+      this.focusing = false
       this.cropper.setAspectRatio(ratio)
       this.cropper.setDragMode('crop')
     },
 
     clear() {
+      this.focusing = false
+
       if (!this.cropper) return
 
       this.cropper.setDragMode('none')
@@ -116,6 +129,31 @@ export default {
         // the canvas was too large to encode
         this.messages.add(this.$gettext('Error downloading image'), 'error')
       })
+    },
+
+    // sets the focal point to the clicked position in whole percent of the shown image
+    pick(event) {
+      // the result of a running AI operation may remove the focal point again
+      if (!this.focusing || this.readonly || !this.canvas || this.aiBusy) return
+
+      const rect = this.canvas.getBoundingClientRect()
+      const x = (event.clientX - rect.left) / rect.width
+      const y = (event.clientY - rect.top) / rect.height
+
+      if (!rect.width || !rect.height || x < 0 || x > 1 || y < 0 || y > 1) return
+
+      this.$emit('update:focus', [Math.round(x * 100), Math.round(y * 100)])
+    },
+
+    // removes the focal point after edits which change the image section
+    unfocus() {
+      if (this.focus) this.$emit('update:focus', null)
+    },
+
+    // selecting an area and setting the focal point exclude each other
+    setFocusing(value) {
+      if (value) this.clear()
+      this.focusing = value
     },
 
     // mirrors the image along the "X" or "Y" axis
@@ -186,6 +224,10 @@ export default {
 
           self.height = imageData.naturalHeight
           self.width = imageData.naturalWidth
+
+          // replacing the image creates a new element, the marker moves into it
+          const canvas = self.$el.querySelector('.cropper-canvas')
+          self.canvas = canvas ? markRaw(canvas) : null
         }
       })
     },
@@ -242,7 +284,8 @@ export default {
       })
     },
 
-    replace(blob, idx = null) {
+    // restored edits and new image sections invalidate the focal point
+    replace(blob, idx = null, reframed = false) {
       // restoring an earlier edit while an AI operation is running would be overwritten by its result
       if (this.readonly || !this.cropper || (idx !== null && this.aiBusy)) return
 
@@ -255,6 +298,8 @@ export default {
 
         this.cropper.replace(this.remember(blob))
         file = this.pngFile(blob)
+
+        if (idx !== null || reframed) this.unfocus()
       }
 
       this.$emit('update:file', file)
@@ -300,13 +345,8 @@ export default {
     updateFile() {
       if (this.readonly || !this.cropper) return
 
-      canvasBlob(this.cropper.getCroppedCanvas()).then((blob) => {
-        // unmounted while encoding
-        if (!this.cropper) return
-
-        this.cropper.replace(this.remember(blob))
-        this.$emit('update:file', this.pngFile(blob))
-      }).catch(() => {
+      // cropped, rotated or flipped images show another image section
+      canvasBlob(this.cropper.getCroppedCanvas()).then((blob) => this.replace(blob, null, true)).catch(() => {
         // the canvas was too large to encode, nothing to report if unmounted while encoding
         if (this.cropper) {
           this.messages.add(this.$gettext('Error editing image'), 'error')
@@ -322,6 +362,7 @@ export default {
       this.source = this.fileurl(items[0], items[0].path, true)
       this.cropper.replace(this.source)
       this.$emit('use', items)
+      this.unfocus()
       this.reset()
     }
   }
@@ -330,18 +371,26 @@ export default {
 
 <template>
   <div class="editor-container">
-    <img
-      ref="image"
-      :src="fileurl(item, item.path, !svg)"
-      :alt="item.name"
-      class="element"
-      :class="{ checkered: svg }"
-      :crossorigin="svg ? undefined : 'anonymous'"
-    />
+    <!-- cropper.js inserts its editor next to the image -->
+    <div class="editor" :class="{ focusing }" @click="pick($event)">
+      <img
+        ref="image"
+        :src="fileurl(item, item.path, !svg)"
+        :alt="item.name"
+        class="element"
+        :class="{ checkered: svg }"
+        :crossorigin="svg ? undefined : 'anonymous'"
+      />
+      <Teleport v-if="canvas && focus" :to="canvas">
+        <v-icon :icon="mdiCrosshairs" :style="{ left: focus[0] + '%', top: focus[1] + '%' }" class="focus-marker" />
+      </Teleport>
+    </div>
 
     <FileImageToolbar
       v-if="!readonly && !svg"
       :busy="aiBusy"
+      :focus="focus"
+      :focusing="focusing"
       :height="height"
       :images="images"
       :item="item"
@@ -354,6 +403,7 @@ export default {
       @download="download"
       @erase="erase"
       @flip="flip"
+      @focusing="setFocusing"
       @inpaint="inpaint"
       @isolate="isolate"
       @monochrome="monochrome"
@@ -361,6 +411,7 @@ export default {
       @replace="replace"
       @rotate="rotate"
       @uncrop="uncrop"
+      @update:focus="$emit('update:focus', $event)"
       @upscale="upscale"
       @use="use"
     />
@@ -370,6 +421,27 @@ export default {
 <style scoped>
 .editor-container {
   width: 100%;
+}
+
+.editor {
+  position: relative;
+}
+
+.editor.focusing,
+.editor.focusing :deep(.cropper-drag-box) {
+  cursor: crosshair;
+}
+
+.focus-marker {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  color: rgb(var(--v-theme-on-primary));
+  background: rgba(var(--v-theme-primary), 0.72);
 }
 
 .element {
