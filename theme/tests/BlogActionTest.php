@@ -14,6 +14,7 @@ use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Facades\Pages;
+use Aimeos\Cms\Links;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\TestSeeder;
@@ -102,6 +103,31 @@ class BlogActionTest extends ThemeTestAbstract
     }
 
 
+    public function testHidesPrivateImagesOfPublicPagesFromGuests()
+    {
+        [$blog, $article] = $this->privateImage();
+
+        $this->assertTrue( $this->files( $blog, $article, null )->isEmpty() );
+        $this->assertTrue( $this->files( $blog, $article, $this->viewer() )->isNotEmpty() );
+    }
+
+
+    public function testShowsPrivateImagesOfRestrictedPagesToAccessLinks()
+    {
+        [$blog, $article] = $this->privateImage();
+        Access::using( fn() => ['frontend.member'] );
+        Permission::system( fn() => PageAccess::set( [$article->id], [] ) );
+        $link = Links::grant( $article->id, false, now()->getTimestamp() + 300, now()->getTimestampMs() );
+        request()->cookies->set( Links::COOKIE, (string) $link->getValue() );
+
+        try {
+            $this->assertTrue( $this->files( $blog, $article, null )->isNotEmpty() );
+        } finally {
+            request()->cookies->remove( Links::COOKIE );
+        }
+    }
+
+
     public function testNewsLoadsDraftPagesByTypeWithoutArticleTag()
     {
         $blog = PageView::where( 'tag', 'blog' )->firstOrFail();
@@ -138,6 +164,45 @@ class BlogActionTest extends ThemeTestAbstract
 
         $this->assertSame( 2, $result->currentPage() );
         $this->assertSame( 2, $request->attributes->get( 'cms.pagination' ) );
+    }
+
+
+    /**
+     * Lists the blog articles for the visitor and returns the files of the article.
+     *
+     * @return \Illuminate\Support\Collection<int|string, File>
+     */
+    protected function files( PageView $blog, PageView $article, ?\App\Models\User $user ) : \Illuminate\Support\Collection
+    {
+        $request = Request::create( '/blog' );
+        $request->setUserResolver( fn() => $user );
+
+        $page = ( new Blog() )( $request, $blog, $this->item( $blog ) )->getCollection()->firstWhere( 'id', $article->id );
+        $this->assertNotNull( $page );
+
+        return $page->files;
+    }
+
+
+    /**
+     * Moves the image of the published article to the private disk.
+     *
+     * @return array{0: PageView, 1: PageView} Blog and article page
+     */
+    protected function privateImage() : array
+    {
+        $blog = PageView::where( 'tag', 'blog' )->firstOrFail();
+        $article = PageView::where( 'tag', 'article' )->firstOrFail();
+        $fileId = $article->files()->pluck( 'cms_files.id' )->firstOrFail();
+
+        // the file list of the article element is added by the validation when saving the page
+        $content = json_decode( (string) json_encode( $article->variant->content ), true );
+        $content[0]['files'] = [$fileId];
+
+        $article->variant->update( ['type' => 'blog', 'content' => $content] );
+        File::whereKey( $fileId )->update( ['disk' => 'private'] );
+
+        return [$blog, $article];
     }
 
 

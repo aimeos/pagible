@@ -33,7 +33,7 @@ After installation, the configuration is available in `config/cms.php`:
 | `disks.public.name` | `public` | Filesystem disk for public uploads (`CMS_DISK`) |
 | `disks.private.name` | `local` | Filesystem disk for page-access-protected uploads (`CMS_PRIVATE_DISK`) |
 | `disks.private.ttl` | `300` | Lifetime in seconds of temporary private storage URLs (`CMS_PRIVATE_TTL`) |
-| `disks.private.cookie` | `3600` | Seconds the private files of a restricted page are delivered after the page has been viewed, at most until the access links of the visitor expire. Access changes and logouts take effect for the files of already viewed pages after this time at most (`CMS_PRIVATE_COOKIE`) |
+| `disks.private.cookie` | `3600` | Seconds the private files of a page are delivered after the page has been viewed, at most until the access links of the visitor expire. Access changes and logouts take effect for the files of already viewed pages after this time at most (`CMS_PRIVATE_COOKIE`) |
 | `disks.private.limit` | `1200` | Private files of viewed restricted pages delivered per minute and IP address, e.g. for large galleries (`CMS_PRIVATE_LIMIT`) |
 | `disks.private.sendfile` | `''` | Lets the web server send local private files: an internal Nginx location mapped to the private disk root for `X-Accel-Redirect` (e.g. `/cms-private`) or a header name which gets the absolute path (e.g. `X-Sendfile` for Apache) (`CMS_PRIVATE_SENDFILE`) |
 | `image.driver` | `gd` | Intervention Image driver used for image processing, `gd` or `imagick` (`CMS_IMAGE_DRIVER`) |
@@ -74,7 +74,7 @@ Fallback languages must be languages of the list. Each one adds a join to the pa
 
 Uploads are stored on the Laravel disk set by `CMS_DISK`. `CMS_UPLOAD_MIMETYPES` is a comma-separated list. The default MIME types are `application/gzip`, `application/pdf`, `application/vnd.*`, `application/zip`, `audio/*`, `image/*`, `text/*`, and `video/*`.
 
-Uploads are public by default. File fields can opt into page access protection, which stores the file on the private disk and authorizes delivery against the page using it. Protected files are delivered by the `cmsasset/{page}/{file}/{variant?}` route (named `cms.asset`) after checking the access rules of the page. Restricted pages contain signed file URLs and set the signed `cms_files` cookie, so the files are delivered without session and database lookups for `disks.private.cookie` seconds after the page has been viewed. The URLs and the cookie contain the revision of the private files in the page, so files removed from the page aren't delivered anymore after the page has been viewed again. The private disk is the `local` disk by default, set `CMS_PRIVATE_DISK` only to use another non-public disk. The public and private disk names must be different.
+Uploads are public by default. File fields can opt into page access protection, which stores the file on the private disk and authorizes delivery against the page using it. Protected files are delivered by the `cmsasset/{page}/{file}/{variant?}` route (named `cms.asset`) after checking the access rules of the page. Protected files in public pages are only delivered to users logged in to the tenant. Guests, also the ones with access links, get the page without these files, and the JSON:API leaves them out too, so the page stays publicly cacheable. Browsers may still show the cached page without these files to visitors who log in afterwards until the cache lifetime of the page has passed. Pages containing protected files the visitor may get have signed file URLs and set the signed `cms_files` cookie, so the files are delivered without session and database lookups for `disks.private.cookie` seconds after the page has been viewed. The URLs and the cookie contain the revision of the private files in the page, so files removed from the page aren't delivered anymore after the page has been viewed again. The private disk is the `local` disk by default, set `CMS_PRIVATE_DISK` only to use another non-public disk. The public and private disk names must be different.
 
 File URLs in pages contain the `v` parameter, which changes when the file is replaced. Browsers reuse these files privately for `disks.private.cookie` seconds, while editors always get the latest file.
 
@@ -350,7 +350,7 @@ PageAccess::set( [$page->id], [], $request->user(), descendants: true );
 Permission::system( fn() => PageAccess::set( [$page->id], null ) );
 ```
 
-`null` removes the restrictions and an empty list allows all logged-in users. Values must exist in the access catalog, and up to 250 values of at most 100 characters are allowed. Up to 1,000 pages can be changed at once, which also applies to the pages of a subtree with `descendants: true`, which requires exactly one page ID. Don't save or delete `PageAccess` models directly because caches and the search index wouldn't be updated.
+`null` removes the restrictions and an empty list allows all logged-in users. Every change dispatches the `AccessChanged` event after the transaction is committed, so applications can react to the changes. Values must exist in the access catalog, and up to 250 values of at most 100 characters are allowed. Up to 1,000 pages can be changed at once, which also applies to the pages of a subtree with `descendants: true`, which requires exactly one page ID. Don't save or delete `PageAccess` models directly because caches and the search index wouldn't be updated.
 
 #### Access links
 
@@ -592,6 +592,7 @@ It accepts one or more action names (`added`, `saved`, `moved`, `published`, `dr
 | `Bulk` | Several items were changed by one call (e.g. `bulk()` or `publishMany()`) instead of one event per item, or a page variant was translated, set as source or ignored |
 | `PageInvalidated` | Rendered pages must be removed from caches, e.g. after publishing, moving or trashing them |
 | `FilesRemoved` | Stored files aren't served from the public disk any more, e.g. to remove them from a CDN |
+| `AccessChanged` | The access restrictions of pages were changed by `PageAccess::set()` |
 | `PermissionChanged` | The CMS permissions of a user were changed by `Permission::set()` |
 | `Observed` | A timing or metric value was recorded for monitoring |
 
@@ -608,7 +609,7 @@ It accepts one or more action names (`added`, `saved`, `moved`, `published`, `dr
 | `tenant` | Tenant ID |
 | `source` | Interface which caused the change: `graphql`, `mcp` or `cli` |
 
-`Bulk` contains the `contentType` (`type()` returns the enum case), the changed `ids`, the new `latest` version IDs by item ID, the shared `data`, the `editor`, the `action` (`saved` for `bulk()` calls, otherwise `published`, `dropped`, `translated`, etc.) and the page variant languages by page ID in `langs`. `PageInvalidated` contains the `tenant`, `domain` and the URL `paths`, and `FilesRemoved` contains the `tenant` and the storage `paths`.
+`Bulk` contains the `contentType` (`type()` returns the enum case), the changed `ids`, the new `latest` version IDs by item ID, the shared `data`, the `editor`, the `action` (`saved` for `bulk()` calls, otherwise `published`, `dropped`, `translated`, etc.) and the page variant languages by page ID in `langs`. `PageInvalidated` contains the `tenant`, `domain` and the URL `paths`, `FilesRemoved` contains the `tenant` and the storage `paths`, and `AccessChanged` contains the `tenant`, the IDs of the changed `pages`, the new `access` values (`null` for public pages, an empty list for all logged-in users) and the `editor`. Pages whose restrictions didn't change aren't included.
 
 #### Broadcasting
 

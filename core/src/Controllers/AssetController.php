@@ -22,8 +22,7 @@ class AssetController extends Controller
     /**
      * Delivers a private File after checking access to the page using it.
      *
-     * Files of restricted pages the visitor has just viewed are already delivered by the
-     * ServeSignedAsset middleware.
+     * Files of pages the visitor has just viewed are already delivered by the ServeSignedAsset middleware.
      */
     public function show( Request $request, string $page, string $file,
         int|string|null $variant = null ) : Response
@@ -39,8 +38,14 @@ class AssetController extends Controller
 
         $owner = $query->findOrFail( $page );
 
-        if( !$editor ) {
+        if( !$editor )
+        {
             PageAccess::check( $owner, $user );
+
+            // private files in public pages are only for logged in users
+            if( !FileResponse::allowed( $owner, $user ) ) {
+                abort( 404 );
+            }
         }
 
         if( !$this->attached( $owner, $file, $editor ) ) {

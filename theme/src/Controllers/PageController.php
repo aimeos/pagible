@@ -132,14 +132,14 @@ class PageController extends Controller
             return redirect( $to, Response::HTTP_MOVED_PERMANENTLY );
         }
 
-        // the signed file URLs in restricted pages are bound to the private files the visitor gets
-        $grant = FileResponse::bind( $page );
+        // the signed file URLs are bound to the private files the visitor gets
+        $grant = FileResponse::bind( $page, $user );
 
         $html = $this->render( $page, $page->content ?? [], $page->lang, $user );
 
         $response = new Response( $html, 200, array_filter( ['Content-Type' => 'text/html', 'Content-Language' => $page->lang] ) );
 
-        // the signed file URLs in restricted pages are only accepted together with the cookie
+        // the signed file URLs are only accepted together with the cookie
         if( $grant ) {
             $response->withCookie( FileResponse::cookie( ...$grant ) );
         }

@@ -57,12 +57,13 @@ class AssetControllerTest extends CoreTestAbstract
     }
 
 
-    public function testPublicPageCanDeliverPrivateFile()
+    public function testPublicPageDeliversPrivateFileToUsers()
     {
         [$page, $file] = $this->asset();
         $this->expectsDatabaseQueryCount( 3 );
 
-        $response = $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )
+        $response = $this->actingAs( $this->viewer() )
+            ->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )
             ->assertOk();
 
         $this->assertStringContainsString( 'private', (string) $response->headers->get( 'Cache-Control' ) );
@@ -71,15 +72,59 @@ class AssetControllerTest extends CoreTestAbstract
     }
 
 
-    public function testPublicPageCanDeliverPrivateFileFromSharedElement()
+    public function testPublicPageDeliversPrivateFileFromSharedElementToUsers()
     {
         [$page, $file] = $this->asset( false );
         $this->expectsDatabaseQueryCount( 3 );
 
-        $response = $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )
+        $response = $this->actingAs( $this->viewer() )
+            ->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )
             ->assertOk();
 
         $this->assertSame( 'private document', $response->baseResponse->getFile()->getContent() );
+    }
+
+
+    public function testPublicPageHidesPrivateFileFromGuests()
+    {
+        [$page, $file] = $this->asset();
+
+        $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )->assertNotFound();
+    }
+
+
+    public function testPublicPageHidesPrivateFileFromUsersOfOtherTenants()
+    {
+        [$page, $file] = $this->asset();
+        $user = $this->viewer();
+        $user->tenant_id = 'other';
+
+        $this->actingAs( $user )->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )->assertNotFound();
+    }
+
+
+    public function testPublicPageHidesPrivateFileFromAccessLinks()
+    {
+        [$page, $file] = $this->asset();
+        $url = route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false );
+        $link = Links::grant( $page->id, false, now()->getTimestamp() + 300, now()->getTimestampMs() );
+
+        $this->withUnencryptedCookie( Links::COOKIE, (string) $link->getValue() )->get( $url )->assertNotFound();
+    }
+
+
+    public function testSignedPrivateFileOfPublicPageRequiresCookie()
+    {
+        [$page, $file] = $this->asset();
+        $url = $this->signed( $page->id, $file->id );
+
+        $this->get( $url )->assertNotFound();
+
+        $this->granted( $page->id );
+        \Aimeos\Cms\Settings::internal( 'cms.links.revoked' ); // the revocation time is read from the cached settings
+        $this->expectsDatabaseQueryCount( 1 );
+
+        $this->get( $url )->assertOk();
     }
 
 
@@ -262,15 +307,20 @@ class AssetControllerTest extends CoreTestAbstract
     public function testRevisionChangesWithPrivateFiles()
     {
         $file = fn( string $id, string $disk = 'private' ) => ( new File() )->forceFill( ['id' => $id, 'disk' => $disk] );
-        $page = fn( array $files, array $elementFiles = [] ) => ( new PageView() )
+        $page = fn( array $files, array $elementFiles ) => ( new PageView() )
+            ->forceFill( ['id' => 'page-id', 'access_exists' => true] )
             ->setRelation( 'files', collect( $files ) )
             ->setRelation( 'elements', collect( [( new Element() )->setRelation( 'files', collect( $elementFiles ) )] ) );
+        $revision = function( array $files, array $elementFiles = [] ) use ( $page ) {
+            $grant = FileResponse::bind( $page( $files, $elementFiles ), null );
+            return $grant[1] ?? null;
+        };
 
-        $revision = FileResponse::revision( $page( [$file( 'a' ), $file( 'p', 'public' )], [$file( 'b' )] ) );
+        $expected = $revision( [$file( 'a' ), $file( 'p', 'public' )], [$file( 'b' )] );
 
-        $this->assertSame( $revision, FileResponse::revision( $page( [$file( 'b' ), $file( 'a' )] ) ) );
-        $this->assertNotSame( $revision, FileResponse::revision( $page( [$file( 'a' )] ) ) );
-        $this->assertNotSame( $revision, FileResponse::revision( $page( [$file( 'a' ), $file( 'b' ), $file( 'c' )] ) ) );
+        $this->assertSame( $expected, $revision( [$file( 'b' ), $file( 'a' )] ) );
+        $this->assertNotSame( $expected, $revision( [$file( 'a' )] ) );
+        $this->assertNotSame( $expected, $revision( [$file( 'a' ), $file( 'b' ), $file( 'c' )] ) );
     }
 
 
@@ -325,6 +375,7 @@ class AssetControllerTest extends CoreTestAbstract
     {
         [$page, $file] = $this->asset();
         config( ['cms.disks.private.cookie' => 600] );
+        $this->actingAs( $this->viewer() );
 
         $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id, 'v' => 'abc'], false ) )
             ->assertOk()->assertHeader( 'Cache-Control', 'max-age=600, private' );
@@ -352,7 +403,7 @@ class AssetControllerTest extends CoreTestAbstract
         [$page, $file] = $this->asset();
         config( ['cms.disks.private.sendfile' => '/cms-private/'] );
 
-        $response = $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )->assertOk();
+        $response = $this->actingAs( $this->viewer() )->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )->assertOk();
 
         $response->assertHeader( 'X-Accel-Redirect', '/cms-private/' . $file->path );
         $response->assertHeader( 'Content-Type', 'application/octet-stream' );
@@ -366,7 +417,7 @@ class AssetControllerTest extends CoreTestAbstract
         [$page, $file] = $this->asset();
         config( ['cms.disks.private.sendfile' => 'X-Sendfile'] );
 
-        $this->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )
+        $this->actingAs( $this->viewer() )->get( route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false ) )
             ->assertOk()->assertHeader( 'X-Sendfile', Storage::disk( 'asset-private' )->path( $file->path ) );
     }
 
@@ -399,7 +450,7 @@ class AssetControllerTest extends CoreTestAbstract
         $file->previews = [500 => $path];
         $file->save();
 
-        $this->get( route( 'cms.asset', [
+        $this->actingAs( $this->viewer() )->get( route( 'cms.asset', [
             'page' => $page->id,
             'file' => $file->id,
             'variant' => 500,
@@ -416,7 +467,7 @@ class AssetControllerTest extends CoreTestAbstract
         [$page, $file] = $this->asset();
         $file->forceFill( ['mime' => 'text/html', 'name' => 'unsafe.html'] )->saveQuietly();
 
-        $this->get( route( 'cms.asset', [
+        $this->actingAs( $this->viewer() )->get( route( 'cms.asset', [
             'page' => $page->id,
             'file' => $file->id,
         ], false ) )
@@ -549,6 +600,7 @@ class AssetControllerTest extends CoreTestAbstract
 
         [$page, $file] = $this->asset( true, $variant );
         $url = route( 'cms.asset', ['page' => $page->id, 'file' => $file->id], false );
+        $this->actingAs( $this->viewer() );
 
         $response = $this->get( $url )->assertOk();
         $this->assertSame( 'private document', $response->baseResponse->getFile()->getContent() );

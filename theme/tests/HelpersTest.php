@@ -104,7 +104,7 @@ class HelpersTest extends CoreTestAbstract
         $file = ( new \Aimeos\Cms\Models\File() )->forceFill( [
             'id' => 'file-id', 'disk' => 'private', 'path' => 'cms/test/private.pdf',
         ] );
-        $grant = \Aimeos\Cms\FileResponse::bind( $page );
+        $grant = \Aimeos\Cms\FileResponse::bind( $page, null );
 
         $url = cmsasset( $page, $file );
         $query = [];
@@ -133,7 +133,7 @@ class HelpersTest extends CoreTestAbstract
         $other = ( new \Aimeos\Cms\Models\PageView() )->forceFill( ['id' => 'other-page', 'access_exists' => true] )
             ->setRelation( 'files', new \Illuminate\Database\Eloquent\Collection() )
             ->setRelation( 'elements', new \Illuminate\Database\Eloquent\Collection() );
-        \Aimeos\Cms\FileResponse::bind( $other );
+        \Aimeos\Cms\FileResponse::bind( $other, null );
 
         $this->assertStringNotContainsString( 'signature=', cmsasset( $page, $file ) );
     }

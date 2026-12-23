@@ -9,6 +9,7 @@ namespace Aimeos\Cms;
 
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -24,7 +25,7 @@ final class FileResponse
     /** Cookie of the pages whose private files the visitor may get as [tenant => [page ID => [revision, expires, issued]]] */
     public const COOKIE = 'cms_files';
 
-    /** Request attribute with the page ID and file revision of the restricted page which is rendered */
+    /** Request attribute with the page ID and file revision of the page with private files which is rendered */
     private const ATTRIBUTE = 'cms.file-grant';
 
     /** Maximum number of pages of all tenants kept in the cookie */
@@ -49,16 +50,43 @@ final class FileResponse
 
 
     /**
+     * Tests if the visitor may get the private files of the page.
+     *
+     * The page access must be checked before. Visitors allowed to view restricted pages may get
+     * their private files, private files in public pages are only for logged in users of the tenant.
+     *
+     * @param PageView $page Page loaded with withAccess() or at least the "access_exists" flag
+     * @param Authenticatable|null $user Frontend user
+     * @return bool TRUE for restricted pages and logged in users of the tenant
+     */
+    public static function allowed( PageView $page, ?Authenticatable $user ) : bool
+    {
+        return $page->access_exists || Tenancy::allows( $user, Tenancy::value() );
+    }
+
+
+    /**
      * Binds the signed file URLs created while rendering the page to its private files.
      *
-     * The page access must be checked before. Pages without access rules get unsigned URLs.
+     * The page access must be checked before. Private files in public pages are only for logged in
+     * users of the tenant, so they are removed from the page for other visitors and the rendered page
+     * can be cached. Public pages without private files the visitor gets have unsigned URLs.
      *
      * @param PageView $page Published page with its access decision, files and the files of its elements
-     * @return array{0: string, 1: string}|null Page ID and revision for cookie() or NULL if the page isn't restricted
+     * @param Authenticatable|null $user Frontend user
+     * @return array{0: string, 1: string}|null Page ID and revision for cookie() or NULL if no grant is required
      */
-    public static function bind( PageView $page ) : ?array
+    public static function bind( PageView $page, ?Authenticatable $user ) : ?array
     {
-        $grant = $page->access_exists ? [(string) $page->id, self::revision( $page )] : null;
+        if( !self::allowed( $page, $user ) )
+        {
+            $public = fn( $files ) => $files->reject( fn( $file ) => $file->disk === 'private' );
+            $page->setRelation( 'files', $public( $page->files ) );
+            $page->elements->each( fn( $element ) => $element->setRelation( 'files', $public( $element->files ) ) );
+        }
+
+        $ids = self::ids( $page );
+        $grant = $page->access_exists || $ids ? [(string) $page->id, hash( 'crc32b', implode( ',', $ids ) )] : null;
         request()->attributes->set( self::ATTRIBUTE, $grant );
 
         return $grant;
@@ -74,7 +102,7 @@ final class FileResponse
      * Visitors with access links get the files only until their first link expires.
      *
      * @param string $page ID of the page the visitor has access to
-     * @param string $revision Revision of the private files in the page from revision()
+     * @param string $revision Revision of the private files in the page from bind()
      * @return Cookie Cookie to add to the response
      */
     public static function cookie( string $page, string $revision ) : Cookie
@@ -133,7 +161,7 @@ final class FileResponse
 
 
     /**
-     * Returns the seconds the private files of a restricted page are delivered after viewing the page.
+     * Returns the seconds the private files of a page are delivered after viewing the page.
      */
     public static function lifetime() : int
     {
@@ -155,9 +183,9 @@ final class FileResponse
 
 
     /**
-     * Returns the page ID and the file revision of the restricted page which is rendered.
+     * Returns the page ID and the file revision of the page with private files which is rendered.
      *
-     * @return array{0: string, 1: string}|null Page ID and revision or NULL if no restricted page is rendered
+     * @return array{0: string, 1: string}|null Page ID and revision or NULL if no page with private files is rendered
      */
     public static function rendering() : ?array
     {
@@ -183,30 +211,6 @@ final class FileResponse
             $expires,
             $request->query->has( 'v' ),
         );
-    }
-
-
-    /**
-     * Returns the revision of the private files in the published page.
-     *
-     * It changes when a file is added to or removed from the page or its elements. Only the eager
-     * loaded relations are used, so no query is executed.
-     *
-     * @param PageView $page Published page with its files and the files of its elements
-     * @return string Short hash of the private file IDs
-     */
-    public static function revision( PageView $page ) : string
-    {
-        $ids = [];
-
-        foreach( $page->files->concat( $page->elements->flatMap( fn( $element ) => $element->files ) ) as $file ) {
-            if( $file->disk === 'private' ) {
-                $ids[(string) $file->id] = true;
-            }
-        }
-
-        ksort( $ids );
-        return hash( 'crc32b', implode( ',', array_keys( $ids ) ) );
     }
 
 
@@ -439,5 +443,22 @@ final class FileResponse
             'webp' => 'image/webp',
             default => 'application/octet-stream',
         };
+    }
+
+
+    /**
+     * Returns the sorted IDs of the private files in the published page and its elements.
+     *
+     * Only the eager loaded relations are used, so no query is executed.
+     *
+     * @param PageView $page Published page with its files and the files of its elements
+     * @return list<string> IDs of the private files
+     */
+    private static function ids( PageView $page ) : array
+    {
+        return array_values( $page->files->concat( $page->elements->flatMap->files )
+            ->where( 'disk', 'private' )
+            ->map( fn( $file ) => (string) $file->id )
+            ->unique()->sort()->all() );
     }
 }

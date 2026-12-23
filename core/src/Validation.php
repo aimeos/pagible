@@ -44,7 +44,7 @@ class Validation
      * @param string $label Name of the values used in error messages, e.g. "Access values"
      * @param int $length Maximum number of characters of each value
      * @param int|null $max Maximum number of unique values or NULL for no limit
-     * @return array<int, string> Normalized values
+     * @return list<string> Normalized values
      * @throws InvalidInputException If a value is invalid or the values exceed the limits
      */
     public static function stringList( iterable $values, string $label, int $length, ?int $max = null ) : array
