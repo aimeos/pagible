@@ -30,7 +30,7 @@
     "@he-tree/vue": "^2.10",
     "apollo-link-batch-http": "^1.2",
     "apollo-upload-client": "^18.0.1",
-    "ckeditor5": "^48.0",
+    "ckeditor5": "^49.3",
     "cropperjs": "^1.5.13",
     "diff": "^8.0",
     "dompurify": "^3.4.17",
