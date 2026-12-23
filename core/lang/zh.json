@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "未知的设置 \":key\"",
     "Unsupported schema field type \":type\"": "不支持的架构字段类型 \":type\"",
     "URL not accessible": "无法访问 URL",
-    "User access assignments are not available.": "用户访问分配不可用。"
+    "User access assignments are not available.": "用户访问分配不可用。",
+    "Invalid file meta data, expected an object": "文件元数据无效，应为对象",
+    "Invalid focal point, expected two integers between 0 and 100": "焦点无效，应为 0 到 100 之间的两个整数",
+    "Unknown file meta data \":key\"": "未知的文件元数据 \":key\""
 }

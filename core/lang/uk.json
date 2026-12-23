@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Невідоме налаштування \":key\"",
     "Unsupported schema field type \":type\"": "Непідтримуваний тип поля схеми \":type\"",
     "URL not accessible": "URL-адреса недоступна",
-    "User access assignments are not available.": "Призначення доступу користувачів недоступні."
+    "User access assignments are not available.": "Призначення доступу користувачів недоступні.",
+    "Invalid file meta data, expected an object": "Недійсні метадані файлу, очікується об'єкт",
+    "Invalid focal point, expected two integers between 0 and 100": "Недійсна точка фокусу, очікуються два цілі числа від 0 до 100",
+    "Unknown file meta data \":key\"": "Невідомі метадані файлу \":key\""
 }

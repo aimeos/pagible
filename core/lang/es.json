@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Ajuste desconocido \":key\"",
     "Unsupported schema field type \":type\"": "Tipo de campo de esquema no compatible \":type\"",
     "URL not accessible": "URL no accesible",
-    "User access assignments are not available.": "Las asignaciones de acceso de usuario no están disponibles."
+    "User access assignments are not available.": "Las asignaciones de acceso de usuario no están disponibles.",
+    "Invalid file meta data, expected an object": "Metadatos del archivo no válidos, se esperaba un objeto",
+    "Invalid focal point, expected two integers between 0 and 100": "Punto focal no válido, se esperaban dos números enteros entre 0 y 100",
+    "Unknown file meta data \":key\"": "Metadatos del archivo desconocidos \":key\""
 }

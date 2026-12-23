@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Cài đặt \":key\" không xác định",
     "Unsupported schema field type \":type\"": "Loại trường lược đồ \":type\" không được hỗ trợ",
     "URL not accessible": "Không thể truy cập URL",
-    "User access assignments are not available.": "Không có tính năng gán quyền truy cập người dùng."
+    "User access assignments are not available.": "Không có tính năng gán quyền truy cập người dùng.",
+    "Invalid file meta data, expected an object": "Siêu dữ liệu tệp không hợp lệ, cần một đối tượng",
+    "Invalid focal point, expected two integers between 0 and 100": "Tiêu điểm không hợp lệ, cần hai số nguyên từ 0 đến 100",
+    "Unknown file meta data \":key\"": "Siêu dữ liệu tệp không xác định \":key\""
 }

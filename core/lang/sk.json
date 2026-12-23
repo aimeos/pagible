@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Neznáme nastavenie \":key\"",
     "Unsupported schema field type \":type\"": "Nepodporovaný typ poľa schémy \":type\"",
     "URL not accessible": "URL nie je prístupná",
-    "User access assignments are not available.": "Priradenia prístupu používateľov nie sú k dispozícii."
+    "User access assignments are not available.": "Priradenia prístupu používateľov nie sú k dispozícii.",
+    "Invalid file meta data, expected an object": "Neplatné metadáta súboru, očakáva sa objekt",
+    "Invalid focal point, expected two integers between 0 and 100": "Neplatný ohniskový bod, očakávajú sa dve celé čísla od 0 do 100",
+    "Unknown file meta data \":key\"": "Neznáme metadáta súboru \":key\""
 }

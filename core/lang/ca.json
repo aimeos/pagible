@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Configuració \":key\" desconeguda",
     "Unsupported schema field type \":type\"": "Tipus de camp d'esquema \":type\" no compatible",
     "URL not accessible": "URL no accessible",
-    "User access assignments are not available.": "Les assignacions d'accés d'usuari no estan disponibles."
+    "User access assignments are not available.": "Les assignacions d'accés d'usuari no estan disponibles.",
+    "Invalid file meta data, expected an object": "Metadades del fitxer no vàlides, s'esperava un objecte",
+    "Invalid focal point, expected two integers between 0 and 100": "Punt focal no vàlid, s'esperaven dos enters entre 0 i 100",
+    "Unknown file meta data \":key\"": "Metadades del fitxer desconegudes \":key\""
 }

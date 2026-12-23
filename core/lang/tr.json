@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Bilinmeyen ayar \":key\"",
     "Unsupported schema field type \":type\"": "Desteklenmeyen şema alanı türü \":type\"",
     "URL not accessible": "URL erişilebilir değil",
-    "User access assignments are not available.": "Kullanıcı erişim atamaları kullanılamıyor."
+    "User access assignments are not available.": "Kullanıcı erişim atamaları kullanılamıyor.",
+    "Invalid file meta data, expected an object": "Geçersiz dosya meta verileri, bir nesne bekleniyordu",
+    "Invalid focal point, expected two integers between 0 and 100": "Geçersiz odak noktası, 0 ile 100 arasında iki tam sayı bekleniyordu",
+    "Unknown file meta data \":key\"": "Bilinmeyen dosya meta verisi \":key\""
 }

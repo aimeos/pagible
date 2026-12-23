@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Tundmatu seade \":key\"",
     "Unsupported schema field type \":type\"": "Toetamata skeemivälja tüüp \":type\"",
     "URL not accessible": "URL ei ole juurdepääsetav",
-    "User access assignments are not available.": "Kasutajate juurdepääsu määramised ei ole saadaval."
+    "User access assignments are not available.": "Kasutajate juurdepääsu määramised ei ole saadaval.",
+    "Invalid file meta data, expected an object": "Vigased faili metaandmed, oodati objekti",
+    "Invalid focal point, expected two integers between 0 and 100": "Vigane fookuspunkt, oodati kahte täisarvu vahemikus 0 kuni 100",
+    "Unknown file meta data \":key\"": "Tundmatud faili metaandmed \":key\""
 }

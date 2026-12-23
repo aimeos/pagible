@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Tuntematon asetus \":key\"",
     "Unsupported schema field type \":type\"": "Schema-kentän tyyppiä \":type\" ei tueta",
     "URL not accessible": "URL-osoitteeseen ei ole pääsyä",
-    "User access assignments are not available.": "Käyttäjien käyttöoikeusmääritykset eivät ole käytettävissä."
+    "User access assignments are not available.": "Käyttäjien käyttöoikeusmääritykset eivät ole käytettävissä.",
+    "Invalid file meta data, expected an object": "Virheelliset tiedoston metatiedot, odotettiin objektia",
+    "Invalid focal point, expected two integers between 0 and 100": "Virheellinen polttopiste, odotettiin kahta kokonaislukua väliltä 0–100",
+    "Unknown file meta data \":key\"": "Tuntemattomat tiedoston metatiedot \":key\""
 }

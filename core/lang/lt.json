@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Nežinomas nustatymas \":key\"",
     "Unsupported schema field type \":type\"": "Nepalaikomas schemos lauko tipas \":type\"",
     "URL not accessible": "URL nepasiekiamas",
-    "User access assignments are not available.": "Naudotojų prieigos priskyrimai nepasiekiami."
+    "User access assignments are not available.": "Naudotojų prieigos priskyrimai nepasiekiami.",
+    "Invalid file meta data, expected an object": "Neteisingi failo metaduomenys, tikėtasi objekto",
+    "Invalid focal point, expected two integers between 0 and 100": "Neteisingas židinio taškas, tikėtasi dviejų sveikųjų skaičių nuo 0 iki 100",
+    "Unknown file meta data \":key\"": "Nežinomi failo metaduomenys \":key\""
 }

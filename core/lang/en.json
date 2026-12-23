@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Unknown setting \":key\"",
     "Unsupported schema field type \":type\"": "Unsupported schema field type \":type\"",
     "URL not accessible": "URL not accessible",
-    "User access assignments are not available.": "User access assignments are not available."
+    "User access assignments are not available.": "User access assignments are not available.",
+    "Invalid file meta data, expected an object": "Invalid file meta data, expected an object",
+    "Invalid focal point, expected two integers between 0 and 100": "Invalid focal point, expected two integers between 0 and 100",
+    "Unknown file meta data \":key\"": "Unknown file meta data \":key\""
 }

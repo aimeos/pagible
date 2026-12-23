@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "إعداد غير معروف \":key\"",
     "Unsupported schema field type \":type\"": "نوع حقل مخطط غير مدعوم \":type\"",
     "URL not accessible": "لا يمكن الوصول إلى URL",
-    "User access assignments are not available.": "تعيينات وصول المستخدمين غير متاحة."
+    "User access assignments are not available.": "تعيينات وصول المستخدمين غير متاحة.",
+    "Invalid file meta data, expected an object": "بيانات تعريف الملف غير صالحة، يُتوقع كائن",
+    "Invalid focal point, expected two integers between 0 and 100": "نقطة تركيز غير صالحة، يُتوقع عددان صحيحان بين 0 و100",
+    "Unknown file meta data \":key\"": "بيانات تعريف ملف غير معروفة \":key\""
 }

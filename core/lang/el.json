@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Άγνωστη ρύθμιση \":key\"",
     "Unsupported schema field type \":type\"": "Μη υποστηριζόμενος τύπος πεδίου σχήματος \":type\"",
     "URL not accessible": "Το URL δεν είναι προσβάσιμο",
-    "User access assignments are not available.": "Οι αναθέσεις πρόσβασης χρηστών δεν είναι διαθέσιμες."
+    "User access assignments are not available.": "Οι αναθέσεις πρόσβασης χρηστών δεν είναι διαθέσιμες.",
+    "Invalid file meta data, expected an object": "Μη έγκυρα μεταδεδομένα αρχείου, αναμενόταν αντικείμενο",
+    "Invalid focal point, expected two integers between 0 and 100": "Μη έγκυρο σημείο εστίασης, αναμένονταν δύο ακέραιοι μεταξύ 0 και 100",
+    "Unknown file meta data \":key\"": "Άγνωστα μεταδεδομένα αρχείου \":key\""
 }

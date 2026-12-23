@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "未知的設定 \":key\"",
     "Unsupported schema field type \":type\"": "不支援的結構描述欄位類型 \":type\"",
     "URL not accessible": "無法存取 URL",
-    "User access assignments are not available.": "使用者存取指派無法使用。"
+    "User access assignments are not available.": "使用者存取指派無法使用。",
+    "Invalid file meta data, expected an object": "檔案中繼資料無效，應為物件",
+    "Invalid focal point, expected two integers between 0 and 100": "焦點無效，應為 0 到 100 之間的兩個整數",
+    "Unknown file meta data \":key\"": "未知的檔案中繼資料 \":key\""
 }

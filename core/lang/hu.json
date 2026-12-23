@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Ismeretlen beállítás: \":key\"",
     "Unsupported schema field type \":type\"": "Nem támogatott sémamezőtípus: \":type\"",
     "URL not accessible": "Az URL nem érhető el",
-    "User access assignments are not available.": "A felhasználói hozzáférés-hozzárendelések nem érhetők el."
+    "User access assignments are not available.": "A felhasználói hozzáférés-hozzárendelések nem érhetők el.",
+    "Invalid file meta data, expected an object": "Érvénytelen fájl-metaadatok, objektum várt",
+    "Invalid focal point, expected two integers between 0 and 100": "Érvénytelen fókuszpont, két 0 és 100 közötti egész szám várt",
+    "Unknown file meta data \":key\"": "Ismeretlen fájl-metaadat: \":key\""
 }

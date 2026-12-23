@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "알 수 없는 설정 \":key\"",
     "Unsupported schema field type \":type\"": "지원되지 않는 스키마 필드 유형 \":type\"",
     "URL not accessible": "URL에 접근할 수 없습니다",
-    "User access assignments are not available.": "사용자 접근 할당을 사용할 수 없습니다."
+    "User access assignments are not available.": "사용자 접근 할당을 사용할 수 없습니다.",
+    "Invalid file meta data, expected an object": "잘못된 파일 메타데이터입니다. 객체가 필요합니다",
+    "Invalid focal point, expected two integers between 0 and 100": "잘못된 초점입니다. 0에서 100 사이의 정수 두 개가 필요합니다",
+    "Unknown file meta data \":key\"": "알 수 없는 파일 메타데이터 \":key\""
 }

@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Naməlum parametr \":key\"",
     "Unsupported schema field type \":type\"": "Dəstəklənməyən sxem sahəsi növü \":type\"",
     "URL not accessible": "URL əlçatan deyil",
-    "User access assignments are not available.": "İstifadəçi giriş təyinatları mövcud deyil."
+    "User access assignments are not available.": "İstifadəçi giriş təyinatları mövcud deyil.",
+    "Invalid file meta data, expected an object": "Yanlış fayl metaməlumatları, obyekt gözlənilir",
+    "Invalid focal point, expected two integers between 0 and 100": "Yanlış fokus nöqtəsi, 0 ilə 100 arasında iki tam ədəd gözlənilir",
+    "Unknown file meta data \":key\"": "Naməlum fayl metaməlumatları \":key\""
 }

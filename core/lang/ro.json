@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Setare necunoscută \":key\"",
     "Unsupported schema field type \":type\"": "Tip de câmp de schemă neacceptat \":type\"",
     "URL not accessible": "URL inaccesibil",
-    "User access assignments are not available.": "Atribuirile de acces ale utilizatorilor nu sunt disponibile."
+    "User access assignments are not available.": "Atribuirile de acces ale utilizatorilor nu sunt disponibile.",
+    "Invalid file meta data, expected an object": "Metadate ale fișierului nevalide, se aștepta un obiect",
+    "Invalid focal point, expected two integers between 0 and 100": "Punct focal nevalid, se așteptau două numere întregi între 0 și 100",
+    "Unknown file meta data \":key\"": "Metadate ale fișierului necunoscute \":key\""
 }

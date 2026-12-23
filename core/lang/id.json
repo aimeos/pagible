@@ -108,5 +108,8 @@
     "Unknown setting \":key\"": "Pengaturan \":key\" tidak dikenal",
     "Unsupported schema field type \":type\"": "Tipe field skema \":type\" tidak didukung",
     "URL not accessible": "URL tidak dapat diakses",
-    "User access assignments are not available.": "Penetapan akses pengguna tidak tersedia."
+    "User access assignments are not available.": "Penetapan akses pengguna tidak tersedia.",
+    "Invalid file meta data, expected an object": "Metadata file tidak valid, diharapkan sebuah objek",
+    "Invalid focal point, expected two integers between 0 and 100": "Titik fokus tidak valid, diharapkan dua bilangan bulat antara 0 dan 100",
+    "Unknown file meta data \":key\"": "Metadata file tidak dikenal \":key\""
 }
