@@ -77,16 +77,13 @@ class AlbumDemo extends AbstractDemo
      * Creates the access page explaining invitations.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAccess( PageView $home ) : static
+    protected function addAccess( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Access',
             'title' => 'Access to Our Private Photo Books | Albers Family',
             'path' => 'access',
-            'type' => 'page',
             'status' => 2,
         ], [
             $this->invite( 'Some books are *only for family*', 'Most of our books show our children, our friends and moments we only want to share with the people in them. You see those books after you signed in with the invitation we sent you.' ),
@@ -100,8 +97,6 @@ class AlbumDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -109,9 +104,8 @@ class AlbumDemo extends AbstractDemo
      * Creates the photo book pages and restricts the private ones to invited guests.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBooks( PageView $home ) : static
+    protected function addBooks( PageView $home ) : void
     {
         $this->book( $home, 'A Summer in Brittany', 'a-summer-in-brittany', 'navy', [
             'title' => 'A Summer in *Brittany*',
@@ -171,8 +165,6 @@ class AlbumDemo extends AbstractDemo
         if( Permission::has( 'access:view' ) ) {
             Permission::system( fn() => PageAccess::set( array_filter( [$wedding->id, $year->id] ), [] ) );
         }
-
-        return $this;
     }
 
 
@@ -180,24 +172,19 @@ class AlbumDemo extends AbstractDemo
      * Creates the imprint page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Albers Family',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\nMara and Tom Albers\nElbchaussee 12\n22763 Hamburg\nGermany\n\nE-mail: hello@albers-family.example\n\nThis is a demo website of a fictional family. All names and addresses are invented.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -205,18 +192,14 @@ class AlbumDemo extends AbstractDemo
      * Creates the notes overview page and its posts.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNotes( PageView $home ) : static
+    protected function addNotes( PageView $home ) : void
     {
         $notes = $this->page( [
             'id' => $this->notesId,
-            'lang' => 'en',
             'name' => 'Notes',
             'title' => 'Notes from the Bindery Table | Albers Family',
             'path' => 'notes',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes from the *bindery table*',
@@ -236,8 +219,6 @@ class AlbumDemo extends AbstractDemo
             'Grandma kept three boxes of slides and a stack of letters. Scanning them took a winter, binding them into a book took one weekend.',
             'camera-sun', "## Scanning old slides\n\nA cheap slide scanner and a soft brush were all we needed. The hard part was deciding what to leave out.\n\n## Asking the people in the photos\n\nWe sent the first draft to everyone in the family. Their stories turned the photos into a book.",
             ['camera-sun', 'porto', 'lake-boat', 'wanaka'] );
-
-        return $this;
     }
 
 
@@ -245,24 +226,19 @@ class AlbumDemo extends AbstractDemo
      * Creates the privacy page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Albers Family',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## What we store\n\nWe only store the name and e-mail address of invited guests to let them sign in. We don't use tracking or advertising cookies.\n\n## Private books\n\nPhotos of private books are only delivered to signed in guests and hidden from search engines.\n\n## Your rights\n\nWrite us at hello@albers-family.example and we delete your account and all data about you.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -282,11 +258,9 @@ class AlbumDemo extends AbstractDemo
     protected function book( PageView $home, string $name, string $path, string $color, array $chapter, array $leaves, array $prints, array $photos = [] ) : PageView
     {
         return $this->page( [
-            'lang' => 'en',
             'name' => $name,
             'title' => $name . ' | Albers Family Photo Books',
             'path' => $path,
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'album::chapter', 'group' => 'main', 'data' => $chapter],
@@ -399,17 +373,13 @@ class AlbumDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'The photo books of the Albers family: holidays, a wedding by the lake and the first year of our daughter, some public and some only for invited guests.',
-                'keywords' => 'family photo books, photo album, private photo book, holiday photos, wedding album',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Albers Family Photo Books',
-                'description' => 'Moments worth binding. Our photo books, bound for the people in them.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'The photo books of the Albers family: holidays, a wedding by the lake and the first year of our daughter, some public and some only for invited guests.',
+            'family photo books, photo album, private photo book, holiday photos, wedding album',
+            'Albers Family Photo Books',
+            'Moments worth binding. Our photo books, bound for the people in them.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Albers Family Photo Books | Moments Worth Binding', $config, $meta, $content, $elementId, $fileId );
     }
@@ -486,11 +456,11 @@ SVG;
         $this->notesId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addBooks( $home )
-            ->addNotes( $home )
-            ->addAccess( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addBooks( $home );
+        $this->addNotes( $home );
+        $this->addAccess( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -511,7 +481,6 @@ SVG;
         string $body, array $photos ) : PageView
     {
         return $this->page( [
-            'lang' => 'en',
             'name' => $name,
             'title' => $name . ' | Albers Family',
             'path' => $path,
@@ -536,11 +505,9 @@ SVG;
     protected function template( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'New photo book',
             'title' => 'New photo book | Albers Family Photo Books',
             'path' => 'new-photo-book',
-            'type' => 'page',
             'status' => 0,
         ], [
             ['id' => Utils::uid(), 'type' => 'album::chapter', 'group' => 'main', 'data' => [

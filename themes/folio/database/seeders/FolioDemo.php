@@ -50,9 +50,8 @@ class FolioDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( ['name' => 'About', 'title' => 'About Lena Hartmann', 'path' => 'about'], [
             $this->heading( 'About', '1' ),
@@ -82,8 +81,6 @@ MD ),
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -91,9 +88,8 @@ MD ),
      * Creates the now page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNow( PageView $home ) : static
+    protected function addNow( PageView $home ) : void
     {
         $this->page( ['name' => 'Now', 'title' => 'What I\'m Doing Now', 'path' => 'now'], [
             $this->heading( 'Now', '1' ),
@@ -109,8 +105,6 @@ MD ),
 This is a [now page](https://nownownow.com/about). If you have your own, send it to me.
 MD ),
         ], $home );
-
-        return $this;
     }
 
 
@@ -118,9 +112,8 @@ MD ),
      * Creates the projects page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addProjects( PageView $home ) : static
+    protected function addProjects( PageView $home ) : void
     {
         $this->page( ['name' => 'Projects', 'title' => 'Projects and Open Source', 'path' => 'projects'], [
             $this->heading( 'Projects', '1' ),
@@ -143,8 +136,6 @@ MD ),
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -152,9 +143,8 @@ MD ),
      * Creates the uses page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addUses( PageView $home ) : static
+    protected function addUses( PageView $home ) : void
     {
         $this->page( ['name' => 'Uses', 'title' => 'What I Use', 'path' => 'uses'], [
             $this->heading( 'Uses', '1' ),
@@ -166,8 +156,6 @@ MD ),
             $this->heading( 'Writing' ),
             $this->text( "- **Drafts:** Plain Markdown files in a Git repository\n- **Website:** This site runs on PagibleAI CMS\n- **Diagrams:** Excalidraw, exported as SVG" ),
         ], $home );
-
-        return $this;
     }
 
 
@@ -175,9 +163,8 @@ MD ),
      * Creates the writing page with the blog posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWriting( PageView $home ) : static
+    protected function addWriting( PageView $home ) : void
     {
         $id = (string) Str::uuid7();
         $writing = $this->page( ['id' => $id, 'name' => 'Writing', 'title' => 'Writing', 'path' => 'writing'], [
@@ -194,8 +181,6 @@ MD ),
 
             $post->variant->forceFill( ['created_at' => $date] )->saveQuietly();
         }
-
-        return $this;
     }
 
 
@@ -338,17 +323,13 @@ SVG;
             ]],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Lena Hartmann is a staff engineer in Berlin who writes about Laravel, PHP, databases, queues and search.',
-                'keywords' => 'Lena Hartmann, Laravel, PHP, backend, engineer, blog, portfolio, Berlin',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Lena Hartmann | Backend Engineer',
-                'description' => 'Fast, boring backends with Laravel. Articles, projects and talks.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Lena Hartmann is a staff engineer in Berlin who writes about Laravel, PHP, databases, queues and search.',
+            'Lena Hartmann, Laravel, PHP, backend, engineer, blog, portfolio, Berlin',
+            'Lena Hartmann | Backend Engineer',
+            'Fast, boring backends with Laravel. Articles, projects and talks.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Lena Hartmann | Backend Engineer and Writer', $config, $meta, $content, $elementId, $fileId );
     }
@@ -370,7 +351,7 @@ SVG;
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data + ['lang' => 'en', 'type' => 'page', 'status' => 1], $content, $parent,
+        return $this->savePage( $data, $content, $parent,
             $elementId, $this->avatar(), $footer, 'Lena Hartmann, Laravel, PHP, backend, blog', $fileIds );
     }
 
@@ -382,11 +363,11 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addWriting( $home )
-            ->addProjects( $home )
-            ->addAbout( $home )
-            ->addUses( $home )
-            ->addNow( $home );
+        $this->addWriting( $home );
+        $this->addProjects( $home );
+        $this->addAbout( $home );
+        $this->addUses( $home );
+        $this->addNow( $home );
     }
 
 

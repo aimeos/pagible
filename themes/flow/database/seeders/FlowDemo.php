@@ -74,17 +74,13 @@ class FlowDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About',
             'title' => 'About Brenner & Quell | Plumbing and Heating in Freiburg Since 1987',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Master craft, second generation',
@@ -108,8 +104,6 @@ class FlowDemo extends AbstractDemo
                 'items' => $this->reviews(),
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -117,17 +111,13 @@ class FlowDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Brenner & Quell | Plumbing and Heating in Freiburg',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => 'quote', 'type' => 'contact', 'group' => 'main', 'data' => [
                 'title' => 'Get a fixed price',
@@ -152,8 +142,6 @@ class FlowDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -161,24 +149,19 @@ class FlowDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Brenner & Quell Haustechnik',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Brenner & Quell Haustechnik GmbH**\nQuellenweg 8\n79108 Freiburg im Breisgau\nGermany\n\nTelephone: 0761 4587 210\nEmail: info@brenner-quell.example\n\nManaging director: Katrin Brenner\nRegister court: Amtsgericht Freiburg, HRB 712345\nVAT ID: DE 123 456 789\n\nMaster craftsman business in the plumbing, heating and air conditioning trade, registered in the trades register of the Chamber of Crafts Freiburg.\n\nProfessional title: Installateur- und Heizungsbauermeister (awarded in Germany)\nChamber: Handwerkskammer Freiburg, Bismarckallee 6, 79098 Freiburg im Breisgau\nProfessional rules: Handwerksordnung (www.gesetze-im-internet.de/hwo)\n\nConsumer dispute resolution: We are not willing or obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Flow theme. Brenner & Quell is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -186,24 +169,19 @@ class FlowDemo extends AbstractDemo
      * Creates the privacy policy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Brenner & Quell Haustechnik',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nBrenner & Quell Haustechnik GmbH, managing director Katrin Brenner, Quellenweg 8, 79108 Freiburg im Breisgau, info@brenner-quell.example.\n\n## Quote requests\n\nWhen you send the quote form, we use your name, phone number, email address, postcode, job type, message and the photos you attach only to prepare your offer and plan the job (Art. 6 (1) (b) GDPR). Please don't upload photos that show people or documents we don't need. Requests that don't lead to an order are deleted together with the photos after six months.\n\n## Orders\n\nFor orders, we keep offers, invoices and service reports for the periods required by commercial and tax law (up to ten years). We share your data with manufacturers, the network operator, the chimney sweep or the KfW only as far as necessary for your job, warranty claims or your grant.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing, objection and data portability, and you can lodge a complaint with the data protection authority of Baden-Württemberg (Landesbeauftragter für den Datenschutz und die Informationsfreiheit Baden-Württemberg).\n\nThis is a demo website for the Flow theme. Brenner & Quell is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -211,9 +189,8 @@ class FlowDemo extends AbstractDemo
      * Creates the projects page and its project pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addProjects( PageView $home ) : static
+    protected function addProjects( PageView $home ) : void
     {
         $projects = $this->projects( $home );
 
@@ -279,8 +256,6 @@ class FlowDemo extends AbstractDemo
             ],
             ['water-heater', 'meter', 'tap', 'manifold'],
         );
-
-        return $this;
     }
 
 
@@ -288,17 +263,13 @@ class FlowDemo extends AbstractDemo
      * Creates the services page and the service pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Plumbing and Heating Services in Freiburg | Brenner & Quell',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Heating, water and gas from one company',
@@ -326,8 +297,6 @@ class FlowDemo extends AbstractDemo
         foreach( $this->offers() as $offer ) {
             $this->service( $services, ...$offer );
         }
-
-        return $this;
     }
 
 
@@ -464,17 +433,13 @@ class FlowDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Brenner & Quell installs heat pumps, services heating systems, renovates bathrooms and fits gas and water pipes in Freiburg, with a 24/7 emergency service.',
-                'keywords' => 'plumber Freiburg, heating engineer, heat pump installation, heating service, bathroom renovation, drinking water, gas installation, emergency plumber',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Brenner & Quell | Plumbing and Heating in Freiburg',
-                'description' => 'Master plumbers and heating engineers with fixed prices and a 24/7 emergency service.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Brenner & Quell installs heat pumps, services heating systems, renovates bathrooms and fits gas and water pipes in Freiburg, with a 24/7 emergency service.',
+            'plumber Freiburg, heating engineer, heat pump installation, heating service, bathroom renovation, drinking water, gas installation, emergency plumber',
+            'Brenner & Quell | Plumbing and Heating in Freiburg',
+            'Master plumbers and heating engineers with fixed prices and a 24/7 emergency service.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Brenner & Quell | Plumbing and Heating in Freiburg', $config, $meta, $content, $elementId, $fileId );
     }
@@ -575,12 +540,12 @@ SVG;
         $this->projectsId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addProjects( $home )
-            ->addAbout( $home )
-            ->addContact( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addProjects( $home );
+        $this->addAbout( $home );
+        $this->addContact( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -644,9 +609,7 @@ SVG;
         array $compare, array $facts, array $steps, array $photos ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
             ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
@@ -689,12 +652,9 @@ SVG;
     {
         return $this->page( [
             'id' => $this->projectsId,
-            'lang' => 'en',
             'name' => 'Projects',
             'title' => 'Our Projects | Brenner & Quell',
             'path' => 'projects',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Recent projects',
@@ -741,11 +701,7 @@ SVG;
     protected function service( PageView $parent, array $data, string $title, string $hero, string $image,
         string $text, array $steps ) : PageView
     {
-        return $this->page( $data + [
-            'lang' => 'en',
-            'type' => 'page',
-            'status' => 1,
-        ], [
+        return $this->page( $data, [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],

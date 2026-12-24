@@ -70,17 +70,13 @@ class VoltDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About',
             'title' => 'About Kestrelwire | Bristol Electricians Since 2009',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Electricians who turn up',
@@ -104,8 +100,6 @@ class VoltDemo extends AbstractDemo
                 'items' => $this->reviews(),
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -113,17 +107,13 @@ class VoltDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Kestrelwire | Fixed Price Electricians in Bristol',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => 'quote', 'type' => 'contact', 'group' => 'main', 'data' => [
                 'title' => 'Get a fixed price',
@@ -148,8 +138,6 @@ class VoltDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -157,9 +145,8 @@ class VoltDemo extends AbstractDemo
      * Creates the jobs page and its job pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJobs( PageView $home ) : static
+    protected function addJobs( PageView $home ) : void
     {
         $jobs = $this->jobs( $home );
 
@@ -226,8 +213,6 @@ class VoltDemo extends AbstractDemo
             ],
             ['board', 'tools', 'electrician', 'kitchen'],
         );
-
-        return $this;
     }
 
 
@@ -235,24 +220,19 @@ class VoltDemo extends AbstractDemo
      * Creates the legal information page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addLegal( PageView $home ) : static
+    protected function addLegal( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Legal information',
             'title' => 'Legal Information | Kestrelwire Electrical',
             'path' => 'legal',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Legal information\n\n**Kestrelwire Electrical Ltd**\nUnit 7, Feeder Road Trade Park\nBristol BS2 0TQ\nUnited Kingdom\n\nTelephone: 0117 496 0457\nEmail: hello@kestrelwire.example\n\nRegistered in England and Wales, company number 00000000 (fictional)\nVAT number GB 000 0000 00 (fictional)\nDirector: Daniel Okafor\n\nThis is a demo website for the Volt theme. Kestrelwire is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -260,24 +240,19 @@ class VoltDemo extends AbstractDemo
      * Creates the privacy policy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Kestrelwire Electrical',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nKestrelwire Electrical Ltd, Unit 7, Feeder Road Trade Park, Bristol BS2 0TQ, hello@kestrelwire.example. We are the data controller under the UK GDPR and the Data Protection Act 2018.\n\n## Quote requests\n\nWhen you send the quote form, we use your name, phone number, email address, postcode, job type and the photos you attach only to price your job, plan the visit and contact you about it (Article 6(1)(b) UK GDPR). Photos of your fuse box or rooms are only seen by our office team and the electrician pricing the job. Requests that don't lead to a job are deleted after six months.\n\n## Customers and certificates\n\nFor jobs we carry out, we keep invoices for six years as required by tax law and electrical certificates for the life of the installation. Notifiable work is registered with Building Control through the NICEIC, which receives your address and the details of the work. We don't sell your data or pass it on for marketing.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing, objection and data portability. Please write to hello@kestrelwire.example. If you are unhappy with our answer, you can complain to the Information Commissioner's Office (ICO) at ico.org.uk or on 0303 123 1113.\n\nThis is a demo website for the Volt theme. Kestrelwire is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -285,17 +260,13 @@ class VoltDemo extends AbstractDemo
      * Creates the services page and the service pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Electrical Services in Bristol | Kestrelwire Electrical',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Everything electrical in your home',
@@ -326,8 +297,6 @@ class VoltDemo extends AbstractDemo
         foreach( $this->offers() as $offer ) {
             $this->service( $services, ...$offer );
         }
-
-        return $this;
     }
 
 
@@ -465,17 +434,13 @@ class VoltDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Kestrelwire installs EV chargers, solar and batteries, rewires homes and upgrades fuse boxes in Bristol and Bath, with a 24/7 emergency line.',
-                'keywords' => 'electrician Bristol, EV charger installation, solar panels, consumer unit upgrade, rewiring, EICR, emergency electrician, Bath',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Kestrelwire Electrical | Electricians in Bristol',
-                'description' => 'NICEIC approved electricians with fixed prices and a 24/7 emergency line.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Kestrelwire installs EV chargers, solar and batteries, rewires homes and upgrades fuse boxes in Bristol and Bath, with a 24/7 emergency line.',
+            'electrician Bristol, EV charger installation, solar panels, consumer unit upgrade, rewiring, EICR, emergency electrician, Bath',
+            'Kestrelwire Electrical | Electricians in Bristol',
+            'NICEIC approved electricians with fixed prices and a 24/7 emergency line.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Kestrelwire Electrical | Electricians in Bristol and Bath', $config, $meta, $content, $elementId, $fileId );
     }
@@ -499,9 +464,7 @@ class VoltDemo extends AbstractDemo
         array $compare, array $facts, array $steps, array $photos ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
             ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
@@ -544,12 +507,9 @@ class VoltDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->jobsId,
-            'lang' => 'en',
             'name' => 'Jobs',
             'title' => 'Our Jobs | Kestrelwire Electrical',
             'path' => 'jobs',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Recent jobs',
@@ -661,12 +621,12 @@ SVG;
         $this->jobsId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addJobs( $home )
-            ->addAbout( $home )
-            ->addContact( $home )
-            ->addLegal( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addJobs( $home );
+        $this->addAbout( $home );
+        $this->addContact( $home );
+        $this->addLegal( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -742,11 +702,7 @@ SVG;
     protected function service( PageView $parent, array $data, string $title, string $hero, string $image,
         string $text, array $steps ) : PageView
     {
-        return $this->page( $data + [
-            'lang' => 'en',
-            'type' => 'page',
-            'status' => 1,
-        ], [
+        return $this->page( $data, [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],

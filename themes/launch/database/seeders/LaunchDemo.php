@@ -68,17 +68,13 @@ class LaunchDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About',
             'title' => 'About Relay: Built by Engineers Who Have Been On Call',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'We build the tool we *wished we had at 3 am*',
@@ -118,8 +114,6 @@ class LaunchDemo extends AbstractDemo
             $this->team(),
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -127,18 +121,14 @@ class LaunchDemo extends AbstractDemo
      * Creates the blog page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home ) : static
+    protected function addBlog( PageView $home ) : void
     {
         $blog = $this->page( [
             'id' => $this->blogId,
-            'lang' => 'en',
             'name' => 'Blog',
             'title' => 'Relay Blog: Uptime, On-Call and Incident Response',
             'path' => 'blog',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
                 'title' => 'Notes on keeping things up and running',
@@ -331,8 +321,6 @@ class LaunchDemo extends AbstractDemo
                 ]],
             ],
         );
-
-        return $this;
     }
 
 
@@ -340,17 +328,13 @@ class LaunchDemo extends AbstractDemo
      * Creates the changelog page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addChangelog( PageView $home ) : static
+    protected function addChangelog( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Changelog',
             'title' => 'Changelog: New Features and Improvements in Relay',
             'path' => 'changelog',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
                 'title' => 'Changelog',
@@ -372,8 +356,6 @@ class LaunchDemo extends AbstractDemo
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -381,17 +363,13 @@ class LaunchDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Relay: Sales, Support and Security',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Talk to *a human*',
@@ -417,8 +395,6 @@ class LaunchDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -426,17 +402,13 @@ class LaunchDemo extends AbstractDemo
      * Creates the customers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCustomers( PageView $home ) : static
+    protected function addCustomers( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Customers',
             'title' => 'Customers: How Engineering Teams Use Relay',
             'path' => 'customers',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Trusted by teams that *can\'t afford downtime*',
@@ -472,8 +444,6 @@ class LaunchDemo extends AbstractDemo
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -481,17 +451,13 @@ class LaunchDemo extends AbstractDemo
      * Creates the features page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addFeatures( PageView $home ) : static
+    protected function addFeatures( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Features',
             'title' => 'Features: Uptime Monitoring, On-Call Alerts and Status Pages',
             'path' => 'features',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Everything you need *when things break*',
@@ -534,8 +500,6 @@ class LaunchDemo extends AbstractDemo
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -543,24 +507,19 @@ class LaunchDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Relay',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Relay Labs, Inc.**\n548 Market Street, Suite 0000\nSan Francisco, CA 94104\nUnited States\n\nEmail: hello@relay.example\n\nCEO: Nora Castillo\n\nThis is a demo website for the Launch theme. Relay is a fictional product and the people and companies named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -568,17 +527,13 @@ class LaunchDemo extends AbstractDemo
      * Creates the pricing page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPricing( PageView $home ) : static
+    protected function addPricing( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Pricing',
             'title' => 'Pricing: Start Free, Upgrade When You Grow | Relay',
             'path' => 'pricing',
-            'type' => 'page',
-            'status' => 1,
         ], [
             $this->plans(),
             ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
@@ -602,8 +557,6 @@ class LaunchDemo extends AbstractDemo
             $this->questions(),
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -611,24 +564,19 @@ class LaunchDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Relay',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who we are\n\nRelay Labs, Inc. operates relay.example. You can reach us at privacy@relay.example.\n\n## What we collect\n\nWhen you create an account, we store your name, email address and the settings of your monitors. When you subscribe to a status page, we store your email address or phone number until you unsubscribe.\n\n## Payments\n\nPayments are processed by our payment provider. We never see or store your full card details.\n\n## Your rights\n\nYou can access, export or delete your data at any time in your account settings or by writing to us.\n\nThis is a demo privacy policy for the Launch theme and not legal advice.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -636,16 +584,13 @@ class LaunchDemo extends AbstractDemo
      * Creates the sign up page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addSignup( PageView $home ) : static
+    protected function addSignup( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Sign up',
             'title' => 'Create Your Free Relay Account',
             'path' => 'signup',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -667,8 +612,6 @@ class LaunchDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -676,16 +619,13 @@ class LaunchDemo extends AbstractDemo
      * Creates the page shown after a successful checkout below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWelcome( PageView $home ) : static
+    protected function addWelcome( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Welcome',
             'title' => 'Welcome to Relay',
             'path' => 'welcome',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -707,8 +647,6 @@ class LaunchDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -863,17 +801,13 @@ class LaunchDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Relay: uptime and API monitoring from 18 regions, on-call schedules, alerts by Slack, SMS and phone, and hosted status pages for engineering teams. Start free.',
-                'keywords' => 'uptime monitoring, website monitoring, API monitoring, on-call, incident alerts, status page, SaaS',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Relay | Uptime Monitoring, On-Call Alerts and Status Pages',
-                'description' => 'Know about outages before your users do.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Relay: uptime and API monitoring from 18 regions, on-call schedules, alerts by Slack, SMS and phone, and hosted status pages for engineering teams. Start free.',
+            'uptime monitoring, website monitoring, API monitoring, on-call, incident alerts, status page, SaaS',
+            'Relay | Uptime Monitoring, On-Call Alerts and Status Pages',
+            'Know about outages before your users do.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Relay | Uptime Monitoring, On-Call Alerts and Status Pages', $config, $meta, $content, $elementId, $fileId );
     }
@@ -979,17 +913,17 @@ SVG;
         $this->blogId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addFeatures( $home )
-            ->addPricing( $home )
-            ->addCustomers( $home )
-            ->addChangelog( $home )
-            ->addBlog( $home )
-            ->addAbout( $home )
-            ->addContact( $home )
-            ->addSignup( $home )
-            ->addWelcome( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addFeatures( $home );
+        $this->addPricing( $home );
+        $this->addCustomers( $home );
+        $this->addChangelog( $home );
+        $this->addBlog( $home );
+        $this->addAbout( $home );
+        $this->addContact( $home );
+        $this->addSignup( $home );
+        $this->addWelcome( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1080,7 +1014,6 @@ SVG;
     protected function post( PageView $parent, array $data, string $title, string $intro, string $cover, array $content ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [

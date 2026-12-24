@@ -60,21 +60,18 @@ class PagibleDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $blogId Journal page ID referenced by listing elements
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home, string $blogId ) : static
+    protected function addBlog( PageView $home, string $blogId ) : void
     {
         $cover = $this->img( 'editor' );
 
         $blog = $this->page( [
             'id' => $blogId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'PagibleAI Journal',
             'path' => 'blog',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes on running a modern content stack',
@@ -88,26 +85,20 @@ class PagibleDemo extends AbstractDemo
                 'order' => '_lft',
                 'parent-page' => ['value' => $blogId, 'label' => 'Journal'],
             ]],
-        ], $home, [], [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'The PagibleAI journal covers editorial workflows, structured content, Laravel delivery, and responsible AI assistance.',
-                'keywords' => 'PagibleAI CMS journal, Laravel CMS, structured content, editorial workflow',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'PagibleAI Journal',
-                'description' => 'Working notes for editors and developers who share responsibility for a website.',
-                'file' => ['id' => $cover, 'type' => 'file'],
-            ], 'meta' ),
-        ] );
+        ], $home, [], $this->meta(
+            'The PagibleAI journal covers editorial workflows, structured content, Laravel delivery, and responsible AI assistance.',
+            'PagibleAI CMS journal, Laravel CMS, structured content, editorial workflow',
+            'PagibleAI Journal',
+            'Working notes for editors and developers who share responsibility for a website.',
+            $cover,
+        ) );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Drafts must never replace live pages',
             'title' => 'Drafts Must Never Replace Live Pages',
             'path' => 'a-draft-should-never-overwrite-a-live-page',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Drafts must never replace live pages',
@@ -142,13 +133,11 @@ class PagibleDemo extends AbstractDemo
         ], $blog );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Give structured content a shape editors can use',
             'title' => 'Give Structured Content a Shape Editors Can Use',
             'path' => 'give-structured-content-a-shape-editors-can-use',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Give structured content a shape editors can use',
@@ -174,13 +163,11 @@ class PagibleDemo extends AbstractDemo
         ], $blog );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Where AI belongs in editorial work',
             'title' => 'Where AI Belongs in Editorial Work',
             'path' => 'where-ai-belongs-in-editorial-work',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Where AI belongs in editorial work',
@@ -216,13 +203,11 @@ class PagibleDemo extends AbstractDemo
         ], $blog );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'One content base, several delivery paths',
             'title' => 'One Content Base, Several Delivery Paths',
             'path' => 'one-content-base-several-delivery-paths',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'One content base, several delivery paths',
@@ -256,8 +241,6 @@ class PagibleDemo extends AbstractDemo
             ]],
             $this->articleHero( 'Pick the right delivery surface', 'See how the theme renderer, JSON:API, GraphQL, and MCP packages divide their responsibilities.' ),
         ], $blog );
-
-        return $this;
     }
 
 
@@ -265,19 +248,16 @@ class PagibleDemo extends AbstractDemo
      * Creates the documentation section below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addDocs( PageView $home ) : static
+    protected function addDocs( PageView $home ) : void
     {
         $diagram = $this->img( 'model' );
 
         $docs = $this->page( [
-            'lang' => 'en',
             'name' => 'Documentation',
             'title' => 'PagibleAI CMS Documentation',
             'path' => 'docs',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -328,25 +308,19 @@ class PagibleDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'file', 'group' => 'main', 'data' => [
                 'file' => ['id' => $this->guideFile(), 'type' => 'file'],
             ]],
-        ], $home, [$diagram], [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Install PagibleAI CMS, choose packages, define content, configure permissions, and publish from a Laravel application.',
-                'keywords' => 'PagibleAI documentation, Laravel CMS installation, structured content, CMS API',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'PagibleAI CMS Documentation',
-                'description' => 'Installation and working examples for editors and Laravel developers.',
-                'file' => ['id' => $diagram, 'type' => 'file'],
-            ], 'meta' ),
-        ] );
+        ], $home, [$diagram], $this->meta(
+            'Install PagibleAI CMS, choose packages, define content, configure permissions, and publish from a Laravel application.',
+            'PagibleAI documentation, Laravel CMS installation, structured content, CMS API',
+            'PagibleAI CMS Documentation',
+            'Installation and working examples for editors and Laravel developers.',
+            $diagram,
+        ) );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Build a content element',
             'title' => 'Build a Content Element | PagibleAI Documentation',
             'path' => 'docs/build-a-content-element',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
             ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Define the editor contract']],
@@ -384,12 +358,10 @@ HTML,
         ], $docs );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Configure editorial AI',
             'title' => 'Configure Editorial AI | PagibleAI Documentation',
             'path' => 'docs/configure-editorial-ai',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
             ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Configure tasks separately']],
@@ -423,8 +395,6 @@ HTML,
                 'text' => "Generated text, translations, and media enter the same draft and version workflow as manual changes. The provider does not publish a page. Your CMS permissions still determine who can approve the result and make it public.\n\nTest the configured task with representative content before enabling it for a wider editorial group.",
             ]],
         ], $docs );
-
-        return $this;
     }
 
 
@@ -606,17 +576,13 @@ HTML,
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'PagibleAI is an API-first Laravel CMS for structured content, versioned publishing, AI-assisted editorial work, themes, search, and multi-site delivery.',
-                'keywords' => 'PagibleAI CMS, Laravel CMS, API-first CMS, structured content, AI content management',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'PagibleAI CMS for Laravel',
-                'description' => 'A clear publishing system for editors and a compact Laravel foundation for developers.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'PagibleAI is an API-first Laravel CMS for structured content, versioned publishing, AI-assisted editorial work, themes, search, and multi-site delivery.',
+            'PagibleAI CMS, Laravel CMS, API-first CMS, structured content, AI content management',
+            'PagibleAI CMS for Laravel',
+            'A clear publishing system for editors and a compact Laravel foundation for developers.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'PagibleAI CMS for Laravel', $config, $meta, $content, $elementId, $fileId );
     }
@@ -672,7 +638,7 @@ HTML,
         $blogId = (string) Str::uuid7();
         $home = $this->home( $blogId );
 
-        $this->addDocs( $home )
-            ->addBlog( $home, $blogId );
+        $this->addDocs( $home );
+        $this->addBlog( $home, $blogId );
     }
 }

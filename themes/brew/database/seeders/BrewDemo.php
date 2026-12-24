@@ -93,16 +93,13 @@ class BrewDemo extends AbstractDemo
      * Creates the careers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $home ) : static
+    protected function addCareers( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Jobs at Tamper & Crumb Leipzig | Barista, Baker, Roaster',
             'path' => 'careers',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -138,8 +135,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -147,17 +142,13 @@ class BrewDemo extends AbstractDemo
      * Creates the catering page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCatering( PageView $home ) : static
+    protected function addCatering( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Catering',
             'title' => 'Coffee Catering in Leipzig for Offices and Events | Tamper & Crumb',
             'path' => 'catering',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'A coffee bar for your event',
@@ -224,8 +215,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -233,17 +222,13 @@ class BrewDemo extends AbstractDemo
      * Creates the coffee classes page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addClasses( PageView $home ) : static
+    protected function addClasses( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Classes',
             'title' => 'Barista, Latte Art and Cupping Classes in Leipzig | Tamper & Crumb',
             'path' => 'classes',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Brew better coffee at home',
@@ -309,8 +294,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -318,17 +301,13 @@ class BrewDemo extends AbstractDemo
      * Creates the coffee page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCoffee( PageView $home ) : static
+    protected function addCoffee( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Coffee',
             'title' => 'Single-Origin Coffee Beans, Roasted in Leipzig | Tamper & Crumb',
             'path' => 'coffee',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Roasted on Tuesdays, in your cup by Friday',
@@ -398,8 +377,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -407,24 +384,19 @@ class BrewDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Tamper & Crumb',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Tamper & Crumb Kaffeerösterei & Bäckerei GmbH**\nKarl-Heine-Straße 42\n04229 Leipzig\nGermany\n\nTelephone: +49 341 2345 670\nEmail: hello@tamperandcrumb.example\n\nManaging directors: Samuel Mensah, Lena Vogt\nCommercial register: Leipzig Local Court, HRB 00000\nVAT ID: DE000000000\n\n## Food safety\n\nResponsible food business operator: Tamper & Crumb GmbH. Competent authority: Veterinär- und Lebensmittelaufsichtsamt der Stadt Leipzig.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Brew theme. Tamper & Crumb is a fictional café and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -432,9 +404,8 @@ class BrewDemo extends AbstractDemo
      * Creates the journal page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJournal( PageView $home ) : static
+    protected function addJournal( PageView $home ) : void
     {
         $journal = $this->journal( $home );
 
@@ -512,8 +483,6 @@ class BrewDemo extends AbstractDemo
                 ['title' => 'Do you sell your starter?', 'text' => 'We give it away. Bring a clean jar and ask at the counter.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -521,17 +490,13 @@ class BrewDemo extends AbstractDemo
      * Creates the menu page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMenu( PageView $home ) : static
+    protected function addMenu( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Menu',
             'title' => 'Café Menu: Coffee, Pastries and Breakfast | Tamper & Crumb Leipzig',
             'path' => 'menu',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Our menu',
@@ -604,8 +569,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -613,16 +576,13 @@ class BrewDemo extends AbstractDemo
      * Creates the hidden pre-order page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addOrder( PageView $home ) : static
+    protected function addOrder( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Order ahead',
             'title' => 'Order Ahead: Coffee and Pastry Boxes | Tamper & Crumb Leipzig',
             'path' => 'order',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
@@ -682,8 +642,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -691,24 +649,19 @@ class BrewDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Tamper & Crumb',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nTamper & Crumb Kaffeerösterei & Bäckerei GmbH, Karl-Heine-Straße 42, 04229 Leipzig, privacy@tamperandcrumb.example.\n\n## Orders and requests\n\nWhen you pre-order, book a class or ask for catering, we use your details to handle your request (Art. 6 (1) (b) GDPR). Order data is deleted after the legal retention periods, requests without a booking after six months.\n\n## Subscriptions\n\nFor coffee subscriptions, we store your address and delivery preferences for as long as your subscription runs. Payments are handled by our payment provider, we never see your card details.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Saxon Data Protection Commissioner.\n\nThis is a demo website for the Brew theme. Tamper & Crumb is a fictional café.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -716,17 +669,13 @@ class BrewDemo extends AbstractDemo
      * Creates the story page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStory( PageView $home ) : static
+    protected function addStory( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Story',
             'title' => 'Our Story: A Roastery and Bakery in Leipzig-Plagwitz | Tamper & Crumb',
             'path' => 'story',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'A barista and a baker walk into a garage',
@@ -762,8 +711,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -771,17 +718,13 @@ class BrewDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Us: Opening Hours and Directions | Tamper & Crumb Leipzig',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Come in, the kettle is on',
@@ -824,8 +767,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -833,17 +774,13 @@ class BrewDemo extends AbstractDemo
      * Creates the wholesale page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWholesale( PageView $home ) : static
+    protected function addWholesale( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Wholesale',
             'title' => 'Wholesale Coffee for Cafés, Restaurants and Offices | Tamper & Crumb',
             'path' => 'wholesale',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Serve coffee your guests remember',
@@ -894,8 +831,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -1078,17 +1013,13 @@ class BrewDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Tamper & Crumb in Leipzig-Plagwitz: specialty coffee roasted every Tuesday, pastries and sourdough from our own bakery and breakfast until 13:00.',
-                'keywords' => 'café Leipzig, coffee roastery Leipzig, specialty coffee, bakery Leipzig, breakfast Leipzig, Plagwitz, flat white, sourdough',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Tamper & Crumb | Coffee Roasters & Bakery in Leipzig',
-                'description' => 'Roasted on Tuesdays. Poured every day.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Tamper & Crumb in Leipzig-Plagwitz: specialty coffee roasted every Tuesday, pastries and sourdough from our own bakery and breakfast until 13:00.',
+            'café Leipzig, coffee roastery Leipzig, specialty coffee, bakery Leipzig, breakfast Leipzig, Plagwitz, flat white, sourdough',
+            'Tamper & Crumb | Coffee Roasters & Bakery in Leipzig',
+            'Roasted on Tuesdays. Poured every day.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Tamper & Crumb | Coffee Roasters & Bakery in Leipzig', $config, $meta, $content, $elementId, $fileId );
     }
@@ -1131,12 +1062,9 @@ class BrewDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Journal: Brew Guides, Origins and Baking | Tamper & Crumb',
             'path' => 'journal',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes from the roastery and the oven',
@@ -1211,18 +1139,18 @@ SVG;
         $this->journalId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addMenu( $home )
-            ->addCoffee( $home )
-            ->addClasses( $home )
-            ->addCatering( $home )
-            ->addWholesale( $home )
-            ->addStory( $home )
-            ->addVisit( $home )
-            ->addJournal( $home )
-            ->addOrder( $home )
-            ->addCareers( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addMenu( $home );
+        $this->addCoffee( $home );
+        $this->addClasses( $home );
+        $this->addCatering( $home );
+        $this->addWholesale( $home );
+        $this->addStory( $home );
+        $this->addVisit( $home );
+        $this->addJournal( $home );
+        $this->addOrder( $home );
+        $this->addCareers( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1243,9 +1171,7 @@ SVG;
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
             ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [

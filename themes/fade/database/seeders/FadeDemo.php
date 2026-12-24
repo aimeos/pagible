@@ -84,16 +84,13 @@ class FadeDemo extends AbstractDemo
      * Creates the hidden appointment booking page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBook( PageView $home ) : static
+    protected function addBook( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Book now',
             'title' => 'Book a Haircut or Shave | Kingsley Barber Co. Cologne',
             'path' => 'book',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -124,8 +121,6 @@ class FadeDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -133,17 +128,13 @@ class FadeDemo extends AbstractDemo
      * Creates the team page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBarbers( PageView $home ) : static
+    protected function addBarbers( PageView $home ) : void
     {
         $team = $this->page( [
-            'lang' => 'en',
             'name' => 'Barbers',
             'title' => 'Our Barbers: Fade, Beard and Razor Specialists | Kingsley Barber Co. Cologne',
             'path' => 'barbers',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Steady hands, *sharp lines*',
@@ -177,7 +168,7 @@ class FadeDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addCareers( $team );
+        $this->addCareers( $team );
     }
 
 
@@ -185,17 +176,13 @@ class FadeDemo extends AbstractDemo
      * Creates the careers page below the team page.
      *
      * @param PageView $parent Team page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $parent ) : static
+    protected function addCareers( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Barber Jobs in Cologne | Kingsley Barber Co.',
             'path' => 'careers',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Join the *crew*',
@@ -230,8 +217,6 @@ class FadeDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -239,17 +224,13 @@ class FadeDemo extends AbstractDemo
      * Creates the kids haircut page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addFirstCut( PageView $parent ) : static
+    protected function addFirstCut( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Kids & first cut',
             'title' => 'Kids Haircuts and First Haircut in Cologne | Kingsley Barber Co.',
             'path' => 'first-cut',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Their first cut, *done right*',
@@ -301,8 +282,6 @@ class FadeDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -310,17 +289,13 @@ class FadeDemo extends AbstractDemo
      * Creates the gift cards page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addGifts( PageView $home ) : static
+    protected function addGifts( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Gift cards',
             'title' => 'Gift Cards for Haircuts and Shaves | Kingsley Barber Co. Cologne',
             'path' => 'gift-cards',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
                 'title' => 'Give him a *proper shave*',
@@ -366,8 +341,6 @@ class FadeDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -375,24 +348,19 @@ class FadeDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Kingsley Barber Co.',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Kingsley Barber Co. GmbH**\nVenloer Straße 312\n50823 Köln\nGermany\n\nTelephone: +49 221 9876 5430\nEmail: hello@kingsleybarber.example\n\nManaging director: Dean Kingsley\nCommercial register: Cologne Local Court, HRB 00000\nVAT ID: DE000000000\n\nMaster craftsman in the hairdressing trade, entered in the register of crafts of the Cologne Chamber of Crafts.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Fade theme. Kingsley Barber Co. is a fictional barbershop and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -400,9 +368,8 @@ class FadeDemo extends AbstractDemo
      * Creates the journal page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJournal( PageView $home ) : static
+    protected function addJournal( PageView $home ) : void
     {
         $journal = $this->journal( $home );
 
@@ -480,8 +447,6 @@ class FadeDemo extends AbstractDemo
                 ['title' => 'How many days of beard do I need?', 'text' => 'Two to three days of growth is ideal for the smoothest result.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -489,24 +454,19 @@ class FadeDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Kingsley Barber Co.',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nKingsley Barber Co. GmbH, Venloer Straße 312, 50823 Köln, privacy@kingsleybarber.example.\n\n## Appointments\n\nWhen you book an appointment, we use your name and contact details to plan and carry out the service (Art. 6 (1) (b) GDPR). Notes about your usual cut are stored in your client card so every barber can repeat it. You can ask us to delete your client card at any time.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the State Commissioner for Data Protection of North Rhine-Westphalia.\n\nThis is a demo website for the Fade theme. Kingsley Barber Co. is a fictional barbershop.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -514,17 +474,13 @@ class FadeDemo extends AbstractDemo
      * Creates the services and prices page and its sub-pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Services and Prices: Haircuts, Fades, Beards and Shaves | Kingsley Barber Co. Cologne',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Services & *prices*',
@@ -589,8 +545,8 @@ class FadeDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addShaves( $services )
-            ->addFirstCut( $services );
+        $this->addShaves( $services );
+        $this->addFirstCut( $services );
     }
 
 
@@ -598,17 +554,13 @@ class FadeDemo extends AbstractDemo
      * Creates the shaves and beards page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addShaves( PageView $parent ) : static
+    protected function addShaves( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Shaves & beards',
             'title' => 'Hot Towel Shaves and Beard Trims in Cologne | Kingsley Barber Co.',
             'path' => 'shaves',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Hot towels, *cold steel*',
@@ -678,8 +630,6 @@ class FadeDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -687,17 +637,13 @@ class FadeDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Us: Opening Hours, Walk-ins and Directions | Kingsley Barber Co. Cologne',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Brick, leather and *good music*',
@@ -740,8 +686,6 @@ class FadeDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -889,17 +833,13 @@ class FadeDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Kingsley Barber Co. in Cologne-Ehrenfeld: skin fades, scissor cuts, beard sculpting and hot towel shaves. Walk-ins welcome, book online.',
-                'keywords' => 'barber Cologne, barbershop Ehrenfeld, skin fade Cologne, hot towel shave Cologne, beard trim Cologne',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Kingsley Barber Co. | Barbershop in Cologne-Ehrenfeld',
-                'description' => 'Sharp cuts, classic shaves.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Kingsley Barber Co. in Cologne-Ehrenfeld: skin fades, scissor cuts, beard sculpting and hot towel shaves. Walk-ins welcome, book online.',
+            'barber Cologne, barbershop Ehrenfeld, skin fade Cologne, hot towel shave Cologne, beard trim Cologne',
+            'Kingsley Barber Co. | Barbershop in Cologne-Ehrenfeld',
+            'Sharp cuts, classic shaves.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Kingsley Barber Co. | Barbershop in Cologne-Ehrenfeld', $config, $meta, $content, $elementId, $fileId );
     }
@@ -942,12 +882,9 @@ class FadeDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Journal: Haircut Guides, Beard Care and Shaving | Kingsley Barber Co.',
             'path' => 'journal',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Talk from *the chair*',
@@ -1029,14 +966,14 @@ SVG;
         $this->journalId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addBarbers( $home )
-            ->addGifts( $home )
-            ->addJournal( $home )
-            ->addVisit( $home )
-            ->addBook( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addBarbers( $home );
+        $this->addGifts( $home );
+        $this->addJournal( $home );
+        $this->addVisit( $home );
+        $this->addBook( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1057,7 +994,6 @@ SVG;
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [

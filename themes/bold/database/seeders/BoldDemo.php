@@ -64,19 +64,16 @@ class BoldDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $journalId Journal page ID referenced by listing elements
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home, string $journalId ) : static
+    protected function addBlog( PageView $home, string $journalId ) : void
     {
         $journal = $this->page( [
             'id' => $journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'RALLY Field Notes',
             'path' => 'journal',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Train smarter. Keep showing up.',
@@ -94,13 +91,11 @@ class BoldDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Strength is a skill',
             'title' => 'Strength Is a Skill Before It Is a Number',
             'path' => 'strength-is-a-skill',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Strength is a skill before it is a number',
@@ -138,13 +133,11 @@ class BoldDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'The case for easy conditioning',
             'title' => 'The Case for Easy Conditioning',
             'path' => 'the-case-for-easy-conditioning',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'The case for easy conditioning',
@@ -183,13 +176,11 @@ class BoldDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'How to build a week that holds',
             'title' => 'How to Build a Training Week That Holds',
             'path' => 'how-to-build-a-week-that-holds',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'How to build a training week that holds',
@@ -227,13 +218,11 @@ class BoldDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'What progress looks like after six weeks',
             'title' => 'What Progress Looks Like After Six Weeks',
             'path' => 'what-progress-looks-like-after-six-weeks',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'What progress looks like after six weeks',
@@ -268,8 +257,6 @@ class BoldDemo extends AbstractDemo
                 'Begin with a coached baseline and leave your first session knowing exactly what comes next.'
             ),
         ], $journal );
-
-        return $this;
     }
 
 
@@ -277,17 +264,13 @@ class BoldDemo extends AbstractDemo
      * Creates the coaching team page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCoaches( PageView $home ) : static
+    protected function addCoaches( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Coaches',
             'title' => 'RALLY Coaches',
             'path' => 'coaches',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Coaching you can use on the next rep.',
@@ -338,8 +321,6 @@ class BoldDemo extends AbstractDemo
                 'title' => 'Tell the coaches what you are training for',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -347,17 +328,14 @@ class BoldDemo extends AbstractDemo
      * Creates the practical studio guide below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addDocs( PageView $home ) : static
+    protected function addDocs( PageView $home ) : void
     {
         $guide = $this->page( [
-            'lang' => 'en',
             'name' => 'Studio guide',
             'title' => 'RALLY Studio Guide',
             'path' => 'studio-guide',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -403,12 +381,10 @@ class BoldDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Your first session',
             'title' => 'Your First RALLY Session',
             'path' => 'studio-guide/first-session',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -446,12 +422,10 @@ class BoldDemo extends AbstractDemo
         ], $guide );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Booking and recovery',
             'title' => 'Booking and Recovery at RALLY',
             'path' => 'studio-guide/booking-and-recovery',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -489,8 +463,6 @@ class BoldDemo extends AbstractDemo
                 ],
             ]],
         ], $guide );
-
-        return $this;
     }
 
 
@@ -498,17 +470,13 @@ class BoldDemo extends AbstractDemo
      * Creates the membership page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMembership( PageView $home ) : static
+    protected function addMembership( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Membership',
             'title' => 'RALLY Membership',
             'path' => 'membership',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Choose a rhythm. Build momentum',
@@ -586,8 +554,6 @@ class BoldDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -595,17 +561,13 @@ class BoldDemo extends AbstractDemo
      * Creates the first-session booking page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStart( PageView $home ) : static
+    protected function addStart( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Book now',
             'title' => 'Start Training at RALLY',
             'path' => 'start',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Your first session starts here.',
@@ -640,8 +602,6 @@ class BoldDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -649,17 +609,13 @@ class BoldDemo extends AbstractDemo
      * Creates the class and timetable page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTraining( PageView $home ) : static
+    protected function addTraining( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Training',
             'title' => 'Training at RALLY',
             'path' => 'training',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Four sessions. One complete training week.',
@@ -733,8 +689,6 @@ class BoldDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -888,17 +842,13 @@ class BoldDemo extends AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'RALLY is a high-energy Berlin training club for coached strength, conditioning, hybrid, and mobility sessions in small groups.',
-                'keywords' => 'RALLY Training Club, Berlin fitness studio, strength training, conditioning classes, small group training',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'RALLY Training Club | Train With Intent',
-                'description' => 'Coached strength and conditioning with serious energy, clear direction, and room to progress.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'RALLY is a high-energy Berlin training club for coached strength, conditioning, hybrid, and mobility sessions in small groups.',
+            'RALLY Training Club, Berlin fitness studio, strength training, conditioning classes, small group training',
+            'RALLY Training Club | Train With Intent',
+            'Coached strength and conditioning with serious energy, clear direction, and room to progress.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'RALLY Training Club | Train With Intent', $config, $meta, $content, $elementId, $fileId );
     }
@@ -962,11 +912,11 @@ SVG;
         $journalId = (string) Str::uuid7();
         $home = $this->home( $journalId );
 
-        $this->addTraining( $home )
-            ->addCoaches( $home )
-            ->addMembership( $home )
-            ->addBlog( $home, $journalId )
-            ->addDocs( $home )
-            ->addStart( $home );
+        $this->addTraining( $home );
+        $this->addCoaches( $home );
+        $this->addMembership( $home );
+        $this->addBlog( $home, $journalId );
+        $this->addDocs( $home );
+        $this->addStart( $home );
     }
 }

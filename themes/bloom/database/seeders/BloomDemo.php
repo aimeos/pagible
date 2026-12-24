@@ -150,17 +150,13 @@ class BloomDemo extends AbstractDemo
      * Creates the shop page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addShop( PageView $home ) : static
+    protected function addShop( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Shop',
             'title' => 'Order Flowers Online in Hamburg | Bouquets & Plants | Fern & Peony',
             'path' => 'shop',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Fresh from the *workbench* to your door',
@@ -213,8 +209,6 @@ class BloomDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -222,17 +216,13 @@ class BloomDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit us',
             'title' => 'Visit Fern & Peony | Flower Shop in Hamburg-Ottensen',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'A small shop *full* of flowers',
@@ -276,8 +266,6 @@ class BloomDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -285,17 +273,13 @@ class BloomDemo extends AbstractDemo
      * Creates the weddings page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWeddings( PageView $home ) : static
+    protected function addWeddings( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Weddings & events',
             'title' => 'Wedding Flowers in Hamburg | Bridal Bouquets & Decoration | Fern & Peony',
             'path' => 'weddings',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Flowers for your *most beautiful* day',
@@ -381,8 +365,6 @@ class BloomDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -527,17 +509,13 @@ class BloomDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Fern & Peony is a florist in Hamburg-Ottensen with hand-tied seasonal bouquets, house plants, wedding flowers and same-day delivery across Hamburg.',
-                'keywords' => 'Fern & Peony, florist Hamburg, flower delivery Hamburg, bouquets, wedding flowers, Blumenladen Ottensen',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Fern & Peony | Florist in Hamburg',
-                'description' => 'Hand-tied seasonal bouquets, plants and wedding flowers, delivered across Hamburg the same day.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Fern & Peony is a florist in Hamburg-Ottensen with hand-tied seasonal bouquets, house plants, wedding flowers and same-day delivery across Hamburg.',
+            'Fern & Peony, florist Hamburg, flower delivery Hamburg, bouquets, wedding flowers, Blumenladen Ottensen',
+            'Fern & Peony | Florist in Hamburg',
+            'Hand-tied seasonal bouquets, plants and wedding flowers, delivered across Hamburg the same day.',
+            $fileId,
+        );
 
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -614,9 +592,9 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addShop( $home )
-            ->addWeddings( $home )
-            ->addVisit( $home );
+        $this->addShop( $home );
+        $this->addWeddings( $home );
+        $this->addVisit( $home );
     }
 
 

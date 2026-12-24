@@ -52,17 +52,14 @@ class EstateDemo extends AbstractDemo
     private string $element;
 
 
-    protected function addProperties( PageView $home, string $exposesId, string $propertiesId ) : static
+    protected function addProperties( PageView $home, string $exposesId, string $propertiesId ) : void
     {
         $properties = $this->page( [
             'id' => $propertiesId,
-            'lang' => 'en',
             'name' => 'Properties',
             'title' => 'Properties',
             'path' => 'properties',
-            'type' => 'page',
             'tag' => 'properties',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Properties',
@@ -83,12 +80,10 @@ class EstateDemo extends AbstractDemo
 
         $exposes = $this->page( [
             'id' => $exposesId,
-            'lang' => 'en',
             'name' => 'Exposes',
             'title' => 'Property exposes',
             'path' => 'exposes',
             'tag' => 'exposes',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -104,13 +99,11 @@ class EstateDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Urban Penthouse Berlin',
             'title' => 'Urban Penthouse, Berlin',
             'path' => 'exposes/urban-penthouse-berlin',
             'tag' => 'property',
             'type' => 'property',
-            'status' => 1,
         ], [
             $this->property(
                 'A bright penthouse with skyline orientation, private terrace, and building security in one of Berlin’s most active districts.',
@@ -159,13 +152,11 @@ class EstateDemo extends AbstractDemo
         ], $exposes );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Riverfront Office Suite',
             'title' => 'Riverfront Office Suite',
             'path' => 'exposes/riverfront-office-suite',
             'tag' => 'property',
             'type' => 'property',
-            'status' => 1,
         ], [
             $this->property(
                 'A flexible office suite with polished circulation, high-speed infrastructure, and direct access to mixed-use retail frontage.',
@@ -215,13 +206,11 @@ class EstateDemo extends AbstractDemo
         ], $exposes );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Harbor Retail Loft',
             'title' => 'Harbor Retail Loft',
             'path' => 'exposes/harbor-retail-loft',
             'tag' => 'property',
             'type' => 'property',
-            'status' => 1,
         ], [
             $this->property(
                 'An adaptable waterfront retail loft with high visibility, clear tenant routes, and broad frontage for premium tenant conversions.',
@@ -267,33 +256,27 @@ class EstateDemo extends AbstractDemo
                 ],
             ),
         ], $exposes );
-
-        return $this;
     }
 
 
-    protected function addNews( PageView $home, string $newsId ) : static
+    protected function addNews( PageView $home, string $newsId ) : void
     {
         $news = $this->page( [
             'id' => $newsId,
-            'lang' => 'en',
             'name' => 'News',
             'title' => 'Estate News',
             'path' => 'news',
             'to' => '/news/why-portfolio-diversification-matters',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Why portfolio diversification matters',
             'title' => 'Why portfolio diversification matters now',
             'path' => 'news/why-portfolio-diversification-matters',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Why portfolio diversification matters now',
@@ -364,13 +347,11 @@ class EstateDemo extends AbstractDemo
         ], $news );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Renovation as a leverage point',
             'title' => 'Renovation as a leverage point',
             'path' => 'news/renovation-as-a-leverage-point',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Renovation as a leverage point',
@@ -439,8 +420,6 @@ class EstateDemo extends AbstractDemo
                 ],
             ]],
         ], $news );
-
-        return $this;
     }
 
 
@@ -564,17 +543,13 @@ class EstateDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Estate Group presents residential, rental, and commercial properties with clear details and current market news.',
-                'keywords' => 'estate, properties, property news, rentals, commercial real estate, premium residences',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Estate | Premium Real Estate Portal',
-                'description' => 'Residential, rental, and commercial properties with practical details and current market news.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Estate Group presents residential, rental, and commercial properties with clear details and current market news.',
+            'estate, properties, property news, rentals, commercial real estate, premium residences',
+            'Estate | Premium Real Estate Portal',
+            'Residential, rental, and commercial properties with practical details and current market news.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Estate | Properties and Real Estate News', $config, $meta, $content, $elementId, $fileId );
     }
@@ -639,7 +614,7 @@ SVG;
         $propertiesId = $page->newUniqueId();
         $home = $this->home( $exposesId, $newsId, $propertiesId );
 
-        $this->addProperties( $home, $exposesId, $propertiesId )
-            ->addNews( $home, $newsId );
+        $this->addProperties( $home, $exposesId, $propertiesId );
+        $this->addNews( $home, $newsId );
     }
 }

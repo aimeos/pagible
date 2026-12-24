@@ -69,17 +69,13 @@ class SolidDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About',
             'title' => 'About Courseline | Leeds Builders Since 1998',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Builders who answer the phone',
@@ -118,8 +114,6 @@ class SolidDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -127,17 +121,13 @@ class SolidDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Courseline | Free Site Visit and Fixed Quote',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => 'quote', 'type' => 'contact', 'group' => 'main', 'data' => [
                 'title' => 'Get a free quote',
@@ -162,8 +152,6 @@ class SolidDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -171,24 +159,19 @@ class SolidDemo extends AbstractDemo
      * Creates the legal information page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addLegal( PageView $home ) : static
+    protected function addLegal( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Legal information',
             'title' => 'Legal Information | Courseline Build & Renovation',
             'path' => 'legal',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Legal information\n\n**Courseline Build & Renovation Ltd**\nPrivate limited company registered in England and Wales\nCompany number: 00000000 (fictional)\n\n**Registered office**\nUnit 4, Cross Green Industrial Estate\nLeeds LS9 0SG\nUnited Kingdom\n\nTelephone: 0113 496 0123\nEmail: info@courseline.example\n\nVAT number: GB 000 0000 00 (fictional)\nDirector: Tom Hartley\n\nMember of the Federation of Master Builders (membership no. 00000 (fictional)) and TrustMark registered (licence no. 0000000 (fictional)).\n\nThis is a demo website for the Solid theme. Courseline is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -196,24 +179,19 @@ class SolidDemo extends AbstractDemo
      * Creates the privacy policy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Courseline Build & Renovation',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nCourseline Build & Renovation Ltd, Unit 4, Cross Green Industrial Estate, Leeds LS9 0SG, info@courseline.example, is the controller for your personal data under the UK GDPR and the Data Protection Act 2018.\n\n## Quote requests\n\nWhen you send the quote form, we use your name, phone number, email address, postcode, project type and any photos or drawings you attach only to answer your request, arrange the site visit and prepare your quote (Art. 6 (1) (b) UK GDPR). Requests that don't lead to a contract are deleted after twelve months.\n\n## Customers\n\nFor building work we keep contracts, invoices, plans and certificates for six years after the end of the tax year, as required by tax law, and longer where needed for guarantee claims. We share data with our architect, engineer and trade partners, building control and the guarantee insurer only as far as necessary for your project.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing, data portability and to object to processing. If you are unhappy with how we handle your data, please contact us first. You can also complain to the Information Commissioner's Office (ICO), Wycliffe House, Water Lane, Wilmslow SK9 5AF, ico.org.uk.\n\nThis is a demo website for the Solid theme. Courseline is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -221,9 +199,8 @@ class SolidDemo extends AbstractDemo
      * Creates the projects page and its project pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addProjects( PageView $home ) : static
+    protected function addProjects( PageView $home ) : void
     {
         $projects = $this->projects( $home );
 
@@ -289,8 +266,6 @@ class SolidDemo extends AbstractDemo
             ],
             ['bath-old', 'bath-new'],
         );
-
-        return $this;
     }
 
 
@@ -298,17 +273,13 @@ class SolidDemo extends AbstractDemo
      * Creates the services page and the service pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Building Services | Courseline Build & Renovation',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'What we build',
@@ -373,8 +344,6 @@ class SolidDemo extends AbstractDemo
                 ['title' => 'Clean handover', 'text' => 'Fitted, tested, cleaned and checked together with you.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -502,17 +471,13 @@ class SolidDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Courseline builds house extensions, loft conversions, kitchens and bathrooms in Leeds, West Yorkshire, Harrogate and York with fixed quotes and a ten-year guarantee.',
-                'keywords' => 'builder Leeds, house extension, loft conversion, kitchen renovation, bathroom renovation, general contractor, West Yorkshire',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Courseline Build & Renovation | Leeds Builders',
-                'description' => 'Extensions, loft conversions and renovations by our own crews, with a fixed quote and a ten-year guarantee.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Courseline builds house extensions, loft conversions, kitchens and bathrooms in Leeds, West Yorkshire, Harrogate and York with fixed quotes and a ten-year guarantee.',
+            'builder Leeds, house extension, loft conversion, kitchen renovation, bathroom renovation, general contractor, West Yorkshire',
+            'Courseline Build & Renovation | Leeds Builders',
+            'Extensions, loft conversions and renovations by our own crews, with a fixed quote and a ten-year guarantee.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Courseline Build & Renovation | Builders in Leeds', $config, $meta, $content, $elementId, $fileId );
     }
@@ -553,12 +518,12 @@ SVG;
         $this->projectsId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addProjects( $home )
-            ->addAbout( $home )
-            ->addContact( $home )
-            ->addLegal( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addProjects( $home );
+        $this->addAbout( $home );
+        $this->addContact( $home );
+        $this->addLegal( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -622,9 +587,7 @@ SVG;
         array $compare, array $facts, array $phases, array $photos ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
             ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
@@ -667,12 +630,9 @@ SVG;
     {
         return $this->page( [
             'id' => $this->projectsId,
-            'lang' => 'en',
             'name' => 'Projects',
             'title' => 'Our Projects | Courseline Build & Renovation',
             'path' => 'projects',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Work we are proud of',
@@ -704,11 +664,7 @@ SVG;
     protected function service( PageView $parent, array $data, string $title, string $hero, string $image,
         string $text, array $steps ) : PageView
     {
-        return $this->page( $data + [
-            'lang' => 'en',
-            'type' => 'page',
-            'status' => 1,
-        ], [
+        return $this->page( $data, [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],

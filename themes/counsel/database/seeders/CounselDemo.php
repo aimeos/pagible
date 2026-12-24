@@ -88,17 +88,13 @@ class CounselDemo extends AbstractDemo
      * Creates the attorneys page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAttorneys( PageView $home ) : static
+    protected function addAttorneys( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Attorneys',
             'title' => 'Our Attorneys | Arndt & Keller Frankfurt',
             'path' => 'attorneys',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'You work with a partner, not a team of strangers',
@@ -130,8 +126,6 @@ class CounselDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -139,16 +133,13 @@ class CounselDemo extends AbstractDemo
      * Creates the careers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $home ) : static
+    protected function addCareers( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Careers for Lawyers in Frankfurt | Arndt & Keller',
             'path' => 'careers',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -184,8 +175,6 @@ class CounselDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -193,16 +182,13 @@ class CounselDemo extends AbstractDemo
      * Creates the consultation page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addConsultation( PageView $home ) : static
+    protected function addConsultation( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Consultation',
             'title' => 'Book a Consultation | Arndt & Keller Frankfurt',
             'path' => 'consultation',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => 'consultation', 'type' => 'contact', 'group' => 'main', 'data' => [
@@ -222,8 +208,6 @@ class CounselDemo extends AbstractDemo
             $this->fees(),
             $this->map( 'Our office' ),
         ], $home );
-
-        return $this;
     }
 
 
@@ -231,24 +215,19 @@ class CounselDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Arndt & Keller',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Arndt & Keller Rechtsanwälte PartG mbB**\nBockenheimer Landstraße 51\n60325 Frankfurt am Main\nGermany\n\nTelephone: +49 69 5550 4100\nEmail: office@arndt-keller.example\n\nPartnership register: Frankfurt am Main Local Court, PR 0000\nPartners: Dr. Katharina Arndt, Markus Keller, Dr. Jonas Weber, Claire Dubois\nVAT ID: DE000000000\n\n## Professional information\n\nAll attorneys hold the professional title Rechtsanwältin/Rechtsanwalt, awarded in the Federal Republic of Germany.\n\nCompetent chamber: Rechtsanwaltskammer Frankfurt am Main\n\nProfessional regulations: Federal Lawyers' Act (BRAO), Rules of Professional Practice (BORA), Specialist Lawyers' Regulations (FAO), Lawyers' Remuneration Act (RVG), Code of Conduct for European Lawyers (CCBE). The texts are available at www.brak.de.\n\nProfessional liability insurance: Example Insurance AG, Example Street 1, 80331 Munich, Germany. Coverage: Germany and the European Union.\n\n## Dispute resolution\n\nFor disputes about fees, you can contact the Rechtsanwaltskammer Frankfurt am Main or the arbitration board of the legal profession (Schlichtungsstelle der Rechtsanwaltschaft), Neue Grünstraße 17, 10179 Berlin. We are willing to take part in dispute resolution proceedings before the arbitration board.\n\nThis is a demo website for the Counsel theme. Arndt & Keller is a fictional law firm, the people shown are not real attorneys and nothing on this website is legal advice.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -256,9 +235,8 @@ class CounselDemo extends AbstractDemo
      * Creates the insights page and its articles below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addInsights( PageView $home ) : static
+    protected function addInsights( PageView $home ) : void
     {
         $insights = $this->insights( $home );
 
@@ -336,8 +314,6 @@ class CounselDemo extends AbstractDemo
                 ['title' => 'Is a will typed on a computer valid?', 'text' => 'No. A private will must be written entirely by hand and signed. A typed and signed document is void.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -345,17 +321,13 @@ class CounselDemo extends AbstractDemo
      * Creates the practice areas page and the practice area pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPractice( PageView $home ) : static
+    protected function addPractice( PageView $home ) : void
     {
         $practice = $this->page( [
-            'lang' => 'en',
             'name' => 'Practice areas',
             'title' => 'Practice Areas | Arndt & Keller Law Firm Frankfurt',
             'path' => 'practice-areas',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Clear advice for decisions that matter',
@@ -382,8 +354,6 @@ class CounselDemo extends AbstractDemo
         foreach( $this->areas() as $area ) {
             $this->area( $practice, ...$area );
         }
-
-        return $this;
     }
 
 
@@ -391,24 +361,19 @@ class CounselDemo extends AbstractDemo
      * Creates the privacy policy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Arndt & Keller',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nArndt & Keller Rechtsanwälte PartG mbB, Bockenheimer Landstraße 51, 60325 Frankfurt am Main, privacy@arndt-keller.example.\n\n## Consultation requests\n\nWhen you send the consultation form, we use your details to check for conflicts of interest and to contact you (Art. 6 (1) (b) GDPR). Requests that don't lead to a mandate are deleted after six months.\n\n## Client files\n\nAs attorneys, we are bound by professional secrecy. We keep client files for six years after the end of the mandate, as required by the Federal Lawyers' Act, and longer where tax law requires it. Files are stored on servers in Germany and are only accessible to the attorneys and staff working on your matter.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Hessian Commissioner for Data Protection and Freedom of Information.\n\nThis is a demo website for the Counsel theme. Arndt & Keller is a fictional law firm.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -416,17 +381,13 @@ class CounselDemo extends AbstractDemo
      * Creates the case results page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addResults( PageView $home ) : static
+    protected function addResults( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Results',
             'title' => 'Selected Matters and Results | Arndt & Keller Frankfurt',
             'path' => 'results',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Results speak more clearly than promises',
@@ -478,8 +439,6 @@ class CounselDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -499,11 +458,7 @@ class CounselDemo extends AbstractDemo
     protected function area( PageView $parent, array $data, string $title, string $hero, string $image,
         string $text, array $items, array $questions ) : PageView
     {
-        return $this->page( $data + [
-            'lang' => 'en',
-            'type' => 'page',
-            'status' => 1,
-        ], [
+        return $this->page( $data, [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],
@@ -830,17 +785,13 @@ class CounselDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Arndt & Keller, law firm in Frankfurt am Main: corporate and M&A, employment, real estate, litigation, startups, family, inheritance and criminal law.',
-                'keywords' => 'law firm Frankfurt, lawyer Frankfurt, attorney Frankfurt, employment lawyer, corporate lawyer, family lawyer, criminal defense lawyer',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Arndt & Keller | Law Firm in Frankfurt am Main',
-                'description' => 'Clear counsel when the stakes are high, led by partners since 1998.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Arndt & Keller, law firm in Frankfurt am Main: corporate and M&A, employment, real estate, litigation, startups, family, inheritance and criminal law.',
+            'law firm Frankfurt, lawyer Frankfurt, attorney Frankfurt, employment lawyer, corporate lawyer, family lawyer, criminal defense lawyer',
+            'Arndt & Keller | Law Firm in Frankfurt am Main',
+            'Clear counsel when the stakes are high, led by partners since 1998.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Arndt & Keller | Law Firm in Frankfurt am Main', $config, $meta, $content, $elementId, $fileId );
     }
@@ -890,9 +841,7 @@ class CounselDemo extends AbstractDemo
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
             ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
@@ -931,12 +880,9 @@ class CounselDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->insightsId,
-            'lang' => 'en',
             'name' => 'Insights',
             'title' => 'Legal Insights | Arndt & Keller Frankfurt',
             'path' => 'insights',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'German law, clearly explained',
@@ -1010,14 +956,14 @@ SVG;
         $this->insightsId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addPractice( $home )
-            ->addAttorneys( $home )
-            ->addResults( $home )
-            ->addInsights( $home )
-            ->addConsultation( $home )
-            ->addCareers( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addPractice( $home );
+        $this->addAttorneys( $home );
+        $this->addResults( $home );
+        $this->addInsights( $home );
+        $this->addConsultation( $home );
+        $this->addCareers( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 

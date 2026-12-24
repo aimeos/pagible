@@ -113,17 +113,13 @@ class ShutterDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About',
             'title' => 'About Noor Halden | Photographer in Copenhagen',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'I take pictures *slowly*',
@@ -183,8 +179,6 @@ class ShutterDemo extends AbstractDemo
             ]],
             $this->booking(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -192,17 +186,13 @@ class ShutterDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Book a Shoot | Noor Halden Photography',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Let\'s make *something honest*',
@@ -232,8 +222,6 @@ class ShutterDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -241,24 +229,19 @@ class ShutterDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Noor Halden Photography',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Noor Halden Photography**\nNoor Halden\nHalmtorvet 12\n1700 Copenhagen V\nDenmark\n\nEmail: studio@noorhalden.example\nTelephone: +45 31 22 48 90\nCVR: 12 34 56 78\n\n## Copyright\n\nAll photos on this website are protected by copyright. Using them without written permission is not allowed.\n\nThis is a demo website for the Shutter theme. Noor Halden is a fictional photographer, the people named are not real and the photos are from Unsplash.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -266,9 +249,8 @@ class ShutterDemo extends AbstractDemo
      * Creates the journal page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJournal( PageView $home ) : static
+    protected function addJournal( PageView $home ) : void
     {
         $journal = $this->journal( $home );
 
@@ -317,8 +299,6 @@ class ShutterDemo extends AbstractDemo
             ['petals', 'groom', 'chairs', 'bouquet', 'beach-veil', 'peonies', 'hills'],
             'masonry',
         );
-
-        return $this;
     }
 
 
@@ -326,18 +306,14 @@ class ShutterDemo extends AbstractDemo
      * Creates the portfolio page and its series below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPortfolio( PageView $home ) : static
+    protected function addPortfolio( PageView $home ) : void
     {
         $portfolio = $this->page( [
             'id' => $this->portfolioId,
-            'lang' => 'en',
             'name' => 'Portfolio',
             'title' => 'Portfolio: Portraits, Weddings and Landscapes | Noor Halden',
             'path' => 'portfolio',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Twelve years in *frames*',
@@ -366,12 +342,9 @@ class ShutterDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Northern Quiet',
             'title' => 'Northern Quiet: Landscape Series | Noor Halden',
             'path' => 'northern-quiet',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Northern *Quiet*',
@@ -412,12 +385,9 @@ class ShutterDemo extends AbstractDemo
         ], $portfolio );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Window Light',
             'title' => 'Window Light: Portrait Series | Noor Halden',
             'path' => 'window-light',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Window *Light*',
@@ -452,12 +422,9 @@ class ShutterDemo extends AbstractDemo
         ], $portfolio );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Two by the Sea',
             'title' => 'Two by the Sea: Wedding Photography | Noor Halden',
             'path' => 'two-by-the-sea',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Two by *the Sea*',
@@ -490,12 +457,9 @@ class ShutterDemo extends AbstractDemo
         ], $portfolio );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Concrete Poems',
             'title' => 'Concrete Poems: City Series | Noor Halden',
             'path' => 'concrete-poems',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Concrete *Poems*',
@@ -522,8 +486,6 @@ class ShutterDemo extends AbstractDemo
             ]],
             $this->booking(),
         ], $portfolio );
-
-        return $this;
     }
 
 
@@ -531,24 +493,19 @@ class ShutterDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Noor Halden Photography',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\nI take the protection of your personal data seriously and process it only in accordance with the General Data Protection Regulation (GDPR).\n\n## Who is responsible\n\nNoor Halden, Halmtorvet 12, 1700 Copenhagen V, Denmark, studio@noorhalden.example\n\n## Booking requests\n\nIf you send a request through the contact form, I store your name, email address and the details you give me to answer your request and prepare the shoot. Requests that don't lead to a booking are deleted after six months.\n\n## Photos of you\n\nPhotos from your shoot are only published in my portfolio or on social media with your written consent. You can withdraw your consent at any time.\n\n## Server log files\n\nMy hosting provider stores technical access data such as IP address, date and time of access and browser type for up to seven days to keep the website secure.\n\n## Your rights\n\nYou have the right to information, correction, deletion and restriction of processing of your data, as well as the right to object and to data portability. You can also complain to the Danish Data Protection Agency (Datatilsynet).",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -556,17 +513,13 @@ class ShutterDemo extends AbstractDemo
      * Creates the services page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Services and Prices: Portraits, Weddings, Commercial | Noor Halden',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Photography with *time to breathe*',
@@ -641,8 +594,6 @@ class ShutterDemo extends AbstractDemo
             ]],
             $this->booking(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -794,17 +745,13 @@ class ShutterDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Noor Halden is a portrait, wedding and landscape photographer in Copenhagen making quiet, honest pictures in natural light.',
-                'keywords' => 'photographer Copenhagen, wedding photographer, portrait photographer, landscape photography, photography portfolio',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Noor Halden Photography',
-                'description' => 'Light, held still. Portraits, weddings and landscapes from Copenhagen.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Noor Halden is a portrait, wedding and landscape photographer in Copenhagen making quiet, honest pictures in natural light.',
+            'photographer Copenhagen, wedding photographer, portrait photographer, landscape photography, photography portfolio',
+            'Noor Halden Photography',
+            'Light, held still. Portraits, weddings and landscapes from Copenhagen.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Noor Halden | Portrait, Wedding & Landscape Photographer in Copenhagen', $config, $meta, $content, $elementId, $fileId );
     }
@@ -820,12 +767,9 @@ class ShutterDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Journal: Stories Behind the Pictures | Noor Halden',
             'path' => 'journal',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes from *the field*',
@@ -880,13 +824,13 @@ SVG;
         $this->portfolioId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addPortfolio( $home )
-            ->addAbout( $home )
-            ->addServices( $home )
-            ->addJournal( $home )
-            ->addContact( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addPortfolio( $home );
+        $this->addAbout( $home );
+        $this->addServices( $home );
+        $this->addJournal( $home );
+        $this->addContact( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -908,7 +852,6 @@ SVG;
         array $frame, string $body, array $photos, string $layout ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [

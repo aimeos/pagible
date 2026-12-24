@@ -59,19 +59,16 @@ class DefaultDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $blogId Field-notes page ID referenced by listing elements
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home, string $blogId ) : static
+    protected function addBlog( PageView $home, string $blogId ) : void
     {
         $blog = $this->page( [
             'id' => $blogId,
-            'lang' => 'en',
             'name' => 'Field notes',
             'title' => 'Field Notes',
             'path' => 'blog',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes from the work',
@@ -89,13 +86,11 @@ class DefaultDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Decisions before deliverables',
             'title' => 'Decisions Before Deliverables',
             'path' => 'decisions-before-deliverables',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Decisions before deliverables',
@@ -131,13 +126,11 @@ class DefaultDemo extends AbstractDemo
         ], $blog );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'How to run a steering meeting people can use',
             'title' => 'How to Run a Steering Meeting People Can Use',
             'path' => 'how-to-run-a-steering-meeting-people-can-use',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'How to run a steering meeting people can use',
@@ -166,13 +159,11 @@ class DefaultDemo extends AbstractDemo
         ], $blog );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'The handover starts in week one',
             'title' => 'The Handover Starts in Week One',
             'path' => 'the-handover-starts-in-week-one',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'The handover starts in week one',
@@ -205,13 +196,11 @@ class DefaultDemo extends AbstractDemo
         ], $blog );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'When a project needs recovery, not more reporting',
             'title' => 'When a Project Needs Recovery, Not More Reporting',
             'path' => 'when-a-project-needs-recovery-not-more-reporting',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'When a project needs recovery, not more reporting',
@@ -240,8 +229,6 @@ class DefaultDemo extends AbstractDemo
             ]],
             $this->articleHero( 'Recover the delivery path', 'We provide an independent view of troubled programmes and a short, owned route back to credible delivery.' ),
         ], $blog );
-
-        return $this;
     }
 
 
@@ -249,17 +236,14 @@ class DefaultDemo extends AbstractDemo
      * Creates the two-page client handbook below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addDocs( PageView $home ) : static
+    protected function addDocs( PageView $home ) : void
     {
         $docs = $this->page( [
-            'lang' => 'en',
             'name' => 'Client handbook',
             'title' => 'Client Handbook | Meridian Works',
             'path' => 'docs',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -322,12 +306,10 @@ class DefaultDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Project governance',
             'title' => 'Project Governance',
             'path' => 'docs/project-governance',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -380,8 +362,6 @@ class DefaultDemo extends AbstractDemo
                 'text' => "The closeout confirms which outcomes were reached, which items remain open, who owns them, where the final material lives, and how success will be reviewed after the engagement. We also record decisions that should not be reopened without new evidence.\n\nThe final meeting is a confirmation of ownership already practised during delivery—not the moment ownership is handed over for the first time.",
             ]],
         ], $docs );
-
-        return $this;
     }
 
 
@@ -560,17 +540,13 @@ class DefaultDemo extends AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Meridian Works helps leadership teams redesign services, clarify operating models, and recover complex transformation programmes.',
-                'keywords' => 'operating model consulting, service design, delivery recovery, transformation advisory, professional services',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Meridian Works | Make Complex Change Workable',
-                'description' => 'Practical advisory work for operating models, service improvement, and delivery recovery.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Meridian Works helps leadership teams redesign services, clarify operating models, and recover complex transformation programmes.',
+            'operating model consulting, service design, delivery recovery, transformation advisory, professional services',
+            'Meridian Works | Make Complex Change Workable',
+            'Practical advisory work for operating models, service improvement, and delivery recovery.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Meridian Works | Make Complex Change Workable', $config, $meta, $content, $elementId, $fileId );
     }
@@ -641,7 +617,7 @@ SVG;
         $blogId = (string) Str::uuid7();
         $home = $this->home( $blogId );
 
-        $this->addDocs( $home )
-            ->addBlog( $home, $blogId );
+        $this->addDocs( $home );
+        $this->addBlog( $home, $blogId );
     }
 }

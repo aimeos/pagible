@@ -63,16 +63,13 @@ class NewsDemo extends AbstractDemo
     /**
      * Creates the publication page below the home page.
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About us',
             'title' => 'About The Ledger',
             'path' => 'about-ledger',
             'tag' => 'page',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Business needs context',
@@ -111,8 +108,6 @@ class NewsDemo extends AbstractDemo
                 'title' => 'Write to the editorial team',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -127,7 +122,6 @@ class NewsDemo extends AbstractDemo
      * @param string $intro Section introduction
      * @param string $photo Section photo key
      * @param array<int, array<string, mixed>> $stories Story definitions
-     * @return static Same object for fluent calls
      */
     protected function addSection(
         PageView $home,
@@ -138,17 +132,15 @@ class NewsDemo extends AbstractDemo
         string $intro,
         string $photo,
         array $stories
-    ) : static
+    ) : void
     {
         $section = $this->page( [
             'id' => $id,
-            'lang' => 'en',
             'name' => $name,
             'title' => $name . ' | The Ledger',
             'path' => $path,
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => $title,
@@ -174,12 +166,10 @@ class NewsDemo extends AbstractDemo
             }
 
             $this->page( [
-                'lang' => 'en',
                 'name' => $story['name'],
                 'title' => $story['title'],
                 'path' => $story['path'],
                 'type' => 'news',
-                'status' => 1,
             ], [
                 $this->article( $story['title'], $story['intro'], $this->img( $story['photo'] ) ),
                 ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
@@ -199,24 +189,19 @@ class NewsDemo extends AbstractDemo
                 $this->articleHero( $name, $path ),
             ], $section );
         }
-
-        return $this;
     }
 
 
     /**
      * Creates the subscription page below the home page.
      */
-    protected function addSubscribe( PageView $home ) : static
+    protected function addSubscribe( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Subscribe',
             'title' => 'Subscribe to The Ledger',
             'path' => 'subscribe',
             'tag' => 'page',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'More context. Less noise.',
@@ -266,8 +251,6 @@ class NewsDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -379,17 +362,13 @@ class NewsDemo extends AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'The Ledger is an independent business newspaper with reporting and analysis on companies, markets, real estate, and work.',
-                'keywords' => 'business newspaper, companies, markets, real estate, work, analysis',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'The Ledger | Business in context',
-                'description' => 'Reporting and analysis across companies, markets, real estate, and work—carefully researched and clearly written.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'The Ledger is an independent business newspaper with reporting and analysis on companies, markets, real estate, and work.',
+            'business newspaper, companies, markets, real estate, work, analysis',
+            'The Ledger | Business in context',
+            'Reporting and analysis across companies, markets, real estate, and work—carefully researched and clearly written.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'The Ledger | Business in context', $config, $meta, $content, $elementId, $fileId );
     }
@@ -497,7 +476,8 @@ SVG;
                     'close' => 'The energy transition is not built only on fields and rooftops. Its economic core lies in the invisible connections between them.',
                 ],
             ]
-        )->addSection(
+        );
+        $this->addSection(
             $home,
             $sections['money'],
             'Markets',
@@ -537,7 +517,8 @@ SVG;
                     'close' => 'The new rate environment does not demand a spectacular strategy. It rewards anyone who compares contracts, terms, and personal flexibility carefully.',
                 ],
             ]
-        )->addSection(
+        );
+        $this->addSection(
             $home,
             $sections['property'],
             'Real estate',
@@ -577,7 +558,8 @@ SVG;
                     'close' => 'A renovation succeeds when cost, comfort, and technology still work together ten years later.',
                 ],
             ]
-        )->addSection(
+        );
+        $this->addSection(
             $home,
             $sections['work'],
             'Work & Careers',
@@ -617,7 +599,8 @@ SVG;
                     'close' => 'Leadership without a stage is not invisible. It can be seen in the quality of decisions and the independence of the team.',
                 ],
             ]
-        )->addAbout( $home )
-            ->addSubscribe( $home );
+        );
+        $this->addAbout( $home );
+        $this->addSubscribe( $home );
     }
 }

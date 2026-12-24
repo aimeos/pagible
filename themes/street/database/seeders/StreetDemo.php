@@ -86,17 +86,13 @@ class StreetDemo extends AbstractDemo
      * Creates the catering page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCatering( PageView $home ) : static
+    protected function addCatering( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Catering',
             'title' => 'Food Truck & Grill Catering in Cologne | Brasa',
             'path' => 'catering',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Your party, our charcoal',
@@ -172,8 +168,6 @@ class StreetDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -181,17 +175,13 @@ class StreetDemo extends AbstractDemo
      * Creates the menu page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMenu( PageView $home ) : static
+    protected function addMenu( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Menu',
             'title' => 'Brasa Menu | Tacos, Nachos & Skewers',
             'path' => 'menu',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Short menu, hot grill',
@@ -237,8 +227,6 @@ class StreetDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -246,17 +234,13 @@ class StreetDemo extends AbstractDemo
      * Creates the truck stops page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStops( PageView $home ) : static
+    protected function addStops( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Find us',
             'title' => 'Where the Brasa Truck Parks This Week | Cologne',
             'path' => 'stops',
-            'type' => 'page',
-            'status' => 1,
             'cache' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'street::stops', 'group' => 'main', 'data' => [
@@ -283,8 +267,6 @@ class StreetDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -389,17 +371,13 @@ class StreetDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Brasa is a charcoal taco truck in Cologne. Find our weekly lunch stops or book the truck and grill station for weddings, parties and festivals.',
-                'keywords' => 'Brasa, taco truck Cologne, food truck Köln, street food, food truck catering, wedding catering, festival catering, vegan tacos',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Brasa Taco Truck | Cologne Street Food & Catering',
-                'description' => 'Charcoal tacos from a yellow truck. Weekly stops in Cologne and live catering for weddings, parties and festivals.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Brasa is a charcoal taco truck in Cologne. Find our weekly lunch stops or book the truck and grill station for weddings, parties and festivals.',
+            'Brasa, taco truck Cologne, food truck Köln, street food, food truck catering, wedding catering, festival catering, vegan tacos',
+            'Brasa Taco Truck | Cologne Street Food & Catering',
+            'Charcoal tacos from a yellow truck. Weekly stops in Cologne and live catering for weddings, parties and festivals.',
+            $fileId,
+        );
 
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -473,9 +451,9 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addMenu( $home )
-            ->addStops( $home )
-            ->addCatering( $home );
+        $this->addMenu( $home );
+        $this->addStops( $home );
+        $this->addCatering( $home );
     }
 
 

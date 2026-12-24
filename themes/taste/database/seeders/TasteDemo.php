@@ -82,17 +82,13 @@ class TasteDemo extends AbstractDemo
      * Creates the story page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addKitchen( PageView $home ) : static
+    protected function addKitchen( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Kitchen',
             'title' => 'The Sumi Kitchen | Broth, Fire and Good Produce',
             'path' => 'kitchen',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'The work behind the bowl',
@@ -127,8 +123,6 @@ class TasteDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -136,17 +130,13 @@ class TasteDemo extends AbstractDemo
      * Creates the menu page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMenu( PageView $home ) : static
+    protected function addMenu( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Menu',
             'title' => 'Sumi Menu | Noodles, Small Plates and Drinks',
             'path' => 'menu',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Choose the bowl that fits tonight',
@@ -192,8 +182,6 @@ class TasteDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -201,17 +189,13 @@ class TasteDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Sumi | Hours, Location and Table Requests',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Your seat is closer than you think',
@@ -248,8 +232,6 @@ class TasteDemo extends AbstractDemo
                 'title' => 'Send a table request',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -406,17 +388,13 @@ class TasteDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => "Sumi is a noodle bar on Kastanienallee in Berlin's Prenzlauer Berg, serving slow broth, grilled small plates, sake and highballs from lunch into late dinner.",
-                'keywords' => 'Sumi, noodle bar Berlin, ramen Prenzlauer Berg, Kastanienallee restaurant, Japanese food, vegetarian noodles, sake, highballs',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Sumi Noodle Bar | Prenzlauer Berg, Berlin',
-                'description' => "Slow broth, grilled small plates, sake and highballs on Kastanienallee in Berlin's Prenzlauer Berg.",
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            "Sumi is a noodle bar on Kastanienallee in Berlin's Prenzlauer Berg, serving slow broth, grilled small plates, sake and highballs from lunch into late dinner.",
+            'Sumi, noodle bar Berlin, ramen Prenzlauer Berg, Kastanienallee restaurant, Japanese food, vegetarian noodles, sake, highballs',
+            'Sumi Noodle Bar | Prenzlauer Berg, Berlin',
+            "Slow broth, grilled small plates, sake and highballs on Kastanienallee in Berlin's Prenzlauer Berg.",
+            $fileId,
+        );
 
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -487,8 +465,8 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addMenu( $home )
-            ->addKitchen( $home )
-            ->addVisit( $home );
+        $this->addMenu( $home );
+        $this->addKitchen( $home );
+        $this->addVisit( $home );
     }
 }

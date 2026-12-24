@@ -159,17 +159,13 @@ class DriveDemo extends AbstractDemo
      * Creates the financing page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addFinancing( PageView $home ) : static
+    protected function addFinancing( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Financing',
             'title' => 'Car Leasing, Financing & Trade-in in Munich | Halden Automobile',
             'path' => 'financing',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Drive now, pay the way that *suits you*',
@@ -247,8 +243,6 @@ class DriveDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -257,18 +251,14 @@ class DriveDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $carsId Pre-assigned ID of the cars page
-     * @return static Same object for fluent calls
      */
-    protected function addCars( PageView $home, string $carsId ) : static
+    protected function addCars( PageView $home, string $carsId ) : void
     {
         $cars = $this->page( [
             'id' => $carsId,
-            'lang' => 'en',
             'name' => 'Cars',
             'title' => 'Used Cars & Nearly New Cars in Munich | Halden Automobile',
             'path' => 'cars',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => '64 cars, *inspected* and ready to drive',
@@ -302,8 +292,6 @@ class DriveDemo extends AbstractDemo
         foreach( $this->vehicles() as $slug => $vehicle ) {
             $this->vehicle( $slug, $vehicle, $cars );
         }
-
-        return $this;
     }
 
 
@@ -311,17 +299,13 @@ class DriveDemo extends AbstractDemo
      * Creates the service page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addService( PageView $home ) : static
+    protected function addService( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Service',
             'title' => 'Car Service & Workshop in Munich | Inspection, Tyres, EV | Halden Automobile',
             'path' => 'service',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'A workshop that *explains* what it does',
@@ -377,8 +361,6 @@ class DriveDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -386,17 +368,13 @@ class DriveDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit us',
             'title' => 'Visit the Halden Automobile Showroom in Munich | Test Drive',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Come by, *take the keys*',
@@ -447,8 +425,6 @@ class DriveDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -586,17 +562,13 @@ class DriveDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Halden Automobile is a family-owned car dealer in Munich with inspected used cars, leasing, financing, trade-in and an all-makes workshop.',
-                'keywords' => 'Halden Automobile, car dealer Munich, used cars Munich, Autohaus München, car leasing, trade-in, car service',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Halden Automobile | Car Dealer in Munich',
-                'description' => 'Inspected sports cars, SUVs and electric cars with warranty, financing and 24-hour test drives.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Halden Automobile is a family-owned car dealer in Munich with inspected used cars, leasing, financing, trade-in and an all-makes workshop.',
+            'Halden Automobile, car dealer Munich, used cars Munich, Autohaus München, car leasing, trade-in, car service',
+            'Halden Automobile | Car Dealer in Munich',
+            'Inspected sports cars, SUVs and electric cars with warranty, financing and 24-hour test drives.',
+            $fileId,
+        );
 
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -669,10 +641,10 @@ SVG;
         $carsId = ( new PageView() )->newUniqueId();
         $home = $this->home( $carsId );
 
-        $this->addCars( $home, $carsId )
-            ->addFinancing( $home )
-            ->addService( $home )
-            ->addVisit( $home );
+        $this->addCars( $home, $carsId );
+        $this->addFinancing( $home );
+        $this->addService( $home );
+        $this->addVisit( $home );
     }
 
 
@@ -699,23 +671,18 @@ SVG;
         ];
 
         return $this->page( [
-            'lang' => 'en',
             'name' => $name,
             'title' => $title,
             'path' => 'cars/' . $slug,
             'type' => 'vehicle',
             'status' => 2,
-            'meta' => [
-                'meta-tags' => Validation::entry( 'meta-tags', [
-                    'description' => mb_strimwidth( $description, 0, 160, '…' ),
-                    'keywords' => $name . ', used ' . $vehicle['make'] . ', car dealer Munich',
-                ], 'meta' ),
-                'social-media' => Validation::entry( 'social-media', [
-                    'title' => $title,
-                    'description' => mb_strimwidth( $description, 0, 160, '…' ),
-                    'file' => ['id' => $fileIds[0], 'type' => 'file'],
-                ], 'meta' ),
-            ],
+            'meta' => $this->meta(
+                mb_strimwidth( $description, 0, 160, '…' ),
+                $name . ', used ' . $vehicle['make'] . ', car dealer Munich',
+                $title,
+                mb_strimwidth( $description, 0, 160, '…' ),
+                $fileIds[0],
+            ),
         ], [
             ['id' => Utils::uid(), 'type' => 'drive::vehicle', 'group' => 'main', 'data' => $data],
         ], $cars );

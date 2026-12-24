@@ -84,16 +84,13 @@ class MedicalDemo extends AbstractDemo
      * Creates the appointment page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAppointment( PageView $home ) : static
+    protected function addAppointment( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Appointment',
             'title' => 'Book an Appointment | Lindenhof Dental Freiburg',
             'path' => 'appointment',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => 'appointment', 'type' => 'contact', 'group' => 'main', 'data' => [
@@ -111,24 +108,19 @@ class MedicalDemo extends AbstractDemo
             ]],
             $this->map( 'How to find us' ),
         ], $home );
-
-        return $this;
     }
 
     /**
      * Creates the careers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $home ) : static
+    protected function addCareers( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Jobs at Lindenhof Dental Freiburg',
             'path' => 'careers',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -164,8 +156,6 @@ class MedicalDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -173,9 +163,8 @@ class MedicalDemo extends AbstractDemo
      * Creates the patient guides page and its articles below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addGuides( PageView $home ) : static
+    protected function addGuides( PageView $home ) : void
     {
         $guides = $this->guides( $home );
 
@@ -254,8 +243,6 @@ class MedicalDemo extends AbstractDemo
                 ['title' => 'Can siblings come along?', 'text' => 'Of course. We can also book appointments for siblings back to back, so you only come once.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -263,41 +250,32 @@ class MedicalDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Lindenhof Dental',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Lindenhof Dental**\nDr. Anna Lindner and Dr. Jonas Weber, dentists, partnership\nLindenstraße 8\n79098 Freiburg im Breisgau\nGermany\n\nTelephone: 0761 4567 230\nEmail: hello@lindenhof-dental.example\n\nProfessional title: Zahnarzt/Zahnärztin, awarded in the Federal Republic of Germany\nCompetent chamber: Landeszahnärztekammer Baden-Württemberg\nCompetent association: Kassenzahnärztliche Vereinigung Baden-Württemberg\nProfessional regulations: Berufsordnung der Landeszahnärztekammer Baden-Württemberg\n\nThis is a demo website for the Medical theme. Lindenhof Dental is a fictional practice, the people shown are not real dentists.",
             ]],
         ], $home );
-
-        return $this;
     }
 
     /**
      * Creates the patient information page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPatientInfo( PageView $home ) : static
+    protected function addPatientInfo( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Patient info',
             'title' => 'Patient Information | Lindenhof Dental Freiburg',
             'path' => 'patient-info',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Everything for your visit',
@@ -340,8 +318,6 @@ class MedicalDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -349,24 +325,19 @@ class MedicalDemo extends AbstractDemo
      * Creates the privacy policy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Lindenhof Dental',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nLindenhof Dental, Dr. Anna Lindner and Dr. Jonas Weber, Lindenstraße 8, 79098 Freiburg im Breisgau, hello@lindenhof-dental.example.\n\n## Appointment requests\n\nWhen you send the appointment form, we use your name, phone number, email address and the details you enter only to plan and confirm your appointment (Art. 6 (1) (b) and Art. 9 (2) (h) GDPR). Requests that don't lead to a treatment are deleted after six months.\n\n## Patient records\n\nAs your dentist, we are legally required to keep treatment records for ten years. They are stored in our practice software in Germany and are only accessible to our team. We share data with your insurer, dental laboratory or other doctors only as far as necessary for your treatment and billing.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the data protection authority of Baden-Württemberg.\n\nThis is a demo website for the Medical theme. Lindenhof Dental is a fictional practice.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -374,17 +345,13 @@ class MedicalDemo extends AbstractDemo
      * Creates the team page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTeam( PageView $home ) : static
+    protected function addTeam( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Team',
             'title' => 'Our Team | Lindenhof Dental Freiburg',
             'path' => 'team',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'People who take their time',
@@ -429,8 +396,6 @@ class MedicalDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -438,17 +403,13 @@ class MedicalDemo extends AbstractDemo
      * Creates the treatments page and the treatment pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTreatments( PageView $home ) : static
+    protected function addTreatments( PageView $home ) : void
     {
         $treatments = $this->page( [
-            'lang' => 'en',
             'name' => 'Treatments',
             'title' => 'Dental Treatments in Freiburg | Lindenhof Dental',
             'path' => 'treatments',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Everything for healthy teeth',
@@ -474,8 +435,6 @@ class MedicalDemo extends AbstractDemo
         foreach( $this->offers() as $offer ) {
             $this->treatment( $treatments, ...$offer );
         }
-
-        return $this;
     }
 
 
@@ -533,9 +492,7 @@ class MedicalDemo extends AbstractDemo
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
             ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
@@ -574,12 +531,9 @@ class MedicalDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->guidesId,
-            'lang' => 'en',
             'name' => 'Patient guides',
             'title' => 'Patient Guides | Lindenhof Dental',
             'path' => 'guides',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Know what to expect',
@@ -738,17 +692,13 @@ class MedicalDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Lindenhof Dental in Freiburg: check-ups, professional cleaning, fillings, implants, clear aligners and children\'s dentistry, with appointments from 07:30.',
-                'keywords' => 'dentist Freiburg, dental practice, professional teeth cleaning, dental implants, clear aligners, children\'s dentist, teeth whitening',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Lindenhof Dental | Your Dentist in Freiburg',
-                'description' => 'Modern dentistry for the whole family, with enough time to explain every step.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Lindenhof Dental in Freiburg: check-ups, professional cleaning, fillings, implants, clear aligners and children\'s dentistry, with appointments from 07:30.',
+            'dentist Freiburg, dental practice, professional teeth cleaning, dental implants, clear aligners, children\'s dentist, teeth whitening',
+            'Lindenhof Dental | Your Dentist in Freiburg',
+            'Modern dentistry for the whole family, with enough time to explain every step.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Lindenhof Dental | Your Dentist in Freiburg im Breisgau', $config, $meta, $content, $elementId, $fileId );
     }
@@ -933,14 +883,14 @@ SVG;
         $this->guidesId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addTreatments( $home )
-            ->addTeam( $home )
-            ->addPatientInfo( $home )
-            ->addGuides( $home )
-            ->addAppointment( $home )
-            ->addCareers( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addTreatments( $home );
+        $this->addTeam( $home );
+        $this->addPatientInfo( $home );
+        $this->addGuides( $home );
+        $this->addAppointment( $home );
+        $this->addCareers( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1037,11 +987,7 @@ SVG;
     protected function treatment( PageView $parent, array $data, string $title, string $hero, string $image,
         string $text, array $items, array $questions ) : PageView
     {
-        return $this->page( $data + [
-            'lang' => 'en',
-            'type' => 'page',
-            'status' => 1,
-        ], [
+        return $this->page( $data, [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],

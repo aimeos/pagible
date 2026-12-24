@@ -88,16 +88,13 @@ class PawsDemo extends AbstractDemo
      * Creates the appointment page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAppointment( PageView $home ) : static
+    protected function addAppointment( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Appointment',
             'title' => 'Book a Vet Appointment | Alsterpark Vets Hamburg',
             'path' => 'appointment',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => 'appointment', 'type' => 'contact', 'group' => 'main', 'data' => [
@@ -116,8 +113,6 @@ class PawsDemo extends AbstractDemo
             ]],
             $this->map( 'How to find us' ),
         ], $home );
-
-        return $this;
     }
 
 
@@ -125,16 +120,13 @@ class PawsDemo extends AbstractDemo
      * Creates the careers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $home ) : static
+    protected function addCareers( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Vet Jobs in Hamburg | Alsterpark Vets',
             'path' => 'careers',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -170,8 +162,6 @@ class PawsDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -179,9 +169,8 @@ class PawsDemo extends AbstractDemo
      * Creates the pet care guides page and its articles below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addGuides( PageView $home ) : static
+    protected function addGuides( PageView $home ) : void
     {
         $guides = $this->guides( $home );
 
@@ -260,8 +249,6 @@ class PawsDemo extends AbstractDemo
                 ['title' => 'Can you visit us at home instead?', 'text' => 'For very anxious or older cats, we offer home visits in Hamburg on weekday afternoons. Please call us to book one.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -269,24 +256,19 @@ class PawsDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Alsterpark Vets',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Alsterpark Vets**\nDr. Lena Brandt and Dr. Omid Karimi, veterinarians, partnership\nHarvestehuder Weg 42\n20149 Hamburg\nGermany\n\nTelephone: 040 5550 1230\nEmail: hello@alsterpark-vets.example\n\nProfessional title: Tierärztin/Tierarzt, awarded in the Federal Republic of Germany\nCompetent chamber: Tierärztekammer Hamburg\nProfessional regulations: Berufsordnung der Tierärztekammer Hamburg, Gebührenordnung für Tierärztinnen und Tierärzte (GOT)\nSupervisory authority: Behörde für Justiz und Verbraucherschutz Hamburg, Veterinary Office\n\nThis is a demo website for the Paws theme. Alsterpark Vets is a fictional clinic, the people shown are not real veterinarians.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -294,17 +276,13 @@ class PawsDemo extends AbstractDemo
      * Creates the new clients page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNewClients( PageView $home ) : static
+    protected function addNewClients( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'New clients',
             'title' => 'New Clients | Alsterpark Vets Hamburg',
             'path' => 'new-clients',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Welcome to Alsterpark Vets',
@@ -357,8 +335,6 @@ class PawsDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -366,24 +342,19 @@ class PawsDemo extends AbstractDemo
      * Creates the privacy policy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Alsterpark Vets',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nAlsterpark Vets, Dr. Lena Brandt and Dr. Omid Karimi, Harvestehuder Weg 42, 20149 Hamburg, hello@alsterpark-vets.example.\n\n## Appointment requests\n\nWhen you send the appointment form, we use your name, phone number, email address and the details about your pet only to plan and confirm the appointment (Art. 6 (1) (b) GDPR). Requests that don't lead to a visit are deleted after six months.\n\n## Client and patient records\n\nWe keep your contact details and your pet's medical records for as long as we treat your pet, and afterwards as long as required by law. They are stored in our clinic software in Germany and are only accessible to our team. We share data with laboratories, referral clinics or your pet insurer only as far as necessary and with your consent.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Hamburg data protection authority.\n\nThis is a demo website for the Paws theme. Alsterpark Vets is a fictional clinic.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -391,17 +362,13 @@ class PawsDemo extends AbstractDemo
      * Creates the services page and the service pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Vet Services in Hamburg | Alsterpark Vets',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Care for every stage of life',
@@ -428,8 +395,6 @@ class PawsDemo extends AbstractDemo
         foreach( $this->offers() as $offer ) {
             $this->service( $services, ...$offer );
         }
-
-        return $this;
     }
 
 
@@ -437,17 +402,13 @@ class PawsDemo extends AbstractDemo
      * Creates the team page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTeam( PageView $home ) : static
+    protected function addTeam( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Team',
             'title' => 'Our Vets and Nurses | Alsterpark Vets Hamburg',
             'path' => 'team',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Pet people, through and through',
@@ -492,8 +453,6 @@ class PawsDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -551,9 +510,7 @@ class PawsDemo extends AbstractDemo
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
             ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
@@ -592,12 +549,9 @@ class PawsDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->guidesId,
-            'lang' => 'en',
             'name' => 'Pet care guides',
             'title' => 'Pet Care Guides | Alsterpark Vets',
             'path' => 'guides',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Good care starts at home',
@@ -729,17 +683,13 @@ class PawsDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Alsterpark Vets in Hamburg: check-ups, vaccinations, dental care, surgery and emergencies for dogs, cats and small pets, with a separate cat room.',
-                'keywords' => 'vet Hamburg, veterinary clinic, animal hospital, dog vet, cat vet, rabbit vet, pet vaccinations, pet emergency',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Alsterpark Vets | Your Vets in Hamburg',
-                'description' => 'Kind vet care for dogs, cats and small pets, with vets who take their time.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Alsterpark Vets in Hamburg: check-ups, vaccinations, dental care, surgery and emergencies for dogs, cats and small pets, with a separate cat room.',
+            'vet Hamburg, veterinary clinic, animal hospital, dog vet, cat vet, rabbit vet, pet vaccinations, pet emergency',
+            'Alsterpark Vets | Your Vets in Hamburg',
+            'Kind vet care for dogs, cats and small pets, with vets who take their time.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Alsterpark Vets | Your Vets in Hamburg', $config, $meta, $content, $elementId, $fileId );
     }
@@ -953,14 +903,14 @@ SVG;
         $this->guidesId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addTeam( $home )
-            ->addNewClients( $home )
-            ->addGuides( $home )
-            ->addAppointment( $home )
-            ->addCareers( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addTeam( $home );
+        $this->addNewClients( $home );
+        $this->addGuides( $home );
+        $this->addAppointment( $home );
+        $this->addCareers( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1037,11 +987,7 @@ SVG;
     protected function service( PageView $parent, array $data, string $title, string $hero, string $image,
         string $text, array $items, array $questions ) : PageView
     {
-        return $this->page( $data + [
-            'lang' => 'en',
-            'type' => 'page',
-            'status' => 1,
-        ], [
+        return $this->page( $data, [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],

@@ -123,17 +123,13 @@ class AxisDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Lenz Halvorsen Architects in Hamburg',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Tell us about the *site*',
@@ -169,8 +165,6 @@ class AxisDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -179,18 +173,14 @@ class AxisDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $projectsId Pre-assigned ID of the projects page
-     * @return static Same object for fluent calls
      */
-    protected function addProjects( PageView $home, string $projectsId ) : static
+    protected function addProjects( PageView $home, string $projectsId ) : void
     {
         $projects = $this->page( [
             'id' => $projectsId,
-            'lang' => 'en',
             'name' => 'Projects',
             'title' => 'Projects | Lenz Halvorsen Architects Hamburg',
             'path' => 'projects',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => 'work', 'type' => 'axis::projects', 'group' => 'main', 'data' => [
                 'subtitle' => 'Projects 2008–2026',
@@ -215,8 +205,6 @@ class AxisDemo extends AbstractDemo
         foreach( $this->projects() as $slug => $project ) {
             $this->project( $slug, $project, $projects );
         }
-
-        return $this;
     }
 
 
@@ -224,17 +212,13 @@ class AxisDemo extends AbstractDemo
      * Creates the services page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Architecture, Interiors & Renovation | Lenz Halvorsen Architects',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'From the first line to the *last detail*',
@@ -315,8 +299,6 @@ class AxisDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -324,17 +306,13 @@ class AxisDemo extends AbstractDemo
      * Creates the studio page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStudio( PageView $home ) : static
+    protected function addStudio( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Studio',
             'title' => 'About the Studio | Lenz Halvorsen Architects Hamburg',
             'path' => 'studio',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Twenty-two people, one *long table*',
@@ -380,8 +358,6 @@ class AxisDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -514,17 +490,13 @@ class AxisDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Lenz Halvorsen Architects designs houses, apartment buildings, offices and public buildings in Hamburg, from the first sketch to the handover.',
-                'keywords' => 'Lenz Halvorsen, architects Hamburg, Architekten Hamburg, architecture studio, interior design, renovation, timber construction',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Lenz Halvorsen Architects | Hamburg',
-                'description' => 'Calm, precise buildings from timber, brick and concrete, designed for the people who use them every day.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Lenz Halvorsen Architects designs houses, apartment buildings, offices and public buildings in Hamburg, from the first sketch to the handover.',
+            'Lenz Halvorsen, architects Hamburg, Architekten Hamburg, architecture studio, interior design, renovation, timber construction',
+            'Lenz Halvorsen Architects | Hamburg',
+            'Calm, precise buildings from timber, brick and concrete, designed for the people who use them every day.',
+            $fileId,
+        );
 
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -596,10 +568,10 @@ SVG;
         $projectsId = ( new PageView() )->newUniqueId();
         $home = $this->home( $projectsId );
 
-        $this->addProjects( $home, $projectsId )
-            ->addStudio( $home )
-            ->addServices( $home )
-            ->addContact( $home );
+        $this->addProjects( $home, $projectsId );
+        $this->addStudio( $home );
+        $this->addServices( $home );
+        $this->addContact( $home );
     }
 
 
@@ -623,23 +595,18 @@ SVG;
         ];
 
         return $this->page( [
-            'lang' => 'en',
             'name' => $project['name'],
             'title' => $title,
             'path' => 'projects/' . $slug,
             'type' => 'project',
             'status' => 2,
-            'meta' => [
-                'meta-tags' => Validation::entry( 'meta-tags', [
-                    'description' => $description,
-                    'keywords' => $project['name'] . ', ' . $project['location'] . ', architecture, Lenz Halvorsen',
-                ], 'meta' ),
-                'social-media' => Validation::entry( 'social-media', [
-                    'title' => $title,
-                    'description' => $description,
-                    'file' => ['id' => $fileIds[0], 'type' => 'file'],
-                ], 'meta' ),
-            ],
+            'meta' => $this->meta(
+                $description,
+                $project['name'] . ', ' . $project['location'] . ', architecture, Lenz Halvorsen',
+                $title,
+                $description,
+                $fileIds[0],
+            ),
         ], [
             ['id' => Utils::uid(), 'type' => 'axis::project', 'group' => 'main', 'data' => $data],
         ], $parent );

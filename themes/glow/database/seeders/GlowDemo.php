@@ -90,16 +90,13 @@ class GlowDemo extends AbstractDemo
      * Creates the hidden booking page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBook( PageView $home ) : static
+    protected function addBook( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Book now',
             'title' => 'Book a Treatment | Lumi Beauty Studio Hamburg',
             'path' => 'book',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -130,8 +127,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -139,17 +134,13 @@ class GlowDemo extends AbstractDemo
      * Creates the careers page below the team page.
      *
      * @param PageView $parent Team page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $parent ) : static
+    protected function addCareers( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Beauty Therapist Jobs in Hamburg | Lumi Beauty Studio',
             'path' => 'careers',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Do what you love, *with time to do it well*',
@@ -184,8 +175,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -193,17 +182,13 @@ class GlowDemo extends AbstractDemo
      * Creates the facials page below the treatments page.
      *
      * @param PageView $parent Treatments page
-     * @return static Same object for fluent calls
      */
-    protected function addFacials( PageView $parent ) : static
+    protected function addFacials( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Facials',
             'title' => 'Facials in Hamburg: Signature Glow, Hydra and Microneedling | Lumi',
             'path' => 'facials',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Facials for *your* skin, not for a skin type',
@@ -243,8 +228,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -252,17 +235,13 @@ class GlowDemo extends AbstractDemo
      * Creates the gift cards page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addGifts( PageView $home ) : static
+    protected function addGifts( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Gift cards',
             'title' => 'Gift Cards for Facials, Nails and Massages | Lumi Hamburg',
             'path' => 'gift-cards',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
                 'title' => 'Give an hour of *glow*',
@@ -308,8 +287,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -317,24 +294,19 @@ class GlowDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Lumi Beauty Studio',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Lumi Beauty Studio GmbH**\nEppendorfer Landstraße 61\n20249 Hamburg\nGermany\n\nTelephone: +49 40 4689 2210\nEmail: hello@lumibeauty.example\n\nManaging director: Mila Brandt\nCommercial register: Hamburg Local Court, HRB 00000\nVAT ID: DE000000000\n\nState-certified cosmetician.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Glow theme. Lumi Beauty Studio is a fictional studio and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -342,9 +314,8 @@ class GlowDemo extends AbstractDemo
      * Creates the journal page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJournal( PageView $home ) : static
+    protected function addJournal( PageView $home ) : void
     {
         $journal = $this->journal( $home );
 
@@ -422,8 +393,6 @@ class GlowDemo extends AbstractDemo
                 ['title' => 'Do I really need sunscreen in winter?', 'text' => 'Yes. UVA rays pass through clouds and windows and are the main reason for early lines.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -431,17 +400,13 @@ class GlowDemo extends AbstractDemo
      * Creates the lashes and brows page below the treatments page.
      *
      * @param PageView $parent Treatments page
-     * @return static Same object for fluent calls
      */
-    protected function addLashes( PageView $parent ) : static
+    protected function addLashes( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Lashes & brows',
             'title' => 'Lash Lift, Lash Extensions and Brow Lamination in Hamburg | Lumi',
             'path' => 'lashes-brows',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Wake up with *open eyes*',
@@ -481,8 +446,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -490,21 +453,17 @@ class GlowDemo extends AbstractDemo
      * Creates the membership page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMembership( PageView $home ) : static
+    protected function addMembership( PageView $home ) : void
     {
         $sub = fn( string $id, int $amount ) => [
             'id' => $id, 'kind' => 'subscription', 'interval' => 30, 'currency' => 'EUR', 'amount' => $amount, 'label' => '€' . $amount, 'unit' => 'per month',
         ];
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Membership',
             'title' => 'Glow Club Membership: Monthly Facials and Member Prices | Lumi Hamburg',
             'path' => 'membership',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Good skin is a *habit*',
@@ -569,8 +528,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -578,17 +535,13 @@ class GlowDemo extends AbstractDemo
      * Creates the nails page below the treatments page.
      *
      * @param PageView $parent Treatments page
-     * @return static Same object for fluent calls
      */
-    protected function addNails( PageView $parent ) : static
+    protected function addNails( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Nails',
             'title' => 'Manicure, Gel Nails and Pedicure in Hamburg-Eppendorf | Lumi',
             'path' => 'nails',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Nails that *last* and look effortless',
@@ -624,8 +577,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -633,17 +584,13 @@ class GlowDemo extends AbstractDemo
      * Creates the new clients page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNewClients( PageView $home ) : static
+    protected function addNewClients( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'New clients',
             'title' => 'Your First Visit: Skin Analysis, Patch Tests and Policies | Lumi',
             'path' => 'new-clients',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Welcome to *Lumi*',
@@ -682,8 +629,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -691,24 +636,19 @@ class GlowDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Lumi Beauty Studio',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nLumi Beauty Studio GmbH, Eppendorfer Landstraße 61, 20249 Hamburg, privacy@lumibeauty.example.\n\n## Appointments\n\nWhen you book a treatment, we use your name, contact details and the details you give us to plan and carry out the treatment (Art. 6 (1) (b) GDPR). Your skin analysis and the products used are stored in your client card so we can continue your treatment plan. You can ask us to delete your client card at any time.\n\n## Health information\n\nIf you tell us about allergies, medication, skin conditions or a pregnancy, we store this information with your explicit consent (Art. 9 (2) (a) GDPR) only to protect your health during treatments.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Hamburg Commissioner for Data Protection and Freedom of Information.\n\nThis is a demo website for the Glow theme. Lumi Beauty Studio is a fictional studio.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -716,17 +656,13 @@ class GlowDemo extends AbstractDemo
      * Creates the team page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTeam( PageView $home ) : static
+    protected function addTeam( PageView $home ) : void
     {
         $team = $this->page( [
-            'lang' => 'en',
             'name' => 'Team',
             'title' => 'Our Therapists: Facial, Lash, Nail and Massage Specialists | Lumi Hamburg',
             'path' => 'team',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Gentle hands, *trained eyes*',
@@ -760,7 +696,7 @@ class GlowDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addCareers( $team );
+        $this->addCareers( $team );
     }
 
 
@@ -768,17 +704,13 @@ class GlowDemo extends AbstractDemo
      * Creates the treatments and prices page and its sub-pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTreatments( PageView $home ) : static
+    protected function addTreatments( PageView $home ) : void
     {
         $treatments = $this->page( [
-            'lang' => 'en',
             'name' => 'Treatments',
             'title' => 'Treatments and Prices: Facials, Nails, Lashes, Waxing and Massage | Lumi Hamburg',
             'path' => 'treatments',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Treatments & *prices*',
@@ -847,9 +779,9 @@ class GlowDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addFacials( $treatments )
-            ->addNails( $treatments )
-            ->addLashes( $treatments );
+        $this->addFacials( $treatments );
+        $this->addNails( $treatments );
+        $this->addLashes( $treatments );
     }
 
 
@@ -857,17 +789,13 @@ class GlowDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Us: Opening Hours and Directions | Lumi Beauty Studio Hamburg',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'A quiet hour *in Eppendorf*',
@@ -910,8 +838,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -1078,17 +1004,13 @@ class GlowDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Lumi Beauty Studio in Hamburg-Eppendorf: facials, microneedling, gel nails, lash lifts, waxing and massages with vegan products. Free skin analysis, book online.',
-                'keywords' => 'beauty salon Hamburg, Kosmetikstudio Eppendorf, facial Hamburg, lash lift Hamburg, gel nails Hamburg, microneedling Hamburg',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Lumi Beauty Studio | Facials, Nails and Lashes in Hamburg',
-                'description' => 'Skin that glows, hands that care.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Lumi Beauty Studio in Hamburg-Eppendorf: facials, microneedling, gel nails, lash lifts, waxing and massages with vegan products. Free skin analysis, book online.',
+            'beauty salon Hamburg, Kosmetikstudio Eppendorf, facial Hamburg, lash lift Hamburg, gel nails Hamburg, microneedling Hamburg',
+            'Lumi Beauty Studio | Facials, Nails and Lashes in Hamburg',
+            'Skin that glows, hands that care.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Lumi Beauty Studio | Facials, Nails and Lashes in Hamburg-Eppendorf', $config, $meta, $content, $elementId, $fileId );
     }
@@ -1131,12 +1053,9 @@ class GlowDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Journal: Skin Care Guides, Lash and Nail Aftercare | Lumi',
             'path' => 'journal',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes for *the days in between*',
@@ -1210,16 +1129,16 @@ SVG;
         $this->journalId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addTreatments( $home )
-            ->addMembership( $home )
-            ->addTeam( $home )
-            ->addNewClients( $home )
-            ->addGifts( $home )
-            ->addJournal( $home )
-            ->addVisit( $home )
-            ->addBook( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addTreatments( $home );
+        $this->addMembership( $home );
+        $this->addTeam( $home );
+        $this->addNewClients( $home );
+        $this->addGifts( $home );
+        $this->addJournal( $home );
+        $this->addVisit( $home );
+        $this->addBook( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1240,7 +1159,6 @@ SVG;
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [

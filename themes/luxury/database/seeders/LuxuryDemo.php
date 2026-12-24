@@ -61,17 +61,15 @@ class LuxuryDemo extends AbstractDemo
     /**
      * Creates the journal and its articles below the home page.
      */
-    protected function addBlog( PageView $home, string $journalId ) : static
+    protected function addBlog( PageView $home, string $journalId ) : void
     {
         $journal = $this->page( [
             'id' => $journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'The Avelune Journal',
             'path' => 'journal',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes from a slower place',
@@ -89,13 +87,11 @@ class LuxuryDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Why rest begins before bedtime',
             'title' => 'Why Rest Begins Before Bedtime',
             'path' => 'why-rest-begins-before-bedtime',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Why rest begins before bedtime',
@@ -130,13 +126,11 @@ class LuxuryDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'The old grove at first light',
             'title' => 'The Old Grove at First Light',
             'path' => 'the-old-grove-at-first-light',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'The old grove at first light',
@@ -161,13 +155,11 @@ class LuxuryDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Bathing as a daily ritual',
             'title' => 'Bathing as a Daily Ritual',
             'path' => 'bathing-as-a-daily-ritual',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Bathing as a daily ritual',
@@ -204,13 +196,11 @@ class LuxuryDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'A kitchen led by the island',
             'title' => 'A Kitchen Led by the Island',
             'path' => 'a-kitchen-led-by-the-island',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'A kitchen led by the island',
@@ -236,32 +226,28 @@ class LuxuryDemo extends AbstractDemo
             ]],
             $this->articleHero( 'Take a seat at Avelune Table', 'Breakfast, lunch, and dinner are open to resident guests, with a few evening tables held for neighbours.' ),
         ], $journal );
-
-        return $this;
     }
 
 
     /**
      * Creates the experiences page below the home page.
      */
-    protected function addExperiences( PageView $home ) : static
+    protected function addExperiences( PageView $home ) : void
     {
-        return $this->addWellnessExperiences( $home );
+        $this->addWellnessExperiences( $home );
     }
 
 
     /**
      * Creates practical guest guide pages below the home page.
      */
-    protected function addGuide( PageView $home ) : static
+    protected function addGuide( PageView $home ) : void
     {
         $guide = $this->page( [
-            'lang' => 'en',
             'name' => 'Guest guide',
             'title' => 'Avelune Guest Guide',
             'path' => 'guest-guide',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
             ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Before you travel']],
@@ -294,12 +280,10 @@ class LuxuryDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Arrival and departure',
             'title' => 'Arrival and Departure | Avelune Guest Guide',
             'path' => 'guest-guide/arrival',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
             ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'From Palma airport']],
@@ -326,12 +310,10 @@ class LuxuryDemo extends AbstractDemo
         ], $guide );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Wellness visits',
             'title' => 'Wellness Visits | Avelune Guest Guide',
             'path' => 'guest-guide/wellness',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
             ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Before a treatment']],
@@ -351,23 +333,18 @@ class LuxuryDemo extends AbstractDemo
                 'text' => "Avelune wellness is restorative hospitality, not medical care. Practitioners can adapt position, pressure, temperature, sound, and lighting, and will recommend against a treatment when it is not appropriate.\n\nContact [wellness@avelune.example](mailto:wellness@avelune.example) before booking if you are recovering from surgery, receiving active cancer treatment, pregnant, or managing a cardiovascular condition.",
             ]],
         ], $guide );
-
-        return $this;
     }
 
 
     /**
      * Creates the reservation page below the home page.
      */
-    protected function addReserve( PageView $home ) : static
+    protected function addReserve( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Reserve',
             'title' => 'Reserve Your Stay | Avelune Retreat',
             'path' => 'reserve',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Tell us how you want to feel when you leave',
@@ -398,23 +375,18 @@ class LuxuryDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
     /**
      * Creates the rooms and suites page below the home page.
      */
-    protected function addStay( PageView $home ) : static
+    protected function addStay( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Stay',
             'title' => 'Rooms and Suites | Avelune Retreat',
             'path' => 'stay',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Sleep with stone, linen, and open air',
@@ -497,23 +469,18 @@ class LuxuryDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
     /**
      * Adds the combined wellness and island experiences content.
      */
-    protected function addWellnessExperiences( PageView $home ) : static
+    protected function addWellnessExperiences( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Experiences',
             'title' => 'Experiences at Avelune | Wellness and Mallorca Retreat',
             'path' => 'experiences',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Return to your own rhythm',
@@ -643,8 +610,6 @@ class LuxuryDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -749,17 +714,13 @@ class LuxuryDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Avelune is a secluded Mallorca boutique retreat with twenty-eight rooms, a restorative spa, seasonal island dining, and private experiences.',
-                'keywords' => 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, Mallorca spa, Tramuntana resort',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Avelune Retreat | A Quiet Estate in Mallorca',
-                'description' => 'Rooms, bathing, seasonal dining, and unhurried days between Mallorca mountains and sea.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Avelune is a secluded Mallorca boutique retreat with twenty-eight rooms, a restorative spa, seasonal island dining, and private experiences.',
+            'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, Mallorca spa, Tramuntana resort',
+            'Avelune Retreat | A Quiet Estate in Mallorca',
+            'Rooms, bathing, seasonal dining, and unhurried days between Mallorca mountains and sea.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Avelune Retreat | Boutique Hotel and Wellness in Mallorca', $config, $meta, $content, $elementId, $fileId );
     }
@@ -821,11 +782,11 @@ SVG;
         $journalId = (string) Str::uuid7();
         $home = $this->home( $journalId );
 
-        $this->addStay( $home )
-            ->addExperiences( $home )
-            ->addBlog( $home, $journalId )
-            ->addGuide( $home )
-            ->addReserve( $home );
+        $this->addStay( $home );
+        $this->addExperiences( $home );
+        $this->addBlog( $home, $journalId );
+        $this->addGuide( $home );
+        $this->addReserve( $home );
     }
 
 

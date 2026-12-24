@@ -62,19 +62,16 @@ class PremiumDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $journalId Journal page ID referenced by listing elements
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home, string $journalId ) : static
+    protected function addBlog( PageView $home, string $journalId ) : void
     {
         $journal = $this->page( [
             'id' => $journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Stillform Journal',
             'path' => 'journal',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes from the workbench',
@@ -92,13 +89,11 @@ class PremiumDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Why a good button still matters',
             'title' => 'Why a Good Button Still Matters',
             'path' => 'why-a-good-button-still-matters',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Why a good button still matters',
@@ -136,13 +131,11 @@ class PremiumDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Designing light for a day that changes',
             'title' => 'Designing Light for a Day That Changes',
             'path' => 'designing-light-for-a-day-that-changes',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Designing light for a day that changes',
@@ -181,13 +174,11 @@ class PremiumDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Repairability begins before the first prototype',
             'title' => 'Repairability Begins Before the First Prototype',
             'path' => 'repairability-begins-before-the-first-prototype',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Repairability begins before the first prototype',
@@ -226,13 +217,11 @@ class PremiumDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Calm technology needs clear boundaries',
             'title' => 'Calm Technology Needs Clear Boundaries',
             'path' => 'calm-technology-needs-clear-boundaries',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Calm technology needs clear boundaries',
@@ -272,8 +261,6 @@ class PremiumDemo extends AbstractDemo
                 'Stillform products keep their essential functions local, legible, and available for the life of the object.'
             ),
         ], $journal );
-
-        return $this;
     }
 
 
@@ -281,17 +268,13 @@ class PremiumDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Stillform',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Start with the right conversation',
@@ -320,8 +303,6 @@ class PremiumDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -329,17 +310,14 @@ class PremiumDemo extends AbstractDemo
      * Creates the product support pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addDocs( PageView $home ) : static
+    protected function addDocs( PageView $home ) : void
     {
         $support = $this->page( [
-            'lang' => 'en',
             'name' => 'Support',
             'title' => 'Stillform Support',
             'path' => 'support',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -382,12 +360,10 @@ class PremiumDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Set up Beam One',
             'title' => 'Set Up Beam One | Stillform Support',
             'path' => 'support/beam-one',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -426,12 +402,10 @@ class PremiumDemo extends AbstractDemo
         ], $support );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Care and repair',
             'title' => 'Care and Repair | Stillform Support',
             'path' => 'support/care-and-repair',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
                 'level' => 2,
@@ -466,8 +440,6 @@ class PremiumDemo extends AbstractDemo
                 ],
             ]],
         ], $support );
-
-        return $this;
     }
 
 
@@ -475,17 +447,13 @@ class PremiumDemo extends AbstractDemo
      * Creates the product collection page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addProducts( PageView $home ) : static
+    protected function addProducts( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Collection',
             'title' => 'Stillform Collection',
             'path' => 'collection',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Three tools. One quieter workspace.',
@@ -574,8 +542,6 @@ class PremiumDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -583,17 +549,13 @@ class PremiumDemo extends AbstractDemo
      * Creates the studio page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStudio( PageView $home ) : static
+    protected function addStudio( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Studio',
             'title' => 'Stillform Studio',
             'path' => 'studio',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'We design the object and its afterlife',
@@ -648,8 +610,6 @@ class PremiumDemo extends AbstractDemo
                 'title' => 'Bring a thoughtful project to the studio',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -765,17 +725,13 @@ class PremiumDemo extends AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Stillform designs calm, repairable technology for focused rooms: adaptive light, tactile controls, and considered desktop power.',
-                'keywords' => 'Stillform, design technology, repairable electronics, task light, tactile controller, charging hub',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Stillform | Technology, Made to Belong',
-                'description' => 'Quiet, repairable tools with precise physical controls and no demand for unnecessary attention.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Stillform designs calm, repairable technology for focused rooms: adaptive light, tactile controls, and considered desktop power.',
+            'Stillform, design technology, repairable electronics, task light, tactile controller, charging hub',
+            'Stillform | Technology, Made to Belong',
+            'Quiet, repairable tools with precise physical controls and no demand for unnecessary attention.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Stillform | Technology, Made to Belong', $config, $meta, $content, $elementId, $fileId );
     }
@@ -845,10 +801,10 @@ SVG;
         $journalId = (string) Str::uuid7();
         $home = $this->home( $journalId );
 
-        $this->addProducts( $home )
-            ->addStudio( $home )
-            ->addBlog( $home, $journalId )
-            ->addDocs( $home )
-            ->addContact( $home );
+        $this->addProducts( $home );
+        $this->addStudio( $home );
+        $this->addBlog( $home, $journalId );
+        $this->addDocs( $home );
+        $this->addContact( $home );
     }
 }

@@ -93,17 +93,13 @@ class WanderDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About us',
             'title' => 'About Lena & Jonas | Far & Wide Travel Blog',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Two backpacks, *one long detour*',
@@ -156,8 +152,6 @@ class WanderDemo extends AbstractDemo
             ]],
             $this->newsletter(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -165,17 +159,13 @@ class WanderDemo extends AbstractDemo
      * Creates the destinations page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addDestinations( PageView $home ) : static
+    protected function addDestinations( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Destinations',
             'title' => 'Destinations: Itineraries and Travel Guides | Far & Wide',
             'path' => 'destinations',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Where we have *wandered*',
@@ -232,8 +222,6 @@ class WanderDemo extends AbstractDemo
             ]],
             $this->newsletter(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -241,24 +229,19 @@ class WanderDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Far & Wide',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Far & Wide**\nLena Hartmann and Jonas Berg\nSchanzenstraße 41\n20357 Hamburg\nGermany\n\nEmail: hello@farandwide.example\n\nResponsible for the content according to § 18 (2) MStV: Lena Hartmann, address as above.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Wander theme. Far & Wide is a fictional travel blog and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -266,9 +249,8 @@ class WanderDemo extends AbstractDemo
      * Creates the journal page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJournal( PageView $home ) : static
+    protected function addJournal( PageView $home ) : void
     {
         $journal = $this->journal( $home );
 
@@ -394,8 +376,6 @@ class WanderDemo extends AbstractDemo
                 ['title' => 'What did you miss most?', 'text' => 'A real shower. Campsites with showers are worth the extra ten dollars.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -403,16 +383,13 @@ class WanderDemo extends AbstractDemo
      * Creates the newsletter sign-up page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNewsletter( PageView $home ) : static
+    protected function addNewsletter( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Newsletter',
             'title' => 'The Far & Wide Postcard: Our Monthly Travel Newsletter',
             'path' => 'newsletter',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -437,8 +414,6 @@ class WanderDemo extends AbstractDemo
                 'items' => $this->reviews(),
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -446,24 +421,19 @@ class WanderDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Far & Wide',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\nWe take the protection of your personal data seriously and process it only in accordance with the General Data Protection Regulation (GDPR).\n\n## Who is responsible\n\nLena Hartmann and Jonas Berg, Schanzenstraße 41, 20357 Hamburg, hello@farandwide.example\n\n## Newsletter\n\nIf you sign up for our newsletter, we store your email address and, if given, your name to send you one email a month. You can unsubscribe at any time using the link in every email, and we delete your data afterwards.\n\n## Server log files\n\nOur hosting provider stores technical access data such as IP address, date and time of access and browser type for up to seven days to keep the website secure.\n\n## Videos and photos\n\nSome videos are loaded from an external media server. Your IP address is transmitted to it when a video plays.\n\n## Your rights\n\nYou have the right to information, correction, deletion and restriction of processing of your data, as well as the right to object and to data portability. You can also complain to a data protection supervisory authority.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -582,17 +552,13 @@ class WanderDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Far & Wide is the slow travel blog of Lena and Jonas: honest itineraries, real budgets and photo stories from 41 countries.',
-                'keywords' => 'travel blog, slow travel, itinerary, travel budget, couple travel blog, road trip, backpacking',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Far & Wide | Slow Travel Blog',
-                'description' => 'Slow travel, far and wide.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Far & Wide is the slow travel blog of Lena and Jonas: honest itineraries, real budgets and photo stories from 41 countries.',
+            'travel blog, slow travel, itinerary, travel budget, couple travel blog, road trip, backpacking',
+            'Far & Wide | Slow Travel Blog',
+            'Slow travel, far and wide.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Far & Wide | Slow Travel Blog by Lena & Jonas', $config, $meta, $content, $elementId, $fileId );
     }
@@ -608,12 +574,9 @@ class WanderDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Journal: Travel Stories and Itineraries | Far & Wide',
             'path' => 'journal',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Stories *from the road*',
@@ -685,12 +648,12 @@ SVG;
         $this->journalId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addJournal( $home )
-            ->addDestinations( $home )
-            ->addAbout( $home )
-            ->addNewsletter( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addJournal( $home );
+        $this->addDestinations( $home );
+        $this->addAbout( $home );
+        $this->addNewsletter( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -718,7 +681,6 @@ SVG;
         ], $media );
 
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [

@@ -52,9 +52,8 @@ class AuraDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( ['name' => 'About', 'title' => 'About Noa Lindqvist', 'path' => 'about'], [
             $this->heading( 'Designer who ships code', '1' ),
@@ -77,8 +76,6 @@ MD ),
             ]],
             $this->testimonials( 'Kind words' ),
         ], $home );
-
-        return $this;
     }
 
 
@@ -86,9 +83,8 @@ MD ),
      * Creates the work page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWork( PageView $home ) : static
+    protected function addWork( PageView $home ) : void
     {
         $this->page( ['name' => 'Work', 'title' => 'Selected Work', 'path' => 'work'], [
             $this->heading( 'Selected work', '1' ),
@@ -106,8 +102,6 @@ MD ),
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -115,9 +109,8 @@ MD ),
      * Creates the writing page with the blog posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWriting( PageView $home ) : static
+    protected function addWriting( PageView $home ) : void
     {
         $id = (string) Str::uuid7();
         $writing = $this->page( ['id' => $id, 'name' => 'Writing', 'title' => 'Writing', 'path' => 'writing'], [
@@ -134,8 +127,6 @@ MD ),
 
             $post->variant->forceFill( ['created_at' => $date] )->saveQuietly();
         }
-
-        return $this;
     }
 
 
@@ -317,17 +308,13 @@ SVG;
             $this->cta(),
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Noa Lindqvist is a design engineer in Copenhagen who designs and builds design systems, motion and creative tools.',
-                'keywords' => 'Noa Lindqvist, design engineer, portfolio, design systems, motion design, CSS, Copenhagen',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Noa Lindqvist | Design Engineer',
-                'description' => 'Interfaces that feel alive. Case studies, design systems and articles about motion and CSS.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Noa Lindqvist is a design engineer in Copenhagen who designs and builds design systems, motion and creative tools.',
+            'Noa Lindqvist, design engineer, portfolio, design systems, motion design, CSS, Copenhagen',
+            'Noa Lindqvist | Design Engineer',
+            'Interfaces that feel alive. Case studies, design systems and articles about motion and CSS.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Noa Lindqvist | Design Engineer', $config, $meta, $content, $elementId, $fileId );
     }
@@ -349,7 +336,7 @@ SVG;
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data + ['lang' => 'en', 'type' => 'page', 'status' => 1], $content, $parent,
+        return $this->savePage( $data, $content, $parent,
             $elementId, $this->avatar(), $footer, 'Noa Lindqvist, design engineer, portfolio, design, CSS', $fileIds );
     }
 
@@ -361,9 +348,9 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addWork( $home )
-            ->addWriting( $home )
-            ->addAbout( $home );
+        $this->addWork( $home );
+        $this->addWriting( $home );
+        $this->addAbout( $home );
     }
 
 

@@ -82,17 +82,13 @@ class FeastDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About us',
             'title' => 'About Tafel & Thyme | Family-run Caterer in Munich',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'A kitchen that *travels* well',
@@ -136,8 +132,6 @@ class FeastDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -145,17 +139,13 @@ class FeastDemo extends AbstractDemo
      * Creates the events page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addEvents( PageView $home ) : static
+    protected function addEvents( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Weddings & events',
             'title' => 'Wedding & Event Catering in Munich | Tafel & Thyme',
             'path' => 'events',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Your day, *beautifully* served',
@@ -242,8 +232,6 @@ class FeastDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -251,17 +239,13 @@ class FeastDemo extends AbstractDemo
      * Creates the menus page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMenus( PageView $home ) : static
+    protected function addMenus( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Menus',
             'title' => 'Catering Menus | Set Menus, Buffets & Desserts | Tafel & Thyme',
             'path' => 'menus',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Menus for the *winter* season',
@@ -340,8 +324,6 @@ class FeastDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -485,17 +467,13 @@ class FeastDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Tafel & Thyme caters weddings, corporate events and private dinners in Munich with seasonal menus, a mobile kitchen and attentive service staff.',
-                'keywords' => 'Tafel & Thyme, catering Munich, event catering, wedding catering, corporate catering, private chef, Partyservice München',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Tafel & Thyme | Event Catering in Munich',
-                'description' => 'Seasonal menus and attentive service for weddings, company celebrations and private dinners from 20 to 400 guests.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Tafel & Thyme caters weddings, corporate events and private dinners in Munich with seasonal menus, a mobile kitchen and attentive service staff.',
+            'Tafel & Thyme, catering Munich, event catering, wedding catering, corporate catering, private chef, Partyservice München',
+            'Tafel & Thyme | Event Catering in Munich',
+            'Seasonal menus and attentive service for weddings, company celebrations and private dinners from 20 to 400 guests.',
+            $fileId,
+        );
 
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -594,8 +572,8 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addMenus( $home )
-            ->addEvents( $home )
-            ->addAbout( $home );
+        $this->addMenus( $home );
+        $this->addEvents( $home );
+        $this->addAbout( $home );
     }
 }

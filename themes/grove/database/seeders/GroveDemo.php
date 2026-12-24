@@ -96,17 +96,13 @@ class GroveDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About us',
             'title' => 'About Bramble & Oak: Garden Designers and Gardeners in Surrey',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Gardeners who *love* what they do',
@@ -146,8 +142,6 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -155,17 +149,13 @@ class GroveDemo extends AbstractDemo
      * Creates the care plans page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCarePlans( PageView $home ) : static
+    protected function addCarePlans( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Care plans',
             'title' => 'Garden Maintenance Plans from £45 a Visit | Bramble & Oak Surrey',
             'path' => 'care-plans',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'A beautiful garden, *without the weekends*',
@@ -200,8 +190,6 @@ class GroveDemo extends AbstractDemo
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -209,17 +197,13 @@ class GroveDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Bramble & Oak: Gardeners in Guildford and Surrey',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Let\'s talk about *your garden*',
@@ -252,8 +236,6 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -261,17 +243,13 @@ class GroveDemo extends AbstractDemo
      * Creates the garden design page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addDesign( PageView $parent ) : static
+    protected function addDesign( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Garden design',
             'title' => 'Garden Design in Guildford and Surrey | Bramble & Oak',
             'path' => 'garden-design',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'A garden designed *around you*',
@@ -311,8 +289,6 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -320,24 +296,19 @@ class GroveDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Bramble & Oak',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Bramble & Oak Gardens Ltd**\nUnit 4, Mill Lane Yard\nShalford, Guildford GU4 8BX\nUnited Kingdom\n\nTelephone: +44 1632 960 418\nEmail: hello@brambleandoak.example\n\nDirector: Tom Ashworth\nRegistered in England and Wales, company number 00000000\nVAT number: GB 000 0000 00\n\nBALI registered contractor and member of the Association of Professional Landscapers.\n\nThis is a demo website for the Grove theme. Bramble & Oak is a fictional company and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -345,18 +316,14 @@ class GroveDemo extends AbstractDemo
      * Creates the journal page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJournal( PageView $home ) : static
+    protected function addJournal( PageView $home ) : void
     {
         $journal = $this->page( [
             'id' => $this->journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Garden Journal: Seasonal Advice from Our Gardeners | Bramble & Oak',
             'path' => 'journal',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes from *the potting shed*',
@@ -446,8 +413,6 @@ class GroveDemo extends AbstractDemo
                 ['title' => 'Is it safe for children?', 'text' => 'We add a steel grid just below the water surface for families with small children.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -455,17 +420,13 @@ class GroveDemo extends AbstractDemo
      * Creates the landscaping page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addLandscaping( PageView $parent ) : static
+    protected function addLandscaping( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Landscaping',
             'title' => 'Landscaping, Patios, Decking and Paths in Surrey | Bramble & Oak',
             'path' => 'landscaping',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Built to last, *made to enjoy*',
@@ -503,8 +464,6 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -512,17 +471,13 @@ class GroveDemo extends AbstractDemo
      * Creates the lawns and hedges page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addLawns( PageView $parent ) : static
+    protected function addLawns( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Lawns & hedges',
             'title' => 'Lawn Care, New Turf, Hedge Cutting and Tree Work in Surrey | Bramble & Oak',
             'path' => 'lawns-hedges',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Greener lawns, *sharper hedges*',
@@ -575,8 +530,6 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -584,17 +537,13 @@ class GroveDemo extends AbstractDemo
      * Creates the garden maintenance page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addMaintenance( PageView $parent ) : static
+    protected function addMaintenance( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Garden maintenance',
             'title' => 'Garden Maintenance in Guildford, Woking and Godalming | Bramble & Oak',
             'path' => 'garden-maintenance',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Your garden, *looked after*',
@@ -628,8 +577,6 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -637,24 +584,19 @@ class GroveDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Bramble & Oak',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nBramble & Oak Gardens Ltd, Unit 4, Mill Lane Yard, Shalford, Guildford GU4 8BX, privacy@brambleandoak.example.\n\n## Quotes and garden visits\n\nWhen you ask for a quote or book a care plan, we use your name, address, contact details and the photos you send us to plan visits, prepare quotes and issue invoices (Article 6(1)(b) UK GDPR). We keep invoices for six years as required by law.\n\n## Photos of your garden\n\nWe take photos before and after our work to document it. We only show them on our website or social media with your written consent, and never show your house number or street.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Information Commissioner's Office (ICO).\n\nThis is a demo website for the Grove theme. Bramble & Oak is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -662,17 +604,13 @@ class GroveDemo extends AbstractDemo
      * Creates the projects page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addProjects( PageView $home ) : static
+    protected function addProjects( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Projects',
             'title' => 'Garden Design and Landscaping Projects in Surrey | Bramble & Oak',
             'path' => 'projects',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Gardens we are *proud of*',
@@ -695,8 +633,6 @@ class GroveDemo extends AbstractDemo
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -704,16 +640,13 @@ class GroveDemo extends AbstractDemo
      * Creates the hidden quote request page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addQuote( PageView $home ) : static
+    protected function addQuote( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Free quote',
             'title' => 'Ask for a Free Garden Quote | Bramble & Oak Surrey',
             'path' => 'quote',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -745,8 +678,6 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -754,17 +685,13 @@ class GroveDemo extends AbstractDemo
      * Creates the services page and its sub-pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Garden Design, Landscaping and Garden Maintenance in Surrey | Bramble & Oak',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Everything your garden needs, *from one team*',
@@ -782,10 +709,10 @@ class GroveDemo extends AbstractDemo
             $this->cta(),
         ], $home );
 
-        return $this->addDesign( $services )
-            ->addLandscaping( $services )
-            ->addMaintenance( $services )
-            ->addLawns( $services );
+        $this->addDesign( $services );
+        $this->addLandscaping( $services );
+        $this->addMaintenance( $services );
+        $this->addLawns( $services );
     }
 
 
@@ -923,17 +850,13 @@ class GroveDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Bramble & Oak: garden design, landscaping, garden maintenance, lawn care and hedge cutting in Guildford, Woking, Godalming and across Surrey. Free quotes, fixed prices, fully insured.',
-                'keywords' => 'gardener Guildford, landscaper Surrey, garden design Surrey, garden maintenance Woking, hedge cutting Godalming, patio installation Guildford',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Bramble & Oak | Garden Design, Landscaping and Care in Surrey',
-                'description' => 'Gardens that grow with you.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Bramble & Oak: garden design, landscaping, garden maintenance, lawn care and hedge cutting in Guildford, Woking, Godalming and across Surrey. Free quotes, fixed prices, fully insured.',
+            'gardener Guildford, landscaper Surrey, garden design Surrey, garden maintenance Woking, hedge cutting Godalming, patio installation Guildford',
+            'Bramble & Oak | Garden Design, Landscaping and Care in Surrey',
+            'Gardens that grow with you.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Bramble & Oak | Gardeners and Landscapers in Guildford and Surrey', $config, $meta, $content, $elementId, $fileId );
     }
@@ -1025,15 +948,15 @@ SVG;
         $this->journalId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addProjects( $home )
-            ->addCarePlans( $home )
-            ->addAbout( $home )
-            ->addJournal( $home )
-            ->addContact( $home )
-            ->addQuote( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addProjects( $home );
+        $this->addCarePlans( $home );
+        $this->addAbout( $home );
+        $this->addJournal( $home );
+        $this->addContact( $home );
+        $this->addQuote( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1096,7 +1019,6 @@ SVG;
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [

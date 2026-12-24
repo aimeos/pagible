@@ -61,17 +61,13 @@ class StyleDemo extends AbstractDemo
      * Creates the atelier page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAtelier( PageView $home ) : static
+    protected function addAtelier( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Atelier',
             'title' => 'The Veyra Atelier | Cut and Finished in Berlin',
             'path' => 'atelier',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'The work stays close',
@@ -131,8 +127,6 @@ class StyleDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -141,19 +135,16 @@ class StyleDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $journalId Journal page ID referenced by listing elements
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home, string $journalId ) : static
+    protected function addBlog( PageView $home, string $journalId ) : void
     {
         $journal = $this->page( [
             'id' => $journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Veyra Journal | Notes from the Cutting Room',
             'path' => 'journal',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes from the cutting room',
@@ -171,13 +162,11 @@ class StyleDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'The coat begins on paper',
             'title' => 'The Coat Begins on Paper',
             'path' => 'the-coat-begins-on-paper',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'The coat begins on paper',
@@ -212,13 +201,11 @@ class StyleDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'What a bias cut remembers',
             'title' => 'What a Bias Cut Remembers',
             'path' => 'what-a-bias-cut-remembers',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'What a bias cut remembers',
@@ -250,13 +237,11 @@ class StyleDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'A fitting starts with you',
             'title' => 'A Fitting Starts With You',
             'path' => 'a-fitting-is-a-conversation',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'A fitting starts with you',
@@ -288,13 +273,11 @@ class StyleDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Why this wool was left undyed',
             'title' => 'Why This Wool Was Left Undyed',
             'path' => 'why-this-wool-was-left-undyed',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Why this wool was left undyed',
@@ -323,8 +306,6 @@ class StyleDemo extends AbstractDemo
             ]],
             $this->articleHero( 'See the cloth in daylight', 'The Fold Jacket is available in three natural shade groups, each cut in a numbered edition.' ),
         ], $journal );
-
-        return $this;
     }
 
 
@@ -332,17 +313,13 @@ class StyleDemo extends AbstractDemo
      * Creates the collection page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCollection( PageView $home ) : static
+    protected function addCollection( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Collection',
             'title' => 'Veyra Collection No. 08 | Limited Edition Womenswear',
             'path' => 'collection',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'No. 08 — After dark',
@@ -438,8 +415,6 @@ class StyleDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -447,17 +422,13 @@ class StyleDemo extends AbstractDemo
      * Creates the campaign lookbook page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addLookbook( PageView $home ) : static
+    protected function addLookbook( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Lookbook',
             'title' => 'Veyra No. 08 Lookbook | After Dark',
             'path' => 'lookbook',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'After dark',
@@ -508,8 +479,6 @@ class StyleDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -517,17 +486,13 @@ class StyleDemo extends AbstractDemo
      * Creates the boutique visit and appointment page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Veyra | Berlin Boutique and Private Fittings',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Take time with the clothes',
@@ -569,8 +534,6 @@ class StyleDemo extends AbstractDemo
                 'title' => 'Request a private fitting',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -696,17 +659,13 @@ class StyleDemo extends AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Veyra is an independent Berlin fashion label making limited-edition womenswear with exact tailoring, traceable European cloth, and personal fittings.',
-                'keywords' => 'Veyra, Berlin fashion label, independent designer, womenswear, limited edition clothing, designer boutique',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Veyra | Limited Editions, Cut in Berlin',
-                'description' => 'Strong lines, measured volume, and limited-edition womenswear developed and fitted in the Veyra Berlin atelier.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Veyra is an independent Berlin fashion label making limited-edition womenswear with exact tailoring, traceable European cloth, and personal fittings.',
+            'Veyra, Berlin fashion label, independent designer, womenswear, limited edition clothing, designer boutique',
+            'Veyra | Limited Editions, Cut in Berlin',
+            'Strong lines, measured volume, and limited-edition womenswear developed and fitted in the Veyra Berlin atelier.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Veyra | Independent Berlin Fashion Label', $config, $meta, $content, $elementId, $fileId );
     }
@@ -772,11 +731,11 @@ SVG;
         $journalId = (string) Str::uuid7();
         $home = $this->home( $journalId );
 
-        $this->addCollection( $home )
-            ->addLookbook( $home )
-            ->addAtelier( $home )
-            ->addBlog( $home, $journalId )
-            ->addVisit( $home );
+        $this->addCollection( $home );
+        $this->addLookbook( $home );
+        $this->addAtelier( $home );
+        $this->addBlog( $home, $journalId );
+        $this->addVisit( $home );
     }
 
 

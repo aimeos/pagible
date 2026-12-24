@@ -98,16 +98,13 @@ class ManeDemo extends AbstractDemo
      * Creates the hidden appointment booking page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBook( PageView $home ) : static
+    protected function addBook( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Book now',
             'title' => 'Book an Appointment | Mane Atelier Hair Salon Munich',
             'path' => 'book',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
@@ -138,8 +135,6 @@ class ManeDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -147,17 +142,13 @@ class ManeDemo extends AbstractDemo
      * Creates the bridal page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addBridal( PageView $parent ) : static
+    protected function addBridal( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Bridal',
             'title' => 'Bridal Hair in Munich: Trial, Wedding Day and Bridal Party | Mane Atelier',
             'path' => 'bridal',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Hair for the day you will *always remember*',
@@ -229,8 +220,6 @@ class ManeDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -238,17 +227,13 @@ class ManeDemo extends AbstractDemo
      * Creates the careers page below the team page.
      *
      * @param PageView $parent Team page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $parent ) : static
+    protected function addCareers( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Hair Stylist Jobs in Munich | Mane Atelier',
             'path' => 'careers',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Grow with a team that *loves* hair',
@@ -283,8 +268,6 @@ class ManeDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -292,17 +275,13 @@ class ManeDemo extends AbstractDemo
      * Creates the colour page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addColour( PageView $parent ) : static
+    protected function addColour( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Colour',
             'title' => 'Hair Colour and Balayage in Munich | Mane Atelier',
             'path' => 'colour',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Colour that grows out *beautifully*',
@@ -346,8 +325,6 @@ class ManeDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -355,17 +332,13 @@ class ManeDemo extends AbstractDemo
      * Creates the gift cards page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addGifts( PageView $home ) : static
+    protected function addGifts( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Gift cards',
             'title' => 'Gift Cards for Hair and Care | Mane Atelier Munich',
             'path' => 'gift-cards',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
                 'title' => 'Give a little *time for yourself*',
@@ -411,8 +384,6 @@ class ManeDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -420,24 +391,19 @@ class ManeDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Mane Atelier',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Imprint\n\n**Mane Atelier GmbH**\nHohenzollernstraße 42\n80801 München\nGermany\n\nTelephone: +49 89 2345 6780\nEmail: hello@maneatelier.example\n\nManaging director: Lena Hofmann\nCommercial register: Munich Local Court, HRB 00000\nVAT ID: DE000000000\n\nMaster craftswoman in the hairdressing trade, entered in the register of crafts of the Munich and Upper Bavaria Chamber of Crafts.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Mane theme. Mane Atelier is a fictional salon and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -445,17 +411,13 @@ class ManeDemo extends AbstractDemo
      * Creates the new clients page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNewClients( PageView $home ) : static
+    protected function addNewClients( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'New clients',
             'title' => 'Your First Visit: Consultation, Patch Test and Policies | Mane Atelier',
             'path' => 'new-clients',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Welcome to *Mane*',
@@ -494,8 +456,6 @@ class ManeDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -503,24 +463,19 @@ class ManeDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Mane Atelier',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
             ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nMane Atelier GmbH, Hohenzollernstraße 42, 80801 München, privacy@maneatelier.example.\n\n## Appointments\n\nWhen you book an appointment, we use your name, contact details and the details you give us about your hair to plan and carry out the service (Art. 6 (1) (b) GDPR). Your colour formulas are stored in your client card so we can repeat them. You can ask us to delete your client card at any time.\n\n## Patch tests and allergies\n\nIf you tell us about allergies, we store this information with your explicit consent (Art. 9 (2) (a) GDPR) only to protect your health during treatments.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Bavarian State Office for Data Protection Supervision.\n\nThis is a demo website for the Mane theme. Mane Atelier is a fictional salon.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -528,17 +483,13 @@ class ManeDemo extends AbstractDemo
      * Creates the services and prices page and its sub-pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Services and Prices: Cuts, Colour, Curls and Care | Mane Atelier Munich',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Services & *prices*',
@@ -601,8 +552,8 @@ class ManeDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addColour( $services )
-            ->addBridal( $services );
+        $this->addColour( $services );
+        $this->addBridal( $services );
     }
 
 
@@ -610,17 +561,13 @@ class ManeDemo extends AbstractDemo
      * Creates the team page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTeam( PageView $home ) : static
+    protected function addTeam( PageView $home ) : void
     {
         $team = $this->page( [
-            'lang' => 'en',
             'name' => 'Team',
             'title' => 'Our Stylists: Colour, Curl and Bridal Specialists | Mane Atelier Munich',
             'path' => 'team',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'The hands behind *your hair*',
@@ -654,7 +601,7 @@ class ManeDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addCareers( $team );
+        $this->addCareers( $team );
     }
 
 
@@ -662,9 +609,8 @@ class ManeDemo extends AbstractDemo
      * Creates the hair tips page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTips( PageView $home ) : static
+    protected function addTips( PageView $home ) : void
     {
         $tips = $this->tips( $home );
 
@@ -742,8 +688,6 @@ class ManeDemo extends AbstractDemo
                 ['title' => 'Can you also do my make-up?', 'text' => 'We work with two make-up artists we trust and coordinate everything for you.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -751,17 +695,13 @@ class ManeDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Us: Opening Hours and Directions | Mane Atelier Munich',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Light, calm and *close to the park*',
@@ -804,8 +744,6 @@ class ManeDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -949,17 +887,13 @@ class ManeDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Mane Atelier in Munich-Schwabing: precision cuts, balayage, curl cuts and bridal hair with vegan colour. Free consultation for new clients, book online.',
-                'keywords' => 'hair salon Munich, hairdresser Schwabing, balayage Munich, curl cut Munich, bridal hair Munich, vegan hair colour',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Mane Atelier | Hair Salon in Munich-Schwabing',
-                'description' => 'Hair that feels like you.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Mane Atelier in Munich-Schwabing: precision cuts, balayage, curl cuts and bridal hair with vegan colour. Free consultation for new clients, book online.',
+            'hair salon Munich, hairdresser Schwabing, balayage Munich, curl cut Munich, bridal hair Munich, vegan hair colour',
+            'Mane Atelier | Hair Salon in Munich-Schwabing',
+            'Hair that feels like you.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Mane Atelier | Hair Salon in Munich-Schwabing', $config, $meta, $content, $elementId, $fileId );
     }
@@ -1051,15 +985,15 @@ SVG;
         $this->tipsId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addTeam( $home )
-            ->addNewClients( $home )
-            ->addGifts( $home )
-            ->addTips( $home )
-            ->addVisit( $home )
-            ->addBook( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addTeam( $home );
+        $this->addNewClients( $home );
+        $this->addGifts( $home );
+        $this->addTips( $home );
+        $this->addVisit( $home );
+        $this->addBook( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1080,7 +1014,6 @@ SVG;
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [
@@ -1207,12 +1140,9 @@ SVG;
     {
         return $this->page( [
             'id' => $this->tipsId,
-            'lang' => 'en',
             'name' => 'Hair tips',
             'title' => 'Hair Tips: Care Guides, Colour and Bridal Advice | Mane Atelier',
             'path' => 'hair-tips',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Notes from *the chair*',

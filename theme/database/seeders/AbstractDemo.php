@@ -228,9 +228,35 @@ abstract class AbstractDemo
 
 
     /**
+     * Returns the meta entries for search engines and social media.
+     *
+     * @param string $description Description for search engines
+     * @param string $keywords Meta keywords
+     * @param string $title Title in social media
+     * @param string $text Description in social media
+     * @param string $fileId File ID of the social media image
+     * @return array<string, array<string, mixed>|object> Meta entries keyed by type
+     */
+    protected function meta( string $description, string $keywords, string $title, string $text, string $fileId ) : array
+    {
+        return [
+            'meta-tags' => Validation::entry( 'meta-tags', [
+                'description' => $description,
+                'keywords' => $keywords,
+            ], 'meta' ),
+            'social-media' => Validation::entry( 'social-media', [
+                'title' => $title,
+                'description' => $text,
+                'file' => ['id' => $fileId, 'type' => 'file'],
+            ], 'meta' ),
+        ];
+    }
+
+
+    /**
      * Creates and publishes a page with the shared footer, its first image is used in social media.
      *
-     * @param array<string, mixed> $data Page attributes
+     * @param array<string, mixed> $data Page attributes, an active English page by default
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page
      * @return PageView Created page
@@ -316,7 +342,7 @@ abstract class AbstractDemo
     /**
      * Persists and publishes a demo page below the given parent and returns it.
      *
-     * @param array<string, mixed> $data Page attributes
+     * @param array<string, mixed> $data Page attributes, an active English page by default
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page
      * @param string $elementId Shared footer element ID
@@ -330,23 +356,14 @@ abstract class AbstractDemo
     protected function savePage( array $data, array $content, PageView $parent, string $elementId, string $fileId,
         array $footer, string $keywords, array $fileIds = [], array $meta = [] ) : PageView
     {
+        $data += ['lang' => 'en', 'type' => 'page', 'status' => 1];
         $description = static::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
 
-        $meta = $data['meta'] ?? $meta ?: [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => $description,
-                'keywords' => $keywords,
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => $data['title'] ?? '',
-                'description' => $description,
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $data['meta'] ?? $meta ?: $this->meta( $description, $keywords, $data['title'] ?? '', $description, $fileId );
 
         $content = array_merge( $content, $footer );
 
-        $node = new Page( ['source' => $data['lang'] ?? 'en'] );
+        $node = new Page( ['source' => $data['lang']] );
         $node->id = $data['id'] ?? null; // pages referenced before they exist
         $node->appendToNode( Page::findOrFail( $parent->id ) )->save();
 

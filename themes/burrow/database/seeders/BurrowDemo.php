@@ -110,17 +110,13 @@ class BurrowDemo extends AbstractDemo
      * Creates the boarding page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBoarding( PageView $home ) : static
+    protected function addBoarding( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Boarding',
             'title' => 'Dog & Cat Boarding in Munich | Suites & Cat Hotel | Hazel & Hound',
             'path' => 'boarding',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Your holiday, *their* holiday',
@@ -199,8 +195,6 @@ class BurrowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -208,17 +202,13 @@ class BurrowDemo extends AbstractDemo
      * Creates the day care page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addDayCare( PageView $home ) : static
+    protected function addDayCare( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Day care',
             'title' => 'Doggy Day Care in Munich | Play Groups & Meadow | Hazel & Hound',
             'path' => 'day-care',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Play, *rest* and come home happy',
@@ -300,8 +290,6 @@ class BurrowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -309,17 +297,13 @@ class BurrowDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit us',
             'title' => 'Visit Hazel & Hound | Pet Lodge in Munich-Trudering',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'A farm full of *wagging tails*',
@@ -371,8 +355,6 @@ class BurrowDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -509,17 +491,13 @@ class BurrowDemo extends AbstractDemo
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Hazel & Hound is a pet lodge in Munich with dog boarding, doggy day care and a quiet cat hotel on a family farm, with carers on site day and night.',
-                'keywords' => 'Hazel & Hound, dog hotel Munich, pet boarding Munich, doggy day care, cat hotel, Hundepension München',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Hazel & Hound | Pet Lodge in Munich',
-                'description' => 'Boarding, doggy day care and a cat hotel on a family farm at the edge of Munich.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Hazel & Hound is a pet lodge in Munich with dog boarding, doggy day care and a quiet cat hotel on a family farm, with carers on site day and night.',
+            'Hazel & Hound, dog hotel Munich, pet boarding Munich, doggy day care, cat hotel, Hundepension München',
+            'Hazel & Hound | Pet Lodge in Munich',
+            'Boarding, doggy day care and a cat hotel on a family farm at the edge of Munich.',
+            $fileId,
+        );
 
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -596,9 +574,9 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addBoarding( $home )
-            ->addDayCare( $home )
-            ->addVisit( $home );
+        $this->addBoarding( $home );
+        $this->addDayCare( $home );
+        $this->addVisit( $home );
     }
 
 

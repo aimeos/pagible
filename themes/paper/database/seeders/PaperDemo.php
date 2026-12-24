@@ -57,17 +57,13 @@ class PaperDemo extends AbstractDemo
      * Creates the About page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About',
             'title' => 'About Margin & Matter',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Look closely. Stay awhile.',
@@ -117,8 +113,6 @@ class PaperDemo extends AbstractDemo
                 'title' => 'Write to the editors',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -127,19 +121,16 @@ class PaperDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $journalId Journal page ID referenced by listing elements
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home, string $journalId ) : static
+    protected function addBlog( PageView $home, string $journalId ) : void
     {
         $journal = $this->page( [
             'id' => $journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Journal | Margin & Matter',
             'path' => 'journal',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Stories for a longer read',
@@ -157,13 +148,11 @@ class PaperDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Rooms that teach us how to look',
             'title' => 'Rooms That Teach Us How to Look',
             'path' => 'rooms-that-teach-us-how-to-look',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Rooms that teach us how to look',
@@ -198,13 +187,11 @@ class PaperDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'A chair made for the next owner',
             'title' => 'A Chair Made for the Next Owner',
             'path' => 'a-chair-made-for-the-next-owner',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'A chair made for the next owner',
@@ -242,13 +229,11 @@ class PaperDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'The night bus as a public room',
             'title' => 'The Night Bus as a Public Room',
             'path' => 'the-night-bus-as-a-public-room',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'The night bus as a public room',
@@ -284,13 +269,11 @@ class PaperDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Why good tools grow quiet',
             'title' => 'Why Good Tools Grow Quiet',
             'path' => 'why-good-tools-grow-quiet',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Why good tools grow quiet',
@@ -321,8 +304,6 @@ class PaperDemo extends AbstractDemo
             ]],
             $this->articleHero( 'Continue with Issue 07', 'Read the remaining stories on objects, tools, and public places made for a longer useful life.' ),
         ], $journal );
-
-        return $this;
     }
 
 
@@ -330,17 +311,14 @@ class PaperDemo extends AbstractDemo
      * Creates the contributor guide and pitching page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContribute( PageView $home ) : static
+    protected function addContribute( PageView $home ) : void
     {
         $guide = $this->page( [
-            'lang' => 'en',
             'name' => 'Contribute',
             'title' => 'Contribute to Margin & Matter',
             'path' => 'contribute',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -391,12 +369,10 @@ class PaperDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Pitching a story',
             'title' => 'Pitching a Story | Margin & Matter',
             'path' => 'contribute/pitching-a-story',
             'type' => 'docs',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
                 'title' => 'On this page',
@@ -431,8 +407,6 @@ class PaperDemo extends AbstractDemo
                 'title' => 'Pitch the journal',
             ]],
         ], $guide );
-
-        return $this;
     }
 
 
@@ -440,17 +414,13 @@ class PaperDemo extends AbstractDemo
      * Creates the subscription page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addSubscribe( PageView $home ) : static
+    protected function addSubscribe( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Subscribe',
             'title' => 'Subscribe to Margin & Matter',
             'path' => 'subscribe',
-            'type' => 'page',
-            'status' => 1,
         ], [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Keep the journal close',
@@ -511,8 +481,6 @@ class PaperDemo extends AbstractDemo
                 'title' => 'Start or change a subscription',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -617,17 +585,13 @@ class PaperDemo extends AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Margin & Matter is an independent quarterly journal of design, craft, place, and working life, published online and in print.',
-                'keywords' => 'independent journal, design writing, craft, architecture, public space, print magazine',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Margin & Matter | A Journal for the Things Worth Noticing',
-                'description' => 'Independent stories about useful objects, thoughtful rooms, public places, and the people who know them closely.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Margin & Matter is an independent quarterly journal of design, craft, place, and working life, published online and in print.',
+            'independent journal, design writing, craft, architecture, public space, print magazine',
+            'Margin & Matter | A Journal for the Things Worth Noticing',
+            'Independent stories about useful objects, thoughtful rooms, public places, and the people who know them closely.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Margin & Matter | Independent Journal', $config, $meta, $content, $elementId, $fileId );
     }
@@ -695,9 +659,9 @@ SVG;
         $journalId = (string) Str::uuid7();
         $home = $this->home( $journalId );
 
-        $this->addBlog( $home, $journalId )
-            ->addAbout( $home )
-            ->addContribute( $home )
-            ->addSubscribe( $home );
+        $this->addBlog( $home, $journalId );
+        $this->addAbout( $home );
+        $this->addContribute( $home );
+        $this->addSubscribe( $home );
     }
 }

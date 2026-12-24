@@ -43,9 +43,8 @@ class ManualDemo extends AbstractDemo
      * Creates the API reference section below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addApi( PageView $home ) : static
+    protected function addApi( PageView $home ) : void
     {
         $api = $this->page( [
             'name' => 'API reference',
@@ -186,8 +185,6 @@ php artisan waypoint:export storage/audit.csv --model="App\Models\Invoice"
 php artisan waypoint:stats
 SH ),
         ], $api );
-
-        return $this;
     }
 
 
@@ -195,9 +192,8 @@ SH ),
      * Creates the changelog below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addChangelog( PageView $home ) : static
+    protected function addChangelog( PageView $home ) : void
     {
         $this->page( [
             'name' => 'Changelog',
@@ -215,8 +211,6 @@ SH ),
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -224,9 +218,8 @@ SH ),
      * Creates the documentation section below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addDocs( PageView $home ) : static
+    protected function addDocs( PageView $home ) : void
     {
         $docs = $this->page( [
             'name' => 'Docs',
@@ -439,8 +432,6 @@ PHP ),
                 ['`assertNothingLogged()`', 'No activity was written at all'],
             ] ),
         ], $guides );
-
-        return $this;
     }
 
 
@@ -578,17 +569,13 @@ PHP ),
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Waypoint is an open source audit log package for Laravel that records who changed which Eloquent model, when and how.',
-                'keywords' => 'Waypoint, Laravel, audit log, activity log, Eloquent, PHP, package, documentation',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Waypoint | Audit Logs for Laravel',
-                'description' => 'Audit logs for Laravel in one line.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Waypoint is an open source audit log package for Laravel that records who changed which Eloquent model, when and how.',
+            'Waypoint, Laravel, audit log, activity log, Eloquent, PHP, package, documentation',
+            'Waypoint | Audit Logs for Laravel',
+            'Audit logs for Laravel in one line.',
+            $fileId,
+        );
 
         return $this->saveRoot( 'Waypoint | Audit Logs for Laravel', $config, $meta, $content, $elementId, $fileId );
     }
@@ -667,7 +654,7 @@ SVG;
             ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data + ['lang' => 'en', 'type' => 'docs', 'status' => 1], $content, $parent,
+        return $this->savePage( $data + ['type' => 'docs'], $content, $parent,
             $elementId, $fileId, $footer, 'Waypoint, Laravel, audit log, activity log, Eloquent, documentation' );
     }
 
@@ -679,9 +666,9 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addDocs( $home )
-            ->addApi( $home )
-            ->addChangelog( $home );
+        $this->addDocs( $home );
+        $this->addApi( $home );
+        $this->addChangelog( $home );
     }
 
 
