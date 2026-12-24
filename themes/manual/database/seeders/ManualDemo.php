@@ -624,7 +624,6 @@ PHP ),
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -652,7 +651,7 @@ PHP ),
 SVG;
 
             $this->logoFile = $this->svgFile( $svg, 'waypoint-logo.svg', 'Waypoint logo',
-                'Blue rounded square with a white map pin beside the wordmark Waypoint', true );
+                'Blue rounded square with a white map pin beside the wordmark Waypoint' );
         }
 
         return $this->logoFile;

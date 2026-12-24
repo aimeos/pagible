@@ -33,38 +33,34 @@ class AlbumDemo extends AbstractDemo
         'year-one' => 'Year one: the first twelve months of Ida, a private photo book for grandparents, godparents and friends.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the family photo book demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string, 3?: string}>
-     */
+    /** Curated Unsplash photos used by the family photo book demo */
     protected const PHOTOS = [
-        'alps' => ['photo-1506905925346-21bda4d32df4', 'Above the clouds', 'Alpine peaks rising above a sea of clouds at sunset'],
-        'aurora' => ['photo-1531366936337-7c912a4589a7', 'Northern lights', 'Green and violet northern lights over a snowy landscape'],
-        'autumn-lake' => ['photo-1591604466107-ec97de577aff', 'Autumn vows', 'Bride and groom standing by a lake framed by autumn trees', 'entropy'],
-        'beach' => ['photo-1507525428034-b723cf961d3e', 'Beach at sunrise', 'Turquoise waves rolling onto a sandy beach at sunrise'],
-        'beach-veil' => ['photo-1537633552985-df8429e8048b', 'Veil in the wind', 'Wedding couple on a beach with the long veil blowing in the wind', 'entropy'],
-        'bouquet' => ['photo-1550005809-91ad75fb315f', 'The bouquet', 'Close-up of a bride holding a bouquet of soft pink flowers'],
-        'camera-sun' => ['photo-1554048612-b6a482bc67e5', 'Against the sun', 'Camera held up against the low evening sun'],
-        'chairs' => ['photo-1522673607200-164d1b6ce486', 'Before the ceremony', 'Rows of white chairs on a lawn waiting for the wedding guests'],
-        'cliffs' => ['photo-1470071459604-3b5ec3a7fe05', 'Misty cliffs', 'Green cliffs and hills in morning mist at sunrise'],
-        'dog-hug' => ['photo-1522276498395-f4f68f7f8454', 'Best friends', 'Man hugging his happy golden dog outdoors'],
-        'family' => ['photo-1542037104857-ffbb0b9155fb', 'Family', 'Parents and three young children walking hand in hand through a green meadow'],
-        'father' => ['photo-1609220136736-443140cffec6', 'Father with children', 'Smiling father with glasses carrying two young children outdoors', 'faces'],
-        'fog-forest' => ['photo-1482192596544-9eb780fc7f66', 'Forest in fog', 'Fog drifting through a dense forest seen from above'],
-        'hands' => ['photo-1520854221256-17451cc331bf', 'Holding hands', 'Couple holding hands with long shadows on the ground'],
-        'hills' => ['photo-1532712938310-34cb3982ef74', 'Into the hills', 'Wedding couple walking hand in hand through green hills', 'entropy'],
-        'jetty' => ['photo-1439066615861-d1af74d74000', 'The jetty', 'Wooden jetty leading into a calm lake surrounded by mountains'],
-        'lake-boat' => ['photo-1476514525535-07fb3b4ae5f1', 'Mountain lake', 'Bow of a wooden boat on a turquoise lake surrounded by mountains'],
-        'milky-way' => ['photo-1519681393784-d120267933ba', 'Milky Way', 'The Milky Way above snowy mountains at night'],
-        'peonies' => ['photo-1515934751635-c81c6bc9a2d8', 'The rings', 'Two wedding rings resting on pink peonies'],
-        'petals' => ['photo-1583939003579-730e3918a45a', 'Petals', 'Wedding couple kissing while guests throw petals', 'entropy'],
-        'porto' => ['photo-1555881400-74d7acaacd8b', 'Porto', 'Colourful houses and boats along the Douro river in Porto'],
-        'rings-bouquet' => ['photo-1465495976277-4387d4b0b4c6', 'Rings and flowers', 'Hands with wedding rings holding a bouquet'],
-        'seashore' => ['photo-1475924156734-496f6cac6ec1', 'Violet dusk', 'Long exposure of the sea washing over rocks at violet dusk'],
-        'vintage-prints' => ['photo-1452587925148-ce544e77e70d', 'Prints and notes', 'Vintage camera with printed photos lying on an old map'],
-        'wanaka' => ['photo-1494500764479-0c8f2919a3d8', 'The lonely tree', 'Lone willow tree standing in a lake at dusk'],
-        'wave' => ['photo-1500375592092-40eb2168fd21', 'Breaking wave', 'Close-up of a wave breaking at dusk'],
+        'alps' => ['photo-1506905925346-21bda4d32df4', 'Above the clouds', 'Alpine peaks rising above a sea of clouds at sunset', 'height' => 1000],
+        'aurora' => ['photo-1531366936337-7c912a4589a7', 'Northern lights', 'Green and violet northern lights over a snowy landscape', 'height' => 1000],
+        'autumn-lake' => ['photo-1591604466107-ec97de577aff', 'Autumn vows', 'Bride and groom standing by a lake framed by autumn trees', 'entropy', 'height' => 1000],
+        'beach' => ['photo-1507525428034-b723cf961d3e', 'Beach at sunrise', 'Turquoise waves rolling onto a sandy beach at sunrise', 'height' => 997],
+        'beach-veil' => ['photo-1537633552985-df8429e8048b', 'Veil in the wind', 'Wedding couple on a beach with the long veil blowing in the wind', 'entropy', 'height' => 2250],
+        'bouquet' => ['photo-1550005809-91ad75fb315f', 'The bouquet', 'Close-up of a bride holding a bouquet of soft pink flowers', 'height' => 1001],
+        'camera-sun' => ['photo-1554048612-b6a482bc67e5', 'Against the sun', 'Camera held up against the low evening sun', 'height' => 1000],
+        'chairs' => ['photo-1522673607200-164d1b6ce486', 'Before the ceremony', 'Rows of white chairs on a lawn waiting for the wedding guests', 'height' => 1000],
+        'cliffs' => ['photo-1470071459604-3b5ec3a7fe05', 'Misty cliffs', 'Green cliffs and hills in morning mist at sunrise', 'height' => 894],
+        'dog-hug' => ['photo-1522276498395-f4f68f7f8454', 'Best friends', 'Man hugging his happy golden dog outdoors', 'height' => 1002],
+        'family' => ['photo-1542037104857-ffbb0b9155fb', 'Family', 'Parents and three young children walking hand in hand through a green meadow', 'height' => 1155],
+        'father' => ['photo-1609220136736-443140cffec6', 'Father with children', 'Smiling father with glasses carrying two young children outdoors', 'faces', 'height' => 1000],
+        'fog-forest' => ['photo-1482192596544-9eb780fc7f66', 'Forest in fog', 'Fog drifting through a dense forest seen from above', 'height' => 1001],
+        'hands' => ['photo-1520854221256-17451cc331bf', 'Holding hands', 'Couple holding hands with long shadows on the ground', 'height' => 1000],
+        'hills' => ['photo-1532712938310-34cb3982ef74', 'Into the hills', 'Wedding couple walking hand in hand through green hills', 'entropy', 'height' => 1000],
+        'jetty' => ['photo-1439066615861-d1af74d74000', 'The jetty', 'Wooden jetty leading into a calm lake surrounded by mountains', 'height' => 1126],
+        'lake-boat' => ['photo-1476514525535-07fb3b4ae5f1', 'Mountain lake', 'Bow of a wooden boat on a turquoise lake surrounded by mountains', 'height' => 1000],
+        'milky-way' => ['photo-1519681393784-d120267933ba', 'Milky Way', 'The Milky Way above snowy mountains at night', 'height' => 1001],
+        'peonies' => ['photo-1515934751635-c81c6bc9a2d8', 'The rings', 'Two wedding rings resting on pink peonies', 'height' => 1000],
+        'petals' => ['photo-1583939003579-730e3918a45a', 'Petals', 'Wedding couple kissing while guests throw petals', 'entropy', 'height' => 2250],
+        'porto' => ['photo-1555881400-74d7acaacd8b', 'Porto', 'Colourful houses and boats along the Douro river in Porto', 'height' => 1000],
+        'rings-bouquet' => ['photo-1465495976277-4387d4b0b4c6', 'Rings and flowers', 'Hands with wedding rings holding a bouquet', 'height' => 1000],
+        'seashore' => ['photo-1475924156734-496f6cac6ec1', 'Violet dusk', 'Long exposure of the sea washing over rocks at violet dusk', 'height' => 1000],
+        'vintage-prints' => ['photo-1452587925148-ce544e77e70d', 'Prints and notes', 'Vintage camera with printed photos lying on an old map', 'height' => 1125],
+        'wanaka' => ['photo-1494500764479-0c8f2919a3d8', 'The lonely tree', 'Lone willow tree standing in a lake at dusk', 'height' => 1000],
+        'wave' => ['photo-1500375592092-40eb2168fd21', 'Breaking wave', 'Close-up of a wave breaking at dusk', 'height' => 2247],
     ];
 
     private string $element;
@@ -486,7 +482,6 @@ SVG;
                 'albers-family-logo.svg',
                 'Albers Family logo',
                 'Closed clothbound book with a gold monogram beside the Albers wordmark in italic serif letters',
-                true,
             );
         }
 
@@ -619,6 +614,6 @@ SVG;
      */
     protected function wide( string $key ) : string
     {
-        return $this->cropped( $key, 1920, 1080, true, [960, 1920] );
+        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

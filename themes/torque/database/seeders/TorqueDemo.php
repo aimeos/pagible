@@ -40,49 +40,45 @@ class TorqueDemo extends AbstractDemo
         'winter-tyres' => 'When to change to winter tyres, how much tread you really need and why storing your tyres at the garage pays off.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the garage demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string, 3?: string}>
-     */
+    /** Curated Unsplash photos used by the garage demo */
     protected const PHOTOS = [
-        'alloy' => ['photo-1760836395760-9831facb4754', 'Tyre and alloy wheel', 'New tyre mounted on a multi-spoke alloy wheel'],
-        'audi-wagon' => ['photo-1777284748695-437c22a7ee50', 'Silver estate car', 'Silver Audi estate car parked in daylight'],
-        'brake-disc' => ['photo-1696494561430-de087dd0bd69', 'Brake disc', 'Brake disc and caliper on a wheel hub with the wheel removed'],
-        'brake-drilled' => ['photo-1760317890322-364a810cd4da', 'Drilled brake disc', 'Close-up of a cross-drilled brake disc with a red caliper'],
-        'cluster' => ['photo-1611099711902-1228419f7113', 'Instrument cluster', 'Illuminated car instrument cluster with speedometer and rev counter'],
-        'dealer-row' => ['photo-1574023240744-64c47c8c0676', 'Used car lot', 'Row of polished cars lined up at a dealership'],
-        'diagnostics' => ['photo-1727893380169-4dda123e19f7', 'Computer diagnostics', 'Mechanic reading fault codes on a diagnostic laptop next to a car'],
-        'engine-bay' => ['photo-1764122623556-90a7d480df53', 'Engine bay', 'Clean engine bay of a modern car with the bonnet open'],
-        'ev-plug' => ['photo-1704475336842-0ab3798abf0e', 'Charging an electric car', 'Hand plugging a charging cable into an electric car'],
-        'ev-port' => ['photo-1593941707874-ef25b8b4a92b', 'Charging port', 'Charging cable connected to the port of an electric car'],
-        'golf' => ['photo-1471444928139-48c5bf5173f8', 'Black compact car', 'Black Volkswagen Golf parked near the sea'],
-        'golf-white' => ['photo-1714225317039-d685f0e1cd38', 'White compact car', 'White Volkswagen Golf in a bright studio'],
-        'ipace' => ['photo-1788874620958-3a96ce22f5b4', 'White electric SUV', 'White Jaguar I-PACE electric SUV'],
-        'key-audi' => ['photo-1671719367451-7bf05ae9549c', 'Car key', 'Hand holding a car key in front of a silver Audi'],
-        'key-handover' => ['photo-1761014586544-53fe5e1f1e25', 'Key handover', 'Car key handed from one person to another'],
-        'lift-mercedes' => ['photo-1791419542289-693087bd1044', 'Car on a lift', 'Silver Mercedes raised on a two-post lift in a workshop'],
-        'lift-red' => ['photo-1786198984387-b63cdf520602', 'Red car on a lift', 'Red car on a lift with the bonnet open in a bright workshop'],
-        'lift-underside' => ['photo-1723099971299-3789db53604c', 'Underbody check', 'Underside of a car raised on a lift with exhaust and suspension visible'],
-        'mechanic' => ['photo-1625047509248-ec889cbff17f', 'Mechanic at work', 'Mechanic leaning into the engine bay of a car with a wrench'],
-        'oil' => ['photo-1487754180451-c456f719a1fc', 'Oil service', 'Fresh engine oil being poured into an engine'],
-        'repair-hall' => ['photo-1767681092416-bccf9410bda4', 'Repair hall', 'Several cars on lifts in a large repair hall'],
-        'speedo' => ['photo-1498887960847-2a5e46312788', 'Speedometer', 'Close-up of a glowing speedometer needle'],
-        'tiguan' => ['photo-1758228674135-ccb8865f1b02', 'Black SUV', 'Black Volkswagen Tiguan SUV parked outside'],
-        'tool-wall' => ['photo-1671040690726-b78261eff126', 'Tool wall', 'Neatly arranged spanners and tools on a workshop wall'],
-        'tyre-fitting' => ['photo-1645445522156-9ac06bc7a767', 'Tyre fitting', 'Mechanic in gloves fitting a wheel to a car'],
-        'tyres' => ['photo-1578844251758-2f71da64c96f', 'Tyre storage', 'Stacks of tyres in a tyre storage rack'],
-        'under-car' => ['photo-1702146713858-8e7d1cc29fe8', 'Under the car', 'Mechanic working under a raised car in a dim workshop'],
-        'volvo' => ['photo-1766918070462-20206f5610f6', 'Silver estate car', 'Silver Volvo V50 estate car parked on a street'],
-        'workshop' => ['photo-1727893119356-1702fe921cf9', 'Workshop', 'Bright, clean workshop with a car on a lift'],
-        'wrenches' => ['photo-1637640125496-31852f042a60', 'Spanners', 'Set of chrome spanners in a row'],
-        'team-1' => ['photo-1586447751596-6c2050a0d335', 'Markus Kraft', 'Portrait of a smiling man in a grey work shirt', 'faces'],
-        'team-2' => ['photo-1687462970787-61d953508926', 'Sabine Kraft', 'Portrait of a smiling woman in a workshop', 'faces'],
-        'team-3' => ['photo-1732395805034-e0bf859665e5', 'Deniz Yilmaz', 'Portrait of a smiling man in a blue uniform', 'faces'],
-        'team-4' => ['photo-1778077128777-ccb864dc3ec3', 'Werner Haas', 'Portrait of an older man with glasses, smiling', 'faces'],
-        'review-1' => ['photo-1504222490345-c075b6008014', 'Thomas', 'Man in a cap smiling', 'faces'],
-        'review-2' => ['photo-1628577478162-d4d00467c627', 'Elena', 'Person smiling in the driver\'s seat of a car', 'faces'],
-        'review-3' => ['photo-1640706277402-666588349146', 'Ralf', 'Man leaning on the bonnet of his car', 'faces'],
+        'alloy' => ['photo-1760836395760-9831facb4754', 'Tyre and alloy wheel', 'New tyre mounted on a multi-spoke alloy wheel', 'height' => 2245],
+        'audi-wagon' => ['photo-1777284748695-437c22a7ee50', 'Silver estate car', 'Silver Audi estate car parked in daylight', 'height' => 1494],
+        'brake-disc' => ['photo-1696494561430-de087dd0bd69', 'Brake disc', 'Brake disc and caliper on a wheel hub with the wheel removed', 'height' => 998],
+        'brake-drilled' => ['photo-1760317890322-364a810cd4da', 'Drilled brake disc', 'Close-up of a cross-drilled brake disc with a red caliper', 'height' => 1002],
+        'cluster' => ['photo-1611099711902-1228419f7113', 'Instrument cluster', 'Illuminated car instrument cluster with speedometer and rev counter', 'height' => 1000],
+        'dealer-row' => ['photo-1574023240744-64c47c8c0676', 'Used car lot', 'Row of polished cars lined up at a dealership', 'height' => 1000],
+        'diagnostics' => ['photo-1727893380169-4dda123e19f7', 'Computer diagnostics', 'Mechanic reading fault codes on a diagnostic laptop next to a car', 'height' => 2250],
+        'engine-bay' => ['photo-1764122623556-90a7d480df53', 'Engine bay', 'Clean engine bay of a modern car with the bonnet open', 'height' => 1000],
+        'ev-plug' => ['photo-1704475336842-0ab3798abf0e', 'Charging an electric car', 'Hand plugging a charging cable into an electric car', 'height' => 1001],
+        'ev-port' => ['photo-1593941707874-ef25b8b4a92b', 'Charging port', 'Charging cable connected to the port of an electric car', 'height' => 998],
+        'golf' => ['photo-1471444928139-48c5bf5173f8', 'Black compact car', 'Black Volkswagen Golf parked near the sea', 'height' => 844],
+        'golf-white' => ['photo-1714225317039-d685f0e1cd38', 'White compact car', 'White Volkswagen Golf in a bright studio', 'height' => 844],
+        'ipace' => ['photo-1788874620958-3a96ce22f5b4', 'White electric SUV', 'White Jaguar I-PACE electric SUV', 'height' => 1001],
+        'key-audi' => ['photo-1671719367451-7bf05ae9549c', 'Car key', 'Hand holding a car key in front of a silver Audi', 'height' => 999],
+        'key-handover' => ['photo-1761014586544-53fe5e1f1e25', 'Key handover', 'Car key handed from one person to another', 'height' => 2250],
+        'lift-mercedes' => ['photo-1791419542289-693087bd1044', 'Car on a lift', 'Silver Mercedes raised on a two-post lift in a workshop', 'height' => 1000],
+        'lift-red' => ['photo-1786198984387-b63cdf520602', 'Red car on a lift', 'Red car on a lift with the bonnet open in a bright workshop', 'height' => 2666],
+        'lift-underside' => ['photo-1723099971299-3789db53604c', 'Underbody check', 'Underside of a car raised on a lift with exhaust and suspension visible', 'height' => 2026],
+        'mechanic' => ['photo-1625047509248-ec889cbff17f', 'Mechanic at work', 'Mechanic leaning into the engine bay of a car with a wrench', 'height' => 844],
+        'oil' => ['photo-1487754180451-c456f719a1fc', 'Oil service', 'Fresh engine oil being poured into an engine', 'height' => 1000],
+        'repair-hall' => ['photo-1767681092416-bccf9410bda4', 'Repair hall', 'Several cars on lifts in a large repair hall', 'height' => 1000],
+        'speedo' => ['photo-1498887960847-2a5e46312788', 'Speedometer', 'Close-up of a glowing speedometer needle', 'height' => 1001],
+        'tiguan' => ['photo-1758228674135-ccb8865f1b02', 'Black SUV', 'Black Volkswagen Tiguan SUV parked outside', 'height' => 1000],
+        'tool-wall' => ['photo-1671040690726-b78261eff126', 'Tool wall', 'Neatly arranged spanners and tools on a workshop wall', 'height' => 1000],
+        'tyre-fitting' => ['photo-1645445522156-9ac06bc7a767', 'Tyre fitting', 'Mechanic in gloves fitting a wheel to a car', 'height' => 1000],
+        'tyres' => ['photo-1578844251758-2f71da64c96f', 'Tyre storage', 'Stacks of tyres in a tyre storage rack', 'height' => 1000],
+        'under-car' => ['photo-1702146713858-8e7d1cc29fe8', 'Under the car', 'Mechanic working under a raised car in a dim workshop', 'height' => 1000],
+        'volvo' => ['photo-1766918070462-20206f5610f6', 'Silver estate car', 'Silver Volvo V50 estate car parked on a street', 'height' => 998],
+        'workshop' => ['photo-1727893119356-1702fe921cf9', 'Workshop', 'Bright, clean workshop with a car on a lift', 'height' => 757],
+        'wrenches' => ['photo-1637640125496-31852f042a60', 'Spanners', 'Set of chrome spanners in a row', 'height' => 2250],
+        'team-1' => ['photo-1586447751596-6c2050a0d335', 'Markus Kraft', 'Portrait of a smiling man in a grey work shirt', 'faces', 'height' => 2239],
+        'team-2' => ['photo-1687462970787-61d953508926', 'Sabine Kraft', 'Portrait of a smiling woman in a workshop', 'faces', 'height' => 2250],
+        'team-3' => ['photo-1732395805034-e0bf859665e5', 'Deniz Yilmaz', 'Portrait of a smiling man in a blue uniform', 'faces', 'height' => 1000],
+        'team-4' => ['photo-1778077128777-ccb864dc3ec3', 'Werner Haas', 'Portrait of an older man with glasses, smiling', 'faces', 'height' => 1000],
+        'review-1' => ['photo-1504222490345-c075b6008014', 'Thomas', 'Man in a cap smiling', 'faces', 'height' => 1000],
+        'review-2' => ['photo-1628577478162-d4d00467c627', 'Elena', 'Person smiling in the driver\'s seat of a car', 'faces', 'height' => 1000],
+        'review-3' => ['photo-1640706277402-666588349146', 'Ralf', 'Man leaning on the bonnet of his car', 'faces', 'height' => 1761],
     ];
 
     private string $element;
@@ -1044,7 +1040,7 @@ class TorqueDemo extends AbstractDemo
      */
     protected function frame( string $key ) : string
     {
-        return $this->cropped( $key, 1200, 900, true, [600, 1200] );
+        return $this->cropped( $key, 1200, 900, [600, 1200] );
     }
 
 
@@ -1176,7 +1172,6 @@ class TorqueDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -1208,7 +1203,6 @@ SVG;
                 'kraft-autoservice-logo.svg',
                 'Kraft Autoservice logo',
                 'Red slanted parallelogram with a white K beside the bold uppercase KRAFT wordmark',
-                true,
             );
         }
 

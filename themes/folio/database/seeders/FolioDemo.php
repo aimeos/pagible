@@ -33,14 +33,14 @@ class FolioDemo extends AbstractDemo
         'zero-downtime-migrations' => 'How to change a 400 million row MySQL table without downtime: expand and contract, backfills in batches and safe cut-overs.',
     ];
 
-    /** @var array<string, array{0: string, 1: string, 2: string}> */
+    /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
-        'catalog' => ['photo-1544383835-bda2bc66a55d', 'Card catalog', 'Wooden library card catalog with many small labelled drawers'],
-        'code' => ['photo-1515879218367-8466d910aaa4', 'Python code', 'Colorful source code on a dark monitor'],
-        'glasses' => ['photo-1504639725590-34d0984388bd', 'Code and glasses', 'Glasses in front of two screens full of source code'],
-        'laptop' => ['photo-1555066931-4365d14bab8c', 'Laptop with code', 'Laptop with a dark code editor on a desk'],
-        'servers' => ['photo-1558494949-ef010cbdcc31', 'Server room', 'Rows of servers with blue status lights in a data centre'],
-        'terminal' => ['photo-1629654297299-c8506221ca97', 'Terminal', 'Terminal window with a sudo command on a black background'],
+        'catalog' => ['photo-1544383835-bda2bc66a55d', 'Card catalog', 'Wooden library card catalog with many small labelled drawers', 'height' => 1041],
+        'code' => ['photo-1515879218367-8466d910aaa4', 'Python code', 'Colorful source code on a dark monitor', 'height' => 1001],
+        'glasses' => ['photo-1504639725590-34d0984388bd', 'Code and glasses', 'Glasses in front of two screens full of source code', 'height' => 1125],
+        'laptop' => ['photo-1555066931-4365d14bab8c', 'Laptop with code', 'Laptop with a dark code editor on a desk', 'height' => 1000],
+        'servers' => ['photo-1558494949-ef010cbdcc31', 'Server room', 'Rows of servers with blue status lights in a data centre', 'height' => 842],
+        'terminal' => ['photo-1629654297299-c8506221ca97', 'Terminal', 'Terminal window with a sudo command on a black background', 'height' => 1125],
     ];
 
     private string $avatar;
@@ -219,7 +219,7 @@ MD ),
 </svg>
 SVG;
 
-            $this->avatar = $this->svgFile( $svg, 'lena-hartmann.svg', 'Lena Hartmann', 'Green circle with the white initials LH', true );
+            $this->avatar = $this->svgFile( $svg, 'lena-hartmann.svg', 'Lena Hartmann', 'Green circle with the white initials LH' );
         }
 
         return $this->avatar;

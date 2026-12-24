@@ -99,22 +99,24 @@ class DemoTest extends ThemeTestAbstract
     {
         $demo = new class( '', 'demo' ) extends DefaultDemo {
             protected const PHOTOS = [
-                'known' => ['photo-1', 'Known', 'Photo with size', 'size' => [1500, 1000]],
-                'unknown' => ['photo-2', 'Unknown', 'Photo without size'],
+                'one' => ['photo-1', 'One', 'First photo', 'height' => 1000],
+                'two' => ['photo-1', 'Two', ['en' => 'Second photo', 'de' => 'Zweites Foto'], 'height' => 1000],
             ];
 
             /** @return array<int, string> */
             public function photos(): array
             {
-                return [$this->img( 'known' ), $this->img( 'unknown' )];
+                return [$this->img( 'one' ), $this->img( 'two' ), $this->cropped( 'one', 800, 600 )];
             }
         };
 
-        [$known, $unknown] = array_map( fn( $id ) => File::findOrFail( $id ), $demo->photos() );
+        [$one, $two, $cropped] = array_map( fn( $id ) => File::findOrFail( $id ), $demo->photos() );
 
-        $this->assertSame( [1500, 1000], $known->meta->size ?? null );
-        $this->assertSame( [1500, 1000], $known->latest->data->meta->size ?? null );
-        $this->assertNull( $unknown->meta->size ?? null );
+        $this->assertSame( [1500, 1000], $one->meta->size ?? null );
+        $this->assertSame( [1500, 1000], $one->latest->data->meta->size ?? null );
+        $this->assertSame( ['en' => 'First photo'], (array) $one->description );
+        $this->assertSame( ['en' => 'Second photo', 'de' => 'Zweites Foto'], (array) $two->description );
+        $this->assertSame( [800, 600], $cropped->meta->size ?? null );
     }
 
 

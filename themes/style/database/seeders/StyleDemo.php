@@ -31,28 +31,24 @@ class StyleDemo extends AbstractDemo
         'visit' => 'Book a private Veyra fitting in Berlin, ask about sizing or alterations, and find boutique hours, delivery details, and contact information.',
     ];
 
-    /**
-     * Curated Unsplash photos used across the Veyra demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used across the Veyra demo */
     protected const PHOTOS = [
-        'atelier' => ['photo-1718184021018-d2158af6b321', 'Veyra cutting room', 'Tailor measuring and cutting dark cloth by hand on the atelier table'],
-        'coat' => ['photo-1613915617430-8ab0fd7c6baf', 'Veyra Orbit Coat', 'Monochrome editorial portrait of a model in a structured grey coat'],
-        'collection' => ['photo-1613909671501-f9678ffc1d33', 'Veyra Collection No. 08', 'Runway model presenting a pale layered look beneath a single spotlight'],
-        'detail' => ['photo-1745095037129-d266d5aa4b48', 'Veyra garment detail', 'Cloth pinned over a paper pattern while an atelier piece is developed'],
-        'dress' => ['photo-1743079701830-c4a45ddc11a1', 'Veyra Column Dress', 'Model wearing a long black dress against a weathered stone wall'],
-        'fabric' => ['photo-1534639077088-d702bcf685e7', 'Veyra cloth study', 'Rolls of pale natural cloth stored together in a textile workroom'],
-        'fitting' => ['photo-1629726343583-d9718b3e8f3f', 'Veyra private fitting', 'Atelier fitter reviewing a garment with measuring tape and pattern notes'],
-        'home' => ['photo-1580478491436-fd6a937acc9e', 'Veyra evening campaign', 'Model in a deep red jacket photographed inside a mirrored architectural space'],
-        'jacket' => ['photo-1614786269829-d24616faf56d', 'Veyra Fold Jacket', 'Model in precise black tailoring photographed against a neutral studio backdrop'],
-        'look-one' => ['photo-1590131222139-91ba5992e4ed', 'Veyra Look 01', 'Model wearing a sculptural black hat and monochrome evening look'],
-        'look-two' => ['photo-1657815929003-b97cc426cb3d', 'Veyra Look 02', 'Close view of fluid white tailoring moving across a dark runway'],
-        'pattern' => ['photo-1558303522-d7a2bdfdbd82', 'Veyra pattern archive', 'Dress form and line drawing prepared for a new atelier pattern'],
-        'portrait' => ['photo-1524504388940-b1c1722653e1', 'Mara Vey portrait', 'Portrait of the fictional Veyra founder and creative director'],
-        'rail' => ['photo-1558769132-cb1aea458c5e', 'Veyra boutique rail', 'A restrained rail of cream, camel, and black garments in a quiet boutique'],
-        'studio' => ['photo-1764298493231-59ae059cdc7e', 'Veyra studio', 'Cutter working over dark cloth on a long table inside a bright atelier'],
-        'wool' => ['photo-1675503861565-c5364a67356b', 'Undyed wool', 'Close view of mottled grey wool showing its natural fibre and tonal variation'],
+        'atelier' => ['photo-1718184021018-d2158af6b321', 'Veyra cutting room', 'Tailor measuring and cutting dark cloth by hand on the atelier table', 'height' => 1001],
+        'coat' => ['photo-1613915617430-8ab0fd7c6baf', 'Veyra Orbit Coat', 'Monochrome editorial portrait of a model in a structured grey coat', 'height' => 1875],
+        'collection' => ['photo-1613909671501-f9678ffc1d33', 'Veyra Collection No. 08', 'Runway model presenting a pale layered look beneath a single spotlight', 'height' => 2265],
+        'detail' => ['photo-1745095037129-d266d5aa4b48', 'Veyra garment detail', 'Cloth pinned over a paper pattern while an atelier piece is developed', 'height' => 1001],
+        'dress' => ['photo-1743079701830-c4a45ddc11a1', 'Veyra Column Dress', 'Model wearing a long black dress against a weathered stone wall', 'height' => 1875],
+        'fabric' => ['photo-1534639077088-d702bcf685e7', 'Veyra cloth study', 'Rolls of pale natural cloth stored together in a textile workroom', 'height' => 1874],
+        'fitting' => ['photo-1629726343583-d9718b3e8f3f', 'Veyra private fitting', 'Atelier fitter reviewing a garment with measuring tape and pattern notes', 'height' => 2250],
+        'home' => ['photo-1580478491436-fd6a937acc9e', 'Veyra evening campaign', 'Model in a deep red jacket photographed inside a mirrored architectural space', 'height' => 2265],
+        'jacket' => ['photo-1614786269829-d24616faf56d', 'Veyra Fold Jacket', 'Model in precise black tailoring photographed against a neutral studio backdrop', 'height' => 2000],
+        'look-one' => ['photo-1590131222139-91ba5992e4ed', 'Veyra Look 01', 'Model wearing a sculptural black hat and monochrome evening look', 'height' => 1000],
+        'look-two' => ['photo-1657815929003-b97cc426cb3d', 'Veyra Look 02', 'Close view of fluid white tailoring moving across a dark runway', 'height' => 2135],
+        'pattern' => ['photo-1558303522-d7a2bdfdbd82', 'Veyra pattern archive', 'Dress form and line drawing prepared for a new atelier pattern', 'height' => 1875],
+        'portrait' => ['photo-1524504388940-b1c1722653e1', 'Mara Vey portrait', 'Portrait of the fictional Veyra founder and creative director', 'height' => 2250],
+        'rail' => ['photo-1558769132-cb1aea458c5e', 'Veyra boutique rail', 'A restrained rail of cream, camel, and black garments in a quiet boutique', 'height' => 1125],
+        'studio' => ['photo-1764298493231-59ae059cdc7e', 'Veyra studio', 'Cutter working over dark cloth on a long table inside a bright atelier', 'height' => 2250],
+        'wool' => ['photo-1675503861565-c5364a67356b', 'Undyed wool', 'Close view of mottled grey wool showing its natural fibre and tonal variation', 'height' => 1125],
     ];
 
     private string $element;
@@ -752,7 +748,6 @@ SVG;
                 'veyra-logo.svg',
                 'Veyra logo',
                 'Veyra wordmark with an open V monogram',
-                true,
             );
         }
 
@@ -807,7 +802,7 @@ SVG;
      */
     protected function portraitImg( string $key ) : string
     {
-        return $this->cropped( $key, 1200, 1800, true );
+        return $this->cropped( $key, 1200, 1800 );
     }
 
 
@@ -819,7 +814,7 @@ SVG;
      */
     protected function priceImg( string $key ) : string
     {
-        return $this->cropped( $key, 1500, 1000, true );
+        return $this->cropped( $key, 1500, 1000 );
     }
 
 
@@ -831,6 +826,6 @@ SVG;
      */
     protected function slideImg( string $key ) : string
     {
-        return $this->cropped( $key, 1500, 750, true );
+        return $this->cropped( $key, 1500, 750 );
     }
 }

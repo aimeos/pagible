@@ -37,50 +37,46 @@ class BrewDemo extends AbstractDemo
         'wholesale' => 'Wholesale coffee for cafés, restaurants and offices in Saxony: freshly roasted beans, barista training and equipment support.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the café demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the café demo */
     protected const PHOTOS = [
-        'avocado-toast' => ['photo-1631311915775-e8f4250a7d4e', 'Avocado on rye', 'Avocado toast on dark rye bread served on a plate'],
-        'baker' => ['photo-1620039423059-58fe9a0ca20a', 'Baker', 'Woman serving fresh pastries at the bakery counter'],
-        'barista-2' => ['photo-1569683236049-bc137196a02a', 'Roaster', 'Young man in a leather apron standing in a café'],
-        'barista-3' => ['photo-1599000117587-9f2f56878366', 'Barista', 'Barista with curly black hair holding a milk pitcher'],
-        'barista-5' => ['photo-1736901217577-8438e562922c', 'Café manager', 'Man with glasses and a moustache in a café'],
-        'barista-machine' => ['photo-1595928642569-a3a948004535', 'At the machine', 'Barista pulling a shot on a chrome espresso machine'],
-        'barista-team' => ['photo-1753351052046-8c6818304a4f', 'Our team', 'Group of baristas laughing together behind the counter'],
-        'beans' => ['photo-1447933601403-0c6688de566e', 'Roasted beans', 'Close-up of freshly roasted dark brown coffee beans'],
-        'beans-3' => ['photo-1580933073521-dc49ac0d4e6a', 'Coffee beans', 'Roasted coffee beans scattered on a light surface'],
-        'bag-shelf' => ['photo-1562186971-736d2e3ae153', 'Retail shelf', 'Bags of coffee lined up on a wooden shelf'],
-        'cinnamon-buns' => ['photo-1686207855146-c3ffe2166d40', 'Cardamom buns', 'Freshly baked twisted buns on a tray'],
-        'coffee-cart' => ['photo-1776604198818-7b6a90e40a81', 'Coffee van', 'Green coffee van serving drinks at an outdoor event'],
-        'coffee-cart-2' => ['photo-1778313119675-2fecda5a377f', 'Coffee cart', 'Mobile coffee cart set up outdoors'],
-        'coffee-cherries' => ['photo-1788276363214-7dd2432c806c', 'Coffee cherries', 'Ripe red coffee cherries on the branch'],
-        'coffee-sacks' => ['photo-1565273975921-c884f2b703df', 'Green coffee sacks', 'Jute sacks of green coffee stacked in a warehouse'],
-        'croissants' => ['photo-1555507036-ab1f4038808a', 'Croissants', 'Golden butter croissants on a wooden board'],
-        'croissants-2' => ['photo-1623334044303-241021148842', 'Fresh croissants', 'Freshly baked croissants on a baking tray'],
-        'cupping' => ['photo-1558996260-4bac67dbd110', 'Cupping', 'Rows of cupping bowls with ground coffee on a table'],
-        'espresso-machine' => ['photo-1461988366670-48e401bafb0a', 'Espresso machine', 'Espresso machine group head extracting into a cup'],
-        'espresso-shot' => ['photo-1736813132132-7cd457c12ea6', 'Espresso', 'Espresso pouring from a portafilter into a glass'],
-        'farm-harvest' => ['photo-1772228616071-aa344913b93e', 'Harvest', 'Freshly harvested coffee cherries in a basket'],
-        'flat-white' => ['photo-1531441802565-2948024f1b22', 'Flat white', 'Flat white with latte art seen from above'],
-        'green-beans' => ['photo-1703646619157-eb553d16d402', 'Green coffee', 'Unroasted green coffee beans'],
-        'iced-coffee' => ['photo-1461023058943-07fcbe16d735', 'Iced coffee', 'Iced coffee in a glass with a straw'],
-        'interior-1' => ['photo-1600093463592-8e36ae95ef56', 'Garden room', 'Bright café room with plants and wooden tables'],
-        'latte-art' => ['photo-1512568400610-62da28bc8a13', 'Latte art', 'Latte with a rosetta pattern on a bed of coffee beans'],
-        'latte-art-2' => ['photo-1529892485617-25f63cd7b1e9', 'Four lattes', 'Four lattes with different latte art patterns'],
-        'latte-pour' => ['photo-1541167760496-1628856ab772', 'Pouring a latte', 'Milk being poured into a latte to create latte art'],
-        'pour-over' => ['photo-1442512595331-e89e73853f31', 'Pour-over', 'Hot water poured from a gooseneck kettle into a pour-over dripper'],
-        'roaster' => ['photo-1741994042855-48baa6a524b6', 'Coffee roaster', 'Drum coffee roaster with beans cooling in the tray'],
-        'roaster-2' => ['photo-1511537190424-bbbab87ac5eb', 'Roasting', 'Freshly roasted beans in the cooling tray of a roaster'],
-        'sourdough' => ['photo-1549413468-cd78edb7e75c', 'Sourdough', 'Rustic sourdough loaves on a wooden table'],
-        'sourdough-2' => ['photo-1590301157172-7ba48dd1c2b2', 'Sourdough loaf', 'Sliced sourdough loaf with an open crumb'],
-        'storefront' => ['photo-1559925393-8be0ec4767c8', 'Street café', 'Café front with tables on the pavement and a chalkboard'],
-        'tea' => ['photo-1544483827-d15c3e6cabc2', 'Tea', 'Cup of tea on a wooden table'],
-        'terrace' => ['photo-1759050475187-674550fa911e', 'Terrace', 'Outdoor café terrace with tables in the sun'],
-        'terrace-2' => ['photo-1779678484442-3c32f3a7b629', 'Summer terrace', 'Café terrace with chairs and plants'],
-        'window-seat' => ['photo-1774979517595-87ba8a988d1b', 'Window seat', 'Guest sitting at a warm-lit window bar'],
+        'avocado-toast' => ['photo-1631311915775-e8f4250a7d4e', 'Avocado on rye', 'Avocado toast on dark rye bread served on a plate', 'height' => 2093],
+        'baker' => ['photo-1620039423059-58fe9a0ca20a', 'Baker', 'Woman serving fresh pastries at the bakery counter', 'height' => 2333],
+        'barista-2' => ['photo-1569683236049-bc137196a02a', 'Roaster', 'Young man in a leather apron standing in a café', 'height' => 2250],
+        'barista-3' => ['photo-1599000117587-9f2f56878366', 'Barista', 'Barista with curly black hair holding a milk pitcher', 'height' => 2250],
+        'barista-5' => ['photo-1736901217577-8438e562922c', 'Café manager', 'Man with glasses and a moustache in a café', 'height' => 2250],
+        'barista-machine' => ['photo-1595928642569-a3a948004535', 'At the machine', 'Barista pulling a shot on a chrome espresso machine', 'height' => 1518],
+        'barista-team' => ['photo-1753351052046-8c6818304a4f', 'Our team', 'Group of baristas laughing together behind the counter', 'height' => 844],
+        'beans' => ['photo-1447933601403-0c6688de566e', 'Roasted beans', 'Close-up of freshly roasted dark brown coffee beans', 'height' => 1144],
+        'beans-3' => ['photo-1580933073521-dc49ac0d4e6a', 'Coffee beans', 'Roasted coffee beans scattered on a light surface', 'height' => 1001],
+        'bag-shelf' => ['photo-1562186971-736d2e3ae153', 'Retail shelf', 'Bags of coffee lined up on a wooden shelf', 'height' => 1000],
+        'cinnamon-buns' => ['photo-1686207855146-c3ffe2166d40', 'Cardamom buns', 'Freshly baked twisted buns on a tray', 'height' => 2250],
+        'coffee-cart' => ['photo-1776604198818-7b6a90e40a81', 'Coffee van', 'Green coffee van serving drinks at an outdoor event', 'height' => 1478],
+        'coffee-cart-2' => ['photo-1778313119675-2fecda5a377f', 'Coffee cart', 'Mobile coffee cart set up outdoors', 'height' => 2665],
+        'coffee-cherries' => ['photo-1788276363214-7dd2432c806c', 'Coffee cherries', 'Ripe red coffee cherries on the branch', 'height' => 1000],
+        'coffee-sacks' => ['photo-1565273975921-c884f2b703df', 'Green coffee sacks', 'Jute sacks of green coffee stacked in a warehouse', 'height' => 1000],
+        'croissants' => ['photo-1555507036-ab1f4038808a', 'Croissants', 'Golden butter croissants on a wooden board', 'height' => 1200],
+        'croissants-2' => ['photo-1623334044303-241021148842', 'Fresh croissants', 'Freshly baked croissants on a baking tray', 'height' => 1000],
+        'cupping' => ['photo-1558996260-4bac67dbd110', 'Cupping', 'Rows of cupping bowls with ground coffee on a table', 'height' => 1000],
+        'espresso-machine' => ['photo-1461988366670-48e401bafb0a', 'Espresso machine', 'Espresso machine group head extracting into a cup', 'height' => 998],
+        'espresso-shot' => ['photo-1736813132132-7cd457c12ea6', 'Espresso', 'Espresso pouring from a portafilter into a glass', 'height' => 2250],
+        'farm-harvest' => ['photo-1772228616071-aa344913b93e', 'Harvest', 'Freshly harvested coffee cherries in a basket', 'height' => 1000],
+        'flat-white' => ['photo-1531441802565-2948024f1b22', 'Flat white', 'Flat white with latte art seen from above', 'height' => 1000],
+        'green-beans' => ['photo-1703646619157-eb553d16d402', 'Green coffee', 'Unroasted green coffee beans', 'height' => 844],
+        'iced-coffee' => ['photo-1461023058943-07fcbe16d735', 'Iced coffee', 'Iced coffee in a glass with a straw', 'height' => 1001],
+        'interior-1' => ['photo-1600093463592-8e36ae95ef56', 'Garden room', 'Bright café room with plants and wooden tables', 'height' => 1000],
+        'latte-art' => ['photo-1512568400610-62da28bc8a13', 'Latte art', 'Latte with a rosetta pattern on a bed of coffee beans', 'height' => 2250],
+        'latte-art-2' => ['photo-1529892485617-25f63cd7b1e9', 'Four lattes', 'Four lattes with different latte art patterns', 'height' => 2250],
+        'latte-pour' => ['photo-1541167760496-1628856ab772', 'Pouring a latte', 'Milk being poured into a latte to create latte art', 'height' => 839],
+        'pour-over' => ['photo-1442512595331-e89e73853f31', 'Pour-over', 'Hot water poured from a gooseneck kettle into a pour-over dripper', 'height' => 1000],
+        'roaster' => ['photo-1741994042855-48baa6a524b6', 'Coffee roaster', 'Drum coffee roaster with beans cooling in the tray', 'height' => 2250],
+        'roaster-2' => ['photo-1511537190424-bbbab87ac5eb', 'Roasting', 'Freshly roasted beans in the cooling tray of a roaster', 'height' => 1001],
+        'sourdough' => ['photo-1549413468-cd78edb7e75c', 'Sourdough', 'Rustic sourdough loaves on a wooden table', 'height' => 2250],
+        'sourdough-2' => ['photo-1590301157172-7ba48dd1c2b2', 'Sourdough loaf', 'Sliced sourdough loaf with an open crumb', 'height' => 2000],
+        'storefront' => ['photo-1559925393-8be0ec4767c8', 'Street café', 'Café front with tables on the pavement and a chalkboard', 'height' => 1000],
+        'tea' => ['photo-1544483827-d15c3e6cabc2', 'Tea', 'Cup of tea on a wooden table', 'height' => 1000],
+        'terrace' => ['photo-1759050475187-674550fa911e', 'Terrace', 'Outdoor café terrace with tables in the sun', 'height' => 1000],
+        'terrace-2' => ['photo-1779678484442-3c32f3a7b629', 'Summer terrace', 'Café terrace with chairs and plants', 'height' => 2250],
+        'window-seat' => ['photo-1774979517595-87ba8a988d1b', 'Window seat', 'Guest sitting at a warm-lit window bar', 'height' => 2250],
     ];
 
     private string $element;
@@ -908,7 +904,7 @@ class BrewDemo extends AbstractDemo
      */
     protected function arch( string $key ) : string
     {
-        return $this->cropped( $key, 960, 1200, true, [480, 960] );
+        return $this->cropped( $key, 960, 1200, [480, 960] );
     }
 
 
@@ -1127,7 +1123,6 @@ class BrewDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Roast brown line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -1193,7 +1188,6 @@ SVG;
                 'tamper-crumb-logo.svg',
                 'Tamper & Crumb logo',
                 'Round espresso brown badge with a cream coffee bean beside the Tamper & Crumb wordmark',
-                true,
             );
         }
 

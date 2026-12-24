@@ -42,36 +42,32 @@ class MedicalDemo extends AbstractDemo
         'treatments' => 'Prevention, fillings, crowns, implants, clear aligners, children\'s dentistry, whitening and emergencies at Lindenhof Dental in Freiburg.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the dental practice demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the dental practice demo */
     protected const PHOTOS = [
-        'aligners' => ['photo-1564420228450-d9a5bc8d6565', 'Clear aligners', 'Hand holding a transparent aligner tray'],
-        'boy-chair' => ['photo-1653508310895-62141575a3a9', 'Child in the dental chair', 'Smiling boy sitting in a dental chair'],
-        'boy-exam' => ['photo-1758205307836-0829c799890b', 'Child check-up', 'Dentist examining the teeth of a young boy'],
-        'brushes' => ['photo-1607613009820-a29f7bb81c04', 'Toothbrushes', 'Bamboo toothbrushes standing in a glass jar'],
-        'chair' => ['photo-1643660526741-094639fbe53a', 'Treatment room', 'Modern dental chair in a bright treatment room'],
-        'chair-window' => ['photo-1728342057953-94bfad8f0e7e', 'Treatment room with a view', 'Dental chair next to a large window'],
-        'checkup' => ['photo-1681939282781-341ac4f61996', 'Check-up', 'Woman lying in a dental chair during a check-up'],
-        'consult' => ['photo-1777331903190-341a3dd0441b', 'Consultation', 'Dentist talking with a patient in a modern treatment room'],
-        'dentist' => ['photo-1657470179447-0f5aa16daa91', 'Dentist at work', 'Dentist with mask and loupes treating a patient'],
-        'girl-brush' => ['photo-1609840113564-ab4aba4956c4', 'Brushing teeth', 'Girl brushing her teeth and smiling'],
-        'implant' => ['photo-1593022356769-11f762e25ed9', 'Implant model', 'Model of a jaw with a dental implant and crown'],
-        'office' => ['photo-1629909613654-28e377c37b09', 'Our practice', 'Bright dental practice with a treatment chair and lamp'],
-        'procedure' => ['photo-1588776814546-daab30f310ce', 'Treatment', 'Two dentists treating a patient together'],
-        'smile' => ['photo-1617812191081-2a24e3f30e45', 'Bright smile', 'Smiling woman with bright teeth'],
-        'smile-man' => ['photo-1489278353717-f64c6ee8a4d2', 'Smiling patient', 'Portrait of a smiling young man'],
-        'smile-woman' => ['photo-1494790108377-be9c29b29330', 'Smiling patient', 'Portrait of a smiling young woman'],
-        'team-anna' => ['photo-1594824476967-48c8b964273f', 'Dr. Anna Lindner', 'Dentist in teal scrubs smiling with crossed arms'],
-        'team-felix' => ['photo-1622253692010-333f2da6031d', 'Felix Brandt', 'Dental hygienist in blue scrubs'],
-        'team-jonas' => ['photo-1612349317150-e413f6a5b16d', 'Dr. Jonas Weber', 'Dentist in a white coat smiling'],
-        'team-mira' => ['photo-1659353888906-adb3e0041693', 'Dr. Mira Hofmann', 'Dentist in a white coat in front of a red wall'],
-        'team-talk' => ['photo-1758691463203-cce9d415b2b5', 'Our team', 'Two doctors in white coats discussing a treatment plan on a tablet'],
-        'tools' => ['photo-1606811856475-5e6fcdc6e509', 'Instruments', 'Sterile dental instruments on a tray'],
-        'waiting' => ['photo-1629909614456-6b1c5c94cecc', 'Waiting room', 'Waiting room with teal sofas and plants'],
-        'xray' => ['photo-1588776814546-1ffcf47267a5', 'Digital X-ray', 'Dentist looking at an X-ray image on a screen'],
+        'aligners' => ['photo-1564420228450-d9a5bc8d6565', 'Clear aligners', 'Hand holding a transparent aligner tray', 'height' => 1071],
+        'boy-chair' => ['photo-1653508310895-62141575a3a9', 'Child in the dental chair', 'Smiling boy sitting in a dental chair', 'height' => 1000],
+        'boy-exam' => ['photo-1758205307836-0829c799890b', 'Child check-up', 'Dentist examining the teeth of a young boy', 'height' => 998],
+        'brushes' => ['photo-1607613009820-a29f7bb81c04', 'Toothbrushes', 'Bamboo toothbrushes standing in a glass jar', 'height' => 1500],
+        'chair' => ['photo-1643660526741-094639fbe53a', 'Treatment room', 'Modern dental chair in a bright treatment room', 'height' => 1000],
+        'chair-window' => ['photo-1728342057953-94bfad8f0e7e', 'Treatment room with a view', 'Dental chair next to a large window', 'height' => 2250],
+        'checkup' => ['photo-1681939282781-341ac4f61996', 'Check-up', 'Woman lying in a dental chair during a check-up', 'height' => 1000],
+        'consult' => ['photo-1777331903190-341a3dd0441b', 'Consultation', 'Dentist talking with a patient in a modern treatment room', 'height' => 1125],
+        'dentist' => ['photo-1657470179447-0f5aa16daa91', 'Dentist at work', 'Dentist with mask and loupes treating a patient', 'height' => 2250],
+        'girl-brush' => ['photo-1609840113564-ab4aba4956c4', 'Brushing teeth', 'Girl brushing her teeth and smiling', 'height' => 1000],
+        'implant' => ['photo-1593022356769-11f762e25ed9', 'Implant model', 'Model of a jaw with a dental implant and crown', 'height' => 1000],
+        'office' => ['photo-1629909613654-28e377c37b09', 'Our practice', 'Bright dental practice with a treatment chair and lamp', 'height' => 1003],
+        'procedure' => ['photo-1588776814546-daab30f310ce', 'Treatment', 'Two dentists treating a patient together', 'height' => 2250],
+        'smile' => ['photo-1617812191081-2a24e3f30e45', 'Bright smile', 'Smiling woman with bright teeth', 'height' => 2250],
+        'smile-man' => ['photo-1489278353717-f64c6ee8a4d2', 'Smiling patient', 'Portrait of a smiling young man', 'height' => 1000],
+        'smile-woman' => ['photo-1494790108377-be9c29b29330', 'Smiling patient', 'Portrait of a smiling young woman', 'height' => 2250],
+        'team-anna' => ['photo-1594824476967-48c8b964273f', 'Dr. Anna Lindner', 'Dentist in teal scrubs smiling with crossed arms', 'height' => 2250],
+        'team-felix' => ['photo-1622253692010-333f2da6031d', 'Felix Brandt', 'Dental hygienist in blue scrubs', 'height' => 1875],
+        'team-jonas' => ['photo-1612349317150-e413f6a5b16d', 'Dr. Jonas Weber', 'Dentist in a white coat smiling', 'height' => 1000],
+        'team-mira' => ['photo-1659353888906-adb3e0041693', 'Dr. Mira Hofmann', 'Dentist in a white coat in front of a red wall', 'height' => 1000],
+        'team-talk' => ['photo-1758691463203-cce9d415b2b5', 'Our team', 'Two doctors in white coats discussing a treatment plan on a tablet', 'height' => 844],
+        'tools' => ['photo-1606811856475-5e6fcdc6e509', 'Instruments', 'Sterile dental instruments on a tray', 'height' => 2000],
+        'waiting' => ['photo-1629909614456-6b1c5c94cecc', 'Waiting room', 'Waiting room with teal sofas and plants', 'height' => 973],
+        'xray' => ['photo-1588776814546-1ffcf47267a5', 'Digital X-ray', 'Dentist looking at an X-ray image on a screen', 'height' => 1000],
     ];
 
     private string $element;
@@ -630,7 +626,6 @@ class MedicalDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Teal line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -792,7 +787,6 @@ SVG;
                 'lindenhof-logo.svg',
                 'Lindenhof Dental logo',
                 'Teal rounded square with a white tooth and a mint plus beside the Lindenhof wordmark',
-                true,
             );
         }
 

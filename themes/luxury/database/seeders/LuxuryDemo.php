@@ -33,27 +33,23 @@ class LuxuryDemo extends AbstractDemo
         'reserve' => 'Request an Avelune stay, treatment programme, private retreat, or celebration and receive a considered itinerary from the reservations team.',
     ];
 
-    /**
-     * Curated Unsplash photos used across the Avelune demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used across the Avelune demo */
     protected const PHOTOS = [
-        'bath' => ['photo-1600566753086-00f18fb6b3ea', 'Avelune stone bath', 'Quiet stone bathroom with warm natural light and a deep soaking bath'],
-        'chef' => ['photo-1577219491135-ce391730fb2c', 'Avelune kitchen', 'Chef preparing the evening menu in a calm professional kitchen'],
-        'coast' => ['photo-1507525428034-b723cf961d3e', 'Mallorca cove', 'Clear blue water meeting a quiet pale-sand cove'],
-        'forest' => ['photo-1441974231531-c6227db76b6e', 'Pine woodland', 'Sunlight filtering through a quiet woodland path near the retreat'],
-        'garden' => ['photo-1416879595882-3373a0480b5b', 'Avelune kitchen garden', 'Lush kitchen garden planted with herbs and seasonal vegetables'],
-        'home' => ['photo-1566073771259-6a8506099945', 'Avelune Retreat', 'Boutique limestone retreat surrounded by palms and Mediterranean planting'],
-        'massage' => ['photo-1540555700478-4be289fbecef', 'Restorative treatment', 'Peaceful spa treatment room prepared for a restorative massage'],
-        'plate' => ['photo-1414235077428-338989a2e8c0', 'Seasonal Avelune plate', 'Carefully composed seasonal dish served on handmade ceramic tableware'],
-        'pool' => ['photo-1571896349842-33c89424de2d', 'Avelune pool', 'Long outdoor pool beside a quiet Mediterranean hotel terrace'],
-        'spa' => ['photo-1544161515-4ab6ce6db874', 'Avelune bath house', 'Warm spa interior with towels, natural materials, and soft candlelight'],
-        'suite' => ['photo-1611892440504-42a792e24d32', 'Avelune suite', 'Refined hotel suite with linen bedding, natural wood, and warm neutral tones'],
-        'tea' => ['photo-1544787219-7f47ccb76574', 'Herbal infusion', 'Fresh herbal infusion served in a simple ceramic cup'],
-        'terrace' => ['photo-1600607687939-ce8a6c25118c', 'Private suite terrace', 'Sheltered terrace opening from a refined contemporary interior'],
-        'walk' => ['photo-1551632811-561732d1e306', 'Tramuntana walk', 'Walker following a mountain path through a dramatic Mediterranean landscape'],
-        'yoga' => ['photo-1506126613408-eca07ce68773', 'Morning movement', 'Quiet morning yoga practice in soft natural light'],
+        'bath' => ['photo-1600566753086-00f18fb6b3ea', 'Avelune stone bath', 'Quiet stone bathroom with warm natural light and a deep soaking bath', 'height' => 1000],
+        'chef' => ['photo-1577219491135-ce391730fb2c', 'Avelune kitchen', 'Chef preparing the evening menu in a calm professional kitchen', 'height' => 2309],
+        'coast' => ['photo-1507525428034-b723cf961d3e', 'Mallorca cove', 'Clear blue water meeting a quiet pale-sand cove', 'height' => 997],
+        'forest' => ['photo-1441974231531-c6227db76b6e', 'Pine woodland', 'Sunlight filtering through a quiet woodland path near the retreat', 'height' => 999],
+        'garden' => ['photo-1416879595882-3373a0480b5b', 'Avelune kitchen garden', 'Lush kitchen garden planted with herbs and seasonal vegetables', 'height' => 1000],
+        'home' => ['photo-1566073771259-6a8506099945', 'Avelune Retreat', 'Boutique limestone retreat surrounded by palms and Mediterranean planting', 'height' => 1000],
+        'massage' => ['photo-1540555700478-4be289fbecef', 'Restorative treatment', 'Peaceful spa treatment room prepared for a restorative massage', 'height' => 1000],
+        'plate' => ['photo-1414235077428-338989a2e8c0', 'Seasonal Avelune plate', 'Carefully composed seasonal dish served on handmade ceramic tableware', 'height' => 1000],
+        'pool' => ['photo-1571896349842-33c89424de2d', 'Avelune pool', 'Long outdoor pool beside a quiet Mediterranean hotel terrace', 'height' => 1500],
+        'spa' => ['photo-1544161515-4ab6ce6db874', 'Avelune bath house', 'Warm spa interior with towels, natural materials, and soft candlelight', 'height' => 1000],
+        'suite' => ['photo-1611892440504-42a792e24d32', 'Avelune suite', 'Refined hotel suite with linen bedding, natural wood, and warm neutral tones', 'height' => 1000],
+        'tea' => ['photo-1544787219-7f47ccb76574', 'Herbal infusion', 'Fresh herbal infusion served in a simple ceramic cup', 'height' => 2070],
+        'terrace' => ['photo-1600607687939-ce8a6c25118c', 'Private suite terrace', 'Sheltered terrace opening from a refined contemporary interior', 'height' => 1020],
+        'walk' => ['photo-1551632811-561732d1e306', 'Tramuntana walk', 'Walker following a mountain path through a dramatic Mediterranean landscape', 'height' => 1001],
+        'yoga' => ['photo-1506126613408-eca07ce68773', 'Morning movement', 'Quiet morning yoga practice in soft natural light', 'height' => 1744],
     ];
 
     private string $element;
@@ -801,7 +797,6 @@ SVG;
                 'avelune-logo.svg',
                 'Avelune Retreat logo',
                 'Avelune wordmark with a gold crescent above a fine horizon line',
-                true,
             );
         }
 
@@ -851,7 +846,7 @@ SVG;
      */
     protected function priceImg( string $key ) : string
     {
-        return $this->cropped( $key, 1500, 1000, true );
+        return $this->cropped( $key, 1500, 1000 );
     }
 
 
@@ -860,6 +855,6 @@ SVG;
      */
     protected function slideImg( string $key ) : string
     {
-        return $this->cropped( $key, 1500, 750, true );
+        return $this->cropped( $key, 1500, 750 );
     }
 }

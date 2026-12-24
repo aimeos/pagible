@@ -26,27 +26,23 @@ class GlassDemo extends AbstractDemo
         'one-revenue-number-for-finance-and-product' => 'Connect finance-approved revenue with product signals so teams can explain changes without creating competing versions of the number.',
     ];
 
-    /**
-     * Curated Unsplash photos used across the Glass demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used across the Glass demo */
     protected const PHOTOS = [
-        'audit' => ['photo-1454165804606-c3d57bc86b40', 'Change audit', 'Workspace with charts and notes for reviewing metric changes'],
-        'approval' => ['photo-1551836022-d5d88e9218df', 'Metric approval', 'Analytics owner reviewing an approved metric record'],
-        'board' => ['photo-1551434678-e076c223a692', 'Planning session', 'Team reviewing analytics priorities on a glass wall'],
-        'changes' => ['photo-1556075798-4825dfaaf498', 'Metric change history', 'Version history review for governed metric changes'],
-        'city' => ['photo-1494526585095-c41746248156', 'Market model', 'City grid at dusk representing market coverage'],
-        'cloud' => ['photo-1451187580459-43490279c0fa', 'Cloud network', 'Global network of connected analytics systems'],
-        'control' => ['photo-1504384308090-c894fdcc538d', 'Operations dashboard', 'Analytics dashboard with live business metrics'],
-        'contract' => ['photo-1450101499163-c8848c66ca85', 'Metric contract desk', 'Business documents and charts used to define governed metrics'],
-        'data' => ['photo-1551288049-bebda4e38f71', 'Metric workspace', 'Data workspace with dashboards and charts'],
-        'finance' => ['photo-1460925895917-afdab827c52f', 'Revenue dashboard', 'Laptop showing revenue and performance charts'],
-        'infra' => ['photo-1558494949-ef010cbdcc31', 'Cloud infrastructure', 'Server infrastructure for real-time analytics'],
-        'meeting' => ['photo-1521737711867-e3b97375f902', 'Executive review', 'Business team reviewing quarterly metrics'],
-        'owner' => ['photo-1552664730-d307ca884978', 'Metric owner review', 'Team reviewing ownership decisions in a planning session'],
-        'pipeline' => ['photo-1516321318423-f06f85e504b3', 'Data pipeline', 'Modern workspace with connected screens'],
-        'security' => ['photo-1563986768609-322da13575f3', 'Access control review', 'Security controls for private analytics workspaces'],
+        'audit' => ['photo-1454165804606-c3d57bc86b40', 'Change audit', 'Workspace with charts and notes for reviewing metric changes', 'height' => 1001],
+        'approval' => ['photo-1551836022-d5d88e9218df', 'Metric approval', 'Analytics owner reviewing an approved metric record', 'height' => 1000],
+        'board' => ['photo-1551434678-e076c223a692', 'Planning session', 'Team reviewing analytics priorities on a glass wall', 'height' => 1000],
+        'changes' => ['photo-1556075798-4825dfaaf498', 'Metric change history', 'Version history review for governed metric changes', 'height' => 994],
+        'city' => ['photo-1494526585095-c41746248156', 'Market model', 'City grid at dusk representing market coverage', 'height' => 1001],
+        'cloud' => ['photo-1451187580459-43490279c0fa', 'Cloud network', 'Global network of connected analytics systems', 'height' => 998],
+        'control' => ['photo-1504384308090-c894fdcc538d', 'Operations dashboard', 'Analytics dashboard with live business metrics', 'height' => 1000],
+        'contract' => ['photo-1450101499163-c8848c66ca85', 'Metric contract desk', 'Business documents and charts used to define governed metrics', 'height' => 1001],
+        'data' => ['photo-1551288049-bebda4e38f71', 'Metric workspace', 'Data workspace with dashboards and charts', 'height' => 1000],
+        'finance' => ['photo-1460925895917-afdab827c52f', 'Revenue dashboard', 'Laptop showing revenue and performance charts', 'height' => 1068],
+        'infra' => ['photo-1558494949-ef010cbdcc31', 'Cloud infrastructure', 'Server infrastructure for real-time analytics', 'height' => 842],
+        'meeting' => ['photo-1521737711867-e3b97375f902', 'Executive review', 'Business team reviewing quarterly metrics', 'height' => 2249],
+        'owner' => ['photo-1552664730-d307ca884978', 'Metric owner review', 'Team reviewing ownership decisions in a planning session', 'height' => 1000],
+        'pipeline' => ['photo-1516321318423-f06f85e504b3', 'Data pipeline', 'Modern workspace with connected screens', 'height' => 1000],
+        'security' => ['photo-1563986768609-322da13575f3', 'Access control review', 'Security controls for private analytics workspaces', 'height' => 1000],
     ];
 
     private string $briefFile;

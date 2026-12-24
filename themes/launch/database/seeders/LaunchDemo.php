@@ -37,28 +37,24 @@ class LaunchDemo extends AbstractDemo
         'welcome' => 'Your Relay plan is active. Here is how to set up your first monitors, alerts and status page.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the SaaS demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string, 3?: string}>
-     */
+    /** Curated Unsplash photos used by the SaaS demo */
     protected const PHOTOS = [
-        'dashboard' => ['photo-1551288049-bebda4e38f71', 'Monitoring dashboard', 'A laptop showing dashboards with charts and key metrics'],
-        'meeting' => ['photo-1521737711867-e3b97375f902', 'Incident review', 'A team discussing around a wooden table with laptops and notebooks'],
-        'office' => ['photo-1497366754035-f200968a6e72', 'Relay office', 'A bright office with a long table, glass meeting rooms and plants'],
-        'planning' => ['photo-1552664730-d307ca884978', 'Planning session', 'A team planning in front of a wall of sticky notes'],
-        'servers' => ['photo-1558494949-ef010cbdcc31', 'Server room', 'Rows of servers with blue status lights in a data centre'],
-        'workspace' => ['photo-1516321318423-f06f85e504b3', 'Engineering workspace', 'A modern workspace with connected screens and a laptop'],
-        'person-1' => ['photo-1580489944761-15a19d654956', 'Maya Okafor', 'Portrait of a smiling woman with dark hair in a bun', 'faces'],
-        'person-2' => ['photo-1507003211169-0a1dd7228f2d', 'Daniel Brooks', 'Portrait of a smiling man with short dark hair and a beard', 'faces'],
-        'person-3' => ['photo-1494790108377-be9c29b29330', 'Sofia Lindqvist', 'Portrait of a smiling woman with long curly hair', 'faces'],
-        'person-4' => ['photo-1500648767791-00dcc994a43e', 'Arjun Mehta', 'Portrait of a man with short hair and a light beard', 'faces'],
-        'person-5' => ['photo-1438761681033-6461ffad8d80', 'Lea Fischer', 'Portrait of a woman with brown hair in front of a light wall', 'faces'],
-        'person-6' => ['photo-1472099645785-5658abf4ff4e', 'Tom Walsh', 'Portrait of a smiling man in a suit jacket', 'faces'],
-        'team-1' => ['photo-1534528741775-53994a69daeb', 'Nora Castillo', 'Portrait of a woman with dark hair looking into the camera', 'faces'],
-        'team-2' => ['photo-1506794778202-cad84cf45f1d', 'Felix Wagner', 'Portrait of a man with dark hair and a beard', 'faces'],
-        'team-3' => ['photo-1544005313-94ddf0286df2', 'Priya Raman', 'Portrait of a woman with long dark hair', 'faces'],
-        'team-4' => ['photo-1519085360753-af0119f7cbe7', 'Sam Okoye', 'Portrait of a smiling man in a white shirt', 'faces'],
+        'dashboard' => ['photo-1551288049-bebda4e38f71', 'Monitoring dashboard', 'A laptop showing dashboards with charts and key metrics', 'height' => 1000],
+        'meeting' => ['photo-1521737711867-e3b97375f902', 'Incident review', 'A team discussing around a wooden table with laptops and notebooks', 'height' => 2249],
+        'office' => ['photo-1497366754035-f200968a6e72', 'Relay office', 'A bright office with a long table, glass meeting rooms and plants', 'height' => 1001],
+        'planning' => ['photo-1552664730-d307ca884978', 'Planning session', 'A team planning in front of a wall of sticky notes', 'height' => 1000],
+        'servers' => ['photo-1558494949-ef010cbdcc31', 'Server room', 'Rows of servers with blue status lights in a data centre', 'height' => 842],
+        'workspace' => ['photo-1516321318423-f06f85e504b3', 'Engineering workspace', 'A modern workspace with connected screens and a laptop', 'height' => 1000],
+        'person-1' => ['photo-1580489944761-15a19d654956', 'Maya Okafor', 'Portrait of a smiling woman with dark hair in a bun', 'faces', 'height' => 1887],
+        'person-2' => ['photo-1507003211169-0a1dd7228f2d', 'Daniel Brooks', 'Portrait of a smiling man with short dark hair and a beard', 'faces', 'height' => 2250],
+        'person-3' => ['photo-1494790108377-be9c29b29330', 'Sofia Lindqvist', 'Portrait of a smiling woman with long curly hair', 'faces', 'height' => 2250],
+        'person-4' => ['photo-1500648767791-00dcc994a43e', 'Arjun Mehta', 'Portrait of a man with short hair and a light beard', 'faces', 'height' => 2250],
+        'person-5' => ['photo-1438761681033-6461ffad8d80', 'Lea Fischer', 'Portrait of a woman with brown hair in front of a light wall', 'faces', 'height' => 1000],
+        'person-6' => ['photo-1472099645785-5658abf4ff4e', 'Tom Walsh', 'Portrait of a smiling man in a suit jacket', 'faces', 'height' => 1000],
+        'team-1' => ['photo-1534528741775-53994a69daeb', 'Nora Castillo', 'Portrait of a woman with dark hair looking into the camera', 'faces', 'height' => 1875],
+        'team-2' => ['photo-1506794778202-cad84cf45f1d', 'Felix Wagner', 'Portrait of a man with dark hair and a beard', 'faces', 'height' => 2250],
+        'team-3' => ['photo-1544005313-94ddf0286df2', 'Priya Raman', 'Portrait of a woman with long dark hair', 'faces', 'height' => 2248],
+        'team-4' => ['photo-1519085360753-af0119f7cbe7', 'Sam Okoye', 'Portrait of a smiling man in a white shirt', 'faces', 'height' => 2250],
     ];
 
     private string $blogId;
@@ -912,7 +908,6 @@ class LaunchDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -940,7 +935,7 @@ class LaunchDemo extends AbstractDemo
 SVG;
 
             $this->logoFile = $this->svgFile( $svg, 'relay-logo.svg', 'Relay logo',
-                'Indigo to violet rounded square with a white pulse line beside the wordmark Relay', true );
+                'Indigo to violet rounded square with a white pulse line beside the wordmark Relay' );
         }
 
         return $this->logoFile;
@@ -972,7 +967,7 @@ SVG;
                 . $mark . '<text x="44" y="26" fill="#71717A" font-family="system-ui, -apple-system, \'Segoe UI\', sans-serif" font-size="22" font-weight="700" letter-spacing="-0.5">' . $name . '</text></svg>';
 
             $this->brands[$name] ??= $this->svgFile( $svg, strtolower( $name ) . '-logo.svg', $name . ' logo',
-                'Logo of ' . $name . ': ' . $color . ' symbol beside the wordmark ' . $name, true );
+                'Logo of ' . $name . ': ' . $color . ' symbol beside the wordmark ' . $name );
 
             $cards[] = ['file' => ['id' => $this->brands[$name], 'type' => 'file']];
         }
@@ -1197,7 +1192,7 @@ SVG;
                 default => [$this->dashboardSvg(), 'Relay dashboard in dark mode with uptime bars, response time chart and a list of monitors'],
             };
 
-            $this->shots[$name] = $this->svgFile( $svg, 'relay-' . $name . '.svg', 'Relay ' . $name, $desc, true );
+            $this->shots[$name] = $this->svgFile( $svg, 'relay-' . $name . '.svg', 'Relay ' . $name, $desc );
         }
 
         return $this->shots[$name];

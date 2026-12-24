@@ -37,37 +37,33 @@ class SolarDemo extends AbstractDemo
         'wallboxes' => 'Wallboxes in Regensburg that charge your electric car with surplus solar power, installed and registered with the grid operator.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the solar, battery and heat pump demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the solar, battery and heat pump demo */
     protected const PHOTOS = [
-        'battery' => ['photo-1780445392417-68b9dccc45f2', 'Battery storage', 'Wall-mounted inverters and battery modules in a utility room'],
-        'battery-module' => ['photo-1605191737662-98ba90cb953e', 'Battery module', 'Hand pulling a battery module out of a storage cabinet'],
-        'boiler' => ['photo-1594233078955-e1f73a02ebb2', 'Old boiler', 'Old copper coloured boiler mounted on a green wall'],
-        'cells' => ['photo-1724041875334-0a6397111c7e', 'Solar modules', 'Close view of black solar modules on a roof'],
-        'commercial' => ['photo-1713544123580-12096cc9eb12', 'Commercial solar roof', 'Flat roof of a hall covered with rows of solar modules'],
-        'consulting' => ['photo-1581092160562-40aa08e78837', 'Energy consulting', 'Engineer drawing system plans on a desk next to a toolbox'],
-        'drill' => ['photo-1668097613572-40b7c11c8727', 'Fixing a module', 'Installer in gloves fixing a solar module with a drill'],
-        'ev' => ['photo-1593941707882-a5bba14938c7', 'Charging an electric car', 'Charging cable plugged into the socket of an electric car'],
-        'field' => ['photo-1509391366360-2e959784a276', 'Solar modules', 'Rows of solar modules on green grass under a blue sky'],
-        'hall-roof' => ['photo-1780342599399-1043179ef39a', 'Hall roof before the installation', 'Bare corrugated metal roof of a hall under a clear sky'],
-        'heat-pump' => ['photo-1776860150305-108ed577d7d4', 'Heat pump', 'Outdoor heat pump unit on a lawn next to a brick house'],
-        'heat-pump-house' => ['photo-1776860155275-eee24bfb1dee', 'House with heat pump', 'Modern white house with a heat pump unit beside the driveway'],
-        'heat-pump-wood' => ['photo-1710829558487-53baf9e26003', 'Heat pump outside', 'Heat pump outdoor unit in front of a wooden facade'],
-        'heating-room' => ['photo-1650551182991-b07558247564', 'Boiler room', 'Heating pipes with valves, a circulation pump and pressure gauges'],
-        'helmet' => ['photo-1648135327756-b606e2eb8caa', 'Safety first', 'White hard hat lying on blue solar modules'],
-        'house' => ['photo-1655300256335-beef51a914fe', 'House with solar roof', 'Family house with solar modules on its tiled roof'],
-        'installer' => ['photo-1660330589257-813305a4a383', 'Installer on the roof', 'Installer in a safety harness fitting solar modules on a roof'],
-        'installers' => ['photo-1660330589505-9a433a742a7b', 'Installation team', 'Two installers in harnesses mounting a solar module'],
-        'inverters' => ['photo-1713544123641-5328f51964e4', 'Inverters', 'Inverters mounted below a ground solar system in the snow'],
-        'portrait' => ['photo-1719559519300-e9d2c2bf6de1', 'Our installer', 'Installer in a hard hat carrying a solar module past a new house'],
-        'roof' => ['photo-1632759145351-1d592919f522', 'Roof survey', 'Surveyor standing on the roof of a brick house next to a ladder'],
-        'roofs' => ['photo-1630608354129-6a7704150401', 'Solar roofs', 'Two houses with solar modules on their gabled roofs'],
-        'thermostat' => ['photo-1663602692362-80e4564384c0', 'Room thermostat', 'Hands holding a digital room thermostat showing 19 degrees'],
-        'wallbox' => ['photo-1766507680004-1c71007aefe5', 'Wallbox', 'Wallbox with charging cables mounted on a wooden wall'],
-        'wallbox-brick' => ['photo-1766507679659-30076abc8c95', 'Wallbox on a house', 'Wallbox with two charging cables on a brick wall'],
+        'battery' => ['photo-1780445392417-68b9dccc45f2', 'Battery storage', 'Wall-mounted inverters and battery modules in a utility room', 'height' => 1125],
+        'battery-module' => ['photo-1605191737662-98ba90cb953e', 'Battery module', 'Hand pulling a battery module out of a storage cabinet', 'height' => 1000],
+        'boiler' => ['photo-1594233078955-e1f73a02ebb2', 'Old boiler', 'Old copper coloured boiler mounted on a green wall', 'height' => 1875],
+        'cells' => ['photo-1724041875334-0a6397111c7e', 'Solar modules', 'Close view of black solar modules on a roof', 'height' => 2250],
+        'commercial' => ['photo-1713544123580-12096cc9eb12', 'Commercial solar roof', 'Flat roof of a hall covered with rows of solar modules', 'height' => 880],
+        'consulting' => ['photo-1581092160562-40aa08e78837', 'Energy consulting', 'Engineer drawing system plans on a desk next to a toolbox', 'height' => 1000],
+        'drill' => ['photo-1668097613572-40b7c11c8727', 'Fixing a module', 'Installer in gloves fixing a solar module with a drill', 'height' => 1000],
+        'ev' => ['photo-1593941707882-a5bba14938c7', 'Charging an electric car', 'Charging cable plugged into the socket of an electric car', 'height' => 998],
+        'field' => ['photo-1509391366360-2e959784a276', 'Solar modules', 'Rows of solar modules on green grass under a blue sky', 'height' => 998],
+        'hall-roof' => ['photo-1780342599399-1043179ef39a', 'Hall roof before the installation', 'Bare corrugated metal roof of a hall under a clear sky', 'height' => 1000],
+        'heat-pump' => ['photo-1776860150305-108ed577d7d4', 'Heat pump', 'Outdoor heat pump unit on a lawn next to a brick house', 'height' => 1000],
+        'heat-pump-house' => ['photo-1776860155275-eee24bfb1dee', 'House with heat pump', 'Modern white house with a heat pump unit beside the driveway', 'height' => 1000],
+        'heat-pump-wood' => ['photo-1710829558487-53baf9e26003', 'Heat pump outside', 'Heat pump outdoor unit in front of a wooden facade', 'height' => 1000],
+        'heating-room' => ['photo-1650551182991-b07558247564', 'Boiler room', 'Heating pipes with valves, a circulation pump and pressure gauges', 'height' => 997],
+        'helmet' => ['photo-1648135327756-b606e2eb8caa', 'Safety first', 'White hard hat lying on blue solar modules', 'height' => 999],
+        'house' => ['photo-1655300256335-beef51a914fe', 'House with solar roof', 'Family house with solar modules on its tiled roof', 'height' => 845],
+        'installer' => ['photo-1660330589257-813305a4a383', 'Installer on the roof', 'Installer in a safety harness fitting solar modules on a roof', 'height' => 844],
+        'installers' => ['photo-1660330589505-9a433a742a7b', 'Installation team', 'Two installers in harnesses mounting a solar module', 'height' => 844],
+        'inverters' => ['photo-1713544123641-5328f51964e4', 'Inverters', 'Inverters mounted below a ground solar system in the snow', 'height' => 1221],
+        'portrait' => ['photo-1719559519300-e9d2c2bf6de1', 'Our installer', 'Installer in a hard hat carrying a solar module past a new house', 'height' => 1000],
+        'roof' => ['photo-1632759145351-1d592919f522', 'Roof survey', 'Surveyor standing on the roof of a brick house next to a ladder', 'height' => 1000],
+        'roofs' => ['photo-1630608354129-6a7704150401', 'Solar roofs', 'Two houses with solar modules on their gabled roofs', 'height' => 1001],
+        'thermostat' => ['photo-1663602692362-80e4564384c0', 'Room thermostat', 'Hands holding a digital room thermostat showing 19 degrees', 'height' => 1125],
+        'wallbox' => ['photo-1766507680004-1c71007aefe5', 'Wallbox', 'Wallbox with charging cables mounted on a wooden wall', 'height' => 1000],
+        'wallbox-brick' => ['photo-1766507679659-30076abc8c95', 'Wallbox on a house', 'Wallbox with two charging cables on a brick wall', 'height' => 2250],
     ];
 
     private string $element;
@@ -521,7 +517,6 @@ SVG;
                 'sonnreich-logo.svg',
                 'Sonnreich logo',
                 'Leaf green rounded square with a sun yellow sun rising above a white solar module beside the Sonnreich wordmark',
-                true,
             );
         }
 

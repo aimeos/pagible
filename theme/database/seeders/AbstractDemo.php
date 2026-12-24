@@ -30,13 +30,11 @@ abstract class AbstractDemo
     /** @var array<string, string> Meta descriptions keyed by page path */
     protected const DESCRIPTIONS = [];
 
-    /** @var array<string, array{0: string, 1: string, 2: array<string, string>|string, 3?: string, size?: array{int, int}}> Unsplash photo path, name, description(s) and optional crop position (e.g. "left") keyed by image key */
+    /** @var array<string, array{0: string, 1: string, 2: array<string, string>|string, 3?: string, height: int}> Unsplash photo path, name, description(s), optional crop position (e.g. "left") and height at 1500px width keyed by image key */
     protected const PHOTOS = [];
 
     /** @var array<string, string> File IDs of fixed-ratio images keyed by image key and size */
     private array $crops = [];
-    /** @var array<string, string> File IDs keyed by Unsplash photo path and language */
-    private array $images = [];
     private string $videoFile;
     protected string $tenant;
     protected string $theme;
@@ -103,11 +101,10 @@ abstract class AbstractDemo
      * @param string $key Key of the PHOTOS entry
      * @param int $w Image width
      * @param int $h Image height
-     * @param bool $published Whether the version is already marked as published
      * @param array<int, int> $widths Preview widths
      * @return string File ID
      */
-    protected function cropped( string $key, int $w, int $h, bool $published = false, array $widths = [500, 1000] ) : string
+    protected function cropped( string $key, int $w, int $h, array $widths = [500, 1000] ) : string
     {
         $id = $key . ':' . $w . 'x' . $h;
 
@@ -129,10 +126,11 @@ abstract class AbstractDemo
                 'name' => $name,
                 'path' => $url( $w, $h ),
                 'previews' => $previews,
-                'description' => ['en' => $desc],
+                'description' => is_array( $desc ) ? $desc : ['en' => $desc],
+                'meta' => ['size' => [$w, $h]],
             ];
 
-            $this->crops[$id] = $this->saveFile( $data, published: $published );
+            $this->crops[$id] = $this->saveFile( $data );
         }
 
         return $this->crops[$id];
@@ -167,50 +165,14 @@ abstract class AbstractDemo
 
 
     /**
-     * Creates (once) a demo image from an Unsplash photo and returns its file ID.
-     *
-     * @param string $photo Unsplash photo path, e.g. "photo-1517336714731-489689fd1ca8"
-     * @param string $name File name
-     * @param array<string, string>|string $desc Localized image description(s)
-     * @param string $lang File and description language
-     * @param array{int, int}|null $size Width and height of the photo if known, only its shape matters
-     * @return string File ID
-     */
-    protected function image( string $photo, string $name, array|string $desc, string $lang = 'en', ?array $size = null ) : string
-    {
-        $key = $photo . ':' . $lang;
-
-        if( !isset( $this->images[$key] ) )
-        {
-            $base = 'https://images.unsplash.com/' . $photo;
-            $url = fn( int $w ) => $base . '?w=' . $w . '&q=80&fm=jpg&fit=crop';
-
-            $data = [
-                'mime' => 'image/jpeg',
-                'lang' => $lang,
-                'name' => $name,
-                'path' => $url( 1500 ),
-                'previews' => ['500' => $url( 500 ), '1000' => $url( 1000 )],
-                'description' => is_array( $desc ) ? $desc : [$lang => $desc],
-            ] + ( $size ? ['meta' => ['size' => $size]] : [] );
-
-            $this->images[$key] = $this->saveFile( $data );
-        }
-
-        return $this->images[$key];
-    }
-
-
-    /**
-     * Creates (once) a demo image from the PHOTOS entry and returns its file ID.
+     * Creates (once) an uncropped demo image from the PHOTOS entry and returns its file ID.
      *
      * @param string $key Key of the PHOTOS entry
      * @return string File ID
      */
     protected function img( string $key ) : string
     {
-        [$photo, $name, $desc] = static::PHOTOS[$key];
-        return $this->image( $photo, $name, $desc, size: static::PHOTOS[$key]['size'] ?? null );
+        return $this->cropped( $key, 1500, static::PHOTOS[$key]['height'] );
     }
 
 
@@ -278,10 +240,9 @@ abstract class AbstractDemo
      *
      * @param array<string, mixed> $data File data
      * @param File|null $file Prepared File with a preallocated UUID
-     * @param bool $published Whether the version is already marked as published
      * @return string File ID
      */
-    protected function saveFile( array $data, ?File $file = null, bool $published = false ) : string
+    protected function saveFile( array $data, ?File $file = null ) : string
     {
         $file ??= new File();
         $file->forceFill( $data + ['editor' => 'demo'] )->save();
@@ -289,7 +250,6 @@ abstract class AbstractDemo
         $version = $file->versions()->forceCreate( [
             'lang' => $data['lang'] ?? null,
             'data' => $data,
-            'published' => $published,
             'editor' => 'demo',
         ] );
 
@@ -433,8 +393,7 @@ abstract class AbstractDemo
     /**
      * Stores and publishes an SVG demo File.
      */
-    protected function svgFile( string $svg, string $filename, string $name, string $desc,
-        bool $published = false ) : string
+    protected function svgFile( string $svg, string $filename, string $name, string $desc ) : string
     {
         $file = new File();
         $file->setUniqueIds();
@@ -451,7 +410,7 @@ abstract class AbstractDemo
             'path' => $path,
             'previews' => ['500' => $path],
             'description' => ['en' => $desc],
-        ], $file, $published );
+        ], $file );
     }
 
 

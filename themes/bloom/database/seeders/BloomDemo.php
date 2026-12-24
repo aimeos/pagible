@@ -25,120 +25,116 @@ class BloomDemo extends AbstractDemo
         'visit' => 'Visit Fern & Peony on Bahrenfelder Straße in Hamburg-Ottensen: opening hours, directions and the story behind our flower shop.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the florist demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: array{en: string, de: string}}>
-     */
+    /** Curated Unsplash photos used by the florist demo */
     protected const PHOTOS = [
         'anthurium' => ['photo-1567748157439-651aca2ff064', 'Anthurium', [
             'en' => 'Red anthurium house plant with glossy leaves in a pot',
             'de' => 'Rote Anthurie mit glänzenden Blättern im Topf',
-        ]],
+        ], 'height' => 2250],
         'bridal' => ['photo-1525258946800-98cfd641d0de', 'Bridal bouquet', [
             'en' => 'Bride holding a loose bouquet of white and blush flowers',
             'de' => 'Braut hält einen lockeren Strauß aus weißen und zartrosa Blumen',
-        ]],
+        ], 'height' => 2250],
         'buckets' => ['photo-1589244159943-460088ed5c92', 'Flower buckets', [
             'en' => 'Buckets full of fresh cut flowers in front of a flower shop',
             'de' => 'Eimer voller frischer Schnittblumen vor einem Blumenladen',
-        ]],
+        ], 'height' => 978],
         'cake' => ['photo-1522057384400-681b421cfebc', 'Flowers on a wedding cake', [
             'en' => 'White wedding cake decorated with fresh flowers',
             'de' => 'Weiße Hochzeitstorte mit frischen Blumen dekoriert',
-        ]],
+        ], 'height' => 2250],
         'calla' => ['photo-1469259943454-aa100abba749', 'Calla lilies', [
             'en' => 'Bouquet of white calla lilies on a light background',
             'de' => 'Strauß aus weißen Calla-Lilien vor hellem Hintergrund',
-        ]],
+        ], 'height' => 2250],
         'chairs' => ['photo-1522673607200-164d1b6ce486', 'Ceremony decoration', [
             'en' => 'Wedding ceremony chairs lined with flower arrangements',
             'de' => 'Stuhlreihen einer Trauung, geschmückt mit Blumenarrangements',
-        ]],
+        ], 'height' => 1000],
         'couple' => ['photo-1550005809-91ad75fb315f', 'Wedding couple', [
             'en' => 'Wedding couple holding hands with a bridal bouquet',
             'de' => 'Brautpaar hält sich an den Händen, mit Brautstrauß',
-        ]],
+        ], 'height' => 1001],
         'garden' => ['photo-1487530811176-3780de880c2d', 'Garden roses', [
             'en' => 'Lush pink garden roses and greenery in a large arrangement',
             'de' => 'Üppige rosa Gartenrosen und Grün in einem großen Arrangement',
-        ]],
+        ], 'height' => 1500],
         'heart' => ['photo-1526047932273-341f2a7631f9', 'Red rose', [
             'en' => 'Single red rose on a soft background',
             'de' => 'Einzelne rote Rose vor weichem Hintergrund',
-        ]],
+        ], 'height' => 1500],
         'hydrangea' => ['photo-1471696035578-3d8c78d99684', 'Hydrangeas', [
             'en' => 'Bouquet of blue and violet hydrangeas',
             'de' => 'Strauß aus blauen und violetten Hortensien',
-        ]],
+        ], 'height' => 1000],
         'jar' => ['photo-1533616688419-b7a585564566', 'Flowers in a glass', [
             'en' => 'Small bunch of fresh flowers in a glass jar',
             'de' => 'Kleiner Strauß frischer Blumen in einem Glas',
-        ]],
+        ], 'height' => 2250],
         'kraft' => ['photo-1567696153798-9111f9cd3d0d', 'Wrapped bouquet', [
             'en' => 'Bouquet wrapped in kraft paper and tied with string',
             'de' => 'In Packpapier gewickelter und mit Schnur gebundener Strauß',
-        ]],
+        ], 'height' => 2250],
         'market' => ['photo-1488928741225-2aaf732c96cc', 'Flower market', [
             'en' => 'Colourful bouquets of fresh flowers at a market stall',
             'de' => 'Bunte Sträuße frischer Blumen an einem Marktstand',
-        ]],
+        ], 'height' => 1000],
         'moody' => ['photo-1457089328109-e5d9bd499191', 'Dark bouquet', [
             'en' => 'Bouquet of roses and dark foliage against a dark backdrop',
             'de' => 'Strauß aus Rosen und dunklem Blattwerk vor dunklem Hintergrund',
-        ]],
+        ], 'height' => 2400],
         'peach' => ['photo-1572454591674-2739f30d8c40', 'Peach bouquet', [
             'en' => 'Bouquet of peach and cream roses with eucalyptus',
             'de' => 'Strauß aus pfirsichfarbenen und cremeweißen Rosen mit Eukalyptus',
-        ]],
+        ], 'height' => 2250],
         'peonies' => ['photo-1582794543139-8ac9cb0f7b11', 'Peonies', [
             'en' => 'Full pink peonies in soft daylight',
             'de' => 'Volle rosa Pfingstrosen in weichem Tageslicht',
-        ]],
+        ], 'height' => 2667],
         'plant' => ['photo-1453904300235-0f2f60b15b5d', 'House plants', [
             'en' => 'Green house plants in pots on a windowsill',
             'de' => 'Grüne Zimmerpflanzen in Töpfen auf einer Fensterbank',
-        ]],
+        ], 'height' => 2256],
         'redrose' => ['photo-1559563362-c667ba5f5480', 'Red roses', [
             'en' => 'Bouquet of deep red roses',
             'de' => 'Strauß aus tiefroten Rosen',
-        ]],
+        ], 'height' => 2174],
         'roses' => ['photo-1591886960571-74d43a9d4166', 'Pink roses', [
             'en' => 'Bunch of pastel pink roses',
             'de' => 'Bund pastellrosa Rosen',
-        ]],
+        ], 'height' => 2247],
         'shop' => ['photo-1487070183336-b863922373d4', 'Florist at work', [
             'en' => 'Florist arranging a bouquet at the workbench of a flower shop',
             'de' => 'Floristin bindet einen Strauß an der Werkbank eines Blumenladens',
-        ]],
+        ], 'height' => 1001],
         'soil' => ['photo-1416879595882-3373a0480b5b', 'Potting plants', [
             'en' => 'Hands repotting a young plant in fresh soil',
             'de' => 'Hände topfen eine junge Pflanze in frische Erde um',
-        ]],
+        ], 'height' => 1000],
         'storefront' => ['photo-1763026402142-698d26ffe06d', 'Flower shop storefront', [
             'en' => 'Flower shop with buckets of fresh flowers, potted plants and wrapped bouquets on wooden crates along a cobbled street',
             'de' => 'Blumenladen mit Eimern voller frischer Blumen, Topfpflanzen und gebundenen Sträußen auf Holzkisten an einer gepflasterten Straße',
-        ]],
+        ], 'height' => 1000],
         'succulent' => ['photo-1485955900006-10f4d324d411', 'Succulents', [
             'en' => 'Succulents and cacti in small terracotta pots',
             'de' => 'Sukkulenten und Kakteen in kleinen Terrakottatöpfen',
-        ]],
+        ], 'height' => 999],
         'sunflowers' => ['photo-1455659817273-f96807779a8a', 'Sunflowers', [
             'en' => 'Bright sunflowers with green leaves',
             'de' => 'Leuchtende Sonnenblumen mit grünen Blättern',
-        ]],
+        ], 'height' => 1000],
         'table' => ['photo-1563241527-3004b7be0ffd', 'Table flowers', [
             'en' => 'Festive table with low flower arrangements and candles',
             'de' => 'Festlich gedeckter Tisch mit flachen Blumengestecken und Kerzen',
-        ]],
+        ], 'height' => 2250],
         'tulip' => ['photo-1520763185298-1b434c919102', 'Pink tulip', [
             'en' => 'Close-up of a single pink tulip',
             'de' => 'Nahaufnahme einer einzelnen rosa Tulpe',
-        ]],
+        ], 'height' => 844],
         'tulips' => ['photo-1561181286-d3fee7d55364', 'Tulips', [
             'en' => 'Bunch of colourful spring tulips',
             'de' => 'Bund bunter Frühlingstulpen',
-        ]],
+        ], 'height' => 2250],
     ];
 
     private string $element;
@@ -615,7 +611,6 @@ SVG;
                 'fern-peony-logo.svg',
                 'Fern & Peony logo',
                 'Fern & Peony serif wordmark beside a round peony bloom with a fern frond',
-                true,
             );
         }
 

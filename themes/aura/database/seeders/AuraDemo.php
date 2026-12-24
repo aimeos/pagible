@@ -30,19 +30,19 @@ class AuraDemo extends AbstractDemo
         'writing' => 'Articles about interface design, CSS, motion, design systems and the space between design and code.',
     ];
 
-    /** @var array<string, array{0: string, 1: string, 2: string}> */
+    /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
-        'code' => ['photo-1633356122544-f134324a6cee', 'Code on a monitor', 'React source code on a dark monitor'],
-        'fluid' => ['photo-1557672172-298e090bd0f1', 'Fluid colors', 'Pink and blue fluid paint flowing into each other'],
-        'gradient' => ['photo-1579546929518-9e396f3cc809', 'Soft gradient', 'Soft gradient from pink and orange to blue'],
-        'ink' => ['photo-1604871000636-074fa5117945', 'Ink in motion', 'Dark red and blue fluid art with fine swirls'],
-        'laptop' => ['photo-1517694712202-14dd9538aa97', 'Laptop with code', 'Laptop with a code editor on a dark desk'],
-        'phone' => ['photo-1545235617-9465d2a55698', 'App on a phone', 'Hand holding a phone with an app in front of a laptop'],
-        'sketch' => ['photo-1586717791821-3f44a563fa4c', 'Wireframe sketch', 'Hand sketching a wireframe on a tablet'],
-        'swatches' => ['photo-1561070791-2526d30994b5', 'Brand colors', 'Printed brand color swatches and cards on a table'],
-        'waves' => ['photo-1558591710-4b4a1ae0f04d', 'White waves', 'Abstract white waves with soft shadows'],
-        'wave' => ['photo-1618005182384-a83a8bd57fbe', 'Purple wave', 'Abstract purple and blue wave gradient'],
-        'wireframes' => ['photo-1541462608143-67571c6738dd', 'UI design desk', 'Desk with printed wireframes, stencils and a pencil'],
+        'code' => ['photo-1633356122544-f134324a6cee', 'Code on a monitor', 'React source code on a dark monitor', 'height' => 1000],
+        'fluid' => ['photo-1557672172-298e090bd0f1', 'Fluid colors', 'Pink and blue fluid paint flowing into each other', 'height' => 2250],
+        'gradient' => ['photo-1579546929518-9e396f3cc809', 'Soft gradient', 'Soft gradient from pink and orange to blue', 'height' => 1000],
+        'ink' => ['photo-1604871000636-074fa5117945', 'Ink in motion', 'Dark red and blue fluid art with fine swirls', 'height' => 2250],
+        'laptop' => ['photo-1517694712202-14dd9538aa97', 'Laptop with code', 'Laptop with a code editor on a dark desk', 'height' => 1000],
+        'phone' => ['photo-1545235617-9465d2a55698', 'App on a phone', 'Hand holding a phone with an app in front of a laptop', 'height' => 1500],
+        'sketch' => ['photo-1586717791821-3f44a563fa4c', 'Wireframe sketch', 'Hand sketching a wireframe on a tablet', 'height' => 1001],
+        'swatches' => ['photo-1561070791-2526d30994b5', 'Brand colors', 'Printed brand color swatches and cards on a table', 'height' => 1875],
+        'waves' => ['photo-1558591710-4b4a1ae0f04d', 'White waves', 'Abstract white waves with soft shadows', 'height' => 2250],
+        'wave' => ['photo-1618005182384-a83a8bd57fbe', 'Purple wave', 'Abstract purple and blue wave gradient', 'height' => 1140],
+        'wireframes' => ['photo-1541462608143-67571c6738dd', 'UI design desk', 'Desk with printed wireframes, stencils and a pencil', 'height' => 1001],
     ];
 
     private string $avatar;
@@ -166,7 +166,7 @@ MD ),
 </svg>
 SVG;
 
-            $this->avatar = $this->svgFile( $svg, 'noa-lindqvist.svg', 'Noa Lindqvist', 'Violet to pink gradient circle with the white initials NL', true );
+            $this->avatar = $this->svgFile( $svg, 'noa-lindqvist.svg', 'Noa Lindqvist', 'Violet to pink gradient circle with the white initials NL' );
         }
 
         return $this->avatar;
