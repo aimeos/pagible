@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "URL نامعتبر است یا وجود ندارد",
+    "Loading": "در حال بارگذاری",
     "Unauthorized": "غیرمجاز",
     "Upstream request timed out": "مهلت درخواست به سرویس بالادستی به پایان رسید"
 }

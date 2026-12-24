@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Yanlış və ya çatışmayan URL",
+    "Loading": "Yüklənir",
     "Unauthorized": "İcazəsiz",
     "Upstream request timed out": "Xarici sorğunun vaxtı bitdi"
 }

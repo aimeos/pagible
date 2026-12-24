@@ -93,6 +93,7 @@ class ViteTest extends AdminTestAbstract
         $this->assertEquals( ['assets/b.css', 'assets/index.css', 'assets/a.css'], Vite::styles( $path ) );
         $this->assertEquals( ['assets/lazy.css'], Vite::styles( $path, 'lazy.js' ) );
         $this->assertEquals( [], Vite::styles( $path, 'missing.js' ) );
+        $this->assertEquals( 0, Vite::total( $path, 'missing.js' ) );
     }
 
 

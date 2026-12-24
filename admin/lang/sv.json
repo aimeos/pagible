@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Ogiltig eller saknad URL",
+    "Loading": "Läser in",
     "Unauthorized": "Obehörig",
     "Upstream request timed out": "Tidsgränsen för uppströmsbegäran överskreds"
 }

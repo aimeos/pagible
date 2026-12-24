@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Neveljaven ali manjkajoč URL",
+    "Loading": "Nalaganje",
     "Unauthorized": "Nepooblaščen dostop",
     "Upstream request timed out": "Zahteva do izvornega strežnika je potekla"
 }

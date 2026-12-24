@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "URL ไม่ถูกต้องหรือไม่มี URL",
+    "Loading": "กำลังโหลด",
     "Unauthorized": "ไม่ได้รับอนุญาต",
     "Upstream request timed out": "คำขอไปยังเซิร์ฟเวอร์ต้นทางหมดเวลา"
 }

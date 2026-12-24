@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Невалиден или липсващ URL",
+    "Loading": "Зареждане",
     "Unauthorized": "Неоторизиран достъп",
     "Upstream request timed out": "Времето за изчакване на външната заявка изтече"
 }

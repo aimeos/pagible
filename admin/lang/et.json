@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Vigane või puuduv URL",
+    "Loading": "Laadimine",
     "Unauthorized": "Volitamata",
     "Upstream request timed out": "Välise päringu ooteaeg lõppes"
 }

@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "URL לא תקין או חסר",
+    "Loading": "טוען",
     "Unauthorized": "אין הרשאה",
     "Upstream request timed out": "הבקשה לשרת המרוחק חרגה מזמן ההמתנה"
 }
