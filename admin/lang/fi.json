@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Virheellinen tai puuttuva URL",
+    "Loading": "Ladataan",
     "Unauthorized": "Ei valtuutettu",
     "Upstream request timed out": "Ulkoisen pyynnön aikakatkaisu"
 }

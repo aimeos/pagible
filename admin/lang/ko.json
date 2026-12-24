@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "잘못되었거나 누락된 URL",
+    "Loading": "로드 중",
     "Unauthorized": "권한이 없습니다",
     "Upstream request timed out": "업스트림 요청 시간이 초과되었습니다"
 }

@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "URL tidak valid atau tidak ada",
+    "Loading": "Memuat",
     "Unauthorized": "Tidak diizinkan",
     "Upstream request timed out": "Waktu permintaan ke server hulu habis"
 }

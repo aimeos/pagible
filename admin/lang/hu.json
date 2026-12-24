@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Érvénytelen vagy hiányzó URL",
+    "Loading": "Betöltés",
     "Unauthorized": "Nincs jogosultság",
     "Upstream request timed out": "A távoli kérés túllépte az időkorlátot"
 }

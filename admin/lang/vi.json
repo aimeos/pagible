@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "URL không hợp lệ hoặc bị thiếu",
+    "Loading": "Đang tải",
     "Unauthorized": "Không được phép",
     "Upstream request timed out": "Yêu cầu tới máy chủ nguồn đã hết thời gian chờ"
 }

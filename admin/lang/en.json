@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Invalid or missing URL",
+    "Loading": "Loading",
     "Unauthorized": "Unauthorized",
     "Upstream request timed out": "Upstream request timed out"
 }

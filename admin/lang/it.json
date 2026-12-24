@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "URL non valido o mancante",
+    "Loading": "Caricamento",
     "Unauthorized": "Non autorizzato",
     "Upstream request timed out": "Timeout della richiesta al server remoto"
 }

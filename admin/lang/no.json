@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Ugyldig eller manglende URL",
+    "Loading": "Laster inn",
     "Unauthorized": "Ikke autorisert",
     "Upstream request timed out": "Tidsavbrudd for forespørsel til ekstern tjeneste"
 }

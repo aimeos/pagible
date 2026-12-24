@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Netinkamas arba trūkstamas URL",
+    "Loading": "Įkeliama",
     "Unauthorized": "Neturite teisės",
     "Upstream request timed out": "Baigėsi išorinės užklausos laikas"
 }

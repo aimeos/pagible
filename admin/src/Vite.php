@@ -88,11 +88,45 @@ final class Vite
      */
     public static function styles( string $path, string $entry = 'index.html' ) : array
     {
-        $manifest = self::manifest( $path );
-        $seen = [];
         $css = [];
 
-        $walk = function( string $key ) use ( &$walk, &$seen, &$css, $manifest ) {
+        foreach( self::chunks( $path, $entry ) as $chunk )
+        {
+            foreach( $chunk['css'] ?? [] as $file ) {
+                $css[$file] = $file;
+            }
+        }
+
+        return array_values( $css );
+    }
+
+
+    /**
+     * Counts the scripts and stylesheets the browser loads before the admin starts.
+     *
+     * @param string $path The path to the manifest file, e.g. "vendor/cms/admin/.vite/manifest.json"
+     * @param string $entry The manifest key of the entry chunk
+     * @return int Number of files
+     */
+    public static function total( string $path, string $entry = 'index.html' ) : int
+    {
+        return count( self::chunks( $path, $entry ) ) + count( self::styles( $path, $entry ) );
+    }
+
+
+    /**
+     * Returns the entry chunk and all chunks it imports statically, imported chunks first.
+     *
+     * @param string $path The path to the manifest file, e.g. "vendor/cms/admin/.vite/manifest.json"
+     * @param string $entry The manifest key of the entry chunk
+     * @return array<int, array<string, mixed>> List of manifest entries
+     */
+    private static function chunks( string $path, string $entry ) : array
+    {
+        $manifest = self::manifest( $path );
+        $chunks = $seen = [];
+
+        $walk = function( string $key ) use ( &$walk, &$seen, &$chunks, $manifest ) {
             if( isset( $seen[$key] ) || !isset( $manifest[$key] ) ) {
                 return;
             }
@@ -103,13 +137,11 @@ final class Vite
                 $walk( $import );
             }
 
-            foreach( $manifest[$key]['css'] ?? [] as $file ) {
-                $css[$file] = $file;
-            }
+            $chunks[] = $manifest[$key];
         };
 
         $walk( $entry );
 
-        return array_values( $css );
+        return $chunks;
     }
 }

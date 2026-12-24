@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "عنوان URL غير صالح أو مفقود",
+    "Loading": "جارٍ التحميل",
     "Unauthorized": "غير مصرّح",
     "Upstream request timed out": "انتهت مهلة طلب الخادم الخارجي"
 }

@@ -83,6 +83,26 @@ class AdminControllerTest extends AdminTestAbstract
     }
 
 
+    public function testIndexLoading()
+    {
+        config( [
+            'app.name' => 'Test & <b>name</b>',
+            'cms.admin.colors' => ['dark' => ['colors' => ['background' => '#F0F0F0']]]
+        ] );
+
+        $response = $this->get( route( 'cms.admin' ) );
+
+        $response->assertOk();
+        $response->assertSee( '<div id="loading-name" dir="auto">Test &amp; &lt;b&gt;name&lt;/b&gt;</div>', false );
+        $response->assertSee( 'role="progressbar" aria-label="Loading"', false );
+        $response->assertSeeInOrder( ['--loading-bg: #1E293B;', '--loading-text: #F1F5F9;'], false );
+        $response->assertSeeInOrder( ['--loading-bg: #F0F0F0;', '--loading-text: #0F172A;'], false );
+
+        $this->assertStringContainsString( '\'nonce-', (string) $response->headers->get( 'Content-Security-Policy' ) );
+        $this->assertSame( 0, preg_match( '/<script(?![^>]*(nonce|src)=)/', (string) $response->getContent() ) );
+    }
+
+
     public function testPrivateAsset()
     {
         config( ['cms.disks.private.name' => 'admin-private'] );

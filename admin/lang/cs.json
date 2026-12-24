@@ -1,5 +1,6 @@
 {
     "Invalid or missing URL": "Neplatná nebo chybějící URL",
+    "Loading": "Načítání",
     "Unauthorized": "Neautorizováno",
     "Upstream request timed out": "Vypršel časový limit požadavku na vzdálenou službu"
 }
