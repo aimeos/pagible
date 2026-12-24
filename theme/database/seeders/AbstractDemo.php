@@ -41,7 +41,6 @@ abstract class AbstractDemo
 
     /** @var array<string, string> File IDs keyed by image key and size or by the name of the SVG file */
     private array $files = [];
-    private string $videoFile;
     protected string $tenant;
     protected string $theme;
 
@@ -450,31 +449,6 @@ abstract class AbstractDemo
             'previews' => ['500' => $path],
             'description' => ['en' => $desc],
         ], $file );
-    }
-
-
-    /**
-     * Creates the shared demo video file and returns its ID.
-     *
-     * @return string File ID
-     */
-    protected function videoFile() : string
-    {
-        if( !isset( $this->videoFile ) )
-        {
-            $poster = 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=500&q=80&fm=jpg&fit=crop';
-
-            $this->videoFile = $this->saveFile( [
-                'mime' => 'video/mp4',
-                'lang' => 'en',
-                'name' => 'PagibleAI CMS Quick Tour',
-                'path' => 'https://media.w3.org/2010/05/sintel/trailer.mp4',
-                'previews' => ['500' => $poster],
-                'description' => ['en' => 'See how PagibleAI CMS simplifies content creation with AI assistance'],
-            ] );
-        }
-
-        return $this->videoFile;
     }
 
 

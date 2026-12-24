@@ -703,27 +703,6 @@ SVG;
 
 
     /**
-     * Creates a Style demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = Validation::files( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $fileId, $footer );
-    }
-
-
-    /**
      * Builds the Style fashion-label demo page tree.
      */
     protected function pages() : void
