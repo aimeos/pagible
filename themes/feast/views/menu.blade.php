@@ -79,7 +79,7 @@
 		@endif
 
 		<script type="application/ld+json">{!! cmsjson(array_filter([
-			'@context' => 'https://schema.org',
+			'@@context' => 'https://schema.org',
 			'@type' => 'Menu',
 			'name' => $data->title ?? null,
 			'description' => $data->subtitle ?? null,

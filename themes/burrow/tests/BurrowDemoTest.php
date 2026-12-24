@@ -61,6 +61,7 @@ class BurrowDemoTest extends ThemeTestAbstract
         $response = $this->get( '/boarding' );
 
         $response->assertOk();
+        $response->assertSee( '{"@context":"https://schema.org","@type":"ItemList"', false );
         $response->assertSee( '"@type":"Service"', false );
         $response->assertSee( '"priceCurrency":"EUR"', false );
         $response->assertSee( '<span class="badge">Most booked</span>', false );
