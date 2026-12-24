@@ -7,7 +7,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -61,14 +60,14 @@ class EstateDemo extends AbstractDemo
             'path' => 'properties',
             'tag' => 'properties',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Properties',
                 'subtitle' => 'Estate portfolio',
                 'text' => 'Compare current residential, rental, and commercial properties by location, availability, and practical fit.',
                 'background' => ['id' => $this->img( 'city' ), 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => Utils::uid(), 'type' => 'estate::properties', 'group' => 'main', 'data' => [
+            ['type' => 'estate::properties', 'data' => [
                 'title' => 'Current properties',
                 'layout' => 'cards',
                 'filters' => true,
@@ -86,7 +85,7 @@ class EstateDemo extends AbstractDemo
             'tag' => 'exposes',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Property exposes',
                 'subtitle' => 'Detailed presentations',
                 'text' => 'Open the full presentation for each current property, or return to the complete overview to compare location, price, availability, and fit.',
@@ -283,13 +282,13 @@ class EstateDemo extends AbstractDemo
                 "A concentrated position can perform well when cycles align, but long-horizon owners usually protect downside with location and tenant balance. That remains true for both residential and commercial portfolios.\n\nUseful diversification is not a property count. It is a deliberate spread of income drivers, lease events, building needs, and local demand.",
                 $this->img( 'market' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'city' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## Diversify the source of demand\n\nTwo properties in different postcodes can still depend on the same employer base, tenant profile, or financing conditions. Before expanding allocation, compare rental carry, demand resilience, and tenant retention rather than headline yield alone.\n\nThe useful question is not whether the next address is different. It is whether the income behaves differently when the market changes.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three portfolio lenses',
                 'columns' => 3,
                 'cards' => [
@@ -307,7 +306,7 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Read concentration before headline return',
                 'header' => 'row',
                 'table' => [
@@ -318,7 +317,7 @@ class EstateDemo extends AbstractDemo
                     ['Exit', 'Who is likely to buy next?', 'Comparable sales, lot size, financing appetite'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions before the next acquisition',
                 'items' => [
                     [
@@ -335,7 +334,7 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Review the portfolio before the next purchase',
                 'subtitle' => 'Estate advisory',
                 'text' => 'Map income, lease events, location exposure, and planned capital work before comparing the next opportunity.',
@@ -358,13 +357,13 @@ class EstateDemo extends AbstractDemo
                 "Small, high-signal upgrades often beat full rebuilds when they follow a lease-cycle and market review. Targeted updates improve conversion speed and reduce pricing friction without committing capital to work buyers or tenants will not value.\n\nThe strongest brief starts with the obstacle: slow viewings, recurring defects, dated systems, poor circulation, or a widening gap to comparable properties.",
                 $this->img( 'renovation' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'retail-fitout' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Start with property friction\n\nViewing feedback, maintenance records, tenant requests, and comparable listings usually show where value is being lost. Translate those signals into a short brief before discussing finishes.\n\nThat keeps the work tied to daylight, acoustics, storage, circulation, energy use, and move-in readiness rather than a catalogue of upgrades.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Upgrades people notice',
                 'columns' => 3,
                 'cards' => [
@@ -382,7 +381,7 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Match the scope to the outcome',
                 'header' => 'row',
                 'table' => [
@@ -393,7 +392,7 @@ class EstateDemo extends AbstractDemo
                     ['Plan a sale', 'Survey findings and buyer expectations', 'Separating essential work from owner preference'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions before approving works',
                 'items' => [
                     [
@@ -410,7 +409,7 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Turn the survey into a renovation brief',
                 'subtitle' => 'Estate advisory',
                 'text' => 'Set the market objective, essential work, budget range, and decision points before design and procurement begin.',
@@ -430,7 +429,7 @@ class EstateDemo extends AbstractDemo
      */
     protected function property( string $text, array $fileIds, string $offerType, string $status, int|float $price, string $district, int|float $area, int $bedrooms, int $bathrooms, array $extra = [] ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'estate::property', 'group' => 'main', 'files' => $fileIds, 'data' => [
+        return ['type' => 'estate::property', 'files' => $fileIds, 'data' => [
             'text' => $text,
             'files' => array_map( fn( $id ) => ['id' => $id, 'type' => 'file'], $fileIds ),
             'offer_type' => $offerType,
@@ -484,7 +483,7 @@ class EstateDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Find the property behind your next move',
                 'subtitle' => 'Estate',
                 'text' => 'Compare residential, rental, and commercial properties with clear pricing, availability, location details, and practical market context.',
@@ -495,7 +494,7 @@ class EstateDemo extends AbstractDemo
                 'background' => ['id' => $fileId, 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => 'home-properties', 'type' => 'estate::properties', 'group' => 'main', 'data' => [
+            ['id' => 'home-properties', 'type' => 'estate::properties', 'data' => [
                 'title' => 'Current properties',
                 'layout' => 'cards',
                 'filters' => true,
@@ -503,13 +502,13 @@ class EstateDemo extends AbstractDemo
                 'order' => '_lft',
                 'parent-page' => ['value' => $exposesId, 'label' => 'Exposes'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'advisory' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Your property deserves informed positioning\n\nStrong results begin before a listing goes live. Estate Group combines local market evidence with an international view of buyer demand, so pricing, presentation, and timing support the same objective.\n\n[Request a property consultation](/#home-contact)",
             ]],
-            ['id' => 'home-services', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'home-services', 'type' => 'cards', 'data' => [
                 'title' => 'Guidance for every property decision',
                 'columns' => 3,
                 'cards' => [
@@ -530,17 +529,17 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => 'home-insights', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'home-insights', 'type' => 'blog', 'data' => [
                 'title' => 'Latest property insights',
                 'layout' => 'cards',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $newsId, 'label' => 'News'],
             ]],
-            ['id' => 'home-contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'home-contact', 'type' => 'contact', 'data' => [
                 'title' => 'Request a private consultation',
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -600,7 +599,7 @@ SVG;
         $elementId = $this->element();
         $fileId = $this->file();
 
-        $footer = empty( $data['to'] ) ? [['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer']] : [];
+        $footer = empty( $data['to'] ) ? [['type' => 'reference', 'refid' => $elementId, 'group' => 'footer']] : [];
 
         return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Estate Group, real estate, buy, rent, sell, commercial', $fileIds, $meta );
     }

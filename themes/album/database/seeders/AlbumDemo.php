@@ -10,7 +10,6 @@ namespace Database\Seeders;
 use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Permission;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -87,7 +86,7 @@ class AlbumDemo extends AbstractDemo
             'status' => 2,
         ], [
             $this->invite( 'Some books are *only for family*', 'Most of our books show our children, our friends and moments we only want to share with the people in them. You see those books after you signed in with the invitation we sent you.' ),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good to know',
                 'items' => [
                     ['title' => 'I lost my invitation', 'text' => 'No problem. Write us a short message and we send you a new link to set your password.'],
@@ -181,7 +180,7 @@ class AlbumDemo extends AbstractDemo
             'path' => 'imprint',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\nMara and Tom Albers\nElbchaussee 12\n22763 Hamburg\nGermany\n\nE-mail: hello@albers-family.example\n\nThis is a demo website of a fictional family. All names and addresses are invented.",
             ]],
         ], $home );
@@ -201,13 +200,13 @@ class AlbumDemo extends AbstractDemo
             'title' => 'Notes from the Bindery Table | Albers Family',
             'path' => 'notes',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from the *bindery table*',
                 'subtitle' => 'Notes',
                 'text' => 'How we choose photos, write captions and turn a year of family pictures into a book you want to hold.',
                 'background' => ['id' => $this->wide( 'vintage-prints' ), 'type' => 'file'],
             ]],
-            ['id' => 'notes-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'notes-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->notesId, 'label' => 'Notes'],
                 'order' => '_lft',
@@ -235,7 +234,7 @@ class AlbumDemo extends AbstractDemo
             'path' => 'privacy',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## What we store\n\nWe only store the name and e-mail address of invited guests to let them sign in. We don't use tracking or advertising cookies.\n\n## Private books\n\nPhotos of private books are only delivered to signed in guests and hidden from search engines.\n\n## Your rights\n\nWrite us at hello@albers-family.example and we delete your account and all data about you.",
             ]],
         ], $home );
@@ -263,15 +262,15 @@ class AlbumDemo extends AbstractDemo
             'path' => $path,
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'album::chapter', 'group' => 'main', 'data' => $chapter],
-            ['id' => Utils::uid(), 'type' => 'album::book', 'group' => 'main', 'data' => [
+            ['type' => 'album::chapter', 'data' => $chapter],
+            ['type' => 'album::book', 'data' => [
                 'title' => 'Turn *the pages*',
                 'color' => $color,
                 'spreads' => true,
                 'pages' => $leaves,
                 'files' => $this->files( $photos ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'album::gallery', 'data' => [
                 'title' => 'Loose *prints*',
                 'text' => 'The photos that didn\'t make it into the book, but into our hearts anyway.',
                 'layout' => 'album',
@@ -332,7 +331,7 @@ class AlbumDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'subtitle' => 'Family photo books',
                 'title' => 'Moments worth *binding*',
                 'text' => 'Holidays, a wedding by the lake and the first year of our daughter. Every summer we choose the best photos and bind them into a book for the people who were there.',
@@ -346,12 +345,12 @@ class AlbumDemo extends AbstractDemo
                     ['id' => $this->img( 'aurora' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => 'shelf', 'type' => 'album::shelf', 'group' => 'main', 'data' => [
+            ['id' => 'shelf', 'type' => 'album::shelf', 'data' => [
                 'title' => 'On *the shelf*',
                 'text' => 'Books with a gold ribbon are invite only. Sign in with your invitation to open them.',
                 'layout' => 'shelf',
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::book', 'group' => 'main', 'data' => [
+            ['type' => 'album::book', 'data' => [
                 'title' => 'A look *inside*',
                 'text' => 'A few pages from our Brittany book. Use the arrows or swipe to turn the pages.',
                 'spreads' => true,
@@ -362,7 +361,7 @@ class AlbumDemo extends AbstractDemo
                     $this->leaf( 'framed', 'seashore', 'Last evening on the rocks' ),
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'album::gallery', 'data' => [
                 'title' => 'From *the album*',
                 'text' => 'The pages above and loose prints from the last years. Click a photo to see it full size.',
                 'layout' => 'album',
@@ -370,7 +369,7 @@ class AlbumDemo extends AbstractDemo
                 'files' => $this->files( ['family', 'lake-boat', 'porto', 'milky-way', 'jetty', 'wanaka'] ),
             ]],
             $this->invite( 'Some books are *only for family*', 'Our wedding and the first year of our daughter are private. If you were there, you got an invitation from us. If not, just ask.', false ),
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -396,7 +395,7 @@ class AlbumDemo extends AbstractDemo
     protected function invite( string $title, string $text, bool $mail = true ) : array
     {
         // without buttons, the invite card links to the request page of the owner settings
-        return ['id' => Utils::uid(), 'type' => 'album::invite', 'group' => 'main', 'data' => [
+        return ['type' => 'album::invite', 'data' => [
             'title' => $title,
             'text' => $text,
             'login' => true,
@@ -488,8 +487,8 @@ SVG;
             'status' => 2,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => ['text' => $body]],
-            ['id' => Utils::uid(), 'type' => 'album::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => ['text' => $body]],
+            ['type' => 'album::gallery', 'data' => [
                 'layout' => 'justified',
                 'files' => $this->files( $photos ),
             ]],
@@ -510,17 +509,17 @@ SVG;
             'path' => 'new-photo-book',
             'status' => 0,
         ], [
-            ['id' => Utils::uid(), 'type' => 'album::chapter', 'group' => 'main', 'data' => [
+            ['type' => 'album::chapter', 'data' => [
                 'date' => 'Month and year',
                 'place' => 'Place, country',
                 'text' => 'Copy this page into the shelf, rename it, upload your photos into the book and enable it. The page name is the title and the first book photo is shown here. New pages are public, restrict them in the access settings for invited guests only.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::book', 'group' => 'main', 'data' => [
+            ['type' => 'album::book', 'data' => [
                 'title' => 'Turn *the pages*',
                 'spreads' => true,
                 'pages' => [$this->text( 'Start and end with a full bleed photo, use framed photos for most pages and text pages for letters or the story of a day.' )],
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'album::gallery', 'data' => [
                 'title' => 'All *photos*',
                 'layout' => 'album',
                 'book' => true,

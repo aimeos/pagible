@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -73,13 +72,13 @@ class PremiumDemo extends AbstractDemo
             'tag' => 'blog',
             'type' => 'blog',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from the workbench',
                 'subtitle' => 'Stillform Journal',
                 'text' => 'Detailed notes on physical interfaces, useful light, repairable electronics, and the decisions behind products that stay in use.',
                 'files' => [['id' => $this->img( 'materials' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Latest stories',
                 'layout' => 'default',
                 'limit' => 4,
@@ -100,17 +99,17 @@ class PremiumDemo extends AbstractDemo
                 "The touchscreen is remarkable when an interface needs to change. It is less convincing when the same action happens fifty times a day.\n\nA physical control can be found without looking, understood through resistance, and used while attention stays on the work. That is why Dial One begins with a ring, a press, and four marks instead of a small display.",
                 $this->img( 'detail' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Memory belongs in the hand',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'interface' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "Frequent controls should become familiar enough to disappear. A detent says how far the dial moved. A stop says the range has ended. A deliberate press feels different from resting a hand on the surface.\n\nThose signals are small, but together they let the user act before a label has been read. The interface moves from short-term attention into muscle memory.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'What each signal communicates',
                 'header' => 'row',
                 'table' => [
@@ -121,7 +120,7 @@ class PremiumDemo extends AbstractDemo
                     ['Light', 'One low-output status point', 'Feedback without another glowing display'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Digital controls are not the enemy. They are the right place for setup, labels, and actions that change over time. The physical interface should keep the few commands that benefit from speed and repetition.\n\nThe important work is deciding where that boundary sits. We prototype the action first, then give it only as much hardware as it needs.",
             ]],
             $this->articleHero(
@@ -142,7 +141,7 @@ class PremiumDemo extends AbstractDemo
                 "A task light is usually photographed at night, perfectly positioned over an empty desk. Real rooms are less cooperative. Morning sun moves across the wall. Screens change brightness. Paper, fabric, and polished surfaces ask for different angles.\n\nBeam One was designed around those changes rather than a single ideal scene.",
                 $this->img( 'light' )
             ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three layers of useful light',
                 'cards' => [
                     ['title' => 'Position', 'text' => 'A long reach and balanced joints put light on the work without crowding the desk.'],
@@ -150,13 +149,13 @@ class PremiumDemo extends AbstractDemo
                     ['title' => 'Response', 'text' => 'The lamp adjusts gently as daylight changes, within limits chosen by the user.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'beam' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "### Automation with an edge\n\nBeam One can follow ambient light, but it never takes complete control. A touch on the stem sets a preferred level; a longer press defines how far automatic adjustment may move from it.\n\nThat boundary matters. Helpful automation should reduce repeated work without making the object unpredictable. If the lamp surprises you, the feature has failed.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Light modes',
                 'header' => 'row',
                 'table' => [
@@ -185,13 +184,13 @@ class PremiumDemo extends AbstractDemo
                 "A product does not become repairable when a service manual is written. By then, the enclosure, fasteners, cable paths, adhesives, and supplier choices have already settled most of the answer.\n\nAt Stillform, the repair plan starts beside the first bill of materials. We decide which parts will wear, how they can be reached, and what a replacement should cost before the industrial design is fixed.",
                 $this->img( 'repair' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'materials' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "### Design the route in and out\n\nEvery Stillform product opens with standard tools. Load-bearing threads sit in metal inserts. Cables disconnect at the board. Batteries, power supplies, and high-cycle controls remain separate from parts intended to last for decades.\n\nThat architecture adds work early. It also prevents a worn cable or failed power board from turning the whole object into waste.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'The service promise',
                 'header' => 'row',
                 'table' => [
@@ -202,7 +201,7 @@ class PremiumDemo extends AbstractDemo
                     ['Aluminium body', 'Product lifetime', 'Refinished or reused during factory refurbishment'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What must exist after launch',
                 'cards' => [
                     ['title' => 'Named parts', 'text' => 'Exploded diagrams and stable identifiers make the repair understandable before a ticket is opened.'],
@@ -228,14 +227,14 @@ class PremiumDemo extends AbstractDemo
                 "Connected products often begin with a useful remote control and end with an account, a subscription, a stream of notifications, and uncertainty about what happens when the service closes.\n\nStillform products use software, but their core purpose never depends on our servers. The light still turns on. The dial still controls a paired device. The dock still delivers power.",
                 $this->img( 'focus' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Local first is a product decision',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Accounts are optional. Scenes and preferences are stored on the product. Bluetooth setup happens directly between nearby devices. Firmware files remain available for manual installation, with release notes that explain what changed.\n\nCloud access is useful for teams managing many rooms, but it is an additional layer rather than the foundation of ordinary use.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Stillform connectivity boundaries',
                 'header' => 'row',
                 'table' => [
@@ -247,7 +246,7 @@ class PremiumDemo extends AbstractDemo
                     ['Usage analytics', 'Off by default', 'Shared only after explicit consent'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions we use in review',
                 'items' => [
                     ['title' => 'Does the product still work when our service is unavailable?', 'text' => 'Its primary function and physical controls must remain available without an account or internet connection.'],
@@ -276,13 +275,13 @@ class PremiumDemo extends AbstractDemo
             'title' => 'Contact Stillform',
             'path' => 'contact',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Start with the right conversation',
                 'subtitle' => 'Contact Stillform',
                 'text' => 'Ask about a product, plan a trade project, request a repair, or tell us where our work could be better.',
                 'files' => [['id' => $this->img( 'studio' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Choose a route',
                 'cards' => [
                     ['title' => 'Product and orders', 'text' => "Compatibility, delivery, returns, and choosing the right product.\n\n[orders@stillform.example](mailto:orders@stillform.example)"],
@@ -290,10 +289,10 @@ class PremiumDemo extends AbstractDemo
                     ['title' => 'Press and partnerships', 'text' => "Images, product loans, interviews, and considered collaborations.\n\n[studio@stillform.example](mailto:studio@stillform.example)"],
                 ],
             ]],
-            ['id' => 'contact-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact-form', 'type' => 'contact', 'data' => [
                 'title' => 'Write to the studio',
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you write',
                 'items' => [
                     ['title' => 'Where can I find repair help?', 'text' => 'Start with the Support section for care instructions, troubleshooting, warranty terms, and replacement-part routes.'],
@@ -319,28 +318,28 @@ class PremiumDemo extends AbstractDemo
             'path' => 'support',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Start with the product',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Stillform products are designed to be understandable without a manual, but setup, compatibility, and service details should still be easy to find. Choose a guide below or contact the support team with the product name and serial number.\n\nThe serial number sits beneath the removable base plate. It identifies the finish, production run, electronics revision, and warranty date without exposing personal account data.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Guides',
                 'cards' => [
                     ['title' => 'Set up Beam One', 'text' => "Assembly, controls, light scenes, presence behavior, and pairing.\n\n[Open the Beam One guide](/support/beam-one)", 'file' => ['id' => $this->img( 'beam' ), 'type' => 'file']],
                     ['title' => 'Care and repair', 'text' => "Cleaning, replacement parts, warranty service, factory refurbishment, and recycling.\n\n[Open care and repair](/support/care-and-repair)", 'file' => ['id' => $this->img( 'repair' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Compatibility at a glance',
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Product connections',
                 'header' => 'row+col',
                 'table' => [
@@ -350,11 +349,11 @@ class PremiumDemo extends AbstractDemo
                     ['Dock One', '100–240 V input', 'USB-C and USB-A', 'No'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Warranty and service',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Every Stillform product carries a five-year warranty covering defects in materials and workmanship. Cables and user-replaceable wear parts carry two years. Damage outside warranty can still be assessed and repaired at a published parts-and-labour price.\n\nEmail [support@stillform.example](mailto:support@stillform.example) if a guide does not resolve the issue. We reply within two working days.",
             ]],
         ], $home );
@@ -365,23 +364,23 @@ class PremiumDemo extends AbstractDemo
             'path' => 'support/beam-one',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Assemble and position the light',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Place the base on a stable surface, insert the lower arm until the alignment marks meet, and tighten the collar by hand. Connect the supplied 45 W USB-C power adapter before moving the light into its working position.\n\nKeep the head above eye level and slightly to the opposite side of your writing hand. The broad light source should sit 45–70 cm above the work surface without reflecting directly in a display.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'beam' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "### Use the stem controls\n\nTap the upper mark to switch the light on or off. Slide a finger along the stem to change brightness. Press and hold both marks for two seconds to move between Focus, Balanced, Evening, and Manual modes.\n\nBeam One remembers the last level for each mode on the product itself.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Status light',
                 'header' => 'row',
                 'table' => [
@@ -392,11 +391,11 @@ class PremiumDemo extends AbstractDemo
                     ['Red pulse', 'Joint or temperature protection active', 'Switch off, check free movement, and allow the lamp to cool'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Pair only if you need scenes',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Beam One works fully from its physical controls. Pairing adds named scenes, scheduling, and coordination with Dial One. Hold the lower stem mark for five seconds, then choose Beam One in the Stillform app.\n\nPairing data and scenes are stored locally. An account is required only for optional multi-room fleet management.",
             ]],
         ], $support );
@@ -407,14 +406,14 @@ class PremiumDemo extends AbstractDemo
             'path' => 'support/care-and-repair',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Clean without changing the finish',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Disconnect power before cleaning. Wipe anodised aluminium with a soft cloth lightly dampened with water, then dry it. Use a small amount of mild soap for marks that remain.\n\nDo not use alcohol, abrasive pads, furniture polish, or citrus cleaners. They can alter the sheen of the finish, soften elastomer feet, or remove printed control marks.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Service options',
                 'cards' => [
                     ['title' => 'Replacement part', 'text' => 'Cables, feet, adapters, and external fasteners can be ordered with the product serial number.'],
@@ -422,13 +421,13 @@ class PremiumDemo extends AbstractDemo
                     ['title' => 'Factory return', 'text' => 'Complex repairs return to Stillform for assessment, refurbishment, testing, and a new service warranty.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'repair' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "### Prepare a repair request\n\nSend the serial number, a short description, and two clear photographs to [support@stillform.example](mailto:support@stillform.example). Include any status-light pattern and the power supply being used.\n\nSupport will first check for a safe user-resolvable cause. If service is needed, you will receive a fixed estimate or warranty confirmation before shipping the product.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Service coverage',
                 'header' => 'row',
                 'table' => [
@@ -455,7 +454,7 @@ class PremiumDemo extends AbstractDemo
             'title' => 'Stillform Collection',
             'path' => 'collection',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Three tools. One quieter workspace.',
                 'subtitle' => 'The Stillform collection',
                 'text' => 'Each product solves one repeated part of the working day, then gets out of the way. Built from serviceable modules and finished to sit comfortably in a room for years.',
@@ -469,7 +468,7 @@ class PremiumDemo extends AbstractDemo
                     ['id' => $this->img( 'dock' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => 'products', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'products', 'type' => 'pricing', 'data' => [
                 'title' => 'Choose your Stillform tool',
                 'text' => 'Prices include a five-year product warranty, thirty-day returns, and carbon-neutral standard delivery in supported regions.',
                 'items' => [
@@ -504,25 +503,25 @@ class PremiumDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'beam' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Beam One\n\nA broad, low-glare task light that follows the room without taking control away from you. Balanced joints move with one hand and hold their position without visible springs.\n\nBeam One works entirely from the stem controls. Optional local pairing adds named scenes and coordination with Dial One.\n\n**Finish:** oxide, chalk, or burgundy  \n**Power:** USB-C PD, 45 W  \n**Warranty:** five years",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'detail' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## Dial One\n\nA weighted physical control for commands you repeat all day: volume, timeline movement, brush size, light scenes, mute, and any shortcut your software can expose.\n\nThe ring has quiet detents; the centre reads a deliberate press; four profiles live on the device. There is no required account and no background process after setup.\n\n**Finish:** oxide, natural, or burgundy  \n**Connection:** Bluetooth 5.3 and USB-C  \n**Battery:** user-replaceable",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'dock' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Dock One\n\nA charging hub with enough mass to stay on the desk when a cable is removed. Three USB-C ports share 140 W intelligently, while the front port keeps a stable 100 W path for a primary computer.\n\nThe mains cable, power supply, and port board are separate service parts. Dock One delivers power without an app, firmware account, or status display.\n\n**Finish:** oxide or natural  \n**Input:** 100–240 V  \n**Warranty:** five years",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Compare the collection',
                 'header' => 'row+col',
                 'table' => [
@@ -532,7 +531,7 @@ class PremiumDemo extends AbstractDemo
                     ['Dock One', 'Recycled aluminium', 'USB-C and USB-A', 'Yes', 'Replaceable supply, cable, and port board'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Collection questions',
                 'items' => [
                     ['title' => 'Do the products require a Stillform account?', 'text' => 'No. Core functions, preferences, and local pairing work without an account. Accounts are optional for multi-room management.'],
@@ -557,19 +556,19 @@ class PremiumDemo extends AbstractDemo
             'title' => 'Stillform Studio',
             'path' => 'studio',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'We design the object and its afterlife',
                 'subtitle' => 'Stillform Studio',
                 'text' => 'Industrial designers, electronics engineers, and manufacturing partners working together from the first sketch to the final service part.',
                 'files' => [['id' => $this->img( 'studio' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'team' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## One table, all the constraints\n\nStillform began in 2022 with a simple frustration: well-made objects were becoming harder to understand, maintain, and keep. The team formed around the belief that technology can be advanced without becoming opaque.\n\nDesign, engineering, sourcing, firmware, packaging, and service review the same prototype. A beautiful enclosure does not get to hide a weak repair path; a clever feature does not get to impose a permanent account.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'The studio standard',
                 'cards' => [
                     ['title' => 'Clear in use', 'text' => 'The primary action must be understandable from the object, not recovered from a settings page.'],
@@ -577,7 +576,7 @@ class PremiumDemo extends AbstractDemo
                     ['title' => 'Possible to repair', 'text' => 'Wear parts, high-risk electronics, documentation, tools, and service pricing are reviewed before launch.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'From study to production',
                 'main' => true,
                 'files' => [
@@ -587,7 +586,7 @@ class PremiumDemo extends AbstractDemo
                     ['id' => $this->slideImg( 'packaging' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Material ledger',
                 'header' => 'row+col',
                 'table' => [
@@ -598,7 +597,7 @@ class PremiumDemo extends AbstractDemo
                     ['Paper fibre', 'Packaging and printed guides', 'FSC-certified, no plastic lamination', 'Household paper recycling'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What collaborators notice',
                 'items' => [
                     ['name' => 'Elena Rohe', 'role' => 'Workplace architect, Voss & Field', 'text' => 'Stillform treats technology as part of the room. The products are precise enough for a specification and quiet enough not to dictate the interior.'],
@@ -606,7 +605,7 @@ class PremiumDemo extends AbstractDemo
                     ['name' => 'Leah Morgan', 'role' => 'Product director, Northbank Studio', 'text' => 'They remove features with the same care other teams add them. What remains feels complete rather than minimal for its own sake.'],
                 ],
             ]],
-            ['id' => 'studio-contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'studio-contact', 'type' => 'contact', 'data' => [
                 'title' => 'Bring a thoughtful project to the studio',
             ]],
         ], $home );
@@ -622,7 +621,7 @@ class PremiumDemo extends AbstractDemo
      */
     protected function articleHero( string $title, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => $title,
             'subtitle' => 'Stillform',
             'text' => $text,
@@ -667,7 +666,7 @@ class PremiumDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Technology, made to belong',
                 'subtitle' => 'Stillform — quiet tools for focused rooms',
                 'text' => 'We design useful connected objects with precise physical controls, repairable construction, and no demand for more attention than the task deserves.',
@@ -681,7 +680,7 @@ class PremiumDemo extends AbstractDemo
                     ['id' => $this->img( 'dock' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'The Stillform collection',
                 'cards' => [
                     ['title' => 'Beam One', 'text' => "Adaptive task light with direct controls and a replaceable light engine.\n\n[See Beam One](/collection#products)", 'file' => ['id' => $this->img( 'beam' ), 'type' => 'file']],
@@ -689,13 +688,13 @@ class PremiumDemo extends AbstractDemo
                     ['title' => 'Dock One', 'text' => "A stable 140 W charging hub with serviceable power and port modules.\n\n[See Dock One](/collection#products)", 'file' => ['id' => $this->img( 'dock' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'materials' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Quality is a system, not a finish\n\nA product feels resolved when its controls are clear, its materials age honestly, and its hidden construction is given the same attention as the visible surface.\n\nStillform products open with standard tools. High-wear parts remain separate modules. Core functions work without an account or permanent connection. Packaging, service documentation, and spare-part pricing are designed alongside the object—not after it.\n\n[See how the studio works](/studio)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Made for daily work',
                 'items' => [
                     ['name' => 'Sofia Lind', 'role' => 'Industrial designer, Malmö', 'text' => 'Beam One is adjustable without feeling mechanical. I move it constantly, but I rarely think about the lamp itself.'],
@@ -703,14 +702,14 @@ class PremiumDemo extends AbstractDemo
                     ['name' => 'Mara Velasquez', 'role' => 'Architect, Madrid', 'text' => 'The products sit comfortably in a project because the material story, technical files, and repair plan are all equally considered.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From the journal',
                 'layout' => 'cards',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $journalId, 'label' => 'Journal'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good questions before buying',
                 'items' => [
                     ['title' => 'Will the products work without an account?', 'text' => 'Yes. All primary functions and local preferences work without an account, subscription, or internet connection.'],
@@ -719,7 +718,7 @@ class PremiumDemo extends AbstractDemo
                     ['title' => 'Do you support workplace projects?', 'text' => 'Yes. Trade support includes samples, specifications, finish guidance, project pricing, and coordinated delivery.'],
                 ],
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'Find the right object for the room',
             ]],
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],

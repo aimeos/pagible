@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -65,19 +64,19 @@ class PaperDemo extends AbstractDemo
             'title' => 'About Margin & Matter',
             'path' => 'about',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Look closely. Stay awhile.',
                 'subtitle' => 'About the journal',
                 'text' => 'Margin & Matter is an independent quarterly about the objects, rooms, and public places that shape ordinary life. We publish reported stories for readers who value detail over novelty.',
                 'files' => [['id' => $this->img( 'studio' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'notebook' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## A journal made in the field\n\nEvery story begins away from the desk: in a workshop, a reading room, a kitchen, on a late bus, or beside someone who knows a place through daily use. Reporting gives the journal its texture.\n\nWe return to the studio with notes, photographs, measurements, and questions. The finished piece should carry the grain of that encounter without pretending the writer was never there.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Our editorial measure',
                 'cards' => [
                     ['title' => 'Specific before sweeping', 'text' => 'A well-observed room, tool, or routine can hold a larger argument without announcing one too soon.'],
@@ -86,7 +85,7 @@ class PaperDemo extends AbstractDemo
                     ['title' => 'Room for the reader', 'text' => 'We leave space for attention, uncertainty, and conclusions that arrive through the reporting rather than before it.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'From notebook to issue',
                 'files' => [
                     ['id' => $this->slideImg( 'notebook' ), 'type' => 'file'],
@@ -94,11 +93,11 @@ class PaperDemo extends AbstractDemo
                     ['id' => $this->slideImg( 'print' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Masthead',
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'header' => 'row+col',
                 'table' => [
                     ['Role', 'Name', 'Based in'],
@@ -109,7 +108,7 @@ class PaperDemo extends AbstractDemo
                     ['Copy editor', 'Samir Patel', 'Leeds'],
                 ],
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'Write to the editors',
             ]],
         ], $home );
@@ -132,13 +131,13 @@ class PaperDemo extends AbstractDemo
             'tag' => 'blog',
             'type' => 'blog',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Stories for a longer read',
                 'subtitle' => 'Issue 07 — The useful life',
                 'text' => 'Four stories about repair, attention, public space, and the quiet tools that earn a permanent place in our days.',
                 'files' => [['id' => $this->img( 'archive' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'In this issue',
                 'layout' => 'default',
                 'limit' => 4,
@@ -159,17 +158,17 @@ class PaperDemo extends AbstractDemo
                 "The reading room at Ravn Library is barely wider than a railway carriage. A long window faces the harbour; the shelves stop short of the ceiling; every chair can be turned without scraping the next. Nothing in the room asks to be photographed. Everything asks you to stay.\n\nArchitect Liv Andersen began with the act of reading rather than the image of a library. The building's smallest decisions follow from that distinction.",
                 $this->img( 'library' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Daylight with a job to do',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'home' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "The south wall is thick enough to turn direct sun into a reflected wash. In winter, the light reaches the back tables. In summer, the deep reveal keeps glare off the page.\n\nThe effect is gentle, but not accidental. Andersen's team built a full-size section of the window before approving the glass, sill height, and pale mineral finish.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'The room in four decisions',
                 'header' => 'row+col',
                 'table' => [
@@ -180,7 +179,7 @@ class PaperDemo extends AbstractDemo
                     ['Chairs facing several directions', 'Reading can be private without making the room defensive'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "The library succeeds because its architecture is present as a sequence of permissions: sit here, move that chair, follow the weather, take your time. A room can be visually quiet and still have a great deal to say.",
             ]],
             $this->articleHero( 'Continue with Issue 07', 'Read the remaining stories on objects, tools, and public places made for a longer useful life.' ),
@@ -198,7 +197,7 @@ class PaperDemo extends AbstractDemo
                 "In the back of Mara Klein's workshop, finished chairs wait beside a drawer of spare stretchers, woven seats, and wooden pins. The parts are not leftovers. Each belongs to a repair the workshop expects to make ten or twenty years from now.\n\nKlein designs for the second owner as carefully as the first. That changes the joint, the finish, the instructions under the seat, and the promise attached to the sale.",
                 $this->img( 'chair' )
             ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Built around the repair',
                 'cards' => [
                     ['title' => 'Joints come apart', 'text' => 'Pinned mortise-and-tenon joints can be opened by a repairer without cutting away sound timber.', 'file' => ['id' => $this->img( 'craft' ), 'type' => 'file']],
@@ -207,14 +206,14 @@ class PaperDemo extends AbstractDemo
                     ['title' => 'Knowledge stays nearby', 'text' => 'Drawings, jigs, and spare timber remain in the workshop so a future maker can repeat the repair.', 'file' => ['id' => $this->img( 'studio' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'The cost of keeping a promise',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Repairability adds work before it saves material. The workshop keeps drawings, labels batches of timber, stores jigs, and trains every new maker to reproduce old parts. None of this is visible in the showroom price tag.\n\nKlein treats that archive as part of the chair. Without it, a replaceable stretcher is only a good intention.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'Inside the workshop',
                 'files' => [
                     ['id' => $this->slideImg( 'craft' ), 'type' => 'file'],
@@ -222,7 +221,7 @@ class PaperDemo extends AbstractDemo
                     ['id' => $this->slideImg( 'chair' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'html', 'group' => 'main', 'data' => [
+            ['type' => 'html', 'data' => [
                 'text' => '<aside><strong>Longevity is not a material.</strong> It is a relationship between an object, its owner, and the people prepared to keep it working.</aside>',
             ]],
             $this->articleHero( 'Continue with Issue 07', 'Read the remaining stories on objects, tools, and public places made for a longer useful life.' ),
@@ -240,13 +239,13 @@ class PaperDemo extends AbstractDemo
                 "At 02:14, the N8 carries a nurse finishing a late shift, two cooks sharing chips, an airport cleaner, a student asleep against the window, and three people whose journeys are harder to guess. The bus is transport, but for forty minutes it is also shelter.\n\nCities speak often about public space and rarely include the rooms that move. At night, those rooms may be the only ones still open without asking you to buy something.",
                 $this->img( 'transit' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'city' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "### A timetable is a form of access\n\nThe route crosses the same distance as it does at noon, but its meaning changes after the trains stop. A missed connection can add an hour. A well-lit stop can decide whether a passenger feels able to wait.\n\nFrequency, visibility, and a driver who pauses until someone is seated are small pieces of civic design. Together they determine who can use the city after dark.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'One route, many kinds of work',
                 'header' => 'row+col',
                 'table' => [
@@ -258,11 +257,11 @@ class PaperDemo extends AbstractDemo
                     ['04:25', 'River estate', 'Night service gives way to the first daytime route'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Shared without being social',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Most passengers do not speak. They negotiate the room through bags moved from seats, glances toward the next stop, a charging cable offered across the aisle. The bus does not create community on demand. It does something more modest: it lets different lives occupy the same protected space for a while.\n\nThat is enough to make it a public room, and enough reason to design the service with the care we give a square or a library.",
             ]],
             $this->articleHero( 'Continue with Issue 07', 'Read the remaining stories on objects, tools, and public places made for a longer useful life.' ),
@@ -280,14 +279,14 @@ class PaperDemo extends AbstractDemo
                 "The best tool on a copy editor's desk is a keyboard shortcut nobody notices. In a carpenter's hand, it may be a plane adjusted so well that attention moves from the blade to the grain. Familiar tools do not demand less skill. They leave more room for it.\n\nWe are used to judging new objects by what they add. Kept objects are judged by what they stop interrupting.",
                 $this->img( 'desk' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Fluency has a shape',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "A quiet tool gives clear feedback and behaves consistently, but it also leaves a margin for judgement. The cook can hear when the pan is ready. The writer can change a sentence without negotiating a panel. The mechanic can reach a common fastener without dismantling a cover.\n\nEase is not the absence of thought. It is the removal of thought that does not belong to the task.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Signs of a tool worth keeping',
                 'cards' => [
                     ['title' => 'Its state is visible', 'text' => 'You can tell what it is doing, what changed, and how to return to a known position.'],
@@ -296,10 +295,10 @@ class PaperDemo extends AbstractDemo
                     ['title' => 'Maintenance is expected', 'text' => 'Cleaning, sharpening, adjustment, and repair are part of the object rather than evidence that it has failed.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image', 'group' => 'main', 'data' => [
+            ['type' => 'image', 'data' => [
                 'file' => ['id' => $this->img( 'craft' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Quietness cannot be measured on first use. It appears through repetition, repair, and the gradual disappearance of small frictions. This is why reviews of new tools often miss the quality that matters most: whether the object will still make sense once its novelty has gone.",
             ]],
             $this->articleHero( 'Continue with Issue 07', 'Read the remaining stories on objects, tools, and public places made for a longer useful life.' ),
@@ -320,17 +319,17 @@ class PaperDemo extends AbstractDemo
             'path' => 'contribute',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Bring us a place, an object, or a practice',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Margin & Matter commissions reported features, essays, interviews, photo stories, and short field notes. We welcome first-time contributors as well as established writers and image-makers.\n\nA good proposal begins with access: a person you can speak with, a place you can enter, a process you can observe, or an archive you can examine. Tell us what you have found and why the story needs reporting now.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What we publish',
                 'cards' => [
                     ['title' => 'Reported features', 'text' => '1,800–3,000 words built from observation, interviews, and a clear central question.'],
@@ -339,7 +338,7 @@ class PaperDemo extends AbstractDemo
                     ['title' => 'Interviews', 'text' => 'Edited conversations that make a practitioner’s methods, decisions, and experience useful to the reader.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Commissioning terms',
                 'header' => 'row+col',
                 'table' => [
@@ -350,14 +349,14 @@ class PaperDemo extends AbstractDemo
                     ['Photo essay', '10–16 images with captions', '€800'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Rights and expenses',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "We license first publication in English, online and in one print issue, followed by a three-month period of exclusivity. Copyright remains with the contributor. Translation, syndication, and reuse are agreed separately.\n\nNecessary reporting expenses are agreed before work begins and reimbursed against receipts. We do not ask contributors to absorb travel that forms part of an approved commission.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you send a pitch',
                 'items' => [
                     ['title' => 'Do you accept completed articles?', 'text' => 'We prefer pitches because reporting and scope often develop with an editor. You may attach a draft, but we cannot promise to consider it as a finished commission.'],
@@ -374,17 +373,17 @@ class PaperDemo extends AbstractDemo
             'path' => 'contribute/pitching-a-story',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'A pitch is a small piece of reporting',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "A pitch should show that the story exists beyond its theme. Instead of proposing an essay about repair, introduce the repairer, object, archive, or conflict that lets a reader encounter the subject in a particular way.\n\nThree or four considered paragraphs are usually enough. Include the central question, what you already know, who you can speak with, what remains to be reported, and why you are suited to the assignment.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'What an editor needs',
                 'header' => 'row+col',
                 'table' => [
@@ -396,14 +395,14 @@ class PaperDemo extends AbstractDemo
                     ['Contributor', 'Relevant experience and two links that show how you work'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'What happens next',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "If a pitch interests us, an editor will ask questions before offering a commission. Together you will agree the angle, approximate length, fee, expenses, deadline, and any photography or illustration. The commissioning email records those terms.\n\nDuring reporting, tell the editor early if access changes or the evidence points toward a different story. A strong commission can change shape; it should not change shape in silence.",
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'Pitch the journal',
             ]],
         ], $guide );
@@ -422,13 +421,13 @@ class PaperDemo extends AbstractDemo
             'title' => 'Subscribe to Margin & Matter',
             'path' => 'subscribe',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Keep the journal close',
                 'subtitle' => 'Four issues each year',
                 'text' => 'Read every story online, receive the quarterly print edition, or help fund the reporting that keeps Margin & Matter independent.',
                 'files' => [['id' => $this->img( 'print' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Choose how you read',
                 'text' => 'All subscriptions renew annually. Prices include tax; print postage is added at checkout.',
                 'items' => [
@@ -460,7 +459,7 @@ class PaperDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Notes from readers',
                 'items' => [
                     ['name' => 'Nadia Wells', 'role' => 'Reader since Issue 02', 'text' => 'It is the rare publication I finish rather than save for later. The stories are careful, useful, and never in a hurry.'],
@@ -468,7 +467,7 @@ class PaperDemo extends AbstractDemo
                     ['name' => 'Aya Mensah', 'role' => 'Sustaining member', 'text' => 'I value knowing what my subscription pays for: reporting time, fair fees, good editing, and a physical issue made to keep.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Subscription questions',
                 'items' => [
                     ['title' => 'Where do you deliver?', 'text' => 'We send the print journal worldwide. Postage is calculated from the delivery address before payment.'],
@@ -477,7 +476,7 @@ class PaperDemo extends AbstractDemo
                     ['title' => 'Can I change between print and digital?', 'text' => 'Yes. Write to subscriptions before renewal and we will move the account without creating a second subscription.'],
                 ],
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'Start or change a subscription',
             ]],
         ], $home );
@@ -493,7 +492,7 @@ class PaperDemo extends AbstractDemo
      */
     protected function articleHero( string $title, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => $title,
             'subtitle' => 'Margin & Matter',
             'text' => $text,
@@ -538,7 +537,7 @@ class PaperDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A journal for the things worth noticing',
                 'subtitle' => 'Margin & Matter — Issue 07',
                 'text' => 'Independent stories about useful objects, thoughtful rooms, public places, and the people who know them closely.',
@@ -548,7 +547,7 @@ class PaperDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $fileId, 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Inside the current issue',
                 'cards' => [
                     ['title' => 'Design', 'text' => "A coastal library shaped around daylight, patience, and the private act of reading.\n\n[Read the story](/rooms-that-teach-us-how-to-look)", 'file' => ['id' => $this->img( 'library' ), 'type' => 'file']],
@@ -557,20 +556,20 @@ class PaperDemo extends AbstractDemo
                     ['title' => 'Practice', 'text' => "Why familiar tools often improve by receding from view and leaving more room for judgement.\n\n[Consider the tools we keep](/why-good-tools-grow-quiet)", 'file' => ['id' => $this->img( 'desk' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'print' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## Made to be read, then kept\n\nThe print journal appears four times a year on uncoated paper, without advertising. Each issue gathers new reporting with photographs, drawings, and a short archive piece chosen for the present theme.\n\nThe website carries every story in a calm, searchable edition. Subscribers receive both the finished work and a monthly letter from the editors about what we are reading, visiting, and preparing next.\n\n[See subscription options](/subscribe)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From Issue 07',
                 'layout' => 'cards',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $journalId, 'label' => 'Journal'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Why readers keep it',
                 'items' => [
                     ['name' => 'Nadia Wells', 'role' => 'Architect and reader', 'text' => 'Margin & Matter pays attention to the part of design that begins after the photograph—the way a place is actually used.'],
@@ -578,10 +577,10 @@ class PaperDemo extends AbstractDemo
                     ['name' => 'Aya Mensah', 'role' => 'Print subscriber', 'text' => 'An issue can sit unopened for a week without making me feel behind. When I pick it up, it rewards the time.'],
                 ],
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'Send a letter to the journal',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'footer', 'data' => ['level' => 2, 'title' => 'Margin & Matter']],
+            ['type' => 'heading', 'group' => 'footer', 'data' => ['level' => 2, 'title' => 'Margin & Matter']],
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
@@ -643,7 +642,7 @@ SVG;
         $fileId = $this->file();
 
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'footer', 'data' => ['level' => 2, 'title' => 'Margin & Matter']],
+            ['type' => 'heading', 'group' => 'footer', 'data' => ['level' => 2, 'title' => 'Margin & Matter']],
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 

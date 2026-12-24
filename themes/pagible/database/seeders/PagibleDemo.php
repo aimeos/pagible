@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -73,12 +72,12 @@ class PagibleDemo extends AbstractDemo
             'tag' => 'blog',
             'type' => 'blog',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes on running a modern content stack',
                 'subtitle' => 'PagibleAI Journal',
                 'text' => 'Practical writing about editorial systems, structured content, Laravel delivery, and the careful use of AI inside a publishing workflow.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Recent articles',
                 'layout' => 'list',
                 'limit' => 4,
@@ -105,17 +104,17 @@ class PagibleDemo extends AbstractDemo
                 "A routine edit should not put the public site at risk. Editors need room to revise a page, compare versions, and ask for review while readers continue to see the approved copy.\n\nPagibleAI stores each revision as an immutable snapshot. The editor works on the latest version; the website reads the published one. Those two states only meet when someone with the right permission publishes the draft.",
                 $this->img( 'version' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Treat publishing as a decision',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'publish' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "A useful review shows the proposed content, the person who changed it, and the version currently online. The reviewer should not have to reconstruct that history from messages or browser tabs.\n\nPagibleAI keeps drafts, scheduled versions, published snapshots, and restored revisions in the same record. You can move forward or restore an earlier version without changing the audit trail.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'What each state is for',
                 'header' => 'row',
                 'table' => [
@@ -126,7 +125,7 @@ class PagibleDemo extends AbstractDemo
                     ['Restored', 'Editors until republished', 'Returning to a known revision'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "This separation becomes more valuable as the team grows. Writers can keep moving, publishers retain control, and developers do not need to invent a parallel staging system for ordinary content changes.",
             ]],
             $this->articleHero( 'Keep the live page stable', 'Set up a publishing flow where drafts remain editable and every public change has a clear version.' ),
@@ -144,11 +143,11 @@ class PagibleDemo extends AbstractDemo
                 "A content model is only useful when an editor can understand it without reading the implementation. Field names should match the job at hand. Constraints should prevent real mistakes. Optional fields should remain optional.\n\nPagibleAI defines elements in JSON schema and renders them with Blade. Editors get a focused form; developers keep a small, reviewable contract between stored content and the frontend.",
                 $this->img( 'modeling' )
             ),
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'json'],
                 'text' => "{\n  \"testimonial\": {\n    \"label\": \"Testimonial\",\n    \"fields\": {\n      \"quote\": {\"type\": \"text\", \"required\": true},\n      \"name\": {\"type\": \"string\", \"required\": true},\n      \"role\": {\"type\": \"string\"},\n      \"image\": {\"type\": \"image\"}\n    }\n  }\n}",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'A model has three readers',
                 'cards' => [
                     ['title' => 'The editor', 'text' => 'Needs plain labels, sensible defaults, and enough structure to avoid cleanup later.', 'file' => ['id' => $this->cardImg( 'content' ), 'type' => 'file']],
@@ -156,7 +155,7 @@ class PagibleDemo extends AbstractDemo
                     ['title' => 'The next developer', 'text' => 'Needs a schema small enough to review and extend without tracing hidden conventions.', 'file' => ['id' => $this->cardImg( 'team' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Start with the content that must remain reusable: headings, text, media, links, and repeatable items. Add presentation choices only when an editor genuinely needs them. A narrow model is easier to migrate, translate, search, and deliver through an API.",
             ]],
             $this->articleHero( 'Model the content your team already understands', 'Follow a concrete example from schema definition to editable field and Blade output.' ),
@@ -174,7 +173,7 @@ class PagibleDemo extends AbstractDemo
                 "AI is useful when it removes a mechanical step and leaves the editorial decision visible. It is less useful when it hides where a claim came from or turns a specific page into interchangeable copy.\n\nPagibleAI places writing, refinement, translation, image work, and transcription inside the editor. The result is still a draft. You review it in context and publish it through the same versioned workflow as any other change.",
                 $this->img( 'workflow' )
             ),
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Use assistance where review is straightforward',
                 'header' => 'row',
                 'table' => [
@@ -186,17 +185,17 @@ class PagibleDemo extends AbstractDemo
                     ['Transcription', 'Timed speech converted to text', 'Names, numbers, and technical terms'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Keep providers interchangeable',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'media' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "Different jobs call for different providers. PagibleAI lets you configure writing, translation, transcription, description, and image operations separately. You can change the provider or model for one task without rebuilding the editorial interface.\n\nThat boundary also keeps credentials and operational choices in Laravel configuration, where your development team can review them.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "The measure of a good integration is not how often the model appears. It is whether the editor reaches a stronger draft with less copying between tools, while retaining a clear point at which a person accepts the work.",
             ]],
             $this->articleHero( 'Configure assistance around your workflow', 'Choose providers per task and keep generated work inside the normal review and publishing path.' ),
@@ -214,7 +213,7 @@ class PagibleDemo extends AbstractDemo
                 "The website, a mobile client, an internal tool, and an automation agent should not need separate copies of the same page. They need interfaces suited to their jobs, backed by one published content record.\n\nPagibleAI renders Laravel sites with Blade, exposes published content through a read-only JSON:API, provides GraphQL for administration, and includes MCP tools for controlled content operations.",
                 $this->img( 'interfaces' )
             ),
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Choose the interface by responsibility',
                 'header' => 'row',
                 'table' => [
@@ -225,15 +224,15 @@ class PagibleDemo extends AbstractDemo
                     ['MCP tools', 'Agent-assisted content operations', 'Permission-checked CMS actions'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'graphql'],
                 'text' => "query PublishedPage {\n  page(path: \"company/about\") {\n    id\n    title\n    lang\n    content\n    files { id mime path description }\n  }\n}",
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Preserve one publishing boundary',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'global' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
@@ -259,21 +258,21 @@ class PagibleDemo extends AbstractDemo
             'path' => 'docs',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Install PagibleAI in a Laravel application',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "PagibleAI installs into an existing Laravel 11, 12, or 13 application. The installer adds the CMS packages and configuration; migrations create the page, element, file, version, and search tables.\n\nStart with a clean branch and a database backup when adding the CMS to an established application. The package uses your Laravel database, filesystem, queue, cache, authentication, and deployment process.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'bash'],
                 'text' => "composer require aimeos/pagible\nphp artisan cms:install\nphp artisan migrate\nphp artisan cms:user -e editor@example.com",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Package responsibilities',
                 'header' => 'row',
                 'table' => [
@@ -288,24 +287,24 @@ class PagibleDemo extends AbstractDemo
                     ['MCP', 'Permission-checked content tools', 'Agents assist with CMS work'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Working examples',
                 'cards' => [
                     ['title' => 'Build a content element', 'text' => "Define one reusable content shape, render it with Blade, and make it available to editors.\n\n[Open the content element example](/docs/build-a-content-element)", 'file' => ['id' => $this->img( 'content' ), 'type' => 'file']],
                     ['title' => 'Configure editorial AI', 'text' => "Assign a provider and model to each editorial task without coupling the CMS to one service.\n\n[Open the AI configuration example](/docs/configure-editorial-ai)", 'file' => ['id' => $this->img( 'workflow' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Publish with explicit roles',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'publish' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "PagibleAI separates viewing, editing, publishing, and administration permissions. Named role definitions expand into permission sets, so a small site can use simple roles while a larger installation can assign narrower capabilities.\n\nEvery save creates a version. Publishing selects the snapshot that public routes and delivery APIs may read. Schedule the `cms:publish` command when your team uses timed releases.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'file', 'group' => 'main', 'data' => [
+            ['type' => 'file', 'data' => [
                 'file' => ['id' => $this->guideFile(), 'type' => 'file'],
             ]],
         ], $home, [$diagram], $this->meta(
@@ -322,17 +321,17 @@ class PagibleDemo extends AbstractDemo
             'path' => 'docs/build-a-content-element',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Define the editor contract']],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => ['title' => 'On this page']],
+            ['type' => 'heading', 'data' => ['level' => 2, 'title' => 'Define the editor contract']],
+            ['type' => 'text', 'data' => [
                 'text' => "A content element starts with a schema entry. The schema names the element, groups its fields, and tells the admin which input control to show. Keep the stored data about meaning rather than layout whenever possible.\n\nThe example below defines a release note with a title, summary, release date, and optional link. It is narrow enough for an editor to complete correctly and stable enough for several frontends to consume.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'json'],
                 'text' => "{\n  \"release-note\": {\n    \"label\": \"Release note\",\n    \"fields\": {\n      \"title\": {\"type\": \"string\", \"required\": true},\n      \"summary\": {\"type\": \"markdown\", \"required\": true},\n      \"released\": {\"type\": \"date\", \"required\": true},\n      \"url\": {\"type\": \"url\"}\n    }\n  }\n}",
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Render the published data']],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => ['level' => 2, 'title' => 'Render the published data']],
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'html'],
                 'text' => <<<'HTML'
 <article class="release-note">
@@ -344,7 +343,7 @@ class PagibleDemo extends AbstractDemo
 </article>
 HTML,
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Review before adding fields',
                 'header' => 'row',
                 'table' => [
@@ -363,16 +362,16 @@ HTML,
             'path' => 'docs/configure-editorial-ai',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Configure tasks separately']],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => ['title' => 'On this page']],
+            ['type' => 'heading', 'data' => ['level' => 2, 'title' => 'Configure tasks separately']],
+            ['type' => 'text', 'data' => [
                 'text' => "PagibleAI does not require one provider to handle every editorial task. Configure the service and model for writing, refinement, translation, descriptions, transcription, and image operations independently. Only add credentials for the features you enable.\n\nKeep secrets in environment variables. Commit the provider and model choices only when they are safe defaults for every deployment.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'bash'],
                 'text' => "CMS_AI_WRITE=gemini\nCMS_AI_WRITE_MODEL=gemini-2.5-flash\nCMS_AI_WRITE_API_KEY=your-key\n\nCMS_AI_TRANSLATE=deepl\nCMS_AI_TRANSLATE_API_KEY=your-key\n\nCMS_AI_TRANSCRIBE=openai\nCMS_AI_TRANSCRIBE_MODEL=whisper-1\nCMS_AI_TRANSCRIBE_API_KEY=your-key",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Operational checks',
                 'header' => 'row',
                 'table' => [
@@ -384,11 +383,11 @@ HTML,
                     ['Fallback behavior', 'Editors need a clear error when a service is unavailable', 'Development team'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Keep the publishing decision human',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'security' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
@@ -407,7 +406,7 @@ HTML,
      */
     protected function articleHero( string $title, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => $title,
             'subtitle' => 'PagibleAI in practice',
             'text' => $text,
@@ -488,7 +487,7 @@ HTML,
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A Laravel CMS your whole team can work with',
                 'subtitle' => 'PagibleAI CMS',
                 'text' => 'Give editors a clear publishing system and developers a compact, API-first foundation that fits the Laravel application you already run.',
@@ -499,12 +498,12 @@ HTML,
                     ['id' => $this->img( 'hero-team' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pagible::text-trio', 'group' => 'main', 'data' => [
+            ['type' => 'pagible::text-trio', 'data' => [
                 'leading' => 'Create, manage, and translate content with AI.',
                 'title' => 'For editors who need to keep creating',
                 'supporting' => 'Ready to help whenever ideas, time, or language get in the way.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'One system, clear responsibilities',
                 'cards' => [
                     ['title' => 'Editors shape and publish', 'text' => 'Build pages from defined content elements, keep drafts separate from the live site, schedule releases, and restore earlier versions.', 'file' => ['id' => $this->img( 'workflow' ), 'type' => 'file']],
@@ -512,13 +511,13 @@ HTML,
                     ['title' => 'Clients use published content', 'text' => 'Serve the website from a theme or deliver the same approved records through JSON:API and purpose-built integrations.', 'file' => ['id' => $this->img( 'delivery' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'publish' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Let editors work without touching the live version\n\nEvery change becomes an immutable version. Editors see the latest draft while public routes and delivery APIs continue to read the published snapshot. A publisher can review, schedule, restore, or approve the exact revision that should go online.\n\nShared elements keep recurring content in one place, and the page tree gives complex sites a navigation structure that remains understandable in the admin.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'One content base, several ways to use it',
                 'header' => 'row',
                 'table' => [
@@ -530,13 +529,13 @@ HTML,
                     ['Search engine', 'Database-native full-text search', 'Visitors and editors'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'media' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## Put AI beside the editorial controls\n\nEditors can draft and refine text, translate content, describe media, transcribe audio, and perform focused image operations without moving work through unrelated tools. Each task can use its own configured provider and model.\n\nAssisted work enters the page as a draft. Your permissions, review process, and published version remain the authority.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Built for the work around publishing',
                 'cards' => [
                     ['title' => 'Multiple sites and languages', 'text' => 'Run separate page trees by domain, keep tenant data scoped in one shared database, and publish localized content from the same model.', 'file' => ['id' => $this->img( 'global' ), 'type' => 'file']],
@@ -544,7 +543,7 @@ HTML,
                     ['title' => 'Security in the normal path', 'text' => 'Sanitize submitted HTML, enforce CSP headers, validate URLs, throttle endpoints, and apply tenant-aware permissions.', 'file' => ['id' => $this->img( 'security' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Made for teams that share ownership of the site',
                 'items' => [
                     ['name' => 'Leonie Hartmann', 'role' => 'Editorial Director, Kante Studio', 'text' => 'Our editors can prepare a release without wondering what is already public. The version boundary is obvious, and the page tree feels familiar on the first day.'],
@@ -552,14 +551,14 @@ HTML,
                     ['name' => 'Maya Chen', 'role' => 'Content Operations, Relay House', 'text' => 'Translation and media descriptions now happen inside the draft. Review still belongs to our team, which made the rollout easy to explain.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From the journal',
                 'layout' => 'cards',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $blogId, 'label' => 'Journal'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you install',
                 'items' => [
                     ['title' => 'Can PagibleAI be added to an existing Laravel application?', 'text' => 'Yes. PagibleAI is installed as Composer packages and uses the application\'s existing database, storage, cache, queue, and authentication services.'],
@@ -569,10 +568,10 @@ HTML,
                     ['title' => 'Is PagibleAI open source?', 'text' => 'Yes. PagibleAI CMS is released under the MIT license.'],
                 ],
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'Tell us what your publishing workflow needs',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image', 'group' => 'footer', 'data' => ['file' => ['id' => $logoId, 'type' => 'file']]],
+            ['type' => 'image', 'group' => 'footer', 'data' => ['file' => ['id' => $logoId, 'type' => 'file']]],
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
@@ -622,7 +621,7 @@ HTML,
         $fileId = $this->file();
 
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'image', 'group' => 'footer', 'data' => ['file' => ['id' => $this->logoFile(), 'type' => 'file']]],
+            ['type' => 'image', 'group' => 'footer', 'data' => ['file' => ['id' => $this->logoFile(), 'type' => 'file']]],
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 

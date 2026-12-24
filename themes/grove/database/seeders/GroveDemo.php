@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -104,7 +103,7 @@ class GroveDemo extends AbstractDemo
             'title' => 'About Bramble & Oak: Garden Designers and Gardeners in Surrey',
             'path' => 'about',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Gardeners who *love* what they do',
                 'subtitle' => 'About us',
                 'text' => 'Bramble & Oak started with one van, a mower and a promise to turn up when we say we will. Today fourteen designers, landscapers and gardeners look after more than 300 gardens across Surrey.',
@@ -115,7 +114,7 @@ class GroveDemo extends AbstractDemo
                 'background' => ['id' => $this->wide( 'greenhouse' ), 'type' => 'file'],
             ]],
             $this->team(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Our story',
                 'layout' => 'vertical',
                 'items' => [
@@ -127,13 +126,13 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
             $this->promises(),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'soil' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Gardening *with nature*\n\nGood gardens start with healthy soil. We use peat-free compost, mulch instead of weedkiller and plants that suit your soil and light, so your garden needs less water and less work.\n\n- **Green waste recycled:** composted locally, never sent to landfill\n- **Battery tools:** quiet visits without fumes\n- **Wildlife-friendly:** hedgehog gaps, bee plants and no slug pellets",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Want to *join the team*?',
                 'text' => 'We are always looking for gardeners and landscapers who take pride in their work. Paid RHS training included.',
                 'buttons' => [
@@ -157,7 +156,7 @@ class GroveDemo extends AbstractDemo
             'title' => 'Garden Maintenance Plans from £45 a Visit | Bramble & Oak Surrey',
             'path' => 'care-plans',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A beautiful garden, *without the weekends*',
                 'subtitle' => 'Care plans',
                 'text' => 'Choose how often we visit and what we take care of. The same gardener comes every time, knows your plants and leaves your garden tidier than they found it.',
@@ -168,7 +167,7 @@ class GroveDemo extends AbstractDemo
                 'background' => ['id' => $this->wide( 'lawn-mowing' ), 'type' => 'file'],
             ]],
             $this->plans(),
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'What happens through the year',
                 'header' => 'row+col',
                 'table' => [
@@ -179,7 +178,7 @@ class GroveDemo extends AbstractDemo
                     ['Winter', 'Occasional tidy', 'Protect tender plants', 'Prune fruit trees'],
                 ],
             ]],
-            ['id' => 'plan-questions', 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['id' => 'plan-questions', 'type' => 'questions', 'data' => [
                 'title' => 'Questions about care plans',
                 'items' => [
                     ['title' => 'Is there a minimum contract?', 'text' => 'No. Plans run month to month and you can pause or cancel with four weeks notice, for example while you are away.'],
@@ -205,7 +204,7 @@ class GroveDemo extends AbstractDemo
             'title' => 'Contact Bramble & Oak: Gardeners in Guildford and Surrey',
             'path' => 'contact',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Let\'s talk about *your garden*',
                 'subtitle' => 'Contact',
                 'text' => 'Call us, send a message or ask for a free garden visit. We answer every enquiry within one working day.',
@@ -215,7 +214,7 @@ class GroveDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'wheelbarrow' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Areas we cover',
                 'columns' => '3',
                 'cards' => [
@@ -225,7 +224,7 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
             $this->map( 'Visit our yard' ),
-            ['id' => Utils::uid(), 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['type' => 'contact', 'data' => [
                 'title' => 'Send us a message',
                 'description' => 'For questions, care plans or anything else. Photos of your garden help us to give you a better first answer.',
                 'inputs' => [
@@ -251,7 +250,7 @@ class GroveDemo extends AbstractDemo
             'title' => 'Garden Design in Guildford and Surrey | Bramble & Oak',
             'path' => 'garden-design',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A garden designed *around you*',
                 'subtitle' => 'Garden design',
                 'text' => 'Whether you want a place for long summer dinners, a garden the children can run wild in or borders that look good in every season, we design it to suit your plot, your soil and your budget.',
@@ -261,7 +260,7 @@ class GroveDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'border' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'From idea to finished garden',
                 'layout' => 'horizontal',
                 'items' => [
@@ -271,7 +270,7 @@ class GroveDemo extends AbstractDemo
                     ['label' => 'Season', 'title' => 'Build & plant', 'text' => 'Our own team builds and plants, the designer checks every step.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Design packages',
                 'columns' => '3',
                 'cards' => [
@@ -280,7 +279,7 @@ class GroveDemo extends AbstractDemo
                     ['title' => 'Full garden design', 'text' => "**From £1,450** `6 weeks`\nSurvey, layout, 3D visuals, planting and build drawings.", 'file' => ['id' => $this->img( 'pergola' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Garden design questions',
                 'items' => [
                     ['title' => 'Do I have to use you to build the design?', 'text' => 'No, the plans are yours. Most customers do, because we credit the design fee against builds over £15,000.'],
@@ -305,7 +304,7 @@ class GroveDemo extends AbstractDemo
             'path' => 'imprint',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Bramble & Oak Gardens Ltd**\nUnit 4, Mill Lane Yard\nShalford, Guildford GU4 8BX\nUnited Kingdom\n\nTelephone: +44 1632 960 418\nEmail: hello@brambleandoak.example\n\nDirector: Tom Ashworth\nRegistered in England and Wales, company number 00000000\nVAT number: GB 000 0000 00\n\nBALI registered contractor and member of the Association of Professional Landscapers.\n\nThis is a demo website for the Grove theme. Bramble & Oak is a fictional company and the people named are not real.",
             ]],
         ], $home );
@@ -325,13 +324,13 @@ class GroveDemo extends AbstractDemo
             'title' => 'Garden Journal: Seasonal Advice from Our Gardeners | Bramble & Oak',
             'path' => 'journal',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from *the potting shed*',
                 'subtitle' => 'Journal',
                 'text' => 'What our gardeners do in their own gardens each season, and the advice they give customers over a cup of tea.',
                 'background' => ['id' => $this->wide( 'seedlings' ), 'type' => 'file'],
             ]],
-            ['id' => 'journal-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'journal-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->journalId, 'label' => 'Journal'],
                 'order' => '_lft',
@@ -428,7 +427,7 @@ class GroveDemo extends AbstractDemo
             'title' => 'Landscaping, Patios, Decking and Paths in Surrey | Bramble & Oak',
             'path' => 'landscaping',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Built to last, *made to enjoy*',
                 'subtitle' => 'Landscaping',
                 'text' => 'Patios, paths, decking, walls and ponds, built by our own BALI registered team on proper foundations. Every project comes with a ten year guarantee on hard landscaping.',
@@ -438,7 +437,7 @@ class GroveDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'patio' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What we build',
                 'columns' => '3',
                 'cards' => [
@@ -450,12 +449,12 @@ class GroveDemo extends AbstractDemo
                     ['title' => 'Fences & pergolas', 'text' => "**From £95 per metre** `timber or metal`\nPrivacy screens, trellis and shade over your seating area.", 'file' => ['id' => $this->img( 'fence' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'before-after', 'group' => 'main', 'data' => [
+            ['type' => 'before-after', 'data' => [
                 'title' => 'From overgrown to easy-care',
                 'before' => ['id' => $this->cropped( 'before', 1500, 1000 ), 'type' => 'file'],
                 'after' => ['id' => $this->cropped( 'after', 1500, 1000 ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Landscaping questions',
                 'items' => [
                     ['title' => 'How long does a new patio take?', 'text' => 'A typical 30 m² patio takes five to eight working days, including the removal of the old surface and soil.'],
@@ -479,7 +478,7 @@ class GroveDemo extends AbstractDemo
             'title' => 'Lawn Care, New Turf, Hedge Cutting and Tree Work in Surrey | Bramble & Oak',
             'path' => 'lawns-hedges',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Greener lawns, *sharper hedges*',
                 'subtitle' => 'Lawns & hedges',
                 'text' => 'One-off jobs or regular visits: we mow, feed, scarify and re-turf lawns, cut hedges of every height and care for your trees with qualified arborists.',
@@ -489,7 +488,7 @@ class GroveDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'hedge-trimming' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Prices for one-off jobs',
                 'text' => 'For a typical semi-detached garden, including green waste removal and VAT.',
                 'items' => [
@@ -515,13 +514,13 @@ class GroveDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'tree-surgery' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Tree work *done safely*\n\nOur arborists are NPTC qualified and insured for £5 million. We check for tree preservation orders and conservation areas, apply for consent where needed and leave your garden clean.\n\n- **Free tree survey** with every quote\n- **Wood chip** for your borders, if you want it\n- **Logs** cut to length for your fire\n\n[Ask for a tree survey](/quote)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Lawn & hedge questions',
                 'items' => [
                     ['title' => 'When can hedges be cut?', 'text' => 'Ideally late summer and autumn. Between March and August we check for nesting birds first, as the law protects them.'],
@@ -545,7 +544,7 @@ class GroveDemo extends AbstractDemo
             'title' => 'Garden Maintenance in Guildford, Woking and Godalming | Bramble & Oak',
             'path' => 'garden-maintenance',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your garden, *looked after*',
                 'subtitle' => 'Garden maintenance',
                 'text' => 'Trained gardeners, not just grass cutters. We weed, prune, plant and feed with care, so your garden gets better with every season instead of just tidier.',
@@ -555,7 +554,7 @@ class GroveDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'pruning' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What our gardeners do',
                 'columns' => '3',
                 'cards' => [
@@ -568,7 +567,7 @@ class GroveDemo extends AbstractDemo
                 ],
             ]],
             $this->plans(),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Maintenance questions',
                 'items' => [
                     ['title' => 'Do you bring your own tools?', 'text' => 'Yes, everything from mowers to hedge trimmers. All our tools are battery powered, so visits are quiet.'],
@@ -593,7 +592,7 @@ class GroveDemo extends AbstractDemo
             'path' => 'privacy',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nBramble & Oak Gardens Ltd, Unit 4, Mill Lane Yard, Shalford, Guildford GU4 8BX, privacy@brambleandoak.example.\n\n## Quotes and garden visits\n\nWhen you ask for a quote or book a care plan, we use your name, address, contact details and the photos you send us to plan visits, prepare quotes and issue invoices (Article 6(1)(b) UK GDPR). We keep invoices for six years as required by law.\n\n## Photos of your garden\n\nWe take photos before and after our work to document it. We only show them on our website or social media with your written consent, and never show your house number or street.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Information Commissioner's Office (ICO).\n\nThis is a demo website for the Grove theme. Bramble & Oak is a fictional company.",
             ]],
         ], $home );
@@ -612,7 +611,7 @@ class GroveDemo extends AbstractDemo
             'title' => 'Garden Design and Landscaping Projects in Surrey | Bramble & Oak',
             'path' => 'projects',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Gardens we are *proud of*',
                 'subtitle' => 'Projects',
                 'text' => 'From small courtyards to walled kitchen gardens: a selection of gardens we designed, built and still look after across Surrey.',
@@ -622,12 +621,12 @@ class GroveDemo extends AbstractDemo
                 'background' => ['id' => $this->wide( 'small-garden' ), 'type' => 'file'],
             ]],
             $this->projects( true ),
-            ['id' => Utils::uid(), 'type' => 'before-after', 'group' => 'main', 'data' => [
+            ['type' => 'before-after', 'data' => [
                 'title' => 'Before and after',
                 'before' => ['id' => $this->cropped( 'before', 1500, 1000 ), 'type' => 'file'],
                 'after' => ['id' => $this->cropped( 'after', 1500, 1000 ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What our clients say',
                 'items' => $this->reviews(),
             ]],
@@ -649,13 +648,13 @@ class GroveDemo extends AbstractDemo
             'path' => 'quote',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your free *garden visit*',
                 'subtitle' => 'Free quote',
                 'text' => 'Tell us about your garden and what you would like to change. We visit you within a week and send a fixed, no-obligation quote afterwards.',
                 'background' => ['id' => $this->wide( 'tools' ), 'type' => 'file'],
             ]],
-            ['id' => 'quote-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'quote-form', 'type' => 'contact', 'data' => [
                 'title' => 'About your garden',
                 'description' => 'Not sure what you need? Choose "Not sure yet" and describe what bothers you about your garden. Photos are welcome by email.',
                 'inputs' => [
@@ -669,7 +668,7 @@ class GroveDemo extends AbstractDemo
                     ['field' => 'Tell us about your garden', 'required' => false, 'input' => 'textarea'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before we visit',
                 'items' => [
                     ['title' => 'Is the visit really free?', 'text' => 'Yes, for gardens in our area. Design consultations with a full written summary cost £180.'],
@@ -693,7 +692,7 @@ class GroveDemo extends AbstractDemo
             'title' => 'Garden Design, Landscaping and Garden Maintenance in Surrey | Bramble & Oak',
             'path' => 'services',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Everything your garden needs, *from one team*',
                 'subtitle' => 'Services',
                 'text' => 'Designers, landscapers, gardeners and arborists working together. You have one contact from the first sketch to the weekly mow.',
@@ -723,7 +722,7 @@ class GroveDemo extends AbstractDemo
      */
     protected function cta() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+        return ['type' => 'cta', 'data' => [
             'title' => 'Ready for a garden you *love to come home to*?',
             'text' => 'Book a free garden visit. We listen, measure and send you a fixed, no-obligation quote within a week.',
             'buttons' => [
@@ -795,7 +794,7 @@ class GroveDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Gardens that *grow* with you',
                 'subtitle' => 'Garden design, landscaping and care in Surrey',
                 'text' => 'We design, build and look after gardens across Guildford, Woking and Godalming. One friendly team, honest fixed prices and plants that thrive long after we have packed up.',
@@ -806,7 +805,7 @@ class GroveDemo extends AbstractDemo
                 'background' => ['id' => $this->wide( 'hero-garden' ), 'type' => 'file'],
                 'main' => true,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '4.9', 'text' => 'Average rating from 410 reviews'],
@@ -818,18 +817,18 @@ class GroveDemo extends AbstractDemo
             $this->services(),
             $this->process(),
             $this->projects( false ),
-            ['id' => Utils::uid(), 'type' => 'before-after', 'group' => 'main', 'data' => [
+            ['type' => 'before-after', 'data' => [
                 'title' => 'From overgrown to easy-care',
                 'before' => ['id' => $this->cropped( 'before', 1500, 1000 ), 'type' => 'file'],
                 'after' => ['id' => $this->cropped( 'after', 1500, 1000 ), 'type' => 'file'],
             ]],
             $this->promises(),
             $this->plans(),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Kind words from our clients',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Frequently asked questions',
                 'items' => [
                     ['title' => 'Which areas do you cover?', 'text' => 'Guildford, Godalming, Woking, Farnham, Cranleigh and the villages in between, about 15 miles around our yard in Shalford.'],
@@ -838,7 +837,7 @@ class GroveDemo extends AbstractDemo
                     ['title' => 'Do you take away the green waste?', 'text' => 'Always. It is included in our prices and composted locally, never sent to landfill.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From our garden journal',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->journalId, 'label' => 'Journal'],
@@ -847,7 +846,7 @@ class GroveDemo extends AbstractDemo
             ]],
             $this->map( 'Find our yard' ),
             $this->cta(),
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -927,7 +926,7 @@ SVG;
      */
     protected function map( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+        return ['type' => 'map', 'data' => [
             'title' => $title,
             'text' => "**Bramble & Oak Gardens**\nUnit 4, Mill Lane Yard · Shalford, Guildford GU4 8BX\n\n**Office hours**\nMonday to Friday 08:00–17:30\nSaturday 09:00–13:00\n\n**Telephone**\n+44 1632 960 418\n\n**Getting here**\nA281 from Guildford towards Shalford, turn left after the mill. Visits by appointment, we are out in gardens most of the day.",
             'location' => [
@@ -967,7 +966,7 @@ SVG;
      */
     protected function plans() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Garden care plans',
             'text' => 'Prices per visit for a typical garden, including green waste removal and VAT. No contract, pause any time.',
             'items' => [
@@ -1023,17 +1022,17 @@ SVG;
             'status' => 2,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from our clients',
                 'items' => $questions,
             ]],
@@ -1049,7 +1048,7 @@ SVG;
      */
     protected function process() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+        return ['type' => 'timeline', 'data' => [
             'title' => 'How we work',
             'layout' => 'horizontal',
             'items' => [
@@ -1082,7 +1081,7 @@ SVG;
             ['Pergola terrace', 'pergola', 'Merrow · 2025', 'A louvred pergola over the lounge area, softened by grasses and lavender.'],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => $all ? 'Recent projects' : 'Recent gardens',
             'columns' => '3',
             'cards' => array_map( fn( $project ) => array_filter( [
@@ -1102,7 +1101,7 @@ SVG;
      */
     protected function promises() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Why choose Bramble & Oak',
             'layout' => 'badges',
             'cards' => [
@@ -1138,7 +1137,7 @@ SVG;
      */
     protected function services() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'What we do',
             'columns' => '3',
             'cards' => [
@@ -1167,7 +1166,7 @@ SVG;
             ['Ellie Brook', 'team-4', "**Care plan lead**\nRuns our maintenance rounds and makes sure every garden gets the same gardener."],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Meet the gardeners',
             'columns' => '4',
             'cards' => array_map( fn( $person ) => [

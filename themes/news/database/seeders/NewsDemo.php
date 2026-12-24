@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -71,13 +70,13 @@ class NewsDemo extends AbstractDemo
             'path' => 'about-ledger',
             'tag' => 'page',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Business needs context',
                 'subtitle' => 'The editorial team',
                 'text' => 'The Ledger reports across companies, markets, real estate, and work. We ask not only what happened, but who decided, who pays, and what each development changes in everyday life.',
                 'files' => [['id' => $this->img( 'boardroom' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'How we work',
                 'columns' => 3,
                 'cards' => [
@@ -86,13 +85,13 @@ class NewsDemo extends AbstractDemo
                     ['title' => 'For a second look', 'text' => 'We publish less, edit carefully, and update analysis when the facts change.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'team' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-1',
                 'text' => "## An editorial room built for disagreement\n\nThe Ledger is produced in Hamburg, with correspondents in Berlin, Frankfurt, Munich, Brussels, and Zurich. Expertise sits beside scepticism in every conference. The result is more exact, not more dramatic.\n\nWriters disclose investments and potential conflicts of interest. Companies may check quotations, but they never preview our conclusions.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'The team',
                 'header' => 'row+col',
                 'table' => [
@@ -104,7 +103,7 @@ class NewsDemo extends AbstractDemo
                     ['Work & careers', 'Ivo Maren', 'Munich'],
                 ],
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'Write to the editorial team',
             ]],
         ], $home );
@@ -142,13 +141,13 @@ class NewsDemo extends AbstractDemo
             'tag' => 'blog',
             'type' => 'blog',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => $title,
                 'subtitle' => 'The Ledger | ' . $name,
                 'text' => $intro,
                 'files' => [['id' => $this->img( $photo ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'news', 'group' => 'main', 'data' => [
+            ['type' => 'news', 'data' => [
                 'title' => 'Latest analysis',
                 'layout' => 'default',
                 'limit' => 6,
@@ -172,18 +171,18 @@ class NewsDemo extends AbstractDemo
                 'type' => 'news',
             ], [
                 $this->article( $story['title'], $story['intro'], $this->img( $story['photo'] ) ),
-                ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+                ['type' => 'image-text', 'data' => [
                     'file' => ['id' => $this->img( $story['second'] ), 'type' => 'file'],
                     'position' => 'end',
                     'ratio' => '1-1',
                     'text' => $story['body'],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+                ['type' => 'table', 'data' => [
                     'title' => 'What matters',
                     'header' => 'row+col',
                     'table' => $rows,
                 ]],
-                ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+                ['type' => 'text', 'data' => [
                     'text' => $story['close'],
                 ]],
                 $this->articleHero( $name, $path ),
@@ -203,13 +202,13 @@ class NewsDemo extends AbstractDemo
             'path' => 'subscribe',
             'tag' => 'page',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'More context. Less noise.',
                 'subtitle' => 'The Ledger subscriptions',
                 'text' => 'Read every report online, receive the weekend print edition, or add the editorial team’s Friday briefing.',
                 'files' => [['id' => $this->img( 'contract' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Choose your edition',
                 'text' => 'Cancel monthly. No advertising in the member area.',
                 'items' => [
@@ -241,7 +240,7 @@ class NewsDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Subscription questions',
                 'items' => [
                     ['title' => 'Can I cancel monthly?', 'text' => 'Yes. Access continues until the end of the month you have already paid for.'],
@@ -263,7 +262,7 @@ class NewsDemo extends AbstractDemo
      */
     protected function articleHero( string $section, string $path ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => 'Continue reading in ' . $section,
             'subtitle' => 'The Ledger',
             'text' => 'Analysis, conversations, and numbers that reveal the wider context.',
@@ -308,7 +307,7 @@ class NewsDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Europe’s industrial rebuild enters its decisive phase',
                 'subtitle' => 'Companies',
                 'text' => 'Manufacturers are investing while production continues. The next round of decisions will determine where batteries, chips, and clean-energy equipment are made.',
@@ -317,7 +316,7 @@ class NewsDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $fileId, 'type' => 'file']],
             ]],
-            ['id' => 'top-stories', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'top-stories', 'type' => 'cards', 'data' => [
                 'title' => 'Top stories',
                 'columns' => 4,
                 'cards' => [
@@ -327,20 +326,20 @@ class NewsDemo extends AbstractDemo
                     ['title' => 'The companies protecting quiet time from the meeting calendar', 'text' => "Work & careers · 4 min\n\nWhy productivity needs quiet", 'url' => '/productivity-needs-quiet'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'technology' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-1',
                 'text' => "## The Big Read: A new industrial atlas\n\nWhere are batteries, chips, heat pumps, and data centres being built? The Ledger tracks 180 investment projects to show which regions benefit—and where grids, land, or skilled workers are missing.\n\nThe map connects announced billions with visible building progress. A groundbreaking ceremony is not a factory.\n\n[Explore the industrial atlas](/industry-without-a-blueprint)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'news', 'group' => 'main', 'data' => [
+            ['type' => 'news', 'data' => [
                 'title' => 'Latest news',
                 'layout' => 'default',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $sections['economy'], 'label' => 'Companies'],
             ]],
-            ['id' => 'most-read', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'most-read', 'type' => 'cards', 'data' => [
                 'title' => 'Most read',
                 'columns' => 4,
                 'cards' => [
@@ -350,7 +349,7 @@ class NewsDemo extends AbstractDemo
                     ['title' => 'Leadership is clearest when the CEO leaves the stage', 'text' => 'Leadership without the stage', 'url' => '/leadership-without-the-stage'],
                 ],
             ]],
-            ['id' => 'opinion', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'opinion', 'type' => 'cards', 'data' => [
                 'title' => 'Opinion',
                 'columns' => 3,
                 'cards' => [

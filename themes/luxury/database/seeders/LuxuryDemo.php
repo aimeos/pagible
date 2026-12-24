@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -71,13 +70,13 @@ class LuxuryDemo extends AbstractDemo
             'tag' => 'blog',
             'type' => 'blog',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from a slower place',
                 'subtitle' => 'The Avelune Journal',
                 'text' => 'Field notes from the grove, bath house, kitchen, and mountains—written by the people who tend this place and know its seasons.',
                 'files' => [['id' => $this->img( 'forest' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Latest stories',
                 'layout' => 'default',
                 'limit' => 4,
@@ -98,17 +97,17 @@ class LuxuryDemo extends AbstractDemo
                 "A good night is shaped long before the lights go out. Morning daylight sets the body's clock. Movement builds a useful need for sleep. The timing of coffee, dinner, and the last difficult conversation all leave a trace.\n\nMara Vidal, Avelune's sleep practitioner, starts with the day rather than the pillow.",
                 $this->img( 'suite' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Give the day a clear edge',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'yoga' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "Sleep responds well to contrast. Step outside soon after waking, even on a grey morning. Keep demanding movement to daylight hours. Let the last two hours become recognisably different: lower light, a smaller meal, warmer water, fewer decisions.\n\nAt Avelune, evening turndown includes a carafe of lemon verbena and a card with the next day's sunrise. The details are modest. Their consistency is what matters.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'A gentle evening sequence',
                 'header' => 'row',
                 'table' => [
@@ -119,7 +118,7 @@ class LuxuryDemo extends AbstractDemo
                     ['Twenty minutes', 'Read, breathe, or write by low light', 'Give attention one quiet place to rest'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "There is no perfect ritual, and sleep should not become another performance. Choose one or two cues that fit ordinary life. Keep them long enough for the body to recognise them, then leave the clock alone.",
             ]],
             $this->articleHero( 'Build a stay around deeper rest', 'Our restorative programmes pair private sleep consultations with movement, bathing, and evenings kept deliberately clear.' ),
@@ -137,13 +136,13 @@ class LuxuryDemo extends AbstractDemo
                 "Before breakfast, the olive terraces hold the night's cool air. Thrushes move through the carob trees and the old irrigation channel begins to catch the sun. This is when Tomas Riera walks the grove, checking stone walls, new shoots, and signs of water stress.\n\nHis family has tended these slopes for four generations. The work now is as much restoration as harvest.",
                 $this->img( 'garden' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'walk' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Stone, shade, and patient work\n\nDry-stone walls slow rain before it leaves the slope. Ground cover holds soil around the roots. Pruning opens each tree to air while keeping enough shade for hotter summers. None of the changes is dramatic on its own. Across twelve hectares, they determine whether the grove can thrive without heavy irrigation.\n\nGuests can join Tomas on Tuesday and Friday mornings. The walk ends with bread, crushed tomato, local salt, and oils from the previous three harvests.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What the grove teaches',
                 'cards' => [
                     ['title' => 'Read the ground', 'text' => 'Wild plants reveal compacted soil, hidden damp, and where insects are returning.'],
@@ -166,13 +165,13 @@ class LuxuryDemo extends AbstractDemo
                 "The bath house is not a challenge to endure. Heat, water, and rest should leave the nervous system quieter, not conquered. Avelune's sequence is short enough to repeat and flexible enough to follow how you feel that day.",
                 $this->img( 'bath' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'spa' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## The house sequence\n\nBegin with ten quiet minutes in the warm mineral pool. Move to steam only while breathing remains easy. Cool with the courtyard shower, starting at the feet and hands, then rest wrapped in linen with water or herbal tea.\n\nOne round is enough. A second can feel good after a long walk, but intensity adds little. Leave at least thirty minutes before a treatment or meal.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Bath house temperatures',
                 'header' => 'row+col',
                 'table' => [
@@ -183,7 +182,7 @@ class LuxuryDemo extends AbstractDemo
                     ['Rest room', '22°C', 'At least ten minutes', 'Low light, linen beds, and quiet'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before bathing',
                 'items' => [
                     ['title' => 'Should I eat first?', 'text' => 'A light snack is fine. Leave at least ninety minutes after a full meal before using the heated spaces.'],
@@ -207,13 +206,13 @@ class LuxuryDemo extends AbstractDemo
                 "Chef Ines Ferrer does not begin the menu with a theme. She begins with three calls: the market gardener in Soller, the small boat landing in Port de Pollenca, and the baker whose rye starter is older than the restaurant.\n\nBy half past eight, lunch has a shape. Dinner follows when the garden team brings in the day's herbs and fruit.",
                 $this->img( 'plate' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'chef' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Enough technique to reveal the ingredient\n\nAvelune food is precise without being fussy. Fish is grilled over olive wood and served with bitter leaves. Tomatoes are salted early, then dressed with their own water. Almonds appear fresh, toasted, fermented, and pressed depending on the month.\n\nThe kitchen keeps a small larder of preserved lemons, green olives, dried peppers, and broths so winter menus still belong to this landscape.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three close relationships',
                 'cards' => [
                     ['title' => 'Can Llorenc garden', 'text' => 'Tender leaves, tomatoes, aubergines, and citrus picked for the kitchen six mornings a week.'],
@@ -221,7 +220,7 @@ class LuxuryDemo extends AbstractDemo
                     ['title' => 'The Avelune grove', 'text' => 'Olive oil, almonds, figs, fennel, rosemary, and carob gathered within walking distance of the table.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Guests are welcome to visit the kitchen garden with a cook at 10:30 each Wednesday. There is no formal lesson; the morning follows what needs picking, tasting, or preserving.",
             ]],
             $this->articleHero( 'Take a seat at Avelune Table', 'Breakfast, lunch, and dinner are open to resident guests, with a few evening tables held for neighbours.' ),
@@ -249,19 +248,19 @@ class LuxuryDemo extends AbstractDemo
             'path' => 'guest-guide',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Before you travel']],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => ['title' => 'On this page']],
+            ['type' => 'heading', 'data' => ['level' => 2, 'title' => 'Before you travel']],
+            ['type' => 'text', 'data' => [
                 'text' => "Avelune is a small retreat in the foothills of Mallorca's Serra de Tramuntana, forty-five minutes from Palma airport. The estate has twenty-eight rooms and suites, so transfers, treatments, and dietary details are easiest to arrange before travel.\n\nYour pre-arrival note arrives ten days before check-in. Reply with flight times, food allergies, mobility needs, treatment preferences, and anything worth knowing about the reason for your stay.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Detailed guides',
                 'cards' => [
                     ['title' => 'Arrival and departure', 'text' => "Transfers, driving directions, check-in, luggage, and late arrivals.\n\n[Plan your arrival](/guest-guide/arrival)", 'file' => ['id' => $this->img( 'home' ), 'type' => 'file']],
                     ['title' => 'Wellness visits', 'text' => "What to wear, when to arrive, health notes, private bathing, and changes.\n\n[Prepare for wellness](/guest-guide/wellness)", 'file' => ['id' => $this->img( 'spa' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Useful times',
                 'header' => 'row',
                 'table' => [
@@ -273,8 +272,8 @@ class LuxuryDemo extends AbstractDemo
                     ['Pool', 'Sunrise–20:00', 'Unsupervised; adults only before 09:00'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'What to bring']],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => ['level' => 2, 'title' => 'What to bring']],
+            ['type' => 'text', 'data' => [
                 'text' => "Rooms include robes, pool sandals, a beach bag, yoga mats, refillable water bottles, and natural insect repellent. Bring shoes with grip for the mountain paths and one warm layer outside high summer.\n\nThere is no formal dress code. A few dining tables sit on uneven stone, and the estate is most comfortable in clothes that move easily between garden, bath house, and dinner.",
             ]],
         ], $home );
@@ -285,12 +284,12 @@ class LuxuryDemo extends AbstractDemo
             'path' => 'guest-guide/arrival',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'From Palma airport']],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => ['title' => 'On this page']],
+            ['type' => 'heading', 'data' => ['level' => 2, 'title' => 'From Palma airport']],
+            ['type' => 'text', 'data' => [
                 'text' => "A private car takes about forty-five minutes outside the morning and evening commute. Your driver waits in the arrivals hall with an Avelune sign and tracks delays automatically. The fixed transfer is €95 each way for up to three guests.\n\nIf you drive, use the route link in your confirmation rather than the postal address; the final lane is private and some navigation services stop at the lower gate.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Arrival timings',
                 'header' => 'row',
                 'table' => [
@@ -301,7 +300,7 @@ class LuxuryDemo extends AbstractDemo
                     ['Departure', 'Rooms by 12:00; estate facilities remain available until 17:00'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'home' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
@@ -315,12 +314,12 @@ class LuxuryDemo extends AbstractDemo
             'path' => 'guest-guide/wellness',
             'type' => 'docs',
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => ['title' => 'On this page']],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Before a treatment']],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => ['title' => 'On this page']],
+            ['type' => 'heading', 'data' => ['level' => 2, 'title' => 'Before a treatment']],
+            ['type' => 'text', 'data' => [
                 'text' => "Arrive at the wellness house ten minutes before your appointment in a robe or comfortable clothing. Treatment rooms have secure drawers, showers, and everything needed for changing.\n\nYour practitioner will ask about injuries, medication, pregnancy, allergies, and the pressure or pace you prefer. This conversation is part of the appointment and need not be repeated in detail at reception.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'A considerate visit',
                 'cards' => [
                     ['title' => 'Bathing', 'text' => 'Swimwear is worn in shared areas. Private bath sessions may be arranged for individuals or couples.'],
@@ -328,8 +327,8 @@ class LuxuryDemo extends AbstractDemo
                     ['title' => 'Changes', 'text' => 'Move or cancel treatments at least twelve hours ahead to avoid the full appointment charge.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['level' => 2, 'title' => 'Health and comfort']],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => ['level' => 2, 'title' => 'Health and comfort']],
+            ['type' => 'text', 'data' => [
                 'text' => "Avelune wellness is restorative hospitality, not medical care. Practitioners can adapt position, pressure, temperature, sound, and lighting, and will recommend against a treatment when it is not appropriate.\n\nContact [wellness@avelune.example](mailto:wellness@avelune.example) before booking if you are recovering from surgery, receiving active cancer treatment, pregnant, or managing a cardiovascular condition.",
             ]],
         ], $guide );
@@ -346,13 +345,13 @@ class LuxuryDemo extends AbstractDemo
             'title' => 'Reserve Your Stay | Avelune Retreat',
             'path' => 'reserve',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Tell us how you want to feel when you leave',
                 'subtitle' => 'Reserve Avelune',
                 'text' => 'Share your dates and what brought you here. A host will reply with room options and an itinerary that leaves room for the stay to breathe.',
                 'files' => [['id' => $this->img( 'terrace' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Choose the conversation',
                 'cards' => [
                     ['title' => 'A stay for one or two', 'text' => "Rooms, suites, wellness programmes, and private experiences.\n\n[stay@avelune.example](mailto:stay@avelune.example)"],
@@ -360,10 +359,10 @@ class LuxuryDemo extends AbstractDemo
                     ['title' => 'Wellness guidance', 'text' => "Treatment planning, practitioner questions, accessibility, and health considerations.\n\n[wellness@avelune.example](mailto:wellness@avelune.example)"],
                 ],
             ]],
-            ['id' => 'reservation-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'reservation-form', 'type' => 'contact', 'data' => [
                 'title' => 'Request your stay',
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Reservation details',
                 'items' => [
                     ['title' => 'How quickly will you reply?', 'text' => 'A host replies within one working day. Requests for the next forty-eight hours are best made by telephone.'],
@@ -388,7 +387,7 @@ class LuxuryDemo extends AbstractDemo
             'title' => 'Rooms and Suites | Avelune Retreat',
             'path' => 'stay',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Sleep with stone, linen, and open air',
                 'subtitle' => 'Stay at Avelune',
                 'text' => 'Twenty-eight rooms and suites set between the old house, garden, and olive terraces. Each has outdoor space and the quiet details needed for genuine rest.',
@@ -398,7 +397,7 @@ class LuxuryDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'suite' ), 'type' => 'file']],
             ]],
-            ['id' => 'rooms', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'rooms', 'type' => 'pricing', 'data' => [
                 'title' => 'Choose your part of the estate',
                 'text' => 'Rates are per night for two guests and include breakfast, daily movement, the bath house, pool, and return transfer for stays of four nights or longer.',
                 'items' => [
@@ -433,13 +432,13 @@ class LuxuryDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'bath' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## Rooms designed around sleep\n\nNatural linen, wool mattresses, blackout shutters, and silent climate control create a room that settles quickly at night. There are no televisions. A portable screen is available for guests who ask.\n\nThe bedside panel controls only light and shutters; phones charge inside the writing desk. Turndown brings filtered water, a seasonal infusion, and tomorrow's sunrise time.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'Inside your stay',
                 'main' => true,
                 'files' => [
@@ -449,7 +448,7 @@ class LuxuryDemo extends AbstractDemo
                     ['id' => $this->slideImg( 'pool' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'At a glance',
                 'header' => 'row+col',
                 'table' => [
@@ -459,7 +458,7 @@ class LuxuryDemo extends AbstractDemo
                     ['Limestone House', '4', 'Courtyard and private pool', 'Two baths and showers', 'Ground floor only'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Room questions',
                 'items' => [
                     ['title' => 'What is included in every rate?', 'text' => 'Breakfast, daily movement classes, bath house access, the outdoor pool, filtered water, and evening turndown.'],
@@ -482,7 +481,7 @@ class LuxuryDemo extends AbstractDemo
             'title' => 'Experiences at Avelune | Wellness and Mallorca Retreat',
             'path' => 'experiences',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Return to your own rhythm',
                 'subtitle' => 'The Avelune wellness house',
                 'text' => 'Skilled touch, warm water, steady movement, and programmes built around what your body can use—not a crowded schedule.',
@@ -492,13 +491,13 @@ class LuxuryDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'spa' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'massage' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Begin with a conversation\n\nEvery programme starts with time to understand how you sleep, move, work, eat, and recover. The aim is not to fill each hour. It is to choose a few practices that make a visible difference, then leave enough space for them to settle.\n\nOur team includes massage therapists, movement teachers, a sleep practitioner, nutritionist, and visiting physiotherapists. When clinical care is more appropriate, we say so plainly.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three foundations',
                 'cards' => [
                     ['title' => 'Rest', 'text' => 'Sleep consultations, evening routines, quiet rooms, and schedules that respect recovery.'],
@@ -506,7 +505,7 @@ class LuxuryDemo extends AbstractDemo
                     ['title' => 'Movement', 'text' => 'Morning mobility, yoga, strength, swimming, and guided walks adapted to the body in front of us.'],
                 ],
             ]],
-            ['id' => 'rituals', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'rituals', 'type' => 'pricing', 'data' => [
                 'title' => 'Wellness programmes',
                 'text' => 'Programmes are added to your room stay. Each is private and can be adapted for pregnancy, injury, lower mobility, or a preference for gentler work.',
                 'items' => [
@@ -541,7 +540,7 @@ class LuxuryDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'A day at the wellness house',
                 'header' => 'row',
                 'table' => [
@@ -554,7 +553,7 @@ class LuxuryDemo extends AbstractDemo
                     ['19:00', 'Quiet bath house hour'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What guests carried home',
                 'items' => [
                     ['name' => 'Amelie R.', 'role' => 'Paris', 'text' => 'Nothing felt like a test. The team listened, removed half the schedule I thought I needed, and gave me practices I still use on ordinary Tuesdays.'],
@@ -562,7 +561,7 @@ class LuxuryDemo extends AbstractDemo
                     ['name' => 'Nadia M.', 'role' => 'Amsterdam', 'text' => 'I arrived with an old shoulder injury and never had to defend my limits. Every movement session was adapted without fuss.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Wellness questions',
                 'items' => [
                     ['title' => 'Must I book a programme?', 'text' => 'No. The bath house and daily group movement are included with every stay; individual treatments may be booked separately.'],
@@ -571,13 +570,13 @@ class LuxuryDemo extends AbstractDemo
                     ['title' => 'Can treatments be adapted?', 'text' => 'Yes. Tell us about pregnancy, injury, recent surgery, allergies, or heat sensitivity so the right practitioner and room can be prepared.'],
                 ],
             ]],
-            ['id' => 'island-experiences', 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['id' => 'island-experiences', 'type' => 'hero', 'data' => [
                 'title' => 'Go out slowly. Come back restored.',
                 'subtitle' => 'Beyond the estate',
                 'text' => 'Walk with people who know the mountain paths, sail with the morning wind, or spend an afternoon learning one local material well.',
                 'files' => [['id' => $this->img( 'coast' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Ways into the island',
                 'cards' => [
                     ['title' => 'Private cove sail', 'text' => 'A half-day aboard a traditional llaut with a local skipper, breakfast, towels, and snorkelling gear.', 'file' => ['id' => $this->img( 'coast' ), 'type' => 'file']],
@@ -585,13 +584,13 @@ class LuxuryDemo extends AbstractDemo
                     ['title' => 'The working grove', 'text' => 'Walk the olive terraces with Tomas, taste three harvests, and share a simple breakfast under the trees.', 'file' => ['id' => $this->img( 'garden' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'forest' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Let the weather choose\n\nThe best plan often changes on the morning itself. A still day belongs on the water; cloud makes the ridge gentler; rain brings guests into the ceramic studio or kitchen. Your host checks conditions, confirms guides, and leaves enough empty time around the outing.\n\nEvery experience is private unless described as a house gathering. Water, a light picnic, transfers, and the equipment listed in your itinerary are included.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'A balanced three-day stay',
                 'header' => 'row+col',
                 'table' => [
@@ -601,7 +600,7 @@ class LuxuryDemo extends AbstractDemo
                     ['Third day', 'Movement and mountain walk', 'Long lunch and rest', 'Bath house and tasting menu'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Days remembered well',
                 'items' => [
                     ['name' => 'Lucia and Ben', 'role' => 'London', 'text' => 'Our guide changed the route when the cloud came in. We walked through oak woods, ate lunch in a village, and never felt hurried toward the next thing.'],
@@ -620,7 +619,7 @@ class LuxuryDemo extends AbstractDemo
      */
     protected function articleHero( string $title, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => $title,
             'subtitle' => 'Avelune Retreat',
             'text' => $text,
@@ -660,7 +659,7 @@ class LuxuryDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A quiet estate between mountain and sea',
                 'subtitle' => 'Avelune Retreat — Mallorca',
                 'text' => 'Twenty-eight rooms, a restorative bath house, and a kitchen rooted in the island. Come for clear air, deep sleep, and days with space around them.',
@@ -670,7 +669,7 @@ class LuxuryDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'home' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Avelune, at your own pace',
                 'cards' => [
                     ['title' => 'Stay', 'text' => "Rooms and suites in the old house, garden, and olive terraces.\n\n[Explore the rooms](/stay)", 'file' => ['id' => $this->img( 'suite' ), 'type' => 'file']],
@@ -678,13 +677,13 @@ class LuxuryDemo extends AbstractDemo
                     ['title' => 'Journal', 'text' => "Field notes from the grove, bath house, kitchen, and mountains, written by the people who know their seasons.\n\n[Read the Avelune Journal](/journal)", 'file' => ['id' => $this->img( 'forest' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'pool' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Luxury measured in attention\n\nThe house holds fewer rooms than it could. Breakfast runs late. The pool is long enough to swim, and there are places around the estate where no music reaches.\n\nA host learns your plans without filling the day for you. Practitioners have time between appointments. The kitchen buys close to home and changes course when the morning catch does. This is what refinement means at Avelune: care you can feel, with little need to announce itself.\n\n[See what lies beyond the estate](/experiences#island-experiences)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Notes left by guests',
                 'items' => [
                     ['name' => 'Clara W.', 'role' => 'Berlin', 'text' => 'The rare hotel that understands privacy without becoming distant. By the second morning, everyone knew what mattered and left the rest alone.'],
@@ -692,14 +691,14 @@ class LuxuryDemo extends AbstractDemo
                     ['name' => 'Rina K.', 'role' => 'Singapore', 'text' => 'The room was beautiful, but it was the silence, the late breakfast, and the thoughtful lighting that finally let me sleep.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From the journal',
                 'layout' => 'cards',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $journalId, 'label' => 'Journal'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you arrive',
                 'items' => [
                     ['title' => 'How far is Avelune from Palma?', 'text' => 'The retreat is about forty-five minutes from Palma airport. Private transfers can be added to any stay.'],
@@ -708,10 +707,10 @@ class LuxuryDemo extends AbstractDemo
                     ['title' => 'May I visit only for the day?', 'text' => 'A small number of wellness days and dinner tables are available to non-residents outside peak months.'],
                 ],
             ]],
-            ['id' => 'home-contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'home-contact', 'type' => 'contact', 'data' => [
                 'title' => 'Begin with a conversation',
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -767,7 +766,7 @@ SVG;
         $fileId = $this->file();
 
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, spa, island dining', $fileIds, $meta );

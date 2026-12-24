@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -93,7 +92,7 @@ class MedicalDemo extends AbstractDemo
             'path' => 'appointment',
             'status' => 2,
         ], [
-            ['id' => 'appointment', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'appointment', 'type' => 'contact', 'data' => [
                 'title' => 'Book an appointment',
                 'description' => 'Tell us what you need and when you are available. We confirm your appointment by phone or email within one working day. If you are in pain, please call us, we keep slots free for acute cases every day.',
                 'inputs' => [
@@ -123,7 +122,7 @@ class MedicalDemo extends AbstractDemo
             'path' => 'careers',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Work where patients feel at ease',
                 'subtitle' => 'Careers',
                 'text' => 'We plan with enough time for every patient, and that applies to our team as well: no rushed appointments, no overtime as a rule and a team that has worked together for years.',
@@ -132,13 +131,13 @@ class MedicalDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->img( 'team-talk' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'procedure' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## What you can expect\n\n- A four-day week if you like, with fixed shifts planned months ahead\n- Pay above the collective agreement and a company pension\n- Paid further training, from prophylaxis to practice management\n- Modern equipment with digital X-rays, intraoral scanners and loupes\n- A job ticket for Freiburg's trams and buses",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Open positions',
                 'columns' => '3',
                 'cards' => [
@@ -147,7 +146,7 @@ class MedicalDemo extends AbstractDemo
                     ['title' => 'Apprenticeship 2027 (m/f/d)', 'text' => 'Three years of training as a dental assistant, with a mentor at your side from day one.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Interested?',
                 'text' => 'Send us a few lines about yourself and your CV. A cover letter is not necessary, and we reply within a week.',
                 'buttons' => [
@@ -259,7 +258,7 @@ class MedicalDemo extends AbstractDemo
             'path' => 'imprint',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Lindenhof Dental**\nDr. Anna Lindner and Dr. Jonas Weber, dentists, partnership\nLindenstraße 8\n79098 Freiburg im Breisgau\nGermany\n\nTelephone: 0761 4567 230\nEmail: hello@lindenhof-dental.example\n\nProfessional title: Zahnarzt/Zahnärztin, awarded in the Federal Republic of Germany\nCompetent chamber: Landeszahnärztekammer Baden-Württemberg\nCompetent association: Kassenzahnärztliche Vereinigung Baden-Württemberg\nProfessional regulations: Berufsordnung der Landeszahnärztekammer Baden-Württemberg\n\nThis is a demo website for the Medical theme. Lindenhof Dental is a fictional practice, the people shown are not real dentists.",
             ]],
         ], $home );
@@ -277,7 +276,7 @@ class MedicalDemo extends AbstractDemo
             'title' => 'Patient Information | Lindenhof Dental Freiburg',
             'path' => 'patient-info',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Everything for your visit',
                 'subtitle' => 'Patient info',
                 'text' => 'What to bring to your first appointment, how insurance and costs work and what to do if a tooth suddenly hurts.',
@@ -286,7 +285,7 @@ class MedicalDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->img( 'waiting' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'columns' => '3',
                 'cards' => [
                     ['title' => 'Your first appointment', 'text' => 'Please bring your insurance card, a list of the medicines you take and your allergy or implant pass. You receive the medical history form by email with your confirmation, so you can fill it in at home.', 'file' => ['id' => $this->img( 'consult' ), 'type' => 'file']],
@@ -294,13 +293,13 @@ class MedicalDemo extends AbstractDemo
                     ['title' => 'Dental emergencies', 'text' => 'Toothache, a broken or knocked-out tooth? Call us, we keep slots free every day. Outside our opening hours, call our emergency number 0761 4567 299.', 'url' => '/dental-emergencies', 'file' => ['id' => $this->img( 'xray' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'office' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Getting here\n\nThe practice is on the second floor of Lindenstraße 8, right next to the Stadtgarten.\n\n- **Tram:** lines 1, 3 and 5 to Stadtgarten, two minutes on foot\n- **Car:** Schlossberg car park, 300 metres away, two reserved parking spaces in the courtyard for patients with reduced mobility\n- **Step-free:** ramp at the entrance, lift to the second floor and an accessible toilet\n\nPlease cancel appointments you can't keep at least 24 hours in advance, so another patient can take your slot.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Do I need a referral?', 'text' => 'No. You can come to us directly with any insurance. If your previous dentist has recent X-rays, ask them to send them to us, so you don\'t need new ones.'],
@@ -309,7 +308,7 @@ class MedicalDemo extends AbstractDemo
                     ['title' => 'Can someone come with me?', 'text' => 'Of course. A person you trust can sit with you in the treatment room, and parents always stay with their children.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Still a question open?',
                 'text' => 'Our reception team is happy to help from Monday to Thursday 07:30–19:00 and on Friday 07:30–14:00.',
                 'buttons' => [
@@ -334,7 +333,7 @@ class MedicalDemo extends AbstractDemo
             'path' => 'privacy',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nLindenhof Dental, Dr. Anna Lindner and Dr. Jonas Weber, Lindenstraße 8, 79098 Freiburg im Breisgau, hello@lindenhof-dental.example.\n\n## Appointment requests\n\nWhen you send the appointment form, we use your name, phone number, email address and the details you enter only to plan and confirm your appointment (Art. 6 (1) (b) and Art. 9 (2) (h) GDPR). Requests that don't lead to a treatment are deleted after six months.\n\n## Patient records\n\nAs your dentist, we are legally required to keep treatment records for ten years. They are stored in our practice software in Germany and are only accessible to our team. We share data with your insurer, dental laboratory or other doctors only as far as necessary for your treatment and billing.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the data protection authority of Baden-Württemberg.\n\nThis is a demo website for the Medical theme. Lindenhof Dental is a fictional practice.",
             ]],
         ], $home );
@@ -353,7 +352,7 @@ class MedicalDemo extends AbstractDemo
             'title' => 'Our Team | Lindenhof Dental Freiburg',
             'path' => 'team',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'People who take their time',
                 'subtitle' => 'Our team',
                 'text' => 'Three dentists, a dental hygienist and eight dental assistants who know your name and your history.',
@@ -363,17 +362,17 @@ class MedicalDemo extends AbstractDemo
                 'background' => ['id' => $this->img( 'team-talk' ), 'type' => 'file'],
             ]],
             $this->team(),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'waiting' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## A practice built around patients\n\nDr. Anna Lindner opened the practice in 2001 in an old townhouse at the Lindenhof. In 2014, Dr. Jonas Weber joined as a partner and the practice moved to its current, step-free rooms with five treatment rooms and a separate children's room.\n\nWe plan our appointments with enough time, explain every step before we start and give you a written cost plan for anything your insurance doesn't fully cover.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'Our practice',
                 'files' => array_map( fn( $key ) => ['id' => $this->cropped( $key, 1500, 1000 ), 'type' => 'file'], ['office', 'chair', 'tools', 'xray'] ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Qualified and certified',
                 'layout' => 'badges',
                 'cards' => [
@@ -384,11 +383,11 @@ class MedicalDemo extends AbstractDemo
                     ['title' => 'Quality management', 'text' => 'Certified practice processes since 2012', 'file' => $this->icon( 'insurance' )],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What our patients say',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Join our team',
                 'text' => 'We are looking for dental assistants, a dental hygienist and apprentices who share our calm way of working.',
                 'buttons' => [
@@ -411,7 +410,7 @@ class MedicalDemo extends AbstractDemo
             'title' => 'Dental Treatments in Freiburg | Lindenhof Dental',
             'path' => 'treatments',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Everything for healthy teeth',
                 'subtitle' => 'Our treatments',
                 'text' => 'From the first children\'s visit to implants: modern dentistry with digital X-rays, 3D scans and enough time for your questions.',
@@ -421,7 +420,7 @@ class MedicalDemo extends AbstractDemo
             ]],
             $this->treatments(),
             $this->prices(),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Do you accept new patients?', 'text' => 'Yes. New patients usually get a first appointment within two weeks. If you are in pain, call us and we see you on the same day.'],
@@ -445,7 +444,7 @@ class MedicalDemo extends AbstractDemo
      */
     protected function badges() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Good to know',
             'layout' => 'badges',
             'cards' => [
@@ -495,21 +494,21 @@ class MedicalDemo extends AbstractDemo
             'type' => 'blog',
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from our patients',
                 'items' => $questions,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Any questions left?',
                 'text' => 'We are happy to talk them through with you in person. Book an appointment online or call us.',
                 'buttons' => [
@@ -535,12 +534,12 @@ class MedicalDemo extends AbstractDemo
             'title' => 'Patient Guides | Lindenhof Dental',
             'path' => 'guides',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Know what to expect',
                 'subtitle' => 'Patient guides',
                 'text' => 'Plain explanations of common treatments, so you can come to your appointment prepared and relaxed.',
             ]],
-            ['id' => 'guide-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'guide-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->guidesId, 'label' => 'Patient guides'],
                 'order' => '_lft',
@@ -622,7 +621,7 @@ class MedicalDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Relaxed visits for healthy teeth',
                 'subtitle' => 'Your dental practice in Freiburg',
                 'text' => "Modern dentistry for the whole family, with enough time to explain every step and appointments from 07:30 in the morning.\n\n★★★★★ Rated 4.8 out of 5 by 512 patients",
@@ -632,7 +631,7 @@ class MedicalDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $fileId, 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '25 years', 'text' => 'Caring for families in Freiburg'],
@@ -643,14 +642,14 @@ class MedicalDemo extends AbstractDemo
             ]],
             $this->treatments(),
             $this->badges(),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'chair-window' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## A practice that feels calm\n\nBright rooms, short waiting times and a team that explains before it treats. Many of our patients came to us because they were nervous about the dentist and stayed because they no longer are.\n\nDigital X-rays with a low dose, 3D scans instead of impression trays and written cost plans make every treatment easy to follow.",
             ]],
             $this->prices(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your first visit',
                 'layout' => 'horizontal',
                 'items' => [
@@ -660,18 +659,18 @@ class MedicalDemo extends AbstractDemo
                     ['label' => 'Step 4', 'title' => 'Your plan', 'text' => 'Clear options with a written cost plan, no pressure.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What our patients say',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Patient guides',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->guidesId, 'label' => 'Patient guides'],
                 'order' => '_lft',
                 'limit' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Do you accept new patients?', 'text' => 'Yes. New patients usually get a first appointment within two weeks, and if you are in pain, we see you on the same day.'],
@@ -681,7 +680,7 @@ class MedicalDemo extends AbstractDemo
                 ],
             ]],
             $this->map( 'Visit us' ),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Time for a check-up?',
                 'text' => 'Book your appointment online in two minutes. New patients are welcome, and if you are in pain, we see you on the same day.',
                 'buttons' => [
@@ -689,7 +688,7 @@ class MedicalDemo extends AbstractDemo
                     ['label' => 'Call 0761 4567 230', 'url' => 'tel:+497614567230'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -739,7 +738,7 @@ SVG;
      */
     protected function map( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+        return ['type' => 'map', 'data' => [
             'title' => $title,
             'text' => "**Lindenhof Dental**\nLindenstraße 8 · 79098 Freiburg im Breisgau\n\n**Opening hours**\nMonday to Thursday 07:30–19:00\nFriday 07:30–14:00\n\n**Call**\n0761 4567 230\n\n**Emergencies outside opening hours**\n0761 4567 299\n\n**Getting here**\nTram lines 1, 3 and 5 to Stadtgarten, step-free entrance and lift to the second floor.",
             'location' => [
@@ -901,7 +900,7 @@ SVG;
      */
     protected function prices() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Self-pay services',
             'text' => 'Typical prices for services statutory insurance doesn\'t fully cover. You always get a written cost plan before the treatment.',
             'items' => [
@@ -958,7 +957,7 @@ SVG;
      */
     protected function team() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Meet the team',
             'columns' => '4',
             'cards' => [
@@ -988,7 +987,7 @@ SVG;
         string $text, array $items, array $questions ) : PageView
     {
         return $this->page( $data, [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],
                 'buttons' => [
@@ -997,21 +996,21 @@ SVG;
                 ],
                 'background' => ['id' => $this->img( $hero ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( $image ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => $text,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What we offer',
                 'cards' => $items,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from our patients',
                 'items' => $questions,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Let\'s talk about your teeth',
                 'text' => 'Book an appointment online or call us. New patients usually get a first appointment within two weeks.',
                 'buttons' => [
@@ -1030,7 +1029,7 @@ SVG;
      */
     protected function treatments() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Our treatments',
             'columns' => '3',
             'cards' => [

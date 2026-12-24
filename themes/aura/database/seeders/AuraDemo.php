@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -64,7 +63,7 @@ I studied interaction design in Malmö, spent four years designing banking apps 
 
 When I'm not at my desk, I'm on my bike along the harbor or in the darkroom developing film.
 MD ),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Experience',
                 'layout' => 'vertical',
                 'items' => [
@@ -90,7 +89,7 @@ MD ),
             $this->heading( 'Selected work', '1' ),
             $this->text( 'Design systems, products and creative tools from the last few years. Every project was designed and built by me together with wonderful teams.' ),
             $this->projects(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How I work',
                 'layout' => 'horizontal',
                 'items' => [
@@ -169,7 +168,7 @@ SVG;
      */
     protected function blog( string $title, string $layout, int $limit, ?string $parentId = null ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => array_filter( [
+        return ['type' => 'blog', 'data' => array_filter( [
             'title' => $title,
             'layout' => $layout,
             'order' => '-created_at',
@@ -188,7 +187,7 @@ SVG;
      */
     protected function code( string $language, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+        return ['type' => 'code', 'data' => [
             'language' => ['value' => $language],
             'text' => $text,
         ]];
@@ -202,7 +201,7 @@ SVG;
      */
     protected function cta() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+        return ['type' => 'cta', 'data' => [
             'title' => 'Let\'s make something *people remember*',
             'text' => 'I take on two or three projects a year: design systems, product redesigns and creative tools. Tell me about your idea.',
             'buttons' => [
@@ -235,7 +234,7 @@ SVG;
      */
     protected function heading( string $title, string $level = '2' ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['title' => $title, 'level' => $level]];
+        return ['type' => 'heading', 'data' => ['title' => $title, 'level' => $level]];
     }
 
 
@@ -274,7 +273,7 @@ SVG;
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'subtitle' => 'Design Engineer · Copenhagen',
                 'title' => 'I design interfaces that *feel alive*.',
                 'text' => 'Hi, I\'m Noa. For ten years I have been designing and building design systems, motion and creative tools for products used by millions. I sketch, prototype and ship.',
@@ -284,7 +283,7 @@ SVG;
                 ],
                 'files' => [['id' => $fileId, 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'badges',
                 'cards' => array_map( fn( $title ) => ['title' => $title], [
                     'Design systems', 'Motion design', 'Prototyping', 'Figma', 'CSS', 'React', 'Svelte',
@@ -292,7 +291,7 @@ SVG;
                 ] ),
             ]],
             $this->projects( 'Selected work', 4 ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'In numbers',
                 'layout' => 'figures',
                 'columns' => '4',
@@ -333,7 +332,7 @@ SVG;
     {
         $elementId = $this->element();
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         return $this->savePage( $data, $content, $parent,
@@ -492,7 +491,7 @@ CSS ),
             ['ink', 'Nordlys', "Interactive northern lights that react to live music for a Copenhagen concert hall.\n\n`Three.js` `Audio` `2021`"],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => array_filter( [
+        return ['type' => 'cards', 'data' => array_filter( [
             'title' => $title,
             'cards' => array_map( fn( $item ) => [
                 'title' => $item[1],
@@ -512,7 +511,7 @@ CSS ),
      */
     protected function testimonials( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+        return ['type' => 'testimonial', 'data' => [
             'title' => $title,
             'items' => [
                 ['text' => 'Noa turned our design system from a PDF nobody read into something every team uses daily. Their prototypes ended arguments in minutes.', 'name' => 'Ingrid Dahl', 'role' => 'VP Design, Tidewater Bank'],
@@ -531,6 +530,6 @@ CSS ),
      */
     protected function text( string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => ['text' => $text]];
+        return ['type' => 'text', 'data' => ['text' => $text]];
     }
 }

@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -107,13 +106,13 @@ class ManeDemo extends AbstractDemo
             'path' => 'book',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your chair is *waiting*',
                 'subtitle' => 'Book an appointment',
                 'text' => 'Tell us what you have in mind and when you would like to come. We confirm your appointment within two hours during opening times.',
                 'background' => ['id' => $this->wide( 'acrylic-chair' ), 'type' => 'file'],
             ]],
-            ['id' => 'booking-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'booking-form', 'type' => 'contact', 'data' => [
                 'title' => 'Your appointment',
                 'description' => 'New to Mane? Choose "Consultation" and we take 15 minutes to talk about your hair first, free of charge.',
                 'inputs' => [
@@ -126,7 +125,7 @@ class ManeDemo extends AbstractDemo
                     ['field' => 'Your hair today and your wishes', 'required' => false, 'input' => 'textarea'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Booking questions',
                 'items' => [
                     ['title' => 'Can I cancel or move my appointment?', 'text' => 'Yes, free of charge up to 24 hours before. Later cancellations are charged at 50 percent of the service.'],
@@ -150,7 +149,7 @@ class ManeDemo extends AbstractDemo
             'title' => 'Bridal Hair in Munich: Trial, Wedding Day and Bridal Party | Mane Atelier',
             'path' => 'bridal',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Hair for the day you will *always remember*',
                 'subtitle' => 'Bridal',
                 'text' => 'Soft waves, timeless updos or something entirely your own. We plan your bridal look with you in a calm trial session and stay by your side on the morning of your wedding.',
@@ -160,7 +159,7 @@ class ManeDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'bride-pinning' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Bridal looks we love',
                 'columns' => '3',
                 'cards' => [
@@ -169,7 +168,7 @@ class ManeDemo extends AbstractDemo
                     ['title' => 'Classic updo', 'text' => 'A low chignon or a textured bun, secured to stay perfect all day.', 'file' => ['id' => $this->img( 'updo' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => 'bridal-prices', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'bridal-prices', 'type' => 'pricing', 'data' => [
                 'title' => 'Bridal packages',
                 'text' => 'All packages include a consultation, the trial session and hair accessories fitting. Travel within Munich is free.',
                 'items' => [
@@ -201,7 +200,7 @@ class ManeDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your bridal journey',
                 'layout' => 'horizontal',
                 'items' => [
@@ -211,7 +210,7 @@ class ManeDemo extends AbstractDemo
                     ['label' => 'Wedding day', 'title' => 'Your morning', 'text' => 'Calm, on time and with a glass of something sparkling.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Saying *yes* this year?',
                 'text' => 'Wedding Saturdays from May to September fill up early. Ask for your date now, we hold it for you for one week.',
                 'buttons' => [
@@ -235,7 +234,7 @@ class ManeDemo extends AbstractDemo
             'title' => 'Hair Stylist Jobs in Munich | Mane Atelier',
             'path' => 'careers',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Grow with a team that *loves* hair',
                 'subtitle' => 'Careers',
                 'text' => 'We are eleven stylists, colourists and assistants. Everyone works four days a week, builds their own clientele and gets paid time for education.',
@@ -244,13 +243,13 @@ class ManeDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'hair-toss' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'tools' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## What you get\n\n- A salary above the tariff and 10 percent of your product sales\n- A four-day week with two days off in a row\n- Twelve paid education days a year, in Munich, London or Milan\n- Your own booking calendar from day one\n- Free cuts and colour for you, every month",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Open positions',
                 'columns' => '3',
                 'cards' => [
@@ -259,7 +258,7 @@ class ManeDemo extends AbstractDemo
                     ['title' => 'Apprentice (m/f/d)', 'text' => "**Start in September**\nThree years of training with a mentor at your side and your first clients in year two."],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Come by for a coffee',
                 'text' => 'Send us a few lines and photos of your work. A CV is welcome but not required, and every application gets an answer within a week.',
                 'buttons' => [
@@ -283,7 +282,7 @@ class ManeDemo extends AbstractDemo
             'title' => 'Hair Colour and Balayage in Munich | Mane Atelier',
             'path' => 'colour',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Colour that grows out *beautifully*',
                 'subtitle' => 'Colour & balayage',
                 'text' => 'Hand-painted balayage, soft babylights and rich glosses that look as good after twelve weeks as on the first day. Planned in a consultation, mixed for you alone.',
@@ -294,7 +293,7 @@ class ManeDemo extends AbstractDemo
                 'background' => ['id' => $this->wide( 'silver' ), 'type' => 'file'],
             ]],
             $this->transformation( 'From flat to *dimensional*' ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Our colour services',
                 'columns' => '3',
                 'cards' => [
@@ -306,7 +305,7 @@ class ManeDemo extends AbstractDemo
                     ['title' => 'Colour correction', 'text' => "**By consultation**\nFrom box dye to brassy blonde, we plan the way back step by step.", 'file' => ['id' => $this->img( 'foils' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your colour appointment',
                 'layout' => 'vertical',
                 'items' => [
@@ -316,7 +315,7 @@ class ManeDemo extends AbstractDemo
                     ['label' => '30 min', 'title' => 'Finish', 'text' => 'Blow-dry and styling, plus tips for your care at home.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Colour questions',
                 'items' => [
                     ['title' => 'Which colour products do you use?', 'text' => 'Vegan, ammonia-free colours and bond builders that protect your hair during lightening.'],
@@ -340,7 +339,7 @@ class ManeDemo extends AbstractDemo
             'title' => 'Gift Cards for Hair and Care | Mane Atelier Munich',
             'path' => 'gift-cards',
         ], [
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Give a little *time for yourself*',
                 'text' => 'Our gift cards come in a blush envelope, by post or to pick up at the salon. They are valid for three years and can be used for every service and product.',
                 'items' => [
@@ -375,7 +374,7 @@ class ManeDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Gift card questions',
                 'items' => [
                     ['title' => 'How fast do you send them?', 'text' => 'Orders before noon go out the same day. You can also pick them up at the reception.'],
@@ -400,7 +399,7 @@ class ManeDemo extends AbstractDemo
             'path' => 'imprint',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Mane Atelier GmbH**\nHohenzollernstraße 42\n80801 München\nGermany\n\nTelephone: +49 89 2345 6780\nEmail: hello@maneatelier.example\n\nManaging director: Lena Hofmann\nCommercial register: Munich Local Court, HRB 00000\nVAT ID: DE000000000\n\nMaster craftswoman in the hairdressing trade, entered in the register of crafts of the Munich and Upper Bavaria Chamber of Crafts.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Mane theme. Mane Atelier is a fictional salon and the people named are not real.",
             ]],
         ], $home );
@@ -419,7 +418,7 @@ class ManeDemo extends AbstractDemo
             'title' => 'Your First Visit: Consultation, Patch Test and Policies | Mane Atelier',
             'path' => 'new-clients',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Welcome to *Mane*',
                 'subtitle' => 'New clients',
                 'text' => 'Every first visit starts with a free 15 minute consultation. We look at your hair, listen to what you want and only then talk about colour, cut and price.',
@@ -428,7 +427,7 @@ class ManeDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'white-shirt' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your first visit',
                 'layout' => 'horizontal',
                 'items' => [
@@ -438,13 +437,13 @@ class ManeDemo extends AbstractDemo
                     ['label' => 'Leave', 'title' => 'Home care plan', 'text' => 'Tips and products that suit your hair.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'wash-chair' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Good to bring along\n\n- Photos of hair you love, and of hair you don't\n- What you used on your hair in the last two years, including box dye or henna\n- Your usual styling products\n- Glasses, if you wear them, so you can see the result",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Our policies',
                 'items' => [
                     ['title' => 'Cancellations', 'text' => 'Free of charge up to 24 hours before. Later cancellations and no-shows are charged at 50 percent of the booked service.'],
@@ -472,7 +471,7 @@ class ManeDemo extends AbstractDemo
             'path' => 'privacy',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nMane Atelier GmbH, Hohenzollernstraße 42, 80801 München, privacy@maneatelier.example.\n\n## Appointments\n\nWhen you book an appointment, we use your name, contact details and the details you give us about your hair to plan and carry out the service (Art. 6 (1) (b) GDPR). Your colour formulas are stored in your client card so we can repeat them. You can ask us to delete your client card at any time.\n\n## Patch tests and allergies\n\nIf you tell us about allergies, we store this information with your explicit consent (Art. 9 (2) (a) GDPR) only to protect your health during treatments.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Bavarian State Office for Data Protection Supervision.\n\nThis is a demo website for the Mane theme. Mane Atelier is a fictional salon.",
             ]],
         ], $home );
@@ -491,7 +490,7 @@ class ManeDemo extends AbstractDemo
             'title' => 'Services and Prices: Cuts, Colour, Curls and Care | Mane Atelier Munich',
             'path' => 'services',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Services & *prices*',
                 'subtitle' => 'Our menu',
                 'text' => 'Clear prices, no surprises. Every service includes a consultation, a wash ritual and a finish. Prices depend on the level of your stylist and the length of your hair.',
@@ -501,7 +500,7 @@ class ManeDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'shears' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Prices by stylist level',
                 'header' => 'row+col',
                 'table' => [
@@ -513,7 +512,7 @@ class ManeDemo extends AbstractDemo
                     ['Blow-dry', '€45', '€52', '€65'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'The full menu',
                 'text' => 'Starting prices for short hair with a stylist. For long or very thick hair, we add up to 20 percent and tell you before we start.',
                 'items' => [
@@ -539,10 +538,10 @@ class ManeDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "All prices in euros including VAT. Every first visit starts with a free 15 minute consultation, and a patch test is required 48 hours before your first colour.\n\n**Stylist levels:** stylists have at least three years of experience, senior stylists at least seven, and creative directors lead our education and trends.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good to know',
                 'items' => [
                     ['title' => 'Why do prices differ between stylists?', 'text' => 'They reflect experience and demand. Every level is trained to the same Mane standard.'],
@@ -569,7 +568,7 @@ class ManeDemo extends AbstractDemo
             'title' => 'Our Stylists: Colour, Curl and Bridal Specialists | Mane Atelier Munich',
             'path' => 'team',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'The hands behind *your hair*',
                 'subtitle' => 'Our team',
                 'text' => 'Eleven stylists, colourists and assistants, each with a speciality. Since 2014, Lena Hofmann has built a team that listens first and cuts second.',
@@ -579,7 +578,7 @@ class ManeDemo extends AbstractDemo
                 'background' => ['id' => $this->wide( 'team-hands' ), 'type' => 'file'],
             ]],
             $this->team(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Our story',
                 'layout' => 'vertical',
                 'items' => [
@@ -591,7 +590,7 @@ class ManeDemo extends AbstractDemo
                 ],
             ]],
             $this->ethos(),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Love hair as *much as we do?*',
                 'text' => 'We are always looking for stylists and colourists who care about their craft and their clients.',
                 'buttons' => [
@@ -703,7 +702,7 @@ class ManeDemo extends AbstractDemo
             'title' => 'Visit Us: Opening Hours and Directions | Mane Atelier Munich',
             'path' => 'visit',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Light, calm and *close to the park*',
                 'subtitle' => 'Visit us',
                 'text' => 'Our salon is in a corner building in Schwabing, two minutes from the Englischer Garten. Eight chairs, big windows and a quiet wash lounge in the back.',
@@ -713,7 +712,7 @@ class ManeDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->wide( 'salon-window' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Opening hours',
                 'header' => 'row+col',
                 'table' => [
@@ -724,7 +723,7 @@ class ManeDemo extends AbstractDemo
                     ['Sunday – Monday', 'closed', '–'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Inside the salon',
                 'columns' => '3',
                 'cards' => [
@@ -734,7 +733,7 @@ class ManeDemo extends AbstractDemo
                 ],
             ]],
             $this->map( 'Find us' ),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you come',
                 'items' => [
                     ['title' => 'Where can I park?', 'text' => 'There is a public car park on Hohenzollernplatz, three minutes on foot. Bikes can be parked in our courtyard.'],
@@ -770,7 +769,7 @@ class ManeDemo extends AbstractDemo
      */
     protected function ethos() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'The Mane promise',
             'layout' => 'badges',
             'cards' => [
@@ -827,7 +826,7 @@ class ManeDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Hair that feels like *you*',
                 'subtitle' => 'Hair salon in Munich-Schwabing',
                 'text' => 'Precision cuts, hand-painted colour and curl care in a calm, light-filled salon. Every visit starts with a conversation, never with the scissors.',
@@ -839,7 +838,7 @@ class ManeDemo extends AbstractDemo
                 'background-animation' => 'zoom',
                 'main' => true,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '2014', 'text' => 'Caring for hair in Schwabing'],
@@ -850,7 +849,7 @@ class ManeDemo extends AbstractDemo
             ]],
             $this->signatures(),
             $this->transformation( 'Real clients, *real results*' ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'curly-smile' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
@@ -858,17 +857,17 @@ class ManeDemo extends AbstractDemo
             ]],
             $this->team(),
             $this->ethos(),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Kind words from our clients',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'bridal' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Bridal hair, *calm and timeless*\n\nFrom the first consultation to the last pin on your wedding morning, at the salon or at your venue. We style the whole bridal party, too.\n\n[Discover bridal hair](/bridal)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Hair tips from our stylists',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->tipsId, 'label' => 'Hair tips'],
@@ -876,7 +875,7 @@ class ManeDemo extends AbstractDemo
                 'limit' => 3,
             ]],
             $this->map( 'Visit the salon' ),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Ready for a *fresh start?*',
                 'text' => 'Book online in two minutes. New to Mane? Your first visit starts with a free consultation.',
                 'buttons' => [
@@ -884,7 +883,7 @@ class ManeDemo extends AbstractDemo
                     ['label' => 'Gift cards', 'url' => '/gift-cards'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -964,7 +963,7 @@ SVG;
      */
     protected function map( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+        return ['type' => 'map', 'data' => [
             'title' => $title,
             'text' => "**Mane Atelier**\nHohenzollernstraße 42 · 80801 München-Schwabing\n\n**Opening hours**\nTuesday and Wednesday 09:00–19:00\nThursday and Friday 09:00–20:00\nSaturday 08:00–16:00\n\n**Call**\n+49 89 2345 6780\n\n**Getting here**\nU2 to Hohenzollernplatz, five minutes on foot. Bikes can be parked in our courtyard.",
             'location' => [
@@ -1018,21 +1017,21 @@ SVG;
             'status' => 2,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from our clients',
                 'items' => $questions,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Let us *take care of it*',
                 'text' => 'Book a free consultation and we find the right cut, colour and care routine for your hair together.',
                 'buttons' => [
@@ -1066,7 +1065,7 @@ SVG;
      */
     protected function signatures() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Signature services',
             'text' => 'Every service includes a consultation, our wash ritual with head massage and a finish. Prices with a stylist, for short hair.',
             'items' => [
@@ -1118,7 +1117,7 @@ SVG;
             ['Jonas Weber', 'stylist-4', "**Senior stylist & barber**\nShort cuts, fades and beard care, with a famously good head massage."],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Meet your stylists',
             'columns' => '4',
             'cards' => array_map( fn( $person ) => [
@@ -1144,13 +1143,13 @@ SVG;
             'title' => 'Hair Tips: Care Guides, Colour and Bridal Advice | Mane Atelier',
             'path' => 'hair-tips',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from *the chair*',
                 'subtitle' => 'Hair tips',
                 'text' => 'Care routines, colour advice and bridal tips from our stylists, written for the time between your appointments.',
                 'background' => ['id' => $this->wide( 'flatlay' ), 'type' => 'file'],
             ]],
-            ['id' => 'tips-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'tips-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->tipsId, 'label' => 'Hair tips'],
                 'order' => '_lft',
@@ -1168,7 +1167,7 @@ SVG;
      */
     protected function transformation( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'before-after', 'group' => 'main', 'data' => [
+        return ['type' => 'before-after', 'data' => [
             'title' => $title,
             'before' => ['id' => $this->cropped( 'balayage-before', 1200, 800 ), 'type' => 'file'],
             'after' => ['id' => $this->cropped( 'balayage', 1200, 800 ), 'type' => 'file'],

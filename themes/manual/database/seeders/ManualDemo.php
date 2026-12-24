@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -52,7 +51,7 @@ class ManualDemo extends AbstractDemo
             'path' => 'api',
         ], [
             $this->text( 'The API reference describes every trait, method and command of Waypoint 2.4. If you are new to Waypoint, start with the [Quickstart](/quickstart) and come back here when you need the details.' ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'columns' => '2',
                 'cards' => [
                     ['title' => 'Auditable trait', 'url' => '/auditable', 'file' => $this->icon( 'layers' ), 'text' => 'Record the changes of your Eloquent models.'],
@@ -201,7 +200,7 @@ SH ),
             'path' => 'changelog',
         ], [
             $this->text( 'All notable changes to Waypoint are listed here. Waypoint follows [semantic versioning](https://semver.org), so minor releases never break your code.' ),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'layout' => 'vertical',
                 'items' => [
                     ['label' => 'v2.4.0 · Oct 6, 2026', 'title' => 'Batches and exports', 'text' => "- **Added:** `Waypoint::batch()` groups related activities\n- **Added:** `waypoint:export` writes CSV and JSON files\n- **Fixed:** encrypted casts were logged as cipher text"],
@@ -227,7 +226,7 @@ SH ),
             'path' => 'docs',
         ], [
             $this->text( "Waypoint records every change of your Eloquent models: who changed what, when, and from which value to which. You get a complete audit trail for support, debugging and compliance without writing a single observer.\n\nThis documentation takes you from the first install to custom events and tested audit logs." ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'columns' => '2',
                 'cards' => [
                     ['title' => 'Installation', 'url' => '/installation', 'file' => $this->icon( 'download' ), 'text' => 'Install Waypoint with Composer and run the migration.'],
@@ -256,7 +255,7 @@ SH ),
             $this->code( 'bash', 'composer require waypoint/laravel' ),
             $this->text( 'Laravel discovers the service provider automatically, so you don\'t have to register anything.' ),
             $this->heading( 'Set up the database' ),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'layout' => 'vertical',
                 'items' => [
                     ['label' => 'Step 1', 'title' => 'Publish the files', 'text' => 'Run `php artisan waypoint:install`. It copies `config/waypoint.php` and the migration into your app.'],
@@ -444,7 +443,7 @@ PHP ),
      */
     protected function code( string $language, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+        return ['type' => 'code', 'data' => [
             'language' => ['value' => $language],
             'text' => $text,
         ]];
@@ -476,7 +475,7 @@ PHP ),
      */
     protected function heading( string $title, string $level = '2' ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['title' => $title, 'level' => $level]];
+        return ['type' => 'heading', 'data' => ['title' => $title, 'level' => $level]];
     }
 
 
@@ -508,7 +507,7 @@ PHP ),
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Audit logs for Laravel *in one line*',
                 'subtitle' => 'Waypoint 2.4: batches and exports',
                 'text' => 'Know who changed which record, when, and from which value to which. Add one trait to your Eloquent models and Waypoint writes the audit trail for you.',
@@ -528,7 +527,7 @@ class Invoice extends Model
 $invoice->update(['status' => 'paid']);
 $invoice->activities()->first()->changes; // ['status' => ['old' => 'open', 'new' => 'paid']]
 PHP ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Everything an audit log needs, nothing it doesn\'t',
                 'columns' => '3',
                 'cards' => [
@@ -540,7 +539,7 @@ PHP ),
                     ['title' => 'Testable', 'file' => $this->icon( 'code' ), 'text' => 'Fake the audit log in your tests and assert exactly what was written.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '1.2M', 'text' => 'Installs on Packagist'],
@@ -549,7 +548,7 @@ PHP ),
                     ['title' => '0', 'text' => 'Observers to write'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Find your way around',
                 'columns' => '3',
                 'cards' => [
@@ -558,7 +557,7 @@ PHP ),
                     ['title' => 'API reference', 'url' => '/api', 'file' => $this->icon( 'terminal' ), 'text' => 'Every trait, method and Artisan command in detail.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Add an audit trail to your app *today*',
                 'text' => 'Require Waypoint with Composer and follow the quickstart. It takes about five minutes.',
                 'buttons' => [
@@ -566,7 +565,7 @@ PHP ),
                     ['label' => 'Browse the API', 'url' => '/api'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -651,7 +650,7 @@ SVG;
         $fileId = $this->logoFile();
 
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         return $this->savePage( $data + ['type' => 'docs'], $content, $parent,
@@ -680,7 +679,7 @@ SVG;
      */
     protected function table( array $rows ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+        return ['type' => 'table', 'data' => [
             'header' => 'row',
             'table' => $rows,
         ]];
@@ -695,6 +694,6 @@ SVG;
      */
     protected function text( string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => ['text' => $text]];
+        return ['type' => 'text', 'data' => ['text' => $text]];
     }
 }

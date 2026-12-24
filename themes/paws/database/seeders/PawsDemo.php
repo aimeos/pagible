@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -97,7 +96,7 @@ class PawsDemo extends AbstractDemo
             'path' => 'appointment',
             'status' => 2,
         ], [
-            ['id' => 'appointment', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'appointment', 'type' => 'contact', 'data' => [
                 'title' => 'Book a visit',
                 'description' => 'Tell us about your pet and when you are available. We confirm your appointment by phone or email within a few hours. If your pet is in pain, bleeding or has trouble breathing, please call us instead, we see emergencies straight away.',
                 'inputs' => [
@@ -129,7 +128,7 @@ class PawsDemo extends AbstractDemo
             'path' => 'careers',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Good medicine needs time',
                 'subtitle' => 'Careers',
                 'text' => 'We plan 20 minutes for every consultation, share the night service fairly and bring our own dogs to work. If that sounds right to you, we would like to meet you.',
@@ -138,13 +137,13 @@ class PawsDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->img( 'team-work' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'team-care' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## What you can expect\n\n- A four-day week if you like, with rotas planned two months ahead\n- Pay above the collective agreement and a paid emergency service\n- Five paid training days a year and a budget for congresses\n- Digital X-ray, ultrasound, an in-house lab and a modern operating room\n- Your dog is welcome at work, we have a quiet room for staff pets",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Open positions',
                 'columns' => '3',
                 'cards' => [
@@ -153,7 +152,7 @@ class PawsDemo extends AbstractDemo
                     ['title' => 'Apprenticeship 2027 (m/f/d)', 'text' => 'Three years of training as a veterinary nurse, with a mentor at your side from day one.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Interested?',
                 'text' => 'Send us a few lines about yourself and your CV. A cover letter is not necessary, and we reply within a week.',
                 'buttons' => [
@@ -265,7 +264,7 @@ class PawsDemo extends AbstractDemo
             'path' => 'imprint',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Alsterpark Vets**\nDr. Lena Brandt and Dr. Omid Karimi, veterinarians, partnership\nHarvestehuder Weg 42\n20149 Hamburg\nGermany\n\nTelephone: 040 5550 1230\nEmail: hello@alsterpark-vets.example\n\nProfessional title: Tierärztin/Tierarzt, awarded in the Federal Republic of Germany\nCompetent chamber: Tierärztekammer Hamburg\nProfessional regulations: Berufsordnung der Tierärztekammer Hamburg, Gebührenordnung für Tierärztinnen und Tierärzte (GOT)\nSupervisory authority: Behörde für Justiz und Verbraucherschutz Hamburg, Veterinary Office\n\nThis is a demo website for the Paws theme. Alsterpark Vets is a fictional clinic, the people shown are not real veterinarians.",
             ]],
         ], $home );
@@ -284,7 +283,7 @@ class PawsDemo extends AbstractDemo
             'title' => 'New Clients | Alsterpark Vets Hamburg',
             'path' => 'new-clients',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Welcome to Alsterpark Vets',
                 'subtitle' => 'New clients',
                 'text' => 'What to bring to your first visit, how payment and pet insurance work and how to make the trip easy for your pet.',
@@ -293,7 +292,7 @@ class PawsDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'vet-corgi' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'columns' => '3',
                 'cards' => [
                     ['title' => 'Your first visit', 'text' => 'Please bring your pet\'s passport or vaccination record, a list of medicines and previous results if you have them. Dogs on a lead, cats and small pets in a closed carrier.', 'file' => ['id' => $this->img( 'chihuahua' ), 'type' => 'file']],
@@ -301,7 +300,7 @@ class PawsDemo extends AbstractDemo
                     ['title' => 'Pet emergencies', 'text' => 'Bleeding, breathing problems, poisoning or a swollen belly? Call us right away. Outside our opening hours, call 040 5550 1299, day and night.', 'url' => '/emergencies', 'file' => ['id' => $this->img( 'team-work' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your first visit, step by step',
                 'layout' => 'horizontal',
                 'items' => [
@@ -311,13 +310,13 @@ class PawsDemo extends AbstractDemo
                     ['label' => 'Step 4', 'title' => 'Plan', 'text' => 'Clear next steps and costs, written down for you.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'dog-kiss' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Getting here\n\nThe clinic is on the ground floor of Harvestehuder Weg 42, a short walk from the Alster.\n\n- **Underground:** U1 to Hallerstraße, five minutes on foot\n- **Bus:** line 19 to Alsterchaussee, two minutes on foot\n- **Car:** four parking spaces for clients in the courtyard\n- **Step-free:** level entrance, wide doors and a scale in the floor for large dogs\n\nPlease cancel appointments you can't keep at least 24 hours in advance, so another pet can take your slot.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Do you accept new clients?', 'text' => 'Yes. New clients usually get an appointment within a few days, and sick pets on the same day.'],
@@ -326,7 +325,7 @@ class PawsDemo extends AbstractDemo
                     ['title' => 'Can I stay with my pet during the examination?', 'text' => 'Yes, for all consultations and most treatments. Only in the operating room and during X-rays do we ask you to wait outside.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Still a question open?',
                 'text' => 'Our reception team is happy to help from Monday to Friday 08:00–19:00 and on Saturday 09:00–14:00.',
                 'buttons' => [
@@ -351,7 +350,7 @@ class PawsDemo extends AbstractDemo
             'path' => 'privacy',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nAlsterpark Vets, Dr. Lena Brandt and Dr. Omid Karimi, Harvestehuder Weg 42, 20149 Hamburg, hello@alsterpark-vets.example.\n\n## Appointment requests\n\nWhen you send the appointment form, we use your name, phone number, email address and the details about your pet only to plan and confirm the appointment (Art. 6 (1) (b) GDPR). Requests that don't lead to a visit are deleted after six months.\n\n## Client and patient records\n\nWe keep your contact details and your pet's medical records for as long as we treat your pet, and afterwards as long as required by law. They are stored in our clinic software in Germany and are only accessible to our team. We share data with laboratories, referral clinics or your pet insurer only as far as necessary and with your consent.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Hamburg data protection authority.\n\nThis is a demo website for the Paws theme. Alsterpark Vets is a fictional clinic.",
             ]],
         ], $home );
@@ -370,7 +369,7 @@ class PawsDemo extends AbstractDemo
             'title' => 'Vet Services in Hamburg | Alsterpark Vets',
             'path' => 'services',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Care for every stage of life',
                 'subtitle' => 'Our services',
                 'text' => 'From the first puppy vaccination to gentle care for senior pets: modern veterinary medicine with an in-house lab, digital X-ray and enough time for your questions.',
@@ -381,7 +380,7 @@ class PawsDemo extends AbstractDemo
             ]],
             $this->services(),
             $this->plans(),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Which animals do you treat?', 'text' => 'Dogs, cats, rabbits, guinea pigs, rats, hamsters and ferrets. For birds, reptiles and horses, we gladly recommend specialised colleagues in Hamburg.'],
@@ -410,7 +409,7 @@ class PawsDemo extends AbstractDemo
             'title' => 'Our Vets and Nurses | Alsterpark Vets Hamburg',
             'path' => 'team',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Pet people, through and through',
                 'subtitle' => 'Our team',
                 'text' => 'Five vets, eight veterinary nurses and four office dogs who know your pet by name.',
@@ -420,17 +419,17 @@ class PawsDemo extends AbstractDemo
                 'background' => ['id' => $this->img( 'team-care' ), 'type' => 'file'],
             ]],
             $this->team(),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'dog-treat' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## A clinic built around animals\n\nDr. Lena Brandt opened the clinic in 2001 in a former bakery near the Alster. In 2015, Dr. Omid Karimi joined as a partner, and the clinic moved to its current rooms with three consulting rooms, an operating room, an in-house lab and separate waiting rooms for dogs and cats.\n\nWe plan 20 minutes for every consultation, handle animals with as little restraint as possible and explain every step and every cost before we start.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'Our clinic',
                 'files' => array_map( fn( $key ) => ['id' => $this->cropped( $key, 1500, 1000 ), 'type' => 'file'], ['chihuahua', 'surgery', 'lab', 'team-work'] ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Qualified and certified',
                 'layout' => 'badges',
                 'cards' => [
@@ -441,11 +440,11 @@ class PawsDemo extends AbstractDemo
                     ['title' => 'Hygiene', 'text' => 'Validated sterilisation, inspected every year', 'file' => $this->icon( 'shield' )],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What pet owners say',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Join our team',
                 'text' => 'We are looking for vets, veterinary nurses and apprentices who share our calm way of working.',
                 'buttons' => [
@@ -463,7 +462,7 @@ class PawsDemo extends AbstractDemo
      */
     protected function badges() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Why pets like it here',
             'layout' => 'badges',
             'cards' => [
@@ -513,21 +512,21 @@ class PawsDemo extends AbstractDemo
             'type' => 'blog',
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from pet owners',
                 'items' => $questions,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Any questions left?',
                 'text' => 'We are happy to talk them through at your next visit. Book an appointment online or call us.',
                 'buttons' => [
@@ -553,12 +552,12 @@ class PawsDemo extends AbstractDemo
             'title' => 'Pet Care Guides | Alsterpark Vets',
             'path' => 'guides',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Good care starts at home',
                 'subtitle' => 'Pet care guides',
                 'text' => 'Practical advice from our vets for the everyday questions of pet owners, from the first puppy weeks to calm trips with your cat.',
             ]],
-            ['id' => 'guide-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'guide-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->guidesId, 'label' => 'Pet care guides'],
                 'order' => '_lft',
@@ -613,7 +612,7 @@ class PawsDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Kind vet care for the whole family',
                 'subtitle' => 'Your vets in Hamburg',
                 'text' => "Check-ups, surgery and emergencies for dogs, cats and small pets, with a separate cat room, same-day slots and vets who take their time.\n\n★★★★★ Rated 4.9 out of 5 by 680 pet owners",
@@ -623,7 +622,7 @@ class PawsDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $fileId, 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '25 years', 'text' => 'Caring for pets in Hamburg'],
@@ -634,14 +633,14 @@ class PawsDemo extends AbstractDemo
             ]],
             $this->services(),
             $this->badges(),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'cat-exam' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Less stress, better care\n\nA calm pet is easier to examine, and an easier examination means a better diagnosis. That's why cats wait in their own room, dogs get treats instead of being held down, and small pets are weighed in their carrier.\n\nWe plan 20 minutes for every consultation, examine on the floor if your dog prefers it and explain every step and every cost before we start.",
             ]],
             $this->plans(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your first visit',
                 'layout' => 'horizontal',
                 'items' => [
@@ -651,18 +650,18 @@ class PawsDemo extends AbstractDemo
                     ['label' => 'Step 4', 'title' => 'Plan', 'text' => 'Clear next steps and costs, no pressure.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What pet owners say',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Pet care guides',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->guidesId, 'label' => 'Pet care guides'],
                 'order' => '_lft',
                 'limit' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Do you accept new clients?', 'text' => 'Yes. New clients usually get an appointment within a few days, and sick pets on the same day.'],
@@ -672,7 +671,7 @@ class PawsDemo extends AbstractDemo
                 ],
             ]],
             $this->map( 'Visit us' ),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Time for a check-up?',
                 'text' => 'Book your visit online in two minutes. New clients are welcome, and sick pets are seen on the same day.',
                 'buttons' => [
@@ -680,7 +679,7 @@ class PawsDemo extends AbstractDemo
                     ['label' => 'Call 040 5550 1230', 'url' => 'tel:+494055501230'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -762,7 +761,7 @@ SVG;
      */
     protected function map( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+        return ['type' => 'map', 'data' => [
             'title' => $title,
             'text' => "**Alsterpark Vets**\nHarvestehuder Weg 42 · 20149 Hamburg\n\n**Opening hours**\nMonday to Friday 08:00–19:00\nSaturday 09:00–14:00\n\n**Call**\n040 5550 1230\n\n**Pet emergencies, day and night**\n040 5550 1299\n\n**Getting here**\nU1 to Hallerstraße or bus 19 to Alsterchaussee, client parking in the courtyard.",
             'location' => [
@@ -921,7 +920,7 @@ SVG;
      */
     protected function plans() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Health plans',
             'text' => 'Spread the cost of routine care over the year. Pay-as-you-go is always possible, and you can cancel any plan monthly.',
             'items' => [
@@ -988,7 +987,7 @@ SVG;
         string $text, array $items, array $questions ) : PageView
     {
         return $this->page( $data, [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],
                 'buttons' => [
@@ -997,21 +996,21 @@ SVG;
                 ],
                 'background' => ['id' => $this->img( $hero ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( $image ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => $text,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What we offer',
                 'cards' => $items,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from pet owners',
                 'items' => $questions,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Let\'s look after your pet together',
                 'text' => 'Book a visit online or call us. New clients usually get an appointment within a few days, sick pets on the same day.',
                 'buttons' => [
@@ -1030,7 +1029,7 @@ SVG;
      */
     protected function services() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'How we care for your pet',
             'columns' => '3',
             'cards' => [
@@ -1055,7 +1054,7 @@ SVG;
      */
     protected function team() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Meet the team',
             'columns' => '4',
             'cards' => [

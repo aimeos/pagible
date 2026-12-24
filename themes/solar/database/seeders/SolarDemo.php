@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -88,7 +87,7 @@ class SolarDemo extends AbstractDemo
             'title' => 'About Sonnreich Energie | Solar and Heat Pumps in Regensburg Since 2011',
             'path' => 'about',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Engineers who climb roofs',
                 'subtitle' => 'About Sonnreich Energie',
                 'text' => 'Twenty-six people who plan, install and look after energy systems for homes and businesses in Eastern Bavaria.',
@@ -98,14 +97,14 @@ class SolarDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->img( 'portrait' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'installers' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## From one roof to 1,400 systems\n\nLena Hofbauer and Tobias Gruber founded Sonnreich in 2011 after their electrical engineering degrees in Regensburg. They wanted a company that calculates first and sells second. Today our engineers plan every system, and our own electricians and roofers install it, without subcontractors.\n\nWe are a master electrical business, certified heat pump installer and listed with the grid operators of the region. Every system comes with a yield forecast, and we compare it with the real yield after the first year.",
             ]],
             $this->badges(),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What our customers say',
                 'items' => $this->reviews(),
             ]],
@@ -125,7 +124,7 @@ class SolarDemo extends AbstractDemo
             'title' => 'Contact Sonnreich Energie | Solar, Batteries and Heat Pumps in Regensburg',
             'path' => 'contact',
         ], [
-            ['id' => 'consultation', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'consultation', 'type' => 'contact', 'data' => [
                 'title' => 'Book a free consultation',
                 'description' => 'Tell us about your home and add photos of your roof, meter cabinet or boiler room if you can. Your annual electricity consumption from the last bill helps us prepare. We reply within one working day.',
                 'inputs' => [
@@ -138,7 +137,7 @@ class SolarDemo extends AbstractDemo
                 ],
                 'attachments' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+            ['type' => 'map', 'data' => [
                 'title' => 'Our office',
                 'text' => "**Sonnreich Energie**\nSonnenstraße 12 · 93053 Regensburg\n\n**Call**\n0941 5893 410 · Monday to Thursday 08:00–17:00, Friday 08:00–13:00\n\n**Email**\ninfo@sonnreich.example\n\nWe work in Regensburg, Neutraubling, Regenstauf, Donaustauf, Kelheim and Straubing.",
                 'location' => [
@@ -165,7 +164,7 @@ class SolarDemo extends AbstractDemo
             'path' => 'imprint',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Sonnreich Energie GmbH**\nSonnenstraße 12\n93053 Regensburg\nGermany\n\nTelephone: 0941 5893 410\nEmail: info@sonnreich.example\n\nManaging directors: Lena Hofbauer, Tobias Gruber\nRegister court: Amtsgericht Regensburg, HRB 765432\nVAT ID: DE 987 654 321\n\nProfessional title: Elektrotechnikermeister (awarded in the Federal Republic of Germany)\nCompetent chamber: Handwerkskammer Niederbayern-Oberpfalz, entered in the register of craftsmen\nProfessional regulations: Handwerksordnung (HwO), available at www.gesetze-im-internet.de/hwo\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Solar theme. Sonnreich Energie is a fictional company.",
             ]],
         ], $home );
@@ -185,7 +184,7 @@ class SolarDemo extends AbstractDemo
             'path' => 'privacy',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nSonnreich Energie GmbH, Sonnenstraße 12, 93053 Regensburg, info@sonnreich.example.\n\n## Consultation requests\n\nWhen you send the consultation form, we use your name, phone number, email address, postcode, consumption and the photos you attach only to answer your request and prepare an offer (Art. 6 (1) (b) GDPR). Requests that don't lead to an order are deleted after six months.\n\n## Customers and systems\n\nFor the systems we install, we pass the required data to the grid operator, the market master data register and, if you apply for a subsidy, the KfW. Invoices and contracts are kept for the periods required by tax and commercial law. If you book online monitoring, we receive the operating data of your system to detect faults.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Bavarian State Office for Data Protection Supervision.\n\nThis is a demo website for the Solar theme. Sonnreich Energie is a fictional company.",
             ]],
         ], $home );
@@ -278,7 +277,7 @@ class SolarDemo extends AbstractDemo
             'title' => 'Solar, Battery and Heat Pump Services in Regensburg | Sonnreich Energie',
             'path' => 'services',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your energy system from one company',
                 'subtitle' => 'Our services',
                 'text' => 'From the first consultation to the yearly service. Our engineers plan every system, our own teams install it.',
@@ -288,7 +287,7 @@ class SolarDemo extends AbstractDemo
             ]],
             $this->services(),
             $this->prices(),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Is my roof suitable for solar?', 'text' => 'Most roofs facing south, east or west are. We check the orientation, shading and the roof structure on site and calculate the expected yield before you decide.'],
@@ -313,7 +312,7 @@ class SolarDemo extends AbstractDemo
      */
     protected function badges() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Qualified and certified',
             'layout' => 'badges',
             'cards' => [
@@ -383,7 +382,7 @@ class SolarDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Make your own power',
                 'subtitle' => 'Solar, batteries and heat pumps in Regensburg',
                 'text' => 'Independent consulting, a yield forecast you can check and installation by our own teams, from the roof to the meter cabinet.',
@@ -393,7 +392,7 @@ class SolarDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $fileId, 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '1,400+', 'text' => 'Systems installed since 2011'],
@@ -405,7 +404,7 @@ class SolarDemo extends AbstractDemo
             $this->services(),
             $this->badges(),
             $this->prices(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your way to your own power',
                 'layout' => 'horizontal',
                 'items' => [
@@ -415,18 +414,18 @@ class SolarDemo extends AbstractDemo
                     ['label' => 'Step 4', 'title' => 'Grid connection', 'text' => 'Meter exchange, app setup and a yield check after the first year.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Recent projects',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->projectsId, 'label' => 'Projects'],
                 'order' => '_lft',
                 'limit' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Trusted across Eastern Bavaria',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'How much could your roof produce?',
                 'text' => 'Send us your address and your annual consumption. You get a free first estimate of the yield, the costs and the payback time within two working days.',
                 'buttons' => [
@@ -434,7 +433,7 @@ class SolarDemo extends AbstractDemo
                     ['label' => 'Call 0941 5893 410', 'url' => 'tel:+499415893410'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -562,7 +561,7 @@ SVG;
      */
     protected function prices() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Package prices',
             'text' => 'Prices for a typical family home including installation, registration and 0% VAT. You get a fixed offer after the site survey.',
             'items' => [
@@ -618,26 +617,26 @@ SVG;
             'type' => 'blog',
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'before-after', 'group' => 'main', 'data' => [
+            ['type' => 'before-after', 'data' => [
                 'title' => 'Before and after',
                 'before' => ['id' => $this->cropped( $compare[0], 1500, 1000 ), 'type' => 'file'],
                 'after' => ['id' => $this->cropped( $compare[1], 1500, 1000 ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'On site',
                 'files' => array_map( fn( $key ) => ['id' => $this->cropped( $key, 1500, 1000 ), 'type' => 'file'], $photos ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Planning something similar?',
                 'text' => 'Tell us about your home and you get a free first estimate within two working days.',
                 'buttons' => [
@@ -662,12 +661,12 @@ SVG;
             'title' => 'Our Projects | Sonnreich Energie',
             'path' => 'projects',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Recent projects',
                 'subtitle' => 'Our work',
                 'text' => 'Solar roofs, batteries and heat pumps in Regensburg and Eastern Bavaria, with the numbers behind each project.',
             ]],
-            ['id' => 'project-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'project-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->projectsId, 'label' => 'Projects'],
                 'order' => '_lft',
@@ -708,7 +707,7 @@ SVG;
         string $text, array $steps ) : PageView
     {
         return $this->page( $data, [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],
                 'buttons' => [
@@ -717,17 +716,17 @@ SVG;
                 ],
                 'background' => ['id' => $this->img( $hero ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( $image ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => $text,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What is included',
                 'cards' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Book a free consultation',
                 'text' => 'Tell us about your home and you get a free first estimate within two working days.',
                 'buttons' => [
@@ -746,7 +745,7 @@ SVG;
      */
     protected function services() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'What we do',
             'columns' => '3',
             'cards' => [

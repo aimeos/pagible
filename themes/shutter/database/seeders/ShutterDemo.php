@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -121,7 +120,7 @@ class ShutterDemo extends AbstractDemo
             'title' => 'About Noor Halden | Photographer in Copenhagen',
             'path' => 'about',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'I take pictures *slowly*',
                 'subtitle' => 'About',
                 'text' => 'I am Noor, a photographer in Copenhagen. For twelve years I have photographed people, weddings and wild places, always in available light and always without hurry.',
@@ -135,13 +134,13 @@ class ShutterDemo extends AbstractDemo
                     ['id' => $this->img( 'camera-sun' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'studio' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Patience is my *best lens*\n\nMost good pictures happen in the minutes after people stop posing. That is why I plan generous time for every session, talk more than I shoot at first and wait for the light to do its work.\n\nI grew up on the west coast of Jutland, where the weather changes every ten minutes. It taught me to love fog, rain and the short moment when the sun breaks through.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '12', 'text' => 'Years behind the camera'],
@@ -150,7 +149,7 @@ class ShutterDemo extends AbstractDemo
                     ['title' => '4', 'text' => 'Solo exhibitions'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How I got here',
                 'layout' => 'vertical',
                 'items' => [
@@ -160,7 +159,7 @@ class ShutterDemo extends AbstractDemo
                     ['label' => '2025', 'title' => 'Northern Quiet', 'text' => 'My landscape series was shown at Fotografisk Center and published as a small book.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What is in my bag',
                 'columns' => '3',
                 'cards' => [
@@ -169,7 +168,7 @@ class ShutterDemo extends AbstractDemo
                     ['title' => 'One reflector', 'text' => 'No flash at weddings. A simple reflector shapes the window light for portraits.', 'file' => ['id' => $this->img( 'hands-canon' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'People often ask me',
                 'items' => [
                     ['title' => 'Do you travel for shoots?', 'text' => 'Yes, gladly. Anywhere in Denmark is included in the price, and I travel across Europe for weddings and editorial work.'],
@@ -194,7 +193,7 @@ class ShutterDemo extends AbstractDemo
             'title' => 'Book a Shoot | Noor Halden Photography',
             'path' => 'contact',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Let\'s make *something honest*',
                 'subtitle' => 'Contact',
                 'text' => 'Tell me about your plans, your date and what matters to you. I reply within two working days, usually with a few questions and a first idea.',
@@ -202,7 +201,7 @@ class ShutterDemo extends AbstractDemo
                     ['id' => $this->img( 'hands-canon' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => 'booking', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'booking', 'type' => 'contact', 'data' => [
                 'title' => 'Book a shoot',
                 'description' => 'The more you tell me, the better I can prepare. Your details are only used to answer your request.',
                 'inputs' => [
@@ -213,7 +212,7 @@ class ShutterDemo extends AbstractDemo
                     ['field' => 'Tell me about your plans', 'required' => true, 'input' => 'textarea'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you write',
                 'items' => [
                     ['title' => 'How far ahead should I book?', 'text' => 'Portrait sessions two to four weeks ahead. Weddings in summer are often booked a year in advance, so write as early as you can.'],
@@ -238,7 +237,7 @@ class ShutterDemo extends AbstractDemo
             'path' => 'imprint',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Noor Halden Photography**\nNoor Halden\nHalmtorvet 12\n1700 Copenhagen V\nDenmark\n\nEmail: studio@noorhalden.example\nTelephone: +45 31 22 48 90\nCVR: 12 34 56 78\n\n## Copyright\n\nAll photos on this website are protected by copyright. Using them without written permission is not allowed.\n\nThis is a demo website for the Shutter theme. Noor Halden is a fictional photographer, the people named are not real and the photos are from Unsplash.",
             ]],
         ], $home );
@@ -315,12 +314,12 @@ class ShutterDemo extends AbstractDemo
             'title' => 'Portfolio: Portraits, Weddings and Landscapes | Noor Halden',
             'path' => 'portfolio',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Twelve years in *frames*',
                 'subtitle' => 'Portfolio',
                 'text' => 'Portraits, weddings, fashion stories, cities and landscapes. Pick a category or open a series to see the whole story.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::series', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::series', 'data' => [
                 'layout' => 'grid',
                 'filter' => true,
                 'items' => [
@@ -346,14 +345,14 @@ class ShutterDemo extends AbstractDemo
             'title' => 'Northern Quiet: Landscape Series | Noor Halden',
             'path' => 'northern-quiet',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Northern *Quiet*',
                 'subtitle' => 'Landscape · 2025',
                 'text' => 'Three winters of early mornings at mountain lakes, in fog and above the clouds. A series about waiting, and about the light that rewards it.',
                 'background' => ['id' => $this->wide( 'moraine' ), 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::frame', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::frame', 'data' => [
                 'file' => ['id' => $this->img( 'alps' ), 'type' => 'file'],
                 'title' => 'A sea of *clouds*',
                 'text' => 'The valley disappeared under the clouds an hour before sunset. I climbed another two hundred metres to get above them and had twenty minutes before the light was gone.',
@@ -364,13 +363,13 @@ class ShutterDemo extends AbstractDemo
                 'year' => '2024',
                 'layout' => 'full',
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::gallery', 'data' => [
                 'title' => 'The *series*',
                 'text' => 'Twelve frames from the exhibition at Fotografisk Center. Click a photo to see it full size.',
                 'layout' => 'masonry',
                 'files' => $this->files( ['cliffs', 'fog-forest', 'jetty', 'himalaya', 'lone-figure', 'pastel-mountains', 'yosemite', 'seashore', 'wave-aerial', 'milky-way', 'wave', 'galaxy'] ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::frame', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::frame', 'data' => [
                 'file' => ['id' => $this->img( 'lone-figure' ), 'type' => 'file'],
                 'title' => 'Scale',
                 'text' => 'A friend walked out onto the rock while I was changing lenses. Without a person, the valley looked small. With one, it finally felt as big as it was.',
@@ -389,7 +388,7 @@ class ShutterDemo extends AbstractDemo
             'title' => 'Window Light: Portrait Series | Noor Halden',
             'path' => 'window-light',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Window *Light*',
                 'subtitle' => 'Portrait · 2026',
                 'text' => 'One north-facing window, one reflector and as much time as people needed to forget the camera. Portraits of friends, neighbours and strangers who said yes.',
@@ -402,12 +401,12 @@ class ShutterDemo extends AbstractDemo
                     ['id' => $this->img( 'blue-light' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::gallery', 'data' => [
                 'title' => 'Faces',
                 'layout' => 'justified',
                 'files' => $this->files( ['laughing', 'man-marble', 'red-lake', 'teal-frame', 'curly-hat', 'magenta', 'hoodie', 'forest-road', 'golden', 'beanie'] ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::frame', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::frame', 'data' => [
                 'file' => ['id' => $this->img( 'teal-frame' ), 'type' => 'file'],
                 'title' => 'The *second* laugh',
                 'text' => 'The first laugh is always for the camera. I keep talking and wait for the second one, the one that is for the person in front of you.',
@@ -426,24 +425,24 @@ class ShutterDemo extends AbstractDemo
             'title' => 'Two by the Sea: Wedding Photography | Noor Halden',
             'path' => 'two-by-the-sea',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Two by *the Sea*',
                 'subtitle' => 'Wedding · 2025',
                 'text' => 'Weddings on beaches, in hills and by lakes. I photograph the whole day as one story, from the nervous morning to the last dance.',
                 'background' => ['id' => $this->wide( 'hills' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'groom' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Honest, not *staged*\n\nI don't direct your day. I stay close, quiet and in the background, and only step in for the portraits and the family photos you asked for.\n\nYou get every good photo of the day, usually between 600 and 900, colour graded by hand and delivered in a private online gallery within four weeks.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::gallery', 'data' => [
                 'title' => 'From the *day*',
                 'layout' => 'masonry',
                 'files' => $this->files( ['petals', 'rings-bouquet', 'chairs', 'beach-veil', 'hands', 'bouquet', 'autumn-lake', 'peonies', 'hills'] ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'A wedding day with me',
                 'layout' => 'vertical',
                 'items' => [
@@ -461,19 +460,19 @@ class ShutterDemo extends AbstractDemo
             'title' => 'Concrete Poems: City Series | Noor Halden',
             'path' => 'concrete-poems',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Concrete *Poems*',
                 'subtitle' => 'City · 2024',
                 'text' => 'Two weeks in Chicago and New York, looking up. Lines, reflections and the short moment when a city of millions feels completely still.',
                 'background' => ['id' => $this->wide( 'looking-up' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::gallery', 'data' => [
                 'title' => 'The *contact strip*',
                 'text' => 'Scroll sideways through the series like through a strip of negatives.',
                 'layout' => 'filmstrip',
                 'files' => $this->files( ['glass-towers', 'skyline', 'white-building', 'avenue', 'chicago-dusk', 'chicago', 'rialto'] ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::frame', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::frame', 'data' => [
                 'file' => ['id' => $this->img( 'chicago' ), 'type' => 'file'],
                 'title' => 'The *grid*',
                 'text' => 'From thirty floors up, the streets turn into a pattern and the people disappear. I came back three evenings in a row until the light hit only the tops of the towers.',
@@ -502,7 +501,7 @@ class ShutterDemo extends AbstractDemo
             'path' => 'privacy',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\nI take the protection of your personal data seriously and process it only in accordance with the General Data Protection Regulation (GDPR).\n\n## Who is responsible\n\nNoor Halden, Halmtorvet 12, 1700 Copenhagen V, Denmark, studio@noorhalden.example\n\n## Booking requests\n\nIf you send a request through the contact form, I store your name, email address and the details you give me to answer your request and prepare the shoot. Requests that don't lead to a booking are deleted after six months.\n\n## Photos of you\n\nPhotos from your shoot are only published in my portfolio or on social media with your written consent. You can withdraw your consent at any time.\n\n## Server log files\n\nMy hosting provider stores technical access data such as IP address, date and time of access and browser type for up to seven days to keep the website secure.\n\n## Your rights\n\nYou have the right to information, correction, deletion and restriction of processing of your data, as well as the right to object and to data portability. You can also complain to the Danish Data Protection Agency (Datatilsynet).",
             ]],
         ], $home );
@@ -521,13 +520,13 @@ class ShutterDemo extends AbstractDemo
             'title' => 'Services and Prices: Portraits, Weddings, Commercial | Noor Halden',
             'path' => 'services',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Photography with *time to breathe*',
                 'subtitle' => 'Services',
                 'text' => 'Clear packages, no hidden costs and always enough time to get it right. Every package includes hand-graded photos in a private online gallery.',
                 'background' => ['id' => $this->wide( 'studio' ), 'type' => 'file'],
             ]],
-            ['id' => 'packages', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'packages', 'type' => 'pricing', 'data' => [
                 'title' => 'Packages',
                 'text' => 'Prices include VAT and travel within Denmark. For weddings abroad I charge travel and one night of accommodation at cost.',
                 'items' => [
@@ -562,7 +561,7 @@ class ShutterDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'From first message to final gallery',
                 'layout' => 'horizontal',
                 'items' => [
@@ -572,7 +571,7 @@ class ShutterDemo extends AbstractDemo
                     ['label' => 'Step 4', 'title' => 'Your gallery', 'text' => 'Hand-graded photos to download, share and print.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Extras',
                 'header' => 'row',
                 'table' => [
@@ -584,7 +583,7 @@ class ShutterDemo extends AbstractDemo
                     ['Express delivery', 'Gallery within five working days', '€250'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions about prices',
                 'items' => [
                     ['title' => 'Can I get the raw files?', 'text' => 'No. The way I grade the photos is part of my work. You get every good photo in full resolution as JPEG.'],
@@ -604,7 +603,7 @@ class ShutterDemo extends AbstractDemo
      */
     protected function booking() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+        return ['type' => 'cta', 'data' => [
             'title' => 'Have a story *worth keeping*?',
             'text' => 'I take on a limited number of weddings and portrait sessions every year, so each one gets the time it deserves. Tell me about yours.',
             'buttons' => [
@@ -681,7 +680,7 @@ class ShutterDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'shutter::showcase', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::showcase', 'data' => [
                 'subtitle' => 'Photographer · Copenhagen',
                 'title' => 'Light, *held still*',
                 'text' => 'Portraits, weddings and landscapes by Noor Halden. Quiet, honest pictures made in natural light and without hurry.',
@@ -699,7 +698,7 @@ class ShutterDemo extends AbstractDemo
                 ],
                 'interval' => '6',
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::series', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::series', 'data' => [
                 'title' => 'Selected *series*',
                 'text' => 'Four stories from the last two years. Each series is shown in full on its own page.',
                 'layout' => 'editorial',
@@ -711,7 +710,7 @@ class ShutterDemo extends AbstractDemo
                     $this->series( 'glass-towers', 'Concrete Poems', 'City', '2024', '/concrete-poems' ),
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::frame', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::frame', 'data' => [
                 'file' => ['id' => $this->img( 'wanaka' ), 'type' => 'file'],
                 'title' => 'The tree that *waits*',
                 'text' => 'Everyone photographs the Wanaka tree. I went back on four evenings until the wind dropped, the water turned to glass and the last light stayed on the mountains behind it.',
@@ -722,13 +721,13 @@ class ShutterDemo extends AbstractDemo
                 'year' => '2025',
                 'layout' => 'split',
             ]],
-            ['id' => Utils::uid(), 'type' => 'shutter::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::gallery', 'data' => [
                 'title' => 'Recent *frames*',
                 'text' => 'A few favourites from the last months. Click a photo to see it full size.',
                 'layout' => 'justified',
                 'files' => $this->files( ['laughing', 'cliffs', 'petals', 'tracksuit', 'skyline', 'red-lake', 'jetty', 'hair-motion', 'peonies', 'pastel-mountains'] ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '12', 'text' => 'Years behind the camera'],
@@ -737,12 +736,12 @@ class ShutterDemo extends AbstractDemo
                     ['title' => '4', 'text' => 'Solo exhibitions'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Kind words',
                 'items' => $this->reviews(),
             ]],
             $this->booking(),
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -771,13 +770,13 @@ class ShutterDemo extends AbstractDemo
             'title' => 'Journal: Stories Behind the Pictures | Noor Halden',
             'path' => 'journal',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from *the field*',
                 'subtitle' => 'Journal',
                 'text' => 'The stories behind the pictures, the settings I used and the honest advice I give to friends.',
                 'background' => ['id' => $this->wide( 'vintage-prints' ), 'type' => 'file'],
             ]],
-            ['id' => 'journal-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'journal-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->journalId, 'label' => 'Journal'],
                 'order' => '_lft',
@@ -856,9 +855,9 @@ SVG;
             'status' => 2,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'shutter::frame', 'group' => 'main', 'data' => $frame],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => ['text' => $body]],
-            ['id' => Utils::uid(), 'type' => 'shutter::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'shutter::frame', 'data' => $frame],
+            ['type' => 'text', 'data' => ['text' => $body]],
+            ['type' => 'shutter::gallery', 'data' => [
                 'title' => 'More from *the shoot*',
                 'layout' => $layout,
                 'files' => $this->files( $photos ),

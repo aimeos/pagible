@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -69,7 +68,7 @@ class StyleDemo extends AbstractDemo
             'title' => 'The Veyra Atelier | Cut and Finished in Berlin',
             'path' => 'atelier',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'The work stays close',
                 'subtitle' => 'Veyra Atelier — Berlin',
                 'text' => 'Every style is developed, fitted, and finished within a short walk of our boutique. Keeping the work close lets us make fewer pieces and know each one properly.',
@@ -83,13 +82,13 @@ class StyleDemo extends AbstractDemo
                     ['id' => $this->img( 'detail' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'portrait' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-2',
                 'text' => "## Born at the table\n\nMara Vey founded Veyra in 2019 after twelve years cutting patterns for larger houses in Paris and Antwerp. The first collection contained one coat, one trouser, and two dresses. The method has not changed much since.\n\nA line earns its place through repeated fittings, not a seasonal theme. The studio works directly with small mills, cutters, and finishers who can answer a question without a chain of intermediaries.",
             ]],
-            ['id' => 'process', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'process', 'type' => 'cards', 'data' => [
                 'title' => 'Four hands on every piece',
                 'cards' => [
                     ['title' => 'Pattern & toile', 'text' => 'Every style starts at full scale on paper. Calico then tests balance, reach, and volume through repeated fittings.'],
@@ -97,7 +96,7 @@ class StyleDemo extends AbstractDemo
                     ['title' => 'Finish', 'text' => 'Buttonholes, hems, linings, and final pressing are checked by the same team that made the sample.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'Inside the workroom',
                 'main' => true,
                 'files' => [
@@ -107,7 +106,7 @@ class StyleDemo extends AbstractDemo
                     ['id' => $this->slideImg( 'detail' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Material ledger — Edition No. 08',
                 'header' => 'row+col',
                 'table' => [
@@ -118,7 +117,7 @@ class StyleDemo extends AbstractDemo
                     ['Linen-wool canvas', 'Kortrijk, Belgium', 'Frame Trouser', 'A cool surface with enough memory to hold the crease'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'From the fitting room',
                 'items' => [
                     ['name' => 'Nora H.', 'role' => 'Architect, Berlin', 'text' => 'They changed the sleeve, not my posture. The finished coat feels exact when I stand still and completely easy when I move.'],
@@ -146,13 +145,13 @@ class StyleDemo extends AbstractDemo
             'tag' => 'blog',
             'type' => 'blog',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from the cutting room',
                 'subtitle' => 'Veyra Journal',
                 'text' => 'On pattern, cloth, fittings, and the small decisions that determine whether a garment stays in your wardrobe.',
                 'files' => [['id' => $this->img( 'pattern' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Stories and studio notes',
                 'layout' => 'default',
                 'limit' => 4,
@@ -173,17 +172,17 @@ class StyleDemo extends AbstractDemo
                 "Before the Orbit Coat has weight, colour, or a pocket, it is a line drawn at full scale. The shoulder begins slightly behind the body. The front closes off-centre. The hem turns forward by less than a centimetre.\n\nNone of those decisions look dramatic on paper. Together, they determine whether the coat holds its shape while the person inside it keeps moving.",
                 $this->img( 'coat' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Draw the balance first',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'pattern' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-2',
                 'text' => "A coat pattern is a set of negotiations. Space across the back must not become bulk at the waist. A strong shoulder must still let the arm reach a bicycle handlebar. A deep pocket must not pull the front out of line.\n\nWe test those relationships in calico before cutting wool. The toile looks plain because it has nowhere to hide. That is its value.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Orbit Coat pattern record',
                 'header' => 'row',
                 'table' => [
@@ -194,7 +193,7 @@ class StyleDemo extends AbstractDemo
                     ['Production', 'Will the edge remain clean after wear?', 'Secure the facing by hand at the shoulder and hem'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "The finished coat carries the evidence quietly. Its ease is there when you reach. Its weight settles when you stop. Good pattern work is not invisible; it is simply experienced before it is noticed.",
             ]],
             $this->articleHero( 'Try the line in motion', 'The Orbit Coat is available in the boutique and through private remote fitting.' ),
@@ -212,17 +211,17 @@ class StyleDemo extends AbstractDemo
                 "Turn woven cloth forty-five degrees and its behaviour changes. The stable grid begins to yield. A straight length becomes responsive, following the body without darts or rigid shaping.\n\nThat movement gives the Column Dress its ease. It also means the cloth has to be listened to before it can be finished.",
                 $this->img( 'dress' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Let the cloth settle',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'detail' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-2',
                 'text' => "Once cut, each dress hangs for forty-eight hours. The silk lengthens where gravity finds the most give. Only then is the hem marked on the stand and levelled by hand.\n\nRushing that pause produces a dress that changes after its first evening out. Waiting lets the fabric find the line it intends to keep.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three rules for bias',
                 'cards' => [
                     ['title' => 'Cut one by one', 'text' => 'Every layer is cut separately so the silk cannot shift against itself.'],
@@ -230,7 +229,7 @@ class StyleDemo extends AbstractDemo
                     ['title' => 'Finish last', 'text' => 'The final length is set only after the garment has rested and been fitted on the body.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "The result should never feel fragile. The Column Dress is made to be packed, worn for hours, and hung overnight. Its luxury is not delicacy; it is the way the line returns.",
             ]],
             $this->articleHero( 'Meet the Column Dress', 'See the silk, compare lengths, and arrange a fitting for Collection No. 08.' ),
@@ -248,17 +247,17 @@ class StyleDemo extends AbstractDemo
                 "A fitting is often described as correction: lift this shoulder, narrow that waist, shorten this side. We begin elsewhere. How does the client stand when nobody arranges them? Where do they put a phone? Which shoes change the proportion?\n\nThe garment has a point of view, but it also has to enter a real life.",
                 $this->img( 'fitting' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Watch before pinning',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'rail' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-2',
                 'text' => "We ask a client to walk, sit, fasten the garment, and reach into its pockets. Those ordinary gestures show more than a still mirror can. A sleeve may be the correct length and still catch at the elbow. A waist may fit and still ask to be adjusted all day.\n\nAlterations should remove those interruptions without sanding away the design.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Fitting questions',
                 'items' => [
                     ['title' => 'Must I know my Veyra size?', 'text' => 'No. We begin with the garments and proportions you want to explore, then take measurements only where they help.'],
@@ -284,13 +283,13 @@ class StyleDemo extends AbstractDemo
                 "The Fold Jacket appears charcoal from across the room. Up close, the cloth is made from brown, grey, and cream fibres blended before spinning. The colour belongs to the fleece rather than a dye bath.\n\nWe chose it for the depth of the surface, not to turn a material decision into a slogan.",
                 $this->img( 'wool' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'jacket' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-2',
                 'text' => "## Colour with its own variation\n\nUndyed yarn refuses perfect uniformity. One bolt runs a little warmer; another carries more silver through the face. We place matching pieces beside one another before cutting and keep each garment within a single shade group.\n\nThe variation is controlled, but never erased. It makes a dark jacket respond to daylight in a way a flat black cannot.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'From fleece to jacket',
                 'header' => 'row',
                 'table' => [
@@ -301,7 +300,7 @@ class StyleDemo extends AbstractDemo
                     ['Making', 'Berlin, Germany', 'Cut, assemble, fit, and finish in limited runs'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Leaving the wool undyed does not make the jacket impact-free, and we do not describe it that way. It removes one process, gives the fibre's existing colour a purpose, and produces a cloth we would choose on appearance alone.",
             ]],
             $this->articleHero( 'See the cloth in daylight', 'The Fold Jacket is available in three natural shade groups, each cut in a numbered edition.' ),
@@ -321,7 +320,7 @@ class StyleDemo extends AbstractDemo
             'title' => 'Veyra Collection No. 08 | Limited Edition Womenswear',
             'path' => 'collection',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'No. 08 — After dark',
                 'subtitle' => 'Veyra Autumn / Winter 2026',
                 'text' => 'Long lines, exact shoulders, and cloth that catches the last available light. Cut in numbered editions in Berlin.',
@@ -335,7 +334,7 @@ class StyleDemo extends AbstractDemo
                     ['id' => $this->img( 'dress' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => 'pieces', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'pieces', 'type' => 'pricing', 'data' => [
                 'title' => 'Signature pieces',
                 'text' => 'Each style is cut in one small edition. Prices include a personal fitting and standard alterations before delivery.',
                 'items' => [
@@ -375,17 +374,17 @@ class StyleDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Fewer pieces, more ways to wear them',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'detail' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-2',
                 'text' => "No. 08 contains eleven garments. Each one was fitted with the others, so the coat clears the jacket shoulder, the long shirt sits beneath the dress, and every trouser works with both boots and a low shoe.\n\nThe point is not a prescribed wardrobe. It is a collection with enough agreement between pieces that getting dressed remains open.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Finish the look',
                 'cards' => [
                     ['title' => 'Frame Trouser', 'text' => "High rise, straight leg, and a deep single pleat in linen-wool canvas. 620 €.\n\n[Ask about availability](/visit)", 'file' => ['id' => $this->img( 'look-two' ), 'type' => 'file']],
@@ -393,7 +392,7 @@ class StyleDemo extends AbstractDemo
                     ['title' => 'Line Skirt', 'text' => "An ankle-length skirt with a split back panel and an internal grosgrain waist. 580 €.\n\n[Ask about availability](/visit)", 'file' => ['id' => $this->img( 'home' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Veyra sizing',
                 'header' => 'row+col',
                 'table' => [
@@ -405,7 +404,7 @@ class StyleDemo extends AbstractDemo
                     ['46', '46', '104 cm', '88 cm', '112 cm'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Ordering the collection',
                 'items' => [
                     ['title' => 'Can I order without visiting Berlin?', 'text' => 'Yes. We arrange a video fitting, send cloth and finish samples, and guide you through the measurements needed for the piece.'],
@@ -430,7 +429,7 @@ class StyleDemo extends AbstractDemo
             'title' => 'Veyra No. 08 Lookbook | After Dark',
             'path' => 'lookbook',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'After dark',
                 'subtitle' => 'Lookbook No. 08',
                 'text' => 'Berlin, 20:47–23:16. Photographed between the last office lights and the first train home.',
@@ -444,7 +443,7 @@ class StyleDemo extends AbstractDemo
                     ['id' => $this->img( 'look-two' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => 'looks', 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['id' => 'looks', 'type' => 'slideshow', 'data' => [
                 'title' => 'No. 08 in motion',
                 'main' => true,
                 'files' => [
@@ -456,13 +455,13 @@ class StyleDemo extends AbstractDemo
                     ['id' => $this->slideImg( 'look-two' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'studio' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-2',
                 'text' => "## The city off duty\n\nWe photographed No. 08 on a cold evening without closing streets or building a set. The collection moved through the same doorways, platforms, and pools of light that shaped it in the studio.\n\nThe clothes are formal without waiting for an occasion. A coat crosses the city. Silk sits under wool. Tailoring loosens when the night does.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three key looks',
                 'cards' => [
                     ['title' => 'Look 01 — The long line', 'text' => "Orbit Coat, Night Shirt, and Frame Trouser in ink.\n\n[View collection details](/collection)", 'file' => ['id' => $this->img( 'coat' ), 'type' => 'file']],
@@ -470,7 +469,7 @@ class StyleDemo extends AbstractDemo
                     ['title' => 'Look 07 — Last light', 'text' => "Column Dress in pearl with the Line Skirt worn open as an evening layer.\n\n[View collection details](/collection)", 'file' => ['id' => $this->img( 'dress' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Campaign credits',
                 'items' => [
                     ['name' => 'Iris Hahn', 'role' => 'Photography', 'text' => 'We worked with the light that was already there. The clothes changed as the street changed, which felt more truthful than holding them in one perfect frame.'],
@@ -494,7 +493,7 @@ class StyleDemo extends AbstractDemo
             'title' => 'Visit Veyra | Berlin Boutique and Private Fittings',
             'path' => 'visit',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Take time with the clothes',
                 'subtitle' => 'Veyra Boutique — Berlin',
                 'text' => 'Visit without an appointment during boutique hours, or reserve the fitting room for an unhurried look at the full collection.',
@@ -507,7 +506,7 @@ class StyleDemo extends AbstractDemo
                     ['id' => $this->img( 'fitting' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Plan your visit',
                 'cards' => [
                     ['title' => 'Boutique', 'text' => "Berlin-Mitte\nTuesday–Friday, 11:00–19:00\nSaturday, 10:00–18:00\nSunday–Monday, closed"],
@@ -515,13 +514,13 @@ class StyleDemo extends AbstractDemo
                     ['title' => 'Remote appointment', 'text' => 'A video fitting for clients outside Berlin, followed by cloth samples and a clear written order summary.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'fitting' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-2',
                 'text' => "## What happens at a fitting\n\nWe begin with the pieces you came to see, then adjust the selection once proportion and movement become clear. There is no expectation to build a complete look or decide in the room.\n\nIf a garment needs work, the atelier pins it with the shoes and layers you plan to wear. You receive a written record of the cloth, size, changes, price, and expected completion date before confirming.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Boutique questions',
                 'items' => [
                     ['title' => 'Do I need an appointment?', 'text' => 'No. Walk-ins are welcome during boutique hours. An appointment reserves the main fitting room and time with an atelier fitter.'],
@@ -530,7 +529,7 @@ class StyleDemo extends AbstractDemo
                     ['title' => 'Where do you deliver?', 'text' => 'Veyra ships across Europe, the United Kingdom, United States, Canada, Japan, South Korea, Australia, and New Zealand.'],
                 ],
             ]],
-            ['id' => 'appointment', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'appointment', 'type' => 'contact', 'data' => [
                 'title' => 'Request a private fitting',
             ]],
         ], $home );
@@ -546,7 +545,7 @@ class StyleDemo extends AbstractDemo
      */
     protected function articleHero( string $title, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => $title,
             'subtitle' => 'Veyra — Collection No. 08',
             'text' => $text,
@@ -591,7 +590,7 @@ class StyleDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Dress for what follows',
                 'subtitle' => 'Veyra — Collection No. 08',
                 'text' => 'An independent Berlin label cutting limited editions in wool, silk, and linen. Strong lines, measured volume, and clothes made to move beyond one evening.',
@@ -605,7 +604,7 @@ class StyleDemo extends AbstractDemo
                     ['id' => $this->img( 'dress' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'The shape of No. 08',
                 'cards' => [
                     ['title' => 'Orbit Coat', 'text' => "Double-faced wool, an off-centre close, and room through the back for the way a city moves—from early meetings to the last train home.\n\n[See the Orbit Coat](/collection#pieces)", 'file' => ['id' => $this->img( 'coat' ), 'type' => 'file']],
@@ -613,13 +612,13 @@ class StyleDemo extends AbstractDemo
                     ['title' => 'Column Dress', 'text' => "Weighted silk cut on the bias, allowed to settle, then levelled by hand for a line that returns after movement.\n\n[See the Column Dress](/collection#pieces)", 'file' => ['id' => $this->img( 'dress' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->portraitImg( 'atelier' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-2',
                 'text' => "## Cut close to home\n\nVeyra develops every pattern in its Berlin atelier and produces in numbered runs with two specialist workrooms nearby. A style is released when its line, movement, and construction survive repeated fittings—not because the calendar asks for another delivery.\n\nThe result is a smaller collection with a clear purpose for every piece, enough cloth held for alterations, and a team that can repair what it made.\n\n[Enter the atelier](/atelier)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'After Dark — campaign frames',
                 'main' => true,
                 'files' => [
@@ -629,7 +628,7 @@ class StyleDemo extends AbstractDemo
                     ['id' => $this->slideImg( 'dress' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Clothes in real wardrobes',
                 'items' => [
                     ['name' => 'Elisa W.', 'role' => 'Curator, Basel', 'text' => 'The coat has presence without deciding the whole room for me. I wear it over tailoring, denim, and the dress I bought it for.'],
@@ -637,14 +636,14 @@ class StyleDemo extends AbstractDemo
                     ['name' => 'Frida S.', 'role' => 'Writer, Stockholm', 'text' => 'Veyra repaired a torn pocket and pressed the jacket back into shape. It returned looking familiar, not artificially new.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From the cutting room',
                 'layout' => 'cards',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $journalId, 'label' => 'Journal'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before choosing a piece',
                 'items' => [
                     ['title' => 'Where are Veyra garments made?', 'text' => 'Patterns, samples, fittings, and finishing stay in the Berlin atelier. Small production runs are sewn by two specialist workrooms in Berlin and Brandenburg.'],
@@ -653,7 +652,7 @@ class StyleDemo extends AbstractDemo
                     ['title' => 'Do you repair older Veyra pieces?', 'text' => 'Yes. The atelier repairs and refreshes every Veyra garment, regardless of season or original place of purchase.'],
                 ],
             ]],
-            ['id' => 'home-contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'home-contact', 'type' => 'contact', 'data' => [
                 'title' => 'Ask the boutique',
             ]],
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],

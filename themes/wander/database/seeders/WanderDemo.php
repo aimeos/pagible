@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -101,20 +100,20 @@ class WanderDemo extends AbstractDemo
             'title' => 'About Lena & Jonas | Far & Wide Travel Blog',
             'path' => 'about',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Two backpacks, *one long detour*',
                 'subtitle' => 'About us',
                 'text' => 'We are Lena and Jonas. In 2019 we quit our office jobs in Hamburg for a six month trip. We never really came back.',
                 'background' => ['id' => $this->wide( 'lake-boat' ), 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'cappadocia' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Why we travel *slowly*\n\nWe stay at least a week in every place, rent rooms from locals and take the train whenever we can. Slow travel is cheaper, kinder to the places we visit and gives us the stories we actually want to tell.\n\nLena writes and plans the routes, Jonas takes the photos and films. Everything on this blog is paid for by us, and we only recommend places we would go back to.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '41', 'text' => 'Countries visited together'],
@@ -123,7 +122,7 @@ class WanderDemo extends AbstractDemo
                     ['title' => '0', 'text' => 'Sponsored posts, ever'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How we got here',
                 'layout' => 'vertical',
                 'items' => [
@@ -133,7 +132,7 @@ class WanderDemo extends AbstractDemo
                     ['label' => 'Today', 'title' => 'Half the year on the road', 'text' => 'Winters travelling, summers writing from our flat in Hamburg.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What is in our bags',
                 'columns' => '3',
                 'cards' => [
@@ -142,7 +141,7 @@ class WanderDemo extends AbstractDemo
                     ['title' => '40 litre backpacks', 'text' => 'Carry-on size, so we never wait at the baggage belt.', 'file' => ['id' => $this->img( 'backpacker-lake' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'What readers ask us',
                 'items' => [
                     ['title' => 'How do you pay for all this?', 'text' => 'Freelance writing and photography, plus the occasional photo print sale. We travel on about 1,800 euros a month for two.'],
@@ -167,7 +166,7 @@ class WanderDemo extends AbstractDemo
             'title' => 'Destinations: Itineraries and Travel Guides | Far & Wide',
             'path' => 'destinations',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Where we have *wandered*',
                 'subtitle' => 'Destinations',
                 'text' => 'Forty-one countries on six continents, each with an honest itinerary, a realistic budget and the places we would happily go back to.',
@@ -180,7 +179,7 @@ class WanderDemo extends AbstractDemo
                     ['id' => $this->img( 'elephant' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Asia',
                 'columns' => '3',
                 'cards' => [
@@ -189,7 +188,7 @@ class WanderDemo extends AbstractDemo
                     ['title' => 'Bali', 'text' => 'Sea temples, rice terraces and surf at sunrise.', 'url' => '/southeast-asia-islands', 'file' => ['id' => $this->img( 'tanah-lot' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Europe',
                 'columns' => '3',
                 'cards' => [
@@ -198,7 +197,7 @@ class WanderDemo extends AbstractDemo
                     ['title' => 'Portugal', 'text' => 'Where it all started: Porto, port wine and the Douro valley.', 'file' => ['id' => $this->img( 'porto' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Africa & the Americas',
                 'columns' => '3',
                 'cards' => [
@@ -207,7 +206,7 @@ class WanderDemo extends AbstractDemo
                     ['title' => 'American Southwest', 'text' => 'Three weeks in a campervan through red rock country.', 'url' => '/southwest-road-trip', 'file' => ['id' => $this->img( 'desert-road' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'wander::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'wander::gallery', 'data' => [
                 'title' => 'Still on our list',
                 'text' => 'Places we keep dreaming about. Tell us which one should be next.',
                 'layout' => 'masonry',
@@ -238,7 +237,7 @@ class WanderDemo extends AbstractDemo
             'path' => 'imprint',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Far & Wide**\nLena Hartmann and Jonas Berg\nSchanzenstraße 41\n20357 Hamburg\nGermany\n\nEmail: hello@farandwide.example\n\nResponsible for the content according to § 18 (2) MStV: Lena Hartmann, address as above.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Wander theme. Far & Wide is a fictional travel blog and the people named are not real.",
             ]],
         ], $home );
@@ -392,7 +391,7 @@ class WanderDemo extends AbstractDemo
             'path' => 'newsletter',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A postcard *from the road*',
                 'subtitle' => 'Newsletter',
                 'text' => 'Once a month we send you our newest stories, a route idea for your next trip and the travel tricks we only share by email. No spam, no sponsors.',
@@ -400,7 +399,7 @@ class WanderDemo extends AbstractDemo
                     ['id' => $this->img( 'flatlay' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => 'newsletter-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'newsletter-form', 'type' => 'contact', 'data' => [
                 'title' => 'Sign up',
                 'description' => 'You can unsubscribe with one click at the end of every email.',
                 'inputs' => [
@@ -409,7 +408,7 @@ class WanderDemo extends AbstractDemo
                     ['field' => 'Which places would you like to read about?', 'required' => false, 'input' => 'textarea'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What readers say',
                 'items' => $this->reviews(),
             ]],
@@ -430,7 +429,7 @@ class WanderDemo extends AbstractDemo
             'path' => 'privacy',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\nWe take the protection of your personal data seriously and process it only in accordance with the General Data Protection Regulation (GDPR).\n\n## Who is responsible\n\nLena Hartmann and Jonas Berg, Schanzenstraße 41, 20357 Hamburg, hello@farandwide.example\n\n## Newsletter\n\nIf you sign up for our newsletter, we store your email address and, if given, your name to send you one email a month. You can unsubscribe at any time using the link in every email, and we delete your data afterwards.\n\n## Server log files\n\nOur hosting provider stores technical access data such as IP address, date and time of access and browser type for up to seven days to keep the website secure.\n\n## Videos and photos\n\nSome videos are loaded from an external media server. Your IP address is transmitted to it when a video plays.\n\n## Your rights\n\nYou have the right to information, correction, deletion and restriction of processing of your data, as well as the right to object and to data portability. You can also complain to a data protection supervisory authority.",
             ]],
         ], $home );
@@ -485,7 +484,7 @@ class WanderDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'wander::cover', 'group' => 'main', 'data' => [
+            ['type' => 'wander::cover', 'data' => [
                 'subtitle' => 'A travel journal by Lena & Jonas',
                 'title' => 'Slow travel, *far and wide*',
                 'text' => 'Honest itineraries, real budgets and the photos to prove it, from forty-one countries and counting.',
@@ -496,20 +495,20 @@ class WanderDemo extends AbstractDemo
                 'video' => ['id' => $this->video( 'coast' ), 'type' => 'file'],
                 'image' => ['id' => $this->wide( 'beach' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'cappadocia' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Hi, we are *Lena & Jonas*\n\nIn 2019 we swapped our desks in Hamburg for two backpacks. Since then we spend half of every year on the road, as slowly as we can: trains instead of planes, kitchens instead of hotels, a week instead of a weekend.\n\nThis blog is where we share the routes, the costs and the moments in between.\n\n[More about us](/about)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Latest stories',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->journalId, 'label' => 'Journal'],
                 'order' => '_lft',
                 'limit' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Where to next?',
                 'columns' => '4',
                 'cards' => [
@@ -519,7 +518,7 @@ class WanderDemo extends AbstractDemo
                     ['title' => 'American Southwest', 'text' => 'Red rocks from a campervan.', 'url' => '/southwest-road-trip', 'file' => ['id' => $this->img( 'desert-road' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'wander::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'wander::gallery', 'data' => [
                 'title' => 'Postcards from the road',
                 'text' => 'A few of our favourite frames. Tap a photo to see it full size.',
                 'layout' => 'mosaic',
@@ -532,7 +531,7 @@ class WanderDemo extends AbstractDemo
                     ['id' => $this->img( 'venice' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '41', 'text' => 'Countries'],
@@ -541,15 +540,15 @@ class WanderDemo extends AbstractDemo
                     ['title' => '38k', 'text' => 'Newsletter readers'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'video', 'group' => 'main', 'data' => [
+            ['type' => 'video', 'data' => [
                 'file' => ['id' => $this->video( 'karsts' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Postcards from our readers',
                 'items' => $this->reviews(),
             ]],
             $this->newsletter(),
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -578,13 +577,13 @@ class WanderDemo extends AbstractDemo
             'title' => 'Journal: Travel Stories and Itineraries | Far & Wide',
             'path' => 'journal',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Stories *from the road*',
                 'subtitle' => 'Journal',
                 'text' => 'Itineraries, budgets and the small moments in between, written down while the sand is still in our shoes.',
                 'background' => ['id' => $this->wide( 'journal' ), 'type' => 'file'],
             ]],
-            ['id' => 'journal-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'journal-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->journalId, 'label' => 'Journal'],
                 'order' => '_lft',
@@ -629,7 +628,7 @@ SVG;
      */
     protected function newsletter() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+        return ['type' => 'cta', 'data' => [
             'title' => 'Get our *postcard* every month',
             'text' => 'New stories, a route idea for your next trip and the travel tricks we only share by email. Join 38,000 readers.',
             'buttons' => [
@@ -685,18 +684,18 @@ SVG;
             'status' => 2,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'wander::trip', 'group' => 'main', 'data' => ['title' => 'The trip at a glance'] + $trip],
-            ['id' => Utils::uid(), 'type' => 'wander::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'wander::trip', 'data' => ['title' => 'The trip at a glance'] + $trip],
+            ['type' => 'wander::gallery', 'data' => [
                 'title' => 'Photos & films',
                 'layout' => $layout,
                 'files' => $files,
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Our route',
                 'layout' => 'vertical',
                 'items' => $days,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good to know',
                 'items' => $questions,
             ]],

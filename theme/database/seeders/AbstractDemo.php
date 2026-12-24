@@ -93,7 +93,7 @@ abstract class AbstractDemo
      */
     protected function article( string $title, string $text, string $fileId ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'article', 'group' => 'main', 'files' => [$fileId], 'data' => [
+        return ['type' => 'article', 'files' => [$fileId], 'data' => [
             'title' => $title,
             'file' => ['id' => $fileId, 'type' => 'file'],
             'text' => $text,
@@ -151,6 +151,18 @@ abstract class AbstractDemo
     protected function element() : string
     {
         return '';
+    }
+
+
+    /**
+     * Adds random IDs and the main group to the content elements without own ones.
+     *
+     * @param array<int, array<string, mixed>> $content Content elements
+     * @return array<int, array<string, mixed>> Complete content elements
+     */
+    protected function elements( array $content ) : array
+    {
+        return array_map( fn( array $item ) => $item + ['id' => Utils::uid(), 'group' => 'main'], $content );
     }
 
 
@@ -267,7 +279,7 @@ abstract class AbstractDemo
         $fileId = $this->ids( $content )[0] ?? $this->file();
 
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, static::KEYWORDS );
@@ -361,7 +373,7 @@ abstract class AbstractDemo
 
         $meta = $data['meta'] ?? $meta ?: $this->meta( $description, $keywords, $data['title'] ?? '', $description, $fileId );
 
-        $content = array_merge( $content, $footer );
+        $content = $this->elements( array_merge( $content, $footer ) );
 
         $node = new Page( ['source' => $data['lang']] );
         $node->id = $data['id'] ?? null; // pages referenced before they exist
@@ -392,10 +404,11 @@ abstract class AbstractDemo
      * @param array<int, array<string, mixed>> $content Content elements
      * @param string $elementId Shared footer element ID
      * @param string $fileId Default file ID
+     * @param int $cache Cache time in minutes
      * @return PageView Root page
      */
     protected function saveRoot( string $title, array $config, array $meta, array $content, string $elementId,
-        string $fileId ) : PageView
+        string $fileId, int $cache = 5 ) : PageView
     {
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -408,9 +421,9 @@ abstract class AbstractDemo
             'tag' => 'root',
             'theme' => $this->theme,
             'status' => 1,
-            'cache' => 5,
+            'cache' => $cache,
         ];
-        $aux = ['config' => $config, 'meta' => $meta, 'content' => $content];
+        $aux = ['config' => $config, 'meta' => $meta, 'content' => $this->elements( $content )];
 
         $page = $node->variants()->create( $data + $aux + ['editor' => 'demo'] )->view;
 

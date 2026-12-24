@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -62,7 +61,7 @@ I started out building shop websites for an agency in Kiel and learned the hard 
 
 Outside of work I maintain a few open source packages, speak at PHP conferences and write about what I learn on this site. I also bake far too much sourdough bread.
 MD ),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Experience',
                 'layout' => 'vertical',
                 'items' => [
@@ -72,7 +71,7 @@ MD ),
                     ['label' => '2015', 'title' => 'B.Sc. Computer Science, TU Hamburg', 'text' => 'Thesis on inverted indexes for small search engines, the start of a long obsession.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Speaking',
                 'columns' => '2',
                 'cards' => [
@@ -118,7 +117,7 @@ MD ),
         $this->page( ['name' => 'Projects', 'title' => 'Projects and Open Source', 'path' => 'projects'], [
             $this->heading( 'Projects', '1' ),
             $this->text( 'Things I built because I needed them and kept maintaining because other people needed them too. Everything is open source unless noted otherwise.' ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '2.1k', 'text' => 'GitHub stars'],
@@ -127,7 +126,7 @@ MD ),
                 ],
             ]],
             $this->projects(),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Smaller things',
                 'columns' => '2',
                 'cards' => [
@@ -216,7 +215,7 @@ SVG;
      */
     protected function blog( string $title, string $layout, int $limit, ?string $parentId = null ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => array_filter( [
+        return ['type' => 'blog', 'data' => array_filter( [
             'title' => $title,
             'layout' => $layout,
             'order' => '-created_at',
@@ -235,7 +234,7 @@ SVG;
      */
     protected function code( string $language, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+        return ['type' => 'code', 'data' => [
             'language' => ['value' => $language],
             'text' => $text,
         ]];
@@ -264,7 +263,7 @@ SVG;
      */
     protected function heading( string $title, string $level = '2' ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['title' => $title, 'level' => $level]];
+        return ['type' => 'heading', 'data' => ['title' => $title, 'level' => $level]];
     }
 
 
@@ -301,7 +300,7 @@ SVG;
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'subtitle' => 'Staff Engineer at Northwind Labs · Berlin',
                 'title' => 'Hi, I\'m Lena. I build *fast, boring* backends.',
                 'text' => 'I work on Laravel platforms that handle millions of requests a day, maintain a few open source packages and write about databases, queues and search. Right now I\'m splitting a 400M row table without anyone noticing.',
@@ -313,7 +312,7 @@ SVG;
             ]],
             $this->blog( 'Recent writing', 'list', 5 ),
             $this->projects( 'Selected projects' ),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Let\'s *work together*',
                 'text' => 'I take on a few consulting projects each year: performance reviews, queue architecture and database migrations for Laravel teams. Write me a short note about your project.',
                 'buttons' => [
@@ -348,7 +347,7 @@ SVG;
     {
         $elementId = $this->element();
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         return $this->savePage( $data, $content, $parent,
@@ -510,7 +509,7 @@ PHP ),
      */
     protected function projects( string $title = '' ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => array_filter( [
+        return ['type' => 'cards', 'data' => array_filter( [
             'title' => $title,
             'columns' => '2',
             'cards' => [
@@ -531,6 +530,6 @@ PHP ),
      */
     protected function text( string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => ['text' => $text]];
+        return ['type' => 'text', 'data' => ['text' => $text]];
     }
 }

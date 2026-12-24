@@ -7,9 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -118,7 +116,7 @@ class BurrowDemo extends AbstractDemo
             'title' => 'Dog & Cat Boarding in Munich | Suites & Cat Hotel | Hazel & Hound',
             'path' => 'boarding',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your holiday, *their* holiday',
                 'subtitle' => 'Boarding for dogs & cats',
                 'text' => 'Long walks, soft beds and people who know your pet by name. While you are away, we send a photo every evening so you can relax too.',
@@ -132,14 +130,14 @@ class BurrowDemo extends AbstractDemo
                     ['id' => $this->img( 'puppy-hands' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => 'suites', 'type' => 'burrow::suites', 'group' => 'main', 'data' => [
+            ['id' => 'suites', 'type' => 'burrow::suites', 'data' => [
                 'subtitle' => 'For dogs',
                 'title' => 'Suites for *sweet dreams*',
                 'text' => 'Every room has underfloor heating, a raised bed and a door to its own covered run. Prices include three walks or play sessions a day, food and the evening photo.',
                 'currency' => 'EUR',
                 'items' => $this->suites(),
             ]],
-            ['id' => 'cats', 'type' => 'burrow::suites', 'group' => 'main', 'data' => [
+            ['id' => 'cats', 'type' => 'burrow::suites', 'data' => [
                 'subtitle' => 'For cats',
                 'title' => 'A quiet house just for *cats*',
                 'text' => 'Our cat house is a separate building out of sight and smell of the dogs, with climbing walls, sunny windows and a carer who loves to sit and stroke.',
@@ -149,7 +147,7 @@ class BurrowDemo extends AbstractDemo
                     ['file' => ['id' => $this->img( 'cat' ), 'type' => 'file'], 'name' => 'Window loft', 'size' => '5 m² with climbing wall', 'suitable' => 'Up to 3 cats', 'text' => 'Bright loft with a sunny window seat for siblings who like to stay together.', 'features' => "- Climbing wall and scratching posts\n- Bird watching window\n- Evening photo update", 'price' => 32, 'unit' => 'per night', 'badge' => 'Only 4 lofts', 'url' => '#booking', 'button' => 'Check availability'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'A day at the lodge',
                 'layout' => 'vertical',
                 'items' => [
@@ -160,7 +158,7 @@ class BurrowDemo extends AbstractDemo
                     ['label' => '18:00', 'title' => 'Dinner & photo', 'text' => 'Dinner as you know it from home, then we send you the photo of the day.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Extras',
                 'header' => 'row',
                 'table' => [
@@ -172,7 +170,7 @@ class BurrowDemo extends AbstractDemo
                     ['Late check-out', 'Pick-up until 21:00', '€10'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions about boarding',
                 'items' => [
                     ['title' => 'Which vaccinations does my pet need?', 'text' => 'Dogs need valid vaccinations against distemper, parvovirus, hepatitis, leptospirosis and rabies plus kennel cough. Cats need cat flu and cat disease. Please bring the vaccination certificate on the first day.'],
@@ -181,7 +179,7 @@ class BurrowDemo extends AbstractDemo
                     ['title' => 'What happens if my pet gets sick?', 'text' => 'Our vet practice is five minutes away and knows the lodge well. We call you straight away and only decide together with you, unless it is an emergency.'],
                 ],
             ]],
-            ['id' => 'booking', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'booking', 'type' => 'contact', 'data' => [
                 'title' => 'Request a stay',
                 'description' => 'Tell us about your pet and your dates. We reply within one working day and reserve the room for you.',
                 'inputs' => [
@@ -210,7 +208,7 @@ class BurrowDemo extends AbstractDemo
             'title' => 'Doggy Day Care in Munich | Play Groups & Meadow | Hazel & Hound',
             'path' => 'day-care',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Play, *rest* and come home happy',
                 'subtitle' => 'Doggy day care',
                 'text' => 'Drop your dog off on the way to work and pick up a tired, happy friend in the evening. Small groups, a big meadow and enough rest in between.',
@@ -220,7 +218,7 @@ class BurrowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'run' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Three steps to your first day',
                 'layout' => 'horizontal',
                 'items' => [
@@ -229,7 +227,7 @@ class BurrowDemo extends AbstractDemo
                     ['label' => 'Regular days', 'title' => 'Part of the pack', 'text' => 'Choose single days, a ten-day card or a monthly plan. Change days whenever you need.'],
                 ],
             ]],
-            ['id' => 'prices', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'prices', 'type' => 'pricing', 'data' => [
                 'title' => 'Day care prices',
                 'text' => 'All prices include play groups, rest times, treats and a short report on the app every day.',
                 'items' => [
@@ -264,20 +262,20 @@ class BurrowDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'puppies' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Puppy club on Wednesdays\n\nPuppies between 12 and 24 weeks meet in their own small group every Wednesday morning. They learn to play gently, rest on cue and get used to new sounds and surfaces.\n\n- Groups of up to six puppies\n- Led by our certified trainer\n- Short naps between the sessions",
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Day care families',
                 'items' => [
                     ['name' => 'Lukas M.', 'role' => 'With Frida, beagle', 'text' => 'Frida pulls me to the gate every morning. In the evening she sleeps on the sofa and I have a dog who is calm at home.'],
                     ['name' => 'Aylin S.', 'role' => 'With Oskar, doodle', 'text' => 'The daily report with photos is the highlight of my lunch break. You can tell the team really knows every dog.'],
                 ],
             ]],
-            ['id' => 'trial', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'trial', 'type' => 'contact', 'data' => [
                 'title' => 'Book a trial day',
                 'description' => 'Tell us about your dog and we suggest a date for the meet & greet within one working day.',
                 'inputs' => [
@@ -305,7 +303,7 @@ class BurrowDemo extends AbstractDemo
             'title' => 'Visit Hazel & Hound | Pet Lodge in Munich-Trudering',
             'path' => 'visit',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A farm full of *wagging tails*',
                 'subtitle' => 'Our story',
                 'text' => 'Marie and Jonas Huber turned her grandparents\' farm on the edge of Munich into Hazel & Hound in 2015. Today, twelve carers, two trainers and the farm cat Hazel look after our guests.',
@@ -314,7 +312,7 @@ class BurrowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'hug' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Hazel & Hound in numbers',
                 'layout' => 'figures',
                 'cards' => [
@@ -324,19 +322,19 @@ class BurrowDemo extends AbstractDemo
                     ['title' => '4.9 ★', 'text' => 'Average from 640 reviews'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'trail' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Fields and woods next door\n\nThe lodge sits between fields and the Truderinger Wald, so our walks start right at the gate. No traffic, no city noise, just a lot of interesting smells.\n\n- Walks in small groups or one-to-one\n- Splash pool in the summer\n- Heated indoor play hall for rainy days",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'kitten' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Trained people who love animals\n\nEvery carer has a professional qualification for animal care and takes part in first aid training for pets twice a year. Our trainers work with positive reinforcement only.\n\nYou are welcome to look around before the first stay. Just call us and we show you the suites, the meadow and the cat house.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before the first stay',
                 'items' => [
                     ['title' => 'What should I bring?', 'text' => 'The vaccination certificate, enough food for the stay, any medication with instructions and, if you like, a favourite toy or blanket.'],
@@ -344,7 +342,7 @@ class BurrowDemo extends AbstractDemo
                     ['title' => 'Can I visit my pet during the stay?', 'text' => 'Visits often make goodbyes harder, so we send photos instead. If you are worried, call us any time, we are always happy to tell you how things are going.'],
                 ],
             ]],
-            ['id' => 'map', 'type' => 'map', 'group' => 'main', 'data' => [
+            ['id' => 'map', 'type' => 'map', 'data' => [
                 'title' => 'Find the lodge',
                 'text' => "**Hazel & Hound Pet Lodge**\nWasserburger Landstraße 210 · 81827 Munich-Trudering\nTen minutes from the A99 exit Haar, free parking in the courtyard.\n\n**Call**\n[+49 89 555 72 40](tel:+49895557240)",
                 'location' => [
@@ -421,7 +419,7 @@ class BurrowDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A second home for your *best friend*',
                 'subtitle' => 'Dog & cat hotel in Munich',
                 'text' => 'Boarding, doggy day care and a quiet cat hotel on a family farm at the edge of the city. Small groups, a big meadow and carers who are there day and night.',
@@ -432,7 +430,7 @@ class BurrowDemo extends AbstractDemo
                 'background' => ['id' => $this->img( 'play' ), 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Why owners trust us',
                 'layout' => 'figures',
                 'cards' => [
@@ -442,20 +440,20 @@ class BurrowDemo extends AbstractDemo
                     ['title' => '📷 Daily', 'text' => 'Photo update every evening'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'burrow::suites', 'group' => 'main', 'data' => [
+            ['type' => 'burrow::suites', 'data' => [
                 'subtitle' => 'Boarding',
                 'title' => 'Suites for *sweet dreams*',
                 'text' => 'Heated rooms with raised beds and their own covered run. Three walks or play sessions a day are always included.',
                 'currency' => 'EUR',
                 'items' => array_slice( $this->suites(), 0, 3 ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'friends' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Small groups, lots of love\n\nWe get to know every guest before the first stay and put together play groups that really fit. Shy dogs get quiet company, energetic ones get a carer who loves to run.\n\n- Meet & greet and trial day before every first stay\n- Separate cat house, far from the dogs\n- Vet practice five minutes away",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Everything your pet needs',
                 'cards' => [
                     ['title' => 'Boarding', 'text' => 'Holidays, business trips or a stay in hospital: your dog sleeps in a cosy suite and has a great time.', 'url' => '/boarding', 'file' => ['id' => $this->img( 'pair' ), 'type' => 'file']],
@@ -463,7 +461,7 @@ class BurrowDemo extends AbstractDemo
                     ['title' => 'Cat hotel', 'text' => 'Quiet apartments with climbing walls and sunny windows, far away from barking.', 'url' => '/boarding#cats', 'file' => ['id' => $this->img( 'cat' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Happy tails',
                 'items' => [
                     ['name' => 'Katrin W.', 'role' => 'Bruno, labrador, two weeks boarding', 'text' => 'The evening photos made our holiday. Bruno came home happy, tired and didn\'t want to get out of the car at home.'],
@@ -471,7 +469,7 @@ class BurrowDemo extends AbstractDemo
                     ['name' => 'Sandra H.', 'role' => 'Lotte, doodle, day care', 'text' => 'Three days a week at the farm and Lotte is a different dog: calm, balanced and full of friends.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Frequently asked questions',
                 'items' => [
                     ['title' => 'How far in advance should I book?', 'text' => 'For school holidays, Easter and Christmas, please book two to three months ahead. At other times, a week is usually enough.'],
@@ -480,7 +478,7 @@ class BurrowDemo extends AbstractDemo
                     ['title' => 'Can you pick up my pet?', 'text' => 'Our pet taxi picks up and brings back pets anywhere in Munich from €19 per trip.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Ready for the *first visit*?',
                 'text' => 'Come by for a meet & greet. We show you the suites, the meadow and the cat house and answer all your questions.',
                 'buttons' => [
@@ -488,7 +486,7 @@ class BurrowDemo extends AbstractDemo
                     ['label' => 'Call +49 89 555 72 40', 'url' => 'tel:+49895557240'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -499,37 +497,7 @@ class BurrowDemo extends AbstractDemo
             $fileId,
         );
 
-        $node = new Page( ['source' => 'en'] );
-        $node->save();
-
-        $page = $node->variants()->create( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Hazel & Hound | Dog Hotel, Day Care & Cat Hotel in Munich',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
-        $data = [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Hazel & Hound | Dog Hotel, Day Care & Cat Hotel in Munich',
-            'path' => '',
-            'tag' => 'root',
-            'domain' => '',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-        ];
-
-        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
+        return $this->saveRoot( 'Hazel & Hound | Dog Hotel, Day Care & Cat Hotel in Munich', $config, $meta, $content, $elementId, $fileId, 1 );
     }
 
 

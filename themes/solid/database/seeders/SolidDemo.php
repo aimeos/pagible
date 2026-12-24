@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -77,7 +76,7 @@ class SolidDemo extends AbstractDemo
             'title' => 'About Courseline | Leeds Builders Since 1998',
             'path' => 'about',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Builders who answer the phone',
                 'subtitle' => 'About Courseline',
                 'text' => 'Family run since 1998, with our own carpenters, bricklayers and site managers. The person who quotes your job is the person who runs it.',
@@ -87,13 +86,13 @@ class SolidDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->img( 'crew' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'plans' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## One team from first sketch to handover\n\nTom Hartley started Courseline with a van and a cement mixer. More than twenty-five years later, the company employs 28 tradespeople, but the rules are the same: turn up when we say we will, keep the site tidy, and put the price in writing before the first brick is laid.\n\nWe don't sell your job on to subcontractors. Our own crews handle groundworks, brickwork, carpentry, plastering and finishing, while trusted, long-standing partners cover electrics, gas and glazing.\n\nOur architect and structural engineer partners draw the plans and calculate the steels, so you never have to find them yourself.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Checked and certified',
                 'layout' => 'badges',
                 'cards' => [
@@ -105,7 +104,7 @@ class SolidDemo extends AbstractDemo
                     ['title' => '£10m insurance', 'text' => 'Public liability cover on every site'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What our clients say',
                 'items' => [
                     ['name' => 'Sarah and James P.', 'role' => 'Rear extension, Roundhay', 'text' => 'The quote was the bill. No surprises, no extras sneaking in, and the site was swept every evening while we were still living in the house.'],
@@ -129,7 +128,7 @@ class SolidDemo extends AbstractDemo
             'title' => 'Contact Courseline | Free Site Visit and Fixed Quote',
             'path' => 'contact',
         ], [
-            ['id' => 'quote', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'quote', 'type' => 'contact', 'data' => [
                 'title' => 'Get a free quote',
                 'description' => 'Tell us about your project and add photos or drawings if you have them. We reply within one working day and arrange a free site visit.',
                 'inputs' => [
@@ -141,7 +140,7 @@ class SolidDemo extends AbstractDemo
                 ],
                 'attachments' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+            ['type' => 'map', 'data' => [
                 'title' => 'Our yard',
                 'text' => "**Courseline Build & Renovation**\nUnit 4, Cross Green Industrial Estate · Leeds LS9 0SG\n\n**Call**\n0113 496 0123 · Monday to Friday 07:30–17:00, Saturday 08:00–12:00\n\n**Email**\ninfo@courseline.example\n\nWe work across Leeds and West Yorkshire as well as Harrogate and York in North Yorkshire.",
                 'location' => [
@@ -168,7 +167,7 @@ class SolidDemo extends AbstractDemo
             'path' => 'legal',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Legal information\n\n**Courseline Build & Renovation Ltd**\nPrivate limited company registered in England and Wales\nCompany number: 00000000 (fictional)\n\n**Registered office**\nUnit 4, Cross Green Industrial Estate\nLeeds LS9 0SG\nUnited Kingdom\n\nTelephone: 0113 496 0123\nEmail: info@courseline.example\n\nVAT number: GB 000 0000 00 (fictional)\nDirector: Tom Hartley\n\nMember of the Federation of Master Builders (membership no. 00000 (fictional)) and TrustMark registered (licence no. 0000000 (fictional)).\n\nThis is a demo website for the Solid theme. Courseline is a fictional company.",
             ]],
         ], $home );
@@ -188,7 +187,7 @@ class SolidDemo extends AbstractDemo
             'path' => 'privacy',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nCourseline Build & Renovation Ltd, Unit 4, Cross Green Industrial Estate, Leeds LS9 0SG, info@courseline.example, is the controller for your personal data under the UK GDPR and the Data Protection Act 2018.\n\n## Quote requests\n\nWhen you send the quote form, we use your name, phone number, email address, postcode, project type and any photos or drawings you attach only to answer your request, arrange the site visit and prepare your quote (Art. 6 (1) (b) UK GDPR). Requests that don't lead to a contract are deleted after twelve months.\n\n## Customers\n\nFor building work we keep contracts, invoices, plans and certificates for six years after the end of the tax year, as required by tax law, and longer where needed for guarantee claims. We share data with our architect, engineer and trade partners, building control and the guarantee insurer only as far as necessary for your project.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing, data portability and to object to processing. If you are unhappy with how we handle your data, please contact us first. You can also complain to the Information Commissioner's Office (ICO), Wycliffe House, Water Lane, Wilmslow SK9 5AF, ico.org.uk.\n\nThis is a demo website for the Solid theme. Courseline is a fictional company.",
             ]],
         ], $home );
@@ -281,7 +280,7 @@ class SolidDemo extends AbstractDemo
             'title' => 'Building Services | Courseline Build & Renovation',
             'path' => 'services',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'What we build',
                 'subtitle' => 'Our services',
                 'text' => 'Extensions, loft conversions, kitchens and bathrooms, plus garage conversions and knock-throughs. One team, one contract and one fixed price for the whole job.',
@@ -290,7 +289,7 @@ class SolidDemo extends AbstractDemo
                 ],
             ]],
             $this->services(),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Do you handle planning permission?', 'text' => 'Yes. Our architect partners prepare the drawings and we submit the planning application, prior approval or lawful development certificate, plus the building regulations plans, for you.'],
@@ -404,7 +403,7 @@ class SolidDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Extensions, lofts and renovations in Leeds',
                 'subtitle' => 'Leeds builders since 1998',
                 'text' => 'Built by our own crews on a fixed quote and a clear schedule, with a ten-year workmanship guarantee and staged payments as the work is finished.',
@@ -414,7 +413,7 @@ class SolidDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $fileId, 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '25+', 'text' => 'Years building in Leeds'],
@@ -424,7 +423,7 @@ class SolidDemo extends AbstractDemo
                 ],
             ]],
             $this->services(),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Checked and certified',
                 'layout' => 'badges',
                 'cards' => [
@@ -434,7 +433,7 @@ class SolidDemo extends AbstractDemo
                     ['title' => 'Insurance-backed', 'text' => 'Ten-year structural guarantee, even if we stop trading'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How we work',
                 'layout' => 'horizontal',
                 'items' => [
@@ -444,7 +443,7 @@ class SolidDemo extends AbstractDemo
                     ['label' => '3–14 weeks', 'title' => 'Build and handover', 'text' => 'One site manager, our own crews, a photo update every evening and a snagging walk-through at the end.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Recent projects',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->projectsId, 'label' => 'Projects'],
@@ -452,7 +451,7 @@ class SolidDemo extends AbstractDemo
                 'limit' => 3,
             ]],
             $this->prices(),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Trusted by homeowners',
                 'items' => [
                     ['name' => 'Sarah and James P.', 'role' => 'Rear extension, Roundhay', 'text' => 'The quote was the bill. No surprises, and the site was swept every evening while we were still living in the house.'],
@@ -460,7 +459,7 @@ class SolidDemo extends AbstractDemo
                     ['name' => 'Mark D.', 'role' => 'Bathroom, Chapel Allerton', 'text' => 'Three weeks, exactly as planned, with a photo update at the end of every day.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Planning a project?',
                 'text' => 'Book a free site visit in Leeds, Harrogate, Wetherby, York or anywhere in West Yorkshire. You get honest advice and a fixed quote, with no obligation.',
                 'buttons' => [
@@ -468,7 +467,7 @@ class SolidDemo extends AbstractDemo
                     ['label' => 'Call 0113 496 0123', 'url' => 'tel:+441134960123'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
         $meta = $this->meta(
@@ -534,7 +533,7 @@ SVG;
      */
     protected function prices() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'What projects cost',
             'text' => 'Typical prices in Leeds including VAT, drawings and approvals. Your site visit ends with a fixed, itemised quote.',
             'items' => [
@@ -590,26 +589,26 @@ SVG;
             'type' => 'blog',
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'before-after', 'group' => 'main', 'data' => [
+            ['type' => 'before-after', 'data' => [
                 'title' => 'Before and after',
                 'before' => ['id' => $this->cropped( $compare[0], 1500, 1000 ), 'type' => 'file'],
                 'after' => ['id' => $this->cropped( $compare[1], 1500, 1000 ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Build phases',
                 'layout' => 'vertical',
                 'items' => $phases,
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'On site',
                 'files' => array_map( fn( $key ) => ['id' => $this->cropped( $key, 1500, 1000 ), 'type' => 'file'], $photos ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Thinking about something similar?',
                 'text' => 'Tell us about your house and we will arrange a free site visit.',
                 'buttons' => [
@@ -634,12 +633,12 @@ SVG;
             'title' => 'Our Projects | Courseline Build & Renovation',
             'path' => 'projects',
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Work we are proud of',
                 'subtitle' => 'Our projects',
                 'text' => 'Extensions, lofts, kitchens and bathrooms across Leeds, West Yorkshire, Harrogate and York, with the numbers behind each job. All prices include VAT.',
             ]],
-            ['id' => 'project-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'project-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->projectsId, 'label' => 'Projects'],
                 'order' => '_lft',
@@ -665,7 +664,7 @@ SVG;
         string $text, array $steps ) : PageView
     {
         return $this->page( $data, [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],
                 'buttons' => [
@@ -674,17 +673,17 @@ SVG;
                 ],
                 'background' => ['id' => $this->img( $hero ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( $image ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => $text,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What is included',
                 'cards' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Get a fixed price',
                 'text' => 'Book a free site visit and receive an itemised quote including VAT within ten working days.',
                 'buttons' => [
@@ -703,7 +702,7 @@ SVG;
      */
     protected function services() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'What we build',
             'cards' => [
                 ['title' => 'House extensions', 'text' => 'Single and double storey extensions with drawings, approvals and the complete build.', 'url' => '/extensions', 'file' => ['id' => $this->img( 'house' ), 'type' => 'file']],
