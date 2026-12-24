@@ -15,6 +15,7 @@ use Aimeos\Cms\Schema;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\DefaultDemo;
 use Illuminate\Http\Response;
+use Laravel\Prompts\Prompt;
 
 
 class DemoTest extends ThemeTestAbstract
@@ -193,6 +194,7 @@ class DemoTest extends ThemeTestAbstract
     {
         ( new DefaultDemo( '', 'demo' ) )->seed();
         app()->detectEnvironment( fn() => 'production' );
+        Prompt::fallbackWhen( true ); // otherwise, production waits for input from the real console
 
         Tenancy::valueUsing( fn() => 'demo' );
         $id = PageView::where( 'tag', 'root' )->sole()->id;
