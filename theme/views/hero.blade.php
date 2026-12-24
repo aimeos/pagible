@@ -58,6 +58,7 @@
             <button type="button" class="slider-nav slider-nav-next" aria-label="{{ __('Go to next') }}"></button>
         </div>
     @else
+        {{-- the "sizes" value must match the image width in pico.min.css --}}
         <div class="second">
             @foreach($heroFiles as $idx => $item)
                 @if($file = cms($files, data_get($item, 'id')))

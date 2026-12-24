@@ -255,6 +255,7 @@ class Previews extends Command
             'mime' => (string) ( $data->mime ?? '' ),
             'name' => (string) ( $data->name ?? '' ),
             'path' => $data->path ?? null,
+            'meta' => $data->meta ?? null,
         ] );
 
         return ['file' => $draft, 'previews' => self::previews( $data->previews ?? [] )];
@@ -364,7 +365,7 @@ class Previews extends Command
      */
     protected function source( string $id ) : array
     {
-        $file = File::withTrashed()->select( 'id', 'tenant_id', 'disk', 'mime', 'name', 'path', 'previews', 'kbytes', 'latest_id' )->find( $id );
+        $file = File::withTrashed()->select( 'id', 'tenant_id', 'disk', 'mime', 'name', 'path', 'previews', 'meta', 'kbytes', 'latest_id' )->find( $id );
 
         if( !$file ) {
             return ['file' => null, 'version' => null, 'item' => null];
@@ -392,19 +393,24 @@ class Previews extends Command
     protected function store( array $source, array $map ) : bool
     {
         $file = $source['file'];
+        $item = $source['item'];
         $version = $source['version'];
 
-        if( !$file || self::changed( $source, $this->source( (string) $file->id ) ) ) {
+        if( !$file || !$item || self::changed( $source, $this->source( (string) $file->id ) ) ) {
             return false;
         }
 
-        DB::transaction( function() use ( $file, $map, $version ) {
-            $values = ['previews' => json_encode( (object) $map )];
+        // contains the measured size if previews have been created
+        $meta = $item['file']->meta;
+
+        DB::transaction( function() use ( $file, $map, $meta, $version ) {
+            $values = ['previews' => json_encode( (object) $map ), 'meta' => json_encode( $meta )];
 
             if( $version )
             {
                 $data = clone $version->data;
                 $data->previews = (object) $map;
+                $data->meta = $meta;
 
                 $new = $file->versions()->forceCreate( [
                     'lang' => $version->lang,

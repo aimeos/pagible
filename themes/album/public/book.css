@@ -124,6 +124,7 @@
 
 .book-page img {
     display: block;
+    width: auto; /* keeps the ratio if the height is limited */
     max-width: 100%;
     min-height: 0;
     border-radius: 0;

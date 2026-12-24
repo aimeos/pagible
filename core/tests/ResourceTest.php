@@ -620,6 +620,166 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testAddFileSize()
+    {
+        $size = (object) ['size' => [2400, 1200]];
+        $image = fn() => UploadedFile::fake()->image( 'large.jpg', 2400, 1200 );
+        $preview = UploadedFile::fake()->image( 'poster.jpg', 300, 200 );
+        $input = ['meta' => ['size' => [1, 1]]];
+
+        // the size of the image itself, not of its previews or passed by the client
+        $file = FileResource::add( $image(), $input, $this->user );
+        $this->assertEquals( $size, $file->meta );
+        $this->assertEquals( $size, $file->latest?->data->meta );
+
+        $file = FileResource::add( $image(), [], $this->user, null, $preview );
+        $this->assertEquals( $size, $file->meta );
+
+        $file = FileResource::add( UploadedFile::fake()->createWithContent( 'document.pdf', '%PDF-1.4 document' ), [], $this->user, null, $preview );
+        $this->assertEquals( new \stdClass(), $file->meta );
+    }
+
+
+    public function testAddFileSizeMemory()
+    {
+        // PHP searches files of unknown types line by line for a text based image format
+        $upload = UploadedFile::fake()->createWithContent( 'document.pdf', '%PDF-1.4' . str_repeat( 'x', 20 << 20 ) );
+
+        memory_reset_peak_usage();
+        $memory = memory_get_usage();
+        $file = FileResource::add( $upload, [], $this->user );
+
+        $this->assertSame( 'application/pdf', $file->mime );
+        $this->assertLessThan( 10 << 20, memory_get_peak_usage() - $memory );
+    }
+
+
+    public function testAddFileSizeRotated()
+    {
+        // EXIF data with orientation 6, the image is shown rotated by 90 degrees
+        $exif = "Exif\0\0MM\0\x2A\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0";
+        $jpeg = (string) UploadedFile::fake()->image( 'photo.jpg', 400, 200 )->getContent();
+        $jpeg = substr( $jpeg, 0, 2 ) . "\xFF\xE1" . pack( 'n', strlen( $exif ) + 2 ) . $exif . substr( $jpeg, 2 );
+
+        $file = FileResource::add( UploadedFile::fake()->createWithContent( 'photo.jpg', $jpeg ), [], $this->user );
+
+        $this->assertEquals( [200, 400], $file->meta->size );
+    }
+
+
+    public function testFileSizeVideo()
+    {
+        $video = fn() => UploadedFile::fake()->createWithContent( 'video.webm', "\x1A\x45\xDF\xA3\x9F\x42\x86\x81\x01\x42\xF7\x81\x01\x42\xF2\x81\x04\x42\xF3\x81\x08\x42\x82\x84webm" );
+        $preview = fn() => UploadedFile::fake()->image( 'poster.jpg', 300, 200 );
+        $meta = fn( int $width ) => ['meta' => ['size' => [$width, 720]]];
+
+        // the size of videos can't be measured and the one of the poster is a different one
+        $file = FileResource::add( $video(), [], $this->user, null, $preview() );
+        $this->assertStringStartsWith( 'video/', $file->mime );
+        $this->assertEquals( new \stdClass(), $file->meta );
+
+        $file = FileResource::add( $video(), $meta( 1280 ), $this->user, null, $preview() );
+        $this->assertEquals( 1280, $file->meta->size[0] );
+
+        $saved = FileResource::save( $file->id, $meta( 960 ), $this->user, upload: $video() );
+        $this->assertEquals( 960, $saved->latest?->data->meta->size[0] );
+
+        // restored videos without size mustn't get the passed one of the current video
+        $file = FileResource::add( $video(), [], $this->user );
+        FileResource::save( $file->id, $meta( 960 ), $this->user, upload: $video() );
+        $saved = FileResource::save( $file->id, ['path' => $file->path] + $meta( 960 ), $this->user );
+        $this->assertEquals( new \stdClass(), $saved->latest?->data->meta );
+    }
+
+
+    public function testSaveFileKeepsSize()
+    {
+        $this->previews( function( File $file ) {
+            $size = ['size' => [1200, 600]];
+
+            // clients replacing the meta data can't change or remove the size
+            foreach( [[], ['size' => null], ['size' => [1, 1]]] as $meta )
+            {
+                $saved = FileResource::save( $file->id, ['meta' => $meta + ['focus' => [30, 60]]], $this->user );
+                $this->assertEquals( (object) ( ['focus' => [30, 60]] + $size ), $saved->latest?->data->meta );
+            }
+
+            FileResource::bulk( [$file->id], ['meta' => ['focus' => null]], $this->user );
+            $this->assertEquals( (object) $size, File::findOrFail( $file->id )->latest?->data->meta );
+
+            // other previews don't change the size of the file
+            $saved = FileResource::save( $file->id, [], $this->user, preview: UploadedFile::fake()->image( 'poster.jpg', 300, 300 ) );
+            $this->assertEquals( (object) $size, $saved->latest?->data->meta );
+
+            FileResource::publish( $file->id, $this->user );
+            $this->assertEquals( (object) $size, File::findOrFail( $file->id )->meta );
+        } );
+    }
+
+
+    public function testSaveFileReplacesSize()
+    {
+        $this->previews( function( File $file ) {
+            $size = fn( File $file ) => (array) ( $file->latest?->data->meta->size ?? [] );
+            $old = ['path' => $file->path, 'previews' => (array) $file->previews];
+
+            $saved = FileResource::save( $file->id, ['meta' => $file->meta], $this->user,
+                upload: UploadedFile::fake()->image( 'other.jpg', 300, 400 ), preview: UploadedFile::fake()->image( 'poster.jpg', 50, 50 ) );
+            $this->assertEquals( [300, 400], $size( $saved ) );
+
+            // restoring a previous version uses its size instead of the passed one
+            $saved = FileResource::save( $file->id, $old + ['meta' => ['size' => [1, 1]]], $this->user );
+            $this->assertEquals( [1200, 600], $size( $saved ) );
+
+            // files whose size isn't known mustn't keep the one of the previous image, also if the client passes it
+            $saved = FileResource::save( $file->id, ['meta' => $file->meta], $this->user, upload:
+                UploadedFile::fake()->createWithContent( 'replacement.pdf', '%PDF-1.4 replacement' ) );
+            $this->assertSame( [], $size( $saved ) );
+        } );
+    }
+
+
+    public function testSaveFileRestoresLatestSize()
+    {
+        $this->previews( function( File $file ) {
+            $old = ['path' => $file->path, 'previews' => (array) $file->previews];
+            $version = $file->versions()->firstOrFail();
+
+            // the first version was created before the size was measured
+            FileResource::save( $file->id, ['name' => 'renamed'], $this->user );
+            $data = clone $version->data;
+            $data->meta = new \stdClass();
+            $version->forceFill( ['data' => $data, 'created_at' => now()->subDay()] )->save();
+
+            FileResource::save( $file->id, [], $this->user, upload: UploadedFile::fake()->image( 'other.jpg', 300, 400 ) );
+            $saved = FileResource::save( $file->id, $old, $this->user );
+
+            $this->assertEquals( [1200, 600], $saved->latest?->data->meta->size );
+        } );
+    }
+
+
+    public function testSaveFileRemoteSize()
+    {
+        $this->previews( function() {
+            $size = [800, 400];
+            Http::fake( function() use ( &$size ) {
+                return Http::response( (string) UploadedFile::fake()->image( 'remote.jpg', ...$size )->getContent() );
+            } );
+
+            $file = FileResource::add( 'https://example.com/a.jpg', [], $this->user );
+            $this->assertEquals( [800, 400], $file->meta->size );
+
+            FileResource::save( $file->id, ['path' => 'https://example.com/b.jpg'], $this->user );
+
+            // the image was changed since the previous version using the same URL
+            $size = [300, 600];
+            $saved = FileResource::save( $file->id, ['path' => 'https://example.com/a.jpg'], $this->user );
+            $this->assertEquals( [300, 600], $saved->latest?->data->meta->size );
+        } );
+    }
+
+
     public function testSaveFileMetaInvalid()
     {
         $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
@@ -628,6 +788,8 @@ class ResourceTest extends CoreTestAbstract
             [['focus' => [30]], 'Invalid focal point'],
             [['focus' => [30, 101]], 'Invalid focal point'],
             [['focus' => [30.5, 60]], 'Invalid focal point'],
+            [['size' => [0, 400]], 'Invalid value of setting "size"'],
+            [['size' => ['width' => 600, 'height' => 400]], 'Invalid value of setting "size"'],
             [['other' => 1], 'Unknown file meta data "other"'],
             ['focus', 'Invalid file meta data'],
         ];
@@ -795,6 +957,7 @@ class ResourceTest extends CoreTestAbstract
 
             $this->assertEquals( $path, $saved->latest?->data->path );
             $this->assertEquals( [480, 720], array_keys( $previews ) );
+            $this->assertEquals( [800, 400], $saved->latest?->data->meta->size );
             $this->assertEmpty( array_intersect( $previews, (array) $file->previews ) );
             Storage::disk( 'previews-save' )->assertExists( array_values( $previews ) );
         } );

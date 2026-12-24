@@ -332,6 +332,32 @@ class PreviewsCommandTest extends CoreTestAbstract
     }
 
 
+    public function testPreviewsAddsSize(): void
+    {
+        config( ['cms.image.preview-sizes' => [['width' => 480]]] );
+
+        $file = $this->file();
+        $size = $file->meta->size ?? null;
+        $version = Version::findOrFail( $file->latest_id );
+        $data = clone $version->data;
+        $data->meta = ['focus' => [30, 60]];
+
+        $this->assertNotNull( $size );
+
+        // files stored before their size was measured
+        $version->forceFill( ['data' => $data] )->save();
+        $file->forceFill( ['meta' => ['focus' => [30, 60]]] )->save();
+
+        $this->artisan( 'cms:previews', ['--force' => true] )->assertExitCode( 0 );
+
+        $file = File::findOrFail( $file->id );
+        $expected = (object) ['focus' => [30, 60], 'size' => $size];
+
+        $this->assertEquals( $expected, $file->meta );
+        $this->assertEquals( $expected, Version::findOrFail( $file->latest_id )->data->meta );
+    }
+
+
     public function testPreviewsKeepsPreviewsOfNonImages(): void
     {
         config( ['cms.image.preview-sizes' => [['width' => 960]]] );

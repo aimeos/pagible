@@ -104,7 +104,7 @@ class Validation
 
 
     /**
-     * Validates the meta data of a file, e.g. the focal point of an image.
+     * Validates the meta data of a file, e.g. the focal point and the size of an image.
      *
      * Only known keys are accepted and keys with NULL values are removed.
      *
@@ -127,7 +127,11 @@ class Validation
             }
 
             $result->{$key} = match( $key ) {
-                'focus' => self::focus( $value ),
+                'focus' => self::pair( $value, 0, 100 )
+                    ?? throw new InvalidInputException( __( 'Invalid focal point, expected two integers between 0 and 100' ) ),
+                // width and height in pixels, limited like in the PNG format
+                'size' => self::pair( $value, 1, 2147483647 )
+                    ?? throw new InvalidInputException( __( 'Invalid value of setting ":name"', ['name' => $key] ) ),
                 default => throw new InvalidInputException( __( 'Unknown file meta data ":key"', ['key' => $key] ) ),
             };
         }
@@ -461,27 +465,6 @@ class Validation
 
 
     /**
-     * Validates the focal point of an image as horizontal and vertical position in percent.
-     *
-     * @param mixed $value Focal point, e.g. [30, 60]
-     * @return list<int> Validated focal point
-     * @throws InvalidInputException If the value isn't a list of two integers between 0 and 100
-     */
-    private static function focus( mixed $value ) : array
-    {
-        $valid = is_array( $value ) && array_is_list( $value ) && count( $value ) === 2 && array_filter( $value,
-            fn( $pos ) => is_int( $pos ) && $pos >= 0 && $pos <= 100
-        ) === $value;
-
-        if( !$valid ) {
-            throw new InvalidInputException( __( 'Invalid focal point, expected two integers between 0 and 100' ) );
-        }
-
-        return $value;
-    }
-
-
-    /**
      * Applies field defaults and generated collection identities and sanitizes HTML fields recursively.
      *
      * @param object $data Field data
@@ -530,6 +513,22 @@ class Validation
         }
 
         return $data;
+    }
+
+
+    /**
+     * Returns the list if it contains two integers within the limits.
+     *
+     * @param mixed $value Value to validate, e.g. [30, 60]
+     * @param int $min Minimum value of both integers
+     * @param int $max Maximum value of both integers
+     * @return array{int, int}|null List of two integers or NULL if invalid
+     */
+    private static function pair( mixed $value, int $min, int $max ) : ?array
+    {
+        [$a, $b] = is_array( $value ) && array_is_list( $value ) && count( $value ) === 2 ? $value : [null, null];
+
+        return is_int( $a ) && is_int( $b ) && min( $a, $b ) >= $min && max( $a, $b ) <= $max ? [$a, $b] : null;
     }
 
 

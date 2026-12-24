@@ -1,6 +1,7 @@
-import { addFile, canvasBlob, createFile, fetchFileDisks, relocateFiles } from '../../../js/files'
+import { addFile, canvasBlob, createFile, fetchFileDisks, relocateFiles, videoSize } from '../../../js/files'
 import { apolloClient } from '../../../js/graphql'
 import { useMessageStore, useUserStore } from '../../../js/stores'
+import { webm } from '../../support/video'
 
 describe('relocateFiles()', () => {
   const response = { data: { relocateFile: [{ id: '1', disk: 'private' }] } }
@@ -106,7 +107,47 @@ describe('canvasBlob()', () => {
   })
 })
 
+describe('videoSize()', () => {
+  it('resolves to null if the video is invalid or not loaded in time', () => {
+    const file = new File(['invalid'], 'video.webm', { type: 'video/webm' })
+
+    return videoSize(file).then((size) => {
+      expect(size).to.equal(null)
+      return videoSize(file, 0)
+    }).then((size) => {
+      expect(size).to.equal(null)
+    })
+  })
+})
+
 describe('createFile()', () => {
+  it('adds the size of uploaded videos and video URLs', () => {
+    useUserStore().me = { permission: {} }
+    const mutate = cy.stub(apolloClient, 'mutate').resolves({ data: { addFile: { id: '1' } } })
+    const meta = () => JSON.parse(mutate.lastCall.args[0].variables.input.meta)
+
+    const file = webm()
+    const path = URL.createObjectURL(file)
+
+    return createFile({ disk: 'public', file }).then(() => {
+      expect(meta()).to.deep.equal({ size: [64, 36] })
+      return createFile({ disk: 'public', input: { path, name: 'a', meta: '{"focus":[30,60]}' } }, null, 'video/webm')
+    }).then(() => {
+      expect(meta()).to.deep.equal({ focus: [30, 60], size: [64, 36] })
+      expect(mutate.lastCall.args[0].variables.input).to.include({ path, name: 'a' })
+      URL.revokeObjectURL(path)
+    })
+  })
+
+  it('uploads videos without size if the browser can not read them', () => {
+    useUserStore().me = { permission: {} }
+    const mutate = cy.stub(apolloClient, 'mutate').resolves({ data: { addFile: { id: '1' } } })
+
+    return createFile({ disk: 'public', file: new File(['x'], 'a.mp4', { type: 'video/mp4' }) }).then(() => {
+      expect(mutate.lastCall.args[0].variables.input).to.equal(undefined)
+    })
+  })
+
   const create = (input, lang) => {
     const mutate = apolloClient.mutate.restore ? apolloClient.mutate : cy.stub(apolloClient, 'mutate')
     mutate.resolves({ data: { addFile: { id: '1' } } })

@@ -3,6 +3,7 @@ import FileDetail from '../../../js/views/FileDetail.vue'
 import { sections } from '../../../js/history'
 import { dialogs } from '../../../js/modal'
 import { useUserStore, useMessageStore } from '../../../js/stores'
+import { webm } from '../../support/video'
 import '../../../js/assets/base.css'
 
 const stubs = {
@@ -172,16 +173,72 @@ describe('FileDetail', () => {
     })
   })
 
+  it('sends the size of the new video instead of the previous one', () => {
+    const metas = []
+    const mutate = (options) => {
+      metas.push(JSON.parse(options.variables.input.meta))
+      return Promise.resolve({ data: { saveFile: { latest: { id: 'v2', data: '{}' } } } })
+    }
+    const replace = (vm, file) => vm.replace({ target: { files: [file] } })
+
+    mountDetail({ 'file:save': true }, { meta: { focus: [30, 60], size: [1280, 720] } }, { mutate }).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
+
+      return replace(vm, webm()).then(() => {
+        return replace(vm, new File(['invalid'], 'a.webm', { type: 'video/webm' }))
+      }).then(() => {
+        expect(metas).to.deep.equal([{ focus: [30, 60], size: [64, 36] }, { focus: [30, 60], size: null }])
+      })
+    })
+  })
+
+  it('keeps a video as unsaved change while its size is read', () => {
+    const mutate = Cypress.sinon.stub().resolves({ data: { saveFile: { latest: { id: 'v2', data: '{}' } } } })
+
+    mountDetail({ 'file:save': true }, {}, { mutate }).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
+      const replacing = vm.replace({ target: { files: [webm()] } })
+
+      return vm.$nextTick().then(() => {
+        expect(vm.hasChanged).to.equal(true)
+        expect(Cypress.vueWrapper.find('.btn-replace').element.disabled).to.equal(true)
+
+        // publishing saves the file, which mustn't be uploaded again afterwards
+        return Promise.all([vm.save(), replacing])
+      }).then(() => {
+        expect(mutate).to.have.been.calledOnce
+        expect(JSON.parse(mutate.firstCall.args[0].variables.input.meta).size).to.deep.equal([64, 36])
+      })
+    })
+    cy.get('.btn-replace').should('not.be.disabled')
+  })
+
+  it('does not upload a video discarded while its size is read', () => {
+    const mutate = Cypress.sinon.stub().resolves({ data: { saveFile: { latest: { id: 'v2', data: '{}' } } } })
+
+    mountDetail({ 'file:save': true }, {}, { mutate }).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
+      const replacing = vm.replace({ target: { files: [webm()] } })
+
+      Cypress.vueWrapper.unmount()
+
+      return replacing.then(() => {
+        expect(mutate).to.not.have.been.called
+      })
+    })
+  })
+
   it('drops a rejected replacement and restores the previous state', () => {
     const mutate = () => Promise.reject(new Error('Invalid mime type'))
 
     mountDetail({ 'file:save': true }, {}, { mutate }).then(() => {
       const vm = Cypress.vueWrapper.findComponent(FileDetail).vm
-      const event = { target: { files: [new File(['exe'], 'tool.exe')], value: 'tool.exe' } }
+      const event = { target: { files: [webm()], value: 'video.webm' } }
 
       return vm.replace(event).then(() => {
         expect(event.target.value).to.equal('')
         expect(vm.file).to.equal(null)
+        expect(vm.size).to.equal(null)
         expect(vm.hasChanged).to.equal(false)
       })
     })
@@ -341,7 +398,7 @@ describe('FileDetail', () => {
       })
     })
 
-    it('only sends the previews if they have been changed', () => {
+    it('only sends the path and the previews if they have been changed', () => {
       const inputs = []
       const mutate = (options) => {
         inputs.push(options.variables.input)
@@ -354,14 +411,20 @@ describe('FileDetail', () => {
         vm.dirty = { file: true }
 
         return vm.save().then(() => {
-          expect(inputs[0]).to.not.have.property('previews')
+          expect(inputs[0]).to.not.have.any.keys('path', 'previews')
 
           vm.item.previews = {}
+          vm.item.path = 'images/old.jpg'
           vm.dirty = { file: true }
 
           return vm.save()
         }).then(() => {
-          expect(inputs[1].previews).to.equal('{}')
+          expect(inputs[1]).to.include({ path: 'images/old.jpg', previews: '{}' })
+          vm.dirty = { file: true }
+
+          return vm.save()
+        }).then(() => {
+          expect(inputs[2]).to.not.have.any.keys('path', 'previews')
         })
       })
     })

@@ -157,6 +157,7 @@
 }
 
 .hero .second img {
+    width: auto; /* keeps the ratio if the height is limited */
     display: block;
 }
 

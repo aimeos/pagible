@@ -5,6 +5,7 @@ import gql from 'graphql-tag'
 import FileDetailItem from '../components/FileDetailItem.vue'
 import { detailBase, useDetail } from '../detail'
 import { markRaw } from 'vue'
+import { videoSize } from '../files'
 import { mdiUpload } from '@mdi/js'
 import { safeParse } from '../json'
 import { clone } from '../utils'
@@ -77,7 +78,10 @@ export default {
 
   data: () => ({
     file: null,
-    savedPreviews: null
+    measuring: null,
+    savedPath: null,
+    savedPreviews: null,
+    size: null
   }),
 
   setup() {
@@ -85,7 +89,7 @@ export default {
   },
 
   created() {
-    this.savedPreviews = this.previewsJson()
+    this.markStored()
   },
 
   computed: {
@@ -133,8 +137,10 @@ export default {
       if ('previews' in patch) this.savedPreviews = this.previewsJson()
     },
 
+    // the size is only required for videos because the server can't measure them, see replace()
     fileUpdated(event) {
       this.file = event
+      this.size = null
       this.markChanged()
     },
 
@@ -145,6 +151,12 @@ export default {
       Object.assign(this.item, safeParse(latest?.data), safeParse(latest?.aux))
       this.item.disk = file.disk
       this.item.latestId = latest?.id
+      this.markStored()
+    },
+
+    // the next save only sends the path and the previews if they were changed afterwards
+    markStored() {
+      this.savedPath = this.item.path
       this.savedPreviews = this.previewsJson()
     },
 
@@ -187,18 +199,33 @@ export default {
       const dirty = { ...this.dirty }
       const prev = this.file
 
+      // leaving warns about the file and publishing includes it while its size is read
       this.fileUpdated(file)
       const edits = this.edits
+
+      // every save waits for the size because it's only accepted together with the file
+      if (file.type.startsWith('video/')) {
+        this.measuring = videoSize(file).then((size) => {
+          if (this.file === file) this.size = size
+          this.measuring = null
+        })
+      }
 
       // a rejected file mustn't be uploaded again by the next save
       if (!(await this.save()) && this.file === file) {
         this.file = prev
+        this.size = null
         // the previous state stays unless the item was edited meanwhile
         if (this.edits === edits) this.dirty = dirty
       }
     },
 
     saveItem(quiet) {
+      if (this.measuring) {
+        // discarded files mustn't be uploaded
+        return this.measuring.then(() => !this.destroyed && this.saveItem(quiet))
+      }
+
       const upload = this.file
       const previews = this.previewsJson()
 
@@ -209,10 +236,11 @@ export default {
           input: {
             transcription: JSON.stringify(this.item.transcription || {}),
             description: JSON.stringify(this.item.description || {}),
-            meta: JSON.stringify(this.item.meta || {}),
-            // keep previews updated in the meantime (e.g. by cms:previews) if unchanged
+            // the size of the previous file doesn't belong to the uploaded one
+            meta: JSON.stringify({ ...this.item.meta, ...(upload ? { size: this.size } : {}) }),
+            // keep files and previews updated in the meantime (e.g. by cms:previews) if unchanged
+            ...(this.item.path !== this.savedPath ? { path: this.item.path } : {}),
             ...(previews !== this.savedPreviews ? { previews } : {}),
-            path: this.item.path,
             name: this.item.name,
             tag: this.item.tag || '',
             lang: this.item.lang
@@ -234,7 +262,7 @@ export default {
         }
 
         Object.assign(this.item, data)
-        this.savedPreviews = this.previewsJson()
+        this.markStored()
 
         // the uploaded image is saved now, later saves must not upload it again
         if (this.file === upload) {
@@ -275,7 +303,8 @@ export default {
       <v-btn
         v-if="canWrite('save')"
         @click="$refs.upload.click()"
-        :disabled="loading || saving || publishing"
+        :disabled="loading || !!measuring || saving || publishing"
+        :loading="!!measuring"
         :title="$gettext('Replace file')"
         :icon="mdiUpload"
         class="btn-replace"

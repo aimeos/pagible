@@ -317,6 +317,7 @@ trait StoresFiles
     {
         $this->addFile( $source );
         $this->mime = Uploads::mimetype( (string) $this->path, (string) $this->disk );
+        $this->setSize( $source );
         $this->name = $this->name ?: pathinfo( $source->getClientOriginalName(), PATHINFO_BASENAME );
 
         if( $preview || str_starts_with( (string) $source->getMimeType(), 'image/' ) ) {
@@ -576,5 +577,19 @@ trait StoresFiles
     protected function storage() : Filesystem
     {
         return FileStorage::disk( (string) $this->disk );
+    }
+
+
+    /**
+     * Sets the size in the meta data to the measured one or keeps it if the file can't be measured.
+     *
+     * @param mixed $resource Uploaded file or stream resource of a downloaded temporary file
+     */
+    protected function setSize( mixed $resource ) : void
+    {
+        // other files would be searched completely for an image format
+        if( str_starts_with( (string) $this->mime, 'image/' ) && ( $size = Uploads::size( $resource ) ) ) {
+            $this->meta = ['size' => $size] + (array) $this->meta;
+        }
     }
 }

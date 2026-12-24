@@ -98,6 +98,7 @@
 
     .hero .second img {
         max-height: 100%;
+        width: auto; /* keeps the ratio if the height is limited */
         max-width: unset;
     }
 
