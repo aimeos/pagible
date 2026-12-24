@@ -41,6 +41,9 @@ trait FilePreviews
                 return $this;
             }
 
+            // the URL is always the one of the file itself
+            $this->setSize( $resource );
+
             // SVG images can't be rasterized, so store the SVG itself as preview
             if( in_array( $this->mime, ['image/svg+xml', 'application/gzip'] ) ) {
                 return $this->addSvgPreview( $resource );
@@ -127,8 +130,8 @@ trait FilePreviews
     /**
      * Adds previews for missing configured sizes and leaves out previews of sizes no longer configured.
      *
-     * Missing previews are generated from the file itself if it's a supported image. Removed
-     * previews are not deleted from the storage.
+     * Missing previews are generated from the file itself if it's a supported image, whose size
+     * is added to the meta data. Removed previews are not deleted from the storage.
      *
      * @param array<int|string, string> $previews Existing previews as width/path pairs
      * @param PreviewDiff|null $diff
@@ -143,6 +146,8 @@ trait FilePreviews
 
         if( $sizes && ( $resource = $this->previewSource( $this->imageManager()->driver() ) ) )
         {
+            $this->setSize( $resource );
+
             // all sizes are required to find the ones resulting in the same width as the missing sizes
             try {
                 $map = $this->storePreviews( $resource, $map, $this->name ?: 'image', array_keys( $sizes ) );

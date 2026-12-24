@@ -746,7 +746,7 @@ type File {
   "Transcribtion of the file content in different languages with ISO language code as key"
   transcription: JSON
 
-  "Meta data of the file, e.g. {\"focus\": [30, 60]} for the focal point of an image in percent kept visible in cropped images"
+  "Meta data of the file, e.g. {\"focus\": [30, 60]} for the focal point of an image in percent kept visible in cropped images and {\"size\": [1200, 600]} for the width and height of an image or video in pixels if known"
   meta: JSON
 
   "Relative path to the stored file"
@@ -837,7 +837,7 @@ input FileInput {
   "Transcribtion of the file content in different languages with ISO language code as key"
   transcription: JSON
 
-  "Meta data of the file replacing the existing one, e.g. {\"focus\": [30, 60]} for the focal point of an image as horizontal and vertical position in percent"
+  "Meta data of the file replacing the existing one, e.g. {\"focus\": [30, 60]} for the focal point of an image as horizontal and vertical position in percent. The \"size\" is kept and only used for new files which can't be measured and for videos replacing a file, which need the size of the new video or none"
   meta: JSON
 }
 

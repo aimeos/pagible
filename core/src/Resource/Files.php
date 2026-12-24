@@ -48,8 +48,8 @@ use Aimeos\Cms\Publication;
  * Applications can replace it by a subclass overriding the public or protected methods, e.g. with
  * `$this->app->singleton( \Aimeos\Cms\Resource\Files::class, MyFiles::class )` in their service provider.
  *
- * @phpstan-type StoredFile array{disk: string, path: string|null, mime: string|null, previews: array<int|string, mixed>|null, prepared: bool}
- * @phpstan-type FileInput array{name?: string|null, lang?: string|null, tag?: string|null, description?: array<string, string>|object|null, transcription?: array<string, string>|object|null, meta?: array{focus?: list<int>|null}|object|null, path?: string|null, previews?: array<int|string, string>|null, ...}
+ * @phpstan-type StoredFile array{disk: string, path: string|null, mime: string|null, previews: array<int|string, mixed>|null, size: mixed, prepared: bool}
+ * @phpstan-type FileInput array{name?: string|null, lang?: string|null, tag?: string|null, description?: array<string, string>|object|null, transcription?: array<string, string>|object|null, meta?: array{focus?: list<int>|null, size?: list<int>|null}|object|null, path?: string|null, previews?: array<int|string, string>|null, ...}
  */
 class Files
 {
@@ -215,7 +215,7 @@ class Files
 
         Validation::limits( File::class, $input );
         $editor = Utils::editor( $user );
-        $stored = ['disk' => 'public', 'path' => null, 'mime' => null, 'previews' => null, 'prepared' => false];
+        $stored = ['disk' => 'public', 'path' => null, 'mime' => null, 'previews' => null, 'size' => null, 'prepared' => false];
 
         // checked again while the file is locked
         if( Permission::langs( $user ) !== null ) {
@@ -546,12 +546,18 @@ class Files
         $orig->checkPaths( $paths );
         $file->editor = $editor;
 
+        // the size belongs to the stored file, so it only changes together with the path
+        $size = $orig->latestValue( 'meta' )->size ?? null;
+
         if( $file->path !== $path )
         {
             $file->mime = $stored['mime'] ?? Uploads::mimetype( $file->path, (string) $file->disk );
+            $size = $stored['size'] ?? null;
 
             Uploads::checkMimetype( (string) $file->mime );
         }
+
+        $file->meta = ['size' => $size] + (array) $file->meta;
 
         $snapshot = File::snapshot( $file->toArray() );
 
@@ -615,6 +621,23 @@ class Files
         } elseif( is_string( $source ) && $preview === null && !isset( $input['previews'] ) ) {
             // previews of the previous image don't belong to the new path, they are created for supported images
             $stored['previews'] = $tmp->syncPreviews( [] ) ?? [];
+        }
+
+        $stored['size'] = $tmp->meta->size ?? null;
+
+        if( !$stored['size'] )
+        {
+            $version = is_string( $source )
+                ? $tmp->versions()->where( 'data->path', $source )->first( ['id', 'data'] )
+                : null;
+
+            // restored paths use the size of their latest version, the passed one can be the size of the
+            // previous file and is only used for new videos
+            if( $version ) {
+                $stored['size'] = $version->data->meta->size ?? null;
+            } elseif( str_starts_with( (string) $stored['mime'], 'video/' ) ) {
+                $stored['size'] = data_get( $input, 'meta.size' );
+            }
         }
     }
 }

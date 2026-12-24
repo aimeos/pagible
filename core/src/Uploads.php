@@ -363,6 +363,29 @@ class Uploads
 
 
     /**
+     * Returns the size of the upright image as shown by browsers without decoding it.
+     *
+     * @param mixed $resource Uploaded file or stream resource of a downloaded temporary file
+     * @return array{int, int}|null Width and height in pixels or NULL if the file is no pixel image
+     */
+    public static function size( mixed $resource ) : ?array
+    {
+        $info = @getimagesize( $path = self::path( $resource ) );
+
+        // SVG images are only supported by newer PHP versions and their size can use other units
+        if( !$info || $info[0] < 1 || $info[1] < 1 || $info['mime'] === 'image/svg+xml' ) {
+            return null;
+        }
+
+        $exif = $info[2] === IMAGETYPE_JPEG && function_exists( 'exif_read_data' ) ? @exif_read_data( $path ) : [];
+        // the orientations from 5 to 8 are rotated by 90 degrees
+        $rotated = in_array( $exif['Orientation'] ?? 1, [5, 6, 7, 8] );
+
+        return $rotated ? [$info[1], $info[0]] : [$info[0], $info[1]];
+    }
+
+
+    /**
      * Returns the width, height and type of the image without decoding it.
      *
      * @param string $path Path to the image file

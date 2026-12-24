@@ -331,6 +331,24 @@ class FileToolsTest extends McpTestAbstract
     }
 
 
+    public function testSaveFileMetaSize()
+    {
+        Storage::fake( 'public' );
+        $file = File::where( 'name', 'Test image' )->first();
+
+        $response = CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\SaveFile::class, [
+            'id' => $file->id,
+            'latest_id' => $file->latest_id,
+            'meta' => ['focus' => [30, 60], 'size' => [1280, 720]],
+            'content' => base64_encode( "\x1A\x45\xDF\xA3\x9F\x42\x86\x81\x01\x42\xF7\x81\x01\x42\xF2\x81\x04\x42\xF3\x81\x08\x42\x82\x84webm" ),
+            'name' => 'video.webm',
+        ] );
+
+        // the size of the previous file doesn't belong to the new video
+        $response->assertOk()->assertSee( ['video/webm', '"meta":{"focus":[30,60]}'] );
+    }
+
+
     public function testSaveFileMetaInvalid()
     {
         $file = File::where( 'name', 'Test image' )->first();
