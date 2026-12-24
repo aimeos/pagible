@@ -1011,7 +1011,7 @@ class GlowDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Lumi Beauty Studio | Facials, Nails and Lashes in Hamburg-Eppendorf', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Lumi Beauty Studio | Facials, Nails and Lashes in Hamburg-Eppendorf', $config, $meta, $content, $fileId );
     }
 
 

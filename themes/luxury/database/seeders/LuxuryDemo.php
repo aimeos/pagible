@@ -721,7 +721,7 @@ class LuxuryDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Avelune Retreat | Boutique Hotel and Wellness in Mallorca', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Avelune Retreat | Boutique Hotel and Wellness in Mallorca', $config, $meta, $content, $fileId );
     }
 
 
@@ -769,7 +769,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, spa, island dining', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, spa, island dining', $fileIds, $meta );
     }
 
 

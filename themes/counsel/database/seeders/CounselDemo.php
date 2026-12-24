@@ -792,7 +792,7 @@ class CounselDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Arndt & Keller | Law Firm in Frankfurt am Main', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Arndt & Keller | Law Firm in Frankfurt am Main', $config, $meta, $content, $fileId );
     }
 
 

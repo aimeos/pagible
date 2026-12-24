@@ -699,7 +699,7 @@ class MedicalDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Lindenhof Dental | Your Dentist in Freiburg im Breisgau', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Lindenhof Dental | Your Dentist in Freiburg im Breisgau', $config, $meta, $content, $fileId );
     }
 
 

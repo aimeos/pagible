@@ -368,7 +368,7 @@ class JournalDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Kontur | Business in context', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Kontur | Business in context', $config, $meta, $content, $fileId );
     }
 
 
@@ -418,7 +418,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Kontur, business journal, companies, investing, property, work', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Kontur, business journal, companies, investing, property, work', $fileIds, $meta );
     }
 
 

@@ -732,7 +732,7 @@ class PremiumDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Stillform | Technology, Made to Belong', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Stillform | Technology, Made to Belong', $config, $meta, $content, $fileId );
     }
 
 
@@ -788,7 +788,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Stillform, design technology, repairable electronics, industrial design, calm technology', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Stillform, design technology, repairable electronics, industrial design, calm technology', $fileIds, $meta );
     }
 
 

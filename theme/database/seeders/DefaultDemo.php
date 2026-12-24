@@ -547,7 +547,7 @@ class DefaultDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Meridian Works | Make Complex Change Workable', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Meridian Works | Make Complex Change Workable', $config, $meta, $content, $fileId );
     }
 
 
@@ -604,7 +604,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Meridian Works, management consulting, operating model, service improvement, delivery recovery', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Meridian Works, management consulting, operating model, service improvement, delivery recovery', $fileIds, $meta );
     }
 
 

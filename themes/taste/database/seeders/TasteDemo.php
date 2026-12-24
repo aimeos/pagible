@@ -394,7 +394,7 @@ class TasteDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Sumi Noodle Bar | Prenzlauer Berg, Berlin', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Sumi Noodle Bar | Prenzlauer Berg, Berlin', $config, $meta, $content, $fileId );
     }
 
 

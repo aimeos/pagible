@@ -939,7 +939,7 @@ class TonicDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Brass Hour | Cocktail Bar in Hamburg-Altona', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Brass Hour | Cocktail Bar in Hamburg-Altona', $config, $meta, $content, $fileId );
     }
 
 

@@ -652,7 +652,7 @@ class GlassDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'SignalLake Analytics Cloud', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'SignalLake Analytics Cloud', $config, $meta, $content, $fileId );
     }
 
 
@@ -727,7 +727,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'SignalLake, analytics cloud, governed metrics, business intelligence', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'SignalLake, analytics cloud, governed metrics, business intelligence', $fileIds, $meta );
     }
 
 

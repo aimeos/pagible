@@ -245,7 +245,6 @@ SVG;
      */
     protected function home() : PageView
     {
-        $elementId = $this->element();
         $fileId = $this->avatar();
 
         $config = [
@@ -315,7 +314,7 @@ SVG;
             $fileId,
         );
 
-        return $this->saveRoot( 'Noa Lindqvist | Design Engineer', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Noa Lindqvist | Design Engineer', $config, $meta, $content, $fileId );
     }
 
 
@@ -336,7 +335,7 @@ SVG;
         ];
 
         return $this->savePage( $data, $content, $parent,
-            $elementId, $this->avatar(), $footer, 'Noa Lindqvist, design engineer, portfolio, design, CSS', $fileIds );
+            $this->avatar(), $footer, 'Noa Lindqvist, design engineer, portfolio, design, CSS', $fileIds );
     }
 
 

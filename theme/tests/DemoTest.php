@@ -121,6 +121,24 @@ class DemoTest extends ThemeTestAbstract
     }
 
 
+    public function testSeedAgain(): void
+    {
+        Tenancy::valueUsing( fn() => 'other' );
+
+        $demo = new DefaultDemo( '', 'demo' );
+        $demo->seed();
+        $demo->seed();
+
+        $this->assertSame( 'other', Tenancy::value() );
+
+        Tenancy::valueUsing( fn() => 'demo' );
+        $home = PageView::where( 'tag', 'root' )->sole();
+
+        $this->assertCount( 1, $home->elements );
+        $this->assertNotEmpty( $home->files );
+    }
+
+
     public function testSeedTheme(): void
     {
         ( new DefaultDemo( 'luxury', 'luxury' ) )->seed();

@@ -592,7 +592,7 @@ class PaperDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Margin & Matter | Independent Journal', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Margin & Matter | Independent Journal', $config, $meta, $content, $fileId );
     }
 
 
@@ -646,7 +646,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Margin & Matter, independent journal, design, craft, architecture, public space', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Margin & Matter, independent journal, design, craft, architecture, public space', $fileIds, $meta );
     }
 
 

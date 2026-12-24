@@ -666,7 +666,7 @@ class StyleDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Veyra | Independent Berlin Fashion Label', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Veyra | Independent Berlin Fashion Label', $config, $meta, $content, $fileId );
     }
 
 
@@ -718,7 +718,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Veyra, Berlin fashion label, independent designer, womenswear, limited edition clothing', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Veyra, Berlin fashion label, independent designer, womenswear, limited edition clothing', $fileIds, $meta );
     }
 
 

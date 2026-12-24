@@ -497,7 +497,7 @@ class BurrowDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Hazel & Hound | Dog Hotel, Day Care & Cat Hotel in Munich', $config, $meta, $content, $elementId, $fileId, 1 );
+        return $this->saveRoot( 'Hazel & Hound | Dog Hotel, Day Care & Cat Hotel in Munich', $config, $meta, $content, $fileId, 1 );
     }
 
 

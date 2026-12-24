@@ -583,7 +583,7 @@ HTML,
             $fileId,
         );
 
-        return $this->saveRoot( 'PagibleAI CMS for Laravel', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'PagibleAI CMS for Laravel', $config, $meta, $content, $fileId );
     }
 
 
@@ -625,7 +625,7 @@ HTML,
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'PagibleAI CMS, Laravel CMS, structured content, publishing', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'PagibleAI CMS, Laravel CMS, structured content, publishing', $fileIds, $meta );
     }
 
 

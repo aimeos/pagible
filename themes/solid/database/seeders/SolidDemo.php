@@ -478,7 +478,7 @@ class SolidDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Courseline Build & Renovation | Builders in Leeds', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Courseline Build & Renovation | Builders in Leeds', $config, $meta, $content, $fileId );
     }
 
 

@@ -377,7 +377,7 @@ class StreetDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Brasa Taco Truck | Street Food & Catering in Cologne', $config, $meta, $content, $elementId, $fileId, 1 );
+        return $this->saveRoot( 'Brasa Taco Truck | Street Food & Catering in Cologne', $config, $meta, $content, $fileId, 1 );
     }
 
 

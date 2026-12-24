@@ -64,16 +64,17 @@ abstract class AbstractDemo
      */
     public function seed() : void
     {
-        Tenancy::valueUsing( fn() => $this->tenant );
+        Tenancy::run( $this->tenant, function() {
+            File::where( 'tenant_id', $this->tenant )->forceDelete();
+            Version::where( 'tenant_id', $this->tenant )->forceDelete();
+            Element::where( 'tenant_id', $this->tenant )->forceDelete();
+            Page::withTrashed()->where( 'tenant_id', $this->tenant )->whereIsRoot()->get()->each->forceDelete();
 
-        File::where( 'tenant_id', $this->tenant )->forceDelete();
-        Version::where( 'tenant_id', $this->tenant )->forceDelete();
-        Element::where( 'tenant_id', $this->tenant )->forceDelete();
-        Page::withTrashed()->where( 'tenant_id', $this->tenant )->whereIsRoot()->get()->each->forceDelete();
+            // the copy remembers the IDs of the created files and elements, so they aren't used when seeding again
+            Scout::mute( [PageView::class, Element::class, File::class], fn() => ( clone $this )->pages() );
 
-        Scout::mute( [PageView::class, Element::class, File::class], fn() => $this->pages() );
-
-        Scout::rebuild();
+            Scout::rebuild();
+        } );
     }
 
 
@@ -282,7 +283,7 @@ abstract class AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, static::KEYWORDS );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, static::KEYWORDS );
     }
 
 
@@ -357,7 +358,6 @@ abstract class AbstractDemo
      * @param array<string, mixed> $data Page attributes, an active English page by default
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page
-     * @param string $elementId Shared footer element ID
      * @param string $fileId Default social media file ID
      * @param array<int, array<string, mixed>> $footer Footer content elements
      * @param string $keywords Meta keywords
@@ -365,7 +365,7 @@ abstract class AbstractDemo
      * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
      * @return PageView Created page
      */
-    protected function savePage( array $data, array $content, PageView $parent, string $elementId, string $fileId,
+    protected function savePage( array $data, array $content, PageView $parent, string $fileId,
         array $footer, string $keywords, array $fileIds = [], array $meta = [] ) : PageView
     {
         $data += ['lang' => 'en', 'type' => 'page', 'status' => 1];
@@ -391,7 +391,7 @@ abstract class AbstractDemo
             'theme' => $this->theme,
         ];
 
-        return $this->publishPage( $page, $data, ['meta' => $meta, 'content' => $content], $elementId, [$fileId, ...$fileIds] );
+        return $this->publishPage( $page, $data, ['meta' => $meta, 'content' => $content], [$fileId, ...$fileIds] );
     }
 
 
@@ -402,13 +402,12 @@ abstract class AbstractDemo
      * @param array<string, mixed> $config Config entries keyed by type
      * @param array<string, mixed> $meta Meta entries keyed by type
      * @param array<int, array<string, mixed>> $content Content elements
-     * @param string $elementId Shared footer element ID
      * @param string $fileId Default file ID
      * @param int $cache Cache time in minutes
      * @return PageView Root page
      */
-    protected function saveRoot( string $title, array $config, array $meta, array $content, string $elementId,
-        string $fileId, int $cache = 5 ) : PageView
+    protected function saveRoot( string $title, array $config, array $meta, array $content, string $fileId,
+        int $cache = 5 ) : PageView
     {
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -427,7 +426,7 @@ abstract class AbstractDemo
 
         $page = $node->variants()->create( $data + $aux + ['editor' => 'demo'] )->view;
 
-        return $this->publishPage( $page, $data + ['domain' => ''], $aux, $elementId, [$fileId] );
+        return $this->publishPage( $page, $data + ['domain' => ''], $aux, [$fileId] );
     }
 
 
@@ -437,11 +436,10 @@ abstract class AbstractDemo
      * @param PageView $page Created page
      * @param array<string, mixed> $data Version data
      * @param array<string, mixed> $aux Config, meta and content of the version
-     * @param string $elementId Shared footer element ID
      * @param array<int, string> $fileIds File IDs referenced besides the ones in the config, meta and content
      * @return PageView Published page
      */
-    protected function publishPage( PageView $page, array $data, array $aux, string $elementId, array $fileIds = [] ) : PageView
+    protected function publishPage( PageView $page, array $data, array $aux, array $fileIds = [] ) : PageView
     {
         $version = $page->newDraft( [
             'lang' => $page->lang,
@@ -449,7 +447,7 @@ abstract class AbstractDemo
             'aux' => $aux,
             'editor' => 'demo',
         ], [
-            'elements' => array_filter( [$elementId] ),
+            'elements' => array_values( array_unique( array_filter( array_column( $aux['content'], 'refid' ) ) ) ),
             'files' => array_values( array_unique( array_merge( $fileIds, $this->ids( $aux ) ) ) ),
         ] );
         $version->unreferenced = true; // new pages have no published references

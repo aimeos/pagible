@@ -274,7 +274,6 @@ SVG;
      */
     protected function home() : PageView
     {
-        $elementId = $this->element();
         $fileId = $this->avatar();
 
         $config = [
@@ -330,7 +329,7 @@ SVG;
             $fileId,
         );
 
-        return $this->saveRoot( 'Lena Hartmann | Backend Engineer and Writer', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Lena Hartmann | Backend Engineer and Writer', $config, $meta, $content, $fileId );
     }
 
 
@@ -351,7 +350,7 @@ SVG;
         ];
 
         return $this->savePage( $data, $content, $parent,
-            $elementId, $this->avatar(), $footer, 'Lena Hartmann, Laravel, PHP, backend, blog', $fileIds );
+            $this->avatar(), $footer, 'Lena Hartmann, Laravel, PHP, backend, blog', $fileIds );
     }
 
 

@@ -576,7 +576,7 @@ PHP ),
             $fileId,
         );
 
-        return $this->saveRoot( 'Waypoint | Audit Logs for Laravel', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Waypoint | Audit Logs for Laravel', $config, $meta, $content, $fileId );
     }
 
 
@@ -654,7 +654,7 @@ SVG;
         ];
 
         return $this->savePage( $data + ['type' => 'docs'], $content, $parent,
-            $elementId, $fileId, $footer, 'Waypoint, Laravel, audit log, activity log, Eloquent, documentation' );
+            $fileId, $footer, 'Waypoint, Laravel, audit log, activity log, Eloquent, documentation' );
     }
 
 

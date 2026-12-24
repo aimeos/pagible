@@ -473,7 +473,7 @@ class FeastDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Tafel & Thyme | Wedding & Event Catering in Munich', $config, $meta, $content, $elementId, $fileId, 1 );
+        return $this->saveRoot( 'Tafel & Thyme | Wedding & Event Catering in Munich', $config, $meta, $content, $fileId, 1 );
     }
 
 

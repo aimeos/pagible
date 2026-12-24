@@ -894,7 +894,7 @@ class ManeDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Mane Atelier | Hair Salon in Munich-Schwabing', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Mane Atelier | Hair Salon in Munich-Schwabing', $config, $meta, $content, $fileId );
     }
 
 

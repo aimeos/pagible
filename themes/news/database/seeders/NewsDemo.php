@@ -369,7 +369,7 @@ class NewsDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'The Ledger | Business in context', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'The Ledger | Business in context', $config, $meta, $content, $fileId );
     }
 
 
@@ -418,7 +418,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'The Ledger, business newspaper, companies, markets, real estate, work', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'The Ledger, business newspaper, companies, markets, real estate, work', $fileIds, $meta );
     }
 
 

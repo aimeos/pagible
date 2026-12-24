@@ -849,7 +849,7 @@ class BoldDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'RALLY Training Club | Train With Intent', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'RALLY Training Club | Train With Intent', $config, $meta, $content, $fileId );
     }
 
 
@@ -899,7 +899,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training', $fileIds, $meta );
     }
 
 
