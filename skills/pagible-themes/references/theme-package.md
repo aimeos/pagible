@@ -181,7 +181,61 @@ Keep `class="cms-content"` and `data-section`; the admin preview editor uses the
 
 ## Demo content
 
-`Database\Seeders\MythemeDemo` extends `Database\Seeders\AbstractDemo` and implements `pages()` using its helpers (`saveRoot()`, `savePage()`, `saveElement()`, `image()`, `article()`). `php artisan cms:demo --theme=mytheme` seeds it into the tenant `mytheme`; without the class the default demo is used. Look at the seeders of the bundled themes for complete examples.
+`Database\Seeders\MythemeDemo` extends `Database\Seeders\AbstractDemo` and implements `pages()`:
+
+```php
+<?php
+
+namespace Database\Seeders;
+
+use Aimeos\Cms\Models\PageView;
+
+
+class MythemeDemo extends AbstractDemo
+{
+    protected const COVER = 'home'; // default social media image
+    protected const KEYWORDS = 'bakery, bread, Hamburg';
+    protected const DESCRIPTIONS = ['about' => 'Who bakes your bread every night']; // by page path
+    protected const PHOTOS = [ // Unsplash photo, name, description and height at 1500px width
+        'home' => ['photo-1509440159596-0249088772ff', 'Bread', 'Fresh bread on a wooden board', 'height' => 1000],
+    ];
+
+    private string $element;
+
+
+    protected function element() : string
+    {
+        return $this->element ??= $this->saveElement( 'text', 'Footer', ['text' => '© My bakery'] );
+    }
+
+
+    protected function home() : PageView
+    {
+        $meta = $this->meta( 'Bakery in Hamburg', static::KEYWORDS, 'My bakery', 'Fresh bread every day', $this->file() );
+
+        return $this->saveRoot( 'My bakery', [], $meta, [
+            ['type' => 'hero', 'data' => ['title' => 'Fresh bread', 'file' => ['id' => $this->file(), 'type' => 'file']]],
+            ['type' => 'reference', 'refid' => $this->element(), 'group' => 'footer'],
+        ] );
+    }
+
+
+    protected function pages() : void
+    {
+        $home = $this->home();
+
+        $this->page( ['name' => 'About', 'title' => 'About us', 'path' => 'about'], [
+            ['type' => 'text', 'data' => ['text' => 'We bake every night.']],
+        ], $home );
+    }
+}
+```
+
+- `page()` adds the shared footer from `element()`, the meta data and the social media image (first image of the content or `COVER`). Pass `'meta' => $this->meta( ... )` in the page data for different ones
+- Content elements get a random `id` and the group `main` if they have none
+- `img( 'home' )`, `slideImg()`, `wide()` and `cropped()` create a file from the `PHOTOS` entry once and return its ID, `svgFile()` does the same for logos and icons and `saveFile()` stores other files
+
+`php artisan cms:demo --theme=mytheme` seeds it into the tenant `mytheme`; without the class the default demo is used. Look at the seeders of the bundled themes for complete examples.
 
 ## Install and preview
 

@@ -15,6 +15,7 @@ use Aimeos\Cms\Schema;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\DefaultDemo;
 use Illuminate\Http\Response;
+use Laravel\Prompts\Prompt;
 
 
 class DemoTest extends ThemeTestAbstract
@@ -95,7 +96,7 @@ class DemoTest extends ThemeTestAbstract
     }
 
 
-    public function testPhotoSize(): void
+    public function testPhotos(): void
     {
         $demo = new class( '', 'demo' ) extends DefaultDemo {
             protected const PHOTOS = [
@@ -114,9 +115,28 @@ class DemoTest extends ThemeTestAbstract
 
         $this->assertSame( [1500, 1000], $one->meta->size ?? null );
         $this->assertSame( [1500, 1000], $one->latest->data->meta->size ?? null );
+        $this->assertTrue( $one->latest->published );
         $this->assertSame( ['en' => 'First photo'], (array) $one->description );
         $this->assertEquals( ['en' => 'Second photo', 'de' => 'Zweites Foto'], (array) $two->description ); // MySQL sorts the keys
         $this->assertSame( [800, 600], $cropped->meta->size ?? null );
+    }
+
+
+    public function testSeedAgain(): void
+    {
+        Tenancy::valueUsing( fn() => 'other' );
+
+        $demo = new DefaultDemo( '', 'demo' );
+        $demo->seed();
+        $demo->seed();
+
+        $this->assertSame( 'other', Tenancy::value() );
+
+        Tenancy::valueUsing( fn() => 'demo' );
+        $home = PageView::where( 'tag', 'root' )->sole();
+
+        $this->assertCount( 1, $home->elements );
+        $this->assertNotEmpty( $home->files );
     }
 
 
@@ -167,6 +187,25 @@ class DemoTest extends ThemeTestAbstract
         Tenancy::valueUsing( fn() => 'luxury' );
 
         $this->assertSame( 'luxury', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
+    }
+
+
+    public function testCommandProduction(): void
+    {
+        ( new DefaultDemo( '', 'demo' ) )->seed();
+        app()->detectEnvironment( fn() => 'production' );
+        Prompt::fallbackWhen( true ); // otherwise, production waits for input from the real console
+
+        Tenancy::valueUsing( fn() => 'demo' );
+        $id = PageView::where( 'tag', 'root' )->sole()->id;
+
+        $this->artisan( 'cms:demo', ['--tenant' => 'demo'] )
+            ->expectsConfirmation( 'Are you sure you want to run this command?', 'no' )
+            ->assertExitCode( 1 );
+        $this->assertSame( $id, PageView::where( 'tag', 'root' )->sole()->id );
+
+        $this->artisan( 'cms:demo', ['--tenant' => 'demo', '--force' => true] )->assertExitCode( 0 );
+        $this->assertNotSame( $id, PageView::where( 'tag', 'root' )->sole()->id );
     }
 
 

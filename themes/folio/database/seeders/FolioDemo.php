@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -33,6 +32,9 @@ class FolioDemo extends AbstractDemo
         'zero-downtime-migrations' => 'How to change a 400 million row MySQL table without downtime: expand and contract, backfills in batches and safe cut-overs.',
     ];
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Lena Hartmann, Laravel, PHP, backend, blog';
+
     /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
         'catalog' => ['photo-1544383835-bda2bc66a55d', 'Card catalog', 'Wooden library card catalog with many small labelled drawers', 'height' => 1041],
@@ -43,7 +45,6 @@ class FolioDemo extends AbstractDemo
         'terminal' => ['photo-1629654297299-c8506221ca97', 'Terminal', 'Terminal window with a sudo command on a black background', 'height' => 1125],
     ];
 
-    private string $avatar;
     private string $element;
 
 
@@ -51,9 +52,8 @@ class FolioDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( ['name' => 'About', 'title' => 'About Lena Hartmann', 'path' => 'about'], [
             $this->heading( 'About', '1' ),
@@ -64,7 +64,7 @@ I started out building shop websites for an agency in Kiel and learned the hard 
 
 Outside of work I maintain a few open source packages, speak at PHP conferences and write about what I learn on this site. I also bake far too much sourdough bread.
 MD ),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Experience',
                 'layout' => 'vertical',
                 'items' => [
@@ -74,7 +74,7 @@ MD ),
                     ['label' => '2015', 'title' => 'B.Sc. Computer Science, TU Hamburg', 'text' => 'Thesis on inverted indexes for small search engines, the start of a long obsession.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Speaking',
                 'columns' => '2',
                 'cards' => [
@@ -83,8 +83,6 @@ MD ),
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -92,9 +90,8 @@ MD ),
      * Creates the now page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNow( PageView $home ) : static
+    protected function addNow( PageView $home ) : void
     {
         $this->page( ['name' => 'Now', 'title' => 'What I\'m Doing Now', 'path' => 'now'], [
             $this->heading( 'Now', '1' ),
@@ -110,8 +107,6 @@ MD ),
 This is a [now page](https://nownownow.com/about). If you have your own, send it to me.
 MD ),
         ], $home );
-
-        return $this;
     }
 
 
@@ -119,14 +114,13 @@ MD ),
      * Creates the projects page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addProjects( PageView $home ) : static
+    protected function addProjects( PageView $home ) : void
     {
         $this->page( ['name' => 'Projects', 'title' => 'Projects and Open Source', 'path' => 'projects'], [
             $this->heading( 'Projects', '1' ),
             $this->text( 'Things I built because I needed them and kept maintaining because other people needed them too. Everything is open source unless noted otherwise.' ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '2.1k', 'text' => 'GitHub stars'],
@@ -135,7 +129,7 @@ MD ),
                 ],
             ]],
             $this->projects(),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Smaller things',
                 'columns' => '2',
                 'cards' => [
@@ -144,8 +138,6 @@ MD ),
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -153,9 +145,8 @@ MD ),
      * Creates the uses page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addUses( PageView $home ) : static
+    protected function addUses( PageView $home ) : void
     {
         $this->page( ['name' => 'Uses', 'title' => 'What I Use', 'path' => 'uses'], [
             $this->heading( 'Uses', '1' ),
@@ -167,8 +158,6 @@ MD ),
             $this->heading( 'Writing' ),
             $this->text( "- **Drafts:** Plain Markdown files in a Git repository\n- **Website:** This site runs on PagibleAI CMS\n- **Diagrams:** Excalidraw, exported as SVG" ),
         ], $home );
-
-        return $this;
     }
 
 
@@ -176,9 +165,8 @@ MD ),
      * Creates the writing page with the blog posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWriting( PageView $home ) : static
+    protected function addWriting( PageView $home ) : void
     {
         $id = (string) Str::uuid7();
         $writing = $this->page( ['id' => $id, 'name' => 'Writing', 'title' => 'Writing', 'path' => 'writing'], [
@@ -191,12 +179,10 @@ MD ),
         {
             $fileId = $this->img( $photo );
             $article = $this->article( $data['title'], $intro, $fileId );
-            $post = $this->page( $data + ['type' => 'blog'], array_merge( [$article], $content ), $writing, [$fileId] );
+            $post = $this->page( $data + ['type' => 'blog'], array_merge( [$article], $content ), $writing );
 
             $post->variant->forceFill( ['created_at' => $date] )->saveQuietly();
         }
-
-        return $this;
     }
 
 
@@ -207,9 +193,7 @@ MD ),
      */
     protected function avatar() : string
     {
-        if( !isset( $this->avatar ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
   <title id="title">Lena Hartmann</title>
   <desc id="desc">Green circle with the white initials LH</desc>
@@ -219,10 +203,7 @@ MD ),
 </svg>
 SVG;
 
-            $this->avatar = $this->svgFile( $svg, 'lena-hartmann.svg', 'Lena Hartmann', 'Green circle with the white initials LH' );
-        }
-
-        return $this->avatar;
+        return $this->svgFile( $svg, 'lena-hartmann.svg', 'Lena Hartmann', 'Green circle with the white initials LH' );
     }
 
 
@@ -237,7 +218,7 @@ SVG;
      */
     protected function blog( string $title, string $layout, int $limit, ?string $parentId = null ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => array_filter( [
+        return ['type' => 'blog', 'data' => array_filter( [
             'title' => $title,
             'layout' => $layout,
             'order' => '-created_at',
@@ -256,7 +237,7 @@ SVG;
      */
     protected function code( string $language, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+        return ['type' => 'code', 'data' => [
             'language' => ['value' => $language],
             'text' => $text,
         ]];
@@ -285,7 +266,7 @@ SVG;
      */
     protected function heading( string $title, string $level = '2' ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['title' => $title, 'level' => $level]];
+        return ['type' => 'heading', 'data' => ['title' => $title, 'level' => $level]];
     }
 
 
@@ -296,7 +277,6 @@ SVG;
      */
     protected function home() : PageView
     {
-        $elementId = $this->element();
         $fileId = $this->avatar();
 
         $config = [
@@ -322,7 +302,7 @@ SVG;
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'subtitle' => 'Staff Engineer at Northwind Labs · Berlin',
                 'title' => 'Hi, I\'m Lena. I build *fast, boring* backends.',
                 'text' => 'I work on Laravel platforms that handle millions of requests a day, maintain a few open source packages and write about databases, queues and search. Right now I\'m splitting a 400M row table without anyone noticing.',
@@ -334,7 +314,7 @@ SVG;
             ]],
             $this->blog( 'Recent writing', 'list', 5 ),
             $this->projects( 'Selected projects' ),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Let\'s *work together*',
                 'text' => 'I take on a few consulting projects each year: performance reviews, queue architecture and database migrations for Laravel teams. Write me a short note about your project.',
                 'buttons' => [
@@ -344,19 +324,15 @@ SVG;
             ]],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Lena Hartmann is a staff engineer in Berlin who writes about Laravel, PHP, databases, queues and search.',
-                'keywords' => 'Lena Hartmann, Laravel, PHP, backend, engineer, blog, portfolio, Berlin',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Lena Hartmann | Backend Engineer',
-                'description' => 'Fast, boring backends with Laravel. Articles, projects and talks.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Lena Hartmann is a staff engineer in Berlin who writes about Laravel, PHP, databases, queues and search.',
+            'Lena Hartmann, Laravel, PHP, backend, engineer, blog, portfolio, Berlin',
+            'Lena Hartmann | Backend Engineer',
+            'Fast, boring backends with Laravel. Articles, projects and talks.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Lena Hartmann | Backend Engineer and Writer', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Lena Hartmann | Backend Engineer and Writer', $config, $meta, $content );
     }
 
 
@@ -366,18 +342,17 @@ SVG;
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page
-     * @param array<int, string> $fileIds Additional file IDs
      * @return PageView Created page
      */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data + ['lang' => 'en', 'type' => 'page', 'status' => 1], $content, $parent,
-            $elementId, $this->avatar(), $footer, 'Lena Hartmann, Laravel, PHP, backend, blog', $fileIds );
+        return $this->savePage( $data, $content, $parent,
+            $this->avatar(), $footer );
     }
 
 
@@ -388,11 +363,11 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addWriting( $home )
-            ->addProjects( $home )
-            ->addAbout( $home )
-            ->addUses( $home )
-            ->addNow( $home );
+        $this->addWriting( $home );
+        $this->addProjects( $home );
+        $this->addAbout( $home );
+        $this->addUses( $home );
+        $this->addNow( $home );
     }
 
 
@@ -535,7 +510,7 @@ PHP ),
      */
     protected function projects( string $title = '' ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => array_filter( [
+        return ['type' => 'cards', 'data' => array_filter( [
             'title' => $title,
             'columns' => '2',
             'cards' => [
@@ -556,6 +531,6 @@ PHP ),
      */
     protected function text( string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => ['text' => $text]];
+        return ['type' => 'text', 'data' => ['text' => $text]];
     }
 }

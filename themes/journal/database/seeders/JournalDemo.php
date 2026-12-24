@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -36,6 +35,12 @@ class JournalDemo extends AbstractDemo
         'subscribe' => 'Read Kontur online, as a monthly print magazine, or through a member briefing with additional dossiers and conversations.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'city';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Kontur, business journal, companies, investing, property, work';
+
     /** Curated Unsplash photos used across the Kontur demo */
     protected const PHOTOS = [
         'architecture' => ['photo-1486406146926-c627a92ad1ab', 'A changing city', 'Modern office architecture with a gridded glass facade', 'height' => 1000],
@@ -55,30 +60,26 @@ class JournalDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
      * Creates the publication page below the home page.
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About us',
             'title' => 'About Kontur',
             'path' => 'about-kontur',
             'tag' => 'page',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Business needs context',
                 'subtitle' => 'The editorial team',
                 'text' => 'Kontur reports on companies, money, property, and work. We ask not only what happened, but who decided, who pays, and what each development changes in everyday life.',
                 'files' => [['id' => $this->img( 'boardroom' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'How we work',
                 'columns' => 3,
                 'cards' => [
@@ -87,13 +88,13 @@ class JournalDemo extends AbstractDemo
                     ['title' => 'For a second look', 'text' => 'We publish less, edit carefully, and update analysis when the facts change.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'team' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-1',
                 'text' => "## An editorial room built for disagreement\n\nKontur is produced in Hamburg, with correspondents in Berlin, Frankfurt, Munich, Brussels, and Zurich. Expertise sits beside scepticism in every conference. The result is more exact, not more dramatic.\n\nWriters disclose investments and potential conflicts of interest. Companies may check quotations, but they never preview our conclusions.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'The team',
                 'header' => 'row+col',
                 'table' => [
@@ -105,12 +106,10 @@ class JournalDemo extends AbstractDemo
                     ['Work', 'Ivo Maren', 'Munich'],
                 ],
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'Write to the editorial team',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -125,7 +124,6 @@ class JournalDemo extends AbstractDemo
      * @param string $intro Section introduction
      * @param string $photo Section photo key
      * @param array<int, array<string, mixed>> $stories Story definitions
-     * @return static Same object for fluent calls
      */
     protected function addSection(
         PageView $home,
@@ -136,25 +134,23 @@ class JournalDemo extends AbstractDemo
         string $intro,
         string $photo,
         array $stories
-    ) : static
+    ) : void
     {
         $section = $this->page( [
             'id' => $id,
-            'lang' => 'en',
             'name' => $name,
             'title' => $name . ' | Kontur',
             'path' => $path,
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => $title,
                 'subtitle' => 'Kontur | ' . $name,
                 'text' => $intro,
                 'files' => [['id' => $this->img( $photo ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'news', 'group' => 'main', 'data' => [
+            ['type' => 'news', 'data' => [
                 'title' => 'Latest analysis',
                 'layout' => 'default',
                 'limit' => 6,
@@ -172,57 +168,50 @@ class JournalDemo extends AbstractDemo
             }
 
             $this->page( [
-                'lang' => 'en',
                 'name' => $story['name'],
                 'title' => $story['title'],
                 'path' => $story['path'],
                 'type' => 'news',
-                'status' => 1,
             ], [
                 $this->article( $story['title'], $story['intro'], $this->img( $story['photo'] ) ),
-                ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+                ['type' => 'image-text', 'data' => [
                     'file' => ['id' => $this->img( $story['second'] ), 'type' => 'file'],
                     'position' => 'end',
                     'ratio' => '1-1',
                     'text' => $story['body'],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+                ['type' => 'table', 'data' => [
                     'title' => 'What matters',
                     'header' => 'row+col',
                     'table' => $rows,
                 ]],
-                ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+                ['type' => 'text', 'data' => [
                     'text' => $story['close'],
                 ]],
                 $this->articleHero( $name, $path ),
             ], $section );
         }
-
-        return $this;
     }
 
 
     /**
      * Creates the subscription page below the home page.
      */
-    protected function addSubscribe( PageView $home ) : static
+    protected function addSubscribe( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Subscribe',
             'title' => 'Subscribe to Kontur',
             'path' => 'subscribe',
             'tag' => 'page',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'More context. Less noise.',
                 'subtitle' => 'Kontur subscriptions',
                 'text' => 'Read every analysis online, receive the monthly print edition, or add the editorial team’s Friday briefing.',
                 'files' => [['id' => $this->img( 'contract' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Choose your edition',
                 'text' => 'Cancel monthly. No advertising in the member area.',
                 'items' => [
@@ -254,7 +243,7 @@ class JournalDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Subscription questions',
                 'items' => [
                     ['title' => 'Can I cancel monthly?', 'text' => 'Yes. Access continues until the end of the month you have already paid for.'],
@@ -264,8 +253,6 @@ class JournalDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -278,7 +265,7 @@ class JournalDemo extends AbstractDemo
      */
     protected function articleHero( string $section, string $path ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => 'Continue reading in ' . $section,
             'subtitle' => 'Kontur',
             'text' => 'Analysis, conversations, and numbers that reveal the wider context.',
@@ -307,17 +294,6 @@ class JournalDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary Kontur image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'city' );
-    }
-
-
-    /**
      * Creates the Kontur home page and returns it.
      *
      * @param array<string, string> $sections Section IDs keyed by path
@@ -334,7 +310,7 @@ class JournalDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Business is changing. We show where it leads.',
                 'subtitle' => 'Kontur | Edition 04.26',
                 'text' => 'Reporting, analysis, and conversations about companies, money, and work—with time for the facts and attention to the consequences.',
@@ -344,7 +320,7 @@ class JournalDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $fileId, 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What matters today',
                 'columns' => 2,
                 'cards' => [
@@ -354,20 +330,20 @@ class JournalDemo extends AbstractDemo
                     ['title' => 'Housing returns to the city', 'text' => "Mixed neighbourhoods and converted offices are changing cities faster than new settlements at the edge.\n\n[Read the housing report](/housing-returns-to-the-city)", 'file' => ['id' => $this->img( 'architecture' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'technology' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-1',
                 'text' => "## The new industrial atlas\n\nWhere are batteries, chips, heat pumps, and data centres being built? Kontur tracks 180 investment projects to show which regions benefit—and where grids, land, or skilled workers are missing.\n\nThe interactive map connects announced billions with visible building progress. A groundbreaking ceremony is not a factory.\n\n[Explore the industrial atlas story](/industry-without-a-blueprint)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'news', 'group' => 'main', 'data' => [
+            ['type' => 'news', 'data' => [
                 'title' => 'The economy in context',
                 'layout' => 'default',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $sections['economy'], 'label' => 'Economy'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Money that fits your life',
                 'columns' => 3,
                 'cards' => [
@@ -376,7 +352,7 @@ class JournalDemo extends AbstractDemo
                     ['title' => 'Renovation begins with the plan', 'text' => "Measure first, plan second, build last: a sequence that keeps cost and comfort visible.\n\n[Read the renovation plan](/renovating-in-the-right-order)", 'file' => ['id' => $this->img( 'home' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Voices from business',
                 'items' => [
                     ['name' => 'Dr. Sera Vale', 'role' => 'Energy economist', 'text' => 'The difficult question is not whether to invest. It is who carries which risk across the next twenty years.'],
@@ -387,19 +363,15 @@ class JournalDemo extends AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Kontur is an independent business journal with reporting and analysis on companies, money, property, and work.',
-                'keywords' => 'business journal, companies, investing, property, work, analysis',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Kontur | Business in context',
-                'description' => 'Reporting, analysis, and conversations about companies, money, and work—carefully researched and clearly written.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Kontur is an independent business journal with reporting and analysis on companies, money, property, and work.',
+            'business journal, companies, investing, property, work, analysis',
+            'Kontur | Business in context',
+            'Reporting, analysis, and conversations about companies, money, and work—carefully researched and clearly written.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Kontur | Business in context', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Kontur | Business in context', $config, $meta, $content );
     }
 
 
@@ -410,9 +382,7 @@ class JournalDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 96" role="img" aria-labelledby="title desc">
   <title id="title">Kontur logo</title>
   <desc id="desc">Kontur wordmark with a gold accent line</desc>
@@ -423,38 +393,12 @@ class JournalDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'kontur-logo.svg',
-                'Kontur logo',
-                'Kontur wordmark with a gold accent line',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Journal demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @param array<int, string> $fileIds Additional file IDs to attach
-     * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->file();
-
-        $footer = [
-            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Kontur, business journal, companies, investing, property, work', $fileIds, $meta );
+        return $this->svgFile(
+            $svg,
+            'kontur-logo.svg',
+            'Kontur logo',
+            'Kontur wordmark with a gold accent line',
+        );
     }
 
 
@@ -511,7 +455,8 @@ SVG;
                     'close' => 'The energy transition is not built only on fields and rooftops. Its economic core lies in the invisible connections between them.',
                 ],
             ]
-        )->addSection(
+        );
+        $this->addSection(
             $home,
             $sections['money'],
             'Money',
@@ -551,7 +496,8 @@ SVG;
                     'close' => 'The new rate environment does not demand a spectacular strategy. It rewards anyone who compares contracts, terms, and personal flexibility carefully.',
                 ],
             ]
-        )->addSection(
+        );
+        $this->addSection(
             $home,
             $sections['property'],
             'Property',
@@ -591,7 +537,8 @@ SVG;
                     'close' => 'A renovation succeeds when cost, comfort, and technology still work together ten years later.',
                 ],
             ]
-        )->addSection(
+        );
+        $this->addSection(
             $home,
             $sections['work'],
             'Work',
@@ -631,7 +578,8 @@ SVG;
                     'close' => 'Leadership without a stage is not invisible. It can be seen in the quality of decisions and the independence of the team.',
                 ],
             ]
-        )->addAbout( $home )
-            ->addSubscribe( $home );
+        );
+        $this->addAbout( $home );
+        $this->addSubscribe( $home );
     }
 }

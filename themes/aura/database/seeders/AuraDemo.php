@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -30,6 +29,9 @@ class AuraDemo extends AbstractDemo
         'writing' => 'Articles about interface design, CSS, motion, design systems and the space between design and code.',
     ];
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Noa Lindqvist, design engineer, portfolio, design, CSS';
+
     /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
         'code' => ['photo-1633356122544-f134324a6cee', 'Code on a monitor', 'React source code on a dark monitor', 'height' => 1000],
@@ -45,7 +47,6 @@ class AuraDemo extends AbstractDemo
         'wireframes' => ['photo-1541462608143-67571c6738dd', 'UI design desk', 'Desk with printed wireframes, stencils and a pencil', 'height' => 1001],
     ];
 
-    private string $avatar;
     private string $element;
 
 
@@ -53,9 +54,8 @@ class AuraDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( ['name' => 'About', 'title' => 'About Noa Lindqvist', 'path' => 'about'], [
             $this->heading( 'Designer who ships code', '1' ),
@@ -66,7 +66,7 @@ I studied interaction design in Malmö, spent four years designing banking apps 
 
 When I'm not at my desk, I'm on my bike along the harbor or in the darkroom developing film.
 MD ),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Experience',
                 'layout' => 'vertical',
                 'items' => [
@@ -78,8 +78,6 @@ MD ),
             ]],
             $this->testimonials( 'Kind words' ),
         ], $home );
-
-        return $this;
     }
 
 
@@ -87,15 +85,14 @@ MD ),
      * Creates the work page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWork( PageView $home ) : static
+    protected function addWork( PageView $home ) : void
     {
         $this->page( ['name' => 'Work', 'title' => 'Selected Work', 'path' => 'work'], [
             $this->heading( 'Selected work', '1' ),
             $this->text( 'Design systems, products and creative tools from the last few years. Every project was designed and built by me together with wonderful teams.' ),
             $this->projects(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How I work',
                 'layout' => 'horizontal',
                 'items' => [
@@ -107,8 +104,6 @@ MD ),
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -116,9 +111,8 @@ MD ),
      * Creates the writing page with the blog posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWriting( PageView $home ) : static
+    protected function addWriting( PageView $home ) : void
     {
         $id = (string) Str::uuid7();
         $writing = $this->page( ['id' => $id, 'name' => 'Writing', 'title' => 'Writing', 'path' => 'writing'], [
@@ -131,12 +125,10 @@ MD ),
         {
             $fileId = $this->img( $photo );
             $article = $this->article( $data['title'], $intro, $fileId );
-            $post = $this->page( $data + ['type' => 'blog'], array_merge( [$article], $content ), $writing, [$fileId] );
+            $post = $this->page( $data + ['type' => 'blog'], array_merge( [$article], $content ), $writing );
 
             $post->variant->forceFill( ['created_at' => $date] )->saveQuietly();
         }
-
-        return $this;
     }
 
 
@@ -147,9 +139,7 @@ MD ),
      */
     protected function avatar() : string
     {
-        if( !isset( $this->avatar ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
   <title id="title">Noa Lindqvist</title>
   <desc id="desc">Violet to pink gradient circle with the white initials NL</desc>
@@ -166,10 +156,7 @@ MD ),
 </svg>
 SVG;
 
-            $this->avatar = $this->svgFile( $svg, 'noa-lindqvist.svg', 'Noa Lindqvist', 'Violet to pink gradient circle with the white initials NL' );
-        }
-
-        return $this->avatar;
+        return $this->svgFile( $svg, 'noa-lindqvist.svg', 'Noa Lindqvist', 'Violet to pink gradient circle with the white initials NL' );
     }
 
 
@@ -184,7 +171,7 @@ SVG;
      */
     protected function blog( string $title, string $layout, int $limit, ?string $parentId = null ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => array_filter( [
+        return ['type' => 'blog', 'data' => array_filter( [
             'title' => $title,
             'layout' => $layout,
             'order' => '-created_at',
@@ -203,7 +190,7 @@ SVG;
      */
     protected function code( string $language, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+        return ['type' => 'code', 'data' => [
             'language' => ['value' => $language],
             'text' => $text,
         ]];
@@ -217,7 +204,7 @@ SVG;
      */
     protected function cta() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+        return ['type' => 'cta', 'data' => [
             'title' => 'Let\'s make something *people remember*',
             'text' => 'I take on two or three projects a year: design systems, product redesigns and creative tools. Tell me about your idea.',
             'buttons' => [
@@ -250,7 +237,7 @@ SVG;
      */
     protected function heading( string $title, string $level = '2' ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['title' => $title, 'level' => $level]];
+        return ['type' => 'heading', 'data' => ['title' => $title, 'level' => $level]];
     }
 
 
@@ -261,7 +248,6 @@ SVG;
      */
     protected function home() : PageView
     {
-        $elementId = $this->element();
         $fileId = $this->avatar();
 
         $config = [
@@ -289,7 +275,7 @@ SVG;
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'subtitle' => 'Design Engineer · Copenhagen',
                 'title' => 'I design interfaces that *feel alive*.',
                 'text' => 'Hi, I\'m Noa. For ten years I have been designing and building design systems, motion and creative tools for products used by millions. I sketch, prototype and ship.',
@@ -299,7 +285,7 @@ SVG;
                 ],
                 'files' => [['id' => $fileId, 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'badges',
                 'cards' => array_map( fn( $title ) => ['title' => $title], [
                     'Design systems', 'Motion design', 'Prototyping', 'Figma', 'CSS', 'React', 'Svelte',
@@ -307,7 +293,7 @@ SVG;
                 ] ),
             ]],
             $this->projects( 'Selected work', 4 ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'In numbers',
                 'layout' => 'figures',
                 'columns' => '4',
@@ -323,19 +309,15 @@ SVG;
             $this->cta(),
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Noa Lindqvist is a design engineer in Copenhagen who designs and builds design systems, motion and creative tools.',
-                'keywords' => 'Noa Lindqvist, design engineer, portfolio, design systems, motion design, CSS, Copenhagen',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Noa Lindqvist | Design Engineer',
-                'description' => 'Interfaces that feel alive. Case studies, design systems and articles about motion and CSS.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Noa Lindqvist is a design engineer in Copenhagen who designs and builds design systems, motion and creative tools.',
+            'Noa Lindqvist, design engineer, portfolio, design systems, motion design, CSS, Copenhagen',
+            'Noa Lindqvist | Design Engineer',
+            'Interfaces that feel alive. Case studies, design systems and articles about motion and CSS.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Noa Lindqvist | Design Engineer', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Noa Lindqvist | Design Engineer', $config, $meta, $content );
     }
 
 
@@ -345,18 +327,17 @@ SVG;
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page
-     * @param array<int, string> $fileIds Additional file IDs
      * @return PageView Created page
      */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data + ['lang' => 'en', 'type' => 'page', 'status' => 1], $content, $parent,
-            $elementId, $this->avatar(), $footer, 'Noa Lindqvist, design engineer, portfolio, design, CSS', $fileIds );
+        return $this->savePage( $data, $content, $parent,
+            $this->avatar(), $footer );
     }
 
 
@@ -367,9 +348,9 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addWork( $home )
-            ->addWriting( $home )
-            ->addAbout( $home );
+        $this->addWork( $home );
+        $this->addWriting( $home );
+        $this->addAbout( $home );
     }
 
 
@@ -511,7 +492,7 @@ CSS ),
             ['ink', 'Nordlys', "Interactive northern lights that react to live music for a Copenhagen concert hall.\n\n`Three.js` `Audio` `2021`"],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => array_filter( [
+        return ['type' => 'cards', 'data' => array_filter( [
             'title' => $title,
             'cards' => array_map( fn( $item ) => [
                 'title' => $item[1],
@@ -531,7 +512,7 @@ CSS ),
      */
     protected function testimonials( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+        return ['type' => 'testimonial', 'data' => [
             'title' => $title,
             'items' => [
                 ['text' => 'Noa turned our design system from a PDF nobody read into something every team uses daily. Their prototypes ended arguments in minutes.', 'name' => 'Ingrid Dahl', 'role' => 'VP Design, Tidewater Bank'],
@@ -550,6 +531,6 @@ CSS ),
      */
     protected function text( string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => ['text' => $text]];
+        return ['type' => 'text', 'data' => ['text' => $text]];
     }
 }

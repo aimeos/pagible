@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -37,6 +36,12 @@ class FlowDemo extends AbstractDemo
         'wiehre-bathroom' => 'A dated bathroom in Freiburg-Wiehre turned into a level-access bathroom with a walk-in shower in fourteen working days.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'plumber';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Brenner & Quell, plumber Freiburg, heating engineer, heat pump, bathroom, drinking water, gas installation';
+
     /** Curated Unsplash photos used by the plumbing and heating demo */
     protected const PHOTOS = [
         'bath-new' => ['photo-1584622650111-993a426fbf0a', 'Renovated bathroom', 'Modern bathroom with a glass walk-in shower, wide vanity and large mirror', 'height' => 1000],
@@ -51,7 +56,6 @@ class FlowDemo extends AbstractDemo
         'pipes' => ['photo-1538474705339-e87de81450e8', 'Old pipes', 'Rows of old grey pipes with bends and flanges along a wall', 'height' => 1000],
         'plumber' => ['photo-1676210134188-4c05dd172f89', 'Plumber at work', 'Plumber in a red shirt fitting the waste pipe under a sink', 'height' => 1125],
         'portrait' => ['photo-1749532125405-70950966b0e5', 'Our plumber', 'Plumber in work trousers repairing the plumbing of a bathroom', 'height' => 1000],
-        'radiator' => ['photo-1669725341213-7379ff6c90d5', 'Radiator', 'White panel radiator below a window in a bright room', 'height' => 998],
         'shower' => ['photo-1613849925362-38fb4c16ff36', 'Walk-in shower', 'Marble walk-in shower with a rain shower head and black fittings', 'height' => 1000],
         'siphon' => ['photo-1676210133055-eab6ef033ce3', 'Fitting a sink', 'Plumber connecting the siphon below a wash basin', 'height' => 1977],
         'tap' => ['photo-1521207418485-99c705420785', 'Running water', 'Clear water running from a kitchen tap', 'height' => 1000],
@@ -61,7 +65,6 @@ class FlowDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
     private string $projectsId;
 
 
@@ -69,19 +72,15 @@ class FlowDemo extends AbstractDemo
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About',
             'title' => 'About Brenner & Quell | Plumbing and Heating in Freiburg Since 1987',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Master craft, second generation',
                 'subtitle' => 'About Brenner & Quell',
                 'text' => 'Eighteen people, nine service vans and one promise: a clean site, a fixed price and a heating system that runs for decades.',
@@ -91,20 +90,18 @@ class FlowDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->img( 'portrait' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'heating-room' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## From the boiler room to the heat pump\n\nWerner Brenner and Josef Quell opened their workshop in Freiburg in 1987 and installed gas boilers all over the Breisgau. Today Katrin Brenner, master plumber and heating engineer, runs the company with a team of twelve installers, three apprentices and our own customer service.\n\nWe are a master craftsman business, a member of the SHK guild and a registered installer with bnNETZE, the local network operator, for gas and drinking water work. Every installation is documented, and you get the service report by email on the same day.",
             ]],
             $this->badges(),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What our customers say',
                 'items' => $this->reviews(),
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -112,19 +109,15 @@ class FlowDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Brenner & Quell | Plumbing and Heating in Freiburg',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => 'quote', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'quote', 'type' => 'contact', 'data' => [
                 'title' => 'Get a fixed price',
                 'description' => 'Tell us what you need and add photos of your boiler, its type plate or the bathroom if you can. We reply within one working day. For emergencies, please call 0761 4587 299.',
                 'inputs' => [
@@ -136,7 +129,7 @@ class FlowDemo extends AbstractDemo
                 ],
                 'attachments' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+            ['type' => 'map', 'data' => [
                 'title' => 'Our workshop',
                 'text' => "**Brenner & Quell Haustechnik**\nQuellenweg 8 · 79108 Freiburg im Breisgau\n\n**Call**\n0761 4587 210 · Monday to Thursday 07:30–17:00, Friday 07:30–14:00\n\n**Emergencies**\n0761 4587 299 · 24 hours, every day\n\n**Email**\ninfo@brenner-quell.example\n\nWe work in Freiburg, Emmendingen, Waldkirch, Kirchzarten, Breisach and Bad Krozingen.",
                 'location' => [
@@ -147,8 +140,6 @@ class FlowDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -156,24 +147,19 @@ class FlowDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Brenner & Quell Haustechnik',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Brenner & Quell Haustechnik GmbH**\nQuellenweg 8\n79108 Freiburg im Breisgau\nGermany\n\nTelephone: 0761 4587 210\nEmail: info@brenner-quell.example\n\nManaging director: Katrin Brenner\nRegister court: Amtsgericht Freiburg, HRB 712345\nVAT ID: DE 123 456 789\n\nMaster craftsman business in the plumbing, heating and air conditioning trade, registered in the trades register of the Chamber of Crafts Freiburg.\n\nProfessional title: Installateur- und Heizungsbauermeister (awarded in Germany)\nChamber: Handwerkskammer Freiburg, Bismarckallee 6, 79098 Freiburg im Breisgau\nProfessional rules: Handwerksordnung (www.gesetze-im-internet.de/hwo)\n\nConsumer dispute resolution: We are not willing or obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Flow theme. Brenner & Quell is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -181,24 +167,19 @@ class FlowDemo extends AbstractDemo
      * Creates the privacy policy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Brenner & Quell Haustechnik',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nBrenner & Quell Haustechnik GmbH, managing director Katrin Brenner, Quellenweg 8, 79108 Freiburg im Breisgau, info@brenner-quell.example.\n\n## Quote requests\n\nWhen you send the quote form, we use your name, phone number, email address, postcode, job type, message and the photos you attach only to prepare your offer and plan the job (Art. 6 (1) (b) GDPR). Please don't upload photos that show people or documents we don't need. Requests that don't lead to an order are deleted together with the photos after six months.\n\n## Orders\n\nFor orders, we keep offers, invoices and service reports for the periods required by commercial and tax law (up to ten years). We share your data with manufacturers, the network operator, the chimney sweep or the KfW only as far as necessary for your job, warranty claims or your grant.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing, objection and data portability, and you can lodge a complaint with the data protection authority of Baden-Württemberg (Landesbeauftragter für den Datenschutz und die Informationsfreiheit Baden-Württemberg).\n\nThis is a demo website for the Flow theme. Brenner & Quell is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -206,9 +187,8 @@ class FlowDemo extends AbstractDemo
      * Creates the projects page and its project pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addProjects( PageView $home ) : static
+    protected function addProjects( PageView $home ) : void
     {
         $projects = $this->projects( $home );
 
@@ -274,8 +254,6 @@ class FlowDemo extends AbstractDemo
             ],
             ['water-heater', 'meter', 'tap', 'manifold'],
         );
-
-        return $this;
     }
 
 
@@ -283,19 +261,15 @@ class FlowDemo extends AbstractDemo
      * Creates the services page and the service pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Plumbing and Heating Services in Freiburg | Brenner & Quell',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Heating, water and gas from one company',
                 'subtitle' => 'Our services',
                 'text' => 'From a dripping tap to a complete heat pump system. Master craftsmen, fixed prices and a service report for every job.',
@@ -305,7 +279,7 @@ class FlowDemo extends AbstractDemo
             ]],
             $this->services(),
             $this->prices(),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Does a heat pump work with my radiators?', 'text' => 'In most houses, yes. We calculate the heat load of every room and check each radiator. Usually only a few need to be replaced, and underfloor heating is not required.'],
@@ -321,8 +295,6 @@ class FlowDemo extends AbstractDemo
         foreach( $this->offers() as $offer ) {
             $this->service( $services, ...$offer );
         }
-
-        return $this;
     }
 
 
@@ -333,7 +305,7 @@ class FlowDemo extends AbstractDemo
      */
     protected function badges() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Qualified and registered',
             'layout' => 'badges',
             'cards' => [
@@ -360,17 +332,6 @@ class FlowDemo extends AbstractDemo
             ['title' => 'Company', 'text' => "- [Our projects](/projects)\n- [About us](/about)\n- [Imprint](/imprint)\n- [Privacy](/privacy)"],
             ['title' => 'Contact', 'text' => "Quellenweg 8\n79108 Freiburg im Breisgau\n\n0761 4587 210\nEmergencies 0761 4587 299\n[Get a fixed price](/contact)"],
         ]] );
-    }
-
-
-    /**
-     * Returns the ID of the primary plumber image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'plumber' );
     }
 
 
@@ -416,7 +377,7 @@ class FlowDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Warm rooms, clean water',
                 'subtitle' => 'Master plumbers and heating engineers in Freiburg',
                 'text' => 'Heat pumps, heating service, new bathrooms and safe gas and water installations at a fixed price, plus a 24/7 emergency service when the heating fails.',
@@ -426,7 +387,7 @@ class FlowDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $fileId, 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '1987', 'text' => 'Family business in Freiburg'],
@@ -438,7 +399,7 @@ class FlowDemo extends AbstractDemo
             $this->services(),
             $this->badges(),
             $this->prices(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How a job runs',
                 'layout' => 'horizontal',
                 'items' => [
@@ -448,18 +409,18 @@ class FlowDemo extends AbstractDemo
                     ['label' => 'Step 4', 'title' => 'Handover', 'text' => 'Pressure tests, a walk through the controls and all documents by email.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Recent projects',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->projectsId, 'label' => 'Projects'],
                 'order' => '_lft',
                 'limit' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Trusted across the Breisgau',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Burst pipe or no heating?',
                 'text' => 'Close the main water valve and call our emergency service. A plumber is with you within two hours, day or night. If you smell gas, leave the house first and call the bnNETZE gas emergency number 0800 2 767 767 from outside.',
                 'buttons' => [
@@ -467,22 +428,18 @@ class FlowDemo extends AbstractDemo
                     ['label' => 'Emergency service', 'url' => '/emergency-service'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Brenner & Quell installs heat pumps, services heating systems, renovates bathrooms and fits gas and water pipes in Freiburg, with a 24/7 emergency service.',
-                'keywords' => 'plumber Freiburg, heating engineer, heat pump installation, heating service, bathroom renovation, drinking water, gas installation, emergency plumber',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Brenner & Quell | Plumbing and Heating in Freiburg',
-                'description' => 'Master plumbers and heating engineers with fixed prices and a 24/7 emergency service.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Brenner & Quell installs heat pumps, services heating systems, renovates bathrooms and fits gas and water pipes in Freiburg, with a 24/7 emergency service.',
+            'plumber Freiburg, heating engineer, heat pump installation, heating service, bathroom renovation, drinking water, gas installation, emergency plumber',
+            'Brenner & Quell | Plumbing and Heating in Freiburg',
+            'Master plumbers and heating engineers with fixed prices and a 24/7 emergency service.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Brenner & Quell | Plumbing and Heating in Freiburg', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Brenner & Quell | Plumbing and Heating in Freiburg', $config, $meta, $content );
     }
 
 
@@ -493,9 +450,7 @@ class FlowDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 80" role="img" aria-labelledby="title desc">
   <title id="title">Brenner &amp; Quell logo</title>
   <desc id="desc">Water blue rounded square with a white drop and a copper wave beside the Brenner &amp; Quell wordmark</desc>
@@ -506,15 +461,12 @@ class FlowDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'brenner-quell-logo.svg',
-                'Brenner & Quell logo',
-                'Water blue rounded square with a white drop and a copper wave beside the Brenner & Quell wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'brenner-quell-logo.svg',
+            'Brenner & Quell logo',
+            'Water blue rounded square with a white drop and a copper wave beside the Brenner & Quell wordmark',
+        );
     }
 
 
@@ -579,27 +531,6 @@ SVG;
 
 
     /**
-     * Creates a Flow demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Brenner & Quell, plumber Freiburg, heating engineer, heat pump, bathroom, drinking water, gas installation' );
-    }
-
-
-    /**
      * Builds the Flow plumbing and heating demo page tree.
      */
     protected function pages() : void
@@ -607,12 +538,12 @@ SVG;
         $this->projectsId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addProjects( $home )
-            ->addAbout( $home )
-            ->addContact( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addProjects( $home );
+        $this->addAbout( $home );
+        $this->addContact( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -623,7 +554,7 @@ SVG;
      */
     protected function prices() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Fixed prices',
             'text' => 'Prices for a typical home including VAT and travel within Freiburg. You get a written offer before we start.',
             'items' => [
@@ -676,31 +607,29 @@ SVG;
         array $compare, array $facts, array $steps, array $photos ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'before-after', 'group' => 'main', 'data' => [
+            ['type' => 'before-after', 'data' => [
                 'title' => 'Before and after',
                 'before' => ['id' => $this->cropped( $compare[0], 1500, 1000 ), 'type' => 'file'],
                 'after' => ['id' => $this->cropped( $compare[1], 1500, 1000 ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'On site',
                 'files' => array_map( fn( $key ) => ['id' => $this->cropped( $key, 1500, 1000 ), 'type' => 'file'], $photos ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Planning something similar?',
                 'text' => 'Send us a few photos and you get a fixed price, usually within a week.',
                 'buttons' => [
@@ -721,19 +650,16 @@ SVG;
     {
         return $this->page( [
             'id' => $this->projectsId,
-            'lang' => 'en',
             'name' => 'Projects',
             'title' => 'Our Projects | Brenner & Quell',
             'path' => 'projects',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Recent projects',
                 'subtitle' => 'Our work',
                 'text' => 'Heat pumps, bathrooms and new water pipes in Freiburg and the Breisgau, with the numbers behind each project.',
             ]],
-            ['id' => 'project-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'project-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->projectsId, 'label' => 'Projects'],
                 'order' => '_lft',
@@ -773,12 +699,8 @@ SVG;
     protected function service( PageView $parent, array $data, string $title, string $hero, string $image,
         string $text, array $steps ) : PageView
     {
-        return $this->page( $data + [
-            'lang' => 'en',
-            'type' => 'page',
-            'status' => 1,
-        ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return $this->page( $data, [
+            ['type' => 'hero', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],
                 'buttons' => [
@@ -787,17 +709,17 @@ SVG;
                 ],
                 'background' => ['id' => $this->img( $hero ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( $image ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => $text,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What is included',
                 'cards' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Get a fixed price',
                 'text' => 'Send us a few photos and you get a written offer, usually within a week.',
                 'buttons' => [
@@ -816,7 +738,7 @@ SVG;
      */
     protected function services() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'What we do',
             'columns' => '3',
             'cards' => [

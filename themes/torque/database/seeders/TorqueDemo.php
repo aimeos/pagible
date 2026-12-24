@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -39,6 +38,12 @@ class TorqueDemo extends AbstractDemo
         'warning-lights' => 'Dashboard warning lights explained: which ones mean stop now, which ones can wait a few days and what the repairs usually cost.',
         'winter-tyres' => 'When to change to winter tyres, how much tread you really need and why storing your tyres at the garage pays off.',
     ];
+
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'workshop';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Kraft Autoservice, car repair Stuttgart, Autowerkstatt Feuerbach, car service, tyre change, main inspection, used cars';
 
     /** Curated Unsplash photos used by the garage demo */
     protected const PHOTOS = [
@@ -83,28 +88,21 @@ class TorqueDemo extends AbstractDemo
 
     private string $element;
     private string $tipsId;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
      * Creates the about page and the careers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $about = $this->page( [
-            'lang' => 'en',
             'name' => 'About us',
             'title' => 'About Us: Family-Run Garage Since 1998 | Kraft Autoservice Stuttgart',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Mechanics who *explain*',
                 'subtitle' => 'About us',
                 'text' => 'Kraft Autoservice is a family business in the second generation. Twelve people, six lifts and one rule: you see the old part before we charge you for a new one.',
@@ -115,7 +113,7 @@ class TorqueDemo extends AbstractDemo
                 'files' => [['id' => $this->frame( 'workshop' ), 'type' => 'file']],
             ]],
             $this->team(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Our story',
                 'layout' => 'vertical',
                 'items' => [
@@ -127,7 +125,7 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
             $this->checks(),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Want to *join the crew*?',
                 'text' => 'We are looking for mechanics and apprentices who like to do things properly and talk to customers.',
                 'buttons' => [
@@ -137,7 +135,7 @@ class TorqueDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addCareers( $about );
+        $this->addCareers( $about );
     }
 
 
@@ -145,25 +143,22 @@ class TorqueDemo extends AbstractDemo
      * Creates the hidden booking page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBook( PageView $home ) : static
+    protected function addBook( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Book service',
             'title' => 'Book a Service or Repair | Kraft Autoservice Stuttgart',
             'path' => 'book',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Book your *slot*',
                 'subtitle' => 'Book service',
                 'text' => 'Tell us what your car needs and when you can bring it. We confirm your appointment and a fixed price within two hours during opening times.',
                 'files' => [['id' => $this->frame( 'key-audi' ), 'type' => 'file']],
             ]],
-            ['id' => 'booking-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'booking-form', 'type' => 'contact', 'data' => [
                 'title' => 'Your appointment',
                 'description' => 'Not sure what is wrong? Choose "Diagnosis" and describe what you hear, feel or see. We call you back before we start any work.',
                 'inputs' => [
@@ -178,7 +173,7 @@ class TorqueDemo extends AbstractDemo
                     ['field' => 'What should we know?', 'required' => false, 'input' => 'textarea'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Booking questions',
                 'items' => [
                     ['title' => 'Can I drop off my car early or late?', 'text' => 'Yes. Use the key drop box next to the entrance, it is open around the clock. Put your key in an envelope with your name and phone number.'],
@@ -187,8 +182,6 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -196,19 +189,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the brakes and tyres page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addBrakes( PageView $parent ) : static
+    protected function addBrakes( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Brakes & tyres',
             'title' => 'Brakes, Tyre Fitting, Alignment and Tyre Storage in Stuttgart | Kraft',
             'path' => 'brakes-tyres',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Stop safely, *grip* in every season',
                 'subtitle' => 'Brakes & tyres',
                 'text' => 'Free brake check with every tyre change. We measure pads, discs and tread, show you the results on the lift and replace only what is worn.',
@@ -218,7 +207,7 @@ class TorqueDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->frame( 'tyre-fitting' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Brake & tyre services',
                 'columns' => '3',
                 'cards' => [
@@ -230,7 +219,7 @@ class TorqueDemo extends AbstractDemo
                     ['title' => 'Brake fluid', 'text' => "**€69** `30 min`\nEvery two years, because old fluid absorbs water and boils sooner.", 'file' => ['id' => $this->img( 'tool-wall' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'When to replace',
                 'header' => 'row+col',
                 'table' => [
@@ -242,7 +231,7 @@ class TorqueDemo extends AbstractDemo
                     ['Brake fluid', '–', 'Every 2 years'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Brake & tyre questions',
                 'items' => [
                     ['title' => 'Why does my brake squeal?', 'text' => 'Often it is just dust or rust after rain. If it squeals on every stop or grinds, the pads are worn and should be checked soon.'],
@@ -251,8 +240,6 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -260,19 +247,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the careers page below the about page.
      *
      * @param PageView $parent About page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $parent ) : static
+    protected function addCareers( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Mechanic and Apprentice Jobs in Stuttgart | Kraft Autoservice',
             'path' => 'careers',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Good tools, *fair hours*',
                 'subtitle' => 'Careers',
                 'text' => 'No piecework, no Saturday afternoons and a lift for every mechanic. We pay above the collective agreement and train you on new technology.',
@@ -281,13 +264,13 @@ class TorqueDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->frame( 'under-car' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'tool-wall' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## What you get\n\n- A salary above the collective agreement and a yearly bonus\n- Your own lift and a complete set of quality tools\n- 30 days of holiday and a 38-hour week\n- High-voltage and manufacturer training, paid by us\n- Work clothes, washed every week",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Open positions',
                 'columns' => '3',
                 'cards' => [
@@ -296,7 +279,7 @@ class TorqueDemo extends AbstractDemo
                     ['title' => 'Apprentice 2027 (m/f/d)', 'text' => "`3.5 years`\nYou like to know how things work and you are not afraid of dirty hands."],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Come by for a *coffee*',
                 'text' => 'Send us a few lines about yourself. A CV is welcome but not required, and every application gets an answer within a week.',
                 'buttons' => [
@@ -305,8 +288,6 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -314,19 +295,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the diagnostics page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addDiagnostics( PageView $parent ) : static
+    protected function addDiagnostics( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Diagnostics',
             'title' => 'Engine Diagnostics, Electrical Faults and Air Conditioning in Stuttgart | Kraft',
             'path' => 'diagnostics',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Warning light on? *We find the cause*',
                 'subtitle' => 'Diagnostics',
                 'text' => 'Reading a fault code takes a minute. Finding out why it is there takes experience. We test, measure and only replace parts that are really broken.',
@@ -336,7 +313,7 @@ class TorqueDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->frame( 'diagnostics' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How we diagnose',
                 'layout' => 'horizontal',
                 'items' => [
@@ -346,7 +323,7 @@ class TorqueDemo extends AbstractDemo
                     ['label' => 'Call', 'title' => 'Quote', 'text' => 'You get the cause, photos and a fixed price before we repair.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Diagnostic services',
                 'columns' => '3',
                 'cards' => [
@@ -355,7 +332,7 @@ class TorqueDemo extends AbstractDemo
                     ['title' => 'Air conditioning', 'text' => "**€99** `60 min`\nRefrigerant, leak test, new filter and a disinfection of the system.", 'file' => ['id' => $this->img( 'speedo' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Diagnostic questions',
                 'items' => [
                     ['title' => 'Can I keep driving with the engine light on?', 'text' => 'If it is yellow and the car drives normally, usually yes, but book a check within a few days. If it flashes or is red, stop and call our breakdown service.'],
@@ -364,8 +341,6 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -373,19 +348,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the electric and hybrid page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addElectric( PageView $parent ) : static
+    protected function addElectric( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Electric & hybrid',
             'title' => 'Electric and Hybrid Car Servicing and Battery Checks in Stuttgart | Kraft',
             'path' => 'electric-hybrid',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'High voltage, *in safe hands*',
                 'subtitle' => 'Electric & hybrid',
                 'text' => 'Our certified high-voltage technicians service and repair electric and hybrid cars of all makes, without voiding your manufacturer warranty.',
@@ -395,7 +366,7 @@ class TorqueDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->frame( 'ev-plug' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '2', 'text' => 'Certified high-voltage technicians'],
@@ -404,13 +375,13 @@ class TorqueDemo extends AbstractDemo
                     ['title' => '-30 %', 'text' => 'Lower service costs than a combustion car'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'ev-port' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Know your *battery*\n\nBuying or selling a used electric car? Our battery health report measures the usable capacity of every cell module and shows you the real state of health in percent.\n\n- **Battery health report:** €79, with a printed certificate\n- **Brake service:** because regenerative braking lets discs rust\n- **Cabin filter and coolant:** often forgotten, important for range\n\n[Book a battery check](/book)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'EV questions',
                 'items' => [
                     ['title' => 'Does an electric car even need a service?', 'text' => 'Less than a petrol car, but yes: brakes, tyres, coolant, cabin filter, suspension and a check of the high-voltage system every one to two years.'],
@@ -419,8 +390,6 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -428,24 +397,19 @@ class TorqueDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Kraft Autoservice',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Kraft Autoservice GmbH**\nHeilbronner Straße 312\n70469 Stuttgart\nGermany\n\nTelephone: +49 711 8862 140\nEmail: service@kraft-autoservice.example\n\nManaging director: Sabine Kraft\nCommercial register: Stuttgart Local Court, HRB 00000\nVAT ID: DE000000000\n\nMember of the Stuttgart guild of motor vehicle trades.\n\n## Consumer dispute resolution\n\nWe take part in dispute resolution proceedings before the arbitration board of the motor vehicle trade.\n\nThis is a demo website for the Torque theme. Kraft Autoservice is a fictional garage and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -453,19 +417,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the offers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addOffers( PageView $home ) : static
+    protected function addOffers( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Offers',
             'title' => 'Service Offers: Tyre Change, A/C Service and Brake Check | Kraft Stuttgart',
             'path' => 'offers',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Seasonal *offers*',
                 'subtitle' => 'Offers',
                 'text' => 'Mention the code when you book online or show this page at the service desk. Offers can\'t be combined and are valid while slots last.',
@@ -475,12 +435,10 @@ class TorqueDemo extends AbstractDemo
                 'files' => [['id' => $this->frame( 'tyres' ), 'type' => 'file']],
             ]],
             $this->coupons( 'Valid until the end of the season' ),
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "All prices in euros including VAT, parts and labour for regular cars. Vans, SUVs over 2.5 tonnes and run-flat tyres may cost more, we tell you the price before we start.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -488,19 +446,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the price list page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrices( PageView $home ) : static
+    protected function addPrices( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Prices',
             'title' => 'Fixed Prices for Servicing, Brakes, Tyres and Inspections | Kraft Stuttgart',
             'path' => 'prices',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Fixed prices, *no surprises*',
                 'subtitle' => 'Price list',
                 'text' => 'Prices for compact and mid-size cars, including parts, labour and VAT. You get a binding quote for your car before we start.',
@@ -510,7 +464,7 @@ class TorqueDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->frame( 'wrenches' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Workshop prices',
                 'text' => 'Labour rate €109 per hour. Larger cars, vans and premium makes may differ, the quote for your car is binding.',
                 'items' => [
@@ -536,7 +490,7 @@ class TorqueDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Oil service by car size',
                 'header' => 'row+col',
                 'table' => [
@@ -547,7 +501,7 @@ class TorqueDemo extends AbstractDemo
                     ['SUV and van', '6.5 l', '€139'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good to know',
                 'items' => [
                     ['title' => 'Is the quote binding?', 'text' => 'Yes. If we find something during the repair that is not in the quote, we call you first and you decide.'],
@@ -556,8 +510,6 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -565,24 +517,19 @@ class TorqueDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Kraft Autoservice',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nKraft Autoservice GmbH, Heilbronner Straße 312, 70469 Stuttgart, privacy@kraft-autoservice.example.\n\n## Appointments and repairs\n\nWhen you book a service or repair, we use your name, contact details, vehicle data and licence plate to plan and carry out the work and to issue the invoice (Art. 6 (1) (b) GDPR). Service records are stored in your customer file and, with your consent, entered in the manufacturer's digital service book.\n\n## Vehicle data\n\nDuring diagnosis we read the fault memory and service data of your car. We only use this data for the repair and delete diagnostic logs after twelve months.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Baden-Württemberg Commissioner for Data Protection and Freedom of Information.\n\nThis is a demo website for the Torque theme. Kraft Autoservice is a fictional garage.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -590,19 +537,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the servicing page below the services page.
      *
      * @param PageView $parent Services page
-     * @return static Same object for fluent calls
      */
-    protected function addServicing( PageView $parent ) : static
+    protected function addServicing( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Servicing',
             'title' => 'Car Servicing and Main Inspection (HU) for All Makes in Stuttgart | Kraft',
             'path' => 'servicing',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Dealer quality, *independent prices*',
                 'subtitle' => 'Servicing',
                 'text' => 'We service your car exactly to the manufacturer\'s plan, with approved oils and parts, and stamp your service book. Your warranty stays intact, your bill gets smaller.',
@@ -612,7 +555,7 @@ class TorqueDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->frame( 'oil' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Service packages',
                 'columns' => '3',
                 'cards' => [
@@ -621,7 +564,7 @@ class TorqueDemo extends AbstractDemo
                     ['title' => 'Main inspection (HU)', 'text' => "**€139** `45 min`\nWith an inspector in our workshop every weekday, emissions test included.", 'file' => ['id' => $this->img( 'lift-red' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your service day',
                 'layout' => 'vertical',
                 'items' => [
@@ -631,7 +574,7 @@ class TorqueDemo extends AbstractDemo
                     ['label' => '15:00', 'title' => 'Pick up', 'text' => 'Washed car, stamped service book and old parts in the boot.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Servicing questions',
                 'items' => [
                     ['title' => 'Can a garage service a car under warranty?', 'text' => 'Yes. European law allows independent garages to service cars under warranty, as long as the manufacturer\'s plan and approved parts are used.'],
@@ -640,8 +583,6 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -649,19 +590,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the services page and its sub-pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Car Repair and Servicing for All Makes in Stuttgart | Kraft Autoservice',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Everything your car needs, *under one roof*',
                 'subtitle' => 'Services',
                 'text' => 'Six lifts, manufacturer-level testers and mechanics who know all makes. From the oil change to the high-voltage battery.',
@@ -673,7 +610,7 @@ class TorqueDemo extends AbstractDemo
             ]],
             $this->services(),
             $this->checks(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How your repair works',
                 'layout' => 'horizontal',
                 'items' => [
@@ -686,10 +623,10 @@ class TorqueDemo extends AbstractDemo
             $this->cta(),
         ], $home );
 
-        return $this->addServicing( $services )
-            ->addBrakes( $services )
-            ->addDiagnostics( $services )
-            ->addElectric( $services );
+        $this->addServicing( $services );
+        $this->addBrakes( $services );
+        $this->addDiagnostics( $services );
+        $this->addElectric( $services );
     }
 
 
@@ -697,26 +634,22 @@ class TorqueDemo extends AbstractDemo
      * Creates the tips page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTips( PageView $home ) : static
+    protected function addTips( PageView $home ) : void
     {
         $tips = $this->page( [
             'id' => $this->tipsId,
-            'lang' => 'en',
             'name' => 'Tips',
             'title' => 'Car Care Tips from the Workshop | Kraft Autoservice',
             'path' => 'tips',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Straight from *the workshop*',
                 'subtitle' => 'Tips',
                 'text' => 'What our mechanics tell their friends: how to save money, avoid breakdowns and know when a noise is worth a visit.',
                 'files' => [['id' => $this->frame( 'engine-bay' ), 'type' => 'file']],
             ]],
-            ['id' => 'tips-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'tips-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->tipsId, 'label' => 'Tips'],
                 'order' => '_lft',
@@ -798,8 +731,6 @@ class TorqueDemo extends AbstractDemo
                 ['title' => 'Do I need my vehicle registration?', 'text' => 'Yes, please leave the registration certificate part I in the car.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -807,19 +738,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the used cars page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addUsedCars( PageView $home ) : static
+    protected function addUsedCars( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Used cars',
             'title' => 'Checked Used Cars with 12 Month Warranty in Stuttgart | Kraft Autoservice',
             'path' => 'used-cars',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Used cars we would *drive ourselves*',
                 'subtitle' => 'Used cars',
                 'text' => 'Every car on our lot has passed our 110-point inspection, has a full service history and comes with a 12 month warranty, new HU and fresh service.',
@@ -830,7 +757,7 @@ class TorqueDemo extends AbstractDemo
                 'files' => [['id' => $this->frame( 'key-handover' ), 'type' => 'file']],
             ]],
             $this->vehicles( 'stock', 'Currently on our lot', true ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Every car comes with',
                 'layout' => 'badges',
                 'cards' => [
@@ -841,13 +768,13 @@ class TorqueDemo extends AbstractDemo
                     ['title' => 'Fair trade-in', 'text' => 'Written offer for your old car', 'file' => $this->icon( 'key' )],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'dealer-row' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Financing and *trade-in*\n\nSpread the price over 12 to 84 months with our banking partner, from 4.99 % APR. Bring your current car and we make you a written offer after a 20 minute test drive.\n\n- **No deposit needed** for customers with good credit\n- **Trade-in value** credited directly against the price\n- **Registration service** with new plates for €89\n\n[Ask for a financing quote](/book)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Used car questions',
                 'items' => [
                     ['title' => 'Can I book a test drive?', 'text' => 'Yes, from Monday to Saturday. Bring your driving licence, a test drive takes about 30 minutes.'],
@@ -856,8 +783,6 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -865,19 +790,15 @@ class TorqueDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact: Opening Hours, Directions and Breakdown Service | Kraft Autoservice',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Find us *in Feuerbach*',
                 'subtitle' => 'Contact',
                 'text' => 'Our workshop is on Heilbronner Straße, two minutes from the B10 and next to the Feuerbach train station. Drive into the yard, the service desk is on the left.',
@@ -887,7 +808,7 @@ class TorqueDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->frame( 'lift-mercedes' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Opening hours',
                 'header' => 'row+col',
                 'table' => [
@@ -898,7 +819,7 @@ class TorqueDemo extends AbstractDemo
                     ['Breakdown service', '24/7', '–'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'While your car is with us',
                 'columns' => '3',
                 'cards' => [
@@ -908,7 +829,7 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
             $this->map( 'Find us' ),
-            ['id' => Utils::uid(), 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['type' => 'contact', 'data' => [
                 'title' => 'Send us a message',
                 'description' => 'For quotes, used car questions or anything else. We answer within one working day.',
                 'inputs' => [
@@ -919,8 +840,6 @@ class TorqueDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -931,7 +850,7 @@ class TorqueDemo extends AbstractDemo
      */
     protected function checks() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'The Kraft promise',
             'layout' => 'badges',
             'cards' => [
@@ -953,7 +872,7 @@ class TorqueDemo extends AbstractDemo
      */
     protected function coupons( string $text ) : array
     {
-        return ['id' => 'coupons', 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['id' => 'coupons', 'type' => 'pricing', 'data' => [
             'title' => 'Service coupons',
             'text' => $text,
             'items' => [
@@ -994,7 +913,7 @@ class TorqueDemo extends AbstractDemo
      */
     protected function cta() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+        return ['type' => 'cta', 'data' => [
             'title' => 'Book in two minutes, *drive on today*',
             'text' => 'Choose a slot online or call the service desk. For breakdowns, our towing service answers around the clock.',
             'buttons' => [
@@ -1018,17 +937,6 @@ class TorqueDemo extends AbstractDemo
             ['title' => 'Kraft', 'text' => "- [About us](/about)\n- [Careers](/careers)\n- [Tips](/tips)\n- [Imprint](/imprint)\n- [Privacy](/privacy)"],
             ['title' => 'Service reminder', 'text' => "We remind you of your next service, HU and tyre change by email. No advertising, promised.\n\n[Sign up by email](mailto:service@kraft-autoservice.example?subject=Service%20reminder)"],
         ]] );
-    }
-
-
-    /**
-     * Returns the ID of the primary workshop image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'workshop' );
     }
 
 
@@ -1089,7 +997,7 @@ class TorqueDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Honest repairs, *fixed prices*',
                 'subtitle' => 'Independent garage in Stuttgart since 1998',
                 'text' => 'Servicing, brakes, tyres, diagnostics and electric cars of all makes. You get a binding quote before we start and your old parts back when we are done.',
@@ -1100,7 +1008,7 @@ class TorqueDemo extends AbstractDemo
                 'files' => [['id' => $this->frame( 'mechanic' ), 'type' => 'file']],
                 'main' => true,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '4.8', 'text' => 'Average rating from 1,240 reviews'],
@@ -1112,18 +1020,18 @@ class TorqueDemo extends AbstractDemo
             $this->services(),
             $this->checks(),
             $this->vehicles( 'used-cars', 'Checked used cars', false ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'ev-plug' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Electric? *No problem.*\n\nTwo of our mechanics are certified high-voltage technicians. We service electric and hybrid cars of all makes, test the battery health and repair brakes that rust from too little use.\n\n- **Battery health report:** €79 with certificate\n- **EV service:** from €149, warranty-safe\n- **Charging:** your car leaves with 80 percent\n\n[Electric and hybrid servicing](/electric-hybrid)",
             ]],
             $this->coupons( 'Show this page or mention the code when you book.' ),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What drivers say',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Tips from the workshop',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->tipsId, 'label' => 'Tips'],
@@ -1132,22 +1040,18 @@ class TorqueDemo extends AbstractDemo
             ]],
             $this->map( 'Visit the workshop' ),
             $this->cta(),
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Kraft Autoservice in Stuttgart-Feuerbach: servicing, main inspection, brakes, tyres, diagnostics and electric car repairs for all makes at fixed prices. Checked used cars with warranty.',
-                'keywords' => 'car repair Stuttgart, Autowerkstatt Stuttgart, garage Feuerbach, car service Stuttgart, tyre change Stuttgart, used cars Stuttgart',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Kraft Autoservice | Car Repair and Servicing in Stuttgart',
-                'description' => 'Honest repairs, fixed prices.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Kraft Autoservice in Stuttgart-Feuerbach: servicing, main inspection, brakes, tyres, diagnostics and electric car repairs for all makes at fixed prices. Checked used cars with warranty.',
+            'car repair Stuttgart, Autowerkstatt Stuttgart, garage Feuerbach, car service Stuttgart, tyre change Stuttgart, used cars Stuttgart',
+            'Kraft Autoservice | Car Repair and Servicing in Stuttgart',
+            'Honest repairs, fixed prices.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Kraft Autoservice | Car Repair, Servicing and Used Cars in Stuttgart', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Kraft Autoservice | Car Repair, Servicing and Used Cars in Stuttgart', $config, $meta, $content );
     }
 
 
@@ -1167,14 +1071,14 @@ class TorqueDemo extends AbstractDemo
             'wrench' => '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.1L4 16.8 7.2 20l5.2-5.2a4 4 0 0 0 5.1-5.3l-2.5 2.5-2.3-.7-.7-2.3z"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -1185,9 +1089,7 @@ class TorqueDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-labelledby="title desc">
   <title id="title">Kraft Autoservice logo</title>
   <desc id="desc">Red slanted parallelogram with a white K beside the bold uppercase KRAFT wordmark</desc>
@@ -1198,15 +1100,12 @@ class TorqueDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'kraft-autoservice-logo.svg',
-                'Kraft Autoservice logo',
-                'Red slanted parallelogram with a white K beside the bold uppercase KRAFT wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'kraft-autoservice-logo.svg',
+            'Kraft Autoservice logo',
+            'Red slanted parallelogram with a white K beside the bold uppercase KRAFT wordmark',
+        );
     }
 
 
@@ -1218,7 +1117,7 @@ SVG;
      */
     protected function map( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+        return ['type' => 'map', 'data' => [
             'title' => $title,
             'text' => "**Kraft Autoservice**\nHeilbronner Straße 312 · 70469 Stuttgart-Feuerbach\n\n**Opening hours**\nMonday to Friday 07:30–18:00\nSaturday 08:00–13:00\n\n**Service desk**\n+49 711 8862 140\n\n**Breakdown service, 24/7**\n+49 711 8862 199\n\n**Getting here**\nB10 exit Feuerbach, then 300 m on Heilbronner Straße. S4, S5 and S6 to Feuerbach station, five minutes on foot.",
             'location' => [
@@ -1232,27 +1131,6 @@ SVG;
 
 
     /**
-     * Creates a Torque demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Kraft Autoservice, car repair Stuttgart, Autowerkstatt Feuerbach, car service, tyre change, main inspection, used cars' );
-    }
-
-
-    /**
      * Builds the Torque demo page tree.
      */
     protected function pages() : void
@@ -1260,16 +1138,16 @@ SVG;
         $this->tipsId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addPrices( $home )
-            ->addUsedCars( $home )
-            ->addOffers( $home )
-            ->addAbout( $home )
-            ->addTips( $home )
-            ->addVisit( $home )
-            ->addBook( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addPrices( $home );
+        $this->addUsedCars( $home );
+        $this->addOffers( $home );
+        $this->addAbout( $home );
+        $this->addTips( $home );
+        $this->addVisit( $home );
+        $this->addBook( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1290,22 +1168,21 @@ SVG;
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from our customers',
                 'items' => $questions,
             ]],
@@ -1336,7 +1213,7 @@ SVG;
      */
     protected function services() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Our services',
             'columns' => '3',
             'cards' => [
@@ -1365,7 +1242,7 @@ SVG;
             ['Werner Haas', 'team-4', "**Co-founder & used cars**\nChecks every car on our lot himself before it gets a price tag."],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Meet the crew',
             'columns' => '4',
             'cards' => array_map( fn( $person ) => [
@@ -1408,7 +1285,7 @@ SVG;
             'highlight' => $car[5] === 'Price drop' ?: null,
         ] ), $all ? $cars : array_slice( $cars, 0, 3 ) );
 
-        return ['id' => $id, 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['id' => $id, 'type' => 'pricing', 'data' => [
             'title' => $title,
             'text' => $all
                 ? 'Prices include VAT, a new HU, a fresh service and a 12 month warranty. Monthly rates for 48 months with 20 percent deposit at 4.99 % APR.'

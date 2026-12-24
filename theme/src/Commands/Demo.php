@@ -11,18 +11,23 @@ use Aimeos\Cms\Schema;
 use Database\Seeders\AbstractDemo;
 use Database\Seeders\DefaultDemo;
 use Illuminate\Console\Command;
+use Illuminate\Console\ConfirmableTrait;
 use Illuminate\Support\Str;
 
 
 class Demo extends Command
 {
+    use ConfirmableTrait;
+
+
     /**
      * Command name
      */
     protected $signature = 'cms:demo
         {--theme= : Theme name applied to the demo pages (default theme if empty)}
         {--tenant= : Tenant ID to seed the demo content into (theme name if empty)}
-        {--all : Seed every registered theme into its own tenant (tenant = theme name)}';
+        {--all : Seed every registered theme into its own tenant (tenant = theme name)}
+        {--force : Replace the content in production without asking}';
 
     /**
      * Command description
@@ -35,6 +40,10 @@ class Demo extends Command
      */
     public function handle() : int
     {
+        if( !$this->confirmToProceed( 'This deletes all existing content of the tenant!' ) ) {
+            return 1;
+        }
+
         if( $this->option( 'all' ) )
         {
             foreach( Schema::all() as $theme => $data )

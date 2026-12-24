@@ -7,9 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -24,6 +22,12 @@ class TasteDemo extends AbstractDemo
         'menu' => "Explore Sumi's noodle bowls, grilled small plates, sake and highballs on Kastanienallee in Prenzlauer Berg, with vegetarian and allergen notes.",
         'visit' => "Find Sumi at Kastanienallee 48 in Berlin's Prenzlauer Berg, check Tuesday–Sunday opening hours, and send a table or group dining request.",
     ];
+
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'miso';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Sumi, Berlin noodle bar, restaurant, ramen, food, drinks, Japanese kitchen';
 
     /** Curated Unsplash photos used by the restaurant demo */
     protected const PHOTOS = [
@@ -70,26 +74,21 @@ class TasteDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
      * Creates the story page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addKitchen( PageView $home ) : static
+    protected function addKitchen( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Kitchen',
             'title' => 'The Sumi Kitchen | Broth, Fire and Good Produce',
             'path' => 'kitchen',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'The work behind the bowl',
                 'subtitle' => 'Our kitchen',
                 'text' => 'Broth starts before the room opens. Noodles are portioned for each service, vegetables meet the grill to order, and every garnish has a reason to be there.',
@@ -99,13 +98,13 @@ class TasteDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'fire' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'team' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Built for the neighborhood\n\nSumi began with a six-seat counter, one stockpot and a short menu written around what the market could supply each week. The room is larger now, but the decisions still happen close to the stove.\n\nChef Mara Lin develops the broths with Kenji Ito, whose family has made noodles for three generations. Vegetables come from farms within a morning's drive; seafood arrives whole and is portioned in the kitchen. Nothing is added merely to fill the bowl.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What stays constant',
                 'cards' => [
                     ['title' => 'Broth takes time', 'text' => 'Chicken and kombu stock simmers for twelve hours. The plant broth rests overnight before it is clarified and seasoned.'],
@@ -113,7 +112,7 @@ class TasteDemo extends AbstractDemo
                     ['title' => 'The menu follows the season', 'text' => 'Three core bowls remain. Small plates and one monthly noodle bowl change with the produce arriving at the kitchen door.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'From across the counter',
                 'items' => [
                     ['name' => 'Leonie Weiss', 'role' => 'Vegetable grower', 'text' => 'The kitchen asks what is at its best before deciding how to use it. That sounds simple, but it changes the whole relationship.'],
@@ -122,8 +121,6 @@ class TasteDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -131,19 +128,15 @@ class TasteDemo extends AbstractDemo
      * Creates the menu page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMenu( PageView $home ) : static
+    protected function addMenu( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Menu',
             'title' => 'Sumi Menu | Noodles, Small Plates and Drinks',
             'path' => 'menu',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Choose the bowl that fits tonight',
                 'subtitle' => 'Noodles · plates · drinks',
                 'text' => 'Three long-cooked broths, one seasonal bowl, a handful of plates for the table, and cold drinks mixed to cut through the warmth.',
@@ -153,12 +146,12 @@ class TasteDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'plates' ), 'type' => 'file']],
             ]],
-            ['id' => 'bowls', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'bowls', 'type' => 'pricing', 'data' => [
                 'title' => 'The bowls',
                 'text' => 'Noodles are made daily. Add a marinated egg for €2 or extra noodles for €3.',
                 'items' => $this->bowls(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Small plates',
                 'header' => 'row',
                 'table' => [
@@ -170,7 +163,7 @@ class TasteDemo extends AbstractDemo
                     ['Soft tofu', 'Tomato dashi, shiso and toasted sesame', '€7'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'At the bar',
                 'cards' => [
                     ['title' => 'Yuzu highball · €10', 'text' => 'Japanese whisky, yuzu, soda and a pinch of sea salt.', 'file' => ['id' => $this->img( 'drinks' ), 'type' => 'file']],
@@ -178,7 +171,7 @@ class TasteDemo extends AbstractDemo
                     ['title' => 'Junmai sake · from €7', 'text' => 'A short rotating list poured by the glass, carafe or bottle.', 'file' => ['id' => $this->img( 'sake' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => 'dietary-notes', 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['id' => 'dietary-notes', 'type' => 'questions', 'data' => [
                 'title' => 'Dietary notes',
                 'items' => [
                     ['title' => 'Which bowls are vegetarian?', 'text' => 'Roasted Tofu is fully plant-based. The seasonal bowl is vegetarian whenever the kitchen can build it without compromise; ask the team for the current version.'],
@@ -187,8 +180,6 @@ class TasteDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -196,19 +187,15 @@ class TasteDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Sumi | Hours, Location and Table Requests',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your seat is closer than you think',
                 'subtitle' => 'Visit Sumi',
                 'text' => "Find us at Kastanienallee 48 in Prenzlauer Berg. Walk in for counter seats or send a table request for groups of four or more. The kitchen serves the full menu until thirty minutes before closing.",
@@ -218,7 +205,7 @@ class TasteDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'counter' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Opening hours',
                 'header' => 'row',
                 'table' => [
@@ -229,7 +216,7 @@ class TasteDemo extends AbstractDemo
                     ['Sunday', '12:00–16:00', 'Closed'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+            ['type' => 'map', 'data' => [
                 'title' => 'Find Us',
                 'text' => "**Address**\nKastanienallee 48 · 10435 Berlin\nTwo minutes from U Eberswalder Straße.\n\n**Call**\n+49 30 555 01 48 · answered Tuesday to Saturday from 11:00.\n\nFor eight to sixteen guests, the back table can be served family-style with advance notice.",
                 'location' => [
@@ -239,12 +226,10 @@ class TasteDemo extends AbstractDemo
                 ],
                 'button' => 'Open in OpenStreetMap',
             ]],
-            ['id' => 'table-request', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'table-request', 'type' => 'contact', 'data' => [
                 'title' => 'Send a table request',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -308,17 +293,6 @@ class TasteDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary restaurant image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'miso' );
-    }
-
-
-    /**
      * Creates the Sumi home page and returns it.
      *
      * @return PageView Home page
@@ -363,7 +337,7 @@ class TasteDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Broth, fire, and a seat at the counter',
                 'subtitle' => 'Walk in with 1–3 guests · Tue–Sun from 12:00',
                 'text' => 'Slow broth and springy ramen, grilled small plates and cold drinks in Prenzlauer Berg, from lunch through late counter seats.',
@@ -373,18 +347,18 @@ class TasteDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'miso' ), 'type' => 'file']],
             ]],
-            ['id' => 'menu-highlights', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'menu-highlights', 'type' => 'pricing', 'data' => [
                 'title' => 'Three bowls, three moods',
                 'text' => 'The core menu stays short so the kitchen can give each broth the time it needs. Gluten-free options use rice instead of wheat noodles; the open kitchen is not coeliac-safe.',
                 'items' => $this->bowls(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'counter' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-2',
                 'text' => "## A neighborhood room on Kastanienallee\n\nThe Prenzlauer Berg counter is open for solo dinners, quick lunches and the extra bowl that follows a late drink. Tables sit close enough for sharing plates without turning the room formal.\n\nSumi cooks with Japanese technique and ingredients grown around Berlin. Broths run deep, garnishes stay bright, and the drinks list is short enough to read before your noodles arrive.\n\n[Meet the kitchen](/kitchen)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Come when it suits you',
                 'cards' => [
                     ['title' => 'Lunch', 'text' => 'A focused menu from noon: three bowls, two small plates and a house tea. Most tables turn in under an hour.'],
@@ -392,7 +366,7 @@ class TasteDemo extends AbstractDemo
                     ['title' => 'Late bowls', 'text' => 'Friday and Saturday dinner runs until 23:30, with the complete menu served until thirty minutes before close.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What guests remember',
                 'items' => [
                     ['name' => 'Nora K.', 'role' => 'Berlin', 'text' => 'The miso bowl is rich without becoming heavy. I finished the broth, then ordered the cabbage for the table.'],
@@ -400,7 +374,7 @@ class TasteDemo extends AbstractDemo
                     ['name' => 'Amira S.', 'role' => 'Potsdam', 'text' => 'Our vegetarian friend had the most interesting bowl at the table. Nobody was handed a reduced version of dinner.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you arrive',
                 'items' => [
                     ['title' => 'Do you keep tables for walk-ins?', 'text' => 'Yes. The counter and roughly half of the dining room remain available for walk-ins at every service.'],
@@ -409,52 +383,18 @@ class TasteDemo extends AbstractDemo
                     ['title' => 'Do you serve takeaway?', 'text' => 'A limited number of bowls can be collected before 18:30. Broth and noodles are packed separately and should be combined at home.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => "Sumi is a noodle bar on Kastanienallee in Berlin's Prenzlauer Berg, serving slow broth, grilled small plates, sake and highballs from lunch into late dinner.",
-                'keywords' => 'Sumi, noodle bar Berlin, ramen Prenzlauer Berg, Kastanienallee restaurant, Japanese food, vegetarian noodles, sake, highballs',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Sumi Noodle Bar | Prenzlauer Berg, Berlin',
-                'description' => "Slow broth, grilled small plates, sake and highballs on Kastanienallee in Berlin's Prenzlauer Berg.",
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            "Sumi is a noodle bar on Kastanienallee in Berlin's Prenzlauer Berg, serving slow broth, grilled small plates, sake and highballs from lunch into late dinner.",
+            'Sumi, noodle bar Berlin, ramen Prenzlauer Berg, Kastanienallee restaurant, Japanese food, vegetarian noodles, sake, highballs',
+            'Sumi Noodle Bar | Prenzlauer Berg, Berlin',
+            "Slow broth, grilled small plates, sake and highballs on Kastanienallee in Berlin's Prenzlauer Berg.",
+            $fileId,
+        );
 
-        $node = new Page( ['source' => 'en'] );
-        $node->save();
-
-        $page = $node->variants()->create( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Sumi Noodle Bar | Prenzlauer Berg, Berlin',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 5,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
-        $data = [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Sumi Noodle Bar | Prenzlauer Berg, Berlin',
-            'path' => '',
-            'tag' => 'root',
-            'domain' => '',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 5,
-        ];
-
-        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
+        return $this->saveRoot( 'Sumi Noodle Bar | Prenzlauer Berg, Berlin', $config, $meta, $content );
     }
 
 
@@ -465,9 +405,7 @@ class TasteDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" role="img" aria-labelledby="title desc">
   <title id="title">Sumi logo</title>
   <desc id="desc">Sumi wordmark beside a simple bowl and rising chopsticks</desc>
@@ -479,36 +417,12 @@ class TasteDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'sumi-logo.svg',
-                'Sumi logo',
-                'Sumi wordmark beside a simple bowl and rising chopsticks',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Taste demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Sumi, Berlin noodle bar, restaurant, ramen, food, drinks, Japanese kitchen' );
+        return $this->svgFile(
+            $svg,
+            'sumi-logo.svg',
+            'Sumi logo',
+            'Sumi wordmark beside a simple bowl and rising chopsticks',
+        );
     }
 
 
@@ -519,8 +433,8 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addMenu( $home )
-            ->addKitchen( $home )
-            ->addVisit( $home );
+        $this->addMenu( $home );
+        $this->addKitchen( $home );
+        $this->addVisit( $home );
     }
 }

@@ -423,8 +423,9 @@ php artisan cms:demo --all
 | `--theme` | Theme applied to the demo pages (default theme if empty) |
 | `--tenant` | Tenant ID the demo content is created for (theme name if empty) |
 | `--all` | Seeds every registered theme into its own tenant named like the theme |
+| `--force` | Replaces the content in production without asking for confirmation |
 
-Seeding first force-deletes all pages, elements, versions and files of the target tenant. Without `--tenant`, the tenant is the theme name, so single-tenant sites must pass an empty tenant:
+Seeding first force-deletes all pages, elements, versions and files of the target tenant, so the command asks for confirmation in production. Without `--tenant`, the tenant is the theme name, so single-tenant sites must pass an empty tenant:
 
 ```bash
 php artisan cms:demo --theme=mytheme --tenant=

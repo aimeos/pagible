@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -26,13 +25,17 @@ class GlassDemo extends AbstractDemo
         'one-revenue-number-for-finance-and-product' => 'Connect finance-approved revenue with product signals so teams can explain changes without creating competing versions of the number.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'data';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'SignalLake, analytics cloud, governed metrics, business intelligence';
+
     /** Curated Unsplash photos used across the Glass demo */
     protected const PHOTOS = [
-        'audit' => ['photo-1454165804606-c3d57bc86b40', 'Change audit', 'Workspace with charts and notes for reviewing metric changes', 'height' => 1001],
         'approval' => ['photo-1551836022-d5d88e9218df', 'Metric approval', 'Analytics owner reviewing an approved metric record', 'height' => 1000],
         'board' => ['photo-1551434678-e076c223a692', 'Planning session', 'Team reviewing analytics priorities on a glass wall', 'height' => 1000],
         'changes' => ['photo-1556075798-4825dfaaf498', 'Metric change history', 'Version history review for governed metric changes', 'height' => 994],
-        'city' => ['photo-1494526585095-c41746248156', 'Market model', 'City grid at dusk representing market coverage', 'height' => 1001],
         'cloud' => ['photo-1451187580459-43490279c0fa', 'Cloud network', 'Global network of connected analytics systems', 'height' => 998],
         'control' => ['photo-1504384308090-c894fdcc538d', 'Operations dashboard', 'Analytics dashboard with live business metrics', 'height' => 1000],
         'contract' => ['photo-1450101499163-c8848c66ca85', 'Metric contract desk', 'Business documents and charts used to define governed metrics', 'height' => 1001],
@@ -40,14 +43,12 @@ class GlassDemo extends AbstractDemo
         'finance' => ['photo-1460925895917-afdab827c52f', 'Revenue dashboard', 'Laptop showing revenue and performance charts', 'height' => 1068],
         'infra' => ['photo-1558494949-ef010cbdcc31', 'Cloud infrastructure', 'Server infrastructure for real-time analytics', 'height' => 842],
         'meeting' => ['photo-1521737711867-e3b97375f902', 'Executive review', 'Business team reviewing quarterly metrics', 'height' => 2249],
-        'owner' => ['photo-1552664730-d307ca884978', 'Metric owner review', 'Team reviewing ownership decisions in a planning session', 'height' => 1000],
         'pipeline' => ['photo-1516321318423-f06f85e504b3', 'Data pipeline', 'Modern workspace with connected screens', 'height' => 1000],
         'security' => ['photo-1563986768609-322da13575f3', 'Access control review', 'Security controls for private analytics workspaces', 'height' => 1000],
     ];
 
     private string $briefFile;
     private string $element;
-    private string $logoFile;
     private string $videoFile;
 
 
@@ -56,67 +57,59 @@ class GlassDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $blogId Blog page ID referenced by listing elements
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home, string $blogId ) : static
+    protected function addBlog( PageView $home, string $blogId ) : void
     {
         $cover = $this->img( 'control' );
 
         $blog = $this->page( [
             'id' => $blogId,
-            'lang' => 'en',
             'name' => 'Field Notes',
             'title' => 'Field Notes',
             'path' => 'blog',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
+            'meta' => $this->meta(
+                'Articles from SignalLake on metric governance, data freshness, analytics operations, and shared revenue reporting.',
+                'analytics cloud blog, metric governance, data freshness, revenue analytics',
+                'Field Notes',
+                'Practical writing for teams that depend on shared business metrics.',
+                $cover,
+            ),
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Field Notes',
                 'subtitle' => 'Analytics practice',
                 'text' => 'Short essays from the SignalLake team on metric design, data freshness, executive reporting, and the habits that keep reporting trusted.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Latest articles',
                 'layout' => 'list',
                 'limit' => 4,
                 'order' => '_lft',
                 'parent-page' => ['value' => $blogId, 'label' => 'Field Notes'],
             ]],
-        ], $home, [], [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Articles from SignalLake on metric governance, data freshness, analytics operations, and shared revenue reporting.',
-                'keywords' => 'analytics cloud blog, metric governance, data freshness, revenue analytics',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Field Notes',
-                'description' => 'Practical writing for teams that depend on shared business metrics.',
-                'file' => ['id' => $cover, 'type' => 'file'],
-            ], 'meta' ),
-        ] );
+        ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Why weekly dashboards lose trust',
             'title' => 'Why weekly dashboards lose trust',
             'path' => 'why-weekly-dashboards-lose-trust',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Why weekly dashboards lose trust',
                 "A dashboard can be technically correct and still fail the room.\n\nThe usual problem is not chart choice. It is timing, ownership, and a quiet drift between the number on the screen and the decision people are about to make.\n\nTeams notice the drift first in small ways: the sales forecast has a different cutoff than the pipeline review, product activation is pulled from a stale export, and finance has to correct the recurring revenue number before anyone trusts the rest of the deck.",
                 $cover
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'meeting' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "### The report arrives after the question\n\nMost weekly packs describe a week that already happened. By the time managers read them, the pipeline has moved, campaigns have shifted, and support queues have changed shape.\n\nA trusted review needs a tighter loop. The dashboard should show which source changed, which metric version was used, and whether the value is inside the freshness rule agreed by the team.\n\nSignalLake keeps operating metrics close to the systems that create them, then marks each number with its source and freshness window.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Dashboard trust checks',
                 'header' => 'row',
                 'table' => [
@@ -127,7 +120,7 @@ class GlassDemo extends AbstractDemo
                     ['Action', 'Read-only slide', 'Follow-up assigned from the metric detail'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Dashboards earn trust when people can answer three questions quickly: where did this number come from, when did it change, and who can explain it?\n\nA small review ritual helps: start with stale or disputed metrics, confirm the owner, record the decision, and only then move to trend discussion. SignalLake puts those answers in the same view as the metric. That keeps weekly reviews from turning into archaeology.",
             ]],
             $this->articleHero(
@@ -137,24 +130,22 @@ class GlassDemo extends AbstractDemo
         ], $blog );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Metric ownership is a product decision',
             'title' => 'Metric ownership is a product decision',
             'path' => 'metric-ownership-is-a-product-decision',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Metric ownership is a product decision',
                 "A metric without an owner becomes a rumor with a chart.\n\nOwnership should be visible, reviewable, and boring. The best analytics teams treat definitions the way engineering teams treat interfaces: small, named, versioned, and hard to change by accident.\n\nThis is product work because every metric creates a promise to its readers. If the name, grain, or source changes without notice, the product has broken that promise even when the SQL still runs.",
                 $this->img( 'board' )
             ),
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'json'],
                 'text' => "{\n  \"metric\": \"net_revenue_retention\",\n  \"owner\": \"Revenue Operations\",\n  \"source\": \"warehouse.finance.nrr_monthly\",\n  \"grain\": \"account_month\",\n  \"freshness\": \"24h\",\n  \"approved_by\": \"Finance\",\n  \"version\": \"2026-07-01\",\n  \"change_policy\": \"approval_required\",\n  \"review_cycle\": \"monthly\"\n}",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What belongs in the metric record',
                 'cards' => [
                     ['title' => 'A named owner', 'text' => 'The person or team that can approve a definition change and explain the result in plain language.', 'file' => ['id' => $this->img( 'approval' ), 'type' => 'file']],
@@ -162,7 +153,7 @@ class GlassDemo extends AbstractDemo
                     ['title' => 'A change trail', 'text' => 'Every material definition change, visible beside the metric instead of buried in a ticket.', 'file' => ['id' => $this->img( 'changes' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Ownership rhythm',
                 'header' => 'row',
                 'table' => [
@@ -173,7 +164,7 @@ class GlassDemo extends AbstractDemo
                     ['Incident', 'Add a dated note to affected dashboards', 'Executives see why a number should be treated carefully'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "SignalLake keeps metric definitions close to the data product, not hidden in a spreadsheet tab. Teams can still move quickly, but they move with a record.\n\nThe goal is not to slow analysts down. It is to make ownership obvious enough that a reader can trust the number without opening a ticket or asking which warehouse model happened to feed the latest screenshot.",
             ]],
             $this->articleHero(
@@ -183,23 +174,21 @@ class GlassDemo extends AbstractDemo
         ], $blog );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Freshness is more than a timestamp',
             'title' => 'Freshness is more than a timestamp',
             'path' => 'freshness-is-more-than-a-timestamp',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Freshness is more than a timestamp',
                 "A timestamp tells you when a job finished. It does not tell you whether the number is safe to use.\n\nGood freshness design compares the data to the pace of the business process it describes. Hourly lead routing and monthly recurring revenue should not share the same stale-data rule.\n\nSignalLake treats freshness as a contract between the metric owner and the reader: how late the source may be, what warning should appear, and when the metric should be held back from a published review.",
                 $this->img( 'pipeline' )
             ),
-            ['id' => Utils::uid(), 'type' => 'video', 'group' => 'main', 'data' => [
+            ['type' => 'video', 'data' => [
                 'file' => ['id' => $this->videoFile(), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Freshness tiers',
                 'header' => 'row',
                 'table' => [
@@ -210,7 +199,7 @@ class GlassDemo extends AbstractDemo
                     ['Monthly reporting', '3 days', 'Show close status and expected finalization date'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "The useful question is not whether the data loaded. It is whether the data is current enough for the decision in front of the team. A good dashboard makes that answer visible before the conversation starts.",
             ]],
             $this->articleHero(
@@ -220,20 +209,18 @@ class GlassDemo extends AbstractDemo
         ], $blog );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'One revenue number for all',
             'title' => 'One revenue number for all',
             'path' => 'one-revenue-number-for-finance-and-product',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'One revenue number for all',
                 "Finance and product teams often argue because they are both right.\n\nFinance needs controlled revenue recognition. Product needs behavioral context. The work is not to pick one number, but to connect the approved number to the product signals around it.\n\nA revenue review becomes useful when the approved number stays intact and the surrounding product signals explain what changed: activation, expansion, usage depth, support risk, and account health.",
                 $this->img( 'finance' )
             ),
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'Revenue views in context',
                 'main' => true,
                 'files' => [
@@ -242,10 +229,10 @@ class GlassDemo extends AbstractDemo
                     ['id' => $this->img( 'cloud' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'file', 'group' => 'main', 'data' => [
+            ['type' => 'file', 'data' => [
                 'file' => ['id' => $this->briefFile(), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Revenue context map',
                 'header' => 'row',
                 'table' => [
@@ -256,7 +243,7 @@ class GlassDemo extends AbstractDemo
                     ['Discounting', 'Seat utilization and plan fit', 'Are discounts masking accounts that need a different package?'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "The important boundary is clear: finance owns the recognized number, while product and customer teams explain movement around it. SignalLake keeps those views linked without letting one overwrite the other.",
             ]],
             $this->articleHero(
@@ -264,8 +251,6 @@ class GlassDemo extends AbstractDemo
                 'Build a governed revenue view that finance can approve and product teams can explain.'
             ),
         ], $blog );
-
-        return $this;
     }
 
 
@@ -273,35 +258,39 @@ class GlassDemo extends AbstractDemo
      * Creates the documentation page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addDocs( PageView $home ) : static
+    protected function addDocs( PageView $home ) : void
     {
         $diagram = $this->img( 'infra' );
 
         $docs = $this->page( [
-            'lang' => 'en',
             'name' => 'Docs',
             'title' => 'SignalLake Documentation',
             'path' => 'docs',
             'type' => 'docs',
-            'status' => 1,
+            'meta' => $this->meta(
+                'SignalLake documentation for workspaces, sources, metrics, dashboards, access rules, and publishing workflows.',
+                'SignalLake documentation, analytics API, metric definitions, cloud analytics docs',
+                'SignalLake Documentation',
+                'Set up a workspace, connect sources, define governed metrics, and publish dashboards.',
+                $diagram,
+            ),
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Start with a workspace',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "A SignalLake workspace contains sources, models, metrics, dashboards, alerts, and access rules for one business unit or tenant.\n\nCreate one workspace for each reporting boundary. Most companies start with Revenue, Product, and Customer Operations. Keep the boundary close to how decisions are made: if two teams approve metrics separately, give them separate workspaces and share only the metrics they both need.\n\nUse short workspace keys because they appear in API paths, export names, and audit logs.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'bash'],
                 'text' => "curl https://api.signallake.test/v1/workspaces \\\n  -H \"Authorization: Bearer sk_test\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"key\":\"revenue\",\"name\":\"Revenue\",\"region\":\"eu-central-1\",\"timezone\":\"Europe/Berlin\"}'",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Workspace settings',
                 'header' => 'row',
                 'table' => [
@@ -312,24 +301,24 @@ class GlassDemo extends AbstractDemo
                     ['retention', '90 days for launch', 'Limits early storage while definitions settle'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Examples',
                 'cards' => [
                     ['title' => 'Metric contract example', 'text' => "Define ownership, source, grain, freshness, approval, and review policy in one record. Use this when a number is reused across dashboards or reported outside the team.\n\n[Open metric contract example](/docs/metric-contract-example)", 'file' => ['id' => $this->img( 'contract' ), 'type' => 'file']],
                     ['title' => 'Dashboard publish example', 'text' => "Publish a governed dashboard for a review cycle without copying the underlying data. Use this when a live page should stay stable for a named audience.\n\n[Open dashboard publish example](/docs/dashboard-publish-example)", 'file' => ['id' => $this->img( 'data' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Connect sources',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $diagram, 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "SignalLake reads from warehouses, application databases, event streams, spreadsheets, and billing systems.\n\nEach source has an owner, a refresh policy, and a failure rule. The platform records those details so dashboards can show whether a number is ready for use.\n\nFor a first rollout, connect the system of record before enrichment sources. A revenue workspace usually starts with billing, CRM, and warehouse tables, then adds product events once the approved revenue number is stable.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Source policy examples',
                 'header' => 'row',
                 'table' => [
@@ -340,11 +329,11 @@ class GlassDemo extends AbstractDemo
                     ['Spreadsheet upload', 'Manual with owner approval', 'Mark draft until reviewed'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Define metrics',
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Metric fields',
                 'header' => 'row',
                 'table' => [
@@ -358,55 +347,50 @@ class GlassDemo extends AbstractDemo
                     ['audience', 'Where the metric may be published', 'Executive review, board packet'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'sql'],
                 'text' => "select\n  account_id,\n  month,\n  recurring_revenue,\n  expansion_revenue,\n  contraction_revenue,\n  churned_revenue\nfrom warehouse.finance.account_revenue\nwhere month >= date_trunc('month', current_date) - interval '12 months'\n  and recognition_status = 'approved';",
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Publish safely',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Publishing a dashboard does not copy data into a presentation layer. SignalLake keeps the dashboard connected to governed metrics, then applies permissions when a reader opens the page.\n\nUse scheduled reviews for board packs and live links for operating reviews. Before publishing, check that every visible metric has an owner, an approved source, a freshness policy, and a reader-facing stale-state message.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'file', 'group' => 'main', 'data' => [
+            ['type' => 'file', 'data' => [
                 'file' => ['id' => $this->briefFile(), 'type' => 'file'],
             ]],
-        ], $home, [$diagram], [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'SignalLake documentation for workspaces, sources, metrics, dashboards, access rules, and publishing workflows.',
-                'keywords' => 'SignalLake documentation, analytics API, metric definitions, cloud analytics docs',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'SignalLake Documentation',
-                'description' => 'Set up a workspace, connect sources, define governed metrics, and publish dashboards.',
-                'file' => ['id' => $diagram, 'type' => 'file'],
-            ], 'meta' ),
-        ] );
+        ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Metric contract example',
             'title' => 'Metric Contract Example | SignalLake',
             'path' => 'docs/metric-contract-example',
             'type' => 'docs',
-            'status' => 1,
+            'meta' => $this->meta(
+                'A concrete SignalLake metric contract example covering owner, source, grain, freshness, and approval state.',
+                'metric contract example, analytics governance, SignalLake docs',
+                'Metric Contract Example | SignalLake',
+                'Use one record to keep a metric definition, owner, source, grain, freshness, and approval state together.',
+                $this->img( 'contract' ),
+            ),
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Example contract',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "A metric contract keeps the business definition, source, owner, and approval state together. Use this shape for numbers that appear in operating reviews or board reporting.\n\nStart with the metric key and owner, then add the smallest amount of policy needed to make the number durable: source, grain, freshness, approval, and change rules. More detail can be added later, but those fields should be present before a dashboard depends on the metric.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'json'],
                 'text' => "{\n  \"key\": \"net_revenue_retention\",\n  \"label\": \"Net revenue retention\",\n  \"description\": \"Recurring revenue retained from existing accounts after expansion, contraction, and churn.\",\n  \"owner\": \"Revenue Operations\",\n  \"source\": \"warehouse.finance.account_revenue\",\n  \"grain\": \"account_month\",\n  \"freshness\": \"24h\",\n  \"format\": \"percent\",\n  \"direction\": \"higher_is_better\",\n  \"approval\": {\n    \"state\": \"approved\",\n    \"by\": \"Finance\",\n    \"since\": \"2026-07-01\"\n  },\n  \"policy\": {\n    \"change\": \"finance_approval_required\",\n    \"review\": \"monthly\",\n    \"publish_to\": [\"executive-review\", \"board-packet\"]\n  }\n}",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Contract checklist',
                 'header' => 'row',
                 'table' => [
@@ -419,47 +403,42 @@ class GlassDemo extends AbstractDemo
                     ['description', 'Explains the number without requiring SQL knowledge', 'Metric Owner'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'contract' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "### Review before publishing\n\nBefore a contract becomes active, SignalLake checks that the owner, source, grain, and freshness policy are present. The approval state then follows the metric into every dashboard that uses it.\n\nIf the contract changes later, readers see the active version beside the metric. That makes definition updates visible without turning every dashboard into a change log.",
             ]],
-        ], $docs, [], [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'A concrete SignalLake metric contract example covering owner, source, grain, freshness, and approval state.',
-                'keywords' => 'metric contract example, analytics governance, SignalLake docs',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Metric Contract Example | SignalLake',
-                'description' => 'Use one record to keep a metric definition, owner, source, grain, freshness, and approval state together.',
-                'file' => ['id' => $this->img( 'contract' ), 'type' => 'file'],
-            ], 'meta' ),
-        ] );
+        ], $docs );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Dashboard publish example',
             'title' => 'Dashboard Publish Example | SignalLake',
             'path' => 'docs/dashboard-publish-example',
             'type' => 'docs',
-            'status' => 1,
+            'meta' => $this->meta(
+                'A SignalLake dashboard publishing example for sharing governed metrics with an executive review audience.',
+                'dashboard publishing example, governed dashboard, SignalLake docs',
+                'Dashboard Publish Example | SignalLake',
+                'Publish a stable review dashboard while keeping metrics connected to governed live data.',
+                $this->img( 'control' ),
+            ),
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Example publish flow',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Publishing gives a review group a stable dashboard URL while the metrics remain connected to their governed sources. Readers see the same approved definitions without receiving a copied data extract.\n\nA publish action records the target audience, the metric set, the refresh rule, and the stale-data behavior. Editors can keep working on draft changes while the published view remains tied to the approved version.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => ['value' => 'bash'],
                 'text' => "curl https://api.signallake.test/v1/dashboards/revenue-weekly/publish \\\n  -H \"Authorization: Bearer sk_test\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"audience\":\"executive-review\",\"metric_set\":\"revenue-v3\",\"refresh\":\"hourly\",\"stale\":\"warn\",\"exports\":\"disabled\"}'",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Publish decisions',
                 'header' => 'row',
                 'table' => [
@@ -472,25 +451,13 @@ class GlassDemo extends AbstractDemo
                     ['lock', 'metric definitions', 'Lets editors revise layout without changing approved numbers'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'control' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "### Publish the view, not a copy\n\nA published dashboard still reads from the approved metric set. If a source becomes stale or a definition changes, SignalLake marks the issue on the review page instead of hiding it in an exported deck.\n\nThat distinction matters during weekly reviews. The audience gets a stable page, while editors keep the ability to prepare the next review cycle without overwriting the current one.",
             ]],
-        ], $docs, [], [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'A SignalLake dashboard publishing example for sharing governed metrics with an executive review audience.',
-                'keywords' => 'dashboard publishing example, governed dashboard, SignalLake docs',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Dashboard Publish Example | SignalLake',
-                'description' => 'Publish a stable review dashboard while keeping metrics connected to governed live data.',
-                'file' => ['id' => $this->img( 'control' ), 'type' => 'file'],
-            ], 'meta' ),
-        ] );
-
-        return $this;
+        ], $docs );
     }
 
 
@@ -503,7 +470,7 @@ class GlassDemo extends AbstractDemo
      */
     protected function articleHero( string $title, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => $title,
             'subtitle' => 'SignalLake in practice',
             'text' => $text,
@@ -555,17 +522,6 @@ class GlassDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary shared demo image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'data' );
-    }
-
-
-    /**
      * Creates the home page and returns it.
      *
      * @param string $blogId Blog page ID referenced by listing elements
@@ -582,7 +538,7 @@ class GlassDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'SignalLake Analytics Cloud',
                 'subtitle' => 'Live metrics for operating teams',
                 'text' => 'SignalLake gives revenue, product, and finance teams one governed place to read the numbers that shape the week.',
@@ -598,7 +554,7 @@ class GlassDemo extends AbstractDemo
                     ['id' => $this->img( 'finance' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What SignalLake keeps in order',
                 'cards' => [
                     ['title' => 'Metric contracts', 'text' => 'Every key number has an owner, source, grain, freshness rule, and approval state.', 'file' => ['id' => $this->img( 'contract' ), 'type' => 'file']],
@@ -606,13 +562,13 @@ class GlassDemo extends AbstractDemo
                     ['title' => 'Private workspaces', 'text' => 'Separate tenants, roles, and retention settings for teams that should share context without sharing every row.', 'file' => ['id' => $this->img( 'security' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'pipeline' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## From source data to board-ready numbers\n\nSignalLake connects warehouses, billing tools, product events, and support systems. Each source is monitored for freshness and attached to the metrics that depend on it.\n\nWhen a number changes, readers can see the source, owner, and last approved definition without leaving the dashboard.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Operating signals covered',
                 'header' => 'row',
                 'table' => [
@@ -623,7 +579,7 @@ class GlassDemo extends AbstractDemo
                     ['Marketing', 'Pipeline source, campaign payback, cohort quality', 'Demand Gen, Finance'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Used by teams that cannot afford a second version of the truth',
                 'items' => [
                     ['name' => 'Marta Weiss', 'role' => 'VP Revenue Operations, Northbank', 'text' => 'SignalLake moved our weekly review away from reconciliation and back to decisions. The metric owner and source trail are visible before anyone asks.'],
@@ -631,7 +587,7 @@ class GlassDemo extends AbstractDemo
                     ['name' => 'Rina Okafor', 'role' => 'Head of Analytics, Modebridge', 'text' => 'The interface is calm, but the governance underneath is strict. That is exactly what our analysts needed.'],
                 ],
             ]],
-            ['id' => 'pricing', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'pricing', 'type' => 'pricing', 'data' => [
                 'title' => 'Plans for real operating teams',
                 'text' => 'Start with governed dashboards. Add private workspaces, longer retention, and dedicated controls as the rollout grows.',
                 'items' => [
@@ -669,14 +625,14 @@ class GlassDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From Field Notes',
                 'layout' => 'cards',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $blogId, 'label' => 'Field Notes'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions teams ask before rollout',
                 'items' => [
                     ['title' => 'Does SignalLake replace our warehouse?', 'text' => 'No. SignalLake sits above the systems you already trust. It governs definitions, dashboards, access, alerts, and review workflows.'],
@@ -685,26 +641,22 @@ class GlassDemo extends AbstractDemo
                     ['title' => 'Can we export reports for board meetings?', 'text' => 'Yes. Teams can publish live links or scheduled PDF snapshots while preserving the underlying source and freshness record.'],
                 ],
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'See SignalLake with your own metrics',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'footer', 'data' => ['level' => 2, 'title' => 'SignalLake']],
+            ['type' => 'heading', 'group' => 'footer', 'data' => ['level' => 2, 'title' => 'SignalLake']],
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'SignalLake Analytics Cloud gives revenue, product, and finance teams governed dashboards, metric ownership, and live operating reports.',
-                'keywords' => 'analytics cloud, governed metrics, revenue dashboards, product analytics, business intelligence',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'SignalLake Analytics Cloud',
-                'description' => 'Live, governed metrics for teams that run weekly operating reviews.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'SignalLake Analytics Cloud gives revenue, product, and finance teams governed dashboards, metric ownership, and live operating reports.',
+            'analytics cloud, governed metrics, revenue dashboards, product analytics, business intelligence',
+            'SignalLake Analytics Cloud',
+            'Live, governed metrics for teams that run weekly operating reviews.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'SignalLake Analytics Cloud', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'SignalLake Analytics Cloud', $config, $meta, $content );
     }
 
 
@@ -715,9 +667,7 @@ class GlassDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" role="img" aria-labelledby="title desc">
   <title id="title">SignalLake logo</title>
   <desc id="desc">SignalLake wordmark with a glassy lake signal symbol</desc>
@@ -752,15 +702,12 @@ class GlassDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'signallake-logo.svg',
-                'SignalLake logo',
-                'SignalLake wordmark with a glassy lake signal symbol',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'signallake-logo.svg',
+            'SignalLake logo',
+            'SignalLake wordmark with a glassy lake signal symbol',
+        );
     }
 
 
@@ -770,21 +717,19 @@ SVG;
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page to append to
-     * @param array<int, string> $fileIds Additional file IDs to attach
-     * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
      * @return PageView Created page
      */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
 
         $footer = [
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'footer', 'data' => ['level' => 2, 'title' => 'SignalLake']],
+            ['type' => 'heading', 'group' => 'footer', 'data' => ['level' => 2, 'title' => 'SignalLake']],
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'SignalLake, analytics cloud, governed metrics, business intelligence', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 
@@ -797,8 +742,8 @@ SVG;
 
         $home = $this->home( $blogId );
 
-        $this->addDocs( $home )
-            ->addBlog( $home, $blogId );
+        $this->addDocs( $home );
+        $this->addBlog( $home, $blogId );
     }
 
 

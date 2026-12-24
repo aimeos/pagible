@@ -7,9 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -24,6 +22,12 @@ class BloomDemo extends AbstractDemo
         'weddings' => 'Wedding and event flowers in Hamburg: bridal bouquets, table arrangements and ceremony decoration from Fern & Peony, planned with you from the first sketch.',
         'visit' => 'Visit Fern & Peony on Bahrenfelder Straße in Hamburg-Ottensen: opening hours, directions and the story behind our flower shop.',
     ];
+
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'garden';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Fern & Peony, florist Hamburg, flower delivery, bouquets, wedding flowers, house plants';
 
     /** Curated Unsplash photos used by the florist demo */
     protected const PHOTOS = [
@@ -58,10 +62,6 @@ class BloomDemo extends AbstractDemo
         'garden' => ['photo-1487530811176-3780de880c2d', 'Garden roses', [
             'en' => 'Lush pink garden roses and greenery in a large arrangement',
             'de' => 'Üppige rosa Gartenrosen und Grün in einem großen Arrangement',
-        ], 'height' => 1500],
-        'heart' => ['photo-1526047932273-341f2a7631f9', 'Red rose', [
-            'en' => 'Single red rose on a soft background',
-            'de' => 'Einzelne rote Rose vor weichem Hintergrund',
         ], 'height' => 1500],
         'hydrangea' => ['photo-1471696035578-3d8c78d99684', 'Hydrangeas', [
             'en' => 'Bouquet of blue and violet hydrangeas',
@@ -99,10 +99,6 @@ class BloomDemo extends AbstractDemo
             'en' => 'Bouquet of deep red roses',
             'de' => 'Strauß aus tiefroten Rosen',
         ], 'height' => 2174],
-        'roses' => ['photo-1591886960571-74d43a9d4166', 'Pink roses', [
-            'en' => 'Bunch of pastel pink roses',
-            'de' => 'Bund pastellrosa Rosen',
-        ], 'height' => 2247],
         'shop' => ['photo-1487070183336-b863922373d4', 'Florist at work', [
             'en' => 'Florist arranging a bouquet at the workbench of a flower shop',
             'de' => 'Floristin bindet einen Strauß an der Werkbank eines Blumenladens',
@@ -127,10 +123,6 @@ class BloomDemo extends AbstractDemo
             'en' => 'Festive table with low flower arrangements and candles',
             'de' => 'Festlich gedeckter Tisch mit flachen Blumengestecken und Kerzen',
         ], 'height' => 2250],
-        'tulip' => ['photo-1520763185298-1b434c919102', 'Pink tulip', [
-            'en' => 'Close-up of a single pink tulip',
-            'de' => 'Nahaufnahme einer einzelnen rosa Tulpe',
-        ], 'height' => 844],
         'tulips' => ['photo-1561181286-d3fee7d55364', 'Tulips', [
             'en' => 'Bunch of colourful spring tulips',
             'de' => 'Bund bunter Frühlingstulpen',
@@ -138,26 +130,21 @@ class BloomDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
      * Creates the shop page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addShop( PageView $home ) : static
+    protected function addShop( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Shop',
             'title' => 'Order Flowers Online in Hamburg | Bouquets & Plants | Fern & Peony',
             'path' => 'shop',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Fresh from the *workbench* to your door',
                 'subtitle' => 'Order flowers',
                 'text' => 'Every bouquet is tied by hand on the day it leaves our shop. Order before 1 pm and we deliver anywhere in Hamburg the same afternoon.',
@@ -167,7 +154,7 @@ class BloomDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'kraft' ), 'type' => 'file']],
             ]],
-            ['id' => 'offers', 'type' => 'bloom::offers', 'group' => 'main', 'data' => [
+            ['id' => 'offers', 'type' => 'bloom::offers', 'data' => [
                 'subtitle' => 'This week',
                 'title' => 'Seasonal *bouquets*',
                 'text' => 'Our florists choose the freshest stems from the Hamburg flower market every Tuesday and Friday. Prices include a vase-ready wrap and a handwritten card.',
@@ -175,7 +162,7 @@ class BloomDemo extends AbstractDemo
                 'currency' => 'EUR',
                 'items' => $this->bouquets(),
             ]],
-            ['id' => 'plants', 'type' => 'bloom::offers', 'group' => 'main', 'data' => [
+            ['id' => 'plants', 'type' => 'bloom::offers', 'data' => [
                 'subtitle' => 'Plants & gifts',
                 'title' => 'Green that *stays*',
                 'layout' => 'grid',
@@ -187,7 +174,7 @@ class BloomDemo extends AbstractDemo
                     ['file' => ['id' => $this->img( 'soil' ), 'type' => 'file'], 'name' => 'Repotting service', 'text' => 'Bring your plant, we repot it in fresh soil while you shop.', 'price' => 8, 'unit' => 'per plant, pot extra', 'button' => 'Ask us'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Delivery in Hamburg',
                 'header' => 'row',
                 'table' => [
@@ -199,7 +186,7 @@ class BloomDemo extends AbstractDemo
                     ['Pick-up in our shop', 'From 2 hours after ordering', 'Free'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Ordering and delivery',
                 'items' => [
                     ['title' => 'Can I choose the flowers myself?', 'text' => 'Of course. Call us or write which colours and flowers you like and your budget, and we tie a bouquet just for you from €35.'],
@@ -208,8 +195,6 @@ class BloomDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -217,19 +202,15 @@ class BloomDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit us',
             'title' => 'Visit Fern & Peony | Flower Shop in Hamburg-Ottensen',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A small shop *full* of flowers',
                 'subtitle' => 'Our story',
                 'text' => 'Lena Hartmann opened Fern & Peony in a former bicycle shop in Ottensen in 2016. Today, five florists tie bouquets at the big oak workbench in the middle of the room, and the coffee is always on.',
@@ -238,7 +219,7 @@ class BloomDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'shop' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Fern & Peony in numbers',
                 'layout' => 'figures',
                 'cards' => [
@@ -248,19 +229,19 @@ class BloomDemo extends AbstractDemo
                     ['title' => '0', 'text' => 'Plastic wrap or floral foam'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'buckets' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Seasonal, local, without foam\n\nWe buy at the Hamburg flower market twice a week and from three growers in the Vierlande, so most of our stems travel less than 40 kilometres.\n\n- Tulips and ranunculus from February\n- Peonies and garden roses from May\n- Dahlias and sunflowers until October\n- Dried flowers and amaryllis in winter",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'jar' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Workshops at our oak table\n\nOnce a month, we invite you to tie your own seasonal bouquet or wreath with us. Two hours, all flowers and a glass of crémant included, for €65 per person.\n\nAsk in the shop or call us for the next dates.",
             ]],
-            ['id' => 'map', 'type' => 'map', 'group' => 'main', 'data' => [
+            ['id' => 'map', 'type' => 'map', 'data' => [
                 'title' => 'Find our shop',
                 'text' => "**Fern & Peony**\nBahrenfelder Straße 142 · 22765 Hamburg-Ottensen\nTwo minutes from Altona station, bicycle racks in front of the shop.\n\n**Call**\n[+49 40 555 38 20](tel:+49405553820)",
                 'location' => [
@@ -271,8 +252,6 @@ class BloomDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -280,19 +259,15 @@ class BloomDemo extends AbstractDemo
      * Creates the weddings page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWeddings( PageView $home ) : static
+    protected function addWeddings( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Weddings & events',
             'title' => 'Wedding Flowers in Hamburg | Bridal Bouquets & Decoration | Fern & Peony',
             'path' => 'weddings',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Flowers for your *most beautiful* day',
                 'subtitle' => 'Weddings & events',
                 'text' => 'From the bridal bouquet to the last table arrangement: we plan your flowers with you, deliver and decorate on the day and collect everything afterwards.',
@@ -302,7 +277,7 @@ class BloomDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'bridal' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'From first sketch to last petal',
                 'layout' => 'horizontal',
                 'items' => [
@@ -312,7 +287,7 @@ class BloomDemo extends AbstractDemo
                     ['label' => 'The day', 'title' => 'Fresh at the venue', 'text' => 'We deliver, decorate the ceremony and tables and collect the vases the next day.'],
                 ],
             ]],
-            ['id' => 'packages', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'packages', 'type' => 'pricing', 'data' => [
                 'title' => 'Wedding flower packages',
                 'text' => 'Starting prices including consultation, delivery and decoration in Hamburg. Every package is adapted to your colours and season.',
                 'items' => [
@@ -347,14 +322,14 @@ class BloomDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'From our couples',
                 'items' => [
                     ['name' => 'Jana & Ole', 'role' => 'Wedding at Gut Kaden', 'text' => 'Lena understood exactly what we meant by "wild but not messy". The peonies were still beautiful three days later.'],
                     ['name' => 'Merve & Tim', 'role' => 'Civil ceremony in Altona', 'text' => 'Small budget, big effect. The bouquet looked like it had been picked in a summer garden that morning.'],
                 ],
             ]],
-            ['id' => 'inquiry', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'inquiry', 'type' => 'contact', 'data' => [
                 'title' => 'Request a consultation',
                 'description' => 'Tell us about your day. We reply within two working days with a few dates for a first meeting.',
                 'inputs' => [
@@ -367,7 +342,7 @@ class BloomDemo extends AbstractDemo
                     ['field' => 'Colours and ideas', 'required' => false, 'input' => 'textarea'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Still collecting *ideas*?',
                 'text' => 'Visit us in the shop. We show you what is in season and which flowers will last through a long summer day.',
                 'buttons' => [
@@ -376,8 +351,6 @@ class BloomDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -414,17 +387,6 @@ class BloomDemo extends AbstractDemo
             ['title' => 'Weddings', 'text' => "- [Flower packages](/weddings#packages)\n- [Request a consultation](/weddings#inquiry)\n- [+49 40 555 38 20](tel:+49405553820)"],
             ['title' => 'Shop & workshop', 'text' => "Bahrenfelder Straße 142\n22765 Hamburg · Ottensen\n\nhello@fern-peony.example"],
         ]] );
-    }
-
-
-    /**
-     * Returns the ID of the primary florist image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'garden' );
     }
 
 
@@ -472,7 +434,7 @@ class BloomDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Flowers that tell your *story*',
                 'subtitle' => 'Florist in Hamburg-Ottensen',
                 'text' => 'Hand-tied bouquets from seasonal stems, plants for every windowsill and wedding flowers planned with love. Delivered across Hamburg the same day.',
@@ -483,7 +445,7 @@ class BloomDemo extends AbstractDemo
                 'background' => ['id' => $this->img( 'storefront' ), 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => Utils::uid(), 'type' => 'bloom::offers', 'group' => 'main', 'data' => [
+            ['type' => 'bloom::offers', 'data' => [
                 'subtitle' => 'Offers of the week',
                 'title' => 'Fresh from the *market*',
                 'text' => 'Hand-picked by our florists, while stocks last.',
@@ -491,7 +453,7 @@ class BloomDemo extends AbstractDemo
                 'currency' => 'EUR',
                 'items' => array_slice( $this->bouquets(), 0, 5 ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Flowers for every moment',
                 'cards' => [
                     ['title' => 'Bouquets', 'text' => 'Tied by hand every morning from the freshest seasonal stems.', 'url' => '/shop#offers', 'file' => ['id' => $this->img( 'market' ), 'type' => 'file']],
@@ -499,13 +461,13 @@ class BloomDemo extends AbstractDemo
                     ['title' => 'Plants', 'text' => 'Easy-care house plants and the advice to keep them happy for years.', 'url' => '/shop#plants', 'file' => ['id' => $this->img( 'plant' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'shop' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Tied by hand, wrapped without plastic\n\nEvery bouquet is made to order at the oak workbench in our shop. We wrap in recycled paper, never use floral foam and compost every leftover stem.\n\n- Seasonal flowers from Hamburg and the Vierlande\n- Handwritten card with every order\n- Seven-day freshness promise",
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Kind words',
                 'items' => [
                     ['name' => 'Sophie K.', 'role' => 'Birthday bouquet for her mother', 'text' => 'Ordered at eleven, delivered at three, and my mother sent me a photo of the peonies every day for a week.'],
@@ -513,7 +475,7 @@ class BloomDemo extends AbstractDemo
                     ['name' => 'Malte R.', 'role' => 'Weekly flowers for his café', 'text' => 'Every Friday a new arrangement for the counter. Our guests ask about the flowers more than about the cake.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Frequently asked questions',
                 'items' => [
                     ['title' => 'Do you deliver on the same day?', 'text' => 'Yes. Orders placed by 1 pm Monday to Friday and by 11 am on Saturday are delivered across Hamburg the same day.'],
@@ -522,7 +484,7 @@ class BloomDemo extends AbstractDemo
                     ['title' => 'Can I subscribe to weekly flowers?', 'text' => 'Homes and offices receive a fresh bouquet every week or every second week from €29 per delivery, cancellable at any time.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Make someone *smile* today',
                 'text' => 'Order before 1 pm and your bouquet arrives in Hamburg this afternoon, tied by hand and with a handwritten card.',
                 'buttons' => [
@@ -530,52 +492,18 @@ class BloomDemo extends AbstractDemo
                     ['label' => 'Call +49 40 555 38 20', 'url' => 'tel:+49405553820'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Fern & Peony is a florist in Hamburg-Ottensen with hand-tied seasonal bouquets, house plants, wedding flowers and same-day delivery across Hamburg.',
-                'keywords' => 'Fern & Peony, florist Hamburg, flower delivery Hamburg, bouquets, wedding flowers, Blumenladen Ottensen',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Fern & Peony | Florist in Hamburg',
-                'description' => 'Hand-tied seasonal bouquets, plants and wedding flowers, delivered across Hamburg the same day.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Fern & Peony is a florist in Hamburg-Ottensen with hand-tied seasonal bouquets, house plants, wedding flowers and same-day delivery across Hamburg.',
+            'Fern & Peony, florist Hamburg, flower delivery Hamburg, bouquets, wedding flowers, Blumenladen Ottensen',
+            'Fern & Peony | Florist in Hamburg',
+            'Hand-tied seasonal bouquets, plants and wedding flowers, delivered across Hamburg the same day.',
+            $fileId,
+        );
 
-        $node = new Page( ['source' => 'en'] );
-        $node->save();
-
-        $page = $node->variants()->create( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Fern & Peony | Florist & Flower Delivery in Hamburg',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
-        $data = [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Fern & Peony | Florist & Flower Delivery in Hamburg',
-            'path' => '',
-            'tag' => 'root',
-            'domain' => '',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-        ];
-
-        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
+        return $this->saveRoot( 'Fern & Peony | Florist & Flower Delivery in Hamburg', $config, $meta, $content, 1 );
     }
 
 
@@ -586,9 +514,7 @@ class BloomDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" role="img" aria-labelledby="title desc">
   <title id="title">Fern &amp; Peony logo</title>
   <desc id="desc">Fern &amp; Peony serif wordmark beside a round peony bloom with a fern frond</desc>
@@ -606,36 +532,12 @@ class BloomDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'fern-peony-logo.svg',
-                'Fern & Peony logo',
-                'Fern & Peony serif wordmark beside a round peony bloom with a fern frond',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Bloom demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Fern & Peony, florist Hamburg, flower delivery, bouquets, wedding flowers, house plants' );
+        return $this->svgFile(
+            $svg,
+            'fern-peony-logo.svg',
+            'Fern & Peony logo',
+            'Fern & Peony serif wordmark beside a round peony bloom with a fern frond',
+        );
     }
 
 
@@ -646,9 +548,9 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addShop( $home )
-            ->addWeddings( $home )
-            ->addVisit( $home );
+        $this->addShop( $home );
+        $this->addWeddings( $home );
+        $this->addVisit( $home );
     }
 
 

@@ -7,9 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -25,6 +23,12 @@ class AxisDemo extends AbstractDemo
         'services' => 'Architecture, interior design, renovation and feasibility studies by Lenz Halvorsen Architects: how we work, what it costs and how long it takes.',
         'contact' => 'Visit Lenz Halvorsen Architects on Sandtorkai in Hamburg or tell us about your project: we reply within two working days.',
     ];
+
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'dusk';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Lenz Halvorsen, architects Hamburg, architecture, interior design, renovation';
 
     /** Curated Unsplash photos used by the architecture studio demo */
     protected const PHOTOS = [
@@ -111,26 +115,21 @@ class AxisDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Lenz Halvorsen Architects in Hamburg',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Tell us about the *site*',
                 'subtitle' => 'Contact',
                 'text' => 'A plot, an old building or just an idea: send us a few lines and photos. Clara or Jonas reply within two working days and suggest a first meeting on site.',
@@ -140,7 +139,7 @@ class AxisDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'office' ), 'type' => 'file']],
             ]],
-            ['id' => 'map', 'type' => 'map', 'group' => 'main', 'data' => [
+            ['id' => 'map', 'type' => 'map', 'data' => [
                 'title' => 'Visit the studio',
                 'text' => "**Lenz Halvorsen Architects**\nSandtorkai 41 · 20457 Hamburg\nThird floor of the former warehouse, five minutes from U3 Baumwall.\n\n**Call**\n[+49 40 555 18 60](tel:+49405551860)",
                 'location' => [
@@ -150,7 +149,7 @@ class AxisDemo extends AbstractDemo
                 ],
                 'button' => 'Open in OpenStreetMap',
             ]],
-            ['id' => 'enquiry', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'enquiry', 'type' => 'contact', 'data' => [
                 'title' => 'Start a project',
                 'description' => 'The more we know about the site, the brief and your timeline, the better our first meeting gets. All details are optional except your name and email.',
                 'inputs' => [
@@ -164,8 +163,6 @@ class AxisDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -174,20 +171,16 @@ class AxisDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $projectsId Pre-assigned ID of the projects page
-     * @return static Same object for fluent calls
      */
-    protected function addProjects( PageView $home, string $projectsId ) : static
+    protected function addProjects( PageView $home, string $projectsId ) : void
     {
         $projects = $this->page( [
             'id' => $projectsId,
-            'lang' => 'en',
             'name' => 'Projects',
             'title' => 'Projects | Lenz Halvorsen Architects Hamburg',
             'path' => 'projects',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => 'work', 'type' => 'axis::projects', 'group' => 'main', 'data' => [
+            ['id' => 'work', 'type' => 'axis::projects', 'data' => [
                 'subtitle' => 'Projects 2008–2026',
                 'title' => 'Selected work',
                 'text' => 'Houses, apartment buildings, workplaces and public buildings in Hamburg, northern Germany and beyond. Each one started with a walk across the site.',
@@ -197,7 +190,7 @@ class AxisDemo extends AbstractDemo
                 'order' => '-year',
                 'limit' => 8,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'A site, a brief, *a question*?',
                 'text' => 'Every project starts with a conversation. Tell us what you have in mind and we suggest a first meeting on site.',
                 'buttons' => [
@@ -210,8 +203,6 @@ class AxisDemo extends AbstractDemo
         foreach( $this->projects() as $slug => $project ) {
             $this->project( $slug, $project, $projects );
         }
-
-        return $this;
     }
 
 
@@ -219,19 +210,15 @@ class AxisDemo extends AbstractDemo
      * Creates the services page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Architecture, Interiors & Renovation | Lenz Halvorsen Architects',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'From the first line to the *last detail*',
                 'subtitle' => 'Services',
                 'text' => 'We plan new buildings, renovations and interiors through all nine work stages of the German fee scale HOAI, or take on single stages when you already have a team.',
@@ -241,7 +228,7 @@ class AxisDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'drawing' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How a project unfolds',
                 'layout' => 'horizontal',
                 'items' => [
@@ -251,7 +238,7 @@ class AxisDemo extends AbstractDemo
                     ['label' => 'Stages 8–9', 'title' => 'Site and handover', 'text' => 'We manage the site, control costs and quality and hand over a building with complete documentation.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What we do',
                 'cards' => [
                     ['title' => 'New buildings', 'text' => 'Houses, apartment buildings, offices and schools, designed for their place and built to last.', 'file' => ['id' => $this->img( 'wood' ), 'type' => 'file']],
@@ -260,7 +247,7 @@ class AxisDemo extends AbstractDemo
                     ['title' => 'Studies and competitions', 'text' => 'Feasibility studies for plots and buildings, competition entries for public clients.', 'file' => ['id' => $this->img( 'drawing' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => 'fees', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'fees', 'type' => 'pricing', 'data' => [
                 'title' => 'Fees',
                 'text' => 'Our fees follow the German fee scale HOAI. Smaller assignments are charged at a fixed price agreed before we start.',
                 'items' => [
@@ -292,7 +279,7 @@ class AxisDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions about working with us',
                 'items' => [
                     ['title' => 'How long does it take to build a house?', 'text' => 'Plan around 9 months for design and permit and 12 to 15 months on site. A feasibility study before buying a plot takes four weeks.'],
@@ -301,7 +288,7 @@ class AxisDemo extends AbstractDemo
                     ['title' => 'How do you keep costs under control?', 'text' => 'We estimate costs at every stage, compare them with your budget and only move on when you approve them.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Let\'s walk *the site* together',
                 'text' => 'The first meeting on site is free of charge and without obligation.',
                 'buttons' => [
@@ -310,8 +297,6 @@ class AxisDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -319,19 +304,15 @@ class AxisDemo extends AbstractDemo
      * Creates the studio page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStudio( PageView $home ) : static
+    protected function addStudio( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Studio',
             'title' => 'About the Studio | Lenz Halvorsen Architects Hamburg',
             'path' => 'studio',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Twenty-two people, one *long table*',
                 'subtitle' => 'Studio',
                 'text' => 'Clara Lenz and Jonas Halvorsen founded the studio in 2006 in a former coffee warehouse on Sandtorkai. Today architects, interior designers and model builders work here side by side.',
@@ -341,13 +322,13 @@ class AxisDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'workspace' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'team' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Three things we believe in\n\nGood buildings come from listening, not from a signature style. That is why our houses look different from each other but share the same care.\n\n- Build less, but better\n- Use materials that age with dignity\n- Design for the people who use a building, not for photos",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'The studio in numbers',
                 'layout' => 'figures',
                 'cards' => [
@@ -357,7 +338,7 @@ class AxisDemo extends AbstractDemo
                     ['title' => '14', 'text' => 'Architecture awards and recognitions'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Milestones',
                 'items' => [
                     ['label' => '2006', 'title' => 'Two desks on Sandtorkai', 'text' => 'Clara Lenz and Jonas Halvorsen open the studio after ten years in Copenhagen and Basel.'],
@@ -367,7 +348,7 @@ class AxisDemo extends AbstractDemo
                     ['label' => '2026', 'title' => 'Twenty years', 'text' => 'With the Altona library under construction, the studio celebrates its anniversary.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Clients about working with us',
                 'items' => [
                     ['name' => 'Henrike Sauer', 'role' => 'Head of the Altona public library', 'text' => 'They asked readers, librarians and the cleaning staff what a library needs. You can feel that in every corner of the design.'],
@@ -375,8 +356,6 @@ class AxisDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -393,17 +372,6 @@ class AxisDemo extends AbstractDemo
             ['title' => 'Services', 'text' => "- [New buildings](/services)\n- [Fees](/services#fees)\n- [Start a project](/contact#enquiry)"],
             ['title' => 'Follow', 'text' => "- [Instagram](https://www.instagram.com/)\n- [LinkedIn](https://www.linkedin.com/)\n- [Jobs](mailto:jobs@lenz-halvorsen.example)"],
         ]] );
-    }
-
-
-    /**
-     * Returns the ID of the primary architecture image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'dusk' );
     }
 
 
@@ -448,7 +416,7 @@ class AxisDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Buildings that *grow better* with age',
                 'subtitle' => 'Architecture & interiors, Hamburg',
                 'text' => 'We design houses, apartment buildings, workplaces and public buildings from timber, brick and concrete: calm, precise and made for the people who use them every day.',
@@ -458,7 +426,7 @@ class AxisDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'dusk' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'axis::projects', 'group' => 'main', 'data' => [
+            ['type' => 'axis::projects', 'data' => [
                 'subtitle' => 'Recent work',
                 'title' => 'Selected projects',
                 'text' => 'A house above the Elbe, a library for Altona and an office that turns a 1960s block inside out.',
@@ -467,7 +435,7 @@ class AxisDemo extends AbstractDemo
                 'order' => '_lft',
                 'limit' => 4,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What we do',
                 'cards' => [
                     ['title' => 'Architecture', 'text' => 'New buildings from the first sketch to the handover of the keys.', 'url' => '/services', 'file' => ['id' => $this->img( 'wood' ), 'type' => 'file']],
@@ -476,13 +444,13 @@ class AxisDemo extends AbstractDemo
                     ['title' => 'Studies', 'text' => 'Find out what a plot or building allows before you commit.', 'url' => '/services#fees', 'file' => ['id' => $this->img( 'drawing' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'drawing' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Every project starts on the site\n\nBefore we draw a single line, we walk the plot with you at different times of day. Where does the light come from, where does the wind blow, what do the neighbours see? The answers shape the building.\n\n- First meeting on site free of charge\n- Hand sketches and models instead of renderings only\n- Costs checked at every stage",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Twenty years of building',
                 'layout' => 'figures',
                 'cards' => [
@@ -492,7 +460,7 @@ class AxisDemo extends AbstractDemo
                     ['title' => '68%', 'text' => 'Of our buildings in timber or hybrid construction'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What clients say',
                 'items' => [
                     ['name' => 'Malte & Sanna Brodersen', 'role' => 'Haus am Elbhang', 'text' => 'They spent a whole Sunday on our plot before drawing anything. The house now frames exactly the views we loved that day.'],
@@ -500,7 +468,7 @@ class AxisDemo extends AbstractDemo
                     ['name' => 'Henrike Sauer', 'role' => 'Head of the Altona public library', 'text' => 'Clear processes, honest cost forecasts and a design that our readers already love on paper.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Frequently asked questions',
                 'items' => [
                     ['title' => 'What does a first meeting cost?', 'text' => 'Nothing. We visit your site or building, listen to your ideas and tell you honestly how we would approach the project.'],
@@ -509,7 +477,7 @@ class AxisDemo extends AbstractDemo
                     ['title' => 'Do you build sustainably?', 'text' => 'Two thirds of our buildings use timber or hybrid structures, and every design includes an energy and life cycle assessment.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Have a site *in mind*?',
                 'text' => 'Tell us about your plot, building or idea. We reply within two working days and suggest a first meeting on site.',
                 'buttons' => [
@@ -517,52 +485,18 @@ class AxisDemo extends AbstractDemo
                     ['label' => 'Call +49 40 555 18 60', 'url' => 'tel:+49405551860'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Lenz Halvorsen Architects designs houses, apartment buildings, offices and public buildings in Hamburg, from the first sketch to the handover.',
-                'keywords' => 'Lenz Halvorsen, architects Hamburg, Architekten Hamburg, architecture studio, interior design, renovation, timber construction',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Lenz Halvorsen Architects | Hamburg',
-                'description' => 'Calm, precise buildings from timber, brick and concrete, designed for the people who use them every day.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Lenz Halvorsen Architects designs houses, apartment buildings, offices and public buildings in Hamburg, from the first sketch to the handover.',
+            'Lenz Halvorsen, architects Hamburg, Architekten Hamburg, architecture studio, interior design, renovation, timber construction',
+            'Lenz Halvorsen Architects | Hamburg',
+            'Calm, precise buildings from timber, brick and concrete, designed for the people who use them every day.',
+            $fileId,
+        );
 
-        $node = new Page( ['source' => 'en'] );
-        $node->save();
-
-        $page = $node->variants()->create( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Lenz Halvorsen Architects | Architecture & Interiors in Hamburg',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
-        $data = [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Lenz Halvorsen Architects | Architecture & Interiors in Hamburg',
-            'path' => '',
-            'tag' => 'root',
-            'domain' => '',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-        ];
-
-        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
+        return $this->saveRoot( 'Lenz Halvorsen Architects | Architecture & Interiors in Hamburg', $config, $meta, $content, 1 );
     }
 
 
@@ -573,9 +507,7 @@ class AxisDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" role="img" aria-labelledby="title desc">
   <title id="title">Lenz Halvorsen Architects logo</title>
   <desc id="desc">LENZ HALVORSEN wordmark above a thin rule with a short rust-coloured segment and the word ARCHITECTS</desc>
@@ -587,36 +519,12 @@ class AxisDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'lenz-halvorsen-logo.svg',
-                'Lenz Halvorsen Architects logo',
-                'LENZ HALVORSEN wordmark above a thin rule with a short rust-coloured segment and the word ARCHITECTS',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates an Axis demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Lenz Halvorsen, architects Hamburg, architecture, interior design, renovation' );
+        return $this->svgFile(
+            $svg,
+            'lenz-halvorsen-logo.svg',
+            'Lenz Halvorsen Architects logo',
+            'LENZ HALVORSEN wordmark above a thin rule with a short rust-coloured segment and the word ARCHITECTS',
+        );
     }
 
 
@@ -628,10 +536,10 @@ SVG;
         $projectsId = ( new PageView() )->newUniqueId();
         $home = $this->home( $projectsId );
 
-        $this->addProjects( $home, $projectsId )
-            ->addStudio( $home )
-            ->addServices( $home )
-            ->addContact( $home );
+        $this->addProjects( $home, $projectsId );
+        $this->addStudio( $home );
+        $this->addServices( $home );
+        $this->addContact( $home );
     }
 
 
@@ -655,25 +563,20 @@ SVG;
         ];
 
         return $this->page( [
-            'lang' => 'en',
             'name' => $project['name'],
             'title' => $title,
             'path' => 'projects/' . $slug,
             'type' => 'project',
             'status' => 2,
-            'meta' => [
-                'meta-tags' => Validation::entry( 'meta-tags', [
-                    'description' => $description,
-                    'keywords' => $project['name'] . ', ' . $project['location'] . ', architecture, Lenz Halvorsen',
-                ], 'meta' ),
-                'social-media' => Validation::entry( 'social-media', [
-                    'title' => $title,
-                    'description' => $description,
-                    'file' => ['id' => $fileIds[0], 'type' => 'file'],
-                ], 'meta' ),
-            ],
+            'meta' => $this->meta(
+                $description,
+                $project['name'] . ', ' . $project['location'] . ', architecture, Lenz Halvorsen',
+                $title,
+                $description,
+                $fileIds[0],
+            ),
         ], [
-            ['id' => Utils::uid(), 'type' => 'axis::project', 'group' => 'main', 'data' => $data],
+            ['type' => 'axis::project', 'data' => $data],
         ], $parent );
     }
 

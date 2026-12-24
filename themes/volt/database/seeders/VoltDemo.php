@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -37,6 +36,12 @@ class VoltDemo extends AbstractDemo
         'solar-battery' => 'Solar panels and battery storage for homes in Bristol and Bath, sized from your real energy use and MCS certified.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'electrician';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Kestrelwire, electrician Bristol, EV charger, solar, rewiring, consumer unit, EICR';
+
     /** Curated Unsplash photos used by the electrician demo */
     protected const PHOTOS = [
         'board' => ['photo-1544724569-5f546fd6f2b5', 'Old distribution board', 'Crowded distribution board with rows of circuit breakers and coloured wiring', 'height' => 2250],
@@ -58,26 +63,21 @@ class VoltDemo extends AbstractDemo
 
     private string $element;
     private string $jobsId;
-    private string $logoFile;
 
 
     /**
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About',
             'title' => 'About Kestrelwire | Bristol Electricians Since 2009',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Electricians who turn up',
                 'subtitle' => 'About Kestrelwire',
                 'text' => 'Twelve qualified electricians, eight vans and one rule: you know the price and the arrival time before we start.',
@@ -87,20 +87,18 @@ class VoltDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $this->img( 'portrait' ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'plans' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Safe work, clear prices\n\nDaniel Okafor started Kestrelwire in 2009 after fifteen years on commercial sites. Today the team wires new kitchens, installs solar roofs and answers the emergency line every night of the year.\n\nEvery electrician is employed by us and qualified to the 18th Edition, and the NICEIC assesses our work every year. You get the electrical certificate by email the same day.",
             ]],
             $this->badges(),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What our customers say',
                 'items' => $this->reviews(),
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -108,19 +106,15 @@ class VoltDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Kestrelwire | Fixed Price Electricians in Bristol',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => 'quote', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'quote', 'type' => 'contact', 'data' => [
                 'title' => 'Get a fixed price',
                 'description' => 'Tell us what you need and add photos of your fuse box or the room if you can. We reply within four working hours. For emergencies, please call 0117 496 0999.',
                 'inputs' => [
@@ -132,7 +126,7 @@ class VoltDemo extends AbstractDemo
                 ],
                 'attachments' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+            ['type' => 'map', 'data' => [
                 'title' => 'Our workshop',
                 'text' => "**Kestrelwire Electrical**\nUnit 7, Feeder Road Trade Park · Bristol BS2 0TQ\n\n**Call**\n0117 496 0457 · Monday to Friday 08:00–17:30, Saturday 09:00–13:00\n\n**Emergencies**\n0117 496 0999 · 24 hours, every day\n\n**Email**\nhello@kestrelwire.example\n\nWe work across Bristol, Bath, Keynsham, Portishead and Weston-super-Mare.",
                 'location' => [
@@ -143,8 +137,6 @@ class VoltDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -152,9 +144,8 @@ class VoltDemo extends AbstractDemo
      * Creates the jobs page and its job pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJobs( PageView $home ) : static
+    protected function addJobs( PageView $home ) : void
     {
         $jobs = $this->jobs( $home );
 
@@ -221,8 +212,6 @@ class VoltDemo extends AbstractDemo
             ],
             ['board', 'tools', 'electrician', 'kitchen'],
         );
-
-        return $this;
     }
 
 
@@ -230,24 +219,19 @@ class VoltDemo extends AbstractDemo
      * Creates the legal information page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addLegal( PageView $home ) : static
+    protected function addLegal( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Legal information',
             'title' => 'Legal Information | Kestrelwire Electrical',
             'path' => 'legal',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Legal information\n\n**Kestrelwire Electrical Ltd**\nUnit 7, Feeder Road Trade Park\nBristol BS2 0TQ\nUnited Kingdom\n\nTelephone: 0117 496 0457\nEmail: hello@kestrelwire.example\n\nRegistered in England and Wales, company number 00000000 (fictional)\nVAT number GB 000 0000 00 (fictional)\nDirector: Daniel Okafor\n\nThis is a demo website for the Volt theme. Kestrelwire is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -255,24 +239,19 @@ class VoltDemo extends AbstractDemo
      * Creates the privacy policy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Kestrelwire Electrical',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nKestrelwire Electrical Ltd, Unit 7, Feeder Road Trade Park, Bristol BS2 0TQ, hello@kestrelwire.example. We are the data controller under the UK GDPR and the Data Protection Act 2018.\n\n## Quote requests\n\nWhen you send the quote form, we use your name, phone number, email address, postcode, job type and the photos you attach only to price your job, plan the visit and contact you about it (Article 6(1)(b) UK GDPR). Photos of your fuse box or rooms are only seen by our office team and the electrician pricing the job. Requests that don't lead to a job are deleted after six months.\n\n## Customers and certificates\n\nFor jobs we carry out, we keep invoices for six years as required by tax law and electrical certificates for the life of the installation. Notifiable work is registered with Building Control through the NICEIC, which receives your address and the details of the work. We don't sell your data or pass it on for marketing.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing, objection and data portability. Please write to hello@kestrelwire.example. If you are unhappy with our answer, you can complain to the Information Commissioner's Office (ICO) at ico.org.uk or on 0303 123 1113.\n\nThis is a demo website for the Volt theme. Kestrelwire is a fictional company.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -280,19 +259,15 @@ class VoltDemo extends AbstractDemo
      * Creates the services page and the service pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addServices( PageView $home ) : static
+    protected function addServices( PageView $home ) : void
     {
         $services = $this->page( [
-            'lang' => 'en',
             'name' => 'Services',
             'title' => 'Electrical Services in Bristol | Kestrelwire Electrical',
             'path' => 'services',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Everything electrical in your home',
                 'subtitle' => 'Our services',
                 'text' => 'From a single faulty socket to a complete solar system. Qualified electricians, fixed prices and certificates for every job.',
@@ -302,7 +277,7 @@ class VoltDemo extends AbstractDemo
             ]],
             $this->services(),
             $this->prices(),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Common questions',
                 'items' => [
                     ['title' => 'Are your prices really fixed?', 'text' => 'Yes. After the survey or a look at your photos you get a written price. It only changes if you ask for more work, and every change is agreed before it is done.'],
@@ -321,8 +296,6 @@ class VoltDemo extends AbstractDemo
         foreach( $this->offers() as $offer ) {
             $this->service( $services, ...$offer );
         }
-
-        return $this;
     }
 
 
@@ -333,7 +306,7 @@ class VoltDemo extends AbstractDemo
      */
     protected function badges() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Approved and certified',
             'layout' => 'badges',
             'cards' => [
@@ -360,17 +333,6 @@ class VoltDemo extends AbstractDemo
             ['title' => 'Company', 'text' => "- [Our jobs](/jobs)\n- [About Kestrelwire](/about)\n- [Legal information](/legal)\n- [Privacy](/privacy)"],
             ['title' => 'Contact', 'text' => "Unit 7, Feeder Road Trade Park\nBristol BS2 0TQ\n\n0117 496 0457\nEmergencies 0117 496 0999\n[Get a fixed price](/contact)"],
         ]] );
-    }
-
-
-    /**
-     * Returns the ID of the primary electrician image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'electrician' );
     }
 
 
@@ -417,7 +379,7 @@ class VoltDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Power you can rely on',
                 'subtitle' => 'NICEIC approved electricians in Bristol',
                 'text' => 'EV chargers, solar, rewires and fuse box upgrades at a fixed price, plus a 24/7 emergency line when the lights go out.',
@@ -427,7 +389,7 @@ class VoltDemo extends AbstractDemo
                 ],
                 'background' => ['id' => $fileId, 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '17', 'text' => 'Years wiring Bristol homes'],
@@ -439,7 +401,7 @@ class VoltDemo extends AbstractDemo
             $this->services(),
             $this->badges(),
             $this->prices(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How a job runs',
                 'layout' => 'horizontal',
                 'items' => [
@@ -449,18 +411,18 @@ class VoltDemo extends AbstractDemo
                     ['label' => 'Step 4', 'title' => 'Certificate', 'text' => 'Every circuit tested and the certificate in your inbox.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Recent jobs',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->jobsId, 'label' => 'Jobs'],
                 'order' => '_lft',
                 'limit' => 3,
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Trusted across Bristol',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Power cut or burning smell?',
                 'text' => 'Switch off at the main switch and call our emergency line. An electrician is with you within two hours, day or night. If your neighbours have lost power too, call the free power cut line 105.',
                 'buttons' => [
@@ -468,22 +430,18 @@ class VoltDemo extends AbstractDemo
                     ['label' => 'Emergency call-outs', 'url' => '/emergency-call-outs'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Kestrelwire installs EV chargers, solar and batteries, rewires homes and upgrades fuse boxes in Bristol and Bath, with a 24/7 emergency line.',
-                'keywords' => 'electrician Bristol, EV charger installation, solar panels, consumer unit upgrade, rewiring, EICR, emergency electrician, Bath',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Kestrelwire Electrical | Electricians in Bristol',
-                'description' => 'NICEIC approved electricians with fixed prices and a 24/7 emergency line.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Kestrelwire installs EV chargers, solar and batteries, rewires homes and upgrades fuse boxes in Bristol and Bath, with a 24/7 emergency line.',
+            'electrician Bristol, EV charger installation, solar panels, consumer unit upgrade, rewiring, EICR, emergency electrician, Bath',
+            'Kestrelwire Electrical | Electricians in Bristol',
+            'NICEIC approved electricians with fixed prices and a 24/7 emergency line.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Kestrelwire Electrical | Electricians in Bristol and Bath', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Kestrelwire Electrical | Electricians in Bristol and Bath', $config, $meta, $content );
     }
 
 
@@ -505,31 +463,29 @@ class VoltDemo extends AbstractDemo
         array $compare, array $facts, array $steps, array $photos ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'before-after', 'group' => 'main', 'data' => [
+            ['type' => 'before-after', 'data' => [
                 'title' => 'Before and after',
                 'before' => ['id' => $this->cropped( $compare[0], 1500, 1000 ), 'type' => 'file'],
                 'after' => ['id' => $this->cropped( $compare[1], 1500, 1000 ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'On the job',
                 'files' => array_map( fn( $key ) => ['id' => $this->cropped( $key, 1500, 1000 ), 'type' => 'file'], $photos ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Need something similar?',
                 'text' => 'Send us a few photos and you get a fixed price, usually within two working days.',
                 'buttons' => [
@@ -550,19 +506,16 @@ class VoltDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->jobsId,
-            'lang' => 'en',
             'name' => 'Jobs',
             'title' => 'Our Jobs | Kestrelwire Electrical',
             'path' => 'jobs',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Recent jobs',
                 'subtitle' => 'Our work',
                 'text' => 'Rewires, solar roofs, EV chargers and fuse box upgrades across Bristol and Bath, with the numbers behind each job.',
             ]],
-            ['id' => 'job-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'job-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->jobsId, 'label' => 'Jobs'],
                 'order' => '_lft',
@@ -579,9 +532,7 @@ class VoltDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
   <title id="title">Kestrelwire logo</title>
   <desc id="desc">Blue rounded square with an amber lightning bolt beside the Kestrelwire wordmark</desc>
@@ -591,15 +542,12 @@ class VoltDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'kestrelwire-logo.svg',
-                'Kestrelwire logo',
-                'Blue rounded square with an amber lightning bolt beside the Kestrelwire wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'kestrelwire-logo.svg',
+            'Kestrelwire logo',
+            'Blue rounded square with an amber lightning bolt beside the Kestrelwire wordmark',
+        );
     }
 
 
@@ -665,27 +613,6 @@ SVG;
 
 
     /**
-     * Creates a Volt demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Kestrelwire, electrician Bristol, EV charger, solar, rewiring, consumer unit, EICR' );
-    }
-
-
-    /**
      * Builds the Volt electrician demo page tree.
      */
     protected function pages() : void
@@ -693,12 +620,12 @@ SVG;
         $this->jobsId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addServices( $home )
-            ->addJobs( $home )
-            ->addAbout( $home )
-            ->addContact( $home )
-            ->addLegal( $home )
-            ->addPrivacy( $home );
+        $this->addServices( $home );
+        $this->addJobs( $home );
+        $this->addAbout( $home );
+        $this->addContact( $home );
+        $this->addLegal( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -709,7 +636,7 @@ SVG;
      */
     protected function prices() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Fixed prices',
             'text' => 'Prices for a typical home including VAT, materials and the certificate. You get a written price before we start.',
             'items' => [
@@ -774,12 +701,8 @@ SVG;
     protected function service( PageView $parent, array $data, string $title, string $hero, string $image,
         string $text, array $steps ) : PageView
     {
-        return $this->page( $data + [
-            'lang' => 'en',
-            'type' => 'page',
-            'status' => 1,
-        ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return $this->page( $data, [
+            ['type' => 'hero', 'data' => [
                 'title' => $title,
                 'subtitle' => $data['name'],
                 'buttons' => [
@@ -788,17 +711,17 @@ SVG;
                 ],
                 'background' => ['id' => $this->img( $hero ), 'type' => 'file'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( $image ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => $text,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What is included',
                 'cards' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Get a fixed price',
                 'text' => 'Send us a few photos and you get a written price, usually within two working days.',
                 'buttons' => [
@@ -817,7 +740,7 @@ SVG;
      */
     protected function services() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'What we do',
             'columns' => '3',
             'cards' => [

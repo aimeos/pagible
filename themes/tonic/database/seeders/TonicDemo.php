@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -37,6 +36,12 @@ class TonicDemo extends AbstractDemo
         'visit' => 'Visit Brass Hour on Paul-Roosen-Straße in Hamburg: opening hours, directions, walk-ins, dress code and accessibility.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'bar-room';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Brass Hour, cocktail bar Hamburg, bar Altona, speakeasy, cocktails, live jazz, late night bar';
+
     /** Curated Unsplash photos used by the bar demo */
     protected const PHOTOS = [
         'amber-cocktail' => ['photo-1761361371739-546f12a9cee4', 'Brass Hour Sour', 'Amber cocktail with an orange peel on the bar', 'height' => 2666],
@@ -55,9 +60,7 @@ class TonicDemo extends AbstractDemo
         'candles' => ['photo-1598373728278-73ad46eaa0da', 'Candlelight', 'Candles on a bar table in the dark', 'height' => 2000],
         'cellar' => ['photo-1769766407780-109f553a136e', 'Cellar bar', 'Entrance to a cellar bar with a neon sign at night', 'height' => 2263],
         'champagne' => ['photo-1652272160614-594d88786592', 'Champagne', 'Glasses of champagne being poured', 'height' => 2250],
-        'cheers' => ['photo-1560433956-b2847671bb86', 'Cheers', 'Friends clinking glasses at the bar', 'height' => 2160],
         'door' => ['photo-1790561032578-65ce234fc78e', 'The door', 'Heavy metal door of the bar at night', 'height' => 2134],
-        'group' => ['photo-1681641090195-5adb0c54eeb0', 'Table of friends', 'Group of friends at a table with cocktails', 'height' => 1000],
         'ice' => ['photo-1578323851363-cf6a1a6afbb6', 'Clear ice', 'Block of crystal-clear ice', 'height' => 1822],
         'jazz' => ['photo-1783496116757-cf1fd14a4621', 'Jazz night', 'Jazz trio playing in a dim bar', 'height' => 1000],
         'lounge' => ['photo-1640902106532-47dd3a2e833e', 'Lounge', 'Lounge with velvet seating and low lights', 'height' => 2250],
@@ -66,8 +69,6 @@ class TonicDemo extends AbstractDemo
         'negroni' => ['photo-1551751299-1b51cab2694c', 'Negroni', 'Negroni on the rocks with an orange slice', 'height' => 994],
         'negroni-2' => ['photo-1586338211598-e2d64cf97e28', 'Negroni', 'Red Negroni cocktail with orange peel', 'height' => 2250],
         'old-fashioned' => ['photo-1514362545857-3bc16c4c7d1b', 'Old fashioned', 'Old fashioned over a large ice cube', 'height' => 1000],
-        'olives' => ['photo-1774988867921-90838a39a869', 'Martini and olives', 'Cocktail served with a dish of olives', 'height' => 1992],
-        'peel' => ['photo-1761393212023-2945a7310c41', 'Orange peel', 'Spiral of orange peel over a cocktail', 'height' => 1000],
         'red-cocktail' => ['photo-1791401176011-ba8befcb28b9', 'Altona Spritz', 'Red cocktail with ice and orange peel', 'height' => 2250],
         'snack-board' => ['photo-1770670644198-a9eb1df927c6', 'Bar snacks', 'Board with cheese, ham and bar snacks', 'height' => 1000],
         'strain' => ['photo-1470337458703-46ad1756a187', 'Stirred down', 'Cocktail strained over a big clear ice cube', 'height' => 1002],
@@ -79,34 +80,28 @@ class TonicDemo extends AbstractDemo
 
     private string $element;
     private string $notesId;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
      * Creates the hidden table booking page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBook( PageView $home ) : static
+    protected function addBook( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Book a table',
             'title' => 'Book a Table | Brass Hour Cocktail Bar Hamburg',
             'path' => 'book',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Save yourself a seat',
                 'subtitle' => 'Book a table',
                 'text' => 'We keep half of our tables and the whole bar counter for walk-ins. For everything else, tell us when you come and we hold a table for you for 15 minutes.',
                 'files' => [['id' => $this->portrait( 'candles' ), 'type' => 'file']],
             ]],
-            ['id' => 'booking-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'booking-form', 'type' => 'contact', 'data' => [
                 'title' => 'Your booking',
                 'description' => 'Bookings for two to eight guests. You get a confirmation by email, usually within the hour.',
                 'inputs' => [
@@ -119,7 +114,7 @@ class TonicDemo extends AbstractDemo
                     ['field' => 'Occasion or wishes', 'required' => false, 'input' => 'textarea'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Booking questions',
                 'items' => [
                     ['title' => 'How long can we stay?', 'text' => 'Tables are yours for two and a half hours. After that, you are welcome to move to the bar.'],
@@ -128,8 +123,6 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -137,19 +130,16 @@ class TonicDemo extends AbstractDemo
      * Creates the careers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $home ) : static
+    protected function addCareers( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Bar Jobs in Hamburg: Bartender, Barback, Host | Brass Hour',
             'path' => 'careers',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Good drinks need good people',
                 'subtitle' => 'Careers',
                 'text' => 'We are a team of 14 bartenders, barbacks and hosts. Last orders are never after half past two, and everyone gets a paid training budget.',
@@ -158,13 +148,13 @@ class TonicDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->portrait( 'bartender-shake' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'bar-counter' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## What you get\n\n- A wage above the hospitality tariff and a fair share of the tips\n- Four nights a week, with two days off in a row\n- WSET and spirits courses, paid by us\n- A taxi home after every closing shift\n- Your own drink on the menu after a year",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Open positions',
                 'columns' => '3',
                 'cards' => [
@@ -173,7 +163,7 @@ class TonicDemo extends AbstractDemo
                     ['title' => 'Host (m/f/d)', 'text' => "**Part time, evenings**\nYou greet every guest at the door and keep the room running smoothly."],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Come by for a drink',
                 'text' => 'Send us a few lines about yourself. A CV is welcome but not required, and every application gets an answer within a week.',
                 'buttons' => [
@@ -182,8 +172,6 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -191,19 +179,15 @@ class TonicDemo extends AbstractDemo
      * Creates the events page and its sub-pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addEvents( PageView $home ) : static
+    protected function addEvents( PageView $home ) : void
     {
         $events = $this->page( [
-            'lang' => 'en',
             'name' => 'What\'s on',
             'title' => 'What\'s On: Live Jazz, Vinyl Nights and Guest Shifts | Brass Hour Hamburg',
             'path' => 'events',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Something on, every night',
                 'subtitle' => 'What\'s on',
                 'text' => 'Live jazz in the back room, records on the house turntable and guest bartenders from the best bars in Europe. Entry is always free.',
@@ -212,7 +196,7 @@ class TonicDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->portrait( 'jazz' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Every week',
                 'layout' => 'vertical',
                 'items' => [
@@ -223,7 +207,7 @@ class TonicDemo extends AbstractDemo
                     ['label' => 'Sunday', 'title' => 'Negroni Sunday', 'text' => 'Every Negroni and its cousins for €9, all evening long.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Coming up',
                 'columns' => '3',
                 'cards' => [
@@ -232,7 +216,7 @@ class TonicDemo extends AbstractDemo
                     ['title' => 'Champagne Christmas', 'text' => "**Saturday, 20 December**\nGrower champagne by the glass and a festive menu of sparkling cocktails.", 'file' => ['id' => $this->img( 'champagne' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Never miss a night',
                 'text' => 'Our newsletter tells you about guest shifts and tastings before they sell out. Once a month, never more.',
                 'buttons' => [
@@ -242,9 +226,9 @@ class TonicDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addPrivate( $events )
-            ->addMasterclasses( $events )
-            ->addGifts( $events );
+        $this->addPrivate( $events );
+        $this->addMasterclasses( $events );
+        $this->addGifts( $events );
     }
 
 
@@ -252,19 +236,15 @@ class TonicDemo extends AbstractDemo
      * Creates the gift cards page below the events page.
      *
      * @param PageView $parent Events page
-     * @return static Same object for fluent calls
      */
-    protected function addGifts( PageView $parent ) : static
+    protected function addGifts( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Gift cards',
             'title' => 'Gift Cards for Cocktails and Masterclasses | Brass Hour Hamburg',
             'path' => 'gift-cards',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Give an evening at the bar',
                 'text' => 'Our gift cards come in a black envelope with a brass seal, by post or to pick up at the bar. They are valid for three years.',
                 'items' => [
@@ -299,7 +279,7 @@ class TonicDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Gift card questions',
                 'items' => [
                     ['title' => 'How fast do you send them?', 'text' => 'Orders before noon go out the same day. You can also pick them up at the bar from 18:00.'],
@@ -308,8 +288,6 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -317,24 +295,19 @@ class TonicDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Brass Hour',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Brass Hour Bar GmbH**\nPaul-Roosen-Straße 18\n22767 Hamburg\nGermany\n\nTelephone: +49 40 2345 6780\nEmail: hello@brasshour.example\n\nManaging directors: Malik Osei, Ingrid Lund\nCommercial register: Hamburg Local Court, HRB 00000\nVAT ID: DE000000000\n\n## Protection of minors\n\nWe serve alcohol only to guests aged 18 and over and may ask for an ID.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Tonic theme. Brass Hour is a fictional bar and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -342,9 +315,8 @@ class TonicDemo extends AbstractDemo
      * Creates the bar notes page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNotes( PageView $home ) : static
+    protected function addNotes( PageView $home ) : void
     {
         $notes = $this->notes( $home );
 
@@ -422,8 +394,6 @@ class TonicDemo extends AbstractDemo
                 ['title' => 'Do bitters contain alcohol?', 'text' => 'Yes, a tiny amount. Tell us and we leave them out.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -431,19 +401,15 @@ class TonicDemo extends AbstractDemo
      * Creates the masterclasses page below the events page.
      *
      * @param PageView $parent Events page
-     * @return static Same object for fluent calls
      */
-    protected function addMasterclasses( PageView $parent ) : static
+    protected function addMasterclasses( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Masterclasses',
             'title' => 'Cocktail Masterclasses and Tastings in Hamburg | Brass Hour',
             'path' => 'masterclasses',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Step behind the bar',
                 'subtitle' => 'Masterclasses',
                 'text' => 'Hands-on classes for eight people at a time, on our own bar before we open. You shake, stir and taste, and you go home with the recipes.',
@@ -453,7 +419,7 @@ class TonicDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->portrait( 'bartender-pouring' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Choose your class',
                 'text' => 'Classes run on Saturday and Sunday afternoons from 15:00. Snacks and water included, of course.',
                 'items' => [
@@ -488,7 +454,7 @@ class TonicDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'A class afternoon',
                 'layout' => 'horizontal',
                 'items' => [
@@ -498,7 +464,7 @@ class TonicDemo extends AbstractDemo
                     ['label' => '18:00', 'title' => 'Last round', 'text' => 'Your favourite drink, made by you, for the group.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions about our classes',
                 'items' => [
                     ['title' => 'How much will I drink?', 'text' => 'Small tasting portions, about three full cocktails over the afternoon. Please don\'t drive.'],
@@ -507,8 +473,6 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -516,19 +480,15 @@ class TonicDemo extends AbstractDemo
      * Creates the menu page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMenu( PageView $home ) : static
+    protected function addMenu( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Menu',
             'title' => 'Cocktail Menu: Signatures, Classics, Wine and Bar Snacks | Brass Hour Hamburg',
             'path' => 'menu',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Our menu',
                 'subtitle' => 'Drinks & snacks',
                 'text' => 'Eight signatures that change with the seasons, the classics done right and a short list of natural wines. Ask the bar for anything that isn\'t on it.',
@@ -537,7 +497,7 @@ class TonicDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->portrait( 'two-cocktails' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Cocktails',
                 'items' => [
                     [
@@ -562,7 +522,7 @@ class TonicDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Wine, beer & snacks',
                 'items' => [
                     [
@@ -588,10 +548,10 @@ class TonicDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "`LOW` low alcohol · `0.0` alcohol-free · `V` vegetarian · `VG` vegan · `N` contains nuts\n\nAll prices in euros, including VAT. We serve alcohol only to guests aged 18 and over. Please tell us about allergies.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good to know',
                 'items' => [
                     ['title' => 'Can I order something off the menu?', 'text' => 'Of course. Tell us what you like and the bartender makes you something.'],
@@ -600,8 +560,6 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -609,24 +567,19 @@ class TonicDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Brass Hour',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nBrass Hour Bar GmbH, Paul-Roosen-Straße 18, 22767 Hamburg, privacy@brasshour.example.\n\n## Bookings and requests\n\nWhen you book a table, a class or a private event, we use your details to handle your booking (Art. 6 (1) (b) GDPR). Bookings are deleted after the legal retention periods, requests without a booking after six months.\n\n## Gift cards\n\nFor gift cards sent by post, we store the delivery address until the card has been sent. Payments are handled by our payment provider, we never see your card details.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Hamburg Commissioner for Data Protection.\n\nThis is a demo website for the Tonic theme. Brass Hour is a fictional bar.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -634,19 +587,15 @@ class TonicDemo extends AbstractDemo
      * Creates the private events page below the events page.
      *
      * @param PageView $parent Events page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivate( PageView $parent ) : static
+    protected function addPrivate( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Private events',
             'title' => 'Private Events and Bar Hire in Hamburg | Brass Hour',
             'path' => 'private-events',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'The whole bar, just for you',
                 'subtitle' => 'Private events',
                 'text' => 'Birthdays, launches, weddings and team nights. Our private room seats 24, the whole bar holds 120, and we write a cocktail menu just for your evening.',
@@ -655,7 +604,7 @@ class TonicDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->portrait( 'booth' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three ways to celebrate',
                 'columns' => '3',
                 'cards' => [
@@ -664,7 +613,7 @@ class TonicDemo extends AbstractDemo
                     ['title' => 'Bar takeover', 'text' => "**At your place**\nTwo of our bartenders, a mobile bar and a menu for your event anywhere in Hamburg.", 'file' => ['id' => $this->img( 'bartender-pouring' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Guide prices',
                 'text' => 'Final prices depend on the date, the number of guests and your drinks. All prices including VAT.',
                 'items' => [
@@ -696,7 +645,7 @@ class TonicDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => 'private-request', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'private-request', 'type' => 'contact', 'data' => [
                 'title' => 'Ask for a quote',
                 'description' => 'Tell us about your event and we send you an offer within two working days.',
                 'inputs' => [
@@ -710,8 +659,6 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -719,25 +666,21 @@ class TonicDemo extends AbstractDemo
      * Creates the story page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStory( PageView $home ) : static
+    protected function addStory( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Story',
             'title' => 'Our Story: A Cocktail Bar in an Old Foundry Cellar | Brass Hour Hamburg',
             'path' => 'story',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Two bartenders and a forgotten cellar',
                 'subtitle' => 'Since 2016',
                 'text' => 'Malik and Ingrid met behind the bar of a hotel in Oslo. In 2016 they found the cellar of an old brass foundry in Altona, cleaned out a century of dust and opened the door on a Friday night.',
                 'files' => [['id' => $this->portrait( 'door' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How we got here',
                 'layout' => 'vertical',
                 'items' => [
@@ -748,7 +691,7 @@ class TonicDemo extends AbstractDemo
                     ['label' => '2024', 'title' => 'Recognised', 'text' => 'Listed among the best bars in Germany for the third year in a row.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'back-bar' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
@@ -756,7 +699,7 @@ class TonicDemo extends AbstractDemo
             ]],
             $this->team(),
             $this->ethos(),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Join the team',
                 'text' => 'We are always looking for people who care about their guests and their craft.',
                 'buttons' => [
@@ -765,8 +708,6 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -774,19 +715,15 @@ class TonicDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Us: Opening Hours and Directions | Brass Hour Hamburg',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Down the stairs, through the brass door',
                 'subtitle' => 'Visit us',
                 'text' => 'Look for the small brass lamp above the cellar stairs. Forty seats, a twelve-metre bar and the Vault for private events.',
@@ -796,7 +733,7 @@ class TonicDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->portrait( 'cellar' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Opening hours',
                 'header' => 'row+col',
                 'table' => [
@@ -807,7 +744,7 @@ class TonicDemo extends AbstractDemo
                     ['Monday', 'closed', 'closed', '–'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Inside the bar',
                 'columns' => '3',
                 'cards' => [
@@ -817,7 +754,7 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
             $this->map( 'Find us' ),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you come',
                 'items' => [
                     ['title' => 'Do I need to book?', 'text' => 'No. We keep the bar counter and half of the tables for walk-ins. Booking helps on Fridays and Saturdays.'],
@@ -827,8 +764,6 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -867,7 +802,7 @@ class TonicDemo extends AbstractDemo
      */
     protected function ethos() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Crafted, never rushed',
             'layout' => 'badges',
             'cards' => [
@@ -878,17 +813,6 @@ class TonicDemo extends AbstractDemo
                 ['title' => 'Live music', 'text' => 'A jazz trio every Wednesday', 'file' => $this->icon( 'music' )],
             ],
         ]];
-    }
-
-
-    /**
-     * Returns the ID of the primary bar image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'bar-room' );
     }
 
 
@@ -937,7 +861,7 @@ class TonicDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Slow drinks for *late nights*',
                 'subtitle' => 'Cocktail bar in Hamburg-Altona',
                 'text' => 'Seasonal cocktails over hand-cut ice, natural wine and live jazz, in the cellar of an old brass foundry. Open from six, Tuesday to Sunday.',
@@ -948,7 +872,7 @@ class TonicDemo extends AbstractDemo
                 'background' => ['id' => $this->img( 'bar-room' ), 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '2016', 'text' => 'Pouring drinks in Altona'],
@@ -958,13 +882,13 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
             $this->signatures(),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'strain' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Stirred slowly, *served cold*\n\nEvery drink is measured to the millilitre and poured over ice we freeze and cut ourselves. It stays cold to the last sip, without turning into water.\n\n- **Clear ice:** frozen for three days, cut by hand\n- **Fresh juice:** pressed every afternoon\n- **House cordials:** from Hamburg fruit and herbs\n\n[Read about our ice program](/ice-program)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What\'s on',
                 'columns' => '3',
                 'cards' => [
@@ -974,17 +898,17 @@ class TonicDemo extends AbstractDemo
                 ],
             ]],
             $this->ethos(),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What our guests say',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'lounge' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Your night, *our room*\n\nBirthdays, launches and team nights in the Vault for up to 24 guests, or the whole bar for 120. We write a cocktail menu just for your evening.\n\n[Plan a private event](/private-events)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From our bar notes',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->notesId, 'label' => 'Bar notes'],
@@ -992,7 +916,7 @@ class TonicDemo extends AbstractDemo
                 'limit' => 3,
             ]],
             $this->map( 'Visit us' ),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Save yourself a seat',
                 'text' => 'The bar counter is always kept for walk-ins. For a table in the lounge, especially on Fridays and Saturdays, book ahead.',
                 'buttons' => [
@@ -1000,22 +924,18 @@ class TonicDemo extends AbstractDemo
                     ['label' => 'What\'s on', 'url' => '/events'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Brass Hour in Hamburg-Altona: seasonal cocktails over hand-cut ice, natural wine and live jazz in an old foundry cellar. Walk-ins welcome, open until 03:00 on weekends.',
-                'keywords' => 'cocktail bar Hamburg, bar Altona, speakeasy Hamburg, live jazz Hamburg, cocktails, natural wine, late night bar',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Brass Hour | Cocktail Bar in Hamburg-Altona',
-                'description' => 'Slow drinks for late nights.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Brass Hour in Hamburg-Altona: seasonal cocktails over hand-cut ice, natural wine and live jazz in an old foundry cellar. Walk-ins welcome, open until 03:00 on weekends.',
+            'cocktail bar Hamburg, bar Altona, speakeasy Hamburg, live jazz Hamburg, cocktails, natural wine, late night bar',
+            'Brass Hour | Cocktail Bar in Hamburg-Altona',
+            'Slow drinks for late nights.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Brass Hour | Cocktail Bar in Hamburg-Altona', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Brass Hour | Cocktail Bar in Hamburg-Altona', $config, $meta, $content );
     }
 
 
@@ -1035,14 +955,14 @@ class TonicDemo extends AbstractDemo
             'music' => '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#C9A45C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Brass line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -1056,20 +976,17 @@ class TonicDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->notesId,
-            'lang' => 'en',
             'name' => 'Bar notes',
             'title' => 'Bar Notes: Cocktail Recipes and Stories from Behind the Bar | Brass Hour',
             'path' => 'bar-notes',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from behind the bar',
                 'subtitle' => 'Bar notes',
                 'text' => 'Recipes to make at home, the craft behind our drinks and what our team is drinking this season.',
                 'files' => [['id' => $this->portrait( 'old-fashioned' ), 'type' => 'file']],
             ]],
-            ['id' => 'notes-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'notes-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->notesId, 'label' => 'Bar notes'],
                 'order' => '_lft',
@@ -1086,9 +1003,7 @@ class TonicDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
   <title id="title">Brass Hour logo</title>
   <desc id="desc">Brass Art Deco diamond with a cocktail glass beside the Brass Hour wordmark</desc>
@@ -1101,15 +1016,12 @@ class TonicDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'brass-hour-logo.svg',
-                'Brass Hour logo',
-                'Brass Art Deco diamond with a cocktail glass beside the Brass Hour wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'brass-hour-logo.svg',
+            'Brass Hour logo',
+            'Brass Art Deco diamond with a cocktail glass beside the Brass Hour wordmark',
+        );
     }
 
 
@@ -1121,7 +1033,7 @@ SVG;
      */
     protected function map( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+        return ['type' => 'map', 'data' => [
             'title' => $title,
             'text' => "**Brass Hour**\nPaul-Roosen-Straße 18 · 22767 Hamburg-Altona\n\n**Opening hours**\nTuesday to Thursday 18:00–01:00\nFriday and Saturday 18:00–03:00\nSunday 17:00–00:00\n\n**Call**\n+49 40 2345 6780\n\n**Getting here**\nS-Bahn to Holstenstraße, five minutes on foot. Look for the brass lamp above the cellar stairs.",
             'location' => [
@@ -1135,27 +1047,6 @@ SVG;
 
 
     /**
-     * Creates a Tonic demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Brass Hour, cocktail bar Hamburg, bar Altona, speakeasy, cocktails, live jazz, late night bar' );
-    }
-
-
-    /**
      * Builds the Tonic demo page tree.
      */
     protected function pages() : void
@@ -1163,15 +1054,15 @@ SVG;
         $this->notesId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addMenu( $home )
-            ->addEvents( $home )
-            ->addStory( $home )
-            ->addVisit( $home )
-            ->addNotes( $home )
-            ->addBook( $home )
-            ->addCareers( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addMenu( $home );
+        $this->addEvents( $home );
+        $this->addStory( $home );
+        $this->addVisit( $home );
+        $this->addNotes( $home );
+        $this->addBook( $home );
+        $this->addCareers( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1192,26 +1083,25 @@ SVG;
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from our guests',
                 'items' => $questions,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Taste it at the bar',
                 'text' => 'Come down the stairs and let our bartenders make it for you, the way we make it every night.',
                 'buttons' => [
@@ -1245,7 +1135,7 @@ SVG;
      */
     protected function signatures() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Signature cocktails',
             'text' => 'Created by our team and changed with the seasons. Every drink is also available with little or no alcohol.',
             'items' => [
@@ -1297,7 +1187,7 @@ SVG;
             ['Selin Aydın', 'bartender-4', "**Low & no menu**\nCreated our alcohol-free menu and makes the house cordials."],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'The people behind the bar',
             'columns' => '4',
             'cards' => array_map( fn( $person ) => [

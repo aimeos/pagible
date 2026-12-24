@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -36,6 +35,12 @@ class BrewDemo extends AbstractDemo
         'visit' => 'Visit Tamper & Crumb on Karl-Heine-Straße in Leipzig: opening hours, getting here, seating, terrace and accessibility.',
         'wholesale' => 'Wholesale coffee for cafés, restaurants and offices in Saxony: freshly roasted beans, barista training and equipment support.',
     ];
+
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'latte-art';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Tamper & Crumb, café Leipzig, coffee roastery, specialty coffee, bakery, breakfast, Plagwitz';
 
     /** Curated Unsplash photos used by the café demo */
     protected const PHOTOS = [
@@ -73,7 +78,6 @@ class BrewDemo extends AbstractDemo
         'sourdough' => ['photo-1549413468-cd78edb7e75c', 'Sourdough', 'Rustic sourdough loaves on a wooden table', 'height' => 2250],
         'sourdough-2' => ['photo-1590301157172-7ba48dd1c2b2', 'Sourdough loaf', 'Sliced sourdough loaf with an open crumb', 'height' => 2000],
         'storefront' => ['photo-1559925393-8be0ec4767c8', 'Street café', 'Café front with tables on the pavement and a chalkboard', 'height' => 1000],
-        'tea' => ['photo-1544483827-d15c3e6cabc2', 'Tea', 'Cup of tea on a wooden table', 'height' => 1000],
         'terrace' => ['photo-1759050475187-674550fa911e', 'Terrace', 'Outdoor café terrace with tables in the sun', 'height' => 1000],
         'terrace-2' => ['photo-1779678484442-3c32f3a7b629', 'Summer terrace', 'Café terrace with chairs and plants', 'height' => 2250],
         'window-seat' => ['photo-1774979517595-87ba8a988d1b', 'Window seat', 'Guest sitting at a warm-lit window bar', 'height' => 2250],
@@ -81,28 +85,22 @@ class BrewDemo extends AbstractDemo
 
     private string $element;
     private string $journalId;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
      * Creates the careers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $home ) : static
+    protected function addCareers( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Jobs at Tamper & Crumb Leipzig | Barista, Baker, Roaster',
             'path' => 'careers',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Make good coffee with good people',
                 'subtitle' => 'Careers',
                 'text' => 'We are a team of 18 baristas, bakers and roasters. No split shifts, no night shifts in the café and a training budget for everyone.',
@@ -111,13 +109,13 @@ class BrewDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->arch( 'barista-team' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'barista-machine' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## What you get\n\n- A wage above the hospitality tariff, plus a fair share of the tips\n- Five-day weeks with two days off in a row\n- SCA barista and sensory courses, paid by us\n- Free coffee, lunch on every shift and a bag of beans every week\n- A say in what we roast and bake next",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Open positions',
                 'columns' => '3',
                 'cards' => [
@@ -126,7 +124,7 @@ class BrewDemo extends AbstractDemo
                     ['title' => 'Roastery assistant (m/f/d)', 'text' => "**Part time, Tue and Wed**\nRoasting, packing and shipping our coffees to cafés and subscribers."],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Come by for a coffee',
                 'text' => 'Send us a few lines about yourself. A CV is welcome but not required, and every application gets an answer within a week.',
                 'buttons' => [
@@ -135,8 +133,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -144,19 +140,15 @@ class BrewDemo extends AbstractDemo
      * Creates the catering page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCatering( PageView $home ) : static
+    protected function addCatering( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Catering',
             'title' => 'Coffee Catering in Leipzig for Offices and Events | Tamper & Crumb',
             'path' => 'catering',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A coffee bar for your event',
                 'subtitle' => 'Catering',
                 'text' => 'Our coffee van, two baristas and a table full of pastries. For office breakfasts, conferences, weddings and markets from 20 to 400 guests.',
@@ -165,7 +157,7 @@ class BrewDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->arch( 'coffee-cart' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three ways to cater',
                 'columns' => '3',
                 'cards' => [
@@ -174,7 +166,7 @@ class BrewDemo extends AbstractDemo
                     ['title' => 'Wedding and party', 'text' => "**From 80 guests**\nEspresso tonics at the reception and cheesecake instead of a wedding cake, if you like.", 'file' => ['id' => $this->img( 'latte-art-2' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Guide prices',
                 'text' => 'Final prices depend on the date, place and number of guests. All prices plus VAT.',
                 'items' => [
@@ -206,7 +198,7 @@ class BrewDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => 'catering-request', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'catering-request', 'type' => 'contact', 'data' => [
                 'title' => 'Ask for a quote',
                 'description' => 'Tell us about your event and we send you an offer within two working days.',
                 'inputs' => [
@@ -221,8 +213,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -230,19 +220,15 @@ class BrewDemo extends AbstractDemo
      * Creates the coffee classes page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addClasses( PageView $home ) : static
+    protected function addClasses( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Classes',
             'title' => 'Barista, Latte Art and Cupping Classes in Leipzig | Tamper & Crumb',
             'path' => 'classes',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Brew better coffee at home',
                 'subtitle' => 'Classes at the roastery',
                 'text' => 'Hands-on workshops for six people at a time, on the same machines we use behind the bar. Coffee and pastries included, of course.',
@@ -252,7 +238,7 @@ class BrewDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->arch( 'latte-pour' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Choose your class',
                 'text' => 'Classes take place on Saturday and Sunday afternoons in the roastery behind the café. Vouchers are valid for a year.',
                 'items' => [
@@ -287,7 +273,7 @@ class BrewDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'A class afternoon',
                 'layout' => 'horizontal',
                 'items' => [
@@ -297,7 +283,7 @@ class BrewDemo extends AbstractDemo
                     ['label' => '17:00', 'title' => 'Take home', 'text' => 'Recipe card, a bag of beans and ten percent off equipment.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions about our classes',
                 'items' => [
                     ['title' => 'Do I need my own machine?', 'text' => 'No. You practise on our machines and grinders. We happily look at photos of your setup at home and give you tips.'],
@@ -306,8 +292,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -315,19 +299,15 @@ class BrewDemo extends AbstractDemo
      * Creates the coffee page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCoffee( PageView $home ) : static
+    protected function addCoffee( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Coffee',
             'title' => 'Single-Origin Coffee Beans, Roasted in Leipzig | Tamper & Crumb',
             'path' => 'coffee',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Roasted on Tuesdays, in your cup by Friday',
                 'subtitle' => 'Our coffee',
                 'text' => 'We buy from six farms we know by name and roast in small batches on a 15 kg drum roaster in Plagwitz. Light enough to taste the origin, never sour.',
@@ -338,7 +318,7 @@ class BrewDemo extends AbstractDemo
                 'files' => [['id' => $this->arch( 'roaster-2' ), 'type' => 'file']],
             ]],
             $this->roasting( 'This season\'s coffees', true ),
-            ['id' => 'subscription', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'subscription', 'type' => 'pricing', 'data' => [
                 'title' => 'Coffee subscription',
                 'text' => 'Fresh beans in your letterbox, roasted on Tuesday and posted on Wednesday. Pause or cancel any time.',
                 'items' => [
@@ -370,7 +350,7 @@ class BrewDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'From farm to cup',
                 'layout' => 'horizontal',
                 'items' => [
@@ -380,13 +360,13 @@ class BrewDemo extends AbstractDemo
                     ['label' => 'Rest', 'title' => 'Rested', 'text' => 'Five to ten days of rest for espresso, three for filter.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'coffee-cherries' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## What we pay and why\n\nFarmers carry the biggest risk and earn the smallest share of the price of your cup. We publish what we pay for every lot, and it is never less than two and a half times the commodity price.\n\n- **Finca El Nevado, Colombia:** €7.40 per kg green coffee\n- **Hambela, Ethiopia:** €8.10 per kg green coffee\n- **Karogoto, Kenya:** €9.20 per kg green coffee\n\n[Read about our visit to Finca El Nevado](/farm-visit)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Coffee questions',
                 'items' => [
                     ['title' => 'Beans or ground?', 'text' => 'Beans stay fresh for weeks, ground coffee for days. If you don\'t have a grinder, tell us how you brew and we grind it to match.'],
@@ -395,8 +375,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -404,24 +382,19 @@ class BrewDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Tamper & Crumb',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Tamper & Crumb Kaffeerösterei & Bäckerei GmbH**\nKarl-Heine-Straße 42\n04229 Leipzig\nGermany\n\nTelephone: +49 341 2345 670\nEmail: hello@tamperandcrumb.example\n\nManaging directors: Samuel Mensah, Lena Vogt\nCommercial register: Leipzig Local Court, HRB 00000\nVAT ID: DE000000000\n\n## Food safety\n\nResponsible food business operator: Tamper & Crumb GmbH. Competent authority: Veterinär- und Lebensmittelaufsichtsamt der Stadt Leipzig.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Brew theme. Tamper & Crumb is a fictional café and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -429,9 +402,8 @@ class BrewDemo extends AbstractDemo
      * Creates the journal page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJournal( PageView $home ) : static
+    protected function addJournal( PageView $home ) : void
     {
         $journal = $this->journal( $home );
 
@@ -509,8 +481,6 @@ class BrewDemo extends AbstractDemo
                 ['title' => 'Do you sell your starter?', 'text' => 'We give it away. Bring a clean jar and ask at the counter.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -518,19 +488,15 @@ class BrewDemo extends AbstractDemo
      * Creates the menu page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMenu( PageView $home ) : static
+    protected function addMenu( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Menu',
             'title' => 'Café Menu: Coffee, Pastries and Breakfast | Tamper & Crumb Leipzig',
             'path' => 'menu',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Our menu',
                 'subtitle' => 'Café & bakery',
                 'text' => 'Espresso from our own roastery, pastries from our own oven and breakfast until 13:00. Ask us about today\'s single origin on filter.',
@@ -538,7 +504,7 @@ class BrewDemo extends AbstractDemo
                     ['label' => 'Order ahead', 'url' => '/order'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Coffee & drinks',
                 'items' => [
                     [
@@ -563,7 +529,7 @@ class BrewDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Bakery & breakfast',
                 'items' => [
                     [
@@ -589,10 +555,10 @@ class BrewDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "`V` vegetarian · `VG` vegan · `GF` gluten-free · `N` contains nuts\n\nAll prices in euros, including VAT. Please tell us about allergies, our full allergen list is at the counter.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good to know',
                 'items' => [
                     ['title' => 'Do you have decaf?', 'text' => 'Yes, a Swiss Water decaf from Peru. Every espresso drink is available decaf.'],
@@ -601,8 +567,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -610,19 +574,16 @@ class BrewDemo extends AbstractDemo
      * Creates the hidden pre-order page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addOrder( PageView $home ) : static
+    protected function addOrder( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Order ahead',
             'title' => 'Order Ahead: Coffee and Pastry Boxes | Tamper & Crumb Leipzig',
             'path' => 'order',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Order ahead, skip the queue',
                 'text' => 'Order by 18:00 and pick up from 7:30 the next morning. Your box waits at the end of the counter with your name on it.',
                 'items' => [
@@ -657,7 +618,7 @@ class BrewDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How it works',
                 'layout' => 'horizontal',
                 'items' => [
@@ -666,7 +627,7 @@ class BrewDemo extends AbstractDemo
                     ['label' => 'Step 3', 'title' => 'Pick up', 'text' => 'Say your name at the end of the counter. Pay there.'],
                 ],
             ]],
-            ['id' => 'order-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'order-form', 'type' => 'contact', 'data' => [
                 'title' => 'Your order',
                 'description' => 'You pay when you pick up. If something is sold out, we call you before you come.',
                 'inputs' => [
@@ -679,8 +640,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -688,24 +647,19 @@ class BrewDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Tamper & Crumb',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nTamper & Crumb Kaffeerösterei & Bäckerei GmbH, Karl-Heine-Straße 42, 04229 Leipzig, privacy@tamperandcrumb.example.\n\n## Orders and requests\n\nWhen you pre-order, book a class or ask for catering, we use your details to handle your request (Art. 6 (1) (b) GDPR). Order data is deleted after the legal retention periods, requests without a booking after six months.\n\n## Subscriptions\n\nFor coffee subscriptions, we store your address and delivery preferences for as long as your subscription runs. Payments are handled by our payment provider, we never see your card details.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Saxon Data Protection Commissioner.\n\nThis is a demo website for the Brew theme. Tamper & Crumb is a fictional café.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -713,25 +667,21 @@ class BrewDemo extends AbstractDemo
      * Creates the story page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStory( PageView $home ) : static
+    protected function addStory( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Story',
             'title' => 'Our Story: A Roastery and Bakery in Leipzig-Plagwitz | Tamper & Crumb',
             'path' => 'story',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A barista and a baker walk into a garage',
                 'subtitle' => 'Since 2014',
                 'text' => 'Samuel roasted coffee in a popcorn machine, Lena baked bread for half the street. In 2014 they rented an old car workshop in Plagwitz and opened at seven the next morning.',
                 'files' => [['id' => $this->arch( 'storefront' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How we got here',
                 'layout' => 'vertical',
                 'items' => [
@@ -742,7 +692,7 @@ class BrewDemo extends AbstractDemo
                     ['label' => '2024', 'title' => 'Ten years', 'text' => 'A bigger roaster, a terrace on the canal and 18 people in the team.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'roaster' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
@@ -750,7 +700,7 @@ class BrewDemo extends AbstractDemo
             ]],
             $this->team(),
             $this->ethos(),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Join the team',
                 'text' => 'We are always looking for people who care about coffee, bread and their guests.',
                 'buttons' => [
@@ -759,8 +709,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -768,19 +716,15 @@ class BrewDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Us: Opening Hours and Directions | Tamper & Crumb Leipzig',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Come in, the kettle is on',
                 'subtitle' => 'Visit us',
                 'text' => 'Forty seats inside, twenty on the terrace by the Karl-Heine canal. No reservations, except for groups of eight or more.',
@@ -790,7 +734,7 @@ class BrewDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->arch( 'terrace' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Opening hours',
                 'header' => 'row+col',
                 'table' => [
@@ -801,7 +745,7 @@ class BrewDemo extends AbstractDemo
                     ['Holidays', '9:00 – 16:00', 'until 14:00', 'closed'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Inside the café',
                 'columns' => '3',
                 'cards' => [
@@ -811,7 +755,7 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
             $this->map( 'Find us' ),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you come',
                 'items' => [
                     ['title' => 'Is the café accessible?', 'text' => 'Yes. There is a ramp at the side entrance and an accessible toilet.'],
@@ -821,8 +765,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -830,19 +772,15 @@ class BrewDemo extends AbstractDemo
      * Creates the wholesale page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWholesale( PageView $home ) : static
+    protected function addWholesale( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Wholesale',
             'title' => 'Wholesale Coffee for Cafés, Restaurants and Offices | Tamper & Crumb',
             'path' => 'wholesale',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Serve coffee your guests remember',
                 'subtitle' => 'Wholesale',
                 'text' => 'More than 40 cafés, restaurants and offices in Saxony pour our coffee. We roast to order, train your team and help with your equipment.',
@@ -851,7 +789,7 @@ class BrewDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->arch( 'coffee-sacks' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '40+', 'text' => 'Wholesale partners in Saxony'],
@@ -860,7 +798,7 @@ class BrewDemo extends AbstractDemo
                     ['title' => '1 kg', 'text' => 'Minimum order, no contract'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What you get',
                 'columns' => '3',
                 'cards' => [
@@ -869,7 +807,7 @@ class BrewDemo extends AbstractDemo
                     ['title' => 'Equipment support', 'text' => 'Advice on machines and grinders, and a technician we trust when something breaks.', 'file' => ['id' => $this->img( 'espresso-machine' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Our partners say',
                 'items' => [
                     ['name' => 'Owner', 'role' => 'Bistro in Leipzig-Connewitz', 'text' => 'Our guests ask about the coffee more than about the food. Samuel tasted our espresso every week until it was right.'],
@@ -877,7 +815,7 @@ class BrewDemo extends AbstractDemo
                     ['name' => 'Breakfast manager', 'role' => 'Hotel in Leipzig-Plagwitz', 'text' => 'Our barista training came from Tamper & Crumb, and now even the night shift pulls a decent espresso. Guests buy the beans at checkout.'],
                 ],
             ]],
-            ['id' => 'wholesale-request', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'wholesale-request', 'type' => 'contact', 'data' => [
                 'title' => 'Request samples',
                 'description' => 'Tell us about your business and we send you three coffees to try, free of charge.',
                 'inputs' => [
@@ -891,8 +829,6 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -931,7 +867,7 @@ class BrewDemo extends AbstractDemo
      */
     protected function ethos() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Small batches, honest bread',
             'layout' => 'badges',
             'cards' => [
@@ -942,17 +878,6 @@ class BrewDemo extends AbstractDemo
                 ['title' => 'Low waste', 'text' => 'Grounds go to city gardens', 'file' => $this->icon( 'heart' )],
             ],
         ]];
-    }
-
-
-    /**
-     * Returns the ID of the primary café image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'latte-art' );
     }
 
 
@@ -1001,7 +926,7 @@ class BrewDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Roasted on Tuesdays. Poured every day.',
                 'subtitle' => 'Coffee roasters & bakery in Leipzig',
                 'text' => 'Seasonal coffee from farms we know by name, pastries from our own oven and a table by the canal. Open every day from half past seven.',
@@ -1011,7 +936,7 @@ class BrewDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->arch( 'latte-pour' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '2014', 'text' => 'Pouring coffee in Plagwitz'],
@@ -1021,13 +946,13 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
             $this->roasting( 'What\'s roasting', false ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'croissants' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Baked here, *before sunrise*\n\nOur bakers start at five, so the first croissants come out of the oven when we open the door. We laminate with Saxon butter and bake our bread with spelt, einkorn and rye from farms near Grimma.\n\n- **Butter croissant:** 27 layers, 3 days of work\n- **Cardamom bun:** our best seller since 2014\n- **Spelt sourdough:** to take home, from 7:30\n\n[Why we bake with heritage grains](/grain-guide)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Signature drinks',
                 'text' => 'Our baristas\' favourites. Every drink is available with oat milk and decaf.',
                 'items' => [
@@ -1063,11 +988,11 @@ class BrewDemo extends AbstractDemo
                 ],
             ]],
             $this->ethos(),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Our regulars say',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From the journal',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->journalId, 'label' => 'Journal'],
@@ -1075,7 +1000,7 @@ class BrewDemo extends AbstractDemo
                 'limit' => 3,
             ]],
             $this->map( 'Visit us' ),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Fresh beans, every month',
                 'text' => 'Roasted on Tuesday, in your letterbox by Friday. Pause or cancel any time, shipping in Germany is free.',
                 'buttons' => [
@@ -1083,22 +1008,18 @@ class BrewDemo extends AbstractDemo
                     ['label' => 'Our coffees', 'url' => '/coffee'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Tamper & Crumb in Leipzig-Plagwitz: specialty coffee roasted every Tuesday, pastries and sourdough from our own bakery and breakfast until 13:00.',
-                'keywords' => 'café Leipzig, coffee roastery Leipzig, specialty coffee, bakery Leipzig, breakfast Leipzig, Plagwitz, flat white, sourdough',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Tamper & Crumb | Coffee Roasters & Bakery in Leipzig',
-                'description' => 'Roasted on Tuesdays. Poured every day.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Tamper & Crumb in Leipzig-Plagwitz: specialty coffee roasted every Tuesday, pastries and sourdough from our own bakery and breakfast until 13:00.',
+            'café Leipzig, coffee roastery Leipzig, specialty coffee, bakery Leipzig, breakfast Leipzig, Plagwitz, flat white, sourdough',
+            'Tamper & Crumb | Coffee Roasters & Bakery in Leipzig',
+            'Roasted on Tuesdays. Poured every day.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Tamper & Crumb | Coffee Roasters & Bakery in Leipzig', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Tamper & Crumb | Coffee Roasters & Bakery in Leipzig', $config, $meta, $content );
     }
 
 
@@ -1118,14 +1039,14 @@ class BrewDemo extends AbstractDemo
             'wheat' => '<path d="M12 22V8"/><path d="M12 8c-2-1-3-3-2-5 2 1 3 3 2 5z"/><path d="M12 8c2-1 3-3 2-5-2 1-3 3-2 5z"/><path d="M12 13c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 13c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/><path d="M12 18c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 18c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#8A4B2A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Roast brown line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -1139,19 +1060,16 @@ class BrewDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Journal: Brew Guides, Origins and Baking | Tamper & Crumb',
             'path' => 'journal',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from the roastery and the oven',
                 'subtitle' => 'Journal',
                 'text' => 'Brew guides, stories from the farms we buy from and what our bakers are working on.',
             ]],
-            ['id' => 'journal-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'journal-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->journalId, 'label' => 'Journal'],
                 'order' => '_lft',
@@ -1168,9 +1086,7 @@ class BrewDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
   <title id="title">Tamper &amp; Crumb logo</title>
   <desc id="desc">Round espresso brown badge with a cream coffee bean beside the Tamper &amp; Crumb wordmark</desc>
@@ -1183,15 +1099,12 @@ class BrewDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'tamper-crumb-logo.svg',
-                'Tamper & Crumb logo',
-                'Round espresso brown badge with a cream coffee bean beside the Tamper & Crumb wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'tamper-crumb-logo.svg',
+            'Tamper & Crumb logo',
+            'Round espresso brown badge with a cream coffee bean beside the Tamper & Crumb wordmark',
+        );
     }
 
 
@@ -1203,7 +1116,7 @@ SVG;
      */
     protected function map( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+        return ['type' => 'map', 'data' => [
             'title' => $title,
             'text' => "**Tamper & Crumb**\nKarl-Heine-Straße 42 · 04229 Leipzig-Plagwitz\n\n**Opening hours**\nMonday to Friday 7:30–17:00\nSaturday 8:00–17:00\nSunday 9:00–16:00\n\n**Call**\n+49 341 2345 670\n\n**Getting here**\nTram 14 to Felsenkeller, two minutes on foot. Bike racks in front, the terrace is on the canal side.",
             'location' => [
@@ -1217,27 +1130,6 @@ SVG;
 
 
     /**
-     * Creates a Brew demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Tamper & Crumb, café Leipzig, coffee roastery, specialty coffee, bakery, breakfast, Plagwitz' );
-    }
-
-
-    /**
      * Builds the Brew demo page tree.
      */
     protected function pages() : void
@@ -1245,18 +1137,18 @@ SVG;
         $this->journalId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addMenu( $home )
-            ->addCoffee( $home )
-            ->addClasses( $home )
-            ->addCatering( $home )
-            ->addWholesale( $home )
-            ->addStory( $home )
-            ->addVisit( $home )
-            ->addJournal( $home )
-            ->addOrder( $home )
-            ->addCareers( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addMenu( $home );
+        $this->addCoffee( $home );
+        $this->addClasses( $home );
+        $this->addCatering( $home );
+        $this->addWholesale( $home );
+        $this->addStory( $home );
+        $this->addVisit( $home );
+        $this->addJournal( $home );
+        $this->addOrder( $home );
+        $this->addCareers( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1277,26 +1169,24 @@ SVG;
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from our guests',
                 'items' => $questions,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Taste it for yourself',
                 'text' => 'Come by the café, or let us send you a bag of this season\'s coffee.',
                 'buttons' => [
@@ -1341,7 +1231,7 @@ SVG;
             ['Rwanda Huye Mountain', "**Natural · €15.50**\n`strawberry` `cacao nib` `black tea`", 'green-beans', '/coffee'],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => $title,
             'columns' => $all ? '3' : '4',
             'cards' => array_map( fn( $coffee ) => [
@@ -1368,7 +1258,7 @@ SVG;
             ['Amaru Quispe', 'barista-3', "**Head barista · Trainer**\nTeaches our latte art classes and dials in the espresso every morning."],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'The people behind the counter',
             'columns' => '4',
             'cards' => array_map( fn( $person ) => [

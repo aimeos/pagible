@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -34,6 +33,12 @@ class BoldDemo extends AbstractDemo
         'start' => 'Book a first RALLY Training Club session, arrange a studio tour, or ask the coaching team which class and membership suit you.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'athlete';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training';
+
     /** Curated Unsplash photos used across the RALLY demo */
     protected const PHOTOS = [
         'athlete' => ['photo-1517836357463-d25dfeac3438', 'RALLY strength athlete', 'Athlete training with free weights in a focused strength session', 'height' => 1000],
@@ -54,7 +59,6 @@ class BoldDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -62,27 +66,24 @@ class BoldDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $journalId Journal page ID referenced by listing elements
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home, string $journalId ) : static
+    protected function addBlog( PageView $home, string $journalId ) : void
     {
         $journal = $this->page( [
             'id' => $journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'RALLY Field Notes',
             'path' => 'journal',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Train smarter. Keep showing up.',
                 'subtitle' => 'RALLY Field Notes',
                 'text' => 'Useful thinking from our coaches on strength, conditioning, recovery, and building a practice that survives busy weeks.',
                 'files' => [['id' => $this->heroImg( 'detail' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'Latest field notes',
                 'layout' => 'default',
                 'limit' => 4,
@@ -92,30 +93,28 @@ class BoldDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Strength is a skill',
             'title' => 'Strength Is a Skill Before It Is a Number',
             'path' => 'strength-is-a-skill',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Strength is a skill before it is a number',
                 "A heavier bar can be satisfying, but the useful work starts earlier: finding a stable position, creating tension on purpose, and repeating the same movement when breathing gets loud.\n\nThat is why RALLY coaches treat strength as a skill. Load matters. So does the quality you can reproduce next week.",
                 $this->img( 'athlete' )
             ),
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Build the movement you want to load',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'coach' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "Your first working set gives the coach information. Can you keep pressure through the floor? Does the weight stay close? Is the final repetition recognisably the same movement as the first?\n\nA useful cue should make the next repetition clearer. If it gives you six things to think about, it is not useful yet. We change one variable, let you feel the difference, then build from there.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'A simple progression ladder',
                 'header' => 'row',
                 'table' => [
@@ -126,7 +125,7 @@ class BoldDemo extends AbstractDemo
                     ['Add intent', 'More speed or density', 'The movement standard'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Progress is not a test you pass once. Some days the right move is more weight; on others it is a cleaner pause, a steadier tempo, or stopping one repetition earlier.\n\nThe goal is not to make every session dramatic. It is to leave with work you can absorb and a clear next step.",
             ]],
             $this->articleHero(
@@ -136,20 +135,18 @@ class BoldDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'The case for easy conditioning',
             'title' => 'The Case for Easy Conditioning',
             'path' => 'the-case-for-easy-conditioning',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'The case for easy conditioning',
                 "Hard intervals are memorable. The quieter work between them is what often makes them repeatable.\n\nConversational-pace conditioning builds the ability to move for longer, recover between efforts, and finish a session with something left. It should feel controlled enough that you could do more, even when the clock says you are done.",
                 $this->img( 'run' )
             ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Four signs the pace is right',
                 'cards' => [
                     ['title' => 'You can speak', 'text' => 'Short sentences are comfortable and your breathing remains rhythmic rather than urgent.'],
@@ -158,13 +155,13 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'You could repeat it', 'text' => 'The final effort feels sustainable enough that another controlled block would still be available.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'interval' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Easy does not mean careless\n\nThe target is control, not drifting through the hour. Choose a pace you can hold, keep transitions tidy, and resist the urge to win the warm-up.\n\nOn bikes and rowers, use a consistent output. When running, keep the stride relaxed enough that posture and foot placement stay quiet. The work accumulates because you do not keep interrupting it.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Where each effort belongs',
                 'header' => 'row+col',
                 'table' => [
@@ -181,26 +178,24 @@ class BoldDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'How to build a week that holds',
             'title' => 'How to Build a Training Week That Holds',
             'path' => 'how-to-build-a-week-that-holds',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'How to build a training week that holds',
                 "The perfect plan is useless if it collapses every Thursday. A good week has enough structure to create progress and enough room to survive deadlines, poor sleep, late trains, and the occasional dinner that matters more.\n\nStart with the sessions you can protect. Build from those anchors instead of drafting an imaginary life around six ideal training days.",
                 $this->img( 'warmup' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'recovery' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## Leave space between the hard things\n\nTwo or three focused sessions can move you forward. Put the most demanding work where you are usually rested, then use easier conditioning, walking, and mobility to connect those days.\n\nIf work becomes intense, keep the appointment and reduce the dose. Thirty useful minutes protects the habit better than cancelling because sixty no longer fits.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Three workable weeks',
                 'header' => 'row',
                 'table' => [
@@ -210,7 +205,7 @@ class BoldDemo extends AbstractDemo
                     ['Four sessions', 'Strength + Engine + Strength + Mobility', 'More practice without making every day hard'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Adjusting the week',
                 'items' => [
                     ['title' => 'What if I miss a session?', 'text' => 'Continue with the next useful session. Do not compress a whole week of hard work into the days that remain.'],
@@ -225,20 +220,18 @@ class BoldDemo extends AbstractDemo
         ], $journal );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'What progress looks like after six weeks',
             'title' => 'What Progress Looks Like After Six Weeks',
             'path' => 'what-progress-looks-like-after-six-weeks',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'What progress looks like after six weeks',
                 "Six weeks is long enough to notice change and short enough to remember where you started. The clearest progress is not always a dramatic personal record. It may be the same load with better control, a faster recovery between rounds, or arriving without the uncertainty that marked week one.",
                 $this->img( 'woman' )
             ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Four signals worth keeping',
                 'cards' => [
                     ['title' => 'Technique', 'text' => 'Positions feel familiar and useful coaching cues take effect more quickly.'],
@@ -247,13 +240,13 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'Consistency', 'text' => 'Training has a place in the week that no longer depends on a burst of motivation.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'plates' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Test what you have trained\n\nAt the end of a block, we repeat a small number of relevant markers: a controlled strength set, a steady conditioning piece, or a movement standard that was difficult in week one.\n\nThe test should clarify the next block, not reduce six weeks of work to a pass or fail. A useful result tells us what is ready to advance and what deserves more practice.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'The changes members noticed',
                 'items' => [
                     ['name' => 'Noor A.', 'role' => 'RALLY member', 'text' => 'I stopped guessing which weight to use. By week six I could make a good decision before the coach reached me.'],
@@ -266,8 +259,6 @@ class BoldDemo extends AbstractDemo
                 'Begin with a coached baseline and leave your first session knowing exactly what comes next.'
             ),
         ], $journal );
-
-        return $this;
     }
 
 
@@ -275,19 +266,15 @@ class BoldDemo extends AbstractDemo
      * Creates the coaching team page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCoaches( PageView $home ) : static
+    protected function addCoaches( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Coaches',
             'title' => 'RALLY Coaches',
             'path' => 'coaches',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Coaching you can use on the next rep.',
                 'subtitle' => 'Meet the team',
                 'text' => 'Clear eyes, calm cues, serious standards. Our coaches know when to push, when to simplify, and how to keep a full room moving without losing the individual.',
@@ -297,7 +284,7 @@ class BoldDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->heroImg( 'team' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Your coaching team',
                 'columns' => 4,
                 'cards' => [
@@ -307,13 +294,13 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'Elena Rossi', 'text' => "**Mobility · Return to training**\n\nElena helps members restore useful range, understand their options, and return to full sessions with confidence.", 'file' => ['id' => $this->cardImg( 'mobility' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'detail' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## One room. More than one right option.\n\nEvery RALLY session has a clear training intent. The exact movement can change. Coaches offer progressions that preserve the purpose of the day, whether you are learning the pattern, building back after time away, or ready to increase the demand.\n\nScaling is not a side route. It is how good group training stays personal.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Who to speak to',
                 'header' => 'row',
                 'table' => [
@@ -324,7 +311,7 @@ class BoldDemo extends AbstractDemo
                     ['Return after time away or improve range', 'Elena', 'RALLY Mobility'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What good coaching feels like',
                 'items' => [
                     ['name' => 'Dina S.', 'role' => 'Member since 2024', 'text' => 'Maya gave me one cue and the lift clicked. No lecture, no performance—just the right piece of information at the right time.'],
@@ -332,12 +319,10 @@ class BoldDemo extends AbstractDemo
                     ['name' => 'Priya N.', 'role' => 'Member since 2023', 'text' => 'The coaches remember what I am working on. Group training here never feels anonymous.'],
                 ],
             ]],
-            ['id' => 'coach-contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'coach-contact', 'type' => 'contact', 'data' => [
                 'title' => 'Tell the coaches what you are training for',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -345,29 +330,26 @@ class BoldDemo extends AbstractDemo
      * Creates the practical studio guide below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addDocs( PageView $home ) : static
+    protected function addDocs( PageView $home ) : void
     {
         $guide = $this->page( [
-            'lang' => 'en',
             'name' => 'Studio guide',
             'title' => 'RALLY Studio Guide',
             'path' => 'studio-guide',
             'type' => 'docs',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Everything you need. Nothing to decode.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "RALLY is a coached training studio in Kreuzberg, Berlin. Sessions run for 50 minutes and groups stay small enough for coaches to know who is in the room.\n\nYou do not need to arrive fit, know the movements, or buy specialist equipment. Bring clothes you can move in, clean trainers, and a water bottle. We provide the training plan, equipment, towels, lockers, and the context behind the work.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Start here',
                 'cards' => [
                     ['title' => 'Your first session', 'text' => "Arrival, coach check-in, class structure, and choosing the right movement option.\n\n[Prepare for your first session](/studio-guide/first-session)", 'file' => ['id' => $this->cardImg( 'warmup' ), 'type' => 'file']],
@@ -376,11 +358,11 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'Membership options', 'text' => "Drop in once, train twice a week, or choose more flexibility without a long contract.\n\n[Compare memberships](/membership)", 'file' => ['id' => $this->cardImg( 'community' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Choose your first class',
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Session guide',
                 'header' => 'row+col',
                 'table' => [
@@ -391,40 +373,38 @@ class BoldDemo extends AbstractDemo
                     ['RALLY Mobility', 'Range, control, and recovery', 'None', 'Yes'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'The room belongs to everyone training in it',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Move with awareness, return equipment after use, and leave coaching space around every athlete. Phones stay away from the training floor. Photos are only taken with the clear agreement of everyone visible.\n\nTell the coach about pain, an injury, pregnancy, or anything else that could affect the session. You decide what happens with your body; the coach's job is to offer informed options.",
             ]],
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Your first session',
             'title' => 'Your First RALLY Session',
             'path' => 'studio-guide/first-session',
             'type' => 'docs',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Arrive ten minutes early',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Check in at the front desk and tell us it is your first visit. A coach will show you the changing area and training floor, ask about your recent training and any movement considerations, then explain the focus of the class.\n\nIf you are running late, call before the session starts. For safety, the floor closes to arrivals once the coached warm-up is underway.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'floor' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "### The 50-minute shape\n\n**Briefing — 5 minutes:** the goal, movements, and available options.  \n**Warm-up — 10 minutes:** raise temperature and practise the positions you will use.  \n**Main work — 28 minutes:** coached strength, conditioning, or a deliberate combination.  \n**Reset — 7 minutes:** bring breathing down, note your result, and ask what should come next.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'What to bring',
                 'cards' => [
                     ['title' => 'Training clothes', 'text' => 'Wear something you can squat, reach, and breathe freely in. There is no studio uniform.'],
@@ -433,7 +413,7 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'Useful context', 'text' => 'Tell the coach about recent training, pain, injuries, or a goal that should shape your starting option.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'First-session questions',
                 'items' => [
                     ['title' => 'Do I need to be fit before I start?', 'text' => 'No. Choose a session you can repeat, and let fitness be the result of training rather than an entry requirement.'],
@@ -444,24 +424,22 @@ class BoldDemo extends AbstractDemo
         ], $guide );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Booking and recovery',
             'title' => 'Booking and Recovery at RALLY',
             'path' => 'studio-guide/booking-and-recovery',
             'type' => 'docs',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+            ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
             ]],
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'level' => 2,
                 'title' => 'Book the week you can keep',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Sessions open for booking fourteen days ahead. Reserve in the member app or at reception. If a class is full, join the waitlist: places are offered in order and you will receive a notification when one becomes available.\n\nCancel at least eight hours before class to return the session credit. Late cancellations and no-shows use the credit because the place could no longer be offered reliably to another member.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Booking windows',
                 'header' => 'row',
                 'table' => [
@@ -472,13 +450,13 @@ class BoldDemo extends AbstractDemo
                     ['Late cancel', 'Less than 8 hours', 'The session credit is used'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'recovery' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Recovery is part of the programme\n\nStart with two or three sessions a week and leave breathing room after demanding days. Sleep, regular meals, low-intensity movement, and time away from structured training do most of the recovery work.\n\nIf the warm-up feels unusually heavy, tell the coach. The session can often be adjusted without becoming a wasted visit.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Managing your week',
                 'items' => [
                     ['title' => 'Can I train on consecutive days?', 'text' => 'Yes, when the sessions have different demands and you are recovering well. A coach can help you pair the week sensibly.'],
@@ -487,8 +465,6 @@ class BoldDemo extends AbstractDemo
                 ],
             ]],
         ], $guide );
-
-        return $this;
     }
 
 
@@ -496,19 +472,15 @@ class BoldDemo extends AbstractDemo
      * Creates the membership page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMembership( PageView $home ) : static
+    protected function addMembership( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Membership',
             'title' => 'RALLY Membership',
             'path' => 'membership',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Choose a rhythm. Build momentum',
                 'subtitle' => 'RALLY membership',
                 'text' => 'Straightforward plans for one good session, a reliable twice-weekly practice, or training that moves with your week. No joining fee. No twelve-month lock-in.',
@@ -518,7 +490,7 @@ class BoldDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->heroImg( 'community' ), 'type' => 'file']],
             ]],
-            ['id' => 'plans', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'plans', 'type' => 'pricing', 'data' => [
                 'title' => 'Memberships that match real weeks',
                 'text' => 'Every plan includes coached sessions, full studio access during your booking, towels, lockers, and a quarterly training check-in.',
                 'items' => [
@@ -550,13 +522,13 @@ class BoldDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'coach' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Start with a session, not a sales call\n\nYour first class is 15€. Arrive ten minutes early, meet the coach, and train with the group. Afterwards we will tell you which sessions fit your goals and answer membership questions.\n\nThere is no pressure to join before you have felt how the room works.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Compare the details',
                 'header' => 'row+col',
                 'table' => [
@@ -566,7 +538,7 @@ class BoldDemo extends AbstractDemo
                     ['All Access', 'Unlimited', 'Not applicable', 'Monthly', 'One month'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Why members stay',
                 'items' => [
                     ['name' => 'Lina V.', 'role' => 'RALLY 8 member', 'text' => 'Eight sessions gives me a target without making the calendar brittle. I train twice most weeks and move one session when work gets loud.'],
@@ -574,7 +546,7 @@ class BoldDemo extends AbstractDemo
                     ['name' => 'Eva M.', 'role' => 'RALLY member', 'text' => 'The pricing was clear before I walked in. The reason I stayed was the coaching.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Membership questions',
                 'items' => [
                     ['title' => 'Is there a joining fee?', 'text' => 'No. You pay only for the plan or session you choose.'],
@@ -584,8 +556,6 @@ class BoldDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -593,25 +563,21 @@ class BoldDemo extends AbstractDemo
      * Creates the first-session booking page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStart( PageView $home ) : static
+    protected function addStart( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Book now',
             'title' => 'Start Training at RALLY',
             'path' => 'start',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your first session starts here.',
                 'subtitle' => 'First class · 15€',
                 'text' => 'Tell us what you want from training and when you like to move. We will recommend a session, answer practical questions, and reserve your place.',
                 'files' => [['id' => $this->heroImg( 'athlete' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Pick your way in',
                 'cards' => [
                     ['title' => 'Book a first class', 'text' => "Join a regular RALLY session for 15€ and experience the coaching, room, and class format.\n\n[hello@rally.example](mailto:hello@rally.example)"],
@@ -620,16 +586,16 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'Bring a training partner', 'text' => "Start together and we will reserve two suitable places in the same coached session.\n\n[Book for two](mailto:hello@rally.example?subject=First%20class%20for%20two)"],
                 ],
             ]],
-            ['id' => 'start-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'start-form', 'type' => 'contact', 'data' => [
                 'title' => 'Tell us what a good start looks like',
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'floor' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## Find the studio\n\n**RALLY Training Club**  \nKöpenicker Straße 84  \n10997 Berlin\n\nU1/U3 to Schlesisches Tor · Bus 165/265 to Bethaniendamm  \nBike parking at the courtyard entrance\n\n**Weekdays:** 06:30–21:00  \n**Weekends:** 08:00–15:00\n\nThis is fictional demo content; the address and contact details are illustrative.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you book',
                 'items' => [
                     ['title' => 'Which session is best for a beginner?', 'text' => 'RALLY Strength, Engine, and Mobility all welcome first-time members. Tell us what interests you and we will choose a suitable time.'],
@@ -638,8 +604,6 @@ class BoldDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -647,19 +611,15 @@ class BoldDemo extends AbstractDemo
      * Creates the class and timetable page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTraining( PageView $home ) : static
+    protected function addTraining( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Training',
             'title' => 'Training at RALLY',
             'path' => 'training',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Four sessions. One complete training week.',
                 'subtitle' => 'The RALLY method',
                 'text' => 'Strength to create capacity. Conditioning to use it. Hybrid sessions to connect the pieces. Mobility to keep the options open.',
@@ -673,7 +633,7 @@ class BoldDemo extends AbstractDemo
                     ['id' => $this->heroImg( 'mobility' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => 'sessions', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'sessions', 'type' => 'cards', 'data' => [
                 'title' => 'Choose the work',
                 'columns' => 4,
                 'cards' => [
@@ -683,13 +643,13 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'RALLY Mobility', 'text' => "Build usable range and control through deliberate floor work, carries, and low-intensity movement.\n\n**50 min · All levels**", 'file' => ['id' => $this->cardImg( 'mobility' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'coach' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## The plan is shared. The dose is yours.\n\nEveryone works towards the same session intent, but load, pace, range, and complexity can change. Coaches demonstrate the movement, explain why it is in the day, and give you a starting option before the clock begins.\n\nGroups are capped at fourteen. That keeps the energy of a full room and enough coaching attention to make the session personal.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'A week on the floor',
                 'header' => 'row+col',
                 'table' => [
@@ -703,7 +663,7 @@ class BoldDemo extends AbstractDemo
                     ['Sunday', '09:30 Mobility', '10:45 Strength', '—', '—'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            ['type' => 'slideshow', 'data' => [
                 'title' => 'Inside a RALLY session',
                 'main' => false,
                 'files' => [
@@ -712,7 +672,7 @@ class BoldDemo extends AbstractDemo
                     ['id' => $this->slideImg( 'community' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Training questions',
                 'items' => [
                     ['title' => 'Do sessions repeat?', 'text' => 'The main training themes repeat through a six-week block so you can practise, measure change, and build rather than start over each class.'],
@@ -721,7 +681,7 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'Are there open-gym hours?', 'text' => 'The studio is coach-led. Limited open-floor blocks are available to experienced members with an agreed training plan.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Do the work. Keep the momentum',
                 'subtitle' => 'First class · 15€',
                 'text' => 'Choose a session with a coach and leave knowing what should come next.',
@@ -731,8 +691,6 @@ class BoldDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -745,7 +703,7 @@ class BoldDemo extends AbstractDemo
      */
     protected function articleHero( string $title, string $text ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => $title,
             'subtitle' => 'RALLY Training Club',
             'text' => $text,
@@ -786,17 +744,6 @@ class BoldDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary RALLY image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'athlete' );
-    }
-
-
-    /**
      * Creates a fixed 3:4 portrait hero image and returns its file ID.
      *
      * @param string $key Photo key from self::PHOTOS
@@ -825,7 +772,7 @@ class BoldDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Train with intent. Leave with momentum',
                 'subtitle' => 'RALLY Training Club · Berlin',
                 'text' => 'Coached strength and conditioning for people who want serious progress, clear direction, and enough energy left for the rest of life.',
@@ -839,7 +786,7 @@ class BoldDemo extends AbstractDemo
                     ['id' => $this->heroImg( 'interval' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'One week. Four ways to move.',
                 'columns' => 4,
                 'cards' => [
@@ -849,13 +796,13 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'Mobility', 'text' => "Create useful range, better options, and a lower gear for demanding weeks.\n\n[Explore RALLY Mobility](/training#sessions)", 'file' => ['id' => $this->cardImg( 'mobility' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'coach' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## Energy in the room. Attention on the individual.\n\nRALLY sessions have music, pace, and people working side by side. They also have a plan. Coaches cap every class at fourteen, explain the intent before the clock starts, and give you an option that belongs in your training—not someone else's.\n\nYou will know what you are doing, why it matters, and what to aim for next time.\n\n[Meet the coaching team](/coaches)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Momentum looks different on everyone',
                 'items' => [
                     ['name' => 'Marta K.', 'role' => 'Product designer', 'text' => 'I came for harder training. I stayed because the coaches made consistency feel more valuable than punishment.'],
@@ -863,20 +810,20 @@ class BoldDemo extends AbstractDemo
                     ['name' => 'Noor A.', 'role' => 'RALLY 8 member', 'text' => 'The room is energetic, but I never feel lost in it. Someone always knows what I am working on.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'floor' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Built for the work\n\nA bright 420 m² training floor. Eleven lifting stations. Rowers, bikes, sled lanes, and space to move without negotiating for equipment. Showers, lockers, towels, filtered water, and coffee that is better than gym coffee needs to be.\n\nThe studio sits five minutes from Schlesisches Tor, with early sessions before work and a full evening schedule.\n\n[Plan your first visit](/studio-guide)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From the coaches',
                 'layout' => 'cards',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $journalId, 'label' => 'Journal'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before your first RALLY',
                 'items' => [
                     ['title' => 'Do I need group-training experience?', 'text' => 'No. First-time members receive a coach check-in before class, and every session includes clear movement options.'],
@@ -885,7 +832,7 @@ class BoldDemo extends AbstractDemo
                     ['title' => 'Can I train around an injury?', 'text' => 'Often, yes, but the right answer depends on your situation. Tell us before class and follow the advice of your qualified healthcare professional.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your next training week can start today.',
                 'subtitle' => 'First class · 15€',
                 'text' => 'Tell us what you want to build. We will help you choose the session and take care of the first step.',
@@ -897,19 +844,15 @@ class BoldDemo extends AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'RALLY is a high-energy Berlin training club for coached strength, conditioning, hybrid, and mobility sessions in small groups.',
-                'keywords' => 'RALLY Training Club, Berlin fitness studio, strength training, conditioning classes, small group training',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'RALLY Training Club | Train With Intent',
-                'description' => 'Coached strength and conditioning with serious energy, clear direction, and room to progress.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'RALLY is a high-energy Berlin training club for coached strength, conditioning, hybrid, and mobility sessions in small groups.',
+            'RALLY Training Club, Berlin fitness studio, strength training, conditioning classes, small group training',
+            'RALLY Training Club | Train With Intent',
+            'Coached strength and conditioning with serious energy, clear direction, and room to progress.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'RALLY Training Club | Train With Intent', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'RALLY Training Club | Train With Intent', $config, $meta, $content );
     }
 
 
@@ -920,9 +863,7 @@ class BoldDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225 72" role="img" aria-labelledby="title desc">
   <title id="title">RALLY logo</title>
   <desc id="desc">RALLY wordmark with three forward-moving orange bars</desc>
@@ -933,38 +874,12 @@ class BoldDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'rally-logo.svg',
-                'RALLY logo',
-                'RALLY wordmark with three forward-moving orange bars',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Bold demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @param array<int, string> $fileIds Additional file IDs to attach
-     * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->file();
-
-        $footer = [
-            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training', $fileIds, $meta );
+        return $this->svgFile(
+            $svg,
+            'rally-logo.svg',
+            'RALLY logo',
+            'RALLY wordmark with three forward-moving orange bars',
+        );
     }
 
 
@@ -976,23 +891,11 @@ SVG;
         $journalId = (string) Str::uuid7();
         $home = $this->home( $journalId );
 
-        $this->addTraining( $home )
-            ->addCoaches( $home )
-            ->addMembership( $home )
-            ->addBlog( $home, $journalId )
-            ->addDocs( $home )
-            ->addStart( $home );
-    }
-
-
-    /**
-     * Creates a fixed 2:1 slideshow image and returns its file ID.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function slideImg( string $key ) : string
-    {
-        return $this->cropped( $key, 1500, 750 );
+        $this->addTraining( $home );
+        $this->addCoaches( $home );
+        $this->addMembership( $home );
+        $this->addBlog( $home, $journalId );
+        $this->addDocs( $home );
+        $this->addStart( $home );
     }
 }

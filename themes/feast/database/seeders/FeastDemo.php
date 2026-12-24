@@ -7,9 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -24,6 +22,12 @@ class FeastDemo extends AbstractDemo
         'events' => 'Wedding, corporate and private event catering in Munich and Upper Bavaria. Plated dinners, buffets and receptions from 20 to 400 guests, with service staff.',
         'about' => 'Tafel & Thyme is a family-run event caterer in Munich. Meet the kitchen team, see where our produce comes from and visit our tasting room in Haidhausen.',
     ];
+
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'table';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Tafel & Thyme, catering Munich, event catering, wedding catering, corporate catering, menus';
 
     /** Curated Unsplash photos used by the catering demo */
     protected const PHOTOS = [
@@ -70,26 +74,21 @@ class FeastDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About us',
             'title' => 'About Tafel & Thyme | Family-run Caterer in Munich',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A kitchen that *travels* well',
                 'subtitle' => 'Our story',
                 'text' => 'Marie and Jonas Bergmann cooked in Munich restaurants for twelve years before they packed their knives into a van in 2014. Today, a team of 28 cooks, servers and planners runs Tafel & Thyme from a former bakery in Haidhausen.',
@@ -98,7 +97,7 @@ class FeastDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'chef' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Twelve seasons in numbers',
                 'layout' => 'figures',
                 'cards' => [
@@ -108,19 +107,19 @@ class FeastDemo extends AbstractDemo
                     ['title' => '28', 'text' => 'Cooks, servers and planners'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'salad' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Bavarian produce, open-minded cooking\n\nOur menus follow the market, not a catalogue. Vegetables come from Gut Wiesenhof near Erding, fish from Lake Starnberg and meat from two farms in the Chiemgau that we visit every spring.\n\n- Menus change four times a year\n- Bread and pastries baked in our own kitchen\n- Leftovers go to the Munich food bank Tafel München",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'plating' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Cooked on site, plated at the table\n\nWe finish every warm course in a mobile kitchen next to your dining room. Sauces are made in Haidhausen, but meat is roasted and fish is seared only minutes before it reaches your guests.\n\nOne head chef and one event manager stay with you from the tasting to the last coffee.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+            ['type' => 'map', 'data' => [
                 'title' => 'Visit our tasting room',
                 'text' => "**Tafel & Thyme**\nWörthstraße 18 · 81667 Munich-Haidhausen\nTastings Tuesday to Friday by appointment.\n\n**Call**\n+49 89 555 71 30",
                 'location' => [
@@ -131,8 +130,6 @@ class FeastDemo extends AbstractDemo
                 'button' => 'Open in OpenStreetMap',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -140,19 +137,15 @@ class FeastDemo extends AbstractDemo
      * Creates the events page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addEvents( PageView $home ) : static
+    protected function addEvents( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Weddings & events',
             'title' => 'Wedding & Event Catering in Munich | Tafel & Thyme',
             'path' => 'events',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your day, *beautifully* served',
                 'subtitle' => 'Weddings & events',
                 'text' => 'From a garden wedding for 60 to a gala for 400: we plan the menu with you, bring kitchen, tableware and service staff, and leave the venue as we found it.',
@@ -162,7 +155,7 @@ class FeastDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'wedding' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'How we plan together',
                 'layout' => 'horizontal',
                 'items' => [
@@ -172,7 +165,7 @@ class FeastDemo extends AbstractDemo
                     ['label' => 'The day', 'title' => 'Dinner is served', 'text' => 'Our team arrives four hours ahead, serves every course and clears up after the last guest.'],
                 ],
             ]],
-            ['id' => 'packages', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'packages', 'type' => 'pricing', 'data' => [
                 'title' => 'Catering packages',
                 'text' => 'Prices per guest including service staff, tableware and linen, plus VAT. Drinks packages are offered separately.',
                 'items' => [
@@ -207,14 +200,14 @@ class FeastDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'From our guests',
                 'items' => [
                     ['name' => 'Lea & Daniel', 'role' => 'Wedding at Gut Sonnenhausen', 'text' => 'The team noticed everything: a vegan plate for my aunt, warm milk for the baby and a second slice of cake for my grandfather.'],
                     ['name' => 'Katrin W.', 'role' => 'Office manager, Isar Software', 'text' => 'Our summer party for 220 people ran without a single hitch. Colleagues asked for the risotto recipe the next morning.'],
                 ],
             ]],
-            ['id' => 'inquiry', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'inquiry', 'type' => 'contact', 'data' => [
                 'title' => 'Request a proposal',
                 'description' => 'Tell us about your event. You receive a menu proposal and a quote within two working days.',
                 'inputs' => [
@@ -228,7 +221,7 @@ class FeastDemo extends AbstractDemo
                     ['field' => 'Dietary requirements', 'required' => false, 'input' => 'textarea'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Not sure where to start?',
                 'text' => 'Call us for fifteen minutes. We will tell you honestly what your budget can do.',
                 'buttons' => [
@@ -237,8 +230,6 @@ class FeastDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -246,19 +237,15 @@ class FeastDemo extends AbstractDemo
      * Creates the menus page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMenus( PageView $home ) : static
+    protected function addMenus( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Menus',
             'title' => 'Catering Menus | Set Menus, Buffets & Desserts | Tafel & Thyme',
             'path' => 'menus',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Menus for the *winter* season',
                 'subtitle' => 'Menus',
                 'text' => 'Every menu is a starting point. Swap courses, mix menus or tell us about a dish your family loves, and we will cook it for you.',
@@ -267,8 +254,8 @@ class FeastDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'dining' ), 'type' => 'file']],
             ]],
-            ['id' => 'wedding-menu', 'type' => 'feast::menu', 'group' => 'main', 'data' => $this->dinner()],
-            ['id' => 'garden-menu', 'type' => 'feast::menu', 'group' => 'main', 'data' => [
+            ['id' => 'wedding-menu', 'type' => 'feast::menu', 'data' => $this->dinner()],
+            ['id' => 'garden-menu', 'type' => 'feast::menu', 'data' => [
                 'subtitle' => 'Vegetarian',
                 'title' => 'The Garden Menu',
                 'text' => 'Four courses without meat or fish, cooked from what our growers harvest that week.',
@@ -294,7 +281,7 @@ class FeastDemo extends AbstractDemo
                     ['label' => 'Request this menu', 'url' => '/events#inquiry'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'feast::menu', 'group' => 'main', 'data' => [
+            ['type' => 'feast::menu', 'data' => [
                 'subtitle' => 'Standing reception',
                 'title' => 'Canapés & Bowl Food',
                 'text' => 'For receptions, vernissages and the hour before dinner. Choose six canapés and two bowls.',
@@ -314,7 +301,7 @@ class FeastDemo extends AbstractDemo
                 ],
                 'note' => 'Served by our staff on trays. Add a cheese or dessert station from €9 per guest.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Add to any menu',
                 'header' => 'row',
                 'table' => [
@@ -326,7 +313,7 @@ class FeastDemo extends AbstractDemo
                     ['Wine pairing', 'Four glasses chosen by our sommelier', '€38'],
                 ],
             ]],
-            ['id' => 'diets', 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['id' => 'diets', 'type' => 'questions', 'data' => [
                 'title' => 'Allergies and diets',
                 'items' => [
                     ['title' => 'Can you cook for allergies?', 'text' => 'Yes. Tell us about allergies with your guest numbers and we prepare and label separate plates. Our kitchen handles all 14 major allergens, so we cannot fully rule out traces.'],
@@ -335,8 +322,6 @@ class FeastDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -396,17 +381,6 @@ class FeastDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary catering image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'table' );
-    }
-
-
-    /**
      * Creates the Tafel & Thyme home page and returns it.
      *
      * @return PageView Home page
@@ -438,7 +412,7 @@ class FeastDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Gather around a *beautiful* table',
                 'subtitle' => 'Event catering in Munich',
                 'text' => 'Seasonal menus, attentive service and every detail taken care of, for weddings, company celebrations and private dinners from 20 to 400 guests.',
@@ -448,7 +422,7 @@ class FeastDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'table' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Occasions we cater',
                 'cards' => [
                     ['title' => 'Weddings', 'text' => 'Plated dinners at long tables, a cake table and a midnight snack when the dancing gets going.', 'url' => '/events', 'file' => ['id' => $this->img( 'wedding' ), 'type' => 'file']],
@@ -456,14 +430,14 @@ class FeastDemo extends AbstractDemo
                     ['title' => 'Private dinners', 'text' => 'A chef and a server in your home for birthdays, anniversaries or a long evening with friends.', 'url' => '/menus', 'file' => ['id' => $this->img( 'toast' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'plating' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Restaurant cooking, wherever you celebrate\n\nWe bring a full mobile kitchen to your venue, so every warm course is cooked on site and served the moment it is ready.\n\n- Produce from farms within 150 km of Munich\n- One event manager from first call to last coffee\n- Tableware, linen and service staff included",
             ]],
-            ['id' => Utils::uid(), 'type' => 'feast::menu', 'group' => 'main', 'data' => $this->dinner()],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'feast::menu', 'data' => $this->dinner()],
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Kind words',
                 'items' => [
                     ['name' => 'Lea & Daniel', 'role' => 'Wedding at Gut Sonnenhausen', 'text' => 'Our guests still talk about the veal and the chestnut soup. We did not have to think about the food for a single minute that day.'],
@@ -471,7 +445,7 @@ class FeastDemo extends AbstractDemo
                     ['name' => 'Anna M.', 'role' => '60th birthday dinner at home', 'text' => 'Jonas cooked in our kitchen for twenty people and left it cleaner than before. My mother cried at dessert.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Frequently asked questions',
                 'items' => [
                     ['title' => 'How far ahead should we book?', 'text' => 'For weddings between May and September, nine to twelve months. Corporate events and private dinners are often possible with four weeks notice.'],
@@ -480,7 +454,7 @@ class FeastDemo extends AbstractDemo
                     ['title' => 'Can we taste the menu first?', 'text' => 'Yes. Every wedding and event over 50 guests includes a tasting for up to four people in our Haidhausen tasting room.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Let us plan your menu',
                 'text' => 'Tell us your date and guest count. You receive a menu proposal within two working days.',
                 'buttons' => [
@@ -488,52 +462,18 @@ class FeastDemo extends AbstractDemo
                     ['label' => 'Call +49 89 555 71 30', 'url' => 'tel:+49895557130'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Tafel & Thyme caters weddings, corporate events and private dinners in Munich with seasonal menus, a mobile kitchen and attentive service staff.',
-                'keywords' => 'Tafel & Thyme, catering Munich, event catering, wedding catering, corporate catering, private chef, Partyservice München',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Tafel & Thyme | Event Catering in Munich',
-                'description' => 'Seasonal menus and attentive service for weddings, company celebrations and private dinners from 20 to 400 guests.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Tafel & Thyme caters weddings, corporate events and private dinners in Munich with seasonal menus, a mobile kitchen and attentive service staff.',
+            'Tafel & Thyme, catering Munich, event catering, wedding catering, corporate catering, private chef, Partyservice München',
+            'Tafel & Thyme | Event Catering in Munich',
+            'Seasonal menus and attentive service for weddings, company celebrations and private dinners from 20 to 400 guests.',
+            $fileId,
+        );
 
-        $node = new Page( ['source' => 'en'] );
-        $node->save();
-
-        $page = $node->variants()->create( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Tafel & Thyme | Wedding & Event Catering in Munich',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
-        $data = [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Tafel & Thyme | Wedding & Event Catering in Munich',
-            'path' => '',
-            'tag' => 'root',
-            'domain' => '',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-        ];
-
-        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
+        return $this->saveRoot( 'Tafel & Thyme | Wedding & Event Catering in Munich', $config, $meta, $content, 1 );
     }
 
 
@@ -544,9 +484,7 @@ class FeastDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 92" role="img" aria-labelledby="title desc">
   <title id="title">Tafel &amp; Thyme logo</title>
   <desc id="desc">Tafel &amp; Thyme serif wordmark beside a finely drawn serving cloche crowned by two thyme sprigs</desc>
@@ -586,36 +524,12 @@ class FeastDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'tafel-thyme-logo.svg',
-                'Tafel & Thyme logo',
-                'Tafel & Thyme serif wordmark beside a finely drawn serving cloche crowned by two thyme sprigs',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Feast demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Tafel & Thyme, catering Munich, event catering, wedding catering, corporate catering, menus' );
+        return $this->svgFile(
+            $svg,
+            'tafel-thyme-logo.svg',
+            'Tafel & Thyme logo',
+            'Tafel & Thyme serif wordmark beside a finely drawn serving cloche crowned by two thyme sprigs',
+        );
     }
 
 
@@ -626,8 +540,8 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addMenus( $home )
-            ->addEvents( $home )
-            ->addAbout( $home );
+        $this->addMenus( $home );
+        $this->addEvents( $home );
+        $this->addAbout( $home );
     }
 }

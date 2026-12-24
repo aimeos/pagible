@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -37,6 +36,9 @@ class LaunchDemo extends AbstractDemo
         'welcome' => 'Your Relay plan is active. Here is how to set up your first monitors, alerts and status page.',
     ];
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Relay, uptime monitoring, API monitoring, on-call, incident alerts, status page';
+
     /** Curated Unsplash photos used by the SaaS demo */
     protected const PHOTOS = [
         'dashboard' => ['photo-1551288049-bebda4e38f71', 'Monitoring dashboard', 'A laptop showing dashboards with charts and key metrics', 'height' => 1000],
@@ -58,33 +60,22 @@ class LaunchDemo extends AbstractDemo
     ];
 
     private string $blogId;
-    /** @var array<string, string> */
-    private array $brands = [];
     private string $element;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
-    /** @var array<string, string> */
-    private array $shots = [];
 
 
     /**
      * Creates the about page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About',
             'title' => 'About Relay: Built by Engineers Who Have Been On Call',
             'path' => 'about',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'We build the tool we *wished we had at 3 am*',
                 'subtitle' => 'About Relay',
                 'text' => 'Relay started in 2021 after one too many outages that our users noticed before we did. Today a team of 34 people in eleven countries keeps watch over 2 million checks a day.',
@@ -93,7 +84,7 @@ class LaunchDemo extends AbstractDemo
                     ['label' => 'Read the changelog', 'url' => '/changelog'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '2021', 'text' => 'Founded in Berlin and Toronto'],
@@ -102,13 +93,13 @@ class LaunchDemo extends AbstractDemo
                     ['title' => '100%', 'text' => 'Remote and profitable since 2024'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'office' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Calm tools for *stressful moments*\n\nIncidents are stressful enough. We design Relay so that the right person gets one clear alert, knows what is broken and can tell users what's going on in a few clicks.\n\n- **Fewer alerts:** confirmation from three regions before anyone is paged\n- **Clear context:** response times, errors and recent deploys in one place\n- **Honest updates:** status pages your users actually trust",
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Our story so far',
                 'layout' => 'vertical',
                 'items' => [
@@ -122,8 +113,6 @@ class LaunchDemo extends AbstractDemo
             $this->team(),
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -131,24 +120,20 @@ class LaunchDemo extends AbstractDemo
      * Creates the blog page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBlog( PageView $home ) : static
+    protected function addBlog( PageView $home ) : void
     {
         $blog = $this->page( [
             'id' => $this->blogId,
-            'lang' => 'en',
             'name' => 'Blog',
             'title' => 'Relay Blog: Uptime, On-Call and Incident Response',
             'path' => 'blog',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'title' => 'Notes on keeping things up and running',
                 'level' => '1',
             ]],
-            ['id' => 'blog-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'blog-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->blogId, 'label' => 'Blog'],
                 'order' => '_lft',
@@ -164,7 +149,7 @@ class LaunchDemo extends AbstractDemo
             "Most on-call pain doesn't come from real outages. It comes from noisy alerts, unclear ownership and rotations that always land on the same three people.\n\nWe looked at the schedules and alert history of 600 teams on Relay. The teams that got paged least shared seven habits, and none of them needed a bigger team or a new tool to start.",
             'meeting',
             [
-                ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+                ['type' => 'cards', 'data' => [
                     'layout' => 'figures',
                     'columns' => '3',
                     'cards' => [
@@ -173,23 +158,23 @@ class LaunchDemo extends AbstractDemo
                         ['title' => '15 min', 'text' => 'Escalation delay before the backup is paged'],
                     ],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'toc', 'group' => 'main', 'data' => [
+                ['type' => 'toc', 'data' => [
                     'title' => 'The seven changes',
                 ]],
                 ...$this->section( 'Page only for what users notice', "If a check can fail without anyone noticing, it should create a ticket, not a phone call. Split your monitors into **urgent** and **next business day** and route them differently. A full disk on a build server is annoying. A checkout that returns errors is an emergency.\n\nA good test: would you call a colleague at 3 am for this? If the honest answer is no, the alert shouldn't do it either." ),
                 ...$this->section( 'Confirm before you page', "A single failed request from one region is usually the network, not your app. Relay waits for a second region to confirm before it wakes anyone up. In our data, this one setting removes almost three out of four night-time pages, while real outages are still reported within a minute." ),
-                ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+                ['type' => 'heading', 'data' => [
                     'title' => 'Write down who owns what',
                     'level' => '2',
                 ]],
-                ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+                ['type' => 'image-text', 'data' => [
                     'file' => ['id' => $this->shot( 'alerts' ), 'type' => 'file'],
                     'position' => 'grid-end',
                     'ratio' => '1-1',
                     'text' => "Every monitor should belong to a team, and every team needs a schedule. When an alert has no owner, it ends up with whoever is most worried, and that's usually the person who is already on call far too often.\n\n- **One owner per monitor:** a team, not a person\n- **One schedule per team:** with a clear backup\n- **One place to look:** who is on call now and next",
                 ]],
                 ...$this->section( 'Rotate weekly and hand over on purpose', "One week is long enough to build context and short enough to recover. Hand over on a weekday morning, not on Friday evening, and spend ten minutes on open incidents, flaky monitors and planned deploys.\n\nThis is what a fair rotation for a team of five looks like:" ),
-                ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+                ['type' => 'table', 'data' => [
                     'header' => 'row',
                     'table' => [
                         ['Week', 'Primary', 'Backup', 'Handover'],
@@ -203,12 +188,12 @@ class LaunchDemo extends AbstractDemo
                 ...$this->section( 'Escalate slowly, but always', "Give the primary 15 minutes to acknowledge before the backup is paged, then another 15 minutes before the manager gets a call. Shorter delays turn every alert into a team event. Longer ones leave real outages unanswered." ),
                 ...$this->section( 'Pay for nights and weekends', "Time off in lieu or a flat on-call allowance makes rotations fairer and keeps experienced people in the schedule. Teams that pay for on-call have fewer people asking to be taken off the rotation." ),
                 ...$this->section( 'Review your alerts every month', "Once a month, look at every alert that paged someone. Delete the ones nobody acted on, tune the ones that fired too early and add the ones you missed. Relay's alert report shows the noisiest monitors at the top." ),
-                ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+                ['type' => 'testimonial', 'data' => [
                     'items' => [
                         ['text' => 'We went from 40 night-time pages a month to six. The only thing we changed was confirming alerts and deleting what nobody acted on.', 'name' => 'Lea Fischer', 'role' => 'Engineering Manager, Paperplane', 'file' => ['id' => $this->img( 'person-5' ), 'type' => 'file']],
                     ],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+                ['type' => 'questions', 'data' => [
                     'title' => 'Questions from readers',
                     'items' => [
                         ['title' => 'How many people do we need for a rotation?', 'text' => 'At least four, so nobody is on call more than one week a month. With fewer people, share a rotation with another team.'],
@@ -227,7 +212,7 @@ class LaunchDemo extends AbstractDemo
             "During an outage, your status page gets more visitors than your homepage. It's the one place where users decide whether to trust you or to open a support ticket.\n\nWe looked at 1,200 public incidents on Relay status pages and found four patterns that cut support tickets by half. None of them need a big team, just a few decisions made before the next outage.",
             'dashboard',
             [
-                ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+                ['type' => 'cards', 'data' => [
                     'layout' => 'figures',
                     'columns' => '3',
                     'cards' => [
@@ -236,23 +221,23 @@ class LaunchDemo extends AbstractDemo
                         ['title' => '6', 'text' => 'Components are enough for most products'],
                     ],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+                ['type' => 'text', 'data' => [
                     'text' => "## Post early, even if you don't know much\n\n\"We are investigating reports of slow page loads\" is a perfect first update. Silence is what makes users nervous. The teams with the fewest tickets posted their first update a median of six minutes after the first alert, long before they knew the cause.\n\nWrite the first update for your users, not for your engineers. Say what people notice, not which service failed.",
                 ]],
-                ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+                ['type' => 'image-text', 'data' => [
                     'file' => ['id' => $this->shot( 'status' ), 'type' => 'file'],
                     'position' => 'grid-start',
                     'ratio' => '1-1',
                     'text' => "## Name components your users recognise\n\nUsers know the **dashboard**, **API** and **checkout**. They don't know your Kubernetes clusters. Group internal services below the parts of the product people actually use and keep the list short.\n\n- **Website** and **dashboard** for everyone\n- **API** for developers and integrations\n- **Checkout** or **payments** if you sell online",
                 ]],
-                ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+                ['type' => 'heading', 'data' => [
                     'title' => 'Keep a steady rhythm',
                     'level' => '2',
                 ]],
-                ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+                ['type' => 'text', 'data' => [
                     'text' => 'Promise the next update and keep the promise, even if nothing changed. Relay reminds the incident owner when an update is due. This is how a well-run incident looked on the status page of one of our customers:',
                 ]],
-                ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+                ['type' => 'timeline', 'data' => [
                     'layout' => 'vertical',
                     'items' => [
                         ['label' => '14:06', 'title' => 'Investigating', 'text' => 'Some customers see errors when paying by card. We are looking into it and will update you within 30 minutes.'],
@@ -261,10 +246,10 @@ class LaunchDemo extends AbstractDemo
                         ['label' => '15:20', 'title' => 'Resolved', 'text' => 'Card payments were unavailable for some customers for 42 minutes. No payment was charged twice. We will publish a full report this week.'],
                     ],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+                ['type' => 'text', 'data' => [
                     'text' => "## Close with a short summary\n\nWhat happened, how long it lasted, who was affected and what you are changing. Link the full postmortem when it's ready. Users forgive outages much more easily than they forgive being left in the dark.\n\n## Prepare your wording before you need it\n\nNobody writes well at 3 am. Save templates for the four states in Relay and you only have to fill in the details during an incident. Relay 3.0 even suggests the first update from the failing checks.",
                 ]],
-                ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+                ['type' => 'questions', 'data' => [
                     'title' => 'Questions from readers',
                     'items' => [
                         ['title' => 'Should we show uptime percentages?', 'text' => 'Yes, for the last 90 days. Hiding them makes people assume the worst.'],
@@ -283,7 +268,7 @@ class LaunchDemo extends AbstractDemo
             "A postmortem is not a report for management. It's how your team learns from an outage so the same thing doesn't happen again.\n\nThis is the template we use at Relay. It fits on one page, takes about an hour to write and is read by everyone in engineering, not just the people who were paged.",
             'planning',
             [
-                ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+                ['type' => 'cards', 'data' => [
                     'layout' => 'figures',
                     'columns' => '3',
                     'cards' => [
@@ -292,10 +277,10 @@ class LaunchDemo extends AbstractDemo
                         ['title' => '3', 'text' => 'Action items at most, each with an owner'],
                     ],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+                ['type' => 'text', 'data' => [
                     'text' => "## Why blameless matters\n\nIf people expect to be blamed, they leave out the details that matter most: the shortcut they took, the alert they ignored, the dashboard they couldn't find. A blameless postmortem assumes everyone acted reasonably with what they knew at the time, and asks why the system made the mistake easy.\n\nThat doesn't mean nobody is responsible. It means the team is responsible for making the same mistake harder next time.",
                 ]],
-                ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+                ['type' => 'timeline', 'data' => [
                     'title' => 'From the all-clear to the review',
                     'layout' => 'horizontal',
                     'items' => [
@@ -305,17 +290,17 @@ class LaunchDemo extends AbstractDemo
                         ['label' => 'Day 5', 'title' => 'Share and track', 'text' => 'Publish it internally and add the action items to your backlog.'],
                     ],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+                ['type' => 'text', 'data' => [
                     'text' => "## The template\n\nCopy it into your wiki or your repository. Every section has a question it answers, and if a section doesn't apply, leave it out.",
                 ]],
-                ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+                ['type' => 'code', 'data' => [
                     'language' => 'markdown',
                     'text' => "# Postmortem: <short title>\n\n## Summary\nWhat broke, for how long and who was affected? (2-3 sentences)\n\n## Impact\nUsers affected, failed requests, support tickets, revenue\n\n## Timeline (UTC)\n- 14:02 First alert from checkout-api\n- 14:04 Acknowledged by the on-call engineer\n- 14:06 First status page update\n- 14:31 Rollback of deploy #4812\n- 14:44 All-clear\n\n## Contributing factors\nHow did this make sense at the time?\n\n## What went well\n\n## Action items\n| Action | Owner | Due |\n|--------|-------|-----|",
                 ]],
-                ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+                ['type' => 'text', 'data' => [
                     'text' => "## Contributing factors, not root causes\n\nAsk \"how did this make sense at the time?\" instead of \"who did this?\". Systems fail in combinations: a missing alert, a risky deploy and a busy Friday afternoon. Looking for the single root cause usually ends at the last person who touched something.\n\n## Action items that get done\n\nPick no more than three changes, give each one an owner and a date, and track them like any other work. A long list of good intentions is the main reason why postmortems stop being read.",
                 ]],
-                ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+                ['type' => 'table', 'data' => [
                     'title' => 'Example action items',
                     'header' => 'row',
                     'table' => [
@@ -325,7 +310,7 @@ class LaunchDemo extends AbstractDemo
                         ['Add checkout to the public status page', 'Sofia', 'Oct 17'],
                     ],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+                ['type' => 'questions', 'data' => [
                     'title' => 'Questions from readers',
                     'items' => [
                         ['title' => 'Who should write the postmortem?', 'text' => 'The incident owner, with help from everyone involved. Review it together in a 30 minute meeting.'],
@@ -335,8 +320,6 @@ class LaunchDemo extends AbstractDemo
                 ]],
             ],
         );
-
-        return $this;
     }
 
 
@@ -344,26 +327,22 @@ class LaunchDemo extends AbstractDemo
      * Creates the changelog page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addChangelog( PageView $home ) : static
+    protected function addChangelog( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Changelog',
             'title' => 'Changelog: New Features and Improvements in Relay',
             'path' => 'changelog',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => [
+            ['type' => 'heading', 'data' => [
                 'title' => 'Changelog',
                 'level' => '1',
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => 'New features, improvements and fixes, shipped every week. Follow [@relay](https://relay.example) or subscribe to the [Relay blog](/blog) for the bigger stories behind each release.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'layout' => 'vertical',
                 'items' => [
                     ['label' => 'Oct 7, 2026', 'title' => 'Relay 3.0: AI incident summaries', 'text' => "When an incident starts, Relay now writes a short summary from the failing checks, error responses and recent deploys, and suggests a first status page update.\n\n- Summaries in Slack, Microsoft Teams and the incident timeline\n- One-click status update from the suggested text\n- Works with your own OpenAI, Anthropic or Mistral key on the Team plan"],
@@ -376,8 +355,6 @@ class LaunchDemo extends AbstractDemo
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -385,24 +362,20 @@ class LaunchDemo extends AbstractDemo
      * Creates the contact page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addContact( PageView $home ) : static
+    protected function addContact( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Contact',
             'title' => 'Contact Relay: Sales, Support and Security',
             'path' => 'contact',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Talk to *a human*',
                 'subtitle' => 'Contact',
                 'text' => 'Questions about Enterprise plans, security reviews or moving from another tool? Our team answers within one business day.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'columns' => '3',
                 'cards' => [
                     ['title' => 'Sales', 'file' => $this->icon( 'chat' ), 'text' => "Enterprise plans, volume pricing and invoices.\n\n[sales@relay.example](mailto:sales@relay.example)"],
@@ -410,7 +383,7 @@ class LaunchDemo extends AbstractDemo
                     ['title' => 'Security', 'file' => $this->icon( 'shield' ), 'text' => "Questionnaires, DPA and responsible disclosure.\n\n[security@relay.example](mailto:security@relay.example)"],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['type' => 'contact', 'data' => [
                 'title' => 'Send us a message',
                 'description' => 'Tell us a little about your team and what you want to monitor. We usually reply within a few hours.',
                 'inputs' => [
@@ -421,8 +394,6 @@ class LaunchDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -430,19 +401,15 @@ class LaunchDemo extends AbstractDemo
      * Creates the customers page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCustomers( PageView $home ) : static
+    protected function addCustomers( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Customers',
             'title' => 'Customers: How Engineering Teams Use Relay',
             'path' => 'customers',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Trusted by teams that *can\'t afford downtime*',
                 'subtitle' => 'Customers',
                 'text' => 'From two-person startups to platform teams with thousands of services: see how teams use Relay to find problems first and fix them faster.',
@@ -452,7 +419,7 @@ class LaunchDemo extends AbstractDemo
                 ],
             ]],
             $this->brands(),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Customer stories',
                 'columns' => '3',
                 'cards' => [
@@ -461,7 +428,7 @@ class LaunchDemo extends AbstractDemo
                     ['title' => 'Orbital halved its support tickets', 'file' => ['id' => $this->img( 'servers' ), 'type' => 'file'], 'text' => "**Developer platform · 30 engineers**\nA public status page with automatic updates answers customers before they write in."],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '4 min', 'text' => 'Median time to acknowledge an alert'],
@@ -470,14 +437,12 @@ class LaunchDemo extends AbstractDemo
                     ['title' => '4.8/5', 'text' => 'Rating from 620 reviews'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Loved by on-call engineers',
                 'items' => $this->reviews(),
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -485,19 +450,15 @@ class LaunchDemo extends AbstractDemo
      * Creates the features page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addFeatures( PageView $home ) : static
+    protected function addFeatures( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Features',
             'title' => 'Features: Uptime Monitoring, On-Call Alerts and Status Pages',
             'path' => 'features',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Everything you need *when things break*',
                 'subtitle' => 'Features',
                 'text' => 'Monitoring, alerting, on-call and status pages in one tool, so you don\'t have to glue four products together during an outage.',
@@ -508,19 +469,19 @@ class LaunchDemo extends AbstractDemo
                 'files' => [['id' => $this->shot( 'dashboard' ), 'type' => 'file']],
             ]],
             $this->features(),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->shot( 'alerts' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Alerts that reach *the right person*\n\nRelay knows who is on call, how they want to be reached and who comes next if nobody answers.\n\n- **Schedules:** weekly rotations, overrides and follow-the-sun handovers\n- **Escalations:** Slack first, then SMS, then a phone call\n- **Context:** failing regions, response body and the last deploy in every alert",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->shot( 'status' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Status pages your users *trust*\n\nKeep customers informed while you fix the problem, on your own domain and in your brand.\n\n- **Automatic updates:** components change status when monitors fail\n- **Subscribers:** email, SMS, RSS and webhooks\n- **Private pages:** for internal tools and enterprise customers",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Works with the tools you already use',
                 'layout' => 'badges',
                 'cards' => [
@@ -532,14 +493,12 @@ class LaunchDemo extends AbstractDemo
                     ['title' => 'Webhooks'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'code', 'group' => 'main', 'data' => [
+            ['type' => 'code', 'data' => [
                 'language' => 'bash',
                 'text' => "# Create a monitor from your CI pipeline\ncurl -X POST https://api.relay.example/v1/monitors \\\n  -H \"Authorization: Bearer \$RELAY_TOKEN\" \\\n  -d url=https://api.example.com/health \\\n  -d interval=30 \\\n  -d regions=eu,us,ap",
             ]],
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -547,24 +506,19 @@ class LaunchDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Relay',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Relay Labs, Inc.**\n548 Market Street, Suite 0000\nSan Francisco, CA 94104\nUnited States\n\nEmail: hello@relay.example\n\nCEO: Nora Castillo\n\nThis is a demo website for the Launch theme. Relay is a fictional product and the people and companies named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -572,20 +526,16 @@ class LaunchDemo extends AbstractDemo
      * Creates the pricing page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPricing( PageView $home ) : static
+    protected function addPricing( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Pricing',
             'title' => 'Pricing: Start Free, Upgrade When You Grow | Relay',
             'path' => 'pricing',
-            'type' => 'page',
-            'status' => 1,
         ], [
             $this->plans(),
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Compare plans',
                 'header' => 'row+col',
                 'table' => [
@@ -606,8 +556,6 @@ class LaunchDemo extends AbstractDemo
             $this->questions(),
             $this->cta(),
         ], $home );
-
-        return $this;
     }
 
 
@@ -615,24 +563,19 @@ class LaunchDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Relay',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who we are\n\nRelay Labs, Inc. operates relay.example. You can reach us at privacy@relay.example.\n\n## What we collect\n\nWhen you create an account, we store your name, email address and the settings of your monitors. When you subscribe to a status page, we store your email address or phone number until you unsubscribe.\n\n## Payments\n\nPayments are processed by our payment provider. We never see or store your full card details.\n\n## Your rights\n\nYou can access, export or delete your data at any time in your account settings or by writing to us.\n\nThis is a demo privacy policy for the Launch theme and not legal advice.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -640,19 +583,16 @@ class LaunchDemo extends AbstractDemo
      * Creates the sign up page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addSignup( PageView $home ) : static
+    protected function addSignup( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Sign up',
             'title' => 'Create Your Free Relay Account',
             'path' => 'signup',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your first monitor is *one minute away*',
                 'subtitle' => 'Free forever, no credit card',
                 'text' => 'Create an account, paste a URL and Relay starts checking it from three regions right away.',
@@ -661,7 +601,7 @@ class LaunchDemo extends AbstractDemo
                     ['label' => 'Compare plans', 'url' => '/pricing'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Up and running in three steps',
                 'layout' => 'horizontal',
                 'items' => [
@@ -671,8 +611,6 @@ class LaunchDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -680,19 +618,16 @@ class LaunchDemo extends AbstractDemo
      * Creates the page shown after a successful checkout below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addWelcome( PageView $home ) : static
+    protected function addWelcome( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Welcome',
             'title' => 'Welcome to Relay',
             'path' => 'welcome',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Thanks, *you\'re all set*',
                 'subtitle' => 'Payment received',
                 'text' => 'Your plan is active as soon as the payment is confirmed, usually within a few seconds. We have sent the receipt to your email address.',
@@ -701,7 +636,7 @@ class LaunchDemo extends AbstractDemo
                     ['label' => 'Contact support', 'url' => '/contact'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Next steps',
                 'columns' => '3',
                 'cards' => [
@@ -711,8 +646,6 @@ class LaunchDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -723,7 +656,7 @@ class LaunchDemo extends AbstractDemo
      */
     protected function cta() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+        return ['type' => 'cta', 'data' => [
             'title' => 'Find out about outages *before your users do*',
             'text' => 'Start with 10 free monitors and a status page. Set up takes about two minutes, no credit card required.',
             'buttons' => [
@@ -757,7 +690,7 @@ class LaunchDemo extends AbstractDemo
      */
     protected function features() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'One tool from the first alert to the all-clear',
             'columns' => '3',
             'cards' => [
@@ -816,7 +749,7 @@ class LaunchDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Know about outages *before your users do*',
                 'subtitle' => 'New: AI incident summaries in Relay 3.0',
                 'text' => 'Relay checks your websites, APIs and cron jobs every 30 seconds from 18 regions, pages the right person and keeps your users informed on a status page.',
@@ -829,19 +762,19 @@ class LaunchDemo extends AbstractDemo
             ]],
             $this->brands(),
             $this->features(),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->shot( 'alerts' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Wake up the right person, *not the whole team*\n\nRelay follows your on-call schedule and escalates step by step until somebody answers. Every alert comes with the failing regions, the response and the last deploy.\n\n- **Fewer false alarms:** confirmed from multiple regions\n- **Every channel:** Slack, Teams, SMS, phone and push\n- **Fair rotations:** overrides and handovers in two clicks",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->shot( 'status' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Status pages that *answer support tickets* for you\n\nWhen a monitor fails, the matching component on your status page changes and subscribers get notified, in your brand and on your domain.\n\n- **Automatic:** no copy and paste during an incident\n- **Subscribers:** email, SMS, RSS, Slack and webhooks\n- **Private pages:** for internal tools and B2B customers",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '99.99%', 'text' => 'Uptime of Relay itself in the last 12 months'],
@@ -850,13 +783,13 @@ class LaunchDemo extends AbstractDemo
                     ['title' => '2.1M', 'text' => 'Checks every day from 18 regions'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Teams sleep better with Relay',
                 'items' => $this->reviews(),
             ]],
             $this->plans(),
             $this->questions(),
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From the Relay blog',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->blogId, 'label' => 'Blog'],
@@ -864,22 +797,18 @@ class LaunchDemo extends AbstractDemo
                 'limit' => 3,
             ]],
             $this->cta(),
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Relay: uptime and API monitoring from 18 regions, on-call schedules, alerts by Slack, SMS and phone, and hosted status pages for engineering teams. Start free.',
-                'keywords' => 'uptime monitoring, website monitoring, API monitoring, on-call, incident alerts, status page, SaaS',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Relay | Uptime Monitoring, On-Call Alerts and Status Pages',
-                'description' => 'Know about outages before your users do.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Relay: uptime and API monitoring from 18 regions, on-call schedules, alerts by Slack, SMS and phone, and hosted status pages for engineering teams. Start free.',
+            'uptime monitoring, website monitoring, API monitoring, on-call, incident alerts, status page, SaaS',
+            'Relay | Uptime Monitoring, On-Call Alerts and Status Pages',
+            'Know about outages before your users do.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Relay | Uptime Monitoring, On-Call Alerts and Status Pages', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Relay | Uptime Monitoring, On-Call Alerts and Status Pages', $config, $meta, $content );
     }
 
 
@@ -903,14 +832,14 @@ class LaunchDemo extends AbstractDemo
             'users' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.5 3.5 5.2"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -921,9 +850,7 @@ class LaunchDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 40" role="img" aria-labelledby="title desc">
   <title id="title">Relay logo</title>
   <desc id="desc">Indigo to violet rounded square with a white pulse line beside the wordmark Relay</desc>
@@ -934,11 +861,8 @@ class LaunchDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile( $svg, 'relay-logo.svg', 'Relay logo',
-                'Indigo to violet rounded square with a white pulse line beside the wordmark Relay' );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile( $svg, 'relay-logo.svg', 'Relay logo',
+            'Indigo to violet rounded square with a white pulse line beside the wordmark Relay' );
     }
 
 
@@ -966,38 +890,17 @@ SVG;
             $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $width . ' 36" role="img"><title>' . $name . '</title>'
                 . $mark . '<text x="44" y="26" fill="#71717A" font-family="system-ui, -apple-system, \'Segoe UI\', sans-serif" font-size="22" font-weight="700" letter-spacing="-0.5">' . $name . '</text></svg>';
 
-            $this->brands[$name] ??= $this->svgFile( $svg, strtolower( $name ) . '-logo.svg', $name . ' logo',
+            $id = $this->svgFile( $svg, strtolower( $name ) . '-logo.svg', $name . ' logo',
                 'Logo of ' . $name . ': ' . $color . ' symbol beside the wordmark ' . $name );
 
-            $cards[] = ['file' => ['id' => $this->brands[$name], 'type' => 'file']];
+            $cards[] = ['file' => ['id' => $id, 'type' => 'file']];
         }
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Trusted by 4,000+ engineering teams',
             'layout' => 'badges',
             'cards' => $cards,
         ]];
-    }
-
-
-    /**
-     * Creates a Launch demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Relay, uptime monitoring, API monitoring, on-call, incident alerts, status page' );
     }
 
 
@@ -1009,17 +912,17 @@ SVG;
         $this->blogId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addFeatures( $home )
-            ->addPricing( $home )
-            ->addCustomers( $home )
-            ->addChangelog( $home )
-            ->addBlog( $home )
-            ->addAbout( $home )
-            ->addContact( $home )
-            ->addSignup( $home )
-            ->addWelcome( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addFeatures( $home );
+        $this->addPricing( $home );
+        $this->addCustomers( $home );
+        $this->addChangelog( $home );
+        $this->addBlog( $home );
+        $this->addAbout( $home );
+        $this->addContact( $home );
+        $this->addSignup( $home );
+        $this->addWelcome( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1048,7 +951,7 @@ SVG;
 
         $paid = fn( string $access ) => $cashier ? ['access' => $access, 'url' => '/welcome'] : ['url' => '/signup'];
 
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Simple pricing that *grows with you*',
             'text' => 'Start free and upgrade when you need more monitors or people. Save two months with yearly billing.',
             'items' => [
@@ -1110,7 +1013,6 @@ SVG;
     protected function post( PageView $parent, array $data, string $title, string $intro, string $cover, array $content ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [
@@ -1128,7 +1030,7 @@ SVG;
      */
     protected function questions() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+        return ['type' => 'questions', 'data' => [
             'title' => 'Frequently asked questions',
             'items' => [
                 ['title' => 'Is the Hobby plan really free?', 'text' => 'Yes, forever and without a credit card. It includes 10 monitors, email and Slack alerts and one status page.'],
@@ -1170,8 +1072,8 @@ SVG;
     protected function section( string $title, string $text ) : array
     {
         return [
-            ['id' => Utils::uid(), 'type' => 'heading', 'group' => 'main', 'data' => ['title' => $title, 'level' => '2']],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => ['text' => $text]],
+            ['type' => 'heading', 'data' => ['title' => $title, 'level' => '2']],
+            ['type' => 'text', 'data' => ['text' => $text]],
         ];
     }
 
@@ -1184,18 +1086,13 @@ SVG;
      */
     protected function shot( string $name ) : string
     {
-        if( !isset( $this->shots[$name] ) )
-        {
-            [$svg, $desc] = match( $name ) {
-                'alerts' => [$this->alertsSvg(), 'Relay incident view with an alert for the checkout API, the escalation steps and the AI summary'],
-                'status' => [$this->statusSvg(), 'Public status page showing all systems operational with 90 day uptime bars per component'],
-                default => [$this->dashboardSvg(), 'Relay dashboard in dark mode with uptime bars, response time chart and a list of monitors'],
-            };
+        [$svg, $desc] = match( $name ) {
+            'alerts' => [$this->alertsSvg(), 'Relay incident view with an alert for the checkout API, the escalation steps and the AI summary'],
+            'status' => [$this->statusSvg(), 'Public status page showing all systems operational with 90 day uptime bars per component'],
+            default => [$this->dashboardSvg(), 'Relay dashboard in dark mode with uptime bars, response time chart and a list of monitors'],
+        };
 
-            $this->shots[$name] = $this->svgFile( $svg, 'relay-' . $name . '.svg', 'Relay ' . $name, $desc );
-        }
-
-        return $this->shots[$name];
+        return $this->svgFile( $svg, 'relay-' . $name . '.svg', 'Relay ' . $name, $desc );
     }
 
 
@@ -1206,7 +1103,7 @@ SVG;
      */
     protected function team() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'The people behind Relay',
             'columns' => '4',
             'cards' => [

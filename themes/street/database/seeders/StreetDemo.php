@@ -7,9 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -24,6 +22,12 @@ class StreetDemo extends AbstractDemo
         'catering' => 'Book the Brasa taco truck or a live grill station for weddings, company parties and festivals in Cologne, Bonn and Düsseldorf. Packages from 80 guests.',
         'stops' => 'Weekly lunch stops and upcoming markets, brewery nights and festivals where the Brasa taco truck parks in Cologne, updated every Monday morning.',
     ];
+
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'tacos';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Brasa, taco truck, food truck Cologne, street food, catering, tacos, events';
 
     /** Curated Unsplash photos used by the food truck demo */
     protected const PHOTOS = [
@@ -74,26 +78,21 @@ class StreetDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
      * Creates the catering page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addCatering( PageView $home ) : static
+    protected function addCatering( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Catering',
             'title' => 'Food Truck & Grill Catering in Cologne | Brasa',
             'path' => 'catering',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your party, our charcoal',
                 'subtitle' => 'Live catering',
                 'text' => 'We park the truck or set up a grill station at your wedding, summer party or festival and cook every taco while your guests watch. No chafing dishes, no lukewarm trays.',
@@ -103,7 +102,7 @@ class StreetDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'lights' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'From first message to last taco',
                 'items' => [
                     ['label' => 'Day 1', 'title' => 'You send the basics', 'text' => 'Date, place, rough guest count. We answer within one working day and tell you if the truck is still free.'],
@@ -112,7 +111,7 @@ class StreetDemo extends AbstractDemo
                     ['label' => 'Event day', 'title' => 'Hatch up', 'text' => 'We arrive two hours early, light the charcoal and serve until the last guest is full. Clean-up included.'],
                 ],
             ]],
-            ['id' => 'packages', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'packages', 'type' => 'pricing', 'data' => [
                 'title' => 'Catering packages',
                 'text' => 'Prices per event in the Cologne area, plus VAT. Travel to Bonn or Düsseldorf is €90.',
                 'items' => [
@@ -147,13 +146,13 @@ class StreetDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'canapes' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Without the truck, too\n\nSome venues have no access for a 7-meter vehicle. Then we bring the grill station: two charcoal grills, a prep counter and the same team.\n\n- Fits courtyards, rooftops and lofts\n- Finger food rounds for receptions\n- Vegan menu at no extra cost",
             ]],
-            ['id' => 'catering-request', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'catering-request', 'type' => 'contact', 'data' => [
                 'title' => 'Check your date',
                 'description' => 'Tell us about your event. You get an answer and a first offer within one working day.',
                 'inputs' => [
@@ -167,8 +166,6 @@ class StreetDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -176,19 +173,15 @@ class StreetDemo extends AbstractDemo
      * Creates the menu page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMenu( PageView $home ) : static
+    protected function addMenu( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Menu',
             'title' => 'Brasa Menu | Tacos, Nachos & Skewers',
             'path' => 'menu',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Short menu, hot grill',
                 'subtitle' => 'Menu',
                 'text' => 'Corn tortillas pressed on board, fillings cooked over charcoal and salsas made each morning. Everything fits in one hand.',
@@ -198,12 +191,12 @@ class StreetDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'board' ), 'type' => 'file']],
             ]],
-            ['id' => 'tacos', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'tacos', 'type' => 'pricing', 'data' => [
                 'title' => 'Tacos',
                 'text' => 'Three tacos per portion. Mix two fillings for €1 extra.',
                 'items' => $this->tacos(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'On the side',
                 'header' => 'row',
                 'table' => [
@@ -215,7 +208,7 @@ class StreetDemo extends AbstractDemo
                     ['Agua fresca', 'Hibiscus or watermelon, 0.4 l', '€4'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Truck favorites',
                 'cards' => [
                     ['title' => 'Loaded nachos · €7', 'text' => 'The tray that every table shares, even when nobody planned to.', 'file' => ['id' => $this->img( 'nachos' ), 'type' => 'file']],
@@ -223,7 +216,7 @@ class StreetDemo extends AbstractDemo
                     ['title' => 'Taco & beer · €14', 'text' => 'Any portion of tacos with a local Kölsch at brewery nights and markets.', 'file' => ['id' => $this->img( 'plate' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => 'allergens', 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['id' => 'allergens', 'type' => 'questions', 'data' => [
                 'title' => 'Allergens and diets',
                 'items' => [
                     ['title' => 'What is vegan on the menu?', 'text' => 'The Coliflor tacos, the elote without cheese and crema, guacamole and both aguas frescas. Ask at the hatch and we leave off the dairy.'],
@@ -232,8 +225,6 @@ class StreetDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -241,25 +232,21 @@ class StreetDemo extends AbstractDemo
      * Creates the truck stops page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addStops( PageView $home ) : static
+    protected function addStops( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Find us',
             'title' => 'Where the Brasa Truck Parks This Week | Cologne',
             'path' => 'stops',
-            'type' => 'page',
-            'status' => 1,
             'cache' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'street::stops', 'group' => 'main', 'data' => [
+            ['type' => 'street::stops', 'data' => [
                 'title' => 'Where to find the truck',
                 'text' => 'Weekly lunch spots plus markets and events. We update the plan every Monday morning and mark cancelled stops here first.',
                 'items' => $this->stops( true ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+            ['type' => 'map', 'data' => [
                 'title' => 'Home base',
                 'text' => "**Commissary kitchen**\nHeliosstraße 6a · 50825 Cologne-Ehrenfeld\nPick-up for pre-orders, Tuesday to Friday from 10:00.\n\n**Call**\n+49 221 555 02 47",
                 'location' => [
@@ -269,7 +256,7 @@ class StreetDemo extends AbstractDemo
                 ],
                 'button' => 'Open in OpenStreetMap',
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Want the truck at your place?',
                 'text' => 'Office courtyards, birthdays, street parties: if there is room for the truck, we come.',
                 'buttons' => [
@@ -278,8 +265,6 @@ class StreetDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -296,17 +281,6 @@ class StreetDemo extends AbstractDemo
             ['title' => 'Book', 'text' => "- [Catering packages](/catering#packages)\n- [Check your date](/catering#catering-request)\n- +49 221 555 02 47"],
             ['title' => 'Kitchen', 'text' => "Heliosstraße 6a\n50825 Cologne · Ehrenfeld\n\nhola@brasa-truck.example"],
         ]] );
-    }
-
-
-    /**
-     * Returns the ID of the primary food truck image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'tacos' );
     }
 
 
@@ -342,7 +316,7 @@ class StreetDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Tacos off the charcoal',
                 'subtitle' => 'Cologne street food',
                 'text' => 'A yellow truck, a charcoal grill and corn tortillas pressed to order. Find us at lunch around town or book us for your party.',
@@ -352,22 +326,22 @@ class StreetDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'truck' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'street::stops', 'group' => 'main', 'data' => [
+            ['type' => 'street::stops', 'data' => [
                 'title' => 'Next stops',
                 'items' => $this->stops( false ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Three tacos, one hand',
                 'text' => 'Every portion comes with salsa verde, pickled onion and lime. All tortillas are corn.',
                 'items' => $this->tacos(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'cook' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Cooked in the hatch, not reheated\n\nLena and Tomás started Brasa with a second-hand bread van and a grill they welded themselves. The van is gone, the grill is still on board.\n\nMeat and vegetables marinate overnight in our Ehrenfeld kitchen. At the stop, everything goes over charcoal only when you order.\n\n- Beef and chicken from farms in the Eifel\n- Masa from heirloom corn, pressed fresh\n- Compostable trays, no plastic cutlery",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three ways to eat with us',
                 'cards' => [
                     ['title' => 'Lunch on the street', 'text' => 'Weekly stops at Mediapark, Rheinauhafen and the Ehrenfeld market. Queue moves fast, we take cards.', 'url' => '/stops', 'file' => ['id' => $this->img( 'park' ), 'type' => 'file']],
@@ -375,7 +349,7 @@ class StreetDemo extends AbstractDemo
                     ['title' => 'Festivals & markets', 'text' => 'Two hatches, card terminals and a crew that serves 300 portions an hour when the line gets long.', 'url' => '/catering#packages', 'file' => ['id' => $this->img( 'crowd' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Overheard in the queue',
                 'items' => [
                     ['name' => 'Jana P.', 'role' => 'Wedding in Bergisch Gladbach', 'text' => 'At midnight the truck opened again for a snack round. Our guests still talk about those tacos more than about the cake.'],
@@ -383,7 +357,7 @@ class StreetDemo extends AbstractDemo
                     ['name' => 'Sophie R.', 'role' => 'Event lead, Rheinpark Festival', 'text' => 'Three days, 4,000 portions, no breakdown and no complaint. They are on the list for next year.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good to know',
                 'items' => [
                     ['title' => 'Can I pay by card?', 'text' => 'Yes, card and phone payments at every stop. Cash works too.'],
@@ -392,52 +366,18 @@ class StreetDemo extends AbstractDemo
                     ['title' => 'Do you have vegan tacos?', 'text' => 'Always. The Coliflor tacos are vegan, and the whole catering menu can be cooked plant-based.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Brasa is a charcoal taco truck in Cologne. Find our weekly lunch stops or book the truck and grill station for weddings, parties and festivals.',
-                'keywords' => 'Brasa, taco truck Cologne, food truck Köln, street food, food truck catering, wedding catering, festival catering, vegan tacos',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Brasa Taco Truck | Cologne Street Food & Catering',
-                'description' => 'Charcoal tacos from a yellow truck. Weekly stops in Cologne and live catering for weddings, parties and festivals.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Brasa is a charcoal taco truck in Cologne. Find our weekly lunch stops or book the truck and grill station for weddings, parties and festivals.',
+            'Brasa, taco truck Cologne, food truck Köln, street food, food truck catering, wedding catering, festival catering, vegan tacos',
+            'Brasa Taco Truck | Cologne Street Food & Catering',
+            'Charcoal tacos from a yellow truck. Weekly stops in Cologne and live catering for weddings, parties and festivals.',
+            $fileId,
+        );
 
-        $node = new Page( ['source' => 'en'] );
-        $node->save();
-
-        $page = $node->variants()->create( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Brasa Taco Truck | Street Food & Catering in Cologne',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
-        $data = [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Brasa Taco Truck | Street Food & Catering in Cologne',
-            'path' => '',
-            'tag' => 'root',
-            'domain' => '',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-        ];
-
-        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
+        return $this->saveRoot( 'Brasa Taco Truck | Street Food & Catering in Cologne', $config, $meta, $content, 1 );
     }
 
 
@@ -448,9 +388,7 @@ class StreetDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" role="img" aria-labelledby="title desc">
   <title id="title">Brasa logo</title>
   <desc id="desc">Brasa wordmark beside a small truck with a flame on its roof</desc>
@@ -465,36 +403,12 @@ class StreetDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'brasa-logo.svg',
-                'Brasa logo',
-                'Brasa wordmark beside a small truck with a flame on its roof',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Street demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Brasa, taco truck, food truck Cologne, street food, catering, tacos, events' );
+        return $this->svgFile(
+            $svg,
+            'brasa-logo.svg',
+            'Brasa logo',
+            'Brasa wordmark beside a small truck with a flame on its roof',
+        );
     }
 
 
@@ -505,9 +419,9 @@ SVG;
     {
         $home = $this->home();
 
-        $this->addMenu( $home )
-            ->addStops( $home )
-            ->addCatering( $home );
+        $this->addMenu( $home );
+        $this->addStops( $home );
+        $this->addCatering( $home );
     }
 
 

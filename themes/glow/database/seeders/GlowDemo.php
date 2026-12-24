@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -39,9 +38,14 @@ class GlowDemo extends AbstractDemo
         'winter-skin' => 'Winter skin care: five habits that keep your skin calm, hydrated and glowing from November to March.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'treatment-room';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Lumi Beauty Studio, beauty salon Hamburg, Kosmetikstudio Eppendorf, facials, gel nails, lash lift, waxing, massage';
+
     /** Curated Unsplash photos used by the beauty studio demo */
     protected const PHOTOS = [
-        'body-brush' => ['photo-1706448703260-2ad13853602c', 'Body treatment', 'Dry-brushing an arm with a natural bristle brush beside gua sha and cupping tools', 'height' => 1000],
         'brows' => ['photo-1718720410649-7524fcb0f0a5', 'Brow styling', 'Beautician working on a client\'s brows with a fine brush', 'faces', 'height' => 1000],
         'candles' => ['photo-1620733723572-11c53f73a416', 'Candles and diffuser', 'Reed diffuser, rolled white towel and two lit candles on a pale background', 'height' => 2250],
         'facial' => ['photo-1552693673-1bf958298935', 'Facial treatment', 'Relaxed woman receiving a facial from gloved hands', 'faces', 'height' => 997],
@@ -52,13 +56,11 @@ class GlowDemo extends AbstractDemo
         'gift-box' => ['photo-1549465220-1a8b9238cd48', 'Gift box', 'Gift box tied with a gold satin ribbon on a blush background', 'height' => 1037],
         'glowing-skin' => ['photo-1581182800629-7d90925ad072', 'Glowing skin', 'Woman with dewy, glowing skin and closed eyes in warm sunlight', 'faces', 'height' => 1000],
         'gua-sha' => ['photo-1643379855889-850035817d24', 'Gua sha', 'Woman using rose quartz and jade gua sha stones on her face', 'faces', 'height' => 2250],
-        'happy-client' => ['photo-1728727267814-792db55ce678', 'Happy client', 'Laughing woman with clear skin touching her cheek', 'faces', 'height' => 1000],
         'hot-stones' => ['photo-1600334089648-b0d9d3028eb2', 'Hot stones', 'Row of warm basalt stones along a woman\'s back with white orchids', 'height' => 1000],
         'lashes' => ['photo-1674049406467-824ea37c7184', 'Lash extensions', 'Lash artist applying eyelash extensions with tweezers', 'faces', 'height' => 1000],
         'makeup' => ['photo-1709477542170-f11ee7d471a0', 'Makeup application', 'Makeup artist applying eyeshadow with a fine brush against a peach background', 'faces', 'height' => 2250],
         'makeup-eye' => ['photo-1709477542149-f4e0e21d590b', 'Eye makeup', 'Brush applying shimmering bronze eyeshadow to an eyelid', 'faces', 'height' => 2250],
         'manicure' => ['photo-1632345031435-8727f6897d53', 'Manicure', 'Nail artist shaping a client\'s nails with a cuticle tool', 'height' => 1000],
-        'massage' => ['photo-1544161515-4ab6ce6db874', 'Back massage', 'Therapist warming massage oil in her hands above a relaxed client', 'height' => 1000],
         'nails-closeup' => ['photo-1610992015732-2449b76344bc', 'Nude nails', 'Hands with glossy nude-pink almond nails on a fluffy white rug', 'height' => 844],
         'nails-pastel' => ['photo-1607779097040-26e80aa78e66', 'Pastel nails', 'Hand with a lilac, white and silver glitter manicure on a cream knit sweater', 'height' => 1501],
         'pedicure' => ['photo-1519415510236-718bdfcd89c8', 'Pedicure', 'Feet soaking in a pedicure bowl with pink and green flowers', 'height' => 1001],
@@ -78,34 +80,28 @@ class GlowDemo extends AbstractDemo
 
     private string $element;
     private string $journalId;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
      * Creates the hidden booking page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBook( PageView $home ) : static
+    protected function addBook( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Book now',
             'title' => 'Book a Treatment | Lumi Beauty Studio Hamburg',
             'path' => 'book',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Time for *you*',
                 'subtitle' => 'Book a treatment',
                 'text' => 'Tell us which treatment you would like and when you can come. We confirm your appointment within two hours during opening times.',
                 'files' => [['id' => $this->capsule( 'skincare-products' ), 'type' => 'file']],
             ]],
-            ['id' => 'booking-form', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'booking-form', 'type' => 'contact', 'data' => [
                 'title' => 'Your appointment',
                 'description' => 'Not sure which treatment suits you? Choose "Skin consultation" and we take 20 minutes to look at your skin first, free of charge.',
                 'inputs' => [
@@ -118,7 +114,7 @@ class GlowDemo extends AbstractDemo
                     ['field' => 'Allergies, sensitive skin or wishes', 'required' => false, 'input' => 'textarea'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Booking questions',
                 'items' => [
                     ['title' => 'Can I cancel or move my appointment?', 'text' => 'Yes, free of charge up to 24 hours before. Later cancellations and no-shows are charged at 50 percent of the treatment.'],
@@ -127,8 +123,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -136,19 +130,15 @@ class GlowDemo extends AbstractDemo
      * Creates the careers page below the team page.
      *
      * @param PageView $parent Team page
-     * @return static Same object for fluent calls
      */
-    protected function addCareers( PageView $parent ) : static
+    protected function addCareers( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Careers',
             'title' => 'Beauty Therapist Jobs in Hamburg | Lumi Beauty Studio',
             'path' => 'careers',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Do what you love, *with time to do it well*',
                 'subtitle' => 'Careers',
                 'text' => 'We are nine therapists, nail and lash artists. Everyone works four days a week, gets enough time for every client and paid days for training.',
@@ -157,13 +147,13 @@ class GlowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->capsule( 'makeup' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'spa-still-life' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## What you get\n\n- A salary above the industry average and 10 percent of your product sales\n- A four-day week with two days off in a row\n- Ten paid training days a year for new techniques and devices\n- At least 15 minutes between two appointments\n- Free treatments for you, every month",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Open positions',
                 'columns' => '3',
                 'cards' => [
@@ -172,7 +162,7 @@ class GlowDemo extends AbstractDemo
                     ['title' => 'Nail artist (m/f/d)', 'text' => "**Part time**\nClean gel work, a steady hand and a love for small details."],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Come by for a *tea*',
                 'text' => 'Send us a few lines and photos of your work. A CV is welcome but not required, and every application gets an answer within a week.',
                 'buttons' => [
@@ -181,8 +171,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -190,19 +178,15 @@ class GlowDemo extends AbstractDemo
      * Creates the facials page below the treatments page.
      *
      * @param PageView $parent Treatments page
-     * @return static Same object for fluent calls
      */
-    protected function addFacials( PageView $parent ) : static
+    protected function addFacials( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Facials',
             'title' => 'Facials in Hamburg: Signature Glow, Hydra and Microneedling | Lumi',
             'path' => 'facials',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Facials for *your* skin, not for a skin type',
                 'subtitle' => 'Facials',
                 'text' => 'Every facial starts with a skin analysis under a magnifying lamp. Then we choose the cleanse, the active ingredients and the massage that your skin needs today.',
@@ -212,7 +196,7 @@ class GlowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->capsule( 'facial' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Our facials',
                 'columns' => '3',
                 'cards' => [
@@ -221,7 +205,7 @@ class GlowDemo extends AbstractDemo
                     ['title' => 'Microneedling', 'text' => "**€189** `75 min`\nFine needles boost collagen for scars, pores and first lines. Best as a series of three.", 'file' => ['id' => $this->img( 'glowing-skin' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your signature facial',
                 'layout' => 'vertical',
                 'items' => [
@@ -231,7 +215,7 @@ class GlowDemo extends AbstractDemo
                     ['label' => '20 min', 'title' => 'Massage & mask', 'text' => 'Face, neck and shoulders while the mask works.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Facial questions',
                 'items' => [
                     ['title' => 'How should I prepare?', 'text' => 'No retinol, peels or scrubs for three days before, and no waxing or shaving of the face the day before. Come without make-up if you can.'],
@@ -240,8 +224,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -249,19 +231,15 @@ class GlowDemo extends AbstractDemo
      * Creates the gift cards page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addGifts( PageView $home ) : static
+    protected function addGifts( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Gift cards',
             'title' => 'Gift Cards for Facials, Nails and Massages | Lumi Hamburg',
             'path' => 'gift-cards',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Give an hour of *glow*',
                 'text' => 'Our gift cards come in a blush envelope, by post or to pick up at the studio. They are valid for three years and can be used for every treatment and product.',
                 'items' => [
@@ -296,7 +274,7 @@ class GlowDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Gift card questions',
                 'items' => [
                     ['title' => 'How fast do you send them?', 'text' => 'Orders before noon go out the same day. You can also pick them up at the reception.'],
@@ -305,8 +283,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -314,24 +290,19 @@ class GlowDemo extends AbstractDemo
      * Creates the imprint page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Lumi Beauty Studio',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\n**Lumi Beauty Studio GmbH**\nEppendorfer Landstraße 61\n20249 Hamburg\nGermany\n\nTelephone: +49 40 4689 2210\nEmail: hello@lumibeauty.example\n\nManaging director: Mila Brandt\nCommercial register: Hamburg Local Court, HRB 00000\nVAT ID: DE000000000\n\nState-certified cosmetician.\n\n## Consumer dispute resolution\n\nWe are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.\n\nThis is a demo website for the Glow theme. Lumi Beauty Studio is a fictional studio and the people named are not real.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -339,9 +310,8 @@ class GlowDemo extends AbstractDemo
      * Creates the journal page and its posts below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addJournal( PageView $home ) : static
+    protected function addJournal( PageView $home ) : void
     {
         $journal = $this->journal( $home );
 
@@ -419,8 +389,6 @@ class GlowDemo extends AbstractDemo
                 ['title' => 'Do I really need sunscreen in winter?', 'text' => 'Yes. UVA rays pass through clouds and windows and are the main reason for early lines.'],
             ],
         );
-
-        return $this;
     }
 
 
@@ -428,19 +396,15 @@ class GlowDemo extends AbstractDemo
      * Creates the lashes and brows page below the treatments page.
      *
      * @param PageView $parent Treatments page
-     * @return static Same object for fluent calls
      */
-    protected function addLashes( PageView $parent ) : static
+    protected function addLashes( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Lashes & brows',
             'title' => 'Lash Lift, Lash Extensions and Brow Lamination in Hamburg | Lumi',
             'path' => 'lashes-brows',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Wake up with *open eyes*',
                 'subtitle' => 'Lashes & brows',
                 'text' => 'Lifted lashes, soft extensions and brows that frame your face, designed for your eye shape and done with gentle, vegan products.',
@@ -450,7 +414,7 @@ class GlowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->capsule( 'lashes' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Our lash & brow treatments',
                 'columns' => '3',
                 'cards' => [
@@ -459,7 +423,7 @@ class GlowDemo extends AbstractDemo
                     ['title' => 'Brow lamination', 'text' => "**€65** `45 min`\nFuller, brushed-up brows with shape and tint, for up to six weeks.", 'file' => ['id' => $this->img( 'brows' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Before and after your appointment',
                 'layout' => 'horizontal',
                 'items' => [
@@ -469,7 +433,7 @@ class GlowDemo extends AbstractDemo
                     ['label' => '6 weeks', 'title' => 'Refresh', 'text' => 'Book your next lift or refill.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Lash & brow questions',
                 'items' => [
                     ['title' => 'Lash lift or extensions?', 'text' => 'A lash lift if you like a natural look and little upkeep. Extensions if you want more length and density and are happy with a refill every three weeks.'],
@@ -478,8 +442,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -487,23 +449,19 @@ class GlowDemo extends AbstractDemo
      * Creates the membership page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addMembership( PageView $home ) : static
+    protected function addMembership( PageView $home ) : void
     {
         $sub = fn( string $id, int $amount ) => [
             'id' => $id, 'kind' => 'subscription', 'interval' => 30, 'currency' => 'EUR', 'amount' => $amount, 'label' => '€' . $amount, 'unit' => 'per month',
         ];
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Membership',
             'title' => 'Glow Club Membership: Monthly Facials and Member Prices | Lumi Hamburg',
             'path' => 'membership',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Good skin is a *habit*',
                 'subtitle' => 'Glow Club',
                 'text' => 'One treatment every month, member prices on everything else and no contract longer than three months. Credits you don\'t use roll over.',
@@ -513,7 +471,7 @@ class GlowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->capsule( 'gua-sha' ), 'type' => 'file']],
             ]],
-            ['id' => 'plans', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'plans', 'type' => 'pricing', 'data' => [
                 'title' => 'Choose your plan',
                 'text' => 'All plans start with a free skin consultation. You can pause for up to two months a year and cancel with one month\'s notice after the first three months.',
                 'items' => [
@@ -545,7 +503,7 @@ class GlowDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'What members pay',
                 'header' => 'row+col',
                 'table' => [
@@ -557,7 +515,7 @@ class GlowDemo extends AbstractDemo
                     ['Hot stone massage', '€109', '€93', '€87'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Membership questions',
                 'items' => [
                     ['title' => 'What happens to credits I don\'t use?', 'text' => 'They roll over for up to three months, so a busy month never goes to waste.'],
@@ -566,8 +524,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -575,19 +531,15 @@ class GlowDemo extends AbstractDemo
      * Creates the nails page below the treatments page.
      *
      * @param PageView $parent Treatments page
-     * @return static Same object for fluent calls
      */
-    protected function addNails( PageView $parent ) : static
+    protected function addNails( PageView $parent ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Nails',
             'title' => 'Manicure, Gel Nails and Pedicure in Hamburg-Eppendorf | Lumi',
             'path' => 'nails',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Nails that *last* and look effortless',
                 'subtitle' => 'Nails',
                 'text' => 'Careful cuticle work, a perfect shape and a finish that stays glossy for weeks. With vegan polishes, single-use files and sterilised tools for every client.',
@@ -597,7 +549,7 @@ class GlowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->capsule( 'nails-pastel' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Our nail treatments',
                 'columns' => '3',
                 'cards' => [
@@ -606,13 +558,13 @@ class GlowDemo extends AbstractDemo
                     ['title' => 'Spa pedicure', 'text' => "**€55** `60 min`\nFoot bath, callus care, a peeling and massage, finished with polish.", 'file' => ['id' => $this->img( 'pedicure' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'nails-pastel' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Clean, safe and *gentle*\n\n- **Single-use files** and buffers for every client\n- **Sterilised tools** from our medical-grade autoclave\n- **Vegan, HEMA-free gel** for sensitive nails\n- **Gentle removal** by soaking, never by drilling off the gel",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Nail questions',
                 'items' => [
                     ['title' => 'How long does gel polish last?', 'text' => 'Two to three weeks on fingers and four to six weeks on toes.'],
@@ -621,8 +573,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $parent );
-
-        return $this;
     }
 
 
@@ -630,19 +580,15 @@ class GlowDemo extends AbstractDemo
      * Creates the new clients page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNewClients( PageView $home ) : static
+    protected function addNewClients( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'New clients',
             'title' => 'Your First Visit: Skin Analysis, Patch Tests and Policies | Lumi',
             'path' => 'new-clients',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Welcome to *Lumi*',
                 'subtitle' => 'New clients',
                 'text' => 'Your first facial starts with a free skin analysis. We look at your skin, listen to what bothers you and only then talk about treatments and prices.',
@@ -651,7 +597,7 @@ class GlowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->capsule( 'spa-towels' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your first visit',
                 'layout' => 'horizontal',
                 'items' => [
@@ -661,13 +607,13 @@ class GlowDemo extends AbstractDemo
                     ['label' => 'Leave', 'title' => 'Home care plan', 'text' => 'Written tips and products that suit your skin.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'serum-dropper' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## How to prepare\n\n- No retinol, acids or scrubs three days before a facial\n- No waxing, shaving or tanning of the treated area the day before\n- Come without eye make-up for lashes and brows\n- Bring a list of the products you use, photos are fine",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Our policies',
                 'items' => [
                     ['title' => 'Cancellations', 'text' => 'Free of charge up to 24 hours before. Later cancellations and no-shows are charged at 50 percent of the booked treatment.'],
@@ -679,8 +625,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -688,24 +632,19 @@ class GlowDemo extends AbstractDemo
      * Creates the privacy page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Lumi Beauty Studio',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## Who is responsible\n\nLumi Beauty Studio GmbH, Eppendorfer Landstraße 61, 20249 Hamburg, privacy@lumibeauty.example.\n\n## Appointments\n\nWhen you book a treatment, we use your name, contact details and the details you give us to plan and carry out the treatment (Art. 6 (1) (b) GDPR). Your skin analysis and the products used are stored in your client card so we can continue your treatment plan. You can ask us to delete your client card at any time.\n\n## Health information\n\nIf you tell us about allergies, medication, skin conditions or a pregnancy, we store this information with your explicit consent (Art. 9 (2) (a) GDPR) only to protect your health during treatments.\n\n## This website\n\nThe website doesn't use tracking or advertising cookies. Our server stores technical access data such as the IP address for seven days to protect against attacks. The map is loaded from OpenStreetMap only after you open it.\n\n## Your rights\n\nYou have the right to access, rectification, erasure, restriction of processing and data portability, and you can lodge a complaint with the Hamburg Commissioner for Data Protection and Freedom of Information.\n\nThis is a demo website for the Glow theme. Lumi Beauty Studio is a fictional studio.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -713,19 +652,15 @@ class GlowDemo extends AbstractDemo
      * Creates the team page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTeam( PageView $home ) : static
+    protected function addTeam( PageView $home ) : void
     {
         $team = $this->page( [
-            'lang' => 'en',
             'name' => 'Team',
             'title' => 'Our Therapists: Facial, Lash, Nail and Massage Specialists | Lumi Hamburg',
             'path' => 'team',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Gentle hands, *trained eyes*',
                 'subtitle' => 'Our team',
                 'text' => 'Nine therapists, nail and lash artists, each with a speciality. Since 2016, Mila Brandt has built a team that takes time for every client.',
@@ -735,7 +670,7 @@ class GlowDemo extends AbstractDemo
                 'files' => [['id' => $this->capsule( 'facial-massage-2' ), 'type' => 'file']],
             ]],
             $this->team(),
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Our story',
                 'layout' => 'vertical',
                 'items' => [
@@ -747,7 +682,7 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
             $this->ethos(),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Want to *join us*?',
                 'text' => 'We are always looking for therapists and artists who care about their craft and their clients.',
                 'buttons' => [
@@ -757,7 +692,7 @@ class GlowDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addCareers( $team );
+        $this->addCareers( $team );
     }
 
 
@@ -765,19 +700,15 @@ class GlowDemo extends AbstractDemo
      * Creates the treatments and prices page and its sub-pages below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addTreatments( PageView $home ) : static
+    protected function addTreatments( PageView $home ) : void
     {
         $treatments = $this->page( [
-            'lang' => 'en',
             'name' => 'Treatments',
             'title' => 'Treatments and Prices: Facials, Nails, Lashes, Waxing and Massage | Lumi Hamburg',
             'path' => 'treatments',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Treatments & *prices*',
                 'subtitle' => 'Our menu',
                 'text' => 'Clear prices and honest durations. Every treatment includes a short consultation, warm towels and a few minutes to arrive.',
@@ -787,7 +718,7 @@ class GlowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->capsule( 'serum-dropper' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'The full menu',
                 'text' => 'All prices in euros including VAT. Glow Club members save 15 to 25 percent on every treatment.',
                 'items' => [
@@ -831,10 +762,10 @@ class GlowDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "Every first facial starts with a free skin analysis, and a patch test is required 48 hours before your first lash lift, lash extensions or tint.\n\n**Durations** include a few minutes to arrive and to talk about your aftercare. If you want to combine treatments, book the facial first.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good to know',
                 'items' => [
                     ['title' => 'Which treatment should I start with?', 'text' => 'If you are unsure, book a signature glow facial. The skin analysis shows what your skin needs next.'],
@@ -844,9 +775,9 @@ class GlowDemo extends AbstractDemo
             ]],
         ], $home );
 
-        return $this->addFacials( $treatments )
-            ->addNails( $treatments )
-            ->addLashes( $treatments );
+        $this->addFacials( $treatments );
+        $this->addNails( $treatments );
+        $this->addLashes( $treatments );
     }
 
 
@@ -854,19 +785,15 @@ class GlowDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit',
             'title' => 'Visit Us: Opening Hours and Directions | Lumi Beauty Studio Hamburg',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A quiet hour *in Eppendorf*',
                 'subtitle' => 'Visit us',
                 'text' => 'Our studio is on the first floor of an old town house on Eppendorfer Landstraße, a few minutes from the Isebek canal. Three treatment rooms, a nail bar and a tea lounge.',
@@ -876,7 +803,7 @@ class GlowDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->capsule( 'candles' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Opening hours',
                 'header' => 'row+col',
                 'table' => [
@@ -887,7 +814,7 @@ class GlowDemo extends AbstractDemo
                     ['Sunday', 'closed', '–'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Inside the studio',
                 'columns' => '3',
                 'cards' => [
@@ -897,7 +824,7 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
             $this->map( 'Find us' ),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Before you come',
                 'items' => [
                     ['title' => 'Where can I park?', 'text' => 'There are public parking spaces in the side streets and a car park at Eppendorfer Marktplatz, four minutes on foot.'],
@@ -907,8 +834,6 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -947,7 +872,7 @@ class GlowDemo extends AbstractDemo
      */
     protected function ethos() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'The Lumi promise',
             'layout' => 'badges',
             'cards' => [
@@ -958,17 +883,6 @@ class GlowDemo extends AbstractDemo
                 ['title' => 'Time for you', 'text' => 'Never two clients in one hour', 'file' => $this->icon( 'heart' )],
             ],
         ]];
-    }
-
-
-    /**
-     * Returns the ID of the primary studio image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'treatment-room' );
     }
 
 
@@ -1016,7 +930,7 @@ class GlowDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Skin that *glows*, hands that care',
                 'subtitle' => 'Beauty studio in Hamburg-Eppendorf',
                 'text' => 'Facials, nails, lashes and massages in a calm studio full of daylight. We look at your skin first and only then choose your treatment.',
@@ -1027,7 +941,7 @@ class GlowDemo extends AbstractDemo
                 'files' => [['id' => $this->capsule( 'facial-massage' ), 'type' => 'file']],
                 'main' => true,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'cards' => [
                     ['title' => '4.9', 'text' => 'Average rating from 860 reviews'],
@@ -1036,7 +950,7 @@ class GlowDemo extends AbstractDemo
                     ['title' => '100 %', 'text' => 'Vegan and cruelty-free products'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Find your treatment',
                 'columns' => '3',
                 'cards' => [
@@ -1049,13 +963,13 @@ class GlowDemo extends AbstractDemo
                 ],
             ]],
             $this->signatures(),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'facial-cream' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## We look *before* we treat\n\nEvery first facial starts with ten minutes under the magnifying lamp. We check moisture, oil, pores and sensitivity, ask about your routine and only then choose the cleanse, the peel and the active ingredients.\n\n- **Skin analysis:** free with your first facial\n- **Treatment plan:** for the next three months\n- **Home care:** written tips, no sales pressure\n\n[Which facial is right for you?](/which-facial)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'gua-sha' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
@@ -1063,11 +977,11 @@ class GlowDemo extends AbstractDemo
             ]],
             $this->team(),
             $this->ethos(),
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'Kind words from our clients',
                 'items' => $this->reviews(),
             ]],
-            ['id' => Utils::uid(), 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['type' => 'blog', 'data' => [
                 'title' => 'From the journal',
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->journalId, 'label' => 'Journal'],
@@ -1075,7 +989,7 @@ class GlowDemo extends AbstractDemo
                 'limit' => 3,
             ]],
             $this->map( 'Visit the studio' ),
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Ready for *your glow*?',
                 'text' => 'Book online in two minutes. New to Lumi? Your first facial starts with a free skin analysis.',
                 'buttons' => [
@@ -1083,22 +997,18 @@ class GlowDemo extends AbstractDemo
                     ['label' => 'Gift cards', 'url' => '/gift-cards'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Lumi Beauty Studio in Hamburg-Eppendorf: facials, microneedling, gel nails, lash lifts, waxing and massages with vegan products. Free skin analysis, book online.',
-                'keywords' => 'beauty salon Hamburg, Kosmetikstudio Eppendorf, facial Hamburg, lash lift Hamburg, gel nails Hamburg, microneedling Hamburg',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Lumi Beauty Studio | Facials, Nails and Lashes in Hamburg',
-                'description' => 'Skin that glows, hands that care.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Lumi Beauty Studio in Hamburg-Eppendorf: facials, microneedling, gel nails, lash lifts, waxing and massages with vegan products. Free skin analysis, book online.',
+            'beauty salon Hamburg, Kosmetikstudio Eppendorf, facial Hamburg, lash lift Hamburg, gel nails Hamburg, microneedling Hamburg',
+            'Lumi Beauty Studio | Facials, Nails and Lashes in Hamburg',
+            'Skin that glows, hands that care.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Lumi Beauty Studio | Facials, Nails and Lashes in Hamburg-Eppendorf', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Lumi Beauty Studio | Facials, Nails and Lashes in Hamburg-Eppendorf', $config, $meta, $content );
     }
 
 
@@ -1118,14 +1028,14 @@ class GlowDemo extends AbstractDemo
             'tag' => '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#A2456B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Berry line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -1139,20 +1049,17 @@ class GlowDemo extends AbstractDemo
     {
         return $this->page( [
             'id' => $this->journalId,
-            'lang' => 'en',
             'name' => 'Journal',
             'title' => 'Journal: Skin Care Guides, Lash and Nail Aftercare | Lumi',
             'path' => 'journal',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes for *the days in between*',
                 'subtitle' => 'Journal',
                 'text' => 'Skin care routines, aftercare tips and seasonal advice from our therapists, written for the weeks between your appointments.',
                 'files' => [['id' => $this->capsule( 'skincare-flatlay' ), 'type' => 'file']],
             ]],
-            ['id' => 'journal-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'journal-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->journalId, 'label' => 'Journal'],
                 'order' => '_lft',
@@ -1169,9 +1076,7 @@ class GlowDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-labelledby="title desc">
   <title id="title">Lumi Beauty Studio logo</title>
   <desc id="desc">Four-pointed sparkle with a small second sparkle beside the italic Lumi wordmark</desc>
@@ -1182,15 +1087,12 @@ class GlowDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'lumi-beauty-logo.svg',
-                'Lumi Beauty Studio logo',
-                'Four-pointed sparkle with a small second sparkle beside the italic Lumi wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'lumi-beauty-logo.svg',
+            'Lumi Beauty Studio logo',
+            'Four-pointed sparkle with a small second sparkle beside the italic Lumi wordmark',
+        );
     }
 
 
@@ -1202,7 +1104,7 @@ SVG;
      */
     protected function map( string $title ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'map', 'group' => 'main', 'data' => [
+        return ['type' => 'map', 'data' => [
             'title' => $title,
             'text' => "**Lumi Beauty Studio**\nEppendorfer Landstraße 61 · 20249 Hamburg-Eppendorf\n\n**Opening hours**\nMonday 12:00–20:00\nTuesday to Friday 09:00–20:00\nSaturday 09:00–16:00\n\n**Call**\n+49 40 4689 2210\n\n**Getting here**\nU1 to Klosterstern or U3 to Eppendorfer Baum, about seven minutes on foot. Bus 20 and 25 stop right outside.",
             'location' => [
@@ -1216,27 +1118,6 @@ SVG;
 
 
     /**
-     * Creates a Glow demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Lumi Beauty Studio, beauty salon Hamburg, Kosmetikstudio Eppendorf, facials, gel nails, lash lift, waxing, massage' );
-    }
-
-
-    /**
      * Builds the Glow demo page tree.
      */
     protected function pages() : void
@@ -1244,16 +1125,16 @@ SVG;
         $this->journalId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addTreatments( $home )
-            ->addMembership( $home )
-            ->addTeam( $home )
-            ->addNewClients( $home )
-            ->addGifts( $home )
-            ->addJournal( $home )
-            ->addVisit( $home )
-            ->addBook( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addTreatments( $home );
+        $this->addMembership( $home );
+        $this->addTeam( $home );
+        $this->addNewClients( $home );
+        $this->addGifts( $home );
+        $this->addJournal( $home );
+        $this->addVisit( $home );
+        $this->addBook( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -1274,26 +1155,25 @@ SVG;
         array $facts, array $steps, array $questions ) : PageView
     {
         return $this->page( $data + [
-            'lang' => 'en',
             'type' => 'blog',
             'status' => 2,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'layout' => 'figures',
                 'columns' => '3',
                 'cards' => $facts,
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Step by step',
                 'layout' => 'vertical',
                 'items' => $steps,
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions from our clients',
                 'items' => $questions,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Let us *take care of it*',
                 'text' => 'Book a free skin analysis and we find the right treatments and routine for your skin together.',
                 'buttons' => [
@@ -1327,7 +1207,7 @@ SVG;
      */
     protected function signatures() : array
     {
-        return ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+        return ['type' => 'pricing', 'data' => [
             'title' => 'Signature treatments',
             'text' => 'The treatments our clients come back for. Each one includes a short consultation and aftercare tips for home.',
             'items' => [
@@ -1379,7 +1259,7 @@ SVG;
             ['Lukas Petersen', 'team-4', "**Massage therapist**\nRelax, hot stone and deep tissue massage for tense shoulders."],
         ];
 
-        return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+        return ['type' => 'cards', 'data' => [
             'title' => 'Meet your therapists',
             'columns' => '4',
             'cards' => array_map( fn( $person ) => [

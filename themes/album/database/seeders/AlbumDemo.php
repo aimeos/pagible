@@ -10,7 +10,6 @@ namespace Database\Seeders;
 use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Permission;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -32,6 +31,12 @@ class AlbumDemo extends AbstractDemo
         'winter-in-the-north' => 'Winter in the North: northern lights, a wooden cabin and too many layers of wool, as a family photo book.',
         'year-one' => 'Year one: the first twelve months of Ida, a private photo book for grandparents, godparents and friends.',
     ];
+
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'family';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'family photo books, photo album, private photo book, Albers family';
 
     /** Curated Unsplash photos used by the family photo book demo */
     protected const PHOTOS = [
@@ -64,7 +69,6 @@ class AlbumDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
     private string $notesId;
 
 
@@ -72,20 +76,17 @@ class AlbumDemo extends AbstractDemo
      * Creates the access page explaining invitations.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addAccess( PageView $home ) : static
+    protected function addAccess( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Access',
             'title' => 'Access to Our Private Photo Books | Albers Family',
             'path' => 'access',
-            'type' => 'page',
             'status' => 2,
         ], [
             $this->invite( 'Some books are *only for family*', 'Most of our books show our children, our friends and moments we only want to share with the people in them. You see those books after you signed in with the invitation we sent you.' ),
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Good to know',
                 'items' => [
                     ['title' => 'I lost my invitation', 'text' => 'No problem. Write us a short message and we send you a new link to set your password.'],
@@ -95,8 +96,6 @@ class AlbumDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -104,9 +103,8 @@ class AlbumDemo extends AbstractDemo
      * Creates the photo book pages and restricts the private ones to invited guests.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addBooks( PageView $home ) : static
+    protected function addBooks( PageView $home ) : void
     {
         $this->book( $home, 'A Summer in Brittany', 'a-summer-in-brittany', 'navy', [
             'title' => 'A Summer in *Brittany*',
@@ -166,8 +164,6 @@ class AlbumDemo extends AbstractDemo
         if( Permission::has( 'access:view' ) ) {
             Permission::system( fn() => PageAccess::set( array_filter( [$wedding->id, $year->id] ), [] ) );
         }
-
-        return $this;
     }
 
 
@@ -175,24 +171,19 @@ class AlbumDemo extends AbstractDemo
      * Creates the imprint page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addImprint( PageView $home ) : static
+    protected function addImprint( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Imprint',
             'title' => 'Imprint | Albers Family',
             'path' => 'imprint',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Imprint\n\nMara and Tom Albers\nElbchaussee 12\n22763 Hamburg\nGermany\n\nE-mail: hello@albers-family.example\n\nThis is a demo website of a fictional family. All names and addresses are invented.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -200,26 +191,22 @@ class AlbumDemo extends AbstractDemo
      * Creates the notes overview page and its posts.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addNotes( PageView $home ) : static
+    protected function addNotes( PageView $home ) : void
     {
         $notes = $this->page( [
             'id' => $this->notesId,
-            'lang' => 'en',
             'name' => 'Notes',
             'title' => 'Notes from the Bindery Table | Albers Family',
             'path' => 'notes',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Notes from the *bindery table*',
                 'subtitle' => 'Notes',
                 'text' => 'How we choose photos, write captions and turn a year of family pictures into a book you want to hold.',
                 'background' => ['id' => $this->wide( 'vintage-prints' ), 'type' => 'file'],
             ]],
-            ['id' => 'notes-list', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'notes-list', 'type' => 'blog', 'data' => [
                 'layout' => 'cards',
                 'parent-page' => ['value' => $this->notesId, 'label' => 'Notes'],
                 'order' => '_lft',
@@ -231,8 +218,6 @@ class AlbumDemo extends AbstractDemo
             'Grandma kept three boxes of slides and a stack of letters. Scanning them took a winter, binding them into a book took one weekend.',
             'camera-sun', "## Scanning old slides\n\nA cheap slide scanner and a soft brush were all we needed. The hard part was deciding what to leave out.\n\n## Asking the people in the photos\n\nWe sent the first draft to everyone in the family. Their stories turned the photos into a book.",
             ['camera-sun', 'porto', 'lake-boat', 'wanaka'] );
-
-        return $this;
     }
 
 
@@ -240,24 +225,19 @@ class AlbumDemo extends AbstractDemo
      * Creates the privacy page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addPrivacy( PageView $home ) : static
+    protected function addPrivacy( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Privacy',
             'title' => 'Privacy Policy | Albers Family',
             'path' => 'privacy',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => [
                 'text' => "# Privacy policy\n\n## What we store\n\nWe only store the name and e-mail address of invited guests to let them sign in. We don't use tracking or advertising cookies.\n\n## Private books\n\nPhotos of private books are only delivered to signed in guests and hidden from search engines.\n\n## Your rights\n\nWrite us at hello@albers-family.example and we delete your account and all data about you.",
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -277,22 +257,20 @@ class AlbumDemo extends AbstractDemo
     protected function book( PageView $home, string $name, string $path, string $color, array $chapter, array $leaves, array $prints, array $photos = [] ) : PageView
     {
         return $this->page( [
-            'lang' => 'en',
             'name' => $name,
             'title' => $name . ' | Albers Family Photo Books',
             'path' => $path,
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'album::chapter', 'group' => 'main', 'data' => $chapter],
-            ['id' => Utils::uid(), 'type' => 'album::book', 'group' => 'main', 'data' => [
+            ['type' => 'album::chapter', 'data' => $chapter],
+            ['type' => 'album::book', 'data' => [
                 'title' => 'Turn *the pages*',
                 'color' => $color,
                 'spreads' => true,
                 'pages' => $leaves,
                 'files' => $this->files( $photos ),
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'album::gallery', 'data' => [
                 'title' => 'Loose *prints*',
                 'text' => 'The photos that didn\'t make it into the book, but into our hearts anyway.',
                 'layout' => 'album',
@@ -314,17 +292,6 @@ class AlbumDemo extends AbstractDemo
             ['title' => 'Family', 'text' => "- [Notes](/notes)\n- [Access](/access)"],
             ['title' => 'Legal', 'text' => "- [Imprint](/imprint)\n- [Privacy](/privacy)"],
         ]] );
-    }
-
-
-    /**
-     * Returns the ID of the primary image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'family' );
     }
 
 
@@ -364,7 +331,7 @@ class AlbumDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'subtitle' => 'Family photo books',
                 'title' => 'Moments worth *binding*',
                 'text' => 'Holidays, a wedding by the lake and the first year of our daughter. Every summer we choose the best photos and bind them into a book for the people who were there.',
@@ -378,12 +345,12 @@ class AlbumDemo extends AbstractDemo
                     ['id' => $this->img( 'aurora' ), 'type' => 'file'],
                 ],
             ]],
-            ['id' => 'shelf', 'type' => 'album::shelf', 'group' => 'main', 'data' => [
+            ['id' => 'shelf', 'type' => 'album::shelf', 'data' => [
                 'title' => 'On *the shelf*',
                 'text' => 'Books with a gold ribbon are invite only. Sign in with your invitation to open them.',
                 'layout' => 'shelf',
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::book', 'group' => 'main', 'data' => [
+            ['type' => 'album::book', 'data' => [
                 'title' => 'A look *inside*',
                 'text' => 'A few pages from our Brittany book. Use the arrows or swipe to turn the pages.',
                 'spreads' => true,
@@ -394,7 +361,7 @@ class AlbumDemo extends AbstractDemo
                     $this->leaf( 'framed', 'seashore', 'Last evening on the rocks' ),
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'album::gallery', 'data' => [
                 'title' => 'From *the album*',
                 'text' => 'The pages above and loose prints from the last years. Click a photo to see it full size.',
                 'layout' => 'album',
@@ -402,22 +369,18 @@ class AlbumDemo extends AbstractDemo
                 'files' => $this->files( ['family', 'lake-boat', 'porto', 'milky-way', 'jetty', 'wanaka'] ),
             ]],
             $this->invite( 'Some books are *only for family*', 'Our wedding and the first year of our daughter are private. If you were there, you got an invitation from us. If not, just ask.', false ),
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'The photo books of the Albers family: holidays, a wedding by the lake and the first year of our daughter, some public and some only for invited guests.',
-                'keywords' => 'family photo books, photo album, private photo book, holiday photos, wedding album',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Albers Family Photo Books',
-                'description' => 'Moments worth binding. Our photo books, bound for the people in them.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'The photo books of the Albers family: holidays, a wedding by the lake and the first year of our daughter, some public and some only for invited guests.',
+            'family photo books, photo album, private photo book, holiday photos, wedding album',
+            'Albers Family Photo Books',
+            'Moments worth binding. Our photo books, bound for the people in them.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Albers Family Photo Books | Moments Worth Binding', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Albers Family Photo Books | Moments Worth Binding', $config, $meta, $content );
     }
 
 
@@ -432,7 +395,7 @@ class AlbumDemo extends AbstractDemo
     protected function invite( string $title, string $text, bool $mail = true ) : array
     {
         // without buttons, the invite card links to the request page of the owner settings
-        return ['id' => Utils::uid(), 'type' => 'album::invite', 'group' => 'main', 'data' => [
+        return ['type' => 'album::invite', 'data' => [
             'title' => $title,
             'text' => $text,
             'login' => true,
@@ -462,9 +425,7 @@ class AlbumDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-labelledby="title desc">
   <title id="title">Albers Family logo</title>
   <desc id="desc">Closed clothbound book with a gold monogram beside the Albers wordmark in italic serif letters</desc>
@@ -477,36 +438,12 @@ class AlbumDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'albers-family-logo.svg',
-                'Albers Family logo',
-                'Closed clothbound book with a gold monogram beside the Albers wordmark in italic serif letters',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Album demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'family photo books, photo album, private photo book, Albers family' );
+        return $this->svgFile(
+            $svg,
+            'albers-family-logo.svg',
+            'Albers Family logo',
+            'Closed clothbound book with a gold monogram beside the Albers wordmark in italic serif letters',
+        );
     }
 
 
@@ -518,11 +455,11 @@ SVG;
         $this->notesId = (string) Str::uuid7();
         $home = $this->home();
 
-        $this->addBooks( $home )
-            ->addNotes( $home )
-            ->addAccess( $home )
-            ->addImprint( $home )
-            ->addPrivacy( $home );
+        $this->addBooks( $home );
+        $this->addNotes( $home );
+        $this->addAccess( $home );
+        $this->addImprint( $home );
+        $this->addPrivacy( $home );
     }
 
 
@@ -543,7 +480,6 @@ SVG;
         string $body, array $photos ) : PageView
     {
         return $this->page( [
-            'lang' => 'en',
             'name' => $name,
             'title' => $name . ' | Albers Family',
             'path' => $path,
@@ -551,8 +487,8 @@ SVG;
             'status' => 2,
         ], [
             $this->article( $title, $text, $this->img( $cover ) ),
-            ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => ['text' => $body]],
-            ['id' => Utils::uid(), 'type' => 'album::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'text', 'data' => ['text' => $body]],
+            ['type' => 'album::gallery', 'data' => [
                 'layout' => 'justified',
                 'files' => $this->files( $photos ),
             ]],
@@ -568,24 +504,22 @@ SVG;
     protected function template( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'New photo book',
             'title' => 'New photo book | Albers Family Photo Books',
             'path' => 'new-photo-book',
-            'type' => 'page',
             'status' => 0,
         ], [
-            ['id' => Utils::uid(), 'type' => 'album::chapter', 'group' => 'main', 'data' => [
+            ['type' => 'album::chapter', 'data' => [
                 'date' => 'Month and year',
                 'place' => 'Place, country',
                 'text' => 'Copy this page into the shelf, rename it, upload your photos into the book and enable it. The page name is the title and the first book photo is shown here. New pages are public, restrict them in the access settings for invited guests only.',
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::book', 'group' => 'main', 'data' => [
+            ['type' => 'album::book', 'data' => [
                 'title' => 'Turn *the pages*',
                 'spreads' => true,
                 'pages' => [$this->text( 'Start and end with a full bleed photo, use framed photos for most pages and text pages for letters or the story of a day.' )],
             ]],
-            ['id' => Utils::uid(), 'type' => 'album::gallery', 'group' => 'main', 'data' => [
+            ['type' => 'album::gallery', 'data' => [
                 'title' => 'All *photos*',
                 'layout' => 'album',
                 'book' => true,
@@ -603,17 +537,5 @@ SVG;
     protected function text( string $text ) : array
     {
         return ['layout' => 'text', 'text' => $text];
-    }
-
-
-    /**
-     * Creates (once) a 16:9 full width image and returns its file ID.
-     *
-     * @param string $key PHOTOS key
-     * @return string File ID
-     */
-    protected function wide( string $key ) : string
-    {
-        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

@@ -8,7 +8,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
 
@@ -36,6 +35,12 @@ class NewsDemo extends AbstractDemo
         'subscribe' => 'Read The Ledger online, in the weekend print edition, or through a member briefing with additional dossiers and conversations.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'factory';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'The Ledger, business newspaper, companies, markets, real estate, work';
+
     /** Curated Unsplash photos used across The Ledger demo */
     protected const PHOTOS = [
         'architecture' => ['photo-1486406146926-c627a92ad1ab', 'A changing city', 'Modern office architecture with a gridded glass facade', 'height' => 1000],
@@ -55,30 +60,26 @@ class NewsDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
      * Creates the publication page below the home page.
      */
-    protected function addAbout( PageView $home ) : static
+    protected function addAbout( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'About us',
             'title' => 'About The Ledger',
             'path' => 'about-ledger',
             'tag' => 'page',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Business needs context',
                 'subtitle' => 'The editorial team',
                 'text' => 'The Ledger reports across companies, markets, real estate, and work. We ask not only what happened, but who decided, who pays, and what each development changes in everyday life.',
                 'files' => [['id' => $this->img( 'boardroom' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'How we work',
                 'columns' => 3,
                 'cards' => [
@@ -87,13 +88,13 @@ class NewsDemo extends AbstractDemo
                     ['title' => 'For a second look', 'text' => 'We publish less, edit carefully, and update analysis when the facts change.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'team' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-1',
                 'text' => "## An editorial room built for disagreement\n\nThe Ledger is produced in Hamburg, with correspondents in Berlin, Frankfurt, Munich, Brussels, and Zurich. Expertise sits beside scepticism in every conference. The result is more exact, not more dramatic.\n\nWriters disclose investments and potential conflicts of interest. Companies may check quotations, but they never preview our conclusions.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'The team',
                 'header' => 'row+col',
                 'table' => [
@@ -105,12 +106,10 @@ class NewsDemo extends AbstractDemo
                     ['Work & careers', 'Ivo Maren', 'Munich'],
                 ],
             ]],
-            ['id' => 'contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'contact', 'type' => 'contact', 'data' => [
                 'title' => 'Write to the editorial team',
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -125,7 +124,6 @@ class NewsDemo extends AbstractDemo
      * @param string $intro Section introduction
      * @param string $photo Section photo key
      * @param array<int, array<string, mixed>> $stories Story definitions
-     * @return static Same object for fluent calls
      */
     protected function addSection(
         PageView $home,
@@ -136,25 +134,23 @@ class NewsDemo extends AbstractDemo
         string $intro,
         string $photo,
         array $stories
-    ) : static
+    ) : void
     {
         $section = $this->page( [
             'id' => $id,
-            'lang' => 'en',
             'name' => $name,
             'title' => $name . ' | The Ledger',
             'path' => $path,
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => $title,
                 'subtitle' => 'The Ledger | ' . $name,
                 'text' => $intro,
                 'files' => [['id' => $this->img( $photo ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'news', 'group' => 'main', 'data' => [
+            ['type' => 'news', 'data' => [
                 'title' => 'Latest analysis',
                 'layout' => 'default',
                 'limit' => 6,
@@ -172,57 +168,50 @@ class NewsDemo extends AbstractDemo
             }
 
             $this->page( [
-                'lang' => 'en',
                 'name' => $story['name'],
                 'title' => $story['title'],
                 'path' => $story['path'],
                 'type' => 'news',
-                'status' => 1,
             ], [
                 $this->article( $story['title'], $story['intro'], $this->img( $story['photo'] ) ),
-                ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+                ['type' => 'image-text', 'data' => [
                     'file' => ['id' => $this->img( $story['second'] ), 'type' => 'file'],
                     'position' => 'end',
                     'ratio' => '1-1',
                     'text' => $story['body'],
                 ]],
-                ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+                ['type' => 'table', 'data' => [
                     'title' => 'What matters',
                     'header' => 'row+col',
                     'table' => $rows,
                 ]],
-                ['id' => Utils::uid(), 'type' => 'text', 'group' => 'main', 'data' => [
+                ['type' => 'text', 'data' => [
                     'text' => $story['close'],
                 ]],
                 $this->articleHero( $name, $path ),
             ], $section );
         }
-
-        return $this;
     }
 
 
     /**
      * Creates the subscription page below the home page.
      */
-    protected function addSubscribe( PageView $home ) : static
+    protected function addSubscribe( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Subscribe',
             'title' => 'Subscribe to The Ledger',
             'path' => 'subscribe',
             'tag' => 'page',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'More context. Less noise.',
                 'subtitle' => 'The Ledger subscriptions',
                 'text' => 'Read every report online, receive the weekend print edition, or add the editorial team’s Friday briefing.',
                 'files' => [['id' => $this->img( 'contract' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['type' => 'pricing', 'data' => [
                 'title' => 'Choose your edition',
                 'text' => 'Cancel monthly. No advertising in the member area.',
                 'items' => [
@@ -254,7 +243,7 @@ class NewsDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Subscription questions',
                 'items' => [
                     ['title' => 'Can I cancel monthly?', 'text' => 'Yes. Access continues until the end of the month you have already paid for.'],
@@ -264,8 +253,6 @@ class NewsDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -278,7 +265,7 @@ class NewsDemo extends AbstractDemo
      */
     protected function articleHero( string $section, string $path ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+        return ['type' => 'hero', 'data' => [
             'title' => 'Continue reading in ' . $section,
             'subtitle' => 'The Ledger',
             'text' => 'Analysis, conversations, and numbers that reveal the wider context.',
@@ -307,17 +294,6 @@ class NewsDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary The Ledger image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'factory' );
-    }
-
-
-    /**
      * Creates the The Ledger home page and returns it.
      *
      * @param array<string, string> $sections Section IDs keyed by path
@@ -334,7 +310,7 @@ class NewsDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Europe’s industrial rebuild enters its decisive phase',
                 'subtitle' => 'Companies',
                 'text' => 'Manufacturers are investing while production continues. The next round of decisions will determine where batteries, chips, and clean-energy equipment are made.',
@@ -343,7 +319,7 @@ class NewsDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $fileId, 'type' => 'file']],
             ]],
-            ['id' => 'top-stories', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'top-stories', 'type' => 'cards', 'data' => [
                 'title' => 'Top stories',
                 'columns' => 4,
                 'cards' => [
@@ -353,20 +329,20 @@ class NewsDemo extends AbstractDemo
                     ['title' => 'The companies protecting quiet time from the meeting calendar', 'text' => "Work & careers · 4 min\n\nWhy productivity needs quiet", 'url' => '/productivity-needs-quiet'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'technology' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-1',
                 'text' => "## The Big Read: A new industrial atlas\n\nWhere are batteries, chips, heat pumps, and data centres being built? The Ledger tracks 180 investment projects to show which regions benefit—and where grids, land, or skilled workers are missing.\n\nThe map connects announced billions with visible building progress. A groundbreaking ceremony is not a factory.\n\n[Explore the industrial atlas](/industry-without-a-blueprint)",
             ]],
-            ['id' => Utils::uid(), 'type' => 'news', 'group' => 'main', 'data' => [
+            ['type' => 'news', 'data' => [
                 'title' => 'Latest news',
                 'layout' => 'default',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $sections['economy'], 'label' => 'Companies'],
             ]],
-            ['id' => 'most-read', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'most-read', 'type' => 'cards', 'data' => [
                 'title' => 'Most read',
                 'columns' => 4,
                 'cards' => [
@@ -376,7 +352,7 @@ class NewsDemo extends AbstractDemo
                     ['title' => 'Leadership is clearest when the CEO leaves the stage', 'text' => 'Leadership without the stage', 'url' => '/leadership-without-the-stage'],
                 ],
             ]],
-            ['id' => 'opinion', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'opinion', 'type' => 'cards', 'data' => [
                 'title' => 'Opinion',
                 'columns' => 3,
                 'cards' => [
@@ -388,19 +364,15 @@ class NewsDemo extends AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'The Ledger is an independent business newspaper with reporting and analysis on companies, markets, real estate, and work.',
-                'keywords' => 'business newspaper, companies, markets, real estate, work, analysis',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'The Ledger | Business in context',
-                'description' => 'Reporting and analysis across companies, markets, real estate, and work—carefully researched and clearly written.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'The Ledger is an independent business newspaper with reporting and analysis on companies, markets, real estate, and work.',
+            'business newspaper, companies, markets, real estate, work, analysis',
+            'The Ledger | Business in context',
+            'Reporting and analysis across companies, markets, real estate, and work—carefully researched and clearly written.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'The Ledger | Business in context', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'The Ledger | Business in context', $config, $meta, $content );
     }
 
 
@@ -411,9 +383,7 @@ class NewsDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 96" role="img" aria-labelledby="title desc">
   <title id="title">The Ledger logo</title>
   <desc id="desc">The Ledger serif wordmark with a burgundy edition rule</desc>
@@ -423,38 +393,12 @@ class NewsDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'ledger-logo.svg',
-                'The Ledger logo',
-                'The Ledger serif wordmark with a burgundy edition rule',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a News demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @param array<int, string> $fileIds Additional file IDs to attach
-     * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->file();
-
-        $footer = [
-            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'The Ledger, business newspaper, companies, markets, real estate, work', $fileIds, $meta );
+        return $this->svgFile(
+            $svg,
+            'ledger-logo.svg',
+            'The Ledger logo',
+            'The Ledger serif wordmark with a burgundy edition rule',
+        );
     }
 
 
@@ -511,7 +455,8 @@ SVG;
                     'close' => 'The energy transition is not built only on fields and rooftops. Its economic core lies in the invisible connections between them.',
                 ],
             ]
-        )->addSection(
+        );
+        $this->addSection(
             $home,
             $sections['money'],
             'Markets',
@@ -551,7 +496,8 @@ SVG;
                     'close' => 'The new rate environment does not demand a spectacular strategy. It rewards anyone who compares contracts, terms, and personal flexibility carefully.',
                 ],
             ]
-        )->addSection(
+        );
+        $this->addSection(
             $home,
             $sections['property'],
             'Real estate',
@@ -591,7 +537,8 @@ SVG;
                     'close' => 'A renovation succeeds when cost, comfort, and technology still work together ten years later.',
                 ],
             ]
-        )->addSection(
+        );
+        $this->addSection(
             $home,
             $sections['work'],
             'Work & Careers',
@@ -631,7 +578,8 @@ SVG;
                     'close' => 'Leadership without a stage is not invisible. It can be seen in the quality of decisions and the independence of the team.',
                 ],
             ]
-        )->addAbout( $home )
-            ->addSubscribe( $home );
+        );
+        $this->addAbout( $home );
+        $this->addSubscribe( $home );
     }
 }

@@ -16,7 +16,8 @@ jobs:
         id: check
         run: |
           BASE="${{ github.event.before }}"
-          git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE=HEAD~1
+          # new branches have no previous commit, so all of their commits are checked
+          git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE=$(git merge-base origin/master HEAD)
           CHANGED=$(git diff --name-only "$BASE" HEAD)
 
           # Changed admin frontend files incl. admin plugins of packages and the npm workspace root,

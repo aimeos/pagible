@@ -7,7 +7,6 @@
 namespace Database\Seeders;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -28,6 +27,12 @@ class EstateDemo extends AbstractDemo
         'news/renovation-as-a-leverage-point' => 'Practical ways to preserve value through targeted upgrades and tenant-ready delivery.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'home';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Estate Group, real estate, buy, rent, sell, commercial';
+
     /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
         'advisory' => ['photo-1450101499163-c8848c66ca85', 'Property advisory documents', 'Advisor annotating documents during a property consultation', 'height' => 1001],
@@ -47,29 +52,25 @@ class EstateDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
-    protected function addProperties( PageView $home, string $exposesId, string $propertiesId ) : static
+    protected function addProperties( PageView $home, string $exposesId, string $propertiesId ) : void
     {
-        $properties = $this->page( [
+        $this->page( [
             'id' => $propertiesId,
-            'lang' => 'en',
             'name' => 'Properties',
             'title' => 'Properties',
             'path' => 'properties',
-            'type' => 'page',
             'tag' => 'properties',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Properties',
                 'subtitle' => 'Estate portfolio',
                 'text' => 'Compare current residential, rental, and commercial properties by location, availability, and practical fit.',
                 'background' => ['id' => $this->img( 'city' ), 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => Utils::uid(), 'type' => 'estate::properties', 'group' => 'main', 'data' => [
+            ['type' => 'estate::properties', 'data' => [
                 'title' => 'Current properties',
                 'layout' => 'cards',
                 'filters' => true,
@@ -81,15 +82,13 @@ class EstateDemo extends AbstractDemo
 
         $exposes = $this->page( [
             'id' => $exposesId,
-            'lang' => 'en',
             'name' => 'Exposes',
             'title' => 'Property exposes',
             'path' => 'exposes',
             'tag' => 'exposes',
-            'type' => 'page',
             'status' => 2,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Property exposes',
                 'subtitle' => 'Detailed presentations',
                 'text' => 'Open the full presentation for each current property, or return to the complete overview to compare location, price, availability, and fit.',
@@ -102,13 +101,11 @@ class EstateDemo extends AbstractDemo
         ], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Urban Penthouse Berlin',
             'title' => 'Urban Penthouse, Berlin',
             'path' => 'exposes/urban-penthouse-berlin',
             'tag' => 'property',
             'type' => 'property',
-            'status' => 1,
         ], [
             $this->property(
                 'A bright penthouse with skyline orientation, private terrace, and building security in one of Berlin’s most active districts.',
@@ -157,13 +154,11 @@ class EstateDemo extends AbstractDemo
         ], $exposes );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Riverfront Office Suite',
             'title' => 'Riverfront Office Suite',
             'path' => 'exposes/riverfront-office-suite',
             'tag' => 'property',
             'type' => 'property',
-            'status' => 1,
         ], [
             $this->property(
                 'A flexible office suite with polished circulation, high-speed infrastructure, and direct access to mixed-use retail frontage.',
@@ -213,13 +208,11 @@ class EstateDemo extends AbstractDemo
         ], $exposes );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Harbor Retail Loft',
             'title' => 'Harbor Retail Loft',
             'path' => 'exposes/harbor-retail-loft',
             'tag' => 'property',
             'type' => 'property',
-            'status' => 1,
         ], [
             $this->property(
                 'An adaptable waterfront retail loft with high visibility, clear tenant routes, and broad frontage for premium tenant conversions.',
@@ -265,46 +258,40 @@ class EstateDemo extends AbstractDemo
                 ],
             ),
         ], $exposes );
-
-        return $this;
     }
 
 
-    protected function addNews( PageView $home, string $newsId ) : static
+    protected function addNews( PageView $home, string $newsId ) : void
     {
         $news = $this->page( [
             'id' => $newsId,
-            'lang' => 'en',
             'name' => 'News',
             'title' => 'Estate News',
             'path' => 'news',
             'to' => '/news/why-portfolio-diversification-matters',
             'tag' => 'blog',
             'type' => 'blog',
-            'status' => 1,
         ], [], $home );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Why portfolio diversification matters',
             'title' => 'Why portfolio diversification matters now',
             'path' => 'news/why-portfolio-diversification-matters',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Why portfolio diversification matters now',
                 "A concentrated position can perform well when cycles align, but long-horizon owners usually protect downside with location and tenant balance. That remains true for both residential and commercial portfolios.\n\nUseful diversification is not a property count. It is a deliberate spread of income drivers, lease events, building needs, and local demand.",
                 $this->img( 'market' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'city' ), 'type' => 'file'],
                 'position' => 'end',
                 'ratio' => '1-2',
                 'text' => "## Diversify the source of demand\n\nTwo properties in different postcodes can still depend on the same employer base, tenant profile, or financing conditions. Before expanding allocation, compare rental carry, demand resilience, and tenant retention rather than headline yield alone.\n\nThe useful question is not whether the next address is different. It is whether the income behaves differently when the market changes.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Three portfolio lenses',
                 'columns' => 3,
                 'cards' => [
@@ -322,7 +309,7 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Read concentration before headline return',
                 'header' => 'row',
                 'table' => [
@@ -333,7 +320,7 @@ class EstateDemo extends AbstractDemo
                     ['Exit', 'Who is likely to buy next?', 'Comparable sales, lot size, financing appetite'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions before the next acquisition',
                 'items' => [
                     [
@@ -350,7 +337,7 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Review the portfolio before the next purchase',
                 'subtitle' => 'Estate advisory',
                 'text' => 'Map income, lease events, location exposure, and planned capital work before comparing the next opportunity.',
@@ -362,26 +349,24 @@ class EstateDemo extends AbstractDemo
         ], $news );
 
         $this->page( [
-            'lang' => 'en',
             'name' => 'Renovation as a leverage point',
             'title' => 'Renovation as a leverage point',
             'path' => 'news/renovation-as-a-leverage-point',
             'tag' => 'article',
             'type' => 'blog',
-            'status' => 1,
         ], [
             $this->article(
                 'Renovation as a leverage point',
                 "Small, high-signal upgrades often beat full rebuilds when they follow a lease-cycle and market review. Targeted updates improve conversion speed and reduce pricing friction without committing capital to work buyers or tenants will not value.\n\nThe strongest brief starts with the obstacle: slow viewings, recurring defects, dated systems, poor circulation, or a widening gap to comparable properties.",
                 $this->img( 'renovation' )
             ),
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'retail-fitout' ), 'type' => 'file'],
                 'position' => 'start',
                 'ratio' => '1-2',
                 'text' => "## Start with property friction\n\nViewing feedback, maintenance records, tenant requests, and comparable listings usually show where value is being lost. Translate those signals into a short brief before discussing finishes.\n\nThat keeps the work tied to daylight, acoustics, storage, circulation, energy use, and move-in readiness rather than a catalogue of upgrades.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Upgrades people notice',
                 'columns' => 3,
                 'cards' => [
@@ -399,7 +384,7 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Match the scope to the outcome',
                 'header' => 'row',
                 'table' => [
@@ -410,7 +395,7 @@ class EstateDemo extends AbstractDemo
                     ['Plan a sale', 'Survey findings and buyer expectations', 'Separating essential work from owner preference'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Questions before approving works',
                 'items' => [
                     [
@@ -427,7 +412,7 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Turn the survey into a renovation brief',
                 'subtitle' => 'Estate advisory',
                 'text' => 'Set the market objective, essential work, budget range, and decision points before design and procurement begin.',
@@ -437,8 +422,6 @@ class EstateDemo extends AbstractDemo
                 ],
             ]],
         ], $news );
-
-        return $this;
     }
 
 
@@ -449,7 +432,7 @@ class EstateDemo extends AbstractDemo
      */
     protected function property( string $text, array $fileIds, string $offerType, string $status, int|float $price, string $district, int|float $area, int $bedrooms, int $bathrooms, array $extra = [] ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'estate::property', 'group' => 'main', 'files' => $fileIds, 'data' => [
+        return ['type' => 'estate::property', 'files' => $fileIds, 'data' => [
             'text' => $text,
             'files' => array_map( fn( $id ) => ['id' => $id, 'type' => 'file'], $fileIds ),
             'offer_type' => $offerType,
@@ -492,13 +475,7 @@ class EstateDemo extends AbstractDemo
     }
 
 
-    protected function file() : string
-    {
-        return $this->img( 'home' );
-    }
-
-
-    protected function home( string $exposesId, string $newsId, string $propertiesId ) : PageView
+    protected function home( string $exposesId, string $newsId ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -509,7 +486,7 @@ class EstateDemo extends AbstractDemo
         ] + $this->logos( $logoId );
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Find the property behind your next move',
                 'subtitle' => 'Estate',
                 'text' => 'Compare residential, rental, and commercial properties with clear pricing, availability, location details, and practical market context.',
@@ -520,7 +497,7 @@ class EstateDemo extends AbstractDemo
                 'background' => ['id' => $fileId, 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => 'home-properties', 'type' => 'estate::properties', 'group' => 'main', 'data' => [
+            ['id' => 'home-properties', 'type' => 'estate::properties', 'data' => [
                 'title' => 'Current properties',
                 'layout' => 'cards',
                 'filters' => true,
@@ -528,13 +505,13 @@ class EstateDemo extends AbstractDemo
                 'order' => '_lft',
                 'parent-page' => ['value' => $exposesId, 'label' => 'Exposes'],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'advisory' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Your property deserves informed positioning\n\nStrong results begin before a listing goes live. Estate Group combines local market evidence with an international view of buyer demand, so pricing, presentation, and timing support the same objective.\n\n[Request a property consultation](/#home-contact)",
             ]],
-            ['id' => 'home-services', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'home-services', 'type' => 'cards', 'data' => [
                 'title' => 'Guidance for every property decision',
                 'columns' => 3,
                 'cards' => [
@@ -555,40 +532,34 @@ class EstateDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => 'home-insights', 'type' => 'blog', 'group' => 'main', 'data' => [
+            ['id' => 'home-insights', 'type' => 'blog', 'data' => [
                 'title' => 'Latest property insights',
                 'layout' => 'cards',
                 'limit' => 2,
                 'order' => '_lft',
                 'parent-page' => ['value' => $newsId, 'label' => 'News'],
             ]],
-            ['id' => 'home-contact', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'home-contact', 'type' => 'contact', 'data' => [
                 'title' => 'Request a private consultation',
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Estate Group presents residential, rental, and commercial properties with clear details and current market news.',
-                'keywords' => 'estate, properties, property news, rentals, commercial real estate, premium residences',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Estate | Premium Real Estate Portal',
-                'description' => 'Residential, rental, and commercial properties with practical details and current market news.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Estate Group presents residential, rental, and commercial properties with clear details and current market news.',
+            'estate, properties, property news, rentals, commercial real estate, premium residences',
+            'Estate | Premium Real Estate Portal',
+            'Residential, rental, and commercial properties with practical details and current market news.',
+            $fileId,
+        );
 
-        return $this->saveRoot( 'Estate | Properties and Real Estate News', $config, $meta, $content, $elementId, $fileId );
+        return $this->saveRoot( 'Estate | Properties and Real Estate News', $config, $meta, $content );
     }
 
 
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-labelledby="title desc">
   <title id="title">Estate logo</title>
   <desc id="desc">Estate wordmark with a geometric skyline icon</desc>
@@ -611,32 +582,27 @@ class EstateDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'estate-logo.svg',
-                'Estate logo',
-                'Estate portfolio logo',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'estate-logo.svg',
+            'Estate logo',
+            'Estate portfolio logo',
+        );
     }
 
 
     /**
      * @param array<string, mixed> $data
      * @param list<array<string, mixed>> $content
-     * @param list<string> $fileIds
-     * @param array<string, mixed> $meta
      */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
 
-        $footer = empty( $data['to'] ) ? [['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer']] : [];
+        $footer = empty( $data['to'] ) ? [['type' => 'reference', 'refid' => $elementId, 'group' => 'footer']] : [];
 
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Estate Group, real estate, buy, rent, sell, commercial', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 
@@ -646,9 +612,9 @@ SVG;
         $exposesId = $page->newUniqueId();
         $newsId = $page->newUniqueId();
         $propertiesId = $page->newUniqueId();
-        $home = $this->home( $exposesId, $newsId, $propertiesId );
+        $home = $this->home( $exposesId, $newsId );
 
-        $this->addProperties( $home, $exposesId, $propertiesId )
-            ->addNews( $home, $newsId );
+        $this->addProperties( $home, $exposesId, $propertiesId );
+        $this->addNews( $home, $newsId );
     }
 }

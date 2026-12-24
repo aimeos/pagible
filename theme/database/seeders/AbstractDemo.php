@@ -27,15 +27,20 @@ use Aimeos\Cms\FileStorage;
  */
 abstract class AbstractDemo
 {
+    /** Key of the PHOTOS entry used as default social media image */
+    protected const COVER = '';
+
     /** @var array<string, string> Meta descriptions keyed by page path */
     protected const DESCRIPTIONS = [];
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = '';
 
     /** @var array<string, array{0: string, 1: string, 2: array<string, string>|string, 3?: string, height: int}> Unsplash photo path, name, description(s), optional crop position (e.g. "left") and height at 1500px width keyed by image key */
     protected const PHOTOS = [];
 
-    /** @var array<string, string> File IDs of fixed-ratio images keyed by image key and size */
-    private array $crops = [];
-    private string $videoFile;
+    /** @var array<string, string> File IDs keyed by image key and size or by the name of the SVG file */
+    private array $files = [];
     protected string $tenant;
     protected string $theme;
 
@@ -58,16 +63,17 @@ abstract class AbstractDemo
      */
     public function seed() : void
     {
-        Tenancy::valueUsing( fn() => $this->tenant );
+        Tenancy::run( $this->tenant, function() {
+            File::where( 'tenant_id', $this->tenant )->forceDelete();
+            Version::where( 'tenant_id', $this->tenant )->forceDelete();
+            Element::where( 'tenant_id', $this->tenant )->forceDelete();
+            Page::withTrashed()->where( 'tenant_id', $this->tenant )->whereIsRoot()->get()->each->forceDelete();
 
-        File::where( 'tenant_id', $this->tenant )->forceDelete();
-        Version::where( 'tenant_id', $this->tenant )->forceDelete();
-        Element::where( 'tenant_id', $this->tenant )->forceDelete();
-        Page::withTrashed()->where( 'tenant_id', $this->tenant )->whereIsRoot()->get()->each->forceDelete();
+            // the copy remembers the IDs of the created files and elements, so they aren't used when seeding again
+            Scout::mute( [PageView::class, Element::class, File::class], fn() => ( clone $this )->pages() );
 
-        Scout::mute( [PageView::class, Element::class, File::class], fn() => $this->pages() );
-
-        Scout::rebuild();
+            Scout::rebuild();
+        } );
     }
 
 
@@ -87,7 +93,7 @@ abstract class AbstractDemo
      */
     protected function article( string $title, string $text, string $fileId ) : array
     {
-        return ['id' => Utils::uid(), 'type' => 'article', 'group' => 'main', 'files' => [$fileId], 'data' => [
+        return ['type' => 'article', 'files' => [$fileId], 'data' => [
             'title' => $title,
             'file' => ['id' => $fileId, 'type' => 'file'],
             'text' => $text,
@@ -108,7 +114,7 @@ abstract class AbstractDemo
     {
         $id = $key . ':' . $w . 'x' . $h;
 
-        if( !isset( $this->crops[$id] ) )
+        if( !isset( $this->files[$id] ) )
         {
             [$photo, $name, $desc] = static::PHOTOS[$key];
             $base = 'https://images.unsplash.com/' . $photo;
@@ -130,37 +136,44 @@ abstract class AbstractDemo
                 'meta' => ['size' => [$w, $h]],
             ];
 
-            $this->crops[$id] = $this->saveFile( $data );
+            $this->files[$id] = $this->saveFile( $data );
         }
 
-        return $this->crops[$id];
+        return $this->files[$id];
     }
 
 
     /**
-     * Returns the file IDs referenced by file objects in the given value.
+     * Creates (once) the shared footer element and returns its ID.
      *
-     * @param mixed $value Value to scan recursively
-     * @return array<int, string> File IDs
+     * @return string Element ID or empty string if the pages have no footer
      */
-    protected function ids( mixed $value ) : array
+    protected function element() : string
     {
-        $ids = [];
+        return '';
+    }
 
-        if( is_array( $value ) )
-        {
-            if( ( $value['type'] ?? null ) === 'file' && is_string( $value['id'] ?? null )
-                && !isset( $value['data'] ) && !isset( $value['group'] )
-            ) {
-                $ids[] = $value['id'];
-            }
 
-            foreach( $value as $item ) {
-                $ids = array_merge( $ids, $this->ids( $item ) );
-            }
-        }
+    /**
+     * Adds random IDs and the main group to the content elements without own ones.
+     *
+     * @param array<int, array<string, mixed>> $content Content elements
+     * @return array<int, array<string, mixed>> Complete content elements
+     */
+    protected function elements( array $content ) : array
+    {
+        return array_map( fn( array $item ) => $item + ['id' => Utils::uid(), 'group' => 'main'], $content );
+    }
 
-        return $ids;
+
+    /**
+     * Returns the file ID of the default social media image.
+     *
+     * @return string File ID
+     */
+    protected function file() : string
+    {
+        return $this->img( static::COVER );
     }
 
 
@@ -196,6 +209,53 @@ abstract class AbstractDemo
                 'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
             ],
         ];
+    }
+
+
+    /**
+     * Returns the meta entries for search engines and social media.
+     *
+     * @param string $description Description for search engines
+     * @param string $keywords Meta keywords
+     * @param string $title Title in social media
+     * @param string $text Description in social media
+     * @param string $fileId File ID of the social media image
+     * @return array<string, array<string, mixed>|object> Meta entries keyed by type
+     */
+    protected function meta( string $description, string $keywords, string $title, string $text, string $fileId ) : array
+    {
+        return [
+            'meta-tags' => Validation::entry( 'meta-tags', [
+                'description' => $description,
+                'keywords' => $keywords,
+            ], 'meta' ),
+            'social-media' => Validation::entry( 'social-media', [
+                'title' => $title,
+                'description' => $text,
+                'file' => ['id' => $fileId, 'type' => 'file'],
+            ], 'meta' ),
+        ];
+    }
+
+
+    /**
+     * Creates and publishes a page with the shared footer, its first image is used in social media.
+     *
+     * @param array<string, mixed> $data Page attributes, an active English page by default
+     * @param array<int, array<string, mixed>> $content Content elements
+     * @param PageView $parent Parent page
+     * @return PageView Created page
+     */
+    protected function page( array $data, array $content, PageView $parent ) : PageView
+    {
+        $elementId = $this->element();
+        $fileId = Validation::files( $content )[0] ?? $this->file();
+
+        $footer = [
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+        ];
+
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 
@@ -244,72 +304,51 @@ abstract class AbstractDemo
      */
     protected function saveFile( array $data, ?File $file = null ) : string
     {
-        $file ??= new File();
-        $file->forceFill( $data + ['editor' => 'demo'] )->save();
+        // the file is stored completely at once, so its version doesn't need to be published afterwards
+        $version = new Version();
+        $version->setUniqueIds();
 
-        $version = $file->versions()->forceCreate( [
+        $file ??= new File();
+        $file->forceFill( $data + ['latest_id' => $version->id, 'editor' => 'demo'] )->save();
+
+        $version->forceFill( [
+            'versionable_id' => $file->id,
+            'versionable_type' => $file->getMorphClass(),
             'lang' => $data['lang'] ?? null,
             'data' => $data,
+            'published' => true,
             'editor' => 'demo',
-        ] );
+        ] )->save();
 
-        $file->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $file->publish( $version );
-
-        return (string) $file->refresh()->id;
+        return (string) $file->id;
     }
 
 
     /**
      * Persists and publishes a demo page below the given parent and returns it.
      *
-     * @param array<string, mixed> $data Page attributes
+     * @param array<string, mixed> $data Page attributes, an active English page by default
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page
-     * @param string $elementId Shared footer element ID
      * @param string $fileId Default social media file ID
      * @param array<int, array<string, mixed>> $footer Footer content elements
-     * @param string $keywords Meta keywords
-     * @param array<int, string> $fileIds Additional file IDs to attach
-     * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
      * @return PageView Created page
      */
-    protected function savePage( array $data, array $content, PageView $parent, string $elementId, string $fileId,
-        array $footer, string $keywords, array $fileIds = [], array $meta = [] ) : PageView
+    protected function savePage( array $data, array $content, PageView $parent, string $fileId,
+        array $footer ) : PageView
     {
+        $data += ['lang' => 'en', 'type' => 'page', 'status' => 1];
         $description = static::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
 
-        $meta = $data['meta'] ?? $meta ?: [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => $description,
-                'keywords' => $keywords,
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => $data['title'] ?? '',
-                'description' => $description,
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $data['meta'] ?? $this->meta( $description, static::KEYWORDS, $data['title'] ?? '', $description, $fileId );
 
-        $content = array_merge( $content, $footer );
+        $content = $this->elements( array_merge( $content, $footer ) );
 
-        $node = new Page( ['source' => $data['lang'] ?? 'en'] );
+        $node = new Page( ['source' => $data['lang']] );
         $node->id = $data['id'] ?? null; // pages referenced before they exist
         $node->appendToNode( Page::findOrFail( $parent->id ) )->save();
 
-        $page = $node->variants()->create( array_diff_key( $data, ['id' => 1] ) + [
-            'theme' => $this->theme,
-            'editor' => 'demo',
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
-        $data = array_diff_key( $data, ['content' => 1, 'meta' => 1, 'id' => 1] ) + [
-            'domain' => '',
-            'theme' => $this->theme,
-        ];
-
-        return $this->publishPage( $page, $data, ['meta' => $meta, 'content' => $content], $elementId, [$fileId, ...$fileIds] );
+        return $this->storePage( $node, array_diff_key( $data, ['id' => 1, 'meta' => 1] ), ['meta' => $meta, 'content' => $content] );
     }
 
 
@@ -320,30 +359,13 @@ abstract class AbstractDemo
      * @param array<string, mixed> $config Config entries keyed by type
      * @param array<string, mixed> $meta Meta entries keyed by type
      * @param array<int, array<string, mixed>> $content Content elements
-     * @param string $elementId Shared footer element ID
-     * @param string $fileId Default file ID
+     * @param int $cache Cache time in minutes
      * @return PageView Root page
      */
-    protected function saveRoot( string $title, array $config, array $meta, array $content, string $elementId,
-        string $fileId ) : PageView
+    protected function saveRoot( string $title, array $config, array $meta, array $content, int $cache = 5 ) : PageView
     {
         $node = new Page( ['source' => 'en'] );
         $node->save();
-
-        $page = $node->variants()->create( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => $title,
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 5,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
 
         $data = [
             'lang' => 'en',
@@ -351,39 +373,51 @@ abstract class AbstractDemo
             'title' => $title,
             'path' => '',
             'tag' => 'root',
-            'domain' => '',
-            'theme' => $this->theme,
             'status' => 1,
-            'cache' => 5,
+            'cache' => $cache,
         ];
+        $aux = ['config' => $config, 'meta' => $meta, 'content' => $this->elements( $content )];
 
-        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
+        return $this->storePage( $node, $data, $aux );
     }
 
 
     /**
-     * Creates the initial version of a demo page including its references and publishes it.
+     * Creates (once) a cropped image for slideshows and returns its file ID.
      *
-     * @param PageView $page Created page
-     * @param array<string, mixed> $data Version data
-     * @param array<string, mixed> $aux Config, meta and content of the version
-     * @param string $elementId Shared footer element ID
-     * @param array<int, string> $fileIds File IDs referenced besides the ones in the config, meta and content
+     * @param string $key Key of the PHOTOS entry
+     * @return string File ID
+     */
+    protected function slideImg( string $key ) : string
+    {
+        return $this->cropped( $key, 1500, 750 );
+    }
+
+
+    /**
+     * Stores the language variant and version of a demo page including its references and publishes it.
+     *
+     * @param Page $node Saved page node
+     * @param array<string, mixed> $data Page attributes
+     * @param array<string, mixed> $aux Config, meta and content of the page
      * @return PageView Published page
      */
-    protected function publishPage( PageView $page, array $data, array $aux, string $elementId, array $fileIds = [] ) : PageView
+    protected function storePage( Page $node, array $data, array $aux ) : PageView
     {
-        $version = $page->versions()->forceCreate( [
+        $data += ['theme' => $this->theme];
+        $page = $node->variants()->create( $data + $aux + ['editor' => 'demo'] )->view;
+
+        $version = $page->newDraft( [
             'lang' => $page->lang,
-            'data' => $data,
+            'data' => $data + ['domain' => ''],
             'aux' => $aux,
             'editor' => 'demo',
+        ], [
+            'elements' => array_values( array_unique( array_filter( array_column( $aux['content'], 'refid' ) ) ) ),
+            'files' => Validation::files( [$aux['config'] ?? [], $aux['meta'], array_column( $aux['content'], 'data' )] ),
         ] );
+        $version->unreferenced = true; // new pages have no published references
 
-        $version->elements()->attach( array_filter( [$elementId] ) );
-        $version->files()->attach( array_unique( array_merge( $fileIds, $this->ids( $aux ) ) ) );
-        $page->variant->update( ['latest_id' => $version->id] );
-        $page->latest_id = $version->id;
         $page->publish( $version );
 
         return $page;
@@ -391,10 +425,14 @@ abstract class AbstractDemo
 
 
     /**
-     * Stores and publishes an SVG demo File.
+     * Stores and publishes (once) an SVG demo File and returns its file ID.
      */
     protected function svgFile( string $svg, string $filename, string $name, string $desc ) : string
     {
+        if( isset( $this->files[$filename] ) ) {
+            return $this->files[$filename];
+        }
+
         $file = new File();
         $file->setUniqueIds();
         $path = $file->dir() . '/' . $filename;
@@ -403,7 +441,7 @@ abstract class AbstractDemo
             throw new \Aimeos\Cms\Exception( sprintf( 'Unable to store logo "%s"', $path ) );
         }
 
-        return $this->saveFile( [
+        return $this->files[$filename] = $this->saveFile( [
             'mime' => 'image/svg+xml',
             'lang' => 'en',
             'name' => $name,
@@ -415,26 +453,13 @@ abstract class AbstractDemo
 
 
     /**
-     * Creates the shared demo video file and returns its ID.
+     * Creates (once) a wide image for full-width heros and returns its file ID.
      *
+     * @param string $key Key of the PHOTOS entry
      * @return string File ID
      */
-    protected function videoFile() : string
+    protected function wide( string $key ) : string
     {
-        if( !isset( $this->videoFile ) )
-        {
-            $poster = 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=500&q=80&fm=jpg&fit=crop';
-
-            $this->videoFile = $this->saveFile( [
-                'mime' => 'video/mp4',
-                'lang' => 'en',
-                'name' => 'PagibleAI CMS Quick Tour',
-                'path' => 'https://media.w3.org/2010/05/sintel/trailer.mp4',
-                'previews' => ['500' => $poster],
-                'description' => ['en' => 'See how PagibleAI CMS simplifies content creation with AI assistance'],
-            ] );
-        }
-
-        return $this->videoFile;
+        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

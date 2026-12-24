@@ -7,9 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
 
@@ -25,6 +23,12 @@ class DriveDemo extends AbstractDemo
         'service' => 'Inspection, tyres, bodywork and EV service at the Halden Automobile workshop in Munich, with a free courtesy car and online booking.',
         'visit' => 'Visit the Halden Automobile showroom in Munich-Freimann: opening hours, directions and test drive booking.',
     ];
+
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'panamera';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Halden Automobile, car dealer Munich, used cars, leasing, financing, car service';
 
     /** Curated Unsplash photos used by the car dealer demo */
     protected const PHOTOS = [
@@ -147,26 +151,21 @@ class DriveDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
      * Creates the financing page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addFinancing( PageView $home ) : static
+    protected function addFinancing( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Financing',
             'title' => 'Car Leasing, Financing & Trade-in in Munich | Halden Automobile',
             'path' => 'financing',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Drive now, pay the way that *suits you*',
                 'subtitle' => 'Leasing & financing',
                 'text' => 'Lease, finance or buy outright: we compare offers from six banks for you and show every cost on one page. Your current car counts as down payment.',
@@ -176,7 +175,7 @@ class DriveDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'handshake' ), 'type' => 'file']],
             ]],
-            ['id' => 'plans', 'type' => 'pricing', 'group' => 'main', 'data' => [
+            ['id' => 'plans', 'type' => 'pricing', 'data' => [
                 'title' => 'Three ways to your next car',
                 'text' => 'Example rates for a BMW 330e Touring at €42,900 with 48 months and 10,000 km per year.',
                 'items' => [
@@ -208,7 +207,7 @@ class DriveDemo extends AbstractDemo
                     ],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
+            ['type' => 'table', 'data' => [
                 'title' => 'Example rates',
                 'header' => 'row',
                 'table' => [
@@ -219,7 +218,7 @@ class DriveDemo extends AbstractDemo
                     ['Porsche 911 Carrera S', '€124,900', '€1,390', '€1,790'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Financing questions',
                 'items' => [
                     ['title' => 'Can I finance a used car?', 'text' => 'Yes. Every car in our inventory up to eight years old can be leased or financed, with terms from 12 to 84 months.'],
@@ -227,7 +226,7 @@ class DriveDemo extends AbstractDemo
                     ['title' => 'What happens at the end of a lease?', 'text' => 'You return the car at our showroom. An independent expert checks it with you, and we offer you your next car straight away.'],
                 ],
             ]],
-            ['id' => 'trade-in', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'trade-in', 'type' => 'contact', 'data' => [
                 'title' => 'Get an offer for your current car',
                 'description' => 'Tell us about your car. We reply within one working day with a binding offer that you can count against your next car.',
                 'inputs' => [
@@ -242,8 +241,6 @@ class DriveDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -252,20 +249,16 @@ class DriveDemo extends AbstractDemo
      *
      * @param PageView $home Home page
      * @param string $carsId Pre-assigned ID of the cars page
-     * @return static Same object for fluent calls
      */
-    protected function addCars( PageView $home, string $carsId ) : static
+    protected function addCars( PageView $home, string $carsId ) : void
     {
         $cars = $this->page( [
             'id' => $carsId,
-            'lang' => 'en',
             'name' => 'Cars',
             'title' => 'Used Cars & Nearly New Cars in Munich | Halden Automobile',
             'path' => 'cars',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => '64 cars, *inspected* and ready to drive',
                 'subtitle' => 'Our inventory',
                 'text' => 'Every car passes our 160-point check, comes with at least 12 months warranty and a full service history. Prices include registration and a full tank.',
@@ -275,7 +268,7 @@ class DriveDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'studio' ), 'type' => 'file']],
             ]],
-            ['id' => 'stock', 'type' => 'drive::vehicles', 'group' => 'main', 'data' => [
+            ['id' => 'stock', 'type' => 'drive::vehicles', 'data' => [
                 'subtitle' => 'In stock',
                 'title' => 'Find your *next car*',
                 'layout' => 'grid',
@@ -284,7 +277,7 @@ class DriveDemo extends AbstractDemo
                 'order' => '_lft',
                 'limit' => 12,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Your car isn\'t *listed*?',
                 'text' => 'We find it for you. Tell us make, model and budget, and we search our dealer network across Germany and send you matching offers within 48 hours.',
                 'buttons' => [
@@ -297,8 +290,6 @@ class DriveDemo extends AbstractDemo
         foreach( $this->vehicles() as $slug => $vehicle ) {
             $this->vehicle( $slug, $vehicle, $cars );
         }
-
-        return $this;
     }
 
 
@@ -306,19 +297,15 @@ class DriveDemo extends AbstractDemo
      * Creates the service page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addService( PageView $home ) : static
+    protected function addService( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Service',
             'title' => 'Car Service & Workshop in Munich | Inspection, Tyres, EV | Halden Automobile',
             'path' => 'service',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'A workshop that *explains* what it does',
                 'subtitle' => 'Service & workshop',
                 'text' => 'Inspection, tyres, brakes, bodywork and high-voltage service for all makes. You get a fixed price before we start and a free courtesy car while we work.',
@@ -328,7 +315,7 @@ class DriveDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'mechanic' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'timeline', 'group' => 'main', 'data' => [
+            ['type' => 'timeline', 'data' => [
                 'title' => 'Your service in four steps',
                 'layout' => 'horizontal',
                 'items' => [
@@ -338,7 +325,7 @@ class DriveDemo extends AbstractDemo
                     ['label' => 'Drive', 'title' => 'Washed and ready', 'text' => 'Pick up your car cleaned inside and out, with every invoice item explained.'],
                 ],
             ]],
-            ['id' => 'prices', 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['id' => 'prices', 'type' => 'cards', 'data' => [
                 'title' => 'Workshop services',
                 'cards' => [
                     ['title' => 'Inspection', 'text' => 'Service according to manufacturer plan, stamp in the service book, from €189.'],
@@ -351,19 +338,19 @@ class DriveDemo extends AbstractDemo
                     ['title' => 'Glass repair', 'text' => 'Stone chip repair in 30 minutes, new windscreens with camera calibration.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'charging' ), 'type' => 'file'],
                 'position' => 'grid-start',
                 'ratio' => '1-1',
                 'text' => "## Ready for electric cars\n\nThree of our technicians are certified for high-voltage systems. We service electric cars and plug-in hybrids of all makes and test the battery with the manufacturer tools.\n\n- Battery health certificate in 30 minutes\n- 22 kW charging while you wait\n- Wallbox advice and installation partner",
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'engine' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Free courtesy car\n\nBook your service at least three days in advance, and a courtesy car waits for you at no cost. Prefer to stay? Our lounge has coffee, Wi-Fi and a view into the workshop.",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Service due *soon*?',
                 'text' => 'Call us and we find a date this week, courtesy car included.',
                 'buttons' => [
@@ -372,8 +359,6 @@ class DriveDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -381,19 +366,15 @@ class DriveDemo extends AbstractDemo
      * Creates the visit page below the home page.
      *
      * @param PageView $home Home page
-     * @return static Same object for fluent calls
      */
-    protected function addVisit( PageView $home ) : static
+    protected function addVisit( PageView $home ) : void
     {
         $this->page( [
-            'lang' => 'en',
             'name' => 'Visit us',
             'title' => 'Visit the Halden Automobile Showroom in Munich | Test Drive',
             'path' => 'visit',
-            'type' => 'page',
-            'status' => 1,
         ], [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Come by, *take the keys*',
                 'subtitle' => 'Showroom Munich-Freimann',
                 'text' => 'Four generations of the Halden family have sold cars in Munich since 1962. Today, 34 people look after your car in our showroom and workshop on Ingolstädter Straße.',
@@ -403,7 +384,7 @@ class DriveDemo extends AbstractDemo
                 ],
                 'files' => [['id' => $this->img( 'office' ), 'type' => 'file']],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Halden Automobile in numbers',
                 'layout' => 'figures',
                 'cards' => [
@@ -413,13 +394,13 @@ class DriveDemo extends AbstractDemo
                     ['title' => '24 h', 'text' => 'Test drives, also over the weekend'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'night' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## Test drive for a whole day\n\nShort laps around the block don't tell you much. Take your favourite home for 24 hours, drive your daily route and park it in your own garage.\n\n- Fully insured, full tank\n- Also on Saturdays and Sundays\n- No obligation to buy",
             ]],
-            ['id' => 'map', 'type' => 'map', 'group' => 'main', 'data' => [
+            ['id' => 'map', 'type' => 'map', 'data' => [
                 'title' => 'Find our showroom',
                 'text' => "**Halden Automobile**\nIngolstädter Straße 88 · 80939 München\nTwo minutes from the A9 exit Freimann, 300 parking spaces, U6 Kieferngarten.\n\n**Call**\n[+49 89 555 72 40](tel:+49895557240)",
                 'location' => [
@@ -429,7 +410,7 @@ class DriveDemo extends AbstractDemo
                 ],
                 'button' => 'Open in OpenStreetMap',
             ]],
-            ['id' => 'test-drive', 'type' => 'contact', 'group' => 'main', 'data' => [
+            ['id' => 'test-drive', 'type' => 'contact', 'data' => [
                 'title' => 'Book a test drive',
                 'description' => 'Choose a car and a date. We confirm within two hours during opening hours and have the car washed and ready for you.',
                 'inputs' => [
@@ -442,8 +423,6 @@ class DriveDemo extends AbstractDemo
                 ],
             ]],
         ], $home );
-
-        return $this;
     }
 
 
@@ -460,17 +439,6 @@ class DriveDemo extends AbstractDemo
             ['title' => 'Services', 'text' => "- [Leasing & financing](/financing)\n- [Trade-in](/financing#trade-in)\n- [Workshop](/service)"],
             ['title' => 'Showroom', 'text' => "Ingolstädter Straße 88\n80939 München\n\nhello@halden-automobile.example"],
         ]] );
-    }
-
-
-    /**
-     * Returns the ID of the primary car dealer image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'panamera' );
     }
 
 
@@ -519,7 +487,7 @@ class DriveDemo extends AbstractDemo
         ];
 
         $content = [
-            ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
+            ['type' => 'hero', 'data' => [
                 'title' => 'Your next car is *already here*',
                 'subtitle' => 'Car dealer in Munich since 1962',
                 'text' => '64 inspected sports cars, SUVs and electric cars with warranty, fair trade-in prices and financing in one afternoon.',
@@ -530,7 +498,7 @@ class DriveDemo extends AbstractDemo
                 'background' => ['id' => $this->img( 'panamera' ), 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
-            ['id' => Utils::uid(), 'type' => 'drive::vehicles', 'group' => 'main', 'data' => [
+            ['type' => 'drive::vehicles', 'data' => [
                 'subtitle' => 'Just arrived',
                 'title' => 'Fresh in the *showroom*',
                 'text' => 'Inspected, detailed and ready for a test drive this week.',
@@ -539,7 +507,7 @@ class DriveDemo extends AbstractDemo
                 'order' => '_lft',
                 'limit' => 6,
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Everything for your car',
                 'cards' => [
                     ['title' => 'Buy', 'text' => '64 inspected cars with warranty and full service history.', 'url' => '/cars', 'file' => ['id' => $this->img( 'amgcity' ), 'type' => 'file']],
@@ -548,13 +516,13 @@ class DriveDemo extends AbstractDemo
                     ['title' => 'Trade-in', 'text' => 'A binding offer for your current car within one working day.', 'url' => '/financing#trade-in', 'file' => ['id' => $this->img( 'handshake' ), 'type' => 'file']],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
+            ['type' => 'image-text', 'data' => [
                 'file' => ['id' => $this->img( 'headlight' ), 'type' => 'file'],
                 'position' => 'grid-end',
                 'ratio' => '1-1',
                 'text' => "## 160 points before a car goes on sale\n\nOur master technicians check every car from tyres to software before it gets a price tag. What doesn't pass gets fixed or doesn't get sold.\n\n- At least 12 months warranty\n- Full service history and no accident damage\n- Free return within 14 days",
             ]],
-            ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
+            ['type' => 'cards', 'data' => [
                 'title' => 'Why drivers choose us',
                 'layout' => 'figures',
                 'cards' => [
@@ -564,7 +532,7 @@ class DriveDemo extends AbstractDemo
                     ['title' => '1 h', 'text' => 'To your financing decision'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'testimonial', 'group' => 'main', 'data' => [
+            ['type' => 'testimonial', 'data' => [
                 'title' => 'What our customers say',
                 'items' => [
                     ['name' => 'Markus B.', 'role' => 'Bought a Porsche 911', 'text' => 'They let me drive the car to Lake Starnberg and back for a whole day. No pressure, just honest answers.'],
@@ -572,7 +540,7 @@ class DriveDemo extends AbstractDemo
                     ['name' => 'Thomas & Eva K.', 'role' => 'Service customers since 2009', 'text' => 'Fixed prices, photos of every worn part and a courtesy car. We don\'t take our cars anywhere else.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'questions', 'group' => 'main', 'data' => [
+            ['type' => 'questions', 'data' => [
                 'title' => 'Frequently asked questions',
                 'items' => [
                     ['title' => 'Can I reserve a car online?', 'text' => 'Yes. Call or write to us and we reserve the car for 48 hours free of charge, so nobody buys it before your test drive.'],
@@ -581,7 +549,7 @@ class DriveDemo extends AbstractDemo
                     ['title' => 'Which warranty do I get?', 'text' => 'At least 12 months on every used car, extendable to 36 months. Cars under manufacturer warranty keep it in full.'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'cta', 'group' => 'main', 'data' => [
+            ['type' => 'cta', 'data' => [
                 'title' => 'Ready for a *test drive*?',
                 'text' => 'Pick a car and take it home for 24 hours, fully insured and with a full tank, also on weekends.',
                 'buttons' => [
@@ -589,52 +557,18 @@ class DriveDemo extends AbstractDemo
                     ['label' => 'Call +49 89 555 72 40', 'url' => 'tel:+49895557240'],
                 ],
             ]],
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => 'Halden Automobile is a family-owned car dealer in Munich with inspected used cars, leasing, financing, trade-in and an all-makes workshop.',
-                'keywords' => 'Halden Automobile, car dealer Munich, used cars Munich, Autohaus München, car leasing, trade-in, car service',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => 'Halden Automobile | Car Dealer in Munich',
-                'description' => 'Inspected sports cars, SUVs and electric cars with warranty, financing and 24-hour test drives.',
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $meta = $this->meta(
+            'Halden Automobile is a family-owned car dealer in Munich with inspected used cars, leasing, financing, trade-in and an all-makes workshop.',
+            'Halden Automobile, car dealer Munich, used cars Munich, Autohaus München, car leasing, trade-in, car service',
+            'Halden Automobile | Car Dealer in Munich',
+            'Inspected sports cars, SUVs and electric cars with warranty, financing and 24-hour test drives.',
+            $fileId,
+        );
 
-        $node = new Page( ['source' => 'en'] );
-        $node->save();
-
-        $page = $node->variants()->create( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Halden Automobile | Used Cars, Leasing & Service in Munich',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
-        $data = [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Halden Automobile | Used Cars, Leasing & Service in Munich',
-            'path' => '',
-            'tag' => 'root',
-            'domain' => '',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 1,
-        ];
-
-        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
+        return $this->saveRoot( 'Halden Automobile | Used Cars, Leasing & Service in Munich', $config, $meta, $content, 1 );
     }
 
 
@@ -645,9 +579,7 @@ class DriveDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" role="img" aria-labelledby="title desc">
   <title id="title">Halden Automobile logo</title>
   <desc id="desc">Slanted H monogram with an orange speed stripe beside the HALDEN wordmark</desc>
@@ -660,36 +592,12 @@ class DriveDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'halden-automobile-logo.svg',
-                'Halden Automobile logo',
-                'Slanted H monogram with an orange speed stripe beside the HALDEN wordmark',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Drive demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Halden Automobile, car dealer Munich, used cars, leasing, financing, car service' );
+        return $this->svgFile(
+            $svg,
+            'halden-automobile-logo.svg',
+            'Halden Automobile logo',
+            'Slanted H monogram with an orange speed stripe beside the HALDEN wordmark',
+        );
     }
 
 
@@ -701,10 +609,10 @@ SVG;
         $carsId = ( new PageView() )->newUniqueId();
         $home = $this->home( $carsId );
 
-        $this->addCars( $home, $carsId )
-            ->addFinancing( $home )
-            ->addService( $home )
-            ->addVisit( $home );
+        $this->addCars( $home, $carsId );
+        $this->addFinancing( $home );
+        $this->addService( $home );
+        $this->addVisit( $home );
     }
 
 
@@ -731,25 +639,20 @@ SVG;
         ];
 
         return $this->page( [
-            'lang' => 'en',
             'name' => $name,
             'title' => $title,
             'path' => 'cars/' . $slug,
             'type' => 'vehicle',
             'status' => 2,
-            'meta' => [
-                'meta-tags' => Validation::entry( 'meta-tags', [
-                    'description' => mb_strimwidth( $description, 0, 160, '…' ),
-                    'keywords' => $name . ', used ' . $vehicle['make'] . ', car dealer Munich',
-                ], 'meta' ),
-                'social-media' => Validation::entry( 'social-media', [
-                    'title' => $title,
-                    'description' => mb_strimwidth( $description, 0, 160, '…' ),
-                    'file' => ['id' => $fileIds[0], 'type' => 'file'],
-                ], 'meta' ),
-            ],
+            'meta' => $this->meta(
+                mb_strimwidth( $description, 0, 160, '…' ),
+                $name . ', used ' . $vehicle['make'] . ', car dealer Munich',
+                $title,
+                mb_strimwidth( $description, 0, 160, '…' ),
+                $fileIds[0],
+            ),
         ], [
-            ['id' => Utils::uid(), 'type' => 'drive::vehicle', 'group' => 'main', 'data' => $data],
+            ['type' => 'drive::vehicle', 'data' => $data],
         ], $cars );
     }
 
