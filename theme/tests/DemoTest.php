@@ -189,6 +189,24 @@ class DemoTest extends ThemeTestAbstract
     }
 
 
+    public function testCommandProduction(): void
+    {
+        ( new DefaultDemo( '', 'demo' ) )->seed();
+        app()->detectEnvironment( fn() => 'production' );
+
+        Tenancy::valueUsing( fn() => 'demo' );
+        $id = PageView::where( 'tag', 'root' )->sole()->id;
+
+        $this->artisan( 'cms:demo', ['--tenant' => 'demo'] )
+            ->expectsConfirmation( 'Are you sure you want to run this command?', 'no' )
+            ->assertExitCode( 1 );
+        $this->assertSame( $id, PageView::where( 'tag', 'root' )->sole()->id );
+
+        $this->artisan( 'cms:demo', ['--tenant' => 'demo', '--force' => true] )->assertExitCode( 0 );
+        $this->assertNotSame( $id, PageView::where( 'tag', 'root' )->sole()->id );
+    }
+
+
     /**
      * @param class-string<\Illuminate\Support\ServiceProvider> $provider
      * @param class-string<\Database\Seeders\AbstractDemo> $seeder
