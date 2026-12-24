@@ -32,41 +32,37 @@ class WanderDemo extends AbstractDemo
         'southwest-road-trip' => 'A campervan road trip through the American Southwest: red rock canyons, desert roads and campfires, with route, costs and camping tips.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the travel blog demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string, 3?: string}>
-     */
+    /** Curated Unsplash photos used by the travel blog demo */
     protected const PHOTOS = [
-        'alley' => ['photo-1515859005217-8a1f08870f59', 'Italian alley', 'Narrow alley with colourful houses and a parked scooter in an Italian village'],
-        'aurora' => ['photo-1531366936337-7c912a4589a7', 'Northern lights', 'Green and violet northern lights over a snowy landscape'],
-        'backpacker-lake' => ['photo-1503220317375-aaad61436b1b', 'Glacial lake', 'Backpacker with a red rucksack looking over a calm lake between mountains'],
-        'beach' => ['photo-1507525428034-b723cf961d3e', 'Beach at sunrise', 'Turquoise waves rolling onto a sandy beach at sunrise'],
-        'campfire' => ['photo-1478131143081-80f7f84ca84d', 'Campfire evening', 'Friends sitting around a campfire under pine trees at dusk'],
-        'cappadocia' => ['photo-1530789253388-582c481c54b0', 'Lena and Jonas', 'Two travellers watching hot air balloons rise over the valleys of Cappadocia', 'entropy'],
-        'desert-road' => ['photo-1500530855697-b586d89ba3ee', 'Desert road', 'Empty road winding through red rock canyons'],
-        'elephant' => ['photo-1535941339077-2dd1c7963098', 'Elephant', 'Elephant walking through golden savanna grass'],
-        'flatlay' => ['photo-1488646953014-85cb44e25828', 'Planning the route', 'Map, notebook, camera lens and leather bag spread out on a table'],
-        'fuji' => ['photo-1490806843957-31f4c9a91c65', 'Mount Fuji', 'Snow-capped Mount Fuji framed by pink cherry blossoms'],
-        'fushimi' => ['photo-1478436127897-769e1b3f0f36', 'Fushimi Inari', 'Path through rows of vermilion torii gates at Fushimi Inari in Kyoto'],
-        'halong' => ['photo-1528127269322-539801943592', 'Ha Long Bay', 'Boats between limestone karsts in Ha Long Bay, Vietnam'],
-        'hiker' => ['photo-1501555088652-021faa106b9b', 'Hiking the valley', 'Hiker with a yellow backpack walking through a green mountain valley'],
-        'journal' => ['photo-1452421822248-d4c2b47f0c81', 'Travel journal', 'Open notebook, vintage camera, magnifier and glasses on an old map'],
-        'kyoto' => ['photo-1493976040374-85c8e12f0c0e', 'Kyoto old town', 'Yasaka pagoda above a lane of wooden houses in Kyoto at dusk'],
-        'lake-boat' => ['photo-1476514525535-07fb3b4ae5f1', 'Mountain lake', 'Bow of a wooden boat on a turquoise lake surrounded by mountains'],
-        'machu-picchu' => ['photo-1526392060635-9d6019884377', 'Machu Picchu', 'Clouds drifting over the ruins of Machu Picchu in Peru'],
-        'manarola' => ['photo-1516483638261-f4dbaf036963', 'Manarola', 'Colourful houses of Manarola on the cliffs of the Cinque Terre'],
-        'marrakech' => ['photo-1597212618440-806262de4f6b', 'Marrakech', 'Koutoubia minaret in Marrakech with the snowy Atlas mountains behind'],
-        'morocco-tiles' => ['photo-1539020140153-e479b8c22e70', 'Moroccan fountain', 'Fountain with intricate zellige tiles and carved arches in Morocco'],
-        'porto' => ['photo-1555881400-74d7acaacd8b', 'Porto', 'Colourful houses and boats along the Douro river in Porto'],
-        'safari' => ['photo-1516426122078-c23e76319801', 'Safari sunset', 'Safari jeep in the savanna under acacia trees at sunset'],
-        'santorini' => ['photo-1570077188670-e3a8d69ac5ff', 'Santorini', 'White houses of Oia on the cliffs of Santorini at golden hour'],
-        'santorini-sea' => ['photo-1533105079780-92b9be482077', 'Aegean view', 'Whitewashed stairs leading down to the deep blue Aegean Sea'],
-        'seljalandsfoss' => ['photo-1476610182048-b716b8518aae', 'Seljalandsfoss', 'Seljalandsfoss waterfall falling over green cliffs at sunset'],
-        'tanah-lot' => ['photo-1518548419970-58e3b4079ab2', 'Tanah Lot', 'Tanah Lot sea temple on a rock in Bali at sunset'],
-        'thai-bay' => ['photo-1534008897995-27a23e859048', 'Andaman bay', 'Long-tail boats in a turquoise bay between limestone cliffs in Thailand'],
-        'van' => ['photo-1469854523086-cc02fe5d8800', 'Campervan', 'Yellow campervan on a desert road between red rock formations'],
-        'venice' => ['photo-1514890547357-a9ee288728e0', 'Venice', 'Grand Canal and the dome of Santa Maria della Salute in Venice'],
+        'alley' => ['photo-1515859005217-8a1f08870f59', 'Italian alley', 'Narrow alley with colourful houses and a parked scooter in an Italian village', 'height' => 1074],
+        'aurora' => ['photo-1531366936337-7c912a4589a7', 'Northern lights', 'Green and violet northern lights over a snowy landscape', 'height' => 1000],
+        'backpacker-lake' => ['photo-1503220317375-aaad61436b1b', 'Glacial lake', 'Backpacker with a red rucksack looking over a calm lake between mountains', 'height' => 1000],
+        'beach' => ['photo-1507525428034-b723cf961d3e', 'Beach at sunrise', 'Turquoise waves rolling onto a sandy beach at sunrise', 'height' => 997],
+        'campfire' => ['photo-1478131143081-80f7f84ca84d', 'Campfire evening', 'Friends sitting around a campfire under pine trees at dusk', 'height' => 1000],
+        'cappadocia' => ['photo-1530789253388-582c481c54b0', 'Lena and Jonas', 'Two travellers watching hot air balloons rise over the valleys of Cappadocia', 'entropy', 'height' => 1000],
+        'desert-road' => ['photo-1500530855697-b586d89ba3ee', 'Desert road', 'Empty road winding through red rock canyons', 'height' => 2250],
+        'elephant' => ['photo-1535941339077-2dd1c7963098', 'Elephant', 'Elephant walking through golden savanna grass', 'height' => 992],
+        'flatlay' => ['photo-1488646953014-85cb44e25828', 'Planning the route', 'Map, notebook, camera lens and leather bag spread out on a table', 'height' => 1185],
+        'fuji' => ['photo-1490806843957-31f4c9a91c65', 'Mount Fuji', 'Snow-capped Mount Fuji framed by pink cherry blossoms', 'height' => 1000],
+        'fushimi' => ['photo-1478436127897-769e1b3f0f36', 'Fushimi Inari', 'Path through rows of vermilion torii gates at Fushimi Inari in Kyoto', 'height' => 1000],
+        'halong' => ['photo-1528127269322-539801943592', 'Ha Long Bay', 'Boats between limestone karsts in Ha Long Bay, Vietnam', 'height' => 1000],
+        'hiker' => ['photo-1501555088652-021faa106b9b', 'Hiking the valley', 'Hiker with a yellow backpack walking through a green mountain valley', 'height' => 997],
+        'journal' => ['photo-1452421822248-d4c2b47f0c81', 'Travel journal', 'Open notebook, vintage camera, magnifier and glasses on an old map', 'height' => 1125],
+        'kyoto' => ['photo-1493976040374-85c8e12f0c0e', 'Kyoto old town', 'Yasaka pagoda above a lane of wooden houses in Kyoto at dusk', 'height' => 1001],
+        'lake-boat' => ['photo-1476514525535-07fb3b4ae5f1', 'Mountain lake', 'Bow of a wooden boat on a turquoise lake surrounded by mountains', 'height' => 1000],
+        'machu-picchu' => ['photo-1526392060635-9d6019884377', 'Machu Picchu', 'Clouds drifting over the ruins of Machu Picchu in Peru', 'height' => 1000],
+        'manarola' => ['photo-1516483638261-f4dbaf036963', 'Manarola', 'Colourful houses of Manarola on the cliffs of the Cinque Terre', 'height' => 2258],
+        'marrakech' => ['photo-1597212618440-806262de4f6b', 'Marrakech', 'Koutoubia minaret in Marrakech with the snowy Atlas mountains behind', 'height' => 997],
+        'morocco-tiles' => ['photo-1539020140153-e479b8c22e70', 'Moroccan fountain', 'Fountain with intricate zellige tiles and carved arches in Morocco', 'height' => 1000],
+        'porto' => ['photo-1555881400-74d7acaacd8b', 'Porto', 'Colourful houses and boats along the Douro river in Porto', 'height' => 1000],
+        'safari' => ['photo-1516426122078-c23e76319801', 'Safari sunset', 'Safari jeep in the savanna under acacia trees at sunset', 'height' => 1003],
+        'santorini' => ['photo-1570077188670-e3a8d69ac5ff', 'Santorini', 'White houses of Oia on the cliffs of Santorini at golden hour', 'height' => 1039],
+        'santorini-sea' => ['photo-1533105079780-92b9be482077', 'Aegean view', 'Whitewashed stairs leading down to the deep blue Aegean Sea', 'height' => 2250],
+        'seljalandsfoss' => ['photo-1476610182048-b716b8518aae', 'Seljalandsfoss', 'Seljalandsfoss waterfall falling over green cliffs at sunset', 'height' => 908],
+        'tanah-lot' => ['photo-1518548419970-58e3b4079ab2', 'Tanah Lot', 'Tanah Lot sea temple on a rock in Bali at sunset', 'height' => 1000],
+        'thai-bay' => ['photo-1534008897995-27a23e859048', 'Andaman bay', 'Long-tail boats in a turquoise bay between limestone cliffs in Thailand', 'height' => 1124],
+        'van' => ['photo-1469854523086-cc02fe5d8800', 'Campervan', 'Yellow campervan on a desert road between red rock formations', 'height' => 1060],
+        'venice' => ['photo-1514890547357-a9ee288728e0', 'Venice', 'Grand Canal and the dome of Santa Maria della Salute in Venice', 'height' => 1000],
     ];
 
     /**
@@ -667,7 +663,6 @@ SVG;
                 'far-and-wide-logo.svg',
                 'Far & Wide logo',
                 'Map pin at the end of a dotted route beside the Far & Wide wordmark',
-                true,
             );
         }
 
@@ -830,6 +825,6 @@ SVG;
      */
     protected function wide( string $key ) : string
     {
-        return $this->cropped( $key, 1920, 1080, true, [960, 1920] );
+        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

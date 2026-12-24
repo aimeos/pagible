@@ -95,6 +95,31 @@ class DemoTest extends ThemeTestAbstract
     }
 
 
+    public function testPhotoSize(): void
+    {
+        $demo = new class( '', 'demo' ) extends DefaultDemo {
+            protected const PHOTOS = [
+                'one' => ['photo-1', 'One', 'First photo', 'height' => 1000],
+                'two' => ['photo-1', 'Two', ['en' => 'Second photo', 'de' => 'Zweites Foto'], 'height' => 1000],
+            ];
+
+            /** @return array<int, string> */
+            public function photos(): array
+            {
+                return [$this->img( 'one' ), $this->img( 'two' ), $this->cropped( 'one', 800, 600 )];
+            }
+        };
+
+        [$one, $two, $cropped] = array_map( fn( $id ) => File::findOrFail( $id ), $demo->photos() );
+
+        $this->assertSame( [1500, 1000], $one->meta->size ?? null );
+        $this->assertSame( [1500, 1000], $one->latest->data->meta->size ?? null );
+        $this->assertSame( ['en' => 'First photo'], (array) $one->description );
+        $this->assertEquals( ['en' => 'Second photo', 'de' => 'Zweites Foto'], (array) $two->description ); // MySQL sorts the keys
+        $this->assertSame( [800, 600], $cropped->meta->size ?? null );
+    }
+
+
     public function testSeedTheme(): void
     {
         ( new DefaultDemo( 'luxury', 'luxury' ) )->seed();

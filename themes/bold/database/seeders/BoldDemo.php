@@ -34,27 +34,23 @@ class BoldDemo extends AbstractDemo
         'start' => 'Book a first RALLY Training Club session, arrange a studio tour, or ask the coaching team which class and membership suit you.',
     ];
 
-    /**
-     * Curated Unsplash photos used across the RALLY demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used across the RALLY demo */
     protected const PHOTOS = [
-        'athlete' => ['photo-1517836357463-d25dfeac3438', 'RALLY strength athlete', 'Athlete training with free weights in a focused strength session'],
-        'battle-rope' => ['photo-1538805060514-97d9cc17730c', 'RALLY conditioning session', 'Athlete driving through an energetic conditioning interval'],
-        'coach' => ['photo-1571019613454-1cb2f99b2d8b', 'RALLY coach', 'Coach giving clear movement feedback during a small-group training session'],
-        'community' => ['photo-1518611012118-696072aa579a', 'RALLY training community', 'Training partners moving together during an energetic studio class'],
-        'detail' => ['photo-1581009146145-b5ef050c2e1e', 'Strength training detail', 'Close view of an athlete controlling a demanding strength movement'],
-        'floor' => ['photo-1534438327276-14e5300c3a48', 'RALLY training floor', 'Spacious strength and conditioning studio with functional training equipment'],
-        'interval' => ['photo-1599058917212-d750089bc07e', 'Interval training', 'Athlete working at pace during a coached interval session'],
-        'mobility' => ['photo-1552196563-55cd4e45efb3', 'RALLY mobility session', 'Athlete working through a controlled mobility sequence on a training mat'],
-        'plates' => ['photo-1517963879433-6ad2b056d712', 'Training equipment', 'Weight plates and strength equipment prepared on the studio floor'],
-        'recovery' => ['photo-1544367567-0f2fcb009e0b', 'Active recovery', 'Athlete using a quiet floor sequence to recover between training days'],
-        'run' => ['photo-1552674605-db6ffd4facb5', 'RALLY run crew', 'Runners moving together through an outdoor conditioning session'],
-        'sprint' => ['photo-1530137073520-4ea6e2f10a48', 'Sprint training', 'Athlete accelerating through a fast track effort'],
-        'team' => ['photo-1526506118085-60ce8714f8c5', 'RALLY coaching team', 'Coaches and athletes gathered on the training floor after a session'],
-        'warmup' => ['photo-1605296867304-46d5465a13f1', 'RALLY warm-up', 'Athlete preparing for a coached strength and conditioning workout'],
-        'woman' => ['photo-1549476464-37392f717541', 'RALLY athlete', 'Athlete training confidently with free weights in a bright gym'],
+        'athlete' => ['photo-1517836357463-d25dfeac3438', 'RALLY strength athlete', 'Athlete training with free weights in a focused strength session', 'height' => 1000],
+        'battle-rope' => ['photo-1538805060514-97d9cc17730c', 'RALLY conditioning session', 'Athlete driving through an energetic conditioning interval', 'height' => 2250],
+        'coach' => ['photo-1571019613454-1cb2f99b2d8b', 'RALLY coach', 'Coach giving clear movement feedback during a small-group training session', 'height' => 1000],
+        'community' => ['photo-1518611012118-696072aa579a', 'RALLY training community', 'Training partners moving together during an energetic studio class', 'height' => 1000],
+        'detail' => ['photo-1581009146145-b5ef050c2e1e', 'Strength training detail', 'Close view of an athlete controlling a demanding strength movement', 'height' => 1000],
+        'floor' => ['photo-1534438327276-14e5300c3a48', 'RALLY training floor', 'Spacious strength and conditioning studio with functional training equipment', 'height' => 1000],
+        'interval' => ['photo-1599058917212-d750089bc07e', 'Interval training', 'Athlete working at pace during a coached interval session', 'height' => 1002],
+        'mobility' => ['photo-1552196563-55cd4e45efb3', 'RALLY mobility session', 'Athlete working through a controlled mobility sequence on a training mat', 'height' => 1200],
+        'plates' => ['photo-1517963879433-6ad2b056d712', 'Training equipment', 'Weight plates and strength equipment prepared on the studio floor', 'height' => 1000],
+        'recovery' => ['photo-1544367567-0f2fcb009e0b', 'Active recovery', 'Athlete using a quiet floor sequence to recover between training days', 'height' => 946],
+        'run' => ['photo-1552674605-db6ffd4facb5', 'RALLY run crew', 'Runners moving together through an outdoor conditioning session', 'height' => 1000],
+        'sprint' => ['photo-1698671823406-035c77ff6fcd', 'Sprint training', 'Athlete accelerating through a fast track effort', 'height' => 2100],
+        'team' => ['photo-1526506118085-60ce8714f8c5', 'RALLY coaching team', 'Coaches and athletes gathered on the training floor after a session', 'height' => 2250],
+        'warmup' => ['photo-1605296867304-46d5465a13f1', 'RALLY warm-up', 'Athlete preparing for a coached strength and conditioning workout', 'height' => 1000],
+        'woman' => ['photo-1549476464-37392f717541', 'RALLY athlete', 'Athlete training confidently with free weights in a bright gym', 'height' => 2249],
     ];
 
     private string $element;
@@ -769,7 +765,7 @@ class BoldDemo extends AbstractDemo
      */
     protected function cardImg( string $key ) : string
     {
-        return $this->cropped( $key, 1200, 900, true, [400, 800] );
+        return $this->cropped( $key, 1200, 900, [400, 800] );
     }
 
 
@@ -808,7 +804,7 @@ class BoldDemo extends AbstractDemo
      */
     protected function heroImg( string $key ) : string
     {
-        return $this->cropped( $key, 1200, 1600, true, [450, 900] );
+        return $this->cropped( $key, 1200, 1600, [450, 900] );
     }
 
 
@@ -942,7 +938,6 @@ SVG;
                 'rally-logo.svg',
                 'RALLY logo',
                 'RALLY wordmark with three forward-moving orange bars',
-                true,
             );
         }
 
@@ -998,6 +993,6 @@ SVG;
      */
     protected function slideImg( string $key ) : string
     {
-        return $this->cropped( $key, 1500, 750, true );
+        return $this->cropped( $key, 1500, 750 );
     }
 }

@@ -25,80 +25,76 @@ class BurrowDemo extends AbstractDemo
         'visit' => 'Visit Hazel & Hound in Munich-Trudering: our story, the team, opening hours, directions and what to bring for the first stay.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the pet lodge demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: array{en: string, de: string}}>
-     */
+    /** Curated Unsplash photos used by the pet lodge demo */
     protected const PHOTOS = [
         'aussie' => ['photo-1587300003388-59208cc962cb', 'Australian shepherd', [
             'en' => 'Happy Australian shepherd with a white and brown coat at the beach',
             'de' => 'Fröhlicher Australian Shepherd mit weiß-braunem Fell am Strand',
-        ]],
+        ], 'height' => 1000],
         'beagle' => ['photo-1543466835-00a7907e9de1', 'Beagle', [
             'en' => 'Smiling beagle with a black collar looking into the camera',
             'de' => 'Lächelnder Beagle mit schwarzem Halsband blickt in die Kamera',
-        ]],
+        ], 'height' => 1125],
         'cat' => ['photo-1514888286974-6c03e2ca1dba', 'Curious cat', [
             'en' => 'Black and white cat resting its paws on a wooden ledge',
             'de' => 'Schwarz-weiße Katze stützt ihre Pfoten auf eine Holzkante',
-        ]],
+        ], 'height' => 1032],
         'cat-lap' => ['photo-1596272875729-ed2ff7d6d9c5', 'Cat on a lap', [
             'en' => 'Relaxed cat lying on the lap of a person stroking it',
             'de' => 'Entspannte Katze liegt auf dem Schoß einer Person, die sie streichelt',
-        ]],
+        ], 'height' => 1000],
         'friends' => ['photo-1450778869180-41d0601e046e', 'Dog and cat', [
             'en' => 'Ginger cat and a light-coloured dog cuddling on the grass',
             'de' => 'Rote Katze und heller Hund kuscheln im Gras',
-        ]],
+        ], 'height' => 883],
         'golden' => ['photo-1558788353-f76d92427f16', 'Golden retriever', [
             'en' => 'Golden retriever with its tongue out in front of a blue background',
             'de' => 'Golden Retriever mit herausgestreckter Zunge vor blauem Hintergrund',
-        ]],
+        ], 'height' => 1988],
         'hug' => ['photo-1522276498395-f4f68f7f8454', 'Hugging a dog', [
             'en' => 'Person hugging a happy dog outdoors',
             'de' => 'Person umarmt draußen einen fröhlichen Hund',
-        ]],
+        ], 'height' => 1002],
         'kitten' => ['photo-1592194996308-7b43878e84a6', 'Playful kitten', [
             'en' => 'Tabby kitten reaching up with one paw',
             'de' => 'Getigertes Kätzchen streckt eine Pfote nach oben',
-        ]],
+        ], 'height' => 2249],
         'meadow' => ['photo-1588943211346-0908a1fb0b01', 'Dog in the grass', [
             'en' => 'Long-haired dog rolling on its back in the grass with ears spread out',
             'de' => 'Langhaariger Hund wälzt sich mit ausgebreiteten Ohren auf dem Rücken im Gras',
-        ]],
+        ], 'height' => 2000],
         'pair' => ['photo-1504595403659-9088ce801e29', 'Two dogs indoors', [
             'en' => 'White doodle and black labrador sitting side by side on a rug',
             'de' => 'Weißer Doodle und schwarzer Labrador sitzen nebeneinander auf einem Teppich',
-        ]],
+        ], 'height' => 2250],
         'play' => ['photo-1548199973-03cce0bbc87b', 'Dogs playing', [
             'en' => 'Corgi and terrier running side by side along a sunny path',
             'de' => 'Corgi und Terrier laufen nebeneinander einen sonnigen Weg entlang',
-        ]],
+        ], 'height' => 1001],
         'puppies' => ['photo-1525253086316-d0c936c814f8', 'Puppies', [
             'en' => 'Group of fluffy Australian shepherd puppies resting on steps',
             'de' => 'Gruppe flauschiger Australian-Shepherd-Welpen ruht auf Stufen',
-        ]],
+        ], 'height' => 1000],
         'puppy' => ['photo-1576201836106-db1758fd1c97', 'Running puppy', [
             'en' => 'Golden retriever puppy running across a meadow in warm evening light',
             'de' => 'Golden-Retriever-Welpe läuft im warmen Abendlicht über eine Wiese',
-        ]],
+        ], 'height' => 1000],
         'puppy-hands' => ['photo-1577175889968-f551f5944abd', 'Puppy in caring hands', [
             'en' => 'Small puppy held gently in two hands',
             'de' => 'Kleiner Welpe wird sanft in zwei Händen gehalten',
-        ]],
+        ], 'height' => 1000],
         'run' => ['photo-1534361960057-19889db9621e', 'Dog running on grass', [
             'en' => 'Fluffy white dog running happily across a green lawn',
             'de' => 'Flauschiger weißer Hund rennt fröhlich über einen grünen Rasen',
-        ]],
+        ], 'height' => 1000],
         'tabby' => ['photo-1574158622682-e40e69881006', 'Tabby cat', [
             'en' => 'Tabby cat with green eyes looking up in front of a blue background',
             'de' => 'Getigerte Katze mit grünen Augen blickt vor blauem Hintergrund nach oben',
-        ]],
+        ], 'height' => 1500],
         'trail' => ['photo-1544568100-847a948585b9', 'Dog on a forest path', [
             'en' => 'Brown dog with its tongue out on a forest trail',
             'de' => 'Brauner Hund mit herausgestreckter Zunge auf einem Waldweg',
-        ]],
+        ], 'height' => 1125],
     ];
 
     private string $element;
@@ -597,7 +593,6 @@ SVG;
                 'hazel-hound-logo.svg',
                 'Hazel & Hound logo',
                 'Hazel & Hound rounded wordmark beside a paw print on a honey circle',
-                true,
             );
         }
 

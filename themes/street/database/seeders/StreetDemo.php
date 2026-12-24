@@ -25,56 +25,52 @@ class StreetDemo extends AbstractDemo
         'stops' => 'Weekly lunch stops and upcoming markets, brewery nights and festivals where the Brasa taco truck parks in Cologne, updated every Monday morning.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the food truck demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: array{en: string, de: string}}>
-     */
+    /** Curated Unsplash photos used by the food truck demo */
     protected const PHOTOS = [
         'board' => ['photo-1760322328049-91bb196d41d9', 'Taco board', [
             'en' => 'Four blue corn tacos with grilled meat, radish and pickled chili on a wooden board',
             'de' => 'Vier Tacos aus blauem Mais mit gegrilltem Fleisch, Radieschen und eingelegter Chili auf einem Holzbrett',
-        ]],
+        ], 'height' => 844],
         'canapes' => ['photo-1763376360111-3597e5877517', 'Finger food service', [
             'en' => 'Hands arranging small plates of finger food on a dark serving counter',
             'de' => 'Hände richten kleine Teller mit Fingerfood auf einer dunklen Ausgabetheke an',
-        ]],
+        ], 'height' => 1001],
         'cook' => ['photo-1784717520641-5eec149f2c0e', 'Cook at the truck', [
             'en' => 'Cook in a cap preparing food at the open hatch of a food truck',
             'de' => 'Koch mit Kappe bereitet Essen an der offenen Klappe eines Foodtrucks zu',
-        ]],
+        ], 'height' => 1074],
         'crowd' => ['photo-1786296701425-2b4a3775cf89', 'Evening food truck event', [
             'en' => 'Crowd gathered on a lawn at an evening food truck event with a white tent',
             'de' => 'Menschenmenge auf einer Wiese bei einem abendlichen Foodtruck-Event mit weißem Zelt',
-        ]],
+        ], 'height' => 1001],
         'lights' => ['photo-1574482211311-45a2169db57c', 'Party under string lights', [
             'en' => 'Long tables under trees hung with string lights at an outdoor evening party',
             'de' => 'Lange Tische unter Bäumen mit Lichterketten bei einer abendlichen Feier im Freien',
-        ]],
+        ], 'height' => 996],
         'nachos' => ['photo-1556403806-90f55c9db1e1', 'Loaded nachos', [
             'en' => 'Loaded nachos with lime, sour cream and fresh salsa in a paper tray',
             'de' => 'Beladene Nachos mit Limette, Sauerrahm und frischer Salsa in einer Papierschale',
-        ]],
+        ], 'height' => 1000],
         'park' => ['photo-1765850259234-9f93380dc29d', 'Truck in the park', [
             'en' => 'Vintage food truck with folding chairs and outdoor seating under shady trees',
             'de' => 'Alter Foodtruck mit Klappstühlen und Sitzplätzen im Schatten von Bäumen',
-        ]],
+        ], 'height' => 1000],
         'plate' => ['photo-1683062332605-4e1209d75346', 'Tacos and a cold beer', [
             'en' => 'Three tacos on a plate with salsa and a glass of beer on a wooden table',
             'de' => 'Drei Tacos auf einem Teller mit Salsa und einem Glas Bier auf einem Holztisch',
-        ]],
+        ], 'height' => 930],
         'skewers' => ['photo-1603088549155-6ae9395b928f', 'Charcoal skewers', [
             'en' => 'Meat skewers sizzling over glowing charcoal on a street grill',
             'de' => 'Fleischspieße brutzeln über glühender Holzkohle auf einem Straßengrill',
-        ]],
+        ], 'height' => 1000],
         'tacos' => ['photo-1599974579688-8dbdd335c77f', 'Beef tacos', [
             'en' => 'Row of beef tacos topped with chopped white onion and fresh cilantro',
             'de' => 'Reihe von Rindfleisch-Tacos mit gehackter weißer Zwiebel und frischem Koriander',
-        ]],
+        ], 'height' => 974],
         'truck' => ['photo-1763314789319-9f5775de1bed', 'Brasa truck', [
             'en' => 'Yellow food truck with an open serving hatch and menu boards parked on a sunny street',
             'de' => 'Gelber Foodtruck mit offener Ausgabeklappe und Menütafeln auf einer sonnigen Straße',
-        ]],
+        ], 'height' => 2250],
     ];
 
     private string $element;
@@ -474,7 +470,6 @@ SVG;
                 'brasa-logo.svg',
                 'Brasa logo',
                 'Brasa wordmark beside a small truck with a flame on its roof',
-                true,
             );
         }
 

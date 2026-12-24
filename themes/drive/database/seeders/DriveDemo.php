@@ -26,128 +26,124 @@ class DriveDemo extends AbstractDemo
         'visit' => 'Visit the Halden Automobile showroom in Munich-Freimann: opening hours, directions and test drive booking.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the car dealer demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: array{en: string, de: string}}>
-     */
+    /** Curated Unsplash photos used by the car dealer demo */
     protected const PHOTOS = [
         'amg' => ['photo-1553440569-bcc63803a83d', 'Mercedes-AMG GT', [
             'en' => 'Red Mercedes-AMG GT sports car on a forest road',
             'de' => 'Roter Mercedes-AMG GT Sportwagen auf einer Waldstraße',
-        ]],
+        ], 'height' => 1055],
         'amgcity' => ['photo-1616788494672-ec7ca25fdda9', 'Mercedes-AMG GT in the city', [
             'en' => 'Silver Mercedes-AMG GT parked on a city street',
             'de' => 'Silberner Mercedes-AMG GT in einer Stadtstraße',
-        ]],
+        ], 'height' => 2250],
         'bmw4' => ['photo-1502877338535-766e1452684a', 'BMW coupé', [
             'en' => 'Blue BMW coupé seen from the front quarter',
             'de' => 'Blaues BMW Coupé in Dreiviertelansicht von vorne',
-        ]],
+        ], 'height' => 999],
         'bmw7' => ['photo-1601362840469-51e4d8d58785', 'BMW luxury saloon', [
             'en' => 'BMW luxury saloon with its large kidney grille',
             'de' => 'BMW Oberklasse-Limousine mit großer Niere',
-        ]],
+        ], 'height' => 1000],
         'charging' => ['photo-1593941707882-a5bba14938c7', 'EV charging', [
             'en' => 'Charging cable plugged into an electric car',
             'de' => 'Ladekabel an einem Elektroauto',
-        ]],
+        ], 'height' => 998],
         'dashboard' => ['photo-1610647752706-3bb12232b3ab', 'Cockpit', [
             'en' => 'Modern car cockpit with steering wheel and digital displays',
             'de' => 'Modernes Auto-Cockpit mit Lenkrad und digitalen Anzeigen',
-        ]],
+        ], 'height' => 1200],
         'engine' => ['photo-1486262715619-67b85e0b08d3', 'Workshop', [
             'en' => 'Mechanic working under a car in the workshop',
             'de' => 'Mechaniker arbeitet in der Werkstatt unter einem Auto',
-        ]],
+        ], 'height' => 844],
         'ftype' => ['photo-1507136566006-cfc505b114fc', 'Jaguar F-Type', [
             'en' => 'Jaguar F-Type sports car on the road',
             'de' => 'Jaguar F-Type Sportwagen auf der Straße',
-        ]],
+        ], 'height' => 2068],
         'gle' => ['photo-1590362891991-f776e747a588', 'Mercedes-Benz SUV', [
             'en' => 'Mercedes-Benz SUV in a garage lit in red',
             'de' => 'Mercedes-Benz SUV in einer rot beleuchteten Garage',
-        ]],
+        ], 'height' => 1001],
         'gt3' => ['photo-1614162692292-7ac56d7f7f1e', 'Porsche 911 GT3', [
             'en' => 'Porsche 911 GT3 with rear wing in a snowy landscape',
             'de' => 'Porsche 911 GT3 mit Heckflügel in einer Schneelandschaft',
-        ]],
+        ], 'height' => 1000],
         'handshake' => ['photo-1521791136064-7986c2920216', 'Handshake', [
             'en' => 'Two people shaking hands across a desk',
             'de' => 'Zwei Personen geben sich über einen Tisch die Hand',
-        ]],
+        ], 'height' => 1001],
         'headlight' => ['photo-1606577924006-27d39b132ae2', 'Headlight', [
             'en' => 'Close-up of a modern LED car headlight',
             'de' => 'Nahaufnahme eines modernen LED-Scheinwerfers',
-        ]],
+        ], 'height' => 2247],
         'm4' => ['photo-1580273916550-e323be2ae537', 'BMW M4', [
             'en' => 'Grey BMW M4 coupé from the front',
             'de' => 'Grauer BMW M4 Coupé von vorne',
-        ]],
+        ], 'height' => 1875],
         'm5' => ['photo-1555215695-3004980ad54e', 'BMW M5', [
             'en' => 'White BMW M5 saloon in front of a modern building',
             'de' => 'Weißer BMW M5 vor einem modernen Gebäude',
-        ]],
+        ], 'height' => 1000],
         'mechanic' => ['photo-1619642751034-765dfdf7c58e', 'Mechanic', [
             'en' => 'Mechanic checking a car in a bright workshop',
             'de' => 'Mechaniker prüft ein Auto in einer hellen Werkstatt',
-        ]],
+        ], 'height' => 1125],
         'model3' => ['photo-1560958089-b8a1929cea89', 'Tesla Model 3', [
             'en' => 'Red Tesla Model 3 on a road between hills',
             'de' => 'Roter Tesla Model 3 auf einer Straße zwischen Hügeln',
-        ]],
+        ], 'height' => 1000],
         'models' => ['photo-1620891549027-942fdc95d3f5', 'Tesla Model S', [
             'en' => 'Tesla Model S parked at dusk',
             'de' => 'Tesla Model S in der Abenddämmerung',
-        ]],
+        ], 'height' => 2250],
         'modely' => ['photo-1600661653561-629509216228', 'Tesla Model Y', [
             'en' => 'Tesla Model Y electric SUV',
             'de' => 'Tesla Model Y Elektro-SUV',
-        ]],
+        ], 'height' => 1002],
         'mustang' => ['photo-1597404294360-feeeda04612e', 'Ford Mustang', [
             'en' => 'Red Ford Mustang muscle car',
             'de' => 'Roter Ford Mustang',
-        ]],
+        ], 'height' => 1000],
         'night' => ['photo-1449965408869-eaa3f722e40d', 'Night drive', [
             'en' => 'Driver at the wheel on a city road at night',
             'de' => 'Fahrer am Steuer auf einer nächtlichen Stadtstraße',
-        ]],
+        ], 'height' => 1000],
         'office' => ['photo-1600880292203-757bb62b4baf', 'Advice', [
             'en' => 'Team discussing an offer at a bright office table',
             'de' => 'Team bespricht ein Angebot an einem hellen Bürotisch',
-        ]],
+        ], 'height' => 1000],
         'panamera' => ['photo-1503376780353-7e6692767b70', 'Porsche on the road', [
             'en' => 'Black Porsche driving fast on an open road',
             'de' => 'Schwarzer Porsche fährt schnell auf einer offenen Straße',
-        ]],
+        ], 'height' => 1000],
         'polo' => ['photo-1541899481282-d53bffe3c35d', 'Volkswagen Polo', [
             'en' => 'Compact Volkswagen Polo parked on a street',
             'de' => 'Kompakter Volkswagen Polo am Straßenrand',
-        ]],
+        ], 'height' => 1000],
         'q5' => ['photo-1517524008697-84bbe3c3fd98', 'Audi SUV', [
             'en' => 'Audi SUV driving on a snowy road',
             'de' => 'Audi SUV auf einer verschneiten Straße',
-        ]],
+        ], 'height' => 1875],
         'rangerover' => ['photo-1563720223185-11003d516935', 'Range Rover Sport', [
             'en' => 'Range Rover Sport SUV on the road',
             'de' => 'Range Rover Sport SUV auf der Straße',
-        ]],
+        ], 'height' => 1000],
         'rs6' => ['photo-1606664515524-ed2f786a0bd6', 'Audi RS 6 Avant', [
             'en' => 'Audi RS 6 Avant performance estate',
             'de' => 'Audi RS 6 Avant Performance-Kombi',
-        ]],
+        ], 'height' => 2247],
         'spyder' => ['photo-1632245889029-e406faaa34cd', 'Porsche 718 Spyder', [
             'en' => 'Porsche 718 Spyder roadster',
             'de' => 'Porsche 718 Spyder Roadster',
-        ]],
+        ], 'height' => 1875],
         'studio' => ['photo-1485291571150-772bcfc10da5', 'Showroom', [
             'en' => 'Mercedes-Benz in a dark showroom under spotlights',
             'de' => 'Mercedes-Benz in einem dunklen Showroom unter Spots',
-        ]],
+        ], 'height' => 938],
         'xc60' => ['photo-1629897048514-3dd7414fe72a', 'Volvo XC60', [
             'en' => 'Volvo XC60 SUV parked outdoors',
             'de' => 'Volvo XC60 SUV im Freien',
-        ]],
+        ], 'height' => 996],
     ];
 
     private string $element;
@@ -669,7 +665,6 @@ SVG;
                 'halden-automobile-logo.svg',
                 'Halden Automobile logo',
                 'Slanted H monogram with an orange speed stripe beside the HALDEN wordmark',
-                true,
             );
         }
 

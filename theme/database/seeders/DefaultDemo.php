@@ -32,23 +32,19 @@ class DefaultDemo extends AbstractDemo
         'docs/project-governance' => 'A practical governance guide covering roles, decision records, steering meetings, risks, changes, and project handover.',
     ];
 
-    /**
-     * Curated Unsplash photos used across the Meridian Works demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used across the Meridian Works demo */
     protected const PHOTOS = [
-        'brief' => ['photo-1450101499163-c8848c66ca85', 'Project brief and decision notes', 'Printed project brief, charts, and handwritten notes arranged for review'],
-        'dashboard' => ['photo-1551288049-bebda4e38f71', 'Programme performance review', 'Performance dashboard open on a laptop during a project review'],
-        'decisions' => ['photo-1551836022-d5d88e9218df', 'Decision record review', 'Consultant reviewing an approved record and its supporting evidence'],
-        'delivery' => ['photo-1497366811353-6870744d04b2', 'Delivery workspace', 'Calm professional workspace prepared for focused client delivery'],
-        'governance' => ['photo-1551434678-e076c223a692', 'Governance planning session', 'Team reviewing priorities and responsibilities on a glass wall'],
-        'handover' => ['photo-1758873268745-dd2cf0d677b5', 'Working side by side', 'Client and adviser working together at one computer'],
-        'hero' => ['photo-1521737711867-e3b97375f902', 'Meridian Works client team', 'Professional team reviewing a business problem around a shared table'],
-        'meeting' => ['photo-1552664730-d307ca884978', 'Focused steering meeting', 'Leadership team discussing ownership and delivery decisions'],
-        'model' => ['photo-1531403009284-440f080d1e12', 'Operating model workshop', 'Team arranging service and operating-model ideas on a planning board'],
-        'systems' => ['photo-1516321318423-f06f85e504b3', 'Connected delivery systems', 'Professional workspace with connected screens used to review service operations'],
-        'team' => ['photo-1521737711867-e3b97375f902', 'Client and consulting team', 'Business team reviewing evidence and agreeing the next course of action'],
+        'brief' => ['photo-1450101499163-c8848c66ca85', 'Project brief and decision notes', 'Printed project brief, charts, and handwritten notes arranged for review', 'height' => 1001],
+        'dashboard' => ['photo-1551288049-bebda4e38f71', 'Programme performance review', 'Performance dashboard open on a laptop during a project review', 'height' => 1000],
+        'decisions' => ['photo-1551836022-d5d88e9218df', 'Decision record review', 'Consultant reviewing an approved record and its supporting evidence', 'height' => 1000],
+        'delivery' => ['photo-1497366811353-6870744d04b2', 'Delivery workspace', 'Calm professional workspace prepared for focused client delivery', 'height' => 1001],
+        'governance' => ['photo-1551434678-e076c223a692', 'Governance planning session', 'Team reviewing priorities and responsibilities on a glass wall', 'height' => 1000],
+        'handover' => ['photo-1758873268745-dd2cf0d677b5', 'Working side by side', 'Client and adviser working together at one computer', 'height' => 844],
+        'hero' => ['photo-1521737711867-e3b97375f902', 'Meridian Works client team', 'Professional team reviewing a business problem around a shared table', 'height' => 2249],
+        'meeting' => ['photo-1552664730-d307ca884978', 'Focused steering meeting', 'Leadership team discussing ownership and delivery decisions', 'height' => 1000],
+        'model' => ['photo-1531403009284-440f080d1e12', 'Operating model workshop', 'Team arranging service and operating-model ideas on a planning board', 'height' => 1000],
+        'systems' => ['photo-1516321318423-f06f85e504b3', 'Connected delivery systems', 'Professional workspace with connected screens used to review service operations', 'height' => 1000],
+        'team' => ['photo-1521737711867-e3b97375f902', 'Client and consulting team', 'Business team reviewing evidence and agreeing the next course of action', 'height' => 2249],
     ];
 
     private string $element;

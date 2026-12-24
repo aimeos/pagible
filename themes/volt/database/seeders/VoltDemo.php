@@ -37,27 +37,23 @@ class VoltDemo extends AbstractDemo
         'solar-battery' => 'Solar panels and battery storage for homes in Bristol and Bath, sized from your real energy use and MCS certified.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the electrician demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the electrician demo */
     protected const PHOTOS = [
-        'board' => ['photo-1544724569-5f546fd6f2b5', 'Old distribution board', 'Crowded distribution board with rows of circuit breakers and coloured wiring'],
-        'electrician' => ['photo-1621905251189-08b45d6a269e', 'Electrician at work', 'Electrician in a hard hat and gloves wiring a distribution board'],
-        'ev' => ['photo-1593941707882-a5bba14938c7', 'EV charging plug', 'Charging cable plugged into the socket of an electric car'],
-        'ev-garage' => ['photo-1617886322168-72b886573c35', 'Cars charging', 'Electric cars connected to wall chargers in a car park'],
-        'kitchen' => ['photo-1556911220-bff31c812dba', 'New kitchen', 'Bright fitted kitchen with white units, a marble worktop and fresh produce'],
-        'lighting' => ['photo-1524484485831-a92ffc0de03f', 'New lighting', 'Calm room with a white pendant light above a low shelf and a plant'],
-        'living' => ['photo-1600607687939-ce8a6c25118c', 'Living area', 'Open-plan living area with a timber wall, sofa and kitchen beyond'],
-        'plans' => ['photo-1581092160562-40aa08e78837', 'Circuit planning', 'Electrician drawing circuit plans on a desk next to a toolbox'],
-        'portrait' => ['photo-1621905252507-b35492cc74b4', 'Our electrician', 'Smiling electrician in a hard hat and checked shirt next to a fuse box'],
-        'roof' => ['photo-1632759145351-1d592919f522', 'Roof survey', 'Tradesman standing on the roof of a brick house next to a ladder'],
-        'room' => ['photo-1513694203232-719a280e022f', 'Room before the rewire', 'Plain room with a sofa, a chest of drawers and a single floor lamp'],
-        'solar' => ['photo-1509391366360-2e959784a276', 'Solar panels', 'Rows of solar panels on green grass under a blue sky'],
-        'solar-roof' => ['photo-1613665813446-82a78c468a1d', 'Solar roof', 'Solar panels on a roof at sunset'],
-        'tester' => ['photo-1621905251918-48416bd8575a', 'Testing a circuit', 'Electrician in gloves testing the wiring of an electricity meter'],
-        'tools' => ['photo-1530124566582-a618bc2615dc', 'Electrician tools', 'Pliers, cutters and screwdrivers in a tool bag'],
+        'board' => ['photo-1544724569-5f546fd6f2b5', 'Old distribution board', 'Crowded distribution board with rows of circuit breakers and coloured wiring', 'height' => 2250],
+        'electrician' => ['photo-1621905251189-08b45d6a269e', 'Electrician at work', 'Electrician in a hard hat and gloves wiring a distribution board', 'height' => 1001],
+        'ev' => ['photo-1593941707882-a5bba14938c7', 'EV charging plug', 'Charging cable plugged into the socket of an electric car', 'height' => 998],
+        'ev-garage' => ['photo-1617886322168-72b886573c35', 'Cars charging', 'Electric cars connected to wall chargers in a car park', 'height' => 1001],
+        'kitchen' => ['photo-1556911220-bff31c812dba', 'New kitchen', 'Bright fitted kitchen with white units, a marble worktop and fresh produce', 'height' => 899],
+        'lighting' => ['photo-1524484485831-a92ffc0de03f', 'New lighting', 'Calm room with a white pendant light above a low shelf and a plant', 'height' => 1200],
+        'living' => ['photo-1600607687939-ce8a6c25118c', 'Living area', 'Open-plan living area with a timber wall, sofa and kitchen beyond', 'height' => 1020],
+        'plans' => ['photo-1581092160562-40aa08e78837', 'Circuit planning', 'Electrician drawing circuit plans on a desk next to a toolbox', 'height' => 1000],
+        'portrait' => ['photo-1621905252507-b35492cc74b4', 'Our electrician', 'Smiling electrician in a hard hat and checked shirt next to a fuse box', 'height' => 1001],
+        'roof' => ['photo-1632759145351-1d592919f522', 'Roof survey', 'Tradesman standing on the roof of a brick house next to a ladder', 'height' => 1000],
+        'room' => ['photo-1513694203232-719a280e022f', 'Room before the rewire', 'Plain room with a sofa, a chest of drawers and a single floor lamp', 'height' => 1001],
+        'solar' => ['photo-1509391366360-2e959784a276', 'Solar panels', 'Rows of solar panels on green grass under a blue sky', 'height' => 998],
+        'solar-roof' => ['photo-1613665813446-82a78c468a1d', 'Solar roof', 'Solar panels on a roof at sunset', 'height' => 1015],
+        'tester' => ['photo-1621905251918-48416bd8575a', 'Testing a circuit', 'Electrician in gloves testing the wiring of an electricity meter', 'height' => 1001],
+        'tools' => ['photo-1530124566582-a618bc2615dc', 'Electrician tools', 'Pliers, cutters and screwdrivers in a tool bag', 'height' => 1000],
     ];
 
     private string $element;
@@ -600,7 +596,6 @@ SVG;
                 'kestrelwire-logo.svg',
                 'Kestrelwire logo',
                 'Blue rounded square with an amber lightning bolt beside the Kestrelwire wordmark',
-                true,
             );
         }
 

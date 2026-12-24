@@ -36,42 +36,38 @@ class FadeDemo extends AbstractDemo
         'visit' => 'Visit Kingsley Barber Co. on Venloer Straße in Cologne-Ehrenfeld: opening hours, walk-ins, directions and parking.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the barbershop demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string, 3?: string}>
-     */
+    /** Curated Unsplash photos used by the barbershop demo */
     protected const PHOTOS = [
-        'barber-1' => ['photo-1553521041-d168abd31de3', 'Dean Kingsley', 'Black and white portrait of a barber holding his scissors', 'faces'],
-        'barber-2' => ['photo-1635273051937-a0ddef9573b6', 'Mateo Ruiz', 'Barber in a straw hat and braces styling a client\'s hair', 'left'],
-        'barber-3' => ['photo-1598524374912-6b0b0bab43dd', 'Lukas Brandt', 'Barber with glasses finishing a fade with hairspray', 'top'],
-        'barber-4' => ['photo-1787008543379-91aaa64b0003', 'Omar Haddad', 'Barber with a beard cutting curly hair', 'top'],
-        'beard-profile' => ['photo-1630827020718-3433092696e7', 'Sculpted beard', 'Profile of a man with a full, sculpted beard and a fade'],
-        'beard-scissors' => ['photo-1599011176306-4a96f1516d4d', 'Beard trim', 'Barber shaping a beard with scissors and comb'],
-        'beard-trim' => ['photo-1705976062088-5433328c2dcd', 'Beard detailing', 'Barber trimming a beard with a trimmer in a dark barbershop'],
-        'chair' => ['photo-1621645582931-d1d3e6564943', 'Vintage barber chair', 'Vintage chrome barber chair in a dark barbershop'],
-        'clipper-fade' => ['photo-1648221122323-572c13a31663', 'Clipper fade', 'Barber blending a fade with clippers'],
-        'clipper-gloves' => ['photo-1788328155052-e02abe9ba983', 'Line-up', 'Barber lining up a hairline with a trimmer'],
-        'crop' => ['photo-1640301133543-41fe25ad6450', 'Textured crop', 'Barber finishing a short textured crop with clippers'],
-        'floor' => ['photo-1759134198561-e2041049419c', 'Barbershop floor', 'Barbers at work on a long industrial barbershop floor'],
-        'gold-lounge' => ['photo-1773904215697-e6c21fc27ac2', 'Golden barbershop', 'Rows of leather barber chairs under warm golden lights'],
-        'hot-towel' => ['photo-1503951914875-452162b0f3f1', 'Straight razor shave', 'Barber shaving a reclining client with a straight razor'],
-        'interior' => ['photo-1781455793310-8427c96454c7', 'The shop at night', 'Empty barbershop with leather chairs and warm lights'],
-        'kid' => ['photo-1704072650662-76df3af134a7', 'First haircut', 'Boy in a barber cape during his haircut', 'faces'],
-        'lather' => ['photo-1532710093739-9470acff878f', 'Lather', 'Barber applying shaving lather with a brush'],
-        'pompadour' => ['photo-1582771498000-8ad44e6c84db', 'Pompadour', 'Barber finishing a pompadour with a brush'],
-        'pompadour-portrait' => ['photo-1618049049816-43a00d5b0c3d', 'Modern quiff', 'Man with a textured quiff, short sides and a trimmed beard'],
-        'razor-fade' => ['photo-1735150949874-ec9c9c82b2c4', 'Razor detail', 'Barber detailing a fade with a straight razor'],
-        'razor-line' => ['photo-1599351431202-1e0f0137899a', 'Razor line', 'Tattooed barber cutting a sharp line with a straight razor'],
-        'red-chair' => ['photo-1592647420148-bfcc177e2117', 'Vintage room', 'Red vintage barber chair in a room full of framed pictures'],
-        'scissors-fade' => ['photo-1647140655214-e4a2d914971f', 'Scissor work', 'Barber cutting the top of a fade with scissors'],
-        'shave' => ['photo-1739302493888-6f96cbc37105', 'Classic shave', 'Barber shaving a client with a straight razor'],
-        'shave-foam' => ['photo-1733995471058-3d6ff2013de3', 'Hot towel shave', 'Smiling client with shaving foam during a hot towel shave'],
-        'shop' => ['photo-1585747860715-2ba37e788b70', 'The barbershop', 'Black leather barber chairs in front of a brick wall with warm lights'],
-        'team-at-work' => ['photo-1512864084360-7c0c4d0a0845', 'Barber at work', 'Barber cutting a client\'s hair in a dark barbershop'],
-        'textured' => ['photo-1567894340315-735d7c361db0', 'Curly top', 'Barber cutting a curly top with clippers'],
-        'tools-slate' => ['photo-1621605815971-fbc98d665033', 'Tools of the trade', 'Clippers, scissors, comb and pomade on a slate board'],
-        'tools-wood' => ['photo-1675599193741-e6f078a65fbd', 'Barber tools', 'Scissors, razor and clippers on a wooden counter'],
+        'barber-1' => ['photo-1553521041-d168abd31de3', 'Dean Kingsley', 'Black and white portrait of a barber holding his scissors', 'faces', 'height' => 1875],
+        'barber-2' => ['photo-1635273051937-a0ddef9573b6', 'Mateo Ruiz', 'Barber in a straw hat and braces styling a client\'s hair', 'left', 'height' => 2250],
+        'barber-3' => ['photo-1598524374912-6b0b0bab43dd', 'Lukas Brandt', 'Barber with glasses finishing a fade with hairspray', 'top', 'height' => 2250],
+        'barber-4' => ['photo-1787008543379-91aaa64b0003', 'Omar Haddad', 'Barber with a beard cutting curly hair', 'top', 'height' => 2252],
+        'beard-profile' => ['photo-1630827020718-3433092696e7', 'Sculpted beard', 'Profile of a man with a full, sculpted beard and a fade', 'height' => 2250],
+        'beard-scissors' => ['photo-1599011176306-4a96f1516d4d', 'Beard trim', 'Barber shaping a beard with scissors and comb', 'height' => 2250],
+        'beard-trim' => ['photo-1705976062088-5433328c2dcd', 'Beard detailing', 'Barber trimming a beard with a trimmer in a dark barbershop', 'height' => 1000],
+        'chair' => ['photo-1621645582931-d1d3e6564943', 'Vintage barber chair', 'Vintage chrome barber chair in a dark barbershop', 'height' => 1875],
+        'clipper-fade' => ['photo-1648221122323-572c13a31663', 'Clipper fade', 'Barber blending a fade with clippers', 'height' => 2250],
+        'clipper-gloves' => ['photo-1788328155052-e02abe9ba983', 'Line-up', 'Barber lining up a hairline with a trimmer', 'height' => 2266],
+        'crop' => ['photo-1640301133543-41fe25ad6450', 'Textured crop', 'Barber finishing a short textured crop with clippers', 'height' => 1875],
+        'floor' => ['photo-1759134198561-e2041049419c', 'Barbershop floor', 'Barbers at work on a long industrial barbershop floor', 'height' => 1875],
+        'gold-lounge' => ['photo-1773904215697-e6c21fc27ac2', 'Golden barbershop', 'Rows of leather barber chairs under warm golden lights', 'height' => 2242],
+        'hot-towel' => ['photo-1503951914875-452162b0f3f1', 'Straight razor shave', 'Barber shaving a reclining client with a straight razor', 'height' => 1000],
+        'interior' => ['photo-1781455793310-8427c96454c7', 'The shop at night', 'Empty barbershop with leather chairs and warm lights', 'height' => 1028],
+        'kid' => ['photo-1704072650662-76df3af134a7', 'First haircut', 'Boy in a barber cape during his haircut', 'faces', 'height' => 2250],
+        'lather' => ['photo-1532710093739-9470acff878f', 'Lather', 'Barber applying shaving lather with a brush', 'height' => 1000],
+        'pompadour' => ['photo-1582771498000-8ad44e6c84db', 'Pompadour', 'Barber finishing a pompadour with a brush', 'height' => 2250],
+        'pompadour-portrait' => ['photo-1618049049816-43a00d5b0c3d', 'Modern quiff', 'Man with a textured quiff, short sides and a trimmed beard', 'height' => 2290],
+        'razor-fade' => ['photo-1735150949874-ec9c9c82b2c4', 'Razor detail', 'Barber detailing a fade with a straight razor', 'height' => 1875],
+        'razor-line' => ['photo-1599351431202-1e0f0137899a', 'Razor line', 'Tattooed barber cutting a sharp line with a straight razor', 'height' => 2247],
+        'red-chair' => ['photo-1592647420148-bfcc177e2117', 'Vintage room', 'Red vintage barber chair in a room full of framed pictures', 'height' => 1038],
+        'scissors-fade' => ['photo-1647140655214-e4a2d914971f', 'Scissor work', 'Barber cutting the top of a fade with scissors', 'height' => 1875],
+        'shave' => ['photo-1739302493888-6f96cbc37105', 'Classic shave', 'Barber shaving a client with a straight razor', 'height' => 1125],
+        'shave-foam' => ['photo-1733995471058-3d6ff2013de3', 'Hot towel shave', 'Smiling client with shaving foam during a hot towel shave', 'height' => 2250],
+        'shop' => ['photo-1585747860715-2ba37e788b70', 'The barbershop', 'Black leather barber chairs in front of a brick wall with warm lights', 'height' => 996],
+        'team-at-work' => ['photo-1512864084360-7c0c4d0a0845', 'Barber at work', 'Barber cutting a client\'s hair in a dark barbershop', 'height' => 1000],
+        'textured' => ['photo-1567894340315-735d7c361db0', 'Curly top', 'Barber cutting a curly top with clippers', 'height' => 1995],
+        'tools-slate' => ['photo-1621605815971-fbc98d665033', 'Tools of the trade', 'Clippers, scissors, comb and pomade on a slate board', 'height' => 1000],
+        'tools-wood' => ['photo-1675599193741-e6f078a65fbd', 'Barber tools', 'Scissors, razor and clippers on a wooden counter', 'height' => 1000],
     ];
 
     private string $element;
@@ -938,7 +934,6 @@ class FadeDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Brass line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -1011,7 +1006,6 @@ SVG;
                 'kingsley-barber-logo.svg',
                 'Kingsley Barber Co. logo',
                 'Brass-capped barber pole with red, white and blue stripes beside the Kingsley Barber Co. wordmark',
-                true,
             );
         }
 
@@ -1238,6 +1232,6 @@ SVG;
      */
     protected function wide( string $key ) : string
     {
-        return $this->cropped( $key, 1920, 1080, true, [960, 1920] );
+        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

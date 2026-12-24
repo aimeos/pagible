@@ -28,24 +28,22 @@ class EstateDemo extends AbstractDemo
         'news/renovation-as-a-leverage-point' => 'Practical ways to preserve value through targeted upgrades and tenant-ready delivery.',
     ];
 
-    /**
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
-        'advisory' => ['photo-1450101499163-c8848c66ca85', 'Property advisory documents', 'Advisor annotating documents during a property consultation'],
-        'city' => ['photo-1449824913935-59a10b8d2000', 'International property market', 'Broad city avenue framed by dense commercial and residential towers'],
-        'home' => ['photo-1600585154340-be6161a56a0c', 'Contemporary residence', 'Dark-clad contemporary residence with floor-to-ceiling glazing and a landscaped garden'],
-        'market' => ['photo-1486406146926-c627a92ad1ab', 'Commercial property market', 'Modern commercial towers viewed from a city plaza'],
-        'office-circulation' => ['photo-1497366754035-f200968a6e72', 'Office circulation', 'Polished office corridor with glazed meeting rooms and lounge areas'],
-        'office-floor' => ['photo-1531973576160-7125cd663d86', 'Open-plan office floor', 'Large contemporary office floor with workstations, collaboration tables, and exposed ceiling services'],
-        'office-reception' => ['photo-1587702068694-a909ef4aa346', 'Office reception', 'Double-height reception lounge with full-height glazing and street access'],
-        'penthouse-bedroom' => ['photo-1702411200201-3061d0eea802', 'Penthouse bedroom', 'Dark-toned bedroom with panoramic glazing, a suspended fireplace, and a spiral stair'],
-        'penthouse-living' => ['photo-1560448204-e02f11c3d0e2', 'Penthouse living room', 'Bright open-plan living and dining area with broad windows and terrace access'],
-        'penthouse-terrace' => ['photo-1762195804066-2fece9b24496', 'Private roof terrace', 'Furnished roof terrace with city views, planting, and outdoor seating'],
-        'renovation' => ['photo-1504307651254-35680f356dfd', 'Building renovation', 'Construction team completing structural work on an active building site'],
-        'retail-fitout' => ['photo-1777136977034-71cbc026c9b1', 'Retail fit-out', 'Minimal retail display wall with integrated shelving and a garment rail'],
-        'retail-frontage' => ['photo-1770902971692-e4b9e3cf3933', 'Retail frontage', 'Illuminated corner storefront with broad full-height display windows'],
-        'retail-loft' => ['photo-1773069459487-3d2d7bb4532e', 'Retail loft interior', 'Open brick loft with tall windows, flexible floor space, and modern finishes'],
+        'advisory' => ['photo-1450101499163-c8848c66ca85', 'Property advisory documents', 'Advisor annotating documents during a property consultation', 'height' => 1001],
+        'city' => ['photo-1449824913935-59a10b8d2000', 'International property market', 'Broad city avenue framed by dense commercial and residential towers', 'height' => 1000],
+        'home' => ['photo-1600585154340-be6161a56a0c', 'Contemporary residence', 'Dark-clad contemporary residence with floor-to-ceiling glazing and a landscaped garden', 'height' => 1000],
+        'market' => ['photo-1486406146926-c627a92ad1ab', 'Commercial property market', 'Modern commercial towers viewed from a city plaza', 'height' => 1000],
+        'office-circulation' => ['photo-1497366754035-f200968a6e72', 'Office circulation', 'Polished office corridor with glazed meeting rooms and lounge areas', 'height' => 1001],
+        'office-floor' => ['photo-1531973576160-7125cd663d86', 'Open-plan office floor', 'Large contemporary office floor with workstations, collaboration tables, and exposed ceiling services', 'height' => 1001],
+        'office-reception' => ['photo-1587702068694-a909ef4aa346', 'Office reception', 'Double-height reception lounge with full-height glazing and street access', 'height' => 2250],
+        'penthouse-bedroom' => ['photo-1702411200201-3061d0eea802', 'Penthouse bedroom', 'Dark-toned bedroom with panoramic glazing, a suspended fireplace, and a spiral stair', 'height' => 844],
+        'penthouse-living' => ['photo-1560448204-e02f11c3d0e2', 'Penthouse living room', 'Bright open-plan living and dining area with broad windows and terrace access', 'height' => 1000],
+        'penthouse-terrace' => ['photo-1762195804066-2fece9b24496', 'Private roof terrace', 'Furnished roof terrace with city views, planting, and outdoor seating', 'height' => 1500],
+        'renovation' => ['photo-1504307651254-35680f356dfd', 'Building renovation', 'Construction team completing structural work on an active building site', 'height' => 994],
+        'retail-fitout' => ['photo-1777136977034-71cbc026c9b1', 'Retail fit-out', 'Minimal retail display wall with integrated shelving and a garment rail', 'height' => 1500],
+        'retail-frontage' => ['photo-1770902971692-e4b9e3cf3933', 'Retail frontage', 'Illuminated corner storefront with broad full-height display windows', 'height' => 1200],
+        'retail-loft' => ['photo-1773069459487-3d2d7bb4532e', 'Retail loft interior', 'Open brick loft with tall windows, flexible floor space, and modern finishes', 'height' => 1126],
     ];
 
     private string $element;

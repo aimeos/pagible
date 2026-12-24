@@ -36,26 +36,22 @@ class NewsDemo extends AbstractDemo
         'subscribe' => 'Read The Ledger online, in the weekend print edition, or through a member briefing with additional dossiers and conversations.',
     ];
 
-    /**
-     * Curated Unsplash photos used across The Ledger demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used across The Ledger demo */
     protected const PHOTOS = [
-        'architecture' => ['photo-1486406146926-c627a92ad1ab', 'A changing city', 'Modern office architecture with a gridded glass facade'],
-        'boardroom' => ['photo-1497366754035-f200968a6e72', 'Editorial conference', 'Bright office with a long table prepared for an editorial conference'],
-        'city' => ['photo-1449824913935-59a10b8d2000', 'Metropolis in transition', 'Broad avenue running between dense towers in an international city'],
-        'construction' => ['photo-1504307651254-35680f356dfd', 'Building renovation', 'Large building site during an extensive renovation'],
-        'contract' => ['photo-1450101499163-c8848c66ca85', 'Financial planning', 'Documents, a pen, and a calculator arranged on a desk'],
-        'desk' => ['photo-1497215728101-856f4ea42174', 'Focused work', 'Quiet workspace with desks and large windows'],
-        'factory' => ['photo-1565793298595-6a879b1d9492', 'Industrial logistics', 'Lorries and loading bays within a large industrial supply chain'],
-        'home' => ['photo-1560518883-ce09059eeffa', 'Home ownership', 'Modern residential building with a clean facade and front garden'],
-        'market' => ['photo-1611974789855-9c2a0a7236a3', 'Capital markets', 'Digital market display showing price movements and financial figures'],
-        'portrait' => ['photo-1556761175-b413da4baf72', 'Business conversation', 'Executives in conversation around a bright meeting table'],
-        'savings' => ['photo-1579621970795-87facc2f976d', 'Long-term saving', 'Coins and a small plant representing long-term wealth building'],
-        'team' => ['photo-1521737711867-e3b97375f902', 'Working together', 'Team holding a focused discussion around a wooden table'],
-        'technology' => ['photo-1535378917042-10a22c95931a', 'Automation', 'Humanoid robot representing new automation technology'],
-        'wind' => ['photo-1676749979869-81161c8824ee', 'Wind power', 'A row of white wind turbines across a wide green field'],
+        'architecture' => ['photo-1486406146926-c627a92ad1ab', 'A changing city', 'Modern office architecture with a gridded glass facade', 'height' => 1000],
+        'boardroom' => ['photo-1497366754035-f200968a6e72', 'Editorial conference', 'Bright office with a long table prepared for an editorial conference', 'height' => 1001],
+        'city' => ['photo-1449824913935-59a10b8d2000', 'Metropolis in transition', 'Broad avenue running between dense towers in an international city', 'height' => 1000],
+        'construction' => ['photo-1504307651254-35680f356dfd', 'Building renovation', 'Large building site during an extensive renovation', 'height' => 994],
+        'contract' => ['photo-1450101499163-c8848c66ca85', 'Financial planning', 'Documents, a pen, and a calculator arranged on a desk', 'height' => 1001],
+        'desk' => ['photo-1497215728101-856f4ea42174', 'Focused work', 'Quiet workspace with desks and large windows', 'height' => 1000],
+        'factory' => ['photo-1565793298595-6a879b1d9492', 'Industrial logistics', 'Lorries and loading bays within a large industrial supply chain', 'height' => 999],
+        'home' => ['photo-1560518883-ce09059eeffa', 'Home ownership', 'Modern residential building with a clean facade and front garden', 'height' => 1126],
+        'market' => ['photo-1611974789855-9c2a0a7236a3', 'Capital markets', 'Digital market display showing price movements and financial figures', 'height' => 1000],
+        'portrait' => ['photo-1556761175-b413da4baf72', 'Business conversation', 'Executives in conversation around a bright meeting table', 'height' => 1125],
+        'savings' => ['photo-1579621970795-87facc2f976d', 'Long-term saving', 'Coins and a small plant representing long-term wealth building', 'height' => 1000],
+        'team' => ['photo-1521737711867-e3b97375f902', 'Working together', 'Team holding a focused discussion around a wooden table', 'height' => 2249],
+        'technology' => ['photo-1535378917042-10a22c95931a', 'Automation', 'Humanoid robot representing new automation technology', 'height' => 1027],
+        'wind' => ['photo-1676749979869-81161c8824ee', 'Wind power', 'A row of white wind turbines across a wide green field', 'height' => 1000],
     ];
 
     private string $element;

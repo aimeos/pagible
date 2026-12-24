@@ -26,92 +26,88 @@ class AxisDemo extends AbstractDemo
         'contact' => 'Visit Lenz Halvorsen Architects on Sandtorkai in Hamburg or tell us about your project: we reply within two working days.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the architecture studio demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: array{en: string, de: string}}>
-     */
+    /** Curated Unsplash photos used by the architecture studio demo */
     protected const PHOTOS = [
         'brick' => ['photo-1448630360428-65456885c650', 'Brick facade', [
             'en' => 'Corner of a dark brick building with white window frames against a deep blue sky',
             'de' => 'Ecke eines dunklen Klinkergebäudes mit weißen Fensterrahmen vor tiefblauem Himmel',
-        ]],
+        ], 'height' => 1004],
         'cubes' => ['photo-1479839672679-a46483c0e7c8', 'Stacked white volumes', [
             'en' => 'White building of stacked cubic volumes with deep window reveals',
             'de' => 'Weißes Gebäude aus gestapelten Kuben mit tiefen Fensterlaibungen',
-        ]],
+        ], 'height' => 2123],
         'dusk' => ['photo-1600585154340-be6161a56a0c', 'House at dusk', [
             'en' => 'Modern house with large glazing and warm light at dusk beneath an old tree',
             'de' => 'Modernes Haus mit großen Glasflächen und warmem Licht in der Dämmerung unter einem alten Baum',
-        ]],
+        ], 'height' => 1000],
         'drawing' => ['photo-1503387762-592deb58ef4e', 'Drawing by hand', [
             'en' => 'Architect sketching a floor plan by hand on rolled-out tracing paper',
             'de' => 'Architekt skizziert einen Grundriss von Hand auf ausgerolltem Transparentpapier',
-        ]],
+        ], 'height' => 844],
         'faceted' => ['photo-1487958449943-2429e8be8625', 'Faceted building', [
             'en' => 'Angular white building with faceted panels above a glazed base',
             'de' => 'Kantiges weißes Gebäude mit facettierter Fassade über einem verglasten Sockel',
-        ]],
+        ], 'height' => 1000],
         'glass' => ['photo-1600573472550-8090b5e0745e', 'Glazed living space', [
             'en' => 'Open living space with floor-to-ceiling glazing, a steel staircase and a view of the pool',
             'de' => 'Offener Wohnraum mit raumhoher Verglasung, Stahltreppe und Blick auf den Pool',
-        ]],
+        ], 'height' => 1000],
         'lounge' => ['photo-1524758631624-e2822e304c36', 'Lounge', [
             'en' => 'Bright lounge with white shell chairs, a reading lamp and timber shelves',
             'de' => 'Heller Aufenthaltsbereich mit weißen Schalensesseln, Leselampe und Holzregalen',
-        ]],
+        ], 'height' => 1000],
         'loggias' => ['photo-1545324418-cc1a3fa10c00', 'Loggias', [
             'en' => 'Dark apartment building with stacked balconies against a clear sky',
             'de' => 'Dunkles Wohngebäude mit übereinanderliegenden Balkonen vor klarem Himmel',
-        ]],
+        ], 'height' => 2000],
         'office' => ['photo-1497366811353-6870744d04b2', 'Open office', [
             'en' => 'Open office with a concrete ceiling, glass walls and a long meeting table',
             'de' => 'Offenes Büro mit Betondecke, Glaswänden und langem Besprechungstisch',
-        ]],
+        ], 'height' => 1001],
         'oak' => ['photo-1600607687939-ce8a6c25118c', 'Oak-panelled living room', [
             'en' => 'Living room with an oak-panelled wall, a white sofa and an open kitchen behind',
             'de' => 'Wohnzimmer mit Eichenwand, weißem Sofa und offener Küche im Hintergrund',
-        ]],
+        ], 'height' => 1020],
         'quiet' => ['photo-1519710164239-da123dc03ef4', 'Quiet interior', [
             'en' => 'White room with a round table, a wooden chair and a plant in soft daylight',
             'de' => 'Weißer Raum mit rundem Tisch, Holzstuhl und Pflanze in weichem Tageslicht',
-        ]],
+        ], 'height' => 2250],
         'renovation' => ['photo-1517581177682-a085bb7ffb15', 'Renovation', [
             'en' => 'Old building during renovation with an opened wall and exposed brickwork',
             'de' => 'Altbau während der Sanierung mit geöffneter Wand und freigelegtem Mauerwerk',
-        ]],
+        ], 'height' => 998],
         'site' => ['photo-1504307651254-35680f356dfd', 'Construction site', [
             'en' => 'Construction workers placing reinforcement on a concrete slab, seen from above',
             'de' => 'Bauarbeiter verlegen Bewehrung auf einer Betondecke, von oben gesehen',
-        ]],
+        ], 'height' => 994],
         'stair' => ['photo-1502005229762-cf1b2da7c5d6', 'Staircase', [
             'en' => 'Oak staircase with a black steel railing and pendant lights in a white hall',
             'de' => 'Eichentreppe mit schwarzem Stahlgeländer und Pendelleuchten in einer weißen Halle',
-        ]],
+        ], 'height' => 2250],
         'team' => ['photo-1522071820081-009f0129c71c', 'Team at work', [
             'en' => 'Team discussing a project around a table with laptops',
             'de' => 'Team bespricht ein Projekt an einem Tisch mit Laptops',
-        ]],
+        ], 'height' => 1001],
         'terraces' => ['photo-1574362848149-11496d93a7c7', 'Terraced apartments', [
             'en' => 'Apartment building with brick facade and projecting balconies in evening sun',
             'de' => 'Wohnhaus mit Klinkerfassade und auskragenden Balkonen in der Abendsonne',
-        ]],
+        ], 'height' => 1110],
         'timber' => ['photo-1600566753190-17f0baa2a6c3', 'Timber house', [
             'en' => 'House clad in larch and black timber with a cantilevered upper floor',
             'de' => 'Haus mit Lärchen- und schwarzer Holzverkleidung und auskragendem Obergeschoss',
-        ]],
+        ], 'height' => 1000],
         'villa' => ['photo-1613490493576-7fde63acd811', 'White villa', [
             'en' => 'White villa with a timber soffit under the roof overhang and a long pool',
             'de' => 'Weiße Villa mit Holzuntersicht unter dem Dachüberstand und langem Pool',
-        ]],
+        ], 'height' => 1000],
         'workspace' => ['photo-1497366216548-37526070297c', 'Workspace', [
             'en' => 'Long open workspace with a light floor, glass partitions and built-in kitchen',
             'de' => 'Langer offener Arbeitsbereich mit hellem Boden, Glastrennwänden und Einbauküche',
-        ]],
+        ], 'height' => 1001],
         'wood' => ['photo-1600047509807-ba8f99d2cdde', 'House with timber volume', [
             'en' => 'Modern house with a timber-clad volume, white render and a lawn with stepping stones',
             'de' => 'Modernes Haus mit holzverkleidetem Baukörper, weißem Putz und Rasen mit Trittsteinen',
-        ]],
+        ], 'height' => 1258],
     ];
 
     private string $element;
@@ -596,7 +592,6 @@ SVG;
                 'lenz-halvorsen-logo.svg',
                 'Lenz Halvorsen Architects logo',
                 'LENZ HALVORSEN wordmark above a thin rule with a short rust-coloured segment and the word ARCHITECTS',
-                true,
             );
         }
 

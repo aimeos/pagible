@@ -25,52 +25,48 @@ class FeastDemo extends AbstractDemo
         'about' => 'Tafel & Thyme is a family-run event caterer in Munich. Meet the kitchen team, see where our produce comes from and visit our tasting room in Haidhausen.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the catering demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: array{en: string, de: string}}>
-     */
+    /** Curated Unsplash photos used by the catering demo */
     protected const PHOTOS = [
         'buffet' => ['photo-1555244162-803834f70033', 'Buffet service', [
             'en' => 'Buffet with polished chafing dishes and plated food on a long counter',
             'de' => 'Buffet mit glänzenden Speisewärmern und angerichteten Speisen auf einer langen Theke',
-        ]],
+        ], 'height' => 1000],
         'chef' => ['photo-1577219491135-ce391730fb2c', 'Chef in the kitchen', [
             'en' => 'Chef in a white jacket at the pass under warm copper lamps',
             'de' => 'Koch in weißer Jacke am Pass unter warmen Kupferlampen',
-        ]],
+        ], 'height' => 2309],
         'dining' => ['photo-1414235077428-338989a2e8c0', 'Plated dinner', [
             'en' => 'Plated fine dining course served on a white table with wine glasses',
             'de' => 'Angerichteter Gang eines feinen Abendessens auf einem weißen Tisch mit Weingläsern',
-        ]],
+        ], 'height' => 1000],
         'party' => ['photo-1528605248644-14dd04022da1', 'Company dinner', [
             'en' => 'Colleagues laughing together at a long dinner table',
             'de' => 'Kolleginnen und Kollegen lachen gemeinsam an einer langen Tafel',
-        ]],
+        ], 'height' => 1000],
         'plating' => ['photo-1577106263724-2c8e03bfe9cf', 'Chef plating', [
             'en' => 'Chef finishing a plate with tweezers in a professional kitchen',
             'de' => 'Koch vollendet einen Teller mit einer Pinzette in einer Profiküche',
-        ]],
+        ], 'height' => 1001],
         'rolls' => ['photo-1541014741259-de529411b96a', 'Rice paper rolls', [
             'en' => 'Fresh rice paper rolls with herbs and dipping sauce',
             'de' => 'Frische Reispapierrollen mit Kräutern und Dip',
-        ]],
+        ], 'height' => 1125],
         'salad' => ['photo-1540189549336-e6e99c3679fe', 'Seasonal salad', [
             'en' => 'Bowl of seasonal salad with vegetables, greens and seeds',
             'de' => 'Schale mit saisonalem Salat aus Gemüse, Blattgrün und Kernen',
-        ]],
+        ], 'height' => 2250],
         'table' => ['photo-1511795409834-ef04bbd61622', 'Wedding table', [
             'en' => 'Long wedding table set with white flowers, candles and glassware',
             'de' => 'Lange Hochzeitstafel mit weißen Blumen, Kerzen und Gläsern',
-        ]],
+        ], 'height' => 1001],
         'toast' => ['photo-1519671482749-fd09be7ccebf', 'Toast', [
             'en' => 'Guests raising their glasses for a toast at a celebration',
             'de' => 'Gäste erheben ihre Gläser zu einem Toast bei einer Feier',
-        ]],
+        ], 'height' => 1000],
         'wedding' => ['photo-1519225421980-715cb0215aed', 'White wedding setting', [
             'en' => 'White wedding table setting with flowers and folded napkins',
             'de' => 'Weiß gedeckter Hochzeitstisch mit Blumen und gefalteten Servietten',
-        ]],
+        ], 'height' => 1000],
     ];
 
     private string $element;
@@ -595,7 +591,6 @@ SVG;
                 'tafel-thyme-logo.svg',
                 'Tafel & Thyme logo',
                 'Tafel & Thyme serif wordmark beside a finely drawn serving cloche crowned by two thyme sprigs',
-                true,
             );
         }
 

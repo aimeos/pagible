@@ -41,41 +41,37 @@ class CounselDemo extends AbstractDemo
         'will-guide' => 'How to make a valid will in Germany: handwritten or notarial will, joint wills for couples and compulsory portions.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the law firm demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the law firm demo */
     protected const PHOTOS = [
-        'columns' => ['photo-1483600516620-7254872369ae', 'Neoclassical columns', 'Low-angle view up between white fluted stone columns to a coffered ceiling'],
-        'consultation' => ['photo-1758518730327-98070967caab', 'Client consultation', 'Attorney in a dark suit showing a document to a client across the desk'],
-        'courthouse' => ['photo-1603644448048-28a7e5122f0a', 'Palace of Justice', 'Monumental neoclassical columns and ornate stonework inside a court building'],
-        'elderly-couple' => ['photo-1625690987114-86f5af994b49', 'Planning ahead', 'Grey-haired elderly couple walking arm in arm down a tree-lined road'],
-        'family' => ['photo-1542037104857-ffbb0b9155fb', 'Family', 'Parents and three young children walking hand in hand through a green meadow'],
-        'father' => ['photo-1609220136736-443140cffec6', 'Father with children', 'Smiling father with glasses carrying two young children outdoors'],
-        'files' => ['photo-1583521214690-73421a1829a9', 'Case files', 'Tall stacks of paper documents and file folders in an office'],
-        'gavel' => ['photo-1589391886645-d51941baf7fb', 'Gavel', 'Wooden judge gavel and sound block on a white marble surface'],
-        'gavel-plain' => ['photo-1593115057322-e94b77572f20', 'Criminal defense', 'Wooden judge gavel resting on a plain light surface'],
-        'handshake' => ['photo-1521791136064-7986c2920216', 'Agreement', 'Close-up of two businesspeople shaking hands in an office'],
-        'justice' => ['photo-1589578527966-fdac0f44566c', 'Lady Justice', 'Bronze statue of Lady Justice holding scales and a sword'],
-        'keys' => ['photo-1560518883-ce09059eeffa', 'Real estate', 'Small model house and a set of keys on a wooden table'],
-        'library' => ['photo-1531429745839-827a6a45e040', 'Law library', 'Grand library reading room with wood-panelled bookshelves and long study desks'],
-        'meeting' => ['photo-1758518731462-d091b0b4ed0d', 'Team meeting', 'Three colleagues in business attire discussing documents around a table'],
-        'office' => ['photo-1774186184471-32c1339d2d8c', 'Our office', 'Modern high-floor office with wooden desks and floor-to-ceiling windows overlooking the city'],
-        'office-staff' => ['photo-1560264280-88b68371db39', 'Employment', 'Employees working at desks in a large bright open-plan office'],
-        'pen' => ['photo-1455390582262-044cdead277a', 'Fountain pen', 'Close-up of a fountain pen nib writing in ink on lined paper'],
-        'portrait-arndt' => ['photo-1714974528904-8dd7595ef1a7', 'Dr. Katharina Arndt', 'Attorney with blonde hair and dark-framed glasses in a white blouse in a bright office'],
-        'portrait-brenner' => ['photo-1718209881007-c0ecdfc00f9d', 'Leon Brenner', 'Dark-haired attorney in a dark suit standing with his arms crossed between stone columns'],
-        'portrait-dubois' => ['photo-1733348137479-2e726d326d9b', 'Claire Dubois', 'Smiling attorney with blonde hair in a black blazer standing with her arms crossed'],
-        'portrait-keller' => ['photo-1790596685394-4a6c0ca886f2', 'Markus Keller', 'Senior attorney with grey hair and glasses in a dark jacket in an office'],
-        'portrait-lindner' => ['photo-1685760259914-ee8d2c92d2e0', 'Sophie Lindner', 'Smiling attorney with auburn hair and a navy blazer standing outdoors in the city'],
-        'portrait-okafor' => ['photo-1573496527892-904f897eb744', 'Amara Okafor', 'Smiling attorney with curly hair and glasses wearing a pale pink blazer'],
-        'portrait-schreiber' => ['photo-1648474484044-bb82df2f5a1f', 'Daniel Schreiber', 'Young attorney in a navy suit, white shirt and striped tie'],
-        'portrait-weber' => ['photo-1560250097-0b93528c311a', 'Dr. Jonas Weber', 'Attorney in his forties with dark-rimmed glasses and a dark blazer in a bright office'],
-        'signing' => ['photo-1450101499163-c8848c66ca85', 'Signing a contract', 'Close-up of a hand signing a document with a pen'],
-        'skyline' => ['photo-1626447637943-4c9d412fa8cf', 'Frankfurt skyline', 'Frankfurt banking district skyline at dusk above the old town'],
-        'startup' => ['photo-1522071820081-009f0129c71c', 'Startup team', 'Young team working together on laptops around a wooden table'],
-        'towers' => ['photo-1486406146926-c627a92ad1ab', 'Office towers', 'Low-angle view of dark glass skyscrapers rising into a cloudy sky'],
+        'columns' => ['photo-1483600516620-7254872369ae', 'Neoclassical columns', 'Low-angle view up between white fluted stone columns to a coffered ceiling', 'height' => 1000],
+        'consultation' => ['photo-1758518730327-98070967caab', 'Client consultation', 'Attorney in a dark suit showing a document to a client across the desk', 'height' => 844],
+        'courthouse' => ['photo-1603644448048-28a7e5122f0a', 'Palace of Justice', 'Monumental neoclassical columns and ornate stonework inside a court building', 'height' => 2250],
+        'elderly-couple' => ['photo-1625690987114-86f5af994b49', 'Planning ahead', 'Grey-haired elderly couple walking arm in arm down a tree-lined road', 'height' => 1000],
+        'family' => ['photo-1542037104857-ffbb0b9155fb', 'Family', 'Parents and three young children walking hand in hand through a green meadow', 'height' => 1155],
+        'father' => ['photo-1609220136736-443140cffec6', 'Father with children', 'Smiling father with glasses carrying two young children outdoors', 'height' => 1000],
+        'files' => ['photo-1583521214690-73421a1829a9', 'Case files', 'Tall stacks of paper documents and file folders in an office', 'height' => 1000],
+        'gavel' => ['photo-1589391886645-d51941baf7fb', 'Gavel', 'Wooden judge gavel and sound block on a white marble surface', 'height' => 1000],
+        'gavel-plain' => ['photo-1593115057322-e94b77572f20', 'Criminal defense', 'Wooden judge gavel resting on a plain light surface', 'height' => 1000],
+        'handshake' => ['photo-1521791136064-7986c2920216', 'Agreement', 'Close-up of two businesspeople shaking hands in an office', 'height' => 1001],
+        'justice' => ['photo-1589578527966-fdac0f44566c', 'Lady Justice', 'Bronze statue of Lady Justice holding scales and a sword', 'height' => 2250],
+        'keys' => ['photo-1560518883-ce09059eeffa', 'Real estate', 'Small model house and a set of keys on a wooden table', 'height' => 1126],
+        'library' => ['photo-1531429745839-827a6a45e040', 'Law library', 'Grand library reading room with wood-panelled bookshelves and long study desks', 'height' => 1000],
+        'meeting' => ['photo-1758518731462-d091b0b4ed0d', 'Team meeting', 'Three colleagues in business attire discussing documents around a table', 'height' => 844],
+        'office' => ['photo-1774186184471-32c1339d2d8c', 'Our office', 'Modern high-floor office with wooden desks and floor-to-ceiling windows overlooking the city', 'height' => 1000],
+        'office-staff' => ['photo-1560264280-88b68371db39', 'Employment', 'Employees working at desks in a large bright open-plan office', 'height' => 1001],
+        'pen' => ['photo-1455390582262-044cdead277a', 'Fountain pen', 'Close-up of a fountain pen nib writing in ink on lined paper', 'height' => 1126],
+        'portrait-arndt' => ['photo-1714974528904-8dd7595ef1a7', 'Dr. Katharina Arndt', 'Attorney with blonde hair and dark-framed glasses in a white blouse in a bright office', 'height' => 844],
+        'portrait-brenner' => ['photo-1718209881007-c0ecdfc00f9d', 'Leon Brenner', 'Dark-haired attorney in a dark suit standing with his arms crossed between stone columns', 'height' => 1500],
+        'portrait-dubois' => ['photo-1733348137479-2e726d326d9b', 'Claire Dubois', 'Smiling attorney with blonde hair in a black blazer standing with her arms crossed', 'height' => 2250],
+        'portrait-keller' => ['photo-1790596685394-4a6c0ca886f2', 'Markus Keller', 'Senior attorney with grey hair and glasses in a dark jacket in an office', 'height' => 844],
+        'portrait-lindner' => ['photo-1685760259914-ee8d2c92d2e0', 'Sophie Lindner', 'Smiling attorney with auburn hair and a navy blazer standing outdoors in the city', 'height' => 2250],
+        'portrait-okafor' => ['photo-1573496527892-904f897eb744', 'Amara Okafor', 'Smiling attorney with curly hair and glasses wearing a pale pink blazer', 'height' => 1001],
+        'portrait-schreiber' => ['photo-1648474484044-bb82df2f5a1f', 'Daniel Schreiber', 'Young attorney in a navy suit, white shirt and striped tie', 'height' => 1875],
+        'portrait-weber' => ['photo-1560250097-0b93528c311a', 'Dr. Jonas Weber', 'Attorney in his forties with dark-rimmed glasses and a dark blazer in a bright office', 'height' => 2250],
+        'signing' => ['photo-1450101499163-c8848c66ca85', 'Signing a contract', 'Close-up of a hand signing a document with a pen', 'height' => 1001],
+        'skyline' => ['photo-1626447637943-4c9d412fa8cf', 'Frankfurt skyline', 'Frankfurt banking district skyline at dusk above the old town', 'height' => 1125],
+        'startup' => ['photo-1522071820081-009f0129c71c', 'Startup team', 'Young team working together on laptops around a wooden table', 'height' => 1001],
+        'towers' => ['photo-1486406146926-c627a92ad1ab', 'Office towers', 'Low-angle view of dark glass skyscrapers rising into a cloudy sky', 'height' => 1000],
     ];
 
     private string $element;
@@ -879,7 +875,6 @@ class CounselDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Brass line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -992,7 +987,6 @@ SVG;
                 'arndt-keller-logo.svg',
                 'Arndt & Keller logo',
                 'Navy square with gold initials A and K beside the Arndt & Keller wordmark',
-                true,
             );
         }
 

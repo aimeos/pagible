@@ -37,48 +37,44 @@ class TonicDemo extends AbstractDemo
         'visit' => 'Visit Brass Hour on Paul-Roosen-Straße in Hamburg: opening hours, directions, walk-ins, dress code and accessibility.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the bar demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the bar demo */
     protected const PHOTOS = [
-        'amber-cocktail' => ['photo-1761361371739-546f12a9cee4', 'Brass Hour Sour', 'Amber cocktail with an orange peel on the bar'],
-        'back-bar' => ['photo-1696062985889-de626efe0148', 'Back bar', 'Shelves of bottles lit warmly behind the bar'],
-        'bar-counter' => ['photo-1726835498689-b4f6dbcdbdfb', 'Bar counter', 'Long bar counter with stools in warm light'],
-        'bar-room' => ['photo-1709548145082-04d0cde481d4', 'Bar room', 'Dimly lit cocktail bar with a long counter and warm lamps'],
-        'bartender-1' => ['photo-1632987795947-fed1e9359f27', 'Head bartender', 'Man behind the bar holding a bottle'],
-        'bartender-2' => ['photo-1681412330003-2ce8e52f4aa8', 'Bar manager', 'Woman pouring a drink behind the bar'],
-        'bartender-3' => ['photo-1578004612790-5c32842373b1', 'Bartender', 'Man shaking a cocktail shaker'],
-        'bartender-4' => ['photo-1632995561688-d382b4c5c735', 'Bartender', 'Woman preparing a cocktail at the bar'],
-        'bartender-pouring' => ['photo-1647776112336-72f4c30fafc1', 'Pouring', 'Bartender pouring a cocktail into a glass'],
-        'bartender-shake' => ['photo-1567850809572-96538630a0ec', 'Shaking', 'Bartender shaking a cocktail behind the bar'],
-        'booth' => ['photo-1578911489158-334e5cd2a051', 'The Vault', 'Private bar room with leather seating and low lights'],
-        'bottles' => ['photo-1758580815638-0f866a8a4a64', 'Bottles', 'Rows of spirit bottles on a lit shelf'],
-        'bottles-2' => ['photo-1577695464142-e3a24f4e88f2', 'Whisky shelf', 'Whisky bottles lined up on a wooden shelf'],
-        'candles' => ['photo-1598373728278-73ad46eaa0da', 'Candlelight', 'Candles on a bar table in the dark'],
-        'cellar' => ['photo-1769766407780-109f553a136e', 'Cellar bar', 'Entrance to a cellar bar with a neon sign at night'],
-        'champagne' => ['photo-1652272160614-594d88786592', 'Champagne', 'Glasses of champagne being poured'],
-        'cheers' => ['photo-1560433956-b2847671bb86', 'Cheers', 'Friends clinking glasses at the bar'],
-        'door' => ['photo-1790561032578-65ce234fc78e', 'The door', 'Heavy metal door of the bar at night'],
-        'group' => ['photo-1681641090195-5adb0c54eeb0', 'Table of friends', 'Group of friends at a table with cocktails'],
-        'ice' => ['photo-1578323851363-cf6a1a6afbb6', 'Clear ice', 'Block of crystal-clear ice'],
-        'jazz' => ['photo-1783496116757-cf1fd14a4621', 'Jazz night', 'Jazz trio playing in a dim bar'],
-        'lounge' => ['photo-1640902106532-47dd3a2e833e', 'Lounge', 'Lounge with velvet seating and low lights'],
-        'martini' => ['photo-1575023782549-62ca0d244b39', 'Martini', 'Dry martini with an olive in a coupe'],
-        'mocktail' => ['photo-1595977514600-72cbc8376c38', 'Low and no', 'Alcohol-free cocktail with fresh garnish'],
-        'negroni' => ['photo-1551751299-1b51cab2694c', 'Negroni', 'Negroni on the rocks with an orange slice'],
-        'negroni-2' => ['photo-1586338211598-e2d64cf97e28', 'Negroni', 'Red Negroni cocktail with orange peel'],
-        'old-fashioned' => ['photo-1514362545857-3bc16c4c7d1b', 'Old fashioned', 'Old fashioned over a large ice cube'],
-        'olives' => ['photo-1774988867921-90838a39a869', 'Martini and olives', 'Cocktail served with a dish of olives'],
-        'peel' => ['photo-1761393212023-2945a7310c41', 'Orange peel', 'Spiral of orange peel over a cocktail'],
-        'red-cocktail' => ['photo-1791401176011-ba8befcb28b9', 'Altona Spritz', 'Red cocktail with ice and orange peel'],
-        'snack-board' => ['photo-1770670644198-a9eb1df927c6', 'Bar snacks', 'Board with cheese, ham and bar snacks'],
-        'strain' => ['photo-1470337458703-46ad1756a187', 'Stirred down', 'Cocktail strained over a big clear ice cube'],
-        'toast' => ['photo-1699730148588-42aabafe9c72', 'A toast', 'Group of friends raising their glasses'],
-        'two-cocktails' => ['photo-1767510533137-37adb7df4fe3', 'Two cocktails', 'Two cocktails on the bar under a brass lamp'],
-        'vinyl' => ['photo-1603048588665-791ca8aea617', 'Vinyl night', 'Record spinning on a turntable'],
-        'wine' => ['photo-1469234496837-d0101f54be3e', 'Wine', 'Glasses of red wine on a table'],
+        'amber-cocktail' => ['photo-1761361371739-546f12a9cee4', 'Brass Hour Sour', 'Amber cocktail with an orange peel on the bar', 'height' => 2666],
+        'back-bar' => ['photo-1696062985889-de626efe0148', 'Back bar', 'Shelves of bottles lit warmly behind the bar', 'height' => 2250],
+        'bar-counter' => ['photo-1726835498689-b4f6dbcdbdfb', 'Bar counter', 'Long bar counter with stools in warm light', 'height' => 841],
+        'bar-room' => ['photo-1709548145082-04d0cde481d4', 'Bar room', 'Dimly lit cocktail bar with a long counter and warm lamps', 'height' => 1005],
+        'bartender-1' => ['photo-1632987795947-fed1e9359f27', 'Head bartender', 'Man behind the bar holding a bottle', 'height' => 2251],
+        'bartender-2' => ['photo-1681412330003-2ce8e52f4aa8', 'Bar manager', 'Woman pouring a drink behind the bar', 'height' => 1000],
+        'bartender-3' => ['photo-1578004612790-5c32842373b1', 'Bartender', 'Man shaking a cocktail shaker', 'height' => 2249],
+        'bartender-4' => ['photo-1632995561688-d382b4c5c735', 'Bartender', 'Woman preparing a cocktail at the bar', 'height' => 2250],
+        'bartender-pouring' => ['photo-1647776112336-72f4c30fafc1', 'Pouring', 'Bartender pouring a cocktail into a glass', 'height' => 1000],
+        'bartender-shake' => ['photo-1567850809572-96538630a0ec', 'Shaking', 'Bartender shaking a cocktail behind the bar', 'height' => 2247],
+        'booth' => ['photo-1578911489158-334e5cd2a051', 'The Vault', 'Private bar room with leather seating and low lights', 'height' => 2250],
+        'bottles' => ['photo-1758580815638-0f866a8a4a64', 'Bottles', 'Rows of spirit bottles on a lit shelf', 'height' => 2250],
+        'bottles-2' => ['photo-1577695464142-e3a24f4e88f2', 'Whisky shelf', 'Whisky bottles lined up on a wooden shelf', 'height' => 1000],
+        'candles' => ['photo-1598373728278-73ad46eaa0da', 'Candlelight', 'Candles on a bar table in the dark', 'height' => 2000],
+        'cellar' => ['photo-1769766407780-109f553a136e', 'Cellar bar', 'Entrance to a cellar bar with a neon sign at night', 'height' => 2263],
+        'champagne' => ['photo-1652272160614-594d88786592', 'Champagne', 'Glasses of champagne being poured', 'height' => 2250],
+        'cheers' => ['photo-1560433956-b2847671bb86', 'Cheers', 'Friends clinking glasses at the bar', 'height' => 2160],
+        'door' => ['photo-1790561032578-65ce234fc78e', 'The door', 'Heavy metal door of the bar at night', 'height' => 2134],
+        'group' => ['photo-1681641090195-5adb0c54eeb0', 'Table of friends', 'Group of friends at a table with cocktails', 'height' => 1000],
+        'ice' => ['photo-1578323851363-cf6a1a6afbb6', 'Clear ice', 'Block of crystal-clear ice', 'height' => 1822],
+        'jazz' => ['photo-1783496116757-cf1fd14a4621', 'Jazz night', 'Jazz trio playing in a dim bar', 'height' => 1000],
+        'lounge' => ['photo-1640902106532-47dd3a2e833e', 'Lounge', 'Lounge with velvet seating and low lights', 'height' => 2250],
+        'martini' => ['photo-1575023782549-62ca0d244b39', 'Martini', 'Dry martini with an olive in a coupe', 'height' => 2250],
+        'mocktail' => ['photo-1595977514600-72cbc8376c38', 'Low and no', 'Alcohol-free cocktail with fresh garnish', 'height' => 2250],
+        'negroni' => ['photo-1551751299-1b51cab2694c', 'Negroni', 'Negroni on the rocks with an orange slice', 'height' => 994],
+        'negroni-2' => ['photo-1586338211598-e2d64cf97e28', 'Negroni', 'Red Negroni cocktail with orange peel', 'height' => 2250],
+        'old-fashioned' => ['photo-1514362545857-3bc16c4c7d1b', 'Old fashioned', 'Old fashioned over a large ice cube', 'height' => 1000],
+        'olives' => ['photo-1774988867921-90838a39a869', 'Martini and olives', 'Cocktail served with a dish of olives', 'height' => 1992],
+        'peel' => ['photo-1761393212023-2945a7310c41', 'Orange peel', 'Spiral of orange peel over a cocktail', 'height' => 1000],
+        'red-cocktail' => ['photo-1791401176011-ba8befcb28b9', 'Altona Spritz', 'Red cocktail with ice and orange peel', 'height' => 2250],
+        'snack-board' => ['photo-1770670644198-a9eb1df927c6', 'Bar snacks', 'Board with cheese, ham and bar snacks', 'height' => 1000],
+        'strain' => ['photo-1470337458703-46ad1756a187', 'Stirred down', 'Cocktail strained over a big clear ice cube', 'height' => 1002],
+        'toast' => ['photo-1699730148588-42aabafe9c72', 'A toast', 'Group of friends raising their glasses', 'height' => 2000],
+        'two-cocktails' => ['photo-1767510533137-37adb7df4fe3', 'Two cocktails', 'Two cocktails on the bar under a brass lamp', 'height' => 2250],
+        'vinyl' => ['photo-1603048588665-791ca8aea617', 'Vinyl night', 'Record spinning on a turntable', 'height' => 1145],
+        'wine' => ['photo-1469234496837-d0101f54be3e', 'Wine', 'Glasses of red wine on a table', 'height' => 948],
     ];
 
     private string $element;
@@ -844,7 +840,7 @@ class TonicDemo extends AbstractDemo
      */
     protected function portrait( string $key ) : string
     {
-        return $this->cropped( $key, 960, 1200, true, [480, 960] );
+        return $this->cropped( $key, 960, 1200, [480, 960] );
     }
 
 
@@ -1044,7 +1040,6 @@ class TonicDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Brass line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -1111,7 +1106,6 @@ SVG;
                 'brass-hour-logo.svg',
                 'Brass Hour logo',
                 'Brass Art Deco diamond with a cocktail glass beside the Brass Hour wordmark',
-                true,
             );
         }
 

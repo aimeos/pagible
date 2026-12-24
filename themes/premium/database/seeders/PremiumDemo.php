@@ -33,26 +33,22 @@ class PremiumDemo extends AbstractDemo
         'contact' => 'Contact Stillform for product guidance, trade projects, press requests, repairs, partnerships, or general questions.',
     ];
 
-    /**
-     * Curated Unsplash photos used across the Stillform demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used across the Stillform demo */
     protected const PHOTOS = [
-        'beam' => ['photo-1507473885765-e6ed057f782c', 'Beam One task light', 'Minimal task light casting a warm pool of light across a quiet workspace'],
-        'detail' => ['photo-1523275335684-37898b6baf30', 'Precision control detail', 'Close view of a precisely machined metal control and its tactile markings'],
-        'dial' => ['photo-1765805914125-56fce216cd1b', 'Dial One product detail', 'Black desktop control with a large illuminated rotary dial and physical shortcut buttons'],
-        'dock' => ['photo-1778854096628-0266421cac9e', 'Dock One product detail', 'Compact silver charging stand with magnetic device pads and USB-C ports on a bright desk'],
-        'focus' => ['photo-1497366811353-6870744d04b2', 'Calm product workspace', 'Bright and uncluttered workspace prepared for concentrated product work'],
-        'home' => ['photo-1494438639946-1ebd1d20bf85', 'Stillform products at home', 'Warm interior with considered lighting and technology integrated into the room'],
-        'interface' => ['photo-1550745165-9bc0b252726f', 'Physical interface study', 'Collection of familiar physical controls used for an interaction study'],
-        'light' => ['photo-1513506003901-1e6a229e2d15', 'Light study', 'Adjustable task light illuminating a desk during an evening work session'],
-        'materials' => ['photo-1452860606245-08befc0ff44b', 'Materials and tools', 'Hand tools and durable materials arranged on a product development bench'],
-        'packaging' => ['photo-1600508774634-4e11d34730e2', 'Stillform packaging study', 'Carefully arranged product and recyclable packaging materials'],
-        'repair' => ['photo-1450101499163-c8848c66ca85', 'Repair documentation', 'Parts, drawings, and service notes arranged for a product repair'],
-        'studio' => ['photo-1497366754035-f200968a6e72', 'Stillform studio', 'Bright design studio with shared worktables, prototypes, shelves, and plants'],
-        'team' => ['photo-1531403009284-440f080d1e12', 'Stillform design review', 'Product team reviewing interface and manufacturing ideas on a studio wall'],
-        'workshop' => ['photo-1503602642458-232111445657', 'Long-life product study', 'Carefully made objects lined up for inspection in a quiet workshop'],
+        'beam' => ['photo-1507473885765-e6ed057f782c', 'Beam One task light', 'Minimal task light casting a warm pool of light across a quiet workspace', 'height' => 2250],
+        'detail' => ['photo-1523275335684-37898b6baf30', 'Precision control detail', 'Close view of a precisely machined metal control and its tactile markings', 'height' => 1090],
+        'dial' => ['photo-1765805914125-56fce216cd1b', 'Dial One product detail', 'Black desktop control with a large illuminated rotary dial and physical shortcut buttons', 'height' => 2667],
+        'dock' => ['photo-1778854096628-0266421cac9e', 'Dock One product detail', 'Compact silver charging stand with magnetic device pads and USB-C ports on a bright desk', 'height' => 1998],
+        'focus' => ['photo-1497366811353-6870744d04b2', 'Calm product workspace', 'Bright and uncluttered workspace prepared for concentrated product work', 'height' => 1001],
+        'home' => ['photo-1494438639946-1ebd1d20bf85', 'Stillform products at home', 'Warm interior with considered lighting and technology integrated into the room', 'height' => 1004],
+        'interface' => ['photo-1550745165-9bc0b252726f', 'Physical interface study', 'Collection of familiar physical controls used for an interaction study', 'height' => 1000],
+        'light' => ['photo-1513506003901-1e6a229e2d15', 'Light study', 'Adjustable task light illuminating a desk during an evening work session', 'height' => 1000],
+        'materials' => ['photo-1452860606245-08befc0ff44b', 'Materials and tools', 'Hand tools and durable materials arranged on a product development bench', 'height' => 1000],
+        'packaging' => ['photo-1600508774634-4e11d34730e2', 'Stillform packaging study', 'Carefully arranged product and recyclable packaging materials', 'height' => 1000],
+        'repair' => ['photo-1450101499163-c8848c66ca85', 'Repair documentation', 'Parts, drawings, and service notes arranged for a product repair', 'height' => 1001],
+        'studio' => ['photo-1497366754035-f200968a6e72', 'Stillform studio', 'Bright design studio with shared worktables, prototypes, shelves, and plants', 'height' => 1001],
+        'team' => ['photo-1531403009284-440f080d1e12', 'Stillform design review', 'Product team reviewing interface and manufacturing ideas on a studio wall', 'height' => 1000],
+        'workshop' => ['photo-1503602642458-232111445657', 'Long-life product study', 'Carefully made objects lined up for inspection in a quiet workshop', 'height' => 2249],
     ];
 
     private string $element;
@@ -825,7 +821,6 @@ SVG;
                 'stillform-logo.svg',
                 'Stillform logo',
                 'Stillform wordmark with a balanced circular control symbol',
-                true,
             );
         }
 
@@ -880,6 +875,6 @@ SVG;
      */
     protected function slideImg( string $key ) : string
     {
-        return $this->cropped( $key, 1500, 750, true );
+        return $this->cropped( $key, 1500, 750 );
     }
 }

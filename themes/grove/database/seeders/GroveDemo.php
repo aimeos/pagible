@@ -38,52 +38,48 @@ class GroveDemo extends AbstractDemo
         'wildlife-garden' => 'Six simple ways to make your garden friendlier for bees, birds and hedgehogs without letting it look untidy.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the garden demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string, 3?: string}>
-     */
+    /** Curated Unsplash photos used by the garden demo */
     protected const PHOTOS = [
-        'after' => ['photo-1779565145536-ccdf57517151', 'Tidy garden', 'A neat, well-kept garden with a green lawn, a paved path, clipped shrubs, lavender, ornamental grasses and an insect hotel'],
-        'autumn' => ['photo-1605774057585-8ef87911e02c', 'Autumn colours', 'A red Japanese maple in the foreground with golden autumn trees and fallen leaves behind'],
-        'before' => ['photo-1595797623546-5a85a990ca6c', 'Overgrown garden', 'An overgrown garden with tall grass, rampant shrubs and a weathered wooden shed half hidden behind the greenery'],
-        'border' => ['photo-1728667088041-ee116cf57c6c', 'Flower border', 'A colourful flower border of pink begonias, purple salvia, silver foliage and red zinnias in front of a lawn'],
-        'decking' => ['photo-1656646549607-8fda5837a4ca', 'Garden decking', 'A multi-level timber deck with steps, outdoor furniture and built-in planters behind a green clapboard house'],
-        'fence' => ['photo-1521401707913-31dbbe09ca2c', 'Fence and trellis', 'A white wooden fence with lattice trellis panels and a climbing plant with white blossoms, above a strip of lawn'],
-        'gravel' => ['photo-1762876244984-f9d493cf4aa1', 'Gravel garden', 'A raked white gravel garden with a large rock on a mossy island in front of a low earthen wall and trees'],
-        'greenhouse' => ['photo-1508857650881-64475119d798', 'Greenhouse', 'Inside a long glass greenhouse with rows of young green plants on either side of a central path and a hose'],
-        'hedge-trimming' => ['photo-1543309959-4d45288d1629', 'Hedge trimming', 'Close-up of a hedge trimmer blade cutting across the top of a rounded conifer shrub, with clippings flying'],
-        'hero-garden' => ['photo-1700689807667-82630348b301', 'Garden path', 'A curving red brick path with a long wooden bench between a tall clipped hedge and a border of ferns, phlox and marigolds'],
-        'lavender' => ['photo-1595562161314-4ed3f3503826', 'Lavender', 'Close-up of flowering purple lavender spikes with a softly blurred lavender background'],
-        'lawn' => ['photo-1625766924175-4c010046038d', 'Striped lawn', 'A large, freshly mown lawn with neat stripes, framed by mature trees and shrubs'],
-        'lawn-mowing' => ['photo-1731082686849-d2e0a4d2c70c', 'Lawn mowing', 'A smiling man in a cap pushing a red lawn mower across long grass beneath old fruit trees on a sunny day'],
-        'leaves' => ['photo-1634081727680-fa43e3237d5a', 'Leaf clearing', 'A red rake lying on a pile of yellow and brown autumn leaves on paving'],
-        'lighting' => ['photo-1786520632611-40a0f4856f1b', 'Garden lighting', 'Glowing spherical garden lights on a dark lawn at night beside a tree wrapped in string lights'],
-        'path' => ['photo-1663185776834-0c86f6ced17b', 'Stone path', 'A winding gravel and flagstone path through a rock garden planted with shrubs, perennials and conifers'],
-        'patio' => ['photo-1719324923613-ff0884b031ed', 'Paved patio', 'A pale stone-paved patio with grey rattan furniture and a parasol, bordered by lawn, shrubs and a grey painted fence'],
-        'pergola' => ['photo-1696846912973-3233cc80bf86', 'Pergola', 'A modern dark metal louvred pergola over rattan lounge furniture in a contemporary garden with lawn, grasses and pale paving'],
-        'planting' => ['photo-1611843467160-25afb8df1074', 'Planting', 'Soil-covered hands pressing small seedlings into dark earth in a wooden raised bed'],
-        'pond' => ['photo-1556010117-29c6a0a69e0f', 'Garden pond', 'A wildlife pond with water lilies and reeds, surrounded by roses and planting and edged with timber decking and railings'],
-        'pruning' => ['photo-1680124744736-859f16257ef0', 'Pruning', 'A hand holding green-handled secateurs to cut a leafy shrub stem'],
-        'raised-beds' => ['photo-1788538812851-9aacd4189fa8', 'Raised beds', 'Wooden raised vegetable beds full of squash and greens on a lawn in front of an old brick wall, with two people tending them'],
-        'roses' => ['photo-1530906622963-8a60586a49c7', 'Roses', 'A shrub covered in deep red roses in full bloom against dark green foliage'],
-        'seedlings' => ['photo-1466692476868-aef1dfb1e735', 'Seedling trays', 'Tiny green seedlings sprouting from a dark module seed tray'],
-        'small-garden' => ['photo-1615478494918-1a49c8ecd568', 'Courtyard garden', 'A small urban courtyard garden with a flagstone path, low box hedging, potted plants, a blue shed and a painted bench'],
-        'soil' => ['photo-1649577193391-f13d769d011d', 'Soil and compost', 'Two cupped hands holding dark soil and crumbly compost above a bed of young plants'],
-        'spring-bulbs' => ['photo-1721436116304-8ba5e9f9f2f8', 'Spring tulips', 'Rows of pink, yellow and red tulips blooming above blue forget-me-nots'],
-        'tools' => ['photo-1537877853655-34bdcda5e833', 'Garden tools', 'Spades, shovels and a digging fork laid out side by side on long grass'],
-        'tree-surgery' => ['photo-1709560723503-538158e48db8', 'Tree surgery', 'An arborist in an orange hi-vis jacket and helmet, roped in among freshly pollarded branches in front of a brick house'],
-        'watering' => ['photo-1747339385292-d58fdff13938', 'Watering', 'A metal watering can sprinkling water over young strawberry plants in a bed'],
-        'wheelbarrow' => ['photo-1715274036728-4385d95a5e9f', 'Wheelbarrow', 'A green metal wheelbarrow standing on a lawn in front of a dense hedge'],
-        'wildflowers' => ['photo-1592290435338-682c400cb6f8', 'Wildflower meadow', 'A wildflower meadow full of blue cornflowers, red poppies and yellow flowers'],
-        'winter' => ['photo-1674471653794-e00e8382b296', 'Frosty garden', 'Close-up of a garden shrub whose leaves are edged with white hoar frost'],
-        'team-1' => ['photo-1562037655-eed9f891eb4f', 'Tom Ashworth', 'A cheerful middle-aged man with a beard and braces, smiling broadly outdoors against greenery', 'faces'],
-        'team-2' => ['photo-1781366636398-51bdc1f75970', 'Hannah Price', 'A young woman in a straw hat and denim dungarees standing among plants in a greenhouse', 'faces'],
-        'team-3' => ['photo-1655564224525-c852fc679ce6', 'Geoff Marlow', 'A smiling older man with white hair and a beard in a blue cardigan, in front of a flowering bush', 'faces'],
-        'team-4' => ['photo-1728706613021-e447801e1ea6', 'Ellie Brook', 'A young woman in a straw hat and apron tending orange marigolds in a garden', 'faces'],
-        'review-1' => ['photo-1742971098464-02429d5fb87a', 'Claire', 'A dark-haired woman in a light blouse smiling softly in front of an ivy-covered wall', 'faces'],
-        'review-2' => ['photo-1547544998-6fe24777d37e', 'James', 'A smiling bearded man in a dark shirt leaning into the frame in front of a green hedge', 'faces'],
-        'review-3' => ['photo-1613394242132-1268854bde44', 'Peter', 'A laughing older man with grey hair wearing a chunky brown knitted scarf', 'faces'],
+        'after' => ['photo-1779565145536-ccdf57517151', 'Tidy garden', 'A neat, well-kept garden with a green lawn, a paved path, clipped shrubs, lavender, ornamental grasses and an insect hotel', 'height' => 1000],
+        'autumn' => ['photo-1605774057585-8ef87911e02c', 'Autumn colours', 'A red Japanese maple in the foreground with golden autumn trees and fallen leaves behind', 'height' => 998],
+        'before' => ['photo-1595797623546-5a85a990ca6c', 'Overgrown garden', 'An overgrown garden with tall grass, rampant shrubs and a weathered wooden shed half hidden behind the greenery', 'height' => 1000],
+        'border' => ['photo-1728667088041-ee116cf57c6c', 'Flower border', 'A colourful flower border of pink begonias, purple salvia, silver foliage and red zinnias in front of a lawn', 'height' => 1000],
+        'decking' => ['photo-1656646549607-8fda5837a4ca', 'Garden decking', 'A multi-level timber deck with steps, outdoor furniture and built-in planters behind a green clapboard house', 'height' => 999],
+        'fence' => ['photo-1521401707913-31dbbe09ca2c', 'Fence and trellis', 'A white wooden fence with lattice trellis panels and a climbing plant with white blossoms, above a strip of lawn', 'height' => 1000],
+        'gravel' => ['photo-1762876244984-f9d493cf4aa1', 'Gravel garden', 'A raked white gravel garden with a large rock on a mossy island in front of a low earthen wall and trees', 'height' => 1000],
+        'greenhouse' => ['photo-1508857650881-64475119d798', 'Greenhouse', 'Inside a long glass greenhouse with rows of young green plants on either side of a central path and a hose', 'height' => 1000],
+        'hedge-trimming' => ['photo-1543309959-4d45288d1629', 'Hedge trimming', 'Close-up of a hedge trimmer blade cutting across the top of a rounded conifer shrub, with clippings flying', 'height' => 1000],
+        'hero-garden' => ['photo-1700689807667-82630348b301', 'Garden path', 'A curving red brick path with a long wooden bench between a tall clipped hedge and a border of ferns, phlox and marigolds', 'height' => 1000],
+        'lavender' => ['photo-1595562161314-4ed3f3503826', 'Lavender', 'Close-up of flowering purple lavender spikes with a softly blurred lavender background', 'height' => 1000],
+        'lawn' => ['photo-1625766924175-4c010046038d', 'Striped lawn', 'A large, freshly mown lawn with neat stripes, framed by mature trees and shrubs', 'height' => 1005],
+        'lawn-mowing' => ['photo-1731082686849-d2e0a4d2c70c', 'Lawn mowing', 'A smiling man in a cap pushing a red lawn mower across long grass beneath old fruit trees on a sunny day', 'height' => 1000],
+        'leaves' => ['photo-1634081727680-fa43e3237d5a', 'Leaf clearing', 'A red rake lying on a pile of yellow and brown autumn leaves on paving', 'height' => 1001],
+        'lighting' => ['photo-1786520632611-40a0f4856f1b', 'Garden lighting', 'Glowing spherical garden lights on a dark lawn at night beside a tree wrapped in string lights', 'height' => 844],
+        'path' => ['photo-1663185776834-0c86f6ced17b', 'Stone path', 'A winding gravel and flagstone path through a rock garden planted with shrubs, perennials and conifers', 'height' => 1125],
+        'patio' => ['photo-1719324923613-ff0884b031ed', 'Paved patio', 'A pale stone-paved patio with grey rattan furniture and a parasol, bordered by lawn, shrubs and a grey painted fence', 'height' => 1000],
+        'pergola' => ['photo-1696846912973-3233cc80bf86', 'Pergola', 'A modern dark metal louvred pergola over rattan lounge furniture in a contemporary garden with lawn, grasses and pale paving', 'height' => 1000],
+        'planting' => ['photo-1611843467160-25afb8df1074', 'Planting', 'Soil-covered hands pressing small seedlings into dark earth in a wooden raised bed', 'height' => 1000],
+        'pond' => ['photo-1556010117-29c6a0a69e0f', 'Garden pond', 'A wildlife pond with water lilies and reeds, surrounded by roses and planting and edged with timber decking and railings', 'height' => 994],
+        'pruning' => ['photo-1680124744736-859f16257ef0', 'Pruning', 'A hand holding green-handled secateurs to cut a leafy shrub stem', 'height' => 1000],
+        'raised-beds' => ['photo-1788538812851-9aacd4189fa8', 'Raised beds', 'Wooden raised vegetable beds full of squash and greens on a lawn in front of an old brick wall, with two people tending them', 'height' => 1055],
+        'roses' => ['photo-1530906622963-8a60586a49c7', 'Roses', 'A shrub covered in deep red roses in full bloom against dark green foliage', 'height' => 1125],
+        'seedlings' => ['photo-1466692476868-aef1dfb1e735', 'Seedling trays', 'Tiny green seedlings sprouting from a dark module seed tray', 'height' => 1000],
+        'small-garden' => ['photo-1615478494918-1a49c8ecd568', 'Courtyard garden', 'A small urban courtyard garden with a flagstone path, low box hedging, potted plants, a blue shed and a painted bench', 'height' => 1004],
+        'soil' => ['photo-1649577193391-f13d769d011d', 'Soil and compost', 'Two cupped hands holding dark soil and crumbly compost above a bed of young plants', 'height' => 1000],
+        'spring-bulbs' => ['photo-1721436116304-8ba5e9f9f2f8', 'Spring tulips', 'Rows of pink, yellow and red tulips blooming above blue forget-me-nots', 'height' => 1000],
+        'tools' => ['photo-1537877853655-34bdcda5e833', 'Garden tools', 'Spades, shovels and a digging fork laid out side by side on long grass', 'height' => 1000],
+        'tree-surgery' => ['photo-1709560723503-538158e48db8', 'Tree surgery', 'An arborist in an orange hi-vis jacket and helmet, roped in among freshly pollarded branches in front of a brick house', 'height' => 996],
+        'watering' => ['photo-1747339385292-d58fdff13938', 'Watering', 'A metal watering can sprinkling water over young strawberry plants in a bed', 'height' => 1000],
+        'wheelbarrow' => ['photo-1715274036728-4385d95a5e9f', 'Wheelbarrow', 'A green metal wheelbarrow standing on a lawn in front of a dense hedge', 'height' => 844],
+        'wildflowers' => ['photo-1592290435338-682c400cb6f8', 'Wildflower meadow', 'A wildflower meadow full of blue cornflowers, red poppies and yellow flowers', 'height' => 1000],
+        'winter' => ['photo-1674471653794-e00e8382b296', 'Frosty garden', 'Close-up of a garden shrub whose leaves are edged with white hoar frost', 'height' => 1000],
+        'team-1' => ['photo-1562037655-eed9f891eb4f', 'Tom Ashworth', 'A cheerful middle-aged man with a beard and braces, smiling broadly outdoors against greenery', 'faces', 'height' => 1029],
+        'team-2' => ['photo-1781366636398-51bdc1f75970', 'Hannah Price', 'A young woman in a straw hat and denim dungarees standing among plants in a greenhouse', 'faces', 'height' => 1875],
+        'team-3' => ['photo-1655564224525-c852fc679ce6', 'Geoff Marlow', 'A smiling older man with white hair and a beard in a blue cardigan, in front of a flowering bush', 'faces', 'height' => 1000],
+        'team-4' => ['photo-1728706613021-e447801e1ea6', 'Ellie Brook', 'A young woman in a straw hat and apron tending orange marigolds in a garden', 'faces', 'height' => 2254],
+        'review-1' => ['photo-1742971098464-02429d5fb87a', 'Claire', 'A dark-haired woman in a light blouse smiling softly in front of an ivy-covered wall', 'faces', 'height' => 1000],
+        'review-2' => ['photo-1547544998-6fe24777d37e', 'James', 'A smiling bearded man in a dark shirt leaning into the frame in front of a green hedge', 'faces', 'height' => 1000],
+        'review-3' => ['photo-1613394242132-1268854bde44', 'Peter', 'A laughing older man with grey hair wearing a chunky brown knitted scarf', 'faces', 'height' => 2250],
     ];
 
     private string $element;
@@ -974,7 +970,6 @@ class GroveDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -1007,7 +1002,6 @@ SVG;
                 'bramble-oak-logo.svg',
                 'Bramble & Oak logo',
                 'Green circle with a white leaf beside the serif wordmark Bramble & Oak and the word Gardens',
-                true,
             );
         }
 
@@ -1305,6 +1299,6 @@ SVG;
      */
     protected function wide( string $key ) : string
     {
-        return $this->cropped( $key, 1920, 1080, true, [960, 1920] );
+        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

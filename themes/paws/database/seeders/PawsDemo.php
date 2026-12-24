@@ -42,40 +42,36 @@ class PawsDemo extends AbstractDemo
         'vaccinations' => 'Check-ups and vaccinations for dogs, cats and rabbits in Hamburg, with a full health check at every visit.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the veterinary clinic demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the veterinary clinic demo */
     protected const PHOTOS = [
-        'cat-chin' => ['photo-1513360371669-4adf3dd7dff8', 'Happy cat', 'Cream-coloured cat enjoying a chin scratch'],
-        'cat-exam' => ['photo-1733783489145-f3d3ee7a9ccf', 'Cat check-up', 'Vet in gloves gently holding a white cat on the exam table'],
-        'cat-lap' => ['photo-1596272875729-ed2ff7d6d9c5', 'Cat on the lap', 'Silver tabby kitten held on its owner\'s lap'],
-        'cat-portrait' => ['photo-1515002246390-7bf7e8f87b54', 'Curious cat', 'Close-up of a tabby cat looking to the side'],
-        'cat-stroke' => ['photo-1628009368231-7bb7cfcb0def', 'Calm handling', 'Woman gently stroking a tabby cat by the window'],
-        'chihuahua' => ['photo-1654895716780-b4664497420d', 'Exam room', 'Chihuahua standing on the exam table in a bright clinic room'],
-        'dachshund-exam' => ['photo-1770836037793-95bdbf190f71', 'Senior check-up', 'Vet in a white coat examining a black dachshund'],
-        'dental-exam' => ['photo-1770836037816-4445dbd449fd', 'Dental check', 'Vet with a head lamp looking at a dog\'s teeth'],
-        'dog-hug' => ['photo-1522276498395-f4f68f7f8454', 'Best friends', 'Man hugging his happy golden dog outdoors'],
-        'dog-injection' => ['photo-1770836037275-38b44e4b101f', 'Vaccination', 'Vet giving a small dog a vaccination'],
-        'dog-kiss' => ['photo-1562505209-85d7688af8a7', 'Walk in the park', 'Woman kissing her small dog in a park'],
-        'dog-smile' => ['photo-1711376582747-22cd0839ffad', 'Happy dog', 'Smiling white and brown dog being stroked'],
-        'dog-treat' => ['photo-1632236542159-809925d85fc0', 'A treat for later', 'Dog lying on the floor while a hand offers a treat'],
-        'golden-kiss' => ['photo-1632498301446-5f78baad40d0', 'Golden retriever', 'Woman kissing her golden retriever on a forest path'],
-        'kitten-hands' => ['photo-1728013274420-ed02b1f58887', 'Kitten check-up', 'Hands holding a white kitten during an examination'],
-        'lab' => ['photo-1602052577122-f73b9710adba', 'In-house lab', 'Laboratory with analysers and a microscope'],
-        'puppy-golden' => ['photo-1591160690555-5debfba289f0', 'Golden puppy', 'Golden retriever puppy with a red collar lying on a table'],
-        'puppy-hands' => ['photo-1577175889968-f551f5944abd', 'Puppy visit', 'Fluffy brown puppy held in the hands of its owner'],
-        'rabbit' => ['photo-1529040181623-e04ebc611e25', 'Rabbit', 'Grey and white rabbit in front of a warm background'],
-        'rabbit-window' => ['photo-1589952283406-b53a7d1347e8', 'Indoor rabbit', 'Brown rabbit sitting on a windowsill'],
-        'surgery' => ['photo-1551076805-e1869033e561', 'Operating room', 'Bright operating room with a surgical table and lamp'],
-        'team-lena' => ['photo-1594824476967-48c8b964273f', 'Dr. Lena Brandt', 'Vet in teal scrubs smiling with crossed arms'],
-        'team-care' => ['photo-1700665537650-1bf37979aae0', 'Our team', 'Vet holding a small puppy and smiling at a colleague'],
-        'team-nurse' => ['photo-1622253694238-3b22139576c6', 'Rafael Santos', 'Veterinary nurse in blue scrubs laughing'],
-        'team-omid' => ['photo-1612349317150-e413f6a5b16d', 'Dr. Omid Karimi', 'Vet with glasses in a white coat and a stethoscope'],
-        'team-priya' => ['photo-1659353888906-adb3e0041693', 'Dr. Priya Nair', 'Vet in a white coat in front of a red wall'],
-        'team-work' => ['photo-1700665537604-412e89a285c3', 'Teamwork', 'Two vets in navy scrubs examining a dog together'],
-        'vet-corgi' => ['photo-1644675272883-0c4d582528d8', 'Friendly welcome', 'Vet in light blue scrubs with a corgi on the exam table'],
+        'cat-chin' => ['photo-1513360371669-4adf3dd7dff8', 'Happy cat', 'Cream-coloured cat enjoying a chin scratch', 'height' => 1000],
+        'cat-exam' => ['photo-1733783489145-f3d3ee7a9ccf', 'Cat check-up', 'Vet in gloves gently holding a white cat on the exam table', 'height' => 2250],
+        'cat-lap' => ['photo-1596272875729-ed2ff7d6d9c5', 'Cat on the lap', 'Silver tabby kitten held on its owner\'s lap', 'height' => 1000],
+        'cat-portrait' => ['photo-1515002246390-7bf7e8f87b54', 'Curious cat', 'Close-up of a tabby cat looking to the side', 'height' => 1000],
+        'cat-stroke' => ['photo-1628009368231-7bb7cfcb0def', 'Calm handling', 'Woman gently stroking a tabby cat by the window', 'height' => 1000],
+        'chihuahua' => ['photo-1654895716780-b4664497420d', 'Exam room', 'Chihuahua standing on the exam table in a bright clinic room', 'height' => 2250],
+        'dachshund-exam' => ['photo-1770836037793-95bdbf190f71', 'Senior check-up', 'Vet in a white coat examining a black dachshund', 'height' => 2250],
+        'dental-exam' => ['photo-1770836037816-4445dbd449fd', 'Dental check', 'Vet with a head lamp looking at a dog\'s teeth', 'height' => 2250],
+        'dog-hug' => ['photo-1522276498395-f4f68f7f8454', 'Best friends', 'Man hugging his happy golden dog outdoors', 'height' => 1002],
+        'dog-injection' => ['photo-1770836037275-38b44e4b101f', 'Vaccination', 'Vet giving a small dog a vaccination', 'height' => 2250],
+        'dog-kiss' => ['photo-1562505209-85d7688af8a7', 'Walk in the park', 'Woman kissing her small dog in a park', 'height' => 1000],
+        'dog-smile' => ['photo-1711376582747-22cd0839ffad', 'Happy dog', 'Smiling white and brown dog being stroked', 'height' => 1000],
+        'dog-treat' => ['photo-1632236542159-809925d85fc0', 'A treat for later', 'Dog lying on the floor while a hand offers a treat', 'height' => 1000],
+        'golden-kiss' => ['photo-1632498301446-5f78baad40d0', 'Golden retriever', 'Woman kissing her golden retriever on a forest path', 'height' => 1875],
+        'kitten-hands' => ['photo-1728013274420-ed02b1f58887', 'Kitten check-up', 'Hands holding a white kitten during an examination', 'height' => 1000],
+        'lab' => ['photo-1602052577122-f73b9710adba', 'In-house lab', 'Laboratory with analysers and a microscope', 'height' => 1000],
+        'puppy-golden' => ['photo-1591160690555-5debfba289f0', 'Golden puppy', 'Golden retriever puppy with a red collar lying on a table', 'height' => 1875],
+        'puppy-hands' => ['photo-1577175889968-f551f5944abd', 'Puppy visit', 'Fluffy brown puppy held in the hands of its owner', 'height' => 1000],
+        'rabbit' => ['photo-1529040181623-e04ebc611e25', 'Rabbit', 'Grey and white rabbit in front of a warm background', 'height' => 2258],
+        'rabbit-window' => ['photo-1589952283406-b53a7d1347e8', 'Indoor rabbit', 'Brown rabbit sitting on a windowsill', 'height' => 1125],
+        'surgery' => ['photo-1551076805-e1869033e561', 'Operating room', 'Bright operating room with a surgical table and lamp', 'height' => 844],
+        'team-lena' => ['photo-1594824476967-48c8b964273f', 'Dr. Lena Brandt', 'Vet in teal scrubs smiling with crossed arms', 'height' => 2250],
+        'team-care' => ['photo-1700665537650-1bf37979aae0', 'Our team', 'Vet holding a small puppy and smiling at a colleague', 'height' => 998],
+        'team-nurse' => ['photo-1622253694238-3b22139576c6', 'Rafael Santos', 'Veterinary nurse in blue scrubs laughing', 'height' => 1875],
+        'team-omid' => ['photo-1612349317150-e413f6a5b16d', 'Dr. Omid Karimi', 'Vet with glasses in a white coat and a stethoscope', 'height' => 1000],
+        'team-priya' => ['photo-1659353888906-adb3e0041693', 'Dr. Priya Nair', 'Vet in a white coat in front of a red wall', 'height' => 1000],
+        'team-work' => ['photo-1700665537604-412e89a285c3', 'Teamwork', 'Two vets in navy scrubs examining a dog together', 'height' => 998],
+        'vet-corgi' => ['photo-1644675272883-0c4d582528d8', 'Friendly welcome', 'Vet in light blue scrubs with a corgi on the exam table', 'height' => 1125],
     ];
 
     private string $element;
@@ -780,7 +776,6 @@ class PawsDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Coral line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -815,7 +810,6 @@ SVG;
                 'alsterpark-logo.svg',
                 'Alsterpark Vets logo',
                 'Coral circle with a white paw print beside the Alsterpark Vets wordmark',
-                true,
             );
         }
 

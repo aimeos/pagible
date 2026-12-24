@@ -28,28 +28,24 @@ class PagibleDemo extends AbstractDemo
         'docs/configure-editorial-ai' => 'Configure separate AI providers for writing, translation, transcription, descriptions, and image tasks while preserving human review.',
     ];
 
-    /**
-     * Curated Unsplash photos used across the Pagible demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used across the Pagible demo */
     protected const PHOTOS = [
-        'api' => ['photo-1558494949-ef010cbdcc31', 'Content delivery infrastructure', 'Server infrastructure used to deliver content through web APIs'],
-        'content' => ['photo-1497366811353-6870744d04b2', 'Structured content planning', 'Editorial workspace prepared for structured content planning'],
-        'delivery' => ['photo-1754039984985-ef607d80113a', 'Content delivery code', 'Website delivery code displayed across several screens in a dark workspace'],
-        'editor' => ['photo-1498050108023-c5249f4df085', 'PagibleAI editing workspace', 'Developer and editor workspace for building a Laravel website'],
-        'global' => ['photo-1451187580459-43490279c0fa', 'Global publishing network', 'Connected network representing multilingual content delivery'],
-        'hero-team' => ['photo-1758873268745-dd2cf0d677b5', 'Team working in PagibleAI', 'Editorial and development team collaborating around one computer'],
-        'interfaces' => ['photo-1755997268713-0ef1cc938cb6', 'Content across interfaces', 'Editor working across several screens and digital interfaces'],
-        'media' => ['photo-1488590528505-98d2b5aba04b', 'Media library', 'Digital media workspace with connected hardware'],
-        'model' => ['photo-1518770660439-4636190af475', 'Content model', 'Detailed system architecture representing a structured content model'],
-        'modeling' => ['photo-1531403009284-440f080d1e12', 'Structured content workshop', 'Team organizing content and interface ideas on a planning board'],
-        'publish' => ['photo-1450101499163-c8848c66ca85', 'Publishing review', 'Documents and notes prepared for an editorial publishing review'],
-        'search' => ['photo-1551288049-bebda4e38f71', 'Content search', 'Search and reporting interface displayed on a laptop'],
-        'security' => ['photo-1563986768609-322da13575f3', 'CMS access controls', 'Security controls used to protect an editorial workspace'],
-        'team' => ['photo-1521737711867-e3b97375f902', 'Editorial team', 'Editorial and development team reviewing a website together'],
-        'version' => ['photo-1556075798-4825dfaaf498', 'Content version history', 'Version history displayed in a development workspace'],
-        'workflow' => ['photo-1552664730-d307ca884978', 'Editorial workflow', 'Team discussing an editorial workflow around a shared table'],
+        'api' => ['photo-1558494949-ef010cbdcc31', 'Content delivery infrastructure', 'Server infrastructure used to deliver content through web APIs', 'height' => 842],
+        'content' => ['photo-1497366811353-6870744d04b2', 'Structured content planning', 'Editorial workspace prepared for structured content planning', 'height' => 1001],
+        'delivery' => ['photo-1754039984985-ef607d80113a', 'Content delivery code', 'Website delivery code displayed across several screens in a dark workspace', 'height' => 976],
+        'editor' => ['photo-1498050108023-c5249f4df085', 'PagibleAI editing workspace', 'Developer and editor workspace for building a Laravel website', 'height' => 998],
+        'global' => ['photo-1451187580459-43490279c0fa', 'Global publishing network', 'Connected network representing multilingual content delivery', 'height' => 998],
+        'hero-team' => ['photo-1758873268745-dd2cf0d677b5', 'Team working in PagibleAI', 'Editorial and development team collaborating around one computer', 'height' => 844],
+        'interfaces' => ['photo-1755997268713-0ef1cc938cb6', 'Content across interfaces', 'Editor working across several screens and digital interfaces', 'height' => 1000],
+        'media' => ['photo-1488590528505-98d2b5aba04b', 'Media library', 'Digital media workspace with connected hardware', 'height' => 1000],
+        'model' => ['photo-1518770660439-4636190af475', 'Content model', 'Detailed system architecture representing a structured content model', 'height' => 1000],
+        'modeling' => ['photo-1531403009284-440f080d1e12', 'Structured content workshop', 'Team organizing content and interface ideas on a planning board', 'height' => 1000],
+        'publish' => ['photo-1450101499163-c8848c66ca85', 'Publishing review', 'Documents and notes prepared for an editorial publishing review', 'height' => 1001],
+        'search' => ['photo-1551288049-bebda4e38f71', 'Content search', 'Search and reporting interface displayed on a laptop', 'height' => 1000],
+        'security' => ['photo-1563986768609-322da13575f3', 'CMS access controls', 'Security controls used to protect an editorial workspace', 'height' => 1000],
+        'team' => ['photo-1521737711867-e3b97375f902', 'Editorial team', 'Editorial and development team reviewing a website together', 'height' => 2249],
+        'version' => ['photo-1556075798-4825dfaaf498', 'Content version history', 'Version history displayed in a development workspace', 'height' => 994],
+        'workflow' => ['photo-1552664730-d307ca884978', 'Editorial workflow', 'Team discussing an editorial workflow around a shared table', 'height' => 1000],
     ];
 
     private string $element;

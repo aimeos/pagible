@@ -37,55 +37,51 @@ class ManeDemo extends AbstractDemo
         'visit' => 'Visit Mane Atelier on Hohenzollernstraße in Munich-Schwabing: opening hours, directions, parking and accessibility.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the salon demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string, 3?: string}>
-     */
+    /** Curated Unsplash photos used by the salon demo */
     protected const PHOTOS = [
-        'acrylic-chair' => ['photo-1786325492119-7f5e6185afec', 'Styling chair', 'White acrylic styling chair in a bright salon'],
-        'balayage' => ['photo-1605980625600-88b46abafa8d', 'Ash balayage', 'Soft ash blonde balayage on long curled hair', 'faces'],
-        'balayage-before' => ['photo-1605980625600-88b46abafa8d', 'Before the balayage', 'Long hair before the balayage, flat and without dimension', 'faces&sat=-100&bri=-6&con=-20'],
-        'basin' => ['photo-1634449571010-02389ed0f9b0', 'Wash basin', 'Wash basin with a reclining chair in the salon'],
-        'beard' => ['photo-1599011176306-4a96f1516d4d', 'Beard trim', 'Barber trimming a beard with clippers'],
-        'blonde' => ['photo-1515848797093-effe16ccfabb', 'Soft blonde', 'Portrait of a woman with soft blonde hair'],
-        'blow-dry' => ['photo-1562322140-8baeececf3df', 'Blow-dry', 'Stylist blow-drying a client\'s hair'],
-        'bob' => ['photo-1779350676620-fde279b1d023', 'Sleek bob', 'Sleek brown bob seen from behind'],
-        'braiding' => ['photo-1634449571017-5fecfd26ad76', 'Braiding', 'Stylist braiding long hair in the salon'],
-        'bridal' => ['photo-1549236177-77e8271c34b6', 'Bridal half-up', 'Bride with a soft half-up style and a hair accessory'],
-        'bride-crown' => ['photo-1523264114838-feca761983c4', 'Bride with flowers', 'Bride with loose waves and a floral crown'],
-        'bride-pinning' => ['photo-1581674210501-c760093514e8', 'Bridal styling', 'Stylist pinning a pearl hair vine into a bride\'s half-up waves', 'center&flip=h'],
-        'brunette' => ['photo-1522337360788-8b13dee7a37e', 'Brunette waves', 'Woman with long brunette waves seen from behind'],
-        'curls' => ['photo-1569430548104-6ca1cda3ec41', 'Defined curls', 'Woman with long, defined dark curls'],
-        'curly-smile' => ['photo-1595218841793-d38b949402d2', 'Curl cut', 'Smiling woman with voluminous curly hair'],
-        'cut' => ['photo-1700760934268-8aa0ef52ce0a', 'Precision cut', 'Scissors cutting wet hair in the salon'],
-        'fade' => ['photo-1593702275687-f8b402bf1fb5', 'Skin fade', 'Barber cutting a skin fade with clippers'],
-        'flatlay' => ['photo-1691600864306-11096725fadd', 'Scissors and flowers', 'Scissors, twine and white flowers on a white table'],
-        'foils' => ['photo-1707812343087-c9ff9e5abb43', 'Foil highlights', 'Colourist placing foils for highlights'],
-        'foils-2' => ['photo-1707720531504-ce087725861a', 'Colour work', 'Hair sectioned in foils during a colour appointment'],
-        'hair-toss' => ['photo-1562259920-47afc3030ba2', 'Love for hair', 'Stylist tossing the long hair of a smiling client', 'center&flip=h'],
-        'ombre' => ['photo-1605980766335-d3a41c7332a1', 'Lived-in colour', 'Long hair with a soft lived-in ombre'],
-        'platinum-flipped' => ['photo-1779154137745-5680e6b97d65', 'Platinum bob', 'Woman with a platinum bob in profile against a white wall', 'faces&flip=h'],
-        'products' => ['photo-1695527081782-33e110235ade', 'Care products', 'Shelf with hair care products in the salon'],
-        'round-brush' => ['photo-1734111719430-fe4a3973f8af', 'Round brush finish', 'Round brush blow-dry on blonde hair'],
-        'salon' => ['photo-1695527081848-1e46c06e6458', 'The salon', 'Bright hair salon with a stylist at work'],
-        'salon-window' => ['photo-1582582450303-48cc2cfa2c43', 'Light-filled salon', 'Stylists at work in a bright salon with big windows'],
-        'salon-bright' => ['photo-1633681138600-295fcd688876', 'Styling stations', 'Bright salon with white mirrors and styling chairs'],
-        'salon-mirrors' => ['photo-1633681926022-84c23e8cb2d6', 'Round mirrors', 'Salon with round mirrors and a brick wall'],
-        'shampoo' => ['photo-1610705267928-1b9f2fa7f1c5', 'Shampoo bar', 'Pink shampoo bottles lined up on a shelf'],
-        'shears' => ['photo-1692521248572-b3108ab80955', 'Shears and eucalyptus', 'Hair shears beside a bowl of eucalyptus on a white table'],
-        'silver' => ['photo-1664897604719-f97662af3de2', 'Silver blonde', 'Close-up of silver blonde hair framing a face'],
-        'stylist-1' => ['photo-1648157963892-fa90a04e278b', 'Lena Hofmann', 'Portrait of a woman with blonde hair'],
-        'stylist-2' => ['photo-1619718908820-5c1de14e0b7e', 'Amara Okafor', 'Portrait of a smiling woman with curly hair'],
-        'stylist-3' => ['photo-1774727485537-e5455eec8baa', 'Sofia Marino', 'Portrait of a woman with short dark hair'],
-        'stylist-4' => ['photo-1787008543379-91aaa64b0003', 'Jonas Weber', 'Barber with a beard cutting curly hair'],
-        'team' => ['photo-1559599101-f09722fb4948', 'Our team', 'Three stylists holding their tools'],
-        'team-hands' => ['photo-1595475884562-073c30d45670', 'Hands of our team', 'Raised hands holding brushes, scissors and a tint brush against a white wall'],
-        'tools' => ['photo-1527799820374-dcf8d9d4a388', 'Tools of the trade', 'Scissors, combs and brushes laid out on a table'],
-        'updo' => ['photo-1672788709547-6d7f239972c3', 'Updo', 'Elegant updo on red hair'],
-        'wash' => ['photo-1717160675489-7779f2c91999', 'Hair wash', 'Client getting a relaxing hair wash'],
-        'wash-chair' => ['photo-1695527081827-fdbc4e77be9b', 'Wash lounge', 'Wash chair with a plant in the salon'],
-        'white-shirt' => ['photo-1712744626457-3ffa4ba32c8c', 'Warm welcome', 'Smiling woman with long dark hair in a white shirt'],
+        'acrylic-chair' => ['photo-1786325492119-7f5e6185afec', 'Styling chair', 'White acrylic styling chair in a bright salon', 'height' => 2000],
+        'balayage' => ['photo-1605980625600-88b46abafa8d', 'Ash balayage', 'Soft ash blonde balayage on long curled hair', 'faces', 'height' => 1875],
+        'balayage-before' => ['photo-1605980625600-88b46abafa8d', 'Before the balayage', 'Long hair before the balayage, flat and without dimension', 'faces&sat=-100&bri=-6&con=-20', 'height' => 1875],
+        'basin' => ['photo-1634449571010-02389ed0f9b0', 'Wash basin', 'Wash basin with a reclining chair in the salon', 'height' => 1000],
+        'beard' => ['photo-1599011176306-4a96f1516d4d', 'Beard trim', 'Barber trimming a beard with clippers', 'height' => 2250],
+        'blonde' => ['photo-1515848797093-effe16ccfabb', 'Soft blonde', 'Portrait of a woman with soft blonde hair', 'height' => 2265],
+        'blow-dry' => ['photo-1562322140-8baeececf3df', 'Blow-dry', 'Stylist blow-drying a client\'s hair', 'height' => 1001],
+        'bob' => ['photo-1779350676620-fde279b1d023', 'Sleek bob', 'Sleek brown bob seen from behind', 'height' => 2668],
+        'braiding' => ['photo-1634449571017-5fecfd26ad76', 'Braiding', 'Stylist braiding long hair in the salon', 'height' => 1000],
+        'bridal' => ['photo-1549236177-77e8271c34b6', 'Bridal half-up', 'Bride with a soft half-up style and a hair accessory', 'height' => 2254],
+        'bride-crown' => ['photo-1523264114838-feca761983c4', 'Bride with flowers', 'Bride with loose waves and a floral crown', 'height' => 1000],
+        'bride-pinning' => ['photo-1581674210501-c760093514e8', 'Bridal styling', 'Stylist pinning a pearl hair vine into a bride\'s half-up waves', 'center&flip=h', 'height' => 1000],
+        'brunette' => ['photo-1522337360788-8b13dee7a37e', 'Brunette waves', 'Woman with long brunette waves seen from behind', 'height' => 1001],
+        'curls' => ['photo-1569430548104-6ca1cda3ec41', 'Defined curls', 'Woman with long, defined dark curls', 'height' => 2100],
+        'curly-smile' => ['photo-1595218841793-d38b949402d2', 'Curl cut', 'Smiling woman with voluminous curly hair', 'height' => 2150],
+        'cut' => ['photo-1700760934268-8aa0ef52ce0a', 'Precision cut', 'Scissors cutting wet hair in the salon', 'height' => 1875],
+        'fade' => ['photo-1593702275687-f8b402bf1fb5', 'Skin fade', 'Barber cutting a skin fade with clippers', 'height' => 1000],
+        'flatlay' => ['photo-1691600864306-11096725fadd', 'Scissors and flowers', 'Scissors, twine and white flowers on a white table', 'height' => 1000],
+        'foils' => ['photo-1707812343087-c9ff9e5abb43', 'Foil highlights', 'Colourist placing foils for highlights', 'height' => 2250],
+        'foils-2' => ['photo-1707720531504-ce087725861a', 'Colour work', 'Hair sectioned in foils during a colour appointment', 'height' => 1000],
+        'hair-toss' => ['photo-1562259920-47afc3030ba2', 'Love for hair', 'Stylist tossing the long hair of a smiling client', 'center&flip=h', 'height' => 1000],
+        'ombre' => ['photo-1605980766335-d3a41c7332a1', 'Lived-in colour', 'Long hair with a soft lived-in ombre', 'height' => 2250],
+        'platinum-flipped' => ['photo-1779154137745-5680e6b97d65', 'Platinum bob', 'Woman with a platinum bob in profile against a white wall', 'faces&flip=h', 'height' => 1071],
+        'products' => ['photo-1695527081782-33e110235ade', 'Care products', 'Shelf with hair care products in the salon', 'height' => 2250],
+        'round-brush' => ['photo-1734111719430-fe4a3973f8af', 'Round brush finish', 'Round brush blow-dry on blonde hair', 'height' => 2250],
+        'salon' => ['photo-1695527081848-1e46c06e6458', 'The salon', 'Bright hair salon with a stylist at work', 'height' => 2250],
+        'salon-window' => ['photo-1582582450303-48cc2cfa2c43', 'Light-filled salon', 'Stylists at work in a bright salon with big windows', 'height' => 1001],
+        'salon-bright' => ['photo-1633681138600-295fcd688876', 'Styling stations', 'Bright salon with white mirrors and styling chairs', 'height' => 1000],
+        'salon-mirrors' => ['photo-1633681926022-84c23e8cb2d6', 'Round mirrors', 'Salon with round mirrors and a brick wall', 'height' => 1001],
+        'shampoo' => ['photo-1610705267928-1b9f2fa7f1c5', 'Shampoo bar', 'Pink shampoo bottles lined up on a shelf', 'height' => 2250],
+        'shears' => ['photo-1692521248572-b3108ab80955', 'Shears and eucalyptus', 'Hair shears beside a bowl of eucalyptus on a white table', 'height' => 1000],
+        'silver' => ['photo-1664897604719-f97662af3de2', 'Silver blonde', 'Close-up of silver blonde hair framing a face', 'height' => 2249],
+        'stylist-1' => ['photo-1648157963892-fa90a04e278b', 'Lena Hofmann', 'Portrait of a woman with blonde hair', 'height' => 1060],
+        'stylist-2' => ['photo-1619718908820-5c1de14e0b7e', 'Amara Okafor', 'Portrait of a smiling woman with curly hair', 'height' => 2250],
+        'stylist-3' => ['photo-1774727485537-e5455eec8baa', 'Sofia Marino', 'Portrait of a woman with short dark hair', 'height' => 2250],
+        'stylist-4' => ['photo-1787008543379-91aaa64b0003', 'Jonas Weber', 'Barber with a beard cutting curly hair', 'height' => 2252],
+        'team' => ['photo-1559599101-f09722fb4948', 'Our team', 'Three stylists holding their tools', 'height' => 1001],
+        'team-hands' => ['photo-1595475884562-073c30d45670', 'Hands of our team', 'Raised hands holding brushes, scissors and a tint brush against a white wall', 'height' => 1001],
+        'tools' => ['photo-1527799820374-dcf8d9d4a388', 'Tools of the trade', 'Scissors, combs and brushes laid out on a table', 'height' => 861],
+        'updo' => ['photo-1672788709547-6d7f239972c3', 'Updo', 'Elegant updo on red hair', 'height' => 1000],
+        'wash' => ['photo-1717160675489-7779f2c91999', 'Hair wash', 'Client getting a relaxing hair wash', 'height' => 1000],
+        'wash-chair' => ['photo-1695527081827-fdbc4e77be9b', 'Wash lounge', 'Wash chair with a plant in the salon', 'height' => 2250],
+        'white-shirt' => ['photo-1712744626457-3ffa4ba32c8c', 'Warm welcome', 'Smiling woman with long dark hair in a white shirt', 'height' => 1000],
     ];
 
     private string $element;
@@ -998,7 +994,6 @@ class ManeDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Clay rose line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -1033,7 +1028,6 @@ SVG;
                 'mane-atelier-logo.svg',
                 'Mane Atelier logo',
                 'Monogram M drawn as a flowing lock of hair ending in a curl beside the Mane Atelier wordmark',
-                true,
             );
         }
 
@@ -1294,6 +1288,6 @@ SVG;
      */
     protected function wide( string $key ) : string
     {
-        return $this->cropped( $key, 1920, 1080, true, [960, 1920] );
+        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

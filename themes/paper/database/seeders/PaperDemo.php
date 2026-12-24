@@ -31,24 +31,20 @@ class PaperDemo extends AbstractDemo
         'why-good-tools-grow-quiet' => 'Why the tools we keep are often the ones that recede from view, improve through use, and leave room for judgement.',
     ];
 
-    /**
-     * Curated Unsplash photos used across the journal demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used across the journal demo */
     protected const PHOTOS = [
-        'archive' => ['photo-1524995997946-a1c2e315a42f', 'Journal archive', 'Tall library shelves holding an extensive collection of books and journals'],
-        'chair' => ['photo-1503602642458-232111445657', 'Repairable wooden chairs', 'A row of carefully made wooden chairs in a quiet interior'],
-        'city' => ['photo-1477959858617-67f85cf4f1df', 'City after dark', 'Dense city streets and buildings seen in the blue light of evening'],
-        'craft' => ['photo-1452860606245-08befc0ff44b', 'Tools at the workbench', 'Hand tools and materials arranged on a working craft bench'],
-        'desk' => ['photo-1499750310107-5fef28a66643', 'Editor desk', 'Notebook, keyboard, camera, and coffee arranged on an editor desk'],
-        'home' => ['photo-1487958449943-2429e8be8625', 'House shaped by daylight', 'A restrained modern house with large windows and a sheltered terrace'],
-        'library' => ['photo-1507842217343-583bb7270b66', 'Reading room', 'A quiet reading room lined with books from floor to ceiling'],
-        'notebook' => ['photo-1455390582262-044cdead277a', 'Reporter notebook', 'Open notebook and pen prepared for an interview'],
-        'print' => ['photo-1543002588-bfa74002ed7e', 'Printed journal', 'A considered stack of printed books and independent magazines'],
-        'studio' => ['photo-1497366754035-f200968a6e72', 'Editorial studio', 'Bright shared studio with tables, shelves, and plants'],
-        'tools' => ['photo-1450101499163-c8848c66ca85', 'Marked-up pages', 'Printed pages, notes, and a pen spread across a working table'],
-        'transit' => ['photo-1519608487953-e999c86e7455', 'Night journey', 'City lights passing beyond a window during an evening journey'],
+        'archive' => ['photo-1524995997946-a1c2e315a42f', 'Journal archive', 'Tall library shelves holding an extensive collection of books and journals', 'height' => 1001],
+        'chair' => ['photo-1503602642458-232111445657', 'Repairable wooden chairs', 'A row of carefully made wooden chairs in a quiet interior', 'height' => 2249],
+        'city' => ['photo-1477959858617-67f85cf4f1df', 'City after dark', 'Dense city streets and buildings seen in the blue light of evening', 'height' => 923],
+        'craft' => ['photo-1452860606245-08befc0ff44b', 'Tools at the workbench', 'Hand tools and materials arranged on a working craft bench', 'height' => 1000],
+        'desk' => ['photo-1499750310107-5fef28a66643', 'Editor desk', 'Notebook, keyboard, camera, and coffee arranged on an editor desk', 'height' => 1000],
+        'home' => ['photo-1487958449943-2429e8be8625', 'House shaped by daylight', 'A restrained modern house with large windows and a sheltered terrace', 'height' => 1000],
+        'library' => ['photo-1507842217343-583bb7270b66', 'Reading room', 'A quiet reading room lined with books from floor to ceiling', 'height' => 880],
+        'notebook' => ['photo-1455390582262-044cdead277a', 'Reporter notebook', 'Open notebook and pen prepared for an interview', 'height' => 1126],
+        'print' => ['photo-1543002588-bfa74002ed7e', 'Printed journal', 'A considered stack of printed books and independent magazines', 'height' => 2251],
+        'studio' => ['photo-1497366754035-f200968a6e72', 'Editorial studio', 'Bright shared studio with tables, shelves, and plants', 'height' => 1001],
+        'tools' => ['photo-1450101499163-c8848c66ca85', 'Marked-up pages', 'Printed pages, notes, and a pen spread across a working table', 'height' => 1001],
+        'transit' => ['photo-1519608487953-e999c86e7455', 'Night journey', 'City lights passing beyond a window during an evening journey', 'height' => 1000],
     ];
 
     private string $element;
@@ -674,7 +670,6 @@ SVG;
                 'margin-and-matter-logo.svg',
                 'Margin & Matter logo',
                 'Margin & Matter wordmark with an open-page monogram',
-                true,
             );
         }
 
@@ -729,6 +724,6 @@ SVG;
      */
     protected function slideImg( string $key ) : string
     {
-        return $this->cropped( $key, 1500, 750, true );
+        return $this->cropped( $key, 1500, 750 );
     }
 }

@@ -34,29 +34,25 @@ class SolidDemo extends AbstractDemo
         'services' => 'House extensions, loft conversions, garage conversions, knock-throughs and kitchen and bathroom renovations from one Leeds building team with fixed quotes.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the builder demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the builder demo */
     protected const PHOTOS = [
-        'attic' => ['photo-1590725140246-20acdee442be', 'Converted loft', 'Bright converted loft with exposed timber beams, a fitted kitchen and roof windows'],
-        'bath-new' => ['photo-1584622650111-993a426fbf0a', 'Renovated bathroom', 'Modern bathroom with a glass walk-in shower, wide vanity and large mirror'],
-        'bath-old' => ['photo-1552321554-5fefe8c9ef14', 'Bathroom before renovation', 'Small dated bathroom with a plain basin and bare white walls'],
-        'carpenter' => ['photo-1589939705384-5185137a7f0f', 'Carpenter on site', 'Carpenter in safety gear measuring timber beams on a workbench at a building site'],
-        'crew' => ['photo-1541888946425-d81bb19240f5', 'Site team', 'Building team in high-visibility vests standing on a prepared construction site'],
-        'electrician' => ['photo-1621905251189-08b45d6a269e', 'Electrician at work', 'Electrician in a hard hat and gloves wiring a distribution board'],
-        'house' => ['photo-1600566753190-17f0baa2a6c3', 'Finished extension', 'Modern house extension with timber cladding, large glazing and a gravel drive'],
-        'house-dusk' => ['photo-1600585154340-be6161a56a0c', 'Extension at dusk', 'Contemporary home extension with lit floor-to-ceiling windows at dusk'],
-        'insulation' => ['photo-1607400201889-565b1ee75f8e', 'Insulating the walls', 'Builder fitting mineral wool insulation between timber studs'],
-        'kitchen' => ['photo-1556911220-bff31c812dba', 'New kitchen', 'Bright fitted kitchen with white units, a marble worktop and fresh produce'],
-        'kitchen-old' => ['photo-1717331822162-74e5eaf4d038', 'Kitchen before the extension', 'Narrow dated galley kitchen with green units, an old cooker and a small window'],
-        'living' => ['photo-1600607687939-ce8a6c25118c', 'Open-plan living area', 'Open-plan living area with a timber wall, sofa and kitchen beyond'],
-        'loft-old' => ['photo-1553969536-7abe08c6132d', 'Loft before conversion', 'Bare unconverted loft with exposed rafters and loose floorboards'],
-        'painters' => ['photo-1574359411659-15573a27fd0c', 'Exterior painting', 'Decorators on ladders painting the timber facade of a house'],
-        'plans' => ['photo-1503387762-592deb58ef4e', 'Planning the build', 'Site manager drawing on building plans with a pencil and a rolled drawing'],
-        'roof' => ['photo-1632759145351-1d592919f522', 'Roof work', 'Roofer working on the pitched roof of a brick house with a ladder'],
-        'site' => ['photo-1504307651254-35680f356dfd', 'Foundations', 'Builders placing steel reinforcement for a concrete slab'],
+        'attic' => ['photo-1590725140246-20acdee442be', 'Converted loft', 'Bright converted loft with exposed timber beams, a fitted kitchen and roof windows', 'height' => 2250],
+        'bath-new' => ['photo-1584622650111-993a426fbf0a', 'Renovated bathroom', 'Modern bathroom with a glass walk-in shower, wide vanity and large mirror', 'height' => 1000],
+        'bath-old' => ['photo-1552321554-5fefe8c9ef14', 'Bathroom before renovation', 'Small dated bathroom with a plain basin and bare white walls', 'height' => 2249],
+        'carpenter' => ['photo-1589939705384-5185137a7f0f', 'Carpenter on site', 'Carpenter in safety gear measuring timber beams on a workbench at a building site', 'height' => 1000],
+        'crew' => ['photo-1541888946425-d81bb19240f5', 'Site team', 'Building team in high-visibility vests standing on a prepared construction site', 'height' => 1000],
+        'electrician' => ['photo-1621905251189-08b45d6a269e', 'Electrician at work', 'Electrician in a hard hat and gloves wiring a distribution board', 'height' => 1001],
+        'house' => ['photo-1600566753190-17f0baa2a6c3', 'Finished extension', 'Modern house extension with timber cladding, large glazing and a gravel drive', 'height' => 1000],
+        'house-dusk' => ['photo-1600585154340-be6161a56a0c', 'Extension at dusk', 'Contemporary home extension with lit floor-to-ceiling windows at dusk', 'height' => 1000],
+        'insulation' => ['photo-1607400201889-565b1ee75f8e', 'Insulating the walls', 'Builder fitting mineral wool insulation between timber studs', 'height' => 1001],
+        'kitchen' => ['photo-1556911220-bff31c812dba', 'New kitchen', 'Bright fitted kitchen with white units, a marble worktop and fresh produce', 'height' => 899],
+        'kitchen-old' => ['photo-1717331822162-74e5eaf4d038', 'Kitchen before the extension', 'Narrow dated galley kitchen with green units, an old cooker and a small window', 'height' => 842],
+        'living' => ['photo-1600607687939-ce8a6c25118c', 'Open-plan living area', 'Open-plan living area with a timber wall, sofa and kitchen beyond', 'height' => 1020],
+        'loft-old' => ['photo-1553969536-7abe08c6132d', 'Loft before conversion', 'Bare unconverted loft with exposed rafters and loose floorboards', 'height' => 1000],
+        'painters' => ['photo-1574359411659-15573a27fd0c', 'Exterior painting', 'Decorators on ladders painting the timber facade of a house', 'height' => 1000],
+        'plans' => ['photo-1503387762-592deb58ef4e', 'Planning the build', 'Site manager drawing on building plans with a pencil and a rolled drawing', 'height' => 844],
+        'roof' => ['photo-1632759145351-1d592919f522', 'Roof work', 'Roofer working on the pitched roof of a brick house with a ladder', 'height' => 1000],
+        'site' => ['photo-1504307651254-35680f356dfd', 'Foundations', 'Builders placing steel reinforcement for a concrete slab', 'height' => 994],
     ];
 
     private string $element;
@@ -553,7 +549,6 @@ SVG;
                 'courseline-logo.svg',
                 'Courseline logo',
                 'Yellow square with a roof outline beside the Courseline wordmark',
-                true,
             );
         }
 

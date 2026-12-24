@@ -25,52 +25,48 @@ class TasteDemo extends AbstractDemo
         'visit' => "Find Sumi at Kastanienallee 48 in Berlin's Prenzlauer Berg, check Tuesday–Sunday opening hours, and send a table or group dining request.",
     ];
 
-    /**
-     * Curated Unsplash photos used by the restaurant demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: array{en: string, de: string}}>
-     */
+    /** Curated Unsplash photos used by the restaurant demo */
     protected const PHOTOS = [
         'broth' => ['photo-1731460202531-bf8389d565f7', 'Citrus shio ramen', [
             'en' => 'Overhead view of a clear noodle broth with egg, sliced meat, vegetables and sesame',
             'de' => 'Draufsicht auf eine klare Nudelsuppe mit Ei, Fleischscheiben, Gemüse und Sesam',
-        ]],
+        ], 'height' => 1500],
         'counter' => ['photo-1552566626-52f8b828add9', 'Sumi dining room', [
             'en' => 'Warm contemporary restaurant dining room with timber tables and an open counter',
             'de' => 'Warmes modernes Restaurant mit Holztischen und einer offenen Theke',
-        ]],
+        ], 'height' => 1000],
         'drinks' => ['photo-1551024709-8f23befc6f87', 'Sumi bar drinks', [
             'en' => 'Citrus drinks with ice and fresh garnish at a softly lit restaurant bar',
             'de' => 'Zitrusgetränke mit Eis und frischer Garnitur an einer sanft beleuchteten Restaurantbar',
-        ]],
+        ], 'height' => 909],
         'fire' => ['photo-1781160327123-dbb1d77f70ae', 'Sumi open kitchen', [
             'en' => 'Restaurant cook working beside stockpots in an open professional kitchen',
             'de' => 'Koch neben Suppentöpfen in einer offenen professionellen Restaurantküche',
-        ]],
+        ], 'height' => 1000],
         'miso' => ['photo-1772217261042-0175d0b2fcb0', 'Charred miso ramen', [
             'en' => 'Rich ramen with pork, noodles, egg, seaweed and aromatic broth',
             'de' => 'Kräftige Ramen mit Schweinefleisch, Nudeln, Ei, Algen und aromatischer Brühe',
-        ]],
+        ], 'height' => 1125],
         'sake' => ['photo-1756260853158-a63f71b4bff6', 'Junmai sake', [
             'en' => 'Black Junmai sake bottle with a clear tasting glass on a dark table',
             'de' => 'Schwarze Flasche Junmai-Sake mit klarem Probierglas auf einem dunklen Tisch',
-        ]],
+        ], 'height' => 2250],
         'sencha' => ['photo-1767840272016-36dc5dd51f79', 'Cold-brew sencha', [
             'en' => 'Clear green tea beside fresh sencha leaves in a glass pot on a wooden counter',
             'de' => 'Klarer grüner Tee neben frischen Sencha-Blättern in einer Glaskanne auf einer Holztheke',
-        ]],
+        ], 'height' => 1000],
         'tofu' => ['photo-1769031240699-e15f4818224a', 'Roasted tofu ramen', [
             'en' => 'Plant-based ramen with crisp tofu, vegetables, seaweed and citrus',
             'de' => 'Pflanzliche Ramen mit knusprigem Tofu, Gemüse, Algen und Zitrusfrüchten',
-        ]],
+        ], 'height' => 1087],
         'plates' => ['photo-1504674900247-0877df9cc836', 'Sumi sharing plates', [
             'en' => 'Colorful small plates arranged for sharing across a restaurant table',
             'de' => 'Farbenfrohe kleine Gerichte zum Teilen auf einem Restauranttisch',
-        ]],
+        ], 'height' => 1000],
         'team' => ['photo-1764408182167-043042cb086e', 'Sumi kitchen team', [
             'en' => 'Two restaurant cooks plating a bowl together at the kitchen pass',
             'de' => 'Zwei Köche richten gemeinsam eine Schale am Küchenpass an',
-        ]],
+        ], 'height' => 1133],
     ];
 
     private string $element;
@@ -488,7 +484,6 @@ SVG;
                 'sumi-logo.svg',
                 'Sumi logo',
                 'Sumi wordmark beside a simple bowl and rising chopsticks',
-                true,
             );
         }
 

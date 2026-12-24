@@ -39,45 +39,41 @@ class GlowDemo extends AbstractDemo
         'winter-skin' => 'Winter skin care: five habits that keep your skin calm, hydrated and glowing from November to March.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the beauty studio demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string, 3?: string}>
-     */
+    /** Curated Unsplash photos used by the beauty studio demo */
     protected const PHOTOS = [
-        'body-brush' => ['photo-1706448703260-2ad13853602c', 'Body treatment', 'Dry-brushing an arm with a natural bristle brush beside gua sha and cupping tools'],
-        'brows' => ['photo-1718720410649-7524fcb0f0a5', 'Brow styling', 'Beautician working on a client\'s brows with a fine brush', 'faces'],
-        'candles' => ['photo-1620733723572-11c53f73a416', 'Candles and diffuser', 'Reed diffuser, rolled white towel and two lit candles on a pale background'],
-        'facial' => ['photo-1552693673-1bf958298935', 'Facial treatment', 'Relaxed woman receiving a facial from gloved hands', 'faces'],
-        'facial-cream' => ['photo-1616394584738-fc6e612e71b9', 'Facial mask', 'Woman with a white facial mask while the therapist holds a bowl of cream', 'faces'],
-        'facial-mask' => ['photo-1570172619644-dfd03ed5d881', 'Clay mask', 'Therapist brushing a clay mask onto a relaxed woman\'s face', 'faces'],
-        'facial-massage' => ['photo-1706795034830-de41aee06afa', 'Facial massage', 'Woman lying on a rolled towel while hands massage her temples', 'faces'],
-        'facial-massage-2' => ['photo-1706795033728-9232ef548a16', 'Face and neck massage', 'Therapist massaging the face of a client lying under a soft towel'],
-        'gift-box' => ['photo-1549465220-1a8b9238cd48', 'Gift box', 'Gift box tied with a gold satin ribbon on a blush background'],
-        'glowing-skin' => ['photo-1581182800629-7d90925ad072', 'Glowing skin', 'Woman with dewy, glowing skin and closed eyes in warm sunlight', 'faces'],
-        'gua-sha' => ['photo-1643379855889-850035817d24', 'Gua sha', 'Woman using rose quartz and jade gua sha stones on her face', 'faces'],
-        'happy-client' => ['photo-1728727267814-792db55ce678', 'Happy client', 'Laughing woman with clear skin touching her cheek', 'faces'],
-        'hot-stones' => ['photo-1600334089648-b0d9d3028eb2', 'Hot stones', 'Row of warm basalt stones along a woman\'s back with white orchids'],
-        'lashes' => ['photo-1674049406467-824ea37c7184', 'Lash extensions', 'Lash artist applying eyelash extensions with tweezers', 'faces'],
-        'makeup' => ['photo-1709477542170-f11ee7d471a0', 'Makeup application', 'Makeup artist applying eyeshadow with a fine brush against a peach background', 'faces'],
-        'makeup-eye' => ['photo-1709477542149-f4e0e21d590b', 'Eye makeup', 'Brush applying shimmering bronze eyeshadow to an eyelid', 'faces'],
-        'manicure' => ['photo-1632345031435-8727f6897d53', 'Manicure', 'Nail artist shaping a client\'s nails with a cuticle tool'],
-        'massage' => ['photo-1544161515-4ab6ce6db874', 'Back massage', 'Therapist warming massage oil in her hands above a relaxed client'],
-        'nails-closeup' => ['photo-1610992015732-2449b76344bc', 'Nude nails', 'Hands with glossy nude-pink almond nails on a fluffy white rug'],
-        'nails-pastel' => ['photo-1607779097040-26e80aa78e66', 'Pastel nails', 'Hand with a lilac, white and silver glitter manicure on a cream knit sweater'],
-        'pedicure' => ['photo-1519415510236-718bdfcd89c8', 'Pedicure', 'Feet soaking in a pedicure bowl with pink and green flowers'],
-        'serum-dropper' => ['photo-1617897903246-719242758050', 'Facial serum', 'Glass dropper bottle of golden serum with eucalyptus and white linen'],
-        'skin-towel' => ['photo-1544717304-a2db4a7b16ee', 'Smooth skin', 'Woman in a white towel touching her chin in profile', 'faces'],
-        'skincare-flatlay' => ['photo-1600428877878-1a0fd85beda8', 'Skincare tools', 'Rose quartz face roller, gua sha stone and a dropper serum bottle on white'],
-        'skincare-products' => ['photo-1597931752949-98c74b5b159f', 'Body lotion', 'Plain white pump bottle on draped taupe linen'],
-        'skincare-texture' => ['photo-1694147185194-f91cd8a50680', 'Skincare textures', 'Swatches of pink gel, cream and clear serum on a beige surface'],
-        'spa-still-life' => ['photo-1540555700478-4be289fbecef', 'Treatment table', 'Rolled towel, pump bottle, tea light and pink tulips on a white table'],
-        'spa-towels' => ['photo-1706795033855-eee02f726868', 'Spa towels', 'Two rolled beige towels with a tea light on a treatment bed'],
-        'team-1' => ['photo-1580489944761-15a19d654956', 'Mila Brandt', 'Portrait of a smiling woman with dark hair in a bun', 'faces'],
-        'team-2' => ['photo-1685688739798-bce206ab6b42', 'Hannah Weiss', 'Portrait of a woman with long brown hair in a white blouse', 'faces'],
-        'team-3' => ['photo-1710196598824-ca4ca5fefae4', 'Zoe Asante', 'Portrait of a smiling woman with hoop earrings', 'faces'],
-        'team-4' => ['photo-1507003211169-0a1dd7228f2d', 'Lukas Petersen', 'Portrait of a smiling man with short dark hair and a beard', 'faces'],
-        'treatment-room' => ['photo-1745327883290-1e9c6447b938', 'Treatment room', 'Bright treatment room with a made-up treatment bed and a warm floor lamp'],
+        'body-brush' => ['photo-1706448703260-2ad13853602c', 'Body treatment', 'Dry-brushing an arm with a natural bristle brush beside gua sha and cupping tools', 'height' => 1000],
+        'brows' => ['photo-1718720410649-7524fcb0f0a5', 'Brow styling', 'Beautician working on a client\'s brows with a fine brush', 'faces', 'height' => 1000],
+        'candles' => ['photo-1620733723572-11c53f73a416', 'Candles and diffuser', 'Reed diffuser, rolled white towel and two lit candles on a pale background', 'height' => 2250],
+        'facial' => ['photo-1552693673-1bf958298935', 'Facial treatment', 'Relaxed woman receiving a facial from gloved hands', 'faces', 'height' => 997],
+        'facial-cream' => ['photo-1616394584738-fc6e612e71b9', 'Facial mask', 'Woman with a white facial mask while the therapist holds a bowl of cream', 'faces', 'height' => 1000],
+        'facial-mask' => ['photo-1570172619644-dfd03ed5d881', 'Clay mask', 'Therapist brushing a clay mask onto a relaxed woman\'s face', 'faces', 'height' => 1000],
+        'facial-massage' => ['photo-1706795034830-de41aee06afa', 'Facial massage', 'Woman lying on a rolled towel while hands massage her temples', 'faces', 'height' => 2250],
+        'facial-massage-2' => ['photo-1706795033728-9232ef548a16', 'Face and neck massage', 'Therapist massaging the face of a client lying under a soft towel', 'height' => 2144],
+        'gift-box' => ['photo-1549465220-1a8b9238cd48', 'Gift box', 'Gift box tied with a gold satin ribbon on a blush background', 'height' => 1037],
+        'glowing-skin' => ['photo-1581182800629-7d90925ad072', 'Glowing skin', 'Woman with dewy, glowing skin and closed eyes in warm sunlight', 'faces', 'height' => 1000],
+        'gua-sha' => ['photo-1643379855889-850035817d24', 'Gua sha', 'Woman using rose quartz and jade gua sha stones on her face', 'faces', 'height' => 2250],
+        'happy-client' => ['photo-1728727267814-792db55ce678', 'Happy client', 'Laughing woman with clear skin touching her cheek', 'faces', 'height' => 1000],
+        'hot-stones' => ['photo-1600334089648-b0d9d3028eb2', 'Hot stones', 'Row of warm basalt stones along a woman\'s back with white orchids', 'height' => 1000],
+        'lashes' => ['photo-1674049406467-824ea37c7184', 'Lash extensions', 'Lash artist applying eyelash extensions with tweezers', 'faces', 'height' => 1000],
+        'makeup' => ['photo-1709477542170-f11ee7d471a0', 'Makeup application', 'Makeup artist applying eyeshadow with a fine brush against a peach background', 'faces', 'height' => 2250],
+        'makeup-eye' => ['photo-1709477542149-f4e0e21d590b', 'Eye makeup', 'Brush applying shimmering bronze eyeshadow to an eyelid', 'faces', 'height' => 2250],
+        'manicure' => ['photo-1632345031435-8727f6897d53', 'Manicure', 'Nail artist shaping a client\'s nails with a cuticle tool', 'height' => 1000],
+        'massage' => ['photo-1544161515-4ab6ce6db874', 'Back massage', 'Therapist warming massage oil in her hands above a relaxed client', 'height' => 1000],
+        'nails-closeup' => ['photo-1610992015732-2449b76344bc', 'Nude nails', 'Hands with glossy nude-pink almond nails on a fluffy white rug', 'height' => 844],
+        'nails-pastel' => ['photo-1607779097040-26e80aa78e66', 'Pastel nails', 'Hand with a lilac, white and silver glitter manicure on a cream knit sweater', 'height' => 1501],
+        'pedicure' => ['photo-1519415510236-718bdfcd89c8', 'Pedicure', 'Feet soaking in a pedicure bowl with pink and green flowers', 'height' => 1001],
+        'serum-dropper' => ['photo-1617897903246-719242758050', 'Facial serum', 'Glass dropper bottle of golden serum with eucalyptus and white linen', 'height' => 2250],
+        'skin-towel' => ['photo-1544717304-a2db4a7b16ee', 'Smooth skin', 'Woman in a white towel touching her chin in profile', 'faces', 'height' => 2247],
+        'skincare-flatlay' => ['photo-1600428877878-1a0fd85beda8', 'Skincare tools', 'Rose quartz face roller, gua sha stone and a dropper serum bottle on white', 'height' => 1000],
+        'skincare-products' => ['photo-1597931752949-98c74b5b159f', 'Body lotion', 'Plain white pump bottle on draped taupe linen', 'height' => 2250],
+        'skincare-texture' => ['photo-1694147185194-f91cd8a50680', 'Skincare textures', 'Swatches of pink gel, cream and clear serum on a beige surface', 'height' => 1000],
+        'spa-still-life' => ['photo-1540555700478-4be289fbecef', 'Treatment table', 'Rolled towel, pump bottle, tea light and pink tulips on a white table', 'height' => 1000],
+        'spa-towels' => ['photo-1706795033855-eee02f726868', 'Spa towels', 'Two rolled beige towels with a tea light on a treatment bed', 'height' => 2253],
+        'team-1' => ['photo-1580489944761-15a19d654956', 'Mila Brandt', 'Portrait of a smiling woman with dark hair in a bun', 'faces', 'height' => 1887],
+        'team-2' => ['photo-1685688739798-bce206ab6b42', 'Hannah Weiss', 'Portrait of a woman with long brown hair in a white blouse', 'faces', 'height' => 1000],
+        'team-3' => ['photo-1710196598824-ca4ca5fefae4', 'Zoe Asante', 'Portrait of a smiling woman with hoop earrings', 'faces', 'height' => 2251],
+        'team-4' => ['photo-1507003211169-0a1dd7228f2d', 'Lukas Petersen', 'Portrait of a smiling man with short dark hair and a beard', 'faces', 'height' => 2250],
+        'treatment-room' => ['photo-1745327883290-1e9c6447b938', 'Treatment room', 'Bright treatment room with a made-up treatment bed and a warm floor lamp', 'height' => 1000],
     ];
 
     private string $element;
@@ -924,7 +920,7 @@ class GlowDemo extends AbstractDemo
      */
     protected function capsule( string $key ) : string
     {
-        return $this->cropped( $key, 800, 1200, true, [400, 800] );
+        return $this->cropped( $key, 800, 1200, [400, 800] );
     }
 
 
@@ -1127,7 +1123,6 @@ class GlowDemo extends AbstractDemo
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Berry line icon: ' . $name,
-            true,
         );
 
         return ['id' => $this->icons[$name], 'type' => 'file'];
@@ -1192,7 +1187,6 @@ SVG;
                 'lumi-beauty-logo.svg',
                 'Lumi Beauty Studio logo',
                 'Four-pointed sparkle with a small second sparkle beside the italic Lumi wordmark',
-                true,
             );
         }
 

@@ -37,31 +37,27 @@ class FlowDemo extends AbstractDemo
         'wiehre-bathroom' => 'A dated bathroom in Freiburg-Wiehre turned into a level-access bathroom with a walk-in shower in fourteen working days.',
     ];
 
-    /**
-     * Curated Unsplash photos used by the plumbing and heating demo.
-     *
-     * @var array<string, array{0: string, 1: string, 2: string}>
-     */
+    /** Curated Unsplash photos used by the plumbing and heating demo */
     protected const PHOTOS = [
-        'bath-new' => ['photo-1584622650111-993a426fbf0a', 'Renovated bathroom', 'Modern bathroom with a glass walk-in shower, wide vanity and large mirror'],
-        'bath-old' => ['photo-1552321554-5fefe8c9ef14', 'Bathroom before the renovation', 'Small dated bathroom with a plain basin and bare white walls'],
-        'basin' => ['photo-1576698483491-8c43f0862543', 'Wash basin', 'Ceramic vessel basin with a brass tap in front of a marble wall'],
-        'boiler' => ['photo-1594233078955-e1f73a02ebb2', 'Old boiler', 'Old copper coloured water heater mounted on a green wall'],
-        'heating-room' => ['photo-1650551182991-b07558247564', 'Heating room', 'Heating pipes with valves, a circulation pump and pressure gauges'],
-        'heat-pump' => ['photo-1776860150305-108ed577d7d4', 'Heat pump', 'Outdoor heat pump unit on a lawn next to a brick house'],
-        'heat-pump-house' => ['photo-1776860155275-eee24bfb1dee', 'House with heat pump', 'Modern white house with a heat pump unit beside the driveway'],
-        'manifold' => ['photo-1650551182956-47efa0f90b64', 'Heating valves', 'Close view of heating valves, a pressure gauge and a pump'],
-        'meter' => ['photo-1658758904121-ee49fc5e205c', 'Gas meter', 'Gas meter below insulated heating and water pipes'],
-        'pipes' => ['photo-1538474705339-e87de81450e8', 'Old pipes', 'Rows of old grey pipes with bends and flanges along a wall'],
-        'plumber' => ['photo-1676210134188-4c05dd172f89', 'Plumber at work', 'Plumber in a red shirt fitting the waste pipe under a sink'],
-        'portrait' => ['photo-1749532125405-70950966b0e5', 'Our plumber', 'Plumber in work trousers repairing the plumbing of a bathroom'],
-        'radiator' => ['photo-1669725341213-7379ff6c90d5', 'Radiator', 'White panel radiator below a window in a bright room'],
-        'shower' => ['photo-1613849925362-38fb4c16ff36', 'Walk-in shower', 'Marble walk-in shower with a rain shower head and black fittings'],
-        'siphon' => ['photo-1676210133055-eab6ef033ce3', 'Fitting a sink', 'Plumber connecting the siphon below a wash basin'],
-        'tap' => ['photo-1521207418485-99c705420785', 'Running water', 'Clear water running from a kitchen tap'],
-        'thermostat' => ['photo-1663602692362-80e4564384c0', 'Room thermostat', 'Hands holding a digital room thermostat showing 19 degrees'],
-        'toilet' => ['photo-1676210134050-6f12c6898395', 'Wall-hung toilet', 'Plumber in red gloves fitting a wall-hung toilet'],
-        'water-heater' => ['photo-1620653713380-7a34b773fef8', 'Water heater', 'Plumber tightening a pipe on a hot water cylinder with pliers'],
+        'bath-new' => ['photo-1584622650111-993a426fbf0a', 'Renovated bathroom', 'Modern bathroom with a glass walk-in shower, wide vanity and large mirror', 'height' => 1000],
+        'bath-old' => ['photo-1552321554-5fefe8c9ef14', 'Bathroom before the renovation', 'Small dated bathroom with a plain basin and bare white walls', 'height' => 2249],
+        'basin' => ['photo-1576698483491-8c43f0862543', 'Wash basin', 'Ceramic vessel basin with a brass tap in front of a marble wall', 'height' => 2501],
+        'boiler' => ['photo-1594233078955-e1f73a02ebb2', 'Old boiler', 'Old copper coloured water heater mounted on a green wall', 'height' => 1875],
+        'heating-room' => ['photo-1650551182991-b07558247564', 'Heating room', 'Heating pipes with valves, a circulation pump and pressure gauges', 'height' => 997],
+        'heat-pump' => ['photo-1776860150305-108ed577d7d4', 'Heat pump', 'Outdoor heat pump unit on a lawn next to a brick house', 'height' => 1000],
+        'heat-pump-house' => ['photo-1776860155275-eee24bfb1dee', 'House with heat pump', 'Modern white house with a heat pump unit beside the driveway', 'height' => 1000],
+        'manifold' => ['photo-1650551182956-47efa0f90b64', 'Heating valves', 'Close view of heating valves, a pressure gauge and a pump', 'height' => 2256],
+        'meter' => ['photo-1658758904121-ee49fc5e205c', 'Gas meter', 'Gas meter below insulated heating and water pipes', 'height' => 997],
+        'pipes' => ['photo-1538474705339-e87de81450e8', 'Old pipes', 'Rows of old grey pipes with bends and flanges along a wall', 'height' => 1000],
+        'plumber' => ['photo-1676210134188-4c05dd172f89', 'Plumber at work', 'Plumber in a red shirt fitting the waste pipe under a sink', 'height' => 1125],
+        'portrait' => ['photo-1749532125405-70950966b0e5', 'Our plumber', 'Plumber in work trousers repairing the plumbing of a bathroom', 'height' => 1000],
+        'radiator' => ['photo-1669725341213-7379ff6c90d5', 'Radiator', 'White panel radiator below a window in a bright room', 'height' => 998],
+        'shower' => ['photo-1613849925362-38fb4c16ff36', 'Walk-in shower', 'Marble walk-in shower with a rain shower head and black fittings', 'height' => 1000],
+        'siphon' => ['photo-1676210133055-eab6ef033ce3', 'Fitting a sink', 'Plumber connecting the siphon below a wash basin', 'height' => 1977],
+        'tap' => ['photo-1521207418485-99c705420785', 'Running water', 'Clear water running from a kitchen tap', 'height' => 1000],
+        'thermostat' => ['photo-1663602692362-80e4564384c0', 'Room thermostat', 'Hands holding a digital room thermostat showing 19 degrees', 'height' => 1125],
+        'toilet' => ['photo-1676210134050-6f12c6898395', 'Wall-hung toilet', 'Plumber in red gloves fitting a wall-hung toilet', 'height' => 1983],
+        'water-heater' => ['photo-1620653713380-7a34b773fef8', 'Water heater', 'Plumber tightening a pipe on a hot water cylinder with pliers', 'height' => 1350],
     ];
 
     private string $element;
@@ -515,7 +511,6 @@ SVG;
                 'brenner-quell-logo.svg',
                 'Brenner & Quell logo',
                 'Water blue rounded square with a white drop and a copper wave beside the Brenner & Quell wordmark',
-                true,
             );
         }
 
