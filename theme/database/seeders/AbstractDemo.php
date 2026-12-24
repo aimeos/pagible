@@ -30,7 +30,7 @@ abstract class AbstractDemo
     /** @var array<string, string> Meta descriptions keyed by page path */
     protected const DESCRIPTIONS = [];
 
-    /** @var array<string, array{0: string, 1: string, 2: array<string, string>|string, 3?: string}> Unsplash photo path, name, description(s) and optional crop position (e.g. "left") keyed by image key */
+    /** @var array<string, array{0: string, 1: string, 2: array<string, string>|string, 3?: string, size?: array{int, int}}> Unsplash photo path, name, description(s) and optional crop position (e.g. "left") keyed by image key */
     protected const PHOTOS = [];
 
     /** @var array<string, string> File IDs of fixed-ratio images keyed by image key and size */
@@ -173,9 +173,10 @@ abstract class AbstractDemo
      * @param string $name File name
      * @param array<string, string>|string $desc Localized image description(s)
      * @param string $lang File and description language
+     * @param array{int, int}|null $size Width and height of the photo if known, only its shape matters
      * @return string File ID
      */
-    protected function image( string $photo, string $name, array|string $desc, string $lang = 'en' ) : string
+    protected function image( string $photo, string $name, array|string $desc, string $lang = 'en', ?array $size = null ) : string
     {
         $key = $photo . ':' . $lang;
 
@@ -191,7 +192,7 @@ abstract class AbstractDemo
                 'path' => $url( 1500 ),
                 'previews' => ['500' => $url( 500 ), '1000' => $url( 1000 )],
                 'description' => is_array( $desc ) ? $desc : [$lang => $desc],
-            ];
+            ] + ( $size ? ['meta' => ['size' => $size]] : [] );
 
             $this->images[$key] = $this->saveFile( $data );
         }
@@ -209,7 +210,7 @@ abstract class AbstractDemo
     protected function img( string $key ) : string
     {
         [$photo, $name, $desc] = static::PHOTOS[$key];
-        return $this->image( $photo, $name, $desc );
+        return $this->image( $photo, $name, $desc, size: static::PHOTOS[$key]['size'] ?? null );
     }
 
 

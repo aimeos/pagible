@@ -95,6 +95,29 @@ class DemoTest extends ThemeTestAbstract
     }
 
 
+    public function testPhotoSize(): void
+    {
+        $demo = new class( '', 'demo' ) extends DefaultDemo {
+            protected const PHOTOS = [
+                'known' => ['photo-1', 'Known', 'Photo with size', 'size' => [1500, 1000]],
+                'unknown' => ['photo-2', 'Unknown', 'Photo without size'],
+            ];
+
+            /** @return array<int, string> */
+            public function photos(): array
+            {
+                return [$this->img( 'known' ), $this->img( 'unknown' )];
+            }
+        };
+
+        [$known, $unknown] = array_map( fn( $id ) => File::findOrFail( $id ), $demo->photos() );
+
+        $this->assertSame( [1500, 1000], $known->meta->size ?? null );
+        $this->assertSame( [1500, 1000], $known->latest->data->meta->size ?? null );
+        $this->assertNull( $unknown->meta->size ?? null );
+    }
+
+
     public function testSeedTheme(): void
     {
         ( new DefaultDemo( 'luxury', 'luxury' ) )->seed();
