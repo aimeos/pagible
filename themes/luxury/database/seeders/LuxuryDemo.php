@@ -755,25 +755,6 @@ SVG;
 
 
     /**
-     * Creates a Luxury demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data
-     * @param array<int, array<string, mixed>> $content
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->file();
-
-        $footer = [
-            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $fileId, $footer );
-    }
-
-
-    /**
      * Builds the Luxury boutique-retreat demo page tree.
      */
     protected function pages() : void
