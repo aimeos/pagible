@@ -293,19 +293,23 @@ abstract class AbstractDemo
      */
     protected function saveFile( array $data, ?File $file = null ) : string
     {
-        $file ??= new File();
-        $file->forceFill( $data + ['editor' => 'demo'] )->save();
+        // the file is stored completely at once, so its version doesn't need to be published afterwards
+        $version = new Version();
+        $version->setUniqueIds();
 
-        $version = $file->versions()->forceCreate( [
+        $file ??= new File();
+        $file->forceFill( $data + ['latest_id' => $version->id, 'editor' => 'demo'] )->save();
+
+        $version->forceFill( [
+            'versionable_id' => $file->id,
+            'versionable_type' => $file->getMorphClass(),
             'lang' => $data['lang'] ?? null,
             'data' => $data,
+            'published' => true,
             'editor' => 'demo',
-        ] );
+        ] )->save();
 
-        $file->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $file->publish( $version );
-
-        return (string) $file->refresh()->id;
+        return (string) $file->id;
     }
 
 
@@ -409,17 +413,17 @@ abstract class AbstractDemo
      */
     protected function publishPage( PageView $page, array $data, array $aux, string $elementId, array $fileIds = [] ) : PageView
     {
-        $version = $page->versions()->forceCreate( [
+        $version = $page->newDraft( [
             'lang' => $page->lang,
             'data' => $data,
             'aux' => $aux,
             'editor' => 'demo',
+        ], [
+            'elements' => array_filter( [$elementId] ),
+            'files' => array_values( array_unique( array_merge( $fileIds, $this->ids( $aux ) ) ) ),
         ] );
+        $version->unreferenced = true; // new pages have no published references
 
-        $version->elements()->attach( array_filter( [$elementId] ) );
-        $version->files()->attach( array_unique( array_merge( $fileIds, $this->ids( $aux ) ) ) );
-        $page->variant->update( ['latest_id' => $version->id] );
-        $page->latest_id = $version->id;
         $page->publish( $version );
 
         return $page;

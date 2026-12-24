@@ -114,6 +114,7 @@ class DemoTest extends ThemeTestAbstract
 
         $this->assertSame( [1500, 1000], $one->meta->size ?? null );
         $this->assertSame( [1500, 1000], $one->latest->data->meta->size ?? null );
+        $this->assertTrue( $one->latest->published );
         $this->assertSame( ['en' => 'First photo'], (array) $one->description );
         $this->assertSame( ['en' => 'Second photo', 'de' => 'Zweites Foto'], (array) $two->description );
         $this->assertSame( [800, 600], $cropped->meta->size ?? null );
