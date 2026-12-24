@@ -26,6 +26,12 @@ class AxisDemo extends AbstractDemo
         'contact' => 'Visit Lenz Halvorsen Architects on Sandtorkai in Hamburg or tell us about your project: we reply within two working days.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'dusk';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Lenz Halvorsen, architects Hamburg, architecture, interior design, renovation';
+
     /** Curated Unsplash photos used by the architecture studio demo */
     protected const PHOTOS = [
         'brick' => ['photo-1448630360428-65456885c650', 'Brick facade', [
@@ -111,7 +117,6 @@ class AxisDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -397,17 +402,6 @@ class AxisDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary architecture image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'dusk' );
-    }
-
-
-    /**
      * Creates the Lenz Halvorsen home page and returns it.
      *
      * @param string $projectsId Pre-assigned ID of the projects page
@@ -573,9 +567,7 @@ class AxisDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" role="img" aria-labelledby="title desc">
   <title id="title">Lenz Halvorsen Architects logo</title>
   <desc id="desc">LENZ HALVORSEN wordmark above a thin rule with a short rust-coloured segment and the word ARCHITECTS</desc>
@@ -587,36 +579,12 @@ class AxisDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'lenz-halvorsen-logo.svg',
-                'Lenz Halvorsen Architects logo',
-                'LENZ HALVORSEN wordmark above a thin rule with a short rust-coloured segment and the word ARCHITECTS',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates an Axis demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Lenz Halvorsen, architects Hamburg, architecture, interior design, renovation' );
+        return $this->svgFile(
+            $svg,
+            'lenz-halvorsen-logo.svg',
+            'Lenz Halvorsen Architects logo',
+            'LENZ HALVORSEN wordmark above a thin rule with a short rust-coloured segment and the word ARCHITECTS',
+        );
     }
 
 

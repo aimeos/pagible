@@ -37,9 +37,6 @@ class ManualDemo extends AbstractDemo
     ];
 
     private string $element;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
@@ -619,14 +616,14 @@ PHP ),
             'zap' => '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -637,9 +634,7 @@ PHP ),
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 166 40" role="img" aria-labelledby="title desc">
   <title id="title">Waypoint logo</title>
   <desc id="desc">Blue rounded square with a white map pin beside the wordmark Waypoint</desc>
@@ -650,11 +645,8 @@ PHP ),
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile( $svg, 'waypoint-logo.svg', 'Waypoint logo',
-                'Blue rounded square with a white map pin beside the wordmark Waypoint' );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile( $svg, 'waypoint-logo.svg', 'Waypoint logo',
+            'Blue rounded square with a white map pin beside the wordmark Waypoint' );
     }
 
 

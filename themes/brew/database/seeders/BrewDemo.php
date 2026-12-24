@@ -37,6 +37,12 @@ class BrewDemo extends AbstractDemo
         'wholesale' => 'Wholesale coffee for cafés, restaurants and offices in Saxony: freshly roasted beans, barista training and equipment support.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'latte-art';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Tamper & Crumb, café Leipzig, coffee roastery, specialty coffee, bakery, breakfast, Plagwitz';
+
     /** Curated Unsplash photos used by the café demo */
     protected const PHOTOS = [
         'avocado-toast' => ['photo-1631311915775-e8f4250a7d4e', 'Avocado on rye', 'Avocado toast on dark rye bread served on a plate', 'height' => 2093],
@@ -81,9 +87,6 @@ class BrewDemo extends AbstractDemo
 
     private string $element;
     private string $journalId;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
@@ -946,17 +949,6 @@ class BrewDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary café image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'latte-art' );
-    }
-
-
-    /**
      * Returns the Tamper & Crumb home page.
      *
      * @return PageView Home page
@@ -1118,14 +1110,14 @@ class BrewDemo extends AbstractDemo
             'wheat' => '<path d="M12 22V8"/><path d="M12 8c-2-1-3-3-2-5 2 1 3 3 2 5z"/><path d="M12 8c2-1 3-3 2-5-2 1-3 3-2 5z"/><path d="M12 13c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 13c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/><path d="M12 18c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"/><path d="M12 18c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#8A4B2A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Roast brown line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -1168,9 +1160,7 @@ class BrewDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
   <title id="title">Tamper &amp; Crumb logo</title>
   <desc id="desc">Round espresso brown badge with a cream coffee bean beside the Tamper &amp; Crumb wordmark</desc>
@@ -1183,15 +1173,12 @@ class BrewDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'tamper-crumb-logo.svg',
-                'Tamper & Crumb logo',
-                'Round espresso brown badge with a cream coffee bean beside the Tamper & Crumb wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'tamper-crumb-logo.svg',
+            'Tamper & Crumb logo',
+            'Round espresso brown badge with a cream coffee bean beside the Tamper & Crumb wordmark',
+        );
     }
 
 
@@ -1213,27 +1200,6 @@ SVG;
             ],
             'button' => 'Open in OpenStreetMap',
         ]];
-    }
-
-
-    /**
-     * Creates a Brew demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Tamper & Crumb, café Leipzig, coffee roastery, specialty coffee, bakery, breakfast, Plagwitz' );
     }
 
 

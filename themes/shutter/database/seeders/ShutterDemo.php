@@ -35,6 +35,12 @@ class ShutterDemo extends AbstractDemo
         'window-light' => 'Window Light: portraits made with a single window, a reflector and enough time for people to forget the camera.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'wanaka';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Noor Halden, photographer, Copenhagen, portrait photography, wedding photography, landscape photography';
+
     /** Curated Unsplash photos used by the photographer portfolio demo */
     protected const PHOTOS = [
         'alps' => ['photo-1506905925346-21bda4d32df4', 'Above the clouds', 'Alpine peaks rising above a sea of clouds at sunset', 'height' => 1000],
@@ -100,7 +106,6 @@ class ShutterDemo extends AbstractDemo
 
     private string $element;
     private string $journalId;
-    private string $logoFile;
     private string $portfolioId;
 
 
@@ -676,17 +681,6 @@ class ShutterDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'wanaka' );
-    }
-
-
-    /**
      * Returns the gallery file references for the given PHOTOS keys.
      *
      * @param array<int, string> $keys PHOTOS keys
@@ -856,9 +850,7 @@ class ShutterDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-labelledby="title desc">
   <title id="title">Noor Halden Photography logo</title>
   <desc id="desc">Red recording dot beside the Noor Halden wordmark with a thin rule and the word photography</desc>
@@ -870,36 +862,12 @@ class ShutterDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'noor-halden-logo.svg',
-                'Noor Halden Photography logo',
-                'Red recording dot beside the Noor Halden wordmark with a thin rule and the word photography',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Shutter demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Noor Halden, photographer, Copenhagen, portrait photography, wedding photography, landscape photography' );
+        return $this->svgFile(
+            $svg,
+            'noor-halden-logo.svg',
+            'Noor Halden Photography logo',
+            'Red recording dot beside the Noor Halden wordmark with a thin rule and the word photography',
+        );
     }
 
 
@@ -991,17 +959,5 @@ SVG;
             'year' => $year,
             'url' => $url,
         ] );
-    }
-
-
-    /**
-     * Creates (once) a 16:9 full width image and returns its file ID.
-     *
-     * @param string $key PHOTOS key
-     * @return string File ID
-     */
-    protected function wide( string $key ) : string
-    {
-        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

@@ -25,6 +25,12 @@ class FeastDemo extends AbstractDemo
         'about' => 'Tafel & Thyme is a family-run event caterer in Munich. Meet the kitchen team, see where our produce comes from and visit our tasting room in Haidhausen.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'table';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Tafel & Thyme, catering Munich, event catering, wedding catering, corporate catering, menus';
+
     /** Curated Unsplash photos used by the catering demo */
     protected const PHOTOS = [
         'buffet' => ['photo-1555244162-803834f70033', 'Buffet service', [
@@ -70,7 +76,6 @@ class FeastDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -396,17 +401,6 @@ class FeastDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary catering image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'table' );
-    }
-
-
-    /**
      * Creates the Tafel & Thyme home page and returns it.
      *
      * @return PageView Home page
@@ -544,9 +538,7 @@ class FeastDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 92" role="img" aria-labelledby="title desc">
   <title id="title">Tafel &amp; Thyme logo</title>
   <desc id="desc">Tafel &amp; Thyme serif wordmark beside a finely drawn serving cloche crowned by two thyme sprigs</desc>
@@ -586,36 +578,12 @@ class FeastDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'tafel-thyme-logo.svg',
-                'Tafel & Thyme logo',
-                'Tafel & Thyme serif wordmark beside a finely drawn serving cloche crowned by two thyme sprigs',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Feast demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Tafel & Thyme, catering Munich, event catering, wedding catering, corporate catering, menus' );
+        return $this->svgFile(
+            $svg,
+            'tafel-thyme-logo.svg',
+            'Tafel & Thyme logo',
+            'Tafel & Thyme serif wordmark beside a finely drawn serving cloche crowned by two thyme sprigs',
+        );
     }
 
 

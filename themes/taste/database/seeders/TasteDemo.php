@@ -25,6 +25,12 @@ class TasteDemo extends AbstractDemo
         'visit' => "Find Sumi at Kastanienallee 48 in Berlin's Prenzlauer Berg, check Tuesday–Sunday opening hours, and send a table or group dining request.",
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'miso';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Sumi, Berlin noodle bar, restaurant, ramen, food, drinks, Japanese kitchen';
+
     /** Curated Unsplash photos used by the restaurant demo */
     protected const PHOTOS = [
         'broth' => ['photo-1731460202531-bf8389d565f7', 'Citrus shio ramen', [
@@ -70,7 +76,6 @@ class TasteDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -308,17 +313,6 @@ class TasteDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary restaurant image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'miso' );
-    }
-
-
-    /**
      * Creates the Sumi home page and returns it.
      *
      * @return PageView Home page
@@ -465,9 +459,7 @@ class TasteDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" role="img" aria-labelledby="title desc">
   <title id="title">Sumi logo</title>
   <desc id="desc">Sumi wordmark beside a simple bowl and rising chopsticks</desc>
@@ -479,36 +471,12 @@ class TasteDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'sumi-logo.svg',
-                'Sumi logo',
-                'Sumi wordmark beside a simple bowl and rising chopsticks',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Taste demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Sumi, Berlin noodle bar, restaurant, ramen, food, drinks, Japanese kitchen' );
+        return $this->svgFile(
+            $svg,
+            'sumi-logo.svg',
+            'Sumi logo',
+            'Sumi wordmark beside a simple bowl and rising chopsticks',
+        );
     }
 
 

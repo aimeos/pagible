@@ -32,6 +32,12 @@ class WanderDemo extends AbstractDemo
         'southwest-road-trip' => 'A campervan road trip through the American Southwest: red rock canyons, desert roads and campfires, with route, costs and camping tips.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'beach';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Far & Wide, travel blog, slow travel, itinerary, travel budget, travel tips';
+
     /** Curated Unsplash photos used by the travel blog demo */
     protected const PHOTOS = [
         'alley' => ['photo-1515859005217-8a1f08870f59', 'Italian alley', 'Narrow alley with colourful houses and a parked scooter in an Italian village', 'height' => 1074],
@@ -79,7 +85,6 @@ class WanderDemo extends AbstractDemo
 
     private string $element;
     private string $journalId;
-    private string $logoFile;
     /** @var array<string, string> */
     private array $videos = [];
 
@@ -479,17 +484,6 @@ class WanderDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'beach' );
-    }
-
-
-    /**
      * Returns the Far & Wide home page.
      *
      * @return PageView Home page
@@ -644,9 +638,7 @@ class WanderDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-labelledby="title desc">
   <title id="title">Far &amp; Wide logo</title>
   <desc id="desc">Map pin at the end of a dotted route beside the Far &amp; Wide wordmark</desc>
@@ -658,15 +650,12 @@ class WanderDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'far-and-wide-logo.svg',
-                'Far & Wide logo',
-                'Map pin at the end of a dotted route beside the Far & Wide wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'far-and-wide-logo.svg',
+            'Far & Wide logo',
+            'Map pin at the end of a dotted route beside the Far & Wide wordmark',
+        );
     }
 
 
@@ -685,27 +674,6 @@ SVG;
                 ['label' => 'Read the journal', 'url' => '/journal'],
             ],
         ]];
-    }
-
-
-    /**
-     * Creates a Wander demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Far & Wide, travel blog, slow travel, itinerary, travel budget, travel tips' );
     }
 
 
@@ -814,17 +782,5 @@ SVG;
         }
 
         return $this->videos[$key];
-    }
-
-
-    /**
-     * Creates (once) a 16:9 full width image and returns its file ID.
-     *
-     * @param string $key PHOTOS key
-     * @return string File ID
-     */
-    protected function wide( string $key ) : string
-    {
-        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

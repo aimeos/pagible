@@ -37,6 +37,12 @@ class FlowDemo extends AbstractDemo
         'wiehre-bathroom' => 'A dated bathroom in Freiburg-Wiehre turned into a level-access bathroom with a walk-in shower in fourteen working days.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'plumber';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Brenner & Quell, plumber Freiburg, heating engineer, heat pump, bathroom, drinking water, gas installation';
+
     /** Curated Unsplash photos used by the plumbing and heating demo */
     protected const PHOTOS = [
         'bath-new' => ['photo-1584622650111-993a426fbf0a', 'Renovated bathroom', 'Modern bathroom with a glass walk-in shower, wide vanity and large mirror', 'height' => 1000],
@@ -61,7 +67,6 @@ class FlowDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
     private string $projectsId;
 
 
@@ -364,17 +369,6 @@ class FlowDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary plumber image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'plumber' );
-    }
-
-
-    /**
      * Creates the Brenner & Quell home page and returns it.
      *
      * @return PageView Home page
@@ -493,9 +487,7 @@ class FlowDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 80" role="img" aria-labelledby="title desc">
   <title id="title">Brenner &amp; Quell logo</title>
   <desc id="desc">Water blue rounded square with a white drop and a copper wave beside the Brenner &amp; Quell wordmark</desc>
@@ -506,15 +498,12 @@ class FlowDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'brenner-quell-logo.svg',
-                'Brenner & Quell logo',
-                'Water blue rounded square with a white drop and a copper wave beside the Brenner & Quell wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'brenner-quell-logo.svg',
+            'Brenner & Quell logo',
+            'Water blue rounded square with a white drop and a copper wave beside the Brenner & Quell wordmark',
+        );
     }
 
 
@@ -575,27 +564,6 @@ SVG;
                     ['title' => 'Clear call-out fee', 'text' => '€89 call-out fee, +50% at night, on Sundays and public holidays. Repairs are priced before we start.'],
                 ]],
         ];
-    }
-
-
-    /**
-     * Creates a Flow demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Brenner & Quell, plumber Freiburg, heating engineer, heat pump, bathroom, drinking water, gas installation' );
     }
 
 

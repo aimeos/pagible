@@ -25,6 +25,12 @@ class BloomDemo extends AbstractDemo
         'visit' => 'Visit Fern & Peony on Bahrenfelder Straße in Hamburg-Ottensen: opening hours, directions and the story behind our flower shop.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'garden';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Fern & Peony, florist Hamburg, flower delivery, bouquets, wedding flowers, house plants';
+
     /** Curated Unsplash photos used by the florist demo */
     protected const PHOTOS = [
         'anthurium' => ['photo-1567748157439-651aca2ff064', 'Anthurium', [
@@ -138,7 +144,6 @@ class BloomDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -418,17 +423,6 @@ class BloomDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary florist image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'garden' );
-    }
-
-
-    /**
      * Creates the Fern & Peony home page and returns it.
      *
      * @return PageView Home page
@@ -586,9 +580,7 @@ class BloomDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" role="img" aria-labelledby="title desc">
   <title id="title">Fern &amp; Peony logo</title>
   <desc id="desc">Fern &amp; Peony serif wordmark beside a round peony bloom with a fern frond</desc>
@@ -606,36 +598,12 @@ class BloomDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'fern-peony-logo.svg',
-                'Fern & Peony logo',
-                'Fern & Peony serif wordmark beside a round peony bloom with a fern frond',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Bloom demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Fern & Peony, florist Hamburg, flower delivery, bouquets, wedding flowers, house plants' );
+        return $this->svgFile(
+            $svg,
+            'fern-peony-logo.svg',
+            'Fern & Peony logo',
+            'Fern & Peony serif wordmark beside a round peony bloom with a fern frond',
+        );
     }
 
 

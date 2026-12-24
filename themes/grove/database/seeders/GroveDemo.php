@@ -38,6 +38,12 @@ class GroveDemo extends AbstractDemo
         'wildlife-garden' => 'Six simple ways to make your garden friendlier for bees, birds and hedgehogs without letting it look untidy.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'hero-garden';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Bramble & Oak, gardener Guildford, landscaper Surrey, garden design, garden maintenance, hedge cutting, patios';
+
     /** Curated Unsplash photos used by the garden demo */
     protected const PHOTOS = [
         'after' => ['photo-1779565145536-ccdf57517151', 'Tidy garden', 'A neat, well-kept garden with a green lawn, a paved path, clipped shrubs, lavender, ornamental grasses and an insect hotel', 'height' => 1000],
@@ -84,9 +90,6 @@ class GroveDemo extends AbstractDemo
 
     private string $element;
     private string $journalId;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
@@ -821,17 +824,6 @@ class GroveDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary garden image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'hero-garden' );
-    }
-
-
-    /**
      * Returns the Bramble & Oak home page.
      *
      * @return PageView Home page
@@ -965,14 +957,14 @@ class GroveDemo extends AbstractDemo
             'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -983,9 +975,7 @@ class GroveDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-labelledby="title desc">
   <title id="title">Bramble &amp; Oak logo</title>
   <desc id="desc">Green circle with a white leaf beside the serif wordmark Bramble &amp; Oak and the word Gardens</desc>
@@ -997,15 +987,12 @@ class GroveDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'bramble-oak-logo.svg',
-                'Bramble & Oak logo',
-                'Green circle with a white leaf beside the serif wordmark Bramble & Oak and the word Gardens',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'bramble-oak-logo.svg',
+            'Bramble & Oak logo',
+            'Green circle with a white leaf beside the serif wordmark Bramble & Oak and the word Gardens',
+        );
     }
 
 
@@ -1027,27 +1014,6 @@ SVG;
             ],
             'button' => 'Open in OpenStreetMap',
         ]];
-    }
-
-
-    /**
-     * Creates a Grove demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Bramble & Oak, gardener Guildford, landscaper Surrey, garden design, garden maintenance, hedge cutting, patios' );
     }
 
 
@@ -1288,17 +1254,5 @@ SVG;
                 'file' => ['id' => $this->cropped( $person[1], 800, 1000 ), 'type' => 'file'],
             ], $people ),
         ]];
-    }
-
-
-    /**
-     * Creates (once) a 16:9 full width hero background image and returns its file ID.
-     *
-     * @param string $key PHOTOS key
-     * @return string File ID
-     */
-    protected function wide( string $key ) : string
-    {
-        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

@@ -32,6 +32,9 @@ class DefaultDemo extends AbstractDemo
         'docs/project-governance' => 'A practical governance guide covering roles, decision records, steering meetings, risks, changes, and project handover.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'hero';
+
     /** Curated Unsplash photos used across the Meridian Works demo */
     protected const PHOTOS = [
         'brief' => ['photo-1450101499163-c8848c66ca85', 'Project brief and decision notes', 'Printed project brief, charts, and handwritten notes arranged for review', 'height' => 1001],
@@ -49,7 +52,6 @@ class DefaultDemo extends AbstractDemo
 
     private string $element;
     private string $guideFile;
-    private string $logoFile;
 
 
     /**
@@ -419,17 +421,6 @@ class DefaultDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary Meridian Works image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'hero' );
-    }
-
-
-    /**
      * Creates a downloadable project brief template and returns its ID.
      *
      * @return string File ID
@@ -592,9 +583,7 @@ class DefaultDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 80" role="img" aria-labelledby="title desc">
   <title id="title">Meridian Works logo</title>
   <desc id="desc">Meridian Works wordmark with an abstract compass and letter M</desc>
@@ -611,15 +600,12 @@ class DefaultDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'meridian-works-logo.svg',
-                'Meridian Works logo',
-                'Meridian Works wordmark with an abstract compass and letter M',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'meridian-works-logo.svg',
+            'Meridian Works logo',
+            'Meridian Works wordmark with an abstract compass and letter M',
+        );
     }
 
 
@@ -657,17 +643,5 @@ SVG;
 
         $this->addDocs( $home )
             ->addBlog( $home, $blogId );
-    }
-
-
-    /**
-     * Creates a fixed 2:1 slideshow image and returns its file ID.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function slideImg( string $key ) : string
-    {
-        return $this->cropped( $key, 1500, 750 );
     }
 }

@@ -37,6 +37,12 @@ class SolarDemo extends AbstractDemo
         'wallboxes' => 'Wallboxes in Regensburg that charge your electric car with surplus solar power, installed and registered with the grid operator.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'installer';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Sonnreich Energie, solar Regensburg, photovoltaics, battery storage, heat pump, wallbox, energy consulting';
+
     /** Curated Unsplash photos used by the solar, battery and heat pump demo */
     protected const PHOTOS = [
         'battery' => ['photo-1780445392417-68b9dccc45f2', 'Battery storage', 'Wall-mounted inverters and battery modules in a utility room', 'height' => 1125],
@@ -67,7 +73,6 @@ class SolarDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
     private string $projectsId;
 
 
@@ -370,17 +375,6 @@ class SolarDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary solar image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'installer' );
-    }
-
-
-    /**
      * Creates the Sonnreich home page and returns it.
      *
      * @return PageView Home page
@@ -497,9 +491,7 @@ class SolarDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
   <title id="title">Sonnreich logo</title>
   <desc id="desc">Leaf green rounded square with a sun yellow sun rising above a white solar module beside the Sonnreich wordmark</desc>
@@ -512,15 +504,12 @@ class SolarDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'sonnreich-logo.svg',
-                'Sonnreich logo',
-                'Leaf green rounded square with a sun yellow sun rising above a white solar module beside the Sonnreich wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'sonnreich-logo.svg',
+            'Sonnreich logo',
+            'Leaf green rounded square with a sun yellow sun rising above a white solar module beside the Sonnreich wordmark',
+        );
     }
 
 
@@ -581,27 +570,6 @@ SVG;
                     ['title' => 'Fault service', 'text' => 'Heat pump and battery faults answered on the same working day.'],
                 ]],
         ];
-    }
-
-
-    /**
-     * Creates a Solar demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Sonnreich Energie, solar Regensburg, photovoltaics, battery storage, heat pump, wallbox, energy consulting' );
     }
 
 

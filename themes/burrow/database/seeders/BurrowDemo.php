@@ -25,6 +25,12 @@ class BurrowDemo extends AbstractDemo
         'visit' => 'Visit Hazel & Hound in Munich-Trudering: our story, the team, opening hours, directions and what to bring for the first stay.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'play';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Hazel & Hound, dog hotel Munich, pet boarding, doggy day care, cat hotel, Hundepension München';
+
     /** Curated Unsplash photos used by the pet lodge demo */
     protected const PHOTOS = [
         'aussie' => ['photo-1587300003388-59208cc962cb', 'Australian shepherd', [
@@ -98,7 +104,6 @@ class BurrowDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -388,17 +393,6 @@ class BurrowDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary pet lodge image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'play' );
-    }
-
-
-    /**
      * Creates the Hazel & Hound home page and returns it.
      *
      * @return PageView Home page
@@ -568,9 +562,7 @@ class BurrowDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" role="img" aria-labelledby="title desc">
   <title id="title">Hazel &amp; Hound logo</title>
   <desc id="desc">Hazel &amp; Hound rounded wordmark beside a paw print on a honey circle</desc>
@@ -588,36 +580,12 @@ class BurrowDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'hazel-hound-logo.svg',
-                'Hazel & Hound logo',
-                'Hazel & Hound rounded wordmark beside a paw print on a honey circle',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Hazel & Hound demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Hazel & Hound, dog hotel Munich, pet boarding, doggy day care, cat hotel, Hundepension München' );
+        return $this->svgFile(
+            $svg,
+            'hazel-hound-logo.svg',
+            'Hazel & Hound logo',
+            'Hazel & Hound rounded wordmark beside a paw print on a honey circle',
+        );
     }
 
 

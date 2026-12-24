@@ -31,6 +31,9 @@ class PaperDemo extends AbstractDemo
         'why-good-tools-grow-quiet' => 'Why the tools we keep are often the ones that recede from view, improve through use, and leave room for judgement.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'desk';
+
     /** Curated Unsplash photos used across the journal demo */
     protected const PHOTOS = [
         'archive' => ['photo-1524995997946-a1c2e315a42f', 'Journal archive', 'Tall library shelves holding an extensive collection of books and journals', 'height' => 1001],
@@ -48,7 +51,6 @@ class PaperDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -552,17 +554,6 @@ class PaperDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary Margin & Matter image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'desk' );
-    }
-
-
-    /**
      * Creates the Margin & Matter home page and returns it.
      *
      * @param string $journalId Journal page ID referenced by listing elements
@@ -649,9 +640,7 @@ class PaperDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 80" role="img" aria-labelledby="title desc">
   <title id="title">Margin &amp; Matter logo</title>
   <desc id="desc">Margin &amp; Matter wordmark with an open-page monogram</desc>
@@ -665,15 +654,12 @@ class PaperDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'margin-and-matter-logo.svg',
-                'Margin & Matter logo',
-                'Margin & Matter wordmark with an open-page monogram',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'margin-and-matter-logo.svg',
+            'Margin & Matter logo',
+            'Margin & Matter wordmark with an open-page monogram',
+        );
     }
 
 
@@ -713,17 +699,5 @@ SVG;
             ->addAbout( $home )
             ->addContribute( $home )
             ->addSubscribe( $home );
-    }
-
-
-    /**
-     * Creates a fixed 2:1 slideshow image and returns its file ID.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function slideImg( string $key ) : string
-    {
-        return $this->cropped( $key, 1500, 750 );
     }
 }

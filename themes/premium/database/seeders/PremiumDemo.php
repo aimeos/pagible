@@ -33,6 +33,9 @@ class PremiumDemo extends AbstractDemo
         'contact' => 'Contact Stillform for product guidance, trade projects, press requests, repairs, partnerships, or general questions.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'home';
+
     /** Curated Unsplash photos used across the Stillform demo */
     protected const PHOTOS = [
         'beam' => ['photo-1507473885765-e6ed057f782c', 'Beam One task light', 'Minimal task light casting a warm pool of light across a quiet workspace', 'height' => 2250],
@@ -52,7 +55,6 @@ class PremiumDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -689,17 +691,6 @@ class PremiumDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary Stillform image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'home' );
-    }
-
-
-    /**
      * Creates the Stillform home page and returns it.
      *
      * @param string $journalId Journal page ID referenced by listing elements
@@ -797,9 +788,7 @@ class PremiumDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 80" role="img" aria-labelledby="title desc">
   <title id="title">Stillform logo</title>
   <desc id="desc">Stillform wordmark with a balanced circular control symbol</desc>
@@ -816,15 +805,12 @@ class PremiumDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'stillform-logo.svg',
-                'Stillform logo',
-                'Stillform wordmark with a balanced circular control symbol',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'stillform-logo.svg',
+            'Stillform logo',
+            'Stillform wordmark with a balanced circular control symbol',
+        );
     }
 
 
@@ -864,17 +850,5 @@ SVG;
             ->addBlog( $home, $journalId )
             ->addDocs( $home )
             ->addContact( $home );
-    }
-
-
-    /**
-     * Creates a fixed 2:1 slideshow image and returns its file ID.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function slideImg( string $key ) : string
-    {
-        return $this->cropped( $key, 1500, 750 );
     }
 }

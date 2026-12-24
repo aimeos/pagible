@@ -34,6 +34,9 @@ class BoldDemo extends AbstractDemo
         'start' => 'Book a first RALLY Training Club session, arrange a studio tour, or ask the coaching team which class and membership suit you.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'athlete';
+
     /** Curated Unsplash photos used across the RALLY demo */
     protected const PHOTOS = [
         'athlete' => ['photo-1517836357463-d25dfeac3438', 'RALLY strength athlete', 'Athlete training with free weights in a focused strength session', 'height' => 1000],
@@ -54,7 +57,6 @@ class BoldDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -786,17 +788,6 @@ class BoldDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary RALLY image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'athlete' );
-    }
-
-
-    /**
      * Creates a fixed 3:4 portrait hero image and returns its file ID.
      *
      * @param string $key Photo key from self::PHOTOS
@@ -920,9 +911,7 @@ class BoldDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225 72" role="img" aria-labelledby="title desc">
   <title id="title">RALLY logo</title>
   <desc id="desc">RALLY wordmark with three forward-moving orange bars</desc>
@@ -933,15 +922,12 @@ class BoldDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'rally-logo.svg',
-                'RALLY logo',
-                'RALLY wordmark with three forward-moving orange bars',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'rally-logo.svg',
+            'RALLY logo',
+            'RALLY wordmark with three forward-moving orange bars',
+        );
     }
 
 
@@ -982,17 +968,5 @@ SVG;
             ->addBlog( $home, $journalId )
             ->addDocs( $home )
             ->addStart( $home );
-    }
-
-
-    /**
-     * Creates a fixed 2:1 slideshow image and returns its file ID.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function slideImg( string $key ) : string
-    {
-        return $this->cropped( $key, 1500, 750 );
     }
 }

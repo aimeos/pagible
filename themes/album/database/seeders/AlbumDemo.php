@@ -33,6 +33,12 @@ class AlbumDemo extends AbstractDemo
         'year-one' => 'Year one: the first twelve months of Ida, a private photo book for grandparents, godparents and friends.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'family';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'family photo books, photo album, private photo book, Albers family';
+
     /** Curated Unsplash photos used by the family photo book demo */
     protected const PHOTOS = [
         'alps' => ['photo-1506905925346-21bda4d32df4', 'Above the clouds', 'Alpine peaks rising above a sea of clouds at sunset', 'height' => 1000],
@@ -64,7 +70,6 @@ class AlbumDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
     private string $notesId;
 
 
@@ -318,17 +323,6 @@ class AlbumDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'family' );
-    }
-
-
-    /**
      * Returns the gallery file references for the given PHOTOS keys.
      *
      * @param array<int, string> $keys PHOTOS keys
@@ -462,9 +456,7 @@ class AlbumDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-labelledby="title desc">
   <title id="title">Albers Family logo</title>
   <desc id="desc">Closed clothbound book with a gold monogram beside the Albers wordmark in italic serif letters</desc>
@@ -477,36 +469,12 @@ class AlbumDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'albers-family-logo.svg',
-                'Albers Family logo',
-                'Closed clothbound book with a gold monogram beside the Albers wordmark in italic serif letters',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Album demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'family photo books, photo album, private photo book, Albers family' );
+        return $this->svgFile(
+            $svg,
+            'albers-family-logo.svg',
+            'Albers Family logo',
+            'Closed clothbound book with a gold monogram beside the Albers wordmark in italic serif letters',
+        );
     }
 
 
@@ -603,17 +571,5 @@ SVG;
     protected function text( string $text ) : array
     {
         return ['layout' => 'text', 'text' => $text];
-    }
-
-
-    /**
-     * Creates (once) a 16:9 full width image and returns its file ID.
-     *
-     * @param string $key PHOTOS key
-     * @return string File ID
-     */
-    protected function wide( string $key ) : string
-    {
-        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

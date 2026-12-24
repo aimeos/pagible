@@ -40,6 +40,12 @@ class TorqueDemo extends AbstractDemo
         'winter-tyres' => 'When to change to winter tyres, how much tread you really need and why storing your tyres at the garage pays off.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'workshop';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Kraft Autoservice, car repair Stuttgart, Autowerkstatt Feuerbach, car service, tyre change, main inspection, used cars';
+
     /** Curated Unsplash photos used by the garage demo */
     protected const PHOTOS = [
         'alloy' => ['photo-1760836395760-9831facb4754', 'Tyre and alloy wheel', 'New tyre mounted on a multi-spoke alloy wheel', 'height' => 2245],
@@ -83,9 +89,6 @@ class TorqueDemo extends AbstractDemo
 
     private string $element;
     private string $tipsId;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
@@ -1022,17 +1025,6 @@ class TorqueDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary workshop image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'workshop' );
-    }
-
-
-    /**
      * Creates (once) a 4:3 image for the slanted hero frames and returns its file ID.
      *
      * @param string $key PHOTOS key
@@ -1167,14 +1159,14 @@ class TorqueDemo extends AbstractDemo
             'wrench' => '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.1L4 16.8 7.2 20l5.2-5.2a4 4 0 0 0 5.1-5.3l-2.5 2.5-2.3-.7-.7-2.3z"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -1185,9 +1177,7 @@ class TorqueDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-labelledby="title desc">
   <title id="title">Kraft Autoservice logo</title>
   <desc id="desc">Red slanted parallelogram with a white K beside the bold uppercase KRAFT wordmark</desc>
@@ -1198,15 +1188,12 @@ class TorqueDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'kraft-autoservice-logo.svg',
-                'Kraft Autoservice logo',
-                'Red slanted parallelogram with a white K beside the bold uppercase KRAFT wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'kraft-autoservice-logo.svg',
+            'Kraft Autoservice logo',
+            'Red slanted parallelogram with a white K beside the bold uppercase KRAFT wordmark',
+        );
     }
 
 
@@ -1228,27 +1215,6 @@ SVG;
             ],
             'button' => 'Open in OpenStreetMap',
         ]];
-    }
-
-
-    /**
-     * Creates a Torque demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Kraft Autoservice, car repair Stuttgart, Autowerkstatt Feuerbach, car service, tyre change, main inspection, used cars' );
     }
 
 

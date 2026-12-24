@@ -39,6 +39,12 @@ class GlowDemo extends AbstractDemo
         'winter-skin' => 'Winter skin care: five habits that keep your skin calm, hydrated and glowing from November to March.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'treatment-room';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Lumi Beauty Studio, beauty salon Hamburg, Kosmetikstudio Eppendorf, facials, gel nails, lash lift, waxing, massage';
+
     /** Curated Unsplash photos used by the beauty studio demo */
     protected const PHOTOS = [
         'body-brush' => ['photo-1706448703260-2ad13853602c', 'Body treatment', 'Dry-brushing an arm with a natural bristle brush beside gua sha and cupping tools', 'height' => 1000],
@@ -78,9 +84,6 @@ class GlowDemo extends AbstractDemo
 
     private string $element;
     private string $journalId;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
@@ -962,17 +965,6 @@ class GlowDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary studio image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'treatment-room' );
-    }
-
-
-    /**
      * Returns the Lumi home page.
      *
      * @return PageView Home page
@@ -1118,14 +1110,14 @@ class GlowDemo extends AbstractDemo
             'tag' => '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#A2456B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Berry line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -1169,9 +1161,7 @@ class GlowDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-labelledby="title desc">
   <title id="title">Lumi Beauty Studio logo</title>
   <desc id="desc">Four-pointed sparkle with a small second sparkle beside the italic Lumi wordmark</desc>
@@ -1182,15 +1172,12 @@ class GlowDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'lumi-beauty-logo.svg',
-                'Lumi Beauty Studio logo',
-                'Four-pointed sparkle with a small second sparkle beside the italic Lumi wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'lumi-beauty-logo.svg',
+            'Lumi Beauty Studio logo',
+            'Four-pointed sparkle with a small second sparkle beside the italic Lumi wordmark',
+        );
     }
 
 
@@ -1212,27 +1199,6 @@ SVG;
             ],
             'button' => 'Open in OpenStreetMap',
         ]];
-    }
-
-
-    /**
-     * Creates a Glow demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Lumi Beauty Studio, beauty salon Hamburg, Kosmetikstudio Eppendorf, facials, gel nails, lash lift, waxing, massage' );
     }
 
 

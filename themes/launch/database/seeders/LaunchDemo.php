@@ -37,6 +37,9 @@ class LaunchDemo extends AbstractDemo
         'welcome' => 'Your Relay plan is active. Here is how to set up your first monitors, alerts and status page.',
     ];
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Relay, uptime monitoring, API monitoring, on-call, incident alerts, status page';
+
     /** Curated Unsplash photos used by the SaaS demo */
     protected const PHOTOS = [
         'dashboard' => ['photo-1551288049-bebda4e38f71', 'Monitoring dashboard', 'A laptop showing dashboards with charts and key metrics', 'height' => 1000],
@@ -58,14 +61,7 @@ class LaunchDemo extends AbstractDemo
     ];
 
     private string $blogId;
-    /** @var array<string, string> */
-    private array $brands = [];
     private string $element;
-    /** @var array<string, string> */
-    private array $icons = [];
-    private string $logoFile;
-    /** @var array<string, string> */
-    private array $shots = [];
 
 
     /**
@@ -903,14 +899,14 @@ class LaunchDemo extends AbstractDemo
             'users' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.5 3.5 5.2"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'White line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -921,9 +917,7 @@ class LaunchDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 40" role="img" aria-labelledby="title desc">
   <title id="title">Relay logo</title>
   <desc id="desc">Indigo to violet rounded square with a white pulse line beside the wordmark Relay</desc>
@@ -934,11 +928,8 @@ class LaunchDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile( $svg, 'relay-logo.svg', 'Relay logo',
-                'Indigo to violet rounded square with a white pulse line beside the wordmark Relay' );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile( $svg, 'relay-logo.svg', 'Relay logo',
+            'Indigo to violet rounded square with a white pulse line beside the wordmark Relay' );
     }
 
 
@@ -966,10 +957,10 @@ SVG;
             $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $width . ' 36" role="img"><title>' . $name . '</title>'
                 . $mark . '<text x="44" y="26" fill="#71717A" font-family="system-ui, -apple-system, \'Segoe UI\', sans-serif" font-size="22" font-weight="700" letter-spacing="-0.5">' . $name . '</text></svg>';
 
-            $this->brands[$name] ??= $this->svgFile( $svg, strtolower( $name ) . '-logo.svg', $name . ' logo',
+            $id = $this->svgFile( $svg, strtolower( $name ) . '-logo.svg', $name . ' logo',
                 'Logo of ' . $name . ': ' . $color . ' symbol beside the wordmark ' . $name );
 
-            $cards[] = ['file' => ['id' => $this->brands[$name], 'type' => 'file']];
+            $cards[] = ['file' => ['id' => $id, 'type' => 'file']];
         }
 
         return ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
@@ -977,27 +968,6 @@ SVG;
             'layout' => 'badges',
             'cards' => $cards,
         ]];
-    }
-
-
-    /**
-     * Creates a Launch demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Relay, uptime monitoring, API monitoring, on-call, incident alerts, status page' );
     }
 
 
@@ -1184,18 +1154,13 @@ SVG;
      */
     protected function shot( string $name ) : string
     {
-        if( !isset( $this->shots[$name] ) )
-        {
-            [$svg, $desc] = match( $name ) {
-                'alerts' => [$this->alertsSvg(), 'Relay incident view with an alert for the checkout API, the escalation steps and the AI summary'],
-                'status' => [$this->statusSvg(), 'Public status page showing all systems operational with 90 day uptime bars per component'],
-                default => [$this->dashboardSvg(), 'Relay dashboard in dark mode with uptime bars, response time chart and a list of monitors'],
-            };
+        [$svg, $desc] = match( $name ) {
+            'alerts' => [$this->alertsSvg(), 'Relay incident view with an alert for the checkout API, the escalation steps and the AI summary'],
+            'status' => [$this->statusSvg(), 'Public status page showing all systems operational with 90 day uptime bars per component'],
+            default => [$this->dashboardSvg(), 'Relay dashboard in dark mode with uptime bars, response time chart and a list of monitors'],
+        };
 
-            $this->shots[$name] = $this->svgFile( $svg, 'relay-' . $name . '.svg', 'Relay ' . $name, $desc );
-        }
-
-        return $this->shots[$name];
+        return $this->svgFile( $svg, 'relay-' . $name . '.svg', 'Relay ' . $name, $desc );
     }
 
 

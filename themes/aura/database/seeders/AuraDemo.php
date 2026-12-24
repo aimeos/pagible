@@ -45,7 +45,6 @@ class AuraDemo extends AbstractDemo
         'wireframes' => ['photo-1541462608143-67571c6738dd', 'UI design desk', 'Desk with printed wireframes, stencils and a pencil', 'height' => 1001],
     ];
 
-    private string $avatar;
     private string $element;
 
 
@@ -147,9 +146,7 @@ MD ),
      */
     protected function avatar() : string
     {
-        if( !isset( $this->avatar ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
   <title id="title">Noa Lindqvist</title>
   <desc id="desc">Violet to pink gradient circle with the white initials NL</desc>
@@ -166,10 +163,7 @@ MD ),
 </svg>
 SVG;
 
-            $this->avatar = $this->svgFile( $svg, 'noa-lindqvist.svg', 'Noa Lindqvist', 'Violet to pink gradient circle with the white initials NL' );
-        }
-
-        return $this->avatar;
+        return $this->svgFile( $svg, 'noa-lindqvist.svg', 'Noa Lindqvist', 'Violet to pink gradient circle with the white initials NL' );
     }
 
 

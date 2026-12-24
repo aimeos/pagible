@@ -33,6 +33,9 @@ class LuxuryDemo extends AbstractDemo
         'reserve' => 'Request an Avelune stay, treatment programme, private retreat, or celebration and receive a considered itinerary from the reservations team.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'home';
+
     /** Curated Unsplash photos used across the Avelune demo */
     protected const PHOTOS = [
         'bath' => ['photo-1600566753086-00f18fb6b3ea', 'Avelune stone bath', 'Quiet stone bathroom with warm natural light and a deep soaking bath', 'height' => 1000],
@@ -53,7 +56,6 @@ class LuxuryDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -680,15 +682,6 @@ class LuxuryDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary Avelune image.
-     */
-    protected function file() : string
-    {
-        return $this->img( 'home' );
-    }
-
-
-    /**
      * Creates the Avelune home page and returns it.
      */
     protected function home( string $journalId ) : PageView
@@ -777,9 +770,7 @@ class LuxuryDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 92" role="img" aria-labelledby="title desc">
   <title id="title">Avelune Retreat logo</title>
   <desc id="desc">Avelune wordmark with a crescent above a fine horizon line</desc>
@@ -792,15 +783,12 @@ class LuxuryDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'avelune-logo.svg',
-                'Avelune Retreat logo',
-                'Avelune wordmark with a gold crescent above a fine horizon line',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'avelune-logo.svg',
+            'Avelune Retreat logo',
+            'Avelune wordmark with a gold crescent above a fine horizon line',
+        );
     }
 
 
@@ -847,14 +835,5 @@ SVG;
     protected function priceImg( string $key ) : string
     {
         return $this->cropped( $key, 1500, 1000 );
-    }
-
-
-    /**
-     * Creates a fixed 2:1 slideshow image and returns its file ID.
-     */
-    protected function slideImg( string $key ) : string
-    {
-        return $this->cropped( $key, 1500, 750 );
     }
 }

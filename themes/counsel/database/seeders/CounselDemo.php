@@ -41,6 +41,12 @@ class CounselDemo extends AbstractDemo
         'will-guide' => 'How to make a valid will in Germany: handwritten or notarial will, joint wills for couples and compulsory portions.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'skyline';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Arndt & Keller, law firm Frankfurt, lawyer Frankfurt, attorney, legal advice, Rechtsanwalt Frankfurt';
+
     /** Curated Unsplash photos used by the law firm demo */
     protected const PHOTOS = [
         'columns' => ['photo-1483600516620-7254872369ae', 'Neoclassical columns', 'Low-angle view up between white fluted stone columns to a coffered ceiling', 'height' => 1000],
@@ -76,9 +82,6 @@ class CounselDemo extends AbstractDemo
 
     private string $element;
     private string $insightsId;
-    /** @var array<string, string> Icon file IDs keyed by name */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
@@ -722,17 +725,6 @@ class CounselDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary firm image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'skyline' );
-    }
-
-
-    /**
      * Returns the Arndt & Keller home page.
      *
      * @return PageView Home page
@@ -870,14 +862,14 @@ class CounselDemo extends AbstractDemo
             'shield' => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7D5F2A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Brass line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -968,9 +960,7 @@ class CounselDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
   <title id="title">Arndt &amp; Keller logo</title>
   <desc id="desc">Navy square with gold initials A and K beside the Arndt &amp; Keller wordmark</desc>
@@ -982,15 +972,12 @@ class CounselDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'arndt-keller-logo.svg',
-                'Arndt & Keller logo',
-                'Navy square with gold initials A and K beside the Arndt & Keller wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'arndt-keller-logo.svg',
+            'Arndt & Keller logo',
+            'Navy square with gold initials A and K beside the Arndt & Keller wordmark',
+        );
     }
 
 
@@ -1012,27 +999,6 @@ SVG;
             ],
             'button' => 'Open in OpenStreetMap',
         ]];
-    }
-
-
-    /**
-     * Creates a Counsel demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Arndt & Keller, law firm Frankfurt, lawyer Frankfurt, attorney, legal advice, Rechtsanwalt Frankfurt' );
     }
 
 

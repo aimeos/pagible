@@ -27,14 +27,20 @@ use Aimeos\Cms\FileStorage;
  */
 abstract class AbstractDemo
 {
+    /** Key of the PHOTOS entry used as default social media image */
+    protected const COVER = '';
+
     /** @var array<string, string> Meta descriptions keyed by page path */
     protected const DESCRIPTIONS = [];
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = '';
 
     /** @var array<string, array{0: string, 1: string, 2: array<string, string>|string, 3?: string, height: int}> Unsplash photo path, name, description(s), optional crop position (e.g. "left") and height at 1500px width keyed by image key */
     protected const PHOTOS = [];
 
-    /** @var array<string, string> File IDs of fixed-ratio images keyed by image key and size */
-    private array $crops = [];
+    /** @var array<string, string> File IDs keyed by image key and size or by the name of the SVG file */
+    private array $files = [];
     private string $videoFile;
     protected string $tenant;
     protected string $theme;
@@ -108,7 +114,7 @@ abstract class AbstractDemo
     {
         $id = $key . ':' . $w . 'x' . $h;
 
-        if( !isset( $this->crops[$id] ) )
+        if( !isset( $this->files[$id] ) )
         {
             [$photo, $name, $desc] = static::PHOTOS[$key];
             $base = 'https://images.unsplash.com/' . $photo;
@@ -130,10 +136,32 @@ abstract class AbstractDemo
                 'meta' => ['size' => [$w, $h]],
             ];
 
-            $this->crops[$id] = $this->saveFile( $data );
+            $this->files[$id] = $this->saveFile( $data );
         }
 
-        return $this->crops[$id];
+        return $this->files[$id];
+    }
+
+
+    /**
+     * Creates (once) the shared footer element and returns its ID.
+     *
+     * @return string Element ID or empty string if the pages have no footer
+     */
+    protected function element() : string
+    {
+        return '';
+    }
+
+
+    /**
+     * Returns the file ID of the default social media image.
+     *
+     * @return string File ID
+     */
+    protected function file() : string
+    {
+        return $this->img( static::COVER );
     }
 
 
@@ -196,6 +224,27 @@ abstract class AbstractDemo
                 'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
             ],
         ];
+    }
+
+
+    /**
+     * Creates and publishes a page with the shared footer, its first image is used in social media.
+     *
+     * @param array<string, mixed> $data Page attributes
+     * @param array<int, array<string, mixed>> $content Content elements
+     * @param PageView $parent Parent page
+     * @return PageView Created page
+     */
+    protected function page( array $data, array $content, PageView $parent ) : PageView
+    {
+        $elementId = $this->element();
+        $fileId = $this->ids( $content )[0] ?? $this->file();
+
+        $footer = [
+            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
+        ];
+
+        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, static::KEYWORDS );
     }
 
 
@@ -330,34 +379,21 @@ abstract class AbstractDemo
         $node = new Page( ['source' => 'en'] );
         $node->save();
 
-        $page = $node->variants()->create( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => $title,
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 5,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
         $data = [
             'lang' => 'en',
             'name' => 'Home',
             'title' => $title,
             'path' => '',
             'tag' => 'root',
-            'domain' => '',
             'theme' => $this->theme,
             'status' => 1,
             'cache' => 5,
         ];
+        $aux = ['config' => $config, 'meta' => $meta, 'content' => $content];
 
-        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
+        $page = $node->variants()->create( $data + $aux + ['editor' => 'demo'] )->view;
+
+        return $this->publishPage( $page, $data + ['domain' => ''], $aux, $elementId, [$fileId] );
     }
 
 
@@ -391,10 +427,26 @@ abstract class AbstractDemo
 
 
     /**
-     * Stores and publishes an SVG demo File.
+     * Creates (once) a cropped image for slideshows and returns its file ID.
+     *
+     * @param string $key Key of the PHOTOS entry
+     * @return string File ID
+     */
+    protected function slideImg( string $key ) : string
+    {
+        return $this->cropped( $key, 1500, 750 );
+    }
+
+
+    /**
+     * Stores and publishes (once) an SVG demo File and returns its file ID.
      */
     protected function svgFile( string $svg, string $filename, string $name, string $desc ) : string
     {
+        if( isset( $this->files[$filename] ) ) {
+            return $this->files[$filename];
+        }
+
         $file = new File();
         $file->setUniqueIds();
         $path = $file->dir() . '/' . $filename;
@@ -403,7 +455,7 @@ abstract class AbstractDemo
             throw new \Aimeos\Cms\Exception( sprintf( 'Unable to store logo "%s"', $path ) );
         }
 
-        return $this->saveFile( [
+        return $this->files[$filename] = $this->saveFile( [
             'mime' => 'image/svg+xml',
             'lang' => 'en',
             'name' => $name,
@@ -436,5 +488,17 @@ abstract class AbstractDemo
         }
 
         return $this->videoFile;
+    }
+
+
+    /**
+     * Creates (once) a wide image for full-width heros and returns its file ID.
+     *
+     * @param string $key Key of the PHOTOS entry
+     * @return string File ID
+     */
+    protected function wide( string $key ) : string
+    {
+        return $this->cropped( $key, 1920, 1080, [960, 1920] );
     }
 }

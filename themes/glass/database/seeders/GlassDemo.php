@@ -26,6 +26,9 @@ class GlassDemo extends AbstractDemo
         'one-revenue-number-for-finance-and-product' => 'Connect finance-approved revenue with product signals so teams can explain changes without creating competing versions of the number.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'data';
+
     /** Curated Unsplash photos used across the Glass demo */
     protected const PHOTOS = [
         'audit' => ['photo-1454165804606-c3d57bc86b40', 'Change audit', 'Workspace with charts and notes for reviewing metric changes', 'height' => 1001],
@@ -47,7 +50,6 @@ class GlassDemo extends AbstractDemo
 
     private string $briefFile;
     private string $element;
-    private string $logoFile;
     private string $videoFile;
 
 
@@ -555,17 +557,6 @@ class GlassDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary shared demo image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'data' );
-    }
-
-
-    /**
      * Creates the home page and returns it.
      *
      * @param string $blogId Blog page ID referenced by listing elements
@@ -715,9 +706,7 @@ class GlassDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" role="img" aria-labelledby="title desc">
   <title id="title">SignalLake logo</title>
   <desc id="desc">SignalLake wordmark with a glassy lake signal symbol</desc>
@@ -752,15 +741,12 @@ class GlassDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'signallake-logo.svg',
-                'SignalLake logo',
-                'SignalLake wordmark with a glassy lake signal symbol',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'signallake-logo.svg',
+            'SignalLake logo',
+            'SignalLake wordmark with a glassy lake signal symbol',
+        );
     }
 
 

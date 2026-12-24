@@ -26,6 +26,12 @@ class DriveDemo extends AbstractDemo
         'visit' => 'Visit the Halden Automobile showroom in Munich-Freimann: opening hours, directions and test drive booking.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'panamera';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Halden Automobile, car dealer Munich, used cars, leasing, financing, car service';
+
     /** Curated Unsplash photos used by the car dealer demo */
     protected const PHOTOS = [
         'amg' => ['photo-1553440569-bcc63803a83d', 'Mercedes-AMG GT', [
@@ -147,7 +153,6 @@ class DriveDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -464,17 +469,6 @@ class DriveDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary car dealer image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'panamera' );
-    }
-
-
-    /**
      * Creates the Halden Automobile home page and returns it.
      *
      * @param string $carsId Pre-assigned ID of the cars page
@@ -645,9 +639,7 @@ class DriveDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" role="img" aria-labelledby="title desc">
   <title id="title">Halden Automobile logo</title>
   <desc id="desc">Slanted H monogram with an orange speed stripe beside the HALDEN wordmark</desc>
@@ -660,36 +652,12 @@ class DriveDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'halden-automobile-logo.svg',
-                'Halden Automobile logo',
-                'Slanted H monogram with an orange speed stripe beside the HALDEN wordmark',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Drive demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Halden Automobile, car dealer Munich, used cars, leasing, financing, car service' );
+        return $this->svgFile(
+            $svg,
+            'halden-automobile-logo.svg',
+            'Halden Automobile logo',
+            'Slanted H monogram with an orange speed stripe beside the HALDEN wordmark',
+        );
     }
 
 

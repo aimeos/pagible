@@ -36,6 +36,9 @@ class NewsDemo extends AbstractDemo
         'subscribe' => 'Read The Ledger online, in the weekend print edition, or through a member briefing with additional dossiers and conversations.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'factory';
+
     /** Curated Unsplash photos used across The Ledger demo */
     protected const PHOTOS = [
         'architecture' => ['photo-1486406146926-c627a92ad1ab', 'A changing city', 'Modern office architecture with a gridded glass facade', 'height' => 1000],
@@ -55,7 +58,6 @@ class NewsDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -307,17 +309,6 @@ class NewsDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary The Ledger image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'factory' );
-    }
-
-
-    /**
      * Creates the The Ledger home page and returns it.
      *
      * @param array<string, string> $sections Section IDs keyed by path
@@ -411,9 +402,7 @@ class NewsDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 96" role="img" aria-labelledby="title desc">
   <title id="title">The Ledger logo</title>
   <desc id="desc">The Ledger serif wordmark with a burgundy edition rule</desc>
@@ -423,15 +412,12 @@ class NewsDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'ledger-logo.svg',
-                'The Ledger logo',
-                'The Ledger serif wordmark with a burgundy edition rule',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'ledger-logo.svg',
+            'The Ledger logo',
+            'The Ledger serif wordmark with a burgundy edition rule',
+        );
     }
 
 

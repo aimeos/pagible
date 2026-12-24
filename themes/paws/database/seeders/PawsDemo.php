@@ -42,6 +42,12 @@ class PawsDemo extends AbstractDemo
         'vaccinations' => 'Check-ups and vaccinations for dogs, cats and rabbits in Hamburg, with a full health check at every visit.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'dog-smile';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Alsterpark Vets, vet Hamburg, veterinary clinic, dog vet, cat vet, pet vaccinations, pet emergency';
+
     /** Curated Unsplash photos used by the veterinary clinic demo */
     protected const PHOTOS = [
         'cat-chin' => ['photo-1513360371669-4adf3dd7dff8', 'Happy cat', 'Cream-coloured cat enjoying a chin scratch', 'height' => 1000],
@@ -76,9 +82,6 @@ class PawsDemo extends AbstractDemo
 
     private string $element;
     private string $guidesId;
-    /** @var array<string, string> Icon file IDs keyed by name */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
@@ -532,17 +535,6 @@ class PawsDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary clinic image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'dog-smile' );
-    }
-
-
-    /**
      * Creates a pet care guide below the guides page.
      *
      * @param PageView $parent Guides page
@@ -771,14 +763,14 @@ class PawsDemo extends AbstractDemo
             'shield' => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#C2412B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Coral line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -789,9 +781,7 @@ class PawsDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
   <title id="title">Alsterpark Vets logo</title>
   <desc id="desc">Coral circle with a white paw print beside the Alsterpark Vets wordmark</desc>
@@ -805,15 +795,12 @@ class PawsDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'alsterpark-logo.svg',
-                'Alsterpark Vets logo',
-                'Coral circle with a white paw print beside the Alsterpark Vets wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'alsterpark-logo.svg',
+            'Alsterpark Vets logo',
+            'Coral circle with a white paw print beside the Alsterpark Vets wordmark',
+        );
     }
 
 
@@ -955,27 +942,6 @@ SVG;
                     ['title' => 'Why are emergency fees higher?', 'text' => 'The German veterinary fee schedule requires higher fees at night, at weekends and on public holidays, together with a fixed emergency service fee.'],
                 ]],
         ];
-    }
-
-
-    /**
-     * Creates a Paws demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Alsterpark Vets, vet Hamburg, veterinary clinic, dog vet, cat vet, pet vaccinations, pet emergency' );
     }
 
 

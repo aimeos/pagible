@@ -36,6 +36,9 @@ class JournalDemo extends AbstractDemo
         'subscribe' => 'Read Kontur online, as a monthly print magazine, or through a member briefing with additional dossiers and conversations.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'city';
+
     /** Curated Unsplash photos used across the Kontur demo */
     protected const PHOTOS = [
         'architecture' => ['photo-1486406146926-c627a92ad1ab', 'A changing city', 'Modern office architecture with a gridded glass facade', 'height' => 1000],
@@ -55,7 +58,6 @@ class JournalDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -307,17 +309,6 @@ class JournalDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary Kontur image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'city' );
-    }
-
-
-    /**
      * Creates the Kontur home page and returns it.
      *
      * @param array<string, string> $sections Section IDs keyed by path
@@ -410,9 +401,7 @@ class JournalDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 96" role="img" aria-labelledby="title desc">
   <title id="title">Kontur logo</title>
   <desc id="desc">Kontur wordmark with a gold accent line</desc>
@@ -423,15 +412,12 @@ class JournalDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'kontur-logo.svg',
-                'Kontur logo',
-                'Kontur wordmark with a gold accent line',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'kontur-logo.svg',
+            'Kontur logo',
+            'Kontur wordmark with a gold accent line',
+        );
     }
 
 

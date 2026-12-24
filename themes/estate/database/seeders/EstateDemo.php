@@ -28,6 +28,9 @@ class EstateDemo extends AbstractDemo
         'news/renovation-as-a-leverage-point' => 'Practical ways to preserve value through targeted upgrades and tenant-ready delivery.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'home';
+
     /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
         'advisory' => ['photo-1450101499163-c8848c66ca85', 'Property advisory documents', 'Advisor annotating documents during a property consultation', 'height' => 1001],
@@ -47,7 +50,6 @@ class EstateDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     protected function addProperties( PageView $home, string $exposesId, string $propertiesId ) : static
@@ -492,12 +494,6 @@ class EstateDemo extends AbstractDemo
     }
 
 
-    protected function file() : string
-    {
-        return $this->img( 'home' );
-    }
-
-
     protected function home( string $exposesId, string $newsId, string $propertiesId ) : PageView
     {
         $elementId = $this->element();
@@ -586,9 +582,7 @@ class EstateDemo extends AbstractDemo
 
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-labelledby="title desc">
   <title id="title">Estate logo</title>
   <desc id="desc">Estate wordmark with a geometric skyline icon</desc>
@@ -611,15 +605,12 @@ class EstateDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'estate-logo.svg',
-                'Estate logo',
-                'Estate portfolio logo',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'estate-logo.svg',
+            'Estate logo',
+            'Estate portfolio logo',
+        );
     }
 
 

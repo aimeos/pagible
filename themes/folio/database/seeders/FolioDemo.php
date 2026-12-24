@@ -43,7 +43,6 @@ class FolioDemo extends AbstractDemo
         'terminal' => ['photo-1629654297299-c8506221ca97', 'Terminal', 'Terminal window with a sudo command on a black background', 'height' => 1125],
     ];
 
-    private string $avatar;
     private string $element;
 
 
@@ -207,9 +206,7 @@ MD ),
      */
     protected function avatar() : string
     {
-        if( !isset( $this->avatar ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
   <title id="title">Lena Hartmann</title>
   <desc id="desc">Green circle with the white initials LH</desc>
@@ -219,10 +216,7 @@ MD ),
 </svg>
 SVG;
 
-            $this->avatar = $this->svgFile( $svg, 'lena-hartmann.svg', 'Lena Hartmann', 'Green circle with the white initials LH' );
-        }
-
-        return $this->avatar;
+        return $this->svgFile( $svg, 'lena-hartmann.svg', 'Lena Hartmann', 'Green circle with the white initials LH' );
     }
 
 

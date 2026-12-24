@@ -42,6 +42,12 @@ class MedicalDemo extends AbstractDemo
         'treatments' => 'Prevention, fillings, crowns, implants, clear aligners, children\'s dentistry, whitening and emergencies at Lindenhof Dental in Freiburg.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'consult';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Lindenhof Dental, dentist Freiburg, dental practice, teeth cleaning, implants, clear aligners, children\'s dentist';
+
     /** Curated Unsplash photos used by the dental practice demo */
     protected const PHOTOS = [
         'aligners' => ['photo-1564420228450-d9a5bc8d6565', 'Clear aligners', 'Hand holding a transparent aligner tray', 'height' => 1071],
@@ -72,9 +78,6 @@ class MedicalDemo extends AbstractDemo
 
     private string $element;
     private string $guidesId;
-    /** @var array<string, string> Icon file IDs keyed by name */
-    private array $icons = [];
-    private string $logoFile;
 
 
     /**
@@ -514,17 +517,6 @@ class MedicalDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary practice image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'consult' );
-    }
-
-
-    /**
      * Creates a patient guide below the guides page.
      *
      * @param PageView $parent Guides page
@@ -621,14 +613,14 @@ class MedicalDemo extends AbstractDemo
             'patient' => '<circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/>',
         ];
 
-        $this->icons[$name] ??= $this->svgFile(
+        $id = $this->svgFile(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0A7782" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $paths[$name] . '</svg>',
             'icon-' . $name . '.svg',
             ucfirst( $name ) . ' icon',
             'Teal line icon: ' . $name,
         );
 
-        return ['id' => $this->icons[$name], 'type' => 'file'];
+        return ['id' => $id, 'type' => 'file'];
     }
 
 
@@ -769,9 +761,7 @@ class MedicalDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
   <title id="title">Lindenhof Dental logo</title>
   <desc id="desc">Teal rounded square with a white tooth and a mint plus beside the Lindenhof wordmark</desc>
@@ -782,15 +772,12 @@ class MedicalDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'lindenhof-logo.svg',
-                'Lindenhof Dental logo',
-                'Teal rounded square with a white tooth and a mint plus beside the Lindenhof wordmark',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'lindenhof-logo.svg',
+            'Lindenhof Dental logo',
+            'Teal rounded square with a white tooth and a mint plus beside the Lindenhof wordmark',
+        );
     }
 
 
@@ -935,27 +922,6 @@ SVG;
                     ['title' => 'Does whitening damage the teeth?', 'text' => 'No. Tested gels under dental supervision don\'t harm the enamel. Your teeth may be sensitive for a few days afterwards.'],
                 ]],
         ];
-    }
-
-
-    /**
-     * Creates a Medical demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Lindenhof Dental, dentist Freiburg, dental practice, teeth cleaning, implants, clear aligners, children\'s dentist' );
     }
 
 

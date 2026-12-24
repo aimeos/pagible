@@ -34,6 +34,12 @@ class SolidDemo extends AbstractDemo
         'services' => 'House extensions, loft conversions, garage conversions, knock-throughs and kitchen and bathroom renovations from one Leeds building team with fixed quotes.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'carpenter';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Courseline, builder Leeds, extension, loft conversion, renovation, general contractor';
+
     /** Curated Unsplash photos used by the builder demo */
     protected const PHOTOS = [
         'attic' => ['photo-1590725140246-20acdee442be', 'Converted loft', 'Bright converted loft with exposed timber beams, a fitted kitchen and roof windows', 'height' => 2250],
@@ -57,7 +63,6 @@ class SolidDemo extends AbstractDemo
 
     private string $element;
     private string $projectsId;
-    private string $logoFile;
 
 
     /**
@@ -390,17 +395,6 @@ class SolidDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary builder image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'carpenter' );
-    }
-
-
-    /**
      * Creates the Courseline home page and returns it.
      *
      * @return PageView Home page
@@ -531,9 +525,7 @@ class SolidDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
   <title id="title">Courseline logo</title>
   <desc id="desc">Yellow square with a roof outline beside the Courseline wordmark</desc>
@@ -544,36 +536,12 @@ class SolidDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'courseline-logo.svg',
-                'Courseline logo',
-                'Yellow square with a roof outline beside the Courseline wordmark',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Solid demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Courseline, builder Leeds, extension, loft conversion, renovation, general contractor' );
+        return $this->svgFile(
+            $svg,
+            'courseline-logo.svg',
+            'Courseline logo',
+            'Yellow square with a roof outline beside the Courseline wordmark',
+        );
     }
 
 

@@ -25,6 +25,12 @@ class StreetDemo extends AbstractDemo
         'stops' => 'Weekly lunch stops and upcoming markets, brewery nights and festivals where the Brasa taco truck parks in Cologne, updated every Monday morning.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'tacos';
+
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Brasa, taco truck, food truck Cologne, street food, catering, tacos, events';
+
     /** Curated Unsplash photos used by the food truck demo */
     protected const PHOTOS = [
         'board' => ['photo-1760322328049-91bb196d41d9', 'Taco board', [
@@ -74,7 +80,6 @@ class StreetDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -300,17 +305,6 @@ class StreetDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary food truck image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'tacos' );
-    }
-
-
-    /**
      * Creates the Brasa home page and returns it.
      *
      * @return PageView Home page
@@ -448,9 +442,7 @@ class StreetDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" role="img" aria-labelledby="title desc">
   <title id="title">Brasa logo</title>
   <desc id="desc">Brasa wordmark beside a small truck with a flame on its roof</desc>
@@ -465,36 +457,12 @@ class StreetDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'brasa-logo.svg',
-                'Brasa logo',
-                'Brasa wordmark beside a small truck with a flame on its roof',
-            );
-        }
-
-        return $this->logoFile;
-    }
-
-
-    /**
-     * Creates a Street demo page below the given parent and returns it.
-     *
-     * @param array<string, mixed> $data Page attributes
-     * @param array<int, array<string, mixed>> $content Content elements
-     * @param PageView $parent Parent page
-     * @return PageView Created page
-     */
-    protected function page( array $data, array $content, PageView $parent ) : PageView
-    {
-        $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
-
-        $footer = [
-            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
-        ];
-
-        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Brasa, taco truck, food truck Cologne, street food, catering, tacos, events' );
+        return $this->svgFile(
+            $svg,
+            'brasa-logo.svg',
+            'Brasa logo',
+            'Brasa wordmark beside a small truck with a flame on its roof',
+        );
     }
 
 

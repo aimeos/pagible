@@ -31,6 +31,9 @@ class StyleDemo extends AbstractDemo
         'visit' => 'Book a private Veyra fitting in Berlin, ask about sizing or alterations, and find boutique hours, delivery details, and contact information.',
     ];
 
+    /** Key of the photo used by default in social media */
+    protected const COVER = 'home';
+
     /** Curated Unsplash photos used across the Veyra demo */
     protected const PHOTOS = [
         'atelier' => ['photo-1718184021018-d2158af6b321', 'Veyra cutting room', 'Tailor measuring and cutting dark cloth by hand on the atelier table', 'height' => 1001],
@@ -52,7 +55,6 @@ class StyleDemo extends AbstractDemo
     ];
 
     private string $element;
-    private string $logoFile;
 
 
     /**
@@ -610,17 +612,6 @@ class StyleDemo extends AbstractDemo
 
 
     /**
-     * Returns the ID of the primary Veyra image.
-     *
-     * @return string File ID
-     */
-    protected function file() : string
-    {
-        return $this->img( 'home' );
-    }
-
-
-    /**
      * Creates the Veyra home page and returns it.
      *
      * @param string $journalId Journal page ID referenced by listing elements
@@ -728,9 +719,7 @@ class StyleDemo extends AbstractDemo
      */
     protected function logoFile() : string
     {
-        if( !isset( $this->logoFile ) )
-        {
-            $svg = <<<'SVG'
+        $svg = <<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 92" role="img" aria-labelledby="title desc">
   <title id="title">Veyra logo</title>
   <desc id="desc">Veyra wordmark with an open V monogram</desc>
@@ -743,15 +732,12 @@ class StyleDemo extends AbstractDemo
 </svg>
 SVG;
 
-            $this->logoFile = $this->svgFile(
-                $svg,
-                'veyra-logo.svg',
-                'Veyra logo',
-                'Veyra wordmark with an open V monogram',
-            );
-        }
-
-        return $this->logoFile;
+        return $this->svgFile(
+            $svg,
+            'veyra-logo.svg',
+            'Veyra logo',
+            'Veyra wordmark with an open V monogram',
+        );
     }
 
 
@@ -815,17 +801,5 @@ SVG;
     protected function priceImg( string $key ) : string
     {
         return $this->cropped( $key, 1500, 1000 );
-    }
-
-
-    /**
-     * Creates a fixed 2:1 slideshow image and returns its file ID.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function slideImg( string $key ) : string
-    {
-        return $this->cropped( $key, 1500, 750 );
     }
 }
