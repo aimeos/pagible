@@ -84,7 +84,7 @@ class PagibleDemo extends AbstractDemo
                 'order' => '_lft',
                 'parent-page' => ['value' => $blogId, 'label' => 'Journal'],
             ]],
-        ], $home, [], $this->meta(
+        ], $home, $this->meta(
             'The PagibleAI journal covers editorial workflows, structured content, Laravel delivery, and responsible AI assistance.',
             'PagibleAI CMS journal, Laravel CMS, structured content, editorial workflow',
             'PagibleAI Journal',
@@ -307,7 +307,7 @@ class PagibleDemo extends AbstractDemo
             ['type' => 'file', 'data' => [
                 'file' => ['id' => $this->guideFile(), 'type' => 'file'],
             ]],
-        ], $home, [$diagram], $this->meta(
+        ], $home, $this->meta(
             'Install PagibleAI CMS, choose packages, define content, configure permissions, and publish from a Laravel application.',
             'PagibleAI documentation, Laravel CMS installation, structured content, CMS API',
             'PagibleAI CMS Documentation',
@@ -611,11 +611,10 @@ HTML,
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page to append to
-     * @param array<int, string> $fileIds Additional file IDs to attach
      * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
      * @return PageView Created page
      */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent, array $meta = [] ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -625,7 +624,7 @@ HTML,
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'PagibleAI CMS, Laravel CMS, structured content, publishing', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'PagibleAI CMS, Laravel CMS, structured content, publishing', $meta );
     }
 
 

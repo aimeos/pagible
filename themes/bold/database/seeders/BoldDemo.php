@@ -886,11 +886,10 @@ SVG;
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page
-     * @param array<int, string> $fileIds Additional file IDs to attach
      * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
      * @return PageView Created page
      */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent, array $meta = [] ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -899,7 +898,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training', $meta );
     }
 
 

@@ -122,7 +122,7 @@ MD ),
         {
             $fileId = $this->img( $photo );
             $article = $this->article( $data['title'], $intro, $fileId );
-            $post = $this->page( $data + ['type' => 'blog'], array_merge( [$article], $content ), $writing, [$fileId] );
+            $post = $this->page( $data + ['type' => 'blog'], array_merge( [$article], $content ), $writing );
 
             $post->variant->forceFill( ['created_at' => $date] )->saveQuietly();
         }
@@ -324,10 +324,9 @@ SVG;
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page
-     * @param array<int, string> $fileIds Additional file IDs
      * @return PageView Created page
      */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
         $footer = [
@@ -335,7 +334,7 @@ SVG;
         ];
 
         return $this->savePage( $data, $content, $parent,
-            $this->avatar(), $footer, 'Noa Lindqvist, design engineer, portfolio, design, CSS', $fileIds );
+            $this->avatar(), $footer, 'Noa Lindqvist, design engineer, portfolio, design, CSS' );
     }
 
 

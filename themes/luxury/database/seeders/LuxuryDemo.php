@@ -757,10 +757,9 @@ SVG;
      *
      * @param array<string, mixed> $data
      * @param array<int, array<string, mixed>> $content
-     * @param array<int, string> $fileIds
      * @param array<string, array<string, mixed>|object> $meta
      */
-    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent, array $meta = [] ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -769,7 +768,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, spa, island dining', $fileIds, $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, spa, island dining', $meta );
     }
 
 

@@ -179,33 +179,6 @@ abstract class AbstractDemo
 
 
     /**
-     * Returns the file IDs referenced by file objects in the given value.
-     *
-     * @param mixed $value Value to scan recursively
-     * @return array<int, string> File IDs
-     */
-    protected function ids( mixed $value ) : array
-    {
-        $ids = [];
-
-        if( is_array( $value ) )
-        {
-            if( ( $value['type'] ?? null ) === 'file' && is_string( $value['id'] ?? null )
-                && !isset( $value['data'] ) && !isset( $value['group'] )
-            ) {
-                $ids[] = $value['id'];
-            }
-
-            foreach( $value as $item ) {
-                $ids = array_merge( $ids, $this->ids( $item ) );
-            }
-        }
-
-        return $ids;
-    }
-
-
-    /**
      * Creates (once) an uncropped demo image from the PHOTOS entry and returns its file ID.
      *
      * @param string $key Key of the PHOTOS entry
@@ -277,7 +250,7 @@ abstract class AbstractDemo
     protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
-        $fileId = $this->ids( $content )[0] ?? $this->file();
+        $fileId = Validation::files( $content )[0] ?? $this->file();
 
         $footer = [
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
@@ -361,12 +334,11 @@ abstract class AbstractDemo
      * @param string $fileId Default social media file ID
      * @param array<int, array<string, mixed>> $footer Footer content elements
      * @param string $keywords Meta keywords
-     * @param array<int, string> $fileIds Additional file IDs to attach
      * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
      * @return PageView Created page
      */
     protected function savePage( array $data, array $content, PageView $parent, string $fileId,
-        array $footer, string $keywords, array $fileIds = [], array $meta = [] ) : PageView
+        array $footer, string $keywords, array $meta = [] ) : PageView
     {
         $data += ['lang' => 'en', 'type' => 'page', 'status' => 1];
         $description = static::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
@@ -391,7 +363,7 @@ abstract class AbstractDemo
             'theme' => $this->theme,
         ];
 
-        return $this->publishPage( $page, $data, ['meta' => $meta, 'content' => $content], [$fileId, ...$fileIds] );
+        return $this->publishPage( $page, $data, ['meta' => $meta, 'content' => $content] );
     }
 
 
@@ -426,7 +398,7 @@ abstract class AbstractDemo
 
         $page = $node->variants()->create( $data + $aux + ['editor' => 'demo'] )->view;
 
-        return $this->publishPage( $page, $data + ['domain' => ''], $aux, [$fileId] );
+        return $this->publishPage( $page, $data + ['domain' => ''], $aux );
     }
 
 
@@ -436,10 +408,9 @@ abstract class AbstractDemo
      * @param PageView $page Created page
      * @param array<string, mixed> $data Version data
      * @param array<string, mixed> $aux Config, meta and content of the version
-     * @param array<int, string> $fileIds File IDs referenced besides the ones in the config, meta and content
      * @return PageView Published page
      */
-    protected function publishPage( PageView $page, array $data, array $aux, array $fileIds = [] ) : PageView
+    protected function publishPage( PageView $page, array $data, array $aux ) : PageView
     {
         $version = $page->newDraft( [
             'lang' => $page->lang,
@@ -448,7 +419,7 @@ abstract class AbstractDemo
             'editor' => 'demo',
         ], [
             'elements' => array_values( array_unique( array_filter( array_column( $aux['content'], 'refid' ) ) ) ),
-            'files' => array_values( array_unique( array_merge( $fileIds, $this->ids( $aux ) ) ) ),
+            'files' => Validation::files( [$aux['config'] ?? [], $aux['meta'], array_column( $aux['content'], 'data' )] ),
         ] );
         $version->unreferenced = true; // new pages have no published references
 
