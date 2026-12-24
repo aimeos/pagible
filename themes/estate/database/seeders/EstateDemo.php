@@ -550,7 +550,7 @@ class EstateDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Estate | Properties and Real Estate News', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Estate | Properties and Real Estate News', $config, $meta, $content );
     }
 
 
@@ -591,16 +591,15 @@ SVG;
     /**
      * @param array<string, mixed> $data
      * @param list<array<string, mixed>> $content
-     * @param array<string, mixed> $meta
      */
-    protected function page( array $data, array $content, PageView $parent, array $meta = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
 
         $footer = empty( $data['to'] ) ? [['type' => 'reference', 'refid' => $elementId, 'group' => 'footer']] : [];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Estate Group, real estate, buy, rent, sell, commercial', $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Estate Group, real estate, buy, rent, sell, commercial' );
     }
 
 

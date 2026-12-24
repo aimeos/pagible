@@ -444,7 +444,7 @@ class SolarDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Sonnreich Energie | Solar, Batteries and Heat Pumps in Regensburg', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Sonnreich Energie | Solar, Batteries and Heat Pumps in Regensburg', $config, $meta, $content );
     }
 
 

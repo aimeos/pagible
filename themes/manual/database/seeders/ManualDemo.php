@@ -576,7 +576,7 @@ PHP ),
             $fileId,
         );
 
-        return $this->saveRoot( 'Waypoint | Audit Logs for Laravel', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Waypoint | Audit Logs for Laravel', $config, $meta, $content );
     }
 
 

@@ -380,7 +380,7 @@ class AlbumDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Albers Family Photo Books | Moments Worth Binding', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Albers Family Photo Books | Moments Worth Binding', $config, $meta, $content );
     }
 
 

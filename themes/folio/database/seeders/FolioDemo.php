@@ -329,7 +329,7 @@ SVG;
             $fileId,
         );
 
-        return $this->saveRoot( 'Lena Hartmann | Backend Engineer and Writer', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Lena Hartmann | Backend Engineer and Writer', $config, $meta, $content );
     }
 
 

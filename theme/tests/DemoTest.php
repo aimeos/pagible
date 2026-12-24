@@ -95,7 +95,7 @@ class DemoTest extends ThemeTestAbstract
     }
 
 
-    public function testPhotoSize(): void
+    public function testPhotos(): void
     {
         $demo = new class( '', 'demo' ) extends DefaultDemo {
             protected const PHOTOS = [

@@ -721,7 +721,7 @@ class LuxuryDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Avelune Retreat | Boutique Hotel and Wellness in Mallorca', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Avelune Retreat | Boutique Hotel and Wellness in Mallorca', $config, $meta, $content );
     }
 
 
@@ -757,9 +757,8 @@ SVG;
      *
      * @param array<string, mixed> $data
      * @param array<int, array<string, mixed>> $content
-     * @param array<string, array<string, mixed>|object> $meta
      */
-    protected function page( array $data, array $content, PageView $parent, array $meta = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -768,7 +767,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, spa, island dining', $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, spa, island dining' );
     }
 
 

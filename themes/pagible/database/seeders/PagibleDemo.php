@@ -71,6 +71,13 @@ class PagibleDemo extends AbstractDemo
             'path' => 'blog',
             'tag' => 'blog',
             'type' => 'blog',
+            'meta' => $this->meta(
+                'The PagibleAI journal covers editorial workflows, structured content, Laravel delivery, and responsible AI assistance.',
+                'PagibleAI CMS journal, Laravel CMS, structured content, editorial workflow',
+                'PagibleAI Journal',
+                'Working notes for editors and developers who share responsibility for a website.',
+                $cover,
+            ),
         ], [
             ['type' => 'hero', 'data' => [
                 'title' => 'Notes on running a modern content stack',
@@ -84,13 +91,7 @@ class PagibleDemo extends AbstractDemo
                 'order' => '_lft',
                 'parent-page' => ['value' => $blogId, 'label' => 'Journal'],
             ]],
-        ], $home, $this->meta(
-            'The PagibleAI journal covers editorial workflows, structured content, Laravel delivery, and responsible AI assistance.',
-            'PagibleAI CMS journal, Laravel CMS, structured content, editorial workflow',
-            'PagibleAI Journal',
-            'Working notes for editors and developers who share responsibility for a website.',
-            $cover,
-        ) );
+        ], $home );
 
         $this->page( [
             'name' => 'Drafts must never replace live pages',
@@ -257,6 +258,13 @@ class PagibleDemo extends AbstractDemo
             'title' => 'PagibleAI CMS Documentation',
             'path' => 'docs',
             'type' => 'docs',
+            'meta' => $this->meta(
+                'Install PagibleAI CMS, choose packages, define content, configure permissions, and publish from a Laravel application.',
+                'PagibleAI documentation, Laravel CMS installation, structured content, CMS API',
+                'PagibleAI CMS Documentation',
+                'Installation and working examples for editors and Laravel developers.',
+                $diagram,
+            ),
         ], [
             ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
@@ -307,13 +315,7 @@ class PagibleDemo extends AbstractDemo
             ['type' => 'file', 'data' => [
                 'file' => ['id' => $this->guideFile(), 'type' => 'file'],
             ]],
-        ], $home, $this->meta(
-            'Install PagibleAI CMS, choose packages, define content, configure permissions, and publish from a Laravel application.',
-            'PagibleAI documentation, Laravel CMS installation, structured content, CMS API',
-            'PagibleAI CMS Documentation',
-            'Installation and working examples for editors and Laravel developers.',
-            $diagram,
-        ) );
+        ], $home );
 
         $this->page( [
             'name' => 'Build a content element',
@@ -583,7 +585,7 @@ HTML,
             $fileId,
         );
 
-        return $this->saveRoot( 'PagibleAI CMS for Laravel', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'PagibleAI CMS for Laravel', $config, $meta, $content );
     }
 
 
@@ -611,10 +613,9 @@ HTML,
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page to append to
-     * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
      * @return PageView Created page
      */
-    protected function page( array $data, array $content, PageView $parent, array $meta = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -624,7 +625,7 @@ HTML,
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'PagibleAI CMS, Laravel CMS, structured content, publishing', $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'PagibleAI CMS, Laravel CMS, structured content, publishing' );
     }
 
 

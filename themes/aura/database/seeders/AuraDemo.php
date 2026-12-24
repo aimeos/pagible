@@ -314,7 +314,7 @@ SVG;
             $fileId,
         );
 
-        return $this->saveRoot( 'Noa Lindqvist | Design Engineer', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Noa Lindqvist | Design Engineer', $config, $meta, $content );
     }
 
 

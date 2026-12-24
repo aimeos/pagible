@@ -559,7 +559,7 @@ class WanderDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Far & Wide | Slow Travel Blog by Lena & Jonas', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Far & Wide | Slow Travel Blog by Lena & Jonas', $config, $meta, $content );
     }
 
 

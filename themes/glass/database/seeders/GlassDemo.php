@@ -69,6 +69,13 @@ class GlassDemo extends AbstractDemo
             'path' => 'blog',
             'tag' => 'blog',
             'type' => 'blog',
+            'meta' => $this->meta(
+                'Articles from SignalLake on metric governance, data freshness, analytics operations, and shared revenue reporting.',
+                'analytics cloud blog, metric governance, data freshness, revenue analytics',
+                'Field Notes',
+                'Practical writing for teams that depend on shared business metrics.',
+                $cover,
+            ),
         ], [
             ['type' => 'hero', 'data' => [
                 'title' => 'Field Notes',
@@ -82,13 +89,7 @@ class GlassDemo extends AbstractDemo
                 'order' => '_lft',
                 'parent-page' => ['value' => $blogId, 'label' => 'Field Notes'],
             ]],
-        ], $home, $this->meta(
-            'Articles from SignalLake on metric governance, data freshness, analytics operations, and shared revenue reporting.',
-            'analytics cloud blog, metric governance, data freshness, revenue analytics',
-            'Field Notes',
-            'Practical writing for teams that depend on shared business metrics.',
-            $cover,
-        ) );
+        ], $home );
 
         $this->page( [
             'name' => 'Why weekly dashboards lose trust',
@@ -267,6 +268,13 @@ class GlassDemo extends AbstractDemo
             'title' => 'SignalLake Documentation',
             'path' => 'docs',
             'type' => 'docs',
+            'meta' => $this->meta(
+                'SignalLake documentation for workspaces, sources, metrics, dashboards, access rules, and publishing workflows.',
+                'SignalLake documentation, analytics API, metric definitions, cloud analytics docs',
+                'SignalLake Documentation',
+                'Set up a workspace, connect sources, define governed metrics, and publish dashboards.',
+                $diagram,
+            ),
         ], [
             ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
@@ -353,19 +361,20 @@ class GlassDemo extends AbstractDemo
             ['type' => 'file', 'data' => [
                 'file' => ['id' => $this->briefFile(), 'type' => 'file'],
             ]],
-        ], $home, $this->meta(
-            'SignalLake documentation for workspaces, sources, metrics, dashboards, access rules, and publishing workflows.',
-            'SignalLake documentation, analytics API, metric definitions, cloud analytics docs',
-            'SignalLake Documentation',
-            'Set up a workspace, connect sources, define governed metrics, and publish dashboards.',
-            $diagram,
-        ) );
+        ], $home );
 
         $this->page( [
             'name' => 'Metric contract example',
             'title' => 'Metric Contract Example | SignalLake',
             'path' => 'docs/metric-contract-example',
             'type' => 'docs',
+            'meta' => $this->meta(
+                'A concrete SignalLake metric contract example covering owner, source, grain, freshness, and approval state.',
+                'metric contract example, analytics governance, SignalLake docs',
+                'Metric Contract Example | SignalLake',
+                'Use one record to keep a metric definition, owner, source, grain, freshness, and approval state together.',
+                $this->img( 'contract' ),
+            ),
         ], [
             ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
@@ -400,19 +409,20 @@ class GlassDemo extends AbstractDemo
                 'ratio' => '1-2',
                 'text' => "### Review before publishing\n\nBefore a contract becomes active, SignalLake checks that the owner, source, grain, and freshness policy are present. The approval state then follows the metric into every dashboard that uses it.\n\nIf the contract changes later, readers see the active version beside the metric. That makes definition updates visible without turning every dashboard into a change log.",
             ]],
-        ], $docs, $this->meta(
-            'A concrete SignalLake metric contract example covering owner, source, grain, freshness, and approval state.',
-            'metric contract example, analytics governance, SignalLake docs',
-            'Metric Contract Example | SignalLake',
-            'Use one record to keep a metric definition, owner, source, grain, freshness, and approval state together.',
-            $this->img( 'contract' ),
-        ) );
+        ], $docs );
 
         $this->page( [
             'name' => 'Dashboard publish example',
             'title' => 'Dashboard Publish Example | SignalLake',
             'path' => 'docs/dashboard-publish-example',
             'type' => 'docs',
+            'meta' => $this->meta(
+                'A SignalLake dashboard publishing example for sharing governed metrics with an executive review audience.',
+                'dashboard publishing example, governed dashboard, SignalLake docs',
+                'Dashboard Publish Example | SignalLake',
+                'Publish a stable review dashboard while keeping metrics connected to governed live data.',
+                $this->img( 'control' ),
+            ),
         ], [
             ['type' => 'toc', 'data' => [
                 'title' => 'On this page',
@@ -447,13 +457,7 @@ class GlassDemo extends AbstractDemo
                 'ratio' => '1-2',
                 'text' => "### Publish the view, not a copy\n\nA published dashboard still reads from the approved metric set. If a source becomes stale or a definition changes, SignalLake marks the issue on the review page instead of hiding it in an exported deck.\n\nThat distinction matters during weekly reviews. The audience gets a stable page, while editors keep the ability to prepare the next review cycle without overwriting the current one.",
             ]],
-        ], $docs, $this->meta(
-            'A SignalLake dashboard publishing example for sharing governed metrics with an executive review audience.',
-            'dashboard publishing example, governed dashboard, SignalLake docs',
-            'Dashboard Publish Example | SignalLake',
-            'Publish a stable review dashboard while keeping metrics connected to governed live data.',
-            $this->img( 'control' ),
-        ) );
+        ], $docs );
     }
 
 
@@ -652,7 +656,7 @@ class GlassDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'SignalLake Analytics Cloud', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'SignalLake Analytics Cloud', $config, $meta, $content );
     }
 
 
@@ -713,10 +717,9 @@ SVG;
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
      * @param PageView $parent Parent page to append to
-     * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
      * @return PageView Created page
      */
-    protected function page( array $data, array $content, PageView $parent, array $meta = [] ) : PageView
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -726,7 +729,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'SignalLake, analytics cloud, governed metrics, business intelligence', $meta );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'SignalLake, analytics cloud, governed metrics, business intelligence' );
     }
 
 

@@ -752,7 +752,7 @@ class ShutterDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Noor Halden | Portrait, Wedding & Landscape Photographer in Copenhagen', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Noor Halden | Portrait, Wedding & Landscape Photographer in Copenhagen', $config, $meta, $content );
     }
 
 

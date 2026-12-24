@@ -840,7 +840,7 @@ class FadeDemo extends AbstractDemo
             $fileId,
         );
 
-        return $this->saveRoot( 'Kingsley Barber Co. | Barbershop in Cologne-Ehrenfeld', $config, $meta, $content, $fileId );
+        return $this->saveRoot( 'Kingsley Barber Co. | Barbershop in Cologne-Ehrenfeld', $config, $meta, $content );
     }
 
 

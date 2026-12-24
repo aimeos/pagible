@@ -334,16 +334,15 @@ abstract class AbstractDemo
      * @param string $fileId Default social media file ID
      * @param array<int, array<string, mixed>> $footer Footer content elements
      * @param string $keywords Meta keywords
-     * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
      * @return PageView Created page
      */
     protected function savePage( array $data, array $content, PageView $parent, string $fileId,
-        array $footer, string $keywords, array $meta = [] ) : PageView
+        array $footer, string $keywords ) : PageView
     {
         $data += ['lang' => 'en', 'type' => 'page', 'status' => 1];
         $description = static::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
 
-        $meta = $data['meta'] ?? $meta ?: $this->meta( $description, $keywords, $data['title'] ?? '', $description, $fileId );
+        $meta = $data['meta'] ?? $this->meta( $description, $keywords, $data['title'] ?? '', $description, $fileId );
 
         $content = $this->elements( array_merge( $content, $footer ) );
 
@@ -351,19 +350,7 @@ abstract class AbstractDemo
         $node->id = $data['id'] ?? null; // pages referenced before they exist
         $node->appendToNode( Page::findOrFail( $parent->id ) )->save();
 
-        $page = $node->variants()->create( array_diff_key( $data, ['id' => 1] ) + [
-            'theme' => $this->theme,
-            'editor' => 'demo',
-            'meta' => $meta,
-            'content' => $content,
-        ] )->view;
-
-        $data = array_diff_key( $data, ['content' => 1, 'meta' => 1, 'id' => 1] ) + [
-            'domain' => '',
-            'theme' => $this->theme,
-        ];
-
-        return $this->publishPage( $page, $data, ['meta' => $meta, 'content' => $content] );
+        return $this->publishPage( $node, array_diff_key( $data, ['id' => 1, 'meta' => 1] ), ['meta' => $meta, 'content' => $content] );
     }
 
 
@@ -374,12 +361,10 @@ abstract class AbstractDemo
      * @param array<string, mixed> $config Config entries keyed by type
      * @param array<string, mixed> $meta Meta entries keyed by type
      * @param array<int, array<string, mixed>> $content Content elements
-     * @param string $fileId Default file ID
      * @param int $cache Cache time in minutes
      * @return PageView Root page
      */
-    protected function saveRoot( string $title, array $config, array $meta, array $content, string $fileId,
-        int $cache = 5 ) : PageView
+    protected function saveRoot( string $title, array $config, array $meta, array $content, int $cache = 5 ) : PageView
     {
         $node = new Page( ['source' => 'en'] );
         $node->save();
@@ -390,31 +375,31 @@ abstract class AbstractDemo
             'title' => $title,
             'path' => '',
             'tag' => 'root',
-            'theme' => $this->theme,
             'status' => 1,
             'cache' => $cache,
         ];
         $aux = ['config' => $config, 'meta' => $meta, 'content' => $this->elements( $content )];
 
-        $page = $node->variants()->create( $data + $aux + ['editor' => 'demo'] )->view;
-
-        return $this->publishPage( $page, $data + ['domain' => ''], $aux );
+        return $this->publishPage( $node, $data, $aux );
     }
 
 
     /**
-     * Creates the initial version of a demo page including its references and publishes it.
+     * Stores the language variant and version of a demo page including its references and publishes it.
      *
-     * @param PageView $page Created page
-     * @param array<string, mixed> $data Version data
-     * @param array<string, mixed> $aux Config, meta and content of the version
+     * @param Page $node Saved page node
+     * @param array<string, mixed> $data Page attributes
+     * @param array<string, mixed> $aux Config, meta and content of the page
      * @return PageView Published page
      */
-    protected function publishPage( PageView $page, array $data, array $aux ) : PageView
+    protected function publishPage( Page $node, array $data, array $aux ) : PageView
     {
+        $data += ['theme' => $this->theme];
+        $page = $node->variants()->create( $data + $aux + ['editor' => 'demo'] )->view;
+
         $version = $page->newDraft( [
             'lang' => $page->lang,
-            'data' => $data,
+            'data' => $data + ['domain' => ''],
             'aux' => $aux,
             'editor' => 'demo',
         ], [
