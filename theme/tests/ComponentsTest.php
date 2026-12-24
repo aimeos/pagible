@@ -281,11 +281,11 @@ class ComponentsTest extends CoreTestAbstract
 
         $this->assertStringContainsString( 'style="object-position: 30% 60%">', $html );
 
-        foreach( [['30%; color: red', 60], ['50', 30, 60]] as $focus )
+        foreach( [['30%; color: red', 60], ['30', '60; color: red', 60]] as $focus )
         {
             // invalid values written to the database directly bypass the validation of the model
             $file->setRawAttributes( ['meta' => json_encode( ['focus' => $focus] )] + $file->getAttributes() );
-            $this->assertStringNotContainsString( 'style=', $this->render( '<x-cms::image :page="$page" :file="$file" />', $file ) );
+            $this->assertStringContainsString( 'style="object-position: 30% 60%">', $this->render( '<x-cms::image :page="$page" :file="$file" />', $file ) );
         }
     }
 
@@ -307,6 +307,25 @@ class ComponentsTest extends CoreTestAbstract
 
         $this->assertStringContainsString( '<picture', $html );
         $this->assertStringNotContainsString( '<img', $html );
+    }
+
+
+    public function testMediaSize()
+    {
+        $file = $this->file()->forceFill( ['meta' => ['size' => [1200, 600]]] );
+
+        foreach( ['image', 'video'] as $name )
+        {
+            $blade = '<x-cms::' . $name . ' :page="$page" :file="$file" />';
+
+            $this->assertStringContainsString( 'width="1200" height="600"', $this->render( $blade, $file ) );
+            $this->assertStringNotContainsString( 'width="', $this->render( $blade ) );
+        }
+
+        // the attributes would be used as fixed size, must not get lost when updating Pico CSS
+        $css = (string) file_get_contents( dirname( __DIR__ ) . '/public/pico.min.css' );
+        $this->assertStringContainsString( ':where(video){height:auto}', $css );
+        $this->assertStringContainsString( ':where(.hero .second:not(.multiple) img:not([srcset=""])){width:50vw}', $css );
     }
 
 

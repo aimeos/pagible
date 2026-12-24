@@ -9,6 +9,9 @@
 	@if($preview = current(array_reverse((array) cms($file, 'previews', []))))
 		poster="{{ cmsasset($page, $file, $preview) }}"
 	@endif
+	@if($size = (array) cms($file, 'meta.size'))
+		width="{{ $size[0] ?? '' }}" height="{{ $size[1] ?? '' }}"
+	@endif
 	{{ $attributes }}
 >
 	{{ $slot }}

@@ -51,12 +51,60 @@ const ADD_FILE = gql`
   }
 `
 
-export async function createFile(variables, lang = null) {
+/**
+ * Reads the size of the video, which can't be measured by the server
+ *
+ * @param {File|string} source Video file or URL
+ * @param {number} timeout Milliseconds to wait for the metadata of the video
+ * @returns {Promise<Array|null>} Size as [width, height] or null if the browser can't read the video
+ */
+export function videoSize(source, timeout = 5000) {
+  return new Promise((resolve) => {
+    const url = typeof source === 'string' ? source : URL.createObjectURL(source)
+    const video = document.createElement('video')
+    const done = () => {
+      const { videoWidth, videoHeight } = video
+
+      clearTimeout(timer)
+      video.onloadedmetadata = video.onerror = null
+      // stops loading the video
+      video.removeAttribute('src')
+      video.load()
+      if (url !== source) URL.revokeObjectURL(url)
+
+      resolve(videoWidth && videoHeight ? [videoWidth, videoHeight] : null)
+    }
+    const timer = setTimeout(done, timeout)
+
+    video.onloadedmetadata = video.onerror = done
+    video.preload = 'metadata'
+    video.src = url
+  })
+}
+
+/**
+ * Creates the file and adds the size of videos to its meta data
+ *
+ * @param {Object} variables Mutation variables with disk, input and/or file
+ * @param {string|null} lang Language of the page the file is added for
+ * @param {string|null} mime MIME type of the file if added by its URL
+ * @returns {Promise<Object>} Created file
+ */
+export async function createFile(variables, lang = null, mime = null) {
   // restricted users can only add files in their languages
   const addLang = variables.input?.lang ? null : useUserStore().addLang(lang)
 
   if (addLang) {
     variables = { ...variables, input: { ...variables.input, lang: addLang } }
+  }
+
+  if ((variables.file?.type || mime)?.startsWith('video/')) {
+    const size = await videoSize(variables.file || variables.input.path)
+
+    if (size) {
+      const meta = JSON.stringify({ ...parseJson(variables.input?.meta), size })
+      variables = { ...variables, input: { ...variables.input, meta } }
+    }
   }
 
   const options = { mutation: ADD_FILE, variables }
@@ -80,11 +128,13 @@ export async function createFile(variables, lang = null) {
  *
  * @param {Object} variables Mutation variables with disk, input and/or file
  * @param {string|null} lang Language of the page the file is added for
- * @param {string} name File name or URL shown in the error message
+ * @param {string|null} mime MIME type of the file if added by its URL
  * @returns {Promise<Object|null>} Created file or null if adding failed
  */
-export function addFile(variables, lang = null, name = variables.file?.name ?? variables.input?.path) {
-  return createFile(variables, lang)
+export function addFile(variables, lang = null, mime = null) {
+  const name = variables.file?.name ?? variables.input?.path
+
+  return createFile(variables, lang, mime)
     .then((item) => {
       invalidateList('files')
       return item

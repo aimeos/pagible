@@ -73,7 +73,7 @@ export default {
               path: item.path,
               name: item.name
             }
-          }, this.lang)
+          }, this.lang, item.mime)
         )
       )
         .then((items) => items.filter((item) => item?.id))
