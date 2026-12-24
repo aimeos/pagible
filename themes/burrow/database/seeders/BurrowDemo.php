@@ -79,10 +79,6 @@ class BurrowDemo extends AbstractDemo
             'en' => 'Group of fluffy Australian shepherd puppies resting on steps',
             'de' => 'Gruppe flauschiger Australian-Shepherd-Welpen ruht auf Stufen',
         ], 'height' => 1000],
-        'puppy' => ['photo-1576201836106-db1758fd1c97', 'Running puppy', [
-            'en' => 'Golden retriever puppy running across a meadow in warm evening light',
-            'de' => 'Golden-Retriever-Welpe läuft im warmen Abendlicht über eine Wiese',
-        ], 'height' => 1000],
         'puppy-hands' => ['photo-1577175889968-f551f5944abd', 'Puppy in caring hands', [
             'en' => 'Small puppy held gently in two hands',
             'de' => 'Kleiner Welpe wird sanft in zwei Händen gehalten',

@@ -54,7 +54,6 @@ class SolidDemo extends AbstractDemo
         'kitchen-old' => ['photo-1717331822162-74e5eaf4d038', 'Kitchen before the extension', 'Narrow dated galley kitchen with green units, an old cooker and a small window', 'height' => 842],
         'living' => ['photo-1600607687939-ce8a6c25118c', 'Open-plan living area', 'Open-plan living area with a timber wall, sofa and kitchen beyond', 'height' => 1020],
         'loft-old' => ['photo-1553969536-7abe08c6132d', 'Loft before conversion', 'Bare unconverted loft with exposed rafters and loose floorboards', 'height' => 1000],
-        'painters' => ['photo-1574359411659-15573a27fd0c', 'Exterior painting', 'Decorators on ladders painting the timber facade of a house', 'height' => 1000],
         'plans' => ['photo-1503387762-592deb58ef4e', 'Planning the build', 'Site manager drawing on building plans with a pencil and a rolled drawing', 'height' => 844],
         'roof' => ['photo-1632759145351-1d592919f522', 'Roof work', 'Roofer working on the pitched roof of a brick house with a ladder', 'height' => 1000],
         'site' => ['photo-1504307651254-35680f356dfd', 'Foundations', 'Builders placing steel reinforcement for a concrete slab', 'height' => 994],

@@ -36,6 +36,9 @@ class BoldDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'athlete';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training';
+
     /** Curated Unsplash photos used across the RALLY demo */
     protected const PHOTOS = [
         'athlete' => ['photo-1517836357463-d25dfeac3438', 'RALLY strength athlete', 'Athlete training with free weights in a focused strength session', 'height' => 1000],
@@ -897,7 +900,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 

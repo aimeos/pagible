@@ -28,13 +28,14 @@ class GlassDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'data';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'SignalLake, analytics cloud, governed metrics, business intelligence';
+
     /** Curated Unsplash photos used across the Glass demo */
     protected const PHOTOS = [
-        'audit' => ['photo-1454165804606-c3d57bc86b40', 'Change audit', 'Workspace with charts and notes for reviewing metric changes', 'height' => 1001],
         'approval' => ['photo-1551836022-d5d88e9218df', 'Metric approval', 'Analytics owner reviewing an approved metric record', 'height' => 1000],
         'board' => ['photo-1551434678-e076c223a692', 'Planning session', 'Team reviewing analytics priorities on a glass wall', 'height' => 1000],
         'changes' => ['photo-1556075798-4825dfaaf498', 'Metric change history', 'Version history review for governed metric changes', 'height' => 994],
-        'city' => ['photo-1494526585095-c41746248156', 'Market model', 'City grid at dusk representing market coverage', 'height' => 1001],
         'cloud' => ['photo-1451187580459-43490279c0fa', 'Cloud network', 'Global network of connected analytics systems', 'height' => 998],
         'control' => ['photo-1504384308090-c894fdcc538d', 'Operations dashboard', 'Analytics dashboard with live business metrics', 'height' => 1000],
         'contract' => ['photo-1450101499163-c8848c66ca85', 'Metric contract desk', 'Business documents and charts used to define governed metrics', 'height' => 1001],
@@ -42,7 +43,6 @@ class GlassDemo extends AbstractDemo
         'finance' => ['photo-1460925895917-afdab827c52f', 'Revenue dashboard', 'Laptop showing revenue and performance charts', 'height' => 1068],
         'infra' => ['photo-1558494949-ef010cbdcc31', 'Cloud infrastructure', 'Server infrastructure for real-time analytics', 'height' => 842],
         'meeting' => ['photo-1521737711867-e3b97375f902', 'Executive review', 'Business team reviewing quarterly metrics', 'height' => 2249],
-        'owner' => ['photo-1552664730-d307ca884978', 'Metric owner review', 'Team reviewing ownership decisions in a planning session', 'height' => 1000],
         'pipeline' => ['photo-1516321318423-f06f85e504b3', 'Data pipeline', 'Modern workspace with connected screens', 'height' => 1000],
         'security' => ['photo-1563986768609-322da13575f3', 'Access control review', 'Security controls for private analytics workspaces', 'height' => 1000],
     ];
@@ -729,7 +729,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'SignalLake, analytics cloud, governed metrics, business intelligence' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 

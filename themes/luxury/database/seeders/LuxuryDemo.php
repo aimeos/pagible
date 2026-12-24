@@ -35,6 +35,9 @@ class LuxuryDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'home';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, spa, island dining';
+
     /** Curated Unsplash photos used across the Avelune demo */
     protected const PHOTOS = [
         'bath' => ['photo-1600566753086-00f18fb6b3ea', 'Avelune stone bath', 'Quiet stone bathroom with warm natural light and a deep soaking bath', 'height' => 1000],
@@ -48,7 +51,6 @@ class LuxuryDemo extends AbstractDemo
         'pool' => ['photo-1571896349842-33c89424de2d', 'Avelune pool', 'Long outdoor pool beside a quiet Mediterranean hotel terrace', 'height' => 1500],
         'spa' => ['photo-1544161515-4ab6ce6db874', 'Avelune bath house', 'Warm spa interior with towels, natural materials, and soft candlelight', 'height' => 1000],
         'suite' => ['photo-1611892440504-42a792e24d32', 'Avelune suite', 'Refined hotel suite with linen bedding, natural wood, and warm neutral tones', 'height' => 1000],
-        'tea' => ['photo-1544787219-7f47ccb76574', 'Herbal infusion', 'Fresh herbal infusion served in a simple ceramic cup', 'height' => 2070],
         'terrace' => ['photo-1600607687939-ce8a6c25118c', 'Private suite terrace', 'Sheltered terrace opening from a refined contemporary interior', 'height' => 1020],
         'walk' => ['photo-1551632811-561732d1e306', 'Tramuntana walk', 'Walker following a mountain path through a dramatic Mediterranean landscape', 'height' => 1001],
         'yoga' => ['photo-1506126613408-eca07ce68773', 'Morning movement', 'Quiet morning yoga practice in soft natural light', 'height' => 1744],
@@ -767,7 +769,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Avelune Retreat, Mallorca boutique hotel, luxury wellness retreat, spa, island dining' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 

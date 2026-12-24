@@ -38,6 +38,9 @@ class NewsDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'factory';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'The Ledger, business newspaper, companies, markets, real estate, work';
+
     /** Curated Unsplash photos used across The Ledger demo */
     protected const PHOTOS = [
         'architecture' => ['photo-1486406146926-c627a92ad1ab', 'A changing city', 'Modern office architecture with a gridded glass facade', 'height' => 1000],
@@ -416,7 +419,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'The Ledger, business newspaper, companies, markets, real estate, work' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 

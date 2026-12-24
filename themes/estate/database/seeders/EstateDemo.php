@@ -30,6 +30,9 @@ class EstateDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'home';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Estate Group, real estate, buy, rent, sell, commercial';
+
     /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
         'advisory' => ['photo-1450101499163-c8848c66ca85', 'Property advisory documents', 'Advisor annotating documents during a property consultation', 'height' => 1001],
@@ -53,7 +56,7 @@ class EstateDemo extends AbstractDemo
 
     protected function addProperties( PageView $home, string $exposesId, string $propertiesId ) : void
     {
-        $properties = $this->page( [
+        $this->page( [
             'id' => $propertiesId,
             'name' => 'Properties',
             'title' => 'Properties',
@@ -472,7 +475,7 @@ class EstateDemo extends AbstractDemo
     }
 
 
-    protected function home( string $exposesId, string $newsId, string $propertiesId ) : PageView
+    protected function home( string $exposesId, string $newsId ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -599,7 +602,7 @@ SVG;
 
         $footer = empty( $data['to'] ) ? [['type' => 'reference', 'refid' => $elementId, 'group' => 'footer']] : [];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Estate Group, real estate, buy, rent, sell, commercial' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 
@@ -609,7 +612,7 @@ SVG;
         $exposesId = $page->newUniqueId();
         $newsId = $page->newUniqueId();
         $propertiesId = $page->newUniqueId();
-        $home = $this->home( $exposesId, $newsId, $propertiesId );
+        $home = $this->home( $exposesId, $newsId );
 
         $this->addProperties( $home, $exposesId, $propertiesId );
         $this->addNews( $home, $newsId );

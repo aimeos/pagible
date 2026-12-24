@@ -16,6 +16,9 @@ use Aimeos\Cms\Validation;
  */
 class ManualDemo extends AbstractDemo
 {
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Waypoint, Laravel, audit log, activity log, Eloquent, documentation';
+
     /** @var array<string, string> Meta descriptions keyed by page path */
     protected const DESCRIPTIONS = [
         'activity' => 'Reference of the Waypoint Activity model: attributes, query scopes and the old and new values of each change.',
@@ -654,7 +657,7 @@ SVG;
         ];
 
         return $this->savePage( $data + ['type' => 'docs'], $content, $parent,
-            $fileId, $footer, 'Waypoint, Laravel, audit log, activity log, Eloquent, documentation' );
+            $fileId, $footer );
     }
 
 

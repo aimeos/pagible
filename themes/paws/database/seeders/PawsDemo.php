@@ -49,10 +49,8 @@ class PawsDemo extends AbstractDemo
 
     /** Curated Unsplash photos used by the veterinary clinic demo */
     protected const PHOTOS = [
-        'cat-chin' => ['photo-1513360371669-4adf3dd7dff8', 'Happy cat', 'Cream-coloured cat enjoying a chin scratch', 'height' => 1000],
         'cat-exam' => ['photo-1733783489145-f3d3ee7a9ccf', 'Cat check-up', 'Vet in gloves gently holding a white cat on the exam table', 'height' => 2250],
         'cat-lap' => ['photo-1596272875729-ed2ff7d6d9c5', 'Cat on the lap', 'Silver tabby kitten held on its owner\'s lap', 'height' => 1000],
-        'cat-portrait' => ['photo-1515002246390-7bf7e8f87b54', 'Curious cat', 'Close-up of a tabby cat looking to the side', 'height' => 1000],
         'cat-stroke' => ['photo-1628009368231-7bb7cfcb0def', 'Calm handling', 'Woman gently stroking a tabby cat by the window', 'height' => 1000],
         'chihuahua' => ['photo-1654895716780-b4664497420d', 'Exam room', 'Chihuahua standing on the exam table in a bright clinic room', 'height' => 2250],
         'dachshund-exam' => ['photo-1770836037793-95bdbf190f71', 'Senior check-up', 'Vet in a white coat examining a black dachshund', 'height' => 2250],

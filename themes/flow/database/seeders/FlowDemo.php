@@ -56,7 +56,6 @@ class FlowDemo extends AbstractDemo
         'pipes' => ['photo-1538474705339-e87de81450e8', 'Old pipes', 'Rows of old grey pipes with bends and flanges along a wall', 'height' => 1000],
         'plumber' => ['photo-1676210134188-4c05dd172f89', 'Plumber at work', 'Plumber in a red shirt fitting the waste pipe under a sink', 'height' => 1125],
         'portrait' => ['photo-1749532125405-70950966b0e5', 'Our plumber', 'Plumber in work trousers repairing the plumbing of a bathroom', 'height' => 1000],
-        'radiator' => ['photo-1669725341213-7379ff6c90d5', 'Radiator', 'White panel radiator below a window in a bright room', 'height' => 998],
         'shower' => ['photo-1613849925362-38fb4c16ff36', 'Walk-in shower', 'Marble walk-in shower with a rain shower head and black fittings', 'height' => 1000],
         'siphon' => ['photo-1676210133055-eab6ef033ce3', 'Fitting a sink', 'Plumber connecting the siphon below a wash basin', 'height' => 1977],
         'tap' => ['photo-1521207418485-99c705420785', 'Running water', 'Clear water running from a kitchen tap', 'height' => 1000],

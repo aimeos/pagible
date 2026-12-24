@@ -33,6 +33,9 @@ class PaperDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'desk';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Margin & Matter, independent journal, design, craft, architecture, public space';
+
     /** Curated Unsplash photos used across the journal demo */
     protected const PHOTOS = [
         'archive' => ['photo-1524995997946-a1c2e315a42f', 'Journal archive', 'Tall library shelves holding an extensive collection of books and journals', 'height' => 1001],
@@ -644,7 +647,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Margin & Matter, independent journal, design, craft, architecture, public space' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 

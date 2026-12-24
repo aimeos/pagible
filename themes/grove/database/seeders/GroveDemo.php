@@ -71,7 +71,6 @@ class GroveDemo extends AbstractDemo
         'seedlings' => ['photo-1466692476868-aef1dfb1e735', 'Seedling trays', 'Tiny green seedlings sprouting from a dark module seed tray', 'height' => 1000],
         'small-garden' => ['photo-1615478494918-1a49c8ecd568', 'Courtyard garden', 'A small urban courtyard garden with a flagstone path, low box hedging, potted plants, a blue shed and a painted bench', 'height' => 1004],
         'soil' => ['photo-1649577193391-f13d769d011d', 'Soil and compost', 'Two cupped hands holding dark soil and crumbly compost above a bed of young plants', 'height' => 1000],
-        'spring-bulbs' => ['photo-1721436116304-8ba5e9f9f2f8', 'Spring tulips', 'Rows of pink, yellow and red tulips blooming above blue forget-me-nots', 'height' => 1000],
         'tools' => ['photo-1537877853655-34bdcda5e833', 'Garden tools', 'Spades, shovels and a digging fork laid out side by side on long grass', 'height' => 1000],
         'tree-surgery' => ['photo-1709560723503-538158e48db8', 'Tree surgery', 'An arborist in an orange hi-vis jacket and helmet, roped in among freshly pollarded branches in front of a brick house', 'height' => 996],
         'watering' => ['photo-1747339385292-d58fdff13938', 'Watering', 'A metal watering can sprinkling water over young strawberry plants in a bed', 'height' => 1000],

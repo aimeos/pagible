@@ -32,6 +32,9 @@ class FolioDemo extends AbstractDemo
         'zero-downtime-migrations' => 'How to change a 400 million row MySQL table without downtime: expand and contract, backfills in batches and safe cut-overs.',
     ];
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Lena Hartmann, Laravel, PHP, backend, blog';
+
     /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
         'catalog' => ['photo-1544383835-bda2bc66a55d', 'Card catalog', 'Wooden library card catalog with many small labelled drawers', 'height' => 1041],
@@ -349,7 +352,7 @@ SVG;
         ];
 
         return $this->savePage( $data, $content, $parent,
-            $this->avatar(), $footer, 'Lena Hartmann, Laravel, PHP, backend, blog' );
+            $this->avatar(), $footer );
     }
 
 

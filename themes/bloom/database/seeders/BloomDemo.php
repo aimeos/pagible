@@ -63,10 +63,6 @@ class BloomDemo extends AbstractDemo
             'en' => 'Lush pink garden roses and greenery in a large arrangement',
             'de' => 'Üppige rosa Gartenrosen und Grün in einem großen Arrangement',
         ], 'height' => 1500],
-        'heart' => ['photo-1526047932273-341f2a7631f9', 'Red rose', [
-            'en' => 'Single red rose on a soft background',
-            'de' => 'Einzelne rote Rose vor weichem Hintergrund',
-        ], 'height' => 1500],
         'hydrangea' => ['photo-1471696035578-3d8c78d99684', 'Hydrangeas', [
             'en' => 'Bouquet of blue and violet hydrangeas',
             'de' => 'Strauß aus blauen und violetten Hortensien',
@@ -103,10 +99,6 @@ class BloomDemo extends AbstractDemo
             'en' => 'Bouquet of deep red roses',
             'de' => 'Strauß aus tiefroten Rosen',
         ], 'height' => 2174],
-        'roses' => ['photo-1591886960571-74d43a9d4166', 'Pink roses', [
-            'en' => 'Bunch of pastel pink roses',
-            'de' => 'Bund pastellrosa Rosen',
-        ], 'height' => 2247],
         'shop' => ['photo-1487070183336-b863922373d4', 'Florist at work', [
             'en' => 'Florist arranging a bouquet at the workbench of a flower shop',
             'de' => 'Floristin bindet einen Strauß an der Werkbank eines Blumenladens',
@@ -131,10 +123,6 @@ class BloomDemo extends AbstractDemo
             'en' => 'Festive table with low flower arrangements and candles',
             'de' => 'Festlich gedeckter Tisch mit flachen Blumengestecken und Kerzen',
         ], 'height' => 2250],
-        'tulip' => ['photo-1520763185298-1b434c919102', 'Pink tulip', [
-            'en' => 'Close-up of a single pink tulip',
-            'de' => 'Nahaufnahme einer einzelnen rosa Tulpe',
-        ], 'height' => 844],
         'tulips' => ['photo-1561181286-d3fee7d55364', 'Tulips', [
             'en' => 'Bunch of colourful spring tulips',
             'de' => 'Bund bunter Frühlingstulpen',

@@ -35,6 +35,9 @@ class PremiumDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'home';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Stillform, design technology, repairable electronics, industrial design, calm technology';
+
     /** Curated Unsplash photos used across the Stillform demo */
     protected const PHOTOS = [
         'beam' => ['photo-1507473885765-e6ed057f782c', 'Beam One task light', 'Minimal task light casting a warm pool of light across a quiet workspace', 'height' => 2250],
@@ -786,7 +789,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Stillform, design technology, repairable electronics, industrial design, calm technology' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 

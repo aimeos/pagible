@@ -33,6 +33,9 @@ class StyleDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'home';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Veyra, Berlin fashion label, independent designer, womenswear, limited edition clothing';
+
     /** Curated Unsplash photos used across the Veyra demo */
     protected const PHOTOS = [
         'atelier' => ['photo-1718184021018-d2158af6b321', 'Veyra cutting room', 'Tailor measuring and cutting dark cloth by hand on the atelier table', 'height' => 1001],
@@ -716,7 +719,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Veyra, Berlin fashion label, independent designer, womenswear, limited edition clothing' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 

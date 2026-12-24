@@ -256,7 +256,7 @@ abstract class AbstractDemo
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, static::KEYWORDS );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 
@@ -333,16 +333,15 @@ abstract class AbstractDemo
      * @param PageView $parent Parent page
      * @param string $fileId Default social media file ID
      * @param array<int, array<string, mixed>> $footer Footer content elements
-     * @param string $keywords Meta keywords
      * @return PageView Created page
      */
     protected function savePage( array $data, array $content, PageView $parent, string $fileId,
-        array $footer, string $keywords ) : PageView
+        array $footer ) : PageView
     {
         $data += ['lang' => 'en', 'type' => 'page', 'status' => 1];
         $description = static::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
 
-        $meta = $data['meta'] ?? $this->meta( $description, $keywords, $data['title'] ?? '', $description, $fileId );
+        $meta = $data['meta'] ?? $this->meta( $description, static::KEYWORDS, $data['title'] ?? '', $description, $fileId );
 
         $content = $this->elements( array_merge( $content, $footer ) );
 
@@ -350,7 +349,7 @@ abstract class AbstractDemo
         $node->id = $data['id'] ?? null; // pages referenced before they exist
         $node->appendToNode( Page::findOrFail( $parent->id ) )->save();
 
-        return $this->publishPage( $node, array_diff_key( $data, ['id' => 1, 'meta' => 1] ), ['meta' => $meta, 'content' => $content] );
+        return $this->storePage( $node, array_diff_key( $data, ['id' => 1, 'meta' => 1] ), ['meta' => $meta, 'content' => $content] );
     }
 
 
@@ -380,7 +379,19 @@ abstract class AbstractDemo
         ];
         $aux = ['config' => $config, 'meta' => $meta, 'content' => $this->elements( $content )];
 
-        return $this->publishPage( $node, $data, $aux );
+        return $this->storePage( $node, $data, $aux );
+    }
+
+
+    /**
+     * Creates (once) a cropped image for slideshows and returns its file ID.
+     *
+     * @param string $key Key of the PHOTOS entry
+     * @return string File ID
+     */
+    protected function slideImg( string $key ) : string
+    {
+        return $this->cropped( $key, 1500, 750 );
     }
 
 
@@ -392,7 +403,7 @@ abstract class AbstractDemo
      * @param array<string, mixed> $aux Config, meta and content of the page
      * @return PageView Published page
      */
-    protected function publishPage( Page $node, array $data, array $aux ) : PageView
+    protected function storePage( Page $node, array $data, array $aux ) : PageView
     {
         $data += ['theme' => $this->theme];
         $page = $node->variants()->create( $data + $aux + ['editor' => 'demo'] )->view;
@@ -411,18 +422,6 @@ abstract class AbstractDemo
         $page->publish( $version );
 
         return $page;
-    }
-
-
-    /**
-     * Creates (once) a cropped image for slideshows and returns its file ID.
-     *
-     * @param string $key Key of the PHOTOS entry
-     * @return string File ID
-     */
-    protected function slideImg( string $key ) : string
-    {
-        return $this->cropped( $key, 1500, 750 );
     }
 
 

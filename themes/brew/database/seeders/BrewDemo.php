@@ -78,7 +78,6 @@ class BrewDemo extends AbstractDemo
         'sourdough' => ['photo-1549413468-cd78edb7e75c', 'Sourdough', 'Rustic sourdough loaves on a wooden table', 'height' => 2250],
         'sourdough-2' => ['photo-1590301157172-7ba48dd1c2b2', 'Sourdough loaf', 'Sliced sourdough loaf with an open crumb', 'height' => 2000],
         'storefront' => ['photo-1559925393-8be0ec4767c8', 'Street café', 'Café front with tables on the pavement and a chalkboard', 'height' => 1000],
-        'tea' => ['photo-1544483827-d15c3e6cabc2', 'Tea', 'Cup of tea on a wooden table', 'height' => 1000],
         'terrace' => ['photo-1759050475187-674550fa911e', 'Terrace', 'Outdoor café terrace with tables in the sun', 'height' => 1000],
         'terrace-2' => ['photo-1779678484442-3c32f3a7b629', 'Summer terrace', 'Café terrace with chairs and plants', 'height' => 2250],
         'window-seat' => ['photo-1774979517595-87ba8a988d1b', 'Window seat', 'Guest sitting at a warm-lit window bar', 'height' => 2250],

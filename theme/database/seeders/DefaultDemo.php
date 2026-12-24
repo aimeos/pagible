@@ -34,6 +34,9 @@ class DefaultDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'hero';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Meridian Works, management consulting, operating model, service improvement, delivery recovery';
+
     /** Curated Unsplash photos used across the Meridian Works demo */
     protected const PHOTOS = [
         'brief' => ['photo-1450101499163-c8848c66ca85', 'Project brief and decision notes', 'Printed project brief, charts, and handwritten notes arranged for review', 'height' => 1001],
@@ -602,7 +605,7 @@ SVG;
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'Meridian Works, management consulting, operating model, service improvement, delivery recovery' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 

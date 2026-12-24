@@ -29,6 +29,9 @@ class AuraDemo extends AbstractDemo
         'writing' => 'Articles about interface design, CSS, motion, design systems and the space between design and code.',
     ];
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'Noa Lindqvist, design engineer, portfolio, design, CSS';
+
     /** Curated Unsplash photos used by the demo */
     protected const PHOTOS = [
         'code' => ['photo-1633356122544-f134324a6cee', 'Code on a monitor', 'React source code on a dark monitor', 'height' => 1000],
@@ -334,7 +337,7 @@ SVG;
         ];
 
         return $this->savePage( $data, $content, $parent,
-            $this->avatar(), $footer, 'Noa Lindqvist, design engineer, portfolio, design, CSS' );
+            $this->avatar(), $footer );
     }
 
 

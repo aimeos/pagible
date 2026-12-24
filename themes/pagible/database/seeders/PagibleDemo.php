@@ -30,9 +30,11 @@ class PagibleDemo extends AbstractDemo
     /** Key of the photo used by default in social media */
     protected const COVER = 'editor';
 
+    /** Meta keywords of the pages */
+    protected const KEYWORDS = 'PagibleAI CMS, Laravel CMS, structured content, publishing';
+
     /** Curated Unsplash photos used across the Pagible demo */
     protected const PHOTOS = [
-        'api' => ['photo-1558494949-ef010cbdcc31', 'Content delivery infrastructure', 'Server infrastructure used to deliver content through web APIs', 'height' => 842],
         'content' => ['photo-1497366811353-6870744d04b2', 'Structured content planning', 'Editorial workspace prepared for structured content planning', 'height' => 1001],
         'delivery' => ['photo-1754039984985-ef607d80113a', 'Content delivery code', 'Website delivery code displayed across several screens in a dark workspace', 'height' => 976],
         'editor' => ['photo-1498050108023-c5249f4df085', 'PagibleAI editing workspace', 'Developer and editor workspace for building a Laravel website', 'height' => 998],
@@ -625,7 +627,7 @@ HTML,
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        return $this->savePage( $data, $content, $parent, $fileId, $footer, 'PagibleAI CMS, Laravel CMS, structured content, publishing' );
+        return $this->savePage( $data, $content, $parent, $fileId, $footer );
     }
 
 

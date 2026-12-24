@@ -46,7 +46,6 @@ class GlowDemo extends AbstractDemo
 
     /** Curated Unsplash photos used by the beauty studio demo */
     protected const PHOTOS = [
-        'body-brush' => ['photo-1706448703260-2ad13853602c', 'Body treatment', 'Dry-brushing an arm with a natural bristle brush beside gua sha and cupping tools', 'height' => 1000],
         'brows' => ['photo-1718720410649-7524fcb0f0a5', 'Brow styling', 'Beautician working on a client\'s brows with a fine brush', 'faces', 'height' => 1000],
         'candles' => ['photo-1620733723572-11c53f73a416', 'Candles and diffuser', 'Reed diffuser, rolled white towel and two lit candles on a pale background', 'height' => 2250],
         'facial' => ['photo-1552693673-1bf958298935', 'Facial treatment', 'Relaxed woman receiving a facial from gloved hands', 'faces', 'height' => 997],
@@ -57,13 +56,11 @@ class GlowDemo extends AbstractDemo
         'gift-box' => ['photo-1549465220-1a8b9238cd48', 'Gift box', 'Gift box tied with a gold satin ribbon on a blush background', 'height' => 1037],
         'glowing-skin' => ['photo-1581182800629-7d90925ad072', 'Glowing skin', 'Woman with dewy, glowing skin and closed eyes in warm sunlight', 'faces', 'height' => 1000],
         'gua-sha' => ['photo-1643379855889-850035817d24', 'Gua sha', 'Woman using rose quartz and jade gua sha stones on her face', 'faces', 'height' => 2250],
-        'happy-client' => ['photo-1728727267814-792db55ce678', 'Happy client', 'Laughing woman with clear skin touching her cheek', 'faces', 'height' => 1000],
         'hot-stones' => ['photo-1600334089648-b0d9d3028eb2', 'Hot stones', 'Row of warm basalt stones along a woman\'s back with white orchids', 'height' => 1000],
         'lashes' => ['photo-1674049406467-824ea37c7184', 'Lash extensions', 'Lash artist applying eyelash extensions with tweezers', 'faces', 'height' => 1000],
         'makeup' => ['photo-1709477542170-f11ee7d471a0', 'Makeup application', 'Makeup artist applying eyeshadow with a fine brush against a peach background', 'faces', 'height' => 2250],
         'makeup-eye' => ['photo-1709477542149-f4e0e21d590b', 'Eye makeup', 'Brush applying shimmering bronze eyeshadow to an eyelid', 'faces', 'height' => 2250],
         'manicure' => ['photo-1632345031435-8727f6897d53', 'Manicure', 'Nail artist shaping a client\'s nails with a cuticle tool', 'height' => 1000],
-        'massage' => ['photo-1544161515-4ab6ce6db874', 'Back massage', 'Therapist warming massage oil in her hands above a relaxed client', 'height' => 1000],
         'nails-closeup' => ['photo-1610992015732-2449b76344bc', 'Nude nails', 'Hands with glossy nude-pink almond nails on a fluffy white rug', 'height' => 844],
         'nails-pastel' => ['photo-1607779097040-26e80aa78e66', 'Pastel nails', 'Hand with a lilac, white and silver glitter manicure on a cream knit sweater', 'height' => 1501],
         'pedicure' => ['photo-1519415510236-718bdfcd89c8', 'Pedicure', 'Feet soaking in a pedicure bowl with pink and green flowers', 'height' => 1001],
