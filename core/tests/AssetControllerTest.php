@@ -326,6 +326,7 @@ class AssetControllerTest extends CoreTestAbstract
 
     public function testVersionedSignedFileIsCachedByBrowsers()
     {
+        $this->freezeSecond();
         [$page, $file] = $this->asset();
         Permission::system( fn() => PageAccess::set( [$page->id], [] ) );
         config( ['cms.disks.private.cookie' => 600] );
