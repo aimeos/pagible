@@ -199,20 +199,24 @@ class TranslateFilesTest extends TranslateTestAbstract
     {
         [$first, $second] = File::with( 'latest' )->take( 2 )->get()->all();
 
-        // the stored text of the first file is rejected when it's saved
+        // the stored text of the first file can't be saved again
         foreach( [[$first, ['en' => 'One', 'english' => 'Old']], [$second, ['en' => 'Two']]] as [$file, $texts] )
         {
             $file->forceFill( ['lang' => 'en'] )->saveQuietly();
             $file->latest?->forceFill( ['aux' => ['description' => $texts]] )->saveQuietly();
         }
 
-        Prisma::fake( [TextResponse::fromTexts( [str_repeat( 'a', 10001 ), str_repeat( 'b', 10001 )] )] );
+        $fake = Prisma::fake( [TextResponse::fromTexts( [str_repeat( 'b', 10001 )] )] );
 
         $this->actingAs( $this->user )->graphQL( '
             mutation($id: [ID!]!) { translateFiles(id: $id, lang: ["de"]) { id } }
         ', ['id' => [$first->id, $second->id]] )->assertGraphQLErrorMessage( 'Invalid language code "english"' );
 
         $this->assertSame( $first->latest_id, File::findOrFail( $first->id )->latest_id );
+
+        // only the text of the second file is charged
+        $this->assertCount( 1, $fake->calls() );
+        $fake->assertCalled( 'translate', fn( $args ) => $args[0] === ['Two'] );
 
         // too long translations are shortened
         $this->assertSame( 10000, strlen( File::with( 'latest' )->findOrFail( $second->id )->latest->aux->description->de ) );

@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Translation;
 
+use Aimeos\Cms\Exceptions\InvalidInputException;
 use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Exceptions\ThrottledException;
 use Aimeos\Cms\Facades\Files;
@@ -34,6 +35,7 @@ final class Descriptions
      * @param array<int, string> $langs Target language codes
      * @param Authenticatable|null $user User translating the files or NULL inside Permission::system()
      * @return array<int, File> Files with new drafts, missing and trashed files or files without anything to translate are skipped
+     * @throws InvalidInputException If the existing descriptions of a file can't be saved, after the other files are translated
      * @throws PermissionException If the user isn't allowed to translate texts
      * @throws ThrottledException If the rate limit of the tenant would be exceeded
      * @throws PrismaException If no provider is configured or the request fails
@@ -43,6 +45,21 @@ final class Descriptions
         Permission::check( 'text:translate', $user );
 
         $files = File::with( 'latest' )->whereIn( 'id', array_unique( $ids ) )->get()->keyBy( 'id' );
+        $invalid = null;
+
+        // translations of files which can't be saved would be charged for nothing
+        $files = $files->filter( function( File $file ) use ( $langs, &$invalid ) {
+            $desc = self::descriptions( $file );
+
+            try {
+                Validation::limits( File::class, array_diff( $langs, array_keys( $desc ) ) ? ['description' => $desc] : [] );
+                return true;
+            } catch( InvalidInputException $e ) {
+                $invalid ??= $e;
+                return false;
+            }
+        } );
+
         $todo = self::missing( $files, array_unique( $langs ) );
         $result = [];
 
@@ -62,7 +79,8 @@ final class Descriptions
             throw $e;
         }
 
-        return self::save( $files, $result, $user );
+        $saved = self::save( $files, $result, $user );
+        return $invalid ? throw $invalid : $saved;
     }
 
 
