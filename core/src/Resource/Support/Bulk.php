@@ -60,30 +60,12 @@ final class Bulk
         $keys = $langs = [];
 
         // suppress Scout's per-save reindex; the whole batch is reindexed once below
-        $latest = Scout::mute( [$model], function() use ( $ids, $model, $query, $save, $editor, $user, &$keys, &$langs ) {
+        $latest = Scout::mute( [$model], function() use ( $ids, $query, $save, $editor, $user, &$keys, &$langs ) {
             $result = [];
 
             foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
             {
-                $write = fn( array $ids ) => $model::locked( fn() => DB::transaction(
-                    fn() => self::write( clone $query, $ids, $save, $editor, $user )
-                ) );
-
-                try
-                {
-                    $items = $write( $chunk );
-                }
-                catch( \Exception )
-                {
-                    $items = [];
-
-                    // failures are reported and counted instead of aborting the whole batch
-                    foreach( $chunk as $id ) {
-                        array_push( $items, ...rescue( fn() => $write( [$id] ), [] ) );
-                    }
-                }
-
-                foreach( $items as $item )
+                foreach( self::chunk( $query, $chunk, $save, $editor, $user ) as $item )
                 {
                     $result[(string) $item->id] = (string) $item->latest_id;
                     $keys[] = (string) ( $item->getVersionKey() ?? $item->id );
@@ -119,6 +101,35 @@ final class Bulk
         $model::locked( fn() => PruneVersions::dispatchChunked( $model, $keys ) );
 
         return $result;
+    }
+
+
+    /**
+     * Saves the items within one transaction or one by one if that fails.
+     *
+     * @template T of PageView|File|Element
+     * @param Builder<T> $query Query for loading the items
+     * @param array<string> $ids Item IDs, missing items are skipped
+     * @param \Closure(T, array<string, array<string>>|null, string): mixed $save Applies the change to the item using the references of its latest version
+     * @param string $editor Name of the editing user
+     * @param Authenticatable|null $user Authenticated user, items in languages which aren't writable are skipped
+     * @return list<T> Saved items
+     */
+    private static function chunk( Builder $query, array $ids, \Closure $save, string $editor, ?Authenticatable $user ) : array
+    {
+        $write = fn( array $ids ) => $query->getModel()::locked( fn() => DB::transaction(
+            fn() => self::write( clone $query, $ids, $save, $editor, $user )
+        ) );
+
+        try
+        {
+            return $write( $ids );
+        }
+        catch( \Exception )
+        {
+            // failures are reported and counted instead of aborting the whole batch
+            return array_merge( ...array_map( fn( string $id ) => rescue( fn() => $write( [$id] ), [] ), array_values( $ids ) ) );
+        }
     }
 
 
