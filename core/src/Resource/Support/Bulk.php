@@ -43,7 +43,7 @@ final class Bulk
      * @param Authenticatable|null $user Authenticated user for editor tracking
      * @param Builder<T> $query Query for loading the items with their latest versions
      * @param \Closure(T, array<string, array<string>>|null, string): mixed $save Applies the change to the locked item using the
-     *  prefetched references of its latest version, must check the permissions before writing
+     *  references of its latest version, must check the permissions before writing
      * @param string|null $lang Language of the saved page variants or NULL for the source variants
      * @return BulkResult
      */
@@ -60,16 +60,13 @@ final class Bulk
         $keys = $langs = [];
 
         // suppress Scout's per-save reindex; the whole batch is reindexed once below
-        $latest = Scout::mute( [$model], function() use ( $ids, $lang, $model, $query, $save, $editor, &$keys, &$langs ) {
+        $latest = Scout::mute( [$model], function() use ( $ids, $model, $query, $save, $editor, &$keys, &$langs ) {
             $result = [];
 
             foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
             {
-                // references of the latest versions which are copied to the new ones
-                $prefetched = $model::refs( $chunk, $lang );
-
                 $write = fn( array $ids ) => $model::locked( fn() => DB::transaction(
-                    fn() => self::write( clone $query, $ids, fn( $item ) => $save( $item, $prefetched[$item->latest_id ?? ''] ?? null, $editor ) )
+                    fn() => self::write( $model, clone $query, $ids, $save, $editor )
                 ) );
 
                 try
@@ -129,12 +126,14 @@ final class Bulk
      * Locks and saves the items in the order of the passed IDs.
      *
      * @template T of PageView|File|Element
+     * @param class-string<T> $model Model class being saved
      * @param Builder<T> $query Query for loading the items
      * @param array<string> $ids Item IDs, missing items are skipped
-     * @param \Closure(T): mixed $save Applies the change to the item
+     * @param \Closure(T, array<string, array<string>>|null, string): mixed $save Applies the change to the item using the references of its latest version
+     * @param string $editor Name of the editing user
      * @return list<T> Saved items
      */
-    private static function write( Builder $query, array $ids, \Closure $save ) : array
+    private static function write( string $model, Builder $query, array $ids, \Closure $save, string $editor ) : array
     {
         $order = array_flip( array_map( strtolower( ... ), $ids ) );
         $saved = [];
@@ -143,11 +142,14 @@ final class Bulk
         /** @var Collection<int, T> $items */
         $items = $query->whereKey( $ids )->orderBy( 'id' )->lockForUpdate()->get();
 
+        // references of the latest versions which are copied to the new ones
+        $refs = $model::versionRefs( $items->pluck( 'latest_id' )->filter()->all() );
+
         foreach( $items->sortBy( fn( $item ) => $order[strtolower( (string) $item->id )] ?? PHP_INT_MAX ) as $item )
         {
             // denied items are expected in mixed-language batches and aren't reported
             try {
-                $save( $item );
+                $save( $item, $refs[$item->latest_id ?? ''] ?? null, $editor );
                 $saved[] = $item;
             } catch( PermissionException ) {
                 continue;

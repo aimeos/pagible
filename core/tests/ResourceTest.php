@@ -1685,10 +1685,10 @@ class ResourceTest extends CoreTestAbstract
             ], $this->user, parent: $this->root()->id )->id;
         }
 
-        // per 50 roots: subtree query; per 50 pages: prefetch latest refs, load pages and latest versions; per page: create version, update page
+        // per 50 roots: subtree query; per 50 pages: load pages, latest versions and their refs; per page: create version, update page
         // settings are cached and not loaded by each request
         \Aimeos\Cms\Settings::get( 'cms.navdepth' );
-        $this->expectsDatabaseQueryCount( 117 );
+        $this->expectsDatabaseQueryCount( 115 );
 
         $saved = Pages::bulk( $ids, ['title' => 'Renamed'], $this->user, descendants: true );
 

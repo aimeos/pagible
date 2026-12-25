@@ -297,24 +297,6 @@ class PageView extends Base
 
 
     /**
-     * Returns the references of the latest versions of the given pages in the language.
-     *
-     * @param array<string> $ids Page IDs
-     * @param string|null $lang Language of the variants or NULL for the source variants
-     * @return array<string, array<string, array<string>>> Referenced IDs by relation, keyed by latest version ID
-     */
-    public static function refs( array $ids, ?string $lang = null ) : array
-    {
-        if( empty( $ids ) ) {
-            return [];
-        }
-
-        return static::versionRefs( static::withTrashed()->language( $lang, trashed: true )->whereIn( 'id', $ids )
-            ->whereNotNull( 'latest_id' )->pluck( 'latest_id' )->all() );
-    }
-
-
-    /**
      * Returns the language variants of the pages and their state.
      *
      * The state is "current", "stale" (source changed since the last update), "trashed" or
