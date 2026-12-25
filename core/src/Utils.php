@@ -277,7 +277,7 @@ class Utils
      */
     public static function isValidLang( string $code ) : bool
     {
-        return strlen( $code ) <= self::LANGLEN && preg_match( '/^' . self::LANGCHECK . '$/', $code ) === 1;
+        return strlen( $code ) <= self::LANGLEN && preg_match( '/^' . self::LANGCHECK . '$/D', $code ) === 1;
     }
 
 

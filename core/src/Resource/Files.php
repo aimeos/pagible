@@ -85,6 +85,7 @@ class Files
 
         // checked before storing the file
         Permission::checkLang( $file->lang, $user );
+        Validation::limits( File::class, $file->toArray() );
 
         // Store the file and generate previews outside the transaction to keep
         // slow network, disk and image work off the database connection.
@@ -98,7 +99,8 @@ class Files
         {
             // the directory of the new file only contains the files stored by this request
             $file->measure();
-            Validation::limits( File::class, $file->only( ['lang', 'mime', 'name', 'path', 'tag'] ) );
+            // the name, path and MIME type can be set by storing the file
+            Validation::limits( File::class, $file->toArray() );
 
             $result = File::locked( function() use ( $file, $editor ) {
                 $file->checkStored( [$file->path, ...(array) $file->previews] );
@@ -213,7 +215,7 @@ class Files
     {
         Permission::check( 'file:save', $user );
 
-        Validation::limits( File::class, $input );
+        Validation::changes( File::class, $input, $latestId, fn() => $this->file()->findOrFail( $id ) );
         $editor = Utils::editor( $user );
         $stored = ['disk' => 'public', 'path' => null, 'mime' => null, 'previews' => null, 'size' => null, 'prepared' => false];
 

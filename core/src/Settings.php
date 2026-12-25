@@ -242,7 +242,7 @@ class Settings
         Permission::check( 'setting:save', $user );
         Permission::checkUnrestricted( $user );
 
-        $values = Validation::settings( $values );
+        $values = SettingsValidation::values( $values );
         $editor = Utils::editor( $user );
         $tenant = Tenancy::value();
         $stored = self::stored();

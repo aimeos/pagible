@@ -60,7 +60,7 @@ The configuration files of all installed CMS packages can be published again wit
 
 ### Languages
 
-Add the languages of your content as comma-separated list to the `.env` file, e.g. `CMS_LOCALES="en,de,fr"`. The first one is the default language for new content, the application locale is used if the list is empty. With only one language, the admin panel hides all translation features.
+Add the languages of your content as comma-separated list to the `.env` file, e.g. `CMS_LOCALES="en,de,fr"`. The first one is the default language for new content, the application locale is used if the list is empty. If it contains an underscore like `pt_BR`, set `CMS_LOCALES="pt-BR"` because pages need valid language codes. With only one language, the admin panel hides all translation features.
 
 Regional languages fall back to their parent language, e.g. `de-CH` shows the `de` variants of pages without a `de-CH` variant. To use other fallback languages, add them after a colon and separate them by `|`:
 
@@ -464,7 +464,7 @@ $this->app->singleton( \Aimeos\Cms\Resource\Pages::class, \App\Cms\MyPages::clas
 | `content` | List of content elements, e.g. `['type' => 'text', 'group' => 'main', 'data' => ['text' => 'Hello']]`; `id` and `group` are generated if missing and the element types and their `data` are validated against the `schema.json` of the themes |
 | `meta`, `config` | Meta and configuration entries keyed by their type, e.g. `['meta-tags' => ['type' => 'meta-tags', 'data' => [...]]]` |
 
-`Elements::add()` takes `type`, `name`, `lang` and `data`, while `Files::add()` stores an uploaded file and `Files::save()` accepts `name`, `lang`, `description` and `transcription` (both keyed by language) and `meta`, which replaces the meta data of the file, e.g. `['focus' => [30, 60]]` for the focal point of an image as `[x, y]` in whole percent (unknown keys and invalid values are rejected, keys with `null` values are removed). The size of images is measured and stored as `size` in the meta data, e.g. `['size' => [1200, 600]]` as `[width, height]`. It only changes together with the stored file. A passed size is only used for new files which can't be measured and for videos replacing a file. Images added by URL together with an own preview aren't measured. Invalid values and unknown element types throw an `InvalidInputException`.
+`Elements::add()` takes `type`, `name`, `lang` and `data`, while `Files::add()` stores an uploaded file and `Files::save()` accepts `name`, `lang`, `description` and `transcription` (both keyed by language, descriptions with up to 10000 and transcriptions with up to 1000000 characters per language, older texts exceeding this can still be saved if they are unchanged) and `meta`, which replaces the meta data of the file, e.g. `['focus' => [30, 60]]` for the focal point of an image as `[x, y]` in whole percent (unknown keys and invalid values are rejected, keys with `null` values are removed). The size of images is measured and stored as `size` in the meta data, e.g. `['size' => [1200, 600]]` as `[width, height]`. It only changes together with the stored file. A passed size is only used for new files which can't be measured and for videos replacing a file. Images added by URL together with an own preview aren't measured. Invalid values and unknown element types throw an `InvalidInputException`.
 
 ### Single and multiple items
 

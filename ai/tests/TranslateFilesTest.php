@@ -193,4 +193,31 @@ class TranslateFilesTest extends TranslateTestAbstract
 
         RateLimiter::clear( $key );
     }
+
+
+    public function testGraphqlTranslateFilesSavesOthers()
+    {
+        [$first, $second] = File::with( 'latest' )->take( 2 )->get()->all();
+
+        // the user isn't allowed to save the first file, the invalid text of the second one is kept
+        foreach( [[$first, 'fr', ['en' => 'One']], [$second, 'en', ['en' => 'Two', 'english' => 'Old']]] as [$file, $lang, $texts] )
+        {
+            $file->forceFill( ['lang' => $lang] )->saveQuietly();
+            $file->latest?->forceFill( ['lang' => $lang, 'aux' => ['description' => $texts]] )->saveQuietly();
+        }
+
+        Prisma::fake( [TextResponse::fromTexts( [str_repeat( 'a', 10001 ), str_repeat( 'b', 10001 )] )] );
+        $this->user->forceFill( ['cmslangs' => json_encode( ['en', 'de'] )] );
+
+        $this->actingAs( $this->user )->graphQL( '
+            mutation($id: [ID!]!) { translateFiles(id: $id, lang: ["de"]) { id } }
+        ', ['id' => [$first->id, $second->id]] )->assertGraphQLErrorMessage( 'Insufficient permissions for language "fr"' );
+
+        $this->assertSame( $first->latest_id, File::findOrFail( $first->id )->latest_id );
+
+        // too long translations are shortened
+        $texts = File::with( 'latest' )->findOrFail( $second->id )->latest->aux->description;
+        $this->assertSame( 10000, strlen( $texts->de ) );
+        $this->assertSame( 'Old', $texts->english );
+    }
 }

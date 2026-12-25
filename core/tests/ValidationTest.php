@@ -52,6 +52,100 @@ class ValidationTest extends CoreTestAbstract
     }
 
 
+    public function testLimitsLangLocale()
+    {
+        $file = \Aimeos\Cms\Models\File::class;
+        $exception = \Aimeos\Cms\Exceptions\InvalidInputException::class;
+
+        $this->assertThrows( fn() => Validation::limits( $file, ['lang' => 'pt_BR'] ), $exception );
+
+        config( ['cms.locales' => 'pt_BR', 'app.locale' => 'pt_BR'] );
+
+        // the only language the editor offers, but it isn't valid for pages
+        Validation::limits( $file, ['lang' => 'pt_BR', 'description' => ['pt_BR' => 'Foto']] );
+        Validation::limits( \Aimeos\Cms\Models\Element::class, ['lang' => 'pt_BR'] );
+
+        $this->assertThrows( fn() => Validation::limits( \Aimeos\Cms\Models\PageView::class, ['lang' => 'pt_BR'] ), $exception );
+        $this->assertThrows( fn() => Validation::limits( $file, ['lang' => 'de_DE'] ), $exception );
+    }
+
+
+    public function testLimitsLang()
+    {
+        $element = \Aimeos\Cms\Models\Element::class;
+        $file = \Aimeos\Cms\Models\File::class;
+        $page = \Aimeos\Cms\Models\PageView::class;
+
+        foreach( [$element, $file, $page] as $model )
+        {
+            Validation::limits( $model, ['lang' => null] );
+            Validation::limits( $model, ['lang' => 'pt-BR'] );
+
+            $this->assertThrows( fn() => Validation::limits( $model, ['lang' => 'english'] ), \Aimeos\Cms\Exceptions\InvalidInputException::class );
+        }
+
+        // only pages require a language
+        Validation::limits( $element, ['lang' => ''] );
+        Validation::limits( $file, ['lang' => ''] );
+
+        $this->assertThrows( fn() => Validation::limits( $page, ['lang' => ''] ), \Aimeos\Cms\Exceptions\InvalidInputException::class );
+    }
+
+
+    #[\PHPUnit\Framework\Attributes\TestWith( ['description', 10000] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['transcription', 1000000] )]
+    public function testLimitsTexts( string $key, int $max )
+    {
+        $model = \Aimeos\Cms\Models\File::class;
+
+        Validation::limits( $model, [$key => null] );
+        Validation::limits( $model, [$key => []] );
+        Validation::limits( $model, [$key => (object) ['en' => str_repeat( 'ä', $max ), 'pt-BR' => '', 'de' => null]] );
+
+        $this->addToAssertionCount( 1 );
+    }
+
+
+    #[\PHPUnit\Framework\Attributes\DataProvider( 'invalidTexts' )]
+    public function testLimitsTextsInvalid( mixed $texts )
+    {
+        $this->expectException( \Aimeos\Cms\Exceptions\InvalidInputException::class );
+        Validation::limits( \Aimeos\Cms\Models\File::class, ['description' => $texts] );
+    }
+
+
+    #[\PHPUnit\Framework\Attributes\TestWith( ['description', 10001] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['transcription', 1000001] )]
+    public function testLimitsTextsTooLong( string $key, int $length )
+    {
+        $this->expectException( \Aimeos\Cms\Exceptions\InvalidInputException::class );
+        Validation::limits( \Aimeos\Cms\Models\File::class, [$key => ['en' => str_repeat( 'a', $length )]] );
+    }
+
+
+    public function testTruncateTexts()
+    {
+        $texts = ['en' => str_repeat( 'ä', 10001 ), 'de' => 'Foto', 'fr' => null];
+        $result = Validation::truncate( \Aimeos\Cms\Models\File::class, ['name' => str_repeat( 'a', 256 ), 'description' => $texts] );
+
+        $this->assertSame( ['en' => str_repeat( 'ä', 10000 )] + $texts, $result['description'] );
+        $this->assertSame( 255, strlen( $result['name'] ) );
+    }
+
+
+    public static function invalidTexts() : array
+    {
+        return [
+            'string' => ['A photo'],
+            'list' => [['A photo']],
+            'language code' => [['english' => 'A photo']],
+            'line break' => [["en\n" => 'A photo']],
+            'nested' => [['en' => ['text' => 'A photo']]],
+            'number' => [['en' => 123]],
+        ];
+    }
+
+
     public function testPageLimits()
     {
         $this->expectException( Exception::class );
