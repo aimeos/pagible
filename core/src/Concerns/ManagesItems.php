@@ -191,10 +191,12 @@ trait ManagesItems
      * @param \Closure(EloquentCollection<int, T>): void $change Changes the locked items of one chunk
      * @param array<string> $fields Requested response fields, all columns if empty
      * @param array<string> $columns Columns required by the change in addition to the requested fields
+     * @param bool $report TRUE to only report exceptions thrown after the changes were committed
      * @return Collection<int, T> Changed items
      * @throws \Aimeos\Cms\Exceptions\PermissionException If the language of an item isn't writable
      */
-    protected function change( array $ids, ?Authenticatable $user, \Closure $change, array $fields = [], array $columns = [] ) : Collection
+    protected function change( array $ids, ?Authenticatable $user, \Closure $change, array $fields = [],
+        array $columns = [], bool $report = false ) : Collection
     {
         $model = $this->model();
         sort( $ids, SORT_STRING );
@@ -218,7 +220,7 @@ trait ManagesItems
             return $result;
         };
 
-        return $model::locked( fn() => Scout::mute( [$model], fn() => DB::committed( $run ) ) );
+        return $model::locked( fn() => Scout::mute( [$model], fn() => $report ? DB::committed( $run ) : DB::transaction( $run ) ) );
     }
 
 

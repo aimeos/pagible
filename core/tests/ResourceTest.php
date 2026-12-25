@@ -1975,6 +1975,45 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testDropFilesThrowsIfAfterCommitFails()
+    {
+        $file = File::firstOrFail();
+        $db = \Aimeos\Cms\DB::connection();
+        $done = false;
+
+        // later callbacks like cleaning up the storage are skipped then, so users must be informed
+        $db->beforeExecuting( function( $query ) use ( $db, &$done ) {
+            if( !$done && str_starts_with( $query, 'update' ) ) {
+                $done = true;
+                $db->afterCommit( fn() => throw new \RuntimeException( 'Test failure' ) );
+            }
+        } );
+
+        $this->assertThrows( fn() => FileResource::dropMany( [$file->id], $this->user ), \RuntimeException::class, 'Test failure' );
+    }
+
+
+    public function testSavePageLocksVariantFirst()
+    {
+        $page = $this->root();
+        $db = \Aimeos\Cms\DB::connection();
+
+        $db->flushQueryLog();
+        $db->enableQueryLog();
+        Pages::save( $page->id, ['title' => 'Locked'], $this->user );
+        $queries = array_column( $db->getQueryLog(), 'query' );
+        $db->disableQueryLog();
+
+        // before the latest version is read, SQLite has no row locks
+        $this->assertStringContainsString( 'cms_page_variants', $queries[0] );
+        $this->assertStringNotContainsString( 'cms_page_view', $queries[0] );
+
+        if( in_array( $db->getDriverName(), ['mysql', 'mariadb', 'pgsql'] ) ) {
+            $this->assertStringContainsString( 'for update', $queries[0] );
+        }
+    }
+
+
     public function testBulkFileStatements()
     {
         $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];

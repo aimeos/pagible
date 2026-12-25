@@ -326,7 +326,7 @@ class Files
                 Validation::changes( File::class, $inputs[$key], $latestId, fn() => $file );
                 $this->apply( $file, $inputs[$key], $editor, $latestId );
             }
-        } );
+        }, report: true );
 
         // the files are saved already, so failures are only reported and callers don't save them again
         rescue( fn() => PruneVersions::dispatchChunked( File::class, $this->ids( $items ) ) );
