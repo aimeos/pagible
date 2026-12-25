@@ -77,13 +77,12 @@ class PageLangs
 
         $sql = 'COALESCE(' . implode( ', ', $list ) . ')';
 
-        // the primary key is only used if the types and collations are the same
+        // the primary key is only used if the types are the same, MySQL and MariaDB use the collation of the ID column
+        // for the JSON value, but can't use the primary key if another character set or collation is enforced
         return match( $db->getDriverName() ) {
             'pgsql' => "CAST($sql AS uuid)",
-            'sqlite' => $sql,
             'sqlsrv' => "CAST($sql AS uniqueidentifier)",
-            default => "CONVERT($sql USING " . ( $db->getConfig( 'charset' ) ?: 'utf8mb4' ) . ')'
-                . ' COLLATE ' . ( $db->getConfig( 'collation' ) ?: 'utf8mb4_unicode_ci' ),
+            default => $sql,
         };
     }
 
