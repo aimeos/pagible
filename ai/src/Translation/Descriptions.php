@@ -123,7 +123,8 @@ final class Descriptions
     /**
      * Saves the translated descriptions of the files.
      *
-     * Failed files don't prevent saving the charged translations of the others, the first error is thrown afterwards.
+     * The files are saved at once and only one by one if that fails, so failed files don't prevent saving
+     * the charged translations of the others. The first error is thrown afterwards.
      *
      * @param Collection<string, File> $files Files by ID
      * @param array<string, array<string, string>> $texts Translated descriptions by file ID and language
@@ -132,17 +133,30 @@ final class Descriptions
      */
     private static function save( Collection $files, array $texts, ?Authenticatable $user ) : array
     {
-        $saved = [];
-        $error = null;
+        if( !$texts ) {
+            return [];
+        }
 
         // missing() only returns loaded files
-        foreach( $files->toBase()->only( array_keys( $texts ) ) as $id => $file )
-        {
-            // only the translations are shortened, not the texts of the editors
-            $input = Validation::truncate( File::class, ['description' => $texts[$id]] );
+        $files = $files->toBase()->only( array_keys( $texts ) );
+        $latestIds = $files->pluck( 'latest_id', 'id' )->all();
 
+        // only the translations are shortened, not the texts of the editors
+        $inputs = $files->map( fn( File $file, string $id ) => [
+            'description' => self::descriptions( $file ) + Validation::truncate( File::class, ['description' => $texts[$id]] )['description']
+        ] )->all();
+
+        try {
+            return Files::saveMany( $inputs, $user, $latestIds )->all();
+        } catch( \Throwable ) {
+            $saved = [];
+            $error = null;
+        }
+
+        foreach( $inputs as $id => $input )
+        {
             try {
-                $saved[] = Files::save( $id, ['description' => self::descriptions( $file ) + $input['description']], $user, $file->latest_id );
+                $saved[] = Files::save( $id, $input, $user, $latestIds[$id] );
             } catch( \Throwable $e ) {
                 $error ??= $e;
             }

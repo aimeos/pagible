@@ -7,12 +7,15 @@
 
 namespace Tests;
 
+use Aimeos\Cms\Events\Bulk;
+use Aimeos\Cms\Events\Saved;
 use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\Translation\Descriptions;
 use Aimeos\Prisma\Prisma;
 use Aimeos\Prisma\Responses\TextResponse;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 
 
@@ -95,6 +98,25 @@ class TranslateFilesTest extends TranslateTestAbstract
 
         $this->assertThrows( fn() => Descriptions::translate( [$file->id], ['de'], $this->user ), PermissionException::class );
         $this->assertCount( 0, $fake->calls() );
+    }
+
+
+    public function testTranslateFilesSavesAtOnce()
+    {
+        $files = File::with( 'latest' )->take( 2 )->get();
+
+        foreach( $files as $file ) {
+            $file->latest->forceFill( ['aux' => ['description' => ['en' => 'Text']]] )->saveQuietly();
+        }
+
+        Prisma::fake( [TextResponse::fromTexts( ['Ein Text'] )] );
+        Event::fake( [Bulk::class, Saved::class] );
+
+        $saved = Descriptions::translate( $files->modelKeys(), ['de'], $this->user );
+
+        $this->assertEqualsCanonicalizing( $files->modelKeys(), array_column( $saved, 'id' ) );
+        Event::assertDispatchedTimes( Bulk::class, 1 );
+        Event::assertNotDispatched( Saved::class );
     }
 
 
