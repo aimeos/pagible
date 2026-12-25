@@ -291,8 +291,11 @@ class PageBuilder extends Builder
      */
     protected function fromFallback( string $lang, bool $visible, bool $trashed ) : void
     {
+        $id = new Literal( PageLangs::id( 'p', Utils::chain( $lang ), $visible, $trashed ) );
+
+        // visitors must never see trashed variants, even if the variant IDs are outdated because of changes by raw SQL
         $query = $this->newQuery()->select( PageViewSchema::columns() )->from( 'cms_pages as p' )
-            ->join( 'cms_page_variants as v', 'v.id', '=', new Literal( PageLangs::id( 'p', Utils::chain( $lang ), $visible, $trashed ) ) );
+            ->join( 'cms_page_variants as v', fn( $join ) => $join->on( 'v.id', '=', $id )->when( $visible, fn( $join ) => $join->whereNull( 'v.deleted_at' ) ) );
 
         // the selected variant is one of the variants of the page, so only pages with a variant of the path can match
         if( ( $path = self::wherePath( $this->wheres ) ) !== null ) {

@@ -137,6 +137,23 @@ class PageLangsTest extends CoreTestAbstract
     }
 
 
+    public function testOutdated()
+    {
+        $page = $this->page();
+        Variants::add( $page->id, 'de', $this->user );
+        Variants::save( $page->id, 'de', ['status' => 1], $this->user );
+        Variants::publish( $page->id, 'de', $this->user );
+        $this->assertEquals( 'de', PageView::live( null, 'de' )->findOrFail( $page->id )->lang );
+
+        // visitors must not see trashed variants if the variant IDs haven't been updated
+        DB::connection()->table( 'cms_page_variants' )->where( 'page_id', $page->id )->where( 'lang', 'de' )->update( ['deleted_at' => now()] );
+        $this->assertNull( PageView::live( null, 'de' )->find( $page->id ) );
+
+        PageLangs::sync( [$page->id] );
+        $this->assertEquals( 'en', PageView::live( null, 'de' )->findOrFail( $page->id )->lang );
+    }
+
+
     public function testPrune()
     {
         config( ['cms.prune' => 30] );
