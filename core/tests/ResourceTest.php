@@ -611,6 +611,34 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    #[\PHPUnit\Framework\Attributes\TestWith( ['description'] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['transcription'] )]
+    public function testFileTextsInvalid( string $key )
+    {
+        Storage::fake( 'public' );
+
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+        $input = [$key => ['en' => ['nested']]];
+        $count = File::count();
+
+        foreach( [
+            fn() => FileResource::add( UploadedFile::fake()->image( 'photo.jpg' ), $input, $this->user ),
+            fn() => FileResource::save( $file->id, $input, $this->user ),
+            fn() => FileResource::bulk( [$file->id], $input, $this->user ),
+        ] as $fcn ) {
+            $this->assertThrows( $fcn, \Aimeos\Cms\Exceptions\InvalidInputException::class );
+        }
+
+        // rejected before the file is fetched, which would fail for the local address
+        $this->assertThrows( fn() => FileResource::add( 'http://127.0.0.1/photo.jpg', $input, $this->user ),
+            \Aimeos\Cms\Exceptions\InvalidInputException::class, $key . '.en' );
+
+        $this->assertSame( [], Storage::disk( 'public' )->allFiles() );
+        $this->assertSame( $count, File::count() );
+        $this->assertSame( $file->latest_id, File::findOrFail( $file->id )->latest_id );
+    }
+
+
     public function testAddFileMeta()
     {
         $file = FileResource::add( UploadedFile::fake()->image( 'focus.jpg' ), ['meta' => ['focus' => [10, 90]]], $this->user );

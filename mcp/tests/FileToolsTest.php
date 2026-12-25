@@ -364,6 +364,21 @@ class FileToolsTest extends McpTestAbstract
     }
 
 
+    public function testSaveFileDescriptionInvalid()
+    {
+        $file = File::where( 'name', 'Test image' )->first();
+
+        $response = CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\SaveFile::class, [
+            'id' => $file->id,
+            'latest_id' => $file->latest_id,
+            'description' => ['en' => ['A photo']],
+        ] );
+
+        $response->assertOk()->assertSee( ['description.en'] );
+        $this->assertSame( $file->latest_id, $file->fresh()->latest_id );
+    }
+
+
     public function testSaveFileContent()
     {
         Storage::fake( 'public' );

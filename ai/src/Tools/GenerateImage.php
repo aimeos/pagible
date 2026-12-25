@@ -11,6 +11,9 @@ use Aimeos\Cms\Ai;
 use Aimeos\Cms\Facades\Files;
 use Aimeos\Cms\JsonSchema as CmsSchema;
 use Aimeos\Cms\Media;
+use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Permission;
+use Aimeos\Cms\Validation;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Http\UploadedFile;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -80,6 +83,10 @@ class GenerateImage extends Tool
         ], [
             'prompt.required' => 'You must provide a prompt describing the image to generate.',
         ] );
+
+        // checked before the image is generated because the request is charged
+        Validation::limits( File::class, $v );
+        Permission::checkLang( $v['lang'] ?? null, $request->user() );
 
         $files = Media::load( $v['files'] ?? [], $request->user() );
         $base64 = Ai::imagine( $v['prompt'], $files, $v['context'] ?? null, $v['ratio'] ?? null );

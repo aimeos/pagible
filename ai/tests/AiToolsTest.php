@@ -405,6 +405,46 @@ class AiToolsTest extends AiTestAbstract
     }
 
 
+    public function testGenerateImageInvalidDescription()
+    {
+        // without responses, generating the image would fail with another error
+        Prisma::fake( [] );
+
+        CmsServer::actingAs( $this->user )->tool( \Aimeos\Cms\Tools\GenerateImage::class, [
+            'prompt' => 'A blue abstract hero banner',
+            'description' => ['A blue banner'],
+        ] )->assertSee( ['Invalid language code'] );
+    }
+
+
+    public function testGenerateImageLanguagePermission()
+    {
+        $user = ( new \App\Models\User() )->forceFill( [
+            'name' => 'German editor',
+            'email' => 'german@testbench',
+            'password' => 'secret',
+            'cmsperms' => ['image:imagine', 'file:add'],
+            'cmslangs' => json_encode( ['de'] ),
+        ] );
+
+        // without responses, generating the image would fail with another error
+        Prisma::fake( [] );
+
+        foreach( [['lang' => 'en'], []] as $input )
+        {
+            CmsServer::actingAs( $user )->tool( \Aimeos\Cms\Tools\GenerateImage::class, ['prompt' => 'A blue banner'] + $input )
+                ->assertSee( ['Insufficient permissions for language'] );
+        }
+
+        Storage::fake( 'public' );
+        Prisma::fake( [FileResponse::fromBinary( $this->pngBinary(), 'image/png' )] );
+
+        CmsServer::actingAs( $user )->tool( \Aimeos\Cms\Tools\GenerateImage::class, ['prompt' => 'A blue banner', 'name' => 'banner', 'lang' => 'de'] )
+            ->assertOk();
+        $this->assertTrue( File::where( 'name', 'banner.png' )->where( 'lang', 'de' )->exists() );
+    }
+
+
     public function testFilesChecksUser()
     {
         $user = new \App\Models\User( ['cmsperms' => ['page:view']] );

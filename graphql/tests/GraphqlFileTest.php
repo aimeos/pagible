@@ -379,6 +379,26 @@ class GraphqlFileTest extends GraphqlTestAbstract
     }
 
 
+    #[\PHPUnit\Framework\Attributes\TestWith( ['description'] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['transcription'] )]
+    public function testSaveFileRejectsInvalidTexts( string $key )
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+
+        $response = $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!, $input: FileInput!) {
+                saveFile(id: $id, input: $input) {
+                    id
+                }
+            }
+        ', ['id' => $file->id, 'input' => [$key => json_encode( ['en' => ['A photo']] )]] );
+
+        $response->assertJsonPath( 'data.saveFile', null );
+        $this->assertStringContainsString( $key . '.en', (string) $response->json( 'errors.0.message' ) );
+        $this->assertSame( $file->latest_id, File::findOrFail( $file->id )->latest_id );
+    }
+
+
     public function testFilesSelectOnlyRequestedColumns()
     {
         $this->expectsDatabaseQueryCount( 4 );

@@ -17,10 +17,13 @@ use Illuminate\Contracts\Auth\Authenticatable;
 
 class Validation
 {
-    /** @var array<class-string, array<string, int>> Maximum string lengths or integer values of scalar fields */
+    /** @var array<class-string, array<string, int>> Maximum string lengths or integer values of the fields */
     private const LIMITS = [
         Element::class => ['lang' => 10, 'name' => 255, 'type' => 50],
-        File::class => ['lang' => 10, 'mime' => 100, 'name' => 255, 'path' => 255, 'tag' => 40],
+        File::class => [
+            'description' => 10000, 'lang' => 10, 'mime' => 100, 'name' => 255, 'path' => 255,
+            'tag' => 40, 'transcription' => 1000000,
+        ],
         PageView::class => [
             'cache' => 32767, 'domain' => 255, 'lang' => 10, 'name' => 255, 'path' => 255,
             'status' => 32767, 'tag' => 40, 'theme' => 30, 'title' => 255, 'to' => 255, 'type' => 30,
@@ -35,6 +38,9 @@ class Validation
 
     /** Maximum number of characters of setting strings if the field doesn't define a maximum */
     private const SETTING_LENGTH = 255;
+
+    /** @var array<string, bool> Fields containing one text per language code */
+    private const TEXTS = ['description' => true, 'transcription' => true];
 
 
     /**
@@ -76,11 +82,11 @@ class Validation
 
 
     /**
-     * Validates the scalar fields of the input against the storage limits of the model.
+     * Validates the scalar fields and the texts by language code of the input against the limits of the model.
      *
      * @param class-string<Element|File|PageView> $model Model class the input is stored in
      * @param array<string, mixed> $input Input data
-     * @throws Exception If a value isn't scalar or exceeds its limit
+     * @throws InvalidInputException If a value has the wrong type, exceeds its limit or a language code is invalid
      */
     public static function limits( string $model, array $input ) : void
     {
@@ -96,8 +102,17 @@ class Validation
                     throw new InvalidInputException( __( 'Invalid value for ":key", expected an integer between 0 and :max', ['key' => $key, 'max' => $max] ) );
                 }
             }
+            elseif( isset( self::TEXTS[$key] ) )
+            {
+                self::texts( $key, $value, $max );
+            }
             elseif( !is_scalar( $value ) || mb_strlen( (string) $value ) > $max ) {
                 throw new InvalidInputException( __( 'Invalid value for ":key", expected up to :max characters', ['key' => $key, 'max' => $max] ) );
+            }
+            // elements and files can use an empty language for the default one
+            elseif( $key === 'lang' && ( $value !== '' || $model === PageView::class ) )
+            {
+                self::lang( (string) $value );
             }
         }
     }
@@ -178,10 +193,6 @@ class Validation
 
         if( !Utils::isValidUrl( $input['to'] ?? null, strict: false ) ) {
             throw new InvalidInputException( __( 'Invalid URL ":url" in "to" field', ['url' => $input['to'] ?? ''] ) );
-        }
-
-        if( isset( $input['lang'] ) && !Utils::isValidLang( (string) $input['lang'] ) ) {
-            throw new InvalidInputException( __( 'Invalid language code ":lang"', ['lang' => $input['lang']] ) );
         }
 
         if( !Permission::allowed( 'page:config', $user ) ) {
@@ -517,6 +528,20 @@ class Validation
 
 
     /**
+     * Validates the language code.
+     *
+     * @param string $code Language code like "de" or "zh-Hant"
+     * @throws InvalidInputException If the language code is invalid
+     */
+    private static function lang( string $code ) : void
+    {
+        if( !Utils::isValidLang( $code ) ) {
+            throw new InvalidInputException( __( 'Invalid language code ":lang"', ['lang' => mb_substr( $code, 0, 100 )] ) );
+        }
+    }
+
+
+    /**
      * Returns the list if it contains two integers within the limits.
      *
      * @param mixed $value Value to validate, e.g. [30, 60]
@@ -761,6 +786,28 @@ class Validation
 
         if( $date->isPast() ) {
             throw new InvalidInputException( __( 'Publish date must be in the future' ) );
+        }
+    }
+
+
+    /**
+     * Validates the texts of a field by language code.
+     *
+     * @param string $key Field name used in error messages
+     * @param mixed $texts Texts by language code, NULL for languages using their fallback languages
+     * @param int $max Maximum number of characters of each text
+     * @throws InvalidInputException If a language code is invalid or a text isn't a string or too long
+     */
+    private static function texts( string $key, mixed $texts, int $max ) : void
+    {
+        // the numeric keys of lists and scalar values are no valid language codes
+        foreach( (array) $texts as $lang => $text )
+        {
+            self::lang( (string) $lang );
+
+            if( $text !== null && ( !is_string( $text ) || mb_strlen( $text ) > $max ) ) {
+                throw new InvalidInputException( __( 'Invalid value for ":key", expected up to :max characters', ['key' => $key . '.' . $lang, 'max' => $max] ) );
+            }
         }
     }
 }

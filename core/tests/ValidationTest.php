@@ -52,6 +52,53 @@ class ValidationTest extends CoreTestAbstract
     }
 
 
+    public function testLimitsLang()
+    {
+        $element = \Aimeos\Cms\Models\Element::class;
+        $file = \Aimeos\Cms\Models\File::class;
+        $page = \Aimeos\Cms\Models\PageView::class;
+
+        foreach( [$element, $file, $page] as $model )
+        {
+            Validation::limits( $model, ['lang' => null] );
+            Validation::limits( $model, ['lang' => 'pt-BR'] );
+
+            $this->assertThrows( fn() => Validation::limits( $model, ['lang' => 'english'] ), \Aimeos\Cms\Exceptions\InvalidInputException::class );
+        }
+
+        // only pages require a language
+        Validation::limits( $element, ['lang' => ''] );
+        Validation::limits( $file, ['lang' => ''] );
+
+        $this->assertThrows( fn() => Validation::limits( $page, ['lang' => ''] ), \Aimeos\Cms\Exceptions\InvalidInputException::class );
+    }
+
+
+    #[\PHPUnit\Framework\Attributes\TestWith( ['description', 10000] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['transcription', 1000000] )]
+    public function testLimitsTexts( string $key, int $max )
+    {
+        $model = \Aimeos\Cms\Models\File::class;
+
+        Validation::limits( $model, [$key => null] );
+        Validation::limits( $model, [$key => []] );
+        Validation::limits( $model, [$key => (object) ['en' => str_repeat( 'ä', $max ), 'pt-BR' => '', 'de' => null]] );
+
+        $invalid = [
+            'string' => 'A photo',
+            'list' => ['A photo'],
+            'language code' => ['english' => 'A photo'],
+            'nested' => ['en' => ['text' => 'A photo']],
+            'number' => ['en' => 123],
+            'too long' => ['en' => str_repeat( 'a', $max + 1 )],
+        ];
+
+        foreach( $invalid as $texts ) {
+            $this->assertThrows( fn() => Validation::limits( $model, [$key => $texts] ), \Aimeos\Cms\Exceptions\InvalidInputException::class );
+        }
+    }
+
+
     public function testPageLimits()
     {
         $this->expectException( Exception::class );
