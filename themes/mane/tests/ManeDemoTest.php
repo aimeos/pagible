@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\ManeDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class ManeDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new ManeDemo( 'mane', 'mane' ) )->seed();
-        Tenancy::valueUsing( fn() => 'mane' );
-    }
+    protected string $theme = 'mane';
 
 
     public function testHome() : void

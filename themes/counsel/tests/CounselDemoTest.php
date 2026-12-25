@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\CounselDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class CounselDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new CounselDemo( 'counsel', 'counsel' ) )->seed();
-        Tenancy::valueUsing( fn() => 'counsel' );
-    }
+    protected string $theme = 'counsel';
 
 
     public function testAttorneys() : void

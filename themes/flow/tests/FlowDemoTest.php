@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\FlowDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class FlowDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new FlowDemo( 'flow', 'flow' ) )->seed();
-        Tenancy::valueUsing( fn() => 'flow' );
-    }
+    protected string $theme = 'flow';
 
 
     public function testHome() : void

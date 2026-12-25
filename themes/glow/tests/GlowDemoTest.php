@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\GlowDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class GlowDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new GlowDemo( 'glow', 'glow' ) )->seed();
-        Tenancy::valueUsing( fn() => 'glow' );
-    }
+    protected string $theme = 'glow';
 
 
     public function testHome() : void

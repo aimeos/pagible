@@ -8,24 +8,14 @@
 namespace Tests;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\BurrowDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 
 class BurrowDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new BurrowDemo( 'burrow', 'burrow' ) )->seed();
-        Tenancy::valueUsing( fn() => 'burrow' );
-    }
+    protected string $theme = 'burrow';
 
 
     public function testHome() : void

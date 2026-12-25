@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\PawsDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class PawsDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new PawsDemo( 'paws', 'paws' ) )->seed();
-        Tenancy::valueUsing( fn() => 'paws' );
-    }
+    protected string $theme = 'paws';
 
 
     public function testGuide() : void

@@ -8,24 +8,14 @@
 namespace Tests;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\BloomDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 
 class BloomDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new BloomDemo( 'bloom', 'bloom' ) )->seed();
-        Tenancy::valueUsing( fn() => 'bloom' );
-    }
+    protected string $theme = 'bloom';
 
 
     public function testHome() : void

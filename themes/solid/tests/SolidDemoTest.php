@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\SolidDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class SolidDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new SolidDemo( 'solid', 'solid' ) )->seed();
-        Tenancy::valueUsing( fn() => 'solid' );
-    }
+    protected string $theme = 'solid';
 
 
     public function testHome() : void

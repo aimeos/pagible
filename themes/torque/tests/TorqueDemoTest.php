@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\TorqueDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class TorqueDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new TorqueDemo( 'torque', 'torque' ) )->seed();
-        Tenancy::valueUsing( fn() => 'torque' );
-    }
+    protected string $theme = 'torque';
 
 
     public function testHome() : void

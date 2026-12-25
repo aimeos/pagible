@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\FolioDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class FolioDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new FolioDemo( 'folio', 'folio' ) )->seed();
-        Tenancy::valueUsing( fn() => 'folio' );
-    }
+    protected string $theme = 'folio';
 
 
     public function testAbout() : void

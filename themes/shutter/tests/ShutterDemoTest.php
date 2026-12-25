@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\ShutterDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class ShutterDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new ShutterDemo( 'shutter', 'shutter' ) )->seed();
-        Tenancy::valueUsing( fn() => 'shutter' );
-    }
+    protected string $theme = 'shutter';
 
 
     public function testHome() : void

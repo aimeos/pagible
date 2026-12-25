@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\VoltDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class VoltDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new VoltDemo( 'volt', 'volt' ) )->seed();
-        Tenancy::valueUsing( fn() => 'volt' );
-    }
+    protected string $theme = 'volt';
 
 
     public function testHome() : void

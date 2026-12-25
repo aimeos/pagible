@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\AuraDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class AuraDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new AuraDemo( 'aura', 'aura' ) )->seed();
-        Tenancy::valueUsing( fn() => 'aura' );
-    }
+    protected string $theme = 'aura';
 
 
     public function testAbout() : void
