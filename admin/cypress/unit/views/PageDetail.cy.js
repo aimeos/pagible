@@ -471,11 +471,12 @@ describe('PageDetail', () => {
   })
 
   it('reviews the page in the chat dialog with the live context and drops the chat when left', () => {
-    cy.intercept('POST', '**/cmsapi/chat', {
-      headers: { 'content-type': 'text/plain' },
-      body: 'Rated 8 of 10\u001E',
-      delay: 1000,
-    }).as('chat')
+    let prompt = null
+
+    cy.intercept('POST', '**/cmsapi/chat', (req) => {
+      prompt = req.body.prompt
+      req.reply({ headers: { 'content-type': 'text/plain' }, body: 'Rated 8 of 10\u001E', delay: 1000 })
+    })
     mountDetail({ 'page:chat': true }, { lang: 'de', source: 'en' }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(PageDetail).vm
 
@@ -491,12 +492,14 @@ describe('PageDetail', () => {
       const controller = useChatStore().get(vm.chatId).controller
       const id = vm.chatId
 
-      wrapper.unmount()
-      expect(controller.signal.aborted).to.equal(true)
-      expect(useChatStore().chats).not.to.have.property(id)
-      dismiss()
+      // leaving the page aborts the request, so it must have been sent before
+      cy.wrap(null).should(() => expect(prompt).to.contain('Score this page')).then(() => {
+        wrapper.unmount()
+        expect(controller.signal.aborted).to.equal(true)
+        expect(useChatStore().chats).not.to.have.property(id)
+        dismiss()
+      })
     })
-    cy.wait('@chat').its('request.body.prompt').should('contain', 'Score this page')
   })
 
   it('hides the translate button for source variants', () => {
