@@ -58,10 +58,30 @@ commands:
           command: if [ "<< pipeline.parameters.run_cashier >>" != "true" ]; then circleci-agent step halt; fi
   phpunit:
     steps:
-      - run: TESTS="<< pipeline.parameters.tests >>"; ./vendor/bin/phpunit ${TESTS#ALL}
+      - run:
+          name: Run the tests of this container
+          command: |
+            TESTS="<< pipeline.parameters.tests >>"
+            if [ "$TESTS" = ALL ]; then TESTS="$(sed -nE 's#.*<(file|directory)>\./(.*tests/.*)</.*#\2#p' phpunit.xml)"; fi
+            FILES="$(find $TESTS -name '*Test.php' | sort -u)"
+            # themes without own queries and the catalogs don't depend on the database
+            if [ "$DB_DRIVER" != sqlite ]; then
+              SKIP="theme/tests/AdminCatalogTest\.php"
+              for d in themes/*/; do if [ ! -d "${d}src/Actions" ]; then SKIP="$SKIP|$d"; fi; done
+              FILES="$(echo "$FILES" | grep -vE "^($SKIP)" || true)"
+            fi
+            if [ -z "$FILES" ]; then circleci-agent step halt; exit 0; fi
+            # absolute paths like in the JUnit report, so the files are split by their previous run times,
+            # and sorted again because the classes of a package share the migrated database
+            FILES="$(echo "$FILES" | sed "s#^#$PWD/#" | circleci tests split --split-by=timings | sort)"
+            if [ -z "$FILES" ]; then circleci-agent step halt; exit 0; fi
+            ./vendor/bin/phpunit --log-junit test-results/phpunit/results.xml $FILES
+      - store_test_results:
+          path: test-results
 
 jobs:
   "php82-sqlite3":
+    parallelism: 3
     docker:
       - image: aimeos/ci-php:8.2
         environment:
@@ -80,6 +100,7 @@ jobs:
       - phpunit
 
   "php82-mariadb10":
+    parallelism: 3
     docker:
       - image: aimeos/ci-php:8.2
         environment:
@@ -110,6 +131,7 @@ jobs:
       - phpunit
 
   "php82-mysql8":
+    parallelism: 3
     docker:
       - image: aimeos/ci-php:8.2
         environment:
@@ -140,6 +162,7 @@ jobs:
       - phpunit
 
   "php82-pgsql14":
+    parallelism: 3
     docker:
       - image: aimeos/ci-php:8.2
         environment:
@@ -169,6 +192,7 @@ jobs:
       - phpunit
 
   "php82-mssql17":
+    parallelism: 3
     docker:
       - image: aimeos/ci-php:8.2
         environment:
@@ -197,6 +221,7 @@ jobs:
       - phpunit
 
   "php85-sqlite":
+    parallelism: 3
     docker:
       - image: aimeos/ci-php:8.5
         environment:
@@ -215,6 +240,7 @@ jobs:
       - phpunit
 
   "php85-mariadb":
+    parallelism: 3
     docker:
       - image: aimeos/ci-php:8.5
         environment:
@@ -245,6 +271,7 @@ jobs:
       - phpunit
 
   "php85-mysql":
+    parallelism: 3
     docker:
       - image: aimeos/ci-php:8.5
         environment:
@@ -275,6 +302,7 @@ jobs:
       - phpunit
 
   "php85-pgsql":
+    parallelism: 3
     docker:
       - image: aimeos/ci-php:8.5
         environment:

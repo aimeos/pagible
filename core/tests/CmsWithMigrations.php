@@ -29,4 +29,17 @@ trait CmsWithMigrations
             $migrator->path(\Orchestra\Testbench\default_migration_path());
         });
     }
+
+
+    /**
+     * Keeps the in-memory SQLite database between the tests of a class like the persistent databases.
+     *
+     * Testbench drops it after each test, so all migrations and the seeder would run again for every test.
+     */
+    protected function tearDownInteractsWithMigrations(): void
+    {
+        if( $this->cachedTestMigratorProcessors ) {
+            parent::tearDownInteractsWithMigrations();
+        }
+    }
 }
