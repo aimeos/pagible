@@ -186,6 +186,21 @@ class PageLangsTest extends CoreTestAbstract
     }
 
 
+    public function testQualified()
+    {
+        $page = $this->page();
+        Variants::add( $page->id, 'de', $this->user );
+
+        PageVariant::where( 'page_id', $page->id )->where( 'lang', 'de' )->update( ['cms_page_variants.status' => 1] );
+        $this->assertEqualsCanonicalizing( ['en', 'de'], array_keys( $this->langs( $page->id ) ) );
+
+        PageVariant::join( 'cms_versions as ver', 'ver.id', '=', 'cms_page_variants.latest_id' )
+            ->where( 'cms_page_variants.page_id', $page->id )->where( 'cms_page_variants.lang', 'de' )->delete();
+        $this->assertEqualsCanonicalizing( ['en', '~de'], array_keys( $this->langs( $page->id ) ) );
+        $this->assertSynced();
+    }
+
+
     public function testRandom()
     {
         mt_srand( 4321 );

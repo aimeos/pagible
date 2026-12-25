@@ -60,7 +60,10 @@ class VariantQuery extends Builder
      */
     public function update( array $values )
     {
-        if( !array_intersect( self::COLUMNS, array_keys( $values ) ) ) {
+        // the columns can be qualified, e.g. when trashing variants by queries with joins
+        $columns = array_map( fn( $col ) => last( explode( '.', (string) $col ) ), array_keys( $values ) );
+
+        if( !array_intersect( self::COLUMNS, $columns ) ) {
             return parent::update( $values );
         }
 
@@ -76,7 +79,7 @@ class VariantQuery extends Builder
      */
     private function pages( QueryBuilder $query ) : array
     {
-        return $query->clone()->reorder()->distinct()->pluck( 'page_id' )->map( strval( ... ) )->all();
+        return $query->clone()->reorder()->distinct()->pluck( $this->qualifyColumn( 'page_id' ) )->map( strval( ... ) )->all();
     }
 
 
