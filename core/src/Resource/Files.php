@@ -283,10 +283,9 @@ class Files
 
         $this->checkInput( $input, $user );
 
-        return Bulk::save( File::class, $ids, $input, $user, $this->file(), function( File $file, ?array $refs, string $editor ) use ( $input, $user ) {
-            Langs::authorize( $file, $user, $input );
-            $this->apply( $file, $input, $editor );
-        } );
+        return Bulk::save( File::class, $ids, $input, $user, $this->file(),
+            fn( File $file, ?array $refs, string $editor ) => $this->apply( $file, $input, $editor )
+        );
     }
 
 

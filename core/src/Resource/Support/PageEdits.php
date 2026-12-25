@@ -145,12 +145,10 @@ final class PageEdits
         // pages without a variant in the language are skipped
         $query = PageView::withTrashed()->language( $lang, trashed: true )->with( 'latest' );
 
-        return Bulk::save( PageView::class, $ids, $input, $user, $query, function( PageView $page, ?array $refs, string $editor ) use ( $input, $user ) {
-            Langs::authorize( $page, $user );
-
-            // bulk only creates new draft versions, so the cached published output is unchanged
-            self::apply( $page, $input, $editor, null, $user, $refs );
-        }, $lang );
+        // bulk only creates new draft versions, so the cached published output is unchanged
+        return Bulk::save( PageView::class, $ids, $input, $user, $query,
+            fn( PageView $page, ?array $refs, string $editor ) => self::apply( $page, $input, $editor, null, $user, $refs ), $lang
+        );
     }
 
 
