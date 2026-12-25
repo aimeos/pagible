@@ -125,6 +125,27 @@ class SearchControllerTest extends ThemeTestAbstract
     }
 
 
+    public function testSearchUnderscoreLocale(): void
+    {
+        config( ['cms.locales' => 'pt_BR', 'app.locale' => 'pt_BR'] );
+
+        try
+        {
+            $request = Request::create( '/cmsapi/search', 'GET', ['q' => 'welcome', 'locale' => 'pt_BR', 'size' => 10] );
+            $response = ( new \Aimeos\Cms\Controllers\SearchController() )->index( $request );
+            $this->assertSame( 200, $response->getStatusCode() );
+
+            $this->expectException( \Illuminate\Validation\ValidationException::class );
+            $request = Request::create( '/cmsapi/search', 'GET', ['q' => 'welcome', 'locale' => 'de_DE', 'size' => 10] );
+            ( new \Aimeos\Cms\Controllers\SearchController() )->index( $request );
+        }
+        finally
+        {
+            config( ['app.locale' => 'en'] );
+        }
+    }
+
+
     public function testExternalSearchResultsAreRecheckedAgainstDatabaseAccess(): void
     {
         $page = PageView::where( 'tag', 'root' )->firstOrFail();

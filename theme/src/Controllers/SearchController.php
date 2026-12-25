@@ -11,6 +11,7 @@ use Aimeos\Cms\Events\CmsSearch;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Tenancy;
+use Aimeos\Cms\Utils;
 use Aimeos\Cms\Watch;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -32,7 +33,9 @@ class SearchController extends Controller
         $vals = $request->validate( [
             'q' => 'required|string|min:' . (int) config( 'cms.theme.min-search' ) . '|max:200',
             'size' => 'integer|between:5,100',
-            'locale' => 'nullable|string|cms_locale',
+            // pages of older releases can use the application locale with underscores like "pt_BR"
+            'locale' => ['bail', 'nullable', 'string', fn( $key, $value, $fail ) => Utils::isLocale( str_replace( '_', '-', $value ) )
+                ?: $fail( 'The :attribute must be a configured language.' )],
         ] );
 
         $lang = (string) ( $vals['locale'] ?? app()->getLocale() );
