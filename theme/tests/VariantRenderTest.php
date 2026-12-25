@@ -109,6 +109,23 @@ class VariantRenderTest extends ThemeTestAbstract
     }
 
 
+    public function testVariantsInConfiguredOrder()
+    {
+        config( ['cms.locales' => 'en,fr,de'] );
+
+        $blog = $this->blog();
+        $this->variant( $blog, 'de', 'blog-de' );
+        $this->variant( $blog, 'fr', 'blog-fr' );
+        $langs = fn() => ( new Navigation( PageView::findOrFail( $blog->id ), null ) )->variants()->pluck( 'lang' )->all();
+
+        $this->assertSame( ['en', 'fr', 'de'], $langs() );
+
+        // languages which aren't configured any more are last
+        config( ['cms.locales' => 'fr,en'] );
+        $this->assertSame( ['fr', 'en', 'de'], $langs() );
+    }
+
+
     public function testHreflangWithoutDefault()
     {
         config( ['app.fallback_locale' => 'fr'] );
