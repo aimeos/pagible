@@ -33,8 +33,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Builder;
 use Aimeos\Cms\Resource\Support\Items;
 use Aimeos\Cms\Resource\Support\Langs;
-use Aimeos\Cms\Concerns\ChangeChunks;
-use Aimeos\Cms\Publication;
+use Aimeos\Cms\Concerns\ManagesItems;
 
 
 /**
@@ -53,7 +52,8 @@ use Aimeos\Cms\Publication;
  */
 class Files
 {
-    use ChangeChunks;
+    /** @use ManagesItems<File> */
+    use ManagesItems;
 
 
     public const MAX_RELOCATE = 100;
@@ -313,7 +313,7 @@ class Files
         $ids = File::bulkIds( array_keys( $inputs ) );
         $editor = Utils::editor( $user );
 
-        $items = $this->change( File::class, $ids, [], [], function( $items ) use ( $inputs, $latestIds, $editor ) {
+        $items = $this->change( $ids, [], [], function( $items ) use ( $inputs, $latestIds, $editor ) {
             $items->load( 'latest' );
 
             foreach( $items as $file )
@@ -327,107 +327,6 @@ class Files
 
         File::announceMany( $items, Action::Saved, $editor, ['published' => false, 'updated_at' => (string) now()] );
         Scout::index( File::class, $this->ids( $items ) );
-
-        return $items;
-    }
-
-
-    /**
-     * Publishes or schedules the latest version of the file.
-     *
-     * @param string $id File ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param string|null $at Publication date or NULL to publish immediately
-     * @return File Published file
-     * @throws ModelNotFoundException If the file doesn't exist
-     */
-    public function publish( string $id, ?Authenticatable $user = null, ?string $at = null ) : File
-    {
-        return Items::one( File::class, $this->publishMany( [$id], $user, $at ), $id );
-    }
-
-
-    /**
-     * Publishes or schedules the latest versions of the files.
-     *
-     * @param array<string> $ids File IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param string|null $at Publication date or NULL to publish immediately
-     * @return Collection<int, File> Published files
-     */
-    public function publishMany( array $ids, ?Authenticatable $user = null, ?string $at = null ) : Collection
-    {
-        return Publication::publish( File::class, $ids, $user, $at );
-    }
-
-
-    /**
-     * Moves the file to the trash.
-     *
-     * @param string $id File ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @return File Trashed file
-     * @throws ModelNotFoundException If the file doesn't exist
-     */
-    public function drop( string $id, ?Authenticatable $user = null ) : File
-    {
-        return Items::one( File::class, $this->dropMany( [$id], $user ), $id );
-    }
-
-
-    /**
-     * Permanently deletes the file.
-     *
-     * @param string $id File ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @return File Deleted file
-     * @throws ModelNotFoundException If the file doesn't exist
-     */
-    public function purge( string $id, ?Authenticatable $user = null ) : File
-    {
-        return Items::one( File::class, $this->purgeMany( [$id], $user ), $id );
-    }
-
-
-    /**
-     * Restores the trashed file.
-     *
-     * @param string $id File ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @return File Restored file
-     * @throws ModelNotFoundException If the file doesn't exist
-     */
-    public function restore( string $id, ?Authenticatable $user = null ) : File
-    {
-        return Items::one( File::class, $this->restoreMany( [$id], $user ), $id );
-    }
-
-
-    /**
-     * Moves files to the trash.
-     *
-     * @param array<string> $ids File IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param array<string> $fields Requested response fields
-     * @return Collection<int, File> Trashed files
-     */
-    public function dropMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection
-    {
-        Permission::check( 'file:drop', $user );
-
-        $ids = File::bulkIds( $ids );
-        $editor = Utils::editor( $user );
-
-        $items = $this->change( File::class, $ids, $fields, [], function( $items ) use ( $editor ) {
-            // dispatched after commit
-            Invalidation::refs( [], $this->ids( $items ) );
-            File::trashMany( $items, $editor );
-        }, $user );
-
-        File::announceMany( $items, Action::Dropped, $editor, ['deleted_at' => (string) $items->first()?->deleted_at] );
-
-        // the CMS search ignores trashed items, other search engines keep them if soft deletes are enabled
-        Scout::trash( File::class, $this->ids( $items ) );
 
         return $items;
     }
@@ -451,9 +350,9 @@ class Files
         // a single file is announced with its publication state, which is removed with its versions
         $states = count( $ids ) === 1 && Base::announces( Purged::class );
 
-        $purge = fn( array $ids ) => $this->change( File::class, $ids, $fields, ['path', 'previews'], function( $items ) use ( $states ) {
+        $purge = fn( array $ids ) => $this->change( $ids, $fields, ['path', 'previews'], function( $items ) use ( $states ) {
             // the references are removed with the files, pages using trashed files were invalidated when they were trashed
-            Invalidation::refs( [], $this->ids( $items->reject( fn( File $item ) => $item->trashed() ) ) );
+            $this->invalidate( $items->reject( fn( File $item ) => $item->trashed() ) );
 
             if( $states ) {
                 $items->load( ['latest' => fn( $query ) => $query->select( 'id', 'published', 'publish_at', 'created_at' )] );
@@ -494,35 +393,6 @@ class Files
         if( $denied ) {
             throw $denied;
         }
-
-        return $items;
-    }
-
-
-    /**
-     * Restores trashed files.
-     *
-     * @param array<string> $ids File IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param array<string> $fields Requested response fields
-     * @return Collection<int, File> Restored files
-     */
-    public function restoreMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection
-    {
-        Permission::check( 'file:keep', $user );
-
-        $ids = File::bulkIds( $ids );
-        $editor = Utils::editor( $user );
-
-        // all columns are required to update the search index
-        $items = $this->change( File::class, $ids, $fields, File::SELECT_COLUMNS, function( $items ) use ( $editor ) {
-            // dispatched after commit
-            Invalidation::refs( [], $this->ids( $items ) );
-            File::restoreMany( $items, $editor );
-        }, $user );
-
-        File::announceMany( $items, Action::Restored, $editor, ['deleted_at' => null] );
-        Scout::index( File::class, $this->ids( $items ) );
 
         return $items;
     }
@@ -691,5 +561,16 @@ class Files
                 $stored['size'] = data_get( $input, 'meta.size' );
             }
         }
+    }
+
+
+    /**
+     * Returns the model class of the managed items.
+     *
+     * @return class-string<File> Model class
+     */
+    protected function model() : string
+    {
+        return File::class;
     }
 }
