@@ -71,8 +71,9 @@ commands:
               FILES="$(echo "$FILES" | grep -vE "^($SKIP)" || true)"
             fi
             if [ -z "$FILES" ]; then circleci-agent step halt; exit 0; fi
-            # absolute paths like in the JUnit report, so the files are split by their previous run times
-            FILES="$(echo "$FILES" | sed "s#^#$PWD/#" | circleci tests split --split-by=timings)"
+            # absolute paths like in the JUnit report, so the files are split by their previous run times,
+            # and sorted again because the classes of a package share the migrated database
+            FILES="$(echo "$FILES" | sed "s#^#$PWD/#" | circleci tests split --split-by=timings | sort)"
             if [ -z "$FILES" ]; then circleci-agent step halt; exit 0; fi
             ./vendor/bin/phpunit --log-junit test-results/phpunit/results.xml $FILES
       - store_test_results:
