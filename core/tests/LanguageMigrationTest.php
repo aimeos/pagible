@@ -13,6 +13,7 @@ use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Validation;
 use Database\Seeders\TestSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 
 
 class LanguageMigrationTest extends CoreTestAbstract
@@ -56,19 +57,45 @@ class LanguageMigrationTest extends CoreTestAbstract
             'aux' => json_encode( ['description' => $texts, 'transcription' => new \stdClass(), 'keep' => new \stdClass()] ),
         ] );
 
+        Log::spy();
         $this->migrate();
+
+        // the nested text and the ones of unknown languages if the default language already has a text
+        Log::shouldHaveReceived( 'warning' )->with( 'Pagible: Removed text "english" from the description of file ' . $file->id )->once();
+        Log::shouldHaveReceived( 'warning' )->with( 'Pagible: Removed text "es" from the description of file ' . $file->id )->once();
+        Log::shouldHaveReceived( 'warning' )->with( 'Pagible: Removed text "EN" from the description of file ' . $file->id )->once();
 
         $expected = ['en' => 'Photo', 'pt-BR' => 'Foto', 'de' => null, 'fr' => '12'];
         $file = File::with( 'latest' )->findOrFail( $file->id );
 
         $this->assertNull( $file->lang );
         $this->assertEquals( (object) $expected, $file->description );
-        $this->assertEquals( new \stdClass(), $file->transcription );
+        $this->assertEquals( (object) ['en' => 'A photo'], $file->transcription );
         $this->assertEquals( (object) $expected, $file->latest->aux->description );
         $this->assertEquals( new \stdClass(), $file->latest->aux->keep );
 
         // the fixed values can be saved again
         Validation::limits( File::class, $file->toArray() );
+    }
+
+
+    public function testKeepsTextsOfUnknownLanguages(): void
+    {
+        $db = \Aimeos\Cms\DB::connection();
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+        $texts = json_encode( ['english' => 'Ein Foto', 'fr' => 'Une photo'] );
+
+        $db->table( 'cms_files' )->where( 'id', $file->id )->update( ['lang' => 'DE', 'description' => $texts] );
+        $db->table( 'cms_versions' )->where( 'id', $file->latest_id )
+            ->update( ['lang' => 'de', 'aux' => json_encode( ['description' => json_decode( $texts )] )] );
+
+        $this->migrate();
+
+        $file = File::with( 'latest' )->findOrFail( $file->id );
+        $expected = (object) ['de' => 'Ein Foto', 'fr' => 'Une photo'];
+
+        $this->assertEquals( $expected, $file->description );
+        $this->assertEquals( $expected, $file->latest->aux->description );
     }
 
 

@@ -9,6 +9,7 @@ use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 return new class extends Migration
 {
@@ -39,15 +40,15 @@ return new class extends Migration
 
         foreach( ['description', 'transcription'] as $key )
         {
-            if( isset( $row[$key] ) && ( $texts = $this->texts( json_decode( $row[$key] ) ) ) ) {
+            if( isset( $row[$key] ) && ( $texts = $this->texts( json_decode( $row[$key] ), $lang, $key . ' of file ' . $row['id'] ) ) ) {
                 $result[$key] = $this->encode( $texts );
             }
         }
 
         if( isset( $row['data'] ) && is_object( $data = json_decode( $row['data'] ) )
-            && ( $lang = $this->lang( $data->lang ?? null ) ) !== ( $data->lang ?? null )
+            && ( $code = $this->lang( $data->lang ?? null ) ) !== ( $data->lang ?? null )
         ) {
-            $data->lang = $lang;
+            $data->lang = $code;
             $result['data'] = $this->encode( $data );
         }
 
@@ -55,7 +56,7 @@ return new class extends Migration
         {
             foreach( ['description', 'transcription'] as $key )
             {
-                if( $texts = $this->texts( $aux->{$key} ?? null ) ) {
+                if( $texts = $this->texts( $aux->{$key} ?? null, $lang, $key . ' of version ' . $row['id'] ) ) {
                     $aux->{$key} = $texts;
                     $result['aux'] = $this->encode( $aux );
                 }
@@ -63,6 +64,17 @@ return new class extends Migration
         }
 
         return $result;
+    }
+
+
+    /**
+     * Returns the default language of the configuration.
+     */
+    private function default(): string
+    {
+        $code = strtok( (string) config( 'cms.locales' ), ',:' );
+
+        return $this->lang( $code ?: null ) ?: ( $this->lang( config( 'app.locale' ) ) ?: 'en' );
     }
 
 
@@ -126,39 +138,53 @@ return new class extends Migration
     /**
      * Returns the texts with valid language codes only.
      *
-     * Texts whose language can't be fixed are removed, they have never been shown.
+     * Texts whose language can't be fixed are kept in the language of the file if it has no text yet.
      *
+     * @param mixed $texts Texts by language code
+     * @param string|null $lang Fixed language of the file
+     * @param string $name Name of the texts for logging the removed ones
      * @return \stdClass|null Fixed texts by language code or NULL if nothing has to be changed
      */
-    private function texts( mixed $texts ): ?\stdClass
+    private function texts( mixed $texts, ?string $lang, string $name ): ?\stdClass
     {
         $changed = false;
         $result = new \stdClass();
-        $renamed = [];
+        $moved = $unknown = [];
 
-        foreach( (array) $texts as $lang => $text )
+        foreach( (array) $texts as $key => $text )
         {
-            $code = $this->lang( (string) $lang );
+            $code = $this->lang( (string) $key );
             $value = is_int( $text ) || is_float( $text ) ? (string) $text : $text;
 
-            if( !$code || $value !== null && !is_string( $value ) ) {
-                $changed = true;
-            } elseif( $code !== (string) $lang ) {
-                $renamed[$code] = $value;
-            } else {
+            if( $code === (string) $key && $code !== '' && ( $value === null || is_string( $value ) ) ) {
+                $result->{$code} = $value;
                 $changed = $changed || $value !== $text;
-                $result->{$code} = $value;
+                continue;
+            }
+
+            $changed = true;
+
+            if( $code ) {
+                $moved[] = [$code, $key, $value];
+            } else {
+                $unknown[] = [$lang ?: $this->default(), $key, $value];
             }
         }
 
-        // existing texts of the valid language code take precedence
-        foreach( $renamed as $code => $value )
+        // existing texts of the language take precedence, then the ones whose language could be fixed
+        foreach( [...$moved, ...$unknown] as [$code, $key, $value] )
         {
-            if( ( $result->{$code} ?? '' ) === '' ) {
+            if( $value === null || $value === '' ) {
+                continue;
+            }
+
+            if( is_string( $value ) && ( $result->{$code} ?? '' ) === '' ) {
                 $result->{$code} = $value;
+            } elseif( $value !== ( $result->{$code} ?? null ) ) {
+                Log::warning( sprintf( 'Pagible: Removed text "%1$s" from the %2$s', $key, $name ) );
             }
         }
 
-        return $changed || $renamed ? $result : null;
+        return $changed ? $result : null;
     }
 };
