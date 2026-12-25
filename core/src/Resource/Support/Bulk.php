@@ -66,7 +66,15 @@ final class Bulk
 
             foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
             {
-                foreach( self::chunk( $query, $chunk, $save, $editor, $user ) as $item )
+                try {
+                    $items = self::chunk( $query, $chunk, $save, $editor, $user );
+                } catch( LockTimeoutException $e ) {
+                    // the remaining chunks would wait for the lock again
+                    report( $e );
+                    break;
+                }
+
+                foreach( $items as $item )
                 {
                     $result[(string) $item->id] = (string) $item->latest_id;
                     $keys[] = (string) ( $item->getVersionKey() ?? $item->id );
@@ -99,8 +107,9 @@ final class Bulk
         Base::announceBulk( ContentType::from( $model::PERM ), $result->ids, $result->latest, $result->data, $editor, langs: $langs );
 
         // versions belong to the version key, e.g. the page variant
+        // the items are saved already, so a failure is only reported
         if( $keys ) {
-            $model::locked( fn() => PruneVersions::dispatchChunked( $model, $keys ) );
+            rescue( fn() => $model::locked( fn() => PruneVersions::dispatchChunked( $model, $keys ) ) );
         }
 
         return $result;
@@ -108,7 +117,7 @@ final class Bulk
 
 
     /**
-     * Saves the items within one transaction or one by one if that fails, none if they can't be locked in time.
+     * Saves the items within one transaction or one by one if that fails.
      *
      * @template T of PageView|File|Element
      * @param Builder<T> $query Query for loading the items
@@ -117,6 +126,7 @@ final class Bulk
      * @param string $editor Name of the editing user
      * @param Authenticatable|null $user Authenticated user, items in languages which aren't writable are skipped
      * @return list<T> Saved items
+     * @throws LockTimeoutException If the items can't be locked in time
      */
     private static function chunk( Builder $query, array $ids, \Closure $save, string $editor, ?Authenticatable $user ) : array
     {
@@ -131,8 +141,7 @@ final class Bulk
         catch( LockTimeoutException $e )
         {
             // each item would wait for the lock again
-            report( $e );
-            return [];
+            throw $e;
         }
         catch( \Exception )
         {

@@ -1861,8 +1861,9 @@ class ResourceTest extends CoreTestAbstract
 
     public function testBulkFileLocked()
     {
-        $files = File::limit( 2 )->get();
-        $lock = \Illuminate\Support\Facades\Cache::lock( 'cms_storage_' . hash( 'sha256', \Aimeos\Cms\Tenancy::value() ), 60 );
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 51 ) );
+        $lock = \Illuminate\Support\Facades\Cache::lock( 'cms_storage_' . hash( 'sha256', \Aimeos\Cms\Tenancy::value() ), 300 );
 
         \Illuminate\Support\Facades\Exceptions::fake();
         \Illuminate\Support\Sleep::fake( syncWithCarbon: true );
@@ -1870,12 +1871,44 @@ class ResourceTest extends CoreTestAbstract
 
         try {
             $time = now();
-            $saved = FileResource::bulk( $files->modelKeys(), ['name' => 'Bulk'], $this->user );
+            $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
 
-            // waits once for all files instead of once per file
-            $this->assertSame( 2, $saved->failed );
+            // waits once for all files instead of once per file or chunk
+            $this->assertSame( 51, $saved->failed );
             $this->assertLessThan( 60, $time->diffInSeconds( now() ) );
             \Illuminate\Support\Facades\Exceptions::assertReportedCount( 1 );
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+            \Illuminate\Support\Sleep::fake( false );
+            $lock->forceRelease();
+        }
+    }
+
+
+    public function testBulkFileLockedLater()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 51 ) );
+        $lock = \Illuminate\Support\Facades\Cache::lock( 'cms_storage_' . hash( 'sha256', \Aimeos\Cms\Tenancy::value() ), 300 );
+        $count = 0;
+
+        // taken by another process after the first chunk
+        \Aimeos\Cms\Models\Version::created( function() use ( $lock, &$count ) {
+            if( ++$count === 50 ) {
+                $lock->forceRelease();
+                $lock->get();
+            }
+        } );
+
+        \Illuminate\Support\Facades\Exceptions::fake();
+        \Illuminate\Support\Sleep::fake( syncWithCarbon: true );
+
+        try {
+            $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+
+            // the result of the saved files isn't lost
+            $this->assertSame( array_slice( $ids, 0, 50 ), $saved->ids );
+            $this->assertSame( 1, $saved->failed );
         } finally {
             \Illuminate\Support\Carbon::setTestNow();
             \Illuminate\Support\Sleep::fake( false );

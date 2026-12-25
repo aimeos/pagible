@@ -15,8 +15,13 @@ use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\Translation\Descriptions;
 use Aimeos\Prisma\Prisma;
 use Aimeos\Prisma\Responses\TextResponse;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 
 
 class TranslateFilesTest extends TranslateTestAbstract
@@ -98,6 +103,30 @@ class TranslateFilesTest extends TranslateTestAbstract
 
         $this->assertThrows( fn() => Descriptions::translate( [$file->id], ['de'], $this->user ), PermissionException::class );
         $this->assertCount( 0, $fake->calls() );
+    }
+
+
+    public function testTranslateFilesLocked()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => [], 'description' => ['en' => 'Text']];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 3 ) );
+        $lock = Cache::lock( 'cms_storage_' . hash( 'sha256', Tenancy::value() ), 300 );
+
+        Prisma::fake( [TextResponse::fromTexts( ['Ein Text'] )] );
+        Sleep::fake( syncWithCarbon: true );
+        $this->assertTrue( $lock->get() );
+
+        try {
+            $time = now();
+            $this->assertThrows( fn() => Descriptions::translate( $ids, ['de'], $this->user ), LockTimeoutException::class );
+
+            // waits for all files at once and for the first one but not for the others
+            $this->assertLessThan( 90, $time->diffInSeconds( now() ) );
+        } finally {
+            Carbon::setTestNow();
+            Sleep::fake( false );
+            $lock->forceRelease();
+        }
     }
 
 

@@ -15,6 +15,7 @@ use Aimeos\Cms\Permission;
 use Aimeos\Cms\Validation;
 use Aimeos\Prisma\Exceptions\PrismaException;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Collection;
 
 
@@ -159,6 +160,11 @@ final class Descriptions
                 $saved[] = Files::save( $id, $input, $user, $latestIds[$id] );
             } catch( \Throwable $e ) {
                 $error ??= $e;
+
+                // the remaining files would wait for the lock again
+                if( $e instanceof LockTimeoutException ) {
+                    break;
+                }
             }
         }
 
