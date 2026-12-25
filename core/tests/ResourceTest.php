@@ -1190,6 +1190,49 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testRelocateTrashedFile()
+    {
+        config( [
+            'cms.disks.public.name' => 'trashed-public',
+            'cms.disks.private.name' => 'trashed-private',
+        ] );
+        Storage::fake( 'trashed-public' );
+        Storage::fake( 'trashed-private' );
+
+        $files = collect( ['trashed', 'other'] )->map( function( $name ) {
+            $file = new File();
+            $file->setUniqueIds();
+            $path = $file->dir() . '/' . $name . '.txt';
+            Storage::disk( 'trashed-public' )->put( $path, $name );
+
+            return File::forceCreate( [
+                'id' => $file->id, 'disk' => 'public', 'mime' => 'text/plain',
+                'name' => $name . '.txt', 'path' => $path, 'editor' => 'test',
+            ] );
+        } );
+        $trashed = $files->firstOrFail();
+        $trashed->delete();
+
+        // files moved to the trash meanwhile don't prevent moving the other ones
+        $moved = FileResource::relocateMany( $files->pluck( 'id' )->all(), 'private', $this->user );
+        $this->assertSame( ['private', 'private'], $moved->pluck( 'disk' )->all() );
+
+        foreach( $files as $file )
+        {
+            $this->assertSame( 'private', File::withTrashed()->findOrFail( $file->id )->disk );
+            Storage::disk( 'trashed-public' )->assertMissing( $file->path );
+            Storage::disk( 'trashed-private' )->assertExists( $file->path );
+        }
+
+        $this->assertNull( File::find( $trashed->id ) );
+
+        // available again after restoring it
+        FileResource::restore( $trashed->id, $this->user );
+        $this->assertSame( 'private', File::findOrFail( $trashed->id )->disk );
+        $this->assertSame( 'trashed', Storage::disk( 'trashed-private' )->get( $trashed->path ) );
+    }
+
+
     public function testRelocateFilesRequiresRelocatePermission()
     {
         config( [

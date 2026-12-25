@@ -135,7 +135,7 @@ class Files
 
 
     /**
-     * Moves the managed paths of several Files to another logical disk under tenant and File locks.
+     * Moves the managed paths of several Files to another logical disk under tenant and File locks, also of trashed ones.
      *
      * @param array<string> $ids File UUIDs
      * @param string $disk Target logical disk, either "public" or "private"
@@ -164,8 +164,8 @@ class Files
         try
         {
             return File::locked( function() use ( &$changed, $disk, $editor, $ids, $user ) {
-                // fails for missing files before anything is relocated
-                $files = File::findOrFail( $ids );
+                // fails for missing files before anything is relocated, trashed ones would stay available at their old URL
+                $files = File::withTrashed()->findOrFail( $ids );
                 Langs::authorize( $files, $user );
 
                 // relocate in the given order
