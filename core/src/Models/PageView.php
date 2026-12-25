@@ -16,6 +16,7 @@ use Aimeos\Cms\Concerns\PageAttributes;
 use Aimeos\Cms\Concerns\PageRestrictions;
 use Aimeos\Cms\Concerns\PageSearch;
 use Aimeos\Cms\Concerns\PageTree;
+use Aimeos\Cms\Database\PageViewSchema;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Query\PageBuilder;
 use Aimeos\Cms\Query\PageQuery;
@@ -463,9 +464,9 @@ class PageView extends Base
             throw new \LogicException( sprintf( 'Page "%s" must be loaded with its variant ID to be saved', $this->getKey() ) );
         }
 
-        $variant = ( new PageVariant() )->newFromBuilder( PageBuilder::variantValues( $original, shared: true )
+        $variant = ( new PageVariant() )->newFromBuilder( PageViewSchema::variantValues( $original, shared: true )
             + ['page_id' => $this->getKey(), 'tenant_id' => $original['tenant_id'] ?? null] );
-        $variant->setRawAttributes( array_replace( $variant->getAttributes(), PageBuilder::variantValues( $this->getDirty(), shared: true ) ) );
+        $variant->setRawAttributes( array_replace( $variant->getAttributes(), PageViewSchema::variantValues( $this->getDirty(), shared: true ) ) );
 
         $this->setRelation( 'variant', $variant );
         return $variant;
@@ -493,7 +494,7 @@ class PageView extends Base
                 $values = array_replace( $values, array_intersect_key( $attributes, array_flip( Page::FIELDS ) ) );
                 $this->setRelation( 'page', $model );
             } else {
-                $values = array_replace( $values, PageBuilder::viewValues( $attributes ) );
+                $values = array_replace( $values, PageViewSchema::viewValues( $attributes ) );
                 $this->setRelation( 'variant', $model );
             }
         }
@@ -630,13 +631,13 @@ class PageView extends Base
     public function publishedRow( array $row, array $columns ) : array
     {
         $values = array_intersect_key( $row, array_flip( $columns ) );
-        $other = array_diff_key( $values, PageBuilder::variantFields(), array_flip( PageBuilder::SHARED_FIELDS ) );
+        $other = array_diff_key( $values, PageViewSchema::variantFields(), array_flip( PageViewSchema::SHARED_FIELDS ) );
 
         if( $column = array_key_first( $other ) ) {
             throw new \LogicException( sprintf( 'Page column "%1$s" can\'t be published', $column ) );
         }
 
-        $variantRow = PageBuilder::variantValues( $values, shared: true );
+        $variantRow = PageViewSchema::variantValues( $values, shared: true );
 
         return ['cms_page_variants', array_keys( $variantRow ), ['id' => $this->variant_id] + $variantRow];
     }

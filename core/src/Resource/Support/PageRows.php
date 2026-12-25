@@ -7,9 +7,9 @@
 
 namespace Aimeos\Cms\Resource\Support;
 
+use Aimeos\Cms\Database\PageViewSchema;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Query\PageBuilder;
 use Aimeos\Cms\Tenancy;
 use Illuminate\Support\Collection;
 
@@ -34,7 +34,7 @@ final class PageRows
 
         $dirty = $page->getDirty();
 
-        if( empty( PageBuilder::variantValues( $dirty ) ) ) {
+        if( empty( PageViewSchema::variantValues( $dirty ) ) ) {
             return $page;
         }
 

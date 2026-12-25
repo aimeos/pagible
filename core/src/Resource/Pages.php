@@ -9,6 +9,7 @@ namespace Aimeos\Cms\Resource;
 
 use Aimeos\Cms\Action;
 use Aimeos\Cms\Database\PageLangs;
+use Aimeos\Cms\Database\PageViewSchema;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Exceptions\ConflictException;
 use Aimeos\Cms\Exceptions\InvalidInputException;
@@ -20,7 +21,6 @@ use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Publication;
-use Aimeos\Cms\Query\PageBuilder;
 use Aimeos\Cms\Resource\Support\Items;
 use Aimeos\Cms\Resource\Support\Langs;
 use Aimeos\Cms\Resource\Support\PageEdits;
@@ -839,7 +839,7 @@ class Pages
         $this->position( $node, $ref, $parent );
 
         // saved as model to update the search index
-        $variant = ( new PageVariant() )->setRawAttributes( PageRows::row( (string) $node->id, PageBuilder::variantValues( $page->getAttributes() ), raw: true ) );
+        $variant = ( new PageVariant() )->setRawAttributes( PageRows::row( (string) $node->id, PageViewSchema::variantValues( $page->getAttributes() ), raw: true ) );
         $node->variants()->save( $variant );
 
         $page->syncChanges();

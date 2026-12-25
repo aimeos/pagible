@@ -26,6 +26,7 @@ use Aimeos\Cms\Jobs\InvalidatePages;
 use Laravel\Scout\Jobs\RemoveFromSearch;
 use Database\Seeders\TestSeeder;
 use Aimeos\Cms\Exception;
+use Aimeos\Cms\Database\PageViewSchema;
 use Aimeos\Cms\Exceptions\ConflictException;
 use Aimeos\Cms\Exceptions\InvalidInputException;
 use Aimeos\Cms\Exceptions\PermissionException;
@@ -46,7 +47,6 @@ use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\FileStorage;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Query\PageBuilder;
 use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\Version;
@@ -3680,8 +3680,8 @@ class ResourceTest extends CoreTestAbstract
      */
     protected function insertViewRows( array $rows ) : void
     {
-        Page::query()->insert( array_map( fn( $row ) => PageBuilder::pageValues( $row ), $rows ) );
-        PageVariant::query()->insert( array_map( fn( $row ) => PageBuilder::variantValues( $row, true )
+        Page::query()->insert( array_map( fn( $row ) => PageViewSchema::pageValues( $row ), $rows ) );
+        PageVariant::query()->insert( array_map( fn( $row ) => PageViewSchema::variantValues( $row, true )
             + ['page_id' => $row['id'], 'tenant_id' => $row['tenant_id']], $rows ) );
     }
 
