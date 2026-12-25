@@ -11,9 +11,10 @@ use Aimeos\Cms\Action;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Exceptions\InvalidInputException;
 use Aimeos\Cms\Jobs\PruneVersions;
-use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Scout;
+use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Merge;
+use Aimeos\Cms\Models\Base;
 use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Resource\Support\Bulk;
@@ -22,10 +23,8 @@ use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Aimeos\Cms\Resource\Support\Items;
 use Aimeos\Cms\Resource\Support\Langs;
-use Aimeos\Cms\Concerns\ChangeChunks;
-use Aimeos\Cms\Publication;
+use Aimeos\Cms\Concerns\ManagesItems;
 use Illuminate\Support\Collection;
 
 
@@ -44,7 +43,8 @@ use Illuminate\Support\Collection;
  */
 class Elements
 {
-    use ChangeChunks;
+    /** @use ManagesItems<Element> */
+    use ManagesItems;
 
 
     /**
@@ -148,119 +148,11 @@ class Elements
         }
 
         Validation::limits( Element::class, $input );
+        Langs::authorize( [], $user, $input );
 
-        // an explicit NULL language makes the elements language-neutral
-        Permission::checkLang( $input['lang'] ?? null, $user, array_key_exists( 'lang', $input ) );
-
-        return Bulk::save( Element::class, $ids, $input, $user, function( string $id, array $refs, string $editor ) use ( $input, $user ) : ?Element {
-
-            if( !( $element = Element::withTrashed()->with( 'latest' )->lockForUpdate()->find( $id ) ) ) {
-                return null;
-            }
-
-            Langs::authorize( $element, $user, $input );
-            return $this->apply( $element, $input, $editor, null, $user, $refs[$element->latest_id ?? ''] ?? null );
-        } );
-    }
-
-    /**
-     * Publishes or schedules the latest version of the element.
-     *
-     * @param string $id Element ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param string|null $at Publication date or NULL to publish immediately
-     * @return Element Published element
-     * @throws ModelNotFoundException If the element doesn't exist
-     */
-    public function publish( string $id, ?Authenticatable $user = null, ?string $at = null ) : Element
-    {
-        return Items::one( Element::class, $this->publishMany( [$id], $user, $at ), $id );
-    }
-
-
-    /**
-     * Publishes or schedules the latest versions of the elements.
-     *
-     * @param array<string> $ids Element IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param string|null $at Publication date or NULL to publish immediately
-     * @return Collection<int, Element> Published elements
-     */
-    public function publishMany( array $ids, ?Authenticatable $user = null, ?string $at = null ) : Collection
-    {
-        return Publication::publish( Element::class, $ids, $user, $at );
-    }
-
-
-    /**
-     * Moves the element to the trash.
-     *
-     * @param string $id Element ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @return Element Trashed element
-     * @throws ModelNotFoundException If the element doesn't exist
-     */
-    public function drop( string $id, ?Authenticatable $user = null ) : Element
-    {
-        return Items::one( Element::class, $this->dropMany( [$id], $user ), $id );
-    }
-
-
-    /**
-     * Permanently deletes the element.
-     *
-     * @param string $id Element ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @return Element Deleted element
-     * @throws ModelNotFoundException If the element doesn't exist
-     */
-    public function purge( string $id, ?Authenticatable $user = null ) : Element
-    {
-        return Items::one( Element::class, $this->purgeMany( [$id], $user ), $id );
-    }
-
-
-    /**
-     * Restores the trashed element.
-     *
-     * @param string $id Element ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @return Element Restored element
-     * @throws ModelNotFoundException If the element doesn't exist
-     */
-    public function restore( string $id, ?Authenticatable $user = null ) : Element
-    {
-        return Items::one( Element::class, $this->restoreMany( [$id], $user ), $id );
-    }
-
-
-    /**
-     * Moves elements to the trash.
-     *
-     * @param array<string> $ids Element IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param array<string> $fields Requested response fields
-     * @return Collection<int, Element> Trashed elements
-     */
-    public function dropMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection
-    {
-        Permission::check( 'element:drop', $user );
-
-        $ids = Element::bulkIds( $ids );
-        $editor = Utils::editor( $user );
-
-        $items = Scout::mute( [Element::class], fn() => $this->change( Element::class, $ids, $fields, [], function( $items ) use ( $editor ) {
-            // dispatched after commit
-            Invalidation::refs( $this->ids( $items ) );
-            Element::trashMany( $items, $editor );
-        }, $user ) );
-
-        Element::announceMany( $items, Action::Dropped, $editor, ['deleted_at' => (string) $items->first()?->deleted_at] );
-
-        // the CMS search ignores trashed items, other search engines keep them if soft deletes are enabled
-        Scout::trash( Element::class, $this->ids( $items ) );
-
-        return $items;
+        return Bulk::save( $ids, $input, $user, Element::withTrashed()->with( 'latest' ),
+            fn( Element $element, ?array $refs, string $editor ) => $this->apply( $element, $input, $editor, null, $user, $refs )
+        );
     }
 
 
@@ -279,43 +171,14 @@ class Elements
         $ids = Element::bulkIds( $ids );
         $editor = Utils::editor( $user );
 
-        $items = Scout::mute( [Element::class], fn() => $this->change( Element::class, $ids, $fields, [], function( $items ) {
+        $items = $this->change( $ids, $user, function( $items ) {
             // the references are removed with the elements, pages using trashed elements were invalidated when they were trashed
-            Invalidation::refs( $this->ids( $items->reject( fn( Element $item ) => $item->trashed() ) ) );
+            $this->invalidate( $items->reject( fn( Element $item ) => $item->trashed() ) );
             Element::forceDeleteMany( $items );
-        }, $user ) );
+        }, $fields );
 
         Element::announceMany( $items, Action::Purged, $editor );
         Scout::unindex( Element::class, $this->ids( $items ) );
-
-        return $items;
-    }
-
-
-    /**
-     * Restores trashed elements.
-     *
-     * @param array<string> $ids Element IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param array<string> $fields Requested response fields
-     * @return Collection<int, Element> Restored elements
-     */
-    public function restoreMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection
-    {
-        Permission::check( 'element:keep', $user );
-
-        $ids = Element::bulkIds( $ids );
-        $editor = Utils::editor( $user );
-
-        // all columns are required to update the search index
-        $items = Scout::mute( [Element::class], fn() => $this->change( Element::class, $ids, $fields, Element::SELECT_COLUMNS, function( $items ) use ( $editor ) {
-            // dispatched after commit
-            Invalidation::refs( $this->ids( $items ) );
-            Element::restoreMany( $items, $editor );
-        }, $user ) );
-
-        Element::announceMany( $items, Action::Restored, $editor, ['deleted_at' => null] );
-        Scout::index( Element::class, $this->ids( $items ) );
 
         return $items;
     }
@@ -347,5 +210,27 @@ class Elements
         ], array_key_exists( 'data', $input ) ? ['files' => Refs::element( $data, $user )] : $refs, $diffs );
 
         return $element;
+    }
+
+
+    /**
+     * Invalidates the published pages using the elements.
+     *
+     * @param Collection<int, covariant Base> $items Changed elements
+     */
+    protected function invalidate( Collection $items ) : void
+    {
+        Invalidation::refs( $this->ids( $items ) );
+    }
+
+
+    /**
+     * Returns the model class of the managed items.
+     *
+     * @return class-string<Element> Model class
+     */
+    protected function model() : string
+    {
+        return Element::class;
     }
 }

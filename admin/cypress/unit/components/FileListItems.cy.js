@@ -522,7 +522,7 @@ describe('FileListItems', () => {
       })
     })
 
-    it('sends at most 10 files per request and tracks the progress without messages per chunk', () => {
+    it('sends at most 20 files per request and tracks the progress without messages per chunk', () => {
       const progress = []
       let vm = null
       const mutate = cy.stub().callsFake(() => {
@@ -534,18 +534,18 @@ describe('FileListItems', () => {
         useLanguageStore().available = ['en', 'de']
         vm = wrapper.findComponent(FileListItems).vm
         const add = cy.spy(vm.messages, 'add')
-        vm.items = Array.from({ length: 25 }, (_, i) => file('file-' + i))
+        vm.items = Array.from({ length: 50 }, (_, i) => file('file-' + i))
         vm.checked = new Set(vm.items.map((item) => item.id))
 
         return Promise.resolve(vm.runAction('translate')).then(() => {
           expect(mutate).to.have.been.calledThrice
-          expect(mutate.firstCall.args[0].variables.id).to.have.length(10)
-          expect(mutate.secondCall.args[0].variables.id).to.have.length(10)
-          expect(mutate.thirdCall.args[0].variables.id).to.have.length(5)
+          expect(mutate.firstCall.args[0].variables.id).to.have.length(20)
+          expect(mutate.secondCall.args[0].variables.id).to.have.length(20)
+          expect(mutate.thirdCall.args[0].variables.id).to.have.length(10)
           expect(progress).to.deep.equal([
-            { done: 0, total: 25 },
-            { done: 10, total: 25 },
-            { done: 20, total: 25 }
+            { done: 0, total: 50 },
+            { done: 20, total: 50 },
+            { done: 40, total: 50 }
           ])
           expect(add).to.have.been.calledOnce
           expect(add).to.have.been.calledWithMatch(/No missing descriptions/, 'info')
@@ -587,7 +587,7 @@ describe('FileListItems', () => {
         const vm = wrapper.findComponent(FileListItems).vm
         const add = cy.spy(vm.messages, 'add')
         const error = cy.stub(vm.messages, 'error')
-        vm.items = Array.from({ length: 25 }, (_, i) => file('file-' + i))
+        vm.items = Array.from({ length: 50 }, (_, i) => file('file-' + i))
         vm.checked = new Set(vm.items.map((item) => item.id))
 
         return Promise.resolve(vm.runAction('translate')).then(() => {
@@ -595,8 +595,8 @@ describe('FileListItems', () => {
           expect(vm.items[0].description).to.deep.equal({ en: 'A cat', de: 'Eine Katze' })
           expect(add).to.have.been.calledOnce
           expect(add).to.have.been.calledWithMatch(/1 file translated/, 'success')
-          expect(error).to.have.been.calledWithMatch(/after 10 of 25 files/)
-          expect(error.firstCall.args[2]).to.have.length(15)
+          expect(error).to.have.been.calledWithMatch(/after 20 of 50 files/)
+          expect(error.firstCall.args[2]).to.have.length(30)
           expect(vm.translating).to.equal(null)
         })
       })

@@ -18,7 +18,7 @@ describe('fileTranslateBatch', () => {
       vm[name] = fn.bind(vm)
     }
 
-    const files = Array.from({ length: 20 }, (_, i) => ({ id: `f${i}`, description: { en: 'Text' } }))
+    const files = Array.from({ length: 40 }, (_, i) => ({ id: `f${i}`, description: { en: 'Text' } }))
 
     vm.$apollo = {
       mutate: cy.stub().callsFake(({ variables }) => {

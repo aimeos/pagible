@@ -1685,10 +1685,10 @@ class ResourceTest extends CoreTestAbstract
             ], $this->user, parent: $this->root()->id )->id;
         }
 
-        // per 50 roots: subtree query; per 50 pages: prefetch latest refs; per page: load page and latest version, create version, update page
+        // per 50 roots: subtree query; per 50 pages: load pages, latest versions and their refs; per page: create version, update page
         // settings are cached and not loaded by each request
         \Aimeos\Cms\Settings::get( 'cms.navdepth' );
-        $this->expectsDatabaseQueryCount( 215 );
+        $this->expectsDatabaseQueryCount( 115 );
 
         $saved = Pages::bulk( $ids, ['title' => 'Renamed'], $this->user, descendants: true );
 
@@ -1826,6 +1826,336 @@ class ResourceTest extends CoreTestAbstract
         Queue::assertPushed( PruneVersions::class, 1 );
         Queue::assertPushed( PruneVersions::class, fn( $job ) => $job->model === File::class
             && $job->ids === collect( $files->modelKeys() )->sort()->values()->all() );
+    }
+
+
+    public function testBulkFileKeepsOthersIfOneFails()
+    {
+        ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'third', 'mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []] )->add( 'test' );
+        $files = File::orderBy( 'id' )->limit( 3 )->get();
+        $ids = $files->reverse()->values()->modelKeys();
+        $latest = $files->pluck( 'latest_id', 'id' );
+        $failed = $ids[1];
+
+        \Illuminate\Support\Facades\Exceptions::fake();
+        \Aimeos\Cms\Models\Version::creating( function( $version ) use ( $failed ) {
+            if( $version->versionable_id === $failed ) {
+                throw new \RuntimeException( 'Test failure' );
+            }
+        } );
+
+        $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+
+        // the files are saved once in the passed order and the failure is reported once
+        $this->assertSame( [$ids[0], $ids[2]], $saved->ids );
+        $this->assertSame( 1, $saved->failed );
+        $this->assertSame( $latest[$failed], File::findOrFail( $failed )->latest_id );
+        \Illuminate\Support\Facades\Exceptions::assertReportedCount( 1 );
+
+        foreach( $saved->ids as $id ) {
+            $this->assertSame( $saved->latest[$id], File::findOrFail( $id )->latest_id );
+            $this->assertSame( 'Bulk', File::findOrFail( $id )->latest->data->name );
+        }
+    }
+
+
+    public function testBulkFileLocked()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 51 ) );
+        $lock = \Illuminate\Support\Facades\Cache::lock( 'cms_storage_' . hash( 'sha256', \Aimeos\Cms\Tenancy::value() ), 300 );
+
+        \Illuminate\Support\Facades\Exceptions::fake();
+        \Illuminate\Support\Sleep::fake( syncWithCarbon: true );
+        $this->assertTrue( $lock->get() );
+
+        try {
+            $time = now();
+            $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+
+            // waits once for all files instead of once per file or chunk
+            $this->assertSame( 51, $saved->failed );
+            $this->assertLessThan( 60, $time->diffInSeconds( now() ) );
+            \Illuminate\Support\Facades\Exceptions::assertReportedCount( 1 );
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+            \Illuminate\Support\Sleep::fake( false );
+            $lock->forceRelease();
+        }
+    }
+
+
+    public function testBulkFileLockedLater()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 51 ) );
+        $lock = \Illuminate\Support\Facades\Cache::lock( 'cms_storage_' . hash( 'sha256', \Aimeos\Cms\Tenancy::value() ), 300 );
+        $count = 0;
+
+        // taken by another process after the first chunk
+        \Aimeos\Cms\Models\Version::created( function() use ( $lock, &$count ) {
+            if( ++$count === 50 ) {
+                $lock->forceRelease();
+                $lock->get();
+            }
+        } );
+
+        \Illuminate\Support\Facades\Exceptions::fake();
+        \Illuminate\Support\Sleep::fake( syncWithCarbon: true );
+
+        try {
+            $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+
+            // the result of the saved files isn't lost
+            $this->assertSame( array_slice( $ids, 0, 50 ), $saved->ids );
+            $this->assertSame( 1, $saved->failed );
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+            \Illuminate\Support\Sleep::fake( false );
+            $lock->forceRelease();
+        }
+    }
+
+
+    public function testBulkFileLockedInFallback()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 5 ) );
+        $lock = \Illuminate\Support\Facades\Cache::lock( 'cms_storage_' . hash( 'sha256', \Aimeos\Cms\Tenancy::value() ), 600 );
+        $count = 0;
+
+        // the chunk fails at its last file, another process takes the lock after the first file saved alone
+        \Aimeos\Cms\Models\Version::created( function( $version ) use ( $ids, $lock, &$count ) {
+            if( ++$count === 5 ) {
+                throw new \RuntimeException( 'Test failure' );
+            }
+            if( $count === 6 ) {
+                $lock->forceRelease();
+                $lock->get();
+            }
+        } );
+
+        \Illuminate\Support\Facades\Exceptions::fake();
+        \Illuminate\Support\Sleep::fake( syncWithCarbon: true );
+
+        try {
+            $time = now();
+            $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+
+            // the saved file is kept and only the next one and the clean up wait for the lock
+            $this->assertSame( [$ids[0]], $saved->ids );
+            $this->assertSame( 4, $saved->failed );
+            $this->assertLessThan( 90, $time->diffInSeconds( now() ) );
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+            \Illuminate\Support\Sleep::fake( false );
+            $lock->forceRelease();
+        }
+    }
+
+
+    public function testFilesSavedOnceIfAfterCommitFails()
+    {
+        $ids = File::limit( 2 )->get()->modelKeys();
+        $db = \Aimeos\Cms\DB::connection();
+        $count = fn() => \Aimeos\Cms\Models\Version::whereIn( 'versionable_id', $ids )->count();
+        $before = $count();
+
+        // callbacks of nested transactions are executed first
+        \Aimeos\Cms\Models\Version::created( fn() => $db->transaction( fn() => $db->afterCommit( fn() => throw new \RuntimeException( 'Test failure' ) ) ) );
+        \Illuminate\Support\Facades\Exceptions::fake();
+
+        $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+        $this->assertSame( [$ids, 0], [$saved->ids, $saved->failed] );
+        $this->assertSame( $before + 2, $count() );
+
+        $this->assertCount( 2, FileResource::saveMany( array_fill_keys( $ids, ['name' => 'Many'] ), $this->user ) );
+        $this->assertSame( $before + 4, $count() );
+        \Illuminate\Support\Facades\Exceptions::assertReportedCount( 2 );
+    }
+
+
+    public function testDropFilesThrowsIfAfterCommitFails()
+    {
+        $file = File::firstOrFail();
+        $db = \Aimeos\Cms\DB::connection();
+        $done = false;
+
+        // later callbacks like cleaning up the storage are skipped then, so users must be informed
+        $db->beforeExecuting( function( $query ) use ( $db, &$done ) {
+            if( !$done && str_starts_with( $query, 'update' ) ) {
+                $done = true;
+                $db->afterCommit( fn() => throw new \RuntimeException( 'Test failure' ) );
+            }
+        } );
+
+        $this->assertThrows( fn() => FileResource::dropMany( [$file->id], $this->user ), \RuntimeException::class, 'Test failure' );
+    }
+
+
+    public function testSavePageLocksVariantFirst()
+    {
+        $page = $this->root();
+        $db = \Aimeos\Cms\DB::connection();
+
+        $db->flushQueryLog();
+        $db->enableQueryLog();
+        Pages::save( $page->id, ['title' => 'Locked'], $this->user );
+        $queries = array_column( $db->getQueryLog(), 'query' );
+        $db->disableQueryLog();
+
+        // before the latest version is read, SQLite has no row locks
+        // and without the page because its lock would cause deadlocks if the source is changed
+        $this->assertStringContainsString( 'cms_page_variants', $queries[1] );
+        $this->assertStringNotContainsString( 'cms_pages', $queries[1] );
+        $this->assertStringNotContainsString( 'cms_page_view', $queries[0] . $queries[1] );
+
+        if( in_array( $db->getDriverName(), ['mysql', 'mariadb', 'pgsql'] ) ) {
+            $this->assertStringContainsString( 'for update', $queries[1] );
+        }
+    }
+
+
+    public function testBulkFileStatements()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 100 ) );
+        Queue::fake();
+
+        // per 50 files: files and latest versions; per file: new version and update
+        $this->expectsDatabaseQueryCount( 204, config( 'cms.db', 'sqlite' ) );
+        FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+    }
+
+
+    public function testSaveManyFiles()
+    {
+        [$first, $second] = File::limit( 2 )->get()->all();
+        $trashed = ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'trashed.jpg', 'mime' => 'image/jpeg', 'path' => 'https://example.com/a.jpg', 'previews' => []] )->add( 'test' );
+        FileResource::save( $first->id, ['description' => ['en' => 'Old', 'de' => 'Alt'], 'name' => 'draft.jpg'], $this->user );
+        $trashed->delete();
+
+        $saved = FileResource::saveMany( [
+            strtoupper( $first->id ) => ['description' => ['en' => 'Beach', 'de' => 'Strand']],
+            $second->id => ['name' => 'harbour.jpg', 'lang' => 'de'],
+            $trashed->id => ['meta' => ['focus' => [30, 60]]],
+            Str::uuid7()->toString() => ['name' => 'Missing'],
+            'invalid' => ['name' => 'Invalid'],
+        ], $this->user );
+
+        $this->assertEqualsCanonicalizing( [$first->id, $second->id, $trashed->id], $saved->pluck( 'id' )->all() );
+
+        $latest = fn( File $file ) => File::withTrashed()->with( 'latest' )->findOrFail( $file->id )->latest;
+
+        // other values of the draft are kept
+        $this->assertEquals( (object) ['en' => 'Beach', 'de' => 'Strand'], $latest( $first )->aux->description );
+        $this->assertSame( 'draft.jpg', $latest( $first )->data->name );
+        $this->assertSame( ['harbour.jpg', 'de'], [$latest( $second )->data->name, $latest( $second )->lang] );
+        $this->assertSame( [30, 60], $latest( $trashed )->data->meta->focus );
+        $this->assertSame( [false, 'editor@testbench'], [$latest( $second )->published, $latest( $second )->editor] );
+        $this->assertSame( $latest( $first )->id, $saved->firstWhere( 'id', $first->id )->latest_id );
+    }
+
+
+    public function testSaveManyFilesMergesConflicts()
+    {
+        [$first, $second] = File::limit( 2 )->get()->all();
+        $base = FileResource::save( $first->id, ['name' => 'base.jpg', 'description' => ['en' => 'Beach']], $this->user )->latest_id;
+        $other = FileResource::save( $first->id, ['name' => 'other.jpg', 'description' => ['en' => 'Beach', 'fr' => 'Plage']], $this->user );
+
+        $saved = FileResource::saveMany( [
+            $first->id => ['description' => ['en' => 'Beach', 'de' => 'Strand']],
+            $second->id => ['name' => 'harbour.jpg'],
+        ], $this->user, [strtoupper( $first->id ) => $base, $second->id => $second->latest_id] )->keyBy( 'id' );
+
+        // same result as saving the file alone
+        $latest = File::findOrFail( $first->id )->latest;
+        $this->assertSame( 'other.jpg', $latest->data->name );
+        $this->assertEquals( (object) ['en' => 'Beach', 'fr' => 'Plage', 'de' => 'Strand'], $latest->aux->description );
+
+        $changed = $saved[$first->id]->changed;
+        $this->assertSame( $other->latest->editor, $changed['editor'] );
+        $this->assertSame( $latest->id, $changed['latest']['id'] );
+        $this->assertArrayHasKey( 'description', $changed['aux'] );
+        $this->assertNull( $saved[$second->id]->changed );
+    }
+
+
+    public function testSaveManyFilesStatements()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 100 ) );
+        Queue::fake();
+
+        // files and latest versions at once, the new version and the update of each file
+        $this->expectsDatabaseQueryCount( 202, config( 'cms.db', 'sqlite' ) );
+        FileResource::saveMany( array_map( fn( $id ) => ['name' => $id], array_combine( $ids, $ids ) ), $this->user );
+
+        // pruned in batches
+        Queue::assertPushed( PruneVersions::class, 2 );
+    }
+
+
+    public function testSaveManyFilesAllOrNothing()
+    {
+        [$first, $second] = File::limit( 2 )->get()->all();
+
+        foreach( [['name' => str_repeat( 'a', 256 )], ['path' => 'other.jpg'], ['meta' => ['focus' => [200, 0]]]] as $input )
+        {
+            $this->assertThrows( fn() => FileResource::saveMany( [$first->id => ['name' => 'New'], $second->id => $input], $this->user ), InvalidInputException::class );
+            $this->assertSame( $first->latest_id, File::findOrFail( $first->id )->latest_id );
+        }
+
+        $this->user->cmsperms = ['file:view'];
+        $this->assertThrows( fn() => FileResource::saveMany( [$first->id => ['name' => 'New']], $this->user ), PermissionException::class );
+        $this->assertCount( 0, Permission::system( fn() => FileResource::saveMany( [] ) ) );
+    }
+
+
+    public function testSaveManyFilesKeepsStoredTexts()
+    {
+        [$first, $second] = File::limit( 2 )->get()->all();
+        $long = str_repeat( 'a', 10001 );
+        $first->latest->forceFill( ['aux' => ['description' => ['en' => $long]]] )->saveQuietly();
+
+        // unchanged texts stored before they were limited are accepted like in save()
+        $saved = FileResource::saveMany( [$first->id => ['description' => ['en' => $long, 'de' => 'Neu']], $second->id => ['name' => 'New']], $this->user );
+        $this->assertCount( 2, $saved );
+        $this->assertSame( 'Neu', File::findOrFail( $first->id )->latest->aux->description->de );
+
+        // but not new ones
+        $latest = File::findOrFail( $second->id )->latest_id;
+        $input = [$second->id => ['name' => 'Other'], $first->id => ['description' => ['de' => $long]]];
+        $this->assertThrows( fn() => FileResource::saveMany( $input, $this->user ), InvalidInputException::class );
+        $this->assertSame( $latest, File::findOrFail( $second->id )->latest_id );
+    }
+
+
+    public function testSaveManyFilesAnnouncesOnce()
+    {
+        $files = File::limit( 2 )->get();
+        Event::fake( [Bulk::class, Saved::class] );
+
+        $saved = FileResource::saveMany( $files->mapWithKeys( fn( File $file ) => [$file->id => ['name' => $file->id]] )->all(), $this->user );
+
+        Event::assertNotDispatched( Saved::class );
+        Event::assertDispatchedTimes( Bulk::class, 1 );
+        Event::assertDispatched( Bulk::class, fn( Bulk $event ) => $event->contentType === 'file' && $event->action === 'saved'
+            && $event->latest == $saved->pluck( 'latest_id', 'id' )->all() );
+
+        FileResource::saveMany( [$files[0]->id => ['name' => 'Single']], $this->user );
+        Event::assertDispatched( Saved::class, fn( Saved $event ) => $event->id === $files[0]->id && $event->data['name'] === 'Single' && !$event->published );
+    }
+
+
+    public function testSaveManyFilesIndexed()
+    {
+        $file = File::firstOrFail();
+        config( ['scout.driver' => 'cms', 'scout.queue' => true] );
+        Queue::fake();
+
+        FileResource::saveMany( [$file->id => ['name' => 'New']], $this->user );
+        Queue::assertPushed( IndexModels::class, fn( $job ) => $job->model === File::class && $job->ids === [$file->id] );
     }
 
 

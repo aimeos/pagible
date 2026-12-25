@@ -15,6 +15,7 @@ use Aimeos\Cms\Permission;
 use Aimeos\Cms\Validation;
 use Aimeos\Prisma\Exceptions\PrismaException;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Collection;
 
 
@@ -34,13 +35,15 @@ final class Descriptions
      * @param array<int, string> $langs Target language codes
      * @param Authenticatable|null $user User translating the files or NULL inside Permission::system()
      * @return array<int, File> Files with new drafts, missing and trashed files or files without anything to translate are skipped
-     * @throws PermissionException If the user isn't allowed to translate texts
+     * @throws PermissionException If the user isn't allowed to translate texts or save files
      * @throws ThrottledException If the rate limit of the tenant would be exceeded
      * @throws PrismaException If no provider is configured or the request fails
      */
     public static function translate( array $ids, array $langs, ?Authenticatable $user ) : array
     {
         Permission::check( 'text:translate', $user );
+        // checked before translating because translations which can't be saved are charged too
+        Permission::check( 'file:save', $user );
 
         $files = File::with( 'latest' )->whereIn( 'id', array_unique( $ids ) )->get()->keyBy( 'id' );
         $todo = self::missing( $files, array_unique( $langs ) );
@@ -121,7 +124,8 @@ final class Descriptions
     /**
      * Saves the translated descriptions of the files.
      *
-     * Failed files don't prevent saving the charged translations of the others, the first error is thrown afterwards.
+     * The files are saved at once and only one by one if that fails, so failed files don't prevent saving
+     * the charged translations of the others. The first error is thrown afterwards.
      *
      * @param Collection<string, File> $files Files by ID
      * @param array<string, array<string, string>> $texts Translated descriptions by file ID and language
@@ -130,19 +134,37 @@ final class Descriptions
      */
     private static function save( Collection $files, array $texts, ?Authenticatable $user ) : array
     {
-        $saved = [];
-        $error = null;
+        if( !$texts ) {
+            return [];
+        }
 
         // missing() only returns loaded files
-        foreach( $files->toBase()->only( array_keys( $texts ) ) as $id => $file )
-        {
-            // only the translations are shortened, not the texts of the editors
-            $input = Validation::truncate( File::class, ['description' => $texts[$id]] );
+        $files = $files->toBase()->only( array_keys( $texts ) );
+        $latestIds = $files->pluck( 'latest_id', 'id' )->all();
 
+        // only the translations are shortened, not the texts of the editors
+        $inputs = $files->map( fn( File $file, string $id ) => [
+            'description' => self::descriptions( $file ) + Validation::truncate( File::class, ['description' => $texts[$id]] )['description']
+        ] )->all();
+
+        try {
+            return Files::saveMany( $inputs, $user, $latestIds )->all();
+        } catch( \Throwable ) {
+            $saved = [];
+            $error = null;
+        }
+
+        foreach( $inputs as $id => $input )
+        {
             try {
-                $saved[] = Files::save( $id, ['description' => self::descriptions( $file ) + $input['description']], $user, $file->latest_id );
+                $saved[] = Files::save( $id, $input, $user, $latestIds[$id] );
             } catch( \Throwable $e ) {
                 $error ??= $e;
+
+                // the remaining files would wait for the lock again
+                if( $e instanceof LockTimeoutException ) {
+                    break;
+                }
             }
         }
 

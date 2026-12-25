@@ -33,8 +33,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Builder;
 use Aimeos\Cms\Resource\Support\Items;
 use Aimeos\Cms\Resource\Support\Langs;
-use Aimeos\Cms\Concerns\ChangeChunks;
-use Aimeos\Cms\Publication;
+use Aimeos\Cms\Concerns\ManagesItems;
 
 
 /**
@@ -53,7 +52,8 @@ use Aimeos\Cms\Publication;
  */
 class Files
 {
-    use ChangeChunks;
+    /** @use ManagesItems<File> */
+    use ManagesItems;
 
 
     public const MAX_RELOCATE = 100;
@@ -168,9 +168,8 @@ class Files
                 $files = File::findOrFail( $ids );
                 Langs::authorize( $files, $user );
 
-                // relocate in the given order, databases like SQL Server sort UUIDs differently
-                $order = array_flip( array_map( strtolower(...), $ids ) );
-                $files = $files->sortBy( fn( File $file ) => $order[strtolower( (string) $file->id )] ?? PHP_INT_MAX )->values();
+                // relocate in the given order
+                $files = Items::sort( $files, $ids );
 
                 foreach( $files as $file )
                 {
@@ -281,122 +280,58 @@ class Files
     {
         Permission::check( 'file:save', $user );
 
-        if( isset( $input['path'] ) || isset( $input['previews'] ) ) {
-            throw new InvalidInputException( __( 'Bulk edits cannot change the path or previews of a file' ) );
-        }
-
+        $this->checkInput( $input, $user );
         Validation::limits( File::class, $input );
 
-        // an explicit NULL language makes the files language-neutral
-        Permission::checkLang( $input['lang'] ?? null, $user, array_key_exists( 'lang', $input ) );
-
-        return Bulk::save( File::class, $ids, $input, $user, function( string $id, array $refs, string $editor ) use ( $input, $user ) : ?File {
-
-            if( !( $file = $this->file()->lockForUpdate()->find( $id ) ) ) {
-                return null;
-            }
-
-            Langs::authorize( $file, $user, $input );
-            return $this->apply( $file, $input, $editor );
-        } );
-    }
-
-    /**
-     * Publishes or schedules the latest version of the file.
-     *
-     * @param string $id File ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param string|null $at Publication date or NULL to publish immediately
-     * @return File Published file
-     * @throws ModelNotFoundException If the file doesn't exist
-     */
-    public function publish( string $id, ?Authenticatable $user = null, ?string $at = null ) : File
-    {
-        return Items::one( File::class, $this->publishMany( [$id], $user, $at ), $id );
+        return Bulk::save( $ids, $input, $user, $this->file(),
+            fn( File $file, ?array $refs, string $editor ) => $this->apply( $file, $input, $editor )
+        );
     }
 
 
     /**
-     * Publishes or schedules the latest versions of the files.
+     * Saves different input to several files at once, either for all files or for none of them if saving fails.
      *
-     * @param array<string> $ids File IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param string|null $at Publication date or NULL to publish immediately
-     * @return Collection<int, File> Published files
-     */
-    public function publishMany( array $ids, ?Authenticatable $user = null, ?string $at = null ) : Collection
-    {
-        return Publication::publish( File::class, $ids, $user, $at );
-    }
-
-
-    /**
-     * Moves the file to the trash.
+     * Other changes of files in the tenant wait until all files are saved, so pass many files in smaller groups.
      *
-     * @param string $id File ID
+     * @param array<string, FileInput> $inputs Fields to update by file ID (e.g. ['<id>' => ['description' => ['en' => 'Beach']]])
      * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @return File Trashed file
-     * @throws ModelNotFoundException If the file doesn't exist
+     * @param array<string, string|null> $latestIds Version IDs the editor was working on by file ID (for conflict detection)
+     * @return Collection<int, File> Saved files including trashed ones, IDs which don't exist are skipped
+     * @throws InvalidInputException If an input is invalid or carries "path" or "previews"
+     * @throws PermissionException If the language of a file isn't writable
      */
-    public function drop( string $id, ?Authenticatable $user = null ) : File
+    public function saveMany( array $inputs, ?Authenticatable $user = null, array $latestIds = [] ) : Collection
     {
-        return Items::one( File::class, $this->dropMany( [$id], $user ), $id );
-    }
+        Permission::check( 'file:save', $user );
 
+        foreach( $inputs as $input ) {
+            $this->checkInput( $input, $user );
+        }
 
-    /**
-     * Permanently deletes the file.
-     *
-     * @param string $id File ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @return File Deleted file
-     * @throws ModelNotFoundException If the file doesn't exist
-     */
-    public function purge( string $id, ?Authenticatable $user = null ) : File
-    {
-        return Items::one( File::class, $this->purgeMany( [$id], $user ), $id );
-    }
-
-
-    /**
-     * Restores the trashed file.
-     *
-     * @param string $id File ID
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @return File Restored file
-     * @throws ModelNotFoundException If the file doesn't exist
-     */
-    public function restore( string $id, ?Authenticatable $user = null ) : File
-    {
-        return Items::one( File::class, $this->restoreMany( [$id], $user ), $id );
-    }
-
-
-    /**
-     * Moves files to the trash.
-     *
-     * @param array<string> $ids File IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param array<string> $fields Requested response fields
-     * @return Collection<int, File> Trashed files
-     */
-    public function dropMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection
-    {
-        Permission::check( 'file:drop', $user );
-
-        $ids = File::bulkIds( $ids );
+        // databases like SQL Server return the IDs in upper case
+        $inputs = array_change_key_case( $inputs );
+        $latestIds = array_change_key_case( $latestIds );
+        $ids = File::bulkIds( array_keys( $inputs ) );
         $editor = Utils::editor( $user );
 
-        $items = File::locked( fn() => Scout::mute( [File::class], fn() => $this->change( File::class, $ids, $fields, [], function( $items ) use ( $editor ) {
-            // dispatched after commit
-            Invalidation::refs( [], $this->ids( $items ) );
-            File::trashMany( $items, $editor );
-        }, $user ) ) );
+        $items = $this->change( $ids, $user, function( $items ) use ( $inputs, $latestIds, $editor ) {
+            $items->load( 'latest' );
 
-        File::announceMany( $items, Action::Dropped, $editor, ['deleted_at' => (string) $items->first()?->deleted_at] );
+            foreach( $items as $file )
+            {
+                $key = strtolower( (string) $file->id );
+                $latestId = $latestIds[$key] ?? null;
 
-        // the CMS search ignores trashed items, other search engines keep them if soft deletes are enabled
-        Scout::trash( File::class, $this->ids( $items ) );
+                Validation::changes( File::class, $inputs[$key], $latestId, fn() => $file );
+                $this->apply( $file, $inputs[$key], $editor, $latestId );
+            }
+        }, report: true );
+
+        // the files are saved already, so failures are only reported and callers don't save them again
+        rescue( fn() => PruneVersions::dispatchChunked( File::class, $this->ids( $items ) ) );
+        rescue( fn() => File::announceMany( $items, Action::Saved, $editor, ['published' => false, 'updated_at' => (string) now()] ) );
+        rescue( fn() => Scout::index( File::class, $this->ids( $items ) ) );
 
         return $items;
     }
@@ -420,18 +355,18 @@ class Files
         // a single file is announced with its publication state, which is removed with its versions
         $states = count( $ids ) === 1 && Base::announces( Purged::class );
 
-        $purge = fn( array $ids ) => $this->change( File::class, $ids, $fields, ['path', 'previews'], function( $items ) use ( $states ) {
+        $purge = fn( array $ids ) => $this->change( $ids, $user, function( $items ) use ( $states ) {
             // the references are removed with the files, pages using trashed files were invalidated when they were trashed
-            Invalidation::refs( [], $this->ids( $items->reject( fn( File $item ) => $item->trashed() ) ) );
+            $this->invalidate( $items->reject( fn( File $item ) => $item->trashed() ) );
 
             if( $states ) {
                 $items->load( ['latest' => fn( $query ) => $query->select( 'id', 'published', 'publish_at', 'created_at' )] );
             }
 
             File::forceDeleteMany( $items );
-        }, $user );
+        }, $fields, ['path', 'previews'] );
 
-        [$items, $denied] = File::locked( fn() => Scout::mute( [File::class], function() use ( $purge, $ids ) {
+        [$items, $denied] = File::locked( function() use ( $purge, $ids ) {
             try {
                 return [$purge( $ids ), null];
             } catch( PermissionException $e ) {
@@ -454,7 +389,7 @@ class Files
 
                 return [$items, $denied];
             }
-        } ) );
+        } );
 
         // many files are announced as one bulk event because they may be purged in several transactions
         File::announceMany( $items, Action::Purged, $editor, bulk: count( $ids ) !== 1 );
@@ -463,35 +398,6 @@ class Files
         if( $denied ) {
             throw $denied;
         }
-
-        return $items;
-    }
-
-
-    /**
-     * Restores trashed files.
-     *
-     * @param array<string> $ids File IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param array<string> $fields Requested response fields
-     * @return Collection<int, File> Restored files
-     */
-    public function restoreMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection
-    {
-        Permission::check( 'file:keep', $user );
-
-        $ids = File::bulkIds( $ids );
-        $editor = Utils::editor( $user );
-
-        // all columns are required to update the search index
-        $items = File::locked( fn() => Scout::mute( [File::class], fn() => $this->change( File::class, $ids, $fields, File::SELECT_COLUMNS, function( $items ) use ( $editor ) {
-            // dispatched after commit
-            Invalidation::refs( [], $this->ids( $items ) );
-            File::restoreMany( $items, $editor );
-        }, $user ) ) );
-
-        File::announceMany( $items, Action::Restored, $editor, ['deleted_at' => null] );
-        Scout::index( File::class, $this->ids( $items ) );
 
         return $items;
     }
@@ -509,9 +415,27 @@ class Files
 
 
     /**
+     * Checks if the input can be used for saving several files at once, but not its limits.
+     *
+     * @param array<string, mixed> $input File fields to update
+     * @param Authenticatable|null $user Authenticated user whose writable languages are checked
+     * @throws InvalidInputException If the input carries the file-specific "path" or "previews"
+     * @throws PermissionException If the new language isn't writable
+     */
+    protected function checkInput( array $input, ?Authenticatable $user ) : void
+    {
+        if( isset( $input['path'] ) || isset( $input['previews'] ) ) {
+            throw new InvalidInputException( __( 'Bulk edits cannot change the path or previews of a file' ) );
+        }
+
+        Langs::authorize( [], $user, $input );
+    }
+
+
+    /**
      * Three-way merges input into an already loaded File and creates its new latest version.
      *
-     * Shared by save() (single) and bulk() (bulk). Must run inside a transaction.
+     * Shared by save(), saveMany() and bulk(). Must run inside a transaction.
      *
      * @param File $orig File model with the "latest" relation loaded
      * @param array<string, mixed> $input File fields to update (merged with latest version)
@@ -641,5 +565,27 @@ class Files
                 $stored['size'] = data_get( $input, 'meta.size' );
             }
         }
+    }
+
+
+    /**
+     * Invalidates the published pages using the files.
+     *
+     * @param Collection<int, covariant Base> $items Changed files
+     */
+    protected function invalidate( Collection $items ) : void
+    {
+        Invalidation::refs( [], $this->ids( $items ) );
+    }
+
+
+    /**
+     * Returns the model class of the managed items.
+     *
+     * @return class-string<File> Model class
+     */
+    protected function model() : string
+    {
+        return File::class;
     }
 }

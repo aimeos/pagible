@@ -93,6 +93,28 @@ describe('listEcho()', () => {
     expect(m.patched[1].latest_id).to.equal('v2')
   })
 
+  it('flags the list outdated if several items were saved with different values', () => {
+    const event = { ids: ['p1', 'p2'], data: { published: false, updated_at: '2026-06-18' }, latest: { p1: 'v1', p2: 'v2' }, editor: 'a@b' }
+    const m = { ...vm(), items: [{ id: 'p2' }] }
+    listEcho(m, event, 'saved')
+    expect(m.outdated).to.be.true
+    // the state of the rows is known nevertheless
+    expect(m.patched[1]).to.deep.equal({ id: 'p2', published: false, updated_at: '2026-06-18', editor: 'a@b', latest_id: 'v2' })
+
+    const tree = { ...vm(), nodes: (ids) => ids.filter((id) => id === 'p1') }
+    listEcho(tree, event, 'saved')
+    expect(tree.outdated).to.be.true
+  })
+
+  it('keeps the list if none of the items saved with different values are listed', () => {
+    const event = { ids: ['p1', 'p2'], data: { published: false } }
+
+    for (const m of [{ ...vm(), items: [{ id: 'p3' }] }, { ...vm(), nodes: () => [] }]) {
+      listEcho(m, event, 'saved')
+      expect(m.outdated).to.be.false
+    }
+  })
+
   it('reloads the list for purged events with several ids', () => {
     const m = vm()
     listEcho(m, { ids: ['p1', 'p2'] }, 'purged')

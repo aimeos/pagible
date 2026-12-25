@@ -55,18 +55,17 @@ final class PageEdits
         $input = Validation::page( $input, $user );
         $editor = Utils::editor( $user );
 
-        return DB::transaction( function() use ( $id, $input, $user, $editor, $latestId, $lang, $source, $restore ) {
+        // read before the transaction because reading it there needs a lock which can cause deadlocks, and without the lock
+        // MySQL would return the versions as of before waiting for the variant
+        $locked = $lang ?? Page::withTrashed()->where( 'id', $id )->value( 'source' );
 
-            // the language checks below need a stable variant, locking the page view would serialize saves of all languages of the page
-            if( Permission::langs( $user ) !== null )
-            {
-                PageVariant::withTrashed()->where( 'page_id', $id )
-                    ->when( $lang !== null,
-                        fn( $q ) => $q->where( 'lang', $lang ),
-                        fn( $q ) => $q->whereIn( 'lang', Page::withTrashed()->where( 'id', $id )->select( 'source' ) )
-                    )
-                    ->lockForUpdate()->get( ['id'] );
-            }
+        return DB::transaction( function() use ( $id, $input, $user, $editor, $latestId, $lang, $source, $restore, $locked ) {
+
+            // locked so concurrent saves merge with the latest version saved by the other one and the language checks below
+            // use a stable variant, locking the page view would serialize saves of all languages of the page.
+            PageVariant::withTrashed()->where( 'page_id', $id )
+                ->where( 'lang', $locked )
+                ->lockForUpdate()->get( ['id'] );
 
             $page = PageView::withTrashed()->language( $lang )->with( 'latest' )->findOrFail( $id );
 
@@ -142,20 +141,13 @@ final class PageEdits
             }
         }
 
-        return Bulk::save( PageView::class, $ids, $input, $user, function( string $id, array $refs, string $editor ) use ( $input, $user, $lang ) : ?PageView {
+        // pages without a variant in the language are skipped
+        $query = PageView::withTrashed()->language( $lang, trashed: true )->with( 'latest' );
 
-            // pages without a variant in the language are skipped
-            if( !( $page = PageView::withTrashed()->language( $lang, trashed: true )->with( 'latest' )->lockForUpdate()->find( $id ) ) ) {
-                return null;
-            }
-
-            Langs::authorize( $page, $user );
-
-            // bulk only creates new draft versions, so the cached published output is unchanged
-            self::apply( $page, $input, $editor, null, $user, $refs[$page->latest_id ?? ''] ?? null );
-
-            return $page;
-        }, $lang );
+        // bulk only creates new draft versions, so the cached published output is unchanged
+        return Bulk::save( $ids, $input, $user, $query,
+            fn( PageView $page, ?array $refs, string $editor ) => self::apply( $page, $input, $editor, null, $user, $refs ), $lang
+        );
     }
 
 

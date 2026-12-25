@@ -911,7 +911,7 @@ class GraphqlPageTest extends GraphqlTestAbstract
 
         // settings are cached and not loaded by each request
         \Aimeos\Cms\Settings::get( 'cms.navdepth' );
-        $this->expectsDatabaseQueryCount( 9 );
+        $this->expectsDatabaseQueryCount( 11 );
 
         $response = $this->actingAs($this->user)->graphQL('
             mutation {

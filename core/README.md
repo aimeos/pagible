@@ -418,7 +418,7 @@ Pages, shared elements and files are created and changed by the facades in `Aime
 |-------|------------|
 | `Pages` | `add`, `save`, `bulk`, `move`, `copy`, `publish`, `drop`, `restore`, `purge` |
 | `Elements` | `add`, `save`, `bulk`, `publish`, `drop`, `restore`, `purge` |
-| `Files` | `add`, `save`, `bulk`, `relocate`, `publish`, `drop`, `restore`, `purge` |
+| `Files` | `add`, `save`, `saveMany`, `bulk`, `relocate`, `publish`, `drop`, `restore`, `purge` |
 | `Variants` | `add`, `save`, `revert`, `bulk`, `publish`, `translate`, `setSource`, `ignore`, `drop`, `restore`, `purge` (language variants of pages) |
 
 ```php
@@ -471,6 +471,9 @@ $this->app->singleton( \Aimeos\Cms\Resource\Pages::class, \App\Cms\MyPages::clas
 - `x( string $id, ... )` changes one item and returns its model. It throws a `ModelNotFoundException` if the item doesn't exist.
 - `xMany( array $ids, ... )` (e.g. `publishMany`, `dropMany`, `relocateMany`) changes several items and returns a `Collection` of the changed ones; IDs which don't exist are skipped. Up to 1,000 items (100 for `relocateMany`) can be changed at once.
 - `bulk( array $ids, array $input, ... )` saves the same input to several items and returns a `BulkResult` object with the saved `ids`, their new `latest` version IDs, the applied `data` and the number of `failed` items.
+- `Files::saveMany( array $inputs, ... )` saves different input to several files, e.g. `['<id>' => ['description' => ['en' => 'Beach']]]`, in one transaction. It accepts the same keys as `Files::save()` and returns a `Collection` of the saved files. If an input is invalid or a file can't be saved, none of the files is changed. Pass the version IDs the input is based on as `latestIds: ['<id>' => '<version id>']` to merge changes saved by others in the meantime.
+
+`bulk()` and `Files::saveMany()` save several items in one transaction. If an own after commit callback, e.g. of a model event listener, throws an exception, the items are still saved and returned but the exception is only reported and the remaining after commit callbacks of that transaction are skipped. Catch exceptions in the callback if the others must always be executed.
 
 The user is passed directly after the required arguments. Optional arguments like `at`, `ref` or `parent` are best passed as named arguments.
 

@@ -2646,6 +2646,8 @@ class ImportTest extends TestAbstract
             $table->boolean( 'extendToSubpages' )->default( false );
         } );
 
+        // read once because the minute may change during the import
+        $now = time();
         $db = DB::connection( 'typo3' );
         foreach( [
             ['uid' => 7, 'pid' => 1, 'title' => 'Members', 'slug' => '/members', 'fe_group' => '1', 'extendToSubpages' => 1, 'sorting' => 4],
@@ -2653,9 +2655,9 @@ class ImportTest extends TestAbstract
             ['uid' => 9, 'pid' => 1, 'title' => 'Group', 'slug' => '/group', 'fe_group' => '-2', 'sorting' => 5],
             ['uid' => 10, 'pid' => 9, 'title' => 'Open', 'slug' => '/group/open', 'sorting' => 1],
             ['uid' => 11, 'pid' => 1, 'title' => 'Guests', 'slug' => '/guests', 'fe_group' => '2,-1', 'sorting' => 6],
-            ['uid' => 12, 'pid' => 1, 'title' => 'Expired', 'slug' => '/expired', 'endtime' => time() - 3600, 'sorting' => 7],
-            ['uid' => 13, 'pid' => 1, 'title' => 'Scheduled', 'slug' => '/scheduled', 'starttime' => time() + 86400, 'sorting' => 8],
-            ['uid' => 14, 'pid' => 1, 'title' => 'Current', 'slug' => '/current', 'starttime' => time() - 3600, 'endtime' => time() + 86400, 'sorting' => 9],
+            ['uid' => 12, 'pid' => 1, 'title' => 'Expired', 'slug' => '/expired', 'endtime' => $now - 3600, 'sorting' => 7],
+            ['uid' => 13, 'pid' => 1, 'title' => 'Scheduled', 'slug' => '/scheduled', 'starttime' => $now + 86400, 'sorting' => 8],
+            ['uid' => 14, 'pid' => 1, 'title' => 'Current', 'slug' => '/current', 'starttime' => $now - 3600, 'endtime' => $now + 86400, 'sorting' => 9],
             ['uid' => 15, 'pid' => 1, 'title' => 'Kontakt', 'slug' => '/kontakt', 'sys_language_uid' => 1, 'l10n_parent' => 6, 'fe_group' => '3', 'sorting' => 3],
             ['uid' => 16, 'pid' => 1, 'title' => 'Mitglieder', 'slug' => '/mitglieder', 'sys_language_uid' => 1, 'l10n_parent' => 7, 'fe_group' => '', 'sorting' => 4],
         ] as $row ) { $db->table( 'pages' )->insert( $row ); }
@@ -2667,8 +2669,8 @@ class ImportTest extends TestAbstract
         // pages which aren't visible for all visitors aren't published
         $this->assertStringContainsString( 'Disabled [7] Members because it is restricted to TYPO3 frontend user groups', $output );
         $this->assertStringContainsString( 'Disabled [8] Area because it is restricted to TYPO3 frontend user groups', $output );
-        $this->assertStringContainsString( 'Disabled [12] Expired because it expired on ' . date( 'Y-m-d H:i', time() - 3600 ), $output );
-        $this->assertStringContainsString( 'Disabled [13] Scheduled because it is scheduled for ' . date( 'Y-m-d H:i', time() + 86400 ) . ', enable it then', $output );
+        $this->assertStringContainsString( 'Disabled [12] Expired because it expired on ' . date( 'Y-m-d H:i', $now - 3600 ), $output );
+        $this->assertStringContainsString( 'Disabled [13] Scheduled because it is scheduled for ' . date( 'Y-m-d H:i', $now + 86400 ) . ', enable it then', $output );
         $this->assertStringContainsString( 'Disabled [15] Kontakt because', $output );
         $this->assertStringContainsString( 'Disabled [16] Mitglieder because', $output );
         $this->assertSame( [0, 0, 0, 1, 1, 0, 0, 1], array_map( $status, ['members', 'members/area', 'group', 'group/open', 'guests', 'expired', 'scheduled', 'current'] ) );

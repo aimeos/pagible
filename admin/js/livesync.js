@@ -9,6 +9,9 @@ import { debounce, INPUT_DELAY } from './utils'
 // actions reloading a detail view when its own item is changed elsewhere
 const RELOADS = [...PATCH_ACTIONS, 'added', ...VARIANT_ACTIONS, RECONNECT]
 
+// fields of bulk events which only describe the state of the saved drafts
+const STATE_FIELDS = ['published', 'updated_at']
+
 /**
  * Builds the in-place row update a list/tree view applies from a patch event.
  */
@@ -43,6 +46,13 @@ export function bulkPatch(data, event, id) {
 }
 
 /**
+ * Checks if the list or tree view has loaded at least one of the items.
+ */
+function listed(vm, ids) {
+  return vm.nodes ? vm.nodes(ids).length > 0 : !!vm.items?.some((item) => ids.includes(item.id))
+}
+
+/**
  * Routes a change event for a list/tree view: items saved in this tab mark the list as edited if
  * vm.reloads(item) can't trust the patch, so it reloads when shown again. Several ids are patched
  * in a single pass over the loaded rows. The originating tab is excluded server-side via
@@ -56,6 +66,10 @@ export function listEcho(vm, event, name) {
   if (event?.ids && name !== 'purged') {
     const data = sanitize(event.data)
     vm.patchItems(event.ids.map((id) => bulkPatch(data, event, id)))
+    // items saved with different values don't share changed fields, so their rows are incomplete
+    if (name === 'saved' && Object.keys(data || {}).every((key) => STATE_FIELDS.includes(key))) {
+      vm.outdated ||= listed(vm, event.ids)
+    }
     return
   }
   if (!PATCH_ACTIONS.includes(name)) { vm.outdated = true; return }

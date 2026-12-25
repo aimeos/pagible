@@ -7,11 +7,23 @@
 
 namespace Tests;
 
+use Aimeos\Cms\Events\Bulk;
+use Aimeos\Cms\Events\Saved;
+use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Models\Version;
 use Aimeos\Cms\Tenancy;
+use Aimeos\Cms\Translation\Descriptions;
 use Aimeos\Prisma\Prisma;
 use Aimeos\Prisma\Responses\TextResponse;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 
 
 class TranslateFilesTest extends TranslateTestAbstract
@@ -80,6 +92,82 @@ class TranslateFilesTest extends TranslateTestAbstract
             $this->assertEquals( 'Ein Testbild', $file->latest->aux->description->de );
             $this->assertEquals( 'Une image de test', $file->latest->aux->description->fr );
         }
+    }
+
+
+    public function testTranslateFilesChecksPermissionFirst()
+    {
+        $file = File::with( 'latest' )->firstOrFail();
+        $file->latest->forceFill( ['aux' => ['description' => ['en' => 'Text']]] )->saveQuietly();
+
+        $fake = Prisma::fake( [TextResponse::fromTexts( ['Ein Text'] )] );
+        $this->user->cmsperms = ['text:translate'];
+
+        $this->assertThrows( fn() => Descriptions::translate( [$file->id], ['de'], $this->user ), PermissionException::class );
+        $this->assertCount( 0, $fake->calls() );
+    }
+
+
+    public function testTranslateFilesLocked()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => [], 'description' => ['en' => 'Text']];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 3 ) );
+        $lock = Cache::lock( 'cms_storage_' . hash( 'sha256', Tenancy::value() ), 300 );
+
+        Prisma::fake( [TextResponse::fromTexts( ['Ein Text'] )] );
+        Sleep::fake( syncWithCarbon: true );
+        $this->assertTrue( $lock->get() );
+
+        try {
+            $time = now();
+            $this->assertThrows( fn() => Descriptions::translate( $ids, ['de'], $this->user ), LockTimeoutException::class );
+
+            // waits for all files at once and for the first one but not for the others
+            $this->assertLessThan( 90, $time->diffInSeconds( now() ) );
+        } finally {
+            Carbon::setTestNow();
+            Sleep::fake( false );
+            $lock->forceRelease();
+        }
+    }
+
+
+    public function testTranslateFilesSavesOnceIfListenerFails()
+    {
+        $files = File::with( 'latest' )->take( 2 )->get();
+
+        foreach( $files as $file ) {
+            $file->latest->forceFill( ['aux' => ['description' => ['en' => 'Text']]] )->saveQuietly();
+        }
+
+        $count = Version::whereIn( 'versionable_id', $files->modelKeys() )->count();
+
+        Prisma::fake( [TextResponse::fromTexts( ['Ein Text'] )] );
+        Exceptions::fake();
+        Event::listen( Bulk::class, fn() => throw new \RuntimeException( 'Test failure' ) );
+
+        $this->assertCount( 2, Descriptions::translate( $files->modelKeys(), ['de'], $this->user ) );
+        $this->assertSame( $count + 2, Version::whereIn( 'versionable_id', $files->modelKeys() )->count() );
+        Exceptions::assertReportedCount( 1 );
+    }
+
+
+    public function testTranslateFilesSavesAtOnce()
+    {
+        $files = File::with( 'latest' )->take( 2 )->get();
+
+        foreach( $files as $file ) {
+            $file->latest->forceFill( ['aux' => ['description' => ['en' => 'Text']]] )->saveQuietly();
+        }
+
+        Prisma::fake( [TextResponse::fromTexts( ['Ein Text'] )] );
+        Event::fake( [Bulk::class, Saved::class] );
+
+        $saved = Descriptions::translate( $files->modelKeys(), ['de'], $this->user );
+
+        $this->assertEqualsCanonicalizing( $files->modelKeys(), array_column( $saved, 'id' ) );
+        Event::assertDispatchedTimes( Bulk::class, 1 );
+        Event::assertNotDispatched( Saved::class );
     }
 
 

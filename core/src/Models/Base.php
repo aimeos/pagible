@@ -559,32 +559,15 @@ abstract class Base extends Model
 
 
     /**
-     * Returns the references of the latest versions of the given items in a few queries.
+     * Returns the references of the given versions in a few queries.
      *
      * Version references never change, so the result can be passed to draft() for
-     * items whose latest version is still the same to avoid one query per relation.
-     *
-     * @param array<string> $ids Item IDs
-     * @param string|null $lang Language of the page variants, unused for other items
-     * @return array<string, array<string, array<string>>> Referenced IDs by relation, keyed by latest version ID
-     */
-    public static function refs( array $ids, ?string $lang = null ) : array
-    {
-        if( empty( static::REFS ) || empty( $ids ) ) {
-            return [];
-        }
-
-        return static::versionRefs( static::withTrashed()->whereIn( 'id', $ids )->whereNotNull( 'latest_id' )->pluck( 'latest_id' )->all() );
-    }
-
-
-    /**
-     * Returns the references of the given versions in a few queries.
+     * items with these latest versions to avoid one query per relation.
      *
      * @param array<string> $versions Version IDs
      * @return array<string, array<string, array<string>>> Referenced IDs by relation, keyed by version ID
      */
-    protected static function versionRefs( array $versions ) : array
+    public static function versionRefs( array $versions ) : array
     {
         $map = array_fill_keys( $versions, array_fill_keys( static::REFS, [] ) );
         $version = new Version();
