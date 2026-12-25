@@ -146,7 +146,7 @@ final class PageEdits
         $query = PageView::withTrashed()->language( $lang, trashed: true )->with( 'latest' );
 
         // bulk only creates new draft versions, so the cached published output is unchanged
-        return Bulk::save( PageView::class, $ids, $input, $user, $query,
+        return Bulk::save( $ids, $input, $user, $query,
             fn( PageView $page, ?array $refs, string $editor ) => self::apply( $page, $input, $editor, null, $user, $refs ), $lang
         );
     }

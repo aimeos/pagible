@@ -9,10 +9,7 @@ namespace Aimeos\Cms\Concerns;
 
 use Aimeos\Cms\Action;
 use Aimeos\Cms\DB;
-use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Models\Base;
-use Aimeos\Cms\Models\Element;
-use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Publication;
 use Aimeos\Cms\Resource\Support\Items;
@@ -28,7 +25,7 @@ use Illuminate\Support\Collection;
 /**
  * Shared operations on elements and files, which are changed in locked chunks.
  *
- * @template T of Element|File
+ * @template T of Base
  */
 trait ManagesItems
 {
@@ -136,6 +133,17 @@ trait ManagesItems
 
 
     /**
+     * Permanently deletes items.
+     *
+     * @param array<string> $ids Item IDs
+     * @param Authenticatable|null $user Authenticated user for editor tracking
+     * @param array<string> $fields Requested response fields
+     * @return Collection<int, T> Deleted items
+     */
+    abstract public function purgeMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection;
+
+
+    /**
      * Restores trashed items.
      *
      * @param array<string> $ids Item IDs
@@ -232,11 +240,7 @@ trait ManagesItems
      *
      * @param Collection<int, covariant Base> $items Changed items
      */
-    protected function invalidate( Collection $items ) : void
-    {
-        $ids = $this->ids( $items );
-        $this->model()::PERM === File::PERM ? Invalidation::refs( [], $ids ) : Invalidation::refs( $ids );
-    }
+    abstract protected function invalidate( Collection $items ) : void;
 
 
     /**

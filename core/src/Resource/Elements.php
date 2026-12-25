@@ -12,7 +12,9 @@ use Aimeos\Cms\DB;
 use Aimeos\Cms\Exceptions\InvalidInputException;
 use Aimeos\Cms\Jobs\PruneVersions;
 use Aimeos\Cms\Scout;
+use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Merge;
+use Aimeos\Cms\Models\Base;
 use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Resource\Support\Bulk;
@@ -148,7 +150,7 @@ class Elements
         Validation::limits( Element::class, $input );
         Langs::authorize( [], $user, $input );
 
-        return Bulk::save( Element::class, $ids, $input, $user, Element::withTrashed()->with( 'latest' ),
+        return Bulk::save( $ids, $input, $user, Element::withTrashed()->with( 'latest' ),
             fn( Element $element, ?array $refs, string $editor ) => $this->apply( $element, $input, $editor, null, $user, $refs )
         );
     }
@@ -207,6 +209,17 @@ class Elements
         ], array_key_exists( 'data', $input ) ? ['files' => Refs::element( $data, $user )] : $refs, $diffs );
 
         return $element;
+    }
+
+
+    /**
+     * Invalidates the published pages using the elements.
+     *
+     * @param Collection<int, covariant Base> $items Changed elements
+     */
+    protected function invalidate( Collection $items ) : void
+    {
+        Invalidation::refs( $this->ids( $items ) );
     }
 
 

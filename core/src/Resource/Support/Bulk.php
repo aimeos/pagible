@@ -37,7 +37,6 @@ final class Bulk
      * items are saved one by one so the others are still saved.
      *
      * @template T of PageView|File|Element
-     * @param class-string<T> $model Model class being saved
      * @param array<string> $ids Item ids to save, in processing order
      * @param array<string, mixed> $input Shared fields applied to every item
      * @param Authenticatable|null $user Authenticated user for editor tracking
@@ -47,13 +46,14 @@ final class Bulk
      * @param string|null $lang Language of the saved page variants or NULL for the source variants
      * @return BulkResult
      */
-    public static function save( string $model, array $ids, array $input, ?Authenticatable $user, Builder $query,
+    public static function save( array $ids, array $input, ?Authenticatable $user, Builder $query,
         \Closure $save, ?string $lang = null ) : BulkResult
     {
         if( empty( $ids ) || empty( $input ) ) {
             return new BulkResult();
         }
 
+        $model = $query->getModel()::class;
         $editor = Utils::editor( $user );
         $ids = $model::bulkIds( $ids );
 
@@ -66,7 +66,7 @@ final class Bulk
             foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
             {
                 $write = fn( array $ids ) => $model::locked( fn() => DB::transaction(
-                    fn() => self::write( $model, clone $query, $ids, $save, $editor, $user )
+                    fn() => self::write( clone $query, $ids, $save, $editor, $user )
                 ) );
 
                 try
@@ -126,7 +126,6 @@ final class Bulk
      * Locks and saves the items in the order of the passed IDs.
      *
      * @template T of PageView|File|Element
-     * @param class-string<T> $model Model class being saved
      * @param Builder<T> $query Query for loading the items
      * @param array<string> $ids Item IDs, missing items are skipped
      * @param \Closure(T, array<string, array<string>>|null, string): mixed $save Applies the change to the item using the references of its latest version
@@ -134,7 +133,7 @@ final class Bulk
      * @param Authenticatable|null $user Authenticated user, items in languages which aren't writable are skipped
      * @return list<T> Saved items
      */
-    private static function write( string $model, Builder $query, array $ids, \Closure $save, string $editor, ?Authenticatable $user ) : array
+    private static function write( Builder $query, array $ids, \Closure $save, string $editor, ?Authenticatable $user ) : array
     {
         $order = array_flip( array_map( strtolower( ... ), $ids ) );
         $saved = [];
@@ -144,7 +143,7 @@ final class Bulk
         $items = $query->whereKey( $ids )->orderBy( 'id' )->lockForUpdate()->get();
 
         // references of the latest versions which are copied to the new ones
-        $refs = $model::versionRefs( $items->pluck( 'latest_id' )->filter()->all() );
+        $refs = $query->getModel()::versionRefs( $items->pluck( 'latest_id' )->filter()->all() );
 
         foreach( $items->sortBy( fn( $item ) => $order[strtolower( (string) $item->id )] ?? PHP_INT_MAX ) as $item )
         {

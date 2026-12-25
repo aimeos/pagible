@@ -283,7 +283,7 @@ class Files
 
         $this->checkInput( $input, $user );
 
-        return Bulk::save( File::class, $ids, $input, $user, $this->file(),
+        return Bulk::save( $ids, $input, $user, $this->file(),
             fn( File $file, ?array $refs, string $editor ) => $this->apply( $file, $input, $editor )
         );
     }
@@ -561,6 +561,17 @@ class Files
                 $stored['size'] = data_get( $input, 'meta.size' );
             }
         }
+    }
+
+
+    /**
+     * Invalidates the published pages using the files.
+     *
+     * @param Collection<int, covariant Base> $items Changed files
+     */
+    protected function invalidate( Collection $items ) : void
+    {
+        Invalidation::refs( [], $this->ids( $items ) );
     }
 
 
