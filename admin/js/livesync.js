@@ -46,6 +46,13 @@ export function bulkPatch(data, event, id) {
 }
 
 /**
+ * Checks if the list or tree view has loaded at least one of the items.
+ */
+function listed(vm, ids) {
+  return vm.nodes ? vm.nodes(ids).length > 0 : !!vm.items?.some((item) => ids.includes(item.id))
+}
+
+/**
  * Routes a change event for a list/tree view: items saved in this tab mark the list as edited if
  * vm.reloads(item) can't trust the patch, so it reloads when shown again. Several ids are patched
  * in a single pass over the loaded rows. The originating tab is excluded server-side via
@@ -58,12 +65,11 @@ export function listEcho(vm, event, name) {
   if (name === 'translated' && vm.refetchIds) { vm.refetchIds(event?.ids || []); return }
   if (event?.ids && name !== 'purged') {
     const data = sanitize(event.data)
-    // items saved with different values don't share changed fields, so the rows would be incomplete
-    if (name === 'saved' && !Object.keys(data || {}).some((key) => !STATE_FIELDS.includes(key))) {
-      vm.outdated = true
-      return
-    }
     vm.patchItems(event.ids.map((id) => bulkPatch(data, event, id)))
+    // items saved with different values don't share changed fields, so their rows are incomplete
+    if (name === 'saved' && Object.keys(data || {}).every((key) => STATE_FIELDS.includes(key))) {
+      vm.outdated ||= listed(vm, event.ids)
+    }
     return
   }
   if (!PATCH_ACTIONS.includes(name)) { vm.outdated = true; return }
