@@ -247,11 +247,11 @@ class Elements
         $ids = Element::bulkIds( $ids );
         $editor = Utils::editor( $user );
 
-        $items = Scout::mute( [Element::class], fn() => $this->change( Element::class, $ids, $fields, [], function( $items ) use ( $editor ) {
+        $items = $this->change( Element::class, $ids, $fields, [], function( $items ) use ( $editor ) {
             // dispatched after commit
             Invalidation::refs( $this->ids( $items ) );
             Element::trashMany( $items, $editor );
-        }, $user ) );
+        }, $user );
 
         Element::announceMany( $items, Action::Dropped, $editor, ['deleted_at' => (string) $items->first()?->deleted_at] );
 
@@ -277,11 +277,11 @@ class Elements
         $ids = Element::bulkIds( $ids );
         $editor = Utils::editor( $user );
 
-        $items = Scout::mute( [Element::class], fn() => $this->change( Element::class, $ids, $fields, [], function( $items ) {
+        $items = $this->change( Element::class, $ids, $fields, [], function( $items ) {
             // the references are removed with the elements, pages using trashed elements were invalidated when they were trashed
             Invalidation::refs( $this->ids( $items->reject( fn( Element $item ) => $item->trashed() ) ) );
             Element::forceDeleteMany( $items );
-        }, $user ) );
+        }, $user );
 
         Element::announceMany( $items, Action::Purged, $editor );
         Scout::unindex( Element::class, $this->ids( $items ) );
@@ -306,11 +306,11 @@ class Elements
         $editor = Utils::editor( $user );
 
         // all columns are required to update the search index
-        $items = Scout::mute( [Element::class], fn() => $this->change( Element::class, $ids, $fields, Element::SELECT_COLUMNS, function( $items ) use ( $editor ) {
+        $items = $this->change( Element::class, $ids, $fields, Element::SELECT_COLUMNS, function( $items ) use ( $editor ) {
             // dispatched after commit
             Invalidation::refs( $this->ids( $items ) );
             Element::restoreMany( $items, $editor );
-        }, $user ) );
+        }, $user );
 
         Element::announceMany( $items, Action::Restored, $editor, ['deleted_at' => null] );
         Scout::index( Element::class, $this->ids( $items ) );

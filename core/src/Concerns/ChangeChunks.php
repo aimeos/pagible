@@ -10,6 +10,7 @@ namespace Aimeos\Cms\Concerns;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Models\Base;
 use Aimeos\Cms\Resource\Support\Langs;
+use Aimeos\Cms\Scout;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -24,6 +25,7 @@ trait ChangeChunks
      * Locks and changes the items in chunks of 100 within one transaction.
      *
      * The items are locked in the order of their IDs to avoid deadlocks with concurrent requests.
+     * They aren't synchronized with the search index, so the caller must update it afterwards.
      * The languages of the locked items and their latest versions must be writable by the user.
      *
      * @template T of Base
@@ -41,7 +43,7 @@ trait ChangeChunks
     {
         sort( $ids, SORT_STRING );
 
-        return DB::transaction( fn() => collect( $ids )->chunk( 100 )->reduce( function( Collection $result, Collection $chunk ) use ( $model, $fields, $columns, $change, $user ) {
+        return $model::locked( fn() => Scout::mute( [$model], fn() => DB::transaction( fn() => collect( $ids )->chunk( 100 )->reduce( function( Collection $result, Collection $chunk ) use ( $model, $fields, $columns, $change, $user ) {
             $query = $model::withTrashed()->whereIn( 'id', $chunk->all() );
 
             if( $fields )
@@ -65,7 +67,7 @@ trait ChangeChunks
             }
 
             return $result->concat( $items );
-        }, collect() ) );
+        }, collect() ) ) ) );
     }
 
 

@@ -319,7 +319,7 @@ class Files
         $ids = File::bulkIds( array_keys( $inputs ) );
         $editor = Utils::editor( $user );
 
-        $items = File::locked( fn() => Scout::mute( [File::class], fn() => $this->change( File::class, $ids, [], [], function( $items ) use ( $inputs, $latestIds, $editor ) {
+        $items = $this->change( File::class, $ids, [], [], function( $items ) use ( $inputs, $latestIds, $editor ) {
             $items->load( 'latest' );
 
             foreach( $items as $file )
@@ -329,7 +329,7 @@ class Files
             }
 
             PruneVersions::dispatchChunked( File::class, $this->ids( $items ) );
-        }, $user ) ) );
+        }, $user );
 
         File::announceMany( $items, Action::Saved, $editor, ['published' => false, 'updated_at' => (string) now()] );
         Scout::index( File::class, $this->ids( $items ) );
@@ -424,11 +424,11 @@ class Files
         $ids = File::bulkIds( $ids );
         $editor = Utils::editor( $user );
 
-        $items = File::locked( fn() => Scout::mute( [File::class], fn() => $this->change( File::class, $ids, $fields, [], function( $items ) use ( $editor ) {
+        $items = $this->change( File::class, $ids, $fields, [], function( $items ) use ( $editor ) {
             // dispatched after commit
             Invalidation::refs( [], $this->ids( $items ) );
             File::trashMany( $items, $editor );
-        }, $user ) ) );
+        }, $user );
 
         File::announceMany( $items, Action::Dropped, $editor, ['deleted_at' => (string) $items->first()?->deleted_at] );
 
@@ -468,7 +468,7 @@ class Files
             File::forceDeleteMany( $items );
         }, $user );
 
-        [$items, $denied] = File::locked( fn() => Scout::mute( [File::class], function() use ( $purge, $ids ) {
+        [$items, $denied] = File::locked( function() use ( $purge, $ids ) {
             try {
                 return [$purge( $ids ), null];
             } catch( PermissionException $e ) {
@@ -491,7 +491,7 @@ class Files
 
                 return [$items, $denied];
             }
-        } ) );
+        } );
 
         // many files are announced as one bulk event because they may be purged in several transactions
         File::announceMany( $items, Action::Purged, $editor, bulk: count( $ids ) !== 1 );
@@ -521,11 +521,11 @@ class Files
         $editor = Utils::editor( $user );
 
         // all columns are required to update the search index
-        $items = File::locked( fn() => Scout::mute( [File::class], fn() => $this->change( File::class, $ids, $fields, File::SELECT_COLUMNS, function( $items ) use ( $editor ) {
+        $items = $this->change( File::class, $ids, $fields, File::SELECT_COLUMNS, function( $items ) use ( $editor ) {
             // dispatched after commit
             Invalidation::refs( [], $this->ids( $items ) );
             File::restoreMany( $items, $editor );
-        }, $user ) ) );
+        }, $user );
 
         File::announceMany( $items, Action::Restored, $editor, ['deleted_at' => null] );
         Scout::index( File::class, $this->ids( $items ) );
