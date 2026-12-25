@@ -2005,11 +2005,13 @@ class ResourceTest extends CoreTestAbstract
         $db->disableQueryLog();
 
         // before the latest version is read, SQLite has no row locks
-        $this->assertStringContainsString( 'cms_page_variants', $queries[0] );
-        $this->assertStringNotContainsString( 'cms_page_view', $queries[0] );
+        // and without the page because its lock would cause deadlocks if the source is changed
+        $this->assertStringContainsString( 'cms_page_variants', $queries[1] );
+        $this->assertStringNotContainsString( 'cms_pages', $queries[1] );
+        $this->assertStringNotContainsString( 'cms_page_view', $queries[0] . $queries[1] );
 
         if( in_array( $db->getDriverName(), ['mysql', 'mariadb', 'pgsql'] ) ) {
-            $this->assertStringContainsString( 'for update', $queries[0] );
+            $this->assertStringContainsString( 'for update', $queries[1] );
         }
     }
 

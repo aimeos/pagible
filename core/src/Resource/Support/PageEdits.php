@@ -55,16 +55,16 @@ final class PageEdits
         $input = Validation::page( $input, $user );
         $editor = Utils::editor( $user );
 
-        return DB::transaction( function() use ( $id, $input, $user, $editor, $latestId, $lang, $source, $restore ) {
+        // read before the transaction because reading it there needs a lock which can cause deadlocks, and without the lock
+        // MySQL would return the versions as of before waiting for the variant
+        $locked = $lang ?? Page::withTrashed()->where( 'id', $id )->value( 'source' );
+
+        return DB::transaction( function() use ( $id, $input, $user, $editor, $latestId, $lang, $source, $restore, $locked ) {
 
             // locked so concurrent saves merge with the latest version saved by the other one and the language checks below
-            // use a stable variant, locking the page view would serialize saves of all languages of the page. The source is read
-            // with a lock too, otherwise MySQL reads the versions as of before waiting for the variant
+            // use a stable variant, locking the page view would serialize saves of all languages of the page.
             PageVariant::withTrashed()->where( 'page_id', $id )
-                ->when( $lang !== null,
-                    fn( $q ) => $q->where( 'lang', $lang ),
-                    fn( $q ) => $q->whereIn( 'lang', Page::withTrashed()->where( 'id', $id )->select( 'source' )->sharedLock() )
-                )
+                ->where( 'lang', $locked )
                 ->lockForUpdate()->get( ['id'] );
 
             $page = PageView::withTrashed()->language( $lang )->with( 'latest' )->findOrFail( $id );
