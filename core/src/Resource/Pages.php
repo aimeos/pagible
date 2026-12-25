@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Resource;
 
 use Aimeos\Cms\Action;
+use Aimeos\Cms\Database\PageLangs;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Exceptions\ConflictException;
 use Aimeos\Cms\Exceptions\InvalidInputException;
@@ -726,6 +727,7 @@ class Pages
         DB::insertRows( Page::withoutGlobalScopes()->toBase(), $nodes );
         DB::insertRows( Version::query()->toBase(), array_column( $rows, 'version' ) );
         DB::insertRows( PageVariant::query()->toBase(), array_column( $rows, 'variant' ) );
+        PageLangs::sync( array_column( array_column( $rows, 'variant' ), 'page_id' ) );
 
         foreach( $pivots as $table => $list ) {
             DB::insertRows( $version->getConnection()->table( $table ), $list );

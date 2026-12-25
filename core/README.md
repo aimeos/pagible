@@ -68,7 +68,7 @@ Regional languages fall back to their parent language, e.g. `de-CH` shows the `d
 CMS_LOCALES="en,de,fr,lb:de|fr"
 ```
 
-Fallback languages must be languages of the list. Each one adds a join to the page queries, so keep the lists short. Tenants can change the languages and their fallback languages in the settings panel of the admin, up to 50 languages with up to three fallback languages each. Saving the languages reindexes the pages of external search engines in a queued job, so use `SCOUT_QUEUE=true` for large sites to stay within the job timeout. After changing `CMS_LOCALES`, run `php artisan cms:index`.
+Fallback languages must be languages of the list. Tenants can change the languages and their fallback languages in the settings panel of the admin, up to 50 languages with up to three fallback languages each. Saving the languages reindexes the pages of external search engines in a queued job, so use `SCOUT_QUEUE=true` for large sites to stay within the job timeout. After changing `CMS_LOCALES`, run `php artisan cms:index`.
 
 ### Files
 
@@ -644,6 +644,8 @@ $page->files;   // files referenced by the content
 ```
 
 Without user, only public pages are returned, and the language defaults to the current locale, e.g. `PageView::live( $user, 'de' )` for German pages.
+
+The language fallback reads the available variants from the `langs` column of the page. It's updated automatically if you change variants by the facades, the `PageVariant` model or its `insert()`, `update()`, `delete()` and `forceDelete()` queries. If you change the `lang`, `status` or `deleted_at` columns of `cms_page_variants` by SQL statements or `toBase()` queries, call `Aimeos\Cms\Database\PageLangs::sync( $pageIds )` afterwards in the same transaction, or `PageLangs::rebuild()` for all pages. The rebuild doesn't lock the pages, so run it and the `php artisan migrate` command adding the column in maintenance mode if editors are working at the same time.
 
 Every variant has its own URL path, e.g. `about` and `ueber-uns`, so look up pages by their URL with `allVariants()->where( 'path', $path )` like the theme package does. Use the page ID or `tag` to get the same page in different languages.
 

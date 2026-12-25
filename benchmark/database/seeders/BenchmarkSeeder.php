@@ -349,7 +349,7 @@ class BenchmarkSeeder
             $split = array_map( fn( $page ) => $this->split( $page ), $rows['pages'] );
 
             Page::withoutGlobalScopes()->toBase()->insert( array_column( $split, 0 ) );
-            PageVariant::withoutGlobalScopes()->toBase()->insert( array_column( $split, 1 ) );
+            PageVariant::withoutGlobalScopes()->insert( array_column( $split, 1 ) );
 
             if( $this->onProgress ) {
                 ( $this->onProgress )( count( $rows['pages'] ) );
@@ -452,7 +452,7 @@ class BenchmarkSeeder
 
         foreach( array_chunk( $variants, $this->chunk ) as $chunk )
         {
-            PageVariant::withoutGlobalScopes()->toBase()->insert( $chunk );
+            PageVariant::withoutGlobalScopes()->insert( $chunk );
 
             if( $this->onProgress ) {
                 ( $this->onProgress )( count( $chunk ) );

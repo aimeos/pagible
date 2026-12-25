@@ -161,7 +161,7 @@ final class PageRows
             'editor' => $editor,
         ] + $values );
 
-        PageVariant::withoutGlobalScopes()->toBase()->insert( $variant );
+        PageVariant::withoutGlobalScopes()->insert( $variant );
 
         // the page view is built from the page of the source and the new variant instead of reading it again,
         // the variant columns left out of the inserted record because they are NULL must replace the source values

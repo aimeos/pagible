@@ -351,11 +351,16 @@ class BenchmarkCore extends Command
             PageView::visible( $lang )->active()->orderBy( NestedSet::LFT )->simplePaginate( 100, page: 10 );
         }, readOnly: true, tries: $tries );
 
-        // regional languages join the variants of their parent language too
+        // regional languages fall back to the variants of their parent language too
         $regional = $lang . '-CH';
 
         $this->benchmark( 'Chain list', function() use ( $regional ) {
             PageView::fallback( $regional )->orderBy( NestedSet::LFT )->skip( 500 )->take( 100 )->get();
+        }, readOnly: true, tries: $tries );
+
+        // trashed variants are looked up for each language too
+        $this->benchmark( 'Chain trashed', function() use ( $regional ) {
+            PageView::fallback( $regional, true )->orderBy( NestedSet::LFT )->skip( 500 )->take( 100 )->get();
         }, readOnly: true, tries: $tries );
 
         $this->benchmark( 'Chain paginate', function() use ( $regional ) {
