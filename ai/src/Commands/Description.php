@@ -139,7 +139,8 @@ class Description extends Command
             return null;
         }
 
-        $lang = $file->lang ?: Utils::defaultLocale();
+        // descriptions in other languages are rejected after the request has been charged
+        $lang = Utils::isValidLang( (string) $file->lang ) ? (string) $file->lang : Utils::defaultLocale();
         return [$lang => Ai::describe( Media::media( $file ), $lang )];
     }
 

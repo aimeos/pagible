@@ -639,6 +639,52 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSaveFileKeepsInvalidStored()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+        $texts = ['en' => str_repeat( 'a', 10001 ), 'english' => 'Old', 'de' => ['nested' => 'x'], 0 => 'List'];
+
+        $file->latest->forceFill( [
+            'data' => ['lang' => 'en_US'] + (array) $file->latest->data,
+            'aux' => ['description' => $texts],
+        ] )->saveQuietly();
+
+        // editors send back all stored values
+        $file = FileResource::save( $file->id, ['name' => 'Renamed', 'lang' => 'en_US', 'description' => $texts], $this->user );
+        $this->assertSame( 'Renamed', $file->latest->data->name );
+
+        // removing and correcting them is possible too
+        $file = FileResource::save( $file->id, ['description' => ['en' => 'Short'] + $texts], $this->user );
+        $this->assertSame( 'Short', $file->latest->aux->description->en );
+
+        $latestId = $file->latest_id;
+
+        foreach( [
+            ['lang' => 'de_DE'],
+            ['description' => ['english' => 'New'] + $texts],
+            ['description' => ['de' => ['nested' => 'y']] + $texts],
+            ['description' => ['fr' => str_repeat( 'a', 10001 )] + $texts],
+        ] as $input ) {
+            $this->assertThrows( fn() => FileResource::save( $file->id, $input, $this->user ), \Aimeos\Cms\Exceptions\InvalidInputException::class );
+        }
+
+        $this->assertSame( $latestId, File::findOrFail( $file->id )->latest_id );
+    }
+
+
+    public function testSaveElementKeepsInvalidStored()
+    {
+        $element = Element::firstOrFail();
+        $element->latest->forceFill( ['data' => ['lang' => 'en_US'] + (array) $element->latest->data] )->saveQuietly();
+
+        $element = Elements::save( $element->id, ['name' => 'Renamed', 'lang' => 'en_US'], $this->user );
+        $this->assertSame( 'Renamed', $element->latest->data->name );
+
+        $this->assertThrows( fn() => Elements::save( $element->id, ['lang' => 'de_DE'], $this->user ),
+            \Aimeos\Cms\Exceptions\InvalidInputException::class );
+    }
+
+
     public function testAddFileMeta()
     {
         $file = FileResource::add( UploadedFile::fake()->image( 'focus.jpg' ), ['meta' => ['focus' => [10, 90]]], $this->user );

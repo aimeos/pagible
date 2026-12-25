@@ -105,7 +105,7 @@ class Elements
     public function save( string $id, array $input, ?Authenticatable $user = null, ?string $latestId = null ) : Element
     {
         Permission::check( 'element:save', $user );
-        Validation::limits( Element::class, $input );
+        Validation::changes( Element::class, $input, fn() => Element::withTrashed()->with( 'latest' )->findOrFail( $id ) );
 
         $editor = Utils::editor( $user );
 

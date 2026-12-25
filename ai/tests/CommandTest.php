@@ -72,6 +72,25 @@ class AiCommandTest extends AiTestAbstract
     }
 
 
+    public function testDescriptionFileInvalidLang(): void
+    {
+        $file = File::forceCreate( [
+            'lang' => 'EN',
+            'mime' => 'image/png',
+            'name' => 'Invalid language',
+            'path' => 'https://picsum.photos/id/1/100/100',
+            'editor' => 'test',
+        ] );
+
+        Prisma::fake( $this->responses( TextResponse::fromText( 'Generated description' ) ) );
+
+        $this->artisan( 'cms:description' )->assertExitCode( 0 );
+
+        $desc = File::with( 'latest' )->findOrFail( $file->id )->latest?->aux->description;
+        $this->assertEquals( (object) ['en' => 'Generated description'], $desc );
+    }
+
+
     public function testDescriptionFileTooLong(): void
     {
         $file = File::forceCreate( [

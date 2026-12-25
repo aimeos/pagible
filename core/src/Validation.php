@@ -111,6 +111,44 @@ class Validation
 
 
     /**
+     * Validates the changed values of the input like limits().
+     *
+     * Existing items can contain values stored before they were validated. Editors send them back
+     * unchanged, so they are accepted to be able to change the other values.
+     *
+     * @param class-string<Element|File> $model Model class the input is stored in
+     * @param array<string, mixed> $input Input data
+     * @param \Closure(): (Element|File) $item Returns the stored item, only called if the input contains invalid values
+     * @throws InvalidInputException If a changed value is invalid
+     */
+    public static function changes( string $model, array $input, \Closure $item ) : void
+    {
+        try {
+            self::limits( $model, $input );
+            return;
+        } catch( InvalidInputException ) {
+            $item = $item();
+        }
+
+        foreach( array_intersect_key( $input, self::LIMITS[$model] ) as $key => $value )
+        {
+            if( isset( self::TEXTS[$key] ) )
+            {
+                $stored = (array) $item->latestAux( $key );
+                $input[$key] = array_filter( (array) $value, fn( $text, $lang ) => !array_key_exists( $lang, $stored )
+                    || json_encode( $text ) !== json_encode( $stored[$lang] ), ARRAY_FILTER_USE_BOTH );
+            }
+            elseif( $value === $item->latestValue( $key ) )
+            {
+                unset( $input[$key] );
+            }
+        }
+
+        self::limits( $model, $input );
+    }
+
+
+    /**
      * Validates the meta data of a file, e.g. the focal point and the size of an image.
      *
      * Only known keys are accepted and keys with NULL values are removed.
