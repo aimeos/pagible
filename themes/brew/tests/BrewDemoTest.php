@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\BrewDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class BrewDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new BrewDemo( 'brew', 'brew' ) )->seed();
-        Tenancy::valueUsing( fn() => 'brew' );
-    }
+    protected string $theme = 'brew';
 
 
     public function testHome() : void

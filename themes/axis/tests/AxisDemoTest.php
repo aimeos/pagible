@@ -8,24 +8,14 @@
 namespace Tests;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\AxisDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 
 class AxisDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new AxisDemo( 'axis', 'axis' ) )->seed();
-        Tenancy::valueUsing( fn() => 'axis' );
-    }
+    protected string $theme = 'axis';
 
 
     public function testHome() : void

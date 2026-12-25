@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\SolarDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class SolarDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new SolarDemo( 'solar', 'solar' ) )->seed();
-        Tenancy::valueUsing( fn() => 'solar' );
-    }
+    protected string $theme = 'solar';
 
 
     public function testHome() : void

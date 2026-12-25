@@ -8,24 +8,14 @@
 namespace Tests;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\FeastDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 
 class FeastDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new FeastDemo( 'feast', 'feast' ) )->seed();
-        Tenancy::valueUsing( fn() => 'feast' );
-    }
+    protected string $theme = 'feast';
 
 
     public function testHome() : void

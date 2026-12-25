@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\ManualDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class ManualDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new ManualDemo( 'manual', 'manual' ) )->seed();
-        Tenancy::valueUsing( fn() => 'manual' );
-    }
+    protected string $theme = 'manual';
 
 
     public function testCallouts() : void

@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\GroveDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class GroveDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new GroveDemo( 'grove', 'grove' ) )->seed();
-        Tenancy::valueUsing( fn() => 'grove' );
-    }
+    protected string $theme = 'grove';
 
 
     public function testCarePlans() : void

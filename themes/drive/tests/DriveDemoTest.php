@@ -8,24 +8,14 @@
 namespace Tests;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\DriveDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 
 class DriveDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new DriveDemo( 'drive', 'drive' ) )->seed();
-        Tenancy::valueUsing( fn() => 'drive' );
-    }
+    protected string $theme = 'drive';
 
 
     public function testHome() : void

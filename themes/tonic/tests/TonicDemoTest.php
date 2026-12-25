@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\TonicDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class TonicDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new TonicDemo( 'tonic', 'tonic' ) )->seed();
-        Tenancy::valueUsing( fn() => 'tonic' );
-    }
+    protected string $theme = 'tonic';
 
 
     public function testHome() : void

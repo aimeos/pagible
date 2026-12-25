@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\MedicalDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class MedicalDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new MedicalDemo( 'medical', 'medical' ) )->seed();
-        Tenancy::valueUsing( fn() => 'medical' );
-    }
+    protected string $theme = 'medical';
 
 
     public function testGuide() : void

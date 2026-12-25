@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\WanderDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class WanderDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new WanderDemo( 'wander', 'wander' ) )->seed();
-        Tenancy::valueUsing( fn() => 'wander' );
-    }
+    protected string $theme = 'wander';
 
 
     public function testHome() : void

@@ -9,26 +9,15 @@ namespace Tests;
 
 use Aimeos\Cms\Access;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\AlbumDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
 
 class AlbumDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        Access::using( fn() => [] );
-        ( new AlbumDemo( 'album', 'album' ) )->seed();
-        Tenancy::valueUsing( fn() => 'album' );
-    }
+    protected string $theme = 'album';
 
 
     public function testEditorNotes() : void
@@ -166,6 +155,12 @@ class AlbumDemoTest extends ThemeTestAbstract
         $this->assertSame( 2, substr_count( $response->getContent() ?: '', 'class="book-page layout-full"' ) );
         $this->assertSame( 2, substr_count( $response->getContent() ?: '', 'class="book-page layout-framed"' ) );
         $response->assertSee( '<figcaption>Green and violet northern lights over a snowy landscape</figcaption>', false );
+    }
+
+
+    protected function beforeRefreshingDatabase()
+    {
+        Access::using( fn() => [] );
     }
 
 

@@ -7,24 +7,13 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\FadeDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
 
 class FadeDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new FadeDemo( 'fade', 'fade' ) )->seed();
-        Tenancy::valueUsing( fn() => 'fade' );
-    }
+    protected string $theme = 'fade';
 
 
     public function testHome() : void

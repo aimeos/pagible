@@ -8,24 +8,14 @@
 namespace Tests;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\StreetDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 
 class StreetDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new StreetDemo( 'street', 'street' ) )->seed();
-        Tenancy::valueUsing( fn() => 'street' );
-    }
+    protected string $theme = 'street';
 
 
     public function testHome() : void

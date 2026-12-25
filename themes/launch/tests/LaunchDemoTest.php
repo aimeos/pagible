@@ -8,24 +8,14 @@
 namespace Tests;
 
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Tenancy;
-use Database\Seeders\LaunchDemo;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 
 class LaunchDemoTest extends ThemeTestAbstract
 {
-    use CmsWithMigrations;
-    use RefreshDatabase;
+    use SeedsDemo;
 
 
-    protected function setUp() : void
-    {
-        parent::setUp();
-
-        ( new LaunchDemo( 'launch', 'launch' ) )->seed();
-        Tenancy::valueUsing( fn() => 'launch' );
-    }
+    protected string $theme = 'launch';
 
 
     public function testAnnouncementDisabled() : void
