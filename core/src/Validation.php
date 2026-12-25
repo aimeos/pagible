@@ -96,16 +96,14 @@ class Validation
                     throw new InvalidInputException( __( 'Invalid value for ":key", expected an integer between 0 and :max', ['key' => $key, 'max' => $max] ) );
                 }
             }
-            elseif( isset( self::TEXTS[$key] ) )
-            {
+            elseif( isset( self::TEXTS[$key] ) ) {
                 self::texts( $key, $value, $max );
             }
             elseif( !is_scalar( $value ) || mb_strlen( (string) $value ) > $max ) {
                 throw new InvalidInputException( __( 'Invalid value for ":key", expected up to :max characters', ['key' => $key, 'max' => $max] ) );
             }
             // elements and files can use an empty language for the default one
-            elseif( $key === 'lang' && ( $value !== '' || $model === PageView::class ) )
-            {
+            elseif( $key === 'lang' && ( $value !== '' || $model === PageView::class ) ) {
                 self::lang( (string) $value );
             }
         }

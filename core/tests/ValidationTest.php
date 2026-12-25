@@ -84,18 +84,36 @@ class ValidationTest extends CoreTestAbstract
         Validation::limits( $model, [$key => []] );
         Validation::limits( $model, [$key => (object) ['en' => str_repeat( 'ä', $max ), 'pt-BR' => '', 'de' => null]] );
 
-        $invalid = [
-            'string' => 'A photo',
-            'list' => ['A photo'],
-            'language code' => ['english' => 'A photo'],
-            'nested' => ['en' => ['text' => 'A photo']],
-            'number' => ['en' => 123],
-            'too long' => ['en' => str_repeat( 'a', $max + 1 )],
-        ];
+        $this->addToAssertionCount( 1 );
+    }
 
-        foreach( $invalid as $texts ) {
-            $this->assertThrows( fn() => Validation::limits( $model, [$key => $texts] ), \Aimeos\Cms\Exceptions\InvalidInputException::class );
-        }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider( 'invalidTexts' )]
+    public function testLimitsTextsInvalid( mixed $texts )
+    {
+        $this->expectException( \Aimeos\Cms\Exceptions\InvalidInputException::class );
+        Validation::limits( \Aimeos\Cms\Models\File::class, ['description' => $texts] );
+    }
+
+
+    #[\PHPUnit\Framework\Attributes\TestWith( ['description', 10001] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['transcription', 1000001] )]
+    public function testLimitsTextsTooLong( string $key, int $length )
+    {
+        $this->expectException( \Aimeos\Cms\Exceptions\InvalidInputException::class );
+        Validation::limits( \Aimeos\Cms\Models\File::class, [$key => ['en' => str_repeat( 'a', $length )]] );
+    }
+
+
+    public static function invalidTexts() : array
+    {
+        return [
+            'string' => ['A photo'],
+            'list' => [['A photo']],
+            'language code' => [['english' => 'A photo']],
+            'nested' => [['en' => ['text' => 'A photo']]],
+            'number' => [['en' => 123]],
+        ];
     }
 
 
