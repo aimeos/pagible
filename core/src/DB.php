@@ -75,6 +75,46 @@ class DB
 
 
     /**
+     * Executes a callback within a transaction and only throws if its changes weren't committed.
+     *
+     * Exceptions of after commit callbacks, e.g. from event listeners or an unavailable queue, are
+     * reported instead so callers don't repeat changes which are already stored.
+     *
+     * @template T
+     * @param \Closure(): T $callback The callback to execute within the transaction
+     * @return T The return value of the callback
+     */
+    public static function committed( \Closure $callback ) : mixed
+    {
+        $committed = false;
+        $result = [];
+
+        $mark = function() use ( &$committed ) : void {
+            $committed = true;
+        };
+
+        try
+        {
+            return self::transaction( function() use ( $callback, $mark, &$result ) {
+                // callbacks of nested transactions run first, so this one is called before all others
+                self::connection()->transaction( fn() => self::connection()->afterCommit( $mark ) );
+
+                return $result[0] = $callback();
+            } );
+        }
+        catch( \Throwable $e )
+        {
+            if( !$committed || !$result ) {
+                throw $e;
+            }
+
+            report( $e );
+            return $result[0];
+        }
+    }
+
+
+    /**
      * Executes a callback within a cache-locked database transaction for tree safety.
      *
      * @template T

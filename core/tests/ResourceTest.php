@@ -1917,6 +1917,64 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testBulkFileLockedInFallback()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 5 ) );
+        $lock = \Illuminate\Support\Facades\Cache::lock( 'cms_storage_' . hash( 'sha256', \Aimeos\Cms\Tenancy::value() ), 600 );
+        $count = 0;
+
+        // the chunk fails at its last file, another process takes the lock after the first file saved alone
+        \Aimeos\Cms\Models\Version::created( function( $version ) use ( $ids, $lock, &$count ) {
+            if( ++$count === 5 ) {
+                throw new \RuntimeException( 'Test failure' );
+            }
+            if( $count === 6 ) {
+                $lock->forceRelease();
+                $lock->get();
+            }
+        } );
+
+        \Illuminate\Support\Facades\Exceptions::fake();
+        \Illuminate\Support\Sleep::fake( syncWithCarbon: true );
+
+        try {
+            $time = now();
+            $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+
+            // the saved file is kept and only the next one and the clean up wait for the lock
+            $this->assertSame( [$ids[0]], $saved->ids );
+            $this->assertSame( 4, $saved->failed );
+            $this->assertLessThan( 90, $time->diffInSeconds( now() ) );
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+            \Illuminate\Support\Sleep::fake( false );
+            $lock->forceRelease();
+        }
+    }
+
+
+    public function testFilesSavedOnceIfAfterCommitFails()
+    {
+        $ids = File::limit( 2 )->get()->modelKeys();
+        $db = \Aimeos\Cms\DB::connection();
+        $count = fn() => \Aimeos\Cms\Models\Version::whereIn( 'versionable_id', $ids )->count();
+        $before = $count();
+
+        // callbacks of nested transactions are executed first
+        \Aimeos\Cms\Models\Version::created( fn() => $db->transaction( fn() => $db->afterCommit( fn() => throw new \RuntimeException( 'Test failure' ) ) ) );
+        \Illuminate\Support\Facades\Exceptions::fake();
+
+        $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+        $this->assertSame( [$ids, 0], [$saved->ids, $saved->failed] );
+        $this->assertSame( $before + 2, $count() );
+
+        $this->assertCount( 2, FileResource::saveMany( array_fill_keys( $ids, ['name' => 'Many'] ), $this->user ) );
+        $this->assertSame( $before + 4, $count() );
+        \Illuminate\Support\Facades\Exceptions::assertReportedCount( 2 );
+    }
+
+
     public function testBulkFileStatements()
     {
         $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];

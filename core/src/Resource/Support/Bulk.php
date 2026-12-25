@@ -126,11 +126,11 @@ final class Bulk
      * @param string $editor Name of the editing user
      * @param Authenticatable|null $user Authenticated user, items in languages which aren't writable are skipped
      * @return list<T> Saved items
-     * @throws LockTimeoutException If the items can't be locked in time
+     * @throws LockTimeoutException If none of the items can be locked in time
      */
     private static function chunk( Builder $query, array $ids, \Closure $save, string $editor, ?Authenticatable $user ) : array
     {
-        $write = fn( array $ids ) => $query->getModel()::locked( fn() => DB::transaction(
+        $write = fn( array $ids ) => $query->getModel()::locked( fn() => DB::committed(
             fn() => self::write( clone $query, $ids, $save, $editor, $user )
         ) );
 
@@ -145,8 +145,23 @@ final class Bulk
         }
         catch( \Exception )
         {
+            $items = [];
+
             // failures are reported and counted instead of aborting the whole batch
-            return array_merge( ...array_map( fn( string $id ) => rescue( fn() => $write( [$id] ), [] ), array_values( $ids ) ) );
+            foreach( $ids as $id )
+            {
+                try {
+                    $items = [...$items, ...$write( [$id] )];
+                } catch( LockTimeoutException $e ) {
+                    // the remaining items would wait for the lock again
+                    report( $e );
+                    break;
+                } catch( \Exception $e ) {
+                    report( $e );
+                }
+            }
+
+            return $items;
         }
     }
 

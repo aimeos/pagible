@@ -218,7 +218,7 @@ trait ManagesItems
             return $result;
         };
 
-        return $model::locked( fn() => Scout::mute( [$model], fn() => DB::transaction( $run ) ) );
+        return $model::locked( fn() => Scout::mute( [$model], fn() => DB::committed( $run ) ) );
     }
 
 
